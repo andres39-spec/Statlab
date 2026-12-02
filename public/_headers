@@ -1,0 +1,10 @@
+# Cloudflare Pages response headers (https://developers.cloudflare.com/pages/configuration/headers/).
+# Pages already sends nosniff, a referrer policy, and noindex on preview URLs.
+
+# Vite puts a content hash in every file name under /assets, so a file there never changes.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Search engines should list statlab.cc, not the statlab.pages.dev copy of production.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
