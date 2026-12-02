@@ -12,6 +12,14 @@ const POINT_DECIMAL = /^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:[e
 /** Decimal comma, optional point thousands: 1234,5, 1.234,5, ,5 */
 const COMMA_DECIMAL = /^[+-]?(?:(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d*)?|,\d+)(?:[eE][+-]?\d+)?$/
 
+/** The decimal separator a number can only be read with ('1,5' → ','), or null if either works or it is not a number. */
+export function decimalHint(text: string): Regional['decimal'] | null {
+  const s = text.trim().replace(/\u2212/g, '-')
+  const point = POINT_DECIMAL.test(s)
+  const comma = COMMA_DECIMAL.test(s)
+  return point === comma ? null : point ? '.' : ','
+}
+
 /**
  * Read a number written with either decimal convention. When the text fits both
  * (1,234 or 1.234), `preferred` decides; when it fits only one (1,5 or 1,234.5),
