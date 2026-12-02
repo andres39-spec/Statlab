@@ -1,12 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { columnLabel } from '../data/format'
+import { deleteColumns, deleteRows, insertColumns, insertRows } from '../data/operations'
 import { regionalFor, type Regional } from '../data/regional'
 import { browserStore, type WorksheetStore } from '../data/storage'
-import { usedColumnCount } from '../data/worksheet'
+import { rowCount, usedColumnCount, type Range, type Worksheet } from '../data/worksheet'
 import { ImportDialog } from '../files/ImportDialog'
 import { useProject } from '../files/useProject'
 import { useI18n } from '../i18n/context'
-import { isLang, LANG_NAMES, LANGS } from '../i18n/i18n'
+import { isLang, LANG_NAMES, LANGS, plural, type Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
+import type { LogText } from '../tools/ToolDialog'
+import type { ToolId } from '../tools/ToolHost'
 import { useWorksheet } from '../worksheet/useWorksheet'
 import { WorksheetPane } from '../worksheet/WorksheetPane'
 import { MenuBar } from './MenuBar'
@@ -24,8 +28,22 @@ interface AppProps {
 /** The guide, its Markdown renderer and texts load only when Help is first opened. */
 const GuideDialog = lazy(() => import('../guide/GuideDialog').then((module) => ({ default: module.GuideDialog })))
 
+/** The Data and Calc dialogs load together when one is first opened. */
+const ToolHost = lazy(() => import('../tools/ToolHost').then((module) => ({ default: module.ToolHost })))
+
 /** Commands that have a keyboard shortcut, from the menu data. */
 const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
+
+/** Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z (⌘ on a Mac). */
+const isUndoRedo = (event: KeyboardEvent) =>
+  (event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())
+
+const LEAVES = new Map(allLeaves())
+/** A command's menu label without the trailing "…", to title its dialog and log entries. */
+const commandTitle = (id: CommandId): Localized => {
+  const label = LEAVES.get(id)?.label ?? { en: id, es: id }
+  return { en: label.en.replace(/…$/, ''), es: label.es.replace(/…$/, '') }
+}
 
 export function App({ store, regional }: AppProps) {
   const { t, lang, setLang } = useI18n()
@@ -45,6 +63,64 @@ export function App({ store, regional }: AppProps) {
   const project = useProject({ sheet, regional: formats, log })
   /** Open guide section, or null when the guide is closed. "" opens it at the start. */
   const [guide, setGuide] = useState<string | null>(null)
+  /** The Data or Calc dialog that is open, and the selection it started from. */
+  const [tool, setTool] = useState<{ id: ToolId; selection: Range } | null>(null)
+  /** The worksheet selection, which tools start from and row and column commands act on. */
+  const selectionRef = useRef<Range>({ top: 0, left: 0, bottom: 0, right: 0 })
+
+  const { edit } = sheet
+  /** Apply a Data or Calc change as one undo step, and say what it did in the Results pane. */
+  const applyChange = useCallback(
+    (id: CommandId, change: (worksheet: Worksheet) => Worksheet, { text, vars }: LogText) => {
+      edit((worksheet) => ({ worksheet: change(worksheet), conversions: [] }))
+      log({ kind: 'message', title: commandTitle(id), text, vars, tone: 'info' })
+    },
+    [edit, log],
+  )
+
+  /** Insert or delete the rows or columns the selection covers. */
+  const rowsAndColumns = (id: 'data.insert-rows' | 'data.delete-rows' | 'data.insert-columns' | 'data.delete-columns') => {
+    const { top, bottom, left, right } = selectionRef.current
+    const [first, last] = [Math.max(top, 0), Math.max(bottom, 0)]
+    const current = sheet.getWorksheet()
+    switch (id) {
+      case 'data.insert-rows': {
+        const count = last - first + 1
+        applyChange(id, (ws) => insertRows(ws, first, count), {
+          text: plural(count, ui.logInsertedRow, ui.logInsertedRows),
+          vars: { count: String(count), row: String(first + 1) },
+        })
+        return
+      }
+      case 'data.delete-rows': {
+        if (first >= rowCount(current)) return
+        const end = Math.min(last, rowCount(current) - 1)
+        applyChange(id, (ws) => deleteRows(ws, first, last), {
+          text: end === first ? ui.logDeletedRow : ui.logDeletedRows,
+          vars: { first: String(first + 1), last: String(end + 1) },
+        })
+        return
+      }
+      case 'data.insert-columns': {
+        const count = right - left + 1
+        applyChange(id, (ws) => insertColumns(ws, left, count), {
+          text: plural(count, ui.logInsertedColumn, ui.logInsertedColumns),
+          vars: { count: String(count), column: columnLabel(left) },
+        })
+        return
+      }
+      case 'data.delete-columns': {
+        if (left >= current.columns.length) return
+        const end = Math.min(right, current.columns.length - 1)
+        applyChange(id, (ws) => deleteColumns(ws, left, right), {
+          text: end === left ? ui.logDeletedColumn : ui.logDeletedColumns,
+          vars: { first: columnLabel(left), last: columnLabel(end) },
+        })
+      }
+    }
+  }
+
+  const openTool = (id: ToolId) => setTool({ id, selection: selectionRef.current })
 
   const handlers: Record<CommandId, () => unknown> = {
     'file.new': project.newWorksheet,
@@ -54,14 +130,29 @@ export function App({ store, regional }: AppProps) {
     'file.import': project.importData,
     'file.export.csv': project.exportCsv,
     'file.export.xlsx': project.exportXlsx,
+    'data.sort': () => openTool('data.sort'),
+    'data.subset': () => openTool('data.subset'),
+    'data.stack': () => openTool('data.stack'),
+    'data.unstack': () => openTool('data.unstack'),
+    'data.recode': () => openTool('data.recode'),
+    'data.change-type': () => openTool('data.change-type'),
+    'data.extract-date': () => openTool('data.extract-date'),
+    'data.insert-rows': () => rowsAndColumns('data.insert-rows'),
+    'data.delete-rows': () => rowsAndColumns('data.delete-rows'),
+    'data.insert-columns': () => rowsAndColumns('data.insert-columns'),
+    'data.delete-columns': () => rowsAndColumns('data.delete-columns'),
+    'calc.calculator': () => openTool('calc.calculator'),
+    'calc.patterned': () => openTool('calc.patterned'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
     'help.about': () => setGuide('about'),
   }
   // Keyboard shortcuts and the menu call the latest handlers.
   const handlersRef = useRef(handlers)
+  const historyRef = useRef({ undo: sheet.undo, redo: sheet.redo })
   useLayoutEffect(() => {
     handlersRef.current = handlers
+    historyRef.current = { undo: sheet.undo, redo: sheet.redo }
   })
 
   const handleSelect = useCallback(
@@ -76,6 +167,16 @@ export function App({ store, regional }: AppProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (isUndoRedo(event)) {
+        // The grid handles these itself; elsewhere (the menu bar after a command, say) they still undo
+        // the worksheet, unless focus is in a text field, which has its own undo.
+        const target = event.target instanceof HTMLElement ? event.target : null
+        if (target?.isContentEditable || target?.closest('input, textarea, select')) return
+        event.preventDefault()
+        if (event.key.toLowerCase() === 'y' || event.shiftKey) historyRef.current.redo()
+        else historyRef.current.undo()
+        return
+      }
       const match = SHORTCUTS.find(({ shortcut }) => matchesShortcut(event, shortcut))
       if (!match) return
       event.preventDefault() // Keep the browser's own Save page / Open file dialogs away.
@@ -134,7 +235,14 @@ export function App({ store, regional }: AppProps) {
 
       <main className="workspace">
         <OutputPane entries={entries} onClear={clearOutput} />
-        <WorksheetPane sheet={sheet} regional={formats} onDropFile={(file) => void project.openFile(file)} />
+        <WorksheetPane
+          sheet={sheet}
+          regional={formats}
+          onDropFile={(file) => void project.openFile(file)}
+          onSelectionChange={(range) => {
+            selectionRef.current = range
+          }}
+        />
       </main>
 
       <footer className="statusbar">
@@ -145,6 +253,23 @@ export function App({ store, regional }: AppProps) {
       {guide !== null && (
         <Suspense fallback={null}>
           <GuideDialog section={guide || undefined} onClose={() => setGuide(null)} />
+        </Suspense>
+      )}
+
+      {tool && (
+        <Suspense fallback={null}>
+          <ToolHost
+            id={tool.id}
+            title={t(commandTitle(tool.id))}
+            worksheet={sheet.worksheet}
+            regional={formats}
+            selection={tool.selection}
+            onApply={(change, text) => {
+              applyChange(tool.id, change, text)
+              setTool(null)
+            }}
+            onClose={() => setTool(null)}
+          />
         </Suspense>
       )}
 

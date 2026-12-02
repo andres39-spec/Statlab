@@ -8,7 +8,9 @@ StatLab se construye por fases. Hoy puedes:
 
 - capturar, pegar y editar datos en la hoja de trabajo;
 - importar archivos CSV, de texto y de Excel, y exportar a CSV y Excel;
-- guardar tu trabajo como archivo de proyecto de StatLab y abrirlo después.
+- guardar tu trabajo como archivo de proyecto de StatLab y abrirlo después;
+- ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**;
+- calcular columnas nuevas con fórmulas y crear datos con patrón con el menú **Calc**.
 
 La estadística en sí (gráficas, gráficas de control, capacidad, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
@@ -18,7 +20,7 @@ La estadística en sí (gráficas, gráficas de control, capacidad, pruebas de h
 
 De arriba abajo:
 
-1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
+1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
 2. **Resultados.** Un registro de lo que haces: archivos abiertos, guardados, importados y exportados, y más adelante el resultado de cada análisis. **Limpiar** lo vacía. El registro sigue el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
@@ -73,11 +75,13 @@ Una columna toma su tipo del **primer valor** que capturas en ella:
 
 **Números.** Se entienden ambos estilos decimales cuando solo pueden significar una cosa: `1,5` y `1.234,5` (coma decimal), `1.5` y `1,234.5` (punto decimal). Un número que se puede leer de las dos formas, como `1,234`, sigue a tu región.
 
+Las celdas muestran hasta 12 cifras significativas, así que un 10.2 − 10 calculado se ve como `0.2` y no como `0.199999999999999`. StatLab conserva el valor completo: lo ves al editar la celda (<kbd>F2</kbd>), y es el que se copia y se exporta.
+
 **Fechas.** `2026-12-02` (año-mes-día) funciona en todas partes. Las fechas con diagonales, puntos o guiones siguen el orden de tu región (día/mes/año o mes/día/año). Los años de dos dígitos se leen como 1970–2069. Puedes agregar una hora: `14:30` o `14:30:15`.
 
 **Valores faltantes.** Deja la celda vacía o escribe `*`. Los números y fechas faltantes se muestran como `*`. En una columna de texto solo falta el valor si la celda está vacía; `*` se guarda como texto.
 
-**Cuando una columna cambia de tipo.** Si escribes texto en una columna numérica o de fechas (por ejemplo `n/a`), toda la columna pasa a ser de texto y un aviso lo indica sobre la hoja. Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacerlo. Los números escritos en una columna de texto se quedan como texto. Si borras todas las celdas de una columna, vuelve a tomar su tipo del siguiente valor que escribas.
+**Cuando una columna cambia de tipo.** Si escribes texto en una columna numérica o de fechas (por ejemplo `n/a`), toda la columna pasa a ser de texto y un aviso lo indica sobre la hoja. Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacerlo, o regrésala después con [Datos › Cambiar tipo de datos](#change-type). Los números escritos en una columna de texto se quedan como texto. Si borras todas las celdas de una columna, vuelve a tomar su tipo del siguiente valor que escribas.
 
 ### Nombrar columnas {#names}
 
@@ -124,8 +128,10 @@ Al pegar:
 ### Borrar, deshacer y rehacer {#undo}
 
 - <kbd>Supr</kbd> o <kbd>Retroceso</kbd> borra las celdas seleccionadas. Los tipos y nombres de columna se conservan; selecciona también la fila de nombres para borrarlos.
-- <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace el último cambio, hasta 100 pasos atrás: capturas, pegados, borrados, importaciones, abrir un proyecto y empezar una hoja nueva.
+- <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace el último cambio, hasta 100 pasos atrás: capturas, pegados, borrados, importaciones, abrir un proyecto, empezar una hoja nueva y cada comando de Datos y Calc.
 - <kbd>Ctrl</kbd>+<kbd>Y</kbd> (o <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>) lo rehace.
+
+Los dos funcionan justo después de un comando de menú, sin volver a hacer clic en la hoja. En un cuadro de texto, como la fórmula de la calculadora, deshacen lo que escribiste.
 
 ## Guardar tu trabajo {#saving}
 
@@ -209,6 +215,154 @@ Delimitador, separador decimal y fechas son opciones solo para archivos de texto
 
 La primera fila lleva los nombres de columna (o la etiqueta, como C3, si una columna no tiene nombre). El archivo se llama como el proyecto, o *Sin título*. Exportar guarda una copia: no cambia tu proyecto.
 
+## Cambiar tus datos: el menú Datos {#data}
+
+El menú **Datos** reorganiza y convierte los datos de la hoja de trabajo. Cada comando:
+
+- abre un diálogo que parte de la columna seleccionada, así que primero selecciona una celda de la columna que te interesa;
+- muestra lo que hará antes de que presiones **Aceptar**, cuando se puede (cuántas filas conserva un subconjunto, por ejemplo);
+- cambia la hoja en **un solo paso** que <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace;
+- anota lo que hizo en **Resultados**.
+
+Las columnas nuevas van después de la última columna en uso y reciben un nombre basado en la original (*Línea_recod*, *Medición_díasem*). Si ese nombre ya existe, se le agrega un número (*Línea_recod_2*).
+
+### Ordenar {#sort}
+
+**Datos › Ordenar…** pone las filas en orden.
+
+1. En **Columnas a ordenar**, elige las columnas que se mueven. Al principio están todas, así cada fila se mantiene unida. Las columnas que dejes fuera no cambian.
+2. Elige **Ordenar por** y su **Orden**. Agrega hasta dos columnas **Luego por** para desempatar: ordena por *Línea* y luego por *Diámetro* de mayor a menor.
+3. Presiona **Aceptar**.
+
+Los valores faltantes van al final, en orden ascendente o descendente. El texto se ordena como lo leemos: mayúsculas y minúsculas van juntas, y los números dentro del texto se comparan por su valor, así que *Línea 2* va antes que *Línea 10*. Las filas empatadas conservan su orden.
+
+### Subconjunto de la hoja {#subset}
+
+**Datos › Subconjunto de la hoja…** conserva o elimina filas.
+
+- **Por una condición:** una fórmula que sea verdadera para las filas que quieres, escrita como en la [calculadora](#formulas). Por ejemplo `'Diámetro' > 10.5`, `Línea = "A"` o `Turno = "Noche" AND NOT ISMISSING(Diámetro)`.
+- **Por números de fila:** una lista como `1:10, 15, 20:25`.
+
+Luego elige **Conservar estas filas y eliminar el resto** o **Eliminar estas filas**. El diálogo te dice cuántas filas quedan antes de que presiones **Aceptar**. Las filas se conservan o eliminan en todas las columnas, así cada fila se mantiene unida.
+
+> **Consejo.** El subconjunto cambia esta hoja. Para conservar los datos completos, guarda el proyecto antes (o deshaz después).
+
+### Apilar y desapilar columnas {#stack}
+
+Muchas veces los datos llegan con una columna por grupo (*Antes*, *Después*), mientras que la mayoría de los análisis piden una columna de valores y otra que diga a qué grupo pertenece cada valor. Apilar y desapilar cambian entre las dos formas.
+
+**Datos › Apilar columnas…** pone las columnas elegidas una debajo de otra en una columna nueva (llamada *Apilada*, a menos que la cambies). Con **Guardar también de qué columna viene cada valor** marcado, una segunda columna nueva (*Origen*) guarda el nombre de la columna de cada valor. Si mezclas números y texto, el resultado es una columna de texto.
+
+**Datos › Desapilar columna…** hace lo contrario. Elige la **Columna a desapilar** y la columna de **Grupos**: cada valor distinto del grupo se vuelve una columna nueva, en el orden en que aparecen los grupos, con nombres como *Diámetro_A*, *Diámetro_B*. Las filas sin grupo se omiten.
+
+### Recodificar valores {#recode}
+
+**Datos › Recodificar valores…** reemplaza valores según reglas, por ejemplo los códigos de turno `1`, `2`, `3` por *Mañana*, *Tarde*, *Noche*.
+
+1. Elige la **Columna**.
+2. Llena una regla por fila: un **Valor actual** y su **Valor nuevo**. **Agregar regla** da más filas. Un valor actual puede ser:
+   - un valor: `3`, `Línea A` (el texto debe coincidir exactamente, incluidas las mayúsculas);
+   - un rango de números: `1:5` abarca todos los valores de 1 a 5;
+   - `*`: los valores faltantes.
+3. Elige **En una columna nueva** (*Columna_recod*) o **Reemplazar la columna original**.
+
+Los valores que ninguna regla abarca se quedan como están. La columna nueva es numérica si todos los resultados son números, y de texto si no.
+
+### Cambiar tipo de datos {#change-type}
+
+**Datos › Cambiar tipo de datos…** convierte una columna entre números, texto y fechas y horas. El diálogo muestra lo que contiene la columna ahora.
+
+| De | A | Qué pasa |
+| --- | --- | --- |
+| Texto | Números | Cada valor se lee como si lo escribieras. Los valores que no son números quedan faltantes, y Resultados dice cuántos. |
+| Texto | Fechas | Se leen en el orden de fecha de tu región. Los valores que no son fechas quedan faltantes. |
+| Números o fechas | Texto | Cada valor se vuelve texto, escrito completo como lo capturarías. |
+| Fechas | Números | Números de día, como en Excel: `46358.5` es el 2 de diciembre de 2026 a las 12:00. |
+| Números | Fechas | Los números de día de Excel vuelven a ser fechas. |
+
+Así se arregla una columna que se volvió texto por un valor equivocado: corrige o borra ese valor y luego regresa la columna a números.
+
+### Extraer de fecha/hora {#extract-date}
+
+**Datos › Extraer de fecha/hora…** toma una parte de cada fecha de una columna de fechas y la pone en una columna numérica nueva: el año, el trimestre, el mes, el día del mes, el día de la semana (lunes es 1), la semana del año (semanas ISO, que empiezan en lunes), la hora, el minuto o el segundo. **Fecha sin la hora** da una columna de fechas sin la hora, útil para agrupar lecturas por día.
+
+### Insertar y eliminar filas y columnas {#rows-columns}
+
+Estos cuatro comandos actúan sobre las celdas seleccionadas; no abren ningún diálogo.
+
+- **Datos › Insertar filas** agrega tantas filas vacías como filas tengas seleccionadas, arriba de la selección. Todas las columnas bajan, así las filas se mantienen unidas.
+- **Datos › Eliminar filas** elimina las filas seleccionadas de todas las columnas.
+- **Datos › Insertar columnas** agrega tantas columnas vacías como columnas tengas seleccionadas, a la izquierda de la selección.
+- **Datos › Eliminar columnas** elimina las columnas seleccionadas, con sus nombres. Las columnas de la derecha se recorren a la izquierda y cambian de etiqueta (C4 pasa a ser C3).
+
+Por ejemplo, para eliminar las filas 5 a 9, haz clic en el número de fila 5, <kbd>Shift</kbd>+clic en el número de fila 9 y elige **Datos › Eliminar filas**.
+
+## Calcular: el menú Calc {#calc}
+
+### La calculadora {#calculator}
+
+**Calc › Calculadora…** calcula una columna nueva con una fórmula, fila por fila, como la calculadora de Minitab o una fórmula de Excel copiada hacia abajo.
+
+1. En **Guardar el resultado en**, deja **Columna nueva** y, si quieres, ponle nombre; o elige una columna existente para sobrescribirla (conserva su nombre).
+2. Escribe la **Fórmula**, por ejemplo `'Diámetro' - 10` o `ROUND(MEAN(Ancho), 2)`. Para agregar una columna o una función donde está el cursor, elígela en **Insertar una columna** o **Insertar una función** y presiona **Insertar**.
+3. Revisa la **Vista previa**: muestra el tipo de resultado y sus primeros valores, o qué está mal y dónde.
+4. Presiona **Aceptar** (o <kbd>Enter</kbd> en la fórmula; <kbd>Shift</kbd>+<kbd>Enter</kbd> empieza una línea nueva).
+
+Resultados anota qué fórmula se guardó en qué columna, para que tu trabajo quede documentado.
+
+### Referencia de fórmulas {#formulas}
+
+**Columnas.** Escribe `C1`, `C2`… o el nombre de la columna entre comillas simples: `'Espesor de pared'`. Un nombre hecho solo de letras, dígitos y `_` también funciona sin comillas: `Diámetro`, `Diameter`. No importan las mayúsculas y minúsculas. Para poner una comilla simple dentro de un nombre entre comillas, escríbela dos veces: `'Operator''s note'`.
+
+**Valores.** En las fórmulas los números siempre llevan punto decimal (`2.5`), sea cual sea tu región, porque la coma separa los valores de las funciones; también puedes separarlos con `;`. El texto va entre comillas dobles: `"Línea A"`. Un `*` solo representa un valor faltante.
+
+Los nombres de las funciones están en inglés, como en Excel en inglés y en Minitab: `MEAN` es el promedio, `IF` es SI.
+
+| Operadores | Significado |
+| --- | --- |
+| `+` `-` `*` `/` | sumar, restar, multiplicar, dividir |
+| `^` o `**` | potencia: `C1 ^ 2` |
+| `&` | unir como texto: `Línea & "-" & Turno` |
+| `=` `<>` `<` `<=` `>` `>=` | comparar (también `==` y `!=`); verdadero se guarda como 1 y falso como 0 |
+| `AND` `OR` `NOT` | combinar condiciones, es decir Y, O, NO (también `&&` `\|\|` `!`) |
+| `( )` | agrupar: `(C1 + C2) / 2` |
+
+**Fila por fila.** La mayoría de las funciones trabajan en cada fila: `SQRT(Área)` saca la raíz cuadrada de cada valor.
+
+| Tipo | Funciones |
+| --- | --- |
+| Matemáticas | `ABS`, `SQRT` (raíz), `EXP`, `LN`, `LOG10` (o `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (en radianes), `SIGN` (signo), `FLOOR` (hacia abajo), `CEILING` (hacia arriba), `ROUND(x, decimales)`, `MOD(x, y)` (residuo), `PI()` |
+| Lógica | `IF(condición, valor si verdadero, valor si falso)`, `ISMISSING(x)` (¿falta?) |
+| Texto | `UPPER` (mayúsculas), `LOWER` (minúsculas), `TRIM` (quitar espacios), `LEN` (largo), `LEFT(texto, n)`, `RIGHT(texto, n)`, `MID(texto, inicio, n)`, `CONCATENATE(a, b, …)`, `TEXT(x)` (un número o fecha como texto), `VALUE(texto)` (texto a número) |
+| Fechas | `YEAR` (año), `MONTH` (mes), `DAY` (día), `HOUR`, `MINUTE`, `SECOND`, `WEEKDAY` (día de la semana, lunes es 1), `DATE(año, mes, día)` |
+
+**Columnas completas.** Estas reducen una columna a un solo valor, que luego aplica a todas las filas. Los valores faltantes se omiten.
+
+| Función | Da |
+| --- | --- |
+| `MEAN`, `MEDIAN` | el promedio y el valor de en medio |
+| `STDEV` | la desviación estándar muestral (divide entre n − 1, como Minitab y DESVEST.M de Excel) |
+| `SUM`, `MIN`, `MAX`, `RANGE` | la suma, el menor, el mayor, y el mayor menos el menor |
+| `N`, `NMISS`, `COUNT` | cuántos valores hay, cuántos faltan y cuántos en total |
+
+Así, `('Diámetro' - MEAN(Diámetro)) / STDEV(Diámetro)` estandariza una columna, e `IF(Diámetro > MEAN(Diámetro) + 3 * STDEV(Diámetro), 1, 0)` marca los valores a más de tres desviaciones estándar arriba del promedio.
+
+**Fechas.** Sumar un número a una fecha suma días: `Medición + 7`. Restar dos fechas da días: `Envío - Fabricación`; multiplica por 24 para tener horas.
+
+**Los valores faltantes** se arrastran: un valor faltante en una fila da un resultado faltante en esa fila. Los resultados indefinidos, como dividir entre cero o `SQRT(-1)`, también quedan faltantes, así una fila mala nunca detiene toda la columna.
+
+### Crear datos con patrón {#patterned}
+
+**Calc › Crear datos con patrón…** llena una columna nueva con una secuencia: **Desde** un primer valor **Hasta** un último **En pasos de** cualquier tamaño (negativo para contar hacia atrás). **Repetir cada valor** y **Repetir toda la lista** arman las columnas de factores de un estudio:
+
+| Desde, Hasta, Paso | Cada valor | Toda la lista | Resultado |
+| --- | --- | --- | --- |
+| 1, 3, 1 | 2 | 1 | 1 1 2 2 3 3 |
+| 1, 3, 1 | 1 | 2 | 1 2 3 1 2 3 |
+| 0, 1, 0.25 | 1 | 1 | 0 0.25 0.5 0.75 1 |
+
+Por ejemplo, 10 piezas medidas por 3 operadores dos veces: piezas de 1 a 10 repitiendo cada valor 2 veces y la lista 3 veces, y luego operadores de 1 a 3 repitiendo cada valor 20 veces.
+
 ## Menús y teclado {#menus}
 
 Usa los menús con el ratón o con el teclado:
@@ -263,7 +417,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 
 | Fase | Qué trae |
 | --- | --- |
-| P0 (ahora) | Hoja de trabajo, archivos, menús Datos y Calc (ordenar, filtrar, apilar, recodificar, calculadora), el motor de estadística en Python, uso sin conexión |
+| P0 (ahora) | Listo: hoja de trabajo, archivos, los menús Datos y Calc. Sigue: el motor de estadística en Python y el uso completo sin conexión |
 | P1 | Gráficas básicas, estadística descriptiva y pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
@@ -279,7 +433,11 @@ Cada análisis mostrará el código en Python detrás de su resultado, y cada he
 
 ## Solución de problemas {#troubleshooting}
 
-**Mis números se volvieron texto.** Alguna celda de la columna contiene texto (por ejemplo `n/a`, `<0.5` o un error de captura). Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> de inmediato para deshacer, o corrige o borra las celdas de texto. Convertir una columna de texto de vuelta a números llega con el menú Datos más adelante en P0.
+**Mis números se volvieron texto.** Alguna celda de la columna contiene texto (por ejemplo `n/a`, `<0.5` o un error de captura). Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> de inmediato para deshacer. Si no, corrige o borra las celdas de texto y luego usa [Datos › Cambiar tipo de datos](#change-type) para regresar la columna a números.
+
+**La calculadora dice que una columna no existe.** Revisa cómo está escrita, y pon los nombres con espacios o símbolos entre comillas simples: `'Espesor de pared (mm)'`. Elegir la columna en **Insertar una columna** la escribe bien por ti.
+
+**Un resultado tiene menos decimales de los que esperaba.** Las celdas muestran hasta 12 cifras significativas. Edita la celda (<kbd>F2</kbd>) para ver el valor completo; las copias y exportaciones siempre lo llevan. Para redondear a propósito, usa `ROUND(x, decimales)` en la calculadora.
 
 **Al importar, los puntos o comas decimales se leen mal.** En el diálogo de importación, cambia **Separador decimal** y revisa la vista previa. Al escribir, StatLab sigue la región de tu navegador (consulta [Idioma y formato de números](#language)).
 

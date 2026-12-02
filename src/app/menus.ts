@@ -68,6 +68,19 @@ export const COMMANDS = [
   'file.import',
   'file.export.csv',
   'file.export.xlsx',
+  'data.sort',
+  'data.subset',
+  'data.stack',
+  'data.unstack',
+  'data.recode',
+  'data.change-type',
+  'data.extract-date',
+  'data.insert-rows',
+  'data.delete-rows',
+  'data.insert-columns',
+  'data.delete-columns',
+  'calc.calculator',
+  'calc.patterned',
   'help.guide',
   'help.shortcuts',
   'help.about',
@@ -87,6 +100,31 @@ const FILE = submenu('file', 'File', 'Archivo', [
     command('csv', 'CSV file…', 'Archivo CSV…'),
     command('xlsx', 'Excel workbook (.xlsx)…', 'Libro de Excel (.xlsx)…'),
   ]),
+])
+
+const DATA = submenu('data', 'Data', 'Datos', [
+  command('sort', 'Sort…', 'Ordenar…'),
+  command('subset', 'Subset worksheet…', 'Subconjunto de la hoja…'),
+  SEP,
+  command('stack', 'Stack columns…', 'Apilar columnas…'),
+  command('unstack', 'Unstack column…', 'Desapilar columna…'),
+  SEP,
+  command('recode', 'Recode values…', 'Recodificar valores…'),
+  command('change-type', 'Change data type…', 'Cambiar tipo de datos…'),
+  command('extract-date', 'Extract from date/time…', 'Extraer de fecha/hora…'),
+  SEP,
+  command('insert-rows', 'Insert rows', 'Insertar filas'),
+  command('delete-rows', 'Delete rows', 'Eliminar filas'),
+  command('insert-columns', 'Insert columns', 'Insertar columnas'),
+  command('delete-columns', 'Delete columns', 'Eliminar columnas'),
+])
+
+const CALC = submenu('calc', 'Calc', 'Calc', [
+  command('calculator', 'Calculator…', 'Calculadora…'),
+  command('patterned', 'Make patterned data…', 'Crear datos con patrón…'),
+  SEP,
+  leaf('random', 'Random data', 'Datos aleatorios', 'P1'),
+  leaf('distributions', 'Probability distributions', 'Distribuciones de probabilidad', 'P1'),
 ])
 
 const STAT = submenu('stat', 'Stat', 'Estadísticas', [
@@ -386,8 +424,8 @@ const HELP = submenu('help', 'Help', 'Ayuda', [
   command('about', 'About StatLab', 'Acerca de StatLab'),
 ])
 
-/** The menu bar, left to right. Data, Calc and the project workspace join later in P0 and P4. */
-export const MENUS: readonly Submenu[] = [FILE, STAT, GRAPH, HELP]
+/** The menu bar, left to right, in the order Minitab users expect. The project workspace joins in P4. */
+export const MENUS: readonly Submenu[] = [FILE, DATA, CALC, STAT, GRAPH, HELP]
 
 /** Every leaf with its dotted id (file.save, stat.basic.descriptive...). */
 export function* allLeaves(entries: readonly MenuEntry[] = MENUS, prefix = ''): Generator<[string, MenuLeaf]> {

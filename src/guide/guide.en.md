@@ -8,7 +8,9 @@ StatLab is being built in phases. Today you can:
 
 - enter, paste and edit data in the worksheet;
 - import CSV, text and Excel files, and export to CSV and Excel;
-- save your work as a StatLab project file and open it again later.
+- save your work as a StatLab project file and open it again later;
+- sort, filter, stack, recode and convert your data with the **Data** menu;
+- calculate new columns with formulas, and make patterned data, with the **Calc** menu.
 
 The statistics themselves (graphs, control charts, capability, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
@@ -18,7 +20,7 @@ The statistics themselves (graphs, control charts, capability, hypothesis tests 
 
 From top to bottom:
 
-1. **The app bar.** The StatLab logo, then the menus: **File**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
+1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
 2. **Results.** A running log of what you do: files opened, saved, imported and exported, and later the output of every analysis. **Clear** empties it. The log follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
@@ -73,11 +75,13 @@ A column takes its type from the **first value** you enter in it:
 
 **Numbers.** Both decimal styles are understood when they can only mean one thing: `1,5` and `1.234,5` (decimal comma), `1.5` and `1,234.5` (decimal point). A number that could be read both ways, such as `1,234`, follows your region.
 
+Cells show up to 12 significant digits, so a calculated 10.2 − 10 shows as `0.2`, not `0.199999999999999`. StatLab keeps the full value: you see it when you edit the cell (<kbd>F2</kbd>), and it is what you copy and export.
+
 **Dates.** `2026-12-02` (year-month-day) works everywhere. Dates with slashes, dots or dashes follow your region's order (day/month/year or month/day/year). Two-digit years are read as 1970–2069. You can add a time: `14:30` or `14:30:15`.
 
 **Missing values.** Leave the cell blank, or type `*`. Missing numbers and dates show as `*`. In a text column only a blank cell is missing; `*` is kept as text.
 
-**When a column changes type.** If you type text into a numeric or date column (say `n/a`), the whole column becomes a text column, and a message says so above the worksheet. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo it. Numbers typed into a text column stay text. If you clear every cell of a column, it takes its type again from the next value you type.
+**When a column changes type.** If you type text into a numeric or date column (say `n/a`), the whole column becomes a text column, and a message says so above the worksheet. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo it, or turn it back later with [Data › Change data type](#change-type). Numbers typed into a text column stay text. If you clear every cell of a column, it takes its type again from the next value you type.
 
 ### Naming columns {#names}
 
@@ -124,8 +128,10 @@ When you paste:
 ### Clearing, undo and redo {#undo}
 
 - <kbd>Delete</kbd> or <kbd>Backspace</kbd> clears the selected cells. Column types and names stay; select the name row too to clear names.
-- <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes the last change, up to 100 steps back: typing, pasting, clearing, imports, opening a project and starting a new worksheet.
+- <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes the last change, up to 100 steps back: typing, pasting, clearing, imports, opening a project, starting a new worksheet, and every Data and Calc command.
 - <kbd>Ctrl</kbd>+<kbd>Y</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>) redoes it.
+
+Both work right after a menu command, without clicking back into the worksheet. In a text box, such as the calculator's formula, they undo your typing instead.
 
 ## Saving your work {#saving}
 
@@ -209,6 +215,152 @@ Delimiter, decimal separator and dates are settings for text files only; Excel f
 
 The first row holds the column names (or the label, such as C3, for a column without a name). The file name follows the project name, or *Untitled*. Export saves a copy: it does not change your project.
 
+## Changing your data: the Data menu {#data}
+
+The **Data** menu rearranges and converts the data in your worksheet. Every command:
+
+- opens a dialog that starts from the column you selected, so select a cell in the column you mean first;
+- shows what it will do before you press **OK**, where it can (how many rows a subset keeps, for example);
+- changes the worksheet as **one step** that <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes;
+- writes what it did in **Results**.
+
+New columns go after the last column in use, and take a name based on the original (*Line_coded*, *Measured_weekday*). If that name is taken, a number is added (*Line_coded_2*).
+
+### Sort {#sort}
+
+**Data › Sort…** puts rows in order.
+
+1. Under **Columns to sort**, choose the columns that move. All columns are chosen at first, which keeps every row together. Columns you leave out stay as they are.
+2. Choose **Sort by** and its **Order**. Add up to two **Then by** columns to break ties: sort by *Line*, then by *Diameter* from largest to smallest.
+3. Press **OK**.
+
+Missing values go last, ascending or descending. Text sorts the way people read it: upper and lower case sort together, and numbers inside the text compare by value, so *Line 2* comes before *Line 10*. Rows that tie keep their order.
+
+### Subset worksheet {#subset}
+
+**Data › Subset worksheet…** keeps or deletes rows.
+
+- **By a condition:** a formula that is true for the rows you mean, written as in the [calculator](#formulas). For example `'Diameter' > 10.5`, `Line = "A"`, or `Shift = "Night" AND NOT ISMISSING(Diameter)`.
+- **By row numbers:** a list such as `1:10, 15, 20:25`.
+
+Then choose **Keep these rows, delete the rest** or **Delete these rows**. The dialog tells you how many rows remain before you press **OK**. Rows are kept or deleted across every column, so each row stays together.
+
+> **Tip.** Subset changes this worksheet. To keep the full data, save the project first (or undo afterwards).
+
+### Stack and unstack columns {#stack}
+
+Data often arrives with one column per group (*Before*, *After*), while most analyses want one column of values and one column saying which group each value belongs to. Stack and unstack switch between the two layouts.
+
+**Data › Stack columns…** puts the chosen columns one under the other in a new column (named *Stacked* unless you change it). With **Also store which column each value came from** checked, a second new column (*Source*) holds each value's column name. Mixing numbers and text gives a text column.
+
+**Data › Unstack column…** does the reverse. Choose the **Column to unstack** and the **Groups** column: each different group value becomes a new column, in the order the groups first appear, named like *Diameter_A*, *Diameter_B*. Rows with no group are left out.
+
+### Recode values {#recode}
+
+**Data › Recode values…** replaces values by rules, for example shift codes `1`, `2`, `3` with *Morning*, *Afternoon*, *Night*.
+
+1. Choose the **Column**.
+2. Fill in one rule per row: a **Current value** and its **New value**. **Add a rule** gives more rows. A current value can be:
+   - one value: `3`, `Line A` (text must match exactly, including capitals);
+   - a range of numbers: `1:5` covers every value from 1 to 5;
+   - `*`: missing values.
+3. Choose **In a new column** (*Column_coded*) or **Replace the original column**.
+
+Values that no rule matches stay as they are. The new column is numeric if every result is a number, and text otherwise.
+
+### Change data type {#change-type}
+
+**Data › Change data type…** converts a column between numbers, text and dates and times. The dialog shows what the column holds now.
+
+| From | To | What happens |
+| --- | --- | --- |
+| Text | Numbers | Each value is read as you would type it. Values that are not numbers become missing, and Results says how many. |
+| Text | Dates | Read in your region's date order. Values that are not dates become missing. |
+| Numbers or dates | Text | Each value becomes text, written in full as you would type it. |
+| Dates | Numbers | Day numbers, as in Excel: `46358.5` is 2 December 2026 at 12:00. |
+| Numbers | Dates | Excel day numbers back into dates. |
+
+This is the fix for a column that became text because of one stray value: correct or clear that value, then change the column back to numbers.
+
+### Extract from date/time {#extract-date}
+
+**Data › Extract from date/time…** takes one part of each date in a date column into a new numeric column: the year, quarter, month, day of the month, day of the week (Monday is 1), week of the year (ISO weeks, which start on Monday), hour, minute or second. **Date without the time** gives a date column with the time removed, handy for grouping readings by day.
+
+### Inserting and deleting rows and columns {#rows-columns}
+
+These four commands act on the cells you have selected; they open no dialog.
+
+- **Data › Insert rows** adds as many empty rows as you have selected, above the selection. Every column moves down, so rows stay together.
+- **Data › Delete rows** deletes the selected rows from every column.
+- **Data › Insert columns** adds as many empty columns as you have selected, to the left of the selection.
+- **Data › Delete columns** deletes the selected columns, with their names. Columns to the right move left and are relabelled (C4 becomes C3).
+
+To delete rows 5 to 9, for example, click row number 5, <kbd>Shift</kbd>+click row number 9, and choose **Data › Delete rows**.
+
+## Calculating: the Calc menu {#calc}
+
+### The calculator {#calculator}
+
+**Calc › Calculator…** computes a new column from a formula, row by row, as in Minitab's calculator or an Excel formula filled down a column.
+
+1. Under **Store the result in**, keep **New column** and optionally give it a name, or choose an existing column to overwrite (it keeps its name).
+2. Type the **Formula**, for example `'Diameter' - 10` or `ROUND(MEAN(Width), 2)`. To add a column or a function at the cursor, choose it under **Insert a column** or **Insert a function** and press **Insert**.
+3. Watch the **Preview**: it shows the kind of result and its first values, or what is wrong and where.
+4. Press **OK** (or <kbd>Enter</kbd> in the formula; <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line).
+
+Results says which formula went into which column, so your work stays traceable.
+
+### Formula reference {#formulas}
+
+**Columns.** Write `C1`, `C2`… or the column's name in single quotes: `'Wall thickness'`. A name made only of letters, digits and `_` also works without quotes: `Diameter`, `Diámetro`. Upper and lower case do not matter. To put a single quote inside a quoted name, double it: `'Operator''s note'`.
+
+**Values.** Numbers always use a decimal point in formulas (`2.5`), whatever your region, because the comma separates values in functions; you can also separate them with `;`. Text goes in double quotes: `"Line A"`. A lone `*` stands for a missing value.
+
+| Operators | Meaning |
+| --- | --- |
+| `+` `-` `*` `/` | add, subtract, multiply, divide |
+| `^` or `**` | power: `C1 ^ 2` |
+| `&` | join as text: `Line & "-" & Shift` |
+| `=` `<>` `<` `<=` `>` `>=` | compare (`==` and `!=` work too); true is stored as 1 and false as 0 |
+| `AND` `OR` `NOT` | combine conditions (`&&` `\|\|` `!` work too) |
+| `( )` | group: `(C1 + C2) / 2` |
+
+**Row by row.** Most functions work on each row: `SQRT(Area)` takes the square root of every value.
+
+| Kind | Functions |
+| --- | --- |
+| Math | `ABS`, `SQRT`, `EXP`, `LN`, `LOG10` (or `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (radians), `SIGN`, `FLOOR`, `CEILING`, `ROUND(x, digits)`, `MOD(x, y)`, `PI()` |
+| Logic | `IF(condition, value if true, value if false)`, `ISMISSING(x)` |
+| Text | `UPPER`, `LOWER`, `TRIM`, `LEN`, `LEFT(text, n)`, `RIGHT(text, n)`, `MID(text, start, n)`, `CONCATENATE(a, b, …)`, `TEXT(x)` (a number or date as text), `VALUE(text)` (text to a number) |
+| Dates | `YEAR`, `MONTH`, `DAY`, `HOUR`, `MINUTE`, `SECOND`, `WEEKDAY` (Monday is 1), `DATE(year, month, day)` |
+
+**Whole columns.** These reduce a column to one value, which then applies to every row. Missing values are skipped.
+
+| Function | Gives |
+| --- | --- |
+| `MEAN`, `MEDIAN` | the average and the middle value |
+| `STDEV` | the sample standard deviation (divides by n − 1, as Minitab and Excel's STDEV.S do) |
+| `SUM`, `MIN`, `MAX`, `RANGE` | the total, smallest, largest, and largest minus smallest |
+| `N`, `NMISS`, `COUNT` | the number of values present, missing, and in total |
+
+So `('Diameter' - MEAN(Diameter)) / STDEV(Diameter)` standardizes a column, and `IF(Diameter > MEAN(Diameter) + 3 * STDEV(Diameter), 1, 0)` flags values more than three standard deviations above the mean.
+
+**Dates.** Adding a number to a date adds days: `Measured + 7`. Subtracting two dates gives days: `Shipped - Made`; multiply by 24 for hours.
+
+**Missing values** carry through: a missing value in a row gives a missing result for that row. Results that are undefined, such as dividing by zero or `SQRT(-1)`, are missing too, so one bad row never stops the whole column.
+
+### Make patterned data {#patterned}
+
+**Calc › Make patterned data…** fills a new column with a sequence: **From** a first value **To** a last one **In steps of** any size (negative to count down). **Repeat each value** and **Repeat the whole list** build the factor columns of a study:
+
+| From, To, Step | Each value | Whole list | Result |
+| --- | --- | --- | --- |
+| 1, 3, 1 | 2 | 1 | 1 1 2 2 3 3 |
+| 1, 3, 1 | 1 | 2 | 1 2 3 1 2 3 |
+| 0, 1, 0.25 | 1 | 1 | 0 0.25 0.5 0.75 1 |
+
+For example, 10 parts measured by 3 operators twice: parts 1 to 10 with each value repeated 2 times and the list 3 times, then operators 1 to 3 with each value repeated 20 times.
+
 ## Menus and keyboard {#menus}
 
 Use the menus with the mouse or the keyboard:
@@ -263,7 +415,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 
 | Phase | What it brings |
 | --- | --- |
-| P0 (now) | Worksheet, files, Data and Calc menus (sort, subset, stack, recode, calculator), the Python statistics engine, offline use |
+| P0 (now) | Done: worksheet, files, the Data and Calc menus. Next: the Python statistics engine and full offline use |
 | P1 | Core graphs, descriptive statistics and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
@@ -279,7 +431,11 @@ Every analysis will show the Python code behind its result, and every tool will 
 
 ## Troubleshooting {#troubleshooting}
 
-**My numbers became text.** A cell in the column contains text (for example `n/a`, `<0.5` or a typo). Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> right away to undo, or fix or clear the text cells. Converting a text column back to numbers arrives with the Data menu later in P0.
+**My numbers became text.** A cell in the column contains text (for example `n/a`, `<0.5` or a typo). Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> right away to undo. Otherwise fix or clear the text cells, then use [Data › Change data type](#change-type) to turn the column back into numbers.
+
+**The calculator says a column does not exist.** Check the spelling, and put names with spaces or symbols in single quotes: `'Wall thickness (mm)'`. Choosing the column under **Insert a column** writes it correctly for you.
+
+**A result has fewer decimals than I expected.** Cells show up to 12 significant digits. Edit the cell (<kbd>F2</kbd>) to see the full value; copies and exports always carry it. To round on purpose, use `ROUND(x, digits)` in the calculator.
 
 **Decimal points or commas are read wrongly when I import.** In the import dialog, change **Decimal separator** and check the preview. When typing, StatLab follows your browser's region (see [Language and number formats](#language)).
 

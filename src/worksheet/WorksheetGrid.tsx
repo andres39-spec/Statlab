@@ -10,7 +10,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react'
-import { columnLabel, formatValue } from '../data/format'
+import { columnLabel, displayValue, formatValue } from '../data/format'
 import type { Regional } from '../data/regional'
 import { parseTsv, toTsv } from '../data/tsv'
 import {
@@ -58,6 +58,8 @@ export interface WorksheetGridProps {
   onUndo: () => void
   onRedo: () => void
   onDuplicateName: (name: string) => void
+  /** The selected cells, whenever they change. */
+  onSelectionChange?: (range: Range) => void
 }
 
 const clamp = ({ row, col }: Cell): Cell => ({
@@ -82,6 +84,7 @@ export function WorksheetGrid({
   onUndo,
   onRedo,
   onDuplicateName,
+  onSelectionChange,
 }: WorksheetGridProps) {
   const { t } = useI18n()
   const idBase = useId()
@@ -131,6 +134,10 @@ export function WorksheetGrid({
     left: Math.min(anchor.col, active.col),
     right: Math.max(anchor.col, active.col),
   }
+  const { top, bottom, left, right } = selection
+  useEffect(() => {
+    onSelectionChange?.({ top, bottom, left, right })
+  }, [onSelectionChange, top, bottom, left, right])
   const inSelection = (row: number, col: number) =>
     row >= selection.top && row <= selection.bottom && col >= selection.left && col <= selection.right
   const cellId = (row: number, col: number) => `${idBase}-${row}-${col}`
@@ -140,7 +147,7 @@ export function WorksheetGrid({
     (row: number, col: number) => {
       const column = worksheet.columns[col]
       if (!column || row >= column.values.length) return ''
-      return formatValue(column.values[row], column.type, regional)
+      return displayValue(column.values[row], column.type, regional)
     },
     [worksheet, regional],
   )
@@ -168,7 +175,14 @@ export function WorksheetGrid({
   // ---- Editing ----------------------------------------------------------------
 
   const startEdit = (cell: Cell, mode: Editing['mode'], initial?: string) => {
-    const shown = cell.row === -1 ? (worksheet.columns[cell.col]?.name ?? '') : cellText(cell.row, cell.col)
+    const column = worksheet.columns[cell.col]
+    // The editor holds the value in full, not shortened as the cell shows it.
+    const shown =
+      cell.row === -1
+        ? (column?.name ?? '')
+        : !column || cell.row >= column.values.length
+          ? ''
+          : formatValue(column.values[cell.row], column.type, regional)
     const original = shown === '*' ? '' : shown
     setActive(cell)
     setAnchor(cell)

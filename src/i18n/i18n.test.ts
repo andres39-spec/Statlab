@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { initialLang, LANG_STORAGE_KEY, LANGS, saveLang, translate } from './i18n'
+import { initialLang, LANG_STORAGE_KEY, LANGS, plural, saveLang, translate } from './i18n'
 import { ui } from './strings'
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
@@ -17,6 +17,16 @@ describe('translate', () => {
 
   it('leaves placeholders without a value untouched', () => {
     expect(translate(text, 'en')).toBe('Planned for phase {phase}.')
+  })
+})
+
+describe('plural', () => {
+  const one = { en: '1 row', es: '1 fila' }
+  const other = { en: '{count} rows', es: '{count} filas' }
+  it('uses the singular for exactly one', () => {
+    expect(plural(1, one, other)).toBe(one)
+    expect(plural(0, one, other)).toBe(other)
+    expect(plural(2, one, other)).toBe(other)
   })
 })
 

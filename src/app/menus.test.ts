@@ -22,8 +22,8 @@ function* allMenus(entries: readonly MenuEntry[], name = 'menu bar'): Generator<
 }
 
 describe('menu data', () => {
-  it('has File, Stat, Graph and Help in the menu bar', () => {
-    expect(MENUS.map((menu) => menu.id)).toEqual(['file', 'stat', 'graph', 'help'])
+  it('has File, Data, Calc, Stat, Graph and Help in the menu bar', () => {
+    expect(MENUS.map((menu) => menu.id)).toEqual(['file', 'data', 'calc', 'stat', 'graph', 'help'])
   })
 
   it('labels every entry in every language', () => {

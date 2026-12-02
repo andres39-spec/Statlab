@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { Dialog } from '../app/Dialog'
 import { parseDelimited, type Delimiter } from '../data/delimited'
-import { columnLabel, formatValue } from '../data/format'
+import { columnLabel, displayValue } from '../data/format'
 import type { DateOrder, Regional } from '../data/regional'
 import { emptyWorksheet, rowCount } from '../data/worksheet'
 import { useI18n } from '../i18n/context'
@@ -228,7 +228,7 @@ export function ImportDialog({ source, regional, worksheetHasData, onImport, onC
                   </th>
                   {preview.columns.map((column, c) => {
                     const value = column.values[r] ?? null
-                    const text = r < column.values.length ? formatValue(value, column.type, regional) : ''
+                    const text = r < column.values.length ? displayValue(value, column.type, regional) : ''
                     return (
                       <td key={c} className={column.type === 'text' ? '' : 'preview__num'}>
                         {text}
