@@ -84,9 +84,10 @@ SVG chart. Give every chart a `title` (read out by screen readers). Types:
 
 | `type` | Fields |
 | --- | --- |
-| `control` | `y` (points), `center`, `ucl`, `lcl` (numbers, or arrays for limits that vary), optional `x` labels, `xLabel`, `yLabel`. Points beyond the limits show in red. |
+| `control` | `y` (points), `center`, `ucl`, `lcl` (numbers, or arrays for limits that vary), optional `x` labels, `xLabel`, `yLabel`. Points beyond the limits show in red. Optional `flags`: one entry per point, `null` or a short label such as `"2"` (the special-cause test that point fails), drawn in red with the label above it. Optional `divider`: the last point before a dashed vertical line, with optional `phases`: two labels for the two sides (`["Baseline", "After the change"]`). Optional `yMin`, `yMax`: the least range the y axis shows. |
 | `run` | `y`, optional `center` (default: the median), `xLabel`, `yLabel`. |
-| `histogram` | `values`, optional `bins`, `lsl`, `usl`, `target`, `xLabel`. |
+| `histogram` | `values`, optional `bins`, `lsl`, `usl`, `target`, `xLabel`, `xMin` and `xMax` (the least range the x axis shows), `normal` (`true` for a normal curve fitted to the values, or `{ "mean": 10, "sd": 0.2 }`), `markers` (labelled lines: `[{ "value": 10, "label": "μ" }]`). |
+| `curve` | A normal curve: `mean`, `sd`, optional `from` and `to` (the area between them is shaded and labelled with its probability; leave one out for a tail), `xMin` and `xMax` (default: the mean ± 4 sd), `xLabel`, `yLabel`. |
 | `pareto` | `categories`, `counts` (largest first), optional `yLabel`. |
 | `bar` | `categories`, `values`, optional `yLabel`. |
 | `scatter` | `x`, `y`, optional `fit: true` for a least-squares line, `xLabel`, `yLabel`. |

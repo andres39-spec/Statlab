@@ -1,13 +1,14 @@
 // Draws the charts in the Learn articles as inline SVG, at build time, from the small JSON
 // descriptions in ```chart blocks (format in content/learn/README.md). Colors come from CSS
 // classes, so the charts follow the page's light and dark themes.
+import { normalCdf, normalPdf } from '../data/distributions.ts'
 import type { Lang } from '../i18n/i18n'
 
 export class ChartError extends Error {}
 
 const LABELS = {
-  en: { ucl: 'UCL', lcl: 'LCL', center: 'CL', median: 'Median', lsl: 'LSL', usl: 'USL', target: 'Target', cumulative: 'Cumulative %', count: 'Count', frequency: 'Frequency' },
-  es: { ucl: 'LCS', lcl: 'LCI', center: 'LC', median: 'Mediana', lsl: 'LIE', usl: 'LSE', target: 'Objetivo', cumulative: '% acumulado', count: 'Conteo', frequency: 'Frecuencia' },
+  en: { ucl: 'UCL', lcl: 'LCL', center: 'CL', median: 'Median', lsl: 'LSL', usl: 'USL', target: 'Target', cumulative: 'Cumulative %', count: 'Count', frequency: 'Frequency', density: 'Density' },
+  es: { ucl: 'LCS', lcl: 'LCI', center: 'LC', median: 'Mediana', lsl: 'LIE', usl: 'LSE', target: 'Objetivo', cumulative: '% acumulado', count: 'Conteo', frequency: 'Frecuencia', density: 'Densidad' },
 } satisfies Record<Lang, Record<string, string>>
 
 type Labels = (typeof LABELS)['en']
@@ -48,6 +49,24 @@ function optionalString(spec: Spec, key: string): string | undefined {
   if (value === undefined || value === null) return undefined
   if (typeof value !== 'string') throw new ChartError(`"${key}" must be text`)
   return value
+}
+
+/** A list of `n` short labels, with null (or "") where there is none. */
+function optionalLabels(spec: Spec, key: string, n: number): (string | null)[] | undefined {
+  const value = spec[key]
+  if (value === undefined || value === null) return undefined
+  if (!Array.isArray(value) || value.length !== n || !value.every((v) => v === null || typeof v === 'string' || typeof v === 'number')) {
+    throw new ChartError(`"${key}" must be a list of ${n} labels or nulls, one per point`)
+  }
+  return value.map((v) => (v === null || v === '' ? null : String(v)))
+}
+
+/** The least range an axis shows, from optional min and max keys; the data can widen it. */
+function leastRange(spec: Spec, minKey: string, maxKey: string): number[] {
+  const min = optionalNumber(spec, minKey)
+  const max = optionalNumber(spec, maxKey)
+  if (min !== undefined && max !== undefined && min >= max) throw new ChartError(`"${minKey}" must be less than "${maxKey}"`)
+  return [min, max].filter((v): v is number => v !== undefined)
 }
 
 /** A control limit or center line: one number, or one per point (null where there is none). */
@@ -196,8 +215,15 @@ function control(spec: Spec, labels: Labels): string {
   const lcl = limit(spec, 'lcl', n, false)
   const xLabels = spec.x === undefined ? undefined : strings(spec, 'x', n)
   const xLabel = optionalString(spec, 'xLabel')
-  const all = [...y, ...[center, ucl ?? [], lcl ?? []].flat().filter((v): v is number => v !== null)]
-  const f = layout({ xLabel, right: 78 })
+  const flags = optionalLabels(spec, 'flags', n)
+  const divider = optionalNumber(spec, 'divider')
+  if (divider !== undefined && !(Number.isInteger(divider) && divider >= 1 && divider < n)) {
+    throw new ChartError(`"divider" must be a whole number from 1 to ${n - 1}: the last point before the line`)
+  }
+  const phases = spec.phases === undefined ? undefined : strings(spec, 'phases', 2)
+  if (phases && divider === undefined) throw new ChartError('"phases" needs a "divider"')
+  const all = [...y, ...[center, ucl ?? [], lcl ?? []].flat().filter((v): v is number => v !== null), ...leastRange(spec, 'yMin', 'yMax')]
+  const f = layout({ xLabel, right: 78, top: phases ? 30 : 16 })
   const a = axis(all)
   const sy = linear(a.min, a.max, f.bottom, f.top)
   const half = (f.right - f.left - 16) / Math.max(1, n - 1) / 2
@@ -221,16 +247,31 @@ function control(spec: Spec, labels: Labels): string {
     return `<path class="${cls}" d="${segments.join('')}"/>${label}`
   }
 
-  const out = (i: number) => (ucl?.[i] != null && y[i] > ucl[i]!) || (lcl?.[i] != null && y[i] < lcl[i]!)
+  const out = (i: number) => (ucl?.[i] != null && y[i] > ucl[i]!) || (lcl?.[i] != null && y[i] < lcl[i]!) || flags?.[i] != null
   const points = y.map((v, i) => `<circle class="${out(i) ? 'c-out' : 'c-point'}" cx="${r1(sx(i))}" cy="${r1(sy(v))}" r="3.2"/>`).join('')
+  const flagText = (flags ?? [])
+    .map((flag, i) => (flag === null ? '' : `<text class="c-flag" x="${r1(sx(i))}" y="${r1(sy(y[i]) - 7)}" text-anchor="middle">${esc(flag)}</text>`))
+    .join('')
+  let dividerLine = ''
+  if (divider !== undefined) {
+    const dx = r1((sx(divider - 1) + sx(divider)) / 2)
+    dividerLine = `<line class="c-divider" x1="${dx}" x2="${dx}" y1="${f.top - (phases ? 16 : 0)}" y2="${f.bottom}"/>`
+    if (phases) {
+      dividerLine +=
+        `<text class="c-phase" x="${r1(dx - 6)}" y="${f.top - 8}" text-anchor="end">${esc(phases[0])}</text>` +
+        `<text class="c-phase" x="${r1(dx + 6)}" y="${f.top - 8}" text-anchor="start">${esc(phases[1])}</text>`
+    }
+  }
   return [
     yAxis(f, a, sy, optionalString(spec, 'yLabel')),
     frameLines(f),
+    dividerLine,
     line(center, 'c-center', labels.center),
     ucl ? line(ucl, 'c-limit', labels.ucl) : '',
     lcl ? line(lcl, 'c-limit', labels.lcl) : '',
     `<path class="c-line" d="${pathOf(y.map((v, i) => [sx(i), sy(v)]))}"/>`,
     points,
+    flagText,
     indexTicks(f, n, sx, xLabels),
     xLabelText(f, xLabel),
   ].join('')
@@ -263,6 +304,35 @@ function run(spec: Spec, labels: Labels): string {
   ].join('')
 }
 
+/** The normal curve to draw over a histogram: given, or fitted to the values (sample standard deviation). */
+function normalOverlay(spec: Spec, values: number[]): { mean: number; sd: number } | undefined {
+  const value = spec.normal
+  if (value === undefined || value === null || value === false) return undefined
+  if (value === true) {
+    const mean = values.reduce((s, v) => s + v, 0) / values.length
+    const sd = Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / (values.length - 1))
+    return sd > 0 ? { mean, sd } : undefined
+  }
+  if (typeof value !== 'object' || Array.isArray(value)) throw new ChartError('"normal" must be true or { "mean", "sd" }')
+  const mean = optionalNumber(value as Spec, 'mean')
+  const sd = optionalNumber(value as Spec, 'sd')
+  if (mean === undefined || sd === undefined || sd <= 0) throw new ChartError('"normal" needs a "mean" and a positive "sd"')
+  return { mean, sd }
+}
+
+/** Labelled vertical lines: [{ "value": 5, "label": "μ" }]. */
+function markers(spec: Spec): { value: number; label: string }[] {
+  const value = spec.markers
+  if (value === undefined || value === null) return []
+  if (!Array.isArray(value)) throw new ChartError('"markers" must be a list of { "value", "label" }')
+  return value.map((m, i) => {
+    if (typeof m !== 'object' || m === null) throw new ChartError(`marker ${i + 1} must be an object with "value" and "label"`)
+    const v = optionalNumber(m as Spec, 'value')
+    if (v === undefined) throw new ChartError(`marker ${i + 1} needs a "value"`)
+    return { value: v, label: optionalString(m as Spec, 'label') ?? '' }
+  })
+}
+
 function histogram(spec: Spec, labels: Labels): string {
   const values = numbers(spec, 'values', { min: 2 })
   const lsl = optionalNumber(spec, 'lsl')
@@ -281,12 +351,24 @@ function histogram(spec: Spec, labels: Labels): string {
   const count = exact ? bins : Math.max(1, Math.floor((hi - start) / width + 1e-9) + 1)
   const counts = new Array<number>(count).fill(0)
   for (const v of values) counts[Math.min(count - 1, Math.floor((v - start) / width + 1e-9))]++
+  const normal = normalOverlay(spec, values)
+  const marks = markers(spec)
 
   const xLabel = optionalString(spec, 'xLabel')
   const f = layout({ xLabel, right: 24, top: 28 })
-  const xa = axis([start, start + count * width, ...[lsl, usl, target].filter((v): v is number => v !== undefined)], { pad: 0.03 })
+  const xa = axis(
+    [start, start + count * width, ...[lsl, usl, target].filter((v): v is number => v !== undefined), ...marks.map((m) => m.value), ...leastRange(spec, 'xMin', 'xMax')],
+    { pad: 0.03 },
+  )
   const sx = linear(xa.min, xa.max, f.left, f.right)
-  const ya = axis(counts, { includeZero: true, integer: true, pad: 0.08 })
+  // The normal curve in counts: density × number of values × bin width.
+  const curvePoints = normal
+    ? Array.from({ length: 121 }, (_, i) => {
+        const x = xa.min + ((xa.max - xa.min) * i) / 120
+        return [x, (normalPdf(x, normal.mean, normal.sd) ?? 0) * values.length * width] as [number, number]
+      })
+    : []
+  const ya = axis([...counts, ...curvePoints.map(([, c]) => c)], { includeZero: true, integer: true, pad: 0.08 })
   const sy = linear(ya.min, ya.max, f.bottom, f.top)
   const bars = counts
     .map((c, i) => {
@@ -306,9 +388,79 @@ function histogram(spec: Spec, labels: Labels): string {
     yAxis(f, ya, sy, optionalString(spec, 'yLabel') ?? labels.frequency),
     bars,
     frameLines(f),
+    curvePoints.length ? `<path class="c-curve" d="${pathOf(curvePoints.map(([x, c]) => [sx(x), sy(c)]))}"/>` : '',
     specLine(lsl, 'c-spec', labels.lsl),
     specLine(usl, 'c-spec', labels.usl),
     specLine(target, 'c-target', labels.target),
+    marks.map((m) => specLine(m.value, 'c-marker', m.label)).join(''),
+    xTicks,
+    xLabelText(f, xLabel),
+  ].join('')
+}
+
+/** A percentage for a probability, with two decimals, and never 0% or 100% for an area that is not. */
+function percentText(p: number): string {
+  const percent = p * 100
+  if (percent > 0 && percent < 0.005) return '<0.01%'
+  if (percent < 100 && percent >= 99.995) return '>99.99%'
+  return `${percent.toFixed(2)}%`
+}
+
+/** A normal curve, with the area between `from` and `to` shaded and labelled with its probability. */
+function curve(spec: Spec, labels: Labels): string {
+  const mean = optionalNumber(spec, 'mean')
+  const sd = optionalNumber(spec, 'sd')
+  if (mean === undefined) throw new ChartError('"mean" is required')
+  if (sd === undefined || sd <= 0) throw new ChartError('"sd" must be a number more than zero')
+  const xMin = optionalNumber(spec, 'xMin') ?? mean - 4 * sd
+  const xMax = optionalNumber(spec, 'xMax') ?? mean + 4 * sd
+  if (xMin >= xMax) throw new ChartError('"xMin" must be less than "xMax"')
+  const from = optionalNumber(spec, 'from')
+  const to = optionalNumber(spec, 'to')
+  if (from !== undefined && to !== undefined && from > to) throw new ChartError('"from" must not be more than "to"')
+  const xLabel = optionalString(spec, 'xLabel')
+  const f = layout({ xLabel, right: 24, top: 28 })
+  const xa: Axis = { ...axis([xMin, xMax], { pad: 0 }), min: xMin, max: xMax }
+  xa.ticks = xa.ticks.filter((t) => t >= xMin - 1e-9 && t <= xMax + 1e-9)
+  const sx = linear(xMin, xMax, f.left, f.right)
+  const density = (x: number) => normalPdf(x, mean, sd) ?? 0
+  const peakAt = Math.min(Math.max(mean, xMin), xMax)
+  const ya = axis([0, density(peakAt)], { includeZero: true, pad: 0.1 })
+  const sy = linear(ya.min, ya.max, f.bottom, f.top)
+  const along = (a: number, b: number, steps: number) => Array.from({ length: steps + 1 }, (_, i) => a + ((b - a) * i) / steps)
+  const outline = along(xMin, xMax, 200).map((x) => [sx(x), sy(density(x))] as [number, number])
+
+  let area = ''
+  if (from !== undefined || to !== undefined) {
+    const a = Math.max(from ?? -Infinity, xMin)
+    const b = Math.min(to ?? Infinity, xMax)
+    if (a < b) {
+      const top = along(a, b, Math.max(2, Math.ceil((200 * (b - a)) / (xMax - xMin)))).map((x) => [sx(x), sy(density(x))] as [number, number])
+      area = `<path class="c-area" d="${pathOf([[sx(a), sy(0)], ...top, [sx(b), sy(0)]])}Z"/>`
+    }
+    const p = (to === undefined ? 1 : normalCdf(to, mean, sd)!) - (from === undefined ? 0 : normalCdf(from, mean, sd)!)
+    const mid = a < b ? (a + b) / 2 : Math.min(Math.max(from ?? to ?? mean, xMin), xMax)
+    const x = Math.min(Math.max(sx(mid), f.left + 30), f.right - 30)
+    // Inside the shaded area when it is tall enough, else just above the curve.
+    const height = sy(0) - sy(density(mid))
+    const y = Math.max(height > 44 ? sy(density(mid) / 2) : sy(density(mid)) - 12, f.top + 12)
+    area += `<text class="c-area-label" x="${r1(x)}" y="${r1(y)}" text-anchor="middle" dominant-baseline="middle">${esc(percentText(p))}</text>`
+  }
+  const bound = (v: number | undefined) =>
+    v === undefined || v < xMin || v > xMax
+      ? ''
+      : `<line class="c-bound" x1="${r1(sx(v))}" x2="${r1(sx(v))}" y1="${f.top - 4}" y2="${f.bottom}"/><text class="c-limit-label" x="${r1(sx(v))}" y="${f.top - 10}" text-anchor="middle">${esc(short(v))}</text>`
+  const xTicks = xa.ticks
+    .map((t) => `<text class="c-tick" x="${r1(sx(t))}" y="${f.bottom + 16}" text-anchor="middle">${t.toFixed(xa.decimals)}</text>`)
+    .join('')
+  return [
+    yAxis(f, ya, sy, optionalString(spec, 'yLabel') ?? labels.density),
+    area,
+    frameLines(f),
+    mean >= xMin && mean <= xMax ? `<line class="c-target" x1="${r1(sx(mean))}" x2="${r1(sx(mean))}" y1="${r1(sy(density(mean)))}" y2="${f.bottom}"/>` : '',
+    `<path class="c-curve" d="${pathOf(outline)}"/>`,
+    bound(from),
+    bound(to),
     xTicks,
     xLabelText(f, xLabel),
   ].join('')
@@ -501,6 +653,7 @@ const TYPES = {
   scatter: (spec: Spec) => scatter(spec),
   lines: (spec: Spec) => lines(spec),
   boxplot: (spec: Spec) => boxplot(spec),
+  curve,
 } satisfies Record<string, (spec: Spec, labels: Labels) => string>
 
 export const CHART_TYPES = Object.keys(TYPES)
@@ -514,17 +667,16 @@ function heightFor(spec: Spec): number {
   return BASE_H
 }
 
+export interface ChartOptions {
+  /** The id of an element that describes the chart, such as a demo's summary. */
+  describedBy?: string
+}
+
 /**
- * Draws a chart from its JSON text. `id` must be unique on the page (it labels the SVG).
- * Throws ChartError when the description is not valid.
+ * Draws a chart from its description: an object, as in a ```chart block. `id` must be unique on
+ * the page (it labels the SVG). Throws ChartError when the description is not valid.
  */
-export function renderChart(json: string, lang: Lang, id: string): { svg: string; title: string } {
-  let spec: unknown
-  try {
-    spec = JSON.parse(json)
-  } catch (error) {
-    throw new ChartError(`not valid JSON (${(error as Error).message})`)
-  }
+export function drawChart(spec: unknown, lang: Lang, id: string, options: ChartOptions = {}): { svg: string; title: string } {
   if (typeof spec !== 'object' || spec === null || Array.isArray(spec)) throw new ChartError('must be a JSON object')
   const s = spec as Spec
   const type = s.type
@@ -533,6 +685,18 @@ export function renderChart(json: string, lang: Lang, id: string): { svg: string
   if (!title) throw new ChartError('"title" is required')
   const body = TYPES[type as keyof typeof TYPES](s, LABELS[lang])
   const height = heightFor(s)
-  const svg = `<svg class="chart__svg" viewBox="0 0 ${W} ${height}" role="img" aria-labelledby="${id}"><title id="${id}">${esc(title)}</title>${body}</svg>`
+  const described = options.describedBy ? ` aria-describedby="${esc(options.describedBy)}"` : ''
+  const svg = `<svg class="chart__svg" viewBox="0 0 ${W} ${height}" role="img" aria-labelledby="${id}"${described}><title id="${id}">${esc(title)}</title>${body}</svg>`
   return { svg, title }
+}
+
+/** Draws a chart from its JSON text. Throws ChartError when the description is not valid. */
+export function renderChart(json: string, lang: Lang, id: string): { svg: string; title: string } {
+  let spec: unknown
+  try {
+    spec = JSON.parse(json)
+  } catch (error) {
+    throw new ChartError(`not valid JSON (${(error as Error).message})`)
+  }
+  return drawChart(spec, lang, id)
 }

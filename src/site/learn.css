@@ -600,6 +600,56 @@ blockquote {
   stroke-width: 2.4;
 }
 
+.c-flag {
+  fill: var(--danger);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.c-divider {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.c-phase {
+  fill: var(--text-muted);
+  font-size: 12px;
+}
+
+.c-curve {
+  fill: none;
+  stroke: var(--s1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.c-area {
+  fill: var(--accent);
+  fill-opacity: 0.28;
+}
+
+.c-area-label {
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.c-bound {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.c-marker {
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-dasharray: 2 3;
+}
+
 .c-s0 { stroke: var(--s0); fill: var(--s0); }
 .c-s1 { stroke: var(--s1); fill: var(--s1); }
 .c-s2 { stroke: var(--s2); fill: var(--s2); }

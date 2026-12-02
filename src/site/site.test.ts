@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkArticles, createLibrary, parseArticle, toolLinks, type Article } from './articles'
 import { buildSite, type ArticleSource } from './build'
-import { CHART_TYPES, ChartError, renderChart } from './charts'
+import { CHART_TYPES, ChartError, drawChart, renderChart } from './charts'
 import { anchorFor, renderArticle } from './markdown'
 
 const front = (fields: Record<string, string>) =>
@@ -195,6 +195,7 @@ describe('renderChart', () => {
       { type: 'scatter', title: 'T', x: [1, 2, 3], y: [2, 4, 7], fit: true },
       { type: 'lines', title: 'T', x: ['Low', 'High'], series: [{ name: 'A', y: [1, 2] }, { name: 'B', y: [2, 1] }] },
       { type: 'boxplot', title: 'T', groups: [{ name: 'A', values: [1, 2, 3, 4, 5, 6, 60] }, { name: 'B', values: [2, 3, 4] }] },
+      { type: 'curve', title: 'T', mean: 5, sd: 2, from: 3, xMin: 0, xMax: 12 },
     ]
     for (const spec of specs) {
       const out = svg(spec)
@@ -233,6 +234,74 @@ describe('renderChart', () => {
 
   it('escapes text', () => {
     expect(svg({ type: 'bar', title: 'A < B & "C"', categories: ['<x>'], values: [1] })).toContain('A &lt; B &amp; &quot;C&quot;')
+  })
+
+  it('labels flagged points on a control chart and splits it into phases', () => {
+    const out = svg({
+      type: 'control',
+      title: 'I chart',
+      y: [10, 11, 9, 12, 13],
+      center: 10,
+      ucl: 14,
+      lcl: 6,
+      flags: [null, null, null, '2', '2,3'],
+      divider: 3,
+      phases: ['Baseline', 'New'],
+    })
+    expect(count(out, /class="c-out"/g)).toBe(2)
+    expect(count(out, /class="c-point"/g)).toBe(3)
+    expect(out).toContain('>2,3</text>')
+    expect(out).toContain('class="c-divider"')
+    expect(out).toContain('>Baseline</text>')
+    expect(out).toContain('>New</text>')
+  })
+
+  it('keeps a control chart axis wide enough for yMin and yMax', () => {
+    const ticks = (spec: object) => [...svg(spec).matchAll(/class="c-tick" x="\d+" y="[\d.]+" text-anchor="end"[^>]*>([^<]+)</g)].map((m) => Number(m[1]))
+    const base = { type: 'control', title: 'I', y: [10, 11, 9], center: 10, ucl: 12, lcl: 8 }
+    expect(Math.min(...ticks(base))).toBeGreaterThan(5)
+    const wide = ticks({ ...base, yMin: 0, yMax: 20 })
+    expect(Math.min(...wide)).toBeLessThanOrEqual(0)
+    expect(Math.max(...wide)).toBeGreaterThanOrEqual(20)
+  })
+
+  it('draws a histogram with a normal curve, markers and a least x range', () => {
+    const values = [9.6, 9.8, 9.9, 10, 10, 10.1, 10.2, 10.4]
+    const out = svg({ type: 'histogram', title: 'T', values, normal: { mean: 10, sd: 0.25 }, markers: [{ value: 10, label: 'μ' }], xMin: 9, xMax: 11 })
+    expect(out).toContain('class="c-curve"')
+    expect(out).toContain('class="c-marker"')
+    expect(out).toContain('>μ</text>')
+    expect(out).toContain('>9.0</text>')
+    expect(svg({ type: 'histogram', title: 'T', values, normal: true })).toContain('class="c-curve"')
+  })
+
+  it('shades the area under a normal curve and labels its probability', () => {
+    const out = svg({ type: 'curve', title: 'T', mean: 0, sd: 1, from: -1, to: 1 })
+    expect(out).toContain('class="c-area"')
+    expect(out).toContain('>68.27%</text>')
+    expect(count(out, /class="c-bound"/g)).toBe(2)
+    expect(out).toContain('Density')
+    expect(svg({ type: 'curve', title: 'T', mean: 0, sd: 1, from: 1.96 })).toContain('>2.50%</text>')
+    expect(svg({ type: 'curve', title: 'T', mean: 0, sd: 1, to: -6 })).toContain('>&lt;0.01%</text>')
+    expect(svg({ type: 'curve', title: 'T', mean: 10, sd: 2 }, 'es')).toContain('Densidad')
+  })
+
+  it('draws from an object, and can point to a description', () => {
+    const { svg: out } = drawChart({ type: 'run', title: 'T', y: [1, 2] }, 'en', 'c9', { describedBy: 'summary-1' })
+    expect(out).toContain('aria-labelledby="c9" aria-describedby="summary-1"')
+  })
+
+  it('explains what is wrong with the newer fields', () => {
+    const fails = (spec: object, message: string) => expect(() => svg(spec)).toThrow(message)
+    const control = { type: 'control', title: 'T', y: [1, 2, 3], center: 2 }
+    fails({ ...control, flags: ['1'] }, '"flags" must be a list of 3 labels or nulls')
+    fails({ ...control, divider: 3 }, '"divider" must be a whole number from 1 to 2')
+    fails({ ...control, phases: ['A', 'B'] }, '"phases" needs a "divider"')
+    fails({ ...control, yMin: 5, yMax: 1 }, '"yMin" must be less than "yMax"')
+    fails({ type: 'histogram', title: 'T', values: [1, 2], normal: { mean: 1 } }, '"normal" needs a "mean" and a positive "sd"')
+    fails({ type: 'curve', title: 'T', mean: 0, sd: 0 }, '"sd" must be a number more than zero')
+    fails({ type: 'curve', title: 'T', sd: 1 }, '"mean" is required')
+    fails({ type: 'curve', title: 'T', mean: 0, sd: 1, from: 2, to: 1 }, '"from" must not be more than "to"')
   })
 })
 
