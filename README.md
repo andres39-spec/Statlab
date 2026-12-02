@@ -1,2 +1,27 @@
-# Statlab
-Free, open-source statistics for quality engineers
+# StatLab
+
+Free, open-source statistics for quality engineers, in the browser.
+
+StatLab aims to cover the everyday quality toolkit (SPC, capability, measurement systems analysis, hypothesis tests, DOE) in an app that needs no install, no account and no server. Your data never leaves your computer. The interface is in English and Spanish.
+
+**Status:** early development. The app shell and menus are in place; the analyses arrive phase by phase. Each menu entry shows the phase that delivers it. See [CLAUDE.md](CLAUDE.md) for the full product and build plan.
+
+Live site: https://statlab.cc
+
+## Develop
+
+Requires Node 22 (see `.nvmrc`).
+
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit and interaction tests
+npm run lint
+npm run build      # typecheck + production build into dist/
+```
+
+Every push runs the same checks in GitHub Actions. Cloudflare Workers Builds deploys `main` to statlab.cc and gives every other branch a preview URL.
+
+## License
+
+[MIT](LICENSE)
