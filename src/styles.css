@@ -385,51 +385,179 @@ select {
 
 /* ---- Worksheet grid -------------------------------------------------------- */
 
-.grid {
-  border-collapse: separate;
-  border-spacing: 0;
+.pane__notice {
+  margin: 0 0 0 auto;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.pane__notice:empty {
+  display: none;
+}
+
+.pane__body--grid {
+  display: flex;
+  overflow: hidden;
+}
+
+/* Sizes match ROW_HEIGHT, COL_WIDTH and ROW_HEADER_WIDTH in WorksheetGrid.tsx. */
+.ws {
+  --row-h: 24px;
+  --col-w: 104px;
+  --rowhead-w: 52px;
+
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--surface);
   font-family: var(--font-mono);
   font-size: 12.5px;
+  cursor: cell;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.grid th,
-.grid td {
-  height: 24px;
-  padding: 0 8px;
+/* The sticky headers would hide an outline on the grid itself, so ring the whole pane. */
+.ws:focus-visible {
+  outline: none;
+}
+
+.pane:has(.ws:focus-visible) {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 1px var(--focus-ring);
+}
+
+.ws__content {
+  position: relative;
+}
+
+.ws__head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.ws__body {
+  position: relative;
+}
+
+.ws__row {
+  position: relative;
+  height: var(--row-h);
+}
+
+.ws__body .ws__row {
+  position: absolute;
+  left: 0;
+}
+
+.ws__label,
+.ws__name,
+.ws__cell {
+  position: absolute;
+  top: 0;
+  width: var(--col-w);
+  height: var(--row-h);
+  padding: 0 6px;
+  overflow: hidden;
   border-right: 1px solid var(--grid-line);
   border-bottom: 1px solid var(--grid-line);
+  line-height: calc(var(--row-h) - 1px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.grid td {
-  min-width: 96px;
+.ws__corner,
+.ws__rowhead {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: var(--rowhead-w);
+  height: var(--row-h);
+  padding: 0 6px;
+  background: var(--grid-header);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--grid-line);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: calc(var(--row-h) - 1px);
+  text-align: right;
 }
 
-.grid th {
+.ws__label {
   background: var(--grid-header);
   color: var(--text-muted);
   font-family: var(--font-ui);
   font-size: 12px;
-}
-
-.grid thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   font-weight: 600;
   text-align: center;
 }
 
-.grid tbody th {
-  position: sticky;
-  left: 0;
-  min-width: 44px;
-  font-weight: 500;
+.ws__name {
+  background: var(--surface);
+  border-bottom-color: var(--border);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-align: center;
+  cursor: text;
+}
+
+.ws__corner--names {
+  border-bottom-color: var(--border);
+}
+
+.ws__cell--num {
   text-align: right;
 }
 
-.grid thead .grid__corner {
-  left: 0;
-  z-index: 2;
+.ws__cell--missing {
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.ws__label.is-marked,
+.ws__rowhead.is-marked {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.is-selected {
+  background: var(--accent-soft);
+}
+
+.ws__cell.is-active,
+.ws__name.is-active {
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.ws__editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 4px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  color: var(--text);
+  font: inherit;
+  text-align: inherit;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@media (forced-colors: active) {
+  .ws__cell.is-active,
+  .ws__name.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 /* ---- Narrow screens -------------------------------------------------------- */
@@ -487,6 +615,14 @@ select {
 
   .pane__body {
     max-height: 60vh;
+  }
+
+  .pane__body--grid {
+    height: 60vh;
+  }
+
+  .pane__header {
+    flex-wrap: wrap;
   }
 
   .output {

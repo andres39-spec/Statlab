@@ -25,11 +25,21 @@ export const ui = {
   },
 
   worksheet: { en: 'Worksheet', es: 'Hoja de trabajo' },
-  worksheetNote: {
-    en: 'Preview only. Typing, pasting from Excel and file import arrive later in phase P0.',
-    es: 'Solo vista previa. Escribir, pegar desde Excel e importar archivos llega más adelante en la fase P0.',
+  worksheetHint: {
+    en: 'Type or paste data from Excel. Enter moves down; Tab moves right while typing; {undo} undoes.',
+    es: 'Escribe o pega datos desde Excel. Enter baja; Tab va a la derecha al escribir; {undo} deshace.',
+  },
+  convertedToText: {
+    en: '{column} now holds text, so it became a text column. {undo} undoes this.',
+    es: '{column} ahora contiene texto, así que pasó a ser una columna de texto. {undo} lo deshace.',
+  },
+  duplicateName: {
+    en: 'Another column is already named “{name}”.',
+    es: 'Ya hay otra columna llamada “{name}”.',
   },
   row: { en: 'Row', es: 'Fila' },
+  columnNames: { en: 'Column names', es: 'Nombres de columna' },
+  columnNameOf: { en: 'Name of {column}', es: 'Nombre de {column}' },
 
   dataStaysLocal: {
     en: 'Your data stays on this computer. Nothing is uploaded.',
