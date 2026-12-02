@@ -10,7 +10,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react'
-import { columnLabel, formatValue } from '../data/format'
+import { columnLabel, displayValue, formatValue } from '../data/format'
 import type { Regional } from '../data/regional'
 import { parseTsv, toTsv } from '../data/tsv'
 import {
@@ -140,7 +140,7 @@ export function WorksheetGrid({
     (row: number, col: number) => {
       const column = worksheet.columns[col]
       if (!column || row >= column.values.length) return ''
-      return formatValue(column.values[row], column.type, regional)
+      return displayValue(column.values[row], column.type, regional)
     },
     [worksheet, regional],
   )
@@ -168,7 +168,14 @@ export function WorksheetGrid({
   // ---- Editing ----------------------------------------------------------------
 
   const startEdit = (cell: Cell, mode: Editing['mode'], initial?: string) => {
-    const shown = cell.row === -1 ? (worksheet.columns[cell.col]?.name ?? '') : cellText(cell.row, cell.col)
+    const column = worksheet.columns[cell.col]
+    // The editor holds the value in full, not shortened as the cell shows it.
+    const shown =
+      cell.row === -1
+        ? (column?.name ?? '')
+        : !column || cell.row >= column.values.length
+          ? ''
+          : formatValue(column.values[cell.row], column.type, regional)
     const original = shown === '*' ? '' : shown
     setActive(cell)
     setAnchor(cell)

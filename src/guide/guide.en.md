@@ -73,6 +73,8 @@ A column takes its type from the **first value** you enter in it:
 
 **Numbers.** Both decimal styles are understood when they can only mean one thing: `1,5` and `1.234,5` (decimal comma), `1.5` and `1,234.5` (decimal point). A number that could be read both ways, such as `1,234`, follows your region.
 
+Cells show up to 12 significant digits, so a calculated 10.2 − 10 shows as `0.2`, not `0.199999999999999`. StatLab keeps the full value: you see it when you edit the cell (<kbd>F2</kbd>), and it is what you copy and export.
+
 **Dates.** `2026-12-02` (year-month-day) works everywhere. Dates with slashes, dots or dashes follow your region's order (day/month/year or month/day/year). Two-digit years are read as 1970–2069. You can add a time: `14:30` or `14:30:15`.
 
 **Missing values.** Leave the cell blank, or type `*`. Missing numbers and dates show as `*`. In a text column only a blank cell is missing; `*` is kept as text.

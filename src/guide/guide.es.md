@@ -73,6 +73,8 @@ Una columna toma su tipo del **primer valor** que capturas en ella:
 
 **Números.** Se entienden ambos estilos decimales cuando solo pueden significar una cosa: `1,5` y `1.234,5` (coma decimal), `1.5` y `1,234.5` (punto decimal). Un número que se puede leer de las dos formas, como `1,234`, sigue a tu región.
 
+Las celdas muestran hasta 12 cifras significativas, así que un 10.2 − 10 calculado se ve como `0.2` y no como `0.199999999999999`. StatLab conserva el valor completo: lo ves al editar la celda (<kbd>F2</kbd>), y es el que se copia y se exporta.
+
 **Fechas.** `2026-12-02` (año-mes-día) funciona en todas partes. Las fechas con diagonales, puntos o guiones siguen el orden de tu región (día/mes/año o mes/día/año). Los años de dos dígitos se leen como 1970–2069. Puedes agregar una hora: `14:30` o `14:30:15`.
 
 **Valores faltantes.** Deja la celda vacía o escribe `*`. Los números y fechas faltantes se muestran como `*`. En una columna de texto solo falta el valor si la celda está vacía; `*` se guarda como texto.
