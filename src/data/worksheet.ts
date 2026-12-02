@@ -130,7 +130,8 @@ export function writeBlock(
   return { worksheet: { columns }, conversions }
 }
 
-function uniqueName(name: string, taken: ReadonlySet<string>): string {
+/** `name`, or `name_2`, `name_3`... if a column already uses it (`taken` holds lower-case names). */
+export function uniqueName(name: string, taken: ReadonlySet<string>): string {
   if (!taken.has(name.toLowerCase())) return name
   for (let n = 2; ; n++) {
     const candidate = `${name}_${n}`
