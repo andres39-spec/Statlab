@@ -2,15 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover lets the app bar run under the iPhone status bar; styles.css keeps its content clear of it. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>StatLab SPC</title>
     <meta
       name="description"
       content="Free, open-source statistics for quality engineers. SPC, capability, MSA and more, running entirely in your browser."
     />
     <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://statlab.cc/" />
+
+    <!-- Icons: the SVG for browsers, the .ico for everything else, the PNGs for Home Screens and docks. -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>StatLab SPC</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="application-name" content="StatLab" />
+    <meta name="apple-mobile-web-app-title" content="StatLab" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- The preview card when a link is shared in a chat or social network. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="StatLab SPC" />
+    <meta property="og:url" content="https://statlab.cc/" />
+    <meta property="og:title" content="StatLab SPC: free statistics for quality engineers" />
+    <meta
+      property="og:description"
+      content="SPC, capability and measurement studies in your browser. No install, no account. Your data never leaves your computer."
+    />
+    <meta property="og:image" content="https://statlab.cc/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="StatLab SPC: free, open-source statistics for quality engineers" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_MX" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>
