@@ -201,7 +201,7 @@ Each build session runs the same way:
 
 1. Start Claude Code in the repo with `claude --model opus`, then type `/effort high`.
 2. Claude writes the reference tests first, then the code, then runs the full suite.
-3. You try the preview build and merge; GitHub Actions deploys to GitHub Pages.
+3. You try the branch's Cloudflare Pages preview and merge; Cloudflare Pages deploys `main` to statlab.cc.
 4. At each gate, a Fable 5.2 session reviews the tests and the math with fresh eyes.
 
 Sources: [Fable 5.2](https://anthropic.com/claude/fable), [Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5), [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort), [Claude Code model settings](https://code.claude.com/docs/en/model-config), [choosing model vs effort](https://www.claude.com/blog/claude-model-and-effort-level-in-claude-code).
@@ -241,9 +241,53 @@ Decided on 2 December 2026:
 
 Also decided: special-cause rules follow Minitab's defaults (Test 2 = 9 points in a row on one side).
 
+Hosting, decided on 2 December 2026: Cloudflare Pages at statlab.cc instead of GitHub Pages. GitHub Actions only runs the checks.
+
 Still open:
 
 - [ ] Sessions per week, which sets the calendar (3 sessions a week puts v1 at 5 weeks).
 - [ ] Create the public GitHub repo (in progress) and build in Claude Code.
 
 Names ruled out on 2 December 2026: Microtab is an existing cross-tabulation package ([review](https://www.quirks.com/articles/software-review-microtab-data-editing-and-cleaning-workhorse-gets-an-update), [USPTO filing](https://trademarks.justia.com/742/07/microtab-74207595.html)) and reads as a play on Minitab. QualityQuest is listed as quality-management software ([Capterra](https://www.capterra.it/alternatives/136111/compliancequest)), and SigmaQuest was a quality-data software company ([record](https://markinton.com/trademark/sigmaquest-78250266)). Check any finalist with USPTO and Mexico's IMPI before launch.
+
+## Development
+
+The sections above say what to build; this one says how the code is organized and checked.
+
+### Commands
+
+Node 22 (see `.nvmrc`), npm.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server at http://localhost:5173 |
+| `npm test` | Run the Vitest suite once (`npm run test:watch` keeps watching) |
+| `npm run typecheck` | TypeScript in strict mode |
+| `npm run lint` | oxlint; any warning fails |
+| `npm run build` | Typecheck, then production build into `dist/` |
+
+Run typecheck, lint, test and build before every commit. CI (`.github/workflows/ci.yml`) runs the same four on every push and pull request; don't merge red CI.
+
+### Deployment
+
+Cloudflare Pages is connected to this repo through its Git integration (build command `npm run build`, output directory `dist`). `main` deploys to statlab.cc; every other branch gets a preview at `<branch>.statlab.pages.dev`. Response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off.
+
+### Code layout
+
+- `src/app/`: the shell (`App.tsx`, `MenuBar.tsx`, `OutputPane.tsx`, `WorksheetPreview.tsx`).
+- `src/app/menus.ts`: the Stat and Graph menus as data. Each command names the phase that delivers it, from the feature table above. Building a tool means wiring up its entry, not editing the menu component.
+- `src/i18n/`: English and Spanish. Every visible string is an `{ en, es }` pair: menu labels in `menus.ts`, everything else in `strings.ts`. Tests fail if a language is missing or the placeholders differ.
+- Tests sit next to the code as `*.test.ts(x)`; shared setup is in `src/test/setup.ts`.
+
+### Conventions
+
+- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today there are two: `react` and `react-dom`).
+- Statistics follow the Validation plan: reference tests with cited sources first, then the code.
+- Keyboard and screen-reader access are part of done. The menus follow the WAI-ARIA menubar pattern; keep focus visible and every control labelled.
+- Names follow "Naming and legal"; `menus.test.ts` rejects trademarked names in menu labels.
+- Work on a feature branch in small, focused commits, and merge to `main` through a pull request once CI and the Cloudflare preview look right.
+
+### Progress
+
+- [x] P0, session 1 (2 December 2026): Vite + React + TypeScript scaffold; bilingual app shell with Stat and Graph menus; CI; Cloudflare Pages setup.
+- [ ] Rest of P0: worksheet grid with typed columns, paste from Excel, CSV and XLSX import and export, Data and Calc menus, Python worker (Pyodide), offline service worker.
