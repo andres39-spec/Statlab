@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '../i18n/I18nProvider'
@@ -58,5 +58,42 @@ describe('App', () => {
     const log = screen.getByRole('log', { name: 'Resultados' })
     expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Gráfica › Histograma')
     expect(log.textContent).toContain('Está prevista para la fase P1.')
+  })
+})
+
+describe('App updates', () => {
+  function fakeUpdates() {
+    const listeners = new Set<() => void>()
+    const updates = {
+      available: false,
+      applied: 0,
+      subscribe(listener: () => void) {
+        listeners.add(listener)
+        return () => listeners.delete(listener)
+      },
+      apply() {
+        updates.applied++
+      },
+      arrive() {
+        updates.available = true
+        listeners.forEach((listener) => listener())
+      },
+    }
+    return updates
+  }
+
+  it('offers a downloaded new version in the status bar, and switches to it on request', async () => {
+    const user = userEvent.setup()
+    const updates = fakeUpdates()
+    render(
+      <I18nProvider>
+        <App updates={updates} />
+      </I18nProvider>,
+    )
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull()
+    act(() => updates.arrive())
+    expect(screen.getByText('A new version of StatLab is ready.', { exact: false }).getAttribute('role')).toBe('status')
+    await user.click(screen.getByRole('button', { name: 'Reload' }))
+    expect(updates.applied).toBe(1)
   })
 })

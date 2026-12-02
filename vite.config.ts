@@ -1,14 +1,19 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { serviceWorker } from './scripts/vite/serviceWorker.ts'
 
 // Cloudflare Workers Builds sets WORKERS_CI_COMMIT_SHA. Showing the short hash in
 // the status bar makes it obvious which commit a deployment or preview is running.
 const commit = process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? 'dev'
 
+/** The Pyodide version the engine loads (scripts/pyodide/prepare.mjs copies its files into public/). */
+const pyodide = JSON.parse(readFileSync(new URL('./src/engine/pyodide.json', import.meta.url), 'utf8')) as { version: string }
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), serviceWorker({ entry: 'src/sw/sw.ts', pyodideVersion: pyodide.version })],
   define: {
     __APP_COMMIT__: JSON.stringify(commit),
   },

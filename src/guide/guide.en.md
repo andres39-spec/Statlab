@@ -437,7 +437,7 @@ Under every result, **Show code** opens the Python that produced it, with your d
 
 ### The Python engine {#engine}
 
-Analyses run in Python (with NumPy), inside your browser. The engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. The status bar shows **Python: ready** once it has loaded. The engine is part of StatLab itself and comes from statlab.cc, like the rest of the app: no data is sent anywhere.
+Analyses run in Python (with NumPy), inside your browser. The engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, the engine is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded. The engine is part of StatLab itself and comes from statlab.cc, like the rest of the app: no data is sent anywhere.
 
 ## Menus and keyboard {#menus}
 
@@ -475,7 +475,13 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab does not use analytics or advertising. Like any website, the server that delivers the app sees requests for the app's own files, never your data.
-- **Offline.** Once StatLab is open, the worksheet keeps working without internet. Opening StatLab with no connection at all, and the Python statistics engine, arrive later in phase P0.
+- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, so run one while you are online if you plan to work offline.
+
+### Updates and installing StatLab {#updates}
+
+When a new version of StatLab is published, your browser downloads it in the background. The status bar then says **A new version of StatLab is ready**, with a **Reload** button. Reloading keeps your worksheet and clears the output pane; if you don't reload, the new version starts the next time you open StatLab.
+
+You can also install StatLab as an app, with its own window and icon: in Chrome or Edge, use **Install** in the address bar or the browser menu; on an iPhone or iPad, use **Share › Add to Home Screen** in Safari. The installed app is the same StatLab and works offline too.
 
 ## Accessibility {#accessibility}
 
@@ -494,8 +500,8 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 
 | Phase | What it brings |
 | --- | --- |
-| P0 (now) | Done: worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code. Next: full offline use |
-| P1 | Core graphs, the graphical summary and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
+| P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
+| P1 (next) | Core graphs, the graphical summary and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |

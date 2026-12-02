@@ -4,6 +4,14 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The Python engine's files sit in a folder named after the Pyodide version, so they never change either.
+/pyodide/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The service worker must always be checked with the server, so a new build reaches people quickly.
+/sw.js
+  Cache-Control: no-cache
+
 # Search engines should list statlab.cc, not the workers.dev copy of production.
 # (Cloudflare already marks workers.dev preview URLs noindex.)
 https://statlab.:subdomain.workers.dev/*

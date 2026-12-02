@@ -172,6 +172,30 @@ select {
   gap: 16px;
 }
 
+.statusbar__update:empty {
+  display: none;
+}
+
+.statusbar__update {
+  color: var(--text);
+}
+
+.statusbar__reload {
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.statusbar__reload:hover {
+  filter: brightness(1.1);
+}
+
 .statusbar__engine--failed {
   color: var(--danger);
 }

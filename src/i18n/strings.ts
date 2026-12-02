@@ -379,4 +379,10 @@ export const ui = {
     es: 'Tus datos se quedan en esta computadora. No se sube nada.',
   },
   build: { en: 'Build {commit}', es: 'Versión {commit}' },
+  updateReady: { en: 'A new version of StatLab is ready.', es: 'Hay una versión nueva de StatLab.' },
+  updateReload: { en: 'Reload', es: 'Recargar' },
+  updateReloadTitle: {
+    en: 'Reload into the new version. Your worksheet is kept; the output is cleared.',
+    es: 'Recarga con la versión nueva. Tu hoja de trabajo se conserva; los resultados se borran.',
+  },
 } satisfies Record<string, Localized>

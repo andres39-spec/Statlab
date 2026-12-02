@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { AnalysisId } from '../analyses/AnalysisHost'
 import type { AnalysisRun } from '../analyses/types'
 import { columnLabel } from '../data/format'
@@ -20,6 +20,7 @@ import { WorksheetPane } from '../worksheet/WorksheetPane'
 import { MenuBar } from './MenuBar'
 import { allLeaves, isCommandId, MENUS, type CommandId, type MenuLeaf, type MenuNode } from './menus'
 import { OutputPane, type NewOutputEntry, type OutputEntry } from './OutputPane'
+import { NO_UPDATE, type AppUpdate } from './serviceWorker'
 import { matchesShortcut } from './shortcuts'
 
 interface AppProps {
@@ -29,6 +30,8 @@ interface AppProps {
   regional?: Regional
   /** Runs the analyses. Default: Python (Pyodide) in a web worker. */
   engine?: Engine
+  /** New versions of the app, from the service worker. Default: none. */
+  updates?: AppUpdate
 }
 
 /** The guide, its Markdown renderer and texts load only when Help is first opened. */
@@ -57,13 +60,14 @@ const commandTitle = (id: CommandId): Localized => {
   return { en: label.en.replace(/…$/, ''), es: label.es.replace(/…$/, '') }
 }
 
-export function App({ store, regional, engine = pythonEngine }: AppProps) {
+export function App({ store, regional, engine = pythonEngine, updates = NO_UPDATE }: AppProps) {
   const { t, lang, setLang } = useI18n()
   const langId = useId()
   const activeStore = useMemo(() => store ?? browserStore(), [store])
   const formats = useMemo(() => regional ?? regionalFor(navigator.language), [regional])
   const sheet = useWorksheet(activeStore)
   const engineState = useEngineState(engine)
+  const updateReady = useSyncExternalStore(updates.subscribe, () => updates.available)
 
   const [entries, setEntries] = useState<OutputEntry[]>([])
   const nextId = useRef(1)
@@ -305,6 +309,16 @@ export function App({ store, regional, engine = pythonEngine }: AppProps) {
       <footer className="statusbar">
         <span>{t(ui.dataStaysLocal)}</span>
         <span className="statusbar__end">
+          <span role="status" className="statusbar__update">
+            {updateReady && (
+              <>
+                {t(ui.updateReady)}{' '}
+                <button type="button" className="statusbar__reload" title={t(ui.updateReloadTitle)} onClick={() => updates.apply()}>
+                  {t(ui.updateReload)}
+                </button>
+              </>
+            )}
+          </span>
           {engineState !== 'off' && (
             <span className={`statusbar__engine statusbar__engine--${engineState}`}>
               {t(engineState === 'starting' ? ui.engineStarting : engineState === 'ready' ? ui.engineReady : ui.engineFailed)}

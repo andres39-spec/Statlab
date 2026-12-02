@@ -439,7 +439,7 @@ Debajo de cada resultado, **Mostrar código** abre el código de Python que lo p
 
 ### El motor de Python {#engine}
 
-Los análisis corren en Python (con NumPy), dentro de tu navegador. El motor se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. La barra inferior muestra **Python: listo** cuando ya se cargó. El motor es parte de StatLab y viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
+Los análisis corren en Python (con NumPy), dentro de tu navegador. El motor se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, el motor se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó. El motor es parte de StatLab y viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
 
 ## Menús y teclado {#menus}
 
@@ -477,7 +477,13 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
 - **Sin cuenta ni rastreo.** StatLab no usa analítica ni publicidad. Como cualquier sitio web, el servidor que entrega la aplicación ve las solicitudes de los archivos de la propia aplicación, nunca tus datos.
-- **Sin conexión.** Una vez abierto StatLab, la hoja de trabajo sigue funcionando sin internet. Abrir StatLab sin ninguna conexión, y el motor de estadística en Python, llegan más adelante en la fase P0.
+- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, así que corre uno mientras tengas conexión si piensas trabajar sin ella.
+
+### Actualizaciones e instalar StatLab {#updates}
+
+Cuando se publica una versión nueva de StatLab, tu navegador la descarga en segundo plano. La barra inferior dice entonces **Hay una versión nueva de StatLab**, con un botón **Recargar**. Recargar conserva tu hoja de trabajo y borra el panel de resultados; si no recargas, la versión nueva empieza la próxima vez que abras StatLab.
+
+También puedes instalar StatLab como aplicación, con su propia ventana e ícono: en Chrome o Edge, usa **Instalar** en la barra de direcciones o en el menú del navegador; en un iPhone o iPad, usa **Compartir › Agregar a inicio** en Safari. La aplicación instalada es el mismo StatLab y también funciona sin conexión.
 
 ## Accesibilidad {#accessibility}
 
@@ -496,8 +502,8 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 
 | Fase | Qué trae |
 | --- | --- |
-| P0 (ahora) | Listo: hoja de trabajo, archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código. Sigue: el uso completo sin conexión |
-| P1 | Gráficas básicas, el resumen gráfico y las pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
+| P1 (sigue) | Gráficas básicas, el resumen gráfico y las pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
