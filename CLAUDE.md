@@ -224,6 +224,7 @@ Give the app and its tools original names: the statistical methods are free to i
 | React | Interface | MIT |
 | Glide Data Grid | Worksheet grid | MIT |
 | SheetJS Community Edition | Excel import and export | Apache-2.0 |
+| Sora (via Fontsource) | Wordmark font, bundled | OFL-1.1 |
 
 All are permissive, so the app itself can be MIT. AGPL-3.0, jamovi's choice, would instead require anyone who runs a modified copy as a website to share its source with its users.
 
@@ -282,7 +283,7 @@ The site is a Cloudflare Worker named `statlab` that serves `dist/` as static as
 
 ### Conventions
 
-- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today there are two: `react` and `react-dom`).
+- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today there are three: `react`, `react-dom` and the `@fontsource-variable/sora` wordmark font).
 - Statistics follow the Validation plan: reference tests with cited sources first, then the code.
 - Keyboard and screen-reader access are part of done. The menus follow the WAI-ARIA menubar pattern; keep focus visible and every control labelled.
 - Names follow "Naming and legal"; `menus.test.ts` rejects trademarked names in menu labels.

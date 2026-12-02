@@ -24,7 +24,7 @@ export function App() {
     <div className="app">
       <header className="appbar">
         <h1 className="brand">
-          <img className="brand__logo" src="/favicon.svg" alt="" width="22" height="22" />
+          <img className="brand__logo" src="/favicon.svg" alt="" width="24" height="24" />
           <span className="brand__name">{t(ui.appName)}</span>
           <span className="brand__edition">{t(ui.appEdition)}</span>
         </h1>
