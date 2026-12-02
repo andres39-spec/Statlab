@@ -37,13 +37,20 @@ export function useWorksheet(store: WorksheetStore) {
     if (!touched.current) return
     const timer = window.setTimeout(() => void store.save(present), SAVE_DELAY_MS)
     const flush = () => {
-      if (document.visibilityState === 'hidden') void store.save(present)
+      window.clearTimeout(timer)
+      if (store.flush) store.flush(present)
+      else void store.save(present)
     }
-    document.addEventListener('visibilitychange', flush)
+    // Switching tabs or minimizing hides the page; a reload or close fires pagehide while
+    // the page is still visible, so pagehide saves unconditionally.
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('pagehide', flush)
     return () => {
       window.clearTimeout(timer)
-      document.removeEventListener('visibilitychange', flush)
+      document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('pagehide', flush)
     }
   }, [present, store])
