@@ -162,3 +162,6 @@ vite.config.ts.timestamp-*
 # Cloudflare Wrangler
 .wrangler
 .dev.vars*
+
+# The Python engine, copied and downloaded by scripts/pyodide/prepare.mjs
+/public/pyodide/

@@ -12,6 +12,10 @@ export default defineConfig({
   define: {
     __APP_COMMIT__: JSON.stringify(commit),
   },
+  // The Python engine's worker imports Pyodide at run time, which needs an ES module worker.
+  worker: {
+    format: 'es',
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
