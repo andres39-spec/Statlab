@@ -1,3 +1,4 @@
+import { DISTRIBUTION_FUNCTIONS, type DistributionFunction } from './distributions'
 import { formatDate, formatNumber } from './format'
 import { parseNumber } from './parse'
 import type { CellValue, ColumnType, Worksheet } from './worksheet'
@@ -12,6 +13,9 @@ import type { CellValue, ColumnType, Worksheet } from './worksheet'
  * Formulas work row by row over the columns they name. Column functions (MEAN,
  * STDEV, N...) reduce a column to one value that then applies to every row.
  * Missing values carry through; undefined results (1/0, SQRT(-1)) are missing.
+ *
+ * `calculate` adds what the super calculator needs: variables (x = 2.5, or
+ * x := 2.5, or LET x = 2.5), read back by name, and `ans` for the last answer.
  */
 
 export type FormulaErrorCode =
@@ -28,6 +32,8 @@ export type FormulaErrorCode =
   | 'needs-dates'
   | 'cannot-compare'
   | 'if-types'
+  | 'reserved-name'
+  | 'unknown-name'
 
 export interface FormulaError {
   code: FormulaErrorCode
@@ -42,6 +48,14 @@ export interface FormulaResult {
   type: ColumnType
   values: CellValue[]
 }
+
+/** A calculated value, kept in a variable: one value (scalar) or a column of them. */
+export interface FormulaValue extends FormulaResult {
+  scalar: boolean
+}
+
+/** Variables by name; names ignore case. */
+export type FormulaVariables = Readonly<Record<string, FormulaValue>>
 
 class Failure extends Error {
   readonly error: FormulaError
@@ -128,16 +142,27 @@ type Node =
   | { kind: 'binary'; op: string; left: Node; right: Node; position: number }
   | { kind: 'call'; name: string; args: Node[]; position: number }
 
-function parse(tokens: Token[], worksheet: Worksheet): Node {
+function parse(tokens: Token[], worksheet: Worksheet, variables?: FormulaVariables): Node {
   let i = 0
   const peek = () => tokens[i]
   const isOp = (...ops: string[]) => peek().type === 'op' && ops.includes(peek().value)
   const isWord = (word: string) => peek().type === 'word' && peek().value.toUpperCase() === word
 
+  const columnIndex = (name: string) => worksheet.columns.findIndex((c) => c.name !== '' && c.name.toLowerCase() === name.toLowerCase())
   const columnByName = (name: string, position: number): Node => {
-    const index = worksheet.columns.findIndex((c) => c.name !== '' && c.name.toLowerCase() === name.toLowerCase())
+    const index = columnIndex(name)
     if (index < 0) fail('unknown-column', position, name)
     return { kind: 'column', index, position }
+  }
+  /** A bare word: a variable, else a column, else pi. */
+  const named = (name: string, position: number): Node => {
+    const variable = variables && findVariable(variables, name)
+    if (variable) return { kind: 'literal', value: variableVec(variable), position }
+    if (columnIndex(name) < 0) {
+      if (name.toUpperCase() === 'PI') return { kind: 'literal', value: scalar('number', Math.PI), position }
+      if (variables) fail('unknown-name', position, name)
+    }
+    return columnByName(name, position)
   }
 
   const binaryLoop = (next: () => Node, match: () => string | null): Node => {
@@ -225,7 +250,7 @@ function parse(tokens: Token[], worksheet: Worksheet): Node {
         }
         const upper = token.value.toUpperCase()
         if (upper === 'TRUE' || upper === 'FALSE') return { kind: 'literal', value: scalar('bool', upper === 'TRUE'), position: token.position }
-        return columnByName(token.value, token.position)
+        return named(token.value, token.position)
       }
       case 'op':
         if (token.value === '*') {
@@ -408,6 +433,21 @@ interface FunctionSpec {
   run: (ctx: Context, args: Vec[], position: number, name: string) => Vec
 }
 
+/** A probability function, row by row; missing optional arguments take their defaults. */
+const distribution = ({ required, defaults, fn }: DistributionFunction): FunctionSpec => ({
+  min: required,
+  max: required + defaults.length,
+  run: (ctx, args, position, name) => {
+    needNumbers(args, position, name)
+    return rowwise(ctx, 'number', args, (...values) => {
+      const numbers = values.map(asNumber)
+      if (numbers.some((n) => n === null)) return null
+      const full = [...(numbers as number[]), ...defaults.slice(numbers.length - required)]
+      return finite(fn(...full))
+    })
+  },
+})
+
 const FUNCTIONS: Record<string, FunctionSpec> = {
   // Row by row
   ABS: math1(Math.abs),
@@ -549,6 +589,9 @@ const FUNCTIONS: Record<string, FunctionSpec> = {
       })
     },
   },
+
+  // Probability distributions, factorials and combinations
+  ...Object.fromEntries(Object.entries(DISTRIBUTION_FUNCTIONS).map(([name, spec]) => [name, distribution(spec)])),
 }
 
 const ALIASES: Record<string, string> = {
@@ -559,6 +602,8 @@ const ALIASES: Record<string, string> = {
   STD: 'STDEV',
   LENGTH: 'LEN',
   SUBSTRING: 'MID',
+  NORMSDIST: 'NORMCDF',
+  NORMSINV: 'NORMINV',
 }
 
 /** Function names the calculator offers, for its list. */
@@ -676,32 +721,90 @@ function binary(op: string, a: Vec, b: Vec, position: number, ctx: Context): Vec
   })
 }
 
-/** Columns a formula reads, to know how many rows it covers. */
-function referencedColumns(node: Node, out: number[] = []): number[] {
-  if (node.kind === 'column') out.push(node.index)
-  else if (node.kind === 'unary') referencedColumns(node.arg, out)
-  else if (node.kind === 'binary') referencedColumns(node.right, referencedColumns(node.left, out))
-  else if (node.kind === 'call') node.args.forEach((arg) => referencedColumns(arg, out))
+/** The lengths of the columns (and column variables) a formula reads, to know how many rows it covers. */
+function referencedLengths(node: Node, worksheet: Worksheet, out: number[] = []): number[] {
+  if (node.kind === 'column') out.push(worksheet.columns[node.index]?.values.length ?? 0)
+  else if (node.kind === 'literal' && !node.value.scalar) out.push(node.value.values.length)
+  else if (node.kind === 'unary') referencedLengths(node.arg, worksheet, out)
+  else if (node.kind === 'binary') referencedLengths(node.right, worksheet, referencedLengths(node.left, worksheet, out))
+  else if (node.kind === 'call') node.args.forEach((arg) => referencedLengths(arg, worksheet, out))
   return out
+}
+
+/** Parse and evaluate; throws Failure. */
+function run(text: string, worksheet: Worksheet, variables?: FormulaVariables): FormulaValue {
+  const tree = parse(tokenize(text), worksheet, variables)
+  const rows = Math.max(1, ...referencedLengths(tree, worksheet))
+  const vec = evaluate(tree, { rows, worksheet })
+  const values = vec.scalar ? [vec.values[0]] : vec.values.slice(0, rows)
+  const type: ColumnType = vec.kind === 'text' ? 'text' : vec.kind === 'date' ? 'date' : 'numeric'
+  const cells: CellValue[] = values.map((v) => {
+    if (v === null || v === undefined) return null
+    if (typeof v === 'boolean') return v ? 1 : 0
+    if (typeof v === 'string') return v === '' ? null : v
+    return Number.isFinite(v) ? v : null
+  })
+  return { type, values: cells, scalar: vec.scalar }
 }
 
 /** Evaluate a formula against the worksheet. */
 export function evaluateFormula(text: string, worksheet: Worksheet): { result: FormulaResult } | { error: FormulaError } {
   try {
-    const tree = parse(tokenize(text), worksheet)
-    const rows = Math.max(1, ...referencedColumns(tree).map((i) => worksheet.columns[i]?.values.length ?? 0))
-    const vec = evaluate(tree, { rows, worksheet })
-    const values = vec.scalar ? [vec.values[0]] : vec.values.slice(0, rows)
-    const type: ColumnType = vec.kind === 'text' ? 'text' : vec.kind === 'date' ? 'date' : 'numeric'
-    const cells: CellValue[] = values.map((v) => {
-      if (v === null || v === undefined) return null
-      if (typeof v === 'boolean') return v ? 1 : 0
-      if (typeof v === 'string') return v === '' ? null : v
-      return Number.isFinite(v) ? v : null
-    })
-    return { result: { type, values: cells } }
+    const { type, values } = run(text, worksheet)
+    return { result: { type, values } }
   } catch (caught) {
     if (caught instanceof Failure) return { error: caught.error }
     throw caught
+  }
+}
+
+// ---- Variables, for the super calculator ---------------------------------------------
+
+const findVariable = (variables: FormulaVariables, name: string): FormulaValue | undefined => {
+  const key = Object.keys(variables).find((k) => k.toLowerCase() === name.toLowerCase())
+  return key === undefined ? undefined : variables[key]
+}
+
+const variableVec = ({ type, values, scalar: isScalar }: FormulaValue): Vec => ({
+  kind: type === 'numeric' ? 'number' : type,
+  scalar: isScalar,
+  values: isScalar ? [values[0] ?? null] : (values as Scalar[]),
+})
+
+/** `name =`, `name :=` or `LET name =` at the start of a line; a lone = only, since == compares. */
+const ASSIGNMENT = /^(\s*(?:let\s+)?)([\p{L}_][\p{L}\p{N}_]*)\s*(?::=|=(?!=))\s*/iu
+/** Lines that start like this compare instead: C1 = 5 is a test on the column. */
+const COMPARES = /^(c\d+|true|false)$/i
+const KEYWORDS = new Set(['AND', 'OR', 'NOT', 'ANS'])
+
+/** Whether a name is taken by a function, a keyword or `ans`, so a variable cannot use it. */
+export const isReservedName = (name: string) => {
+  const upper = name.toUpperCase()
+  return KEYWORDS.has(upper) || upper in FUNCTIONS || upper in ALIASES || COMPARES.test(name)
+}
+
+export interface Calculation {
+  /** The variable the result was stored in, if the line named one. */
+  name: string | null
+  value: FormulaValue
+}
+
+/**
+ * Evaluate one line of the super calculator: a formula, or `name = formula` to
+ * store the result in a variable. Variables shadow bare column names; quoted
+ * names and labels such as C1 always mean columns. The worksheet never changes.
+ */
+export function calculate(input: string, worksheet: Worksheet, variables: FormulaVariables): { calculation: Calculation } | { error: FormulaError } {
+  const match = ASSIGNMENT.exec(input)
+  const assigns = match !== null && !COMPARES.test(match[2])
+  const offset = assigns ? match[0].length : 0
+  try {
+    if (assigns && isReservedName(match[2])) fail('reserved-name', match[1].length, match[2])
+    const value = run(input.slice(offset), worksheet, variables)
+    return { calculation: { name: assigns ? match[2] : null, value } }
+  } catch (caught) {
+    if (!(caught instanceof Failure)) throw caught
+    const error = caught.error
+    return { error: error.code === 'reserved-name' ? error : { ...error, position: error.position + offset } }
   }
 }

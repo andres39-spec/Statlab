@@ -331,10 +331,26 @@ Los nombres de las funciones están en inglés, como en Excel en inglés y en Mi
 
 | Tipo | Funciones |
 | --- | --- |
-| Matemáticas | `ABS`, `SQRT` (raíz), `EXP`, `LN`, `LOG10` (o `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (en radianes), `SIGN` (signo), `FLOOR` (hacia abajo), `CEILING` (hacia arriba), `ROUND(x, decimales)`, `MOD(x, y)` (residuo), `PI()` |
+| Matemáticas | `ABS`, `SQRT` (raíz), `EXP`, `LN`, `LOG10` (o `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (en radianes), `SIGN` (signo), `FLOOR` (hacia abajo), `CEILING` (hacia arriba), `ROUND(x, decimales)`, `MOD(x, y)` (residuo), `PI()` (o solo `PI`) |
 | Lógica | `IF(condición, valor si verdadero, valor si falso)`, `ISMISSING(x)` (¿falta?) |
 | Texto | `UPPER` (mayúsculas), `LOWER` (minúsculas), `TRIM` (quitar espacios), `LEN` (largo), `LEFT(texto, n)`, `RIGHT(texto, n)`, `MID(texto, inicio, n)`, `CONCATENATE(a, b, …)`, `TEXT(x)` (un número o fecha como texto), `VALUE(texto)` (texto a número) |
 | Fechas | `YEAR` (año), `MONTH` (mes), `DAY` (día), `HOUR`, `MINUTE`, `SECOND`, `WEEKDAY` (día de la semana, lunes es 1), `DATE(año, mes, día)` |
+
+**Probabilidad.** Estas también trabajan fila por fila, así que `NORMCDF(Diámetro, 10, 0.05)` da la probabilidad acumulada de cada valor.
+
+| Función | Da |
+| --- | --- |
+| `NORMCDF(x, media, de)`, `NORMPDF(x, media, de)`, `NORMINV(p, media, de)` | la distribución normal. Omite la media y la desviación estándar para la normal estándar (0 y 1). También funcionan `NORMSDIST(z)` y `NORMSINV(p)`, los nombres de Excel en inglés |
+| `TCDF(x, gl)`, `TPDF(x, gl)`, `TINV(p, gl)` | t de Student con gl grados de libertad |
+| `CHISQCDF(x, gl)`, `CHISQPDF(x, gl)`, `CHISQINV(p, gl)` | ji cuadrada con gl grados de libertad |
+| `FCDF(x, gl1, gl2)`, `FPDF(x, gl1, gl2)`, `FINV(p, gl1, gl2)` | F con grados de libertad del numerador y del denominador |
+| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)` | binomial: la probabilidad de exactamente k, o de a lo más k, en n ensayos con probabilidad p |
+| `POISSONPDF(k, media)`, `POISSONCDF(k, media)` | Poisson: la probabilidad de exactamente k, o de a lo más k, eventos |
+| `FACT(n)`, `COMBIN(n, k)` | el factorial de n, y las formas de elegir k elementos de n |
+
+Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor, como la probabilidad acumulada inversa de Minitab. Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se verifica contra valores de referencia con al menos 12 cifras significativas.
+
+> **¿Vienes de Excel?** Las funciones nuevas de Excel (INV.T, INV.CHICUAD e INV.F) coinciden con StatLab. Las antiguas no: DISTR.T.INV (`TINV`) es bilateral, y DISTR.F.INV (`FINV`) y PRUEBA.CHI.INV (`CHIINV`) usan la cola superior. Por eso `TINV(0.05, 10)` del Excel antiguo es `TINV(0.975, 10)` aquí, y `FINV(0.05, 3, 10)` es `FINV(0.95, 3, 10)`.
 
 **Columnas completas.** Estas reducen una columna a un solo valor, que luego aplica a todas las filas. Los valores faltantes se omiten.
 
@@ -436,6 +452,8 @@ Cada análisis mostrará el código en Python detrás de su resultado, y cada he
 **Mis números se volvieron texto.** Alguna celda de la columna contiene texto (por ejemplo `n/a`, `<0.5` o un error de captura). Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> de inmediato para deshacer. Si no, corrige o borra las celdas de texto y luego usa [Datos › Cambiar tipo de datos](#change-type) para regresar la columna a números.
 
 **La calculadora dice que una columna no existe.** Revisa cómo está escrita, y pon los nombres con espacios o símbolos entre comillas simples: `'Espesor de pared (mm)'`. Elegir la columna en **Insertar una columna** la escribe bien por ti.
+
+**TINV o FINV dan una respuesta distinta a la de Excel.** Las funciones inversas de StatLab reciben la probabilidad de cola inferior, como las funciones nuevas INV.T e INV.F de Excel. Consulta la nota en [Probabilidad](#formulas).
 
 **Un resultado tiene menos decimales de los que esperaba.** Las celdas muestran hasta 12 cifras significativas. Edita la celda (<kbd>F2</kbd>) para ver el valor completo; las copias y exportaciones siempre lo llevan. Para redondear a propósito, usa `ROUND(x, decimales)` en la calculadora.
 

@@ -263,6 +263,11 @@ export const ui = {
     en: 'Both results of {detail} must be the same kind: numbers, text or dates.',
     es: 'Los dos resultados de {detail} deben ser del mismo tipo: números, texto o fechas.',
   },
+  formulaReservedName: {
+    en: '{detail} is the name of a function or keyword. Give the variable another name.',
+    es: '{detail} es el nombre de una función o palabra clave. Ponle otro nombre a la variable.',
+  },
+  formulaUnknownName: { en: 'There is no column or variable named “{detail}”.', es: 'No hay ninguna columna ni variable llamada “{detail}”.' },
 
   patternFirst: { en: 'From', es: 'Desde' },
   patternLast: { en: 'To', es: 'Hasta' },

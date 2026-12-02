@@ -329,10 +329,26 @@ Results says which formula went into which column, so your work stays traceable.
 
 | Kind | Functions |
 | --- | --- |
-| Math | `ABS`, `SQRT`, `EXP`, `LN`, `LOG10` (or `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (radians), `SIGN`, `FLOOR`, `CEILING`, `ROUND(x, digits)`, `MOD(x, y)`, `PI()` |
+| Math | `ABS`, `SQRT`, `EXP`, `LN`, `LOG10` (or `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (radians), `SIGN`, `FLOOR`, `CEILING`, `ROUND(x, digits)`, `MOD(x, y)`, `PI()` (or just `PI`) |
 | Logic | `IF(condition, value if true, value if false)`, `ISMISSING(x)` |
 | Text | `UPPER`, `LOWER`, `TRIM`, `LEN`, `LEFT(text, n)`, `RIGHT(text, n)`, `MID(text, start, n)`, `CONCATENATE(a, b, …)`, `TEXT(x)` (a number or date as text), `VALUE(text)` (text to a number) |
 | Dates | `YEAR`, `MONTH`, `DAY`, `HOUR`, `MINUTE`, `SECOND`, `WEEKDAY` (Monday is 1), `DATE(year, month, day)` |
+
+**Probability.** These work row by row too, so `NORMCDF(Diameter, 10, 0.05)` gives the cumulative probability of every value.
+
+| Function | Gives |
+| --- | --- |
+| `NORMCDF(x, mean, sd)`, `NORMPDF(x, mean, sd)`, `NORMINV(p, mean, sd)` | the normal distribution. Leave out the mean and standard deviation for the standard normal (0 and 1). Excel's `NORMSDIST(z)` and `NORMSINV(p)` work too |
+| `TCDF(x, df)`, `TPDF(x, df)`, `TINV(p, df)` | Student's t with df degrees of freedom |
+| `CHISQCDF(x, df)`, `CHISQPDF(x, df)`, `CHISQINV(p, df)` | chi-square with df degrees of freedom |
+| `FCDF(x, df1, df2)`, `FPDF(x, df1, df2)`, `FINV(p, df1, df2)` | F with numerator and denominator degrees of freedom |
+| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)` | binomial: the chance of exactly k, or at most k, in n trials with probability p |
+| `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)` | Poisson: the chance of exactly k, or at most k, events |
+| `FACT(n)`, `COMBIN(n, k)` | n factorial, and the number of ways to choose k items from n |
+
+The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value, like Minitab's inverse cumulative probability. So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is checked against reference values to at least 12 significant digits.
+
+> **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
 **Whole columns.** These reduce a column to one value, which then applies to every row. Missing values are skipped.
 
@@ -434,6 +450,8 @@ Every analysis will show the Python code behind its result, and every tool will 
 **My numbers became text.** A cell in the column contains text (for example `n/a`, `<0.5` or a typo). Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> right away to undo. Otherwise fix or clear the text cells, then use [Data › Change data type](#change-type) to turn the column back into numbers.
 
 **The calculator says a column does not exist.** Check the spelling, and put names with spaces or symbols in single quotes: `'Wall thickness (mm)'`. Choosing the column under **Insert a column** writes it correctly for you.
+
+**TINV or FINV gives a different answer from Excel.** StatLab's inverse functions take the lower-tail probability, like Excel's newer T.INV and F.INV. See the note under [Probability](#formulas).
 
 **A result has fewer decimals than I expected.** Cells show up to 12 significant digits. Edit the cell (<kbd>F2</kbd>) to see the full value; copies and exports always carry it. To round on purpose, use `ROUND(x, digits)` in the calculator.
 
