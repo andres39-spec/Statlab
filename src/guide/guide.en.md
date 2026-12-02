@@ -10,7 +10,7 @@ StatLab is being built in phases. Today you can:
 - import CSV, text and Excel files, and export to CSV and Excel;
 - save your work as a StatLab project file and open it again later;
 - sort, filter, stack, recode and convert your data with the **Data** menu;
-- calculate new columns with formulas, and make patterned data, with the **Calc** menu.
+- calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu.
 
 The statistics themselves (graphs, control charts, capability, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
@@ -24,6 +24,8 @@ From top to bottom:
 2. **Results.** A running log of what you do: files opened, saved, imported and exported, and later the output of every analysis. **Clear** empties it. The log follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
+
+When the [super calculator](#super-calculator) is open, it sits to the right of Results and the worksheet (above them on a phone).
 
 ### Language and number formats {#language}
 
@@ -310,6 +312,35 @@ To delete rows 5 to 9, for example, click row number 5, <kbd>Shift</kbd>+click r
 
 Results says which formula went into which column, so your work stays traceable.
 
+### The super calculator {#super-calculator}
+
+**Calc › Super calculator** (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens a calculator panel beside the worksheet for quick answers: a probability, a critical value, the mean of a column, a unit conversion. It uses the same [formulas](#formulas) as the calculator, plus variables, and it never changes the worksheet.
+
+1. Type an expression, for example `NORMINV(0.975)` or `MEAN(Diameter) + 3 * STDEV(Diameter)`. The answer appears under the box as you type, or what is wrong and where.
+2. Press <kbd>Enter</kbd>. The line and its answer join the list above, and the box empties for the next one.
+3. Press <kbd>↑</kbd> and <kbd>↓</kbd> to bring back earlier lines, to fix or reuse them.
+
+**Variables.** Write `name = formula` to keep an answer under a name, then use the name in later lines. For example, a quick Cp:
+
+```
+usl = 10.1
+lsl = 9.9
+s = STDEV(Diameter)
+(usl - lsl) / (6 * s)
+```
+
+`ans` always holds the last answer, so `ans * 1000` carries it on. The **Variables** list shows what you have stored; click a name to put it in the box.
+
+- Variable names follow the rules for bare column names (letters, digits and `_`) and ignore case. They cannot be the name of a function, `AND`, `OR`, `NOT` or `ans`.
+- A variable hides a column with the same bare name. Write the column in quotes (`'Diameter'`) or as `C1` to reach the column.
+- `:=` and Minitab's `LET x = …` store a variable too. Since `=` at the start of a line stores a variable, compare with `==` there: `x == 5`.
+
+**Columns.** A formula that works row by row, such as `Diameter - 10`, gives a whole column; the list shows how many values and the first few. Keep it in a variable to use with column functions later (`d = Diameter - 10`, then `MEAN(d)`). To put it in the worksheet, press **Copy** and paste it into a column, or use [Calc › Calculator…](#calculator).
+
+**Copy** puts an answer on the clipboard at full precision (15 significant digits), and a column as one value per line. The list shows up to 12 significant digits.
+
+The super calculator remembers its lines and variables in this browser until you press **Clear**. <kbd>Esc</kbd> or the × button closes it.
+
 ### Formula reference {#formulas}
 
 **Columns.** Write `C1`, `C2`… or the column's name in single quotes: `'Wall thickness'`. A name made only of letters, digits and `_` also works without quotes: `Diameter`, `Diámetro`. Upper and lower case do not matter. To put a single quote inside a quoted name, double it: `'Operator''s note'`.
@@ -395,6 +426,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 | Save project | <kbd>Ctrl</kbd>+<kbd>S</kbd> | <kbd>⌘</kbd>+<kbd>S</kbd> |
 | Save project as | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> |
 | Open project | <kbd>Ctrl</kbd>+<kbd>O</kbd> | <kbd>⌘</kbd>+<kbd>O</kbd> |
+| Open the super calculator | <kbd>Ctrl</kbd>+<kbd>K</kbd> | <kbd>⌘</kbd>+<kbd>K</kbd> |
 | Undo | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | <kbd>⌘</kbd>+<kbd>Z</kbd> |
 | Redo | <kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
 | Copy / cut / paste | <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> | <kbd>⌘</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> |
@@ -431,7 +463,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 
 | Phase | What it brings |
 | --- | --- |
-| P0 (now) | Done: worksheet, files, the Data and Calc menus. Next: the Python statistics engine and full offline use |
+| P0 (now) | Done: worksheet, files, the Data and Calc menus, the super calculator. Next: the Python statistics engine and full offline use |
 | P1 | Core graphs, descriptive statistics and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |

@@ -10,7 +10,7 @@ StatLab se construye por fases. Hoy puedes:
 - importar archivos CSV, de texto y de Excel, y exportar a CSV y Excel;
 - guardar tu trabajo como archivo de proyecto de StatLab y abrirlo después;
 - ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**;
-- calcular columnas nuevas con fórmulas y crear datos con patrón con el menú **Calc**.
+- calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**.
 
 La estadística en sí (gráficas, gráficas de control, capacidad, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
@@ -24,6 +24,8 @@ De arriba abajo:
 2. **Resultados.** Un registro de lo que haces: archivos abiertos, guardados, importados y exportados, y más adelante el resultado de cada análisis. **Limpiar** lo vacía. El registro sigue el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
+
+Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
 
 ### Idioma y formato de números {#language}
 
@@ -310,6 +312,35 @@ Por ejemplo, para eliminar las filas 5 a 9, haz clic en el número de fila 5, <k
 
 Resultados anota qué fórmula se guardó en qué columna, para que tu trabajo quede documentado.
 
+### La supercalculadora {#super-calculator}
+
+**Calc › Supercalculadora** (<kbd>Ctrl</kbd>+<kbd>K</kbd>) abre un panel de calculadora junto a la hoja de trabajo para respuestas rápidas: una probabilidad, un valor crítico, el promedio de una columna, una conversión de unidades. Usa las mismas [fórmulas](#formulas) que la calculadora, más variables, y nunca cambia la hoja de trabajo.
+
+1. Escribe una expresión, por ejemplo `NORMINV(0.975)` o `MEAN(Diámetro) + 3 * STDEV(Diámetro)`. La respuesta aparece bajo el cuadro mientras escribes, o lo que está mal y dónde.
+2. Presiona <kbd>Enter</kbd>. La línea y su respuesta se suman a la lista de arriba, y el cuadro se vacía para la siguiente.
+3. Presiona <kbd>↑</kbd> y <kbd>↓</kbd> para recuperar líneas anteriores, para corregirlas o volver a usarlas.
+
+**Variables.** Escribe `nombre = fórmula` para guardar una respuesta con un nombre y luego usa el nombre en las líneas siguientes. Por ejemplo, un Cp rápido:
+
+```
+lse = 10.1
+lie = 9.9
+s = STDEV(Diámetro)
+(lse - lie) / (6 * s)
+```
+
+`ans` siempre guarda la última respuesta, así que `ans * 1000` la lleva más lejos. La lista **Variables** muestra lo que has guardado; haz clic en un nombre para ponerlo en el cuadro.
+
+- Los nombres de variable siguen las reglas de los nombres de columna sin comillas (letras, dígitos y `_`) y no distinguen mayúsculas. No pueden ser el nombre de una función, `AND`, `OR`, `NOT` ni `ans`.
+- Una variable oculta una columna con el mismo nombre sin comillas. Escribe la columna entre comillas (`'Diámetro'`) o como `C1` para llegar a la columna.
+- `:=` y el `LET x = …` de Minitab también guardan una variable. Como `=` al inicio de una línea guarda una variable, compara con `==` ahí: `x == 5`.
+
+**Columnas.** Una fórmula que trabaja fila por fila, como `Diámetro - 10`, da una columna completa; la lista muestra cuántos valores tiene y los primeros. Guárdala en una variable para usarla después con funciones de columna (`d = Diámetro - 10` y luego `MEAN(d)`). Para ponerla en la hoja de trabajo, presiona **Copiar** y pégala en una columna, o usa [Calc › Calculadora…](#calculator).
+
+**Copiar** pone una respuesta en el portapapeles con toda su precisión (15 cifras significativas), y una columna como un valor por línea. La lista muestra hasta 12 cifras significativas.
+
+La supercalculadora recuerda sus líneas y variables en este navegador hasta que presionas **Limpiar**. <kbd>Esc</kbd> o el botón × la cierran.
+
 ### Referencia de fórmulas {#formulas}
 
 **Columnas.** Escribe `C1`, `C2`… o el nombre de la columna entre comillas simples: `'Espesor de pared'`. Un nombre hecho solo de letras, dígitos y `_` también funciona sin comillas: `Diámetro`, `Diameter`. No importan las mayúsculas y minúsculas. Para poner una comilla simple dentro de un nombre entre comillas, escríbela dos veces: `'Operator''s note'`.
@@ -397,6 +428,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 | Guardar proyecto | <kbd>Ctrl</kbd>+<kbd>S</kbd> | <kbd>⌘</kbd>+<kbd>S</kbd> |
 | Guardar proyecto como | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> |
 | Abrir proyecto | <kbd>Ctrl</kbd>+<kbd>O</kbd> | <kbd>⌘</kbd>+<kbd>O</kbd> |
+| Abrir la supercalculadora | <kbd>Ctrl</kbd>+<kbd>K</kbd> | <kbd>⌘</kbd>+<kbd>K</kbd> |
 | Deshacer | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | <kbd>⌘</kbd>+<kbd>Z</kbd> |
 | Rehacer | <kbd>Ctrl</kbd>+<kbd>Y</kbd> o <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
 | Copiar / cortar / pegar | <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> | <kbd>⌘</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> |
@@ -433,7 +465,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 
 | Fase | Qué trae |
 | --- | --- |
-| P0 (ahora) | Listo: hoja de trabajo, archivos, los menús Datos y Calc. Sigue: el motor de estadística en Python y el uso completo sin conexión |
+| P0 (ahora) | Listo: hoja de trabajo, archivos, los menús Datos y Calc, la supercalculadora. Sigue: el motor de estadística en Python y el uso completo sin conexión |
 | P1 | Gráficas básicas, estadística descriptiva y pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |

@@ -31,6 +31,9 @@ const GuideDialog = lazy(() => import('../guide/GuideDialog').then((module) => (
 /** The Data and Calc dialogs load together when one is first opened. */
 const ToolHost = lazy(() => import('../tools/ToolHost').then((module) => ({ default: module.ToolHost })))
 
+/** The super calculator loads when first opened. */
+const SuperCalculator = lazy(() => import('../tools/SuperCalculator').then((module) => ({ default: module.SuperCalculator })))
+
 /** Commands that have a keyboard shortcut, from the menu data. */
 const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
 
@@ -65,6 +68,8 @@ export function App({ store, regional }: AppProps) {
   const [guide, setGuide] = useState<string | null>(null)
   /** The Data or Calc dialog that is open, and the selection it started from. */
   const [tool, setTool] = useState<{ id: ToolId; selection: Range } | null>(null)
+  /** Whether the super calculator is open; the count brings focus back to it when it is asked for again. */
+  const [pad, setPad] = useState({ open: false, focus: 0 })
   /** The worksheet selection, which tools start from and row and column commands act on. */
   const selectionRef = useRef<Range>({ top: 0, left: 0, bottom: 0, right: 0 })
 
@@ -142,6 +147,7 @@ export function App({ store, regional }: AppProps) {
     'data.insert-columns': () => rowsAndColumns('data.insert-columns'),
     'data.delete-columns': () => rowsAndColumns('data.delete-columns'),
     'calc.calculator': () => openTool('calc.calculator'),
+    'calc.super': () => setPad((current) => ({ open: true, focus: current.focus + 1 })),
     'calc.patterned': () => openTool('calc.patterned'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
@@ -233,7 +239,7 @@ export function App({ store, regional }: AppProps) {
         </div>
       </header>
 
-      <main className="workspace">
+      <main className={`workspace${pad.open ? ' workspace--with-pad' : ''}`}>
         <OutputPane entries={entries} onClear={clearOutput} />
         <WorksheetPane
           sheet={sheet}
@@ -243,6 +249,17 @@ export function App({ store, regional }: AppProps) {
             selectionRef.current = range
           }}
         />
+        {pad.open && (
+          <Suspense fallback={null}>
+            <SuperCalculator
+              worksheet={sheet.worksheet}
+              regional={formats}
+              focusRequest={pad.focus}
+              onClose={() => setPad((current) => ({ ...current, open: false }))}
+              onOpenGuide={setGuide}
+            />
+          </Suspense>
+        )}
       </main>
 
       <footer className="statusbar">

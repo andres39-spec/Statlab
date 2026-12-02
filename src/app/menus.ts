@@ -80,6 +80,7 @@ export const COMMANDS = [
   'data.insert-columns',
   'data.delete-columns',
   'calc.calculator',
+  'calc.super',
   'calc.patterned',
   'help.guide',
   'help.shortcuts',
@@ -121,6 +122,7 @@ const DATA = submenu('data', 'Data', 'Datos', [
 
 const CALC = submenu('calc', 'Calc', 'Calc', [
   command('calculator', 'Calculator…', 'Calculadora…'),
+  command('super', 'Super calculator', 'Supercalculadora', { key: 'k' }),
   command('patterned', 'Make patterned data…', 'Crear datos con patrón…'),
   SEP,
   leaf('random', 'Random data', 'Datos aleatorios', 'P1'),
