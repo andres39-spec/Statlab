@@ -225,6 +225,7 @@ Give the app and its tools original names: the statistical methods are free to i
 | TanStack Virtual (with our own grid) | Worksheet grid | MIT |
 | read-excel-file, write-excel-file | Excel import and export | MIT |
 | Sora (via Fontsource) | Wordmark font, bundled | OFL-1.1 |
+| marked | Markdown for the user guide and lessons | MIT |
 
 All are permissive, so the app itself can be MIT. AGPL-3.0, jamovi's choice, would instead require anyone who runs a modified copy as a website to share its source with its users.
 
@@ -281,25 +282,29 @@ The site is a Cloudflare Worker named `statlab` that serves `dist/` as static as
 
 ### Code layout
 
-- `src/app/`: the shell (`App.tsx`, `MenuBar.tsx`, `OutputPane.tsx`, `WorksheetPreview.tsx`).
-- `src/app/menus.ts`: the Stat and Graph menus as data. Each command names the phase that delivers it, from the feature table above. Building a tool means wiring up its entry, not editing the menu component.
+- `src/app/`: the shell (`App.tsx`, `MenuBar.tsx`, `OutputPane.tsx`, `Dialog.tsx` on the native `<dialog>`, `shortcuts.ts`).
+- `src/app/menus.ts`: the menus as data. An unbuilt command names the phase that delivers it, from the feature table above; a working command has no phase, is listed in `COMMANDS`, and gets its handler in `App.tsx` (a test keeps the two in step). Building a tool means wiring up its entry, not editing the menu component.
 - `src/data/`: the worksheet model in plain TypeScript (no React): typed columns, parsing and formatting by the browser locale's number and date conventions, clipboard text, undo history, storage format and autosave.
-- `src/worksheet/`: the worksheet grid (`WorksheetGrid.tsx`), its pane, and `useWorksheet` (undo/redo and autosave to IndexedDB).
+- `src/worksheet/`: the worksheet grid (`WorksheetGrid.tsx`), its pane, and `useWorksheet` (undo/redo and autosave to IndexedDB, with a localStorage backup as the page closes).
+- `src/files/`: import, export and project files. Format detection (`detect.ts`), CSV, Excel (read/write-excel-file, loaded on first use), the `.statlab` format (`project.ts`), opening and saving on the user's computer (`fileAccess.ts`), the import dialog, and `useProject` behind the File menu.
+- `src/guide/`: the user guide, `guide.en.md` and `guide.es.md`, shown from the Help menu.
 - `src/i18n/`: English and Spanish. Every visible string is an `{ en, es }` pair: menu labels in `menus.ts`, everything else in `strings.ts`. Tests fail if a language is missing or the placeholders differ.
 - Tests sit next to the code as `*.test.ts(x)`; shared setup is in `src/test/setup.ts`.
 
 ### Conventions
 
-- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today there are four: `react`, `react-dom`, `@tanstack/react-virtual` for the worksheet grid, and the `@fontsource-variable/sora` wordmark font).
+- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today: `react`, `react-dom`, `@tanstack/react-virtual` for the worksheet grid, `read-excel-file` and `write-excel-file` for Excel files, `marked` for the guide, and the `@fontsource-variable/sora` wordmark font). Load anything heavy that only one feature needs with `import()` when that feature is first used.
 - Statistics follow the Validation plan: reference tests with cited sources first, then the code.
 - Keyboard and screen-reader access are part of done. The menus follow the WAI-ARIA menubar pattern; keep focus visible and every control labelled.
 - Names follow "Naming and legal"; `menus.test.ts` rejects trademarked names in menu labels.
+- The user guide describes every working feature. Any change a user can see updates `src/guide/guide.en.md` and `guide.es.md` in the same commit; tests require both to have the same sections, with an explicit `{#id}` on every heading.
+- Check user-facing changes in a real browser (Playwright with the preinstalled Chromium), not only in jsdom: several bugs (download names, autosave on reload, dialog focus) only showed up there.
 - Work on a feature branch in small, focused commits, and merge to `main` through a pull request once CI and the Cloudflare preview look right.
 
 ### Progress
 
 - [x] P0, session 1 (2 December 2026): Vite + React + TypeScript scaffold; bilingual app shell with Stat and Graph menus; CI; Cloudflare Workers deployment.
 - [x] P0, session 2 (2 December 2026): worksheet with typed columns (numeric, text, date), missing values, column names, keyboard and mouse editing, range selection, copy and paste with Excel and Google Sheets, undo/redo, autosave in the browser.
-- [ ] P0, session 3: CSV and Excel import and export; save and open a StatLab project file; File menu.
+- [x] P0, session 3 (2 December 2026): File menu with shortcuts; `.statlab` project files (saved in place in Chrome and Edge, downloaded elsewhere); CSV, TXT and Excel import with detected delimiter, decimal separator, date order, header row and encoding; CSV and Excel export; drag-and-drop; Help menu with the bilingual user guide; fix for autosave losing the last changes on reload.
 - [ ] P0, session 4: Data and Calc menus: sort, subset, stack/unstack, recode, date/time handling, column calculator.
 - [ ] P0, session 5: Python engine (Pyodide) in a web worker with the first analysis and "show code"; offline service worker.
