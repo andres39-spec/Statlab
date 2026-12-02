@@ -8,6 +8,8 @@ interface DialogProps {
   children: ReactNode
   footer?: ReactNode
   className?: string
+  /** Start in the field marked data-autofocus, or else the first field, instead of on the Close button. */
+  focusField?: boolean
 }
 
 /**
@@ -15,7 +17,7 @@ interface DialogProps {
  * makes the page behind it inert, closes it with Escape, and returns focus to
  * where it was. Mount it to open it; unmount it to close it.
  */
-export function Dialog({ title, onClose, children, footer, className = '' }: DialogProps) {
+export function Dialog({ title, onClose, children, footer, className = '', focusField = false }: DialogProps) {
   const { t } = useI18n()
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -26,10 +28,18 @@ export function Dialog({ title, onClose, children, footer, className = '' }: Dia
     // before closing it, so focus would fall to the page body instead.
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (dialog && !dialog.open) dialog.showModal()
+    if (dialog && focusField) {
+      const body = dialog.querySelector('.dialog__body')
+      const field =
+        body?.querySelector<HTMLElement>('[data-autofocus]') ?? body?.querySelector<HTMLElement>('input, select, textarea, button')
+      field?.focus()
+    }
     return () => {
       dialog?.close()
       if (previous?.isConnected) previous.focus()
     }
+    // Runs once, on opening: rerunning would close and reopen the dialog.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (

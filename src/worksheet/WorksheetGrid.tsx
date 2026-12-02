@@ -58,6 +58,8 @@ export interface WorksheetGridProps {
   onUndo: () => void
   onRedo: () => void
   onDuplicateName: (name: string) => void
+  /** The selected cells, whenever they change. */
+  onSelectionChange?: (range: Range) => void
 }
 
 const clamp = ({ row, col }: Cell): Cell => ({
@@ -82,6 +84,7 @@ export function WorksheetGrid({
   onUndo,
   onRedo,
   onDuplicateName,
+  onSelectionChange,
 }: WorksheetGridProps) {
   const { t } = useI18n()
   const idBase = useId()
@@ -131,6 +134,10 @@ export function WorksheetGrid({
     left: Math.min(anchor.col, active.col),
     right: Math.max(anchor.col, active.col),
   }
+  const { top, bottom, left, right } = selection
+  useEffect(() => {
+    onSelectionChange?.({ top, bottom, left, right })
+  }, [onSelectionChange, top, bottom, left, right])
   const inSelection = (row: number, col: number) =>
     row >= selection.top && row <= selection.bottom && col >= selection.left && col <= selection.right
   const cellId = (row: number, col: number) => `${idBase}-${row}-${col}`

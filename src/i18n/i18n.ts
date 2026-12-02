@@ -45,3 +45,6 @@ export function translate(text: Localized, lang: Lang, vars?: Record<string, str
   }
   return out
 }
+
+/** The singular text for a count of exactly 1, the plural otherwise (the rule English and Spanish share). */
+export const plural = (count: number, one: Localized, other: Localized): Localized => (count === 1 ? one : other)

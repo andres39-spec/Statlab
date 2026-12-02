@@ -2,7 +2,7 @@ import { useCallback, useId, useState, type DragEvent } from 'react'
 import { undoKeys } from '../app/shortcuts'
 import { columnLabel } from '../data/format'
 import type { Regional } from '../data/regional'
-import type { EditResult, Worksheet } from '../data/worksheet'
+import type { EditResult, Range, Worksheet } from '../data/worksheet'
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
 import type { WorksheetState } from './useWorksheet'
@@ -14,11 +14,13 @@ interface WorksheetPaneProps {
   regional: Regional
   /** A file dropped on the worksheet, to open or import. */
   onDropFile?: (file: File) => void
+  /** The selected cells, whenever they change. */
+  onSelectionChange?: (range: Range) => void
 }
 
 const carriesFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files')
 
-export function WorksheetPane({ sheet, regional, onDropFile }: WorksheetPaneProps) {
+export function WorksheetPane({ sheet, regional, onDropFile, onSelectionChange }: WorksheetPaneProps) {
   const { t } = useI18n()
   const titleId = useId()
   const [notice, setNotice] = useState('')
@@ -75,6 +77,7 @@ export function WorksheetPane({ sheet, regional, onDropFile }: WorksheetPaneProp
           onUndo={sheet.undo}
           onRedo={sheet.redo}
           onDuplicateName={(name) => setNotice(t(ui.duplicateName, { name }))}
+          onSelectionChange={onSelectionChange}
         />
         {dropping && (
           <div className="pane__drop" aria-hidden="true">
