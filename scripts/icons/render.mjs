@@ -70,7 +70,7 @@ const SHARE = `<!doctype html>
     <path d="M96 46L156 30L216 52L276 36L336 44L396 20L456 56L516 34L576 62L636 28L696 46L756 38L816 54L876 26L936 48L996 40L1056 58L1116 32L1176 44"/>
   </svg>
   <div class="brand">${svg('rounded')}<div class="name">StatLab<span class="edition">SPC</span></div></div>
-  <p class="tagline">Free, open-source statistics<br>for quality engineers</p>
+  <p class="tagline">Free, open-source statistics<br>for engineers</p>
   <p class="detail">SPC, capability and measurement studies in your browser.<br>No install, no account. Your data never leaves your computer.</p>
 </body></html>`
 

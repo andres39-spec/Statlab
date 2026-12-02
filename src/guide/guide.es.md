@@ -1,6 +1,6 @@
 ## Bienvenido a StatLab {#welcome}
 
-StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros de calidad, manufactura y pruebas. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear.
+StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear.
 
 **Tus datos nunca salen de tu computadora.** Todo lo que escribes, pegas o importas se queda en este navegador, en esta computadora. No se sube nada, así que puedes usar datos de producción confidenciales con tranquilidad.
 

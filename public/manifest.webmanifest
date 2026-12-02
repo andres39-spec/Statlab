@@ -2,7 +2,7 @@
   "id": "/",
   "name": "StatLab SPC",
   "short_name": "StatLab",
-  "description": "Free, open-source statistics for quality engineers, in the browser.",
+  "description": "Free, open-source statistics for engineers, in the browser.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

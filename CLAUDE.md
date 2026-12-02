@@ -6,7 +6,7 @@ Dec 2, 2026 · @Andres Ledezma
 
 StatLab is a free, open-source statistics app that runs in any browser and covers Minitab's quality toolkit. It adds a built-in project workspace for DMAIC and Shainin-style problem solving.
 
-It is for quality, manufacturing and test engineers, Six Sigma belts and students who need Minitab-grade analysis without a license.
+It is for engineers, Six Sigma belts and students who need Minitab-grade analysis without a license.
 
 - **Free and open source:** MIT license, public GitHub repo from day one.
 - **Runs in the browser, offline:** no install, no account, no server; it keeps working without internet after the first load.

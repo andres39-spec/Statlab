@@ -1,6 +1,6 @@
 ## Welcome to StatLab {#welcome}
 
-StatLab is a free, open-source statistics app for quality, manufacturing and test engineers. It runs in your web browser: there is nothing to install and no account to create.
+StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create.
 
 **Your data never leaves your computer.** Everything you type, paste or import stays in this browser on this computer. Nothing is uploaded, so confidential production data is safe to use.
 

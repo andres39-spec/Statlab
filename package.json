@@ -2,7 +2,7 @@
   "name": "statlab",
   "private": true,
   "version": "0.0.0",
-  "description": "Free, open-source statistics for quality engineers, in the browser.",
+  "description": "Free, open-source statistics for engineers, in the browser.",
   "license": "MIT",
   "type": "module",
   "engines": {

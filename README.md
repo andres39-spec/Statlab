@@ -1,6 +1,6 @@
 # StatLab
 
-Free, open-source statistics for quality engineers, in the browser.
+Free, open-source statistics for engineers, in the browser.
 
 StatLab aims to cover the everyday quality toolkit (SPC, capability, measurement systems analysis, hypothesis tests, DOE) in an app that needs no install, no account and no server. Your data never leaves your computer. The interface is in English and Spanish.
 
