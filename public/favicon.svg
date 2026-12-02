@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- StatLab mark: an Erlenmeyer flask holding a bell curve. -->
+  <!-- StatLab mark: an Erlenmeyer flask holding a bell-shaped histogram. -->
   <rect width="32" height="32" rx="7" fill="#1f4fbf"/>
-  <!-- Liquid shaped like a normal distribution. -->
-  <path d="M7.2 25 L8.4 23.2 C11.3 23.2 12.8 14 16 14 C19.2 14 20.7 23.2 23.6 23.2 L24.8 25 Z" fill="#ffc94d"/>
-  <!-- Bubbles. -->
-  <circle cx="16.9" cy="10.4" r="1" fill="#ffc94d"/>
-  <circle cx="15.2" cy="8" r="0.7" fill="#ffc94d"/>
+  <!-- Histogram bars with a normal-curve profile. -->
+  <rect x="9.05" y="22.6" width="2.3" height="2.8" rx="0.4" fill="#ffc94d"/>
+  <rect x="11.95" y="19.4" width="2.3" height="6" rx="0.4" fill="#ffc94d"/>
+  <rect x="14.85" y="15.6" width="2.3" height="9.8" rx="0.4" fill="#ffc94d"/>
+  <rect x="17.75" y="19.4" width="2.3" height="6" rx="0.4" fill="#ffc94d"/>
+  <rect x="20.65" y="22.6" width="2.3" height="2.8" rx="0.4" fill="#ffc94d"/>
   <!-- Glass and rim. -->
   <path d="M13.5 5.5V12L6 26H26L18.5 12V5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
   <path d="M11 5.5H21" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>

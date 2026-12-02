@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
 import { I18nProvider } from './i18n/I18nProvider'
 // Wordmark font, bundled with the app (no request to a font CDN, works offline).
-import '@fontsource-variable/space-grotesk'
+import '@fontsource-variable/sora'
 import './styles.css'
 
 const root = document.getElementById('root')
