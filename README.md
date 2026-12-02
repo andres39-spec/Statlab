@@ -4,7 +4,7 @@ Free, open-source statistics for quality engineers, in the browser.
 
 StatLab aims to cover the everyday quality toolkit (SPC, capability, measurement systems analysis, hypothesis tests, DOE) in an app that needs no install, no account and no server. Your data never leaves your computer. The interface is in English and Spanish.
 
-**Status:** early development. The app shell and menus are in place; the analyses arrive phase by phase. Each menu entry shows the phase that delivers it. See [CLAUDE.md](CLAUDE.md) for the full product and build plan.
+**Status:** early development. The menus and an editable worksheet (typing, paste from Excel, undo, autosave in your browser) are in place; the analyses arrive phase by phase. Each menu entry shows the phase that delivers it. See [CLAUDE.md](CLAUDE.md) for the full product and build plan.
 
 Live site: https://statlab.cc
 

@@ -222,8 +222,8 @@ Give the app and its tools original names: the statistical methods are free to i
 | NumPy, SciPy, pandas, statsmodels | Statistics | BSD-3-Clause |
 | Plotly.js | Charts | MIT |
 | React | Interface | MIT |
-| Glide Data Grid | Worksheet grid | MIT |
-| SheetJS Community Edition | Excel import and export | Apache-2.0 |
+| TanStack Virtual (with our own grid) | Worksheet grid | MIT |
+| read-excel-file, write-excel-file | Excel import and export | MIT |
 | Sora (via Fontsource) | Wordmark font, bundled | OFL-1.1 |
 
 All are permissive, so the app itself can be MIT. AGPL-3.0, jamovi's choice, would instead require anyone who runs a modified copy as a website to share its source with its users.
@@ -243,6 +243,11 @@ Decided on 2 December 2026:
 Also decided: special-cause rules follow Minitab's defaults (Test 2 = 9 points in a row on one side).
 
 Hosting, decided on 2 December 2026: Cloudflare Workers (static assets, deployed by Workers Builds) at statlab.cc instead of GitHub Pages. GitHub Actions only runs the checks.
+
+Libraries, decided on 2 December 2026 (P0, session 2):
+
+- **Worksheet grid:** our own grid on TanStack Virtual instead of Glide Data Grid. Glide supports React 19 only in a 2025 alpha (no stable release since February 2024), and its canvas rendering is not readable by screen readers.
+- **Excel files:** read-excel-file and write-excel-file (.xlsx) instead of SheetJS. The npm copy of SheetJS is outdated with known security advisories, and current versions are published only on SheetJS's own CDN. Legacy .xls files are not supported.
 
 Still open:
 
@@ -278,12 +283,14 @@ The site is a Cloudflare Worker named `statlab` that serves `dist/` as static as
 
 - `src/app/`: the shell (`App.tsx`, `MenuBar.tsx`, `OutputPane.tsx`, `WorksheetPreview.tsx`).
 - `src/app/menus.ts`: the Stat and Graph menus as data. Each command names the phase that delivers it, from the feature table above. Building a tool means wiring up its entry, not editing the menu component.
+- `src/data/`: the worksheet model in plain TypeScript (no React): typed columns, parsing and formatting by the browser locale's number and date conventions, clipboard text, undo history, storage format and autosave.
+- `src/worksheet/`: the worksheet grid (`WorksheetGrid.tsx`), its pane, and `useWorksheet` (undo/redo and autosave to IndexedDB).
 - `src/i18n/`: English and Spanish. Every visible string is an `{ en, es }` pair: menu labels in `menus.ts`, everything else in `strings.ts`. Tests fail if a language is missing or the placeholders differ.
 - Tests sit next to the code as `*.test.ts(x)`; shared setup is in `src/test/setup.ts`.
 
 ### Conventions
 
-- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today there are three: `react`, `react-dom` and the `@fontsource-variable/sora` wordmark font).
+- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today there are four: `react`, `react-dom`, `@tanstack/react-virtual` for the worksheet grid, and the `@fontsource-variable/sora` wordmark font).
 - Statistics follow the Validation plan: reference tests with cited sources first, then the code.
 - Keyboard and screen-reader access are part of done. The menus follow the WAI-ARIA menubar pattern; keep focus visible and every control labelled.
 - Names follow "Naming and legal"; `menus.test.ts` rejects trademarked names in menu labels.
@@ -292,4 +299,7 @@ The site is a Cloudflare Worker named `statlab` that serves `dist/` as static as
 ### Progress
 
 - [x] P0, session 1 (2 December 2026): Vite + React + TypeScript scaffold; bilingual app shell with Stat and Graph menus; CI; Cloudflare Workers deployment.
-- [ ] Rest of P0: worksheet grid with typed columns, paste from Excel, CSV and XLSX import and export, Data and Calc menus, Python worker (Pyodide), offline service worker.
+- [x] P0, session 2 (2 December 2026): worksheet with typed columns (numeric, text, date), missing values, column names, keyboard and mouse editing, range selection, copy and paste with Excel and Google Sheets, undo/redo, autosave in the browser.
+- [ ] P0, session 3: CSV and Excel import and export; save and open a StatLab project file; File menu.
+- [ ] P0, session 4: Data and Calc menus: sort, subset, stack/unstack, recode, date/time handling, column calculator.
+- [ ] P0, session 5: Python engine (Pyodide) in a web worker with the first analysis and "show code"; offline service worker.
