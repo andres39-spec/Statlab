@@ -209,6 +209,7 @@ function parse(tokens: Token[], worksheet: Worksheet): Node {
         if (isOp('(')) {
           const name = token.value.toUpperCase()
           if (!FUNCTIONS[ALIASES[name] ?? name]) fail('unknown-function', token.position, token.value)
+          const open = peek().position
           i++
           const args: Node[] = []
           if (!isOp(')')) {
@@ -218,7 +219,7 @@ function parse(tokens: Token[], worksheet: Worksheet): Node {
               args.push(or())
             }
           }
-          if (!isOp(')')) fail(peek().type === 'end' ? 'unclosed' : 'unexpected', peek().type === 'end' ? token.position : peek().position, peek().value || undefined)
+          if (!isOp(')')) fail(peek().type === 'end' ? 'unclosed' : 'unexpected', peek().type === 'end' ? open : peek().position, peek().value || undefined)
           i++
           return { kind: 'call', name: ALIASES[name] ?? name, args, position: token.position }
         }

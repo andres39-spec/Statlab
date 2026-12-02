@@ -224,6 +224,7 @@ describe('errors point at the problem', () => {
     ['', { code: 'empty', position: 0 }],
     ['1 +', { code: 'unexpected-end', position: 3 }],
     ['(1 + 2', { code: 'unclosed', position: 0 }],
+    ['MEAN(C1', { code: 'unclosed', position: 4 }],
     ['1 2', { code: 'unexpected', position: 2, detail: '2' }],
     ['"abc', { code: 'unterminated-text', position: 0 }],
     ['Diametr + 1', { code: 'unknown-column', position: 0, detail: 'Diametr' }],
