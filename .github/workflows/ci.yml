@@ -1,6 +1,6 @@
 # Checks every push and pull request. Deployment is not done here: Cloudflare
-# Pages builds and deploys from its own Git integration (production from main,
-# a preview for every other branch).
+# Workers Builds deploys from its own Git integration (production from main,
+# a preview for every other branch). See wrangler.jsonc.
 name: CI
 
 on:

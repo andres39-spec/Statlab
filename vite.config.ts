@@ -2,9 +2,9 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Cloudflare Pages sets CF_PAGES_COMMIT_SHA during its builds. Showing the short
-// hash in the status bar makes it obvious which commit a preview is running.
-const commit = process.env.CF_PAGES_COMMIT_SHA?.slice(0, 7) ?? 'dev'
+// Cloudflare Workers Builds sets WORKERS_CI_COMMIT_SHA. Showing the short hash in
+// the status bar makes it obvious which commit a deployment or preview is running.
+const commit = process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? 'dev'
 
 // https://vite.dev/config/
 export default defineConfig({

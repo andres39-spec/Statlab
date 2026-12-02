@@ -201,7 +201,7 @@ Each build session runs the same way:
 
 1. Start Claude Code in the repo with `claude --model opus`, then type `/effort high`.
 2. Claude writes the reference tests first, then the code, then runs the full suite.
-3. You try the branch's Cloudflare Pages preview and merge; Cloudflare Pages deploys `main` to statlab.cc.
+3. You try the branch's Cloudflare preview and merge; Cloudflare deploys `main` to statlab.cc.
 4. At each gate, a Fable 5.2 session reviews the tests and the math with fresh eyes.
 
 Sources: [Fable 5.2](https://anthropic.com/claude/fable), [Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5), [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort), [Claude Code model settings](https://code.claude.com/docs/en/model-config), [choosing model vs effort](https://www.claude.com/blog/claude-model-and-effort-level-in-claude-code).
@@ -241,7 +241,7 @@ Decided on 2 December 2026:
 
 Also decided: special-cause rules follow Minitab's defaults (Test 2 = 9 points in a row on one side).
 
-Hosting, decided on 2 December 2026: Cloudflare Pages at statlab.cc instead of GitHub Pages. GitHub Actions only runs the checks.
+Hosting, decided on 2 December 2026: Cloudflare Workers (static assets, deployed by Workers Builds) at statlab.cc instead of GitHub Pages. GitHub Actions only runs the checks.
 
 Still open:
 
@@ -265,12 +265,13 @@ Node 22 (see `.nvmrc`), npm.
 | `npm run typecheck` | TypeScript in strict mode |
 | `npm run lint` | oxlint; any warning fails |
 | `npm run build` | Typecheck, then production build into `dist/` |
+| `npx wrangler dev` | Serve `dist/` the way Cloudflare does (routing, `_headers`) |
 
 Run typecheck, lint, test and build before every commit. CI (`.github/workflows/ci.yml`) runs the same four on every push and pull request; don't merge red CI.
 
 ### Deployment
 
-Cloudflare Pages is connected to this repo through its Git integration (build command `npm run build`, output directory `dist`). `main` deploys to statlab.cc; every other branch gets a preview at `<branch>.statlab.pages.dev`. Response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off.
+The site is a Cloudflare Worker named `statlab` that serves `dist/` as static assets, with no Worker code. Workers Builds is connected to this repo: it runs `npm run build`, then deploys `main` to statlab.cc and gives every other branch a preview URL on workers.dev (linked from the commit's check in GitHub). `wrangler.jsonc` configures the Worker; response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off.
 
 ### Code layout
 
@@ -289,5 +290,5 @@ Cloudflare Pages is connected to this repo through its Git integration (build co
 
 ### Progress
 
-- [x] P0, session 1 (2 December 2026): Vite + React + TypeScript scaffold; bilingual app shell with Stat and Graph menus; CI; Cloudflare Pages setup.
+- [x] P0, session 1 (2 December 2026): Vite + React + TypeScript scaffold; bilingual app shell with Stat and Graph menus; CI; Cloudflare Workers deployment.
 - [ ] Rest of P0: worksheet grid with typed columns, paste from Excel, CSV and XLSX import and export, Data and Calc menus, Python worker (Pyodide), offline service worker.

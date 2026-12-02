@@ -20,7 +20,7 @@ npm run lint
 npm run build      # typecheck + production build into dist/
 ```
 
-Every push runs the same checks in GitHub Actions. Cloudflare Pages deploys `main` to statlab.cc and gives every other branch a preview URL.
+Every push runs the same checks in GitHub Actions. Cloudflare Workers Builds deploys `main` to statlab.cc and gives every other branch a preview URL.
 
 ## License
 
