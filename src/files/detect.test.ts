@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { parseDelimited } from '../data/delimited'
 import { decodeText, detectDateOrder, detectDecimal, detectDelimiter, detectRegional } from './detect'
+
+const parseWith = (delimiter: string, text: string) => parseDelimited(text, delimiter)
 
 describe('detectDelimiter', () => {
   it.each([
@@ -13,8 +16,25 @@ describe('detectDelimiter', () => {
     expect(detectDelimiter(text)).toBe(delimiter)
   })
 
-  it('defaults to commas for a single column', () => {
-    expect(detectDelimiter('value\n1\n2')).toBe(',')
+  it('reads a single column of numbers as one column', () => {
+    expect(detectDelimiter('value\n1\n2')).not.toBe('\n')
+    expect(parseWith(detectDelimiter('value\n1\n2'), 'value\n1\n2')).toEqual([['value'], ['1'], ['2']])
+  })
+
+  it('does not split a single column of decimal commas from Spanish-language Excel', () => {
+    const text = 'Diámetro\n10,02\n10,05'
+    expect(parseWith(detectDelimiter(text), text)).toEqual([['Diámetro'], ['10,02'], ['10,05']])
+  })
+
+  it('keeps a comma-separated file of integers in columns, even where the locale writes 1,5', () => {
+    const text = 'a,b\n1,2\n3,4'
+    expect(detectDelimiter(text, ',')).toBe(',')
+  })
+
+  it('lets the locale settle a headerless file that reads both ways', () => {
+    const text = '1,25\n3,75'
+    expect(detectDelimiter(text)).toBe(',')
+    expect(parseWith(detectDelimiter(text, ','), text)).toEqual([['1,25'], ['3,75']])
   })
 })
 

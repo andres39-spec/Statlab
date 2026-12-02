@@ -36,3 +36,13 @@ export function suggestHeader(rows: readonly (readonly string[])[], regional: Re
   if (!first || isBlankRow(first)) return false
   return first.every((cell) => cell.trim() === '' || parseInput(cell, regional).kind === 'text')
 }
+
+/** How many data rows and columns a file holds, for summaries. Blank rows at the end are not counted. */
+export function countData(rows: readonly (readonly string[])[], header: boolean): { rows: number; columns: number } {
+  let end = rows.length
+  while (end > 0 && isBlankRow(rows[end - 1])) end--
+  return {
+    rows: Math.max(0, end - (header ? 1 : 0)),
+    columns: Math.max(0, ...rows.slice(0, end).map((row) => row.length)),
+  }
+}

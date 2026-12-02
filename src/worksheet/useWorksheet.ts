@@ -77,8 +77,12 @@ export function useWorksheet(store: WorksheetStore) {
     setHistory(redo(historyRef.current))
   }, [setHistory])
 
+  /** The current worksheet, including edits made earlier in the same event. */
+  const getWorksheet = useCallback(() => historyRef.current.present, [])
+
   return {
     worksheet: present,
+    getWorksheet,
     edit,
     undo: undoEdit,
     redo: redoEdit,
@@ -86,3 +90,5 @@ export function useWorksheet(store: WorksheetStore) {
     canRedo: canRedo(history),
   }
 }
+
+export type WorksheetState = ReturnType<typeof useWorksheet>

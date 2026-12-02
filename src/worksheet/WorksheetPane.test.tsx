@@ -5,6 +5,7 @@ import type { Regional } from '../data/regional'
 import type { WorksheetStore } from '../data/storage'
 import type { Worksheet } from '../data/worksheet'
 import { I18nProvider } from '../i18n/I18nProvider'
+import { useWorksheet } from './useWorksheet'
 import { WorksheetPane } from './WorksheetPane'
 
 const MX: Regional = { decimal: '.', dateOrder: 'dmy' }
@@ -31,11 +32,17 @@ function memoryStore(initial: Worksheet | null = null) {
   return { store, saves }
 }
 
+/** Owns the worksheet state, as App does. */
+function Harness({ store, regional }: { store: WorksheetStore; regional: Regional }) {
+  const sheet = useWorksheet(store)
+  return <WorksheetPane sheet={sheet} regional={regional} />
+}
+
 function setup({ store = memoryStore().store, regional = MX } = {}) {
   const user = userEvent.setup()
   render(
     <I18nProvider>
-      <WorksheetPane store={store} regional={regional} />
+      <Harness store={store} regional={regional} />
       <button type="button">After</button>
     </I18nProvider>,
   )
@@ -165,6 +172,14 @@ describe('WorksheetPane', () => {
     expect([text(-1, 0), text(-1, 1)]).toEqual(['Diameter', 'Line'])
     expect([text(-2, 0), text(-2, 1)]).toEqual(['C1', 'C2-T'])
     expect([text(0, 0), text(1, 0), text(1, 1)]).toEqual(['10.02', '10.05', 'B'])
+  })
+
+  it('reads a pasted block in its own decimal convention', async () => {
+    const { user } = setup()
+    await user.click(at(0, 0))
+    // From a Spanish-language Excel: 2,5 can only be a decimal comma, so 1,234 is 1.234, not 1234.
+    await user.paste('1,234\r\n2,5')
+    expect([text(0, 0), text(1, 0)]).toEqual(['1.234', '2.5'])
   })
 
   it('fills a selection with a single pasted value', async () => {

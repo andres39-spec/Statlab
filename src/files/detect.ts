@@ -23,15 +23,21 @@ function mode(values: readonly number[]): number {
 /**
  * Guess the delimiter. The best candidate splits every line into the same number
  * of cells (two or more), produces cells that read as numbers or dates, and does
- * not leave stray quotes behind. Single-column text defaults to commas.
+ * not leave stray quotes behind.
+ *
+ * One column, with no delimiter at all, is a candidate too: otherwise a single
+ * column of decimal commas (10,02) from Spanish-language Excel would be split in
+ * two. When both readings fit equally well, `decimal` (the user's locale) decides.
+ * For one column, the result is a delimiter that does not occur in the text.
  */
-export function detectDelimiter(text: string): Delimiter {
+export function detectDelimiter(text: string, decimal: Regional['decimal'] = '.'): Delimiter {
+  const sample = text.slice(0, SAMPLE_CHARS)
   const truncated = text.length > SAMPLE_CHARS
   let best: Delimiter = ','
   let bestScore = 0
   for (const delimiter of DELIMITERS) {
     // Unpadded, so a line the delimiter does not split stays one cell wide.
-    let rows = parseDelimited(text.slice(0, SAMPLE_CHARS), delimiter, { pad: false })
+    let rows = parseDelimited(sample, delimiter, { pad: false })
     if (truncated) rows = rows.slice(0, -1) // The last line may be cut off.
     rows = rows.filter((row) => row.some((cell) => cell.trim() !== ''))
     if (rows.length === 0) continue
@@ -46,7 +52,19 @@ export function detectDelimiter(text: string): Delimiter {
     const score = consistency + 0.5 * typed - 0.5 * strayQuotes
     if (score > bestScore) [best, bestScore] = [delimiter, score]
   }
-  return best
+
+  let lines = sample.split(/\r\n|\n|\r/)
+  if (truncated) lines = lines.slice(0, -1)
+  lines = lines.map((line) => line.trim()).filter(Boolean)
+  if (lines.length === 0) return best
+  const regional: Regional = { decimal, dateOrder: 'dmy' }
+  const typed = lines.filter((line) => parseInput(line, regional).kind !== 'text').length / lines.length
+  // A header holding a comma (a,b) points to a comma-separated file, not one column.
+  const headerHasComma = parseInput(lines[0], regional).kind === 'text' && lines[0].includes(',')
+  const oneColumn = 1 + 0.5 * typed - (headerHasComma ? 0.25 : 0)
+  const oneColumnWins = oneColumn > bestScore || (oneColumn === bestScore && typed > 0 && decimal === ',')
+  if (!oneColumnWins) return best
+  return ([';', '\t', '|', ','] as const).find((candidate) => !sample.includes(candidate)) ?? best
 }
 
 /** The decimal separator most numbers can only be read with; `fallback` when none settles it. */

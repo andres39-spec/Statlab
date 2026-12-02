@@ -1,24 +1,85 @@
-import { useCallback, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { regionalFor, type Regional } from '../data/regional'
+import { browserStore, type WorksheetStore } from '../data/storage'
+import { usedColumnCount } from '../data/worksheet'
+import { ImportDialog } from '../files/ImportDialog'
+import { useProject } from '../files/useProject'
 import { useI18n } from '../i18n/context'
 import { isLang, LANG_NAMES, LANGS } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
-import { MenuBar } from './MenuBar'
-import { MENUS, type MenuLeaf, type MenuNode } from './menus'
-import { OutputPane, type OutputEntry } from './OutputPane'
+import { useWorksheet } from '../worksheet/useWorksheet'
 import { WorksheetPane } from '../worksheet/WorksheetPane'
+import { MenuBar } from './MenuBar'
+import { allLeaves, isCommandId, MENUS, type CommandId, type MenuLeaf, type MenuNode } from './menus'
+import { OutputPane, type NewOutputEntry, type OutputEntry } from './OutputPane'
+import { matchesShortcut } from './shortcuts'
 
-export function App() {
+interface AppProps {
+  /** Where the worksheet is kept between visits. Default: the browser's IndexedDB. */
+  store?: WorksheetStore
+  /** Number and date conventions. Default: the browser's locale. */
+  regional?: Regional
+}
+
+/** Commands that have a keyboard shortcut, from the menu data. */
+const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
+
+export function App({ store, regional }: AppProps) {
   const { t, lang, setLang } = useI18n()
   const langId = useId()
+  const activeStore = useMemo(() => store ?? browserStore(), [store])
+  const formats = useMemo(() => regional ?? regionalFor(navigator.language), [regional])
+  const sheet = useWorksheet(activeStore)
+
   const [entries, setEntries] = useState<OutputEntry[]>([])
   const nextId = useRef(1)
-
-  const handleSelect = useCallback((leaf: MenuLeaf, trail: readonly MenuNode[]) => {
+  const log = useCallback((entry: NewOutputEntry) => {
     const id = nextId.current++
-    setEntries((previous) => [...previous, { id, leaf, trail }])
+    setEntries((previous) => [...previous, { ...entry, id }])
+  }, [])
+  const clearOutput = useCallback(() => setEntries([]), [])
+
+  const project = useProject({ sheet, regional: formats, log })
+
+  const handlers: Record<CommandId, () => unknown> = {
+    'file.new': project.newWorksheet,
+    'file.open': project.open,
+    'file.save': project.save,
+    'file.save-as': project.saveAs,
+    'file.import': project.importData,
+    'file.export.csv': project.exportCsv,
+    'file.export.xlsx': project.exportXlsx,
+  }
+  // Keyboard shortcuts and the menu call the latest handlers.
+  const handlersRef = useRef(handlers)
+  useLayoutEffect(() => {
+    handlersRef.current = handlers
+  })
+
+  const handleSelect = useCallback(
+    (leaf: MenuLeaf, trail: readonly MenuNode[]) => {
+      const id = trail.map((node) => node.id).join('.')
+      if (isCommandId(id)) void handlersRef.current[id]()
+      else log({ kind: 'planned', leaf, trail })
+    },
+    [log],
+  )
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || document.querySelector('dialog[open]')) return
+      const match = SHORTCUTS.find(({ shortcut }) => matchesShortcut(event, shortcut))
+      if (!match) return
+      event.preventDefault() // Keep the browser's own Save page / Open file dialogs away.
+      void handlersRef.current[match.id]()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const clearOutput = useCallback(() => setEntries([]), [])
+  useEffect(() => {
+    document.title = project.name ? `${project.dirty ? '• ' : ''}${project.name} — StatLab SPC` : 'StatLab SPC'
+  }, [project.name, project.dirty])
 
   return (
     <div className="app">
@@ -30,6 +91,19 @@ export function App() {
         </h1>
         <MenuBar menus={MENUS} label={t(ui.mainMenu)} onSelect={handleSelect} />
         <div className="appbar__tools">
+          {project.name && (
+            <span className="appbar__project" title={project.name}>
+              {project.name}
+              {project.dirty && (
+                <>
+                  <span className="appbar__dirty" aria-hidden="true">
+                    •
+                  </span>
+                  <span className="sr-only">, {t(ui.unsavedChanges)}</span>
+                </>
+              )}
+            </span>
+          )}
           <label htmlFor={langId} className="sr-only">
             {t(ui.language)}
           </label>
@@ -52,13 +126,23 @@ export function App() {
 
       <main className="workspace">
         <OutputPane entries={entries} onClear={clearOutput} />
-        <WorksheetPane />
+        <WorksheetPane sheet={sheet} regional={formats} onDropFile={(file) => void project.openFile(file)} />
       </main>
 
       <footer className="statusbar">
         <span>{t(ui.dataStaysLocal)}</span>
         <span className="statusbar__build">{t(ui.build, { commit: __APP_COMMIT__ })}</span>
       </footer>
+
+      {project.importSource && (
+        <ImportDialog
+          source={project.importSource}
+          regional={formats}
+          worksheetHasData={usedColumnCount(sheet.worksheet) > 0}
+          onImport={project.applyImport}
+          onCancel={project.cancelImport}
+        />
+      )}
     </div>
   )
 }

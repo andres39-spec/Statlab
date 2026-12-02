@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LANGS } from '../i18n/i18n'
-import { MENUS, PHASES, type MenuEntry, type MenuNode } from './menus'
+import { COMMANDS, MENUS, PHASES, type MenuEntry, type MenuNode } from './menus'
 
 /** Every menu node with its dotted id, depth first. */
 function* walk(entries: readonly MenuEntry[], prefix = ''): Generator<[string, MenuNode]> {
@@ -22,8 +22,8 @@ function* allMenus(entries: readonly MenuEntry[], name = 'menu bar'): Generator<
 }
 
 describe('menu data', () => {
-  it('has Stat and Graph in the menu bar', () => {
-    expect(MENUS.map((menu) => menu.id)).toEqual(['stat', 'graph'])
+  it('has File, Stat and Graph in the menu bar', () => {
+    expect(MENUS.map((menu) => menu.id)).toEqual(['file', 'stat', 'graph'])
   })
 
   it('labels every entry in every language', () => {
@@ -43,10 +43,20 @@ describe('menu data', () => {
     }
   })
 
-  it('assigns every command a phase from the roadmap', () => {
+  it('gives every entry either a phase from the roadmap or a working command', () => {
+    const working: string[] = []
     for (const [id, node] of allNodes) {
-      if (node.kind === 'leaf') expect(PHASES, id).toContain(node.phase)
+      if (node.kind !== 'leaf') continue
+      if (node.phase === undefined) working.push(id)
+      else expect(PHASES, id).toContain(node.phase)
+      if (node.shortcut) expect(node.phase, `${id} has a shortcut but is not built`).toBeUndefined()
     }
+    expect(working.sort()).toEqual([...COMMANDS].sort())
+  })
+
+  it('gives each shortcut to one command', () => {
+    const keys = allNodes.flatMap(([, n]) => (n.kind === 'leaf' && n.shortcut ? [`${n.shortcut.shift}-${n.shortcut.key}`] : []))
+    expect(new Set(keys).size).toBe(keys.length)
   })
 
   it('gives every submenu items, with separators only between items', () => {
