@@ -13,10 +13,15 @@ const DAY_MS = 86_400_000
 /** Excel's day number for 1970-01-01 (its dates count days from 1899-12-30). */
 const EXCEL_EPOCH_OFFSET = 25569
 
-function trimEnd(values: CellValue[]): CellValue[] {
-  let end = values.length
-  while (end > 0 && values[end - 1] === null) end--
-  return end === values.length ? values : values.slice(0, end)
+/**
+ * A column's values at `rows`, in that order. Rows past the column's end are not part of
+ * it: at the end of the result they are left out, elsewhere they become missing values.
+ * Missing values that were in the column stay, at the end too.
+ */
+function pick(values: readonly CellValue[], rows: readonly number[]): CellValue[] {
+  let end = rows.length
+  while (end > 0 && rows[end - 1] >= values.length) end--
+  return rows.slice(0, end).map((row) => values[row] ?? null)
 }
 
 const withColumns = (worksheet: Worksheet, count: number): Column[] => {
@@ -33,7 +38,7 @@ export function storeColumn(worksheet: Worksheet, index: number, column: Column)
   const columns = withColumns(worksheet, index + 1)
   const taken = new Set(columns.filter((c, j) => j !== index && c.name).map((c) => c.name.toLowerCase()))
   const name = column.name ? uniqueName(column.name, taken) : ''
-  columns[index] = { ...column, name, values: trimEnd([...column.values]) }
+  columns[index] = { ...column, name, values: [...column.values] }
   return { columns }
 }
 
@@ -71,7 +76,7 @@ export function sortRows(worksheet: Worksheet, columns: readonly number[], keys:
   for (const index of new Set(columns)) {
     const column = worksheet.columns[index]
     if (!column) continue
-    result[index] = { ...column, values: trimEnd(order.map((row) => column.values[row] ?? null)) }
+    result[index] = { ...column, values: pick(column.values, order) }
   }
   return { columns: result }
 }
@@ -85,7 +90,7 @@ export function filterRows(worksheet: Worksheet, keep: (row: number) => boolean)
   return {
     columns: worksheet.columns.map((column) => ({
       ...column,
-      values: trimEnd(kept.map((row) => column.values[row] ?? null)),
+      values: pick(column.values, kept),
     })),
   }
 }

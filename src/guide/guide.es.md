@@ -83,6 +83,8 @@ Las celdas muestran hasta 12 cifras significativas, así que un 10.2 − 10 calc
 
 **Valores faltantes.** Deja la celda vacía o escribe `*`. Los números y fechas faltantes se muestran como `*`. En una columna de texto solo falta el valor si la celda está vacía; `*` se guarda como texto.
 
+Una columna termina en su último valor. Las celdas vacías debajo no forman parte de ella, así que no se cuentan en ningún lado. Para indicar que faltan las últimas filas de una columna, por ejemplo las piezas que no pudiste medir, escribe `*` en ellas: entonces cuentan como valores faltantes (N\*) y la columna las muestra como `*`. Al borrar las últimas celdas de una columna, esta vuelve a acortarse.
+
 **Cuando una columna cambia de tipo.** Si escribes texto en una columna numérica o de fechas (por ejemplo `n/a`), toda la columna pasa a ser de texto y un aviso lo indica sobre la hoja. Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacerlo, o regrésala después con [Datos › Cambiar tipo de datos](#change-type). Los números escritos en una columna de texto se quedan como texto. Si borras todas las celdas de una columna, vuelve a tomar su tipo del siguiente valor que escribas.
 
 ### Nombrar columnas {#names}

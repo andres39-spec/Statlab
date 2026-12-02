@@ -83,6 +83,8 @@ Cells show up to 12 significant digits, so a calculated 10.2 − 10 shows as `0.
 
 **Missing values.** Leave the cell blank, or type `*`. Missing numbers and dates show as `*`. In a text column only a blank cell is missing; `*` is kept as text.
 
+A column ends at its last value. Blank cells below that are not part of it, so they are not counted anywhere. To record that the last rows of a column are missing, for example the parts you could not measure, type `*` in them: they then count as missing values (N\*), and the column shows them as `*`. Clearing the last cells of a column shortens it again.
+
 **When a column changes type.** If you type text into a numeric or date column (say `n/a`), the whole column becomes a text column, and a message says so above the worksheet. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo it, or turn it back later with [Data › Change data type](#change-type). Numbers typed into a text column stay text. If you clear every cell of a column, it takes its type again from the next value you type.
 
 ### Naming columns {#names}

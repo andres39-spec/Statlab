@@ -48,7 +48,7 @@ describe('Sort', () => {
     await user.selectOptions(screen.getAllByRole('combobox', { name: 'Order' })[0], 'Descending')
     await user.click(ok())
     const { worksheet, log } = applied()
-    expect(values(worksheet)[0]).toEqual([10.2, 10.0, 9.8])
+    expect(values(worksheet)[0]).toEqual([10.2, 10.0, 9.8, null])
     expect(values(worksheet)[1]).toEqual(['B', 'A', 'A', 'B'])
     expect(log).toBe('Sorted 3 columns by C1 Diameter ↓.')
   })
@@ -58,7 +58,7 @@ describe('Sort', () => {
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveProperty('value', '1')
     await user.selectOptions(screen.getAllByRole('combobox', { name: 'Then by' })[0], 'C1 Diameter')
     await user.click(ok())
-    expect(values(applied().worksheet)[0]).toEqual([9.8, 10.0, 10.2])
+    expect(values(applied().worksheet)[0]).toEqual([9.8, 10.0, 10.2, null])
   })
 })
 
@@ -121,7 +121,7 @@ describe('Stack and unstack', () => {
     await user.click(ok())
     const { worksheet, log } = applied()
     expect(worksheet.columns.slice(3).map((c) => [c.name, c.values])).toEqual([
-      ['Diameter_B', [10.2]],
+      ['Diameter_B', [10.2, null]],
       ['Diameter_A', [9.8, 10.0]],
     ])
     expect(log).toBe('Unstacked C1 Diameter into 2 columns.')

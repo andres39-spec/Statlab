@@ -7,6 +7,7 @@ import {
   pasteBlock,
   renameColumn,
   rowCount,
+  usedColumnCount,
   writeBlock,
   type Worksheet,
 } from './worksheet'
@@ -66,7 +67,7 @@ describe('writeBlock', () => {
     expect(conversions).toEqual([])
   })
 
-  it('trims missing values from the end of a column', () => {
+  it('shortens a column when blanks are written over its last values', () => {
     const start = sheet({ name: '', type: 'numeric', values: [1, 2, 3] })
     expect(writeBlock(start, 1, 0, [[''], ['']], MX).worksheet.columns[0].values).toEqual([1])
   })
@@ -169,5 +170,56 @@ describe('renameColumn', () => {
 
   it('lets a column keep or recase its own name', () => {
     expect(renameColumn(start, 0, 'DIAMETER').worksheet.columns[0].name).toBe('DIAMETER')
+  })
+})
+
+describe('missing values at the end of a column', () => {
+  // Minitab counts a * at the end of a column as a missing value (N*); blank cells past the
+  // last entry are simply outside the column. A column's length tells the two apart.
+  it('keeps a * typed at or past the end, so it counts as missing', () => {
+    const start = sheet({ name: '', type: 'numeric', values: [1, 2] })
+    expect(writeBlock(start, 2, 0, [['*']], MX).worksheet.columns[0].values).toEqual([1, 2, null])
+    expect(writeBlock(start, 4, 0, [['*']], MX).worksheet.columns[0].values).toEqual([1, 2, null, null, null])
+  })
+
+  it('does not lengthen a column with blank cells', () => {
+    const start = sheet({ name: '', type: 'numeric', values: [1] })
+    expect(writeBlock(start, 0, 0, [['2'], [''], ['']], MX).worksheet.columns[0].values).toEqual([2])
+  })
+
+  it('keeps missing values already at the end when blanks are written above them', () => {
+    const start = sheet({ name: '', type: 'numeric', values: [1, 2, null] })
+    expect(writeBlock(start, 1, 0, [['']], MX).worksheet.columns[0].values).toEqual([1, null, null])
+  })
+
+  it('keeps them through a paste of columns with different lengths', () => {
+    const { worksheet } = pasteBlock(
+      emptyWorksheet(),
+      0,
+      0,
+      [
+        ['A', 'B'],
+        ['1', '5'],
+        ['*', ''],
+        ['3', ''],
+        ['*', ''],
+      ],
+      MX,
+    )
+    expect(worksheet.columns.map((c) => c.values)).toEqual([
+      [1, null, 3, null],
+      [5],
+    ])
+  })
+
+  it('shortens a column when its last cells are cleared, but keeps a * above them', () => {
+    expect(clearRange(sheet({ name: '', type: 'numeric', values: [1, 2, 3] }), { top: 1, bottom: 2, left: 0, right: 0 }).columns[0].values).toEqual([1])
+    expect(clearRange(sheet({ name: '', type: 'numeric', values: [1, null, 3] }), { top: 2, bottom: 2, left: 0, right: 0 }).columns[0].values).toEqual([1, null])
+    expect(clearRange(sheet({ name: '', type: 'numeric', values: [1, 2, null] }), { top: 0, bottom: 0, left: 0, right: 0 }).columns[0].values).toEqual([null, 2, null])
+  })
+
+  it('counts a column of missing values as used', () => {
+    expect(usedColumnCount(sheet({ name: '', type: 'numeric', values: [null, null] }))).toBe(1)
+    expect(rowCount(sheet({ name: '', type: 'numeric', values: [null, null] }))).toBe(2)
   })
 })
