@@ -23,7 +23,7 @@ describe('App', () => {
     const menubar = screen.getByRole('menubar', { name: 'Main menu' })
     expect(within(menubar).getAllByRole('menuitem').map((el) => el.textContent)).toEqual(['Stat', 'Graph'])
     expect(within(outputLog()).getByText(/Choose an analysis/)).toBeTruthy()
-    expect(screen.getByRole('table', { name: 'Worksheet' })).toBeTruthy()
+    expect(screen.getByRole('grid', { name: 'Worksheet' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('StatLab')
   })
 

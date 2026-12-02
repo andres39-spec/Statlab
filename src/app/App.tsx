@@ -5,7 +5,7 @@ import { ui } from '../i18n/strings'
 import { MenuBar } from './MenuBar'
 import { MENUS, type MenuLeaf, type MenuNode } from './menus'
 import { OutputPane, type OutputEntry } from './OutputPane'
-import { WorksheetPreview } from './WorksheetPreview'
+import { WorksheetPane } from '../worksheet/WorksheetPane'
 
 export function App() {
   const { t, lang, setLang } = useI18n()
@@ -52,7 +52,7 @@ export function App() {
 
       <main className="workspace">
         <OutputPane entries={entries} onClear={clearOutput} />
-        <WorksheetPreview />
+        <WorksheetPane />
       </main>
 
       <footer className="statusbar">
