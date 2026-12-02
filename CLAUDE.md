@@ -20,6 +20,7 @@ no backend, no accounts, and user data never leaves the machine.
 - Tests: Vitest (added in Phase 0, session 2).
 - Hosting: Cloudflare Pages via its Git integration. Cloudflare builds and deploys
   on push; GitHub Actions only runs CI checks. Vite `base` stays `/`.
+  Production: https://statlab.cc (`www.statlab.cc` redirects to it).
 
 ## Architecture rules
 
