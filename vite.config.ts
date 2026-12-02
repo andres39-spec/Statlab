@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { learnSite } from './scripts/vite/learn.ts'
 import { serviceWorker } from './scripts/vite/serviceWorker.ts'
 
 // Cloudflare Workers Builds sets WORKERS_CI_COMMIT_SHA. Showing the short hash in
@@ -13,7 +14,12 @@ const pyodide = JSON.parse(readFileSync(new URL('./src/engine/pyodide.json', imp
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), serviceWorker({ entry: 'src/sw/sw.ts', pyodideVersion: pyodide.version })],
+  plugins: [
+    react(),
+    // The Learn articles (content/learn/) as static pages, with the sitemap and 404 page.
+    learnSite({ content: 'content/learn', css: 'src/site/learn.css' }),
+    serviceWorker({ entry: 'src/sw/sw.ts', pyodideVersion: pyodide.version }),
+  ],
   define: {
     __APP_COMMIT__: JSON.stringify(commit),
   },

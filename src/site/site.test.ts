@@ -1,0 +1,273 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+import { checkArticles, createLibrary, parseArticle, type Article } from './articles'
+import { buildSite, type ArticleSource } from './build'
+import { CHART_TYPES, ChartError, renderChart } from './charts'
+import { anchorFor, renderArticle } from './markdown'
+
+const front = (fields: Record<string, string>) =>
+  `---\n${Object.entries({
+    title: 'Xbar-R chart: how to make and read one',
+    description: 'What an Xbar-R chart shows and how to read it.',
+    slug: 'xbar-r-chart',
+    category: 'control-charts',
+    tools: 'stat.control-charts.subgroups.xbar-r',
+    related: '',
+    updated: '2026-12-02',
+    ...fields,
+  })
+    .map(([k, v]) => `${k}: ${v}`)
+    .join('\n')}\n---\n`
+
+describe('parseArticle', () => {
+  it('reads the front matter, keeping colons in the title, and the body', () => {
+    const article = parseArticle('xbar-r-chart', 'en', `${front({ related: 'a, b ,c' })}\nBody text.\n`)
+    expect(article).toMatchObject({
+      title: 'Xbar-R chart: how to make and read one',
+      slug: 'xbar-r-chart',
+      category: 'control-charts',
+      tools: ['stat.control-charts.subgroups.xbar-r'],
+      related: ['a', 'b', 'c'],
+      body: 'Body text.',
+    })
+  })
+
+  it('accepts Windows line endings', () => {
+    expect(parseArticle('x', 'en', front({}).replace(/\n/g, '\r\n') + 'Body').body).toBe('Body')
+  })
+
+  it('names the file and the problem', () => {
+    expect(() => parseArticle('x', 'es', 'No front matter')).toThrow('content/learn/es/x.md: missing front matter')
+    expect(() => parseArticle('x', 'en', front({ category: 'cooking' }))).toThrow('unknown category "cooking"')
+    expect(() => parseArticle('x', 'en', front({ slug: 'Not A Slug' }))).toThrow('slug "Not A Slug"')
+    expect(() => parseArticle('x', 'en', front({ updated: 'today' }))).toThrow('"updated" must be YYYY-MM-DD')
+    expect(() => parseArticle('x', 'en', front({ title: '' }))).toThrow('"title" is empty')
+  })
+})
+
+describe('checkArticles', () => {
+  const article = (id: string, lang: 'en' | 'es', extra: Partial<Article> = {}): Article => ({
+    ...parseArticle(id, lang, front({ slug: id, tools: '' })),
+    ...extra,
+  })
+
+  it('accepts a complete set', () => {
+    expect(checkArticles([article('a', 'en'), article('a', 'es', { slug: 'a-es' })])).toEqual([])
+  })
+
+  it('finds missing translations, clashing slugs, unknown tools and broken related ids', () => {
+    const problems = checkArticles([
+      article('a', 'en', { related: ['nope', 'a'] }),
+      article('a', 'es'),
+      article('b', 'en', { slug: 'a', tools: ['stat.nothing'] }),
+    ])
+    expect(problems).toEqual([
+      'b: missing the es version',
+      'en/b: slug "a" is also used by a',
+      'en/a: related article "nope" does not exist',
+      'en/a: lists itself as related',
+      'en/b: unknown tool "stat.nothing"',
+    ])
+  })
+
+  it('orders a language by category, topic guides first, then by title', () => {
+    const library = createLibrary([
+      article('z', 'en', { category: 'capability', title: 'Z' }),
+      article('t', 'en', { category: 'spc', title: 'Tool', tools: ['stat.basic.descriptive'] }),
+      article('g', 'en', { category: 'spc', title: 'Guide' }),
+      article('a', 'en', { category: 'spc', title: 'Another tool', tools: ['stat.basic.descriptive'] }),
+    ])
+    expect(library.inLang('en').map((a) => a.id)).toEqual(['g', 'a', 't', 'z'])
+  })
+})
+
+describe('renderArticle', () => {
+  const resolve = (id: string) => (id === 'what-is-spc' ? '/learn/what-is-spc/' : undefined)
+
+  it('resolves learn: and app: links in the article language', () => {
+    const { html, links } = renderArticle('See [SPC](learn:what-is-spc#why) and [open StatLab](app:).', { lang: 'en', resolve })
+    expect(html).toContain('<a href="/learn/what-is-spc/#why">SPC</a>')
+    expect(html).toContain('<a href="/">open StatLab</a>')
+    expect(links).toEqual(['what-is-spc'])
+  })
+
+  it('reports broken links and charts together', () => {
+    const markdown = ['[x](learn:missing)', '[y](other.html)', '```chart', '{"type": "pie"}', '```', 'Text after.'].join('\n')
+    const { html, problems } = renderArticle(markdown, { lang: 'en', resolve })
+    expect(problems).toEqual([
+      'link to unknown article "missing"',
+      'link "other.html" must be learn:<id>, app:, https:// or #anchor',
+      `chart 1: "type" must be one of ${CHART_TYPES.join(', ')}`,
+    ])
+    expect(html).toContain('Text after.')
+  })
+
+  it('renders formulas, charts and scrollable tables, and anchors headings', () => {
+    const markdown = [
+      '## Cómo funciona',
+      '```formula',
+      'UCL = x̄ + A₂R̄ < 3',
+      '```',
+      '```chart',
+      '{"type": "run", "title": "Run chart", "y": [1, 2, 3]}',
+      '```',
+      '| a | b |',
+      '| - | - |',
+      '| 1 | 2 |',
+    ].join('\n')
+    const { html } = renderArticle(markdown, { lang: 'es', resolve })
+    expect(html).toContain('<h2 id="como-funciona">Cómo funciona</h2>')
+    expect(html).toContain('<div class="formula"><code>UCL = x̄ + A₂R̄ &lt; 3</code></div>')
+    expect(html).toContain('<figure class="chart"><svg')
+    expect(html).toContain('<figcaption>Run chart</figcaption>')
+    expect(html).toContain('<div class="table-wrap"><table>')
+  })
+
+  it('collects the frequently asked questions as plain text', () => {
+    const markdown = [
+      'Intro.',
+      '## Frequently asked questions',
+      '### Why n − 1?',
+      'Because the mean is **estimated**.',
+      '',
+      'Second paragraph.',
+      '### What is SE Mean?',
+      'The standard error.',
+      '## Later section',
+      'Not an answer.',
+    ].join('\n')
+    expect(renderArticle(markdown, { lang: 'en', resolve }).faq).toEqual([
+      { question: 'Why n − 1?', answer: 'Because the mean is estimated. Second paragraph.' },
+      { question: 'What is SE Mean?', answer: 'The standard error.' },
+    ])
+  })
+
+  it('makes readable anchors', () => {
+    expect(anchorFor('Errores comunes')).toBe('errores-comunes')
+    expect(anchorFor('X̄ and R: <em>why</em>?')).toBe('x-and-r-why')
+  })
+})
+
+describe('renderChart', () => {
+  const svg = (spec: object, lang: 'en' | 'es' = 'en') => renderChart(JSON.stringify(spec), lang, 'c1').svg
+  const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length
+
+  it('draws a control chart, with points beyond the limits in red', () => {
+    const out = svg({ type: 'control', title: 'I chart', y: [10, 11, 15, 10, 4], center: 10, ucl: 14, lcl: 6 })
+    expect(out).toContain('<title id="c1">I chart</title>')
+    expect(out).toContain('role="img"')
+    expect(count(out, /class="c-out"/g)).toBe(2)
+    expect(count(out, /class="c-point"/g)).toBe(3)
+    expect(out).toContain('UCL=14')
+    expect(svg({ type: 'control', title: 'I', y: [1, 2], center: 1.5, ucl: 3, lcl: 0 }, 'es')).toContain('LCS=3')
+  })
+
+  it('accepts limits that vary from point to point', () => {
+    const out = svg({ type: 'control', title: 'P chart', y: [0.1, 0.3, 0.12], center: 0.12, ucl: [0.2, 0.25, 0.22], lcl: [0.04, null, 0.02] })
+    expect(count(out, /class="c-out"/g)).toBe(1)
+  })
+
+  it('draws every type', () => {
+    const specs = [
+      { type: 'run', title: 'T', y: [3, 1, 2, 5] },
+      { type: 'histogram', title: 'T', values: [1, 2, 2, 3, 3, 3, 4, 4, 5], lsl: 0.5, usl: 5.5, target: 3 },
+      { type: 'pareto', title: 'T', categories: ['Scratch', 'Dent', 'Other'], counts: [20, 8, 2] },
+      { type: 'bar', title: 'T', categories: ['A', 'B'], values: [3, -1] },
+      { type: 'scatter', title: 'T', x: [1, 2, 3], y: [2, 4, 7], fit: true },
+      { type: 'lines', title: 'T', x: ['Low', 'High'], series: [{ name: 'A', y: [1, 2] }, { name: 'B', y: [2, 1] }] },
+      { type: 'boxplot', title: 'T', groups: [{ name: 'A', values: [1, 2, 3, 4, 5, 6, 60] }, { name: 'B', values: [2, 3, 4] }] },
+    ]
+    for (const spec of specs) {
+      const out = svg(spec)
+      expect(out).toMatch(/^<svg [^>]*viewBox="0 0 640 \d+"/)
+      expect(out).not.toContain('NaN')
+    }
+    expect(svg(specs[4])).toContain('class="c-fit"')
+    expect(count(svg(specs[6]), /class="c-out"/g)).toBe(1)
+  })
+
+  it('makes room for long category names', () => {
+    const out = svg({ type: 'pareto', title: 'T', categories: ['Misaligned label on carton', 'Short shot', 'Flash'], counts: [9, 5, 1] })
+    expect(out).toMatch(/viewBox="0 0 640 (3[1-9]\d|4\d\d)"/)
+    expect(out).toContain('rotate(-35')
+  })
+
+  it('explains what is wrong with a description', () => {
+    const fails = (spec: object, message: string) => expect(() => svg(spec)).toThrow(message)
+    expect(() => renderChart('{oops', 'en', 'c')).toThrow(ChartError)
+    fails({ type: 'run', y: [1, 2] }, '"title" is required')
+    fails({ type: 'control', title: 'T', y: [1, 2] }, '"center" is required')
+    fails({ type: 'control', title: 'T', y: [1, 'x'], center: 1 }, '"y" must be a list of at least 2 numbers')
+    fails({ type: 'pareto', title: 'T', categories: ['a'], counts: [1, 2] }, 'same length')
+    fails({ type: 'scatter', title: 'T', x: [1, 2], y: [1, 2, 3] }, 'same length')
+  })
+
+  it('escapes text', () => {
+    expect(svg({ type: 'bar', title: 'A < B & "C"', categories: ['<x>'], values: [1] })).toContain('A &lt; B &amp; &quot;C&quot;')
+  })
+})
+
+describe('buildSite', () => {
+  const sources: ArticleSource[] = [
+    { lang: 'en', id: 'what-is-spc', text: `${front({ title: 'SPC explained', slug: 'what-is-spc', category: 'spc', tools: '', related: 'xbar-r-chart' })}Intro.\n\n## Frequently asked questions\n\n### Is it hard?\n\nNo.` },
+    { lang: 'es', id: 'what-is-spc', text: `${front({ title: 'CEP explicado', slug: 'que-es-cep', category: 'spc', tools: '', related: 'xbar-r-chart' })}Intro. [Gráfica](learn:xbar-r-chart)` },
+    { lang: 'en', id: 'xbar-r-chart', text: `${front({})}See [SPC](learn:what-is-spc).` },
+    { lang: 'es', id: 'xbar-r-chart', text: `${front({ slug: 'grafica-xbarra-r', title: 'Gráfica Xbarra-R' })}Mira [CEP](learn:what-is-spc).` },
+  ]
+  const site = buildSite(sources, '/assets/learn.css', '2026-12-02')
+  const file = (name: string) => site.files.find((f) => f.fileName === name)?.source ?? ''
+
+  it('writes a page per article and language, the hubs, 404, sitemap and robots.txt', () => {
+    expect(site.problems).toEqual([])
+    expect(site.files.map((f) => f.fileName).sort()).toEqual([
+      '404.html',
+      'es/aprende/grafica-xbarra-r/index.html',
+      'es/aprende/index.html',
+      'es/aprende/que-es-cep/index.html',
+      'learn/index.html',
+      'learn/what-is-spc/index.html',
+      'learn/xbar-r-chart/index.html',
+      'robots.txt',
+      'sitemap.xml',
+    ])
+  })
+
+  it('links each page to its translation and to articles in its own language', () => {
+    const es = file('es/aprende/grafica-xbarra-r/index.html')
+    expect(es).toContain('<html lang="es">')
+    expect(es).toContain('<link rel="canonical" href="https://statlab.cc/es/aprende/grafica-xbarra-r/">')
+    expect(es).toContain('hreflang="en" href="https://statlab.cc/learn/xbar-r-chart/"')
+    expect(es).toContain('hreflang="x-default" href="https://statlab.cc/learn/xbar-r-chart/"')
+    expect(es).toContain('<a href="/es/aprende/que-es-cep/">CEP</a>')
+    expect(es).toContain('href="/learn/xbar-r-chart/" hreflang="en" lang="en">English</a>')
+  })
+
+  it('shows where each tool is in the menus and whether it works yet', () => {
+    const en = file('learn/xbar-r-chart/index.html')
+    expect(en).toContain('Stat › Control Charts › Variables charts for subgroups › Xbar-R chart')
+    expect(en).toContain('Coming in phase P1')
+    expect(file('es/aprende/grafica-xbarra-r/index.html')).toContain('Llega en la fase P1')
+    expect(file('learn/what-is-spc/index.html')).not.toContain('class="toolbox"')
+  })
+
+  it('describes each page for search engines', () => {
+    const page = file('learn/what-is-spc/index.html')
+    const data = [...page.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
+    expect(data.map((d) => d['@type'])).toEqual(['Article', 'BreadcrumbList', 'FAQPage'])
+    expect(data[2].mainEntity[0]).toEqual({ '@type': 'Question', name: 'Is it hard?', acceptedAnswer: { '@type': 'Answer', text: 'No.' } })
+    expect(page).toContain('<title>SPC explained | StatLab</title>')
+    expect(page).toContain('<meta property="og:type" content="article">')
+  })
+
+  it('lists every page in the sitemap with its translations', () => {
+    const xml = file('sitemap.xml')
+    expect(xml).toContain('<loc>https://statlab.cc/es/aprende/que-es-cep/</loc><lastmod>2026-12-02</lastmod>')
+    expect(xml.match(/<url>/g)).toHaveLength(7)
+    expect(file('robots.txt')).toContain('Sitemap: https://statlab.cc/sitemap.xml')
+  })
+
+  it('reports what keeps the site from building', () => {
+    const broken = buildSite([...sources.slice(0, 3), { lang: 'es', id: 'xbar-r-chart', text: `${front({ slug: 'g' })}[x](learn:nope)` }], '/c.css', '2026-12-02')
+    expect(broken.problems).toEqual(['es/xbar-r-chart: link to unknown article "nope"'])
+  })
+})

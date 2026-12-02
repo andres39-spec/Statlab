@@ -7,7 +7,8 @@
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
-    // Unknown paths get index.html, so future client-side routes load the app.
-    "not_found_handling": "single-page-application"
+    // Unknown paths get 404.html (built from src/site/pages.ts) with a 404 status, so search
+    // engines don't index them. The app has no client-side routes; the Learn pages are static.
+    "not_found_handling": "404-page"
   }
 }
