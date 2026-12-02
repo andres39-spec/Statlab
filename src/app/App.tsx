@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { regionalFor, type Regional } from '../data/regional'
 import { browserStore, type WorksheetStore } from '../data/storage'
 import { usedColumnCount } from '../data/worksheet'
@@ -21,6 +21,9 @@ interface AppProps {
   regional?: Regional
 }
 
+/** The guide, its Markdown renderer and texts load only when Help is first opened. */
+const GuideDialog = lazy(() => import('../guide/GuideDialog').then((module) => ({ default: module.GuideDialog })))
+
 /** Commands that have a keyboard shortcut, from the menu data. */
 const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
 
@@ -40,6 +43,8 @@ export function App({ store, regional }: AppProps) {
   const clearOutput = useCallback(() => setEntries([]), [])
 
   const project = useProject({ sheet, regional: formats, log })
+  /** Open guide section, or null when the guide is closed. "" opens it at the start. */
+  const [guide, setGuide] = useState<string | null>(null)
 
   const handlers: Record<CommandId, () => unknown> = {
     'file.new': project.newWorksheet,
@@ -49,6 +54,9 @@ export function App({ store, regional }: AppProps) {
     'file.import': project.importData,
     'file.export.csv': project.exportCsv,
     'file.export.xlsx': project.exportXlsx,
+    'help.guide': () => setGuide(''),
+    'help.shortcuts': () => setGuide('shortcuts'),
+    'help.about': () => setGuide('about'),
   }
   // Keyboard shortcuts and the menu call the latest handlers.
   const handlersRef = useRef(handlers)
@@ -133,6 +141,12 @@ export function App({ store, regional }: AppProps) {
         <span>{t(ui.dataStaysLocal)}</span>
         <span className="statusbar__build">{t(ui.build, { commit: __APP_COMMIT__ })}</span>
       </footer>
+
+      {guide !== null && (
+        <Suspense fallback={null}>
+          <GuideDialog section={guide || undefined} onClose={() => setGuide(null)} />
+        </Suspense>
+      )}
 
       {project.importSource && (
         <ImportDialog

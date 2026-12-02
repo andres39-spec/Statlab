@@ -68,6 +68,9 @@ export const COMMANDS = [
   'file.import',
   'file.export.csv',
   'file.export.xlsx',
+  'help.guide',
+  'help.shortcuts',
+  'help.about',
 ] as const
 export type CommandId = (typeof COMMANDS)[number]
 export const isCommandId = (id: string): id is CommandId => (COMMANDS as readonly string[]).includes(id)
@@ -376,8 +379,15 @@ const GRAPH = submenu('graph', 'Graph', 'Gráfica', [
   leaf('builder', 'Graph builder', 'Generador de gráficas', 'P10'),
 ])
 
+const HELP = submenu('help', 'Help', 'Ayuda', [
+  command('guide', 'How to use StatLab', 'Cómo usar StatLab'),
+  command('shortcuts', 'Keyboard shortcuts', 'Atajos de teclado'),
+  SEP,
+  command('about', 'About StatLab', 'Acerca de StatLab'),
+])
+
 /** The menu bar, left to right. Data, Calc and the project workspace join later in P0 and P4. */
-export const MENUS: readonly Submenu[] = [FILE, STAT, GRAPH]
+export const MENUS: readonly Submenu[] = [FILE, STAT, GRAPH, HELP]
 
 /** Every leaf with its dotted id (file.save, stat.basic.descriptive...). */
 export function* allLeaves(entries: readonly MenuEntry[] = MENUS, prefix = ''): Generator<[string, MenuLeaf]> {

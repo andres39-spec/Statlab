@@ -22,8 +22,14 @@ export function Dialog({ title, onClose, children, footer, className = '' }: Dia
 
   useEffect(() => {
     const dialog = ref.current
+    // The browser would return focus here itself, but React removes the dialog
+    // before closing it, so focus would fall to the page body instead.
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (dialog && !dialog.open) dialog.showModal()
-    return () => dialog?.close()
+    return () => {
+      dialog?.close()
+      if (previous?.isConnected) previous.focus()
+    }
   }, [])
 
   return (

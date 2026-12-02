@@ -13,9 +13,11 @@ export const ui = {
 
   output: { en: 'Output', es: 'Resultados' },
   outputEmpty: {
-    en: 'Choose an analysis from the Stat or Graph menu. Its results will appear here.',
-    es: 'Elige un análisis en el menú Estadísticas o Gráfica. Sus resultados aparecerán aquí.',
+    en: 'Choose an analysis from the Stat or Graph menu. Its results will appear here. New to StatLab? Open Help › How to use StatLab.',
+    es: 'Elige un análisis en el menú Estadísticas o Gráfica. Sus resultados aparecerán aquí. ¿Es tu primera vez? Abre Ayuda › Cómo usar StatLab.',
   },
+  guideTitle: { en: 'How to use StatLab', es: 'Cómo usar StatLab' },
+  guideContents: { en: 'Contents', es: 'Contenido' },
   clearOutput: { en: 'Clear', es: 'Limpiar' },
   notBuilt: { en: 'This tool is not built yet.', es: 'Esta herramienta aún no está lista.' },
   plannedFor: { en: 'It is planned for phase {phase}.', es: 'Está prevista para la fase {phase}.' },
