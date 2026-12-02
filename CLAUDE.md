@@ -1,94 +1,249 @@
-# CLAUDE.md — Statlab
+# StatLab — Product & Build Plan
 
-Free, open-source statistics for quality engineers. Runs entirely in the browser:
-no backend, no accounts, and user data never leaves the machine.
+Dec 2, 2026 · @Andres Ledezma
 
-## Product
+## Goal and principles
 
-- A desktop-style web app with a menu bar (**Stat**, **Graph**, later **Data** and
-  **Calc**) over a worksheet and an output pane, the layout quality engineers
-  already know from commercial stats packages.
-- Audience: quality, manufacturing and process engineers (SPC, capability, MSA,
-  hypothesis tests, DOE). Clarity and correct numbers beat breadth.
-- Results must match established references (R, NIST StRD, textbook examples)
-  within stated tolerances. A wrong p-value is a critical bug.
+StatLab is a free, open-source statistics app that runs in any browser and covers Minitab's quality toolkit. It adds a built-in project workspace for DMAIC and Shainin-style problem solving.
 
-## Stack
+It is for quality, manufacturing and test engineers, Six Sigma belts and students who need Minitab-grade analysis without a license.
 
-- Vite + React + TypeScript (strict), npm, Node 22 (see `.nvmrc`).
-- Plain CSS with custom properties for now; no UI framework until one is needed.
-- Tests: Vitest (added in Phase 0, session 2).
-- Hosting: Cloudflare Pages via its Git integration. Cloudflare builds and deploys
-  on push; GitHub Actions only runs CI checks. Vite `base` stays `/`.
-  Production: https://statlab.cc (`www.statlab.cc` redirects to it).
+- **Free and open source:** MIT license, public GitHub repo from day one.
+- **Runs in the browser, offline:** no install, no account, no server; it keeps working without internet after the first load.
+- **Data stays on the PC:** nothing is uploaded, so confidential production data is safe to use.
+- **Numbers you can trust:** no analysis ships until it reproduces published reference answers (see Validation plan).
+- **Familiar to Minitab users:** same menu logic and the same default estimators, so results line up.
+- **Teaches as it works:** every tool ships with a lesson and a worked example (see Learning center).
+- **Shows its work:** every result can display the Python code that produced it.
+- **Bilingual:** English and Spanish interface from the first release.
 
-## Architecture rules
+## Architecture
 
-- `src/stats/`: pure TypeScript statistics engine. No React, no DOM. Every
-  function is deterministic and unit-tested against reference values.
-- `src/charts/`: chart rendering. The charting library is decided in Phase 3.
-- `src/app/`: shell, menus, dialogs, worksheet, output pane.
-- Menu entries are data (`src/app/menus.ts`), so adding an analysis means adding
-  an entry plus its dialog, not editing the menu component.
-- Heavy computation goes in a Web Worker once anything takes more than ~100 ms.
+Everything runs in the browser tab: a TypeScript interface, a Python statistics engine in a web worker, and project files kept on the user's PC.
 
-## Commands
+&#91;embedded content: planned architecture · browser only, no server\]
 
-- `npm run dev`: local dev server
-- `npm run build`: typecheck + production build into `dist/`
-- `npm run lint`: ESLint
-- `npm run typecheck`: `tsc` with no emit
-- `npm test`: Vitest (from Phase 0, session 2)
+The interface hands each analysis to the Python worker and draws the result it gets back; no data leaves the tab.
 
-CI (`.github/workflows/ci.yml`) runs install, typecheck, lint, build (and test
-once it exists) on every push and PR. Don't merge red CI.
+The first load is heavy, since [statsmodels alone is an 8.1 MB download](https://anaconda.org/channels/pyodide/packages/statsmodels/files). After that the service worker serves everything from the cache, and the worker keeps the interface responsive during long analyses.
 
-## Working conventions
+## Minitab features we will match
 
-- Work on a feature branch, small focused commits, push when the build passes.
-- Before committing: `npm run typecheck && npm run lint && npm run build`.
-- Each statistical function gets tests with cited reference values (source in a
-  comment: R command, NIST dataset, or book and page).
-- No new runtime dependency without a short justification in the commit message.
-- Keep the UI accessible: keyboard-operable menus and dialogs, visible focus,
-  labelled inputs.
+The plan matches Minitab Statistical Software 22.6 (released 21 October 2026) area by area. Phases P0 and P1 deliver everyday SPC and capability work as v1.
 
-## Roadmap
+Phase numbers follow the build order in Roadmap and effort. Sources: Minitab's [features list](https://minitab.com/en-us/products/minitab/features) and [22.x release notes](https://www.minitab.com/en-us/support/minitab/).
 
-### Phase 0: Foundation
-- Session 1: Vite + React + TS scaffold, app shell with Stat and Graph menus
-  (placeholder entries), GitHub Actions CI, Cloudflare Pages deploy.
-- Session 2: Vitest, `src/stats/` skeleton with first tested functions (mean,
-  variance, quantiles), dialog component pattern, output pane.
+| Minitab area | What we will build | Phase |
+| --- | --- | --- |
+| Data and Calc | Worksheet with typed columns; paste from Excel; CSV and XLSX import and export; sort, subset, stack, recode; date/time columns; column calculator | P0 |
+| Simulations and distributions | Random data, PDF, CDF and inverse CDF, random sampling | P1 |
+| Resampling | Bootstrapping and randomization tests | P2 |
+| Graphs: core | Histogram, dotplot, boxplot, individual value, interval, scatter, matrix, bubble, bar, pie and time series plots; probability and distribution plots; graphs update when data change | P1 |
+| Graphs: advanced | Heatmap, parallel plot, correlogram, binned scatterplot, wafer plot, brushing | P10 |
+| Graphs: 3D | Contour, surface and wireframe plots | P7 |
+| Graph Builder | Drag-and-drop chart builder with live editing; tabulated statistics | P10 |
+| Descriptive statistics | Descriptive statistics, graphical summary, normality tests (Anderson-Darling, Ryan-Joiner, Kolmogorov-Smirnov) | P1 |
+| Basic tests | 1-sample Z; 1- and 2-sample t (Welch df); paired t; 1 and 2 proportions (exact, Wilson, Agresti-Coull); 1 and 2 variances; Poisson rates; correlation and covariance; outlier tests; Poisson goodness of fit | P2 |
+| ANOVA | One-way ANOVA; Tukey, Fisher, Dunnett and Hsu MCB comparisons; test for equal variances; analysis of means; main effects and interaction plots | P2 |
+| ANOVA: advanced | General linear model, mixed models, MANOVA | P6 |
+| Tables | Tally, cross tabulation, chi-square, Fisher's exact, chi-square goodness of fit | P2 |
+| Nonparametrics | Sign, Wilcoxon, Mann-Whitney, Kruskal-Wallis, Mood's median, Friedman, runs test | P2 |
+| Equivalence tests | 1-sample, 2-sample, paired, 2x2 crossover | P2 |
+| Power and sample size | Every test above, power curves, sample size for estimation and tolerance intervals; factorial and Plackett-Burman designs | P2, designs in P7 |
+| Control charts: core | I-MR, I, MR, Xbar-R, Xbar-S, Xbar, R, S, P, NP, C, U; 8 tests for special causes; stages and historical limits | P1 |
+| Control charts: advanced | I-MR-R/S, zone, Z-MR, Laney P' and U', MA, EWMA, CUSUM, T², generalized variance, MEWMA, G and T charts | P8 |
+| Control charts: new in 22.6 | Shewhart charts with extended control limits, acceptance control charts | P8 |
+| Capability: core | Normal capability and Capability Sixpack (Cp, Cpk, Pp, Ppk, Cpm, PPM) | P1 |
+| Capability: advanced | Individual distribution ID; Box-Cox and Johnson transforms; nonnormal, nonparametric, automated, binomial, Poisson, batch and between/within capability; AIAG/VDA index names | P8 |
+| Pareto, cause-and-effect, run chart | Pareto chart, fishbone diagram, run chart | P1 |
+| Multi-Vari and variability charts | Multi-vari chart, variability chart | P5 |
+| Tolerance intervals and acceptance sampling | Tolerance intervals; sampling plans with OC curves | P8 |
+| Measurement systems | Data collection worksheets; gage R&R crossed (ANOVA and Xbar-R), nested and expanded; gage run chart; linearity and bias; Type 1; attribute gage study; attribute agreement; EMP crossed (Wheeler's method) | P3 |
+| Measurement systems: VDA 5 | VDA 5 for Type 1 and gage R&R studies | P8 |
+| Regression | Linear with categorical terms; stepwise (p-value, AICc, BIC); best subsets; residual plots; prediction; response optimizer; model validation | P6 |
+| Regression: other models | Nonlinear, orthogonal, partial least squares, binary/ordinal/nominal logistic, Poisson | P6 |
+| Design of experiments | Two-level full and fractional factorial, Plackett-Burman, definitive screening, general factorial, split-plot, response surface, mixture, D-optimal, Taguchi and user-specified designs; binary responses; botched runs; normal, half-normal and Pareto effects plots; optimizer | P7 |
+| Reliability and survival | Distribution analysis (exact and censored data), threshold distributions, multiple failure modes, Weibayes, accelerated life testing, regression with life data, Cox regression, probit, test plans, repairable systems, warranty, stability studies | P9 |
+| Time series | Trend, decomposition, moving average, exponential smoothing, Winters' method, ACF, PACF, CCF, ARIMA, augmented Dickey-Fuller, best-ARIMA forecast | P9 |
+| Multivariate | Principal components, factor, discriminant, cluster, correspondence, item analysis (Cronbach's alpha) | P9 |
+| Assistant | Guided MSA, capability, graphical analysis, hypothesis tests, regression, DOE and control charts, with data checks and report cards | P10 |
+| Macros and customization | Python console and saved scripts instead of Minitab macros; command history; preferences | P10 |
+| Predictive Analytics module | Decision trees, random forests, gradient boosting, automated model comparison (scikit-learn runs in Pyodide) | Later |
 
-### Phase 1: Worksheet
-- Editable grid, paste from Excel/Sheets, CSV import/export, numeric/text/date
-  columns, missing values, column naming. Session saved to local storage.
+Not planned: Minitab's separate server products for live data connections (Connect), server-side SPC (Real-Time SPC) and model deployment (Model Ops). The app stays offline and local by design.
 
-### Phase 2: Basic statistics
-- Descriptive statistics, normality tests (Anderson–Darling, Shapiro–Wilk),
-  1-sample/2-sample/paired t, 1 and 2 proportions, confidence intervals,
-  1-variance and 2-variance tests.
+## Project workspace
 
-### Phase 3: Graphs
-- Choose charting approach. Histogram, boxplot, normal probability plot,
-  scatter, time series, Pareto. Export PNG/SVG.
+Yes: DMAIC, Red X-style and other improvement projects live in the same file as the data and analyses. Each analysis sits inside a project phase, so tollgate reviews pull from work already done.
 
-### Phase 4: Control charts (SPC)
-- I-MR, Xbar-R, Xbar-S, P, NP, C, U. Nelson/Western Electric run rules,
-  stages, historical limits.
+Minitab sells this as a separate product, [Minitab Workspace](https://www.minitab.com/en-us/products/workspace/features/), with roadmaps for DMAIC, CDOV, QFD, Kaizen Event, PDCA and Just Do It. Workspace records results through capture forms; here the analyses themselves live in the project and rerun when data change.
 
-### Phase 5: Process capability
-- Normal capability (Cp, Cpk, Pp, Ppk, PPM), capability sixpack-style
-  summary, then non-normal (Box-Cox, Johnson, Weibull).
+| DMAIC phase | Tools in the app | Tollgate output |
+| --- | --- | --- |
+| Define | Project charter, SIPOC, VOC plan and summary, CTQ tree, stakeholder analysis, RACI, financial benefits, Gantt and tasks | Approved charter with a baseline metric and goal |
+| Measure | Process map with swimlanes, data collection plan, MSA studies, baseline control chart and capability | Accepted measurement system and baseline capability |
+| Analyze | Fishbone, 5 Whys, C&E matrix, multi-vari, dominant-cause search, hypothesis tests, regression | Root cause confirmed with data |
+| Improve | DOE, Pugh matrix, solution desirability matrix, PFMEA with AIAG-VDA action priority, pilot plan, before/after test | Improvement proven against the baseline |
+| Control | Control plan, control charts, Pre-Control, Positrol plan, standard work, handoff checklist | Stable process and owner sign-off |
 
-### Phase 6: Measurement systems analysis
-- Gage R&R crossed (ANOVA and Xbar-R methods), nested, attribute agreement.
+Other roadmaps, each a template with its own phases and tollgates:
 
-### Phase 7: ANOVA, regression, DOE
-- One-way/two-way ANOVA, multiple comparisons, linear regression with
-  diagnostics, 2-level factorial designs.
+- **DMADV and CDOV** for new product and process designs.
+- **Dominant-cause search (Red X-style):** define the problem output, check the measurement, converge with multi-vari, components search and paired comparisons, confirm with B vs C, set realistic tolerances, then lock in with Positrol and Pre-Control.
+- **8D** for customer complaints, D0 to D8.
+- **A3, PDCA and Kaizen event** for lean improvements.
+- **QFD and Just do it** for design planning and quick fixes.
 
-## Status
+The tool library matches Workspace's:
 
-- [ ] Phase 0, session 1
+- **Maps:** process map with swimlanes; value stream map with takt time and a cycle-time timeline.
+- **Ideas and causes:** fishbone, mind map, CT tree, 5 Whys, C&E matrix.
+- **Risk and control:** DFMEA and PFMEA (AIAG-VDA), control plan, Monte Carlo simulation.
+- **Decisions:** Pugh matrix, impact vs. effort, Kano, house of quality, SWOT.
+- **Lean:** line balancing, quick changeover (SMED), kanban and supermarket sizing, 5S audit, standard work combination chart.
+
+Tools share data: the X's on a fishbone feed the C&E matrix, then the FMEA, then the control plan. One click exports the whole project as a storyboard report (PDF or HTML) with every attached analysis.
+
+P4 builds the workspace. Tools that need later analyses (DOE, Monte Carlo) plug in as those phases land.
+
+## Learning center
+
+Yes: a Learn area teaches every tool with lessons and worked examples, so people study in the same app where they analyze. Each phase ships the lessons for its own tools.
+
+| Piece | What learners get | Phase |
+| --- | --- | --- |
+| Lessons | A 5 to 10 minute lesson per tool: when to use it, its assumptions, how to read the output, common mistakes | Every phase, for its tools |
+| Worked examples | A factory story and dataset per analysis; one click opens it, runs it and walks through the output step by step | Every phase |
+| Explain-this links | Every dialog and result links to its lesson and the formula behind it | P1 |
+| Practice exercises | New datasets with a question, such as "Is this process capable?"; the app checks the learner's answer | Every phase |
+| Quizzes | Short knowledge checks at the end of each lesson | Every phase |
+| Case-study projects | Complete DMAIC, dominant-cause and 8D projects at a fictional plant, worked in the project workspace | P4 onward |
+| Simulators | Virtual processes to sample from: a machining line for SPC, a gage for MSA, a catapult for DOE | P10 |
+| Learning paths | Yellow, Green and Black Belt tracks plus SPC, MSA, DOE and dominant-cause tracks; progress saves in the browser | P10 |
+| Reference | Formulas, control chart constants and a bilingual glossary | P1 |
+
+Example: the capability lesson loads 125 shaft diameters (mm) from a CNC lathe, runs the analysis, and asks why Cpk is lower than Cp. The answer points to the off-center mean on the histogram.
+
+Lessons live in the repo as Markdown files with small JSON exercise files, so anyone can add or translate one. All lessons and datasets are original or public domain, in English and Spanish.
+
+## New tools Minitab doesn't have
+
+Yes to Red X: the Red X approach becomes a dominant-cause toolkit, and it heads this list of tools Minitab lacks. Most come from Bhote's World Class Quality; the rest come from Wheeler, lean practice and the app's design.
+
+In the app these tools carry generic names, because Red X®, Shainin® and Isoplot® are registered trademarks (see Naming and legal).
+
+| Tool | What it does | Closest in Minitab | Phase |
+| --- | --- | --- | --- |
+| Concentration chart | Marks defect locations on a part image to show where they cluster | Wafer plot (wafers only) | P5 |
+| Components search | Swaps parts between a best and a worst unit until the problem follows one part | None | P5 |
+| Paired comparisons | Compares matched good and bad units feature by feature, with an end-count test | None | P5 |
+| Product/process search | Compares process records of good and bad units to find the parameter that differs | None | P5 |
+| Variables search | Isolates the dominant cause among 5 to 20 suspects by splitting the list in halves | Screening designs | P5 |
+| B vs C | Confirms an improvement with 3 better and 3 current units ranked together (95% confidence when all B outrank all C) | 2-sample t | P5 |
+| Tukey end-count test | Fast two-group rank test from the overlap at the ends | Mann-Whitney | P5 |
+| Realistic tolerance parallelogram | Sets the cause's tolerance from a scatter plot against the output spec | Fitted line plot | P5 |
+| Measurement agreement plot | Plots two readings of the same parts to compare measurement and part variation (Bhote's Isoplot method) | Gage R&R | P5 |
+| Pre-Control | Green, yellow and red zones from the spec, with qualification and sampling rules | Acceptance control charts | P5 |
+| Positrol and process certification | Locks who, how, where and when for key settings; checks readiness before production | Control plan (Workspace) | P5 |
+| Dominant-cause and 8D roadmaps | Project templates that walk through these tools in order | Not among Workspace's roadmaps | P4 |
+| Chunky-data check | Flags measurements recorded too coarsely to show process variation (Wheeler) | None | P1 |
+| OEE calculator | Availability × performance × quality, with a loss breakdown | None | P5 |
+| Live analyses in projects | Analyses rerun inside the project when data change | Capture forms (Workspace) | P4 |
+| Learning center | Lessons, worked examples, practice, simulators and learning paths in the same app | None in the statistics app | P1 to P10 |
+| Show the code | Shows the Python behind every result and exports it as a notebook | Python integration for scripts | P1 |
+| Plant-floor mode | Tablet data entry with a live chart and rule alarms | Real-Time SPC (separate product) | P10 |
+| Free, offline, local | No license, install, account or internet after the first load | Paid subscription | P0 |
+
+## Roadmap and effort
+
+v1 (P0 and P1) ships after 13 build sessions, and the full plan takes 78 sessions. At 3 sessions a week, that is 5 weeks to v1 and 26 weeks to the end.
+
+&#91;embedded content: Claude's estimate · 11 phases, 78 build sessions\]
+
+A session is one Claude Code run that ends in tested, reviewed features. Every phase includes the lessons and worked examples for its tools. Re-estimate after P1 using what the first 13 sessions actually took.
+
+## Validation plan
+
+Every analysis ships only after automated tests reproduce reference answers, and the suite runs on every code change. A phase passes its gate when every test passes and you approve its demo.
+
+- **Certified data:** NIST's [Statistical Reference Datasets](https://www.nist.gov/itl/sed/statistical-reference-datasets-strd) give certified values for univariate statistics, ANOVA, and linear and nonlinear regression. Target: at least 6 matching significant digits on the lower- and average-difficulty sets.
+- **Textbook examples:** worked examples from Wheeler's Understanding Statistical Process Control, Pyzdek and Keller's Six Sigma Handbook and Bhote's World Class Quality become test cases, cited by page.
+- **Published studies:** SAS documents Wheeler's EMP wafer study with its full data ([SAS example](https://support.sas.com/documentation/cdl/en/qcug/66857/HTML/default/qcug_grr_sect010.htm)), a ready test for P3.
+- **Minitab's defaults:** pooled standard deviation for within-subgroup sigma on Xbar charts, and an average moving range of length 2 for I-MR ([Minitab white paper](https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Variables_Control_Charts.pdf)). Using the same estimators keeps our Cpk in line with Minitab's on the same data.
+- **Cross-checks:** random datasets run through R's qcc package and statsmodels to catch silent errors.
+- **Automation:** each analysis keeps its input CSV files and expected results in the repo. GitHub Actions runs the suite on every push and blocks a merge on any mismatch.
+
+## Building it with Claude
+
+Yes, Opus 5.5 can build all of it. Use high effort for the statistics engines and the default medium for interface work. Bring in Fable 5.2 for the hardest math and to review each phase's tests.
+
+|  | Opus 5.5 | Fable 5.2 |
+| --- | --- | --- |
+| Role in this project | Main builder for every phase | Specialist for the hardest math; reviewer at each gate |
+| API price per million tokens, input / output | $4 / $20 | $8 / $40 |
+| FrontierSWE v2 coding score | 62.3% | 69.9% |
+| Claude Code command | /model opus | /model fable |
+| Minimum Claude Code version | v2.1.280 | v2.1.321 |
+
+Fable 5.2 is Anthropic's most capable model for technical work, and it costs 2× Opus 5.5 per token. For this app it means fewer retries on hard algorithms, not a different product: the phases and tests stay the same. Both models default to medium effort in Claude Code.
+
+| Work | Model | Effort |
+| --- | --- | --- |
+| Interface, layout, lessons and translations | Opus 5.5 | medium (default) |
+| Statistics engines and their tests | Opus 5.5 | high |
+| Long unattended runs, over 30 minutes | Opus 5.5 | xhigh |
+| Mixed models, DOE generators, censored-data fitting | Fable 5.2 | high |
+| Gate review of each phase's tests and math | Fable 5.2 | high |
+
+Anthropic's rule of thumb: raise effort when Claude skips steps such as running tests, and switch to a bigger model when the problem is genuinely hard.
+
+Each build session runs the same way:
+
+1. Start Claude Code in the repo with `claude --model opus`, then type `/effort high`.
+2. Claude writes the reference tests first, then the code, then runs the full suite.
+3. You try the preview build and merge; GitHub Actions deploys to GitHub Pages.
+4. At each gate, a Fable 5.2 session reviews the tests and the math with fresh eyes.
+
+Sources: [Fable 5.2](https://anthropic.com/claude/fable), [Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5), [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort), [Claude Code model settings](https://code.claude.com/docs/en/model-config), [choosing model vs effort](https://www.claude.com/blog/claude-model-and-effort-level-in-claude-code).
+
+## Naming and legal
+
+Give the app and its tools original names: the statistical methods are free to implement, but several names are trademarks. This is general information, not legal advice.
+
+- **Minitab® and Process Capability Sixpack™** belong to Minitab, LLC. Keep them out of the app name and UI; ours is a "capability summary".
+- **RED X®** is a live US registration (no. 3707402) held by Shainin II LLC ([record](https://markinton.com/trademark/red-x-77407209)). SHAININ® and ISOPLOT® are registered too ([portfolio](https://trademarkdir.com/owner/red-x-technologies-inc)). The UI says "dominant-cause search" and "measurement agreement plot".
+- **CART®, TreeNet®, MARS® and Random Forests®** appear as trademarks on Minitab's features page. Use "decision tree", "gradient boosting", "adaptive regression splines" and "random forest".
+- **No copying:** Minitab's help text, sample data, icons and screen layouts stay out. Same methods, our own words and design.
+- **Book examples** serve as test references cited by page; the app ships only original or public-domain lessons and data.
+
+| Library | Role | License |
+| --- | --- | --- |
+| Pyodide | Python in the browser | MPL-2.0 |
+| NumPy, SciPy, pandas, statsmodels | Statistics | BSD-3-Clause |
+| Plotly.js | Charts | MIT |
+| React | Interface | MIT |
+| Glide Data Grid | Worksheet grid | MIT |
+| SheetJS Community Edition | Excel import and export | Apache-2.0 |
+
+All are permissive, so the app itself can be MIT. AGPL-3.0, jamovi's choice, would instead require anyone who runs a modified copy as a website to share its source with its users.
+
+## Open decisions
+
+Six of eight choices are settled; two remain before P0 starts.
+
+Decided on 2 December 2026:
+
+- **Name:** StatLab at statlab.cc, branded as StatLab SPC to stand apart from the TU Eindhoven and FU Berlin teaching tools and StatLab Medical Products.
+- **License:** MIT.
+- **Interface:** React.
+- **Learning center:** built fresh, not reused from PyQuest.
+- **v1 scope:** P0 + P1 (worksheet, core graphs, SPC, capability and the learning center shell).
+
+Also decided: special-cause rules follow Minitab's defaults (Test 2 = 9 points in a row on one side).
+
+Still open:
+
+- [ ] Sessions per week, which sets the calendar (3 sessions a week puts v1 at 5 weeks).
+- [ ] Create the public GitHub repo (in progress) and build in Claude Code.
+
+Names ruled out on 2 December 2026: Microtab is an existing cross-tabulation package ([review](https://www.quirks.com/articles/software-review-microtab-data-editing-and-cleaning-workhorse-gets-an-update), [USPTO filing](https://trademarks.justia.com/742/07/microtab-74207595.html)) and reads as a play on Minitab. QualityQuest is listed as quality-management software ([Capterra](https://www.capterra.it/alternatives/136111/compliancequest)), and SigmaQuest was a quality-data software company ([record](https://markinton.com/trademark/sigmaquest-78250266)). Check any finalist with USPTO and Mexico's IMPI before launch.
