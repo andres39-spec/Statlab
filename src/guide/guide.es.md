@@ -10,9 +10,10 @@ StatLab se construye por fases. Hoy puedes:
 - importar archivos CSV, de texto y de Excel, y exportar a CSV y Excel;
 - guardar tu trabajo como archivo de proyecto de StatLab y abrirlo después;
 - ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**;
-- calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**.
+- calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**;
+- describir tus datos con **Estadísticas › Estadística básica › Estadísticas descriptivas**, y ver el código de Python detrás del resultado.
 
-La estadística en sí (gráficas, gráficas de control, capacidad, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
+El resto de la estadística (gráficas, gráficas de control, capacidad, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
 > **En una Mac**, presiona <kbd>⌘ Comando</kbd> donde esta guía dice <kbd>Ctrl</kbd>. En teclados en español, <kbd>Shift</kbd> también puede aparecer como <kbd>Mayús</kbd> o <kbd>⇧</kbd>.
 
@@ -23,7 +24,7 @@ De arriba abajo:
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
 2. **Resultados.** Un registro de lo que haces: archivos abiertos, guardados, importados y exportados, y más adelante el resultado de cada análisis. **Limpiar** lo vacía. El registro sigue el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
-4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
+4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, si el [motor de Python](#engine) está listo (una vez que lo usaste), y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
 
 Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
 
@@ -305,7 +306,7 @@ Por ejemplo, para eliminar las filas 5 a 9, haz clic en el número de fila 5, <k
 
 ### La calculadora {#calculator}
 
-**Calc › Calculadora…** calcula una columna nueva con una fórmula, fila por fila, como la calculadora de Minitab o una fórmula de Excel copiada hacia abajo.
+**Calc › Calculadora…** calcula una columna nueva con una fórmula, fila por fila, como una fórmula de hoja de cálculo copiada hacia abajo.
 
 1. En **Guardar el resultado en**, deja **Columna nueva** y, si quieres, ponle nombre; o elige una columna existente para sobrescribirla (conserva su nombre).
 2. Escribe la **Fórmula**, por ejemplo `'Diámetro' - 10` o `ROUND(MEAN(Ancho), 2)`. Para agregar una columna o una función donde está el cursor, elígela en **Insertar una columna** o **Insertar una función** y presiona **Insertar**.
@@ -335,7 +336,7 @@ s = STDEV(Diámetro)
 
 - Los nombres de variable siguen las reglas de los nombres de columna sin comillas (letras, dígitos y `_`) y no distinguen mayúsculas. No pueden ser el nombre de una función, `AND`, `OR`, `NOT` ni `ans`.
 - Una variable oculta una columna con el mismo nombre sin comillas. Escribe la columna entre comillas (`'Diámetro'`) o como `C1` para llegar a la columna.
-- `:=` y el `LET x = …` de Minitab también guardan una variable. Como `=` al inicio de una línea guarda una variable, compara con `==` ahí: `x == 5`.
+- `:=` y `LET x = …` también guardan una variable. Como `=` al inicio de una línea guarda una variable, compara con `==` ahí: `x == 5`.
 
 **Columnas.** Una fórmula que trabaja fila por fila, como `Diámetro - 10`, da una columna completa; la lista muestra cuántos valores tiene y los primeros. Guárdala en una variable para usarla después con funciones de columna (`d = Diámetro - 10` y luego `MEAN(d)`). Para ponerla en la hoja de trabajo, presiona **Copiar** y pégala en una columna, o usa [Calc › Calculadora…](#calculator).
 
@@ -349,7 +350,7 @@ La supercalculadora recuerda sus líneas y variables en este navegador hasta que
 
 **Valores.** En las fórmulas los números siempre llevan punto decimal (`2.5`), sea cual sea tu región, porque la coma separa los valores de las funciones; también puedes separarlos con `;`. El texto va entre comillas dobles: `"Línea A"`. Un `*` solo representa un valor faltante.
 
-Los nombres de las funciones están en inglés, como en Excel en inglés y en Minitab: `MEAN` es el promedio, `IF` es SI.
+Los nombres de las funciones están en inglés, como en Excel en inglés: `MEAN` es el promedio, `IF` es SI.
 
 | Operadores | Significado |
 | --- | --- |
@@ -381,7 +382,7 @@ Los nombres de las funciones están en inglés, como en Excel en inglés y en Mi
 | `POISSONPDF(k, media)`, `POISSONCDF(k, media)` | Poisson: la probabilidad de exactamente k, o de a lo más k, eventos |
 | `FACT(n)`, `COMBIN(n, k)` | el factorial de n, y las formas de elegir k elementos de n |
 
-Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor, como la probabilidad acumulada inversa de Minitab. Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se verifica contra valores de referencia con al menos 12 cifras significativas.
+Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor (la probabilidad acumulada inversa). Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se verifica contra valores de referencia con al menos 12 cifras significativas.
 
 > **¿Vienes de Excel?** Las funciones nuevas de Excel (INV.T, INV.CHICUAD e INV.F) coinciden con StatLab. Las antiguas no: DISTR.T.INV (`TINV`) es bilateral, y DISTR.F.INV (`FINV`) y PRUEBA.CHI.INV (`CHIINV`) usan la cola superior. Por eso `TINV(0.05, 10)` del Excel antiguo es `TINV(0.975, 10)` aquí, y `FINV(0.05, 3, 10)` es `FINV(0.95, 3, 10)`.
 
@@ -390,7 +391,7 @@ Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la c
 | Función | Da |
 | --- | --- |
 | `MEAN`, `MEDIAN` | el promedio y el valor de en medio |
-| `STDEV` | la desviación estándar muestral (divide entre n − 1, como Minitab y DESVEST.M de Excel) |
+| `STDEV` | la desviación estándar muestral (divide entre n − 1, como DESVEST.M de Excel) |
 | `SUM`, `MIN`, `MAX`, `RANGE` | la suma, el menor, el mayor, y el mayor menos el menor |
 | `N`, `NMISS`, `COUNT` | cuántos valores hay, cuántos faltan y cuántos en total |
 
@@ -411,6 +412,34 @@ Así, `('Diámetro' - MEAN(Diámetro)) / STDEV(Diámetro)` estandariza una colum
 | 0, 1, 0.25 | 1 | 1 | 0 0.25 0.5 0.75 1 |
 
 Por ejemplo, 10 piezas medidas por 3 operadores dos veces: piezas de 1 a 10 repitiendo cada valor 2 veces y la lista 3 veces, y luego operadores de 1 a 3 repitiendo cada valor 20 veces.
+
+## Análisis: el menú Estadísticas {#stat}
+
+Los análisis leen columnas de la hoja de trabajo y escriben sus resultados en **Resultados**. Nunca cambian tus datos. Cada resultado muestra el código de Python que lo produjo (consulta [Ver el código](#show-code)).
+
+### Estadísticas descriptivas {#descriptive}
+
+**Estadísticas › Estadística básica › Estadísticas descriptivas…** resume columnas numéricas. Elige una o más columnas en **Variables** (el diálogo empieza con las columnas que tenías seleccionadas) y presiona **Aceptar**. Para cada columna obtienes:
+
+| Estadística | Qué es |
+| --- | --- |
+| N | cuántos valores tiene la columna |
+| N\* | cuántos faltan (`*`), incluidos los faltantes al final de la columna |
+| Media | el promedio |
+| EE de la media | el error estándar de la media: la desviación estándar entre la raíz cuadrada de N |
+| Desv. est. | la desviación estándar muestral (divide entre N − 1) |
+| Mínimo, Máximo | el valor más pequeño y el más grande |
+| Q1, Mediana, Q3 | los cuartiles, en el rango (N + 1)p de los datos ordenados, interpolando entre vecinos (la definición del e-Handbook de NIST/SEMATECH) |
+
+Los resultados muestran dos decimales más que tus datos; el código (abajo) da cada valor completo. Una estadística que no se puede calcular, como la desviación estándar de un solo valor, se muestra como `*`. Las medias y desviaciones estándar se verifican contra los valores certificados de los Statistical Reference Datasets de NIST.
+
+### Ver el código {#show-code}
+
+Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy, en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
+
+### El motor de Python {#engine}
+
+Los análisis corren en Python (con NumPy), dentro de tu navegador. El motor se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. La barra inferior muestra **Python: listo** cuando ya se cargó. El motor es parte de StatLab y viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
 
 ## Menús y teclado {#menus}
 
@@ -467,8 +496,8 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 
 | Fase | Qué trae |
 | --- | --- |
-| P0 (ahora) | Listo: hoja de trabajo, archivos, los menús Datos y Calc, la supercalculadora. Sigue: el motor de estadística en Python y el uso completo sin conexión |
-| P1 | Gráficas básicas, estadística descriptiva y pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P0 (ahora) | Listo: hoja de trabajo, archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código. Sigue: el uso completo sin conexión |
+| P1 | Gráficas básicas, el resumen gráfico y las pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
@@ -479,7 +508,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | P9 | Confiabilidad, series de tiempo y análisis multivariado |
 | P10 | Asistente, generador de gráficas, gráficas avanzadas y modo planta |
 
-Cada análisis mostrará el código en Python detrás de su resultado, y cada herramienta traerá una lección y un ejemplo resuelto.
+Cada análisis muestra el código en Python detrás de su resultado, y cada herramienta traerá una lección y un ejemplo resuelto.
 
 ## Solución de problemas {#troubleshooting}
 
@@ -496,6 +525,10 @@ Cada análisis mostrará el código en Python detrás de su resultado, y cada he
 **Las fechas tienen el día y el mes invertidos.** En el diálogo de importación, cambia **Fechas**. Al escribir, usa la forma año-mes-día (`2026-12-02`), que nunca es ambigua.
 
 **Guardar descarga una copia cada vez.** Tu navegador no puede escribir sobre archivos. Usa Chrome o Edge para guardar sobre el mismo archivo, o quédate con la descarga más reciente.
+
+**El primer análisis tarda unos segundos.** Es el motor de Python cargándose; consulta [El motor de Python](#engine). Los siguientes análisis son rápidos.
+
+**"El motor de Python no pudo iniciar".** El motor se descarga la primera vez que se usa. Revisa tu conexión a internet y vuelve a correr el análisis.
 
 **Mi hoja de trabajo desapareció.** La copia automática vive en un navegador de una computadora y se borra al limpiar los datos de navegación o al cerrar una ventana privada. Abre tu archivo `.statlab` más reciente con **Archivo › Abrir proyecto…**.
 

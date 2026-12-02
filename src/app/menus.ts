@@ -82,6 +82,7 @@ export const COMMANDS = [
   'calc.calculator',
   'calc.super',
   'calc.patterned',
+  'stat.basic.descriptive',
   'help.guide',
   'help.shortcuts',
   'help.about',
@@ -131,7 +132,7 @@ const CALC = submenu('calc', 'Calc', 'Calc', [
 
 const STAT = submenu('stat', 'Stat', 'Estadísticas', [
   submenu('basic', 'Basic Statistics', 'Estadística básica', [
-    leaf('descriptive', 'Descriptive statistics', 'Estadísticas descriptivas', 'P1'),
+    command('descriptive', 'Descriptive statistics…', 'Estadísticas descriptivas…'),
     leaf('graphical-summary', 'Graphical summary', 'Resumen gráfico', 'P1'),
     leaf('normality', 'Normality test', 'Prueba de normalidad', 'P1'),
     SEP,

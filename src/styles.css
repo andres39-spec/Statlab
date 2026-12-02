@@ -167,6 +167,15 @@ select {
   font-size: 12px;
 }
 
+.statusbar__end {
+  display: flex;
+  gap: 16px;
+}
+
+.statusbar__engine--failed {
+  color: var(--danger);
+}
+
 .statusbar__build {
   font-family: var(--font-mono);
 }
@@ -392,6 +401,91 @@ select {
 .output__text {
   margin: 0;
   color: var(--text-muted);
+}
+
+/* ---- Analysis results ------------------------------------------------------ */
+
+.output__running {
+  font-style: italic;
+}
+
+.output__failure {
+  color: var(--danger);
+}
+
+/* A results table scrolls sideways inside the pane rather than widening it. */
+.stats {
+  max-width: 100%;
+  margin: 6px 0 4px;
+  overflow-x: auto;
+}
+
+.stats:focus-visible,
+.code__block:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.stats__table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stats__table th,
+.stats__table td {
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--grid-line);
+  text-align: right;
+}
+
+.stats__table thead th {
+  border-bottom-color: var(--border);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stats__table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.stats__table tbody th {
+  font-weight: 600;
+}
+
+.stats__table abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+.code__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+
+.code__note {
+  margin: 6px 0 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.code__block {
+  max-height: 320px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  background: var(--grid-header);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  tab-size: 4;
 }
 
 /* ---- Worksheet grid -------------------------------------------------------- */

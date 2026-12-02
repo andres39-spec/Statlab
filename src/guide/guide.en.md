@@ -10,9 +10,10 @@ StatLab is being built in phases. Today you can:
 - import CSV, text and Excel files, and export to CSV and Excel;
 - save your work as a StatLab project file and open it again later;
 - sort, filter, stack, recode and convert your data with the **Data** menu;
-- calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu.
+- calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu;
+- describe your data with **Stat › Basic Statistics › Descriptive statistics**, and see the Python code behind the result.
 
-The statistics themselves (graphs, control charts, capability, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
+The other statistics (graphs, control charts, capability, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
 > **On a Mac**, press <kbd>⌘ Command</kbd> wherever this guide says <kbd>Ctrl</kbd>.
 
@@ -23,7 +24,7 @@ From top to bottom:
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
 2. **Results.** A running log of what you do: files opened, saved, imported and exported, and later the output of every analysis. **Clear** empties it. The log follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
-4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
+4. **The status bar.** A reminder that your data stays on this computer, whether the [Python engine](#engine) is ready (once you have used it), and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
 
 When the [super calculator](#super-calculator) is open, it sits to the right of Results and the worksheet (above them on a phone).
 
@@ -305,7 +306,7 @@ To delete rows 5 to 9, for example, click row number 5, <kbd>Shift</kbd>+click r
 
 ### The calculator {#calculator}
 
-**Calc › Calculator…** computes a new column from a formula, row by row, as in Minitab's calculator or an Excel formula filled down a column.
+**Calc › Calculator…** computes a new column from a formula, row by row, like a spreadsheet formula filled down a column.
 
 1. Under **Store the result in**, keep **New column** and optionally give it a name, or choose an existing column to overwrite (it keeps its name).
 2. Type the **Formula**, for example `'Diameter' - 10` or `ROUND(MEAN(Width), 2)`. To add a column or a function at the cursor, choose it under **Insert a column** or **Insert a function** and press **Insert**.
@@ -335,7 +336,7 @@ s = STDEV(Diameter)
 
 - Variable names follow the rules for bare column names (letters, digits and `_`) and ignore case. They cannot be the name of a function, `AND`, `OR`, `NOT` or `ans`.
 - A variable hides a column with the same bare name. Write the column in quotes (`'Diameter'`) or as `C1` to reach the column.
-- `:=` and Minitab's `LET x = …` store a variable too. Since `=` at the start of a line stores a variable, compare with `==` there: `x == 5`.
+- `:=` and `LET x = …` store a variable too. Since `=` at the start of a line stores a variable, compare with `==` there: `x == 5`.
 
 **Columns.** A formula that works row by row, such as `Diameter - 10`, gives a whole column; the list shows how many values and the first few. Keep it in a variable to use with column functions later (`d = Diameter - 10`, then `MEAN(d)`). To put it in the worksheet, press **Copy** and paste it into a column, or use [Calc › Calculator…](#calculator).
 
@@ -379,7 +380,7 @@ The super calculator remembers its lines and variables in this browser until you
 | `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)` | Poisson: the chance of exactly k, or at most k, events |
 | `FACT(n)`, `COMBIN(n, k)` | n factorial, and the number of ways to choose k items from n |
 
-The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value, like Minitab's inverse cumulative probability. So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is checked against reference values to at least 12 significant digits.
+The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is checked against reference values to at least 12 significant digits.
 
 > **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
@@ -388,7 +389,7 @@ The `…CDF` functions give the probability of a value at or below x (the lower 
 | Function | Gives |
 | --- | --- |
 | `MEAN`, `MEDIAN` | the average and the middle value |
-| `STDEV` | the sample standard deviation (divides by n − 1, as Minitab and Excel's STDEV.S do) |
+| `STDEV` | the sample standard deviation (divides by n − 1, like Excel's STDEV.S) |
 | `SUM`, `MIN`, `MAX`, `RANGE` | the total, smallest, largest, and largest minus smallest |
 | `N`, `NMISS`, `COUNT` | the number of values present, missing, and in total |
 
@@ -409,6 +410,34 @@ So `('Diameter' - MEAN(Diameter)) / STDEV(Diameter)` standardizes a column, and 
 | 0, 1, 0.25 | 1 | 1 | 0 0.25 0.5 0.75 1 |
 
 For example, 10 parts measured by 3 operators twice: parts 1 to 10 with each value repeated 2 times and the list 3 times, then operators 1 to 3 with each value repeated 20 times.
+
+## Analyses: the Stat menu {#stat}
+
+Analyses read columns of the worksheet and write their results in **Results**. They never change your data. Each result shows the Python code that produced it (see [Show the code](#show-code)).
+
+### Descriptive statistics {#descriptive}
+
+**Stat › Basic Statistics › Descriptive statistics…** summarizes numeric columns. Choose one or more columns under **Variables** (the dialog starts with the columns you had selected) and press **OK**. For each column you get:
+
+| Statistic | What it is |
+| --- | --- |
+| N | how many values the column has |
+| N\* | how many are missing (`*`), counting missing values at the end of the column |
+| Mean | the average |
+| SE Mean | the standard error of the mean: StDev divided by the square root of N |
+| StDev | the sample standard deviation (dividing by N − 1) |
+| Minimum, Maximum | the smallest and largest values |
+| Q1, Median, Q3 | the quartiles, at rank (N + 1)p of the sorted data, interpolating between neighbours (the definition of the NIST/SEMATECH e-Handbook) |
+
+Results show two more decimals than your data have; the code (below) gives every value in full. A statistic that cannot be worked out, such as the standard deviation of a single value, shows as `*`. The means and standard deviations are checked against the certified values of NIST's Statistical Reference Datasets.
+
+### Show the code {#show-code}
+
+Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy, on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
+
+### The Python engine {#engine}
+
+Analyses run in Python (with NumPy), inside your browser. The engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. The status bar shows **Python: ready** once it has loaded. The engine is part of StatLab itself and comes from statlab.cc, like the rest of the app: no data is sent anywhere.
 
 ## Menus and keyboard {#menus}
 
@@ -465,8 +494,8 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 
 | Phase | What it brings |
 | --- | --- |
-| P0 (now) | Done: worksheet, files, the Data and Calc menus, the super calculator. Next: the Python statistics engine and full offline use |
-| P1 | Core graphs, descriptive statistics and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
+| P0 (now) | Done: worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code. Next: full offline use |
+| P1 | Core graphs, the graphical summary and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
@@ -477,7 +506,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | P9 | Reliability, time series and multivariate analysis |
 | P10 | Assistant, graph builder, advanced graphs and plant-floor mode |
 
-Every analysis will show the Python code behind its result, and every tool will come with a lesson and a worked example.
+Every analysis shows the Python code behind its result, and every tool will come with a lesson and a worked example.
 
 ## Troubleshooting {#troubleshooting}
 
@@ -494,6 +523,10 @@ Every analysis will show the Python code behind its result, and every tool will 
 **Dates have day and month swapped.** In the import dialog, change **Dates**. When typing, use the year-month-day form (`2026-12-02`), which is never ambiguous.
 
 **Save downloads a copy every time.** Your browser cannot write over files. Use Chrome or Edge to save over the same file, or keep the newest download.
+
+**The first analysis takes a few seconds.** That is the Python engine loading; see [The Python engine](#engine). The next analyses are fast.
+
+**"The Python engine could not start".** The engine is downloaded the first time it is used. Check your internet connection and run the analysis again.
 
 **My worksheet is gone.** The automatic copy lives in one browser on one computer and is deleted when browsing data is cleared or a private window closes. Open your latest `.statlab` file with **File › Open project…**.
 

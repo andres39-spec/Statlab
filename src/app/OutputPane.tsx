@@ -1,4 +1,8 @@
 import { useEffect, useId, useRef } from 'react'
+import { AnalysisOutput } from '../analyses/AnalysisOutput'
+import type { AnalysisStatus } from '../analyses/types'
+import type { Regional } from '../data/regional'
+import type { EngineState } from '../engine/engine'
 import { useI18n } from '../i18n/context'
 import type { Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
@@ -20,12 +24,25 @@ export type OutputEntry =
       vars?: Record<string, string>
       tone: 'info' | 'error'
     }
+  | {
+      id: number
+      kind: 'analysis'
+      title: Localized
+      /** The Python that runs (or ran) the analysis, for "Show code". */
+      code: string
+      fileName: string
+      status: AnalysisStatus
+    }
 
+type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never
 /** An entry to add to the log; the log assigns its id. */
-export type NewOutputEntry = Omit<Extract<OutputEntry, { kind: 'planned' }>, 'id'> | Omit<Extract<OutputEntry, { kind: 'message' }>, 'id'>
+export type NewOutputEntry = WithoutId<OutputEntry>
 
 interface OutputPaneProps {
   entries: readonly OutputEntry[]
+  regional: Regional
+  /** Whether Python is ready, to say what a running analysis waits for. */
+  engineState: EngineState
   onClear: () => void
 }
 
@@ -33,7 +50,7 @@ interface OutputPaneProps {
  * Running log of results and actions. Entries keep their text in both languages,
  * so switching language re-translates the whole log.
  */
-export function OutputPane({ entries, onClear }: OutputPaneProps) {
+export function OutputPane({ entries, regional, engineState, onClear }: OutputPaneProps) {
   const { t } = useI18n()
   const titleId = useId()
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -68,6 +85,17 @@ export function OutputPane({ entries, onClear }: OutputPaneProps) {
                     ? t(ui.plannedLater)
                     : t(ui.plannedFor, { phase: entry.leaf.phase })}
                 </p>
+              </article>
+            ) : entry.kind === 'analysis' ? (
+              <article key={entry.id} className="output__entry" aria-busy={entry.status.state === 'running'}>
+                <h3 className="output__title">{t(entry.title)}</h3>
+                <AnalysisOutput
+                  status={entry.status}
+                  code={entry.code}
+                  fileName={entry.fileName}
+                  regional={regional}
+                  engineState={engineState}
+                />
               </article>
             ) : (
               <article key={entry.id} className={`output__entry output__entry--${entry.tone}`}>
