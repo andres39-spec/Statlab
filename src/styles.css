@@ -1328,8 +1328,14 @@ select {
 
   .menubar {
     order: 3;
+    flex-wrap: wrap;
     width: 100%;
     margin: 0 -10px;
+  }
+
+  /* Spanish labels are longer: keep the menu bar on one line on most phones, and wrap rather than overflow. */
+  .menubar__item {
+    padding: 5px 8px;
   }
 
   /* Menus span the screen under the app bar; submenus open inline, indented. */
