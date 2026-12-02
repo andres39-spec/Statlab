@@ -23,6 +23,7 @@ import {
   type Range,
   type Worksheet,
 } from '../data/worksheet'
+import { detectRegional } from '../files/detect'
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
 
@@ -347,7 +348,9 @@ export function WorksheetGrid({
 
   // Latest values for the document-level clipboard listeners.
   const clipboardState = useRef({ worksheet, selection, regional, onEdit })
-  clipboardState.current = { worksheet, selection, regional, onEdit }
+  useLayoutEffect(() => {
+    clipboardState.current = { worksheet, selection, regional, onEdit }
+  })
 
   useEffect(() => {
     const ownsFocus = () => document.activeElement === gridRef.current
@@ -389,8 +392,10 @@ export function WorksheetGrid({
       event.preventDefault()
       const { selection: range, regional: reg } = clipboardState.current
       const block = parseTsv(text)
+      // Read numbers and dates the way the pasted block itself writes them (1,5 from a Spanish Excel).
+      const formats = detectRegional(block, reg)
       const fill = { rows: range.bottom - range.top + 1, cols: range.right - range.left + 1 }
-      clipboardState.current.onEdit((ws) => pasteBlock(ws, range.top, range.left, block, reg, fill))
+      clipboardState.current.onEdit((ws) => pasteBlock(ws, range.top, range.left, block, formats, fill))
       const corner = { row: range.top, col: range.left }
       setActive(corner)
       setAnchor(corner)

@@ -1,4 +1,5 @@
 import type { Localized } from '../i18n/i18n'
+import type { Shortcut } from './shortcuts'
 
 /**
  * Build phases from "Roadmap and effort" in CLAUDE.md. Each menu leaf names the
@@ -13,7 +14,10 @@ export interface MenuLeaf {
   /** Unique among its siblings; the dotted path of ids identifies it app-wide. */
   id: string
   label: Localized
-  phase: Phase
+  /** The build phase that delivers it. Absent once the command works (see COMMANDS). */
+  phase?: Phase
+  /** Keyboard shortcut of a working command. */
+  shortcut?: Shortcut
 }
 
 /** An entry that opens a further menu. Top-level menus are submenus too. */
@@ -38,6 +42,14 @@ export const leaf = (id: string, en: string, es: string, phase: Phase): MenuLeaf
   phase,
 })
 
+/** A working command. Its dotted id must be listed in COMMANDS, where the app finds its handler. */
+export const command = (id: string, en: string, es: string, shortcut?: Shortcut): MenuLeaf => ({
+  kind: 'leaf',
+  id,
+  label: { en, es },
+  ...(shortcut ? { shortcut } : {}),
+})
+
 export const submenu = (id: string, en: string, es: string, children: readonly MenuEntry[]): Submenu => ({
   kind: 'submenu',
   id,
@@ -46,6 +58,36 @@ export const submenu = (id: string, en: string, es: string, children: readonly M
 })
 
 export const SEP: Separator = { kind: 'separator' }
+
+/** Dotted ids of the commands that work. Every one needs a handler in App. */
+export const COMMANDS = [
+  'file.new',
+  'file.open',
+  'file.save',
+  'file.save-as',
+  'file.import',
+  'file.export.csv',
+  'file.export.xlsx',
+  'help.guide',
+  'help.shortcuts',
+  'help.about',
+] as const
+export type CommandId = (typeof COMMANDS)[number]
+export const isCommandId = (id: string): id is CommandId => (COMMANDS as readonly string[]).includes(id)
+
+const FILE = submenu('file', 'File', 'Archivo', [
+  command('new', 'New worksheet', 'Hoja de trabajo nueva'),
+  SEP,
+  command('open', 'Open project…', 'Abrir proyecto…', { key: 'o' }),
+  command('save', 'Save project', 'Guardar proyecto', { key: 's' }),
+  command('save-as', 'Save project as…', 'Guardar proyecto como…', { key: 's', shift: true }),
+  SEP,
+  command('import', 'Import data…', 'Importar datos…'),
+  submenu('export', 'Export data', 'Exportar datos', [
+    command('csv', 'CSV file…', 'Archivo CSV…'),
+    command('xlsx', 'Excel workbook (.xlsx)…', 'Libro de Excel (.xlsx)…'),
+  ]),
+])
 
 const STAT = submenu('stat', 'Stat', 'Estadísticas', [
   submenu('basic', 'Basic Statistics', 'Estadística básica', [
@@ -337,5 +379,22 @@ const GRAPH = submenu('graph', 'Graph', 'Gráfica', [
   leaf('builder', 'Graph builder', 'Generador de gráficas', 'P10'),
 ])
 
+const HELP = submenu('help', 'Help', 'Ayuda', [
+  command('guide', 'How to use StatLab', 'Cómo usar StatLab'),
+  command('shortcuts', 'Keyboard shortcuts', 'Atajos de teclado'),
+  SEP,
+  command('about', 'About StatLab', 'Acerca de StatLab'),
+])
+
 /** The menu bar, left to right. Data, Calc and the project workspace join later in P0 and P4. */
-export const MENUS: readonly Submenu[] = [STAT, GRAPH]
+export const MENUS: readonly Submenu[] = [FILE, STAT, GRAPH, HELP]
+
+/** Every leaf with its dotted id (file.save, stat.basic.descriptive...). */
+export function* allLeaves(entries: readonly MenuEntry[] = MENUS, prefix = ''): Generator<[string, MenuLeaf]> {
+  for (const entry of entries) {
+    if (entry.kind === 'separator') continue
+    const id = prefix ? `${prefix}.${entry.id}` : entry.id
+    if (entry.kind === 'leaf') yield [id, entry]
+    else yield* allLeaves(entry.children, id)
+  }
+}

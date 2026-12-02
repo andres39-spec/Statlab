@@ -21,7 +21,7 @@ describe('App', () => {
   it('shows the menu bar, an empty output pane and the worksheet', () => {
     setup()
     const menubar = screen.getByRole('menubar', { name: 'Main menu' })
-    expect(within(menubar).getAllByRole('menuitem').map((el) => el.textContent)).toEqual(['Stat', 'Graph'])
+    expect(within(menubar).getAllByRole('menuitem').map((el) => el.textContent)).toEqual(['File', 'Stat', 'Graph', 'Help'])
     expect(within(outputLog()).getByText(/Choose an analysis/)).toBeTruthy()
     expect(screen.getByRole('grid', { name: 'Worksheet' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('StatLab')

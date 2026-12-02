@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
 import type { MenuEntry, MenuLeaf, MenuNode, Phase, Submenu } from './menus'
+import { ariaShortcut, formatShortcut } from './shortcuts'
 
 /** Index path into the menu tree: [top menu, item, sub-item, ...]. */
 type Path = readonly number[]
@@ -335,6 +336,7 @@ export function MenuBar({ menus, label, onSelect }: MenuBarProps) {
               className="menu__item"
               aria-haspopup={isSubmenu ? 'menu' : undefined}
               aria-expanded={isSubmenu ? expanded : undefined}
+              aria-keyshortcuts={entry.kind === 'leaf' && entry.shortcut ? ariaShortcut(entry.shortcut) : undefined}
               onClick={(event) => onItemClick(event, path)}
               onKeyDown={(event) => onItemKeyDown(event, path)}
               onPointerMove={(event) => onItemPointerMove(event, path)}
@@ -344,9 +346,13 @@ export function MenuBar({ menus, label, onSelect }: MenuBarProps) {
                 <span className="menu__chevron" aria-hidden="true">
                   ›
                 </span>
-              ) : (
+              ) : entry.phase ? (
                 <PhaseBadge phase={entry.phase} />
-              )}
+              ) : entry.shortcut ? (
+                <span className="menu__shortcut" aria-hidden="true">
+                  {formatShortcut(entry.shortcut)}
+                </span>
+              ) : null}
             </button>
             {expanded && renderMenu(path)}
           </li>

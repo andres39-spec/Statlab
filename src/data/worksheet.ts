@@ -52,6 +52,13 @@ export const cellAt = (worksheet: Worksheet, row: number, column: number): CellV
 
 export const hasData = (column: Column): boolean => column.values.some((value) => value !== null)
 
+/** Columns up to the last one that holds data or a name. */
+export function usedColumnCount(worksheet: Worksheet): number {
+  let count = worksheet.columns.length
+  while (count > 0 && !hasData(worksheet.columns[count - 1]) && !worksheet.columns[count - 1].name) count--
+  return count
+}
+
 const unchanged = (worksheet: Worksheet): EditResult => ({ worksheet, conversions: [] })
 
 function trimEnd(values: CellValue[]): CellValue[] {
@@ -91,6 +98,8 @@ export function writeBlock(
   left: number,
   block: readonly (readonly string[])[],
   regional: Regional,
+  /** Block columns (0 = the block's first column) to keep as text, such as Excel cells stored as text ('0012'). */
+  textColumns: readonly number[] = [],
 ): EditResult {
   const width = Math.max(0, ...block.map((row) => row.length))
   if (block.length === 0 || width === 0) return unchanged(worksheet)
@@ -105,9 +114,10 @@ export function writeBlock(
 
     let type = column.type
     let values: CellValue[] = [...column.values]
+    const forceText = textColumns.includes(c) && parsed.some((cell) => cell.kind !== 'missing')
     if (!hasData(column)) {
-      type = inferType(parsed) ?? column.type
-    } else if (type !== 'text' && !fits(parsed, type)) {
+      type = forceText ? 'text' : (inferType(parsed) ?? column.type)
+    } else if (type !== 'text' && (forceText || !fits(parsed, type))) {
       conversions.push({ column: index, from: type, to: 'text' })
       values = values.map((value) => (value === null ? null : formatValue(value, type, regional)))
       type = 'text'
@@ -172,6 +182,7 @@ export function pasteBlock(
   block: readonly (readonly string[])[],
   regional: Regional,
   fill?: { rows: number; cols: number },
+  textColumns: readonly number[] = [],
 ): EditResult {
   if (block.length === 0) return unchanged(worksheet)
   let data = block
@@ -192,7 +203,7 @@ export function pasteBlock(
     data = data.slice(1)
   }
 
-  const result = writeBlock(worksheet, start, left, data, regional)
+  const result = writeBlock(worksheet, start, left, data, regional, textColumns)
   return names ? { ...result, worksheet: writeNames(result.worksheet, left, names) } : result
 }
 

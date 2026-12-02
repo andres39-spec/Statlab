@@ -1,49 +1,67 @@
-import { useCallback, useId, useMemo, useState } from 'react'
+import { useCallback, useId, useState, type DragEvent } from 'react'
+import { undoKeys } from '../app/shortcuts'
 import { columnLabel } from '../data/format'
-import { regionalFor, type Regional } from '../data/regional'
-import { browserStore, type WorksheetStore } from '../data/storage'
+import type { Regional } from '../data/regional'
 import type { EditResult, Worksheet } from '../data/worksheet'
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
-import { useWorksheet } from './useWorksheet'
+import type { WorksheetState } from './useWorksheet'
 import { WorksheetGrid } from './WorksheetGrid'
 
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
-
 interface WorksheetPaneProps {
-  /** Where the worksheet is kept between visits. Defaults to the browser's IndexedDB. */
-  store?: WorksheetStore
-  /** Number and date conventions. Default: the browser's locale. */
-  regional?: Regional
+  sheet: WorksheetState
+  /** Number and date conventions for typing and display. */
+  regional: Regional
+  /** A file dropped on the worksheet, to open or import. */
+  onDropFile?: (file: File) => void
 }
 
-export function WorksheetPane({ store, regional }: WorksheetPaneProps) {
+const carriesFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files')
+
+export function WorksheetPane({ sheet, regional, onDropFile }: WorksheetPaneProps) {
   const { t } = useI18n()
   const titleId = useId()
-  const activeStore = useMemo(() => store ?? browserStore(), [store])
-  const formats = useMemo(() => regional ?? regionalFor(navigator.language), [regional])
-  const sheet = useWorksheet(activeStore)
   const [notice, setNotice] = useState('')
+  const [dropping, setDropping] = useState(false)
 
   const { edit } = sheet
   const handleEdit = useCallback(
     (change: (worksheet: Worksheet) => EditResult) => {
       const result = edit(change)
       const conversion = result.conversions[0]
-      if (conversion) setNotice(t(ui.convertedToText, { column: columnLabel(conversion.column), undo: isMac ? '⌘Z' : 'Ctrl+Z' }))
+      if (conversion) setNotice(t(ui.convertedToText, { column: columnLabel(conversion.column), undo: undoKeys() }))
       else if (!result.error) setNotice('')
       return result
     },
     [edit, t],
   )
 
+  const dropHandlers = onDropFile && {
+    onDragOver: (event: DragEvent) => {
+      if (!carriesFiles(event)) return
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'copy'
+      setDropping(true)
+    },
+    onDragLeave: (event: DragEvent) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false)
+    },
+    onDrop: (event: DragEvent) => {
+      if (!carriesFiles(event)) return
+      event.preventDefault()
+      setDropping(false)
+      const file = event.dataTransfer.files[0]
+      if (file) onDropFile(file)
+    },
+  }
+
   return (
-    <section className="pane" aria-labelledby={titleId}>
+    <section className={`pane${dropping ? ' pane--dropping' : ''}`} aria-labelledby={titleId} {...dropHandlers}>
       <header className="pane__header">
         <h2 id={titleId} className="pane__title">
           {t(ui.worksheet)}
         </h2>
-        <p className="pane__note">{t(ui.worksheetHint, { undo: isMac ? '⌘Z' : 'Ctrl+Z' })}</p>
+        <p className="pane__note">{t(ui.worksheetHint, { undo: undoKeys() })}</p>
         <p className="pane__notice" role="status">
           {notice}
         </p>
@@ -51,13 +69,18 @@ export function WorksheetPane({ store, regional }: WorksheetPaneProps) {
       <div className="pane__body pane__body--grid">
         <WorksheetGrid
           worksheet={sheet.worksheet}
-          regional={formats}
+          regional={regional}
           labelledBy={titleId}
           onEdit={handleEdit}
           onUndo={sheet.undo}
           onRedo={sheet.redo}
           onDuplicateName={(name) => setNotice(t(ui.duplicateName, { name }))}
         />
+        {dropping && (
+          <div className="pane__drop" aria-hidden="true">
+            {t(ui.dropHint)}
+          </div>
+        )}
       </div>
     </section>
   )

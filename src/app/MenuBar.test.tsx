@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { MenuBar, type MenuBarProps } from './MenuBar'
-import { leaf, SEP, submenu, type Submenu } from './menus'
+import { command, leaf, SEP, submenu, type Submenu } from './menus'
 
 const FIXTURE: Submenu[] = [
   submenu('stat', 'Stat', 'Estadísticas', [
@@ -12,7 +12,10 @@ const FIXTURE: Submenu[] = [
     submenu('group', 'Group', 'Grupo', [leaf('beta', 'Beta', 'Beta', 'P2'), leaf('gamma', 'Gamma', 'Gamma', 'P3')]),
     leaf('delta', 'Delta', 'Delta', 'Later'),
   ]),
-  submenu('graph', 'Graph', 'Gráfica', [leaf('histogram', 'Histogram', 'Histograma', 'P1')]),
+  submenu('graph', 'Graph', 'Gráfica', [
+    leaf('histogram', 'Histogram', 'Histograma', 'P1'),
+    command('save', 'Save', 'Guardar', { key: 's' }),
+  ]),
 ]
 
 function setup(props: Partial<MenuBarProps> = {}) {
@@ -185,6 +188,16 @@ describe('MenuBar', () => {
     await user.click(item('Stat'))
     expect(screen.queryByRole('menu')).toBeNull()
     expect(item('Stat').getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('shows the shortcut of a working command, and no phase', async () => {
+    const { user, onSelect } = setup()
+    await user.click(item('Graph'))
+    const save = item('Save')
+    expect(save.getAttribute('aria-keyshortcuts')).toBe('Control+S')
+    expect(save.textContent).toBe('SaveCtrl+S')
+    await user.click(save)
+    expect(onSelect.mock.calls[0][0].id).toBe('save')
   })
 
   it('tells screen readers which phase brings each unbuilt command', async () => {

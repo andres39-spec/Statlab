@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deserialize, serialize } from './storage'
+import { deserialize, newestAutosave, readAutosave, serialize } from './storage'
 import type { Worksheet } from './worksheet'
 
 const ws: Worksheet = {
@@ -30,5 +30,26 @@ describe('worksheet storage format', () => {
     ['a missing name', { version: 1, columns: [{ type: 'numeric', values: [] }] }],
   ])('rejects %s', (_label, data) => {
     expect(deserialize(data)).toBeNull()
+  })
+})
+
+describe('autosave records', () => {
+  const older: Worksheet = { columns: [{ name: 'A', type: 'numeric', values: [1] }] }
+  const newer: Worksheet = { columns: [{ name: 'A', type: 'numeric', values: [1, 2] }] }
+
+  it('read a timestamped record, and a bare worksheet saved before records had times', () => {
+    expect(readAutosave({ savedAt: 5, worksheet: serialize(newer) })).toEqual({ savedAt: 5, worksheet: newer })
+    expect(readAutosave(serialize(older))).toEqual({ savedAt: 0, worksheet: older })
+    expect(readAutosave({ savedAt: 5, worksheet: 'nope' })).toBeNull()
+    expect(readAutosave(undefined)).toBeNull()
+  })
+
+  it('prefer the newer of the database copy and the backup taken as the page closed', () => {
+    const database = { savedAt: 10, worksheet: older }
+    const backup = { savedAt: 20, worksheet: newer }
+    expect(newestAutosave(database, backup)).toBe(backup)
+    expect(newestAutosave(backup, database)).toBe(backup)
+    expect(newestAutosave(null, database)).toBe(database)
+    expect(newestAutosave(null, null)).toBeNull()
   })
 })
