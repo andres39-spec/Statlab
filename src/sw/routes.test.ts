@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { appCacheName, engineCacheName, staleCaches, strategyFor } from './routes'
+import { appCacheName, engineCacheName, mayTakeOver, staleCaches, strategyFor } from './routes'
 
 const ORIGIN = 'https://statlab.cc'
 const PRECACHED = new Set(['/', '/assets/index-abc.js', '/favicon.svg'])
@@ -49,5 +49,17 @@ describe('caches', () => {
       'statlab-app-old',
       'statlab-engine-0.29.0',
     ])
+  })
+})
+
+describe('mayTakeOver', () => {
+  it('lets a waiting build take over from the app page that just opened when it is the only one', () => {
+    expect(mayTakeOver([`${ORIGIN}/`], ORIGIN)).toBe(true)
+    expect(mayTakeOver([`${ORIGIN}/?utm_source=home-screen`, `${ORIGIN}/learn/spc-explained/`, `${ORIGIN}/examples/en/shaft-diameters.html`], ORIGIN)).toBe(true)
+  })
+
+  it('waits while another app window is open, where reloading could interrupt work', () => {
+    expect(mayTakeOver([`${ORIGIN}/`, `${ORIGIN}/index.html`], ORIGIN)).toBe(false)
+    expect(mayTakeOver([`${ORIGIN}/`, `${ORIGIN}/`], ORIGIN)).toBe(false)
   })
 })

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { LANG_STORAGE_KEY } from '../i18n/i18n'
 import { App } from './App'
+import type { AppUpdate, UpdateStatus } from './serviceWorker'
 
 function setup() {
   const user = userEvent.setup()
@@ -61,39 +62,77 @@ describe('App', () => {
 })
 
 describe('App updates', () => {
-  function fakeUpdates() {
+  function fakeUpdates(initial: UpdateStatus = 'idle') {
     const listeners = new Set<() => void>()
     const updates = {
-      available: false,
+      status: initial,
       applied: 0,
+      checked: 0,
       subscribe(listener: () => void) {
         listeners.add(listener)
         return () => listeners.delete(listener)
       },
+      check() {
+        updates.checked++
+      },
       apply() {
         updates.applied++
       },
-      arrive() {
-        updates.available = true
+      become(status: UpdateStatus) {
+        updates.status = status
         listeners.forEach((listener) => listener())
       },
     }
     return updates
   }
 
-  it('offers a downloaded new version in the status bar, and switches to it on request', async () => {
-    const user = userEvent.setup()
-    const updates = fakeUpdates()
+  function renderWith(updates: AppUpdate) {
     render(
       <I18nProvider>
         <App updates={updates} />
       </I18nProvider>,
     )
+    return document.querySelector('.statusbar__update')!
+  }
+
+  it('offers a downloaded new version in the status bar, and switches to it on request', async () => {
+    const user = userEvent.setup()
+    const updates = fakeUpdates()
+    const status = renderWith(updates)
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull()
-    act(() => updates.arrive())
-    expect(screen.getByText('A new version of StatLab is ready.', { exact: false }).getAttribute('role')).toBe('status')
+    act(() => updates.become('ready'))
+    expect(status.getAttribute('role')).toBe('status')
+    expect(status.textContent).toContain('A new version of StatLab is ready.')
+    expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Reload' }))
     expect(updates.applied).toBe(1)
+  })
+
+  it('checks for updates on request and says how it went', async () => {
+    const user = userEvent.setup()
+    const updates = fakeUpdates()
+    const status = renderWith(updates)
+    const button = screen.getByRole('button', { name: 'Check for updates' })
+    expect(button.getAttribute('title')).toBe('Ask statlab.cc whether a newer version of StatLab is out')
+    await user.click(button)
+    expect(updates.checked).toBe(1)
+
+    act(() => updates.become('checking'))
+    expect(status.textContent).toBe('Checking for updates…')
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    act(() => updates.become('downloading'))
+    expect(status.textContent).toBe('Downloading the new version…')
+    act(() => updates.become('latest'))
+    expect(status.textContent).toBe('StatLab is up to date.')
+    expect(button.getAttribute('aria-disabled')).toBe('false')
+    act(() => updates.become('failed'))
+    expect(status.textContent).toBe('Couldn’t reach statlab.cc. Try again when you’re online.')
+  })
+
+  it('has nothing to check without a service worker', () => {
+    const status = renderWith(fakeUpdates('off'))
+    expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull()
+    expect(status.textContent).toBe('')
   })
 })
 

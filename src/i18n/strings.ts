@@ -559,6 +559,18 @@ export const ui = {
     en: 'Reload into the new version. Your worksheet and output are kept.',
     es: 'Recarga con la versión nueva. Tu hoja de trabajo y tus resultados se conservan.',
   },
+  updateCheck: { en: 'Check for updates', es: 'Buscar actualizaciones' },
+  updateCheckTitle: {
+    en: 'Ask statlab.cc whether a newer version of StatLab is out',
+    es: 'Pregunta a statlab.cc si hay una versión más nueva de StatLab',
+  },
+  updateChecking: { en: 'Checking for updates…', es: 'Buscando actualizaciones…' },
+  updateDownloading: { en: 'Downloading the new version…', es: 'Descargando la versión nueva…' },
+  updateLatest: { en: 'StatLab is up to date.', es: 'StatLab está al día.' },
+  updateFailed: {
+    en: 'Couldn’t reach statlab.cc. Try again when you’re online.',
+    es: 'No se pudo conectar con statlab.cc. Inténtalo de nuevo cuando tengas conexión.',
+  },
   capNormalTitle: { en: 'Normal capability analysis', es: 'Análisis de capacidad normal' },
   // Stat › Quality Tools: run chart, Pareto chart, cause-and-effect diagram, chunky-data check
   // Calc › Random data and Probability distributions (names shared with Graph › Distribution plot)

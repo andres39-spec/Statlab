@@ -12,7 +12,7 @@ import { ImportDialog } from '../files/ImportDialog'
 import { ProjectDetailsDialog, UnsavedDialog } from '../files/ProjectDialogs'
 import { useProject } from '../files/useProject'
 import { useI18n } from '../i18n/context'
-import { isLang, LANG_NAMES, LANGS, plural } from '../i18n/i18n'
+import { isLang, LANG_NAMES, LANGS, plural, type Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
 import { useAuthor } from '../output/author'
 import { browserSessionStore, type SessionStore } from '../output/session'
@@ -27,7 +27,7 @@ import { MenuBar } from './MenuBar'
 import { allLeaves, isCommandId, MENUS, type CommandId, type MenuLeaf, type MenuNode } from './menus'
 import { OutputPane } from './OutputPane'
 import { useFollowData, useLiveResults } from './useLiveResults'
-import { NO_UPDATE, type AppUpdate } from './serviceWorker'
+import { NO_UPDATE, type AppUpdate, type UpdateStatus } from './serviceWorker'
 import { matchesShortcut } from './shortcuts'
 
 interface AppProps {
@@ -59,9 +59,17 @@ const AnalysisHost = lazy(() => import('../analyses/AnalysisHost').then((module)
 /** The super calculator loads when first opened. */
 const ReportDialog = lazy(() => import('../report/ReportDialog').then((module) => ({ default: module.ReportDialog })))
 const SuperCalculator = lazy(() => import('../tools/SuperCalculator').then((module) => ({ default: module.SuperCalculator })))
-/** File › Run recipe and Save recipe and Help › StatLab for AI assistants load together, with the recipe code, when one first opens. */
 const ExamplesDialog = lazy(() => import('../examples/ExamplesDialog').then((module) => ({ default: module.ExamplesDialog })))
+/** File › Run recipe and Save recipe and Help › StatLab for AI assistants load together, with the recipe code, when one first opens. */
 const RecipeHost = lazy(() => import('../recipes/RecipeDialogs').then((module) => ({ default: module.RecipeHost })))
+
+/** What the status bar says about updates; `ready` comes with its Reload button. */
+const UPDATE_MESSAGES: Partial<Record<UpdateStatus, Localized>> = {
+  checking: ui.updateChecking,
+  downloading: ui.updateDownloading,
+  latest: ui.updateLatest,
+  failed: ui.updateFailed,
+}
 
 /** Commands that have a keyboard shortcut, from the menu data. */
 const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
@@ -78,7 +86,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
   const formats = useMemo(() => regional ?? regionalFor(navigator.language), [regional])
   const sheet = useWorksheet(activeStore)
   const engineState = useEngineState(engine)
-  const updateReady = useSyncExternalStore(updates.subscribe, () => updates.available)
+  const updateStatus = useSyncExternalStore(updates.subscribe, () => updates.status)
 
   const [author, setAuthor] = useAuthor(initialAuthor)
   const output = useOutput(sessionStore, author)
@@ -405,13 +413,15 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
         <span>{t(ui.dataStaysLocal)}</span>
         <span className="statusbar__end">
           <span role="status" className="statusbar__update">
-            {updateReady && (
+            {updateStatus === 'ready' ? (
               <>
                 {t(ui.updateReady)}{' '}
                 <button type="button" className="statusbar__reload" title={t(ui.updateReloadTitle)} onClick={() => updates.apply()}>
                   {t(ui.updateReload)}
                 </button>
               </>
+            ) : (
+              UPDATE_MESSAGES[updateStatus] && t(UPDATE_MESSAGES[updateStatus])
             )}
           </span>
           {engineState !== 'off' && (
@@ -420,6 +430,18 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
             </span>
           )}
           <span className="statusbar__build">{t(ui.build, { commit: __APP_COMMIT__ })}</span>
+          {updateStatus !== 'off' && updateStatus !== 'ready' && (
+            // Stays put while a check runs, so keyboard focus is not lost; the status says what is happening.
+            <button
+              type="button"
+              className="statusbar__check"
+              title={t(ui.updateCheckTitle)}
+              aria-disabled={updateStatus === 'checking' || updateStatus === 'downloading'}
+              onClick={() => updates.check()}
+            >
+              {t(ui.updateCheck)}
+            </button>
+          )}
         </span>
       </footer>
 

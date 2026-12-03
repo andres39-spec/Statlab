@@ -32,7 +32,23 @@ export function strategyFor(request: { url: string; mode: string; method: string
   const url = new URL(request.url)
   if (url.origin !== context.origin) return 'network'
   const path = url.pathname
-  if (request.mode === 'navigate') return path === '/' || path === '/index.html' ? 'app' : 'network'
+  if (request.mode === 'navigate') return isAppPath(path) ? 'app' : 'network'
   if (path.startsWith(`/pyodide/${context.pyodideVersion}/`)) return 'engine'
   return context.precached.has(path) ? 'precache' : 'network'
+}
+
+/** The app's page; everything else on the site (the articles, the examples' reports) is a plain page. */
+const isAppPath = (path: string) => path === '/' || path === '/index.html'
+
+/**
+ * Whether a new build that is waiting may take over when an app page that has just opened asks it
+ * to, given the addresses of the site's open windows: only when that page is the app's only
+ * window, since taking over reloads every app window and could interrupt someone's work.
+ */
+export function mayTakeOver(windowUrls: readonly string[], origin: string): boolean {
+  const appWindows = windowUrls.filter((address) => {
+    const url = new URL(address)
+    return url.origin === origin && isAppPath(url.pathname)
+  })
+  return appWindows.length <= 1
 }
