@@ -1,0 +1,151 @@
+# Learn articles
+
+The articles at statlab.cc/learn/ (English) and statlab.cc/es/aprende/ (Spanish): one or more
+for every StatLab tool, plus topic guides such as "SPC explained". They are plain Markdown, so
+anyone can fix, add or translate one. `npm run build` turns them into static pages, with the
+site's header, an "In StatLab" box for the tools a page covers, links between articles, a
+sitemap and structured data for search engines.
+
+## Files
+
+- `en/<id>.md` and `es/<id>.md`: the same article in each language, under the same file name
+  (the article's id). Every article exists in both languages.
+- The id is lowercase words and hyphens: `xbar-r-chart`, `what-is-spc`.
+
+## Front matter
+
+Each file starts with these lines, one `key: value` per line:
+
+```
+---
+title: Xbar-R chart: how to make and read one
+description: What an Xbar-R chart shows, how its limits are calculated, a worked example with 20 subgroups, and the mistakes to avoid.
+slug: xbar-r-chart
+category: control-charts
+tools: stat.control-charts.subgroups.xbar-r
+related: xbar-s-chart, i-mr-chart, control-charts-explained, special-cause-tests
+updated: 2026-12-02
+---
+```
+
+| Key | What it is |
+| --- | --- |
+| `title` | The page title and heading, at most 65 characters. Put the words people search for first. |
+| `description` | The search-result snippet: one or two plain sentences, 120 to 160 characters. |
+| `slug` | The address: `/learn/<slug>/` in English, `/es/aprende/<slug>/` in Spanish. Lowercase letters, digits and hyphens; Spanish words in Spanish files (`grafica-xbarra-r`). |
+| `category` | One of the categories below. |
+| `tools` | The menu commands the article covers, by dotted id (as in `src/app/menus.ts`), separated by commas. Empty for a topic guide. The page shows where each one is in the menus and whether it works yet. |
+| `related` | Three to six other article ids, separated by commas, shown under the article. |
+| `updated` | The date of the last real change, `YYYY-MM-DD`. |
+
+Categories: `spc`, `control-charts`, `capability`, `msa`, `quality-tools`, `dominant-cause`,
+`basic-statistics`, `hypothesis-tests`, `anova`, `regression`, `doe`, `power`, `reliability`,
+`time-series`, `multivariate`, `predictive`, `graphs`, `data`, `improvement`.
+
+## Body
+
+Plain Markdown with `##` and `###` headings (the title is the page's only `#`). Tool articles
+follow this outline; topic guides may use their own.
+
+1. An opening paragraph that answers "what is it?" in two to four sentences.
+2. `## When to use it` (Spanish: `## Cuándo usarla` or `## Cuándo usarlo`)
+3. `## How it works` (`## Cómo funciona`)
+4. `## Example` (`## Ejemplo`): an original situation at a plant or lab, with data and worked numbers.
+5. `## How to read the results` (`## Cómo interpretar los resultados`)
+6. `## Common mistakes` (`## Errores comunes`)
+7. `## Frequently asked questions` (`## Preguntas frecuentes`): three to five `###` questions,
+   each followed by its answer. Search engines read these as an FAQ.
+
+Do not write an "In StatLab" section: the page adds one from the `tools` line.
+
+### Links
+
+- To another article: `[control charts](learn:control-charts-explained)`, by id. The build
+  links to the article in the same language and fails if the id does not exist.
+- To the app: `[open StatLab](app:)`.
+- Other sites: full `https://` links, only to sources worth citing (such as the NIST/SEMATECH
+  e-Handbook of Statistical Methods).
+
+### Formulas
+
+Write formulas in plain text with Unicode symbols (x̄, R̄, σ̂, √, ≤, ±, ², subscripts such as
+A₂). Put a formula on its own in a fenced block marked `formula`:
+
+````
+```formula
+UCL = x̄̄ + A₂R̄
+```
+````
+
+### Charts
+
+A fenced block marked `chart` holds a small JSON description, which the build draws as an
+SVG chart. Give every chart a `title` (read out by screen readers). Types:
+
+| `type` | Fields |
+| --- | --- |
+| `control` | `y` (points), `center`, `ucl`, `lcl` (numbers, or arrays for limits that vary), optional `x` labels, `xLabel`, `yLabel`. Points beyond the limits show in red. Optional `flags`: one entry per point, `null` or a short label such as `"2"` (the special-cause test that point fails), drawn in red with the label above it. Optional `divider`: the last point before a dashed vertical line, with optional `phases`: two labels for the two sides (`["Baseline", "After the change"]`). Optional `yMin`, `yMax`: the least range the y axis shows. |
+| `run` | `y`, optional `center` (default: the median), `xLabel`, `yLabel`. |
+| `histogram` | `values`, optional `bins`, `lsl`, `usl`, `target`, `xLabel`, `xMin` and `xMax` (the least range the x axis shows), `normal` (`true` for a normal curve fitted to the values, or `{ "mean": 10, "sd": 0.2 }`), `markers` (labelled lines: `[{ "value": 10, "label": "μ" }]`). |
+| `curve` | A normal curve: `mean`, `sd`, optional `from` and `to` (the area between them is shaded and labelled with its probability; leave one out for a tail), `xMin` and `xMax` (default: the mean ± 4 sd), `xLabel`, `yLabel`. |
+| `pareto` | `categories`, `counts` (largest first), optional `yLabel`. |
+| `bar` | `categories`, `values`, optional `yLabel`. |
+| `scatter` | `x`, `y`, optional `fit: true` for a least-squares line, `xLabel`, `yLabel`. |
+| `lines` | `x` (labels), `series`: `[{ "name": "...", "y": [...] }]`, `xLabel`, `yLabel`. |
+| `boxplot` | `groups`: `[{ "name": "...", "values": [...] }]`, `yLabel`. |
+
+````
+```chart
+{"type": "control", "title": "Individuals chart of fill weight", "y": [500.2, 499.8, 501.1], "center": 500.1, "ucl": 502.3, "lcl": 497.9, "xLabel": "Bottle", "yLabel": "Weight (g)"}
+```
+````
+
+### Demos
+
+A fenced block marked `demo` holds a small JSON description of an interactive chart: the reader
+moves a slider and the chart, its numbers and a sentence that explains them change at once. The
+build draws the demo with its starting settings, so the page reads correctly without
+JavaScript (the sliders stay hidden); a small script, loaded only on pages with a demo, then
+shows the sliders. The data are simulated from a fixed seed, so every reader sees the same
+chart and the numbers you quote in the text match it.
+
+Every demo needs `type` and a `title` (shown above the chart and read out by screen readers).
+Labels and units are optional; the demo's own words (slider names, the sentence) come in the
+page's language. Settings in *italics* below are where the sliders start; leave them out to
+start at the default.
+
+| `type` | Shows | Settings (default) |
+| --- | --- | --- |
+| `control-shift` | An individuals chart: 25 baseline points set the limits (X̄ ± 3·MR̄/1.128), then 25 new points move with the sliders. Points that fail tests 1, 2 or 3 are marked and named. | `mean` (50), `sigma` (2, more than 0), `unit`, `xLabel`, `yLabel`, `seed`; *`shift`* in σ (0, from −3 to 3 in steps of 0.1), *`spread`* as a multiple of σ (1, from 0.5 to 2.5 in steps of 0.1), *`drift`* in σ per point (0, from 0 to 0.2 in steps of 0.01) |
+| `xbar-subgroup` | An Xbar chart of 20 baseline subgroups and 10 after a shift; the slider sets the subgroup size n, and the limits use A₂ and d₂ for that n. | `mean` (10), `sigma` (1, more than 0), `shift` in σ (1, from −3 to 3, not 0), *`n`* (2, whole number from 2 to 10), `unit`, `xLabel`, `yLabel`, `seed` |
+| `capability` | A histogram of 125 parts against the specification, with Cp, Cpk, Pp, Ppk and the expected parts per million out of specification. Sliders: the process mean and σ. | `lsl` (9), `usl` (11), `target` (midway), *`mean`* (the target, between `lsl` and `usl`), *`sigma`* (tolerance/8, from tolerance/24 to tolerance/3), `unit`, `xLabel`, `seed` |
+| `normal-area` | A normal curve with the area between two bounds shaded and its probability. Sliders: mean, σ and the two bounds. | *`mean`* (0), *`sd`* (1), *`lower`* (mean − sd), *`upper`* (mean + sd), `min` and `max` (the axis and slider range; default: mean ± 4 sd), `unit`, `xLabel` |
+| `sample-means` | 400 means of samples of size n from a skewed (exponential) population, with the normal curve the central limit theorem predicts and the standard error σ/√n. | `mean` (10, more than 0; σ equals the mean), *`n`* (1, whole number from 1 to 50), `unit`, `xLabel`, `seed` |
+| `correlation` | 50 points whose correlation is exactly r, with the least-squares line, r and R². | *`r`* (0.5, from −0.95 to 0.95 in steps of 0.05), `xLabel` ("X"), `yLabel` ("Y"), `xMean` (0), `xSd` (1), `yMean` (0), `ySd` (1), `seed` |
+
+`seed` is a whole number that picks a different simulated data set; the defaults were chosen so
+each demo starts with a clear picture, so change it only with a reason (and check the chart).
+The `capability` and `normal-area` sliders choose their own steps from the range, fine enough
+that every slider starts exactly at the value you give (`"lower": -1.96` gives steps of 0.02).
+
+````
+```demo
+{"type": "capability", "title": "Shaft diameter against its specification", "lsl": 24.95, "usl": 25.05, "unit": "mm", "xLabel": "Diameter (mm)"}
+```
+````
+
+The build fails, naming the demo by its number on the page, when a demo has an unknown `type`,
+a setting its type does not take, or a value its slider cannot start at (`demo 2: "shift" must
+be a number from -3 to 3 in steps of 0.1`).
+
+## Writing
+
+- Original words and data. Do not copy text, tables or datasets from books, manuals or other
+  sites; examples are made-up situations with numbers you generate.
+- Check every number: compute it (Python with NumPy, or the functions in
+  `src/data/distributions.ts`) rather than writing it from memory.
+- Plain, direct language: short sentences, second person, no hype. American English; Spanish
+  for Latin America, with "tú", and the terms the app uses (gráfica de control, capacidad de
+  proceso, sistema de medición).
+- Trademarks stay out: say "dominant-cause search", "measurement agreement plot", "capability
+  summary", "random forest", and do not name other statistics software.

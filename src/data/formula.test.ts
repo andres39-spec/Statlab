@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateFormula, type FormulaResult } from './formula'
+import { calculate, evaluateFormula, type FormulaResult, type FormulaValue } from './formula'
 import type { Worksheet } from './worksheet'
 
 const day = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d)
@@ -210,12 +210,124 @@ describe('row functions', () => {
     expect(values(text)[0]).toBeCloseTo(expected, 12)
   })
 
-  it('knows pi', () => {
+  it('knows pi, with or without parentheses', () => {
     expect(values('PI()')[0]).toBeCloseTo(Math.PI, 15)
+    expect(values('2 * pi')[0]).toBeCloseTo(2 * Math.PI, 15)
   })
 
   it('checks for missing values', () => {
     expect(values('ISMISSING(Gaps)')).toEqual([0, 1, 0])
+  })
+})
+
+describe('probability distributions', () => {
+  // Accuracy is tested in distributions.test.ts; these check that formulas reach the functions.
+  it('work row by row, with an optional mean and standard deviation for the normal', () => {
+    expect(values('NORMCDF(1.96)')[0]).toBeCloseTo(0.9750021048517795, 15)
+    expect(values('NORMINV(0.975, 10, 2)')[0]).toBeCloseTo(13.919927969080108, 12)
+    const cdf = values('NORMCDF(Diameter, 2, 1)') as number[]
+    expect(cdf[0]).toBeCloseTo(0.15865525393145707, 15)
+    expect(cdf[1]).toBe(0.5)
+    expect(cdf[2]).toBeCloseTo(0.8413447460685429, 15)
+    expect(values('ROUND(TINV(0.975, 10), 3)')).toEqual([2.228])
+    expect(values('ROUND(CHISQINV(0.95, 10), 3)')).toEqual([18.307])
+    expect(values('ROUND(FINV(0.95, 3, 10), 3)')).toEqual([3.708])
+    expect(values('BINOMCDF(2, 10, 0.1)')[0]).toBeCloseTo(0.9298091736, 15)
+    expect(values('POISSONPDF(0, 2)')[0]).toBeCloseTo(Math.exp(-2), 15)
+  })
+
+  it('accept the Excel spellings NORMSDIST and NORMSINV', () => {
+    expect(values('NORMSDIST(0)')).toEqual([0.5])
+    expect(values('NORMSINV(0.5)')).toEqual([0])
+  })
+
+  it('give missing for parameters outside their range, and carry missing values through', () => {
+    expect(values('NORMINV(1.5)')).toEqual([null])
+    expect(values('TCDF(1, -1)')).toEqual([null])
+    expect(values('NORMCDF(Gaps, 6, 1)')).toEqual([expect.closeTo(0.15865525393145707, 15), null, expect.closeTo(0.8413447460685429, 15)])
+  })
+
+  it('check how many arguments they get', () => {
+    expect(error('TCDF(1)')).toEqual({ code: 'arguments', position: 0, detail: 'TCDF' })
+    expect(error('NORMCDF(1, 2, 3, 4)')).toEqual({ code: 'arguments', position: 0, detail: 'NORMCDF' })
+    expect(error('NORMCDF(Line)')).toEqual({ code: 'needs-numbers', position: 0, detail: 'NORMCDF' })
+  })
+
+  it('count with FACT and COMBIN', () => {
+    expect(values('FACT(5)')).toEqual([120])
+    expect(values('COMBIN(52, 5)')).toEqual([2598960])
+    expect(values('FACT(-1)')).toEqual([null])
+  })
+})
+
+describe('calculate, for the super calculator', () => {
+  const number = (x: number): FormulaValue => ({ type: 'numeric', values: [x], scalar: true })
+  const calc = (input: string, variables: Record<string, FormulaValue> = {}) => {
+    const outcome = calculate(input, ws, variables)
+    if ('error' in outcome) throw new Error(`${input}: ${JSON.stringify(outcome.error)}`)
+    return outcome.calculation
+  }
+  const failure = (input: string, variables: Record<string, FormulaValue> = {}) => {
+    const outcome = calculate(input, ws, variables)
+    if (!('error' in outcome)) throw new Error(`${input} should fail`)
+    return outcome.error
+  }
+
+  it('gives a single value for a constant and a column for a column formula', () => {
+    expect(calc('1 + 2')).toEqual({ name: null, value: number(3) })
+    expect(calc('MEAN(Diameter)')).toEqual({ name: null, value: number(2) })
+    expect(calc('Diameter * 2')).toEqual({ name: null, value: { type: 'numeric', values: [2, 4, 6], scalar: false } })
+    expect(calc('UPPER(Line)').value).toEqual({ type: 'text', values: ['A', 'B', 'A'], scalar: false })
+  })
+
+  it('stores a result in a variable with =, := or LET', () => {
+    expect(calc('x = 2 + 3')).toEqual({ name: 'x', value: number(5) })
+    expect(calc('Total := SUM(Diameter)')).toEqual({ name: 'Total', value: number(6) })
+    expect(calc('let k1 = 4')).toEqual({ name: 'k1', value: number(4) })
+    expect(calc('ratio=1/4')).toEqual({ name: 'ratio', value: number(0.25) })
+  })
+
+  it('reads variables by name, ignoring case', () => {
+    expect(calc('X * 2 + ans', { x: number(5), ans: number(1) }).value).toEqual(number(11))
+  })
+
+  it('lets a variable shadow a bare column name, while quotes and labels still reach the column', () => {
+    const variables = { diameter: number(10) }
+    expect(calc('Diameter + 1', variables).value).toEqual(number(11))
+    expect(calc("'Diameter' + 1", variables).value.values).toEqual([2, 3, 4])
+    expect(calc('C1 + 1', variables).value.values).toEqual([2, 3, 4])
+  })
+
+  it('lets a variable hold a column, which column functions then read', () => {
+    const d = calc('Diameter - 1').value
+    expect(calc('MEAN(d)', { d }).value).toEqual(number(1))
+    expect(calc('d * 2', { d }).value).toEqual({ type: 'numeric', values: [0, 2, 4], scalar: false })
+    const long: FormulaValue = { type: 'numeric', values: [1, 2, 3, 4, 5], scalar: false }
+    expect(calc('long + Diameter', { long }).value.values).toEqual([2, 4, 6, null, null])
+  })
+
+  it('compares with == at the start of a line, and with = after a column label or TRUE', () => {
+    expect(calc('x == 5', { x: number(5) }).value).toEqual(number(1))
+    expect(calc('C1 = 2').value.values).toEqual([0, 1, 0])
+    expect(calc('TRUE = 1').value).toEqual(number(1))
+  })
+
+  it('refuses to store in the name of a function, a keyword or ans', () => {
+    expect(failure('mean = 2')).toEqual({ code: 'reserved-name', position: 0, detail: 'mean' })
+    expect(failure('  ANS := 2')).toEqual({ code: 'reserved-name', position: 2, detail: 'ANS' })
+    expect(failure('and = 1')).toEqual({ code: 'reserved-name', position: 0, detail: 'and' })
+    expect(failure('let pi = 3')).toEqual({ code: 'reserved-name', position: 4, detail: 'pi' })
+  })
+
+  it('names an unknown word as a column or variable, and points at errors in the whole line', () => {
+    expect(failure('y + 1')).toEqual({ code: 'unknown-name', position: 0, detail: 'y' })
+    expect(failure('x = 1 +')).toEqual({ code: 'unexpected-end', position: 7 })
+    expect(failure('x = ')).toEqual({ code: 'empty', position: 4 })
+    expect(failure("'y' + 1")).toEqual({ code: 'unknown-column', position: 0, detail: 'y' })
+  })
+
+  it('leaves evaluateFormula without variables', () => {
+    expect(error('ans + 1')).toEqual({ code: 'unknown-column', position: 0, detail: 'ans' })
   })
 })
 

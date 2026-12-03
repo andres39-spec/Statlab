@@ -80,7 +80,7 @@ describe('menu data', () => {
 
   it('keeps trademarked names out of labels', () => {
     // See "Naming and legal" in CLAUDE.md.
-    const banned = /minitab|sixpack|red ?x|shainin|isoplot|\bcart\b|treenet|\bmars\b|random forests/i
+    const banned = /minitab|sixpack|red ?x|green ?y|shainin|isoplot|positrol|rolling top 5|gemba ?kaizen|blitz qfd|global 8d|\bcart\b|treenet|\bmars\b|random forests/i
     for (const [id, node] of allNodes) {
       for (const lang of LANGS) {
         expect(node.label[lang], `${id} (${lang})`).not.toMatch(banned)

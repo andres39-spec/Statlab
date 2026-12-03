@@ -1,8 +1,8 @@
 ## Welcome to StatLab {#welcome}
 
-StatLab is a free, open-source statistics app for quality, manufacturing and test engineers. It runs in your web browser: there is nothing to install and no account to create.
+StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create.
 
-**Your data never leaves your computer.** Everything you type, paste or import stays in this browser on this computer. Nothing is uploaded, so confidential production data is safe to use.
+**Your data never leaves your computer.** Everything you type, paste or import stays in this browser on this computer. StatLab never uploads your data. Whether you may use confidential data is still up to your company's rules.
 
 StatLab is being built in phases. Today you can:
 
@@ -10,9 +10,10 @@ StatLab is being built in phases. Today you can:
 - import CSV, text and Excel files, and export to CSV and Excel;
 - save your work as a StatLab project file and open it again later;
 - sort, filter, stack, recode and convert your data with the **Data** menu;
-- calculate new columns with formulas, and make patterned data, with the **Calc** menu.
+- calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu;
+- describe your data with **Stat › Basic Statistics › Descriptive statistics**, and see the Python code behind the result.
 
-The statistics themselves (graphs, control charts, capability, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
+The other statistics (graphs, control charts, capability, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
 > **On a Mac**, press <kbd>⌘ Command</kbd> wherever this guide says <kbd>Ctrl</kbd>.
 
@@ -21,9 +22,11 @@ The statistics themselves (graphs, control charts, capability, hypothesis tests 
 From top to bottom:
 
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
-2. **Results.** A running log of what you do: files opened, saved, imported and exported, and later the output of every analysis. **Clear** empties it. The log follows the interface language: switch languages and the whole log switches too.
+2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
-4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
+4. **The status bar.** A reminder that your data stays on this computer, whether the [Python engine](#engine) is ready (once you have used it), and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
+
+When the [super calculator](#super-calculator) is open, it sits to the right of the output and the worksheet (above them on a phone).
 
 ### Language and number formats {#language}
 
@@ -80,6 +83,8 @@ Cells show up to 12 significant digits, so a calculated 10.2 − 10 shows as `0.
 **Dates.** `2026-12-02` (year-month-day) works everywhere. Dates with slashes, dots or dashes follow your region's order (day/month/year or month/day/year). Two-digit years are read as 1970–2069. You can add a time: `14:30` or `14:30:15`.
 
 **Missing values.** Leave the cell blank, or type `*`. Missing numbers and dates show as `*`. In a text column only a blank cell is missing; `*` is kept as text.
+
+A column ends at its last value. Blank cells below that are not part of it, so they are not counted anywhere. To record that the last rows of a column are missing, for example the parts you could not measure, type `*` in them: they then count as missing values (N\*), and the column shows them as `*`. Clearing the last cells of a column shortens it again.
 
 **When a column changes type.** If you type text into a numeric or date column (say `n/a`), the whole column becomes a text column, and a message says so above the worksheet. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo it, or turn it back later with [Data › Change data type](#change-type). Numbers typed into a text column stay text. If you clear every cell of a column, it takes its type again from the next value you type.
 
@@ -139,7 +144,7 @@ StatLab keeps your work in two ways.
 
 ### Automatic saving in this browser {#autosave}
 
-Every change is saved automatically in this browser on this computer, so closing the tab or the browser loses nothing: the worksheet is there the next time you open StatLab.
+Every change is saved automatically in this browser on this computer, so closing the tab or the browser loses nothing: the worksheet, the output and the project details are there the next time you open StatLab.
 
 This copy is **not a backup**:
 
@@ -151,11 +156,18 @@ To keep your work safely, save it as a project file.
 
 ### Project files (.statlab) {#projects}
 
-A project file holds your whole worksheet (data, column names and types) in one file that you keep wherever you like: your documents, a network drive, a USB stick, email.
+A project file holds everything in one file that you keep wherever you like (your documents, a network drive, a USB stick, email):
+
+- the worksheet: data, column names and types;
+- the output: every analysis with its results and code, your notes, and what was done to the data (messages about opening, saving and exporting stay behind);
+- the [project details](#project-details): title, description, and who saved it last;
+- the settings of the report.
 
 - **Save:** **File › Save project** or <kbd>Ctrl</kbd>+<kbd>S</kbd>. The first time, choose where to save it.
 - **Save a copy under another name:** **File › Save project as…** or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
-- **Open:** **File › Open project…** or <kbd>Ctrl</kbd>+<kbd>O</kbd>. You can also drag a `.statlab` file onto the worksheet. Opening replaces the worksheet; <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings the previous one back.
+- **Open:** **File › Open project…** or <kbd>Ctrl</kbd>+<kbd>O</kbd>. You can also drag a `.statlab` file onto the worksheet. Opening replaces the worksheet, the output and the project details. If you have unsaved work, StatLab first asks whether to save it; after opening, <kbd>Ctrl</kbd>+<kbd>Z</kbd> still brings the previous worksheet back.
+
+Project files saved by older versions of StatLab open as before, with an empty output.
 
 The project's name appears in the top-right corner and in the browser tab. A dot (**•**) next to it means there are changes you have not saved yet.
 
@@ -166,9 +178,34 @@ The project's name appears in the top-right corner and in the browser tab. A dot
 | Chrome, Edge | Writes over the same file each time, after you choose it once. |
 | Firefox, Safari, others | Downloads a new copy to your Downloads folder each time. Accents are removed from the file name (*Sin título* becomes *Sin titulo*) so every browser keeps the name and extension. |
 
+### Sharing a project with a coworker {#sharing}
+
+A project file opens the same way on any computer with a browser, so it is the way to share your work: your coworker sees the same data, results, notes and history, adds to them, and sends the file back.
+
+1. Choose **File › Download a copy to share**. The project downloads as a `.statlab` file, without changing where **Save** writes.
+2. Send the file by email, chat or a shared folder.
+3. Your coworker opens [statlab.cc](https://statlab.cc), chooses **File › Open project…** and picks the file. Nothing to install, no account.
+4. They look, run more analyses, add notes, and save it (**File › Save project**). Then they send the file back.
+5. You open the file they sent: their results and notes are at the end of the output, signed with their name.
+
+Results and notes show who added them and when, once each of you writes your name in **File › Project details…** (it is kept in your browser, and goes into the files you save). Opening a project replaces what you have open, so save your own copy first if you want to compare.
+
+The file holds your data in plain form, as the Show code scripts do: share it only with people who may see the data.
+
+### Notes {#notes}
+
+**Add note**, at the top of the output, writes a comment where you are in the log: what you checked, what you decided, a question for a coworker. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Return</kbd> on a Mac) saves it and <kbd>Esc</kbd> cancels. **Edit** under a note changes it; the note then says *edited*. Notes are saved with the project and go into the report.
+
+### Project details {#project-details}
+
+**File › Project details…** holds:
+
+- **Project title**, which heads the report, and a **description**: the problem, the goal, or what a coworker should know first. Both are saved with the project.
+- **Your name**, which signs the results and notes you add and the projects you save. It is kept in this browser, not in the project, until you save a file.
+
 ### Starting over {#new}
 
-**File › New worksheet** empties the worksheet and closes the project. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> if you change your mind.
+**File › New project** starts with an empty worksheet and an empty output, after asking whether to save unsaved work. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to bring the previous worksheet back.
 
 ## Importing data {#importing}
 
@@ -194,7 +231,7 @@ Before anything changes, StatLab shows a preview of the first 10 rows, typed the
 | **Sheet** | For a workbook with several sheets, which one to import. |
 | **Put the data** | When the worksheet already has data: **Replace the worksheet**, or **Add after the current columns**. |
 
-Press **Import** to bring the data in, or **Cancel** (or <kbd>Esc</kbd>) to leave the worksheet as it was. The Results log records what was imported. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes an import.
+Press **Import** to bring the data in, or **Cancel** (or <kbd>Esc</kbd>) to leave the worksheet as it was. The output records what was imported. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes an import.
 
 Delimiter, decimal separator and dates are settings for text files only; Excel files store real numbers and dates.
 
@@ -215,6 +252,27 @@ Delimiter, decimal separator and dates are settings for text files only; Excel f
 
 The first row holds the column names (or the label, such as C3, for a column without a name). The file name follows the project name, or *Untitled*. Export saves a copy: it does not change your project.
 
+## Reports {#report}
+
+**File › Report…** writes up the project for someone who will read it: the title and description from Project details, the data, and each result with its table, summary plot and explanation, in Output order. The dialog lists what the report can hold, each with a check box, and shows the report as it will print next to the list.
+
+- **Cover:** the title, the description, who prepared the work (the names that signed results and notes, and yours), the date and the project file's name.
+- **Data:** the worksheet as a table, at most its first 500 rows. It starts unticked when the worksheet has more than 1,000 cells.
+- **Each analysis,** with boxes for its table, its graph, the explanation in words and the Python code (unticked at first). Analyses that failed or are still running are left out.
+- **Notes** start ticked; **messages** such as imports start unticked.
+
+The small buttons next to an item download just that piece: the data or a table as **CSV** or **Excel**, a graph as **SVG** (sharp at any size) or **PNG** (for slides), and the code as a **.py** script.
+
+The buttons at the bottom download the whole report:
+
+- **Print…** opens your browser's print dialog, with numbered pages; most browsers can also save a PDF from there.
+- **PDF** has numbered pages, bookmarks for each section and working links. It uses fonts every PDF reader has, which cover English, Spanish and the other Western European languages; letters from other alphabets show as `?`, so use the web page for those.
+- **Web page (HTML)** is one file that opens in any browser.
+- **Markdown** is plain text with tables, for wikis and notes apps, with the graphs embedded in the file.
+- **Everything (ZIP)** holds the report in all three formats, each graph as SVG and PNG, each table as CSV, each script as a `.py` file, all the data as CSV, and the project file.
+
+The paper size follows your browser's region (Letter in the Americas and the Philippines, A4 elsewhere) unless you choose one. Your choices are saved with the project, so a coworker who opens it gets the same report; **Back to the defaults** clears them. Reports are made in your browser: nothing is uploaded.
+
 ## Changing your data: the Data menu {#data}
 
 The **Data** menu rearranges and converts the data in your worksheet. Every command:
@@ -222,7 +280,7 @@ The **Data** menu rearranges and converts the data in your worksheet. Every comm
 - opens a dialog that starts from the column you selected, so select a cell in the column you mean first;
 - shows what it will do before you press **OK**, where it can (how many rows a subset keeps, for example);
 - changes the worksheet as **one step** that <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes;
-- writes what it did in **Results**.
+- writes what it did in the **Output** pane.
 
 New columns go after the last column in use, and take a name based on the original (*Line_coded*, *Measured_weekday*). If that name is taken, a number is added (*Line_coded_2*).
 
@@ -274,7 +332,7 @@ Values that no rule matches stay as they are. The new column is numeric if every
 
 | From | To | What happens |
 | --- | --- | --- |
-| Text | Numbers | Each value is read as you would type it. Values that are not numbers become missing, and Results says how many. |
+| Text | Numbers | Each value is read as you would type it. Values that are not numbers become missing, and the output says how many. |
 | Text | Dates | Read in your region's date order. Values that are not dates become missing. |
 | Numbers or dates | Text | Each value becomes text, written in full as you would type it. |
 | Dates | Numbers | Day numbers, as in Excel: `46358.5` is 2 December 2026 at 12:00. |
@@ -301,14 +359,43 @@ To delete rows 5 to 9, for example, click row number 5, <kbd>Shift</kbd>+click r
 
 ### The calculator {#calculator}
 
-**Calc › Calculator…** computes a new column from a formula, row by row, as in Minitab's calculator or an Excel formula filled down a column.
+**Calc › Calculator…** computes a new column from a formula, row by row, like a spreadsheet formula filled down a column.
 
 1. Under **Store the result in**, keep **New column** and optionally give it a name, or choose an existing column to overwrite (it keeps its name).
 2. Type the **Formula**, for example `'Diameter' - 10` or `ROUND(MEAN(Width), 2)`. To add a column or a function at the cursor, choose it under **Insert a column** or **Insert a function** and press **Insert**.
 3. Watch the **Preview**: it shows the kind of result and its first values, or what is wrong and where.
 4. Press **OK** (or <kbd>Enter</kbd> in the formula; <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line).
 
-Results says which formula went into which column, so your work stays traceable.
+The output says which formula went into which column, so your work stays traceable.
+
+### The super calculator {#super-calculator}
+
+**Calc › Super calculator** (<kbd>Ctrl</kbd>+<kbd>K</kbd>) opens a calculator panel beside the worksheet for quick answers: a probability, a critical value, the mean of a column, a unit conversion. It uses the same [formulas](#formulas) as the calculator, plus variables, and it never changes the worksheet.
+
+1. Type an expression, for example `NORMINV(0.975)` or `MEAN(Diameter) + 3 * STDEV(Diameter)`. The answer appears under the box as you type, or what is wrong and where.
+2. Press <kbd>Enter</kbd>. The line and its answer join the list above, and the box empties for the next one.
+3. Press <kbd>↑</kbd> and <kbd>↓</kbd> to bring back earlier lines, to fix or reuse them.
+
+**Variables.** Write `name = formula` to keep an answer under a name, then use the name in later lines. For example, a quick Cp:
+
+```
+usl = 10.1
+lsl = 9.9
+s = STDEV(Diameter)
+(usl - lsl) / (6 * s)
+```
+
+`ans` always holds the last answer, so `ans * 1000` carries it on. The **Variables** list shows what you have stored; click a name to put it in the box.
+
+- Variable names follow the rules for bare column names (letters, digits and `_`) and ignore case. They cannot be the name of a function, `AND`, `OR`, `NOT` or `ans`.
+- A variable hides a column with the same bare name. Write the column in quotes (`'Diameter'`) or as `C1` to reach the column.
+- `:=` and `LET x = …` store a variable too. Since `=` at the start of a line stores a variable, compare with `==` there: `x == 5`.
+
+**Columns.** A formula that works row by row, such as `Diameter - 10`, gives a whole column; the list shows how many values and the first few. Keep it in a variable to use with column functions later (`d = Diameter - 10`, then `MEAN(d)`). To put it in the worksheet, press **Copy** and paste it into a column, or use [Calc › Calculator…](#calculator).
+
+**Copy** puts an answer on the clipboard at full precision (15 significant digits), and a column as one value per line. The list shows up to 12 significant digits.
+
+The super calculator remembers its lines and variables in this browser until you press **Clear**. <kbd>Esc</kbd> or the × button closes it.
 
 ### Formula reference {#formulas}
 
@@ -329,17 +416,33 @@ Results says which formula went into which column, so your work stays traceable.
 
 | Kind | Functions |
 | --- | --- |
-| Math | `ABS`, `SQRT`, `EXP`, `LN`, `LOG10` (or `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (radians), `SIGN`, `FLOOR`, `CEILING`, `ROUND(x, digits)`, `MOD(x, y)`, `PI()` |
+| Math | `ABS`, `SQRT`, `EXP`, `LN`, `LOG10` (or `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (radians), `SIGN`, `FLOOR`, `CEILING`, `ROUND(x, digits)`, `MOD(x, y)`, `PI()` (or just `PI`) |
 | Logic | `IF(condition, value if true, value if false)`, `ISMISSING(x)` |
 | Text | `UPPER`, `LOWER`, `TRIM`, `LEN`, `LEFT(text, n)`, `RIGHT(text, n)`, `MID(text, start, n)`, `CONCATENATE(a, b, …)`, `TEXT(x)` (a number or date as text), `VALUE(text)` (text to a number) |
 | Dates | `YEAR`, `MONTH`, `DAY`, `HOUR`, `MINUTE`, `SECOND`, `WEEKDAY` (Monday is 1), `DATE(year, month, day)` |
+
+**Probability.** These work row by row too, so `NORMCDF(Diameter, 10, 0.05)` gives the cumulative probability of every value.
+
+| Function | Gives |
+| --- | --- |
+| `NORMCDF(x, mean, sd)`, `NORMPDF(x, mean, sd)`, `NORMINV(p, mean, sd)` | the normal distribution. Leave out the mean and standard deviation for the standard normal (0 and 1). Excel's `NORMSDIST(z)` and `NORMSINV(p)` work too |
+| `TCDF(x, df)`, `TPDF(x, df)`, `TINV(p, df)` | Student's t with df degrees of freedom |
+| `CHISQCDF(x, df)`, `CHISQPDF(x, df)`, `CHISQINV(p, df)` | chi-square with df degrees of freedom |
+| `FCDF(x, df1, df2)`, `FPDF(x, df1, df2)`, `FINV(p, df1, df2)` | F with numerator and denominator degrees of freedom |
+| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)` | binomial: the chance of exactly k, or at most k, in n trials with probability p |
+| `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)` | Poisson: the chance of exactly k, or at most k, events |
+| `FACT(n)`, `COMBIN(n, k)` | n factorial, and the number of ways to choose k items from n |
+
+The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is tested against reference values, agreeing to at least 12 significant digits at the tested points.
+
+> **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
 **Whole columns.** These reduce a column to one value, which then applies to every row. Missing values are skipped.
 
 | Function | Gives |
 | --- | --- |
 | `MEAN`, `MEDIAN` | the average and the middle value |
-| `STDEV` | the sample standard deviation (divides by n − 1, as Minitab and Excel's STDEV.S do) |
+| `STDEV` | the sample standard deviation (divides by n − 1, like Excel's STDEV.S) |
 | `SUM`, `MIN`, `MAX`, `RANGE` | the total, smallest, largest, and largest minus smallest |
 | `N`, `NMISS`, `COUNT` | the number of values present, missing, and in total |
 
@@ -361,6 +464,45 @@ So `('Diameter' - MEAN(Diameter)) / STDEV(Diameter)` standardizes a column, and 
 
 For example, 10 parts measured by 3 operators twice: parts 1 to 10 with each value repeated 2 times and the list 3 times, then operators 1 to 3 with each value repeated 20 times.
 
+## Analyses: the Stat menu {#stat}
+
+Analyses read columns of the worksheet and write their results in the **Output** pane. They never change your data. Each result shows the Python code that produced it (see [Show the code](#show-code)).
+
+### Descriptive statistics {#descriptive}
+
+**Stat › Basic Statistics › Descriptive statistics…** summarizes numeric columns. Choose one or more columns under **Variables** (the dialog starts with the columns you had selected) and press **OK**. For each column you get:
+
+| Statistic | What it is |
+| --- | --- |
+| N | how many values the column has |
+| N\* | how many are missing (`*`), counting missing values at the end of the column |
+| Mean | the average |
+| SE Mean | the standard error of the mean: StDev divided by the square root of N |
+| StDev | the sample standard deviation (dividing by N − 1) |
+| Minimum, Maximum | the smallest and largest values |
+| Q1, Median, Q3 | the quartiles, at rank (N + 1)p of the sorted data, interpolating between neighbours (the definition of the NIST/SEMATECH e-Handbook) |
+
+Results show two more decimals than your data have; the code (below) gives every value in full. A statistic that cannot be worked out, such as the standard deviation of a single value, shows as `*`. The means and standard deviations are checked against the certified values of NIST's Statistical Reference Datasets.
+
+### Reading the results {#reading-results}
+
+Under the table, each result helps you read it:
+
+- **Summary plot.** For each column, a box from Q1 to Q3 with a line at the median, whiskers out to the minimum and maximum, and a diamond (◆) at the mean. A box pushed to one side, or a mean far from the median, shows the data lean that way.
+- **What these results say.** The same numbers in plain words: how many values were used and left out, where the middle is, whether the data lean to one side (with 10 values or more), how spread out they are, whether the minimum or maximum is unusually far out (beyond 1.5 × IQR from the quartiles, Tukey's rule), and a 95% confidence interval for the mean, the mean ± t × SE Mean. Read the interval only if the values are a random sample from a stable process.
+- **What each statistic means.** A short definition of every column of the table.
+- **Learn more.** A link to the Learn article about the tool, with a worked example and common mistakes. It opens in a new tab.
+
+Close a section you don't need, and new results remember it in this browser.
+
+### Show the code {#show-code}
+
+Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy, on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
+
+### The Python engine {#engine}
+
+Analyses run in Python (with NumPy), inside your browser. The engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, the engine is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded. The engine is part of StatLab itself and comes from statlab.cc, like the rest of the app: no data is sent anywhere.
+
 ## Menus and keyboard {#menus}
 
 Use the menus with the mouse or the keyboard:
@@ -370,7 +512,7 @@ Use the menus with the mouse or the keyboard:
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P1**) are planned: choosing one tells you in Results which phase brings it.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P1**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
 
 ## Keyboard shortcuts {#shortcuts}
 
@@ -379,6 +521,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 | Save project | <kbd>Ctrl</kbd>+<kbd>S</kbd> | <kbd>⌘</kbd>+<kbd>S</kbd> |
 | Save project as | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> |
 | Open project | <kbd>Ctrl</kbd>+<kbd>O</kbd> | <kbd>⌘</kbd>+<kbd>O</kbd> |
+| Open the super calculator | <kbd>Ctrl</kbd>+<kbd>K</kbd> | <kbd>⌘</kbd>+<kbd>K</kbd> |
 | Undo | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | <kbd>⌘</kbd>+<kbd>Z</kbd> |
 | Redo | <kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
 | Copy / cut / paste | <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> | <kbd>⌘</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> |
@@ -395,8 +538,15 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 ## Privacy and offline use {#privacy}
 
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
-- **No account, no tracking.** StatLab does not use analytics or advertising. Like any website, the server that delivers the app sees requests for the app's own files, never your data.
-- **Offline.** Once StatLab is open, the worksheet keeps working without internet. Opening StatLab with no connection at all, and the Python statistics engine, arrive later in phase P0.
+- **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
+- **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
+- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, so run one while you are online if you plan to work offline.
+
+### Updates and installing StatLab {#updates}
+
+When a new version of StatLab is published, your browser downloads it in the background. The status bar then says **A new version of StatLab is ready**, with a **Reload** button. Reloading keeps your worksheet and your output; if you don't reload, the new version starts the next time you open StatLab.
+
+You can also install StatLab as an app, with its own window and icon: in Chrome or Edge, use **Install** in the address bar or the browser menu; on an iPhone or iPad, use **Share › Add to Home Screen** in Safari. The installed app is the same StatLab and works offline too.
 
 ## Accessibility {#accessibility}
 
@@ -415,8 +565,8 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 
 | Phase | What it brings |
 | --- | --- |
-| P0 (now) | Done: worksheet, files, the Data and Calc menus. Next: the Python statistics engine and full offline use |
-| P1 | Core graphs, descriptive statistics and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
+| P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
+| P1 (next) | Core graphs, the graphical summary and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
@@ -427,13 +577,15 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | P9 | Reliability, time series and multivariate analysis |
 | P10 | Assistant, graph builder, advanced graphs and plant-floor mode |
 
-Every analysis will show the Python code behind its result, and every tool will come with a lesson and a worked example.
+Every analysis shows the Python code behind its result, and every tool will come with a lesson and a worked example.
 
 ## Troubleshooting {#troubleshooting}
 
 **My numbers became text.** A cell in the column contains text (for example `n/a`, `<0.5` or a typo). Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> right away to undo. Otherwise fix or clear the text cells, then use [Data › Change data type](#change-type) to turn the column back into numbers.
 
 **The calculator says a column does not exist.** Check the spelling, and put names with spaces or symbols in single quotes: `'Wall thickness (mm)'`. Choosing the column under **Insert a column** writes it correctly for you.
+
+**TINV or FINV gives a different answer from Excel.** StatLab's inverse functions take the lower-tail probability, like Excel's newer T.INV and F.INV. See the note under [Probability](#formulas).
 
 **A result has fewer decimals than I expected.** Cells show up to 12 significant digits. Edit the cell (<kbd>F2</kbd>) to see the full value; copies and exports always carry it. To round on purpose, use `ROUND(x, digits)` in the calculator.
 
@@ -442,6 +594,10 @@ Every analysis will show the Python code behind its result, and every tool will 
 **Dates have day and month swapped.** In the import dialog, change **Dates**. When typing, use the year-month-day form (`2026-12-02`), which is never ambiguous.
 
 **Save downloads a copy every time.** Your browser cannot write over files. Use Chrome or Edge to save over the same file, or keep the newest download.
+
+**The first analysis takes a few seconds.** That is the Python engine loading; see [The Python engine](#engine). The next analyses are fast.
+
+**"The Python engine could not start".** The engine is downloaded the first time it is used. Check your internet connection and run the analysis again.
 
 **My worksheet is gone.** The automatic copy lives in one browser on one computer and is deleted when browsing data is cleared or a private window closes. Open your latest `.statlab` file with **File › Open project…**.
 
@@ -452,6 +608,22 @@ Every analysis will show the Python code behind its result, and every tool will 
 StatLab is free and open-source software under the MIT license. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 The build number at the bottom right of the screen identifies exactly which version you are using.
+
+### No warranty {#warranty}
+
+StatLab is free software provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. Results can be wrong because of software errors, unsuitable methods or data, or misuse. Check important results independently ([Show the code](#show-code) helps) and have them reviewed by a qualified person before you base decisions about product release, safety, health or compliance on them. StatLab is not validated for regulated uses such as GxP, FDA 21 CFR Part 11, medical devices or clinical laboratories; if your work requires validated software, validating it for your intended use is your responsibility. The Learn articles are general education, not professional advice. To the extent permitted by law, the authors and contributors are not liable for any damages arising from the use of StatLab, its results or its articles. The full terms are in the MIT license.
+
+### Trademarks {#trademarks}
+
+StatLab is an independent open-source project, not affiliated with, sponsored or endorsed by any software company, standards body or consulting firm. Excel, Windows and Edge (Microsoft); Google Sheets and Chrome (Google); Safari, iPhone, iPad and Mac (Apple); Firefox (Mozilla); LibreOffice (The Document Foundation); NumPy; GitHub; Cloudflare; Six Sigma (Motorola); ISO, AIAG and VDA are trademarks of their respective owners, mentioned only to identify those products and standards. Python is a registered trademark of the Python Software Foundation. Methods are credited to the authors and books that describe them, for reference only. Use of NIST reference data does not imply endorsement by NIST.
+
+### Open-source licenses {#licenses}
+
+StatLab is built with open-source software by other people, including React, marked, Pyodide, Python and NumPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
+
+### Learn statistics {#learn}
+
+**Help › Learn statistics (articles)** opens StatLab's articles in a new tab, at [statlab.cc/learn](https://statlab.cc/learn/) (in Spanish, [statlab.cc/es/aprende](https://statlab.cc/es/aprende/)). There is one for every tool in the menus, plus guides such as "SPC explained": when to use each method, how it works, a worked example, how to read the results and the mistakes to avoid.
 
 ### Help and feedback {#feedback}
 

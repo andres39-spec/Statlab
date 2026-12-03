@@ -6,13 +6,13 @@ Dec 2, 2026 · @Andres Ledezma
 
 StatLab is a free, open-source statistics app that runs in any browser and covers Minitab's quality toolkit. It adds a built-in project workspace for DMAIC and Shainin-style problem solving.
 
-It is for quality, manufacturing and test engineers, Six Sigma belts and students who need Minitab-grade analysis without a license.
+It is for engineers, Six Sigma belts and students who need commercial-grade analysis, held to published reference answers, without a license.
 
 - **Free and open source:** MIT license, public GitHub repo from day one.
 - **Runs in the browser, offline:** no install, no account, no server; it keeps working without internet after the first load.
-- **Data stays on the PC:** nothing is uploaded, so confidential production data is safe to use.
+- **Data stays on the PC:** nothing is uploaded. Whether a company's confidential data may be used is still up to its own rules.
 - **Numbers you can trust:** no analysis ships until it reproduces published reference answers (see Validation plan).
-- **Familiar to Minitab users:** same menu logic and the same default estimators, so results line up.
+- **Familiar to users of commercial packages:** conventional menus and the widely used default estimators, so results can be compared.
 - **Teaches as it works:** every tool ships with a lesson and a worked example (see Learning center).
 - **Shows its work:** every result can display the Python code that produced it.
 - **Bilingual:** English and Spanish interface from the first release.
@@ -74,9 +74,9 @@ Not planned: Minitab's separate server products for live data connections (Conne
 
 ## Project workspace
 
-Yes: DMAIC, Red X-style and other improvement projects live in the same file as the data and analyses. Each analysis sits inside a project phase, so tollgate reviews pull from work already done.
+Yes: DMAIC, dominant-cause search and other improvement projects live in the same file as the data and analyses. Each analysis sits inside a project phase, so tollgate reviews pull from work already done.
 
-Minitab sells this as a separate product, [Minitab Workspace](https://www.minitab.com/en-us/products/workspace/features/), with roadmaps for DMAIC, CDOV, QFD, Kaizen Event, PDCA and Just Do It. Workspace records results through capture forms; here the analyses themselves live in the project and rerun when data change.
+Minitab sells this as a separate product, [Minitab Workspace](https://www.minitab.com/en-us/products/workspace/features/), with roadmaps for DMAIC, CDOV, QFD, kaizen event, PDCA and Just Do It. Workspace records results through capture forms; here the analyses themselves live in the project and rerun when data change.
 
 | DMAIC phase | Tools in the app | Tollgate output |
 | --- | --- | --- |
@@ -84,14 +84,14 @@ Minitab sells this as a separate product, [Minitab Workspace](https://www.minita
 | Measure | Process map with swimlanes, data collection plan, MSA studies, baseline control chart and capability | Accepted measurement system and baseline capability |
 | Analyze | Fishbone, 5 Whys, C&E matrix, multi-vari, dominant-cause search, hypothesis tests, regression | Root cause confirmed with data |
 | Improve | DOE, Pugh matrix, solution desirability matrix, PFMEA with AIAG-VDA action priority, pilot plan, before/after test | Improvement proven against the baseline |
-| Control | Control plan, control charts, Pre-Control, Positrol plan, standard work, handoff checklist | Stable process and owner sign-off |
+| Control | Control plan, control charts, Pre-Control, key-settings lock plan, standard work, handoff checklist | Stable process and owner sign-off |
 
 Other roadmaps, each a template with its own phases and tollgates:
 
 - **DMADV and CDOV** for new product and process designs.
-- **Dominant-cause search (Red X-style):** define the problem output, check the measurement, converge with multi-vari, components search and paired comparisons, confirm with B vs C, set realistic tolerances, then lock in with Positrol and Pre-Control.
+- **Dominant-cause search:** define the problem output, check the measurement, converge with multi-vari, components search and paired comparisons, confirm with B vs C, set realistic tolerances, then lock in with a key-settings lock plan and Pre-Control.
 - **8D** for customer complaints, D0 to D8.
-- **A3, PDCA and Kaizen event** for lean improvements.
+- **A3, PDCA and kaizen event** for lean improvements.
 - **QFD and Just do it** for design planning and quick fixes.
 
 The tool library matches Workspace's:
@@ -119,7 +119,7 @@ Yes: a Learn area teaches every tool with lessons and worked examples, so people
 | Quizzes | Short knowledge checks at the end of each lesson | Every phase |
 | Case-study projects | Complete DMAIC, dominant-cause and 8D projects at a fictional plant, worked in the project workspace | P4 onward |
 | Simulators | Virtual processes to sample from: a machining line for SPC, a gage for MSA, a catapult for DOE | P10 |
-| Learning paths | Yellow, Green and Black Belt tracks plus SPC, MSA, DOE and dominant-cause tracks; progress saves in the browser | P10 |
+| Learning paths | Tracks covering the topics of typical Yellow, Green and Black Belt courses (not a certification) plus SPC, MSA, DOE and dominant-cause tracks; progress saves in the browser | P10 |
 | Reference | Formulas, control chart constants and a bilingual glossary | P1 |
 
 Example: the capability lesson loads 125 shaft diameters (mm) from a CNC lathe, runs the analysis, and asks why Cpk is lower than Cp. The answer points to the off-center mean on the histogram.
@@ -144,9 +144,10 @@ In the app these tools carry generic names, because Red X®, Shainin® and Isopl
 | Realistic tolerance parallelogram | Sets the cause's tolerance from a scatter plot against the output spec | Fitted line plot | P5 |
 | Measurement agreement plot | Plots two readings of the same parts to compare measurement and part variation (Bhote's Isoplot method) | Gage R&R | P5 |
 | Pre-Control | Green, yellow and red zones from the spec, with qualification and sampling rules | Acceptance control charts | P5 |
-| Positrol and process certification | Locks who, how, where and when for key settings; checks readiness before production | Control plan (Workspace) | P5 |
+| Key-settings lock plan and process certification | Locks who, how, where and when for key settings; checks readiness before production | Control plan (Workspace) | P5 |
 | Dominant-cause and 8D roadmaps | Project templates that walk through these tools in order | Not among Workspace's roadmaps | P4 |
 | Chunky-data check | Flags measurements recorded too coarsely to show process variation (Wheeler) | None | P1 |
+| Super calculator | A calculator panel beside the worksheet (Ctrl+K): probabilities and critical values, column statistics, variables and `ans`, with a history kept in the browser | Calc › Calculator (columns only) | P0 |
 | OEE calculator | Availability × performance × quality, with a loss breakdown | None | P5 |
 | Live analyses in projects | Analyses rerun inside the project when data change | Capture forms (Workspace) | P4 |
 | Learning center | Lessons, worked examples, practice, simulators and learning paths in the same app | None in the statistics app | P1 to P10 |
@@ -169,7 +170,7 @@ Every analysis ships only after automated tests reproduce reference answers, and
 - **Certified data:** NIST's [Statistical Reference Datasets](https://www.nist.gov/itl/sed/statistical-reference-datasets-strd) give certified values for univariate statistics, ANOVA, and linear and nonlinear regression. Target: at least 6 matching significant digits on the lower- and average-difficulty sets.
 - **Textbook examples:** worked examples from Wheeler's Understanding Statistical Process Control, Pyzdek and Keller's Six Sigma Handbook and Bhote's World Class Quality become test cases, cited by page.
 - **Published studies:** SAS documents Wheeler's EMP wafer study with its full data ([SAS example](https://support.sas.com/documentation/cdl/en/qcug/66857/HTML/default/qcug_grr_sect010.htm)), a ready test for P3.
-- **Minitab's defaults:** pooled standard deviation for within-subgroup sigma on Xbar charts, and an average moving range of length 2 for I-MR ([Minitab white paper](https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Variables_Control_Charts.pdf)). Using the same estimators keeps our Cpk in line with Minitab's on the same data.
+- **Widely used defaults:** pooled standard deviation for within-subgroup sigma on Xbar charts, and an average moving range of length 2 for I-MR ([Minitab white paper](https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Variables_Control_Charts.pdf)). Using the same estimators lets our Cpk be compared with other packages' on the same data.
 - **Cross-checks:** random datasets run through R's qcc package and statsmodels to catch silent errors.
 - **Automation:** each analysis keeps its input CSV files and expected results in the repo. GitHub Actions runs the suite on every push and blocks a merge on any mismatch.
 
@@ -215,6 +216,9 @@ Give the app and its tools original names: the statistical methods are free to i
 - **CART®, TreeNet®, MARS® and Random Forests®** appear as trademarks on Minitab's features page. Use "decision tree", "gradient boosting", "adaptive regression splines" and "random forest".
 - **No copying:** Minitab's help text, sample data, icons and screen layouts stay out. Same methods, our own words and design.
 - **Book examples** serve as test references cited by page; the app ships only original or public-domain lessons and data.
+- **More names to avoid**, also rejected by `menus.test.ts` and `content.test.ts`: GREEN Y®, Rolling Top 5, Shainin System, Gemba Kaizen, Blitz QFD and Global 8D. KAIZEN® is registered for software (Kaizen Institute), so write "kaizen" only in lowercase, as a description. POSITROL® is registered by unrelated companies, so the UI says "key-settings lock plan" and articles may credit the Positrol method to Bhote. Learning paths say they cover a typical course's topics and are not a certification.
+- **Standards' tables are copyrighted:** don't ship the AIAG-VDA FMEA action priority tables, VDA 5 or ISO 2859 tables verbatim. Write original criteria, let users load their own licensed tables, or use public-domain sources (MIL-STD-105E, MIL-STD-414) and OC formulas.
+- **Notices the site carries:** open-source licenses at /licenses/ (`public/licenses/`, plus Vite's `licenses/third-party.txt`; `licenses.test.ts` checks they match the engine's versions), and no-warranty, trademark and privacy wording in the guide's About and Privacy sections and the Learn footer. Never write "NIST-certified" or imply that NIST or any standards body endorses StatLab.
 
 | Library | Role | License |
 | --- | --- | --- |
@@ -271,36 +275,44 @@ Node 22 (see `.nvmrc`), npm.
 | `npm test` | Run the Vitest suite once (`npm run test:watch` keeps watching) |
 | `npm run typecheck` | TypeScript in strict mode |
 | `npm run lint` | oxlint; any warning fails |
-| `npm run build` | Typecheck, then production build into `dist/` |
+| `npm run build` | Typecheck, then production build into `dist/`: the app, its service worker and the Learn pages |
+| `npm run engine` | Copy the Python engine (Pyodide) into `public/pyodide/`; `dev`, `test` and `build` run it first |
 | `npx wrangler dev` | Serve `dist/` the way Cloudflare does (routing, `_headers`) |
 
 Run typecheck, lint, test and build before every commit. CI (`.github/workflows/ci.yml`) runs the same four on every push and pull request; don't merge red CI.
 
 ### Deployment
 
-The site is a Cloudflare Worker named `statlab` that serves `dist/` as static assets, with no Worker code. Workers Builds is connected to this repo: it runs `npm run build`, then deploys `main` to statlab.cc and gives every other branch a preview URL on workers.dev (linked from the commit's check in GitHub). `wrangler.jsonc` configures the Worker; response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off.
+The site is a Cloudflare Worker named `statlab` that serves `dist/` as static assets, with no Worker code. Workers Builds is connected to this repo: it runs `npm run build`, then deploys `main` to statlab.cc and gives every other branch a preview URL on workers.dev (linked from the commit's check in GitHub). `wrangler.jsonc` configures the Worker (unknown paths get `404.html` with a 404 status); response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off.
 
 ### Code layout
 
 - `src/app/`: the shell (`App.tsx`, `MenuBar.tsx`, `OutputPane.tsx`, `Dialog.tsx` on the native `<dialog>`, `shortcuts.ts`).
 - `src/app/menus.ts`: the menus as data. An unbuilt command names the phase that delivers it, from the feature table above; a working command has no phase, is listed in `COMMANDS`, and gets its handler in `App.tsx` (a test keeps the two in step). Building a tool means wiring up its entry, not editing the menu component.
-- `src/data/`: the worksheet model in plain TypeScript (no React): typed columns, parsing and formatting by the browser locale's number and date conventions, clipboard text, undo history, storage format and autosave. Also the Calc › Calculator formula language (`formula.ts`, a parser and vector evaluator with no `eval`) and the Data and Calc operations (`operations.ts`), each a pure function from worksheet to worksheet so it is one undo step. Cells show numbers with `displayNumber` (12 significant digits); editing, copying and export use `formatNumber` (15).
+- `src/data/`: the worksheet model in plain TypeScript (no React): typed columns, parsing and formatting by the browser locale's number and date conventions, clipboard text, undo history, storage format and autosave. Also the Calc › Calculator formula language (`formula.ts`, a parser and vector evaluator with no `eval`, plus `calculate` with variables for the super calculator), its probability functions (`distributions.ts`, checked against `references/distributions.json`, which `scripts/references/distributions.py` generates with mpmath and SciPy) and the Data and Calc operations (`operations.ts`), each a pure function from worksheet to worksheet so it is one undo step. Cells show numbers with `displayNumber` (12 significant digits); editing, copying and export use `formatNumber` (15).
 - `src/worksheet/`: the worksheet grid (`WorksheetGrid.tsx`), its pane, and `useWorksheet` (undo/redo and autosave to IndexedDB, with a localStorage backup as the page closes).
-- `src/tools/`: the Data and Calc dialogs, loaded on first use through `ToolHost.tsx`. Shared pieces are in `ToolDialog.tsx` (form, fields, column pickers) and `columns.ts`; `DataTools.tsx` and `CalculatorTool.tsx` hold the dialogs. A dialog builds a change and a log line; `App.tsx` applies it as one undo step and logs it.
-- `src/files/`: import, export and project files. Format detection (`detect.ts`), CSV, Excel (read/write-excel-file, loaded on first use), the `.statlab` format (`project.ts`), opening and saving on the user's computer (`fileAccess.ts`), the import dialog, and `useProject` behind the File menu.
+- `src/tools/`: the Data and Calc dialogs, loaded on first use through `ToolHost.tsx`. Shared pieces are in `ToolDialog.tsx` (form, fields, column pickers) and `columns.ts`; `DataTools.tsx` and `CalculatorTool.tsx` hold the dialogs. A dialog builds a change and a log line; `App.tsx` applies it as one undo step and logs it. The super calculator panel (`SuperCalculator.tsx`, with its history and variables in `calcPad.ts`) loads on first use too and never changes the worksheet.
+- `src/files/`: import, export and project files. Format detection (`detect.ts`), CSV, Excel (read/write-excel-file, loaded on first use), the `.statlab` format (`project.ts`, version 2: worksheet, output, project details and report settings; version 1 files still open), opening and saving on the user's computer (`fileAccess.ts`), the import dialog, the Project details and "save your changes?" dialogs, and `useProject` behind the File menu (including Download a copy to share).
+- `src/output/`: the Output pane's log as data. `entries.ts` defines the entries (analyses, notes, messages; a message marked `transient` and planned-tool notices are not saved) and reads them back from a file entry by entry, since a shared file may come from anyone; `useOutput` keeps the log, the project details and the report settings, autosaves them next to the worksheet (`session.ts`) and handles remove and Undo; `author.ts` is the user's name, which signs new results and notes.
 - `src/guide/`: the user guide, `guide.en.md` and `guide.es.md`, shown from the Help menu.
+- `src/engine/`: the Python engine. Pyodide runs in a module web worker (`engine.worker.ts`); `engine.ts` starts it on first use, runs scripts one at a time and starts a new worker after a failure; `run.ts` runs a script in a fresh namespace and returns its `result` as JSON. `pyodide.json` pins the version and packages. `scripts/pyodide/prepare.mjs` (`npm run engine`) copies Pyodide from `node_modules` and downloads the package wheels (checked against the lock file's sha256, cached in `node_modules/.cache`) into `public/pyodide/<version>/`, which git ignores; the site serves them itself.
+- `src/analyses/`: the Stat menu analyses. Each one builds a Python script with the data written into it (what Show code shows) and reads the script's result: `descriptive.ts`, its dialog (`DescriptiveDialog.tsx`, loaded through `AnalysisHost.tsx`) and `AnalysisOutput.tsx` (result tables, summary plots, the reading in words, a glossary, the Learn link and Show code). `explain.ts` turns a result into plain-language sentences, each an `{ en, es }` pair.
+- `src/charts/`: charts as lists of shapes (`shapes.ts`, used by `summaryPlot.ts`) that become SVG on screen and in files and vector graphics in PDF reports, so every output draws the same picture; a palette of CSS variables on screen, fixed colors in files. `*.python.test.ts` files run the real scripts in Pyodide under Node, against reference data in `references/` (NIST StRD).
+- `src/report/`: File › Report. `document.ts` turns the project into the items the dialog ticks (choices saved with the project as `ReportSettings`, `settings.ts`) and a list of blocks; `html.ts`, `markdown.ts` and `pdf.ts` lay the blocks out (the PDF is written directly on the standard fonts, with widths in `fontMetrics.ts`, so nothing is embedded or uploaded); `bundle.ts` and `zip.ts` make the ZIP; `ReportDialog.tsx`, loaded on first use, previews the report in a sandboxed frame and offers every download.
+- `src/sw/`: the service worker (`sw.ts`, with its own `tsconfig.sw.json`) and its tested routing and precache rules; `scripts/vite/serviceWorker.ts` builds it into `dist/sw.js`. `src/app/serviceWorker.ts` registers it (production only) and offers new versions in the status bar.
+- `content/learn/` and `src/site/`: the Learn articles at /learn/ and /es/aprende/, one or more per menu tool, written in Markdown (format in `content/learn/README.md`). `src/site/` turns them into static pages with SVG charts, structured data, hubs, `sitemap.xml`, `robots.txt` and `404.html`; Interactive demos (```demo blocks: `demos.ts` defines them, `demoModels.ts` holds their statistics, `demoClient.ts` redraws them as sliders move) are drawn at build time and made live by a small script only pages with a demo load. `scripts/vite/learn.ts` runs it in the build, serves the pages in `npm run dev`, and gives the app `virtual:learn-links` (the article for each menu tool, used by `src/app/learnLinks.ts`). `content.test.ts` checks that every menu tool has an article in both languages, that links and charts work and that no trademark appears.
 - `src/i18n/`: English and Spanish. Every visible string is an `{ en, es }` pair: menu labels in `menus.ts`, everything else in `strings.ts`. Tests fail if a language is missing or the placeholders differ.
 - Tests sit next to the code as `*.test.ts(x)`; shared setup is in `src/test/setup.ts`.
 
 ### Conventions
 
-- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today: `react`, `react-dom`, `@tanstack/react-virtual` for the worksheet grid, `read-excel-file` and `write-excel-file` for Excel files, `marked` for the guide, and the `@fontsource-variable/sora` wordmark font). Load anything heavy that only one feature needs with `import()` when that feature is first used.
+- TypeScript strict. Add a runtime dependency only with a reason in the commit message (today: `react`, `react-dom`, `@tanstack/react-virtual` for the worksheet grid, `read-excel-file` and `write-excel-file` for Excel files, `marked` for the guide and the Learn pages, the `@fontsource-variable/sora` wordmark font, and `pyodide`, the Python runtime, which is copied into the site at build time rather than bundled). Load anything heavy that only one feature needs with `import()` when that feature is first used.
 - Statistics follow the Validation plan: reference tests with cited sources first, then the code.
 - Keyboard and screen-reader access are part of done. The menus follow the WAI-ARIA menubar pattern; keep focus visible and every control labelled.
 - Names follow "Naming and legal"; `menus.test.ts` rejects trademarked names in menu labels.
 - The user guide describes every working feature. Any change a user can see updates `src/guide/guide.en.md` and `guide.es.md` in the same commit; tests require both to have the same sections, with an explicit `{#id}` on every heading.
 - Check user-facing changes in a real browser (Playwright with the preinstalled Chromium), not only in jsdom: several bugs (download names, autosave on reload, dialog focus) only showed up there.
-- Work on a feature branch in small, focused commits, and merge to `main` through a pull request once CI and the Cloudflare preview look right.
+- Work on a feature branch in small, focused commits. Merge to `main` through a pull request every three build sessions, or sooner at a major build (such as the end of a phase), once CI and the Cloudflare preview look right. Between merges, push each build to the branch.
 
 ### Progress
 
@@ -308,4 +320,7 @@ The site is a Cloudflare Worker named `statlab` that serves `dist/` as static as
 - [x] P0, session 2 (2 December 2026): worksheet with typed columns (numeric, text, date), missing values, column names, keyboard and mouse editing, range selection, copy and paste with Excel and Google Sheets, undo/redo, autosave in the browser.
 - [x] P0, session 3 (2 December 2026): File menu with shortcuts; `.statlab` project files (saved in place in Chrome and Edge, downloaded elsewhere); CSV, TXT and Excel import with detected delimiter, decimal separator, date order, header row and encoding; CSV and Excel export; drag-and-drop; Help menu with the bilingual user guide; fix for autosave losing the last changes on reload.
 - [x] P0, session 4 (2 December 2026): Data menu (sort, subset, stack and unstack, recode, change data type, extract from date/time, insert and delete rows and columns) and Calc menu (calculator with a formula language checked against NIST StRD NumAcc1–4, patterned data); undo and redo also work right after a menu command; cells hide floating-point noise in calculated values while keeping full precision.
-- [ ] P0, session 5: Python engine (Pyodide) in a web worker with the first analysis and "show code"; offline service worker.
+- [x] P0, extra build (2 December 2026): super calculator (Calc › Super calculator, Ctrl+K), a docked panel with history, variables and `ans`; probability functions in the formula language (normal, t, chi-square, F, binomial, Poisson, factorials and combinations), checked to 12 significant digits against mpmath and the NIST/SEMATECH e-Handbook tables. The Calc › Probability distributions dialog with its graphs stays in P1. First build of the next three-build batch.
+- [x] P0, session 5 (2 December 2026): Python engine (Pyodide 314, self-hosted) in a web worker; Stat › Basic statistics › Descriptive statistics with Show code, checked against NIST StRD; offline use through a service worker, with updates offered in the status bar; trailing missing values kept as N*. Also: marketing for engineers in general, and the Learn site (one article or more per menu tool, in English and Spanish, with sitemap and structured data) for search. P0 is complete; its gate needs your demo approval.
+- [x] P0, extra builds (3 December 2026): File › Report (preview, then PDF, web page, Markdown or a ZIP of everything, or single graphs, tables and scripts; choices saved with the project); results explained in plain words with a summary plot and a Learn link; interactive demos in Learn articles; legal review (license notices at /licenses/, no-warranty and trademark wording, no trademarked names).
+- [ ] P1, session 6: core graphs (histogram, boxplot, individual value, time series) on Plotly.js, the graphical summary and normality tests.

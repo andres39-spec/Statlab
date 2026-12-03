@@ -1,28 +1,45 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import type { AnalysisId, AnalysisRun, AnalysisStatus } from '../analyses/types'
 import { columnLabel } from '../data/format'
 import { deleteColumns, deleteRows, insertColumns, insertRows } from '../data/operations'
 import { regionalFor, type Regional } from '../data/regional'
+import { learnLink } from './learnLinks'
 import { browserStore, type WorksheetStore } from '../data/storage'
 import { rowCount, usedColumnCount, type Range, type Worksheet } from '../data/worksheet'
+import { EngineError, pythonEngine, type Engine } from '../engine/engine'
+import { useEngineState } from '../engine/useEngineState'
 import { ImportDialog } from '../files/ImportDialog'
+import { ProjectDetailsDialog, UnsavedDialog } from '../files/ProjectDialogs'
 import { useProject } from '../files/useProject'
 import { useI18n } from '../i18n/context'
 import { isLang, LANG_NAMES, LANGS, plural, type Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
+import { useAuthor } from '../output/author'
+import { browserSessionStore, type SessionStore } from '../output/session'
+import { useOutput } from '../output/useOutput'
 import type { LogText } from '../tools/ToolDialog'
 import type { ToolId } from '../tools/ToolHost'
 import { useWorksheet } from '../worksheet/useWorksheet'
 import { WorksheetPane } from '../worksheet/WorksheetPane'
 import { MenuBar } from './MenuBar'
 import { allLeaves, isCommandId, MENUS, type CommandId, type MenuLeaf, type MenuNode } from './menus'
-import { OutputPane, type NewOutputEntry, type OutputEntry } from './OutputPane'
+import { OutputPane } from './OutputPane'
+import { NO_UPDATE, type AppUpdate } from './serviceWorker'
 import { matchesShortcut } from './shortcuts'
 
 interface AppProps {
   /** Where the worksheet is kept between visits. Default: the browser's IndexedDB. */
   store?: WorksheetStore
+  /** Where the output, project details and report settings are kept between visits. Default: the browser's IndexedDB. */
+  session?: SessionStore
+  /** The user's name for notes and saved projects. Default: as kept in this browser. */
+  author?: string
   /** Number and date conventions. Default: the browser's locale. */
   regional?: Regional
+  /** Runs the analyses. Default: Python (Pyodide) in a web worker. */
+  engine?: Engine
+  /** New versions of the app, from the service worker. Default: none. */
+  updates?: AppUpdate
 }
 
 /** The guide, its Markdown renderer and texts load only when Help is first opened. */
@@ -30,6 +47,13 @@ const GuideDialog = lazy(() => import('../guide/GuideDialog').then((module) => (
 
 /** The Data and Calc dialogs load together when one is first opened. */
 const ToolHost = lazy(() => import('../tools/ToolHost').then((module) => ({ default: module.ToolHost })))
+
+/** The analysis dialogs load together when one is first opened. */
+const AnalysisHost = lazy(() => import('../analyses/AnalysisHost').then((module) => ({ default: module.AnalysisHost })))
+
+/** The super calculator loads when first opened. */
+const ReportDialog = lazy(() => import('../report/ReportDialog').then((module) => ({ default: module.ReportDialog })))
+const SuperCalculator = lazy(() => import('../tools/SuperCalculator').then((module) => ({ default: module.SuperCalculator })))
 
 /** Commands that have a keyboard shortcut, from the menu data. */
 const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
@@ -45,26 +69,31 @@ const commandTitle = (id: CommandId): Localized => {
   return { en: label.en.replace(/…$/, ''), es: label.es.replace(/…$/, '') }
 }
 
-export function App({ store, regional }: AppProps) {
+export function App({ store, session, author: initialAuthor, regional, engine = pythonEngine, updates = NO_UPDATE }: AppProps) {
   const { t, lang, setLang } = useI18n()
   const langId = useId()
   const activeStore = useMemo(() => store ?? browserStore(), [store])
+  const sessionStore = useMemo(() => session ?? browserSessionStore(), [session])
   const formats = useMemo(() => regional ?? regionalFor(navigator.language), [regional])
   const sheet = useWorksheet(activeStore)
+  const engineState = useEngineState(engine)
+  const updateReady = useSyncExternalStore(updates.subscribe, () => updates.available)
 
-  const [entries, setEntries] = useState<OutputEntry[]>([])
-  const nextId = useRef(1)
-  const log = useCallback((entry: NewOutputEntry) => {
-    const id = nextId.current++
-    setEntries((previous) => [...previous, { ...entry, id }])
-  }, [])
-  const clearOutput = useCallback(() => setEntries([]), [])
+  const [author, setAuthor] = useAuthor(initialAuthor)
+  const output = useOutput(sessionStore, author)
+  const { log, update } = output
+  const [details, setDetails] = useState(false)
+  const [report, setReport] = useState(false)
 
-  const project = useProject({ sheet, regional: formats, log })
+  const project = useProject({ sheet, output, author, regional: formats })
   /** Open guide section, or null when the guide is closed. "" opens it at the start. */
   const [guide, setGuide] = useState<string | null>(null)
   /** The Data or Calc dialog that is open, and the selection it started from. */
   const [tool, setTool] = useState<{ id: ToolId; selection: Range } | null>(null)
+  /** The analysis dialog that is open, and the selection it started from. */
+  const [analysis, setAnalysis] = useState<{ id: AnalysisId; selection: Range } | null>(null)
+  /** Whether the super calculator is open; the count brings focus back to it when it is asked for again. */
+  const [pad, setPad] = useState({ open: false, focus: 0 })
   /** The worksheet selection, which tools start from and row and column commands act on. */
   const selectionRef = useRef<Range>({ top: 0, left: 0, bottom: 0, right: 0 })
 
@@ -121,12 +150,47 @@ export function App({ store, regional }: AppProps) {
   }
 
   const openTool = (id: ToolId) => setTool({ id, selection: selectionRef.current })
+  const openAnalysis = (id: AnalysisId) => {
+    engine.start() // Load Python while the dialog is open.
+    setAnalysis({ id, selection: selectionRef.current })
+  }
+
+  /** Run an analysis in Python and show it in the Output pane, first as running, then with its result. */
+  const runAnalysis = useCallback(
+    (id: AnalysisId, run: AnalysisRun) => {
+      const entry = log({
+        kind: 'analysis',
+        analysis: id,
+        title: commandTitle(id),
+        code: run.script.code,
+        fileName: run.fileName,
+        status: { state: 'running' },
+      })
+      const settle = (status: AnalysisStatus) => update(entry, (item) => (item.kind === 'analysis' ? { ...item, status } : item))
+      engine.run(run.script).then(
+        (outcome) => {
+          const result = run.read(outcome.value)
+          settle(result ? { state: 'done', result } : { state: 'failed', reason: 'result', message: '' })
+        },
+        (error: unknown) =>
+          settle({
+            state: 'failed',
+            reason: error instanceof EngineError ? error.reason : 'python',
+            message: error instanceof Error ? error.message : String(error),
+          }),
+      )
+    },
+    [engine, log, update],
+  )
 
   const handlers: Record<CommandId, () => unknown> = {
-    'file.new': project.newWorksheet,
+    'file.new': project.newProject,
     'file.open': project.open,
     'file.save': project.save,
     'file.save-as': project.saveAs,
+    'file.share': project.downloadCopy,
+    'file.details': () => setDetails(true),
+    'file.report': () => setReport(true),
     'file.import': project.importData,
     'file.export.csv': project.exportCsv,
     'file.export.xlsx': project.exportXlsx,
@@ -142,11 +206,24 @@ export function App({ store, regional }: AppProps) {
     'data.insert-columns': () => rowsAndColumns('data.insert-columns'),
     'data.delete-columns': () => rowsAndColumns('data.delete-columns'),
     'calc.calculator': () => openTool('calc.calculator'),
+    'calc.super': () => setPad((current) => ({ open: true, focus: current.focus + 1 })),
     'calc.patterned': () => openTool('calc.patterned'),
+    'stat.basic.descriptive': () => openAnalysis('stat.basic.descriptive'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
+    // The Learn articles are web pages (content/learn/), so they open beside the app.
+    'help.learn': () => window.open(lang === 'es' ? '/es/aprende/' : '/learn/', '_blank', 'noopener'),
     'help.about': () => setGuide('about'),
   }
+  /** What File › Report shows, while it is open. */
+  const reportInput = useMemo(
+    () =>
+      report
+        ? { info: output.info, entries: output.entries, worksheet: sheet.worksheet, author, fileName: project.name, regional: formats, lang, learnLink }
+        : null,
+    [report, output.info, output.entries, sheet.worksheet, author, project.name, formats, lang],
+  )
+
   // Keyboard shortcuts and the menu call the latest handlers.
   const handlersRef = useRef(handlers)
   const historyRef = useRef({ undo: sheet.undo, redo: sheet.redo })
@@ -233,8 +310,21 @@ export function App({ store, regional }: AppProps) {
         </div>
       </header>
 
-      <main className="workspace">
-        <OutputPane entries={entries} onClear={clearOutput} />
+      <main className={`workspace${pad.open ? ' workspace--with-pad' : ''}`}>
+        <OutputPane
+          entries={output.entries}
+          regional={formats}
+          engineState={engineState}
+          removedCount={output.removedCount}
+          onClear={output.clear}
+          onRemove={output.remove}
+          onUndoRemove={output.undoRemove}
+          onDismissRemoved={output.dismissRemoved}
+          onAddNote={(text) => log({ kind: 'note', text })}
+          onEditNote={(id, text) =>
+            update(id, (entry) => (entry.kind === 'note' ? { ...entry, text, editedAt: new Date().toISOString() } : entry))
+          }
+        />
         <WorksheetPane
           sheet={sheet}
           regional={formats}
@@ -243,11 +333,39 @@ export function App({ store, regional }: AppProps) {
             selectionRef.current = range
           }}
         />
+        {pad.open && (
+          <Suspense fallback={null}>
+            <SuperCalculator
+              worksheet={sheet.worksheet}
+              regional={formats}
+              focusRequest={pad.focus}
+              onClose={() => setPad((current) => ({ ...current, open: false }))}
+              onOpenGuide={setGuide}
+            />
+          </Suspense>
+        )}
       </main>
 
       <footer className="statusbar">
         <span>{t(ui.dataStaysLocal)}</span>
-        <span className="statusbar__build">{t(ui.build, { commit: __APP_COMMIT__ })}</span>
+        <span className="statusbar__end">
+          <span role="status" className="statusbar__update">
+            {updateReady && (
+              <>
+                {t(ui.updateReady)}{' '}
+                <button type="button" className="statusbar__reload" title={t(ui.updateReloadTitle)} onClick={() => updates.apply()}>
+                  {t(ui.updateReload)}
+                </button>
+              </>
+            )}
+          </span>
+          {engineState !== 'off' && (
+            <span className={`statusbar__engine statusbar__engine--${engineState}`}>
+              {t(engineState === 'starting' ? ui.engineStarting : engineState === 'ready' ? ui.engineReady : ui.engineFailed)}
+            </span>
+          )}
+          <span className="statusbar__build">{t(ui.build, { commit: __APP_COMMIT__ })}</span>
+        </span>
       </footer>
 
       {guide !== null && (
@@ -272,6 +390,53 @@ export function App({ store, regional }: AppProps) {
           />
         </Suspense>
       )}
+
+      {analysis && (
+        <Suspense fallback={null}>
+          <AnalysisHost
+            id={analysis.id}
+            title={t(commandTitle(analysis.id))}
+            worksheet={sheet.worksheet}
+            regional={formats}
+            selection={analysis.selection}
+            onRun={(run) => {
+              runAnalysis(analysis.id, run)
+              setAnalysis(null)
+            }}
+            onClose={() => setAnalysis(null)}
+          />
+        </Suspense>
+      )}
+
+      {details && (
+        <ProjectDetailsDialog
+          info={output.info}
+          author={author}
+          onSave={(info, name) => {
+            setDetails(false)
+            setAuthor(name)
+            if (info.title !== output.info.title || info.description !== output.info.description) {
+              output.setInfo(info)
+              log({ kind: 'message', title: ui.logDetailsTitle, text: ui.logDetails, tone: 'info', transient: true })
+            }
+          }}
+          onClose={() => setDetails(false)}
+        />
+      )}
+
+      {reportInput && (
+        <Suspense fallback={null}>
+          <ReportDialog
+            input={reportInput}
+            settings={output.report}
+            onChange={output.setReport}
+            projectFile={project.projectFile}
+            onClose={() => setReport(false)}
+          />
+        </Suspense>
+      )}
+
+      {project.unsaved && <UnsavedDialog prompt={project.unsaved} />}
 
       {project.importSource && (
         <ImportDialog

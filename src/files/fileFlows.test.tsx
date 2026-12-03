@@ -6,10 +6,21 @@ import type { Regional } from '../data/regional'
 import type { WorksheetStore } from '../data/storage'
 import type { Worksheet } from '../data/worksheet'
 import { I18nProvider } from '../i18n/I18nProvider'
+import type { SavedEntry } from '../output/entries'
+import type { SessionStore } from '../output/session'
+import { DEFAULT_REPORT } from '../report/settings'
 import { parseProject, projectToJson } from './project'
 
 const MX: Regional = { decimal: '.', dateOrder: 'dmy' }
 const noStore: WorksheetStore = { load: async () => null, save: async () => {} }
+const noSession: SessionStore = { load: async () => null, save: async () => {} }
+
+/** A project file as another computer would have saved it. */
+const projectFile = (worksheet: Worksheet, output: SavedEntry[] = [], savedBy = '', title = '') =>
+  projectToJson(
+    { worksheet, info: { title, description: '' }, output, report: DEFAULT_REPORT },
+    { now: new Date(Date.UTC(2026, 11, 1, 15, 30)), savedBy, app: 'test' },
+  )
 
 beforeAll(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 900 })
@@ -24,11 +35,11 @@ afterEach(() => {
   document.title = ''
 })
 
-function setup() {
+function setup({ author = '' } = {}) {
   const user = userEvent.setup()
   render(
     <I18nProvider>
-      <App store={noStore} regional={MX} />
+      <App store={noStore} session={noSession} author={author} regional={MX} />
     </I18nProvider>,
   )
   return { user }
@@ -138,9 +149,9 @@ describe('File menu', () => {
         { name: 'Line', type: 'text', values: ['A', 'B', 'A'] },
       ],
     }
-    chooseFiles(new File([projectToJson(worksheet)], 'line-3.statlab'))
+    chooseFiles(new File([projectFile(worksheet)], 'line-3.statlab'))
     await choose(user, 'File', 'Open project…')
-    await waitFor(() => expect(lastLogEntry()).toContain('Opened line-3.statlab: 2 columns, 3 rows.'))
+    await waitFor(() => expect(lastLogEntry()).toContain('Opened line-3.statlab: 2 columns, 3 rows and 0 items of output.'))
     expect([cell(-1, 0), cell(2, 0)]).toEqual(['Width', '4.1'])
     expect(document.title).toBe('line-3.statlab — StatLab SPC')
 
@@ -192,5 +203,168 @@ describe('File menu', () => {
     expect(screen.getByText('Drop the file to open or import it')).toBeTruthy()
     fireEvent.drop(pane, { dataTransfer })
     expect(await screen.findByRole('dialog', { name: 'Import data: medidas.csv' })).toBeTruthy()
+  })
+})
+
+describe('Sharing a project', () => {
+  const worksheet: Worksheet = { columns: [{ name: 'Bore', type: 'numeric', values: [20.01, 20.02] }] }
+  const coworkerOutput: SavedEntry[] = [
+    {
+      id: 'e-1',
+      createdAt: '2026-12-01T15:00:00.000Z',
+      author: 'Luis',
+      kind: 'analysis',
+      analysis: 'stat.basic.descriptive',
+      title: { en: 'Descriptive statistics', es: 'Estadísticas descriptivas' },
+      code: 'print(1)',
+      fileName: 'descriptive_statistics.py',
+      status: {
+        state: 'done',
+        result: {
+          kind: 'descriptive',
+          rows: [
+            {
+              name: 'Bore',
+              decimals: 2,
+              stats: { N: 2, 'N*': 0, Mean: 20.015, 'SE Mean': 0.005, StDev: 0.00707, Minimum: 20.01, Q1: 20.01, Median: 20.015, Q3: 20.02, Maximum: 20.02 },
+            },
+          ],
+        },
+      },
+    },
+    { id: 'e-2', createdAt: '2026-12-01T15:10:00.000Z', author: 'Luis', kind: 'note', text: 'Ana, can you check the gauge?' },
+  ]
+
+  async function addNote(user: ReturnType<typeof userEvent.setup>, text: string) {
+    await user.click(screen.getByRole('button', { name: 'Add note' }))
+    await user.type(screen.getByRole('textbox', { name: 'Note text' }), text)
+    await user.click(screen.getByRole('button', { name: 'Save note' }))
+  }
+
+  it('opens a coworker’s project with its results, notes and who saved it', async () => {
+    const { user } = setup()
+    chooseFiles(new File([projectFile(worksheet, coworkerOutput, 'Luis')], 'bore.statlab'))
+    await choose(user, 'File', 'Open project…')
+    await waitFor(() => expect(lastLogEntry()).toMatch(/Opened bore\.statlab, last saved by Luis on .+: 1 columns, 2 rows and 2 items of output\./))
+    const entries = within(log()).getAllByRole('article')
+    expect(entries[0].textContent).toContain('Descriptive statistics')
+    expect(within(entries[0]).getAllByRole('cell', { name: '20.0150' })).toHaveLength(2) // Mean and median.
+    expect(entries[0].textContent).toContain('by Luis')
+    expect(entries[1].textContent).toContain('Ana, can you check the gauge?')
+  })
+
+  it('saves notes, signed by their author, with the project, and reads them back', async () => {
+    const { user } = setup({ author: 'Ana' })
+    await addNote(user, 'Gauge checked: OK.')
+    expect(lastLogEntry()).toContain('by Ana')
+    const downloads = captureDownloads()
+    await choose(user, 'File', 'Save project')
+    await waitFor(() => expect(downloads).toHaveLength(1))
+    const saved = parseProject(await downloads[0].blob.text())
+    if ('error' in saved) throw new Error(saved.error)
+    expect(saved.savedBy).toBe('Ana')
+    expect(saved.output).toHaveLength(1) // The "Saved" message is about this session only.
+    expect(saved.output[0]).toMatchObject({ kind: 'note', text: 'Gauge checked: OK.', author: 'Ana' })
+  })
+
+  it('edits a note', async () => {
+    const { user } = setup()
+    await addNote(user, 'First try')
+    await user.click(within(log()).getByRole('button', { name: 'Edit' }))
+    const field = screen.getByRole('textbox', { name: 'Note text' })
+    await user.clear(field)
+    await user.type(field, 'Second try{Control>}{Enter}{/Control}')
+    expect(lastLogEntry()).toContain('Second try')
+    expect(lastLogEntry()).toContain('edited')
+  })
+
+  it('removes an entry and puts it back with Undo', async () => {
+    const { user } = setup()
+    await addNote(user, 'Keep me')
+    await user.click(screen.getByRole('button', { name: 'Remove “Note” from the output' }))
+    expect(within(log()).queryAllByRole('article')).toHaveLength(0)
+    expect(screen.getByText('Removed 1 item from the output.')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Undo' }))
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(lastLogEntry()).toContain('Keep me')
+  })
+
+  it('downloads a copy to share without changing where Save writes', async () => {
+    const { user } = setup({ author: 'Ana' })
+    await addNote(user, 'For Luis')
+    const downloads = captureDownloads()
+    await choose(user, 'File', 'Download a copy to share')
+    await waitFor(() => expect(downloads.map((d) => d.name)).toEqual(['Untitled.statlab']))
+    const copy = parseProject(await downloads[0].blob.text())
+    expect('error' in copy ? [] : copy.output.map((entry) => entry.kind)).toEqual(['note'])
+    expect(lastLogEntry()).toContain('Send it to a coworker')
+    expect(document.title).toBe('StatLab SPC') // Still an unsaved, untitled project.
+  })
+
+  it('asks before an open replaces unsaved work, and can be cancelled', async () => {
+    const { user } = setup()
+    await addNote(user, 'Unsaved thoughts')
+    chooseFiles(new File([projectFile(worksheet, coworkerOutput, 'Luis')], 'bore.statlab'))
+    await choose(user, 'File', 'Open project…')
+    const prompt = await screen.findByRole('dialog', { name: 'Save your changes?' })
+    expect(prompt.textContent).toContain('Save the work in Untitled.statlab first?')
+    await user.click(within(prompt).getByRole('button', { name: 'Cancel' }))
+    expect(lastLogEntry()).toContain('Unsaved thoughts')
+
+    await choose(user, 'File', 'Open project…')
+    await user.click(within(await screen.findByRole('dialog', { name: 'Save your changes?' })).getByRole('button', { name: 'Don’t save' }))
+    await waitFor(() => expect(lastLogEntry()).toContain('Opened bore.statlab'))
+    expect(log().textContent).not.toContain('Unsaved thoughts')
+  })
+
+  it('saves first when asked, then opens', async () => {
+    const { user } = setup()
+    await addNote(user, 'Worth keeping')
+    const downloads = captureDownloads()
+    chooseFiles(new File([projectFile(worksheet, coworkerOutput)], 'bore.statlab'))
+    await choose(user, 'File', 'Open project…')
+    await user.click(within(await screen.findByRole('dialog', { name: 'Save your changes?' })).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(lastLogEntry()).toContain('Opened bore.statlab'))
+    const saved = parseProject(await downloads[0].blob.text())
+    expect('error' in saved ? [] : saved.output.map((entry) => entry.kind === 'note' && entry.text)).toEqual(['Worth keeping'])
+  })
+
+  it('starts a new project with empty output after asking', async () => {
+    const { user } = setup()
+    await addNote(user, 'Old project')
+    await choose(user, 'File', 'New project')
+    await user.click(within(await screen.findByRole('dialog', { name: 'Save your changes?' })).getByRole('button', { name: 'Don’t save' }))
+    expect(log().textContent).not.toContain('Old project')
+    expect(lastLogEntry()).toContain('Started a new project')
+  })
+
+  it('keeps the project title and the user’s name from Project details', async () => {
+    const { user } = setup()
+    await choose(user, 'File', 'Project details…')
+    const dialog = await screen.findByRole('dialog', { name: 'Project details' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Project title' }), 'Line 3 bore study')
+    await user.type(within(dialog).getByRole('textbox', { name: 'Your name' }), 'Ana')
+    await user.click(within(dialog).getByRole('button', { name: 'Save details' }))
+    expect(localStorage.getItem('statlab.author')).toBe('Ana')
+    const downloads = captureDownloads()
+    await choose(user, 'File', 'Save project')
+    await waitFor(() => expect(downloads).toHaveLength(1))
+    const saved = parseProject(await downloads[0].blob.text())
+    expect('error' in saved ? null : [saved.info.title, saved.savedBy]).toEqual(['Line 3 bore study', 'Ana'])
+  })
+
+  it('builds a report of the project and keeps its choices in the project file', async () => {
+    const { user } = setup({ author: 'Ana' })
+    await addNote(user, 'Bore is centred')
+    await choose(user, 'File', 'Report…')
+    const dialog = await screen.findByRole('dialog', { name: 'Report' }, { timeout: 5000 })
+    expect(within(dialog).getByTitle('Report preview').getAttribute('srcdoc')).toContain('Bore is centred')
+    await user.click(within(dialog).getByRole('checkbox', { name: /^Cover/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
+    const downloads = captureDownloads()
+    await choose(user, 'File', 'Download a copy to share')
+    await waitFor(() => expect(downloads).toHaveLength(1))
+    const copy = parseProject(await downloads[0].blob.text())
+    expect('error' in copy ? null : copy.report).toEqual({ toggled: ['cover'], paper: 'auto' })
   })
 })

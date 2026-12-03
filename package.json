@@ -2,25 +2,27 @@
   "name": "statlab",
   "private": true,
   "version": "0.0.0",
-  "description": "Free, open-source statistics for quality engineers, in the browser.",
+  "description": "Free, open-source statistics for engineers, in the browser.",
   "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "engine": "node scripts/pyodide/prepare.mjs",
+    "dev": "npm run engine && vite",
+    "build": "npm run engine && tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "oxlint --deny-warnings",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "npm run engine && vitest run",
+    "test:watch": "npm run engine && vitest",
     "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/sora": "^5.3.0",
     "@tanstack/react-virtual": "^3.14.31",
     "marked": "^18.4.0",
+    "pyodide": "314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "read-excel-file": "^9.3.20",

@@ -24,6 +24,14 @@
   --grid-header: #f3f4f7;
   --shadow-menu: 0 10px 28px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.08);
   --radius: 6px;
+
+  /* Space the device keeps for itself: the iPhone status bar and home indicator, the notch in landscape. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* Extra room under the status bar for an app opened from the Home Screen (set below). */
+  --app-top-gap: 0px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -107,8 +115,8 @@ select {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: calc(44px + var(--safe-top) + var(--app-top-gap));
+  padding: calc(var(--safe-top) + var(--app-top-gap)) max(12px, var(--safe-right)) 0 max(12px, var(--safe-left));
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -152,11 +160,44 @@ select {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 3px 12px;
+  padding: 3px max(12px, var(--safe-right)) calc(3px + var(--safe-bottom)) max(12px, var(--safe-left));
   background: var(--surface);
   border-top: 1px solid var(--border);
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.statusbar__end {
+  display: flex;
+  gap: 16px;
+}
+
+.statusbar__update:empty {
+  display: none;
+}
+
+.statusbar__update {
+  color: var(--text);
+}
+
+.statusbar__reload {
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.statusbar__reload:hover {
+  filter: brightness(1.1);
+}
+
+.statusbar__engine--failed {
+  color: var(--danger);
 }
 
 .statusbar__build {
@@ -298,7 +339,7 @@ select {
   grid-template-rows: minmax(0, 1fr) minmax(0, 1.25fr);
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  padding: 8px;
+  padding: 8px max(8px, var(--safe-right)) 8px max(8px, var(--safe-left));
 }
 
 .pane {
@@ -384,6 +425,170 @@ select {
 .output__text {
   margin: 0;
   color: var(--text-muted);
+}
+
+/* ---- Analysis results ------------------------------------------------------ */
+
+.output__running {
+  font-style: italic;
+}
+
+.output__failure {
+  color: var(--danger);
+}
+
+/* A results table scrolls sideways inside the pane rather than widening it. */
+.stats {
+  max-width: 100%;
+  margin: 6px 0 4px;
+  overflow-x: auto;
+}
+
+.stats:focus-visible,
+.code__block:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.stats__table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stats__table th,
+.stats__table td {
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--grid-line);
+  text-align: right;
+}
+
+.stats__table thead th {
+  border-bottom-color: var(--border);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stats__table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.stats__table tbody th {
+  font-weight: 600;
+}
+
+.stats__table abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+/* The summary plot scales down with the pane; its SVG is drawn 400 wide. */
+.summary-plot {
+  margin: 8px 0 4px;
+}
+
+.summary-plot__chart svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+}
+
+.summary-plot__key {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.explain {
+  margin: 6px 0 2px;
+  font-size: 13px;
+}
+
+.explain__section {
+  margin: 4px 0;
+}
+
+.explain__section > summary {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.explain__section > summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.explain__text {
+  max-width: 72ch;
+  margin: 4px 0 6px;
+  line-height: 1.5;
+}
+
+.explain__glossary {
+  margin: 4px 0 6px;
+  max-width: 72ch;
+}
+
+.explain__glossary div {
+  margin: 0 0 4px;
+}
+
+.explain__glossary dt {
+  display: inline;
+  font-weight: 600;
+}
+
+.explain__glossary dt::after {
+  content: ': ';
+}
+
+.explain__glossary dd {
+  display: inline;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.output__learn {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+
+.output__learn a {
+  color: var(--accent);
+}
+
+.code__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+
+.code__note {
+  margin: 6px 0 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.code__block {
+  max-height: 320px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  background: var(--grid-header);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  tab-size: 4;
 }
 
 /* ---- Worksheet grid -------------------------------------------------------- */
@@ -984,6 +1189,146 @@ select {
   overflow: hidden;
 }
 
+/* File › Report: choices on the left, the report as it prints on the right. */
+.dialog--report {
+  width: min(1180px, calc(100vw - 32px));
+  height: min(860px, calc(100dvh - 48px));
+}
+
+.dialog--report .dialog__body {
+  padding: 0;
+  overflow: hidden;
+}
+
+.dialog--report .dialog__footer {
+  flex-wrap: wrap;
+}
+
+.report {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  height: 100%;
+}
+
+.report__choices {
+  overflow: auto;
+  padding: 14px 16px;
+  border-right: 1px solid var(--border);
+}
+
+.report__heading {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.report__items,
+.report__children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report__children {
+  margin: 0 0 4px 22px;
+}
+
+.report__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.report__check {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.report__check input {
+  flex: none;
+  margin: 2px 0 0;
+}
+
+.report__check:has(input:disabled) {
+  color: var(--text-muted);
+}
+
+.report__files {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.report__file {
+  min-width: 34px;
+  padding: 1px 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.report__file:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.report__reset {
+  margin: 10px 0 14px;
+}
+
+.report__paper {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.report__paper select {
+  max-width: 100%;
+}
+
+.report__note {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.report__preview {
+  min-width: 0;
+  background: #e9ecef;
+}
+
+.report__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #e9ecef;
+}
+
+.report__downloads {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.report__status {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .guide {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
@@ -1138,6 +1483,191 @@ select {
   font-weight: 600;
 }
 
+/* ---- Super calculator ------------------------------------------------------ */
+
+/* Docked beside the Output and Worksheet panes, full height. */
+.workspace--with-pad {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+}
+
+.workspace--with-pad > .pane {
+  grid-column: 1;
+}
+
+.workspace--with-pad > .calcpad {
+  grid-row: 1 / -1;
+  grid-column: 2;
+}
+
+.calcpad__close {
+  width: 24px;
+  height: 24px;
+  margin: -4px -6px -4px 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.calcpad__close:hover {
+  background: var(--surface-hover);
+}
+
+.calcpad__body {
+  padding: 10px 12px;
+}
+
+.calcpad__entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calcpad__entry + .calcpad__entry {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.calcpad__line {
+  display: block;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.calcpad__answer {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.calcpad__value {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.calcpad__copy {
+  flex: none;
+  padding: 0 8px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.calcpad__copy:hover {
+  background: var(--surface-hover);
+}
+
+.calcpad__variables {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.calcpad__heading {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.calcpad__vars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.calcpad__var {
+  overflow-wrap: anywhere;
+}
+
+.calcpad__name {
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+}
+
+.calcpad__name:hover {
+  background: var(--accent-soft);
+}
+
+.calcpad__form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.calcpad__input {
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+.calcpad__input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.calcpad__preview {
+  min-height: 1.45em;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.calcpad__preview--muted {
+  color: var(--text-muted);
+}
+
+.calcpad__preview.tool__preview--error {
+  color: var(--danger);
+}
+
+.calcpad__form .field__hint {
+  margin: 0;
+}
+
+.link-button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---- Home Screen and installed app ------------------------------------------ */
+
+/* Opened from the iPhone Home Screen (or installed on a computer), the page runs without
+   browser bars. iOS blurs whatever sits right under the status bar, so the app bar starts
+   a little lower there. */
+@media (display-mode: standalone) {
+  :root {
+    --app-top-gap: 12px;
+  }
+}
+
 /* ---- Narrow screens -------------------------------------------------------- */
 
 @media (max-width: 700px) {
@@ -1149,13 +1679,19 @@ select {
   .appbar {
     flex-wrap: wrap;
     row-gap: 2px;
-    padding: 6px 12px;
+    padding: calc(6px + var(--safe-top) + var(--app-top-gap)) max(12px, var(--safe-right)) 6px max(12px, var(--safe-left));
   }
 
   .menubar {
     order: 3;
+    flex-wrap: wrap;
     width: 100%;
     margin: 0 -10px;
+  }
+
+  /* Spanish labels are longer: keep the menu bar on one line on most phones, and wrap rather than overflow. */
+  .menubar__item {
+    padding: 5px 8px;
   }
 
   /* Menus span the screen under the app bar; submenus open inline, indented. */
@@ -1191,6 +1727,18 @@ select {
     grid-template-rows: auto auto;
   }
 
+  /* The super calculator goes on top, where it opened. */
+  .workspace--with-pad {
+    grid-template-rows: auto auto auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace--with-pad > .calcpad {
+    grid-row: auto;
+    grid-column: 1;
+    order: -1;
+  }
+
   .pane__body {
     max-height: 60vh;
   }
@@ -1216,6 +1764,32 @@ select {
     overflow: auto;
   }
 
+  .dialog--report {
+    height: calc(100dvh - 24px);
+  }
+
+  .dialog--report .dialog__body {
+    overflow: auto;
+  }
+
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .report__choices {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .report__frame {
+    height: 70vh;
+  }
+
+  .report__downloads {
+    justify-content: flex-start;
+  }
+
   .guide {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
@@ -1230,4 +1804,169 @@ select {
     overflow: visible;
     padding: 8px 16px 32px;
   }
+}
+
+/* ---- Output entries: who and when, notes, removing ---------------------------- */
+
+.pane__actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.pane__actions .pane__action {
+  margin-left: 0;
+}
+
+.output__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.output__head .output__title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The × is drawn by CSS, so copying a result's text leaves it out. */
+.output__remove {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.output__remove::before {
+  content: '×';
+  font-size: 16px;
+}
+
+.output__entry:hover .output__remove,
+.output__remove:focus-visible {
+  opacity: 1;
+}
+
+.output__remove:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.output__meta {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.output__entry--note {
+  padding: 8px 10px;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.output__entry + .output__entry--note,
+.output__entry--note + .output__entry {
+  border-top-color: transparent;
+}
+
+.output__note {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output__edit {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.output__undo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.output__undo:empty {
+  display: none;
+}
+
+.output__dismiss {
+  margin-left: auto;
+  padding: 0 6px;
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.note-editor {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.note-editor__text {
+  width: 100%;
+  min-height: 4.5em;
+  padding: 6px 8px;
+  resize: vertical;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+}
+
+.note-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.note-editor__hint {
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ---- Project details and unsaved changes ------------------------------------ */
+
+.details__form {
+  display: grid;
+  gap: 14px;
+  min-width: min(480px, 100%);
+}
+
+.details__form input,
+.details__form textarea {
+  width: 100%;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+}
+
+.details__form textarea {
+  resize: vertical;
+}
+
+.unsaved__text {
+  max-width: 440px;
+  margin: 0;
 }

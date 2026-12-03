@@ -14,7 +14,9 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
 }
 
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
+// Tests that run in Node (// @vitest-environment node) have no document.
 afterEach(() => {
+  if (typeof document === 'undefined') return
   cleanup()
   localStorage.clear()
   document.documentElement.lang = ''

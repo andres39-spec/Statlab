@@ -1,8 +1,8 @@
 ## Bienvenido a StatLab {#welcome}
 
-StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros de calidad, manufactura y pruebas. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear.
+StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear.
 
-**Tus datos nunca salen de tu computadora.** Todo lo que escribes, pegas o importas se queda en este navegador, en esta computadora. No se sube nada, así que puedes usar datos de producción confidenciales con tranquilidad.
+**Tus datos nunca salen de tu computadora.** Todo lo que escribes, pegas o importas se queda en este navegador, en esta computadora. StatLab nunca sube tus datos. Si puedes usar datos confidenciales lo siguen decidiendo las reglas de tu empresa.
 
 StatLab se construye por fases. Hoy puedes:
 
@@ -10,9 +10,10 @@ StatLab se construye por fases. Hoy puedes:
 - importar archivos CSV, de texto y de Excel, y exportar a CSV y Excel;
 - guardar tu trabajo como archivo de proyecto de StatLab y abrirlo después;
 - ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**;
-- calcular columnas nuevas con fórmulas y crear datos con patrón con el menú **Calc**.
+- calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**;
+- describir tus datos con **Estadísticas › Estadística básica › Estadísticas descriptivas**, y ver el código de Python detrás del resultado.
 
-La estadística en sí (gráficas, gráficas de control, capacidad, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
+El resto de la estadística (gráficas, gráficas de control, capacidad, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
 > **En una Mac**, presiona <kbd>⌘ Comando</kbd> donde esta guía dice <kbd>Ctrl</kbd>. En teclados en español, <kbd>Shift</kbd> también puede aparecer como <kbd>Mayús</kbd> o <kbd>⇧</kbd>.
 
@@ -21,9 +22,11 @@ La estadística en sí (gráficas, gráficas de control, capacidad, pruebas de h
 De arriba abajo:
 
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
-2. **Resultados.** Un registro de lo que haces: archivos abiertos, guardados, importados y exportados, y más adelante el resultado de cada análisis. **Limpiar** lo vacía. El registro sigue el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
+2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
-4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
+4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, si el [motor de Python](#engine) está listo (una vez que lo usaste), y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
+
+Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
 
 ### Idioma y formato de números {#language}
 
@@ -80,6 +83,8 @@ Las celdas muestran hasta 12 cifras significativas, así que un 10.2 − 10 calc
 **Fechas.** `2026-12-02` (año-mes-día) funciona en todas partes. Las fechas con diagonales, puntos o guiones siguen el orden de tu región (día/mes/año o mes/día/año). Los años de dos dígitos se leen como 1970–2069. Puedes agregar una hora: `14:30` o `14:30:15`.
 
 **Valores faltantes.** Deja la celda vacía o escribe `*`. Los números y fechas faltantes se muestran como `*`. En una columna de texto solo falta el valor si la celda está vacía; `*` se guarda como texto.
+
+Una columna termina en su último valor. Las celdas vacías debajo no forman parte de ella, así que no se cuentan en ningún lado. Para indicar que faltan las últimas filas de una columna, por ejemplo las piezas que no pudiste medir, escribe `*` en ellas: entonces cuentan como valores faltantes (N\*) y la columna las muestra como `*`. Al borrar las últimas celdas de una columna, esta vuelve a acortarse.
 
 **Cuando una columna cambia de tipo.** Si escribes texto en una columna numérica o de fechas (por ejemplo `n/a`), toda la columna pasa a ser de texto y un aviso lo indica sobre la hoja. Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacerlo, o regrésala después con [Datos › Cambiar tipo de datos](#change-type). Los números escritos en una columna de texto se quedan como texto. Si borras todas las celdas de una columna, vuelve a tomar su tipo del siguiente valor que escribas.
 
@@ -139,7 +144,7 @@ StatLab conserva tu trabajo de dos formas.
 
 ### Guardado automático en este navegador {#autosave}
 
-Cada cambio se guarda automáticamente en este navegador, en esta computadora, así que cerrar la pestaña o el navegador no pierde nada: la hoja estará ahí la próxima vez que abras StatLab.
+Cada cambio se guarda automáticamente en este navegador, en esta computadora, así que cerrar la pestaña o el navegador no pierde nada: la hoja, los resultados y los datos del proyecto estarán ahí la próxima vez que abras StatLab.
 
 Esta copia **no es un respaldo**:
 
@@ -151,11 +156,18 @@ Para conservar tu trabajo de forma segura, guárdalo como archivo de proyecto.
 
 ### Archivos de proyecto (.statlab) {#projects}
 
-Un archivo de proyecto guarda toda tu hoja de trabajo (datos, nombres y tipos de columna) en un solo archivo que guardas donde quieras: tus documentos, una unidad de red, una memoria USB, el correo.
+Un archivo de proyecto guarda todo en un solo archivo que guardas donde quieras (tus documentos, una unidad de red, una memoria USB, el correo):
+
+- la hoja de trabajo: datos, nombres y tipos de columna;
+- los resultados: cada análisis con su resultado y su código, tus notas y lo que se hizo con los datos (los avisos de abrir, guardar y exportar no se guardan);
+- los [datos del proyecto](#project-details): título, descripción y quién lo guardó por última vez;
+- la configuración del informe.
 
 - **Guardar:** **Archivo › Guardar proyecto** o <kbd>Ctrl</kbd>+<kbd>S</kbd>. La primera vez, elige dónde guardarlo.
 - **Guardar una copia con otro nombre:** **Archivo › Guardar proyecto como…** o <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
-- **Abrir:** **Archivo › Abrir proyecto…** o <kbd>Ctrl</kbd>+<kbd>O</kbd>. También puedes arrastrar un archivo `.statlab` a la hoja de trabajo. Abrir reemplaza la hoja; <kbd>Ctrl</kbd>+<kbd>Z</kbd> recupera la anterior.
+- **Abrir:** **Archivo › Abrir proyecto…** o <kbd>Ctrl</kbd>+<kbd>O</kbd>. También puedes arrastrar un archivo `.statlab` a la hoja de trabajo. Abrir reemplaza la hoja, los resultados y los datos del proyecto. Si tienes trabajo sin guardar, StatLab primero pregunta si quieres guardarlo; después de abrir, <kbd>Ctrl</kbd>+<kbd>Z</kbd> todavía recupera la hoja anterior.
+
+Los archivos guardados con versiones anteriores de StatLab se abren igual que antes, con los resultados vacíos.
 
 El nombre del proyecto aparece en la esquina superior derecha y en la pestaña del navegador. Un punto (**•**) junto a él significa que hay cambios que aún no guardas.
 
@@ -166,9 +178,34 @@ El nombre del proyecto aparece en la esquina superior derecha y en la pestaña d
 | Chrome, Edge | Escribe sobre el mismo archivo cada vez, después de que lo eliges una vez. |
 | Firefox, Safari y otros | Descarga una copia nueva a tu carpeta de Descargas cada vez. Se quitan los acentos del nombre del archivo (*Sin título* queda como *Sin titulo*) para que todos los navegadores conserven el nombre y la extensión. |
 
+### Compartir un proyecto con un compañero {#sharing}
+
+Un archivo de proyecto se abre igual en cualquier computadora con navegador, así que es la forma de compartir tu trabajo: tu compañero ve los mismos datos, resultados, notas e historial, agrega lo suyo y te devuelve el archivo.
+
+1. Elige **Archivo › Descargar una copia para compartir**. El proyecto se descarga como archivo `.statlab`, sin cambiar dónde escribe **Guardar**.
+2. Envía el archivo por correo, chat o una carpeta compartida.
+3. Tu compañero abre [statlab.cc](https://statlab.cc), elige **Archivo › Abrir proyecto…** y escoge el archivo. Sin instalar nada y sin cuenta.
+4. Revisa, hace más análisis, agrega notas y lo guarda (**Archivo › Guardar proyecto**). Luego te devuelve el archivo.
+5. Abres el archivo que te envió: sus resultados y notas aparecen al final de los resultados, firmados con su nombre.
+
+Los resultados y las notas muestran quién los agregó y cuándo, una vez que cada quien escribe su nombre en **Archivo › Datos del proyecto…** (se guarda en tu navegador y va en los archivos que guardas). Abrir un proyecto reemplaza lo que tienes abierto, así que guarda antes tu propia copia si quieres comparar.
+
+El archivo contiene tus datos tal cual, como los scripts de Mostrar código: compártelo solo con personas que puedan ver esos datos.
+
+### Notas {#notes}
+
+**Agregar nota**, arriba de los resultados, escribe un comentario donde vas en el registro: lo que revisaste, lo que decidiste, una pregunta para un compañero. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Return</kbd> en Mac) la guarda y <kbd>Esc</kbd> la cancela. **Editar**, debajo de una nota, la cambia; la nota dice entonces *editada*. Las notas se guardan con el proyecto y van en el informe.
+
+### Datos del proyecto {#project-details}
+
+**Archivo › Datos del proyecto…** contiene:
+
+- El **título del proyecto**, que encabeza el informe, y una **descripción**: el problema, la meta o lo que un compañero deba saber primero. Ambos se guardan con el proyecto.
+- **Tu nombre**, que firma los resultados y notas que agregas y los proyectos que guardas. Se guarda en este navegador, no en el proyecto, hasta que guardas un archivo.
+
 ### Empezar de nuevo {#new}
 
-**Archivo › Hoja de trabajo nueva** vacía la hoja y cierra el proyecto. Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> si cambias de opinión.
+**Archivo › Proyecto nuevo** empieza con la hoja de trabajo y los resultados vacíos, después de preguntar si quieres guardar el trabajo sin guardar. Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> para recuperar la hoja anterior.
 
 ## Importar datos {#importing}
 
@@ -214,6 +251,27 @@ Delimitador, separador decimal y fechas son opciones solo para archivos de texto
 - **Libro de Excel (.xlsx):** una hoja llamada *Data*, con los nombres de columna en negritas en una primera fila fija, y números y fechas reales.
 
 La primera fila lleva los nombres de columna (o la etiqueta, como C3, si una columna no tiene nombre). El archivo se llama como el proyecto, o *Sin título*. Exportar guarda una copia: no cambia tu proyecto.
+
+## Reportes {#report}
+
+**Archivo › Reporte…** redacta el proyecto para quien lo va a leer: el título y la descripción de Datos del proyecto, los datos y cada resultado con su tabla, su gráfica de resumen y su explicación, en el orden del panel Resultados. El cuadro lista lo que puede llevar el reporte, cada cosa con su casilla, y junto a la lista muestra el reporte como se va a imprimir.
+
+- **Portada:** el título, la descripción, quién preparó el trabajo (los nombres que firmaron resultados y notas, y el tuyo), la fecha y el nombre del archivo de proyecto.
+- **Datos:** la hoja de trabajo como tabla, a lo más sus primeras 500 filas. Empieza sin marcar cuando la hoja tiene más de 1,000 celdas.
+- **Cada análisis,** con casillas para su tabla, su gráfica, la explicación en palabras y el código de Python (sin marcar al principio). Los análisis que fallaron o que siguen corriendo no aparecen.
+- **Las notas** empiezan marcadas; **los mensajes**, como las importaciones, empiezan sin marcar.
+
+Los botones pequeños junto a cada elemento descargan solo esa parte: los datos o una tabla en **CSV** o **Excel**, una gráfica en **SVG** (nítida a cualquier tamaño) o **PNG** (para presentaciones), y el código como script **.py**.
+
+Los botones de abajo descargan el reporte completo:
+
+- **Imprimir…** abre el cuadro de impresión del navegador, con páginas numeradas; la mayoría de los navegadores también pueden guardar un PDF desde ahí.
+- **PDF** tiene páginas numeradas, marcadores para cada sección y enlaces que funcionan. Usa fuentes que tiene cualquier lector de PDF, que cubren el español, el inglés y los demás idiomas de Europa occidental; las letras de otros alfabetos aparecen como `?`, así que para esos usa la página web.
+- **Página web (HTML)** es un solo archivo que se abre en cualquier navegador.
+- **Markdown** es texto simple con tablas, para wikis y apps de notas, con las gráficas dentro del archivo.
+- **Todo (ZIP)** trae el reporte en los tres formatos, cada gráfica en SVG y PNG, cada tabla en CSV, cada script como archivo `.py`, todos los datos en CSV y el archivo de proyecto.
+
+El tamaño de papel sigue la región de tu navegador (Carta en América y Filipinas, A4 en el resto) a menos que elijas uno. Tus elecciones se guardan con el proyecto, así que un compañero que lo abra verá el mismo reporte; **Volver a lo predeterminado** las borra. Los reportes se hacen en tu navegador: no se sube nada.
 
 ## Cambiar tus datos: el menú Datos {#data}
 
@@ -301,7 +359,7 @@ Por ejemplo, para eliminar las filas 5 a 9, haz clic en el número de fila 5, <k
 
 ### La calculadora {#calculator}
 
-**Calc › Calculadora…** calcula una columna nueva con una fórmula, fila por fila, como la calculadora de Minitab o una fórmula de Excel copiada hacia abajo.
+**Calc › Calculadora…** calcula una columna nueva con una fórmula, fila por fila, como una fórmula de hoja de cálculo copiada hacia abajo.
 
 1. En **Guardar el resultado en**, deja **Columna nueva** y, si quieres, ponle nombre; o elige una columna existente para sobrescribirla (conserva su nombre).
 2. Escribe la **Fórmula**, por ejemplo `'Diámetro' - 10` o `ROUND(MEAN(Ancho), 2)`. Para agregar una columna o una función donde está el cursor, elígela en **Insertar una columna** o **Insertar una función** y presiona **Insertar**.
@@ -310,13 +368,42 @@ Por ejemplo, para eliminar las filas 5 a 9, haz clic en el número de fila 5, <k
 
 Resultados anota qué fórmula se guardó en qué columna, para que tu trabajo quede documentado.
 
+### La supercalculadora {#super-calculator}
+
+**Calc › Supercalculadora** (<kbd>Ctrl</kbd>+<kbd>K</kbd>) abre un panel de calculadora junto a la hoja de trabajo para respuestas rápidas: una probabilidad, un valor crítico, el promedio de una columna, una conversión de unidades. Usa las mismas [fórmulas](#formulas) que la calculadora, más variables, y nunca cambia la hoja de trabajo.
+
+1. Escribe una expresión, por ejemplo `NORMINV(0.975)` o `MEAN(Diámetro) + 3 * STDEV(Diámetro)`. La respuesta aparece bajo el cuadro mientras escribes, o lo que está mal y dónde.
+2. Presiona <kbd>Enter</kbd>. La línea y su respuesta se suman a la lista de arriba, y el cuadro se vacía para la siguiente.
+3. Presiona <kbd>↑</kbd> y <kbd>↓</kbd> para recuperar líneas anteriores, para corregirlas o volver a usarlas.
+
+**Variables.** Escribe `nombre = fórmula` para guardar una respuesta con un nombre y luego usa el nombre en las líneas siguientes. Por ejemplo, un Cp rápido:
+
+```
+lse = 10.1
+lie = 9.9
+s = STDEV(Diámetro)
+(lse - lie) / (6 * s)
+```
+
+`ans` siempre guarda la última respuesta, así que `ans * 1000` la lleva más lejos. La lista **Variables** muestra lo que has guardado; haz clic en un nombre para ponerlo en el cuadro.
+
+- Los nombres de variable siguen las reglas de los nombres de columna sin comillas (letras, dígitos y `_`) y no distinguen mayúsculas. No pueden ser el nombre de una función, `AND`, `OR`, `NOT` ni `ans`.
+- Una variable oculta una columna con el mismo nombre sin comillas. Escribe la columna entre comillas (`'Diámetro'`) o como `C1` para llegar a la columna.
+- `:=` y `LET x = …` también guardan una variable. Como `=` al inicio de una línea guarda una variable, compara con `==` ahí: `x == 5`.
+
+**Columnas.** Una fórmula que trabaja fila por fila, como `Diámetro - 10`, da una columna completa; la lista muestra cuántos valores tiene y los primeros. Guárdala en una variable para usarla después con funciones de columna (`d = Diámetro - 10` y luego `MEAN(d)`). Para ponerla en la hoja de trabajo, presiona **Copiar** y pégala en una columna, o usa [Calc › Calculadora…](#calculator).
+
+**Copiar** pone una respuesta en el portapapeles con toda su precisión (15 cifras significativas), y una columna como un valor por línea. La lista muestra hasta 12 cifras significativas.
+
+La supercalculadora recuerda sus líneas y variables en este navegador hasta que presionas **Limpiar**. <kbd>Esc</kbd> o el botón × la cierran.
+
 ### Referencia de fórmulas {#formulas}
 
 **Columnas.** Escribe `C1`, `C2`… o el nombre de la columna entre comillas simples: `'Espesor de pared'`. Un nombre hecho solo de letras, dígitos y `_` también funciona sin comillas: `Diámetro`, `Diameter`. No importan las mayúsculas y minúsculas. Para poner una comilla simple dentro de un nombre entre comillas, escríbela dos veces: `'Operator''s note'`.
 
 **Valores.** En las fórmulas los números siempre llevan punto decimal (`2.5`), sea cual sea tu región, porque la coma separa los valores de las funciones; también puedes separarlos con `;`. El texto va entre comillas dobles: `"Línea A"`. Un `*` solo representa un valor faltante.
 
-Los nombres de las funciones están en inglés, como en Excel en inglés y en Minitab: `MEAN` es el promedio, `IF` es SI.
+Los nombres de las funciones están en inglés, como en Excel en inglés: `MEAN` es el promedio, `IF` es SI.
 
 | Operadores | Significado |
 | --- | --- |
@@ -331,17 +418,33 @@ Los nombres de las funciones están en inglés, como en Excel en inglés y en Mi
 
 | Tipo | Funciones |
 | --- | --- |
-| Matemáticas | `ABS`, `SQRT` (raíz), `EXP`, `LN`, `LOG10` (o `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (en radianes), `SIGN` (signo), `FLOOR` (hacia abajo), `CEILING` (hacia arriba), `ROUND(x, decimales)`, `MOD(x, y)` (residuo), `PI()` |
+| Matemáticas | `ABS`, `SQRT` (raíz), `EXP`, `LN`, `LOG10` (o `LOG`), `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN` (en radianes), `SIGN` (signo), `FLOOR` (hacia abajo), `CEILING` (hacia arriba), `ROUND(x, decimales)`, `MOD(x, y)` (residuo), `PI()` (o solo `PI`) |
 | Lógica | `IF(condición, valor si verdadero, valor si falso)`, `ISMISSING(x)` (¿falta?) |
 | Texto | `UPPER` (mayúsculas), `LOWER` (minúsculas), `TRIM` (quitar espacios), `LEN` (largo), `LEFT(texto, n)`, `RIGHT(texto, n)`, `MID(texto, inicio, n)`, `CONCATENATE(a, b, …)`, `TEXT(x)` (un número o fecha como texto), `VALUE(texto)` (texto a número) |
 | Fechas | `YEAR` (año), `MONTH` (mes), `DAY` (día), `HOUR`, `MINUTE`, `SECOND`, `WEEKDAY` (día de la semana, lunes es 1), `DATE(año, mes, día)` |
+
+**Probabilidad.** Estas también trabajan fila por fila, así que `NORMCDF(Diámetro, 10, 0.05)` da la probabilidad acumulada de cada valor.
+
+| Función | Da |
+| --- | --- |
+| `NORMCDF(x, media, de)`, `NORMPDF(x, media, de)`, `NORMINV(p, media, de)` | la distribución normal. Omite la media y la desviación estándar para la normal estándar (0 y 1). También funcionan `NORMSDIST(z)` y `NORMSINV(p)`, los nombres de Excel en inglés |
+| `TCDF(x, gl)`, `TPDF(x, gl)`, `TINV(p, gl)` | t de Student con gl grados de libertad |
+| `CHISQCDF(x, gl)`, `CHISQPDF(x, gl)`, `CHISQINV(p, gl)` | ji cuadrada con gl grados de libertad |
+| `FCDF(x, gl1, gl2)`, `FPDF(x, gl1, gl2)`, `FINV(p, gl1, gl2)` | F con grados de libertad del numerador y del denominador |
+| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)` | binomial: la probabilidad de exactamente k, o de a lo más k, en n ensayos con probabilidad p |
+| `POISSONPDF(k, media)`, `POISSONCDF(k, media)` | Poisson: la probabilidad de exactamente k, o de a lo más k, eventos |
+| `FACT(n)`, `COMBIN(n, k)` | el factorial de n, y las formas de elegir k elementos de n |
+
+Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor (la probabilidad acumulada inversa). Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se prueba contra valores de referencia y coincide con al menos 12 cifras significativas en los puntos probados.
+
+> **¿Vienes de Excel?** Las funciones nuevas de Excel (INV.T, INV.CHICUAD e INV.F) coinciden con StatLab. Las antiguas no: DISTR.T.INV (`TINV`) es bilateral, y DISTR.F.INV (`FINV`) y PRUEBA.CHI.INV (`CHIINV`) usan la cola superior. Por eso `TINV(0.05, 10)` del Excel antiguo es `TINV(0.975, 10)` aquí, y `FINV(0.05, 3, 10)` es `FINV(0.95, 3, 10)`.
 
 **Columnas completas.** Estas reducen una columna a un solo valor, que luego aplica a todas las filas. Los valores faltantes se omiten.
 
 | Función | Da |
 | --- | --- |
 | `MEAN`, `MEDIAN` | el promedio y el valor de en medio |
-| `STDEV` | la desviación estándar muestral (divide entre n − 1, como Minitab y DESVEST.M de Excel) |
+| `STDEV` | la desviación estándar muestral (divide entre n − 1, como DESVEST.M de Excel) |
 | `SUM`, `MIN`, `MAX`, `RANGE` | la suma, el menor, el mayor, y el mayor menos el menor |
 | `N`, `NMISS`, `COUNT` | cuántos valores hay, cuántos faltan y cuántos en total |
 
@@ -363,6 +466,45 @@ Así, `('Diámetro' - MEAN(Diámetro)) / STDEV(Diámetro)` estandariza una colum
 
 Por ejemplo, 10 piezas medidas por 3 operadores dos veces: piezas de 1 a 10 repitiendo cada valor 2 veces y la lista 3 veces, y luego operadores de 1 a 3 repitiendo cada valor 20 veces.
 
+## Análisis: el menú Estadísticas {#stat}
+
+Los análisis leen columnas de la hoja de trabajo y escriben sus resultados en **Resultados**. Nunca cambian tus datos. Cada resultado muestra el código de Python que lo produjo (consulta [Ver el código](#show-code)).
+
+### Estadísticas descriptivas {#descriptive}
+
+**Estadísticas › Estadística básica › Estadísticas descriptivas…** resume columnas numéricas. Elige una o más columnas en **Variables** (el diálogo empieza con las columnas que tenías seleccionadas) y presiona **Aceptar**. Para cada columna obtienes:
+
+| Estadística | Qué es |
+| --- | --- |
+| N | cuántos valores tiene la columna |
+| N\* | cuántos faltan (`*`), incluidos los faltantes al final de la columna |
+| Media | el promedio |
+| EE de la media | el error estándar de la media: la desviación estándar entre la raíz cuadrada de N |
+| Desv. est. | la desviación estándar muestral (divide entre N − 1) |
+| Mínimo, Máximo | el valor más pequeño y el más grande |
+| Q1, Mediana, Q3 | los cuartiles, en el rango (N + 1)p de los datos ordenados, interpolando entre vecinos (la definición del e-Handbook de NIST/SEMATECH) |
+
+Los resultados muestran dos decimales más que tus datos; el código (abajo) da cada valor completo. Una estadística que no se puede calcular, como la desviación estándar de un solo valor, se muestra como `*`. Las medias y desviaciones estándar se verifican contra los valores certificados de los Statistical Reference Datasets de NIST.
+
+### Leer los resultados {#reading-results}
+
+Debajo de la tabla, cada resultado te ayuda a leerlo:
+
+- **Gráfica de resumen.** Para cada columna, una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta el mínimo y el máximo, y un rombo (◆) en la media. Una caja cargada a un lado, o una media lejos de la mediana, muestra que los datos se cargan hacia ese lado.
+- **Qué dicen estos resultados.** Los mismos números en palabras: cuántos valores se usaron y cuántos se omitieron, dónde está el centro, si los datos se cargan a un lado (con 10 valores o más), qué tan dispersos están, si el mínimo o el máximo está inusualmente lejos (más de 1.5 × RIC de los cuartiles, la regla de Tukey) y un intervalo de 95% de confianza para la media, la media ± t × EE de la media. Toma en cuenta el intervalo solo si los valores son una muestra aleatoria de un proceso estable.
+- **Qué significa cada estadística.** Una definición breve de cada columna de la tabla.
+- **Aprende más.** Un enlace al artículo de Aprende sobre la herramienta, con un ejemplo resuelto y errores comunes. Se abre en una pestaña nueva.
+
+Cierra la sección que no necesites y los resultados nuevos lo recordarán en este navegador.
+
+### Ver el código {#show-code}
+
+Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy, en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
+
+### El motor de Python {#engine}
+
+Los análisis corren en Python (con NumPy), dentro de tu navegador. El motor se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, el motor se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó. El motor es parte de StatLab y viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
+
 ## Menús y teclado {#menus}
 
 Usa los menús con el ratón o con el teclado:
@@ -372,7 +514,7 @@ Usa los menús con el ratón o con el teclado:
 3. Usa <kbd>↑</kbd> y <kbd>↓</kbd> para elegir una opción, <kbd>→</kbd> para abrir un submenú y <kbd>Enter</kbd> para ejecutarla. Escribir una letra salta a la siguiente opción que empieza con ella.
 4. <kbd>Esc</kbd> cierra un menú.
 
-Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P1**) están planeadas: al elegir una, Resultados te dice qué fase la trae.
+Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P1**) están planeadas: al elegir una, Resultados te dice qué fase la trae, con un enlace a su artículo de Aprende.
 
 ## Atajos de teclado {#shortcuts}
 
@@ -381,6 +523,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 | Guardar proyecto | <kbd>Ctrl</kbd>+<kbd>S</kbd> | <kbd>⌘</kbd>+<kbd>S</kbd> |
 | Guardar proyecto como | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> |
 | Abrir proyecto | <kbd>Ctrl</kbd>+<kbd>O</kbd> | <kbd>⌘</kbd>+<kbd>O</kbd> |
+| Abrir la supercalculadora | <kbd>Ctrl</kbd>+<kbd>K</kbd> | <kbd>⌘</kbd>+<kbd>K</kbd> |
 | Deshacer | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | <kbd>⌘</kbd>+<kbd>Z</kbd> |
 | Rehacer | <kbd>Ctrl</kbd>+<kbd>Y</kbd> o <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
 | Copiar / cortar / pegar | <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> | <kbd>⌘</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> |
@@ -397,8 +540,15 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 ## Privacidad y uso sin conexión {#privacy}
 
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
-- **Sin cuenta ni rastreo.** StatLab no usa analítica ni publicidad. Como cualquier sitio web, el servidor que entrega la aplicación ve las solicitudes de los archivos de la propia aplicación, nunca tus datos.
-- **Sin conexión.** Una vez abierto StatLab, la hoja de trabajo sigue funcionando sin internet. Abrir StatLab sin ninguna conexión, y el motor de estadística en Python, llegan más adelante en la fase P0.
+- **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
+- **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
+- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, así que corre uno mientras tengas conexión si piensas trabajar sin ella.
+
+### Actualizaciones e instalar StatLab {#updates}
+
+Cuando se publica una versión nueva de StatLab, tu navegador la descarga en segundo plano. La barra inferior dice entonces **Hay una versión nueva de StatLab**, con un botón **Recargar**. Recargar conserva tu hoja de trabajo y tus resultados; si no recargas, la versión nueva empieza la próxima vez que abras StatLab.
+
+También puedes instalar StatLab como aplicación, con su propia ventana e ícono: en Chrome o Edge, usa **Instalar** en la barra de direcciones o en el menú del navegador; en un iPhone o iPad, usa **Compartir › Agregar a inicio** en Safari. La aplicación instalada es el mismo StatLab y también funciona sin conexión.
 
 ## Accesibilidad {#accessibility}
 
@@ -417,8 +567,8 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 
 | Fase | Qué trae |
 | --- | --- |
-| P0 (ahora) | Listo: hoja de trabajo, archivos, los menús Datos y Calc. Sigue: el motor de estadística en Python y el uso completo sin conexión |
-| P1 | Gráficas básicas, estadística descriptiva y pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
+| P1 (sigue) | Gráficas básicas, el resumen gráfico y las pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
@@ -429,13 +579,15 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | P9 | Confiabilidad, series de tiempo y análisis multivariado |
 | P10 | Asistente, generador de gráficas, gráficas avanzadas y modo planta |
 
-Cada análisis mostrará el código en Python detrás de su resultado, y cada herramienta traerá una lección y un ejemplo resuelto.
+Cada análisis muestra el código en Python detrás de su resultado, y cada herramienta traerá una lección y un ejemplo resuelto.
 
 ## Solución de problemas {#troubleshooting}
 
 **Mis números se volvieron texto.** Alguna celda de la columna contiene texto (por ejemplo `n/a`, `<0.5` o un error de captura). Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> de inmediato para deshacer. Si no, corrige o borra las celdas de texto y luego usa [Datos › Cambiar tipo de datos](#change-type) para regresar la columna a números.
 
 **La calculadora dice que una columna no existe.** Revisa cómo está escrita, y pon los nombres con espacios o símbolos entre comillas simples: `'Espesor de pared (mm)'`. Elegir la columna en **Insertar una columna** la escribe bien por ti.
+
+**TINV o FINV dan una respuesta distinta a la de Excel.** Las funciones inversas de StatLab reciben la probabilidad de cola inferior, como las funciones nuevas INV.T e INV.F de Excel. Consulta la nota en [Probabilidad](#formulas).
 
 **Un resultado tiene menos decimales de los que esperaba.** Las celdas muestran hasta 12 cifras significativas. Edita la celda (<kbd>F2</kbd>) para ver el valor completo; las copias y exportaciones siempre lo llevan. Para redondear a propósito, usa `ROUND(x, decimales)` en la calculadora.
 
@@ -444,6 +596,10 @@ Cada análisis mostrará el código en Python detrás de su resultado, y cada he
 **Las fechas tienen el día y el mes invertidos.** En el diálogo de importación, cambia **Fechas**. Al escribir, usa la forma año-mes-día (`2026-12-02`), que nunca es ambigua.
 
 **Guardar descarga una copia cada vez.** Tu navegador no puede escribir sobre archivos. Usa Chrome o Edge para guardar sobre el mismo archivo, o quédate con la descarga más reciente.
+
+**El primer análisis tarda unos segundos.** Es el motor de Python cargándose; consulta [El motor de Python](#engine). Los siguientes análisis son rápidos.
+
+**"El motor de Python no pudo iniciar".** El motor se descarga la primera vez que se usa. Revisa tu conexión a internet y vuelve a correr el análisis.
 
 **Mi hoja de trabajo desapareció.** La copia automática vive en un navegador de una computadora y se borra al limpiar los datos de navegación o al cerrar una ventana privada. Abre tu archivo `.statlab` más reciente con **Archivo › Abrir proyecto…**.
 
@@ -454,6 +610,22 @@ Cada análisis mostrará el código en Python detrás de su resultado, y cada he
 StatLab es software libre y de código abierto bajo la licencia MIT. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 El número de versión en la esquina inferior derecha de la pantalla identifica exactamente qué versión usas.
+
+### Sin garantía {#warranty}
+
+StatLab es software gratuito que se ofrece "tal cual", sin garantía de ningún tipo, expresa o implícita, incluida la de idoneidad para un fin determinado. Los resultados pueden ser incorrectos por errores del software, métodos o datos inadecuados, o mal uso. Verifica de forma independiente los resultados importantes ([Ver el código](#show-code) ayuda) y haz que una persona calificada los revise antes de basar en ellos decisiones de liberación de producto, seguridad, salud o cumplimiento. StatLab no está validado para usos regulados como GxP, 21 CFR Parte 11 de la FDA, dispositivos médicos o laboratorios clínicos; si tu trabajo exige software validado, validarlo para tu uso previsto es tu responsabilidad. Los artículos de Aprende son material educativo general, no asesoría profesional. En la medida en que la ley lo permita, los autores y colaboradores no son responsables de daños derivados del uso de StatLab, sus resultados o sus artículos. Los términos completos están en la licencia MIT.
+
+### Marcas {#trademarks}
+
+StatLab es un proyecto independiente de código abierto, sin afiliación, patrocinio ni respaldo de ninguna empresa de software, organismo de normalización o consultora. Excel, Windows y Edge (Microsoft); Google Sheets y Chrome (Google); Safari, iPhone, iPad y Mac (Apple); Firefox (Mozilla); LibreOffice (The Document Foundation); NumPy; GitHub; Cloudflare; Six Sigma (Motorola); ISO, AIAG y VDA son marcas de sus respectivos titulares y se mencionan solo para identificar esos productos y normas. Python es una marca registrada de la Python Software Foundation. Los métodos se atribuyen a los autores y libros que los describen, solo como referencia. El uso de datos de referencia del NIST no implica su respaldo.
+
+### Licencias de código abierto {#licenses}
+
+StatLab está hecho con software de código abierto de otras personas, como React, marked, Pyodide, Python y NumPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
+
+### Aprende estadística {#learn}
+
+**Ayuda › Aprende estadística (artículos)** abre los artículos de StatLab en una pestaña nueva, en [statlab.cc/es/aprende](https://statlab.cc/es/aprende/) (en inglés, [statlab.cc/learn](https://statlab.cc/learn/)). Hay uno por cada herramienta de los menús, más guías como "CEP explicado": cuándo usar cada método, cómo funciona, un ejemplo resuelto, cómo interpretar los resultados y los errores que hay que evitar.
 
 ### Ayuda y comentarios {#feedback}
 

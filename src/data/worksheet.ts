@@ -10,7 +10,10 @@ export type CellValue = number | string | null
 export interface Column {
   name: string
   type: ColumnType
-  /** Ends at the last non-missing value; rows past the end are missing. */
+  /**
+   * The column's rows. Missing values (null) inside it are part of it, at its end too, so
+   * they count as missing (N*); cells past the end are outside the column and show blank.
+   */
   values: readonly CellValue[]
 }
 
@@ -52,18 +55,19 @@ export const cellAt = (worksheet: Worksheet, row: number, column: number): CellV
 
 export const hasData = (column: Column): boolean => column.values.some((value) => value !== null)
 
-/** Columns up to the last one that holds data or a name. */
+/** Columns up to the last one that has rows (even if all missing) or a name. */
 export function usedColumnCount(worksheet: Worksheet): number {
   let count = worksheet.columns.length
-  while (count > 0 && !hasData(worksheet.columns[count - 1]) && !worksheet.columns[count - 1].name) count--
+  while (count > 0 && worksheet.columns[count - 1].values.length === 0 && !worksheet.columns[count - 1].name) count--
   return count
 }
 
 const unchanged = (worksheet: Worksheet): EditResult => ({ worksheet, conversions: [] })
 
-function trimEnd(values: CellValue[]): CellValue[] {
+/** Drop missing values from the end of `values` while `drop(row)` allows it. */
+function trimEnd(values: CellValue[], drop: (row: number) => boolean): CellValue[] {
   let end = values.length
-  while (end > 0 && values[end - 1] === null) end--
+  while (end > 0 && values[end - 1] === null && drop(end - 1)) end--
   return end === values.length ? values : values.slice(0, end)
 }
 
@@ -123,9 +127,13 @@ export function writeBlock(
       type = 'text'
     }
 
+    const length = column.values.length
     for (let r = 0; r < raw.length; r++) values[top + r] = cellValue(raw[r], parsed[r], type)
     for (let i = 0; i < values.length; i++) if (values[i] === undefined) values[i] = null
-    columns[index] = { ...column, type, values: trimEnd(values) }
+    // The column now ends at its old end or at the last cell written with something in it, a * included.
+    // Blank cells clear: written at the end, they shorten the column; past the end, they never lengthen it.
+    const blank = (row: number) => (row >= top && row < top + raw.length ? raw[row - top].trim() === '' : row >= length)
+    columns[index] = { ...column, type, values: trimEnd(values, blank) }
   }
   return { worksheet: { columns }, conversions }
 }
@@ -219,7 +227,8 @@ export function clearRange(worksheet: Worksheet, range: Range): Worksheet {
     if (from <= to && column.values.slice(from, to + 1).some((value) => value !== null)) {
       const values = [...column.values]
       values.fill(null, from, to + 1)
-      next = { ...next, values: trimEnd(values) }
+      // Cleared cells at the end leave the column; a missing value above them stays.
+      next = { ...next, values: trimEnd(values, (row) => row >= from && row <= to) }
     }
     if (range.top === -1 && next.name !== '') next = { ...next, name: '' }
     if (next !== column) changed = true

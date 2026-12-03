@@ -16,6 +16,8 @@ const MESSAGES: Record<FormulaErrorCode, Localized> = {
   'needs-dates': ui.formulaNeedsDates,
   'cannot-compare': ui.formulaCannotCompare,
   'if-types': ui.formulaIfTypes,
+  'reserved-name': ui.formulaReservedName,
+  'unknown-name': ui.formulaUnknownName,
 }
 
 /** A formula error in words, with where it is: "There is no column named “Diametr”. (at character 1)" */

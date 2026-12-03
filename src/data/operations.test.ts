@@ -32,10 +32,10 @@ const sheet: Worksheet = {
 describe('sortRows', () => {
   it('sorts the chosen columns by a key, keeping missing values last', () => {
     expect(values(sortRows(sheet, [0, 1], [{ column: 0, descending: false }]))).toEqual([
-      [9.8, 10.0, 10.2],
+      [9.8, 10.0, 10.2, null],
       ['Line 2', 'Line 2', 'Line 10', 'Line 1'],
     ])
-    expect(values(sortRows(sheet, [0, 1], [{ column: 0, descending: true }]))[0]).toEqual([10.2, 10.0, 9.8])
+    expect(values(sortRows(sheet, [0, 1], [{ column: 0, descending: true }]))[0]).toEqual([10.2, 10.0, 9.8, null])
   })
 
   it('orders text naturally and keeps ties in their original order', () => {
@@ -99,7 +99,7 @@ describe('columns', () => {
       ['Diameter', [10.2, 9.8, null, 10.0]],
       ['Line', ['Line 10', 'Line 2', 'Line 1', 'Line 2']],
       ['', []],
-      ['diameter_2', [1]],
+      ['diameter_2', [1, null]],
     ])
   })
 })
@@ -159,7 +159,7 @@ describe('changeColumnType', () => {
   it('turns text back into numbers, counting what could not be read', () => {
     const ws: Worksheet = { columns: [{ name: 'X', type: 'text', values: ['10.5', 'n/a', '1,5', null] }] }
     const { worksheet, failed } = changeColumnType(ws, 0, 'numeric', MX)
-    expect(worksheet.columns[0]).toEqual({ name: 'X', type: 'numeric', values: [10.5, null, 1.5] })
+    expect(worksheet.columns[0]).toEqual({ name: 'X', type: 'numeric', values: [10.5, null, 1.5, null] })
     expect(failed).toBe(1)
   })
 
@@ -168,7 +168,7 @@ describe('changeColumnType', () => {
     expect(changeColumnType(ws, 0, 'text', { decimal: ',', dateOrder: 'dmy' }).worksheet.columns[0]).toEqual({
       name: '',
       type: 'text',
-      values: ['1,5'],
+      values: ['1,5', null],
     })
   })
 
@@ -182,7 +182,7 @@ describe('changeColumnType', () => {
   it('reads dates from text', () => {
     const ws: Worksheet = { columns: [{ name: '', type: 'text', values: ['02/12/2026', 'soon'] }] }
     const { worksheet, failed } = changeColumnType(ws, 0, 'date', MX)
-    expect(worksheet.columns[0]).toEqual({ name: '', type: 'date', values: [day(2026, 12, 2)] })
+    expect(worksheet.columns[0]).toEqual({ name: '', type: 'date', values: [day(2026, 12, 2), null] })
     expect(failed).toBe(1)
   })
 })
@@ -227,5 +227,35 @@ describe('patternedValues', () => {
     expect(patternedValues({ first: 1, last: 5, step: -1, eachTimes: 1, listTimes: 1 })).toBeNull()
     expect(patternedValues({ first: 1, last: 2, step: 1, eachTimes: 0, listTimes: 1 })).toBeNull()
     expect(patternedValues({ first: 1, last: 1e7, step: 1, eachTimes: 1, listTimes: 1 })).toBeNull()
+  })
+})
+
+describe('missing values at the end of a column', () => {
+  it('stay in the column through a sort, a subset and a row deletion', () => {
+    const ws: Worksheet = { columns: [{ name: 'X', type: 'numeric', values: [3, null, 1] }] }
+    expect(values(sortRows(ws, [0], [{ column: 0, descending: false }]))).toEqual([[1, 3, null]])
+    expect(values(filterRows({ columns: [{ name: 'X', type: 'numeric', values: [1, 2, null, 4] }] }, (row) => row !== 3))).toEqual([
+      [1, 2, null],
+    ])
+    expect(values(deleteRows({ columns: [{ name: 'X', type: 'numeric', values: [null, 2, null] }] }, 1, 1))).toEqual([[null, null]])
+  })
+
+  it('do not grow from rows past the end of a shorter column', () => {
+    const ws: Worksheet = {
+      columns: [
+        { name: 'Key', type: 'numeric', values: [3, 1, 2, 4] },
+        { name: 'Short', type: 'numeric', values: [30, 10] },
+      ],
+    }
+    // Sorting by Key takes rows 2, 3, 1, 4: Short has no row 3, which becomes missing inside it.
+    expect(values(sortRows(ws, [0, 1], [{ column: 0, descending: false }]))).toEqual([
+      [1, 2, 3, 4],
+      [10, null, 30],
+    ])
+    expect(values(deleteRows(ws, 0, 0))).toEqual([[1, 2, 4], [10]])
+  })
+
+  it('stay in a stored column, as a calculation gives them', () => {
+    expect(values(storeColumn({ columns: [] }, 0, { name: 'R', type: 'numeric', values: [1, null] }))).toEqual([[1, null]])
   })
 })

@@ -65,6 +65,9 @@ export const COMMANDS = [
   'file.open',
   'file.save',
   'file.save-as',
+  'file.share',
+  'file.details',
+  'file.report',
   'file.import',
   'file.export.csv',
   'file.export.xlsx',
@@ -80,20 +83,26 @@ export const COMMANDS = [
   'data.insert-columns',
   'data.delete-columns',
   'calc.calculator',
+  'calc.super',
   'calc.patterned',
+  'stat.basic.descriptive',
   'help.guide',
   'help.shortcuts',
+  'help.learn',
   'help.about',
 ] as const
 export type CommandId = (typeof COMMANDS)[number]
 export const isCommandId = (id: string): id is CommandId => (COMMANDS as readonly string[]).includes(id)
 
 const FILE = submenu('file', 'File', 'Archivo', [
-  command('new', 'New worksheet', 'Hoja de trabajo nueva'),
+  command('new', 'New project', 'Proyecto nuevo'),
   SEP,
   command('open', 'Open project…', 'Abrir proyecto…', { key: 'o' }),
   command('save', 'Save project', 'Guardar proyecto', { key: 's' }),
   command('save-as', 'Save project as…', 'Guardar proyecto como…', { key: 's', shift: true }),
+  command('share', 'Download a copy to share', 'Descargar una copia para compartir'),
+  command('details', 'Project details…', 'Datos del proyecto…'),
+  command('report', 'Report…', 'Reporte…'),
   SEP,
   command('import', 'Import data…', 'Importar datos…'),
   submenu('export', 'Export data', 'Exportar datos', [
@@ -121,6 +130,7 @@ const DATA = submenu('data', 'Data', 'Datos', [
 
 const CALC = submenu('calc', 'Calc', 'Calc', [
   command('calculator', 'Calculator…', 'Calculadora…'),
+  command('super', 'Super calculator', 'Supercalculadora', { key: 'k' }),
   command('patterned', 'Make patterned data…', 'Crear datos con patrón…'),
   SEP,
   leaf('random', 'Random data', 'Datos aleatorios', 'P1'),
@@ -129,7 +139,7 @@ const CALC = submenu('calc', 'Calc', 'Calc', [
 
 const STAT = submenu('stat', 'Stat', 'Estadísticas', [
   submenu('basic', 'Basic Statistics', 'Estadística básica', [
-    leaf('descriptive', 'Descriptive statistics', 'Estadísticas descriptivas', 'P1'),
+    command('descriptive', 'Descriptive statistics…', 'Estadísticas descriptivas…'),
     leaf('graphical-summary', 'Graphical summary', 'Resumen gráfico', 'P1'),
     leaf('normality', 'Normality test', 'Prueba de normalidad', 'P1'),
     SEP,
@@ -420,11 +430,12 @@ const GRAPH = submenu('graph', 'Graph', 'Gráfica', [
 const HELP = submenu('help', 'Help', 'Ayuda', [
   command('guide', 'How to use StatLab', 'Cómo usar StatLab'),
   command('shortcuts', 'Keyboard shortcuts', 'Atajos de teclado'),
+  command('learn', 'Learn statistics (articles)', 'Aprende estadística (artículos)'),
   SEP,
   command('about', 'About StatLab', 'Acerca de StatLab'),
 ])
 
-/** The menu bar, left to right, in the order Minitab users expect. The project workspace joins in P4. */
+/** The menu bar, left to right, in the conventional order for statistics software. The project workspace joins in P4. */
 export const MENUS: readonly Submenu[] = [FILE, DATA, CALC, STAT, GRAPH, HELP]
 
 /** Every leaf with its dotted id (file.save, stat.basic.descriptive...). */
