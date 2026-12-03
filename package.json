@@ -16,7 +16,8 @@
     "lint": "oxlint --deny-warnings",
     "test": "npm run engine && vitest run",
     "test:watch": "npm run engine && vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "cli:smoke": "node scripts/cli/smoke.mjs"
   },
   "dependencies": {
     "@fontsource-variable/sora": "^5.3.0",

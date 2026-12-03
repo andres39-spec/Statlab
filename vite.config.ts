@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { cli } from './scripts/vite/cli.ts'
 import { examples } from './scripts/vite/examples.ts'
 import { learnSite } from './scripts/vite/learn.ts'
 import { serviceWorker } from './scripts/vite/serviceWorker.ts'
@@ -21,6 +22,8 @@ export default defineConfig({
     learnSite({ content: 'content/learn', css: 'src/site/learn.css', demos: 'src/site/demoClient.ts' }),
     // Help › Examples: finished projects and their reports, made with the Python engine in Node.
     examples({ content: 'content/learn', packageDir: `public/pyodide/${pyodide.version}`, app: commit }),
+    // The command line, bundled for Node and packed for npm at /cli/statlab.tgz.
+    cli({ content: 'content/learn', pyodideVersion: pyodide.version }),
     serviceWorker({ entry: 'src/sw/sw.ts', pyodideVersion: pyodide.version }),
   ],
   define: {

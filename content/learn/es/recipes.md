@@ -58,6 +58,16 @@ Elige **Ayuda › StatLab para asistentes de IA…** y descarga el archivo. List
 
 Dale el archivo a un asistente de IA con tu pregunta, como *"¿Está centrado el diámetro interior entre 9.98 y 10.02 mm?"*. Te responde con una receta y unas frases sobre lo que muestra cada paso. Pega la respuesta completa en **Archivo › Ejecutar receta…**. Si StatLab encuentra un problema en un paso, devuélvele el mensaje al asistente para que lo corrija.
 
+### Recetas desde la línea de comandos
+
+La línea de comandos de StatLab ejecuta una receta sobre un archivo de datos sin abrir la app, lo que conviene para un archivo que llega cada turno o un banco de pruebas que escribe uno por lote. Con [Node.js](https://nodejs.org/) 22 o posterior instalado:
+
+```
+npx -y https://statlab.cc/cli/statlab.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf -o lote-12.statlab
+```
+
+Lee archivos CSV, de texto y de Excel y proyectos `.statlab`, revisa cada paso como lo hace **Archivo › Ejecutar receta…**, los ejecuta con el mismo código de Python que la app y escribe el reporte como PDF, página web, Markdown o ZIP, además del proyecto y un cuaderno con el código si los pides. `statlab check` solo revisa los pasos y `statlab ai-file` escribe el archivo para asistentes de IA. El estado de salida dice si todos los pasos se ejecutaron, para que un script dé una alarma cuando no. Los datos se quedan en la computadora; la primera ejecución descarga NumPy y SciPy para Python. `statlab help --lang es` lista todas las opciones, y la guía de la app (**Ayuda › Cómo usar StatLab**) las explica.
+
 ## Ejemplo
 
 Una ingeniera de proceso revisa cada lote de ejes de un centro de torneado: un histograma de los diámetros, una gráfica Xbarra-R y un resumen de capacidad con límites de especificación de 24.95 y 25.05 mm, con los datos en subgrupos de 5. Después de hacer los tres análisis con el primer lote, elige **Archivo › Guardar receta…**, llama a la receta *Revisión de lote de ejes* y guarda `Revisión de lote de ejes.recipe.json`.

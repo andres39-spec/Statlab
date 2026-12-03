@@ -321,6 +321,24 @@ Columns are found by name, in any case; a column without a name is `C1`, `C2` an
 
 Give the file to the assistant with your question. Paste its answer into **File › Run recipe…**, read the step list, and run it; if a step has a problem, send the message back to the assistant. The assistant never sees your data, and every number comes from StatLab. Whether you may share even column names with an AI service is up to your organization's rules.
 
+### The command line {#command-line}
+
+To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
+
+```
+npx -y https://statlab.cc/cli/statlab.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+```
+
+Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
+
+- `statlab run <recipe> <data>` checks every step as **File › Run recipe…** does and, when all are ready, runs them and writes the files you name with `-o`: the report (`.pdf`, `.html` or `.md`), the report with its graphs, tables, code and data in a ZIP (`.zip`), the project (`.statlab`) or the code as a notebook (`.ipynb`). Without `-o` it writes a PDF named after the data file.
+- `statlab check <recipe> <data>` lists the steps with ✓ or ✕ and the reasons, and runs nothing.
+- `statlab ai-file [data]` writes the file for AI assistants with the data's column names; `--statistics` adds each column's summary statistics.
+
+The data can be a CSV or text file (the delimiter, decimal mark, dates and column names are detected as in **File › Import data…**), an Excel workbook (`--sheet` picks the sheet) or a `.statlab` project, whose results the run adds to. `--lang es` and `--locale es-MX` set the language and the number formats, which otherwise follow the computer's; `--title` names the report. The exit status is 0 when every step ran, 1 when a step wasn't ready or an analysis failed, and 2 for any other problem, so a script can tell. `statlab help` lists every option.
+
+The data stays on your computer. The first run downloads the Python packages StatLab uses (NumPy and SciPy, about 17 MB, from Pyodide's release on the jsDelivr network, each checked against the fingerprint Pyodide publishes for it) into a cache folder, which `statlab help` names; set `STATLAB_CACHE` to keep them elsewhere, such as a folder copied to a computer without internet.
+
 ## Changing your data: the Data menu {#data}
 
 The **Data** menu rearranges and converts the data in your worksheet. Every command:

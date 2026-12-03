@@ -58,6 +58,16 @@ Choose **Help › StatLab for AI assistants…** and download the file. It lists
 
 Give the file to an AI assistant with your question, such as *"Is the bore centered between 9.98 and 10.02 mm?"*. It answers with a recipe and a few sentences about what each step shows. Paste the whole answer into **File › Run recipe…**. If StatLab finds a problem in a step, send its message back to the assistant to fix.
 
+### Recipes from the command line
+
+StatLab's command line runs a recipe on a data file without opening the app, which suits a file that arrives every shift or a test bench that writes one per lot. With [Node.js](https://nodejs.org/) 22 or later installed:
+
+```
+npx -y https://statlab.cc/cli/statlab.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf -o lot-12.statlab
+```
+
+It reads CSV, text and Excel files and `.statlab` projects, checks every step as **File › Run recipe…** does, runs them with the same Python code as the app and writes the report as a PDF, a web page, Markdown or a ZIP, plus the project and a notebook of the code if you ask. `statlab check` only checks the steps, and `statlab ai-file` writes the file for AI assistants. The exit status says whether every step ran, so a script can raise an alarm when one did not. The data stays on the computer; the first run downloads NumPy and SciPy for Python. `statlab help` lists every option, and the app's guide (**Help › How to use StatLab**) explains them.
+
 ## Example
 
 A process engineer checks each lot of shafts from a turning center: a histogram of the diameters, an Xbar-R chart and a capability summary with specification limits 24.95 and 25.05 mm, the data in subgroups of 5. After running the three analyses on the first lot, she chooses **File › Save recipe…**, names the recipe *Shaft lot check* and saves `Shaft lot check.recipe.json`.

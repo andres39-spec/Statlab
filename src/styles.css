@@ -1732,6 +1732,20 @@ select {
   font-size: 0.9em;
 }
 
+/* A command to type: one line that scrolls on its own rather than widening the page. */
+.guide__content pre {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: var(--badge-bg);
+  border-radius: 6px;
+}
+
+.guide__content pre code {
+  padding: 0;
+  background: none;
+}
+
 .guide__content kbd {
   display: inline-block;
   min-width: 1.6em;

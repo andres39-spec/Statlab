@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cli } from './cliStrings'
 import { initialLang, LANG_STORAGE_KEY, LANGS, plural, saveLang, translate } from './i18n'
 import { dialogs } from './dialogStrings'
 import { recipes } from './recipeStrings'
@@ -35,7 +36,7 @@ describe('plural', () => {
 
 describe('interface strings', () => {
   it('exist in every language with the same placeholders', () => {
-    for (const [key, text] of [...Object.entries(ui), ...Object.entries(results), ...Object.entries(dialogs), ...Object.entries(recipes)]) {
+    for (const [key, text] of [...Object.entries(ui), ...Object.entries(results), ...Object.entries(dialogs), ...Object.entries(recipes), ...Object.entries(cli)]) {
       for (const lang of LANGS) {
         expect(text[lang].trim(), `${key} (${lang})`).not.toBe('')
         expect(placeholders(text[lang]), `${key} (${lang}) placeholders`).toEqual(placeholders(text.en))
@@ -75,10 +76,11 @@ describe('initialLang', () => {
   })
 })
 
-describe('result, dialog and recipe strings', () => {
+describe('result, dialog, recipe and command-line strings', () => {
   it('are kept apart from the interface strings and each other, with no name in two of them', () => {
     for (const key of Object.keys(results)) expect(Object.hasOwn(ui, key) || Object.hasOwn(dialogs, key), key).toBe(false)
     for (const key of Object.keys(dialogs)) expect(Object.hasOwn(ui, key), key).toBe(false)
     for (const key of Object.keys(recipes)) expect(Object.hasOwn(ui, key) || Object.hasOwn(results, key) || Object.hasOwn(dialogs, key), key).toBe(false)
+    for (const key of Object.keys(cli)) expect([ui, results, dialogs, recipes].some((strings) => Object.hasOwn(strings, key)), key).toBe(false)
   })
 })

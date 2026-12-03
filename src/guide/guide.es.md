@@ -321,6 +321,24 @@ Las columnas se buscan por nombre, sin importar mayúsculas; una columna sin nom
 
 Dale el archivo al asistente con tu pregunta. Pega su respuesta en **Archivo › Ejecutar receta…**, lee la lista de pasos y ejecútala; si un paso tiene un problema, devuélvele el mensaje al asistente. El asistente nunca ve tus datos y todos los números salen de StatLab. Si puedes compartir aunque sea los nombres de las columnas con un servicio de IA depende de las reglas de tu organización.
 
+### La línea de comandos {#command-line}
+
+Para ejecutar una receta sin abrir la app, por ejemplo con cada archivo nuevo que escribe un banco de pruebas, usa la línea de comandos de StatLab. Necesita [Node.js](https://nodejs.org/) 22 o posterior; npm, que viene con Node.js, la obtiene de statlab.cc:
+
+```
+npx -y https://statlab.cc/cli/statlab.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
+```
+
+O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y escribe `statlab` (vuelve a instalarla para actualizarla).
+
+- `statlab run <receta> <datos>` revisa cada paso como lo hace **Archivo › Ejecutar receta…** y, cuando todos están listos, los ejecuta y escribe los archivos que indiques con `-o`: el reporte (`.pdf`, `.html` o `.md`), el reporte con sus gráficas, tablas, código y datos en un ZIP (`.zip`), el proyecto (`.statlab`) o el código como cuaderno (`.ipynb`). Sin `-o` escribe un PDF con el nombre del archivo de datos.
+- `statlab check <receta> <datos>` lista los pasos con ✓ o ✕ y las razones, y no ejecuta nada.
+- `statlab ai-file [datos]` escribe el archivo para asistentes de IA con los nombres de columna de los datos; `--statistics` agrega las estadísticas de resumen de cada columna.
+
+Los datos pueden ser un archivo CSV o de texto (el delimitador, el separador decimal, las fechas y los nombres de columna se detectan como en **Archivo › Importar datos…**), un libro de Excel (`--sheet` elige la hoja) o un proyecto `.statlab`, a cuyos resultados se agrega la ejecución. `--lang es` y `--locale es-MX` fijan el idioma y los formatos de número, que si no siguen los de la computadora; `--title` le da nombre al reporte. El estado de salida es 0 cuando todos los pasos se ejecutaron, 1 cuando un paso no estaba listo o un análisis falló, y 2 para cualquier otro problema, para que un script lo distinga. `statlab help --lang es` lista todas las opciones.
+
+Los datos se quedan en tu computadora. La primera ejecución descarga los paquetes de Python que usa StatLab (NumPy y SciPy, unos 17 MB, de la versión de Pyodide en la red jsDelivr, cada uno verificado contra la huella que Pyodide publica para él) en una carpeta de caché, que `statlab help` indica; define `STATLAB_CACHE` para guardarlos en otro lugar, como una carpeta copiada a una computadora sin internet.
+
 ## Cambiar tus datos: el menú Datos {#data}
 
 El menú **Datos** reorganiza y convierte los datos de la hoja de trabajo. Cada comando:
