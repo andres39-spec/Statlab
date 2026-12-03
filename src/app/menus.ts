@@ -68,6 +68,8 @@ export const COMMANDS = [
   'file.share',
   'file.details',
   'file.report',
+  'file.run-recipe',
+  'file.save-recipe',
   'file.import',
   'file.export.csv',
   'file.export.xlsx',
@@ -124,6 +126,7 @@ export const COMMANDS = [
   'help.guide',
   'help.shortcuts',
   'help.learn',
+  'help.ai-assistants',
   'help.about',
 ] as const
 export type CommandId = (typeof COMMANDS)[number]
@@ -138,6 +141,9 @@ const FILE = submenu('file', 'File', 'Archivo', [
   command('share', 'Download a copy to share', 'Descargar una copia para compartir'),
   command('details', 'Project details…', 'Datos del proyecto…'),
   command('report', 'Report…', 'Reporte…'),
+  SEP,
+  command('run-recipe', 'Run recipe…', 'Ejecutar receta…'),
+  command('save-recipe', 'Save recipe…', 'Guardar receta…'),
   SEP,
   command('import', 'Import data…', 'Importar datos…'),
   submenu('export', 'Export data', 'Exportar datos', [
@@ -466,6 +472,7 @@ const HELP = submenu('help', 'Help', 'Ayuda', [
   command('guide', 'How to use StatLab', 'Cómo usar StatLab'),
   command('shortcuts', 'Keyboard shortcuts', 'Atajos de teclado'),
   command('learn', 'Learn statistics (articles)', 'Aprende estadística (artículos)'),
+  command('ai-assistants', 'StatLab for AI assistants…', 'StatLab para asistentes de IA…'),
   SEP,
   command('about', 'About StatLab', 'Acerca de StatLab'),
 ])

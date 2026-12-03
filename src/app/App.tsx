@@ -19,6 +19,7 @@ import { browserSessionStore, type SessionStore } from '../output/session'
 import { useOutput } from '../output/useOutput'
 import type { LogText } from '../tools/ToolDialog'
 import type { ToolId } from '../tools/ToolHost'
+import type { RecipeKind } from '../recipes/RecipeDialogs'
 import { useWorksheet } from '../worksheet/useWorksheet'
 import { WorksheetPane } from '../worksheet/WorksheetPane'
 import { MenuBar } from './MenuBar'
@@ -57,6 +58,8 @@ const AnalysisHost = lazy(() => import('../analyses/AnalysisHost').then((module)
 /** The super calculator loads when first opened. */
 const ReportDialog = lazy(() => import('../report/ReportDialog').then((module) => ({ default: module.ReportDialog })))
 const SuperCalculator = lazy(() => import('../tools/SuperCalculator').then((module) => ({ default: module.SuperCalculator })))
+/** File › Run recipe and Save recipe and Help › StatLab for AI assistants load together, with the recipe code, when one first opens. */
+const RecipeHost = lazy(() => import('../recipes/RecipeDialogs').then((module) => ({ default: module.RecipeHost })))
 
 /** Commands that have a keyboard shortcut, from the menu data. */
 const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
@@ -91,6 +94,8 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
   const live = useLiveResults({ entries: output.entries, worksheet: sheet.worksheet, regional: formats, engine, update, follow })
   const [details, setDetails] = useState(false)
   const [report, setReport] = useState(false)
+  /** The recipe dialog that is open, if any. */
+  const [recipe, setRecipe] = useState<RecipeKind | null>(null)
 
   const project = useProject({ sheet, output, author, regional: formats })
   /** Open guide section, or null when the guide is closed. "" opens it at the start. */
@@ -199,6 +204,11 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'file.share': project.downloadCopy,
     'file.details': () => setDetails(true),
     'file.report': () => setReport(true),
+    'file.run-recipe': () => {
+      engine.start() // Load Python while the recipe is pasted and checked.
+      setRecipe('run')
+    },
+    'file.save-recipe': () => setRecipe('save'),
     'file.import': project.importData,
     'file.export.csv': project.exportCsv,
     'file.export.xlsx': project.exportXlsx,
@@ -256,6 +266,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'help.shortcuts': () => setGuide('shortcuts'),
     // The Learn articles are web pages (content/learn/), so they open beside the app.
     'help.learn': () => window.open(lang === 'es' ? '/es/aprende/' : '/learn/', '_blank', 'noopener'),
+    'help.ai-assistants': () => setRecipe('ai'),
     'help.about': () => setGuide('about'),
   }
   /** What File › Report shows, while it is open. */
@@ -438,6 +449,27 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
               setTool(null)
             }}
             onClose={() => setTool(null)}
+          />
+        </Suspense>
+      )}
+
+      {recipe && (
+        <Suspense fallback={null}>
+          <RecipeHost
+            kind={recipe}
+            title={t(commandTitle(recipe === 'run' ? 'file.run-recipe' : recipe === 'save' ? 'file.save-recipe' : 'help.ai-assistants'))}
+            worksheet={sheet.worksheet}
+            regional={formats}
+            entries={output.entries}
+            projectName={project.name}
+            commandTitle={commandTitle}
+            onRun={(runs, { text, vars }) => {
+              log({ kind: 'message', title: commandTitle('file.run-recipe'), text, vars, tone: 'info' })
+              for (const { id, run } of runs) runAnalysis(id, run)
+              setRecipe(null)
+            }}
+            onMessage={({ text, vars, tone }) => log({ kind: 'message', title: commandTitle('file.save-recipe'), text, vars, tone, transient: true })}
+            onClose={() => setRecipe(null)}
           />
         </Suspense>
       )}

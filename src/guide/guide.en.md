@@ -12,11 +12,12 @@ StatLab is being built in phases. Today you can:
 - sort, filter, stack, recode and convert your data with the **Data** menu;
 - calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu;
 - describe your data with **Stat › Basic Statistics**: descriptive statistics, a graphical summary and normality tests, each with the Python code behind the result;
-- draw histograms, boxplots, individual value plots and time series plots with the **Graph** menu;
+- draw histograms, dotplots, boxplots, individual value, interval, time series, probability and distribution plots, scatterplots, matrix and bubble plots, and bar and pie charts with the **Graph** menu;
 - check whether a process is stable with control charts (**Stat › Control Charts**): I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
 - measure how well a process meets its specification with **Stat › Quality Tools › Capability analysis**: Cp, Cpk, Pp, Ppk, Cpm and parts per million, alone or in a capability summary with control charts;
 - look for patterns with a run chart, rank problems with a Pareto chart, collect possible causes in a cause-and-effect diagram, and check that measurements are fine enough with the chunky-data check (**Stat › Quality Tools**);
-- put your results together in a report (PDF, web page or Markdown) with **File › Report**.
+- put your results together in a report (PDF, web page or Markdown) with **File › Report**;
+- save the analyses you ran as a [recipe](#recipes) and run them again on new data, or have an AI assistant write one for you.
 
 The other statistics (more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
@@ -277,6 +278,31 @@ The buttons at the bottom download the whole report:
 - **Everything (ZIP)** holds the report in all three formats, each graph as SVG and PNG, each table as CSV, each script as a `.py` file, every script together in one notebook (`code/notebook.ipynb`), all the data as CSV, and the project file.
 
 The paper size follows your browser's region (Letter in the Americas and the Philippines, A4 elsewhere) unless you choose one. Your choices are saved with the project, so a coworker who opens it gets the same report; **Back to the defaults** clears them. Reports are made in your browser: nothing is uploaded.
+
+## Recipes {#recipes}
+
+A recipe is a list of StatLab commands with their settings, columns by name. It holds no values from the worksheet, so you can run the same analyses again on next week's data, share them with a coworker, or have an AI assistant write them. Recipes run the **Stat** and **Graph** commands; Data and Calc commands, which change the worksheet, are done by hand.
+
+### Save a recipe {#save-recipe}
+
+**File › Save recipe…** lists the results in the output, each ticked. Untick the ones to leave out, give the recipe a name (the project's name at first) and check the preview, which shows the file as it will be saved. **Save** writes `name.recipe.json` (in Chrome and Edge you choose where; other browsers download it), and **Copy** puts the text on the clipboard. Each result goes in with every setting it ran with, so the recipe makes the same result on the same data. Results made before StatLab kept their settings can't go in a recipe and aren't listed.
+
+### Run a recipe {#run-recipe}
+
+**File › Run recipe…** takes a recipe pasted into its box, an AI assistant's whole answer (StatLab reads the first JSON block in it) or a file from **Open a recipe file…**. Before anything runs, StatLab checks each step against the worksheet as it is now and lists the steps:
+
+- **✓** the step is ready; the columns it will read are shown under it.
+- **✕** the step can't run, with each reason: a column the worksheet doesn't have, a setting that is missing, misspelled or out of range, settings the dialog would refuse (such as subgroups of 1 on an Xbar-R chart), or a command that is planned for a later phase.
+
+The button says what will run, such as **Run 3 steps** or **Run 2 of 3 steps**. Each step adds a result to the output, just as its dialog would, and a message in the output names the recipe and how many of its steps ran. The results show their code, go into reports and follow their data like any other.
+
+Columns are found by name, in any case; a column without a name is `C1`, `C2` and so on by its place. A setting a step leaves out takes the value its dialog starts with. The [Learn article on recipes](https://statlab.cc/learn/recipes/) shows the file format.
+
+### StatLab for AI assistants {#ai-assistants}
+
+**Help › StatLab for AI assistants…** downloads a Markdown file that teaches an AI assistant to answer with a recipe: every command StatLab can run, each setting with its values and default, the rules between settings, the recipe format, the commands that aren't built yet, and your worksheet's column names, types and counts. Tick **Add each column's summary statistics** to include each column's mean, standard deviation, minimum and maximum (distinct values for text, first and last date for dates); otherwise the file holds no values from your data.
+
+Give the file to the assistant with your question. Paste its answer into **File › Run recipe…**, read the step list, and run it; if a step has a problem, send the message back to the assistant. The assistant never sees your data, and every number comes from StatLab. Whether you may share even column names with an AI service is up to your organization's rules.
 
 ## Changing your data: the Data menu {#data}
 

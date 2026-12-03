@@ -12,11 +12,12 @@ StatLab se construye por fases. Hoy puedes:
 - ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**;
 - calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**;
 - describir tus datos con **Estadísticas › Estadística básica**: estadísticas descriptivas, resumen gráfico y pruebas de normalidad, cada una con el código de Python detrás del resultado;
-- dibujar histogramas, gráficas de caja, de valores individuales y de series de tiempo con el menú **Gráfica**;
+- dibujar histogramas, gráficas de puntos, de caja, de valores individuales, de intervalos, de series de tiempo, de probabilidad y de distribución, gráficas de dispersión, de matriz y de burbujas, y gráficas de barras y circulares con el menú **Gráfica**;
 - revisar si un proceso es estable con gráficas de control (**Estadísticas › Gráficas de control**): I-MR, Xbarra-R, Xbarra-S, P, NP, C y U, con las pruebas de causas especiales;
 - medir qué tan bien cumple un proceso su especificación con **Estadísticas › Herramientas de calidad › Análisis de capacidad**: Cp, Cpk, Pp, Ppk, Cpm y partes por millón, solos o en un resumen de capacidad con gráficas de control;
 - buscar patrones con una gráfica de corridas, ordenar problemas con un diagrama de Pareto, reunir causas posibles en un diagrama de causa y efecto y revisar que las mediciones tengan resolución suficiente (**Estadísticas › Herramientas de calidad**);
-- juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**.
+- juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**;
+- guardar los análisis que hiciste como [receta](#recipes) y volver a ejecutarlos con datos nuevos, o pedirle a un asistente de IA que escriba una.
 
 El resto de la estadística (más gráficas, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
@@ -277,6 +278,31 @@ Los botones de abajo descargan el reporte completo:
 - **Todo (ZIP)** trae el reporte en los tres formatos, cada gráfica en SVG y PNG, cada tabla en CSV, cada script como archivo `.py`, todos los scripts juntos en un notebook (`code/notebook.ipynb`), todos los datos en CSV y el archivo de proyecto.
 
 El tamaño de papel sigue la región de tu navegador (Carta en América y Filipinas, A4 en el resto) a menos que elijas uno. Tus elecciones se guardan con el proyecto, así que un compañero que lo abra verá el mismo reporte; **Volver a lo predeterminado** las borra. Los reportes se hacen en tu navegador: no se sube nada.
+
+## Recetas {#recipes}
+
+Una receta es una lista de comandos de StatLab con sus opciones, con las columnas por nombre. No lleva valores de la hoja, así que puedes repetir los mismos análisis con los datos de la próxima semana, compartirlos con un compañero o pedirle a un asistente de IA que los escriba. Las recetas ejecutan los comandos de **Estadísticas** y **Gráfica**; los de Datos y Calc, que cambian la hoja, se hacen a mano.
+
+### Guardar una receta {#save-recipe}
+
+**Archivo › Guardar receta…** lista los resultados del panel Resultados, todos marcados. Desmarca los que no quieras, ponle nombre a la receta (al principio, el del proyecto) y revisa la vista previa, que muestra el archivo tal como se guardará. **Guardar** escribe `nombre.recipe.json` (en Chrome y Edge eliges dónde; los demás navegadores lo descargan) y **Copiar** pone el texto en el portapapeles. Cada resultado entra con todas las opciones con que se ejecutó, así que la receta da el mismo resultado con los mismos datos. Los resultados hechos antes de que StatLab guardara sus opciones no pueden ir en una receta y no aparecen.
+
+### Ejecutar una receta {#run-recipe}
+
+**Archivo › Ejecutar receta…** acepta una receta pegada en su cuadro, la respuesta completa de un asistente de IA (StatLab lee el primer bloque JSON que tenga) o un archivo con **Abrir un archivo de receta…**. Antes de ejecutar nada, StatLab revisa cada paso con la hoja tal como está y lista los pasos:
+
+- **✓** el paso está listo; debajo aparecen las columnas que leerá.
+- **✕** el paso no se puede ejecutar, con cada razón: una columna que la hoja no tiene, una opción que falta, está mal escrita o fuera de rango, opciones que el cuadro de diálogo no aceptaría (como subgrupos de 1 en una gráfica Xbarra-R) o un comando planeado para una fase posterior.
+
+El botón dice qué se ejecutará, como **Ejecutar 3 pasos** o **Ejecutar 2 de 3 pasos**. Cada paso agrega un resultado al panel Resultados, igual que su cuadro de diálogo, y un mensaje dice qué receta se ejecutó y cuántos de sus pasos. Los resultados muestran su código, entran en los reportes y siguen a sus datos como cualquier otro.
+
+Las columnas se buscan por nombre, sin importar mayúsculas; una columna sin nombre es `C1`, `C2`, etc., según su lugar. Una opción que el paso omite toma el valor con que empieza su cuadro de diálogo. El [artículo de Aprende sobre recetas](https://statlab.cc/es/aprende/recetas/) muestra el formato del archivo.
+
+### StatLab para asistentes de IA {#ai-assistants}
+
+**Ayuda › StatLab para asistentes de IA…** descarga un archivo Markdown que enseña a un asistente de IA a responder con una receta: cada comando que StatLab puede ejecutar, cada opción con sus valores y su valor predeterminado, las reglas entre opciones, el formato de las recetas, los comandos que todavía no existen y los nombres, tipos y conteos de las columnas de tu hoja. Marca **Agregar las estadísticas de resumen de cada columna** para incluir la media, la desviación estándar, el mínimo y el máximo de cada columna (valores distintos para texto, primera y última fecha para fechas); si no, el archivo no lleva valores de tus datos.
+
+Dale el archivo al asistente con tu pregunta. Pega su respuesta en **Archivo › Ejecutar receta…**, lee la lista de pasos y ejecútala; si un paso tiene un problema, devuélvele el mensaje al asistente. El asistente nunca ve tus datos y todos los números salen de StatLab. Si puedes compartir aunque sea los nombres de las columnas con un servicio de IA depende de las reglas de tu organización.
 
 ## Cambiar tus datos: el menú Datos {#data}
 
