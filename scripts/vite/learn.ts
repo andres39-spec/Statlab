@@ -1,7 +1,9 @@
 // Vite plugin: builds the Learn articles in content/learn/ into static pages (src/site/build.ts),
-// plus the hubs, the 404 page, sitemap.xml and robots.txt. In development it serves the same
-// pages on request, rebuilt from the files each time. The app imports virtual:learn-links, which
-// says which article to link to for each menu tool.
+// plus the hubs, the 404 page, sitemap.xml and robots.txt. The script behind the interactive
+// demos (src/site/demoClient.ts) becomes its own chunk, built only when an article has a demo and
+// loaded only by pages with one. In development it serves the same pages on request, rebuilt from
+// the files each time, and Vite serves the demo script from its source. The app imports
+// virtual:learn-links, which says which article to link to for each menu tool.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
@@ -23,8 +25,13 @@ const RESOLVED_LINKS_ID = `\0${LINKS_ID}`
 
 const today = () => new Date().toISOString().slice(0, 10)
 
-export function learnSite(options: { content: string; css: string }): Plugin {
+/** The opening of a ```demo block (src/site/markdown.ts renders it). */
+const DEMO_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*demo(?:[ \t].*)?$/m
+
+export function learnSite(options: { content: string; css: string; demos: string }): Plugin {
   const readCss = () => readFileSync(options.css, 'utf8')
+  let building = false
+  let demosRef = ''
   return {
     name: 'statlab:learn',
     resolveId(id) {
@@ -34,9 +41,23 @@ export function learnSite(options: { content: string; css: string }): Plugin {
       if (id !== RESOLVED_LINKS_ID) return undefined
       return `export default ${JSON.stringify(readToolLinks(readSources(options.content)))}`
     },
+    configResolved(config) {
+      building = config.command === 'build'
+    },
+    buildStart() {
+      // The script goes into the build only when an article has a demo, so the app's offline
+      // cache does not carry it for nothing.
+      demosRef = ''
+      if (building && readSources(options.content).some((source) => DEMO_FENCE.test(source.text))) {
+        demosRef = this.emitFile({ type: 'chunk', id: options.demos, name: 'learn-demos' })
+      }
+    },
     generateBundle() {
       const ref = this.emitFile({ type: 'asset', name: 'learn.css', source: readCss() })
-      const site = buildSite(readSources(options.content), `/${this.getFileName(ref)}`, today())
+      const site = buildSite(readSources(options.content), `/${this.getFileName(ref)}`, today(), demosRef ? `/${this.getFileName(demosRef)}` : undefined)
+      if (!demosRef && site.files.some((file) => file.source.includes('data-demo='))) {
+        this.error('A Learn page has a demo, but the demo script was not built: update DEMO_FENCE in scripts/vite/learn.ts')
+      }
       if (site.problems.length) {
         this.error(`The Learn articles have ${site.problems.length} problem(s):\n${site.problems.map((p) => `  - ${p}`).join('\n')}`)
       }
@@ -51,7 +72,7 @@ export function learnSite(options: { content: string; css: string }): Plugin {
           return
         }
         if (!/^\/(learn|es\/aprende)(\/|$)|^\/(sitemap\.xml|robots\.txt|404\.html)$/.test(path)) return next()
-        const site = buildSite(readSources(options.content), '/learn.css', today())
+        const site = buildSite(readSources(options.content), '/learn.css', today(), `/${options.demos}`)
         const wanted = path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1)
         const file = site.files.find((f) => f.fileName === wanted)
         if (!file) return next()

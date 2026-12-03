@@ -17,7 +17,7 @@ export default defineConfig({
   plugins: [
     react(),
     // The Learn articles (content/learn/) as static pages, with the sitemap and 404 page.
-    learnSite({ content: 'content/learn', css: 'src/site/learn.css' }),
+    learnSite({ content: 'content/learn', css: 'src/site/learn.css', demos: 'src/site/demoClient.ts' }),
     serviceWorker({ entry: 'src/sw/sw.ts', pyodideVersion: pyodide.version }),
   ],
   define: {
