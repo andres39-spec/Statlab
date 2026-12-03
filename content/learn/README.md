@@ -40,7 +40,7 @@ updated: 2026-12-02
 
 Categories: `spc`, `control-charts`, `capability`, `msa`, `quality-tools`, `dominant-cause`,
 `basic-statistics`, `hypothesis-tests`, `anova`, `regression`, `doe`, `power`, `reliability`,
-`time-series`, `multivariate`, `predictive`, `graphs`, `data`, `improvement`.
+`time-series`, `multivariate`, `predictive`, `graphs`, `data`, `improvement`, `reference`.
 
 ## Body
 

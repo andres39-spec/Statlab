@@ -27,6 +27,7 @@ export const CATEGORIES = {
   predictive: { en: 'Predictive analytics', es: 'Analítica predictiva' },
   graphs: { en: 'Graphs', es: 'Gráficas' },
   data: { en: 'Data and calculations', es: 'Datos y cálculos' },
+  reference: { en: 'Reference: formulas, constants and glossary', es: 'Referencia: fórmulas, constantes y glosario' },
 } satisfies Record<string, Localized>
 
 export type Category = keyof typeof CATEGORIES

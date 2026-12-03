@@ -1,9 +1,10 @@
-// Turns an article's Markdown into HTML: learn: and app: links, ```formula, ```chart and ```demo
-// blocks, heading anchors, scrollable tables, and the FAQ that search engines read as structured data.
+// Turns an article's Markdown into HTML: learn: and app: links, ```formula, ```chart, ```demo,
+// ```constants and ```glossary blocks, heading anchors, scrollable tables, and the FAQ that search engines read as structured data.
 import { Marked, type Token, type Tokens } from 'marked'
 import type { Lang } from '../i18n/i18n'
 import { ChartError, renderChart } from './charts.ts'
 import { DemoError, renderDemo } from './demos.ts'
+import { ReferenceBlockError, renderConstants, renderGlossary } from './reference.ts'
 
 export interface Faq {
   question: string
@@ -25,6 +26,8 @@ export interface RenderOptions {
   lang: Lang
   /** The page address of an article id in this language, or undefined if there is none. */
   resolve: (id: string) => string | undefined
+  /** An article's short title in this language, for links that name it. */
+  titleOf?: (id: string) => string | undefined
 }
 
 const FAQ_HEADINGS = /^(frequently asked questions|preguntas frecuentes)$/i
@@ -90,6 +93,15 @@ export function renderArticle(markdown: string, options: RenderOptions): Rendere
           } catch (error) {
             if (!(error instanceof DemoError)) throw error
             problems.push(`demo ${demoBlocks}: ${error.message}`)
+            return ''
+          }
+        }
+        if (lang === 'constants' || lang === 'glossary') {
+          try {
+            return lang === 'constants' ? renderConstants(text, options.lang) : renderGlossary(text, options.lang, options.resolve, options.titleOf)
+          } catch (error) {
+            if (!(error instanceof ReferenceBlockError)) throw error
+            problems.push(error.message)
             return ''
           }
         }
