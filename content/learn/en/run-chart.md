@@ -5,7 +5,7 @@ slug: run-chart
 category: quality-tools
 tools: stat.quality.run-chart
 related: i-mr-chart, runs-test, time-series-plot, control-charts-explained, common-vs-special-cause-variation, special-cause-tests
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 A **run chart** plots measurements in the order they were made, with a center line at the median. It is the quickest way to see whether a process behaves the same over time. Two counts of runs turn the picture into a test: they tell you whether the pattern you see (clusters, mixtures, trends or oscillation) is more than chance. A run chart needs no control limits and assumes nothing about the shape of the distribution.
@@ -19,9 +19,9 @@ A **run chart** plots measurements in the order they were made, with a center li
 
 ## How it works
 
-Plot the values in time order and draw a horizontal line at their median. A **run** is a sequence of consecutive points on the same side of the median. Points exactly on the median neither start nor end a run; this article skips them, which is the common convention.
+Plot the values in time order and draw a horizontal line at their median. A **run** is a sequence of consecutive points on the same side of the median. A point exactly on the median counts with the points below it, the convention of common quality software and of StatLab; some textbooks skip such points instead.
 
-**Runs about the median.** Let m be the number of points above the median, k the number below, and N = m + k. If the order is random, the number of runs R has this mean and variance:
+**Runs about the median.** Let m be the number of points above the median, k the number on or below it, and N = m + k. If the order is random, the number of runs R has this mean and variance:
 
 ```formula
 E(R) = 1 + 2mk / N
@@ -33,7 +33,7 @@ Compute z = (R − E(R)) / √Var(R) and compare it with the standard normal dis
 - **Too few runs** (z negative, p = Φ(z) small): **clustering**. Points stay on one side for long stretches, as when a process shifts for a while.
 - **Too many runs** (z positive, p = 1 − Φ(z) small): **mixtures**. Points cross the median too often, as when samples alternate between two machines or cavities.
 
-**Runs up or down.** A run up is a sequence of increases from one point to the next; a run down is a sequence of decreases. With N points and no two consecutive values equal, the number of runs up or down V has:
+**Runs up or down.** A run up is a sequence of increases from one point to the next; a run down is a sequence of decreases. With N points, the number of runs up or down V has this mean and variance (a step to an equal value counts as a step down):
 
 ```formula
 E(V) = (2N − 1) / 3
@@ -103,4 +103,4 @@ A run about the median is a stretch of consecutive points on the same side of th
 
 ### What do I do with points that fall on the median?
 
-Skip them when you count runs and when you count m and k. If many points land on the median, the data are probably rounded too coarsely; see the [chunky-data check](learn:chunky-data-check).
+StatLab counts them with the points below the median, as common quality software does; some textbooks skip them instead. With one or two such points the two conventions give almost the same result. If many points land on the median, the data are probably rounded too coarsely; see the [chunky-data check](learn:chunky-data-check).

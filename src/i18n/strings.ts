@@ -687,8 +687,8 @@ export const ui = {
   qtEffectHint: { en: 'Such as “Shaft diameter too large”.', es: 'Como “Diámetro del eje demasiado grande”.' },
   qtBranches: { en: 'Branches', es: 'Ramas' },
   qtBranchesHint: {
-    en: 'Each branch takes its causes from a column, one cause per row. Leave a name empty to drop the branch.',
-    es: 'Cada rama toma sus causas de una columna, una causa por fila. Deja un nombre vacío para quitar la rama.',
+    en: 'Each branch takes its causes from a column, one cause per row. A branch without a name takes its column’s name; one with neither is left out.',
+    es: 'Cada rama toma sus causas de una columna, una causa por fila. Una rama sin nombre toma el de su columna; una sin nombre ni columna se omite.',
   },
   qtBranchName: { en: 'Branch {n}', es: 'Rama {n}' },
   qtBranchColumn: { en: 'Causes of branch {n}', es: 'Causas de la rama {n}' },

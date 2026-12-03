@@ -15,6 +15,7 @@ StatLab se construye por fases. Hoy puedes:
 - dibujar histogramas, gráficas de caja, de valores individuales y de series de tiempo con el menú **Gráfica**;
 - revisar si un proceso es estable con gráficas de control (**Estadísticas › Gráficas de control**): I-MR, Xbarra-R, Xbarra-S, P, NP, C y U, con las pruebas de causas especiales;
 - medir qué tan bien cumple un proceso su especificación con **Estadísticas › Herramientas de calidad › Análisis de capacidad**: Cp, Cpk, Pp, Ppk, Cpm y partes por millón, solos o en un resumen de capacidad con gráficas de control;
+- buscar patrones con una gráfica de corridas, ordenar problemas con un diagrama de Pareto, reunir causas posibles en un diagrama de causa y efecto y revisar que las mediciones tengan resolución suficiente (**Estadísticas › Herramientas de calidad**);
 - juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**.
 
 El resto de la estadística (más gráficas, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
@@ -684,6 +685,59 @@ Las PPM esperadas salen de las colas de la curva normal: 10⁶·Φ((LIE − μ)/
 
 Estas elecciones coinciden con las predeterminadas del software de calidad común, y los resultados reproducen ejemplos publicados, como los anillos de pistón de Montgomery, y valores calculados de forma independiente. StatLab calcula c4′ de la MSSD de forma exacta, así que puede diferir del de una tabla en el tercer o cuarto decimal.
 
+### Gráfica de corridas {#run-chart}
+
+Una gráfica de corridas dibuja los valores en orden de tiempo alrededor de su mediana y prueba si el patrón parece aleatorio. No necesita límites de control ni datos normales, así que sirve para un primer vistazo a un proceso, o cuando hay muy pocos datos para una gráfica de control.
+
+**Estadísticas › Herramientas de calidad › Gráfica de corridas…** toma los datos ordenados como en las [gráficas para subgrupos](#subgroup-charts): **Todas las observaciones en una columna**, con un **Tamaño del subgrupo** (1 para valores individuales en orden de tiempo) o **Identificadores de subgrupo en una columna**, o **Un subgrupo por fila, en varias columnas**. Con subgrupos, el **Punto de cada subgrupo** es **Su media** o **Su mediana**, y los valores del subgrupo aparecen detrás como puntos grises pequeños.
+
+La línea central de la gráfica es la mediana de los puntos. Después vienen dos pruebas:
+
+- **Corridas alrededor de la mediana**: una corrida es un tramo de puntos del mismo lado de la mediana. Muy pocas corridas sugieren **agrupamiento**, puntos juntos como cuando el proceso se desplaza; demasiadas sugieren **mezclas**, puntos que se alternan como cuando se juntan dos flujos. Un punto justo en la mediana cuenta como abajo de ella.
+- **Corridas hacia arriba o hacia abajo**: una corrida es un tramo de pasos en la misma dirección. Muy pocas sugieren **tendencias**, una deriva; demasiadas sugieren **oscilación**, como cuando un proceso se ajusta demasiado seguido. Un paso a un valor igual cuenta como paso hacia abajo.
+
+Cada prueba da el número de corridas, el número esperado si el orden fuera aleatorio, la corrida más larga (contada en puntos) y dos valores p, uno para cada tipo de desviación; un valor p menor que 0.05 merece investigarse. Los valores p usan la aproximación normal. Con m puntos arriba de la mediana y n en ella o abajo (N en total), el número esperado de corridas es 1 + 2mn/N, con varianza 2mn(2mn − N)/(N²(N − 1)); el número esperado de corridas hacia arriba o hacia abajo es (2N − 1)/3, con varianza (16N − 29)/90. La aproximación necesita unos 10 puntos o más, y la lectura avisa cuando hay menos.
+
+### Diagrama de Pareto {#pareto}
+
+Un diagrama de Pareto ordena los problemas por tamaño para que destaquen los pocos que más importan: barras de la categoría mayor a la menor y una línea del porcentaje acumulado, que se lee en el eje derecho.
+
+**Estadísticas › Herramientas de calidad › Diagrama de Pareto…** pide:
+
+- **Defectos o categorías**: una columna con una fila por defecto, cada una contada una vez, o una fila por categoría con su conteo en otra columna.
+- **Frecuencias** (opcional): esa columna de conteos, o de costos para ordenar los problemas por dinero.
+- **Variable de agrupación** (opcional): una gráfica por cada uno de sus valores, como cada turno o línea, en el orden en que los valores aparecen por primera vez en la hoja.
+- **Juntar las categorías más pequeñas en Otros**: cuando el porcentaje acumulado pasa del porcentaje que indiques (95 de forma predeterminada), las categorías restantes comparten una barra, **Otros**, que va al final. Si sobra una sola categoría, conserva su nombre.
+
+Las categorías con el mismo conteo conservan el orden en que aparecen por primera vez. Las filas sin categoría, o con una frecuencia faltante o negativa, se omiten, y la lectura dice cuántas son. Cada gráfica trae una tabla de conteos, porcentajes y porcentajes acumulados, y la lectura nombra las pocas categorías que suman el 80% del total, o dice cuando el problema está más repartido.
+
+### Diagrama de causa y efecto {#cause-effect}
+
+Un diagrama de causa y efecto (de espina de pescado) acomoda en grupos las causas posibles de un problema, para que un equipo las vea juntas y elija cuáles revisar con datos.
+
+**Estadísticas › Herramientas de calidad › Diagrama de causa y efecto…** pide:
+
+- **Efecto (el problema)**: se escribe en el cuadro de la cabeza del diagrama.
+- **Ramas**: cada una con un nombre y una columna de la hoja que lista sus causas, una por fila. El diálogo empieza con los seis grupos habituales (Personal, Máquinas, Materiales, Métodos, Mediciones y Medio ambiente) o, si seleccionaste dos columnas o más, con esas columnas. Cambia el nombre de una rama, elige su columna o usa **Agregar una rama**, hasta 12. Una rama sin nombre toma el de su columna; una sin nombre ni columna se omite.
+- **Omitir las ramas sin causas**: oculta las ramas cuya columna está vacía o no se eligió.
+
+Las celdas vacías y las causas repetidas se omiten. En cada rama se dibujan hasta 12 causas; las demás se cuentan en el dibujo, y la tabla de abajo lista todas. El diagrama reúne ideas, no pruebas: revisa las causas probables con datos, por ejemplo con un [diagrama de Pareto](#pareto) o una [gráfica de corridas](#run-chart).
+
+### Revisión de resolución de datos {#chunky-data}
+
+Los datos registrados con muy poca resolución, como al 0.01 mm más cercano cuando el proceso varía unas milésimas, esconden la variación del proceso en el redondeo. Muchos rangos salen cero, los límites de control salen demasiado estrechos y las gráficas muestran señales que no son reales. Esta revisión, según Donald J. Wheeler, te dice si el incremento de medición es lo bastante fino para gráficas de control y capacidad.
+
+**Estadísticas › Herramientas de calidad › Revisión de resolución de datos…** toma los datos ordenados como en la [gráfica de corridas](#run-chart), y un **Incremento de medición** opcional. Si lo dejas vacío, el incremento se encuentra en los datos como el máximo común divisor de las diferencias entre los valores (escritos con 12 cifras significativas, para que el ruido de punto flotante no lo reduzca); o escribe la resolución de tu instrumento, como 0.01.
+
+Un rango es la diferencia de dos valores registrados, así que solo puede ser 0, 1, 2… veces el incremento. El resultado dibuja la gráfica de rangos (la de rangos móviles para valores individuales) con esos valores posibles como líneas punteadas, y cuenta cuántos quedan dentro de sus límites: desde cero, o desde el límite inferior para subgrupos de 7 o más, hasta el límite superior. Los límites son los de una gráfica R o MR a partir del rango promedio; cuando los subgrupos tienen tamaños distintos, cada tamaño tiene sus propios límites y su propio conteo. La regla de Wheeler lee el conteo:
+
+| Rangos | Poca resolución | En el límite | Adecuada |
+| --- | --- | --- | --- |
+| Rangos móviles, y subgrupos de 2 | 3 o menos | 4 | 5 o más |
+| Subgrupos de 3 o más | 4 o menos | 5 | 6 o más |
+
+Un conteo menor que 3 (o 4) se reporta como muy poca resolución. Las tablas también dan el incremento, el número de valores distintos, σ dentro y el número de rangos cero. Si los datos tienen poca resolución, registra un decimal más o mide con un instrumento más fino antes de confiar en límites de control o índices de capacidad.
+
 ### Ver el código {#show-code}
 
 Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
@@ -776,7 +830,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, y el análisis de capacidad normal con el resumen de capacidad (listos); más gráficas, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto y la revisión de resolución de datos (listos); más gráficas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |

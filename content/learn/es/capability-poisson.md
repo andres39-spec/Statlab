@@ -55,7 +55,7 @@ Una línea de soldadura por ola arma una tarjeta controladora con 120 uniones so
 
 Hay 127 defectos en 800 tarjetas, así que DPU = 127 / 800 = 0.159.
 
-Los límites de la gráfica U son DPU ± 3√(DPU/40): LSC = 0.348 y LIC = 0. El día más alto es 10/40 = 0.250, así que todos los días están dentro de los límites.
+Los límites de la gráfica U son DPU ± 3√(DPU/40): LCS = 0.348 y LCI = 0. El día más alto es 10/40 = 0.250, así que todos los días están dentro de los límites.
 
 ```chart
 {"type": "control", "title": "Gráfica U de defectos de soldadura por tarjeta", "y": [0.2, 0.125, 0.1, 0.2, 0.175, 0.15, 0.2, 0.175, 0.1, 0.2, 0.15, 0.125, 0.125, 0.125, 0.225, 0.125, 0.225, 0.075, 0.25, 0.125], "center": 0.159, "ucl": 0.348, "lcl": 0, "xLabel": "Día", "yLabel": "Defectos por tarjeta"}

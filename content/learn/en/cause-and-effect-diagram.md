@@ -5,7 +5,7 @@ slug: cause-and-effect-diagram
 category: quality-tools
 tools: stat.quality.cause-effect
 related: five-whys, root-cause-analysis-tools, pareto-chart, fmea-explained, dominant-cause-search-explained, 8d-problem-solving
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 A **cause-and-effect diagram**, also called a fishbone or Ishikawa diagram, lays out the possible causes of a problem in an orderly way. The problem (the effect) sits at the head of the fish. The main categories of causes form the bones, and specific causes branch off them. Kaoru Ishikawa made the diagram popular in Japanese industry. It organizes what a team knows and suspects; it does not prove anything, so the causes it lists must still be checked with data.
@@ -20,7 +20,7 @@ A **cause-and-effect diagram**, also called a fishbone or Ishikawa diagram, lays
 ## How it works
 
 1. **Write the effect as a specific, measurable statement.** "Bad castings" invites vague answers. "Gas porosity found by X-ray in 6.2% of pump housings in May" tells everyone what, where, how much and when.
-2. **Choose the main categories.** The classic set for manufacturing is the **6M**: Man (people), Machine, Method, Material, Measurement and Mother Nature (environment). You can use the steps of the process instead, or categories that suit an office process.
+2. **Choose the main categories.** The classic set for manufacturing is the **6M**: Man (people), Machine, Method, Material, Measurement and Mother Nature (environment). You can use the steps of the process instead, or categories that suit an office process. StatLab's diagram starts with the 6M in plain words (Personnel, Machines, Materials, Methods, Measurements and Environment), and you can rename them, add branches or remove them.
 3. **Brainstorm causes under each category.** For each cause, ask "why would this happen?" and add the answer as a smaller branch. Two or three levels are usually enough.
 4. **Mark the suspects.** Circle the causes that have evidence behind them or that the team agrees are likely. Write next to each one how you could check it.
 5. **Verify with data.** Check the circled causes one by one, with a stratified count, a [concentration chart](learn:concentration-chart), a [multi-vari chart](learn:multi-vari-chart) or a test. Cross off causes the data rule out.

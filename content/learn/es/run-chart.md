@@ -5,7 +5,7 @@ slug: grafica-de-corridas
 category: quality-tools
 tools: stat.quality.run-chart
 related: i-mr-chart, runs-test, time-series-plot, control-charts-explained, common-vs-special-cause-variation, special-cause-tests
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Una **gráfica de corridas** muestra las mediciones en el orden en que se hicieron, con una línea central en la mediana. Es la forma más rápida de ver si un proceso se comporta igual a lo largo del tiempo. Dos conteos de corridas convierten la imagen en una prueba: te dicen si el patrón que ves (agrupamientos, mezclas, tendencias u oscilación) es más que casualidad. No necesita límites de control ni supone nada sobre la forma de la distribución.
@@ -19,9 +19,9 @@ Una **gráfica de corridas** muestra las mediciones en el orden en que se hicier
 
 ## Cómo funciona
 
-Grafica los valores en orden de tiempo y traza una línea horizontal en su mediana. Una **corrida** es una secuencia de puntos consecutivos del mismo lado de la mediana. Los puntos que caen justo sobre la mediana no inician ni terminan una corrida; este artículo los omite, que es la convención habitual.
+Grafica los valores en orden de tiempo y traza una línea horizontal en su mediana. Una **corrida** es una secuencia de puntos consecutivos del mismo lado de la mediana. Un punto que cae justo en la mediana cuenta con los puntos de abajo, la convención del software de calidad habitual y de StatLab; algunos libros omiten esos puntos.
 
-**Corridas alrededor de la mediana.** Sea m el número de puntos por encima de la mediana, k el número por debajo y N = m + k. Si el orden es aleatorio, el número de corridas R tiene esta media y esta varianza:
+**Corridas alrededor de la mediana.** Sea m el número de puntos por encima de la mediana, k el número en ella o por debajo y N = m + k. Si el orden es aleatorio, el número de corridas R tiene esta media y esta varianza:
 
 ```formula
 E(R) = 1 + 2mk / N
@@ -33,7 +33,7 @@ Calcula z = (R − E(R)) / √Var(R) y compáralo con la distribución normal es
 - **Muy pocas corridas** (z negativo, p = Φ(z) pequeño): **agrupamiento**. Los puntos se quedan de un lado por tramos largos, como cuando el proceso se desplaza durante un tiempo.
 - **Demasiadas corridas** (z positivo, p = 1 − Φ(z) pequeño): **mezclas**. Los puntos cruzan la mediana con demasiada frecuencia, como cuando las muestras alternan entre dos máquinas o dos cavidades.
 
-**Corridas hacia arriba o hacia abajo.** Una corrida hacia arriba es una secuencia de aumentos de un punto al siguiente; una corrida hacia abajo, una secuencia de disminuciones. Con N puntos y sin dos valores consecutivos iguales, el número de corridas hacia arriba o abajo V tiene:
+**Corridas hacia arriba o hacia abajo.** Una corrida hacia arriba es una secuencia de aumentos de un punto al siguiente; una corrida hacia abajo, una secuencia de disminuciones. Con N puntos, el número de corridas hacia arriba o abajo V tiene esta media y esta varianza (un paso a un valor igual cuenta como paso hacia abajo):
 
 ```formula
 E(V) = (2N − 1) / 3
@@ -103,4 +103,4 @@ Una corrida alrededor de la mediana es un tramo de puntos consecutivos del mismo
 
 ### ¿Qué hago con los puntos que caen sobre la mediana?
 
-Omítelos al contar las corridas y al contar m y k. Si muchos puntos caen en la mediana, probablemente los datos están redondeados de más; consulta la [revisión de resolución de datos](learn:chunky-data-check).
+StatLab los cuenta con los puntos de abajo de la mediana, como el software de calidad habitual; algunos libros los omiten. Con uno o dos de esos puntos, las dos convenciones dan casi el mismo resultado. Si muchos puntos caen en la mediana, probablemente los datos están redondeados de más; consulta la [revisión de resolución de datos](learn:chunky-data-check).

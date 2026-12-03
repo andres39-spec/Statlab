@@ -964,12 +964,12 @@ export const results = {
   ckRanges: { en: 'Ranges', es: 'Rangos' },
   ckZeros: { en: 'Zero ranges', es: 'Rangos cero' },
   ckValues: { en: 'Possible values', es: 'Valores posibles' },
-  ckValuesTitle: { en: 'Multiples of the increment, zero included, within the limits', es: 'Múltiplos del incremento, incluido el cero, dentro de los límites' },
-  ckVerdict: { en: 'Verdict', es: 'Veredicto' },
-  ckAdequate: { en: 'adequate', es: 'adecuados' },
+  ckValuesTitle: { en: 'Multiples of the increment, zero among them, that lie within the limits', es: 'Múltiplos del incremento, el cero entre ellos, que quedan dentro de los límites' },
+  ckVerdict: { en: 'Verdict', es: 'Resolución' },
+  ckAdequate: { en: 'adequate', es: 'adecuada' },
   ckBorderline: { en: 'borderline', es: 'en el límite' },
-  ckChunky: { en: 'chunky', es: 'gruesos' },
-  ckSevere: { en: 'severely chunky', es: 'muy gruesos' },
+  ckChunky: { en: 'chunky', es: 'poca' },
+  ckSevere: { en: 'severely chunky', es: 'muy poca' },
   ckGiven: { en: '{value} (given)', es: '{value} (dado)' },
   ckExplainIncrement: {
     en: '{name} was recorded in steps of {increment}: {distinct} different values among {n}.',
@@ -985,7 +985,7 @@ export const results = {
   },
   ckExplainAdequate: {
     en: 'Within the limits of the chart for {kind} (up to {ucl}), the range can take {count} values, more than {borderline}: the data are fine enough to show the process’s variation.',
-    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango puede tomar {count} valores, más de {borderline}: los datos son lo bastante finos para mostrar la variación del proceso.',
+    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango puede tomar {count} valores, más de {borderline}: los datos tienen resolución suficiente para mostrar la variación del proceso.',
   },
   ckExplainBorderline: {
     en: 'Within the limits of the chart for {kind} (up to {ucl}), the range can take {count} values: right at the borderline. The chart may give a few false alarms; one more decimal in the data would help.',
@@ -993,11 +993,11 @@ export const results = {
   },
   ckExplainChunky: {
     en: 'Within the limits of the chart for {kind} (up to {ucl}), the range can take only {count} values: the data are chunky. The limits come out too tight and the chart will show signals that are not real. Record one more decimal, or measure with a finer gage.',
-    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango solo puede tomar {count} valores: los datos son gruesos. Los límites salen demasiado estrechos y la gráfica mostrará señales que no son reales. Registra un decimal más, o mide con un instrumento más fino.',
+    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango solo puede tomar {count} valores: los datos tienen poca resolución. Los límites salen demasiado estrechos y la gráfica mostrará señales que no son reales. Registra un decimal más, o mide con un instrumento más fino.',
   },
   ckExplainSevere: {
     en: 'Within the limits of the chart for {kind} (up to {ucl}), the range can take only {count}: the data are severely chunky, and the measurements hide the process’s variation. Record at least one more decimal, or measure with a finer gage, before using control charts or capability on these data.',
-    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango solo puede tomar {count}: los datos son muy gruesos y las mediciones ocultan la variación del proceso. Registra al menos un decimal más, o mide con un instrumento más fino, antes de usar gráficas de control o capacidad con estos datos.',
+    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango solo puede tomar {count}: los datos tienen muy poca resolución y las mediciones ocultan la variación del proceso. Registra al menos un decimal más, o mide con un instrumento más fino, antes de usar gráficas de control o capacidad con estos datos.',
   },
   ckValuesOne: { en: '1 value', es: '1 valor' },
   ckValuesMany: { en: '{count} values', es: '{count} valores' },
@@ -1008,14 +1008,14 @@ export const results = {
   },
   ckExplainRule: {
     en: 'The rule (Wheeler): with moving ranges and subgroups of 2, three or fewer possible values within the limits mean chunky data and four is the borderline; with subgroups of 3 or more, four or fewer mean chunky data and five is the borderline.',
-    es: 'La regla (Wheeler): con rangos móviles y subgrupos de 2, tres o menos valores posibles dentro de los límites indican datos gruesos y cuatro es el límite; con subgrupos de 3 o más, cuatro o menos indican datos gruesos y cinco es el límite.',
+    es: 'La regla (Wheeler): con rangos móviles y subgrupos de 2, tres o menos valores posibles dentro de los límites indican poca resolución y cuatro es el límite; con subgrupos de 3 o más, cuatro o menos indican poca resolución y cinco es el límite.',
   },
   ckGlossaryIncrementTerm: { en: 'measurement increment', es: 'incremento de medición' },
   ckGlossaryIncrement: {
     en: 'the smallest step between recorded values, such as 0.01 mm; found as the greatest common divisor of the differences between the values.',
     es: 'el paso más pequeño entre los valores registrados, como 0,01 mm; se encuentra como el máximo común divisor de las diferencias entre los valores.',
   },
-  ckGlossaryChunkyTerm: { en: 'chunky data', es: 'datos gruesos' },
+  ckGlossaryChunkyTerm: { en: 'chunky data', es: 'datos con poca resolución' },
   ckGlossaryChunky: {
     en: 'data recorded so coarsely that the variation between readings is lost in the rounding: many ranges come out zero and the control limits come out too tight.',
     es: 'datos registrados de forma tan burda que la variación entre lecturas se pierde en el redondeo: muchos rangos salen cero y los límites de control salen demasiado estrechos.',

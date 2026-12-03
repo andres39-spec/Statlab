@@ -15,6 +15,7 @@ StatLab is being built in phases. Today you can:
 - draw histograms, boxplots, individual value plots and time series plots with the **Graph** menu;
 - check whether a process is stable with control charts (**Stat › Control Charts**): I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
 - measure how well a process meets its specification with **Stat › Quality Tools › Capability analysis**: Cp, Cpk, Pp, Ppk, Cpm and parts per million, alone or in a capability summary with control charts;
+- look for patterns with a run chart, rank problems with a Pareto chart, collect possible causes in a cause-and-effect diagram, and check that measurements are fine enough with the chunky-data check (**Stat › Quality Tools**);
 - put your results together in a report (PDF, web page or Markdown) with **File › Report**.
 
 The other statistics (more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
@@ -682,6 +683,59 @@ Expected PPM comes from the normal curve's tails: 10⁶·Φ((LSL − μ)/σ) bel
 
 These choices match the defaults of common quality software, and the results reproduce published examples, such as Montgomery's piston rings, and values computed independently. StatLab works out c4′ for MSSD exactly, so it can differ from a table's in the third or fourth decimal.
 
+### Run chart {#run-chart}
+
+A run chart plots values in time order around their median and tests whether the pattern looks random. It needs no control limits and no normal data, so it suits a first look at a process, or too few data for a control chart.
+
+**Stat › Quality Tools › Run chart…** takes the data arranged as for the [charts for subgroups](#subgroup-charts): **All observations in one column**, with a **Subgroup size** (1 for single values in time order) or **Subgroup IDs in a column**, or **One subgroup per row, across columns**. With subgroups, **Each subgroup’s point** is **Its mean** or **Its median**, and the subgroup's values appear as small gray points behind it.
+
+The chart has the median of the points as its center line. Two tests follow:
+
+- **Runs about the median**: a run is a stretch of points on the same side of the median. Too few runs suggest **clustering**, points bunched together as when the process shifts; too many suggest **mixtures**, points alternating as when two streams are mixed. A point exactly on the median counts as below it.
+- **Runs up or down**: a run is a stretch of steps in the same direction. Too few suggest **trends**, a drift; too many suggest **oscillation**, as when a process is adjusted too often. A step to an equal value counts as a step down.
+
+Each test gives the number of runs, the number expected if the order were random, the longest run (counted in points) and two p-values, one for each kind of departure; a p-value below 0.05 is worth investigating. The p-values use the normal approximation. With m points above the median and n on or below it (N in all), the expected number of runs is 1 + 2mn/N, with variance 2mn(2mn − N)/(N²(N − 1)); the expected number of runs up or down is (2N − 1)/3, with variance (16N − 29)/90. The approximation needs about 10 points or more, and the reading warns when there are fewer.
+
+### Pareto chart {#pareto}
+
+A Pareto chart sorts problems by size so the few that matter most stand out: bars from the largest category down, and a line of the cumulative percent, read on the right-hand axis.
+
+**Stat › Quality Tools › Pareto chart…** takes:
+
+- **Defects or categories**: a column with one row per defect, each counted once, or one row per category with its count in another column.
+- **Frequencies** (optional): that column of counts, or of costs to rank the problems by money.
+- **By variable** (optional): one chart for each of its values, such as each shift or line, in the order the values first appear in the worksheet.
+- **Combine the smallest categories into Other**: once the cumulative percent passes the percent you give (95 by default), the remaining categories share one bar, **Other**, drawn last. A single category left over keeps its own name.
+
+Categories with equal counts keep the order in which they first appear. Rows without a category, or with a missing or negative frequency, are left out, and the reading says how many. Each chart comes with a table of counts, percents and cumulative percents, and the reading names the few categories that make up 80% of the total, or says when the problem is spread more evenly.
+
+### Cause-and-effect diagram {#cause-effect}
+
+A cause-and-effect (fishbone) diagram lays out the possible causes of a problem in groups, so a team can see them together and choose which ones to check with data.
+
+**Stat › Quality Tools › Cause-and-effect diagram…** takes:
+
+- **Effect (the problem)**: written in the box at the head of the diagram.
+- **Branches**: each with a name and a worksheet column that lists its causes, one per row. The dialog starts with the usual six groups (Personnel, Machines, Materials, Methods, Measurements and Environment) or, if you selected two or more columns, with those columns. Rename a branch, choose its column, or **Add a branch**, up to 12. A branch without a name takes its column's name; one with neither is left out.
+- **Leave out branches without causes**: hides the branches whose column is empty or not chosen.
+
+Blank cells and repeated causes are left out. Up to 12 causes are drawn on a branch; the rest are counted on the drawing, and the table under it lists every cause. The diagram collects ideas, not proof: check the likely causes with data, for example with a [Pareto chart](#pareto) or a [run chart](#run-chart).
+
+### Chunky-data check {#chunky-data}
+
+Data recorded too coarsely, such as to the nearest 0.01 mm when the process varies by a few thousandths, hide the process's variation in the rounding. Many ranges come out zero, the control limits come out too tight, and the charts show signals that are not real. This check, following Donald J. Wheeler, tells you whether the measurement increment is fine enough for control charts and capability.
+
+**Stat › Quality Tools › Chunky-data check…** takes the data arranged as for the [run chart](#run-chart), and an optional **Measurement increment**. Left empty, the increment is found in the data as the greatest common divisor of the differences between the values (written to 12 significant digits, so floating-point noise doesn't shrink it); or type your gage's resolution, such as 0.01.
+
+A range is the difference of two recorded values, so it can only be 0, 1, 2… times the increment. The result draws the range chart (the moving range chart for single values) with these possible values as dashed lines, and counts how many lie within its limits: from zero, or from the lower limit for subgroups of 7 or more, up to the upper limit. The limits are those of an R or MR chart from the average range; when subgroups differ in size, each size gets its own limits and its own count. Wheeler's rule reads the count:
+
+| Ranges | Chunky | Borderline | Adequate |
+| --- | --- | --- | --- |
+| Moving ranges, and subgroups of 2 | 3 or fewer | 4 | 5 or more |
+| Subgroups of 3 or more | 4 or fewer | 5 | 6 or more |
+
+A count below 3 (or 4) is reported as severely chunky. The tables also give the increment, the number of distinct values, σ within and the number of zero ranges. When the data are chunky, record one more decimal or measure with a finer gage before trusting control limits or capability indices.
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
@@ -774,7 +828,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, and normal capability analysis with the capability summary (ready); more graphs, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
+| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams and the chunky-data check (ready); more graphs, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |

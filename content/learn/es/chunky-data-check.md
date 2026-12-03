@@ -5,7 +5,7 @@ slug: revision-de-resolucion-de-datos
 category: quality-tools
 tools: stat.quality.chunky-data
 related: i-mr-chart, r-chart, xbar-r-chart, measurement-system-analysis-explained, gage-rr-crossed, run-chart
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Los **datos con poca resolución** (en inglés, *chunky data*) son mediciones registradas en escalones demasiado grandes comparados con la variación del proceso. Cuando la mayoría de las lecturas caen en dos o tres valores, los límites de una gráfica de control salen demasiado estrechos y la gráfica señala puntos perfectamente normales. La **revisión de resolución de datos** compara el incremento de medición con la gráfica de rangos y te dice si los datos pueden sostener límites de control.
@@ -25,13 +25,13 @@ La regla que se usa aquí sigue la regla de Donald Wheeler para datos con poca r
 
 1. Encuentra el **incremento de medición**, el paso más pequeño entre valores registrados.
 2. Enlista los valores que puede tomar un rango: 0, 1 incremento, 2 incrementos, etcétera.
-3. Cuenta cuántos de esos valores posibles quedan por debajo del límite superior de la gráfica de rangos (o de rangos móviles), contando el cero.
-4. Con rangos móviles, o subgrupos de 2 a 4, los datos tienen poca resolución si **tres o menos** valores posibles quedan por debajo del límite. Con subgrupos de 5 o más, si quedan **cuatro o menos**.
+3. Cuenta cuántos de esos valores posibles quedan dentro de los límites de la gráfica de rangos (o de rangos móviles), contando el cero. Hasta subgrupos de 6 el límite inferior es cero; desde 7 queda arriba de cero, y el conteo empieza ahí.
+4. Con rangos móviles, o subgrupos de 2, los datos tienen poca resolución si **tres o menos** valores posibles quedan dentro de los límites, y cuatro es el límite. Con subgrupos de 3 o más, si quedan **cuatro o menos**, y cinco es el límite.
 
 Para rangos móviles de dos, el límite superior del rango es 3.267 MR̄, y la desviación estándar del proceso se estima como σ̂ = MR̄ / 1.128. Así que el límite queda a unas 3.7σ̂, y la regla señala los datos cuyo incremento es mayor que unas 1.2σ̂. En palabras simples: si los pasos del instrumento son más grandes que la desviación estándar de corto plazo del proceso, la gráfica no puede ver el proceso.
 
 ```formula
-Valores posibles del rango bajo el límite = cantidad de k = 0, 1, 2, … con k × incremento < LSC(R)
+Valores posibles del rango = cantidad de k = 0, 1, 2, … con LCI(R) ≤ k × incremento ≤ LCS(R)
 ```
 
 ## Ejemplo
@@ -54,7 +54,7 @@ Los cálculos de la gráfica I-MR dan una media de 12.0020 mm, MR̄ = 0.00421 mm
 
 El perno 18 está arriba del límite superior, y los dos rangos móviles a su alrededor (0.02 mm) están arriba del límite de rangos móviles. El operador detiene la rectificadora, revisa la piedra y el refrigerante, y no encuentra nada.
 
-**La revisión.** El incremento es 0.01 mm. Los rangos móviles posibles son 0, 0.01, 0.02 mm, etcétera. Solo dos de ellos, 0 y 0.01 mm, quedan por debajo del límite de 0.0138 mm. Dos es menos que tres, así que los datos tienen poca resolución. Otra señal: 13 de los 19 rangos móviles son exactamente cero.
+**La revisión.** El incremento es 0.01 mm. Los rangos móviles posibles son 0, 0.01, 0.02 mm, etcétera. Solo dos de ellos, 0 y 0.01 mm, quedan dentro de los límites, que van de cero a 0.0138 mm. Tres o menos indican poca resolución, y dos queda incluso abajo de eso: los datos tienen muy poca resolución. Otra señal: 13 de los 19 rangos móviles son exactamente cero.
 
 El ingeniero de calidad vuelve a medir los mismos 20 pernos con un calibrador digital que lee a 0.001 mm:
 
@@ -66,13 +66,15 @@ El ingeniero de calidad vuelve a medir los mismos 20 pernos con un calibrador di
 | 12.008 | 12.003 | 12.004 | 12.000 |
 | 11.997 | 12.012 | 12.003 | 12.004 |
 
-Ahora la media es 12.0025 mm, MR̄ = 0.00658 mm, σ̂ = 0.00583 mm, los límites son 11.9850 y 12.0200 mm, y el límite superior del rango móvil es 0.0215 mm. Quedan 22 valores posibles del rango (de 0 a 0.021 mm) por debajo del límite, muchos más que tres.
+Ahora la media es 12.0025 mm, MR̄ = 0.00658 mm, σ̂ = 0.00583 mm, los límites son 11.9850 y 12.0200 mm, y el límite superior del rango móvil es 0.0215 mm. Quedan 22 valores posibles del rango (de 0 a 0.021 mm) dentro de los límites, muchos más que tres.
 
 ```chart
 {"type": "control", "title": "Gráfica de individuos con el calibrador digital de 0.001 mm", "y": [12.003, 11.998, 12.002, 12.008, 11.997, 12.001, 12.004, 11.996, 12.003, 12.012, 12.002, 11.995, 12.001, 12.004, 12.003, 11.999, 12.002, 12.016, 12.000, 12.004], "center": 12.0025, "ucl": 12.02, "lcl": 11.985, "xLabel": "Perno", "yLabel": "Diámetro (mm)"}
 ```
 
 Los 20 pernos están dentro de los límites. El perno 18 era el más grande, pero no era una señal.
+
+Wheeler muestra el mismo efecto con 27 subgrupos de 5 mediciones de perillas de reóstato en su artículo "What is Chunky Data?". Registradas a 0.001 pulgadas, 19 rangos posibles quedan dentro de los límites de la gráfica de rangos, y la gráfica de medias y rangos muestra un proceso bajo control. Redondeadas a 0.01 pulgadas, el límite superior del rango baja a 0.0102 pulgadas, solo 2 rangos posibles (0 y 0.01) quedan dentro, y la gráfica ahora muestra 4 medias y 2 rangos fuera de sus límites. Las piezas no cambiaron; la gráfica dejó de verlas.
 
 ## Cómo interpretar los resultados
 
