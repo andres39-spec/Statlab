@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { initialLang, LANG_STORAGE_KEY, LANGS, plural, saveLang, translate } from './i18n'
+import { results } from './resultStrings'
 import { ui } from './strings'
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
@@ -32,7 +33,7 @@ describe('plural', () => {
 
 describe('interface strings', () => {
   it('exist in every language with the same placeholders', () => {
-    for (const [key, text] of Object.entries(ui)) {
+    for (const [key, text] of [...Object.entries(ui), ...Object.entries(results)]) {
       for (const lang of LANGS) {
         expect(text[lang].trim(), `${key} (${lang})`).not.toBe('')
         expect(placeholders(text[lang]), `${key} (${lang}) placeholders`).toEqual(placeholders(text.en))
@@ -69,5 +70,11 @@ describe('initialLang', () => {
     })
     vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US')
     expect(initialLang()).toBe('en')
+  })
+})
+
+describe('result strings', () => {
+  it('are kept apart from the interface strings, with no name in both', () => {
+    for (const key of Object.keys(results)) expect(Object.hasOwn(ui, key), key).toBe(false)
   })
 })

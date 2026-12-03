@@ -5,7 +5,7 @@ slug: grafica-de-valores-individuales
 category: graphs
 tools: graph.individual-value
 related: boxplot, dotplot, interval-plot, one-way-anova, two-sample-t-test
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Una **gráfica de valores individuales** muestra cada observación como un punto, en una columna vertical por grupo, sobre una escala común. No se resume nada: ves cuántos valores tiene cada grupo, dónde están, cómo se dispersan y si algún grupo se parte en dos o lleva un valor suelto. Es la gráfica más honesta para comparar grupos cuando cada uno tiene solo unos cuantos valores.
@@ -21,7 +21,7 @@ Una **gráfica de valores individuales** muestra cada observación como un punto
 
 1. Coloca los grupos en el eje horizontal y la medición en el eje vertical.
 2. Dibuja cada valor como un punto sobre su grupo.
-3. Cuando varios valores son iguales o casi iguales, desplázalos de lado una cantidad pequeña al azar (jitter) para que no se tapen. El desplazamiento es solo horizontal, así que nunca cambia los valores.
+3. Cuando varios valores son iguales o casi iguales, muévelos de lado para que no se tapen: ponlos lado a lado, centrados en el grupo, o desplaza cada uno una cantidad pequeña al azar (jitter). En ambos casos los puntos se mueven solo en horizontal, así que sus valores nunca cambian.
 4. Si quieres, añade un símbolo para la media o la mediana de cada grupo, una línea que una las medias o un [intervalo de confianza](learn:interval-plot).
 
 Como no se calculan cuartiles ni intervalos de clase, la gráfica funciona con cualquier tamaño de grupo, incluso con dos o tres valores, y con grupos de tamaños distintos.
@@ -79,7 +79,7 @@ Cuando cada grupo tiene más de unos 20 a 30 valores, las columnas de puntos se 
 
 ### ¿Qué es el jitter?
 
-Un pequeño desplazamiento horizontal al azar que se añade a cada punto para que los valores iguales no se encimen. Solo cambia la posición dentro de la columna, nunca el valor medido.
+Un pequeño desplazamiento horizontal al azar que se añade a cada punto para que los valores iguales no se encimen. Solo cambia la posición dentro de la columna, nunca el valor medido. Poner los valores iguales lado a lado logra lo mismo sin azar, así que la imagen sale igual cada vez que se dibuja.
 
 ### ¿Puedo añadir la media o un intervalo de confianza?
 

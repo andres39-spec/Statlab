@@ -2,17 +2,29 @@ import type { Range, Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
 import type { PythonScript } from '../engine/protocol'
 import { isDescriptiveResult, type DescriptiveResult } from './descriptive'
+import { isGraphicalSummaryResult, type GraphicalSummaryResult } from './graphicalSummary'
+import { isGroupedResult, isHistogramResult, isTimeSeriesResult, type GroupedResult, type HistogramResult, type TimeSeriesResult } from './graphs'
+import { isNormalityResult, type NormalityResult } from './normality'
 
 /** The Stat and Graph commands that run an analysis (AnalysisHost has their dialogs). */
-export const ANALYSIS_IDS = ['stat.basic.descriptive'] as const
+export const ANALYSIS_IDS = [
+  'stat.basic.descriptive',
+  'stat.basic.graphical-summary',
+  'stat.basic.normality',
+  'graph.histogram',
+  'graph.boxplot',
+  'graph.individual-value',
+  'graph.time-series',
+] as const
 export type AnalysisId = (typeof ANALYSIS_IDS)[number]
 export const isAnalysisId = (value: unknown): value is AnalysisId => (ANALYSIS_IDS as readonly unknown[]).includes(value)
 
 /** What an analysis gives back, ready to show. */
-export type AnalysisResult = DescriptiveResult
+export type AnalysisResult = DescriptiveResult | GraphicalSummaryResult | NormalityResult | HistogramResult | GroupedResult | TimeSeriesResult
 
 /** A result read back from a project file: checked in full, since the file may come from anyone. */
-export const isAnalysisResult = (value: unknown): value is AnalysisResult => isDescriptiveResult(value)
+export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
+  isDescriptiveResult(value) || isGraphicalSummaryResult(value) || isNormalityResult(value) || isHistogramResult(value) || isGroupedResult(value) || isTimeSeriesResult(value)
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {

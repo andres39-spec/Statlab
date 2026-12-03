@@ -15,6 +15,7 @@ const read = (path: string) => {
   if (text === undefined) throw new Error(`${path} is missing`)
   return text
 }
+const DISPLAY: Record<string, string> = { numpy: 'NumPy', scipy: 'SciPy' }
 const lock = JSON.parse(lockText) as {
   info: { python: string; platform: string }
   packages: Record<string, { version: string }>
@@ -29,13 +30,13 @@ describe('open-source licenses', () => {
     const emscripten = lock.info.platform.replace(/^emscripten_/, '').replaceAll('_', '.')
     expect(read('public/licenses/emscripten.txt')).toContain(`Emscripten ${emscripten}`)
     for (const name of pyodide.packages) {
-      expect(read(`public/licenses/${name}.txt`), name).toContain(`${name === 'numpy' ? 'NumPy' : name} ${lock.packages[name].version}`)
+      expect(read(`public/licenses/${name}.txt`), name).toContain(`${DISPLAY[name] ?? name} ${lock.packages[name].version}`)
     }
   })
 
   it('are all linked from the licenses page, with StatLab’s own license', () => {
     const page = read('public/licenses/index.html')
-    for (const file of ['third-party.txt', 'pyodide.txt', 'python.txt', 'numpy.txt', 'emscripten.txt']) expect(page).toContain(`href="${file}"`)
+    for (const file of ['third-party.txt', 'pyodide.txt', 'python.txt', 'numpy.txt', 'scipy.txt', 'emscripten.txt']) expect(page).toContain(`href="${file}"`)
     const mit = read('LICENSE').trim().replaceAll('"', '&quot;').replaceAll("'", '&#x27;')
     expect(page).toContain(mit)
   })

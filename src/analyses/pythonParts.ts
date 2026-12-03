@@ -1,0 +1,71 @@
+// Python shared by several analysis scripts. Each script is written out whole, so Show code always
+// runs on its own; these strings keep the shared parts identical everywhere they appear.
+
+/** Histogram bars of equal width, centred on round numbers. */
+export const BINS_CODE = `def nice(raw):
+    """1, 2 or 5 times a power of ten, at least raw."""
+    power = 10 ** math.floor(math.log10(raw))
+    for unit in (1, 2, 5, 10):
+        if raw <= unit * power * (1 + 1e-9):
+            return unit * power
+
+
+def histogram(data, resolution):
+    """Bars of equal width centred on round numbers: about √n of them (5 to 25), never narrower than
+    the data's own resolution, so data recorded to 0.01 never leave every other bar empty. A value on
+    the edge between two bars counts in the right one; one on the outer edge of the last bar, in it."""
+    n = data.size
+    if n == 0:
+        return {"edges": [], "counts": []}
+    lo, hi = data[0], data[-1]
+    if hi > lo:
+        width = max(nice((hi - lo) / min(25, max(5, math.ceil(math.sqrt(n))))), resolution)
+        # Rounding the width up can leave fewer than 5 bars (0.03 becomes 0.05); then take the next
+        # smaller round width (5 → 2, 2 → 1, 1 → 0.5), if the data's resolution allows it.
+        smaller = float(f"{width * (0.4 if round(width / 10 ** math.floor(math.log10(width) + 1e-9)) == 5 else 0.5):.12g}")
+        if round(hi / width) - round(lo / width) + 1 < 5 and smaller >= resolution * (1 - 1e-9):
+            width = smaller
+    else:
+        width = max(resolution, nice(abs(lo) * 0.1) if lo else 1)
+    first = round(lo / width) * width - width / 2
+    bars = int(round((round(hi / width) * width + width / 2 - first) / width))
+    # Edges rounded to the width's decimals: 25.01, not 25.009999999999998, so a value recorded as
+    # 25.01 compares equal to the edge it sits on.
+    digits = max(0, 1 - math.floor(math.log10(width)))
+    edges = np.array([round(first + i * width, digits) for i in range(bars + 1)])
+    index = np.searchsorted(edges, data, side="right") - 1
+    counts = np.bincount(np.clip(index, 0, bars - 1), minlength=bars)
+    return {"edges": edges, "counts": counts}
+`
+
+/** Quartiles at rank (n + 1)p, as Descriptive statistics computes them. */
+export const QUARTILES_CODE = `def quartiles(data):
+    """Q1, median and Q3 at rank (n + 1)p of the sorted data, interpolating between neighbours
+    (definition 6 of Hyndman and Fan, 1996; NIST/SEMATECH e-Handbook, section 7.2.6.2)."""
+    return np.quantile(data, [0.25, 0.5, 0.75], method="weibull")
+`
+
+/** Tukey's boxplot: whiskers to the most extreme values within 1.5 IQR of the box, outliers beyond. */
+export const BOX_CODE = `def box(data, q1, q3):
+    """Whiskers to the lowest and highest values within 1.5 × IQR of the box (Tukey, 1977); the
+    values beyond them are outliers."""
+    low_fence, high_fence = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+    inside = data[(data >= low_fence) & (data <= high_fence)]
+    return {
+        "low": inside.min() if inside.size else q1,
+        "high": inside.max() if inside.size else q3,
+        "outliers": data[(data < low_fence) | (data > high_fence)],
+    }
+`
+
+/** The mean, corrected by a second pass, and the standard deviation with n − 1, of a NumPy array without missing values. */
+export const MOMENTS_CODE = `def mean_sd(data):
+    """The mean, corrected by a second pass, and the standard deviation with n − 1."""
+    n = data.size
+    if n == 0:
+        return nan, nan
+    mean = data.mean()
+    mean += (data - mean).mean()
+    sd = math.sqrt(np.sum((data - mean) ** 2) / (n - 1)) if n > 1 else nan
+    return mean, sd
+`

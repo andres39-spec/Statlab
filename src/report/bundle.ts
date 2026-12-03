@@ -4,7 +4,7 @@ import { drawingToSvg, PRINT_PALETTE, type Drawing } from '../charts/shapes'
 import { csvOptionsFor, worksheetToCsv } from '../files/csv'
 import { usedColumnCount, type Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
-import { buildReport, descriptiveDrawing, descriptiveTable, isIncluded, reportAnalyses, reportItems, type ReportDoc, type ReportInput } from './document'
+import { buildReport, isIncluded, partName, reportAnalyses, reportItems, viewOf, type ReportDoc, type ReportInput } from './document'
 import { reportHtml } from './html'
 import { graphPath, reportMarkdown } from './markdown'
 import { reportPdf } from './pdf'
@@ -43,15 +43,17 @@ export async function reportBundle(input: ReportInput, settings: ReportSettings,
   ]
   const items = reportItems(input)
   const included = new Set(items.filter((item) => isIncluded(item, settings)).map((item) => item.key))
-  for (const { entry, result, name } of reportAnalyses(input.entries)) {
+  for (const analysis of reportAnalyses(input.entries)) {
+    const { entry, name } = analysis
     if (!included.has(entry.id)) continue
-    const drawing = descriptiveDrawing(result, input.regional, input.lang)
-    if (drawing) {
-      files.push({ name: graphPath(name), data: svgBytes(drawing) })
-      const png = await options.png?.(drawing)
-      if (png) files.push({ name: `graphs/${name}.png`, data: png })
+    const view = viewOf(analysis, input)
+    for (const [i, graph] of view.graphs.entries()) {
+      const file = partName(name, i, view.graphs.length)
+      files.push({ name: graphPath(file), data: svgBytes(graph.drawing) })
+      const png = await options.png?.(graph.drawing)
+      if (png) files.push({ name: `graphs/${file}.png`, data: png })
     }
-    files.push({ name: `tables/${name}.csv`, data: csvBytes(descriptiveTable(result, input.regional, input.lang).sheet, input.regional) })
+    view.tables.forEach((table, i) => files.push({ name: `tables/${partName(name, i, view.tables.length)}.csv`, data: csvBytes(table.table.sheet, input.regional) }))
     files.push({ name: `code/${name}.py`, data: encoder.encode(entry.code) })
   }
   if (usedColumnCount(input.worksheet) > 0) files.push({ name: 'data/data.csv', data: csvBytes(input.worksheet, input.regional) })

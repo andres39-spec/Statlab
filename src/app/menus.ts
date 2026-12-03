@@ -86,6 +86,12 @@ export const COMMANDS = [
   'calc.super',
   'calc.patterned',
   'stat.basic.descriptive',
+  'stat.basic.graphical-summary',
+  'stat.basic.normality',
+  'graph.histogram',
+  'graph.boxplot',
+  'graph.individual-value',
+  'graph.time-series',
   'help.guide',
   'help.shortcuts',
   'help.learn',
@@ -140,8 +146,8 @@ const CALC = submenu('calc', 'Calc', 'Calc', [
 const STAT = submenu('stat', 'Stat', 'Estadísticas', [
   submenu('basic', 'Basic Statistics', 'Estadística básica', [
     command('descriptive', 'Descriptive statistics…', 'Estadísticas descriptivas…'),
-    leaf('graphical-summary', 'Graphical summary', 'Resumen gráfico', 'P1'),
-    leaf('normality', 'Normality test', 'Prueba de normalidad', 'P1'),
+    command('graphical-summary', 'Graphical summary…', 'Resumen gráfico…'),
+    command('normality', 'Normality test…', 'Prueba de normalidad…'),
     SEP,
     leaf('one-z', '1-sample Z', 'Z de 1 muestra', 'P2'),
     leaf('one-t', '1-sample t', 't de 1 muestra', 'P2'),
@@ -394,10 +400,10 @@ const STAT = submenu('stat', 'Stat', 'Estadísticas', [
 ])
 
 const GRAPH = submenu('graph', 'Graph', 'Gráfica', [
-  leaf('histogram', 'Histogram', 'Histograma', 'P1'),
+  command('histogram', 'Histogram…', 'Histograma…'),
   leaf('dotplot', 'Dotplot', 'Gráfica de puntos', 'P1'),
-  leaf('boxplot', 'Boxplot', 'Gráfica de caja', 'P1'),
-  leaf('individual-value', 'Individual value plot', 'Gráfica de valores individuales', 'P1'),
+  command('boxplot', 'Boxplot…', 'Gráfica de caja…'),
+  command('individual-value', 'Individual value plot…', 'Gráfica de valores individuales…'),
   leaf('interval', 'Interval plot', 'Gráfica de intervalos', 'P1'),
   SEP,
   leaf('scatterplot', 'Scatterplot', 'Gráfica de dispersión', 'P1'),
@@ -406,7 +412,7 @@ const GRAPH = submenu('graph', 'Graph', 'Gráfica', [
   SEP,
   leaf('bar', 'Bar chart', 'Gráfica de barras', 'P1'),
   leaf('pie', 'Pie chart', 'Gráfica circular', 'P1'),
-  leaf('time-series', 'Time series plot', 'Gráfica de series de tiempo', 'P1'),
+  command('time-series', 'Time series plot…', 'Gráfica de series de tiempo…'),
   SEP,
   leaf('probability', 'Probability plot', 'Gráfica de probabilidad', 'P1'),
   leaf('distribution', 'Distribution plot', 'Gráfica de distribución', 'P1'),

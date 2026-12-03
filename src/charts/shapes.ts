@@ -11,9 +11,22 @@ export interface ChartPalette {
   axis: string
   /** The background, for outlines that separate a mark from what is behind it. */
   paper: string
+  /** Light lines behind the data. */
+  grid: string
+  /** Fitted curves and lines. */
+  curve: string
+  /** Data points. */
+  point: string
+  /** Further series, after the first (which uses `box` and `point`). */
+  series2: string
+  series3: string
+  series4: string
 }
 
 export type ColorRole = keyof ChartPalette
+
+/** Colors that tell series apart, in order. */
+export const SERIES: readonly ColorRole[] = ['point', 'series2', 'series3', 'series4']
 
 export const APP_PALETTE: ChartPalette = {
   box: 'var(--accent)',
@@ -23,6 +36,12 @@ export const APP_PALETTE: ChartPalette = {
   muted: 'var(--text-muted)',
   axis: 'var(--border)',
   paper: 'var(--surface)',
+  grid: 'var(--chart-grid)',
+  curve: 'var(--chart-curve)',
+  point: 'var(--accent)',
+  series2: 'var(--chart-2)',
+  series3: 'var(--chart-3)',
+  series4: 'var(--chart-4)',
 }
 
 export const PRINT_PALETTE: ChartPalette = {
@@ -33,14 +52,43 @@ export const PRINT_PALETTE: ChartPalette = {
   muted: '#57606b',
   axis: '#b8bec7',
   paper: '#ffffff',
+  grid: '#e8eaed',
+  curve: '#b42318',
+  point: '#1f4fbf',
+  series2: '#c2410c',
+  series3: '#0f766e',
+  series4: '#7e22ce',
 }
 
-/** `part` names a shape for tests and styling; it draws nothing. */
-export type Shape =
-  | { kind: 'line'; x1: number; y1: number; x2: number; y2: number; color: ColorRole; width: number; part?: string }
-  | { kind: 'rect'; x: number; y: number; w: number; h: number; fill: ColorRole; color: ColorRole; width: number; part?: string }
-  | { kind: 'polygon'; points: [number, number][]; fill: ColorRole; color: ColorRole; width: number; part?: string }
-  | { kind: 'text'; x: number; y: number; text: string; color: ColorRole; anchor?: 'start' | 'middle' | 'end'; bold?: boolean; part?: string }
+interface ShapeBase {
+  /** Names a shape for tests and styling; it draws nothing. */
+  part?: string
+  /** What the mark shows, as a tooltip on screen (an SVG title); not drawn in PDFs. */
+  tip?: string
+}
+
+export type Shape = ShapeBase &
+  (
+    | { kind: 'line'; x1: number; y1: number; x2: number; y2: number; color: ColorRole; width: number; dash?: boolean }
+    | { kind: 'rect'; x: number; y: number; w: number; h: number; fill: ColorRole | null; color: ColorRole; width: number }
+    | { kind: 'polygon'; points: [number, number][]; fill: ColorRole; color: ColorRole; width: number }
+    /** An open line through the points, such as a fitted curve or a series over time. */
+    | { kind: 'path'; points: [number, number][]; color: ColorRole; width: number; dash?: boolean }
+    | { kind: 'circle'; cx: number; cy: number; r: number; fill: ColorRole | null; color: ColorRole; width: number }
+    | {
+        kind: 'text'
+        x: number
+        y: number
+        text: string
+        color: ColorRole
+        anchor?: 'start' | 'middle' | 'end'
+        bold?: boolean
+        /** Text size in drawing units, when not the drawing's own. */
+        size?: number
+        /** -90 writes upward, as on a vertical axis. */
+        rotate?: -90
+      }
+  )
 
 export interface Drawing {
   width: number
@@ -56,23 +104,46 @@ export const FONT_FAMILY = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** A number for SVG, at most two decimals. */
+const n = (value: number) => String(Math.round(value * 100) / 100)
+
+const DASH = ' stroke-dasharray="5 4"'
+
 function shapeToSvg(shape: Shape, p: ChartPalette): string {
   const part = shape.part ? ` data-part="${shape.part}"` : ''
+  const stroke = (color: ColorRole, width: number) => (width > 0 ? ` stroke="${p[color]}"${width === 1 ? '' : ` stroke-width="${n(width)}"`}` : '')
+  const fill = (role: ColorRole | null) => ` fill="${role ? p[role] : 'none'}"`
+  let svg: string
   switch (shape.kind) {
     case 'line':
-      return `<line${part} x1="${shape.x1}" y1="${shape.y1}" x2="${shape.x2}" y2="${shape.y2}" stroke="${p[shape.color]}"${shape.width === 1 ? '' : ` stroke-width="${shape.width}"`}/>`
+      svg = `<line${part} x1="${n(shape.x1)}" y1="${n(shape.y1)}" x2="${n(shape.x2)}" y2="${n(shape.y2)}"${stroke(shape.color, shape.width)}${shape.dash ? DASH : ''}/>`
+      break
     case 'rect':
-      return `<rect${part} x="${shape.x}" y="${shape.y}" width="${shape.w}" height="${shape.h}" fill="${p[shape.fill]}" stroke="${p[shape.color]}" stroke-width="${shape.width}"/>`
+      svg = `<rect${part} x="${n(shape.x)}" y="${n(shape.y)}" width="${n(shape.w)}" height="${n(shape.h)}"${fill(shape.fill)}${stroke(shape.color, shape.width)}/>`
+      break
     case 'polygon': {
-      const d = shape.points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('')
-      return `<path${part} d="${d}Z" fill="${p[shape.fill]}" stroke="${p[shape.color]}" stroke-width="${shape.width}"/>`
+      const d = shape.points.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join('')
+      svg = `<path${part} d="${d}Z"${fill(shape.fill)}${stroke(shape.color, shape.width)}/>`
+      break
     }
+    case 'path': {
+      const d = shape.points.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join('')
+      svg = `<path${part} d="${d}" fill="none"${stroke(shape.color, shape.width)} stroke-linejoin="round"${shape.dash ? DASH : ''}/>`
+      break
+    }
+    case 'circle':
+      svg = `<circle${part} cx="${n(shape.cx)}" cy="${n(shape.cy)}" r="${n(shape.r)}"${fill(shape.fill)}${stroke(shape.color, shape.width)}/>`
+      break
     case 'text': {
       const anchor = shape.anchor && shape.anchor !== 'start' ? ` text-anchor="${shape.anchor}"` : ''
       const weight = shape.bold ? ' font-weight="600"' : ''
-      return `<text${part} x="${shape.x}" y="${shape.y}" fill="${p[shape.color]}"${anchor}${weight}>${escape(shape.text)}</text>`
+      const size = shape.size ? ` font-size="${n(shape.size)}"` : ''
+      const rotate = shape.rotate ? ` transform="rotate(${shape.rotate} ${n(shape.x)} ${n(shape.y)})"` : ''
+      svg = `<text${part} x="${n(shape.x)}" y="${n(shape.y)}" fill="${p[shape.color]}"${anchor}${weight}${size}${rotate}>${escape(shape.text)}</text>`
+      break
     }
   }
+  return shape.tip ? `<g><title>${escape(shape.tip)}</title>${svg}</g>` : svg
 }
 
 /** The drawing as a standalone SVG image, labelled for screen readers. */
@@ -92,7 +163,10 @@ const moved = (shape: Shape, dy: number): Shape => {
     case 'line':
       return { ...shape, y1: shape.y1 + dy, y2: shape.y2 + dy }
     case 'polygon':
+    case 'path':
       return { ...shape, points: shape.points.map(([x, y]): [number, number] => [x, y + dy]) }
+    case 'circle':
+      return { ...shape, cy: shape.cy + dy }
     default:
       return { ...shape, y: shape.y + dy }
   }

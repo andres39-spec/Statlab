@@ -1,10 +1,9 @@
 // The project report as data: which pieces it can hold (the items the Report dialog lists, each
 // with a checkbox) and the document those choices make, as blocks that the HTML, Markdown and PDF
 // writers each lay out. Everything is written in one language, with the region's numbers.
-import { explainDescriptive } from '../analyses/explain'
-import { formatStatistic, STATISTICS, type DescriptiveResult } from '../analyses/descriptive'
-import { stackDrawings, type Drawing } from '../charts/shapes'
-import { summaryPlotDrawing } from '../charts/summaryPlot'
+import type { AnalysisResult } from '../analyses/types'
+import { resultView, type ResultView, type TableData } from '../analyses/view'
+import type { Drawing } from '../charts/shapes'
 import { columnLabel, displayValue } from '../data/format'
 import type { Regional } from '../data/regional'
 import { rowCount, usedColumnCount, type Worksheet } from '../data/worksheet'
@@ -42,14 +41,7 @@ export interface ReportItem {
   children?: ReportItem[]
 }
 
-export interface TableData {
-  head: string[]
-  rows: string[][]
-  /** Which columns hold numbers (right-aligned). */
-  numeric: boolean[]
-  /** The same table with full-precision numbers, for CSV and Excel files. */
-  sheet: Worksheet
-}
+export type { TableData }
 
 export type Block =
   | { kind: 'title'; text: string }
@@ -71,7 +63,7 @@ export interface ReportDoc {
 }
 
 /** The analyses that finished, which are the ones a report can show. */
-const finished = (entry: OutputEntry): entry is AnalysisEntry & { status: { state: 'done'; result: DescriptiveResult } } =>
+const finished = (entry: OutputEntry): entry is AnalysisEntry & { status: { state: 'done'; result: AnalysisResult } } =>
   entry.kind === 'analysis' && entry.status.state === 'done'
 
 /** What the report can show, in Output order. Messages about files and planned tools are never offered. */
@@ -81,7 +73,7 @@ const reportable = (entries: readonly OutputEntry[]) =>
 /** A finished analysis with the name its files get: its place among the analyses and its English title. */
 export interface ReportAnalysis {
   entry: AnalysisEntry
-  result: DescriptiveResult
+  result: AnalysisResult
   /** Such as 01-descriptive-statistics; the same whatever is ticked, so files keep their names. */
   name: string
 }
@@ -95,6 +87,13 @@ export function reportAnalyses(entries: readonly OutputEntry[]): ReportAnalysis[
 }
 
 const t = (text: Localized, lang: Lang, vars?: Record<string, string>) => translate(text, lang, vars)
+
+/** The file name of one of a result's several graphs or tables: 01-histogram, or 01-histogram-2 for the second. */
+export const partName = (name: string, index: number, count: number) => (count > 1 ? `${name}-${index + 1}` : name)
+
+/** What an analysis shows, in the report's language and numbers. */
+export const viewOf = (analysis: { result: AnalysisResult }, input: Pick<ReportInput, 'regional' | 'lang'>): ResultView =>
+  resultView(analysis.result, input.regional, input.lang)
 
 const shorten = (text: string, length: number) => {
   const line = text.replace(/\s+/g, ' ').trim()
@@ -120,18 +119,14 @@ export function reportItems(input: ReportInput): ReportItem[] {
     })
   }
   for (const entry of reportable(input.entries)) {
-    if (entry.kind === 'analysis') {
-      items.push({
-        key: entry.id,
-        label: t(entry.title, lang),
-        defaultOn: true,
-        children: [
-          { key: `${entry.id}#table`, label: t(ui.reportTable, lang), defaultOn: true },
-          { key: `${entry.id}#graph`, label: t(ui.summaryPlotTitle, lang), defaultOn: true },
-          { key: `${entry.id}#explain`, label: t(ui.explainTitle, lang), defaultOn: true },
-          { key: `${entry.id}#code`, label: t(ui.reportCode, lang), defaultOn: false },
-        ],
-      })
+    if (entry.kind === 'analysis' && finished(entry)) {
+      const view = viewOf(entry.status, input)
+      const children: ReportItem[] = []
+      if (view.tables.length) children.push({ key: `${entry.id}#table`, label: t(view.tables.length > 1 ? ui.reportTables : ui.reportTable, lang), defaultOn: true })
+      if (view.graphs.length) children.push({ key: `${entry.id}#graph`, label: view.graphs.length > 1 ? t(ui.reportGraphs, lang) : view.graphs[0].title, defaultOn: true })
+      if (view.explain.length) children.push({ key: `${entry.id}#explain`, label: t(ui.explainTitle, lang), defaultOn: true })
+      children.push({ key: `${entry.id}#code`, label: t(ui.reportCode, lang), defaultOn: false })
+      items.push({ key: entry.id, label: t(entry.title, lang), defaultOn: true, children })
     } else if (entry.kind === 'note') {
       items.push({ key: entry.id, label: `${t(ui.note, lang)}: ${shorten(entry.text, 60)}`, defaultOn: true })
     } else if (entry.kind === 'message') {
@@ -151,51 +146,6 @@ export function toggle(settings: ReportSettings, key: string, items: readonly Re
   const keys = new Set(items.flatMap((item) => [item.key, ...(item.children ?? []).map((child) => child.key)]))
   const toggled = settings.toggled.includes(key) ? settings.toggled.filter((k) => k !== key) : [...settings.toggled, key]
   return { ...settings, toggled: toggled.filter((k) => keys.has(k)) }
-}
-
-/** A descriptive statistics result as a table: shown numbers, and full numbers for files. */
-export function descriptiveTable(result: DescriptiveResult, regional: Regional, lang: Lang): TableData {
-  const labels = {
-    N: ui.statN,
-    'N*': ui.statNMissing,
-    Mean: ui.statMean,
-    'SE Mean': ui.statSEMean,
-    StDev: ui.statStDev,
-    Minimum: ui.statMinimum,
-    Q1: ui.statQ1,
-    Median: ui.statMedian,
-    Q3: ui.statQ3,
-    Maximum: ui.statMaximum,
-  } as const
-  const head = [t(ui.analysisVariable, lang), ...STATISTICS.map((statistic) => t(labels[statistic], lang))]
-  return {
-    head,
-    rows: result.rows.map((row) => [row.name, ...STATISTICS.map((statistic) => formatStatistic(row.stats[statistic], statistic, row.decimals, regional))]),
-    numeric: head.map((_, i) => i > 0),
-    sheet: {
-      columns: [
-        { name: head[0], type: 'text', values: result.rows.map((row) => row.name) },
-        ...STATISTICS.map((statistic, i) => ({ name: head[i + 1], type: 'numeric' as const, values: result.rows.map((row) => row.stats[statistic]) })),
-      ],
-    },
-  }
-}
-
-/** The summary plot of each column of a result that has one. */
-export function descriptiveDrawings(result: DescriptiveResult, regional: Regional, lang: Lang): Drawing[] {
-  return result.rows.flatMap((row) => {
-    const { Minimum: min, Q1: q1, Median: median, Q3: q3, Maximum: max, Mean: mean } = row.stats
-    const show = (value: number | null) => formatStatistic(value, 'Mean', row.decimals, regional)
-    const label = t(ui.summaryPlotLabel, lang, { name: row.name, min: show(min), q1: show(q1), median: show(median), q3: show(q3), max: show(max), mean: show(mean) })
-    const drawing = summaryPlotDrawing({ min, q1, median, q3, max, mean }, { name: row.name, label, decimal: regional.decimal })
-    return drawing ? [drawing] : []
-  })
-}
-
-/** The summary plots of a result stacked into one drawing; null if none can be drawn. */
-export function descriptiveDrawing(result: DescriptiveResult, regional: Regional, lang: Lang): Drawing | null {
-  const drawings = descriptiveDrawings(result, regional, lang)
-  return stackDrawings(drawings, drawings.map((drawing) => drawing.label).join(' '))
 }
 
 /** The worksheet as a table, up to DATA_MAX_ROWS rows. */
@@ -254,16 +204,22 @@ export function buildReport(input: ReportInput, settings: ReportSettings): Repor
       blocks.push({ kind: 'heading', text: t(entry.title, lang), level: 2 })
       const by = signature(entry, lang)
       if (by) blocks.push({ kind: 'meta', text: by })
-      const result = entry.status.result
-      if (on(`${entry.id}#table`)) blocks.push({ kind: 'table', table: descriptiveTable(result, regional, lang) })
-      const parts = on(`${entry.id}#graph`) ? descriptiveDrawings(result, regional, lang) : []
-      const drawing = stackDrawings(parts, parts.map((part) => part.label).join(' '))
-      if (drawing) blocks.push({ kind: 'drawing', drawing, parts, name })
+      const view = viewOf(entry.status, input)
+      if (on(`${entry.id}#table`)) {
+        for (const table of view.tables) {
+          if (table.caption) blocks.push({ kind: 'heading', text: table.caption, level: 3 })
+          blocks.push({ kind: 'table', table: table.table })
+        }
+      }
+      if (on(`${entry.id}#graph`)) {
+        view.graphs.forEach((graph, i) => {
+          blocks.push({ kind: 'drawing', drawing: graph.drawing, parts: graph.parts, name: partName(name, i, view.graphs.length) })
+          if (graph.key) blocks.push({ kind: 'meta', text: graph.key })
+        })
+      }
       if (on(`${entry.id}#explain`)) {
         blocks.push({ kind: 'heading', text: t(ui.explainTitle, lang), level: 3 })
-        for (const row of result.rows) {
-          blocks.push({ kind: 'paragraph', text: explainDescriptive(row, regional).map((s) => t(s.text, lang, s.vars)).join(' ') })
-        }
+        for (const paragraph of view.explain) blocks.push({ kind: 'paragraph', text: paragraph })
         const link = input.learnLink?.(entry.analysis, lang)
         if (link) blocks.push({ kind: 'link', lead: t(ui.learnMore, lang), text: link.title, url: `${SITE}${link.path}` })
       }

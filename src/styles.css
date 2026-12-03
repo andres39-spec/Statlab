@@ -22,6 +22,12 @@
   --badge-text: #4b5360;
   --grid-line: #e4e7eb;
   --grid-header: #f3f4f7;
+  /* Charts: light lines behind the data, fitted curves, and series after the first. */
+  --chart-grid: #e8eaed;
+  --chart-curve: #b42318;
+  --chart-2: #c2410c;
+  --chart-3: #0f766e;
+  --chart-4: #7e22ce;
   --shadow-menu: 0 10px 28px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.08);
   --radius: 6px;
 
@@ -51,6 +57,11 @@
     --badge-text: #b6bec8;
     --grid-line: #272b31;
     --grid-header: #1f2329;
+    --chart-grid: #262a30;
+    --chart-curve: #ff8a80;
+    --chart-2: #fb923c;
+    --chart-3: #2dd4bf;
+    --chart-4: #c084fc;
     --shadow-menu: 0 10px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
   }
 }
@@ -484,22 +495,32 @@ select {
   cursor: help;
 }
 
-/* The summary plot scales down with the pane; its SVG is drawn 400 wide. */
-.summary-plot {
+/* A graph scales down with the pane, up to the size it is drawn at. */
+.chart {
   margin: 8px 0 4px;
 }
 
-.summary-plot__chart svg {
+.chart__picture svg {
   display: block;
   width: 100%;
-  max-width: 400px;
   height: auto;
 }
 
-.summary-plot__key {
+.chart__key {
+  max-width: 72ch;
   margin-top: 2px;
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.stats__caption {
+  padding: 2px 0 4px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.stats__table td.stats__text {
+  text-align: left;
 }
 
 .explain {

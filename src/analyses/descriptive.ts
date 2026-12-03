@@ -48,7 +48,7 @@ export function dataDecimals(values: readonly CellValue[]): number {
 const pythonNumber = (value: CellValue) => (typeof value === 'number' && Number.isFinite(value) ? String(value) : 'nan')
 
 /** A Python list literal of a column's values, ten to a line. */
-function pythonValues(values: readonly CellValue[]): string {
+export function pythonValues(values: readonly CellValue[]): string {
   const lines: string[] = []
   for (let i = 0; i < values.length; i += 10) lines.push(`        ${values.slice(i, i + 10).map(pythonNumber).join(', ')},`)
   return lines.join('\n')

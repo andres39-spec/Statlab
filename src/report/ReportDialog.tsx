@@ -8,19 +8,8 @@ import { useI18n } from '../i18n/context'
 import type { Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
 import { csvBytes, reportZip, svgBytes } from './bundle'
-import {
-  buildReport,
-  descriptiveDrawing,
-  descriptiveTable,
-  fileSlug,
-  isIncluded,
-  reportAnalyses,
-  reportItems,
-  toggle,
-  type ReportAnalysis,
-  type ReportInput,
-  type ReportItem,
-} from './document'
+import type { Drawing } from '../charts/shapes'
+import { buildReport, fileSlug, isIncluded, partName, reportAnalyses, reportItems, toggle, viewOf, type ReportAnalysis, type ReportInput, type ReportItem } from './document'
 import { reportHtml } from './html'
 import { reportMarkdown } from './markdown'
 import { reportPdf } from './pdf'
@@ -77,7 +66,7 @@ export function ReportDialog({ input: project, settings, onChange, projectFile, 
     }
   }
 
-  const pngBytes = async (drawing: NonNullable<ReturnType<typeof descriptiveDrawing>>) => {
+  const pngBytes = async (drawing: Drawing) => {
     try {
       return new Uint8Array(await (await drawingToPng(drawing)).arrayBuffer())
     } catch {
@@ -118,24 +107,28 @@ export function ReportDialog({ input: project, settings, onChange, projectFile, 
     const analysis: ReportAnalysis | undefined = analyses.get(id)
     if (!analysis || !part) return []
     const title = t(analysis.entry.title)
-    const table = () => descriptiveTable(analysis.result, input.regional, input.lang)
+    const view = viewOf(analysis, input)
+    /** "CSV", or "CSV 2" for a result's second table. */
+    const format = (name: string, i: number, count: number) => (count > 1 ? `${name} ${i + 1}` : name)
     switch (part) {
-      case 'table': {
-        const what = t(ui.reportTableOf, { title })
-        return [
-          { format: 'CSV', what, make: () => ({ name: `${analysis.name}.csv`, blob: blob(csvBytes(table().sheet, input.regional), 'text/csv;charset=utf-8') }) },
-          { format: 'Excel', what, make: () => ({ name: `${analysis.name}.xlsx`, blob: worksheetToXlsx(table().sheet) }) },
-        ]
-      }
-      case 'graph': {
-        const drawing = descriptiveDrawing(analysis.result, input.regional, input.lang)
-        if (!drawing) return []
-        const what = t(ui.reportGraphOf, { title })
-        return [
-          { format: 'SVG', what, make: () => ({ name: `${analysis.name}.svg`, blob: blob(svgBytes(drawing), 'image/svg+xml') }) },
-          { format: 'PNG', what, make: () => ({ name: `${analysis.name}.png`, blob: drawingToPng(drawing) }) },
-        ]
-      }
+      case 'table':
+        return view.tables.flatMap((table, i) => {
+          const what = table.caption ? t(ui.reportTableNamed, { table: table.caption, title }) : t(ui.reportTableOf, { title })
+          const file = partName(analysis.name, i, view.tables.length)
+          return [
+            { format: format('CSV', i, view.tables.length), what, make: () => ({ name: `${file}.csv`, blob: blob(csvBytes(table.table.sheet, input.regional), 'text/csv;charset=utf-8') }) },
+            { format: format('Excel', i, view.tables.length), what, make: () => ({ name: `${file}.xlsx`, blob: worksheetToXlsx(table.table.sheet) }) },
+          ]
+        })
+      case 'graph':
+        return view.graphs.flatMap((graph, i) => {
+          const what = t(ui.reportGraphOf, { graph: graph.title, title })
+          const file = partName(analysis.name, i, view.graphs.length)
+          return [
+            { format: format('SVG', i, view.graphs.length), what, make: () => ({ name: `${file}.svg`, blob: blob(svgBytes(graph.drawing), 'image/svg+xml') }) },
+            { format: format('PNG', i, view.graphs.length), what, make: () => ({ name: `${file}.png`, blob: drawingToPng(graph.drawing) }) },
+          ]
+        })
       case 'code':
         return [
           {

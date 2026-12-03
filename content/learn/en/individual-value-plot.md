@@ -5,7 +5,7 @@ slug: individual-value-plot
 category: graphs
 tools: graph.individual-value
 related: boxplot, dotplot, interval-plot, one-way-anova, two-sample-t-test
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 An **individual value plot** shows every observation as a point, in one vertical column per group, on a common scale. Nothing is summarized away: you see how many values each group has, where they sit, how they spread, and whether any group splits into clusters or carries a stray value. It is the most honest graph for comparing groups when each one holds only a handful of values.
@@ -21,7 +21,7 @@ An **individual value plot** shows every observation as a point, in one vertical
 
 1. Put the groups along the horizontal axis and the measurement on the vertical axis.
 2. Plot each value as a point above its group.
-3. When several values are equal or nearly equal, nudge them sideways by a small random amount (jitter) so they do not hide each other. Jitter moves points only horizontally, so it never changes their values.
+3. When several values are equal or nearly equal, move them sideways so they do not hide each other: set them side by side, centred on the group, or nudge each by a small random amount (jitter). Either way points move only horizontally, so their values never change.
 4. Optionally add a symbol for each group's mean or median, a line connecting the means, or a [confidence interval](learn:interval-plot).
 
 Because no quartiles or bins are computed, the plot works with any group size, including groups of two or three, and with unequal group sizes.
@@ -63,8 +63,8 @@ The lab checked the coupon records: supplier C had shipped two drums, and the fo
 ## Common mistakes
 
 - **Showing only a bar of the means.** With 8 values per group, a bar chart of means hides the spread and the clusters that matter most.
-- **Overlapping points.** Without jitter, equal values sit on top of each other and the group looks smaller than it is.
-- **Reading jitter as data.** The sideways position within a column means nothing.
+- **Overlapping points.** Without an offset, equal values sit on top of each other and the group looks smaller than it is.
+- **Reading the offset as data.** The sideways position within a column means nothing.
 - **Concluding from the picture alone.** The plot shows what to test; use a [2-sample t-test](learn:two-sample-t-test) or [ANOVA](learn:one-way-anova) to judge whether a difference in means is larger than chance, and only after checking that each group is one population.
 
 ## Frequently asked questions
@@ -79,7 +79,7 @@ When each group has more than about 20 to 30 values, the columns of points becom
 
 ### What is jitter?
 
-A small random horizontal offset added to each point so that equal values do not overlap. It changes only the position across the column, never the measured value.
+A small random horizontal offset added to each point so that equal values do not overlap. It changes only the position across the column, never the measured value. Setting equal values side by side does the same job without randomness, so the picture is the same every time it is drawn.
 
 ### Can I add the mean or a confidence interval?
 

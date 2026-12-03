@@ -5,7 +5,7 @@ slug: normality-test
 category: basic-statistics
 tools: stat.basic.normality
 related: probability-plot, graphical-summary, normal-distribution-explained, box-cox-transformation, capability-analysis-nonnormal, p-value-explained
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 A **normality test** checks whether a column of data could plausibly come from a normal distribution. It pairs a **normal probability plot**, where normal data fall on a straight line, with a test statistic and a p-value. The null hypothesis is that the data are normal, so a small p-value (usually below 0.05) is evidence that they are not.
@@ -55,7 +55,7 @@ The mean is 14.82 ppm, the median 12.55 ppm and the standard deviation 10.97 ppm
 
 | Test | Statistic | p-value |
 | --- | --- | --- |
-| Anderson–Darling | A² = 1.124 (A*² = 1.172) | 0.005 |
+| Anderson–Darling | A² = 1.124 (A*² = 1.172) | 0.0047, shown as <0.005 |
 | Ryan–Joiner | RJ = 0.912 | below 0.01 |
 | Kolmogorov–Smirnov | D = 0.212 | about 0.02 (Lilliefors) |
 

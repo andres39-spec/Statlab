@@ -325,28 +325,67 @@ export function reportPdf(doc: ReportDoc, paper: 'letter' | 'a4', now: Date): Ui
     const color = (role: ColorRole) => rgb(hexColor(PRINT_PALETTE[role]))
     const X = (x: number) => num(left + x * scale)
     const Y = (value: number) => num(pdfY(top + value * scale))
-    const paint = (shape: { width: number }) => (shape.width > 0 ? 'B' : 'f')
-    const ops: string[] = ['q', '0 J 0 j']
+    /** Line width, colors and dash; then how to paint: stroke, fill or both. */
+    const pen = (shape: { width: number; color: ColorRole; dash?: boolean }, fill: ColorRole | null) => {
+      const stroke = shape.width > 0
+      const setup = `${num(shape.width * scale)} w ${color(shape.color)} RG${fill ? ` ${color(fill)} rg` : ''}${shape.dash ? ` [${num(5 * scale)} ${num(4 * scale)}] 0 d` : ' [] 0 d'}`
+      return { setup, paint: fill ? (stroke ? 'B' : 'f') : stroke ? 'S' : 'n' }
+    }
+    const through = (points: readonly [number, number][]) => points.map(([px, py], i) => `${X(px)} ${Y(py)} ${i ? 'l' : 'm'}`).join(' ')
+    const ops: string[] = ['q', '0 J 1 j']
     for (const shape of picture.shapes as Shape[]) {
       switch (shape.kind) {
-        case 'line':
-          ops.push(`${num(shape.width * scale)} w ${color(shape.color)} RG ${X(shape.x1)} ${Y(shape.y1)} m ${X(shape.x2)} ${Y(shape.y2)} l S`)
+        case 'line': {
+          const { setup } = pen(shape, null)
+          ops.push(`${setup} ${X(shape.x1)} ${Y(shape.y1)} m ${X(shape.x2)} ${Y(shape.y2)} l S`)
           break
-        case 'rect':
-          ops.push(`${num(shape.width * scale)} w ${color(shape.fill)} rg ${color(shape.color)} RG ${X(shape.x)} ${Y(shape.y + shape.h)} ${num(shape.w * scale)} ${num(shape.h * scale)} re ${paint(shape)}`)
+        }
+        case 'rect': {
+          const { setup, paint } = pen(shape, shape.fill)
+          ops.push(`${setup} ${X(shape.x)} ${Y(shape.y + shape.h)} ${num(shape.w * scale)} ${num(shape.h * scale)} re ${paint}`)
           break
+        }
         case 'polygon': {
-          const path = shape.points.map(([px, py], i) => `${X(px)} ${Y(py)} ${i ? 'l' : 'm'}`).join(' ')
-          ops.push(`${num(shape.width * scale)} w ${color(shape.fill)} rg ${color(shape.color)} RG ${path} h ${paint(shape)}`)
+          const { setup, paint } = pen(shape, shape.fill)
+          ops.push(`${setup} ${through(shape.points)} h ${paint}`)
+          break
+        }
+        case 'path': {
+          if (shape.points.length < 2) break
+          const { setup } = pen(shape, null)
+          ops.push(`${setup} ${through(shape.points)} S`)
+          break
+        }
+        case 'circle': {
+          // Four Bézier arcs; k is the usual control-point distance for a quarter circle.
+          const { setup, paint } = pen(shape, shape.fill)
+          const k = 0.5523 * shape.r
+          const { cx, cy, r } = shape
+          const c = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) => `${X(x1)} ${Y(y1)} ${X(x2)} ${Y(y2)} ${X(x3)} ${Y(y3)} c`
+          ops.push(
+            [
+              setup,
+              `${X(cx + r)} ${Y(cy)} m`,
+              c(cx + r, cy + k, cx + k, cy + r, cx, cy + r),
+              c(cx - k, cy + r, cx - r, cy + k, cx - r, cy),
+              c(cx - r, cy - k, cx - k, cy - r, cx, cy - r),
+              c(cx + k, cy - r, cx + r, cy - k, cx + r, cy),
+              `h ${paint}`,
+            ].join(' '),
+          )
           break
         }
         case 'text': {
           const font: Font = shape.bold ? 'F2' : 'F1'
-          const size = picture.fontSize * scale
+          const size = (shape.size ?? picture.fontSize) * scale
           const codes = winAnsi(shape.text)
           const w = unitWidth(codes, font) * size
-          const x = left + shape.x * scale - (shape.anchor === 'middle' ? w / 2 : shape.anchor === 'end' ? w : 0)
-          ops.push(`BT /${font} ${num(size)} Tf ${color(shape.color)} rg ${num(x)} ${Y(shape.y)} Td ${literal(codes)} Tj ET`)
+          const shift = shape.anchor === 'middle' ? w / 2 : shape.anchor === 'end' ? w : 0
+          const x = left + shape.x * scale
+          const y = pdfY(top + shape.y * scale)
+          // Rotated text runs upward, so the anchor moves it down the page instead of left.
+          const matrix = shape.rotate ? `0 1 -1 0 ${num(x)} ${num(y - shift)} Tm` : `1 0 0 1 ${num(x - shift)} ${num(y)} Tm`
+          ops.push(`BT /${font} ${num(size)} Tf ${color(shape.color)} rg ${matrix} ${literal(codes)} Tj ET`)
           break
         }
       }
