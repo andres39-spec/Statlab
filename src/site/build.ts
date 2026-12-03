@@ -2,6 +2,7 @@
 // (scripts/vite/learn.ts) reads the files and writes the output; the tests call it directly.
 import type { Lang } from '../i18n/i18n'
 import { ArticleError, articlePath, checkArticles, createLibrary, hubPath, parseArticle, toolLinks, type Article, type Library, type ToolLinks } from './articles.ts'
+import { formulaLinks, type FormulaLinks } from './formulaSections.ts'
 import { articlePage, hubPage, notFoundPage, robots, sitemap } from './pages.ts'
 
 export interface ArticleSource {
@@ -24,18 +25,26 @@ export interface Site {
   problems: string[]
 }
 
-/** The app's links to the articles about its tools (virtual:learn-links). Articles that do not parse are left out; the build reports them. */
+/** The articles that parse; the build reports the others. */
+function parsedArticles(sources: readonly ArticleSource[]): Article[] {
+  return sources.flatMap((source) => {
+    try {
+      return [parseArticle(source.id, source.lang, source.text)]
+    } catch (error) {
+      if (error instanceof ArticleError) return []
+      throw error
+    }
+  })
+}
+
+/** The app's links to the articles about its tools (virtual:learn-links). */
 export function readToolLinks(sources: readonly ArticleSource[]): ToolLinks {
-  return toolLinks(
-    sources.flatMap((source) => {
-      try {
-        return [parseArticle(source.id, source.lang, source.text)]
-      } catch (error) {
-        if (error instanceof ArticleError) return []
-        throw error
-      }
-    }),
-  )
+  return toolLinks(parsedArticles(sources))
+}
+
+/** The app's links to the formulas behind its tools (virtual:learn-formulas). */
+export function readFormulaLinks(sources: readonly ArticleSource[]): FormulaLinks {
+  return formulaLinks(parsedArticles(sources)).links
 }
 
 const indexFile = (path: string) => `${path.slice(1)}index.html`
@@ -55,7 +64,7 @@ export function buildSite(sources: readonly ArticleSource[], css: string, today:
       problems.push(error.message)
     }
   }
-  problems.push(...checkArticles(articles))
+  problems.push(...checkArticles(articles), ...formulaLinks(articles).problems)
   const library = createLibrary(articles)
 
   const files: SiteFile[] = []

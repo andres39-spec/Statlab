@@ -74,6 +74,11 @@ describe('Stat › Basic Statistics › Descriptive statistics', () => {
     expect(within(list).getAllByRole('option', { selected: true }).map((option) => option.textContent)).toEqual(['C1 Diameter'])
     await userEvent.deselectOptions(list, ['C1 Diameter'])
     expect(within(dialog).getByRole('button', { name: 'OK' })).toHaveProperty('disabled', true)
+    // The footer links to the lesson and to the formulas, each in a new tab.
+    expect(within(dialog).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href'), link.getAttribute('target')])).toEqual([
+      ['Learn about this tool (opens in a new tab)', '/learn/descriptive-statistics/', '_blank'],
+      ['Formulas (opens in a new tab)', '/learn/formulas/#descriptive-statistics', '_blank'],
+    ])
   })
 
   it('runs the analysis, then shows the statistics and the code that produced them', async () => {
@@ -130,9 +135,12 @@ describe('Stat › Basic Statistics › Descriptive statistics', () => {
     const plot = within(entry).getByRole('img', { name: /^Summary plot of Diameter: minimum 9.800, Q1 9.800, median 10.000/ })
     expect(plot.tagName.toLowerCase()).toBe('svg')
 
-    const lesson = within(entry).getByRole('link', { name: /\(opens in a new tab\)$/ })
+    const [lesson, formulas] = within(entry).getAllByRole('link', { name: /\(opens in a new tab\)$/ })
     expect(lesson.getAttribute('href')).toBe('/learn/descriptive-statistics/')
     expect(lesson.getAttribute('target')).toBe('_blank')
+    expect(formulas.textContent).toBe('Formulas (opens in a new tab)')
+    expect(formulas.getAttribute('href')).toBe('/learn/formulas/#descriptive-statistics')
+    expect(formulas.getAttribute('target')).toBe('_blank')
   })
 
   it('starts from the selected columns', async () => {

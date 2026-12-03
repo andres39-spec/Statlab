@@ -187,7 +187,7 @@ export const results = {
   },
   summaryKey: {
     en: 'Bars count the values in each range; the curve is the normal with the data’s mean and standard deviation. Under it, the boxplot: box from Q1 to Q3, a line at the median, whiskers to the last values within 1.5 × IQR of the box, circles for values beyond. At the bottom, the ranges likely to hold the process mean and median.',
-    es: 'Las barras cuentan los valores en cada rango; la curva es la normal con la media y la desviación estándar de los datos. Debajo, la gráfica de caja: caja de Q1 a Q3, una línea en la mediana, bigotes hasta los últimos valores dentro de 1,5 × RIC de la caja y círculos para los valores más allá. Abajo, los rangos que probablemente contienen la media y la mediana del proceso.',
+    es: 'Las barras cuentan los valores en cada rango; la curva es la normal con la media y la desviación estándar de los datos. Debajo, la gráfica de caja: caja de Q1 a Q3, una línea en la mediana, bigotes hasta los últimos valores dentro de 1.5 × RIC de la caja y círculos para los valores más allá. Abajo, los rangos que probablemente contienen la media y la mediana del proceso.',
   },
   summaryMean: { en: 'Mean', es: 'Media' },
   summaryMedian: { en: 'Median', es: 'Mediana' },
@@ -293,7 +293,7 @@ export const results = {
   boxplotTitleBy: { en: 'Boxplot of {name} by {group}', es: 'Gráfica de caja de {name} por {group}' },
   boxplotKey: {
     en: 'Box from Q1 to Q3 with a line at the median; whiskers to the last values within 1.5 × IQR of the box; circles for values beyond them.',
-    es: 'Caja de Q1 a Q3 con una línea en la mediana; bigotes hasta los últimos valores dentro de 1,5 × RIC de la caja; círculos para los valores más allá.',
+    es: 'Caja de Q1 a Q3 con una línea en la mediana; bigotes hasta los últimos valores dentro de 1.5 × RIC de la caja; círculos para los valores más allá.',
   },
   graphMeanKey: { en: 'Diamonds mark the means.', es: 'Los rombos marcan las medias.' },
   boxTip: { en: '{name}: N {n}, Q1 {q1}, median {median}, Q3 {q3}', es: '{name}: N {n}, Q1 {q1}, mediana {median}, Q3 {q3}' },
@@ -370,7 +370,7 @@ export const results = {
   },
   glossaryWhisker: {
     en: 'a line from the box to the most extreme value within 1.5 × IQR of it (Tukey’s rule).',
-    es: 'una línea de la caja al valor más extremo dentro de 1,5 × RIC de ella (la regla de Tukey).',
+    es: 'una línea de la caja al valor más extremo dentro de 1.5 × RIC de ella (la regla de Tukey).',
   },
   glossaryOutlier: {
     en: 'a value beyond the whiskers: unusual for these data, worth checking, but not necessarily wrong.',
@@ -757,7 +757,7 @@ export const results = {
   },
   capGlossaryZ: {
     en: 'the expected total proportion out of specification written as a distance on the standard normal scale (the "sigma level", without the 1.5 shift some tables add). Z.LSL and Z.USL are each limit’s distance from the mean in standard deviations.',
-    es: 'la proporción total esperada fuera de especificación escrita como una distancia en la escala normal estándar (el "nivel sigma", sin el corrimiento de 1,5 que agregan algunas tablas). Z.LIE y Z.LSE son la distancia de cada límite a la media en desviaciones estándar.',
+    es: 'la proporción total esperada fuera de especificación escrita como una distancia en la escala normal estándar (el "nivel sigma", sin el corrimiento de 1.5 que agregan algunas tablas). Z.LIE y Z.LSE son la distancia de cada límite a la media en desviaciones estándar.',
   },
   capGlossaryCi: {
     en: 'the range likely to hold the process’s true index; the indices are estimates from a sample, and small samples give wide intervals.',

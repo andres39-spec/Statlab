@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { allLeaves } from '../app/menus'
 import { isLang } from '../i18n/i18n'
 import { buildSite, type ArticleSource } from './build'
+import { FORMULA_SECTIONS, formulaLinks } from './formulaSections'
 
 const files = import.meta.glob('../../content/learn/*/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
@@ -66,5 +67,31 @@ describe('Learn articles', () => {
       TRADEMARKS.filter((pattern) => pattern.test(`${a.title}\n${a.description}\n${a.body}`)).map((pattern) => `${a.lang}/${a.id}: ${pattern}`),
     )
     expect(found).toEqual([])
+  })
+})
+
+describe('links from the app to the formulas page', () => {
+  it('send each tool to its section, in both languages', () => {
+    const { links, problems } = formulaLinks(articles)
+    expect(problems).toEqual([])
+    expect(links['stat.control-charts.subgroups.xbar-r']).toEqual({ en: '/learn/formulas/#charts-for-subgroups', es: '/es/aprende/formulas/#graficas-de-subgrupos' })
+    expect(links['stat.quality.capability.summary']).toEqual({ en: '/learn/formulas/#process-capability', es: '/es/aprende/formulas/#capacidad-de-proceso' })
+    expect(links['stat.quality.chunky-data']).toEqual({ en: '/learn/formulas/#chunky-data-check', es: '/es/aprende/formulas/#revision-de-resolucion-de-los-datos' })
+    // Tools without formulas of their own get no link.
+    expect(links['data.sort']).toBeUndefined()
+  })
+
+  it('name only working tools, each once', () => {
+    const working = new Set([...allLeaves()].filter(([, leaf]) => !leaf.phase).map(([id]) => id))
+    const tools = FORMULA_SECTIONS.flatMap((section) => section.tools)
+    expect(tools.filter((id) => !working.has(id))).toEqual([])
+    expect(new Set(tools).size).toBe(tools.length)
+  })
+
+  it('report a section the formulas page does not have', () => {
+    const renamed = articles.map((a) => (a.id === 'formulas' && a.lang === 'es' ? { ...a, body: a.body.replace('### Gráficas de subgrupos', '### Subgrupos') } : a))
+    const { links, problems } = formulaLinks(renamed)
+    expect(problems).toEqual(['es/formulas: no heading "Gráficas de subgrupos", the section for stat.control-charts.subgroups.xbar-r and 4 more'])
+    expect(links['stat.control-charts.subgroups.xbar-r']).toEqual({ en: '/learn/formulas/#charts-for-subgroups' })
   })
 })

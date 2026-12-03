@@ -252,6 +252,8 @@ h2,
 h3 {
   line-height: 1.25;
   letter-spacing: -0.2px;
+  /* Room above a heading that a link jumps to, such as a section of the formulas page. */
+  scroll-margin-top: 16px;
 }
 
 h1 {
@@ -360,6 +362,61 @@ blockquote {
   padding: 4px 16px;
   border-left: 3px solid var(--border);
   color: var(--text-muted);
+}
+
+/* ---- Reference pages: the table of constants and the glossary -------------- */
+
+table.constants caption {
+  padding: 8px 12px;
+  text-align: left;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+table.constants {
+  font-size: 14px;
+}
+
+table.constants td,
+table.constants th {
+  padding: 6px 8px;
+}
+
+table.constants td,
+table.constants th[scope='col'] {
+  text-align: right;
+}
+
+table.constants tbody th {
+  font-weight: 600;
+}
+
+table.constants tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.glossary dt {
+  margin-top: 20px;
+  font-weight: 600;
+  scroll-margin-top: 16px;
+}
+
+.glossary dt:target {
+  color: var(--accent);
+}
+
+.glossary__other {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.glossary dd {
+  margin: 4px 0 0;
+}
+
+.glossary dd p {
+  margin: 0;
 }
 
 /* ---- The "In StatLab" box, related articles, call to action --------------- */

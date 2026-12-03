@@ -3,6 +3,7 @@
 import { useMemo, useState, type SyntheticEvent } from 'react'
 import { APP_PALETTE, drawingToSvg } from '../charts/shapes'
 import type { Regional } from '../data/regional'
+import { formulaLink } from '../app/formulaLinks'
 import { useI18n } from '../i18n/context'
 import { results } from '../i18n/resultStrings'
 import { ui } from '../i18n/strings'
@@ -87,7 +88,7 @@ function Graph({ graph }: { graph: ViewGraph }) {
 
 /** What the results say in words, what each term means, and where to learn more. */
 function Explanation({ view, analysis }: { view: ResultView; analysis: AnalysisId }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [explainOpen, onExplainToggle] = useRememberedOpen('explain', true)
   const [glossaryOpen, onGlossaryToggle] = useRememberedOpen('glossary', false)
   return (
@@ -115,7 +116,7 @@ function Explanation({ view, analysis }: { view: ResultView; analysis: AnalysisI
           </dl>
         </details>
       )}
-      <LearnLink tool={analysis} lead={ui.learnMore} />
+      <LearnLink tool={analysis} lead={ui.learnMore} formulas={formulaLink(analysis, lang)} />
     </div>
   )
 }

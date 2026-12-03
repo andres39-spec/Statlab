@@ -394,3 +394,17 @@ describe('Probability distributions', () => {
     expect(log).toBe('Stored the probability density of Diameter in C4. Normal, mean = 10, standard deviation = 0.2.')
   })
 })
+
+describe('Links to learn about each tool', () => {
+  const ids: ToolId[] = ['data.sort', 'data.subset', 'data.stack', 'data.unstack', 'data.recode', 'data.change-type', 'data.extract-date', 'calc.calculator', 'calc.patterned', 'calc.random', 'calc.distributions']
+
+  it.each(ids)('%s links to its Learn article, in a new tab', (id) => {
+    open(id)
+    // Data and Calc tools have no formulas page section, so the lesson is the only link.
+    const [link, ...others] = within(screen.getByRole('dialog')).getAllByRole('link')
+    expect(others).toEqual([])
+    expect(link.textContent).toBe('Learn about this tool (opens in a new tab)')
+    expect(link.getAttribute('href')).toMatch(/^\/learn\/[a-z0-9-]+\/$/)
+    expect(link.getAttribute('target')).toBe('_blank')
+  })
+})

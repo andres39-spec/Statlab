@@ -223,7 +223,8 @@ export function articlePage(article: Article, library: Library, css: string, dem
     const target = library.get(id, lang)
     return target ? articlePath(target) : undefined
   }
-  const rendered = renderArticle(article.body, { lang, resolve })
+  const titleOf = (id: string) => library.get(id, lang)?.title.split(':')[0]
+  const rendered = renderArticle(article.body, { lang, resolve, titleOf })
   const path = articlePath(article)
   const category = CATEGORIES[article.category][lang]
   const related = article.related.flatMap((id) => library.get(id, lang) ?? [])

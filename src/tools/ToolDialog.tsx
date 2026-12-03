@@ -1,10 +1,11 @@
-import { useId, type ReactNode } from 'react'
+import { useContext, useId, type ReactNode } from 'react'
 import { Dialog } from '../app/Dialog'
 import type { Regional } from '../data/regional'
 import type { Range, Worksheet } from '../data/worksheet'
 import { useI18n } from '../i18n/context'
 import type { Localized } from '../i18n/i18n'
 import { columnTitle } from './columns'
+import { DialogHelpContext } from './dialogHelp'
 import { ui } from '../i18n/strings'
 
 /** A log line for the Results pane, kept in both languages. */
@@ -27,7 +28,31 @@ export interface ToolProps {
   onClose: () => void
 }
 
-/** A dialog holding a form: Enter submits, the footer has Cancel and OK. */
+/** The links in a dialog's footer to its tool's Learn article and formulas, each in a new tab. */
+function HelpLinks() {
+  const { t } = useI18n()
+  const { learn, formulas } = useContext(DialogHelpContext)
+  if (!learn && !formulas) return null
+  const newTab = <span className="sr-only"> {t(ui.opensInNewTab)}</span>
+  return (
+    <p className="dialog__help">
+      {learn && (
+        <a href={learn.path} target="_blank" rel="noopener">
+          {t(ui.dialogLearn)}
+          {newTab}
+        </a>
+      )}
+      {formulas && (
+        <a href={formulas} target="_blank" rel="noopener">
+          {t(ui.formulasLink)}
+          {newTab}
+        </a>
+      )}
+    </p>
+  )
+}
+
+/** A dialog holding a form: Enter submits; the footer has the links to learn about the tool, then Cancel and OK. */
 export function ToolDialog({
   title,
   onClose,
@@ -53,6 +78,7 @@ export function ToolDialog({
       focusField
       footer={
         <>
+          <HelpLinks />
           <button type="button" className="button" onClick={onClose}>
             {t(ui.cancel)}
           </button>
