@@ -21,6 +21,9 @@ export interface ChartPalette {
   series2: string
   series3: string
   series4: string
+  series5: string
+  series6: string
+  series7: string
   /** Control charts: the center line, and the control limits with the points that fail a test. */
   center: string
   limit: string
@@ -30,6 +33,13 @@ export type ColorRole = keyof ChartPalette
 
 /** Colors that tell series apart, in order. */
 export const SERIES: readonly ColorRole[] = ['point', 'series2', 'series3', 'series4']
+
+/**
+ * Colors for categories that fill bars and slices, in a fixed order: seven, checked together for
+ * color-blind separation and contrast in light and dark mode. More categories than these go into
+ * Other, in a neutral color, rather than repeating a color.
+ */
+export const CATEGORY_FILLS: readonly ColorRole[] = ['point', 'series2', 'series3', 'series4', 'series5', 'series6', 'series7']
 
 export const APP_PALETTE: ChartPalette = {
   box: 'var(--accent)',
@@ -45,6 +55,9 @@ export const APP_PALETTE: ChartPalette = {
   series2: 'var(--chart-2)',
   series3: 'var(--chart-3)',
   series4: 'var(--chart-4)',
+  series5: 'var(--chart-5)',
+  series6: 'var(--chart-6)',
+  series7: 'var(--chart-7)',
   center: 'var(--chart-center)',
   limit: 'var(--danger)',
 }
@@ -61,8 +74,11 @@ export const PRINT_PALETTE: ChartPalette = {
   curve: '#b42318',
   point: '#1f4fbf',
   series2: '#c2410c',
-  series3: '#0f766e',
+  series3: '#0d9488',
   series4: '#7e22ce',
+  series5: '#a16207',
+  series6: '#db2777',
+  series7: '#65a30d',
   center: '#15803d',
   limit: '#b42318',
 }
