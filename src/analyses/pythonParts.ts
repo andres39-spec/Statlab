@@ -69,3 +69,34 @@ export const MOMENTS_CODE = `def mean_sd(data):
     sd = math.sqrt(np.sum((data - mean) ** 2) / (n - 1)) if n > 1 else nan
     return mean, sd
 `
+
+/** The Anderson-Darling test against a normal with the sample mean and standard deviation (needs math and NumPy). */
+export const ANDERSON_DARLING_CODE = `def tails(z):
+    """P(Z <= z) and P(Z > z) for a standard normal Z, each accurate far out in its own tail."""
+    lower = np.array([0.5 * math.erfc(-v / math.sqrt(2)) for v in z])
+    upper = np.array([0.5 * math.erfc(v / math.sqrt(2)) for v in z])
+    return lower, upper
+
+
+def anderson_darling(x, mean, sd):
+    """A² against a normal with the sample mean and standard deviation (x in order)."""
+    n = x.size
+    lower, upper = tails((x - mean) / sd)
+    i = np.arange(1, n + 1)
+    return -n - np.sum((2 * i - 1) * (np.log(lower) + np.log(upper[::-1]))) / n
+
+
+def anderson_darling_p(a2, n):
+    """The p-value of A², from A*² = A²(1 + 0.75/n + 2.25/n²) (D'Agostino and Stephens, 1986, table 4.9)."""
+    a = a2 * (1 + 0.75 / n + 2.25 / n**2)
+    if a >= 0.6:
+        p = math.exp(1.2937 - 5.709 * a + 0.0186 * a**2)
+    elif a > 0.34:
+        p = math.exp(0.9177 - 4.279 * a - 1.38 * a**2)
+    elif a > 0.2:
+        p = 1 - math.exp(-8.318 + 42.796 * a - 59.938 * a**2)
+    else:
+        p = 1 - math.exp(-13.436 + 101.14 * a - 223.73 * a**2)
+    # Below 0.005 the approximation is too rough to give more than a bound.
+    return (0.005, "<") if p < 0.005 else (min(p, 1.0), None)
+`

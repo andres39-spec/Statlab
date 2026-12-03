@@ -15,17 +15,15 @@ import {
   isRecord,
   isStat,
   isStats,
-  isPoints,
   PANELS,
+  readPanel,
   TEST_K,
-  testsFor,
   type ControlChartKind,
   type ControlChartResult,
   type ControlChartRow,
   type ControlChartSettings,
   type ControlPanelResult,
   type ControlStageResult,
-  type ControlStatistic,
 } from './controlChartResult'
 
 export * from './controlChartResult'
@@ -135,20 +133,6 @@ export function controlChartScript(worksheet: Worksheet, settings: ControlChartS
   }
 }
 
-
-function readPanel(value: unknown, statistic: ControlStatistic, length: number, chosen: readonly number[]): ControlPanelResult | null {
-  if (!isRecord(value)) return null
-  const { values, center, ucl, lcl, tests } = value
-  if (!isStats(values, length) || !isStats(center, length) || !isStats(ucl, length) || !isStats(lcl, length) || !isRecord(tests)) return null
-  const runs = chosen.filter((test) => testsFor(statistic).includes(test))
-  const failed: ControlPanelResult['tests'] = []
-  for (const test of runs) {
-    const points = tests[String(test)]
-    if (!isPoints(points, length)) return null
-    failed.push({ test, points })
-  }
-  return { statistic, values, center, ucl, lcl, tests: failed }
-}
 
 export function readControlChart(value: unknown, meta: ControlChartMeta): ControlChartResult | null {
   if (!isRecord(value)) return null

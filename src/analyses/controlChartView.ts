@@ -7,7 +7,7 @@ import type { Regional } from '../data/regional'
 import type { Lang, Localized } from '../i18n/i18n'
 import { results } from '../i18n/resultStrings'
 import { ui } from '../i18n/strings'
-import { familyOf, type ControlChartKind, type ControlChartResult, type ControlChartRow, type ControlPanelResult, type ControlStatistic } from './controlChartResult'
+import { familyOf, type ChartFamily, type ControlChartKind, type ControlChartResult, type ControlChartRow, type ControlPanelResult, type ControlStatistic } from './controlChartResult'
 import { formatStatistic } from './descriptive'
 import { say, type ResultView, type TableData, type ViewTable } from './view'
 
@@ -111,6 +111,59 @@ function failuresByPoint(panel: ControlPanelResult, length: number): number[][] 
   return out
 }
 
+/** A panel ready to draw, with its tooltips and line labels, and the reading of its tests (null when it runs none). */
+export function drawnPanel(panel: ControlPanelResult, row: ControlChartRow, family: ChartFamily, regional: Regional, t: ReturnType<typeof say>): { panel: ControlPanel; reading: string | null } {
+  const points = row.rows.length
+  const decimals = decimalsFor(panel.statistic, row)
+  const write = (value: number | null) => (value === null ? '*' : formatTick(value, decimals, regional.decimal))
+  const panelName = t(PANEL_NAME[panel.statistic])
+  const failed = failuresByPoint(panel, points)
+  const pointName = (i: number) => (row.labels ? row.labels[i] || '*' : t(family === 'individuals' ? results.ccPointObservation : results.ccPointSample, { i: String(i + 1) }))
+  const rowsText = (i: number) => {
+    const [first, last] = row.rows[i]
+    return first === last ? t(results.ccRow, { first: String(first) }) : t(results.ccRows, { first: String(first), last: String(last) })
+  }
+  const last = <T>(list: readonly (T | null)[]) => [...list].reverse().find((value) => value !== null) ?? null
+  const line = (name: Localized, value: number | null) => (value === null ? null : t(results.ccLineLabel, { line: t(name), value: write(value) }))
+  const drawn: ControlPanel = {
+    yTitle: t(Y_TITLE[panel.statistic]),
+    values: panel.values,
+    center: panel.center,
+    ucl: panel.ucl,
+    lcl: panel.lcl,
+    failures: failed.map((tests) => (tests.length ? [Math.min(...tests)] : [])),
+    labels: { ucl: line(results.ccUcl, last(panel.ucl)), center: line(results.ccCl, last(panel.center)), lcl: line(results.ccLcl, last(panel.lcl)) },
+    tip: (i, value) => {
+      let tip = t(results.ccTip, { At: capitalized(pointName(i)), rows: rowsText(i), value: write(value) })
+      const size = row.sizes?.[i]
+      if (size !== undefined && size !== null && family === 'subgroups') tip = t(results.ccTipSize, { tip, n: String(size) })
+      return failed[i].length ? t(results.ccTipFails, { tip, tests: joinTests(failed[i], t) }) : tip
+    },
+  }
+
+  // The reading: stable, or which points fail.
+  const failing = failed.flatMap((tests, i) => (tests.length ? [i] : []))
+  const tests = panel.tests.map((entry) => entry.test)
+  if (tests.length === 0) return { panel: drawn, reading: null }
+  if (failing.length === 0) {
+    const n = panel.values.filter((value) => value !== null).length
+    return { panel: drawn, reading: t(results.ccExplainStable, { panel: panelName, name: row.name, tests: joinTests(tests, t), n: String(n) }) }
+  }
+  const items = failing.slice(0, 8).map((i) => t(results.ccFailPoint, { at: pointName(i), tests: joinTests(failed[i], t) }))
+  let list = items.join(regional.decimal === ',' ? '; ' : ', ')
+  if (failing.length > 8) list = t(results.ccMore, { list, count: String(failing.length - 8) })
+  return {
+    panel: drawn,
+    reading:
+      failing.length === 1
+        ? t(results.ccExplainFailsOne, { panel: panelName, name: row.name, list })
+        : t(results.ccExplainFails, { panel: panelName, name: row.name, count: String(failing.length), list }),
+  }
+}
+
+/** How many points of a chart fail at least one test. */
+export const failingPoints = (row: ControlChartRow) => row.panels.reduce((sum, panel) => sum + failuresByPoint(panel, row.rows.length).filter((tests) => tests.length > 0).length, 0)
+
 export function controlChartView(result: ControlChartResult, regional: Regional, lang: Lang): ResultView {
   const t = say(lang)
   const family = familyOf(result.chart)
@@ -133,11 +186,6 @@ export function controlChartView(result: ControlChartResult, regional: Regional,
       continue
     }
     const stageName = (k: number) => row.stages[k].name ?? t(results.ccAll)
-    const pointName = (i: number) => (row.labels ? row.labels[i] || '*' : t(family === 'individuals' ? results.ccPointObservation : results.ccPointSample, { i: String(i + 1) }))
-    const rowsText = (i: number) => {
-      const [first, last] = row.rows[i]
-      return first === last ? t(results.ccRow, { first: String(first) }) : t(results.ccRows, { first: String(first), last: String(last) })
-    }
 
     // Estimates, stage by stage.
     const meanDecimals = family === 'attributes' ? decimalsFor(result.chart as ControlStatistic, row) : row.decimals + 2
@@ -161,7 +209,6 @@ export function controlChartView(result: ControlChartResult, regional: Regional,
       const decimals = decimalsFor(panel.statistic, row)
       const write = (value: number | null) => (value === null ? '*' : formatTick(value, decimals, regional.decimal))
       const panelName = t(PANEL_NAME[panel.statistic])
-      const failed = failuresByPoint(panel, points)
       // The limits table: each stage's center line and limits (a range when subgroup sizes vary).
       row.stages.forEach((stage, k) => {
         const end = row.stages[k + 1]?.start ?? points
@@ -173,41 +220,9 @@ export function controlChartView(result: ControlChartResult, regional: Regional,
         const list = failing.map((i) => (row.labels ? row.labels[i] || '*' : String(i + 1))).join(regional.decimal === ',' ? '; ' : ', ')
         testRows.push([row.name, capitalized(panelName), t(ui.ccTestNumber, { test: String(test) }), t(TEST_TEXT[test]), list || t(results.ccNone)])
       }
-      const last = <T>(list: readonly (T | null)[]) => [...list].reverse().find((value) => value !== null) ?? null
-      const line = (name: Localized, value: number | null) => (value === null ? null : t(results.ccLineLabel, { line: t(name), value: write(value) }))
-      panels.push({
-        yTitle: t(Y_TITLE[panel.statistic]),
-        values: panel.values,
-        center: panel.center,
-        ucl: panel.ucl,
-        lcl: panel.lcl,
-        failures: failed.map((tests) => (tests.length ? [Math.min(...tests)] : [])),
-        labels: { ucl: line(results.ccUcl, last(panel.ucl)), center: line(results.ccCl, last(panel.center)), lcl: line(results.ccLcl, last(panel.lcl)) },
-        tip: (i, value) => {
-          let tip = t(results.ccTip, { At: capitalized(pointName(i)), rows: rowsText(i), value: write(value) })
-          const size = row.sizes?.[i]
-          if (size !== undefined && size !== null && family === 'subgroups') tip = t(results.ccTipSize, { tip, n: String(size) })
-          return failed[i].length ? t(results.ccTipFails, { tip, tests: joinTests(failed[i], t) }) : tip
-        },
-      })
-
-      // The reading: stable, or which points fail.
-      const failing = failed.flatMap((tests, i) => (tests.length ? [i] : []))
-      const tests = panel.tests.map((entry) => entry.test)
-      if (tests.length === 0) continue
-      if (failing.length === 0) {
-        const n = panel.values.filter((value) => value !== null).length
-        explain.push(t(results.ccExplainStable, { panel: panelName, name: row.name, tests: joinTests(tests, t), n: String(n) }))
-      } else {
-        const items = failing.slice(0, 8).map((i) => t(results.ccFailPoint, { at: pointName(i), tests: joinTests(failed[i], t) }))
-        let list = items.join(regional.decimal === ',' ? '; ' : ', ')
-        if (failing.length > 8) list = t(results.ccMore, { list, count: String(failing.length - 8) })
-        explain.push(
-          failing.length === 1
-            ? t(results.ccExplainFailsOne, { panel: panelName, name: row.name, list })
-            : t(results.ccExplainFails, { panel: panelName, name: row.name, count: String(failing.length), list }),
-        )
-      }
+      const drawn = drawnPanel(panel, row, family, regional, t)
+      panels.push(drawn.panel)
+      if (drawn.reading) explain.push(drawn.reading)
     }
 
     // How the limits were built.
@@ -238,7 +253,7 @@ export function controlChartView(result: ControlChartResult, regional: Regional,
         center: panels[0].labels.center ?? '*',
         lcl: panels[0].labels.lcl ?? '*',
         ucl: panels[0].labels.ucl ?? '*',
-        fails: String(row.panels.reduce((sum, panel) => sum + failuresByPoint(panel, points).filter((tests) => tests.length > 0).length, 0)),
+        fails: String(failingPoints(row)),
       }),
       xTitle: t(family === 'individuals' ? results.ccObservation : results.ccSample),
       panels,

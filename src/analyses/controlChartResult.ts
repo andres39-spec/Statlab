@@ -126,13 +126,47 @@ export interface ControlChartResult {
 }
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
-const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
+export const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 export const isStat = (value: unknown): value is number | null => value === null || isNumber(value)
 export const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0
 export const isStats = (value: unknown, length: number): value is (number | null)[] => Array.isArray(value) && value.length === length && value.every(isStat)
 export const isPoints = (value: unknown, length: number): value is number[] => Array.isArray(value) && value.every((point) => isCount(point) && point < length)
-const isText = (value: unknown): value is string => typeof value === 'string'
+export const isText = (value: unknown): value is string => typeof value === 'string'
 const isStatList = (value: unknown): value is (number | null)[] => Array.isArray(value) && value.every(isStat)
+
+/** One chart's panel as the script returns it; null if it is not what the script returns. */
+export function readPanel(value: unknown, statistic: ControlStatistic, length: number, chosen: readonly number[]): ControlPanelResult | null {
+  if (!isRecord(value)) return null
+  const { values, center, ucl, lcl, tests } = value
+  if (!isStats(values, length) || !isStats(center, length) || !isStats(ucl, length) || !isStats(lcl, length) || !isRecord(tests)) return null
+  const runs = chosen.filter((test) => testsFor(statistic).includes(test))
+  const failed: ControlPanelResult['tests'] = []
+  for (const test of runs) {
+    const points = tests[String(test)]
+    if (!isPoints(points, length)) return null
+    failed.push({ test, points })
+  }
+  return { statistic, values, center, ucl, lcl, tests: failed }
+}
+
+/** Whether a value read from a project file is a complete chart row with these panels. */
+export function isControlRow(row: unknown, panels: readonly ControlStatistic[]): row is ControlChartRow {
+  if (!isRecord(row) || !isText(row.name) || !isCount(row.decimals) || (row.decimals as number) > 10 || !isCount(row.n) || !isCount(row.missing)) return false
+  if (!Array.isArray(row.rows) || !row.rows.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isCount))) return false
+  const length = row.rows.length
+  if (!(row.labels === null || (Array.isArray(row.labels) && row.labels.length === length && row.labels.every(isText)))) return false
+  if (!(row.sizes === null || isStats(row.sizes, length))) return false
+  if (!Array.isArray(row.stages) || row.stages.length === 0) return false
+  const stagesOk = row.stages.every(
+    (stage: unknown) => isRecord(stage) && isCount(stage.start) && (stage.start as number) <= length && (stage.name === null || isText(stage.name)) && isStat(stage.mean) && isStat(stage.sigma),
+  )
+  if (!stagesOk || !Array.isArray(row.panels) || row.panels.length !== panels.length) return false
+  return row.panels.every((panel: unknown, k: number) => {
+    if (!isRecord(panel) || panel.statistic !== panels[k]) return false
+    if (![panel.values, panel.center, panel.ucl, panel.lcl].every((list) => isStats(list, length))) return false
+    return Array.isArray(panel.tests) && panel.tests.every((entry: unknown) => isRecord(entry) && isCount(entry.test) && entry.test in TEST_K && isPoints(entry.points, length))
+  })
+}
 
 export function isControlChartResult(value: unknown): value is ControlChartResult {
   if (!isRecord(value) || value.kind !== 'control-chart' || !(CONTROL_CHARTS as readonly unknown[]).includes(value.chart)) return false
@@ -141,21 +175,5 @@ export function isControlChartResult(value: unknown): value is ControlChartResul
   if (!(value.sigma === null || (SIGMA_METHODS as readonly unknown[]).includes(value.sigma))) return false
   if (!isRecord(value.historical) || !isStatList(value.historical.mean) || !isStatList(value.historical.sigma)) return false
   if (!(value.stageName === null || isText(value.stageName)) || !Array.isArray(value.rows)) return false
-  return value.rows.every((row: unknown) => {
-    if (!isRecord(row) || !isText(row.name) || !isCount(row.decimals) || (row.decimals as number) > 10 || !isCount(row.n) || !isCount(row.missing)) return false
-    if (!Array.isArray(row.rows) || !row.rows.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isCount))) return false
-    const length = row.rows.length
-    if (!(row.labels === null || (Array.isArray(row.labels) && row.labels.length === length && row.labels.every(isText)))) return false
-    if (!(row.sizes === null || isStats(row.sizes, length))) return false
-    if (!Array.isArray(row.stages) || row.stages.length === 0) return false
-    const stagesOk = row.stages.every(
-      (stage: unknown) => isRecord(stage) && isCount(stage.start) && (stage.start as number) <= length && (stage.name === null || isText(stage.name)) && isStat(stage.mean) && isStat(stage.sigma),
-    )
-    if (!stagesOk || !Array.isArray(row.panels) || row.panels.length !== PANELS[kind].length) return false
-    return row.panels.every((panel: unknown, k: number) => {
-      if (!isRecord(panel) || panel.statistic !== PANELS[kind][k]) return false
-      if (![panel.values, panel.center, panel.ucl, panel.lcl].every((list) => isStats(list, length))) return false
-      return Array.isArray(panel.tests) && panel.tests.every((entry: unknown) => isRecord(entry) && isCount(entry.test) && entry.test in TEST_K && isPoints(entry.points, length))
-    })
-  })
+  return value.rows.every((row: unknown) => isControlRow(row, PANELS[kind]))
 }

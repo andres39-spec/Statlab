@@ -24,13 +24,15 @@ export interface ProbabilityPlotInput {
   /** A tooltip for each point. */
   tip: (value: number, percent: number) => string
   decimal: Decimal
+  width?: number
+  height?: number
 }
 
 const z = (percent: number) => normalInv(percent / 100) ?? 0
 
 export function probabilityPlotDrawing(input: ProbabilityPlotInput): Drawing {
-  const width = 560
-  const height = 400
+  const width = input.width ?? 560
+  const height = input.height ?? 400
   const fontSize = 12
   const zs = input.percent.map(z)
   // Both lists are in order, so their ends are their extremes (no spreading of long lists into Math.min).

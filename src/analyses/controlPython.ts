@@ -16,7 +16,7 @@ export interface ControlCodeParts {
   sd: string
 }
 
-const RANGE_CONSTANTS = `def range_constants(n, _cache={}):
+export const RANGE_CONSTANTS = `def range_constants(n, _cache={}):
     """d2 and d3: the mean and standard deviation of the range of n values from a normal distribution
     with standard deviation 1. With Φ the normal CDF, E[W] = ∫ 1 − Φ(x)ⁿ − (1 − Φ(x))ⁿ dx and
     E[W²] = 2 ∫∫ 1 − Φ(x + w)ⁿ − (1 − Φ(x))ⁿ + (Φ(x + w) − Φ(x))ⁿ dw dx over w > 0 (Tippett, 1925),
@@ -34,11 +34,11 @@ const RANGE_CONSTANTS = `def range_constants(n, _cache={}):
         _cache[n] = (float(d2), math.sqrt(ew2 - d2 * d2))
     return _cache[n]`
 
-const C4 = `def c4(n):
+export const C4 = `def c4(n):
     """E[S]/σ for samples of n values from a normal distribution."""
     return math.sqrt(2 / (n - 1)) * math.exp(math.lgamma(n / 2) - math.lgamma((n - 1) / 2))`
 
-const WITHIN_SIGMA = `def within_sigma(groups, method):
+export const WITHIN_SIGMA = `def within_sigma(groups, method):
     """σ within subgroups from the subgroups with 2 or more values, each subgroup weighted as in
     Minitab's methods for unequal sizes: Rbar (weights d2²/d3²), Sbar (weights c4²/(1 − c4²)) or
     the pooled standard deviation divided by c4(d + 1), d its degrees of freedom."""
@@ -60,20 +60,18 @@ const WITHIN_SIGMA = `def within_sigma(groups, method):
     pooled = math.sqrt(sum(np.sum((g - g.mean()) ** 2) for g in groups) / dof)
     return pooled / c4(dof + 1)`
 
-const COMMON = `def stage_bounds(starts, length):
+export const STAGE_BOUNDS = `def stage_bounds(starts, length):
     """Each stage's points, as (first, past the last)."""
     edges = list(starts) + [length]
-    return list(zip(edges[:-1], edges[1:]))
+    return list(zip(edges[:-1], edges[1:]))`
 
-
-def known(name, stage):
+const KNOWN = `def known(name, stage):
     """The historical value for a stage: one value for all stages or one per stage; None to estimate."""
     values = historical[name]
     value = values[stage] if len(values) > 1 else values[0]
-    return None if value is None else float(value)
+    return None if value is None else float(value)`
 
-
-def panel(values, center, sd, lower=None, upper=None):
+export const PANEL = `def panel(values, center, sd, lower=None, upper=None):
     """A chart's points with the center line and 3-sigma limits, sd being each point's standard
     deviation. Limits stop where the statistic cannot go: 0 for ranges and counts, 1 for a proportion."""
     values, center, sd = (np.asarray(a, dtype=float) for a in (values, center, sd))
@@ -82,10 +80,9 @@ def panel(values, center, sd, lower=None, upper=None):
         lcl = np.maximum(lcl, lower)
     if upper is not None:
         ucl = np.minimum(ucl, upper)
-    return {"values": values, "center": center, "ucl": ucl, "lcl": lcl, "sd": sd}
+    return {"values": values, "center": center, "ucl": ucl, "lcl": lcl, "sd": sd}`
 
-
-def special_causes(p, starts, chosen):
+export const SPECIAL_CAUSES = `def special_causes(p, starts, chosen):
     """The points (counting from 0) that fail each chosen test, stage by stage. A point fails when it
     completes the pattern, and every later point fails while the pattern goes on. z is a point's
     distance from the center line in standard deviations; missing points are passed over. A point
@@ -123,7 +120,9 @@ def special_causes(p, starts, chosen):
                     failed[test].append(i)
     return failed`
 
-const SUBGROUP_CHART = `def chart_of(data):
+const COMMON = [STAGE_BOUNDS, KNOWN, PANEL, SPECIAL_CAUSES].join('\n\n\n')
+
+export const SUBGROUP_CHART = `def chart_of(data):
     """Xbar, R and S points, with μ and σ worked out stage by stage. The Xbar center line is the mean
     of all observations; its limits are μ ± 3σ/√n. The R chart's are d2·σ ± 3·d3·σ and the S
     chart's c4·σ ± 3·σ·√(1 − c4²), both for each subgroup's own size n."""
@@ -160,7 +159,7 @@ const SUBGROUP_CHART = `def chart_of(data):
     observed = int(sizes.sum())
     return panels, stages, sizes, observed, sum(len(g) for g in data["subgroups"]) - observed`
 
-const INDIVIDUALS_CHART = `def chart_of(data):
+export const INDIVIDUALS_CHART = `def chart_of(data):
     """Individual values and moving ranges of 2, with μ and σ worked out stage by stage: σ is the
     average moving range divided by d2(2). A moving range needs both of its values, in one stage.
     The I chart's limits are μ ± 3σ; the MR chart's d2·σ ± 3·d3·σ, with d2 and d3 for 2 values."""
