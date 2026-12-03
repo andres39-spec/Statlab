@@ -338,7 +338,7 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-1.1.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
@@ -354,14 +354,27 @@ The data stays on your computer. The first run downloads the Python packages Sta
 
 ### Connect an AI app (MCP) {#mcp}
 
-AI apps that support the Model Context Protocol (MCP), such as Claude, Codex and others, can run StatLab on your computer themselves: they check and run the project, write the report and the `.statlab` file, and read the report back to explain it. `statlab mcp` is that connection; the app starts it when it needs it, and it needs Node.js 22 or later, like the command line. To add it:
+AI apps that support the Model Context Protocol (MCP), such as Claude, Codex and others, can run StatLab on your computer themselves: they check and run the project, write the report and the `.statlab` file, and read the report back to explain it. `statlab mcp` is that connection; the app starts it when it needs it, and it needs Node.js 22 or later, like the command line.
+
+In Claude Code, the easiest way is StatLab's plugin. Type these two commands in a terminal (or, inside Claude Code, the same with `/plugin` in place of `claude plugin`):
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp
+claude plugin marketplace add andres39-spec/Statlab
+claude plugin install statlab@statlab
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab.tgz` and `mcp`. Add `--lang es` for Spanish reports. Then ask the app to use StatLab with your question. It gets four tools:
+Plugins from this repository don't update by themselves unless you turn that on in `/plugin` › Marketplaces; to update by hand, run `claude plugin marketplace update statlab`, then `claude plugin update statlab@statlab`.
+
+In other apps, add the server yourself:
+
+```
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.0.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.0.tgz mcp
+```
+
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-1.1.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+
+Then ask the app to use StatLab with your question. It gets four tools:
 
 - **get_guide** gives it the same guide as the file for AI assistants, so it interviews you and plans the analyses the same way.
 - **describe_data** reads a data file on your computer (CSV, text, Excel or a `.statlab` project) and tells it the columns, their types and summary statistics, never the values.

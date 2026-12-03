@@ -32,7 +32,7 @@ import { DEFAULT_REPORT, resolvePaper, type ReportSettings } from '../report/set
 import { reportZip } from '../report/bundle'
 import { parseArgs, type ArgsError, type CliCommand } from './cliArgs'
 import { readDataFile, type DataError, type DataFile } from './cliData'
-import { CLI_VERSION } from './cliVersion'
+import { CLI_TARBALL, CLI_VERSION } from './cliVersion'
 import { defaultPackageDir, type EnginePackage } from './engine'
 import { serveMcp } from './mcp'
 
@@ -95,7 +95,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   }
   if (parsed.command === 'help') {
     const cache = resolve(io.cwd, defaultPackageDir(io.env))
-    io.out(t(words.cliHelp, { version: CLI_VERSION, aiFile: t(recipes.aiFileName), cache }))
+    io.out(t(words.cliHelp, { version: CLI_VERSION, tarball: CLI_TARBALL, aiFile: t(recipes.aiFileName), cache }))
     return DONE
   }
   if (parsed.command === 'mcp') return serveMcp(parsed, io, lang, runFileCommand)
