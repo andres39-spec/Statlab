@@ -5,6 +5,7 @@ import type { EngineState } from '../engine/engine'
 import { download } from '../files/fileAccess'
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
+import type { NotebookResult } from '../report/notebook'
 import type { AnalysisId, AnalysisStatus } from './types'
 
 export { LearnLink } from './LearnLink'
@@ -12,9 +13,10 @@ export { LearnLink } from './LearnLink'
 /** Tables, graphs and reading, loaded with the views and charts the first time a result shows. */
 const Result = lazy(() => import('./ResultBody').then((module) => ({ default: module.Result })))
 
-/** "Show code": the Python behind a result, to read, copy or download. */
-function ShowCode({ code, fileName }: { code: string; fileName: string }) {
-  const { t } = useI18n()
+/** "Show code": the Python behind a result, to read, copy or download as a script or a notebook. */
+function ShowCode({ fileName, result }: { fileName: string; result: NotebookResult }) {
+  const { t, lang } = useI18n()
+  const { code } = result
   const id = useId()
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState<boolean | null>(null)
@@ -47,6 +49,19 @@ function ShowCode({ code, fileName }: { code: string; fileName: string }) {
             </button>
             <button type="button" className="link-button" onClick={() => download(new Blob([code], { type: 'text/x-python' }), fileName)}>
               {t(ui.downloadCode)}
+            </button>
+            <button
+              type="button"
+              className="link-button"
+              title={t(ui.downloadNotebookTitle)}
+              onClick={() =>
+                // The notebook writer loads on first use.
+                void import('../report/notebook').then(({ notebook, notebookName }) =>
+                  download(new Blob([notebook([result], lang)], { type: 'application/x-ipynb+json' }), notebookName(fileName)),
+                )
+              }
+            >
+              {t(ui.downloadNotebook)}
             </button>
           </>
         )}
@@ -99,9 +114,14 @@ export function AnalysisOutput({
   engineState,
   freshness,
   onUpdate,
+  author,
+  when,
 }: {
   analysis: AnalysisId
   title: string
+  /** Who ran it and when (or when it last ran again), for the notebook's heading. */
+  author?: string
+  when: string
   status: AnalysisStatus
   code: string
   fileName: string
@@ -132,7 +152,7 @@ export function AnalysisOutput({
           <Result result={status.result} regional={regional} analysis={analysis} />
         </Suspense>
       )}
-      <ShowCode code={code} fileName={fileName} />
+      <ShowCode fileName={fileName} result={{ title, author, when, code }} />
     </>
   )
 }

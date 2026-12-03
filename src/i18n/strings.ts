@@ -432,6 +432,11 @@ export const ui = {
   copyCode: { en: 'Copy code', es: 'Copiar código' },
   codeCopied: { en: 'Copied', es: 'Copiado' },
   codeCopyFailed: { en: 'Could not copy the code.', es: 'No se pudo copiar el código.' },
+  downloadNotebook: { en: 'Download notebook', es: 'Descargar notebook' },
+  downloadNotebookTitle: {
+    en: 'Save the code as a Jupyter notebook (.ipynb), to run in Jupyter, VS Code or Google Colab',
+    es: 'Guarda el código como notebook de Jupyter (.ipynb), para correrlo en Jupyter, VS Code o Google Colab',
+  },
   downloadCode: { en: 'Download .py', es: 'Descargar .py' },
   codeNote: {
     en: 'The Python that produced these results, with your data written in. It runs as is with Python 3 and NumPy.',

@@ -266,7 +266,7 @@ La primera fila lleva los nombres de columna (o la etiqueta, como C3, si una col
 - **Cada análisis,** con casillas para su tabla, su gráfica, la explicación en palabras y el código de Python (sin marcar al principio). Los análisis que fallaron o que siguen corriendo no aparecen.
 - **Las notas** empiezan marcadas; **los mensajes**, como las importaciones, empiezan sin marcar.
 
-Los botones pequeños junto a cada elemento descargan solo esa parte: los datos o una tabla en **CSV** o **Excel**, una gráfica en **SVG** (nítida a cualquier tamaño) o **PNG** (para presentaciones), y el código como script **.py**.
+Los botones pequeños junto a cada elemento descargan solo esa parte: los datos o una tabla en **CSV** o **Excel**, una gráfica en **SVG** (nítida a cualquier tamaño) o **PNG** (para presentaciones), y el código como script **.py** o como notebook **.ipynb**.
 
 Los botones de abajo descargan el reporte completo:
 
@@ -274,7 +274,7 @@ Los botones de abajo descargan el reporte completo:
 - **PDF** tiene páginas numeradas, marcadores para cada sección y enlaces que funcionan. Usa fuentes que tiene cualquier lector de PDF, que cubren el español, el inglés y los demás idiomas de Europa occidental; las letras de otros alfabetos aparecen como `?`, así que para esos usa la página web.
 - **Página web (HTML)** es un solo archivo que se abre en cualquier navegador.
 - **Markdown** es texto simple con tablas, para wikis y apps de notas, con las gráficas dentro del archivo.
-- **Todo (ZIP)** trae el reporte en los tres formatos, cada gráfica en SVG y PNG, cada tabla en CSV, cada script como archivo `.py`, todos los datos en CSV y el archivo de proyecto.
+- **Todo (ZIP)** trae el reporte en los tres formatos, cada gráfica en SVG y PNG, cada tabla en CSV, cada script como archivo `.py`, todos los scripts juntos en un notebook (`code/notebook.ipynb`), todos los datos en CSV y el archivo de proyecto.
 
 El tamaño de papel sigue la región de tu navegador (Carta en América y Filipinas, A4 en el resto) a menos que elijas uno. Tus elecciones se guardan con el proyecto, así que un compañero que lo abra verá el mismo reporte; **Volver a lo predeterminado** las borra. Los reportes se hacen en tu navegador: no se sube nada.
 
@@ -768,7 +768,7 @@ Un conteo menor que 3 (o 4) se reporta como muy poca resolución. Las tablas tam
 
 ### Ver el código {#show-code}
 
-Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
+Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. **Descargar notebook** lo guarda como notebook de Jupyter (`.ipynb`) que se abre en Jupyter, VS Code o Google Colab: un encabezado con el nombre del resultado, el script y una celda que muestra `result`, los valores que StatLab lee de él. El código funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), para revisar un resultado, reutilizar el cálculo o aprender cómo funciona. Archivo › Reporte descarga los scripts de varios resultados juntos en un notebook (consulta [Reportes](#report)).
 
 ### Resultados que siguen a sus datos {#live-results}
 

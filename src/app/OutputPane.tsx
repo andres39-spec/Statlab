@@ -166,6 +166,8 @@ export function OutputPane({
           <AnalysisOutput
             analysis={entry.analysis}
             title={t(entry.title)}
+            author={entry.author}
+            when={entry.updatedAt ?? entry.createdAt}
             status={entry.status}
             code={entry.code}
             fileName={entry.fileName}

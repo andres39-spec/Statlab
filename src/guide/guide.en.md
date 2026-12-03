@@ -266,7 +266,7 @@ The first row holds the column names (or the label, such as C3, for a column wit
 - **Each analysis,** with boxes for its table, its graph, the explanation in words and the Python code (unticked at first). Analyses that failed or are still running are left out.
 - **Notes** start ticked; **messages** such as imports start unticked.
 
-The small buttons next to an item download just that piece: the data or a table as **CSV** or **Excel**, a graph as **SVG** (sharp at any size) or **PNG** (for slides), and the code as a **.py** script.
+The small buttons next to an item download just that piece: the data or a table as **CSV** or **Excel**, a graph as **SVG** (sharp at any size) or **PNG** (for slides), and the code as a **.py** script or an **.ipynb** notebook.
 
 The buttons at the bottom download the whole report:
 
@@ -274,7 +274,7 @@ The buttons at the bottom download the whole report:
 - **PDF** has numbered pages, bookmarks for each section and working links. It uses fonts every PDF reader has, which cover English, Spanish and the other Western European languages; letters from other alphabets show as `?`, so use the web page for those.
 - **Web page (HTML)** is one file that opens in any browser.
 - **Markdown** is plain text with tables, for wikis and notes apps, with the graphs embedded in the file.
-- **Everything (ZIP)** holds the report in all three formats, each graph as SVG and PNG, each table as CSV, each script as a `.py` file, all the data as CSV, and the project file.
+- **Everything (ZIP)** holds the report in all three formats, each graph as SVG and PNG, each table as CSV, each script as a `.py` file, every script together in one notebook (`code/notebook.ipynb`), all the data as CSV, and the project file.
 
 The paper size follows your browser's region (Letter in the Americas and the Philippines, A4 elsewhere) unless you choose one. Your choices are saved with the project, so a coworker who opens it gets the same report; **Back to the defaults** clears them. Reports are made in your browser: nothing is uploaded.
 
@@ -766,7 +766,7 @@ A count below 3 (or 4) is reported as severely chunky. The tables also give the 
 
 ### Show the code {#show-code}
 
-Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
+Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
 
 ### Results that follow their data {#live-results}
 

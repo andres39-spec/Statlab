@@ -2,7 +2,7 @@
 // place (or offers Update when auto-update is off), and says when a column it needs is gone.
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Regional } from '../data/regional'
 import type { WorksheetStore } from '../data/storage'
 import type { Worksheet } from '../data/worksheet'
@@ -22,6 +22,24 @@ afterAll(() => {
   Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth')
   Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight')
 })
+afterEach(() => vi.restoreAllMocks())
+
+/** Files the app hands the browser to download. */
+function captureDownloads() {
+  const blobs = new Map<string, Blob>()
+  const downloads: { name: string; blob: Blob }[] = []
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    const url = `blob:test/${blobs.size}`
+    blobs.set(url, blob as Blob)
+    return url
+  })
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    const blob = blobs.get(this.getAttribute('href') ?? '')
+    if (blob) downloads.push({ name: this.download, blob })
+  })
+  return downloads
+}
 
 const start: Worksheet = {
   columns: [
@@ -92,6 +110,13 @@ describe('results that follow their data', () => {
     // Show code shows the script that made the new result.
     await user.click(within(entry).getByRole('button', { name: 'Show code' }))
     expect(within(entry).getByLabelText('Python code').textContent).toBe(again.script.code)
+    // So does the notebook.
+    const downloads = captureDownloads()
+    await user.click(within(entry).getByRole('button', { name: 'Download notebook' }))
+    await waitFor(() => expect(downloads.map((d) => d.name)).toEqual(['descriptive_statistics.ipynb']))
+    const cells = JSON.parse(await downloads[0].blob.text()).cells as { source: string[] }[]
+    expect(cells[0].source.join('')).toMatch(/^# Descriptive statistics\n/)
+    expect(cells[1].source.join('')).toBe(again.script.code)
     // The project keeps what it needs to run the result again.
     await waitFor(() => expect(JSON.stringify(saved.at(-1))).toContain('"source":{"settings":{"columns":["Diameter"]}'))
   })

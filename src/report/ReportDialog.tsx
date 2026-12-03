@@ -12,6 +12,7 @@ import type { Drawing } from '../charts/shapes'
 import { buildReport, fileSlug, isIncluded, partName, reportAnalyses, reportItems, toggle, viewOf, type ReportAnalysis, type ReportInput, type ReportItem } from './document'
 import { reportHtml } from './html'
 import { reportMarkdown } from './markdown'
+import { notebook } from './notebook'
 import { reportPdf } from './pdf'
 import { drawingToPng } from './raster'
 import { PAPERS, resolvePaper, type Paper, type ReportSettings } from './settings'
@@ -37,7 +38,7 @@ const browserLanguages = () => (navigator.languages?.length ? navigator.language
 const blob = (data: BlobPart, type: string) => new Blob([data], { type })
 
 export function ReportDialog({ input: project, settings, onChange, projectFile, onClose }: ReportDialogProps) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [now] = useState(() => new Date())
   const input: ReportInput = useMemo(() => ({ ...project, now }), [project, now])
   const items = useMemo(() => reportItems(input), [input])
@@ -135,6 +136,15 @@ export function ReportDialog({ input: project, settings, onChange, projectFile, 
             format: '.py',
             what: t(ui.reportCodeOf, { title }),
             make: () => ({ name: `${analysis.name}.py`, blob: blob(analysis.entry.code, 'text/x-python;charset=utf-8') }),
+          },
+          {
+            format: '.ipynb',
+            what: t(ui.reportCodeOf, { title }),
+            make: () => {
+              const { entry } = analysis
+              const text = notebook([{ title, author: entry.author, when: entry.updatedAt ?? entry.createdAt, code: entry.code }], lang)
+              return { name: `${analysis.name}.ipynb`, blob: blob(text, 'application/x-ipynb+json') }
+            },
           },
         ]
       default:

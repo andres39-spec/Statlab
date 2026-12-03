@@ -6,6 +6,7 @@ import { usedColumnCount, type Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
 import { buildReport, isIncluded, partName, reportAnalyses, reportItems, viewOf, type ReportDoc, type ReportInput } from './document'
 import { reportHtml } from './html'
+import { notebook, type NotebookResult } from './notebook'
 import { graphPath, reportMarkdown } from './markdown'
 import { reportPdf } from './pdf'
 import type { ReportSettings } from './settings'
@@ -43,6 +44,7 @@ export async function reportBundle(input: ReportInput, settings: ReportSettings,
   ]
   const items = reportItems(input)
   const included = new Set(items.filter((item) => isIncluded(item, settings)).map((item) => item.key))
+  const scripts: NotebookResult[] = []
   for (const analysis of reportAnalyses(input.entries)) {
     const { entry, name } = analysis
     if (!included.has(entry.id)) continue
@@ -55,7 +57,10 @@ export async function reportBundle(input: ReportInput, settings: ReportSettings,
     }
     view.tables.forEach((table, i) => files.push({ name: `tables/${partName(name, i, view.tables.length)}.csv`, data: csvBytes(table.table.sheet, input.regional) }))
     files.push({ name: `code/${name}.py`, data: encoder.encode(entry.code) })
+    scripts.push({ title: entry.title[input.lang], author: entry.author, when: entry.updatedAt ?? entry.createdAt, code: entry.code })
   }
+  // Every script in one notebook, to run the whole report's calculations in Jupyter.
+  if (scripts.length > 0) files.push({ name: 'code/notebook.ipynb', data: encoder.encode(notebook(scripts, input.lang, doc.title)) })
   if (usedColumnCount(input.worksheet) > 0) files.push({ name: 'data/data.csv', data: csvBytes(input.worksheet, input.regional) })
   if (options.project) files.push({ name: options.project.name, data: options.project.data })
   return files
