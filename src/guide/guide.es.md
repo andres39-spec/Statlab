@@ -490,7 +490,7 @@ Los resultados muestran dos decimales más que tus datos; el código (abajo) da 
 
 Debajo de la tabla, cada resultado te ayuda a leerlo:
 
-- **Gráficas.** Cada análisis dibuja las suyas (ve cada uno en este capítulo); señala una barra o un punto para ver su valor, y lee la línea debajo de la gráfica para saber qué significan sus marcas. Estadísticas descriptivas dibuja una gráfica de resumen: para cada columna, una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta el mínimo y el máximo, y un rombo (◆) en la media. Una caja cargada a un lado, o una media lejos de la mediana, muestra que los datos se cargan hacia ese lado.
+- **Gráficas.** Cada análisis y cada gráfica dibujan las suyas (ve cada uno más abajo); señala una barra o un punto para ver su valor, y lee la línea debajo de la gráfica para saber qué significan sus marcas. Estadísticas descriptivas dibuja una gráfica de resumen: para cada columna, una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta el mínimo y el máximo, y un rombo (◆) en la media. Una caja cargada a un lado, o una media lejos de la mediana, muestra que los datos se cargan hacia ese lado.
 - **Qué dicen estos resultados.** Los mismos números en palabras: cuántos valores se usaron y cuántos se omitieron, dónde está el centro, si los datos se cargan a un lado (con 10 valores o más), qué tan dispersos están, si el mínimo o el máximo está inusualmente lejos (más de 1.5 × RIC de los cuartiles, la regla de Tukey) y un intervalo de 95% de confianza para la media, la media ± t × EE de la media. Toma en cuenta el intervalo solo si los valores son una muestra aleatoria de un proceso estable.
 - **Qué significa cada estadística.** Una definición breve de cada columna de la tabla.
 - **Aprende más.** Un enlace al artículo de Aprende sobre la herramienta, con un ejemplo resuelto y errores comunes. Se abre en una pestaña nueva.
@@ -537,6 +537,26 @@ Debajo de cada resultado, **Mostrar código** abre el código de Python que lo p
 ### El motor de Python {#engine}
 
 Los análisis corren en Python (con NumPy, y SciPy en algunos), dentro de tu navegador. El motor se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, el motor se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó. El motor es parte de StatLab y viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
+
+## Gráficas: el menú Gráfica {#graph}
+
+Las gráficas leen columnas de la hoja de trabajo y dibujan en el panel de **Resultados**, como los análisis: cada una viene con una tabla chica de los números detrás de ella, una lectura en palabras, **Mostrar código** y un lugar en los reportes. Señala una barra, una caja o un punto para ver su valor. Las gráficas se dibujan igual en pantalla, en los reportes y en los archivos SVG y PNG descargados.
+
+### Histograma {#histogram}
+
+**Gráfica › Histograma…** dibuja un histograma por cada columna numérica elegida en **Variables**. Las barras son todas del mismo ancho, están centradas en números redondos y nunca son más angostas que la resolución de los datos, así que los datos registrados a 0.1 no dejan una barra vacía de por medio. Hay unas √N barras, de 5 a 25; menos solo cuando los datos son demasiado gruesos para 5, como números enteros del 1 al 3. Un valor justo en el borde entre dos barras cuenta en la de la derecha. Marca **Ajustar una distribución normal** para dibujar sobre las barras la curva normal con la media y la desviación estándar de la columna. La tabla da N, N\*, la media, la desviación estándar y la asimetría.
+
+### Gráfica de caja {#boxplot}
+
+**Gráfica › Gráfica de caja…** dibuja una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta los últimos valores dentro de 1.5 × RIC de la caja (la regla de Tukey) y círculos para los valores más allá. Los cuartiles son los de [Estadísticas descriptivas](#descriptive). Elige una o más columnas en **Variables**: sin grupos, quedan lado a lado en una gráfica. Elige una columna en **Grupos** para dividir cada variable según sus valores, con una gráfica por variable y una caja por grupo; los grupos van de menor a mayor (el texto en orden alfabético) y las filas sin grupo se omiten. Una gráfica muestra como máximo 50 grupos. Marca **Marcar las medias** para agregar un rombo en cada media. La tabla da, para cada caja, N, N\*, el mínimo, los cuartiles, el máximo, el RIC y el número de valores atípicos.
+
+### Gráfica de valores individuales {#individual-value-plot}
+
+**Gráfica › Gráfica de valores individuales…** dibuja cada valor como un punto, por variable o por grupo, con las mismas opciones que la gráfica de caja. Los puntos con el mismo valor, o casi, se ponen lado a lado, centrados, para que ninguno tape a otro. Sirve para muestras chicas, donde una caja dice poco. La tabla da, para cada grupo, N, N\*, la media, la desviación estándar, el mínimo, la mediana y el máximo.
+
+### Gráfica de series de tiempo {#time-series-plot}
+
+**Gráfica › Gráfica de series de tiempo…** dibuja los valores de cada columna en el orden de la hoja de trabajo, unidos por líneas, con un hueco donde falta un valor. Elige las columnas en **Series**. El eje del tiempo numera los puntos 1, 2, 3…, o muestra los valores de una columna de **Marca de tiempo**, como fechas (el diálogo empieza con la primera columna de fechas). Con varias series, marca **Todas las series en una gráfica** para encimarlas en colores distintos con una clave; si no, cada una tiene su propia gráfica. Se marcan los puntos hasta 150 por serie; las series más largas se dibujan solo como líneas. La tabla da, para cada serie, N, N\*, la media, la desviación estándar, el mínimo y el máximo.
 
 ## Menús y teclado {#menus}
 
@@ -602,7 +622,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico y las pruebas de normalidad (listos), gráficas básicas, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma y las gráficas de caja, de valores individuales y de series de tiempo (listos); más gráficas, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |

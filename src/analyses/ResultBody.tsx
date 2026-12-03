@@ -4,6 +4,7 @@ import { useMemo, useState, type SyntheticEvent } from 'react'
 import { APP_PALETTE, drawingToSvg } from '../charts/shapes'
 import type { Regional } from '../data/regional'
 import { useI18n } from '../i18n/context'
+import { results } from '../i18n/resultStrings'
 import { ui } from '../i18n/strings'
 import { LearnLink } from './LearnLink'
 import type { AnalysisId, AnalysisResult } from './types'
@@ -14,7 +15,7 @@ function StatsTable({ table: view }: { table: ViewTable }) {
   const { t } = useI18n()
   const { table, titles, caption } = view
   return (
-    <div className="stats" role="region" aria-label={caption ?? t(ui.analysisTable)} tabIndex={0}>
+    <div className="stats" role="region" aria-label={caption ?? t(results.analysisTable)} tabIndex={0}>
       <table className="stats__table">
         {caption && <caption className="stats__caption">{caption}</caption>}
         <thead>
@@ -103,7 +104,7 @@ function Explanation({ view, analysis }: { view: ResultView; analysis: AnalysisI
       )}
       {view.glossary.length > 0 && (
         <details className="explain__section" open={glossaryOpen} onToggle={onGlossaryToggle}>
-          <summary>{t(ui.glossaryTitle)}</summary>
+          <summary>{t(results.glossaryTitle)}</summary>
           <dl className="explain__glossary">
             {view.glossary.map(({ term, text }) => (
               <div key={term}>

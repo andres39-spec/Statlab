@@ -50,7 +50,7 @@ describe('App', () => {
   it('switches the whole interface to Spanish and remembers the choice', async () => {
     const { user } = setup()
     await user.click(screen.getByRole('menuitem', { name: 'Graph' }))
-    await user.click(screen.getByRole('menuitem', { name: /^Histogram/ }))
+    await user.click(screen.getByRole('menuitem', { name: /^Dotplot/ }))
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'es')
 
@@ -59,7 +59,7 @@ describe('App', () => {
     expect(screen.getByRole('menuitem', { name: 'Estadísticas' })).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Idioma' })).toBeTruthy()
     const log = screen.getByRole('log', { name: 'Resultados' })
-    expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Gráfica › Histograma')
+    expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Gráfica › Gráfica de puntos')
     expect(log.textContent).toContain('Está prevista para la fase P1.')
   })
 })

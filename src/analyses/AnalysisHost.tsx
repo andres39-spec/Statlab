@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { DescriptiveDialog } from './DescriptiveDialog'
+import { BoxplotDialog, HistogramDialog, IndividualValueDialog, TimeSeriesDialog } from './GraphDialogs'
 import { GraphicalSummaryDialog } from './GraphicalSummaryDialog'
 import { NormalityDialog } from './NormalityDialog'
 import type { AnalysisId, AnalysisProps } from './types'
@@ -9,6 +10,10 @@ const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
   'stat.basic.descriptive': DescriptiveDialog,
   'stat.basic.graphical-summary': GraphicalSummaryDialog,
   'stat.basic.normality': NormalityDialog,
+  'graph.histogram': HistogramDialog,
+  'graph.boxplot': BoxplotDialog,
+  'graph.individual-value': IndividualValueDialog,
+  'graph.time-series': TimeSeriesDialog,
 }
 
 export type { AnalysisId }

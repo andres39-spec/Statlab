@@ -211,6 +211,10 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'stat.basic.descriptive': () => openAnalysis('stat.basic.descriptive'),
     'stat.basic.graphical-summary': () => openAnalysis('stat.basic.graphical-summary'),
     'stat.basic.normality': () => openAnalysis('stat.basic.normality'),
+    'graph.histogram': () => openAnalysis('graph.histogram'),
+    'graph.boxplot': () => openAnalysis('graph.boxplot'),
+    'graph.individual-value': () => openAnalysis('graph.individual-value'),
+    'graph.time-series': () => openAnalysis('graph.time-series'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
     // The Learn articles are web pages (content/learn/), so they open beside the app.

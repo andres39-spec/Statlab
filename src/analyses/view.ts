@@ -7,6 +7,7 @@ import type { Worksheet } from '../data/worksheet'
 import { translate, type Lang, type Localized } from '../i18n/i18n'
 import { descriptiveView } from './descriptiveView'
 import { graphicalSummaryView } from './graphicalSummaryView'
+import { groupedView, histogramView, timeSeriesView } from './graphsView'
 import { normalityView } from './normalityView'
 import type { AnalysisResult } from './types'
 
@@ -58,6 +59,13 @@ export function resultView(result: AnalysisResult, regional: Regional, lang: Lan
       return graphicalSummaryView(result, regional, lang)
     case 'normality':
       return normalityView(result, regional, lang)
+    case 'histogram':
+      return histogramView(result, regional, lang)
+    case 'boxplot':
+    case 'individual-value':
+      return groupedView(result, regional, lang)
+    case 'time-series':
+      return timeSeriesView(result, regional, lang)
   }
 }
 

@@ -4,39 +4,39 @@ import { stackDrawings, type Drawing } from '../charts/shapes'
 import { summaryPlotDrawing } from '../charts/summaryPlot'
 import type { Regional } from '../data/regional'
 import type { Lang, Localized } from '../i18n/i18n'
-import { ui } from '../i18n/strings'
+import { results } from '../i18n/resultStrings'
 import { formatStatistic, STATISTICS, type DescriptiveResult, type Statistic } from './descriptive'
 import { explainDescriptive } from './explain'
 import { say, type ResultView, type TableData } from './view'
 
 export const HEADERS: Record<Statistic, { label: Localized; title?: Localized }> = {
-  N: { label: ui.statN, title: ui.statNTitle },
-  'N*': { label: ui.statNMissing, title: ui.statNMissingTitle },
-  Mean: { label: ui.statMean },
-  'SE Mean': { label: ui.statSEMean, title: ui.statSEMeanTitle },
-  StDev: { label: ui.statStDev, title: ui.statStDevTitle },
-  Minimum: { label: ui.statMinimum },
-  Q1: { label: ui.statQ1, title: ui.statQ1Title },
-  Median: { label: ui.statMedian },
-  Q3: { label: ui.statQ3, title: ui.statQ3Title },
-  Maximum: { label: ui.statMaximum },
+  N: { label: results.statN, title: results.statNTitle },
+  'N*': { label: results.statNMissing, title: results.statNMissingTitle },
+  Mean: { label: results.statMean },
+  'SE Mean': { label: results.statSEMean, title: results.statSEMeanTitle },
+  StDev: { label: results.statStDev, title: results.statStDevTitle },
+  Minimum: { label: results.statMinimum },
+  Q1: { label: results.statQ1, title: results.statQ1Title },
+  Median: { label: results.statMedian },
+  Q3: { label: results.statQ3, title: results.statQ3Title },
+  Maximum: { label: results.statMaximum },
 }
 
 /** The statistics that the glossary defines, each with the table's own heading. */
 const GLOSSARY: { terms: Statistic[]; text: Localized }[] = [
-  { terms: ['N'], text: ui.glossaryN },
-  { terms: ['N*'], text: ui.glossaryNMissing },
-  { terms: ['Mean'], text: ui.glossaryMean },
-  { terms: ['SE Mean'], text: ui.glossarySEMean },
-  { terms: ['StDev'], text: ui.glossaryStDev },
-  { terms: ['Q1', 'Median', 'Q3'], text: ui.glossaryQuartiles },
-  { terms: ['Minimum', 'Maximum'], text: ui.glossaryExtremes },
+  { terms: ['N'], text: results.glossaryN },
+  { terms: ['N*'], text: results.glossaryNMissing },
+  { terms: ['Mean'], text: results.glossaryMean },
+  { terms: ['SE Mean'], text: results.glossarySEMean },
+  { terms: ['StDev'], text: results.glossaryStDev },
+  { terms: ['Q1', 'Median', 'Q3'], text: results.glossaryQuartiles },
+  { terms: ['Minimum', 'Maximum'], text: results.glossaryExtremes },
 ]
 
 /** One row per variable, one column per statistic: shown numbers, and full numbers for files. */
 export function descriptiveTable(result: DescriptiveResult, regional: Regional, lang: Lang): TableData {
   const t = say(lang)
-  const head = [t(ui.analysisVariable), ...STATISTICS.map((statistic) => t(HEADERS[statistic].label))]
+  const head = [t(results.analysisVariable), ...STATISTICS.map((statistic) => t(HEADERS[statistic].label))]
   return {
     head,
     rows: result.rows.map((row) => [row.name, ...STATISTICS.map((statistic) => formatStatistic(row.stats[statistic], statistic, row.decimals, regional))]),
@@ -56,7 +56,7 @@ export function descriptiveDrawings(result: DescriptiveResult, regional: Regiona
   return result.rows.flatMap((row) => {
     const { Minimum: min, Q1: q1, Median: median, Q3: q3, Maximum: max, Mean: mean } = row.stats
     const show = (value: number | null) => formatStatistic(value, 'Mean', row.decimals, regional)
-    const label = t(ui.summaryPlotLabel, { name: row.name, min: show(min), q1: show(q1), median: show(median), q3: show(q3), max: show(max), mean: show(mean) })
+    const label = t(results.summaryPlotLabel, { name: row.name, min: show(min), q1: show(q1), median: show(median), q3: show(q3), max: show(max), mean: show(mean) })
     const drawing = summaryPlotDrawing({ min, q1, median, q3, max, mean }, { name: row.name, label, decimal: regional.decimal })
     return drawing ? [drawing] : []
   })
@@ -68,7 +68,7 @@ export function descriptiveView(result: DescriptiveResult, regional: Regional, l
   const drawing = stackDrawings(parts, parts.map((part) => part.label).join(' '))
   return {
     tables: [{ table: descriptiveTable(result, regional, lang), titles: [undefined, ...STATISTICS.map((s) => (HEADERS[s].title ? t(HEADERS[s].title) : undefined))] }],
-    graphs: drawing ? [{ title: t(ui.summaryPlotTitle), drawing, parts: parts.length > 1 ? parts : [], key: t(ui.summaryPlotKey) }] : [],
+    graphs: drawing ? [{ title: t(results.summaryPlotTitle), drawing, parts: parts.length > 1 ? parts : [], key: t(results.summaryPlotKey) }] : [],
     explain: result.rows.map((row) =>
       explainDescriptive(row, regional)
         .map((sentence) => t(sentence.text, sentence.vars))

@@ -20,6 +20,11 @@ def histogram(data, resolution):
     lo, hi = data[0], data[-1]
     if hi > lo:
         width = max(nice((hi - lo) / min(25, max(5, math.ceil(math.sqrt(n))))), resolution)
+        # Rounding the width up can leave fewer than 5 bars (0.03 becomes 0.05); then take the next
+        # smaller round width (5 → 2, 2 → 1, 1 → 0.5), if the data's resolution allows it.
+        smaller = float(f"{width * (0.4 if round(width / 10 ** math.floor(math.log10(width) + 1e-9)) == 5 else 0.5):.12g}")
+        if round(hi / width) - round(lo / width) + 1 < 5 and smaller >= resolution * (1 - 1e-9):
+            width = smaller
     else:
         width = max(resolution, nice(abs(lo) * 0.1) if lo else 1)
     first = round(lo / width) * width - width / 2

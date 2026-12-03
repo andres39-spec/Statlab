@@ -5,7 +5,7 @@ import { histogramPanel, horizontalBox, intervalPanel, type Interval } from '../
 import { stackDrawings, type Drawing, type Shape } from '../charts/shapes'
 import type { Regional } from '../data/regional'
 import type { Lang, Localized } from '../i18n/i18n'
-import { ui } from '../i18n/strings'
+import { results } from '../i18n/resultStrings'
 import { formatStatistic } from './descriptive'
 import type { GraphicalSummaryResult, SummaryRow, SummaryStatistic } from './graphicalSummary'
 import { formatP, pInWords, significant } from './normalityView'
@@ -17,23 +17,23 @@ type Format = 'count' | 'data' | 'square' | 'shape' | 'test' | 'p'
 type Line = { label: Localized; title?: Localized; stat: SummaryStatistic; format: Format } | { label: Localized; interval: [SummaryStatistic, SummaryStatistic] }
 
 const LINES: Line[] = [
-  { label: ui.summaryA2, stat: 'A2', format: 'test' },
-  { label: ui.normalityPValue, stat: 'P', format: 'p' },
-  { label: ui.statMean, stat: 'Mean', format: 'data' },
-  { label: ui.statStDev, title: ui.statStDevTitle, stat: 'StDev', format: 'data' },
-  { label: ui.summaryVariance, stat: 'Variance', format: 'square' },
-  { label: ui.summarySkewness, stat: 'Skewness', format: 'shape' },
-  { label: ui.summaryKurtosis, stat: 'Kurtosis', format: 'shape' },
-  { label: ui.statN, title: ui.statNTitle, stat: 'N', format: 'count' },
-  { label: ui.statNMissing, title: ui.statNMissingTitle, stat: 'N*', format: 'count' },
-  { label: ui.statMinimum, stat: 'Minimum', format: 'data' },
-  { label: ui.statQ1, title: ui.statQ1Title, stat: 'Q1', format: 'data' },
-  { label: ui.statMedian, stat: 'Median', format: 'data' },
-  { label: ui.statQ3, title: ui.statQ3Title, stat: 'Q3', format: 'data' },
-  { label: ui.statMaximum, stat: 'Maximum', format: 'data' },
-  { label: ui.summaryCiMean, interval: ['Mean lower', 'Mean upper'] },
-  { label: ui.summaryCiMedian, interval: ['Median lower', 'Median upper'] },
-  { label: ui.summaryCiStdev, interval: ['StDev lower', 'StDev upper'] },
+  { label: results.summaryA2, stat: 'A2', format: 'test' },
+  { label: results.normalityPValue, stat: 'P', format: 'p' },
+  { label: results.statMean, stat: 'Mean', format: 'data' },
+  { label: results.statStDev, title: results.statStDevTitle, stat: 'StDev', format: 'data' },
+  { label: results.summaryVariance, stat: 'Variance', format: 'square' },
+  { label: results.summarySkewness, stat: 'Skewness', format: 'shape' },
+  { label: results.summaryKurtosis, stat: 'Kurtosis', format: 'shape' },
+  { label: results.statN, title: results.statNTitle, stat: 'N', format: 'count' },
+  { label: results.statNMissing, title: results.statNMissingTitle, stat: 'N*', format: 'count' },
+  { label: results.statMinimum, stat: 'Minimum', format: 'data' },
+  { label: results.statQ1, title: results.statQ1Title, stat: 'Q1', format: 'data' },
+  { label: results.statMedian, stat: 'Median', format: 'data' },
+  { label: results.statQ3, title: results.statQ3Title, stat: 'Q3', format: 'data' },
+  { label: results.statMaximum, stat: 'Maximum', format: 'data' },
+  { label: results.summaryCiMean, interval: ['Mean lower', 'Mean upper'] },
+  { label: results.summaryCiMedian, interval: ['Median lower', 'Median upper'] },
+  { label: results.summaryCiStdev, interval: ['StDev lower', 'StDev upper'] },
 ]
 
 function show(row: SummaryRow, stat: SummaryStatistic, format: Format, regional: Regional): string {
@@ -57,11 +57,11 @@ function show(row: SummaryRow, stat: SummaryStatistic, format: Format, regional:
 function summaryTable(result: GraphicalSummaryResult, regional: Regional, lang: Lang): { table: TableData; titles: (string | undefined)[] } {
   const t = say(lang)
   const level = formatTick(result.confidence * 100, 0, regional.decimal)
-  const head = [t(ui.summaryStatistic), ...result.rows.map((row) => row.name)]
+  const head = [t(results.summaryStatistic), ...result.rows.map((row) => row.name)]
   const rows = LINES.map((line) => {
     const label = t(line.label, { level })
     if ('interval' in line) {
-      return [label, ...result.rows.map((row) => (row.stats[line.interval[0]] === null ? '*' : t(ui.summaryRange, { low: show(row, line.interval[0], 'data', regional), high: show(row, line.interval[1], 'data', regional) })))]
+      return [label, ...result.rows.map((row) => (row.stats[line.interval[0]] === null ? '*' : t(results.summaryRange, { low: show(row, line.interval[0], 'data', regional), high: show(row, line.interval[1], 'data', regional) })))]
     }
     return [label, ...result.rows.map((row) => show(row, line.stat, line.format, regional))]
   })
@@ -70,8 +70,8 @@ function summaryTable(result: GraphicalSummaryResult, regional: Regional, lang: 
     const label = t(line.label, { level })
     if ('interval' in line) {
       return [
-        { label: t(ui.summaryLower, { name: label }), values: result.rows.map((row) => row.stats[line.interval[0]]) },
-        { label: t(ui.summaryUpper, { name: label }), values: result.rows.map((row) => row.stats[line.interval[1]]) },
+        { label: t(results.summaryLower, { name: label }), values: result.rows.map((row) => row.stats[line.interval[0]]) },
+        { label: t(results.summaryUpper, { name: label }), values: result.rows.map((row) => row.stats[line.interval[1]]) },
       ]
     }
     return [{ label, values: result.rows.map((row) => row.stats[line.stat]) }]
@@ -103,13 +103,13 @@ function summaryDrawing(row: SummaryRow, confidence: number, regional: Regional,
     return regional.decimal === ',' ? text.replace('.', ',') : text
   }
   const panel = histogramPanel({
-    title: t(ui.summaryTitle, { name: row.name }),
-    subtitle: s.A2 === null ? undefined : t(ui.summarySubtitle, { a2: formatTick(s.A2, 3, regional.decimal), p: formatP(row.p, regional) }),
-    yTitle: t(ui.frequency),
+    title: t(results.summaryTitle, { name: row.name }),
+    subtitle: s.A2 === null ? undefined : t(results.summarySubtitle, { a2: formatTick(s.A2, 3, regional.decimal), p: formatP(row.p, regional) }),
+    yTitle: t(results.frequency),
     label: '',
     bins: row.bins,
     fit: s.StDev !== null && s.StDev > 0 ? { mean: s.Mean, stdev: s.StDev, n: s.N } : null,
-    tip: (low, high, count) => t(ui.barTip, { low: edge(low), high: edge(high), count: String(count) }),
+    tip: (low, high, count) => t(results.barTip, { low: edge(low), high: edge(high), count: String(count) }),
     decimal: regional.decimal,
     height: 300,
   })
@@ -119,7 +119,7 @@ function summaryDrawing(row: SummaryRow, confidence: number, regional: Regional,
     24,
     11,
     { q1: s.Q1, median: s.Median, q3: s.Q3, low: s['Whisker low'] ?? s.Minimum ?? s.Q1, high: s['Whisker high'] ?? s.Maximum ?? s.Q3, outliers: row.outliers },
-    (value) => t(ui.outlierTip, { value: formatTick(value, row.decimals, regional.decimal) }),
+    (value) => t(results.outlierTip, { value: formatTick(value, row.decimals, regional.decimal) }),
   )
   const parts: Drawing[] = [
     { width, height: panel.height, label: '', fontSize: 12, shapes: panel.shapes },
@@ -129,12 +129,12 @@ function summaryDrawing(row: SummaryRow, confidence: number, regional: Regional,
   const add = (name: Localized, center: number | null, low: number | null, high: number | null) => {
     if (center === null || low === null || high === null) return
     const label = t(name)
-    intervals.push({ label, center, low, high, tip: t(ui.intervalTip, { name: label, center: data(center), level, low: data(low), high: data(high) }) })
+    intervals.push({ label, center, low, high, tip: t(results.intervalTip, { name: label, center: data(center), level, low: data(low), high: data(high) }) })
   }
-  add(ui.summaryMean, s.Mean, s['Mean lower'], s['Mean upper'])
-  add(ui.summaryMedian, s.Median, s['Median lower'], s['Median upper'])
-  if (intervals.length) parts.push(intervalPanel({ title: t(ui.summaryIntervals, { level }), intervals, width, decimal: regional.decimal }))
-  const label = t(ui.summaryLabel, {
+  add(results.summaryMean, s.Mean, s['Mean lower'], s['Mean upper'])
+  add(results.summaryMedian, s.Median, s['Median lower'], s['Median upper'])
+  if (intervals.length) parts.push(intervalPanel({ title: t(results.summaryIntervals, { level }), intervals, width, decimal: regional.decimal }))
+  const label = t(results.summaryLabel, {
     name: row.name,
     level,
     meanLow: data(s['Mean lower']),
@@ -151,25 +151,25 @@ function explain(row: SummaryRow, confidence: number, regional: Regional, lang: 
   const n = s.N ?? 0
   const data = (value: number | null) => (value === null ? '*' : formatStatistic(value, 'Mean', row.decimals, regional))
   const sentences: string[] = []
-  if (n === 0) return t(ui.explainEmpty, { name: row.name })
-  sentences.push(n === 1 ? t(ui.explainCountOne, { name: row.name }) : t(ui.explainCount, { name: row.name, n: String(n) }))
+  if (n === 0) return t(results.explainEmpty, { name: row.name })
+  sentences.push(n === 1 ? t(results.explainCountOne, { name: row.name }) : t(results.explainCount, { name: row.name, n: String(n) }))
   const missing = s['N*'] ?? 0
-  if (missing === 1) sentences.push(t(ui.explainMissingOne))
-  else if (missing > 1) sentences.push(t(ui.explainMissing, { missing: String(missing) }))
-  if (row.p) sentences.push(t(significant(row.p) ? ui.summaryExplainNotNormal : ui.summaryExplainNormal, { p: pInWords(row.p, regional, lang) }))
+  if (missing === 1) sentences.push(t(results.explainMissingOne))
+  else if (missing > 1) sentences.push(t(results.explainMissing, { missing: String(missing) }))
+  if (row.p) sentences.push(t(significant(row.p) ? results.summaryExplainNotNormal : results.summaryExplainNormal, { p: pInWords(row.p, regional, lang) }))
   if (s.Skewness !== null && n >= 10) {
     const skew = formatTick(s.Skewness, 2, regional.decimal)
-    if (s.Skewness > 0.5) sentences.push(t(ui.summaryExplainSkewRight, { skew }))
-    else if (s.Skewness < -0.5) sentences.push(t(ui.summaryExplainSkewLeft, { skew }))
+    if (s.Skewness > 0.5) sentences.push(t(results.summaryExplainSkewRight, { skew }))
+    else if (s.Skewness < -0.5) sentences.push(t(results.summaryExplainSkewLeft, { skew }))
   }
   if (s.Kurtosis !== null && n >= 20) {
     const kurtosis = formatTick(s.Kurtosis, 2, regional.decimal)
-    if (s.Kurtosis > 1) sentences.push(t(ui.summaryExplainHeavy, { kurtosis }))
-    else if (s.Kurtosis < -1) sentences.push(t(ui.summaryExplainLight, { kurtosis }))
+    if (s.Kurtosis > 1) sentences.push(t(results.summaryExplainHeavy, { kurtosis }))
+    else if (s.Kurtosis < -1) sentences.push(t(results.summaryExplainLight, { kurtosis }))
   }
   if (s['Mean lower'] !== null && s['StDev lower'] !== null) {
     sentences.push(
-      t(ui.summaryExplainIntervals, {
+      t(results.summaryExplainIntervals, {
         level: formatTick(confidence * 100, 0, regional.decimal),
         meanLow: data(s['Mean lower']),
         meanHigh: data(s['Mean upper']),
@@ -177,14 +177,14 @@ function explain(row: SummaryRow, confidence: number, regional: Regional, lang: 
         sdHigh: data(s['StDev upper']),
       }),
     )
-    if (s['Median lower'] !== null) sentences.push(t(ui.summaryExplainMedian, { low: data(s['Median lower']), high: data(s['Median upper']) }))
+    if (s['Median lower'] !== null) sentences.push(t(results.summaryExplainMedian, { low: data(s['Median lower']), high: data(s['Median upper']) }))
   }
   if (row.outliers.length) {
     const values = row.outliers
       .slice(0, 5)
       .map((value) => formatTick(value, row.decimals, regional.decimal))
       .join(regional.decimal === ',' ? '; ' : ', ') + (row.outliers.length > 5 ? ' …' : '')
-    sentences.push(row.outliers.length === 1 ? t(ui.summaryExplainOutliersOne, { values }) : t(ui.summaryExplainOutliers, { count: String(row.outliers.length), values }))
+    sentences.push(row.outliers.length === 1 ? t(results.summaryExplainOutliersOne, { values }) : t(results.summaryExplainOutliers, { count: String(row.outliers.length), values }))
   }
   return sentences.join(' ')
 }
@@ -194,19 +194,19 @@ export function graphicalSummaryView(result: GraphicalSummaryResult, regional: R
   const { table, titles } = summaryTable(result, regional, lang)
   const graphs = result.rows.flatMap((row) => {
     const drawing = summaryDrawing(row, result.confidence, regional, lang)
-    return drawing ? [{ title: t(ui.summaryTitle, { name: row.name }), drawing, parts: [], key: t(ui.summaryKey) }] : []
+    return drawing ? [{ title: t(results.summaryTitle, { name: row.name }), drawing, parts: [], key: t(results.summaryKey) }] : []
   })
   return {
     tables: [{ table, titles }],
     graphs,
     explain: result.rows.map((row) => explain(row, result.confidence, regional, lang)),
     glossary: [
-      { term: 'A²', text: t(ui.glossaryAd) },
-      { term: t(ui.normalityPValue), text: t(ui.glossaryPValue) },
-      { term: t(ui.summaryVariance), text: t(ui.glossaryVariance) },
-      { term: t(ui.summarySkewness), text: t(ui.glossarySkewness) },
-      { term: t(ui.summaryKurtosis), text: t(ui.glossaryKurtosis) },
-      { term: t(ui.glossaryCiTerm), text: t(ui.glossaryCi) },
+      { term: 'A²', text: t(results.glossaryAd) },
+      { term: t(results.normalityPValue), text: t(results.glossaryPValue) },
+      { term: t(results.summaryVariance), text: t(results.glossaryVariance) },
+      { term: t(results.summarySkewness), text: t(results.glossarySkewness) },
+      { term: t(results.summaryKurtosis), text: t(results.glossaryKurtosis) },
+      { term: t(results.glossaryCiTerm), text: t(results.glossaryCi) },
     ],
   }
 }

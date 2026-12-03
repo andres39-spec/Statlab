@@ -488,7 +488,7 @@ Results show two more decimals than your data have; the code (below) gives every
 
 Under the table, each result helps you read it:
 
-- **Graphs.** Each analysis draws its own (see each one in this chapter); point at a bar or a point to see its value, and read the line under the graph for what its marks mean. Descriptive statistics draws a summary plot: for each column, a box from Q1 to Q3 with a line at the median, whiskers out to the minimum and maximum, and a diamond (◆) at the mean. A box pushed to one side, or a mean far from the median, shows the data lean that way.
+- **Graphs.** Each analysis and graph draws its own (see each one below); point at a bar or a point to see its value, and read the line under the graph for what its marks mean. Descriptive statistics draws a summary plot: for each column, a box from Q1 to Q3 with a line at the median, whiskers out to the minimum and maximum, and a diamond (◆) at the mean. A box pushed to one side, or a mean far from the median, shows the data lean that way.
 - **What these results say.** The same numbers in plain words: how many values were used and left out, where the middle is, whether the data lean to one side (with 10 values or more), how spread out they are, whether the minimum or maximum is unusually far out (beyond 1.5 × IQR from the quartiles, Tukey's rule), and a 95% confidence interval for the mean, the mean ± t × SE Mean. Read the interval only if the values are a random sample from a stable process.
 - **What each statistic means.** A short definition of every column of the table.
 - **Learn more.** A link to the Learn article about the tool, with a worked example and common mistakes. It opens in a new tab.
@@ -535,6 +535,26 @@ Under every result, **Show code** opens the Python that produced it, with your d
 ### The Python engine {#engine}
 
 Analyses run in Python (with NumPy, and SciPy for some), inside your browser. The engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, the engine is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded. The engine is part of StatLab itself and comes from statlab.cc, like the rest of the app: no data is sent anywhere.
+
+## Graphs: the Graph menu {#graph}
+
+Graphs read columns of the worksheet and draw in the **Output** pane, like analyses: each comes with a small table of the numbers behind it, a reading in words, **Show code** and a place in reports. Point at a bar, box or point to see its value. Graphs are drawn the same way on screen, in reports and in downloaded SVG and PNG files.
+
+### Histogram {#histogram}
+
+**Graph › Histogram…** draws one histogram per numeric column chosen under **Variables**. Bars are as wide as each other, centred on round numbers, and never narrower than the data's resolution, so data recorded to 0.1 don't leave every other bar empty. There are about √N bars, from 5 to 25; fewer only when the data are too coarse for 5, such as whole numbers from 1 to 3. A value on the edge between two bars counts in the right-hand one. Tick **Fit a normal distribution** to draw the normal curve with the column's mean and standard deviation over the bars. The table gives N, N\*, the mean, the standard deviation and the skewness.
+
+### Boxplot {#boxplot}
+
+**Graph › Boxplot…** draws a box from Q1 to Q3 with a line at the median, whiskers to the last values within 1.5 × IQR of the box (Tukey's rule) and circles for the values beyond them. Quartiles are those of [Descriptive statistics](#descriptive). Choose one or more columns under **Variables**: without groups they stand side by side on one graph. Choose a column under **Groups** to split each variable by its values, with one graph per variable and a box per group; groups are ordered from smallest to largest (text alphabetically), and rows with no group are left out. A graph shows at most 50 groups. Tick **Mark the means** to add a diamond at each mean. The table gives each box's N, N\*, minimum, quartiles, maximum, IQR and number of outliers.
+
+### Individual value plot {#individual-value-plot}
+
+**Graph › Individual value plot…** draws every value as a point, by variable or by group, with the same choices as the boxplot. Points with the same or nearly the same value are set side by side, centred, so none hides another. It suits small samples, where a box says little. The table gives each group's N, N\*, mean, standard deviation, minimum, median and maximum.
+
+### Time series plot {#time-series-plot}
+
+**Graph › Time series plot…** draws each column's values in worksheet order, joined by lines, with a gap where a value is missing. Choose the columns under **Series**. The time axis numbers the points 1, 2, 3…, or shows the values of a **Time stamp** column, such as dates (the dialog starts with the first date column). With several series, tick **All series on one graph** to overlay them in different colors with a key; otherwise each gets its own graph. Points are marked up to 150 per series; longer series are drawn as lines. The table gives each series' N, N\*, mean, standard deviation, minimum and maximum.
 
 ## Menus and keyboard {#menus}
 
@@ -600,7 +620,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary and normality tests (ready), core graphs, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
+| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots (ready); more graphs, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
