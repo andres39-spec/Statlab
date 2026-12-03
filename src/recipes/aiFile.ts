@@ -1,8 +1,10 @@
-// Help › StatLab for AI assistants: a Markdown file that tells an AI assistant how to answer with a
-// recipe. It is made from the commands themselves (their settings' shapes, defaults, notes and
-// rules), the menus (what works and what is planned) and the Learn articles (when to use each
-// tool), so it never offers a setting StatLab would refuse. It holds the worksheet's column names
-// and types; summary statistics only if the person asks. No values leave StatLab with it.
+// Help › StatLab for AI assistants: a Markdown file that teaches an AI assistant to interview a
+// person who may not know StatLab, gather their data and write their whole project as one recipe
+// (data, details, notes and analyses), which StatLab opens and runs, ready for a report. Its words
+// are in aiGuide.<lang>.md; the lists come from the commands themselves (their settings' shapes,
+// defaults, notes and rules), the menus (what works and what is planned) and the Learn articles,
+// so it never offers a setting StatLab would refuse. Made in the app, it holds the worksheet's
+// column names and types (summary statistics only if the person asks), never its values.
 import learnSummaries from 'virtual:learn-summaries'
 import { COMMANDS } from '../analyses/commands'
 import type { Json } from '../analyses/shape'
@@ -11,15 +13,19 @@ import { isAnalysisId } from '../analyses/types'
 import { MENUS, type MenuEntry, type MenuLeaf, type MenuNode } from '../app/menus'
 import { DISTRIBUTION_IDS, DISTRIBUTIONS, type ParameterKind } from '../data/distributionCatalog'
 import { formatDate } from '../data/format'
-import { usedColumnCount, type Column, type Worksheet } from '../data/worksheet'
+import { rowCount, usedColumnCount, type Column, type Worksheet } from '../data/worksheet'
 import { PARAMETER_LABELS } from '../i18n/distributionText'
 import { translate, type Lang, type Localized } from '../i18n/i18n'
 import { recipes as words } from '../i18n/recipeStrings'
 import { ui } from '../i18n/strings'
 import { SITE } from '../site/articles'
+import { aiExample } from './aiExample'
+import guideEn from './aiGuide.en.md?raw'
+import guideEs from './aiGuide.es.md?raw'
 import { RECIPE_DEFAULTS } from './defaults'
 import { NOTES, RULES } from './docs'
 import { jsonInline, MAX_STEPS, recipeText } from './recipe'
+import { MAX_DATA_COLUMNS, MAX_DATA_VALUES } from './recipeData'
 
 export interface AiFileOptions {
   worksheet: Worksheet
@@ -30,6 +36,8 @@ export interface AiFileOptions {
   build: string
   /** Today, as YYYY-MM-DD. */
   date: string
+  /** Where the assistant reads it: in a chat, from a file the person gives it (the default), or from StatLab's MCP server. */
+  via?: 'chat' | 'mcp'
 }
 
 interface Trail {
@@ -80,6 +88,14 @@ function columnLine(worksheet: Worksheet, index: number, column: Column, lang: L
   return `- ${name}: ${type}; ${parts.join('; ')}`
 }
 
+/** The worksheet's columns, one line each: name, type, how many values and how many missing, and statistics if asked. */
+export function worksheetLines(worksheet: Worksheet, lang: Lang, statistics: boolean): string[] {
+  const count = usedColumnCount(worksheet)
+  return worksheet.columns
+    .slice(0, count)
+    .flatMap((column, index) => (column.name || column.values.length > 0 ? [columnLine(worksheet, index, column, lang, statistics)] : []))
+}
+
 const KINDS: Record<ParameterKind, Localized> = {
   real: words.aiKindReal,
   positive: words.aiKindPositive,
@@ -88,87 +104,64 @@ const KINDS: Record<ParameterKind, Localized> = {
   whole: words.aiKindWhole,
 }
 
-/** The file, in the interface language. */
-export function aiFile({ worksheet, lang, statistics, build, date }: AiFileOptions): string {
+const TEMPLATES: Record<Lang, string> = { en: guideEn, es: guideEs }
+
+/**
+ * Fill a template: keep the lines inside `<!-- if flag -->` … `<!-- end -->` (or `<!-- if !flag -->`)
+ * when the flag says so, blocks nesting, then put each `{{value}}` in.
+ */
+export function fillTemplate(template: string, flags: Record<string, boolean>, values: Record<string, string>): string {
+  const open: boolean[] = []
+  const kept: string[] = []
+  for (const line of template.split('\n')) {
+    const condition = /^<!-- if (!?)(\w+) -->$/.exec(line)
+    if (condition) {
+      if (!(condition[2] in flags)) throw new Error(`Unknown flag: ${condition[2]}`)
+      open.push(flags[condition[2]] !== (condition[1] === '!'))
+    } else if (line === '<!-- end -->') {
+      if (open.pop() === undefined) throw new Error('An <!-- end --> without its <!-- if -->')
+    } else if (open.every(Boolean)) {
+      kept.push(line)
+    }
+  }
+  if (open.length > 0) throw new Error('An <!-- if --> without its <!-- end -->')
+  return kept
+    .join('\n')
+    .replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
+      if (!(key in values)) throw new Error(`Unknown placeholder: ${key}`)
+      return values[key]
+    })
+    .replace(/\n{3,}/g, '\n\n')
+}
+
+/** Every command in menu order, with its settings, defaults, notes and rules. */
+function commandsText(lang: Lang): string {
   const t = (text: Localized, vars?: Record<string, string>) => translate(text, lang, vars)
   const lines: string[] = []
-  const add = (...more: string[]) => lines.push(...more)
-
-  add(`# ${t(words.aiTitle)}`, '', t(words.aiIntro, { build, date }), '')
-
-  // ---- What the assistant does ----
-  add(`## ${t(words.aiForAssistant)}`, '', t(words.aiAssistantIntro), '')
-  ;[words.aiDo1, words.aiDo2, words.aiDo3, words.aiDo4, words.aiDo5, words.aiDo6, words.aiDo7].forEach((text, index) => add(`${index + 1}. ${t(text)}`))
-  add('', t(words.aiAssistantRun), '')
-
-  // ---- The worksheet ----
-  add(`## ${t(words.aiWorksheet)}`, '')
-  const count = usedColumnCount(worksheet)
-  const used = worksheet.columns.slice(0, count).flatMap((column, index) => (column.name || column.values.length > 0 ? [{ column, index }] : []))
-  if (used.length === 0) {
-    add(t(words.aiWorksheetEmpty), '')
-  } else {
-    const rows = Math.max(...used.map(({ column }) => column.values.length))
-    add(t(words.aiWorksheetSize, { columns: String(used.length), rows: String(rows) }), '')
-    for (const { column, index } of used) add(columnLine(worksheet, index, column, lang, statistics))
-    add('')
-    if (!statistics) add(t(words.aiNoStatistics), '')
-  }
-
-  // ---- The recipe format, with an example on the person's own first numeric column ----
-  const numeric = used.find(({ column }) => column.type === 'numeric' && column.values.some((value) => value !== null))
-  const example = numeric ? columnRef(worksheet, numeric.index) : 'Diameter'
-  const recipe = recipeText({
-    name: t(words.aiExampleName),
-    steps: [
-      { command: 'graph.histogram', settings: { columns: [example], fit: true } },
-      { command: 'stat.control-charts.individuals.i-mr', settings: { columns: [example] } },
-    ],
-  })
-  add(`## ${t(words.aiFormat)}`, '', '```json', recipe.trimEnd(), '```', '')
-  for (const text of [words.aiFormat1, words.aiFormat2, words.aiFormat3, words.aiFormat4, words.aiFormat5, words.aiFormat6]) {
-    add(`- ${t(text, { max: String(MAX_STEPS) })}`)
-  }
-  add('')
-
-  // ---- Every command, in menu order ----
-  add(`## ${t(words.aiCommands)}`, '', t(words.aiCommandsIntro), '')
-  const all = [...trails()]
-  for (const { id, path } of all) {
+  for (const { id, path } of trails()) {
     if (!isAnalysisId(id)) continue
     const summary = learnSummaries[id]?.[lang]
     const about = summary ? ` ${summary.description} [${t(words.aiLearnMore)}](${SITE}${summary.path})` : ''
-    add(`### ${menuPath(path, lang)}`, '', `\`${id}\`.${about}`, '')
+    lines.push(`### ${menuPath(path, lang)}`, '', `\`${id}\`.${about}`, '')
     const fields = COMMANDS[id].shape.fields as Record<string, { doc: (inline?: boolean) => string }>
     const defaults = RECIPE_DEFAULTS[id] as Record<string, Json | undefined>
     const notes = NOTES[id] as Record<string, Localized>
     for (const [key, shape] of Object.entries(fields)) {
       const fallback = defaults[key]
       const given = fallback === undefined ? t(words.aiRequired) : t(words.aiDefault, { value: jsonInline(fallback) })
-      add(`- \`${key}\`: ${shape.doc(true)}; ${given}. ${t(notes[key])}`)
+      lines.push(`- \`${key}\`: ${shape.doc(true)}; ${given}. ${t(notes[key])}`)
     }
     const rules = RULES[id]
-    if (rules) add('', t(words.aiRules, { rules: t(rules) }))
-    add('')
+    if (rules) lines.push('', t(words.aiRules, { rules: t(rules) }))
+    lines.push('')
   }
+  return lines.join('\n').trimEnd()
+}
 
-  // ---- Tests for special causes ----
-  add(`## ${t(words.aiTests)}`, '', t(words.aiTestsIntro), '')
-  ;[ui.ccTest1, ui.ccTest2, ui.ccTest3, ui.ccTest4, ui.ccTest5, ui.ccTest6, ui.ccTest7, ui.ccTest8].forEach((text, index) => add(`${index + 1}. ${t(text)}`))
-  add('')
-
-  // ---- Distributions ----
-  add(`## ${t(words.aiDistributions)}`, '', t(words.aiDistributionsIntro), '')
-  for (const id of DISTRIBUTION_IDS) {
-    const params = DISTRIBUTIONS[id].params.map((param) => `${t(PARAMETER_LABELS[param.id]).toLowerCase()} (${t(KINDS[param.kind])})`)
-    add(`- "${id}": ${params.join(', ')}`)
-  }
-  add('')
-
-  // ---- What is not built yet, so the assistant does not make it up ----
-  add(`## ${t(words.aiPlanned)}`, '', t(words.aiPlannedIntro), '')
+/** The menu commands not built yet, by menu and phase. */
+function plannedText(lang: Lang): string {
   const groups = new Map<string, { menu: string; phase: string; commands: string[] }>()
-  for (const { leaf, path } of all) {
+  for (const { leaf, path } of trails()) {
     if (!leaf.phase) continue
     const menu = menuPath(path.slice(0, -1), lang)
     const key = `${menu}\u0000${leaf.phase}`
@@ -176,8 +169,37 @@ export function aiFile({ worksheet, lang, statistics, build, date }: AiFileOptio
     group.commands.push(label(leaf, lang))
     groups.set(key, group)
   }
-  for (const { menu, phase, commands } of groups.values()) add(`- ${t(words.aiPlannedGroup, { menu, phase, commands: commands.join(', ') })}`)
-  add('', t(words.aiByHand), '')
+  return [...groups.values()].map(({ menu, phase, commands }) => `- ${translate(words.aiPlannedGroup, lang, { menu, phase, commands: commands.join(', ') })}`).join('\n')
+}
 
-  return lines.join('\n')
+/** The file, in the interface language. */
+export function aiFile({ worksheet, lang, statistics, build, date, via = 'chat' }: AiFileOptions): string {
+  const t = (text: Localized, vars?: Record<string, string>) => translate(text, lang, vars)
+  const columns = worksheetLines(worksheet, lang, statistics)
+  const rows = rowCount(worksheet)
+  const size = t(words.aiWorksheetSize, { columns: String(columns.length), rows: String(rows) })
+  const tests = [ui.ccTest1, ui.ccTest2, ui.ccTest3, ui.ccTest4, ui.ccTest5, ui.ccTest6, ui.ccTest7, ui.ccTest8].map((text, index) => `${index + 1}. ${t(text)}`)
+  const distributions = DISTRIBUTION_IDS.map((id) => {
+    const params = DISTRIBUTIONS[id].params.map((param) => `${t(PARAMETER_LABELS[param.id]).toLowerCase()} (${t(KINDS[param.kind])})`)
+    return `- "${id}": ${params.join(', ')}`
+  })
+  const number = (value: number) => new Intl.NumberFormat(lang === 'es' ? 'es-MX' : 'en-US').format(value)
+  return fillTemplate(
+    TEMPLATES[lang],
+    { chat: via === 'chat', mcp: via === 'mcp', worksheet: columns.length > 0, statistics },
+    {
+      build,
+      date,
+      size,
+      columns: columns.join('\n'),
+      example: ['```json', recipeText(aiExample(lang)).trimEnd(), '```'].join('\n'),
+      maxSteps: String(MAX_STEPS),
+      maxColumns: number(MAX_DATA_COLUMNS),
+      maxValues: number(MAX_DATA_VALUES),
+      commands: commandsText(lang),
+      tests: tests.join('\n'),
+      distributions: distributions.join('\n'),
+      planned: plannedText(lang),
+    },
+  )
 }

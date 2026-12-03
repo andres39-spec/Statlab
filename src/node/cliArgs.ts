@@ -1,5 +1,6 @@
 // The command line's arguments: which command, which files and which options, or what is wrong
-// with them. Options may come before, between or after the files; "--" ends them.
+// with them. Options may come before, between or after the files; "--" ends them. A recipe that
+// brings its own data runs without a data file.
 import { isLang, type Lang } from '../i18n/i18n'
 
 export type Paper = 'letter' | 'a4'
@@ -21,8 +22,9 @@ export interface FileOptions {
 export type CliCommand =
   | { command: 'help'; lang?: Lang }
   | { command: 'version'; lang?: Lang }
-  | ({ command: 'run' | 'check'; recipe: string; data: string } & FileOptions)
+  | ({ command: 'run' | 'check'; recipe: string; data?: string } & FileOptions)
   | ({ command: 'ai-file'; data?: string } & FileOptions)
+  | ({ command: 'mcp' } & FileOptions)
 
 export type ArgsError =
   | { kind: 'no-command' }
@@ -44,10 +46,11 @@ const FLAGS = new Set<string>(['--header', '--no-header', '--statistics', '--qui
 const SHORT: Record<string, Valued | Flag> = { '-o': '--out', '-q': '--quiet', '-h': '--help', '-v': '--version' }
 
 /** The options each command uses, beyond --lang, --locale, --quiet and --help. */
-const USES: Record<'run' | 'check' | 'ai-file', ReadonlySet<string>> = {
+const USES: Record<'run' | 'check' | 'ai-file' | 'mcp', ReadonlySet<string>> = {
   run: new Set(['--out', '--title', '--sheet', '--header', '--no-header', '--paper']),
   check: new Set(['--sheet', '--header', '--no-header']),
   'ai-file': new Set(['--out', '--sheet', '--header', '--no-header', '--statistics']),
+  mcp: new Set(['--paper']),
 }
 const EVERYWHERE = new Set(['--lang', '--locale', '--quiet', '--help', '--version'])
 
@@ -136,15 +139,19 @@ export function parseArgs(argv: readonly string[]): CliCommand | { error: ArgsEr
   if (command === 'help') return withLang({ command: 'help' as const })
   if (command === 'version') return withLang({ command: 'version' as const })
   if (command === undefined) return withLang({ error: { kind: 'no-command' } as ArgsError })
-  if (command !== 'run' && command !== 'check' && command !== 'ai-file') return withLang({ error: { kind: 'unknown-command', command } as ArgsError })
+  if (command !== 'run' && command !== 'check' && command !== 'ai-file' && command !== 'mcp') return withLang({ error: { kind: 'unknown-command', command } as ArgsError })
 
   const stray = used.find((option) => !EVERYWHERE.has(option) && !USES[command].has(option))
   if (stray) return withLang({ error: { kind: 'not-for-command', option: stray, command } as ArgsError })
+  if (command === 'mcp') {
+    if (files.length > 0) return withLang({ error: { kind: 'extra-argument', argument: files[0] } as ArgsError })
+    return { command, ...options }
+  }
   if (command === 'ai-file') {
     if (files.length > 1) return withLang({ error: { kind: 'extra-argument', argument: files[1] } as ArgsError })
     return { command, ...(files[0] !== undefined ? { data: files[0] } : {}), ...options }
   }
-  if (files.length < 2) return withLang({ error: { kind: 'needs-files', command } as ArgsError })
+  if (files.length < 1) return withLang({ error: { kind: 'needs-files', command } as ArgsError })
   if (files.length > 2) return withLang({ error: { kind: 'extra-argument', argument: files[2] } as ArgsError })
-  return { command, recipe: files[0], data: files[1], ...options }
+  return { command, recipe: files[0], ...(files[1] !== undefined ? { data: files[1] } : {}), ...options }
 }

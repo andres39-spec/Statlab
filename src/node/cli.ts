@@ -1,8 +1,10 @@
-// The command line: `statlab run` runs a recipe on a data file and writes the report, `statlab check`
-// checks a recipe against the data without running it, and `statlab ai-file` writes the file for AI
-// assistants. Every step goes through the app's own code: the recipe checks of File › Run recipe,
-// the same Python scripts (with Pyodide in Node, src/node/engine.ts) and the same report writers.
-// src/node/bin.ts gives it the real files, terminal and Python; the tests give it their own.
+// The command line: `statlab run` runs a recipe on a data file (or on the data it brings) and writes
+// the report, `statlab check` checks a recipe against the data without running it, `statlab
+// ai-file` writes the file for AI assistants, and `statlab mcp` offers the same to an AI app as an
+// MCP server (src/node/mcp.ts). Every step goes through the app's own code: the recipe checks of
+// File › Run recipe, the same Python scripts (with Pyodide in Node, src/node/engine.ts) and the same
+// report writers. src/node/bin.ts gives it the real files, terminal and Python; the tests give it
+// their own.
 import { basename, extname, resolve } from 'node:path'
 import { commandTitle } from '../app/commandTitle'
 import { learnLink } from '../app/learnLinks'
@@ -18,19 +20,21 @@ import { recipes } from '../i18n/recipeStrings'
 import { ui } from '../i18n/strings'
 import { EMPTY_INFO, newEntryId, type AnalysisEntry, type SavedEntry } from '../output/entries'
 import { aiFile } from '../recipes/aiFile'
-import { checkStep, errorText, parseRecipe, problemText, recipeLog, type Recipe, type StepCheck } from '../recipes/recipe'
-import { runAnalysisEntry } from '../recipes/runSteps'
+import { checkStep, countSteps, errorText, parseRecipe, problemText, recipeLog, type Recipe, type StepCheck } from '../recipes/recipe'
+import { dataProblemText, readRecipeData } from '../recipes/recipeData'
+import { runSteps } from '../recipes/runSteps'
 import { buildReport, fileSlug, type ReportInput } from '../report/document'
 import { reportHtml } from '../report/html'
 import { reportMarkdown } from '../report/markdown'
 import { notebook } from '../report/notebook'
 import { reportPdf } from '../report/pdf'
-import { DEFAULT_REPORT, resolvePaper } from '../report/settings'
+import { DEFAULT_REPORT, resolvePaper, type ReportSettings } from '../report/settings'
 import { reportZip } from '../report/bundle'
 import { parseArgs, type ArgsError, type CliCommand } from './cliArgs'
 import { readDataFile, type DataError, type DataFile } from './cliData'
 import { CLI_VERSION } from './cliVersion'
 import { defaultPackageDir, type EnginePackage } from './engine'
+import { serveMcp } from './mcp'
 
 /** Everything the command line touches outside itself. */
 export interface CliIo {
@@ -47,6 +51,8 @@ export interface CliIo {
   /** A line for the terminal's output, and one for its errors. */
   out: (line: string) => void
   err: (line: string) => void
+  /** The lines arriving on standard input, for `statlab mcp`. */
+  input: () => AsyncIterable<string>
   python: {
     /** The engine's packages not yet in `dir`, or damaged there. */
     missing: (dir: string) => EnginePackage[]
@@ -56,14 +62,17 @@ export interface CliIo {
 }
 
 /** Exit statuses: every step ran; a step was not ready or failed; anything else went wrong. */
-const DONE = 0
-const STEPS = 1
-const TROUBLE = 2
+export const DONE = 0
+export const STEPS = 1
+export const TROUBLE = 2
 
 /** What `--out` can write, by extension. */
-const OUTPUTS = ['.pdf', '.html', '.md', '.zip', '.statlab', '.ipynb'] as const
+export const OUTPUTS = ['.pdf', '.html', '.md', '.zip', '.statlab', '.ipynb'] as const
 type Output = (typeof OUTPUTS)[number]
 const outputKind = (path: string) => OUTPUTS.find((kind) => kind === extname(path).toLowerCase())
+
+/** A recipe file's name without its extensions, such as “shafts” for shafts.recipe.json. */
+const recipeBase = (file: string) => basename(file).replace(/(\.recipe)?\.(json|txt|md)$/i, '') || 'report'
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 const quote = (text: string) => `“${text}”`
@@ -89,6 +98,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     io.out(t(words.cliHelp, { version: CLI_VERSION, aiFile: t(recipes.aiFileName), cache }))
     return DONE
   }
+  if (parsed.command === 'mcp') return serveMcp(parsed, io, lang, runFileCommand)
   return new Session(parsed, io, lang).run()
 }
 
@@ -117,7 +127,18 @@ function argsErrorText(error: ArgsError): [Localized, Record<string, string>?] {
   }
 }
 
-type FileCommand = Exclude<CliCommand, { command: 'help' | 'version' }>
+export type FileCommand = Exclude<CliCommand, { command: 'help' | 'version' | 'mcp' }>
+
+/** What a caller other than the terminal can give a command, and hear back from it (src/node/mcp.ts). */
+export interface CommandHooks {
+  /** The recipe itself, instead of reading the file the command names. */
+  recipeText?: string
+  /** The project and report a run made, once every output is written. */
+  onProject?: (content: ProjectContent, report: ReportInput) => void
+}
+
+/** Run, check or write the file for AI assistants, as the terminal would; the exit status. */
+export const runFileCommand = (args: FileCommand, io: CliIo, lang: Lang, hooks: CommandHooks = {}) => new Session(args, io, lang, hooks).run()
 
 /** One run of run, check or ai-file. */
 class Session {
@@ -126,13 +147,15 @@ class Session {
   private readonly lang: Lang
   private readonly locale: string
   private readonly regional: Regional
+  private readonly hooks: CommandHooks
 
-  constructor(args: FileCommand, io: CliIo, lang: Lang) {
+  constructor(args: FileCommand, io: CliIo, lang: Lang, hooks: CommandHooks = {}) {
     this.args = args
     this.io = io
     this.lang = lang
     this.locale = args.locale ?? io.locale
     this.regional = regionalFor(this.locale)
+    this.hooks = hooks
   }
 
   private t = (text: Localized, vars?: Record<string, string>) => translate(text, this.lang, vars)
@@ -148,7 +171,8 @@ class Session {
   async run(): Promise<number> {
     const { args } = this
     // Outputs first, so a mistake there costs nothing.
-    const inputs = [args.command === 'ai-file' ? undefined : args.recipe, args.data].flatMap((file) => (file === undefined ? [] : [this.path(file)]))
+    const recipeFile = args.command === 'ai-file' || this.hooks.recipeText !== undefined ? undefined : args.recipe
+    const inputs = [recipeFile, args.data].flatMap((file) => (file === undefined ? [] : [this.path(file)]))
     const outputs = args.command === 'ai-file' ? (args.out.length > 0 ? args.out : [this.t(recipes.aiFileName)]) : args.out
     for (const file of outputs) {
       if (args.command === 'ai-file' ? extname(file).toLowerCase() !== '.md' : !outputKind(file)) {
@@ -156,34 +180,52 @@ class Session {
       }
       if (inputs.includes(this.path(file))) return this.fail(words.cliOutputIsInput, { file })
     }
-    if (args.command === 'run' && outputs.length === 0) {
-      const name = `${basename(args.data, extname(args.data)) || 'report'}.pdf`
-      if (inputs.includes(this.path(name))) return this.fail(words.cliOutputIsInput, { file: name })
-      outputs.push(name)
-    }
-
     if (args.command === 'ai-file') return this.aiFile(outputs)
 
     const recipe = await this.readRecipe(args.recipe)
     if (!recipe) return TROUBLE
-    const data = await this.readData(args.data)
+    const own = recipe.data !== undefined
+    if (own && args.data !== undefined) return this.fail(words.cliDataTwice, { file: args.recipe })
+    if (!own && args.data === undefined) return this.fail(words.cliNeedsData, { file: args.recipe })
+    // The report is named after the data, or after the recipe when it brings its own.
+    const base = args.data === undefined ? recipeBase(args.recipe) : basename(args.data, extname(args.data)) || 'report'
+    if (args.command === 'run' && outputs.length === 0) {
+      const name = `${base}.pdf`
+      if (inputs.includes(this.path(name))) return this.fail(words.cliOutputIsInput, { file: name })
+      outputs.push(name)
+    }
+
+    let data: DataFile | null
+    if (args.data === undefined) {
+      const read = readRecipeData(recipe.data)
+      if ('problems' in read) {
+        this.say(this.t(words.cliDataProblems))
+        for (const problem of read.problems) this.say(`  ✕ ${this.t(dataProblemText(problem).text, dataProblemText(problem).vars)}`)
+        if (args.command === 'run') this.io.err(this.t(words.cliNothingRan))
+        return STEPS
+      }
+      data = { worksheet: read.worksheet }
+      this.sayData(this.t(words.cliRecipeData), data.worksheet)
+    } else data = await this.readData(args.data)
     if (!data) return TROUBLE
 
     this.say(recipe.name ? this.t(words.cliRecipe, { name: quote(recipe.name) }) : this.t(words.cliUnnamedRecipe, { file: args.recipe }))
     const checks = recipe.steps.map((step) => checkStep(step, data.worksheet))
     checks.forEach((check, index) => this.sayCheck(check, recipe.steps[index], index))
-    const ready = checks.filter((check) => check.ok).length
+    const { commands, ready } = countSteps(checks)
     this.say(
-      ready < checks.length
-        ? this.t(words.cliStepsSome, { ready: String(ready), count: String(checks.length) })
-        : this.t(plural(checks.length, words.cliStepsReadyOne, words.cliStepsReady), { count: String(checks.length) }),
+      commands === 0
+        ? this.t(words.cliNoAnalyses)
+        : ready < commands
+          ? this.t(words.cliStepsSome, { ready: String(ready), count: String(commands) })
+          : this.t(plural(commands, words.cliStepsReadyOne, words.cliStepsReady), { count: String(commands) }),
     )
-    if (args.command === 'check') return ready === checks.length ? DONE : STEPS
-    if (ready < checks.length) {
+    if (args.command === 'check') return ready === commands ? DONE : STEPS
+    if (ready < commands) {
       this.io.err(this.t(words.cliNothingRan))
       return STEPS
     }
-    return this.runSteps(recipe, checks, data, args.data, outputs)
+    return this.runSteps(recipe, checks, data, base, outputs)
   }
 
   private async read(file: string): Promise<Uint8Array | null> {
@@ -196,9 +238,13 @@ class Session {
   }
 
   private async readRecipe(file: string): Promise<Recipe | null> {
-    const bytes = await this.read(file)
-    if (!bytes) return null
-    const parsed = parseRecipe(decodeText(bytes).text)
+    let text = this.hooks.recipeText
+    if (text === undefined) {
+      const bytes = await this.read(file)
+      if (!bytes) return null
+      text = decodeText(bytes).text
+    }
+    const parsed = parseRecipe(text)
     if ('recipe' in parsed) return parsed.recipe
     const { error } = parsed
     const problem =
@@ -219,14 +265,19 @@ class Session {
       this.fail(...this.dataErrorText(data.error, file))
       return null
     }
-    const count = usedColumnCount(data.worksheet)
+    this.sayData(file, data.worksheet)
+    return data
+  }
+
+  /** What data a recipe runs on: its rows and columns. */
+  private sayData(file: string, worksheet: Worksheet) {
+    const count = usedColumnCount(worksheet)
     if (count === 0) this.say(this.t(words.cliNoColumns, { file }))
     else {
-      const columns = data.worksheet.columns.slice(0, count).map((column, index) => column.name || columnLabel(index)).join(', ')
-      const rows = rowCount(data.worksheet)
+      const columns = worksheet.columns.slice(0, count).map((column, index) => column.name || columnLabel(index)).join(', ')
+      const rows = rowCount(worksheet)
       this.say(this.t(plural(rows, words.cliDataRowsOne, words.cliDataRows), { file, rows: String(rows), columns }))
     }
-    return data
   }
 
   private dataErrorText(error: DataError, file: string): [Localized, Record<string, string>] {
@@ -245,8 +296,14 @@ class Session {
   }
 
   private sayCheck(check: StepCheck, step: unknown, index: number) {
+    if (check.ok && check.kind === 'note') {
+      const line = check.text.replace(/\s+/g, ' ')
+      this.say(`  · ${index + 1}. ${this.t(words.cliNote)}: ${line.length > 70 ? `${line.slice(0, 69)}…` : line}`)
+      return
+    }
     const command = typeof step === 'object' && step !== null && typeof (step as { command?: unknown }).command === 'string' ? (step as { command: string }).command : ''
-    const name = check.id ? this.t(commandTitle(check.id)) : command || this.t(recipes.runRecipeUnnamedStep, { number: String(index + 1) })
+    const id = check.ok ? check.id : check.id
+    const name = id ? this.t(commandTitle(id)) : command || this.t(recipes.runRecipeUnnamedStep, { number: String(index + 1) })
     if (check.ok) {
       this.say(`  ✓ ${index + 1}. ${name}${check.columns.length > 0 ? `: ${check.columns.join(', ')}` : ''}`)
       return
@@ -258,7 +315,7 @@ class Session {
     }
   }
 
-  private async runSteps(recipe: Recipe, checks: StepCheck[], data: DataFile, dataFile: string, outputs: string[]): Promise<number> {
+  private async runSteps(recipe: Recipe, checks: StepCheck[], data: DataFile, base: string, outputs: string[]): Promise<number> {
     const { io, args } = this
     const dir = resolve(io.cwd, defaultPackageDir(io.env))
     let python
@@ -280,32 +337,35 @@ class Session {
     }
 
     const options = { worksheet: data.worksheet, regional: this.regional, runScript: python.run, now: io.now }
-    const entries: AnalysisEntry[] = []
-    for (const check of checks) {
-      if (!check.ok) continue
-      const entry = await runAnalysisEntry(check.id, check.settings, options)
-      const title = this.t(entry.title)
-      const { status } = entry
-      this.say(status.state === 'done' ? `  ✓ ${title}` : `  ✕ ${title}: ${status.state === 'failed' && status.reason === 'python' ? this.t(ui.analysisPythonFailed, { message: status.message }) : this.t(ui.analysisBadResult)}`)
-      entries.push(entry)
-    }
+    const entries = await runSteps(checks, {
+      ...options,
+      onEntry: (entry) => {
+        if (entry.kind !== 'analysis') return
+        const title = this.t(entry.title)
+        const { status } = entry
+        this.say(status.state === 'done' ? `  ✓ ${title}` : `  ✕ ${title}: ${status.state === 'failed' && status.reason === 'python' ? this.t(ui.analysisPythonFailed, { message: status.message }) : this.t(ui.analysisBadResult)}`)
+      },
+    })
+    const analyses = entries.filter((entry): entry is AnalysisEntry => entry.kind === 'analysis')
 
     const project = data.project
-    const log = recipeLog(recipe.name, checks.length, checks.length)
+    const { commands } = countSteps(checks)
+    const log = recipeLog(recipe.name, commands, commands)
     const ran: SavedEntry = { id: newEntryId(), createdAt: io.now().toISOString(), kind: 'message', title: commandTitle('file.run-recipe'), text: log.text, vars: log.vars, tone: 'info' }
     const info = project?.info ?? EMPTY_INFO
+    const settings: ReportSettings = project?.report ?? DEFAULT_REPORT
     const content: ProjectContent = {
       worksheet: data.worksheet,
-      info: { ...info, title: args.title ?? (info.title || recipe.name || basename(dataFile, extname(dataFile))) },
+      info: { title: args.title ?? (info.title || recipe.name || base), description: info.description || recipe.description },
       output: [...(project?.output ?? []), ran, ...entries],
-      report: project?.report ?? DEFAULT_REPORT,
+      report: settings,
     }
     const report: ReportInput = {
       info: content.info,
       entries: content.output,
       worksheet: content.worksheet,
       author: '',
-      fileName: project ? basename(dataFile) : null,
+      fileName: project && args.data !== undefined ? basename(args.data) : null,
       regional: this.regional,
       lang: this.lang,
       now: io.now(),
@@ -319,10 +379,11 @@ class Session {
       }
       this.say(this.t(words.cliWrote, { file }))
     }
+    this.hooks.onProject?.(content, report)
 
-    const failed = entries.filter((entry) => entry.status.state !== 'done').length
+    const failed = analyses.filter((entry) => entry.status.state !== 'done').length
     if (failed === 0) return DONE
-    io.err(this.t(words.cliFailedSome, { failed: String(failed), count: String(entries.length) }))
+    io.err(this.t(words.cliFailedSome, { failed: String(failed), count: String(analyses.length) }))
     return STEPS
   }
 

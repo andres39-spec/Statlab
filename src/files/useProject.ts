@@ -5,6 +5,7 @@ import { emptyWorksheet, rowCount, usedColumnCount, type Worksheet } from '../da
 import { useI18n } from '../i18n/context'
 import type { Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
+import type { ProjectInfo } from '../output/entries'
 import type { ProjectSession } from '../output/session'
 import { EMPTY_SESSION } from '../output/session'
 import type { Output } from '../output/useOutput'
@@ -15,6 +16,7 @@ import { chooseFile, download, downloadName, saveFile, type FileKind, type SaveR
 import type { ImportSource } from './ImportDialog'
 import { countData, importRows, type ImportOptions } from './importData'
 import { parseProject, projectToJson, PROJECT_EXTENSION, type ProjectError } from './project'
+import { looksLikeRecipeText } from './recipeFile'
 import { readWorkbook, worksheetToXlsx } from './xlsx'
 
 interface Project {
@@ -67,13 +69,15 @@ interface UseProjectOptions {
   /** Who saves, from Project details: written into the file. */
   author: string
   regional: Regional
+  /** Show a recipe that was opened like a project, such as a whole project an AI assistant wrote, in Run recipe. */
+  onRecipe?: (name: string, text: string) => void
 }
 
 /**
  * The File menu: project files (worksheet, output and details together), data import and
  * export, sharing a copy, and the project's name and saved state.
  */
-export function useProject({ sheet, output, author, regional }: UseProjectOptions) {
+export function useProject({ sheet, output, author, regional, onRecipe }: UseProjectOptions) {
   const { t, lang } = useI18n()
   const [project, setProject] = useState<Project | null>(null)
   const [importSource, setImportSource] = useState<ImportSource | null>(null)
@@ -89,6 +93,7 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
 
   const kinds = {
     project: { description: t(ui.fileKindProject), mime: 'application/json', extensions: [PROJECT_EXTENSION] },
+    recipe: { description: t(ui.fileKindRecipe), mime: 'application/json', extensions: ['.json'] },
     data: {
       description: t(ui.fileKindData),
       mime: 'text/plain',
@@ -175,14 +180,30 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
       if (openProjectText(name, text, null)) onOpened?.()
     })
 
-  /** Open whatever file the user picked or dropped: a project opens, data files go to the import dialog. */
+  /**
+   * Start a new project with these data and details, after asking to save unsaved work, then
+   * call `then` to fill its output (a recipe that brings its own data).
+   */
+  const startProject = (worksheet: Worksheet, info: ProjectInfo, then: () => void) =>
+    afterSaving('open', () => {
+      edit(() => ({ worksheet, conversions: [] }))
+      output.replace({ ...EMPTY_SESSION, info })
+      setProject(null)
+      then()
+    })
+
+  /**
+   * Open whatever file the user picked or dropped: a project opens, a recipe (or a project an AI
+   * assistant wrote as one) goes to Run recipe, data files go to the import dialog.
+   */
   const openFile = async (file: File, handle: FileSystemFileHandle | null = null) => {
     const name = file.name
     const extension = extensionOf(name)
     try {
       if (extension === PROJECT_EXTENSION || extension === '.json') {
         const text = await file.text()
-        afterSaving('open', () => void openProjectText(name, text, handle))
+        if (onRecipe && looksLikeRecipeText(text)) onRecipe(name, text)
+        else afterSaving('open', () => void openProjectText(name, text, handle))
       } else if (extension === '.xls') {
         message(ui.logImportTitle, ui.errorLegacyXls, { name }, 'error')
       } else if (WORKBOOK_EXTENSIONS.includes(extension)) {
@@ -192,7 +213,9 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
         if (looksBinary(bytes)) {
           message(ui.logImportTitle, ui.errorUnsupported, { name }, 'error')
         } else {
-          setImportSource({ kind: 'text', name, text: decodeText(bytes).text })
+          const text = decodeText(bytes).text
+          if (onRecipe && looksLikeRecipeText(text)) onRecipe(name, text)
+          else setImportSource({ kind: 'text', name, text })
         }
       }
     } catch {
@@ -201,7 +224,7 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
   }
 
   const open = async () => {
-    const chosen = await chooseFile([kinds.project])
+    const chosen = await chooseFile([kinds.project, kinds.recipe])
     if (chosen) await openFile(chosen.file, chosen.handle)
   }
 
@@ -289,6 +312,7 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
     exportXlsx: () => exportData('xlsx'),
     openFile,
     openText,
+    startProject,
     applyImport,
     cancelImport: () => setImportSource(null),
   }

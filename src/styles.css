@@ -1379,6 +1379,22 @@ select {
   color: var(--danger);
 }
 
+.recipe__step--note .recipe__mark {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.recipe__description {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.recipe__data-problems {
+  max-height: 160px;
+  overflow: auto;
+}
+
 .recipe__about {
   display: flex;
   min-width: 0;
@@ -1553,14 +1569,16 @@ select {
 
 .report__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 8px;
+  gap: 4px 8px;
   padding: 3px 0;
 }
 
+/* The label keeps room for a few words; a row of file buttons that doesn't fit beside it goes below. */
 .report__check {
   display: flex;
-  flex: 1;
+  flex: 1 1 9em;
   align-items: flex-start;
   gap: 6px;
   min-width: 0;
@@ -1580,8 +1598,11 @@ select {
 
 .report__files {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px;
+  margin-left: auto;
 }
 
 .report__file {

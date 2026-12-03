@@ -38,7 +38,14 @@ export const recipes = {
     en: '“{command}” is a menu command, not an analysis: recipes run the Stat and Graph commands.',
     es: '“{command}” es un comando del menú, no un análisis: las recetas ejecutan los comandos de los menús Estadísticas y Gráfica.',
   },
-  recipeStepKey: { en: 'A step takes "command" and "settings" only, not “{key}”.', es: 'Un paso lleva solo "command" y "settings", no “{key}”.' },
+  recipeStepKey: {
+    en: 'A step takes "command" and "settings", or "note" alone, not “{key}”.',
+    es: 'Un paso lleva "command" y "settings", o solo "note", no “{key}”.',
+  },
+  recipeNoteText: {
+    en: '"note" must be text, up to 100,000 characters.',
+    es: '"note" debe ser texto, de hasta 100 000 caracteres.',
+  },
   recipeNoColumn: { en: 'The worksheet has no column named {names}.', es: 'La hoja no tiene una columna llamada {names}.' },
   recipeNoColumns: { en: 'The worksheet has no columns named {names}.', es: 'La hoja no tiene columnas llamadas {names}.' },
   recipeSettingExpected: { en: '“{path}” must be {expected}.', es: '“{path}” debe ser {expected}.' },
@@ -50,11 +57,72 @@ export const recipes = {
   },
   recipeRules: { en: 'These settings don’t go together.', es: 'Estas opciones no van juntas.' },
 
+  // ---- What a recipe's data can get wrong ----
+  dataObject: { en: '"data" must be { "columns": [ … ] }.', es: '"data" debe ser { "columns": [ … ] }.' },
+  dataKey: { en: '"data" takes "columns" only, not “{key}”.', es: '"data" lleva solo "columns", no “{key}”.' },
+  dataNoColumns: { en: '"data" has no columns.', es: '"data" no tiene columnas.' },
+  dataTooManyColumns: { en: '"data" has more than {max} columns.', es: '"data" tiene más de {max} columnas.' },
+  dataTooManyValues: {
+    en: '"data" has more than {max} values: open data this large in StatLab first, and run a recipe without "data" on it.',
+    es: '"data" tiene más de {max} valores: abre primero en StatLab datos tan grandes y ejecuta sobre ellos una receta sin "data".',
+  },
+  dataColumnObject: {
+    en: 'Column {column} must be { "name": …, "type": …, "values": [ … ] }.',
+    es: 'La columna {column} debe ser { "name": …, "type": …, "values": [ … ] }.',
+  },
+  dataColumnKey: {
+    en: 'Column {column} (“{name}”) takes "name", "type" and "values" only, not “{key}”.',
+    es: 'La columna {column} (“{name}”) lleva solo "name", "type" y "values", no “{key}”.',
+  },
+  dataColumnName: {
+    en: 'Column {column} needs a "name": text of 1 to {max} characters.',
+    es: 'La columna {column} necesita un nombre ("name"): texto de 1 a {max} caracteres.',
+  },
+  dataDuplicateName: {
+    en: 'Column {column}: another column is already named “{name}” (names are unique, ignoring case).',
+    es: 'Columna {column}: otra columna ya se llama “{name}” (los nombres no se repiten, sin distinguir mayúsculas).',
+  },
+  dataColumnType: {
+    en: 'Column {column} (“{name}”): "type" must be "numeric", "text" or "date".',
+    es: 'Columna {column} (“{name}”): "type" debe ser "numeric", "text" o "date".',
+  },
+  dataColumnValues: {
+    en: 'Column {column} (“{name}”): "values" must be a list, one value per row.',
+    es: 'Columna {column} (“{name}”): "values" debe ser una lista, un valor por fila.',
+  },
+  dataValue: { en: 'Column {column} (“{name}”), row {row}:', es: 'Columna {column} (“{name}”), fila {row}:' },
+  dataExpectNumeric: {
+    en: 'a numeric column takes numbers, or null when missing.',
+    es: 'una columna numérica lleva números, o null cuando falta el valor.',
+  },
+  dataExpectText: { en: 'a text column takes text, or null when missing.', es: 'una columna de texto lleva texto, o null cuando falta el valor.' },
+  dataExpectDate: {
+    en: 'a date column takes dates written as "YYYY-MM-DD" or "YYYY-MM-DD HH:MM", or null when missing.',
+    es: 'una columna de fecha lleva fechas escritas como "AAAA-MM-DD" o "AAAA-MM-DD HH:MM", o null cuando falta el valor.',
+  },
+  dataMoreValues: { en: 'Column {column} (“{name}”): {count} more values like these.', es: 'Columna {column} (“{name}”): {count} valores más como estos.' },
+
   // ---- File › Run recipe ----
   runRecipeIntro: {
-    en: 'Paste a recipe, or an AI assistant’s whole answer, or open a recipe file. StatLab checks every step against the worksheet before it runs anything.',
-    es: 'Pega una receta, o la respuesta completa de un asistente de IA, o abre un archivo de receta. StatLab revisa cada paso con la hoja antes de ejecutar nada.',
+    en: 'Paste a recipe or a project an AI assistant wrote for you (its whole answer will do), or open the file. StatLab checks every step before it runs anything.',
+    es: 'Pega una receta o un proyecto que te escribió un asistente de IA (sirve su respuesta completa), o abre el archivo. StatLab revisa cada paso antes de ejecutar nada.',
   },
+  runRecipeData: { en: 'Data', es: 'Datos' },
+  runRecipeDataRowsOne: { en: '1 row', es: '1 fila' },
+  runRecipeDataRows: { en: '{rows} rows', es: '{rows} filas' },
+  runRecipeNewProject: {
+    en: 'This recipe brings its own data, so running it starts a new project with them. If you have unsaved work, StatLab first asks whether to save it.',
+    es: 'Esta receta trae sus propios datos, así que al ejecutarla empieza un proyecto nuevo con ellos. Si tienes trabajo sin guardar, StatLab primero pregunta si quieres guardarlo.',
+  },
+  runRecipeDataProblems: {
+    en: 'The recipe’s data has problems, so nothing can run yet. Ask whoever wrote it to fix these:',
+    es: 'Los datos de la receta tienen problemas, así que todavía no se puede ejecutar nada. Pide a quien la escribió que corrija esto:',
+  },
+  runRecipeNote: { en: 'Note', es: 'Nota' },
+  runRecipeStart: { en: 'Start the project', es: 'Empezar el proyecto' },
+  runRecipeStartOne: { en: 'Start the project and run 1 step', es: 'Empezar el proyecto y ejecutar 1 paso' },
+  runRecipeStartAll: { en: 'Start the project and run {count} steps', es: 'Empezar el proyecto y ejecutar {count} pasos' },
+  runRecipeStartSome: { en: 'Start the project and run {ready} of {count} steps', es: 'Empezar el proyecto y ejecutar {ready} de {count} pasos' },
   runRecipeText: { en: 'Recipe', es: 'Receta' },
   runRecipeOpen: { en: 'Open a recipe file…', es: 'Abrir un archivo de receta…' },
   runRecipeFileKind: { en: 'StatLab recipe', es: 'Receta de StatLab' },
@@ -70,6 +138,14 @@ export const recipes = {
   runRecipeRunOne: { en: 'Run 1 step', es: 'Ejecutar 1 paso' },
   runRecipeRunAll: { en: 'Run {count} steps', es: 'Ejecutar {count} pasos' },
   runRecipeRunSome: { en: 'Run {ready} of {count} steps', es: 'Ejecutar {ready} de {count} pasos' },
+  runRecipeLogStartedOne: {
+    en: 'Started a new project with the data the recipe{name} brings: 1 row.',
+    es: 'Se empezó un proyecto nuevo con los datos que trae la receta{name}: 1 fila.',
+  },
+  runRecipeLogStarted: {
+    en: 'Started a new project with the data the recipe{name} brings: {rows} rows.',
+    es: 'Se empezó un proyecto nuevo con los datos que trae la receta{name}: {rows} filas.',
+  },
   runRecipeLogOne: { en: 'Ran the recipe{name}: 1 step.', es: 'Se ejecutó la receta{name}: 1 paso.' },
   runRecipeLogAll: { en: 'Ran the recipe{name}: {count} steps.', es: 'Se ejecutó la receta{name}: {count} pasos.' },
   runRecipeLogSome: {
@@ -104,12 +180,12 @@ export const recipes = {
 
   // ---- Help › StatLab for AI assistants ----
   aiDialogIntro: {
-    en: 'Download a file that teaches an AI assistant to use StatLab: every command and its settings, the recipe format, and your worksheet’s column names and types. Give it to the assistant with your question; it answers with a recipe that you paste into File › Run recipe. Every number still comes from StatLab.',
-    es: 'Descarga un archivo que enseña a un asistente de IA a usar StatLab: cada comando y sus opciones, el formato de las recetas, y los nombres y tipos de las columnas de tu hoja. Dáselo al asistente con tu pregunta; te responde con una receta que pegas en Archivo › Ejecutar receta. Todos los números siguen saliendo de StatLab.',
+    en: 'Download a file that lets an AI assistant set up a whole project for you. Give it the file and say what you want to find out: it asks you a few questions and for your data, then writes a project that StatLab opens with File › Open project…, with notes and analyses, ready for File › Report. If your worksheet has data, the file names its columns, so the assistant can also write a recipe for them. Every number still comes from StatLab.',
+    es: 'Descarga un archivo con el que un asistente de IA te arma un proyecto completo. Dale el archivo y dile qué quieres averiguar: te hace unas cuantas preguntas y te pide tus datos, y luego escribe un proyecto que StatLab abre con Archivo › Abrir proyecto…, con notas y análisis, listo para Archivo › Reporte. Si tu hoja tiene datos, el archivo nombra sus columnas para que el asistente también pueda escribir una receta para ellas. Todos los números siguen saliendo de StatLab.',
   },
   aiDialogPrivacy: {
-    en: 'The file holds no values from your worksheet unless you add summary statistics below. Whether you may share even column names with an AI service is up to your organization’s rules.',
-    es: 'El archivo no lleva valores de tu hoja, salvo que agregues abajo las estadísticas de resumen. Si puedes compartir aunque sea los nombres de las columnas con un servicio de IA depende de las reglas de tu organización.',
+    en: 'The file holds no values from your worksheet unless you add summary statistics below. Data you give an AI assistant go to the company that runs it, so whether you may share them (or even column names) is up to your organization’s rules.',
+    es: 'El archivo no lleva valores de tu hoja, salvo que agregues abajo las estadísticas de resumen. Los datos que le das a un asistente de IA van a la empresa que lo opera, así que si puedes compartirlos (o aunque sea los nombres de las columnas) depende de las reglas de tu organización.',
   },
   aiDialogStatistics: {
     en: 'Add each column’s summary statistics (mean, standard deviation, minimum and maximum; distinct values; first and last date)',
@@ -119,51 +195,7 @@ export const recipes = {
   aiFileName: { en: 'statlab-for-ai-assistants.md', es: 'statlab-para-asistentes-de-ia.md' },
 
   // ---- The file for AI assistants ----
-  aiTitle: { en: 'StatLab for AI assistants', es: 'StatLab para asistentes de IA' },
-  aiIntro: {
-    en: 'This file teaches an AI assistant to answer questions about data in StatLab SPC with a recipe: a list of StatLab commands that StatLab runs on your worksheet. Give it to the assistant along with your question. Made by StatLab SPC (build {build}) on {date}.',
-    es: 'Este archivo enseña a un asistente de IA a responder preguntas sobre datos en StatLab SPC con una receta: una lista de comandos de StatLab que StatLab ejecuta en tu hoja. Dáselo al asistente junto con tu pregunta. Hecho por StatLab SPC (versión {build}) el {date}.',
-  },
-  aiForAssistant: { en: 'For the assistant', es: 'Para el asistente' },
-  aiAssistantIntro: {
-    en: 'The person who gave you this file uses StatLab SPC, a free statistics app for quality work that runs in their browser (https://statlab.cc). Their data stay in StatLab: you see only what “The worksheet” below says about them. When they ask for an analysis:',
-    es: 'La persona que te dio este archivo usa StatLab SPC, una aplicación gratuita de estadística para calidad que funciona en su navegador (https://statlab.cc). Sus datos se quedan en StatLab: solo ves lo que dice de ellos “La hoja” más abajo. Cuando te pida un análisis:',
-  },
-  aiDo1: {
-    en: 'Answer with a recipe in one ```json code block, using only the commands and settings in this file.',
-    es: 'Responde con una receta en un solo bloque de código ```json, usando solo los comandos y opciones de este archivo.',
-  },
-  aiDo2: { en: 'Name the columns exactly as “The worksheet” lists them.', es: 'Nombra las columnas exactamente como las lista “La hoja”.' },
-  aiDo3: {
-    en: 'Give every required setting; leave out the others when their default suits.',
-    es: 'Da todas las opciones obligatorias; omite las demás cuando su valor predeterminado sirva.',
-  },
-  aiDo4: {
-    en: 'After the block, say in a few sentences what each step shows and what to look for in its result.',
-    es: 'Después del bloque, explica en pocas frases qué muestra cada paso y qué buscar en su resultado.',
-  },
-  aiDo5: {
-    en: 'Don’t state results: StatLab computes them with its own tested code, and you haven’t seen them. If the person pastes results back, help them read them.',
-    es: 'No des resultados: StatLab los calcula con su propio código probado y tú no los has visto. Si la persona te pega los resultados, ayúdale a interpretarlos.',
-  },
-  aiDo6: {
-    en: 'If StatLab can’t do something yet, say so (see “Not in StatLab yet”) rather than inventing a command or a setting.',
-    es: 'Si StatLab todavía no puede hacer algo, dilo (ver “Todavía no está en StatLab”) en lugar de inventar un comando o una opción.',
-  },
-  aiDo7: {
-    en: 'If the data need preparing first (a calculated column, stacked columns, a subset), say which Data or Calc menu command to use, then give the recipe for the prepared columns.',
-    es: 'Si primero hay que preparar los datos (una columna calculada, columnas apiladas, un subconjunto), di qué comando de los menús Datos o Calc usar y luego da la receta para las columnas preparadas.',
-  },
-  aiAssistantRun: {
-    en: 'The person runs the recipe with File › Run recipe: they paste your whole answer, and StatLab takes the JSON block, checks each step against the worksheet and names anything wrong, so they can send it back to you to fix.',
-    es: 'La persona ejecuta la receta con Archivo › Ejecutar receta: pega tu respuesta completa, y StatLab toma el bloque JSON, revisa cada paso con la hoja y nombra lo que esté mal, para que te lo devuelva y lo corrijas.',
-  },
-  aiWorksheet: { en: 'The worksheet', es: 'La hoja' },
-  aiWorksheetSize: { en: 'Columns: {columns}. Rows: {rows}.', es: 'Columnas: {columns}. Filas: {rows}.' },
-  aiWorksheetEmpty: {
-    en: 'The worksheet is empty: ask the person to type, paste or import their data into StatLab first, then to make this file again.',
-    es: 'La hoja está vacía: pide a la persona que primero escriba, pegue o importe sus datos en StatLab y que vuelva a crear este archivo.',
-  },
+  aiWorksheetSize: { en: '{columns} columns, {rows} rows', es: '{columns} columnas, {rows} filas' },
   aiTypeNumeric: { en: 'numeric', es: 'numérica' },
   aiTypeText: { en: 'text', es: 'texto' },
   aiTypeDate: { en: 'date/time', es: 'fecha/hora' },
@@ -175,67 +207,16 @@ export const recipes = {
   },
   aiTextStatistics: { en: '{count} distinct values', es: '{count} valores distintos' },
   aiDateStatistics: { en: 'from {first} to {last}', es: 'de {first} a {last}' },
-  aiNoStatistics: {
-    en: 'The person chose not to include summary statistics of the columns.',
-    es: 'La persona eligió no incluir estadísticas de resumen de las columnas.',
-  },
-  aiFormat: { en: 'Recipe format', es: 'Formato de la receta' },
-  aiExampleName: { en: 'Example', es: 'Ejemplo' },
-  aiFormat1: { en: '"format" and "version" are as shown; "name" is optional.', es: '"format" y "version" van como se muestra; "name" es opcional.' },
-  aiFormat2: {
-    en: 'Each step has a "command", an id from “Commands”, and its "settings". A recipe has at most {max} steps, which run in order.',
-    es: 'Cada paso tiene un "command", un identificador de “Comandos”, y sus opciones ("settings"). Una receta tiene como máximo {max} pasos, que se ejecutan en orden.',
-  },
-  aiFormat3: {
-    en: 'A column is named as in the worksheet, in any case; a column without a name is C1, C2… by its place.',
-    es: 'Una columna se nombra como en la hoja, sin importar mayúsculas; una columna sin nombre es C1, C2… según su lugar.',
-  },
-  aiFormat4: {
-    en: 'A setting left out takes its default. An object or a list replaces its default as a whole.',
-    es: 'Una opción omitida toma su valor predeterminado. Un objeto o una lista reemplaza completo a su valor predeterminado.',
-  },
-  aiFormat5: {
-    en: 'Numbers are JSON numbers, with a decimal point; percents are written as percents (95, not 0.95).',
-    es: 'Los números son números JSON, con punto decimal; los porcentajes se escriben como porcentajes (95, no 0.95).',
-  },
-  aiFormat6: {
-    en: 'Each step adds a result to StatLab’s output, which runs again when its data change. File › Save recipe writes the recipe of results already made.',
-    es: 'Cada paso agrega un resultado a la salida de StatLab, que se vuelve a calcular cuando cambian sus datos. Archivo › Guardar receta escribe la receta de resultados ya hechos.',
-  },
-  aiCommands: { en: 'Commands', es: 'Comandos' },
-  aiCommandsIntro: {
-    en: 'Each command lists its settings: the name, the values it takes, then whether it is required or its default, and a note. In the values, "column name" is a column of the worksheet, [x, …] is a list and null means none.',
-    es: 'Cada comando lista sus opciones: el nombre, los valores que acepta, luego si es obligatoria o su valor predeterminado, y una nota. En los valores, "column name" es una columna de la hoja, [x, …] es una lista y null significa ninguno.',
-  },
   aiRequired: { en: 'required', es: 'obligatoria' },
   aiDefault: { en: 'default {value}', es: 'predeterminado {value}' },
   aiLearnMore: { en: 'Learn more', es: 'Más información' },
   aiRules: { en: 'Rules: {rules}', es: 'Reglas: {rules}' },
-  aiTests: { en: 'Tests for special causes', es: 'Pruebas de causas especiales' },
-  aiTestsIntro: {
-    en: 'Control charts run the tests listed in "tests", by number. Tests 5 to 8 apply only to charts of means and of individual values.',
-    es: 'Las gráficas de control aplican las pruebas listadas en "tests", por número. Las pruebas 5 a 8 solo se aplican a las gráficas de medias y de valores individuales.',
-  },
-  aiDistributions: { en: 'Distributions', es: 'Distribuciones' },
-  aiDistributionsIntro: {
-    en: 'For "distributions" in graph.distribution: each id with its parameters, in the order "values" takes them.',
-    es: 'Para "distributions" en graph.distribution: cada identificador con sus parámetros, en el orden en que los toma "values".',
-  },
   aiKindReal: { en: 'any number', es: 'cualquier número' },
   aiKindPositive: { en: 'positive', es: 'positivo' },
   aiKindProbability: { en: 'between 0 and 1', es: 'entre 0 y 1' },
   aiKindCount: { en: 'whole number ≥ 0', es: 'entero ≥ 0' },
   aiKindWhole: { en: 'whole number', es: 'entero' },
-  aiPlanned: { en: 'Not in StatLab yet', es: 'Todavía no está en StatLab' },
-  aiPlannedIntro: {
-    en: 'These menu commands are planned for later phases; recipes can’t run them yet:',
-    es: 'Estos comandos del menú llegan en fases posteriores; las recetas todavía no pueden ejecutarlos:',
-  },
   aiPlannedGroup: { en: '{menu}, phase {phase}: {commands}', es: '{menu}, fase {phase}: {commands}' },
-  aiByHand: {
-    en: 'The Data and Calc menus (sorting, subsets, stacking, recoding, the calculator, random data) change the worksheet by hand; recipes don’t run them.',
-    es: 'Los menús Datos y Calc (ordenar, subconjuntos, apilar, recodificar, la calculadora, datos aleatorios) cambian la hoja a mano; las recetas no los ejecutan.',
-  },
 
   // ---- Help › Examples ----
   examplesIntro: {

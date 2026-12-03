@@ -11,7 +11,7 @@ import type { AnalysisEntry } from '../output/entries'
 import type { Localized } from '../i18n/i18n'
 import { RECIPE_DEFAULTS } from './defaults'
 import { NOTES, RULES } from './docs'
-import { checkStep, parseRecipe, problemText, recipeFromEntries, recipeText, type Recipe } from './recipe'
+import { checkStep, countSteps, parseRecipe, problemText, recipeFromEntries, recipeText, type Recipe } from './recipe'
 
 const US: Regional = { decimal: '.', dateOrder: 'mdy' }
 
@@ -28,7 +28,7 @@ const recipe = (steps: unknown[], extra: object = {}) => JSON.stringify({ format
 
 describe('reading a recipe', () => {
   it('reads a recipe file', () => {
-    expect(parseRecipe(recipe([histogram]))).toEqual({ recipe: { name: 'Shafts', steps: [histogram] } })
+    expect(parseRecipe(recipe([histogram]))).toEqual({ recipe: { name: 'Shafts', description: '', steps: [histogram] } })
   })
 
   it('takes the recipe out of an assistant’s answer, from its first JSON block', () => {
@@ -44,15 +44,15 @@ describe('reading a recipe', () => {
       '{ "steps": [] }',
       '```',
     ].join('\n')
-    expect(parseRecipe(answer)).toEqual({ recipe: { name: 'Shafts', steps: [histogram] } })
+    expect(parseRecipe(answer)).toEqual({ recipe: { name: 'Shafts', description: '', steps: [histogram] } })
     // A block without a language, or JSON with words around it, works too.
     expect(parseRecipe(`Try this:\n\`\`\`\n${recipe([histogram])}\n\`\`\``)).toHaveProperty('recipe')
     expect(parseRecipe(`Try this: ${recipe([histogram])} and tell me.`)).toHaveProperty('recipe')
   })
 
   it('takes a list of steps alone, or a recipe without its format line or name', () => {
-    expect(parseRecipe(JSON.stringify([histogram]))).toEqual({ recipe: { name: '', steps: [histogram] } })
-    expect(parseRecipe(JSON.stringify({ steps: [histogram] }))).toEqual({ recipe: { name: '', steps: [histogram] } })
+    expect(parseRecipe(JSON.stringify([histogram]))).toEqual({ recipe: { name: '', description: '', steps: [histogram] } })
+    expect(parseRecipe(JSON.stringify({ steps: [histogram] }))).toEqual({ recipe: { name: '', description: '', steps: [histogram] } })
   })
 
   it('says why text is not a recipe', () => {
@@ -61,9 +61,65 @@ describe('reading a recipe', () => {
     expect(parseRecipe('"histogram"')).toEqual({ error: { kind: 'shape' } })
     expect(parseRecipe(JSON.stringify({ command: 'graph.histogram' }))).toEqual({ error: { kind: 'shape' } })
     expect(parseRecipe(JSON.stringify({ format: 'statlab-project', version: 2, worksheet: {} }))).toEqual({ error: { kind: 'project' } })
-    expect(parseRecipe(recipe([histogram], { version: 2 }))).toEqual({ error: { kind: 'newer', version: '2' } })
+    expect(parseRecipe(recipe([histogram], { version: 3 }))).toEqual({ error: { kind: 'newer', version: '3' } })
+    expect(parseRecipe(recipe([histogram], { version: '2' }))).toEqual({ error: { kind: 'shape' } })
     expect(parseRecipe(recipe([]))).toEqual({ error: { kind: 'no-steps' } })
-    expect(parseRecipe(recipe(new Array(101).fill(histogram)))).toEqual({ error: { kind: 'too-many', max: '100' } })
+    expect(parseRecipe(recipe(new Array(201).fill(histogram)))).toEqual({ error: { kind: 'too-many', max: '200' } })
+  })
+})
+
+describe('a recipe that is a whole project (version 2)', () => {
+  const data = { columns: [{ name: 'Diameter', type: 'numeric', values: [25.01, 24.98] }] }
+  const note = { note: 'First we look at the shape of the data.' }
+
+  it('reads its description, its data and the notes between its steps, as written', () => {
+    const text = recipe([note, histogram], { version: 2, description: '  Lathe 3, March.  ', data })
+    expect(parseRecipe(text)).toEqual({ recipe: { name: 'Shafts', description: 'Lathe 3, March.', steps: [note, histogram], data } })
+  })
+
+  it('takes data with no steps, a project to start from', () => {
+    expect(parseRecipe(JSON.stringify({ format: 'statlab-recipe', version: 2, name: 'Lot 7', data }))).toEqual({ recipe: { name: 'Lot 7', description: '', steps: [], data } })
+    expect(parseRecipe(recipe([], { data }))).toHaveProperty('recipe')
+  })
+
+  it('checks a note: text, alone in its step', () => {
+    expect(checkStep(note, sheet)).toEqual({ ok: true, kind: 'note', text: note.note })
+    expect(checkStep({ note: '  Two\n\nparagraphs.  ' }, sheet)).toEqual({ ok: true, kind: 'note', text: 'Two\n\nparagraphs.' })
+    expect(checkStep({ note: '' }, sheet)).toEqual({ ok: false, problems: [{ kind: 'note-text' }] })
+    expect(checkStep({ note: 42 }, sheet)).toEqual({ ok: false, problems: [{ kind: 'note-text' }] })
+    expect(checkStep({ note: 'x'.repeat(100_001) }, sheet)).toEqual({ ok: false, problems: [{ kind: 'note-text' }] })
+    expect(checkStep({ ...note, command: 'graph.histogram' }, sheet)).toEqual({ ok: false, problems: [{ kind: 'step-key', key: 'command' }] })
+  })
+
+  it('counts commands apart from notes', () => {
+    const checks = [note, histogram, { command: 'graph.boxplot', settings: { columns: ['Bore'] } }, { note: 1 }].map((step) => checkStep(step, sheet))
+    expect(countSteps(checks)).toEqual({ commands: 3, ready: 1, notes: 1 })
+  })
+
+  it('writes its description and data, a column to a line, and reads back the same', () => {
+    const made: Recipe = { name: 'Shafts', description: 'Lathe 3.', steps: [note, histogram], data }
+    const text = recipeText(made)
+    expect(text).toBe(
+      [
+        '{',
+        '  "format": "statlab-recipe",',
+        '  "version": 2,',
+        '  "name": "Shafts",',
+        '  "description": "Lathe 3.",',
+        '  "data": {',
+        '    "columns": [',
+        '      { "name": "Diameter", "type": "numeric", "values": [25.01, 24.98] }',
+        '    ]',
+        '  },',
+        '  "steps": [',
+        '    { "note": "First we look at the shape of the data." },',
+        '    { "command": "graph.histogram", "settings": { "columns": ["Diameter"], "fit": true } }',
+        '  ]',
+        '}',
+        '',
+      ].join('\n'),
+    )
+    expect(parseRecipe(text)).toEqual({ recipe: made })
   })
 })
 
@@ -71,6 +127,7 @@ describe('checking a step against the worksheet', () => {
   it('fills in the defaults and finds columns by name, whatever their case', () => {
     expect(checkStep({ command: 'graph.histogram', settings: { columns: ['diameter'] } }, sheet)).toEqual({
       ok: true,
+      kind: 'analysis',
       id: 'graph.histogram',
       settings: { columns: [0], fit: false },
       columns: ['Diameter'],
@@ -138,6 +195,8 @@ describe('checking a step against the worksheet', () => {
     expect(text({ kind: 'setting', problem: { path: 'columns', kind: 'missing', expected: '[column name, …]' } }, 'en')).toBe('“columns” is missing: it takes [column name, …].')
     expect(text({ kind: 'setting', problem: { path: 'bins', kind: 'unknown' } }, 'es')).toBe('“bins” no es una opción de este comando.')
     expect(text({ kind: 'planned', command: 'stat.basic.one-t', phase: 'P2' }, 'en')).toBe('“stat.basic.one-t” is planned for phase P2; StatLab can’t run it yet.')
+    expect(text({ kind: 'step-key', key: 'comment' }, 'en')).toBe('A step takes "command" and "settings", or "note" alone, not “comment”.')
+    expect(text({ kind: 'note-text' }, 'es')).toBe('"note" debe ser texto, de hasta 100 000 caracteres.')
   })
 })
 
@@ -156,6 +215,7 @@ describe('recipes from results', () => {
     const made = recipeFromEntries('Shafts', entries)
     expect(made).toEqual({
       name: 'Shafts',
+      description: '',
       steps: [
         { command: 'graph.histogram', settings: { columns: ['Diameter'], fit: true } },
         { command: 'graph.boxplot', settings: { columns: ['Diameter'], group: 'Shift', showMean: false } },
@@ -170,7 +230,7 @@ describe('recipes from results', () => {
       [
         '{',
         '  "format": "statlab-recipe",',
-        '  "version": 1,',
+        '  "version": 2,',
         '  "name": "Shafts",',
         '  "steps": [',
         '    { "command": "graph.histogram", "settings": { "columns": ["Diameter"], "fit": true } },',
@@ -185,7 +245,7 @@ describe('recipes from results', () => {
     if (!('recipe' in read)) throw new Error('not read')
     read.recipe.steps.forEach((step, index) => {
       const checked = checkStep(step, sheet)
-      if (!checked.ok) throw new Error(`step ${index + 1}: ${JSON.stringify(checked.problems)}`)
+      if (!checked.ok || checked.kind !== 'analysis') throw new Error(`step ${index + 1}: ${JSON.stringify(checked)}`)
       expect(analysisRun(checked.id, sheet, checked.settings as never, US).script.code).toBe(entries[index].code)
     })
   })
