@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { parseProject } from '../files/project'
 import { runCli, type CliIo } from './cli'
-import { CLI_VERSION } from './cliVersion'
+import { CLI_TARBALL, CLI_VERSION } from './cliVersion'
 import type { EnginePackage } from './engine'
 
 const CSV = 'Diameter,Shift\n25.012,A\n24.998,B\n25.004,A\n25.021,B\n24.990,A\n'
@@ -71,7 +71,7 @@ describe('statlab help and version', () => {
     expect(await runCli([], io)).toBe(0)
     const help = io.stdout.join('\n')
     expect(help).toContain('statlab run <recipe> [<data>] [options]')
-    expect(help).toContain('claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp')
+    expect(help).toContain(`claude mcp add statlab -- npx -y ${CLI_TARBALL} mcp`)
     expect(help).toContain('/cache/pyodide/')
     expect(help).toContain('statlab-for-ai-assistants.md')
     const es = fakeIo({}, { locale: 'es-MX' })

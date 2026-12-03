@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "statlab": {
+      "command": "npx",
+      "args": ["-y", "https://statlab.cc/cli/statlab-1.1.0.tgz", "mcp"]
+    }
+  }
+}

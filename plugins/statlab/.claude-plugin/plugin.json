@@ -1,0 +1,27 @@
+{
+  "name": "statlab",
+  "version": "1.1.0",
+  "description": "Statistics for quality work, run on your computer: control charts, capability, graphs, Pareto charts and reports from StatLab SPC. Claude interviews you, runs the analyses and explains the report, quoting StatLab's numbers.",
+  "author": {
+    "name": "StatLab SPC",
+    "url": "https://statlab.cc"
+  },
+  "homepage": "https://statlab.cc/learn/recipes/",
+  "repository": "https://github.com/andres39-spec/Statlab",
+  "license": "MIT",
+  "keywords": [
+    "statistics",
+    "spc",
+    "control charts",
+    "process capability",
+    "quality",
+    "six sigma"
+  ],
+  "network": {
+    "hosts": [
+      "statlab.cc",
+      "registry.npmjs.org",
+      "cdn.jsdelivr.net"
+    ]
+  }
+}

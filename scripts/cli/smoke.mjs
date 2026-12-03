@@ -1,12 +1,12 @@
-// Installs the command line from the tarball the build wrote (dist/cli/statlab.tgz) into a new
-// folder, as npm does from statlab.cc, and runs it: --version, check and run on a small CSV file,
+// Installs the command line from the tarball the build wrote (dist/cli/statlab-<version>.tgz, the
+// same bytes as dist/cli/statlab.tgz) into a new folder, as npm does from statlab.cc, and runs it: --version, check and run on a small CSV file,
 // run on a project that brings its own data (as an AI assistant writes one), and `statlab mcp`
 // driven by the official MCP client over standard input and output, with the Python packages from
 // public/pyodide/ as its cache. CI runs it after `npm run build`.
 //
 //   node scripts/cli/smoke.mjs
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,8 +14,12 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const tarball = join(root, 'dist/cli/statlab.tgz')
-if (!existsSync(tarball)) throw new Error(`${tarball} is missing: run npm run build first.`)
+const latest = join(root, 'dist/cli/statlab.tgz')
+if (!existsSync(latest)) throw new Error(`${latest} is missing: run npm run build first.`)
+const versioned = readdirSync(join(root, 'dist/cli')).filter((name) => /^statlab-\d+\.\d+\.\d+\.tgz$/.test(name))
+if (versioned.length !== 1) throw new Error(`dist/cli should hold one versioned tarball, not ${versioned.join(', ') || 'none'}.`)
+const tarball = join(root, 'dist/cli', versioned[0])
+if (!readFileSync(tarball).equals(readFileSync(latest))) throw new Error(`${versioned[0]} and statlab.tgz differ.`)
 
 const dir = mkdtempSync(join(tmpdir(), 'statlab-cli-'))
 const fail = (message) => {
@@ -29,7 +33,8 @@ try {
   const statlab = (...args) => spawnSync(bin, args, { cwd: dir, env, encoding: 'utf8' })
 
   const version = statlab('--version')
-  if (version.status !== 0 || !/^StatLab command line \d+\.\d+\.\d+ \(build .+\)\n$/.test(version.stdout)) fail(`--version: ${version.stdout}${version.stderr}`)
+  const number = versioned[0].slice('statlab-'.length, -'.tgz'.length)
+  if (version.status !== 0 || !version.stdout.startsWith(`StatLab command line ${number} (build `)) fail(`--version: ${version.stdout}${version.stderr}`)
 
   writeFileSync(join(dir, 'lot.csv'), `Diameter\n${Array.from({ length: 30 }, (_, i) => (25 + ((i * 7) % 11 - 5) * 0.002).toFixed(3)).join('\n')}\n`)
   writeFileSync(

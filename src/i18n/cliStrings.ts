@@ -20,8 +20,8 @@ Data files: .csv, .tsv or .txt (the delimiter, decimal mark, dates and column na
 .xlsx (the first sheet, or --sheet), or a .statlab project (its worksheet; run adds to its results).
 
 To give an AI app StatLab's tools, add this command to it as an MCP server, such as:
-  claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp
-  codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp
+  claude mcp add statlab -- npx -y {tarball} mcp
+  codex mcp add statlab -- npx -y {tarball} mcp
 
 Options:
   -o, --out <file>   A file to write; give it more than once for several. By its extension:
@@ -61,8 +61,8 @@ Archivos de datos: .csv, .tsv o .txt (se detectan el delimitador, el separador d
 de columna), .xlsx (la primera hoja, o --sheet) o un proyecto .statlab (su hoja de trabajo; run agrega a sus resultados).
 
 Para darle las herramientas de StatLab a una app de IA, agrega este comando como servidor MCP, por ejemplo:
-  claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp --lang es
-  codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp --lang es
+  claude mcp add statlab -- npx -y {tarball} mcp --lang es
+  codex mcp add statlab -- npx -y {tarball} mcp --lang es
 
 Opciones:
   -o, --out <archivo>  Un archivo por escribir; dalo más de una vez para varios. Según su extensión:
