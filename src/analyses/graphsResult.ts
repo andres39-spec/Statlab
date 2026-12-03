@@ -3,7 +3,7 @@
 // the scripts in ./graphs.ts, so the app loads these checks without the Python.
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
-const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
+export const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 export const isStat = (value: unknown): value is number | null => value === null || isNumber(value)
 export const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0
 export const isNumbers = (value: unknown): value is number[] => Array.isArray(value) && value.every(isNumber)
