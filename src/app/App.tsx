@@ -24,6 +24,7 @@ import { WorksheetPane } from '../worksheet/WorksheetPane'
 import { MenuBar } from './MenuBar'
 import { allLeaves, isCommandId, MENUS, type CommandId, type MenuLeaf, type MenuNode } from './menus'
 import { OutputPane } from './OutputPane'
+import { useFollowData, useLiveResults } from './useLiveResults'
 import { NO_UPDATE, type AppUpdate } from './serviceWorker'
 import { matchesShortcut } from './shortcuts'
 
@@ -40,6 +41,8 @@ interface AppProps {
   engine?: Engine
   /** New versions of the app, from the service worker. Default: none. */
   updates?: AppUpdate
+  /** Whether results run again by themselves when their data change. Default: as kept in this browser (on). */
+  follow?: boolean
 }
 
 /** The guide, its Markdown renderer and texts load only when Help is first opened. */
@@ -71,7 +74,7 @@ const commandTitle = (id: CommandId): Localized => {
   return { en: label.en.replace(/…$/, ''), es: label.es.replace(/…$/, '') }
 }
 
-export function App({ store, session, author: initialAuthor, regional, engine = pythonEngine, updates = NO_UPDATE }: AppProps) {
+export function App({ store, session, author: initialAuthor, regional, engine = pythonEngine, updates = NO_UPDATE, follow: initialFollow }: AppProps) {
   const { t, lang, setLang } = useI18n()
   const langId = useId()
   const activeStore = useMemo(() => store ?? browserStore(), [store])
@@ -84,6 +87,8 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
   const [author, setAuthor] = useAuthor(initialAuthor)
   const output = useOutput(sessionStore, author)
   const { log, update } = output
+  const [follow, setFollow] = useFollowData(initialFollow)
+  const live = useLiveResults({ entries: output.entries, worksheet: sheet.worksheet, regional: formats, engine, update, follow })
   const [details, setDetails] = useState(false)
   const [report, setReport] = useState(false)
 
@@ -167,6 +172,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
         code: run.script.code,
         fileName: run.fileName,
         status: { state: 'running' },
+        source: run.source,
       })
       const settle = (status: AnalysisStatus) => update(entry, (item) => (item.kind === 'analysis' ? { ...item, status } : item))
       engine.run(run.script).then(
@@ -210,6 +216,8 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'calc.calculator': () => openTool('calc.calculator'),
     'calc.super': () => setPad((current) => ({ open: true, focus: current.focus + 1 })),
     'calc.patterned': () => openTool('calc.patterned'),
+    'calc.random': () => openTool('calc.random'),
+    'calc.distributions': () => openTool('calc.distributions'),
     'stat.basic.descriptive': () => openAnalysis('stat.basic.descriptive'),
     'stat.basic.graphical-summary': () => openAnalysis('stat.basic.graphical-summary'),
     'stat.basic.normality': () => openAnalysis('stat.basic.normality'),
@@ -235,6 +243,15 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'graph.boxplot': () => openAnalysis('graph.boxplot'),
     'graph.individual-value': () => openAnalysis('graph.individual-value'),
     'graph.time-series': () => openAnalysis('graph.time-series'),
+    'graph.probability': () => openAnalysis('graph.probability'),
+    'graph.distribution': () => openAnalysis('graph.distribution'),
+    'graph.dotplot': () => openAnalysis('graph.dotplot'),
+    'graph.interval': () => openAnalysis('graph.interval'),
+    'graph.scatterplot': () => openAnalysis('graph.scatterplot'),
+    'graph.matrix': () => openAnalysis('graph.matrix'),
+    'graph.bubble': () => openAnalysis('graph.bubble'),
+    'graph.bar': () => openAnalysis('graph.bar'),
+    'graph.pie': () => openAnalysis('graph.pie'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
     // The Learn articles are web pages (content/learn/), so they open beside the app.
@@ -350,6 +367,10 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
           onEditNote={(id, text) =>
             update(id, (entry) => (entry.kind === 'note' ? { ...entry, text, editedAt: new Date().toISOString() } : entry))
           }
+          freshness={live.freshness}
+          onUpdate={(id) => void live.rerunEntry(id)}
+          follow={follow}
+          onFollowChange={setFollow}
         />
         <WorksheetPane
           sheet={sheet}
@@ -410,6 +431,10 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
             selection={tool.selection}
             onApply={(change, text) => {
               applyChange(tool.id, change, text)
+              setTool(null)
+            }}
+            onReport={({ text, vars }) => {
+              log({ kind: 'message', title: commandTitle(tool.id), text, vars, tone: 'info' })
               setTool(null)
             }}
             onClose={() => setTool(null)}

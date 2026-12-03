@@ -6,7 +6,9 @@ import type { Range, Worksheet } from '../data/worksheet'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { translate } from '../i18n/i18n'
 import type { LogText } from './ToolDialog'
+import { randomColumns } from './probability'
 import { ToolHost, type ToolId } from './ToolHost'
+import { normalPdf } from '../data/distributions'
 
 const MX: Regional = { decimal: '.', dateOrder: 'dmy' }
 const day = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d)
@@ -23,10 +25,11 @@ const sheet: Worksheet = {
 function open(id: ToolId, worksheet: Worksheet = sheet, selection: Range = { top: 0, left: 0, bottom: 0, right: 0 }) {
   const user = userEvent.setup()
   const onApply = vi.fn<(change: (ws: Worksheet) => Worksheet, log: LogText) => void>()
+  const onReport = vi.fn<(log: LogText) => void>()
   const onClose = vi.fn()
   render(
     <I18nProvider>
-      <ToolHost id={id} title="Tool" worksheet={worksheet} regional={MX} selection={selection} onApply={onApply} onClose={onClose} />
+      <ToolHost id={id} title="Tool" worksheet={worksheet} regional={MX} selection={selection} onApply={onApply} onReport={onReport} onClose={onClose} />
     </I18nProvider>,
   )
   const applied = () => {
@@ -34,8 +37,14 @@ function open(id: ToolId, worksheet: Worksheet = sheet, selection: Range = { top
     const [change, log] = onApply.mock.calls[0]
     return { worksheet: change(worksheet), log: translate(log.text, 'en', log.vars) }
   }
+  /** The log line of a result that left the worksheet alone, in a language. */
+  const reported = (lang: 'en' | 'es' = 'en') => {
+    expect(onReport).toHaveBeenCalledTimes(1)
+    const [log] = onReport.mock.calls[0]
+    return translate(log.text, lang, log.vars)
+  }
   const ok = () => screen.getByRole('button', { name: 'OK' }) as HTMLButtonElement
-  return { user, onApply, onClose, applied, ok }
+  return { user, onApply, onReport, onClose, applied, reported, ok }
 }
 
 const values = (ws: Worksheet) => ws.columns.map((c) => c.values)
@@ -265,4 +274,123 @@ it('closes on Cancel without changing anything', async () => {
   await user.click(screen.getByRole('button', { name: 'Cancel' }))
   expect(onClose).toHaveBeenCalled()
   expect(onApply).not.toHaveBeenCalled()
+})
+
+describe('Random data', () => {
+  const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement
+
+  it('fills a column as long as the worksheet from the standard normal, recording the seed', async () => {
+    const { user, applied, ok } = open('calc.random')
+    expect(field('Rows').value).toBe('4')
+    await user.clear(field('Seed'))
+    await user.type(field('Seed'), '2026')
+    const expected = randomColumns('normal', [0, 1], 2026, 4, 1)![0]
+    expect(screen.getByRole('status').textContent).toBe(`First values: ${expected.map((x) => String(Number(x.toPrecision(12)))).join(', ')}`)
+    await user.click(ok())
+    const { worksheet, log } = applied()
+    expect(worksheet.columns[3]).toEqual({ name: '', type: 'numeric', values: expected })
+    expect(log).toBe('Stored 4 random values in C4. Normal, mean = 0, standard deviation = 1; seed 2026.')
+  })
+
+  it('makes several numbered columns from another distribution', async () => {
+    const { user, applied, ok } = open('calc.random')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Distribution' }), 'weibull')
+    expect(screen.getByText(/The scale is the life by which 63.2% have failed/)).toBeTruthy()
+    await user.clear(field('Shape'))
+    await user.type(field('Shape'), '1.5')
+    await user.clear(field('Scale'))
+    await user.type(field('Scale'), '100')
+    await user.clear(field('Rows'))
+    await user.type(field('Rows'), '3')
+    await user.clear(field('Columns'))
+    await user.type(field('Columns'), '2')
+    await user.type(field('Name of the new columns (optional)'), 'Life')
+    await user.clear(field('Seed'))
+    await user.type(field('Seed'), '7')
+    await user.click(ok())
+    const { worksheet, log } = applied()
+    const expected = randomColumns('weibull', [1.5, 100, 0], 7, 3, 2)!
+    expect(worksheet.columns.slice(3)).toEqual([
+      { name: 'Life 1', type: 'numeric', values: expected[0] },
+      { name: 'Life 2', type: 'numeric', values: expected[1] },
+    ])
+    expect(log).toBe('Stored 2 columns of 3 random values in C4 to C5. Weibull, shape = 1.5, scale = 100; seed 7.')
+  })
+
+  it('refuses parameters, sizes and seeds out of range', async () => {
+    const { user, ok } = open('calc.random')
+    await user.clear(field('Standard deviation'))
+    await user.type(field('Standard deviation'), '0')
+    expect(screen.getByRole('status').textContent).toBe('Standard deviation must be greater than 0.')
+    expect(field('Standard deviation').getAttribute('aria-invalid')).toBe('true')
+    expect(ok().disabled).toBe(true)
+    await user.clear(field('Standard deviation'))
+    await user.type(field('Standard deviation'), '2')
+    await user.clear(field('Rows'))
+    await user.type(field('Rows'), '2000000')
+    expect(screen.getByRole('status').textContent).toMatch(/up to 1,000,000 values/)
+    await user.clear(field('Rows'))
+    await user.type(field('Rows'), '10')
+    await user.clear(field('Seed'))
+    await user.type(field('Seed'), '0')
+    expect(screen.getByRole('status').textContent).toBe('The seed is a whole number from 1 to 4294967295.')
+    expect(ok().disabled).toBe(true)
+  })
+})
+
+describe('Probability distributions', () => {
+  const field = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement
+
+  it('reports cumulative probabilities of typed values without changing the worksheet', async () => {
+    const { user, onApply, reported, ok } = open('calc.distributions')
+    expect(screen.getByRole('radio', { name: 'Cumulative probability, P(X ≤ x)' })).toHaveProperty('checked', true)
+    expect(ok().disabled).toBe(true)
+    await user.type(field('Values of x'), '1.96 3')
+    expect(screen.getByRole('status').textContent).toBe('P(X ≤ 1.96) = 0.975002104852; P(X ≤ 3) = 0.998650101968')
+    await user.click(ok())
+    expect(onApply).not.toHaveBeenCalled()
+    expect(reported()).toBe('Normal, mean = 0, standard deviation = 1: P(X ≤ 1.96) = 0.975002104852; P(X ≤ 3) = 0.998650101968.')
+    expect(reported('es')).toBe('Normal, media = 0, desviación estándar = 1: P(X ≤ 1.96) = 0.975002104852; P(X ≤ 3) = 0.998650101968.')
+  })
+
+  it('gives the smallest count that reaches a probability for a discrete distribution', async () => {
+    const { user, reported, ok } = open('calc.distributions')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Distribution' }), 'binomial')
+    expect(screen.getByRole('radio', { name: 'Probability, P(X = x)' })).toBeTruthy()
+    await user.click(screen.getByRole('radio', { name: 'Inverse cumulative probability: x from P(X ≤ x)' }))
+    await user.clear(field('Event probability'))
+    await user.type(field('Event probability'), '0.3')
+    await user.type(field('Probabilities'), '0.5')
+    await user.click(ok())
+    expect(reported()).toBe('Binomial, number of trials = 10, event probability = 0.3: x = 3 is the smallest x with P(X ≤ x) ≥ 0.5; P(X ≤ 3) = 0.6496107184.')
+  })
+
+  it('refuses probabilities outside 0 to 1 for the inverse', async () => {
+    const { user, ok } = open('calc.distributions')
+    await user.click(screen.getByRole('radio', { name: 'Inverse cumulative probability: x from P(X ≤ x)' }))
+    await user.type(field('Probabilities'), '0.5 1.5')
+    expect(screen.getByRole('status').textContent).toBe('Probabilities go from 0 to 1.')
+    expect(ok().disabled).toBe(true)
+  })
+
+  it('stores the density of every value in a column in a new column', async () => {
+    const { user, applied, ok } = open('calc.distributions')
+    await user.click(screen.getByRole('radio', { name: 'Probability density, f(x)' }))
+    await user.clear(field('Mean'))
+    await user.type(field('Mean'), '10')
+    await user.clear(field('Standard deviation'))
+    await user.type(field('Standard deviation'), '0.2')
+    await user.click(screen.getByRole('radio', { name: 'A column, with the results in a new column' }))
+    expect(screen.getByRole('combobox', { name: 'Input column' })).toHaveProperty('value', '0')
+    expect(field('Name of the new column (optional)').placeholder).toBe('Density of Diameter')
+    expect(screen.getByRole('status').textContent).toMatch(/^Numbers, 4 values: /)
+    await user.click(ok())
+    const { worksheet, log } = applied()
+    expect(worksheet.columns[3]).toEqual({
+      name: 'Density of Diameter',
+      type: 'numeric',
+      values: [normalPdf(10.2, 10, 0.2), normalPdf(9.8, 10, 0.2), null, normalPdf(10, 10, 0.2)],
+    })
+    expect(log).toBe('Stored the probability density of Diameter in C4. Normal, mean = 10, standard deviation = 0.2.')
+  })
 })

@@ -6,14 +6,19 @@ import type { Regional } from '../data/regional'
 import type { Worksheet } from '../data/worksheet'
 import { translate, type Lang, type Localized } from '../i18n/i18n'
 import { capabilityView } from './capabilityView'
+import { barChartView, pieChartView } from './categoryGraphsView'
 import { controlChartView } from './controlChartView'
 import { descriptiveView } from './descriptiveView'
+import { distributionPlotView } from './distributionPlotView'
 import { graphicalSummaryView } from './graphicalSummaryView'
 import { groupedView, histogramView, timeSeriesView } from './graphsView'
 import { normalityView } from './normalityView'
 import { causeEffectView } from './causeEffectView'
 import { chunkyView } from './chunkyView'
 import { paretoView } from './paretoView'
+import { probabilityPlotView } from './probabilityPlotView'
+import { bubbleView, matrixView, scatterView } from './relationGraphsView'
+import { dotplotView, intervalView } from './spreadGraphsView'
 import { runChartView } from './runChartView'
 import type { AnalysisResult } from './types'
 
@@ -84,6 +89,24 @@ export function resultView(result: AnalysisResult, regional: Regional, lang: Lan
       return causeEffectView(result, regional, lang)
     case 'chunky':
       return chunkyView(result, regional, lang)
+    case 'probability-plot':
+      return probabilityPlotView(result, regional, lang)
+    case 'distribution-plot':
+      return distributionPlotView(result, regional, lang)
+    case 'dotplot':
+      return dotplotView(result, regional, lang)
+    case 'interval-plot':
+      return intervalView(result, regional, lang)
+    case 'scatterplot':
+      return scatterView(result, regional, lang)
+    case 'matrix-plot':
+      return matrixView(result, regional, lang)
+    case 'bubble-plot':
+      return bubbleView(result, regional, lang)
+    case 'bar-chart':
+      return barChartView(result, regional, lang)
+    case 'pie-chart':
+      return pieChartView(result, regional, lang)
   }
 }
 

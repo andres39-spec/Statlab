@@ -3,30 +3,17 @@ import { useState } from 'react'
 import { parseNumber } from '../data/parse'
 import { useI18n } from '../i18n/context'
 import type { Localized } from '../i18n/i18n'
+import { dialogs } from '../i18n/dialogStrings'
 import { ui } from '../i18n/strings'
 import { usedColumns } from '../tools/columns'
 import { ColumnList, ColumnSelect, Empty, Field, ToolDialog } from '../tools/ToolDialog'
-import { DEFAULT_TESTS, defaultSigma, familyOf, PANELS, parseKnown, readControlChart, SIGMA_METHODS, stageCount, testsFor, controlChartScript, type ControlChartKind, type ControlChartSettings, type SigmaMethod } from './controlCharts'
+import { DEFAULT_TESTS, defaultSigma, familyOf, PANELS, parseKnown, SIGMA_METHODS, stageCount, testsFor, type ControlChartKind, type ControlChartSettings, type SigmaMethod } from './controlCharts'
+import { analysisRun, chartId } from './commands'
 import { initialColumns, numericColumns } from './dialogColumns'
 import type { AnalysisProps } from './types'
 
 const TEST_TEXT: Record<number, Localized> = { 1: ui.ccTest1, 2: ui.ccTest2, 3: ui.ccTest3, 4: ui.ccTest4, 5: ui.ccTest5, 6: ui.ccTest6, 7: ui.ccTest7, 8: ui.ccTest8 }
-const SIGMA_TEXT: Record<SigmaMethod, Localized> = { rbar: ui.ccSigmaRbar, sbar: ui.ccSigmaSbar, pooled: ui.ccSigmaPooled }
-
-const FILE_NAMES: Record<ControlChartKind, string> = {
-  'xbar-r': 'xbar_r_chart.py',
-  'xbar-s': 'xbar_s_chart.py',
-  xbar: 'xbar_chart.py',
-  r: 'r_chart.py',
-  s: 's_chart.py',
-  'i-mr': 'i_mr_chart.py',
-  i: 'individuals_chart.py',
-  mr: 'moving_range_chart.py',
-  p: 'p_chart.py',
-  np: 'np_chart.py',
-  c: 'c_chart.py',
-  u: 'u_chart.py',
-}
+const SIGMA_TEXT: Record<SigmaMethod, Localized> = { rbar: dialogs.ccSigmaRbar, sbar: dialogs.ccSigmaSbar, pooled: dialogs.ccSigmaPooled }
 
 const positive = (value: number | null) => (value !== null && value > 0 ? value : null)
 
@@ -68,21 +55,21 @@ function ControlChartDialog({ kind, title, worksheet, selection, regional, onRun
   /** A known-values field's values, or the reason they cannot be used. */
   const known = (text: string, check: (value: number) => Localized | null): { values: (number | null)[]; error: string | null } => {
     const values = parseKnown(text, regional.decimal)
-    if (values === null) return { values: [], error: t(ui.ccKnownInvalid) }
-    if (values.length > 1 && values.length !== stages) return { values: [], error: t(ui.ccKnownStages, { count: String(stages) }) }
+    if (values === null) return { values: [], error: t(dialogs.ccKnownInvalid) }
+    if (values.length > 1 && values.length !== stages) return { values: [], error: t(dialogs.ccKnownStages, { count: String(stages) }) }
     for (const value of values) {
       const problem = value === null ? null : check(value)
       if (problem) return { values: [], error: t(problem) }
     }
     return { values, error: null }
   }
-  const mean = known(meanText, (value) => (kind === 'p' || kind === 'np' ? (value > 0 && value < 1 ? null : ui.ccKnownRange) : family === 'attributes' && !(value > 0) ? ui.ccKnownPositive : null))
-  const sd = known(sigmaText, (value) => (value > 0 ? null : ui.ccKnownPositive))
+  const mean = known(meanText, (value) => (kind === 'p' || kind === 'np' ? (value > 0 && value < 1 ? null : dialogs.ccKnownRange) : family === 'attributes' && !(value > 0) ? dialogs.ccKnownPositive : null))
+  const sd = known(sigmaText, (value) => (value > 0 ? null : dialogs.ccKnownPositive))
   const columnsOk = layout === 'rows' && family === 'subgroups' ? chosen.length >= 2 : chosen.length > 0
   const canSubmit = columnsOk && sizeOk && !mean.error && !sd.error && tests.every((test) => available.includes(test))
 
-  const meanLabel = kind === 'p' || kind === 'np' ? ui.ccKnownProportion : kind === 'c' ? ui.ccKnownCount : kind === 'u' ? ui.ccKnownCountU : ui.ccKnownMean
-  const variablesLabel = family === 'attributes' ? (kind === 'p' || kind === 'np' ? ui.ccDefectives : ui.ccDefects) : layout === 'rows' && family === 'subgroups' ? ui.ccRowColumns : ui.analysisVariables
+  const meanLabel = kind === 'p' || kind === 'np' ? dialogs.ccKnownProportion : kind === 'c' ? dialogs.ccKnownCount : kind === 'u' ? dialogs.ccKnownCountU : dialogs.ccKnownMean
+  const variablesLabel = family === 'attributes' ? (kind === 'p' || kind === 'np' ? dialogs.ccDefectives : dialogs.ccDefects) : layout === 'rows' && family === 'subgroups' ? dialogs.ccRowColumns : dialogs.analysisVariables
 
   const textField = (label: Localized, value: string, onChange: (text: string) => void, error: string | null, hint: Localized) => (
     <Field label={t(label)} hint={error ?? t(hint)} className={error ? 'field--error' : ''}>
@@ -97,40 +84,39 @@ function ControlChartDialog({ kind, title, worksheet, selection, regional, onRun
       wide
       canSubmit={canSubmit}
       onSubmit={() => {
-        const settings: ControlChartSettings = { ...draft, historical: { mean: takesMean ? mean.values : [], sigma: takesSigma ? sd.values : [] } }
-        const { script, meta } = controlChartScript(worksheet, settings, regional)
-        onRun({ script, fileName: FILE_NAMES[kind], read: (value) => readControlChart(value, meta) })
+        const { kind: _kind, ...settings } = { ...draft, historical: { mean: takesMean ? mean.values : [], sigma: takesSigma ? sd.values : [] } }
+        onRun(analysisRun(chartId(kind), worksheet, settings, regional))
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
           {family === 'subgroups' && (
             <fieldset className="field field--radios">
-              <legend className="field__label">{t(ui.ccLayout)}</legend>
+              <legend className="field__label">{t(dialogs.ccLayout)}</legend>
               <label>
                 <input type="radio" name="cc-layout" checked={layout === 'column'} onChange={() => setLayout('column')} />
-                {t(ui.ccLayoutColumn)}
+                {t(dialogs.ccLayoutColumn)}
               </label>
               <label>
                 <input type="radio" name="cc-layout" checked={layout === 'rows'} onChange={() => setLayout('rows')} />
-                {t(ui.ccLayoutRows)}
+                {t(dialogs.ccLayoutRows)}
               </label>
             </fieldset>
           )}
           <ColumnList label={t(variablesLabel)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
           {needsSizes && (
             <fieldset className="field field--radios">
-              <legend className="field__label">{t(family === 'subgroups' ? ui.ccSubgroups : ui.ccSizes)}</legend>
+              <legend className="field__label">{t(family === 'subgroups' ? dialogs.ccSubgroups : dialogs.ccSizes)}</legend>
               <label>
                 <input type="radio" name="cc-size" checked={sizeMode === 'number'} onChange={() => setSizeMode('number')} />
-                {t(family === 'subgroups' ? ui.ccSubgroupSize : ui.ccSizesSame)}
+                {t(family === 'subgroups' ? dialogs.ccSubgroupSize : dialogs.ccSizesSame)}
               </label>
               {sizeMode === 'number' && (
                 <Field
-                  label={t(family === 'subgroups' ? ui.ccSubgroupSize : ui.ccSizes)}
-                  hint={sizeText.trim() !== '' && sizeNumber === null ? t(ui.ccSizeInvalid, { min: family === 'subgroups' ? '2' : '1' }) : t(family === 'subgroups' ? ui.ccSubgroupSizeHint : kind === 'u' ? ui.ccSizesUHint : ui.ccSizes)}
+                  label={t(family === 'subgroups' ? dialogs.ccSubgroupSize : dialogs.ccSizes)}
+                  hint={sizeText.trim() !== '' && sizeNumber === null ? t(dialogs.ccSizeInvalid, { min: family === 'subgroups' ? '2' : '1' }) : t(family === 'subgroups' ? dialogs.ccSubgroupSizeHint : kind === 'u' ? dialogs.ccSizesUHint : dialogs.ccSizes)}
                   className="field--nested"
                 >
                   {(id, describedBy) => <input id={id} inputMode="numeric" aria-describedby={describedBy} value={sizeText} onChange={(event) => setSizeText(event.target.value)} />}
@@ -138,25 +124,25 @@ function ControlChartDialog({ kind, title, worksheet, selection, regional, onRun
               )}
               <label>
                 <input type="radio" name="cc-size" checked={sizeMode === 'column'} onChange={() => setSizeMode('column')} />
-                {t(family === 'subgroups' ? ui.ccSubgroupIds : ui.ccSizesColumn)}
+                {t(family === 'subgroups' ? dialogs.ccSubgroupIds : dialogs.ccSizesColumn)}
               </label>
               {sizeMode === 'column' && (
                 <div className="field--nested">
                   <ColumnSelect
-                    label={t(family === 'subgroups' ? ui.ccIdColumn : ui.ccSizes)}
+                    label={t(family === 'subgroups' ? dialogs.ccIdColumn : dialogs.ccSizes)}
                     worksheet={worksheet}
                     columns={family === 'subgroups' ? others : others.filter((index) => worksheet.columns[index]?.type === 'numeric')}
                     value={sizeColumn}
                     onChange={setSizeColumn}
                     allowNone
-                    hint={family === 'subgroups' ? t(ui.ccIdColumnHint) : kind === 'u' ? t(ui.ccSizesUHint) : undefined}
+                    hint={family === 'subgroups' ? t(dialogs.ccIdColumnHint) : kind === 'u' ? t(dialogs.ccSizesUHint) : undefined}
                   />
                 </div>
               )}
             </fieldset>
           )}
           {family === 'subgroups' && (
-            <Field label={t(ui.ccSigmaMethod)}>
+            <Field label={t(dialogs.ccSigmaMethod)}>
               {(id) => (
                 <select id={id} value={sigma} onChange={(event) => setSigma(event.target.value as SigmaMethod)}>
                   {SIGMA_METHODS.map((method) => (
@@ -168,14 +154,14 @@ function ControlChartDialog({ kind, title, worksheet, selection, regional, onRun
               )}
             </Field>
           )}
-          <ColumnSelect label={t(ui.ccStages)} worksheet={worksheet} columns={others} value={stage} onChange={setStage} allowNone hint={t(ui.ccStagesHint)} />
+          <ColumnSelect label={t(dialogs.ccStages)} worksheet={worksheet} columns={others} value={stage} onChange={setStage} allowNone hint={t(dialogs.ccStagesHint)} />
           <fieldset className="field field--radios">
-            <legend className="field__label">{t(ui.ccKnown)}</legend>
-            {takesMean && textField(meanLabel, meanText, setMeanText, meanText.trim() ? mean.error : null, ui.ccKnownHint)}
-            {takesSigma && textField(ui.ccKnownSigma, sigmaText, setSigmaText, sigmaText.trim() ? sd.error : null, ui.ccKnownHint)}
+            <legend className="field__label">{t(dialogs.ccKnown)}</legend>
+            {takesMean && textField(meanLabel, meanText, setMeanText, meanText.trim() ? mean.error : null, dialogs.ccKnownHint)}
+            {takesSigma && textField(dialogs.ccKnownSigma, sigmaText, setSigmaText, sigmaText.trim() ? sd.error : null, dialogs.ccKnownHint)}
           </fieldset>
           <fieldset className="field field--radios">
-            <legend className="field__label">{t(ui.ccTestsLegend)}</legend>
+            <legend className="field__label">{t(dialogs.ccTestsLegend)}</legend>
             {available.map((test) => (
               <label key={test}>
                 <input
@@ -186,7 +172,7 @@ function ControlChartDialog({ kind, title, worksheet, selection, regional, onRun
                 {`${t(ui.ccTestNumber, { test: String(test) })}: ${t(TEST_TEXT[test])}`}
               </label>
             ))}
-            {available.length > 4 && panels.length > 1 && <span className="field__hint">{t(family === 'subgroups' ? ui.ccTestsSubgroupHint : ui.ccTestsIndividualsHint)}</span>}
+            {available.length > 4 && panels.length > 1 && <span className="field__hint">{t(family === 'subgroups' ? dialogs.ccTestsSubgroupHint : dialogs.ccTestsIndividualsHint)}</span>}
           </fieldset>
         </>
       )}

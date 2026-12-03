@@ -22,6 +22,8 @@ export interface ToolProps {
   selection: Range
   /** Apply the change as one undo step and log it. */
   onApply: (change: (worksheet: Worksheet) => Worksheet, log: LogText) => void
+  /** Log a result that leaves the worksheet as it is. */
+  onReport: (log: LogText) => void
   onClose: () => void
 }
 
@@ -145,20 +147,27 @@ export function ColumnList({
   columns,
   value,
   onChange,
+  hint,
+  invalid = false,
 }: {
   label: string
   worksheet: Worksheet
   columns: readonly number[]
   value: readonly number[]
   onChange: (columns: number[]) => void
+  /** In place of the usual "hold Ctrl to choose several". */
+  hint?: string
+  /** Marks the choice as one that cannot run, with the hint saying why. */
+  invalid?: boolean
 }) {
   const { t } = useI18n()
   return (
-    <Field label={label} hint={t(ui.severalHint)}>
+    <Field label={label} hint={hint ?? t(ui.severalHint)} className={invalid ? 'field--error' : ''}>
       {(id, describedBy) => (
         <select
           id={id}
           multiple
+          aria-invalid={invalid || undefined}
           size={Math.min(8, Math.max(3, columns.length))}
           aria-describedby={describedBy}
           value={value.map(String)}

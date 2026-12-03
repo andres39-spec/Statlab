@@ -27,7 +27,7 @@ The other statistics (more graphs, hypothesis tests and more) arrive phase by ph
 From top to bottom:
 
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
-2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
+2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). With **Auto-update** on, results run again by themselves when their data change (see [Results that follow their data](#live-results)). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, whether the [Python engine](#engine) is ready (once you have used it), and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
 
@@ -266,7 +266,7 @@ The first row holds the column names (or the label, such as C3, for a column wit
 - **Each analysis,** with boxes for its table, its graph, the explanation in words and the Python code (unticked at first). Analyses that failed or are still running are left out.
 - **Notes** start ticked; **messages** such as imports start unticked.
 
-The small buttons next to an item download just that piece: the data or a table as **CSV** or **Excel**, a graph as **SVG** (sharp at any size) or **PNG** (for slides), and the code as a **.py** script.
+The small buttons next to an item download just that piece: the data or a table as **CSV** or **Excel**, a graph as **SVG** (sharp at any size) or **PNG** (for slides), and the code as a **.py** script or an **.ipynb** notebook.
 
 The buttons at the bottom download the whole report:
 
@@ -274,7 +274,7 @@ The buttons at the bottom download the whole report:
 - **PDF** has numbered pages, bookmarks for each section and working links. It uses fonts every PDF reader has, which cover English, Spanish and the other Western European languages; letters from other alphabets show as `?`, so use the web page for those.
 - **Web page (HTML)** is one file that opens in any browser.
 - **Markdown** is plain text with tables, for wikis and notes apps, with the graphs embedded in the file.
-- **Everything (ZIP)** holds the report in all three formats, each graph as SVG and PNG, each table as CSV, each script as a `.py` file, all the data as CSV, and the project file.
+- **Everything (ZIP)** holds the report in all three formats, each graph as SVG and PNG, each table as CSV, each script as a `.py` file, every script together in one notebook (`code/notebook.ipynb`), all the data as CSV, and the project file.
 
 The paper size follows your browser's region (Letter in the Americas and the Philippines, A4 elsewhere) unless you choose one. Your choices are saved with the project, so a coworker who opens it gets the same report; **Back to the defaults** clears them. Reports are made in your browser: nothing is uploaded.
 
@@ -434,11 +434,17 @@ The super calculator remembers its lines and variables in this browser until you
 | `TCDF(x, df)`, `TPDF(x, df)`, `TINV(p, df)` | Student's t with df degrees of freedom |
 | `CHISQCDF(x, df)`, `CHISQPDF(x, df)`, `CHISQINV(p, df)` | chi-square with df degrees of freedom |
 | `FCDF(x, df1, df2)`, `FPDF(x, df1, df2)`, `FINV(p, df1, df2)` | F with numerator and denominator degrees of freedom |
-| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)` | binomial: the chance of exactly k, or at most k, in n trials with probability p |
-| `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)` | Poisson: the chance of exactly k, or at most k, events |
+| `LOGNORMCDF(x, location, scale, threshold)`, `LOGNORMPDF`, `LOGNORMINV(p, …)` | lognormal: location and scale are the mean and standard deviation of ln(x − threshold) |
+| `EXPONCDF(x, scale, threshold)`, `EXPONPDF`, `EXPONINV(p, …)` | exponential, with the scale as its mean (1 / rate) |
+| `WEIBULLCDF(x, shape, scale, threshold)`, `WEIBULLPDF`, `WEIBULLINV(p, …)` | Weibull |
+| `GAMMACDF(x, shape, scale, threshold)`, `GAMMAPDF`, `GAMMAINV(p, …)` | gamma, with mean shape × scale |
+| `BETACDF(x, a, b)`, `BETAPDF`, `BETAINV(p, a, b)` | beta, for values between 0 and 1 |
+| `UNIFCDF(x, lower, upper)`, `UNIFPDF`, `UNIFINV(p, lower, upper)` | uniform between two ends |
+| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)`, `BINOMINV(q, n, p)` | binomial: the chance of exactly k, or at most k, in n trials with probability p |
+| `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)`, `POISSONINV(q, mean)` | Poisson: the chance of exactly k, or at most k, events |
 | `FACT(n)`, `COMBIN(n, k)` | n factorial, and the number of ways to choose k items from n |
 
-The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is tested against reference values, agreeing to at least 12 significant digits at the tested points.
+The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. The threshold of the lognormal, exponential, Weibull and gamma, the lowest possible value, can be left out for 0. For counts, `BINOMINV` and `POISSONINV` give the smallest k whose cumulative probability reaches q. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is tested against reference values, agreeing to at least 12 significant digits at the tested points.
 
 > **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
@@ -468,6 +474,28 @@ So `('Diameter' - MEAN(Diameter)) / STDEV(Diameter)` standardizes a column, and 
 | 0, 1, 0.25 | 1 | 1 | 0 0.25 0.5 0.75 1 |
 
 For example, 10 parts measured by 3 operators twice: parts 1 to 10 with each value repeated 2 times and the list 3 times, then operators 1 to 3 with each value repeated 20 times.
+
+### Random data {#random-data}
+
+**Calc › Random data…** fills new columns with random values from a distribution: for a simulation, a practice dataset or to see how much samples vary.
+
+1. Choose the **Distribution** and type its parameters. The 13 distributions are those of [Probability distributions](#probability-distributions); the line under the list says what the parameters mean.
+2. Give the number of **Rows** (it starts at the worksheet's length) and **Columns**, up to a million values in all, and optionally a name.
+3. Check the **Seed**. The same seed and settings always give the same values, on any computer, so a simulation can be repeated; a new seed is chosen each time the dialog opens, and the output keeps the one used.
+4. The preview shows the first values; press **OK** to add the columns at the right of the worksheet, as one undo step.
+
+The numbers come from xoshiro128\*\*, a well-tested generator, turned into each distribution by standard exact methods; tests check every distribution's values against its own cumulative probabilities.
+
+### Probability distributions {#probability-distributions}
+
+**Calc › Probability distributions…** answers questions such as "what share of parts falls below 9.95?" or "what value cuts off the top 1%?" for 13 distributions: normal, lognormal, exponential, Weibull, gamma, beta, uniform, t, chi-square, F, binomial, Poisson and integer (every whole number from a minimum to a maximum, like a die).
+
+1. Choose the **Distribution** and type its parameters.
+2. Under **Calculate**, choose the **Probability density** f(x) (for counts, the **Probability** P(X = x)), the **Cumulative probability** P(X ≤ x), or the **Inverse cumulative probability**, the x that has a given probability at or below it.
+3. Under **Input**, type one or more values separated by spaces, or choose a column to get the results in a new column.
+4. The preview shows the answers; press **OK** to write them to the output, or to store the column.
+
+For counts the inverse gives the smallest x whose cumulative probability reaches the one asked for, and says the probability it reaches, since a count can rarely hit it exactly. The same calculations are available as [formula functions](#formulas), such as `WEIBULLINV(0.1, 2, 1000)`, for the calculator and the super calculator.
 
 ## Analyses: the Stat menu {#stat}
 
@@ -738,7 +766,17 @@ A count below 3 (or 4) is reported as severely chunky. The tables also give the 
 
 ### Show the code {#show-code}
 
-Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
+Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
+
+### Results that follow their data {#live-results}
+
+A result remembers the columns it read, by name, and what you chose in its dialog. When you change those columns (type a value, paste, sort, recode, delete a row), the result runs again by itself a moment after you stop editing, in the same place in the Output pane. The old result stays on show, marked **Updating with the changed data…**, until the new one arrives; its line then says when it was **updated**, and **Show code** shows the new script. Results whose columns did not change are left alone.
+
+**Auto-update**, at the top of the Output pane, turns this on or off in this browser. With it off, a result whose data changed says so and offers **Update**, which runs it again on the data as they are now.
+
+A result finds its columns by name, so moving a column, or inserting others before it, changes nothing. If a column it reads is renamed or deleted, the result keeps showing the data as they were and says which name it is missing: give a column that name again, or run the analysis again from its menu. Columns without a name are found by their position (C1, C2…), so name the columns you analyze. A result can't follow its data if it was saved before StatLab could do this, or if its settings come from a StatLab this one can't read.
+
+Reports always use each result as it is in the Output pane.
 
 ### The Python engine {#engine}
 
@@ -752,6 +790,15 @@ Graphs read columns of the worksheet and draw in the **Output** pane, like analy
 
 **Graph › Histogram…** draws one histogram per numeric column chosen under **Variables**. Bars are as wide as each other, centred on round numbers, and never narrower than the data's resolution, so data recorded to 0.1 don't leave every other bar empty. There are about √N bars, from 5 to 25; fewer only when the data are too coarse for 5, such as whole numbers from 1 to 3. A value on the edge between two bars counts in the right-hand one. Tick **Fit a normal distribution** to draw the normal curve with the column's mean and standard deviation over the bars. The table gives N, N\*, the mean, the standard deviation and the skewness.
 
+### Dotplot {#dotplot}
+
+**Graph › Dotplot…** draws one dot per value along a number line; values in the same narrow interval stack up, so the height of a stack shows how many share it. Choose one or more columns under **Variables**: without groups each gets a row of dots, all on one scale. Choose a column under **Groups** to give each group its own row, with one graph per variable (at most 50 groups).
+
+- The intervals are as wide as the data's resolution, the finest step they are recorded to, when the range spans at most 60 such steps, so each possible value has its own column. Otherwise they take the smallest round width (1, 2 or 5 times a power of 10) that keeps about 60 columns. Every row uses the same width, and a value on the edge between two intervals counts in the upper one.
+- When the tallest stack would not fit, each dot stands for several values, and the key under the graph says how many.
+- Regular columns with empty ones between them come from rounding or a coarse gage, not from the process: see the [chunky-data check](#chunky-data).
+- The table gives each row's N, N\*, mean, standard deviation, minimum, median and maximum.
+
 ### Boxplot {#boxplot}
 
 **Graph › Boxplot…** draws a box from Q1 to Q3 with a line at the median, whiskers to the last values within 1.5 × IQR of the box (Tukey's rule) and circles for the values beyond them. Quartiles are those of [Descriptive statistics](#descriptive). Choose one or more columns under **Variables**: without groups they stand side by side on one graph. Choose a column under **Groups** to split each variable by its values, with one graph per variable and a box per group; groups are ordered from smallest to largest (text alphabetically), and rows with no group are left out. A graph shows at most 50 groups. Tick **Mark the means** to add a diamond at each mean. The table gives each box's N, N\*, minimum, quartiles, maximum, IQR and number of outliers.
@@ -760,9 +807,100 @@ Graphs read columns of the worksheet and draw in the **Output** pane, like analy
 
 **Graph › Individual value plot…** draws every value as a point, by variable or by group, with the same choices as the boxplot. Points with the same or nearly the same value are set side by side, centred, so none hides another. It suits small samples, where a box says little. The table gives each group's N, N\*, mean, standard deviation, minimum, median and maximum.
 
+### Interval plot {#interval-plot}
+
+**Graph › Interval plot…** draws each mean as a dot with a bar for how precisely it is known, by variable or by group, with the same **Variables** and **Groups** as the boxplot.
+
+- **Bars show** a confidence interval for the mean, x̄ ± t × s/√n with t from Student's t distribution on n − 1 degrees of freedom (95% unless you change the level), or the mean ± 1 standard error, s/√n.
+- With groups, tick **Use the groups' pooled standard deviation** to give every group of a variable one standard deviation, √(Σ(n − 1)s² / Σ(n − 1)) on Σ(n − 1) degrees of freedom, as one-way ANOVA does. Equal-sized groups then get bars of equal width, and a group with a single value gets a bar too.
+- Tick **Show the data** to draw the values as light points beside each bar.
+- The table gives each bar's N, N\*, mean, standard deviation, standard error of the mean and its two ends; with pooling, a second table gives each variable's pooled standard deviation and degrees of freedom.
+
+Bars show how precisely each mean is known, not how much single values vary. Confidence intervals that do not overlap point to a real difference, but overlapping ones do not prove the means equal; the hypothesis tests of phase P2 compare them properly. The pooled standard deviation reproduces NIST's certified values for its SiRstv and AtmWtAg one-way ANOVA data sets.
+
+### Scatterplot {#scatterplot}
+
+**Graph › Scatterplot…** plots each column chosen under **Y variables** against the **X variable**, one graph per Y, with a point for every row that has both values; rows missing either are left out and counted. The dialog starts with the selected columns: the first as X and the next as Y.
+
+- Choose a column under **Groups** to mark its groups with colors and symbols (up to 16), named in a key.
+- **Line**: none; the **least-squares line**, one per group over that group's x values; or **Connect the points** from the smallest x to the largest, as for a response measured at increasing settings.
+- The table gives N and Pearson's correlation r for each graph or group; with the least-squares line, also its intercept and slope, the residual standard deviation S = √(SSE / (n − 2)) and R-sq. The reading puts r in words: 0.9 or more (in size) is very strong, 0.7 strong, 0.4 moderate, and below 0.2 little or no straight-line relationship.
+
+A correlation and a line describe only straight-line patterns, so look at the points for curves, clusters and unusual values. The line reproduces NIST's certified fit of the Norris data.
+
+### Matrix plot {#matrix-plot}
+
+**Graph › Matrix plot…** draws a small scatterplot of every pair of 2 to 10 columns in a grid, to scan many relationships at once. The panel in row i and column j plots row i's variable up the side against column j's along the bottom; panels in a row share their vertical scale and panels in a column their horizontal one, so a point can be followed across the grid.
+
+- **Panels**: **Every pair, both ways**, or **Each pair once**, below the diagonal.
+- Choose a column under **Groups** to color the points by group, and tick **Add least-squares lines** to draw a line in each panel (one per group).
+- Each pair uses the rows that have both of its values, so a missing value removes a point only from the panels of its column. The table gives Pearson's r of each pair, and a second table the number of rows behind it when those differ.
+
+### Bubble plot {#bubble-plot}
+
+**Graph › Bubble plot…** plots the **Y variable** against the **X variable** with a circle for each row whose area, not its radius, is proportional to the **Bubble size** column: a bubble with twice the area stands for twice the value. A key on the right shows reference sizes.
+
+- Rows with a missing value are left out, and so are rows with a negative size, since an area cannot be negative; the reading counts both.
+- Choose a column under **Groups** to color the bubbles by group (up to 4, as bubbles tell groups apart by color alone), and a column under **Bubble labels** to write its value beside each bubble, such as a machine or a supplier.
+- The largest bubbles are drawn first, so small ones stay visible on top. The table gives N, the mean, standard deviation, minimum and maximum of X, Y and the size over the plotted bubbles.
+
+Read positions first and sizes second: the eye compares areas only roughly, so use the table or the worksheet for exact values.
+
+### Bar chart {#bar-chart}
+
+**Graph › Bar chart…** compares a number across categories, one bar per category on an axis that always starts at zero. **Bars show**:
+
+- **Counts of each category**: the number of rows with each value of the column under **Categories along the axis**, such as defect types.
+- **A function of a variable**: a statistic of each column under **Variables**, for each category: the sum, mean, median, minimum, maximum, standard deviation, the count of values (N) or the count of missing values (N\*). Without a category, each variable gets one bar.
+- **Values from a table**: the values as they are, when the worksheet already holds totals, with the category column naming each row; a category with several rows gets their sum. Without a category, each row gets a bar, numbered.
+
+To split each bar, choose a column under **Groups within each category**, or choose several variables (up to 7), which then form the groups. **Groups within a category** sets them **Side by side**, to compare within each category, or **Stacked**, to show each category's total and its make-up. Each group keeps one color in every bar, named in a key under the chart. A chart tells at most 7 groups apart by color, so a column with more values belongs along the axis instead.
+
+- **Show** the values, the **Percent of all bars**, or the **Percent within each category**, where each category's bars add up to 100%. Percents are offered only for values that add up: counts, sums, N, N\* and tables.
+- **Order of the categories**: alphabetical (numbers and dates ascending, and "Line 2" before "Line 10"), as they first appear in the worksheet, or by increasing or decreasing size, by the total of each category's bars.
+- Tick **Write each bar's value on it** to label the bars.
+- Rows without a category are left out and counted. The table lists every bar with its value, its percent when shown, and for a function the number of values behind it.
+
+A bar of a mean or median hides how spread out the values are and how many there are; the reading says so, and the [interval plot](#interval-plot) or [individual value plot](#individual-value-plot) shows both. Stacked means or medians add up to a total that rarely means anything. The counts, sums, means and percents reproduce Freedman, Pisani and Purves's Berkeley admissions table and Montgomery's etch-rate totals and averages.
+
+### Pie chart {#pie-chart}
+
+**Graph › Pie chart…** shows how a whole divides into parts: each slice's angle is its share of the total. Slices start at 12 o'clock and go clockwise, each with its name and percent beside it.
+
+- **Slices show** **Counts of each category**, a pie for each column under **Categorical variables**, counting its rows; or **Values from a table**, a pie for each column under **Values**, adding up the values of each category in the **Categories** column. Rows with a missing or negative value are left out and counted. Up to 10 columns.
+- Choose a **By variable** for one pie per value, such as each shift (up to 24). A category has the same color in every pie.
+- **Order of the categories**: decreasing size (to start, so the largest slice comes first), increasing size, alphabetical, or as in the worksheet.
+- Tick **Combine small slices into Other** to put the categories under a percent (5% to start) into one grey slice, Other, which always combines at least two. At most 7 slices keep their own name and color: beyond that, the smallest go into Other whether or not you tick it.
+- **Slice labels** show the name with the percent, the value, or both.
+- The table lists every category with its value and percent, including those in Other.
+
+A pie suits a few large shares of a meaningful whole. To compare similar shares, rank many categories or compare periods, a [bar chart](#bar-chart) or a [Pareto chart](#pareto) reads more accurately, and the reading suggests one when a pie has more than six slices.
+
 ### Time series plot {#time-series-plot}
 
 **Graph › Time series plot…** draws each column's values in worksheet order, joined by lines, with a gap where a value is missing. Choose the columns under **Series**. The time axis numbers the points 1, 2, 3…, or shows the values of a **Time stamp** column, such as dates (the dialog starts with the first date column). With several series, tick **All series on one graph** to overlay them in different colors with a key; otherwise each gets its own graph. Points are marked up to 150 per series; longer series are drawn as lines. The table gives each series' N, N\*, mean, standard deviation, minimum and maximum.
+
+### Probability plot {#probability-plot}
+
+**Graph › Probability plot…** shows whether data follow a distribution, and fits it. Each value is plotted at its plotting position, the percent of values expected at or below it ((i − 0.3) / (n + 0.4) for the i-th smallest of n, the median ranks); the axes are stretched so a sample from the distribution falls on a straight line.
+
+- Choose one or more columns under **Variables**, and the **Distribution**: normal, lognormal, exponential or Weibull. The last three need values above 0 and draw them on a log scale.
+- The line is the fitted distribution: the normal with the data's mean and standard deviation; the lognormal with the mean and standard deviation of the logarithms; the exponential and the Weibull by maximum likelihood.
+- With **Confidence intervals for the percentiles** ticked (95% unless you change it), dashed lines show the interval for each fitted percentile; points that leave them are worth a look.
+- The table gives the fitted parameters and the Anderson-Darling statistic (AD), which is smaller for a closer fit; for the normal and lognormal it also gives a p-value (below 0.05 means the data are unlikely to come from that distribution). For the exponential and Weibull, compare AD between distributions fitted to the same data. A second table lists the fitted percentiles (1%, 5%, 10%, 50%, 90%, 95%, 99%) with their intervals, such as the B10 life of a part.
+
+The intervals use the normal approximation for each estimate: for the Weibull, the delta method on the log scale with the asymptotic covariance of the maximum likelihood estimates. The fits reproduce Lawless's published Weibull fit of Lieblein and Zelen's ball-bearing data, and every number is checked against an independent calculation.
+
+### Distribution plot {#distribution-plot}
+
+**Graph › Distribution plot…** draws a distribution's density, or for counts the probability of each value as bars, to see its shape or an area under it.
+
+- Choose the **Distribution** and its parameters. **Add a distribution to compare** overlays up to four, each in its own color with a key.
+- With a single distribution, **Shade an area**: the right tail, the left tail, both tails or the middle. Define it by **Its probability**, and the plot finds where the area starts and ends (both tails split the probability evenly; the middle is centered), or by **Values of x**, and the plot gives the area's probability.
+- For counts, the area includes the values typed (P(X ≥ x), P(X ≤ x), or from the lower value to the upper one); by probability, each tail is the largest one that does not exceed its share, since counts move in whole steps.
+- The table gives each distribution's mean and standard deviation (\* where they do not exist, as for the t with 2 or fewer degrees of freedom) and the shaded area's probability.
+
+For example, the normal with both tails at a probability of 0.05 marks ±1.96, and the t with 10 degrees of freedom and a right tail of 0.025 marks 2.228, the value a t-table gives.
 
 ## Menus and keyboard {#menus}
 
@@ -857,7 +995,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams and the chunky-data check (ready); more graphs, probability distributions, and the start of the learning center |
+| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots, distribution plots, dotplots, interval plots, scatterplots, matrix plots, bubble plots, bar charts and pie charts (ready); the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |

@@ -150,12 +150,15 @@ describe('the Report dialog', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Download the table of Descriptive statistics as CSV' }))
     await user.click(within(dialog).getByRole('button', { name: 'Download Summary plot (Descriptive statistics) as SVG' }))
     await user.click(within(dialog).getByRole('button', { name: 'Download the Python code of Descriptive statistics as .py' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Download the Python code of Descriptive statistics as .ipynb' }))
     await user.click(within(dialog).getByRole('button', { name: 'Download the data as CSV' }))
-    await waitFor(() => expect(downloads).toHaveLength(4))
-    expect(downloads.map((d) => d.name)).toEqual(['01-descriptive-statistics.csv', '01-descriptive-statistics.svg', '01-descriptive-statistics.py', 'bore-study-data.csv'])
+    await waitFor(() => expect(downloads).toHaveLength(5))
+    expect(downloads.map((d) => d.name)).toEqual(['01-descriptive-statistics.csv', '01-descriptive-statistics.svg', '01-descriptive-statistics.py', '01-descriptive-statistics.ipynb', 'bore-study-data.csv'])
     expect(await text(downloads[0].blob)).toContain('Variable,N,N*,Mean')
     expect(await text(downloads[1].blob)).toContain('<svg xmlns="http://www.w3.org/2000/svg"')
     expect(await text(downloads[2].blob)).toBe('result = {}\n')
+    const cells = JSON.parse(await text(downloads[3].blob)).cells
+    expect(cells.map((cell: { source: string[] }) => cell.source.join(''))).toEqual([expect.stringMatching(/^# Descriptive statistics\n/), 'result = {}\n', 'result'])
   })
 
   it('downloads everything as a ZIP with the project file', async () => {
@@ -164,7 +167,7 @@ describe('the Report dialog', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Everything (ZIP)' }))
     await waitFor(() => expect(downloads.map((d) => d.name)).toEqual(['bore-study.zip']))
     const zip = await text(downloads[0].blob)
-    for (const name of ['report.pdf', 'report.html', 'report.md', 'graphs/01-descriptive-statistics.svg', 'tables/01-descriptive-statistics.csv', 'code/01-descriptive-statistics.py', 'data/data.csv', 'bore.statlab']) {
+    for (const name of ['report.pdf', 'report.html', 'report.md', 'graphs/01-descriptive-statistics.svg', 'tables/01-descriptive-statistics.csv', 'code/01-descriptive-statistics.py', 'code/notebook.ipynb', 'data/data.csv', 'bore.statlab']) {
       expect(zip).toContain(name)
     }
     expect(zip).toContain('{"format":"statlab"}')

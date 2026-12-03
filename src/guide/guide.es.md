@@ -27,7 +27,7 @@ El resto de la estadística (más gráficas, pruebas de hipótesis y más) llega
 De arriba abajo:
 
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
-2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
+2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Con **Autoactualizar** activado, los resultados se vuelven a calcular solos cuando cambian sus datos (consulta [Resultados que siguen a sus datos](#live-results)). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, si el [motor de Python](#engine) está listo (una vez que lo usaste), y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
 
@@ -266,7 +266,7 @@ La primera fila lleva los nombres de columna (o la etiqueta, como C3, si una col
 - **Cada análisis,** con casillas para su tabla, su gráfica, la explicación en palabras y el código de Python (sin marcar al principio). Los análisis que fallaron o que siguen corriendo no aparecen.
 - **Las notas** empiezan marcadas; **los mensajes**, como las importaciones, empiezan sin marcar.
 
-Los botones pequeños junto a cada elemento descargan solo esa parte: los datos o una tabla en **CSV** o **Excel**, una gráfica en **SVG** (nítida a cualquier tamaño) o **PNG** (para presentaciones), y el código como script **.py**.
+Los botones pequeños junto a cada elemento descargan solo esa parte: los datos o una tabla en **CSV** o **Excel**, una gráfica en **SVG** (nítida a cualquier tamaño) o **PNG** (para presentaciones), y el código como script **.py** o como notebook **.ipynb**.
 
 Los botones de abajo descargan el reporte completo:
 
@@ -274,7 +274,7 @@ Los botones de abajo descargan el reporte completo:
 - **PDF** tiene páginas numeradas, marcadores para cada sección y enlaces que funcionan. Usa fuentes que tiene cualquier lector de PDF, que cubren el español, el inglés y los demás idiomas de Europa occidental; las letras de otros alfabetos aparecen como `?`, así que para esos usa la página web.
 - **Página web (HTML)** es un solo archivo que se abre en cualquier navegador.
 - **Markdown** es texto simple con tablas, para wikis y apps de notas, con las gráficas dentro del archivo.
-- **Todo (ZIP)** trae el reporte en los tres formatos, cada gráfica en SVG y PNG, cada tabla en CSV, cada script como archivo `.py`, todos los datos en CSV y el archivo de proyecto.
+- **Todo (ZIP)** trae el reporte en los tres formatos, cada gráfica en SVG y PNG, cada tabla en CSV, cada script como archivo `.py`, todos los scripts juntos en un notebook (`code/notebook.ipynb`), todos los datos en CSV y el archivo de proyecto.
 
 El tamaño de papel sigue la región de tu navegador (Carta en América y Filipinas, A4 en el resto) a menos que elijas uno. Tus elecciones se guardan con el proyecto, así que un compañero que lo abra verá el mismo reporte; **Volver a lo predeterminado** las borra. Los reportes se hacen en tu navegador: no se sube nada.
 
@@ -436,11 +436,17 @@ Los nombres de las funciones están en inglés, como en Excel en inglés: `MEAN`
 | `TCDF(x, gl)`, `TPDF(x, gl)`, `TINV(p, gl)` | t de Student con gl grados de libertad |
 | `CHISQCDF(x, gl)`, `CHISQPDF(x, gl)`, `CHISQINV(p, gl)` | ji cuadrada con gl grados de libertad |
 | `FCDF(x, gl1, gl2)`, `FPDF(x, gl1, gl2)`, `FINV(p, gl1, gl2)` | F con grados de libertad del numerador y del denominador |
-| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)` | binomial: la probabilidad de exactamente k, o de a lo más k, en n ensayos con probabilidad p |
-| `POISSONPDF(k, media)`, `POISSONCDF(k, media)` | Poisson: la probabilidad de exactamente k, o de a lo más k, eventos |
+| `LOGNORMCDF(x, ubicación, escala, umbral)`, `LOGNORMPDF`, `LOGNORMINV(p, …)` | lognormal: la ubicación y la escala son la media y la desviación estándar de ln(x − umbral) |
+| `EXPONCDF(x, escala, umbral)`, `EXPONPDF`, `EXPONINV(p, …)` | exponencial, con la escala como su media (1 / tasa) |
+| `WEIBULLCDF(x, forma, escala, umbral)`, `WEIBULLPDF`, `WEIBULLINV(p, …)` | Weibull |
+| `GAMMACDF(x, forma, escala, umbral)`, `GAMMAPDF`, `GAMMAINV(p, …)` | gamma, con media forma × escala |
+| `BETACDF(x, a, b)`, `BETAPDF`, `BETAINV(p, a, b)` | beta, para valores entre 0 y 1 |
+| `UNIFCDF(x, inferior, superior)`, `UNIFPDF`, `UNIFINV(p, inferior, superior)` | uniforme entre dos extremos |
+| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)`, `BINOMINV(q, n, p)` | binomial: la probabilidad de exactamente k, o de a lo más k, en n ensayos con probabilidad p |
+| `POISSONPDF(k, media)`, `POISSONCDF(k, media)`, `POISSONINV(q, media)` | Poisson: la probabilidad de exactamente k, o de a lo más k, eventos |
 | `FACT(n)`, `COMBIN(n, k)` | el factorial de n, y las formas de elegir k elementos de n |
 
-Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor (la probabilidad acumulada inversa). Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se prueba contra valores de referencia y coincide con al menos 12 cifras significativas en los puntos probados.
+Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor (la probabilidad acumulada inversa). Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. El umbral de la lognormal, la exponencial, la Weibull y la gamma, el valor más bajo posible, se puede omitir si es 0. Para conteos, `BINOMINV` y `POISSONINV` dan el menor k cuya probabilidad acumulada llega a q. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se prueba contra valores de referencia y coincide con al menos 12 cifras significativas en los puntos probados.
 
 > **¿Vienes de Excel?** Las funciones nuevas de Excel (INV.T, INV.CHICUAD e INV.F) coinciden con StatLab. Las antiguas no: DISTR.T.INV (`TINV`) es bilateral, y DISTR.F.INV (`FINV`) y PRUEBA.CHI.INV (`CHIINV`) usan la cola superior. Por eso `TINV(0.05, 10)` del Excel antiguo es `TINV(0.975, 10)` aquí, y `FINV(0.05, 3, 10)` es `FINV(0.95, 3, 10)`.
 
@@ -470,6 +476,28 @@ Así, `('Diámetro' - MEAN(Diámetro)) / STDEV(Diámetro)` estandariza una colum
 | 0, 1, 0.25 | 1 | 1 | 0 0.25 0.5 0.75 1 |
 
 Por ejemplo, 10 piezas medidas por 3 operadores dos veces: piezas de 1 a 10 repitiendo cada valor 2 veces y la lista 3 veces, y luego operadores de 1 a 3 repitiendo cada valor 20 veces.
+
+### Datos aleatorios {#random-data}
+
+**Calc › Datos aleatorios…** llena columnas nuevas con valores aleatorios de una distribución: para una simulación, un conjunto de datos de práctica o para ver cuánto varían las muestras.
+
+1. Elige la **Distribución** y escribe sus parámetros. Las 13 distribuciones son las de [Distribuciones de probabilidad](#probability-distributions); la línea bajo la lista dice qué significan los parámetros.
+2. Da el número de **Filas** (empieza con el largo de la hoja de trabajo) y de **Columnas**, hasta un millón de valores en total, y si quieres un nombre.
+3. Revisa la **Semilla**. La misma semilla y los mismos ajustes dan siempre los mismos valores, en cualquier computadora, así que una simulación se puede repetir; cada vez que se abre el diálogo se elige una semilla nueva, y la salida guarda la que se usó.
+4. La vista previa muestra los primeros valores; presiona **Aceptar** para agregar las columnas a la derecha de la hoja, como un solo paso de deshacer.
+
+Los números vienen de xoshiro128\*\*, un generador bien probado, convertidos a cada distribución con métodos exactos estándar; las pruebas comparan los valores de cada distribución con sus propias probabilidades acumuladas.
+
+### Distribuciones de probabilidad {#probability-distributions}
+
+**Calc › Distribuciones de probabilidad…** responde preguntas como "¿qué proporción de piezas queda por debajo de 9.95?" o "¿qué valor deja arriba el 1%?" para 13 distribuciones: normal, lognormal, exponencial, Weibull, gamma, beta, uniforme, t, chi-cuadrada, F, binomial, Poisson y entera (cada entero de un mínimo a un máximo, como un dado).
+
+1. Elige la **Distribución** y escribe sus parámetros.
+2. En **Calcular**, elige la **Densidad de probabilidad** f(x) (para conteos, la **Probabilidad** P(X = x)), la **Probabilidad acumulada** P(X ≤ x) o la **Probabilidad acumulada inversa**, el x que tiene una probabilidad dada en él o por debajo.
+3. En **Entrada**, escribe uno o más valores separados por espacios, o elige una columna para obtener los resultados en una columna nueva.
+4. La vista previa muestra las respuestas; presiona **Aceptar** para escribirlas en la salida, o para guardar la columna.
+
+Para conteos, la inversa da el menor x cuya probabilidad acumulada llega a la pedida, y dice la probabilidad que alcanza, porque un conteo rara vez la alcanza exactamente. Los mismos cálculos están disponibles como [funciones de fórmula](#formulas), como `WEIBULLINV(0.1, 2, 1000)`, para la calculadora y la supercalculadora.
 
 ## Análisis: el menú Estadísticas {#stat}
 
@@ -740,7 +768,17 @@ Un conteo menor que 3 (o 4) se reporta como muy poca resolución. Las tablas tam
 
 ### Ver el código {#show-code}
 
-Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
+Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. **Descargar notebook** lo guarda como notebook de Jupyter (`.ipynb`) que se abre en Jupyter, VS Code o Google Colab: un encabezado con el nombre del resultado, el script y una celda que muestra `result`, los valores que StatLab lee de él. El código funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), para revisar un resultado, reutilizar el cálculo o aprender cómo funciona. Archivo › Reporte descarga los scripts de varios resultados juntos en un notebook (consulta [Reportes](#report)).
+
+### Resultados que siguen a sus datos {#live-results}
+
+Un resultado recuerda las columnas que leyó, por su nombre, y lo que elegiste en su cuadro de diálogo. Cuando cambias esas columnas (escribes un valor, pegas, ordenas, recodificas, borras una fila), el resultado se vuelve a calcular solo un momento después de que dejas de editar, en el mismo lugar de **Resultados**. El resultado anterior sigue a la vista, marcado **Actualizando con los datos nuevos…**, hasta que llega el nuevo; entonces su línea dice cuándo se **actualizó** y **Mostrar código** muestra el nuevo script. Los resultados cuyas columnas no cambiaron se quedan igual.
+
+**Autoactualizar**, arriba de **Resultados**, activa o desactiva esto en este navegador. Si está desactivado, un resultado cuyos datos cambiaron lo dice y ofrece **Actualizar**, que lo vuelve a calcular con los datos como están ahora.
+
+Un resultado encuentra sus columnas por su nombre, así que mover una columna o insertar otras antes no cambia nada. Si una columna que lee cambia de nombre o se borra, el resultado sigue mostrando los datos como estaban y dice qué nombre le falta: vuelve a darle ese nombre a una columna o ejecuta el análisis de nuevo desde su menú. Las columnas sin nombre se encuentran por su posición (C1, C2…), así que ponles nombre a las columnas que analizas. Un resultado no puede seguir a sus datos si se guardó antes de que StatLab pudiera hacerlo, o si su configuración viene de un StatLab que este no puede leer.
+
+Los reportes siempre usan cada resultado tal como está en **Resultados**.
 
 ### El motor de Python {#engine}
 
@@ -754,6 +792,15 @@ Las gráficas leen columnas de la hoja de trabajo y dibujan en el panel de **Res
 
 **Gráfica › Histograma…** dibuja un histograma por cada columna numérica elegida en **Variables**. Las barras son todas del mismo ancho, están centradas en números redondos y nunca son más angostas que la resolución de los datos, así que los datos registrados a 0.1 no dejan una barra vacía de por medio. Hay unas √N barras, de 5 a 25; menos solo cuando los datos son demasiado gruesos para 5, como números enteros del 1 al 3. Un valor justo en el borde entre dos barras cuenta en la de la derecha. Marca **Ajustar una distribución normal** para dibujar sobre las barras la curva normal con la media y la desviación estándar de la columna. La tabla da N, N\*, la media, la desviación estándar y la asimetría.
 
+### Gráfica de puntos {#dotplot}
+
+**Gráfica › Gráfica de puntos…** dibuja un punto por valor a lo largo de una recta numérica; los valores que caen en el mismo intervalo angosto se apilan, así que la altura de una pila muestra cuántos lo comparten. Elige una o más columnas en **Variables**: sin grupos, cada una tiene su fila de puntos, todas en la misma escala. Elige una columna en **Grupos** para darle a cada grupo su propia fila, con una gráfica por variable (como máximo 50 grupos).
+
+- Los intervalos son tan anchos como la resolución de los datos, el paso más fino con que se registraron, cuando el rango abarca como máximo 60 de esos pasos, así que cada valor posible tiene su propia columna. Si no, toman el ancho redondo más pequeño (1, 2 o 5 por una potencia de 10) que deja unas 60 columnas. Todas las filas usan el mismo ancho, y un valor justo en el borde entre dos intervalos cuenta en el de arriba.
+- Cuando la pila más alta no cabe, cada punto representa varios valores, y la clave bajo la gráfica dice cuántos.
+- Columnas regulares con huecos entre ellas vienen del redondeo o de un instrumento burdo, no del proceso: mira la [revisión de resolución de datos](#chunky-data).
+- La tabla da, para cada fila, N, N\*, la media, la desviación estándar, el mínimo, la mediana y el máximo.
+
 ### Gráfica de caja {#boxplot}
 
 **Gráfica › Gráfica de caja…** dibuja una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta los últimos valores dentro de 1.5 × RIC de la caja (la regla de Tukey) y círculos para los valores más allá. Los cuartiles son los de [Estadísticas descriptivas](#descriptive). Elige una o más columnas en **Variables**: sin grupos, quedan lado a lado en una gráfica. Elige una columna en **Grupos** para dividir cada variable según sus valores, con una gráfica por variable y una caja por grupo; los grupos van de menor a mayor (el texto en orden alfabético) y las filas sin grupo se omiten. Una gráfica muestra como máximo 50 grupos. Marca **Marcar las medias** para agregar un rombo en cada media. La tabla da, para cada caja, N, N\*, el mínimo, los cuartiles, el máximo, el RIC y el número de valores atípicos.
@@ -762,9 +809,100 @@ Las gráficas leen columnas de la hoja de trabajo y dibujan en el panel de **Res
 
 **Gráfica › Gráfica de valores individuales…** dibuja cada valor como un punto, por variable o por grupo, con las mismas opciones que la gráfica de caja. Los puntos con el mismo valor, o casi, se ponen lado a lado, centrados, para que ninguno tape a otro. Sirve para muestras chicas, donde una caja dice poco. La tabla da, para cada grupo, N, N\*, la media, la desviación estándar, el mínimo, la mediana y el máximo.
 
+### Gráfica de intervalos {#interval-plot}
+
+**Gráfica › Gráfica de intervalos…** dibuja cada media como un punto con una barra que muestra con qué precisión se conoce, por variable o por grupo, con las mismas **Variables** y **Grupos** que la gráfica de caja.
+
+- **Las barras muestran** un intervalo de confianza para la media, x̄ ± t × s/√n con t de la distribución t de Student con n − 1 grados de libertad (95 % si no cambias el nivel), o la media ± 1 error estándar, s/√n.
+- Con grupos, marca **Usar la desviación estándar combinada de los grupos** para darles a todos los grupos de una variable una sola desviación estándar, √(Σ(n − 1)s² / Σ(n − 1)) con Σ(n − 1) grados de libertad, como lo hace el ANOVA de un factor. Así los grupos del mismo tamaño tienen barras del mismo ancho, y un grupo con un solo valor también tiene barra.
+- Marca **Mostrar los datos** para dibujar los valores como puntos claros junto a cada barra.
+- La tabla da, para cada barra, N, N\*, la media, la desviación estándar, el error estándar de la media y sus dos extremos; con la combinada, una segunda tabla da la desviación estándar combinada de cada variable y sus grados de libertad.
+
+Las barras muestran con qué precisión se conoce cada media, no cuánto varían los valores individuales. Los intervalos de confianza que no se traslapan indican una diferencia real, pero los que se traslapan no prueban que las medias sean iguales; las pruebas de hipótesis de la fase P2 las comparan como se debe. La desviación estándar combinada reproduce los valores certificados por el NIST para sus conjuntos de datos de ANOVA de un factor SiRstv y AtmWtAg.
+
+### Gráfica de dispersión {#scatterplot}
+
+**Gráfica › Gráfica de dispersión…** grafica cada columna elegida en **Variables Y** contra la **Variable X**, una gráfica por cada Y, con un punto por cada fila que tiene ambos valores; las filas a las que les falta alguno se omiten y se cuentan. El diálogo empieza con las columnas seleccionadas: la primera como X y la siguiente como Y.
+
+- Elige una columna en **Grupos** para marcar sus grupos con colores y símbolos (hasta 16), nombrados en una clave.
+- **Línea**: ninguna; la **recta de mínimos cuadrados**, una por grupo sobre los valores de x de ese grupo; o **Unir los puntos** de la x más pequeña a la más grande, como para una respuesta medida en ajustes crecientes.
+- La tabla da N y la correlación de Pearson r de cada gráfica o grupo; con la recta de mínimos cuadrados, también su intersección y su pendiente, la desviación estándar residual S = √(SCE / (n − 2)) y R-cuad. La lectura pone r en palabras: 0.9 o más (en tamaño) es muy fuerte, 0.7 fuerte, 0.4 moderada, y menos de 0.2 poca o ninguna relación lineal.
+
+Una correlación y una recta describen solo patrones lineales, así que busca en los puntos curvas, grupos y valores inusuales. La recta reproduce el ajuste certificado por el NIST para los datos de Norris.
+
+### Gráfica de matriz {#matrix-plot}
+
+**Gráfica › Gráfica de matriz…** dibuja en una cuadrícula una pequeña gráfica de dispersión de cada par de entre 2 y 10 columnas, para revisar muchas relaciones a la vez. El panel de la fila i y la columna j grafica la variable de la fila i en el eje vertical contra la de la columna j en el horizontal; los paneles de una fila comparten la escala vertical y los de una columna la horizontal, así que un punto se puede seguir por la cuadrícula.
+
+- **Paneles**: **Cada par, en ambos sentidos**, o **Cada par una vez**, debajo de la diagonal.
+- Elige una columna en **Grupos** para colorear los puntos por grupo, y marca **Agregar rectas de mínimos cuadrados** para dibujar una recta en cada panel (una por grupo).
+- Cada par usa las filas que tienen sus dos valores, así que un valor faltante quita un punto solo de los paneles de su columna. La tabla da la r de Pearson de cada par, y una segunda tabla el número de filas detrás de ella cuando no es el mismo para todos.
+
+### Gráfica de burbujas {#bubble-plot}
+
+**Gráfica › Gráfica de burbujas…** grafica la **Variable Y** contra la **Variable X** con un círculo por fila cuya área, no su radio, es proporcional a la columna **Tamaño de burbuja**: una burbuja con el doble de área representa el doble del valor. Una clave a la derecha muestra tamaños de referencia.
+
+- Se omiten las filas con un valor faltante, y también las de tamaño negativo, porque un área no puede ser negativa; la lectura cuenta ambas.
+- Elige una columna en **Grupos** para colorear las burbujas por grupo (hasta 4, porque las burbujas distinguen los grupos solo por el color), y una columna en **Etiquetas de burbuja** para escribir su valor junto a cada burbuja, como una máquina o un proveedor.
+- Las burbujas más grandes se dibujan primero, para que las chicas queden visibles encima. La tabla da N, la media, la desviación estándar, el mínimo y el máximo de X, de Y y del tamaño sobre las burbujas graficadas.
+
+Lee primero las posiciones y después los tamaños: el ojo compara áreas solo a grandes rasgos, así que usa la tabla o la hoja de trabajo para los valores exactos.
+
+### Gráfica de barras {#bar-chart}
+
+**Gráfica › Gráfica de barras…** compara un número entre categorías, una barra por categoría sobre un eje que siempre empieza en cero. **Las barras muestran**:
+
+- **Conteos de cada categoría**: el número de filas con cada valor de la columna en **Categorías a lo largo del eje**, como tipos de defecto.
+- **Una función de una variable**: un estadístico de cada columna en **Variables**, por categoría: la suma, la media, la mediana, el mínimo, el máximo, la desviación estándar, el conteo de valores (N) o el conteo de valores faltantes (N\*). Sin categoría, cada variable tiene una barra.
+- **Valores de una tabla**: los valores tal cual, cuando la hoja ya tiene los totales, con la columna de categoría nombrando cada fila; una categoría con varias filas recibe su suma. Sin categoría, cada fila tiene una barra, numerada.
+
+Para dividir cada barra, elige una columna en **Grupos dentro de cada categoría**, o elige varias variables (hasta 7), que entonces forman los grupos. **Grupos dentro de una categoría** los pone **Lado a lado**, para comparar dentro de cada categoría, o **Apilados**, para mostrar el total de cada categoría y su composición. Cada grupo conserva un color en todas las barras, nombrado en una clave bajo la gráfica. Una gráfica distingue por color a lo más 7 grupos, así que una columna con más valores va mejor a lo largo del eje.
+
+- **Mostrar** los valores, el **Porcentaje de todas las barras** o el **Porcentaje dentro de cada categoría**, donde las barras de cada categoría suman 100%. Los porcentajes solo se ofrecen para valores que se suman: conteos, sumas, N, N\* y tablas.
+- **Orden de las categorías**: alfabético (números y fechas de menor a mayor, y "Línea 2" antes de "Línea 10"), como aparecen primero en la hoja, o de menor a mayor o de mayor a menor tamaño, según el total de las barras de cada categoría.
+- Marca **Escribir el valor de cada barra sobre ella** para etiquetar las barras.
+- Se omiten y se cuentan las filas sin categoría. La tabla muestra cada barra con su valor, su porcentaje cuando se muestra y, para una función, el número de valores detrás de ella.
+
+Una barra de una media o mediana oculta cuánto se dispersan los valores y cuántos hay; la lectura lo dice, y la [gráfica de intervalos](#interval-plot) o la [de valores individuales](#individual-value-plot) muestran ambas cosas. Las medias o medianas apiladas suman un total que rara vez significa algo. Los conteos, sumas, medias y porcentajes reproducen la tabla de admisiones de Berkeley de Freedman, Pisani y Purves y los totales y promedios de la velocidad de grabado de Montgomery.
+
+### Gráfica circular {#pie-chart}
+
+**Gráfica › Gráfica circular…** muestra cómo se divide un todo en partes: el ángulo de cada rebanada es su parte del total. Las rebanadas empiezan a las 12 y siguen en el sentido del reloj, cada una con su nombre y porcentaje al lado.
+
+- **Las rebanadas muestran** **Conteos de cada categoría**, una gráfica por cada columna en **Variables de categoría**, contando sus filas; o **Valores de una tabla**, una gráfica por cada columna en **Valores**, sumando los valores de cada categoría de la columna **Categorías**. Se omiten y se cuentan las filas con un valor faltante o negativo. Hasta 10 columnas.
+- Elige una **Variable de agrupación** para tener una gráfica por valor, como cada turno (hasta 24). Una categoría tiene el mismo color en todas las gráficas.
+- **Orden de las categorías**: de mayor a menor tamaño (al inicio, para que la rebanada más grande vaya primero), de menor a mayor, alfabético o como en la hoja.
+- Marca **Juntar las rebanadas pequeñas en Otros** para poner las categorías por debajo de un porcentaje (5% al inicio) en una sola rebanada gris, Otros, que siempre junta al menos dos. A lo más 7 rebanadas conservan su nombre y color: más allá de eso, las más pequeñas van a Otros, lo marques o no.
+- **Etiquetas de las rebanadas** muestran el nombre con el porcentaje, el valor o ambos.
+- La tabla muestra cada categoría con su valor y porcentaje, incluidas las de Otros.
+
+Una gráfica circular sirve para pocas partes grandes de un todo con sentido. Para comparar partes parecidas, ordenar muchas categorías o comparar periodos, una [gráfica de barras](#bar-chart) o un [diagrama de Pareto](#pareto) se leen con más precisión, y la lectura sugiere uno cuando la gráfica tiene más de seis rebanadas.
+
 ### Gráfica de series de tiempo {#time-series-plot}
 
 **Gráfica › Gráfica de series de tiempo…** dibuja los valores de cada columna en el orden de la hoja de trabajo, unidos por líneas, con un hueco donde falta un valor. Elige las columnas en **Series**. El eje del tiempo numera los puntos 1, 2, 3…, o muestra los valores de una columna de **Marca de tiempo**, como fechas (el diálogo empieza con la primera columna de fechas). Con varias series, marca **Todas las series en una gráfica** para encimarlas en colores distintos con una clave; si no, cada una tiene su propia gráfica. Se marcan los puntos hasta 150 por serie; las series más largas se dibujan solo como líneas. La tabla da, para cada serie, N, N\*, la media, la desviación estándar, el mínimo y el máximo.
+
+### Gráfica de probabilidad {#probability-plot}
+
+**Gráfica › Gráfica de probabilidad…** muestra si los datos siguen una distribución, y la ajusta. Cada valor se grafica en su posición de graficación, el porcentaje de valores que se espera en él o por debajo ((i − 0.3) / (n + 0.4) para el i-ésimo menor de n, los rangos medianos); los ejes se estiran para que una muestra de la distribución quede en línea recta.
+
+- Elige una o más columnas en **Variables**, y la **Distribución**: normal, lognormal, exponencial o Weibull. Las tres últimas necesitan valores mayores que 0 y los dibujan en escala logarítmica.
+- La línea es la distribución ajustada: la normal con la media y la desviación estándar de los datos; la lognormal con la media y la desviación estándar de los logaritmos; la exponencial y la Weibull por máxima verosimilitud.
+- Con **Intervalos de confianza para los percentiles** marcado (al 95% si no lo cambias), unas líneas punteadas muestran el intervalo de cada percentil ajustado; vale la pena revisar los puntos que se salen de ellas.
+- La tabla da los parámetros ajustados y el estadístico de Anderson-Darling (AD), más pequeño cuanto mejor es el ajuste; para la normal y la lognormal da también un valor p (menos de 0.05 indica que es poco probable que los datos vengan de esa distribución). Para la exponencial y la Weibull, compara el AD entre distribuciones ajustadas a los mismos datos. Una segunda tabla da los percentiles ajustados (1%, 5%, 10%, 50%, 90%, 95%, 99%) con sus intervalos, como la vida B10 de una pieza.
+
+Los intervalos usan la aproximación normal de cada estimación: para la Weibull, el método delta en escala logarítmica con la covarianza asintótica de los estimadores de máxima verosimilitud. Los ajustes reproducen el ajuste de Weibull que publicó Lawless para los rodamientos de Lieblein y Zelen, y cada número se compara con un cálculo independiente.
+
+### Gráfica de distribución {#distribution-plot}
+
+**Gráfica › Gráfica de distribución…** dibuja la densidad de una distribución, o para conteos la probabilidad de cada valor como barras, para ver su forma o un área bajo ella.
+
+- Elige la **Distribución** y sus parámetros. **Agregar una distribución para comparar** superpone hasta cuatro, cada una en su color con una clave.
+- Con una sola distribución, **Sombrear un área**: la cola derecha, la cola izquierda, ambas colas o el centro. Defínela por **Su probabilidad**, y la gráfica encuentra dónde empieza y termina el área (ambas colas reparten la probabilidad por igual; el centro queda centrado), o por **Valores de x**, y la gráfica da la probabilidad del área.
+- Para conteos, el área incluye los valores escritos (P(X ≥ x), P(X ≤ x), o del valor inferior al superior); por probabilidad, cada cola es la más grande que no pasa de su parte, porque los conteos van en pasos enteros.
+- La tabla da la media y la desviación estándar de cada distribución (\* donde no existen, como en la t con 2 grados de libertad o menos) y la probabilidad del área sombreada.
+
+Por ejemplo, la normal con ambas colas a una probabilidad de 0.05 marca ±1.96, y la t con 10 grados de libertad y una cola derecha de 0.025 marca 2.228, el valor que da una tabla t.
 
 ## Menús y teclado {#menus}
 
@@ -859,7 +997,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto y la revisión de resolución de datos (listos); más gráficas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad, de distribución, de puntos, de intervalos, de dispersión, de matriz, de burbujas, de barras y circulares (listos); el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |

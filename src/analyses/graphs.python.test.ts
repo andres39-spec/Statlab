@@ -8,7 +8,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import type { CellValue, Column, Worksheet } from '../data/worksheet'
 import config from '../engine/pyodide.json'
 import { runScript } from '../engine/run'
-import { groupedScript, histogramScript, readGrouped, readHistogram, readTimeSeries, timeSeriesScript, type GroupRow } from './graphs'
+import { groupedScript, histogramScript, readGrouped, readHistogram, readTimeSeries, timeSeriesScript } from './graphs'
+import type { GroupRow } from './graphsResult'
 import references from './references/normality.json'
 
 const REGIONAL = { decimal: '.', dateOrder: 'mdy' } as const

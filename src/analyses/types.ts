@@ -2,11 +2,16 @@ import type { Range, Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
 import type { PythonScript } from '../engine/protocol'
 import { isCapabilityResult, type CapabilityResult } from './capabilityResult'
+import { isBarChartResult, isPieChartResult, type BarChartResult, type PieChartResult } from './categoryGraphsResult'
 import { isControlChartResult, type ControlChartResult } from './controlChartResult'
 import { isDescriptiveResult, type DescriptiveResult } from './descriptive'
 import { isGraphicalSummaryResult, type GraphicalSummaryResult } from './graphicalSummary'
-import { isGroupedResult, isHistogramResult, isTimeSeriesResult, type GroupedResult, type HistogramResult, type TimeSeriesResult } from './graphs'
+import { isGroupedResult, isHistogramResult, isTimeSeriesResult, type GroupedResult, type HistogramResult, type TimeSeriesResult } from './graphsResult'
+import { isDistributionPlotResult, isProbabilityPlotResult, type DistributionPlotResult, type ProbabilityPlotResult } from './distributionResult'
 import { isNormalityResult, type NormalityResult } from './normality'
+import { isBubblePlotResult, isMatrixPlotResult, isScatterplotResult, type BubblePlotResult, type MatrixPlotResult, type ScatterplotResult } from './relationGraphsResult'
+import { isDotplotResult, isIntervalPlotResult, type DotplotResult, type IntervalPlotResult } from './spreadGraphsResult'
+import type { AnalysisSource } from './source'
 import { isCauseEffectResult, isChunkyResult, isParetoResult, isRunChartResult, type CauseEffectResult, type ChunkyResult, type ParetoResult, type RunChartResult } from './qualityResult'
 
 /** The Stat and Graph commands that run an analysis (AnalysisHost has their dialogs). */
@@ -18,6 +23,15 @@ export const ANALYSIS_IDS = [
   'graph.boxplot',
   'graph.individual-value',
   'graph.time-series',
+  'graph.probability',
+  'graph.distribution',
+  'graph.dotplot',
+  'graph.interval',
+  'graph.scatterplot',
+  'graph.matrix',
+  'graph.bubble',
+  'graph.bar',
+  'graph.pie',
   'stat.control-charts.subgroups.xbar-r',
   'stat.control-charts.subgroups.xbar-s',
   'stat.control-charts.subgroups.xbar',
@@ -54,6 +68,15 @@ export type AnalysisResult =
   | ParetoResult
   | CauseEffectResult
   | ChunkyResult
+  | ProbabilityPlotResult
+  | DistributionPlotResult
+  | DotplotResult
+  | IntervalPlotResult
+  | ScatterplotResult
+  | MatrixPlotResult
+  | BubblePlotResult
+  | BarChartResult
+  | PieChartResult
 
 /** A result read back from a project file: checked in full, since the file may come from anyone. */
 export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
@@ -62,7 +85,16 @@ export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
   isRunChartResult(value) ||
   isParetoResult(value) ||
   isCauseEffectResult(value) ||
-  isChunkyResult(value)
+  isChunkyResult(value) ||
+  isProbabilityPlotResult(value) ||
+  isDistributionPlotResult(value) ||
+  isDotplotResult(value) ||
+  isIntervalPlotResult(value) ||
+  isScatterplotResult(value) ||
+  isMatrixPlotResult(value) ||
+  isBubblePlotResult(value) ||
+  isBarChartResult(value) ||
+  isPieChartResult(value)
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {
@@ -71,6 +103,8 @@ export interface AnalysisRun {
   fileName: string
   /** The result, or null if the value is not what the script returns. */
   read: (value: unknown) => AnalysisResult | null
+  /** The settings it ran with and a fingerprint of its data, to run it again when the data change. */
+  source: AnalysisSource
 }
 
 export type AnalysisStatus =

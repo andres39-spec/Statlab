@@ -36,3 +36,26 @@ export function clipLine(a: Point, b: Point, box: Box): [Point, Point] | null {
     [a[0] + t1 * dx, a[1] + t1 * dy],
   ]
 }
+
+/** The parts of a line through the points that lie inside the box, each as its own line. */
+export function clipPath(points: readonly Point[], box: Box): Point[][] {
+  const parts: Point[][] = []
+  let current: Point[] = []
+  for (let i = 1; i < points.length; i++) {
+    const segment = clipLine(points[i - 1], points[i], box)
+    if (!segment) {
+      if (current.length > 1) parts.push(current)
+      current = []
+      continue
+    }
+    const [a, b] = segment
+    const last = current.at(-1)
+    if (!last || last[0] !== a[0] || last[1] !== a[1]) {
+      if (current.length > 1) parts.push(current)
+      current = [a]
+    }
+    current.push(b)
+  }
+  if (current.length > 1) parts.push(current)
+  return parts
+}

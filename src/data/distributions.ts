@@ -1,7 +1,8 @@
 /**
- * Probability distributions for the formula language: the normal, t, chi-square
- * and F distributions (density, cumulative probability and inverse) and the
- * binomial and Poisson distributions (probability and cumulative probability).
+ * Probability distributions: density (or probability), cumulative probability
+ * and inverse for the normal, t, chi-square, F, lognormal, exponential, Weibull,
+ * gamma, beta, uniform, binomial, Poisson and integer distributions, used by the
+ * formula language, Calc › Probability distributions and Calc › Random data.
  *
  * Everything rests on two special functions computed to near machine precision:
  * the regularized incomplete gamma function (series and Lentz continued
@@ -249,6 +250,26 @@ export function tInv(p: number, df: number): number | null {
   return p < 0.5 ? -t : t
 }
 
+// ---- Gamma (scale 1), shared by the chi-square and gamma distributions -------------
+
+function standardGammaPdf(x: number, shape: number): number {
+  if (x < 0) return 0
+  if (x === 0) return shape < 1 ? Infinity : shape === 1 ? 1 : 0
+  return Math.exp((shape - 1) * Math.log(x) - x - logGamma(shape))
+}
+
+/** The quantile of the gamma distribution with scale 1, for 0 < p < 1. */
+function standardGammaInv(p: number, shape: number): number {
+  // Wilson–Hilferty, on the chi-square with 2 × shape degrees of freedom, for the starting point.
+  const z = normalInv(p) as number
+  const h = 1 / (9 * shape)
+  const guess = Math.max(shape * (1 - h + z * Math.sqrt(h)) ** 3, 1e-8)
+  const pdf = (x: number) => standardGammaPdf(x, shape)
+  return p <= 0.5
+    ? solve((x) => gammaRegularized(shape, x, false), pdf, p, guess)
+    : solve((x) => -gammaRegularized(shape, x, true), pdf, -(1 - p), guess)
+}
+
 // ---- Chi-square ----------------------------------------------------------------------
 
 export function chiSquarePdf(x: number, df: number): number | null {
@@ -267,14 +288,7 @@ export function chiSquareCdf(x: number, df: number): number | null {
 export function chiSquareInv(p: number, df: number): number | null {
   if (!positive(df) || !(p >= 0 && p < 1)) return null
   if (p === 0) return 0
-  // Wilson–Hilferty for the starting point.
-  const z = normalInv(p) as number
-  const h = 2 / (9 * df)
-  const guess = Math.max(df * (1 - h + z * Math.sqrt(h)) ** 3, 1e-8)
-  const pdf = (x: number) => chiSquarePdf(x, df) ?? 0
-  return p <= 0.5
-    ? solve((x) => gammaRegularized(df / 2, x / 2, false), pdf, p, guess)
-    : solve((x) => -gammaRegularized(df / 2, x / 2, true), pdf, -(1 - p), guess)
+  return 2 * standardGammaInv(p, df / 2)
 }
 
 // ---- F -------------------------------------------------------------------------------
@@ -347,6 +361,191 @@ export function poissonCdf(k: number, mean: number): number | null {
   return gammaRegularized(j + 1, mean, true)
 }
 
+// ---- Lognormal, exponential, Weibull and gamma --------------------------------------
+// Each takes an optional threshold (the lowest possible value), 0 by default.
+
+/** Location and scale are the mean and standard deviation of ln(x − threshold). */
+export function lognormalPdf(x: number, location: number, scale: number, threshold = 0): number | null {
+  if (!positive(scale) || !Number.isFinite(location) || !Number.isFinite(threshold)) return null
+  const y = x - threshold
+  if (y <= 0) return 0
+  return standardPdf((Math.log(y) - location) / scale) / (scale * y)
+}
+
+export function lognormalCdf(x: number, location: number, scale: number, threshold = 0): number | null {
+  if (!positive(scale) || !Number.isFinite(location) || !Number.isFinite(threshold)) return null
+  const y = x - threshold
+  if (y <= 0) return 0
+  return phi((Math.log(y) - location) / scale)
+}
+
+export function lognormalInv(p: number, location: number, scale: number, threshold = 0): number | null {
+  if (!positive(scale) || !Number.isFinite(location) || !Number.isFinite(threshold) || !(p >= 0 && p < 1)) return null
+  if (p === 0) return threshold
+  return threshold + Math.exp(location + scale * (normalInv(p) as number))
+}
+
+/** The scale is the mean above the threshold (1 / rate). */
+export function exponentialPdf(x: number, scale: number, threshold = 0): number | null {
+  if (!positive(scale) || !Number.isFinite(threshold)) return null
+  const y = x - threshold
+  return y < 0 ? 0 : Math.exp(-y / scale) / scale
+}
+
+export function exponentialCdf(x: number, scale: number, threshold = 0): number | null {
+  if (!positive(scale) || !Number.isFinite(threshold)) return null
+  const y = x - threshold
+  return y <= 0 ? 0 : -Math.expm1(-y / scale)
+}
+
+export function exponentialInv(p: number, scale: number, threshold = 0): number | null {
+  if (!positive(scale) || !Number.isFinite(threshold) || !(p >= 0 && p < 1)) return null
+  return threshold - scale * Math.log1p(-p)
+}
+
+export function weibullPdf(x: number, shape: number, scale: number, threshold = 0): number | null {
+  if (!positive(shape, scale) || !Number.isFinite(threshold)) return null
+  const z = (x - threshold) / scale
+  if (z < 0) return 0
+  if (z === 0) return shape < 1 ? null : shape === 1 ? 1 / scale : 0
+  return Math.exp(Math.log(shape / scale) + (shape - 1) * Math.log(z) - z ** shape)
+}
+
+export function weibullCdf(x: number, shape: number, scale: number, threshold = 0): number | null {
+  if (!positive(shape, scale) || !Number.isFinite(threshold)) return null
+  const z = (x - threshold) / scale
+  return z <= 0 ? 0 : -Math.expm1(-(z ** shape))
+}
+
+export function weibullInv(p: number, shape: number, scale: number, threshold = 0): number | null {
+  if (!positive(shape, scale) || !Number.isFinite(threshold) || !(p >= 0 && p < 1)) return null
+  return threshold + scale * (-Math.log1p(-p)) ** (1 / shape)
+}
+
+export function gammaPdf(x: number, shape: number, scale: number, threshold = 0): number | null {
+  if (!positive(shape, scale) || !Number.isFinite(threshold)) return null
+  const density = standardGammaPdf((x - threshold) / scale, shape) / scale
+  return Number.isFinite(density) ? density : null
+}
+
+export function gammaCdf(x: number, shape: number, scale: number, threshold = 0): number | null {
+  if (!positive(shape, scale) || !Number.isFinite(threshold)) return null
+  return gammaRegularized(shape, Math.max(x - threshold, 0) / scale, false)
+}
+
+export function gammaInv(p: number, shape: number, scale: number, threshold = 0): number | null {
+  if (!positive(shape, scale) || !Number.isFinite(threshold) || !(p >= 0 && p < 1)) return null
+  if (p === 0) return threshold
+  return threshold + scale * standardGammaInv(p, shape)
+}
+
+// ---- Beta and uniform ----------------------------------------------------------------
+
+export function betaPdf(x: number, a: number, b: number): number | null {
+  if (!positive(a, b)) return null
+  if (x < 0 || x > 1) return 0
+  // At the ends the density is infinite (shape below 1), the other shape (shape 1) or 0.
+  if (x === 0) return a < 1 ? null : a === 1 ? b : 0
+  if (x === 1) return b < 1 ? null : b === 1 ? a : 0
+  return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x) - logGamma(a) - logGamma(b) + logGamma(a + b))
+}
+
+export function betaCdf(x: number, a: number, b: number): number | null {
+  if (!positive(a, b)) return null
+  if (x <= 0) return 0
+  if (x >= 1) return 1
+  return betaRegularized(a, b, x, 1 - x, false)
+}
+
+/** Solves in the smaller tail; above 1/2 it finds 1 − x from the mirrored distribution. */
+export function betaInv(p: number, a: number, b: number): number | null {
+  if (!positive(a, b) || !isProbability(p)) return null
+  if (p === 0) return 0
+  if (p === 1) return 1
+  const lower = (q: number, s: number, t: number) =>
+    solve(
+      (x) => (x >= 1 ? 1 : betaRegularized(s, t, x, 1 - x, false)),
+      (x) => betaPdf(x, s, t) ?? Infinity,
+      q,
+      s / (s + t),
+    )
+  return p <= 0.5 ? lower(p, a, b) : 1 - lower(1 - p, b, a)
+}
+
+export function uniformPdf(x: number, lower: number, upper: number): number | null {
+  if (!(lower < upper) || !Number.isFinite(upper - lower)) return null
+  return x < lower || x > upper ? 0 : 1 / (upper - lower)
+}
+
+export function uniformCdf(x: number, lower: number, upper: number): number | null {
+  if (!(lower < upper) || !Number.isFinite(upper - lower)) return null
+  return x <= lower ? 0 : x >= upper ? 1 : (x - lower) / (upper - lower)
+}
+
+export function uniformInv(p: number, lower: number, upper: number): number | null {
+  if (!(lower < upper) || !Number.isFinite(upper - lower) || !isProbability(p)) return null
+  return p === 1 ? upper : lower + p * (upper - lower)
+}
+
+// ---- Discrete inverses and the integer distribution ----------------------------------
+
+/**
+ * The smallest whole k from `low` to `high` with cdf(k) ≥ p, searched from a
+ * starting guess. A relative allowance of a few units in the last place lets
+ * p = cdf(k), computed by the same function or copied from a printout, give k.
+ */
+function discreteInv(cdf: (k: number) => number, p: number, guess: number, low: number, high: number): number | null {
+  const target = p * (1 - 64 * Number.EPSILON)
+  let k = Math.min(Math.max(Math.floor(guess), low), high)
+  for (let steps = 0; steps < 10_000_000; steps++) {
+    if (cdf(k) >= target) {
+      if (k === low || cdf(k - 1) < target) return k
+      k--
+    } else {
+      if (k >= high) return high
+      k++
+    }
+  }
+  return null
+}
+
+export function binomialInv(p: number, n: number, q: number): number | null {
+  if (!isCount(n) || !isProbability(q) || !isProbability(p)) return null
+  if (p === 0 || q === 0) return 0
+  if (p === 1 || q === 1) return n
+  const guess = n * q + (normalInv(p) as number) * Math.sqrt(n * q * (1 - q))
+  return discreteInv((k) => binomialCdf(k, n, q) as number, p, guess, 0, n)
+}
+
+export function poissonInv(p: number, mean: number): number | null {
+  if (!(mean >= 0 && Number.isFinite(mean)) || !(p >= 0 && p < 1)) return null
+  if (p === 0 || mean === 0) return 0
+  const guess = mean + (normalInv(p) as number) * Math.sqrt(mean)
+  return discreteInv((k) => poissonCdf(k, mean) as number, p, guess, 0, Infinity)
+}
+
+/** Every whole number from the minimum to the maximum equally likely (the discrete uniform). */
+const isRange = (minimum: number, maximum: number) => Number.isSafeInteger(minimum) && Number.isSafeInteger(maximum) && minimum <= maximum
+
+export function integerPdf(k: number, minimum: number, maximum: number): number | null {
+  if (!isRange(minimum, maximum)) return null
+  const j = Math.floor(k)
+  return j < minimum || j > maximum ? 0 : 1 / (maximum - minimum + 1)
+}
+
+export function integerCdf(k: number, minimum: number, maximum: number): number | null {
+  if (!isRange(minimum, maximum)) return null
+  const j = Math.floor(k)
+  return j < minimum ? 0 : j >= maximum ? 1 : (j - minimum + 1) / (maximum - minimum + 1)
+}
+
+export function integerInv(p: number, minimum: number, maximum: number): number | null {
+  if (!isRange(minimum, maximum) || !isProbability(p)) return null
+  if (p === 0) return minimum
+  const count = maximum - minimum + 1
+  return discreteInv((k) => (k - minimum + 1) / count, p, minimum + p * count - 1, minimum, maximum)
+}
+
 // ---- Counting ------------------------------------------------------------------------
 
 const toNumber = (n: bigint) => {
@@ -391,6 +590,9 @@ const normal = (fn: (x: number, mean?: number, sd?: number) => number | null): D
   fn: (x, mean, sd) => fn(x, mean, sd),
 })
 
+/** An optional threshold as the last argument, 0 when left out. */
+const shifted = (required: number, fn: (...args: number[]) => number | null): DistributionFunction => ({ required, defaults: [0], fn })
+
 /** Formula names, as in NORMCDF(x, mean, sd). */
 export const DISTRIBUTION_FUNCTIONS: Record<string, DistributionFunction> = {
   NORMPDF: normal(normalPdf),
@@ -409,6 +611,26 @@ export const DISTRIBUTION_FUNCTIONS: Record<string, DistributionFunction> = {
   BINOMCDF: fixed(3, binomialCdf),
   POISSONPDF: fixed(2, poissonPdf),
   POISSONCDF: fixed(2, poissonCdf),
+  BINOMINV: fixed(3, binomialInv),
+  POISSONINV: fixed(2, poissonInv),
+  LOGNORMPDF: shifted(3, lognormalPdf),
+  LOGNORMCDF: shifted(3, lognormalCdf),
+  LOGNORMINV: shifted(3, lognormalInv),
+  EXPONPDF: shifted(2, exponentialPdf),
+  EXPONCDF: shifted(2, exponentialCdf),
+  EXPONINV: shifted(2, exponentialInv),
+  WEIBULLPDF: shifted(3, weibullPdf),
+  WEIBULLCDF: shifted(3, weibullCdf),
+  WEIBULLINV: shifted(3, weibullInv),
+  GAMMAPDF: shifted(3, gammaPdf),
+  GAMMACDF: shifted(3, gammaCdf),
+  GAMMAINV: shifted(3, gammaInv),
+  BETAPDF: fixed(3, betaPdf),
+  BETACDF: fixed(3, betaCdf),
+  BETAINV: fixed(3, betaInv),
+  UNIFPDF: fixed(3, uniformPdf),
+  UNIFCDF: fixed(3, uniformCdf),
+  UNIFINV: fixed(3, uniformInv),
   FACT: fixed(1, factorial),
   COMBIN: fixed(2, combinations),
 }

@@ -1,14 +1,20 @@
-// The Graph menu's dialogs: Histogram, Boxplot, Individual value plot and Time series plot.
-import { useState } from 'react'
-import type { Worksheet } from '../data/worksheet'
+// The Graph menu's dialogs: Histogram, Boxplot, Individual value plot, Time series plot, Dotplot and
+// Interval plot.
+import { useId, useState } from 'react'
+import { parseNumber } from '../data/parse'
 import { useI18n } from '../i18n/context'
+import { dialogs } from '../i18n/dialogStrings'
 import { ui } from '../i18n/strings'
 import { usedColumns } from '../tools/columns'
-import { ColumnList, ColumnSelect, Empty, ToolDialog } from '../tools/ToolDialog'
+import { ColumnList, ColumnSelect, Empty, Field, ToolDialog } from '../tools/ToolDialog'
 import { variableName } from './descriptive'
-import { groupedScript, histogramScript, MAX_BOXES, readGrouped, readHistogram, readTimeSeries, timeSeriesScript, type GroupedKind } from './graphs'
+import { analysisRun } from './commands'
+import { MAX_BOXES } from './graphs'
+import type { GroupedKind } from './graphsResult'
+import { MAX_ROWS } from './spreadGraphs'
+import type { IntervalBars } from './spreadGraphsResult'
 import type { AnalysisProps } from './types'
-import { initialColumns, numericColumns } from './dialogColumns'
+import { groupCount, initialColumns, numericColumns } from './dialogColumns'
 
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (
@@ -20,7 +26,7 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
 }
 
 /** Graph › Histogram: numeric columns, one histogram each, with or without a normal curve. */
-export function HistogramDialog({ title, worksheet, selection, onRun, onClose }: AnalysisProps) {
+export function HistogramDialog({ title, worksheet, selection, regional, onRun, onClose }: AnalysisProps) {
   const { t } = useI18n()
   const numeric = numericColumns(worksheet)
   const [chosen, setChosen] = useState(() => initialColumns(numeric, selection))
@@ -31,26 +37,19 @@ export function HistogramDialog({ title, worksheet, selection, onRun, onClose }:
       onClose={onClose}
       canSubmit={chosen.length > 0}
       onSubmit={() => {
-        const { script, meta } = histogramScript(worksheet, chosen, fit)
-        onRun({ script, fileName: 'histogram.py', read: (value) => readHistogram(value, meta) })
+        onRun(analysisRun('graph.histogram', worksheet, { columns: chosen, fit }, regional))
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
-          <ColumnList label={t(ui.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
-          <Check label={t(ui.graphFitNormal)} checked={fit} onChange={setFit} />
+          <ColumnList label={t(dialogs.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
+          <Check label={t(dialogs.graphFitNormal)} checked={fit} onChange={setFit} />
         </>
       )}
     </ToolDialog>
   )
-}
-
-/** How many groups a column splits the data into. */
-function groupCount(worksheet: Worksheet, column: number): number {
-  if (column < 0) return 0
-  return new Set(worksheet.columns[column]?.values.filter((value) => value !== null)).size
 }
 
 /** Graph › Boxplot and Graph › Individual value plot: numeric columns, optionally split by a group column. */
@@ -68,25 +67,24 @@ function GroupedGraphDialog({ kind, title, worksheet, selection, regional, onRun
       onClose={onClose}
       canSubmit={chosen.length > 0 && !tooMany}
       onSubmit={() => {
-        const { script, meta } = groupedScript(kind, worksheet, chosen, group, showMean, regional)
-        onRun({ script, fileName: kind === 'boxplot' ? 'boxplot.py' : 'individual_value_plot.py', read: (value) => readGrouped(value, meta) })
+        onRun(analysisRun(kind === 'boxplot' ? 'graph.boxplot' : 'graph.individual-value', worksheet, { columns: chosen, group, showMean }, regional))
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
-          <ColumnList label={t(ui.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
+          <ColumnList label={t(dialogs.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
           <ColumnSelect
-            label={t(ui.graphGroups)}
+            label={t(dialogs.graphGroups)}
             worksheet={worksheet}
             columns={usedColumns(worksheet).filter((index) => !chosen.includes(index))}
             value={group}
             onChange={setGroup}
             allowNone
-            hint={tooMany ? t(ui.graphTooManyGroups, { name: variableName(worksheet, group), count: String(groups), max: String(MAX_BOXES) }) : t(ui.graphGroupsHint)}
+            hint={tooMany ? t(dialogs.graphTooManyGroups, { name: variableName(worksheet, group), count: String(groups), max: String(MAX_BOXES) }) : t(dialogs.graphGroupsHint)}
           />
-          <Check label={t(ui.graphShowMean)} checked={showMean} onChange={setShowMean} />
+          <Check label={t(dialogs.graphShowMean)} checked={showMean} onChange={setShowMean} />
         </>
       )}
     </ToolDialog>
@@ -113,25 +111,132 @@ export function TimeSeriesDialog({ title, worksheet, selection, regional, onRun,
       onClose={onClose}
       canSubmit={chosen.length > 0}
       onSubmit={() => {
-        const { script, meta } = timeSeriesScript(worksheet, chosen, stamp, overlay, regional)
-        onRun({ script, fileName: 'time_series_plot.py', read: (value) => readTimeSeries(value, meta) })
+        onRun(analysisRun('graph.time-series', worksheet, { columns: chosen, stamp, overlay }, regional))
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
           <ColumnList label={t(ui.graphSeries)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
           <ColumnSelect
-            label={t(ui.graphStamp)}
+            label={t(dialogs.graphStamp)}
             worksheet={worksheet}
             columns={usedColumns(worksheet).filter((index) => !chosen.includes(index))}
             value={stamp}
             onChange={setStamp}
             allowNone
-            hint={t(ui.graphStampHint)}
+            hint={t(dialogs.graphStampHint)}
           />
-          {chosen.length > 1 && <Check label={t(ui.graphOverlay)} checked={overlay} onChange={setOverlay} />}
+          {chosen.length > 1 && <Check label={t(dialogs.graphOverlay)} checked={overlay} onChange={setOverlay} />}
+        </>
+      )}
+    </ToolDialog>
+  )
+}
+
+/** The group column picker of the dotplot and interval plot, with its limit. */
+function GroupPicker({ worksheet, chosen, group, onChange }: { worksheet: AnalysisProps['worksheet']; chosen: readonly number[]; group: number; onChange: (group: number) => void }) {
+  const { t } = useI18n()
+  const groups = groupCount(worksheet, group)
+  return (
+    <ColumnSelect
+      label={t(dialogs.graphGroups)}
+      worksheet={worksheet}
+      columns={usedColumns(worksheet).filter((index) => !chosen.includes(index))}
+      value={group}
+      onChange={onChange}
+      allowNone
+      hint={groups > MAX_ROWS ? t(dialogs.graphTooManyGroups, { name: variableName(worksheet, group), count: String(groups), max: String(MAX_ROWS) }) : t(dialogs.graphGroupsHint)}
+    />
+  )
+}
+
+/** Graph › Dotplot: numeric columns as stacks of dots, optionally split by a group column. */
+export function DotplotDialog({ title, worksheet, selection, regional, onRun, onClose }: AnalysisProps) {
+  const { t } = useI18n()
+  const numeric = numericColumns(worksheet)
+  const [chosen, setChosen] = useState(() => initialColumns(numeric, selection))
+  const [group, setGroup] = useState(-1)
+  return (
+    <ToolDialog
+      title={title}
+      onClose={onClose}
+      canSubmit={chosen.length > 0 && groupCount(worksheet, group) <= MAX_ROWS}
+      onSubmit={() => {
+        onRun(analysisRun('graph.dotplot', worksheet, { columns: chosen, group }, regional))
+      }}
+    >
+      {numeric.length === 0 ? (
+        <Empty text={t(dialogs.analysisNoNumeric)} />
+      ) : (
+        <>
+          <ColumnList label={t(dialogs.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
+          <GroupPicker worksheet={worksheet} chosen={chosen} group={group} onChange={setGroup} />
+        </>
+      )}
+    </ToolDialog>
+  )
+}
+
+/** Graph › Interval plot: each mean with a confidence interval or ±1 standard error, optionally by group. */
+export function IntervalPlotDialog({ title, worksheet, selection, regional, onRun, onClose }: AnalysisProps) {
+  const { t } = useI18n()
+  const numeric = numericColumns(worksheet)
+  const [chosen, setChosen] = useState(() => initialColumns(numeric, selection))
+  const [group, setGroup] = useState(-1)
+  const [bars, setBars] = useState<IntervalBars>('ci')
+  const [levelText, setLevelText] = useState('95')
+  const [pooled, setPooled] = useState(false)
+  const [showData, setShowData] = useState(false)
+  const pooledHint = useId()
+  const level = parseNumber(levelText, regional.decimal)
+  const levelOk = bars === 'se' || (level !== null && level >= 50 && level <= 99.9)
+  return (
+    <ToolDialog
+      title={title}
+      onClose={onClose}
+      canSubmit={chosen.length > 0 && levelOk && groupCount(worksheet, group) <= MAX_ROWS}
+      onSubmit={() => {
+        onRun(analysisRun('graph.interval', worksheet, { columns: chosen, group, bars, level: level ?? 95, pooled, showData }, regional))
+      }}
+    >
+      {numeric.length === 0 ? (
+        <Empty text={t(dialogs.analysisNoNumeric)} />
+      ) : (
+        <>
+          <ColumnList label={t(dialogs.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
+          <GroupPicker worksheet={worksheet} chosen={chosen} group={group} onChange={setGroup} />
+          <fieldset className="field field--radios">
+            <legend className="field__label">{t(dialogs.graphBars)}</legend>
+            <label>
+              <input type="radio" name="ip-bars" checked={bars === 'ci'} onChange={() => setBars('ci')} />
+              {t(dialogs.graphBarsCi)}
+            </label>
+            {bars === 'ci' && (
+              <Field label={t(dialogs.capLevel)} hint={levelOk ? undefined : t(dialogs.capLevelInvalid)} className={`field--nested${levelOk ? '' : ' field--error'}`}>
+                {(id, describedBy) => (
+                  <input id={id} inputMode="decimal" aria-describedby={describedBy} aria-invalid={!levelOk || undefined} value={levelText} onChange={(event) => setLevelText(event.target.value)} />
+                )}
+              </Field>
+            )}
+            <label>
+              <input type="radio" name="ip-bars" checked={bars === 'se'} onChange={() => setBars('se')} />
+              {t(dialogs.graphBarsSe)}
+            </label>
+          </fieldset>
+          {group >= 0 && (
+            <label className="field field--check field--check-hint">
+              <input type="checkbox" checked={pooled} onChange={(event) => setPooled(event.target.checked)} aria-describedby={pooledHint} />
+              <span>
+                {t(dialogs.graphPooled)}
+                <span id={pooledHint} className="field__hint">
+                  {t(dialogs.graphPooledHint)}
+                </span>
+              </span>
+            </label>
+          )}
+          <Check label={t(dialogs.graphShowData)} checked={showData} onChange={setShowData} />
         </>
       )}
     </ToolDialog>

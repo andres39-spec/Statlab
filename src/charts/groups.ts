@@ -128,3 +128,47 @@ export function individualValueDrawing(input: GroupFrameInput & { groups: PointG
   })
   return { width, height, label: input.label, fontSize: 12, shapes }
 }
+
+export interface IntervalMark {
+  mean: number
+  lower: number | null
+  upper: number | null
+  /** The values behind the interval, sorted, drawn faintly beside it. */
+  values?: readonly number[]
+  /** For the mean and interval: their values. */
+  tip: string
+  valueTip?: (value: number) => string
+}
+
+/** Each group's mean as a dot with its interval as a bar with caps; optionally the data beside it. */
+export function intervalDrawing(input: GroupFrameInput & { marks: (IntervalMark | null)[] }): Drawing {
+  const { f, width, height } = groupFrame(input)
+  const shapes: Shape[] = [...f.shapes]
+  const cap = Math.min(f.xBand * 0.18, 14)
+  const r = 2.6
+  input.marks.forEach((mark, i) => {
+    if (!mark) return
+    const showData = mark.values !== undefined && mark.values.length > 0
+    // With the data shown, the points sit left of center and the interval right of it.
+    const cx = f.x(i) + (showData ? Math.min(f.xBand * 0.14, 16) : 0)
+    if (showData) {
+      const px = f.x(i) - Math.min(f.xBand * 0.14, 16)
+      const heights = mark.values!.map((value) => f.y(value))
+      const offsets = sideBySide(heights, 2 * r + 0.4, Math.max(0, f.xBand * 0.22))
+      mark.values!.forEach((value, j) => {
+        shapes.push({ kind: 'circle', part: 'value', cx: px + offsets[j], cy: heights[j], r, fill: 'boxFill', color: 'muted', width: 0.8, ...(mark.valueTip ? { tip: mark.valueTip(value) } : {}) })
+      })
+    }
+    if (mark.lower !== null && mark.upper !== null) {
+      const top = f.y(mark.upper)
+      const bottom = f.y(mark.lower)
+      shapes.push(
+        { kind: 'line', part: 'interval', x1: cx, y1: top, x2: cx, y2: bottom, color: 'box', width: 2, tip: mark.tip },
+        { kind: 'line', part: 'cap', x1: cx - cap, y1: top, x2: cx + cap, y2: top, color: 'box', width: 2 },
+        { kind: 'line', part: 'cap', x1: cx - cap, y1: bottom, x2: cx + cap, y2: bottom, color: 'box', width: 2 },
+      )
+    }
+    shapes.push({ kind: 'circle', part: 'mean', cx, cy: f.y(mark.mean), r: 4.5, fill: 'box', color: 'paper', width: 1.2, tip: mark.tip })
+  })
+  return { width, height, label: input.label, fontSize: 12, shapes }
+}

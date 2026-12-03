@@ -1,0 +1,3234 @@
+{
+ "versions": {
+  "mpmath": "1.4.1"
+ },
+ "bar": [
+  {
+   "name": "berkeley-men",
+   "note": "Men: one row per applicant, percent admitted within each major",
+   "input": {
+    "bars": "counts",
+    "categories": [
+     {
+      "name": "Major",
+      "labels": {
+       "runs": [
+        [
+         "A",
+         825
+        ],
+        [
+         "B",
+         560
+        ],
+        [
+         "C",
+         325
+        ],
+        [
+         "D",
+         417
+        ],
+        [
+         "E",
+         191
+        ],
+        [
+         "F",
+         373
+        ]
+       ]
+      }
+     },
+     {
+      "name": "Decision",
+      "labels": {
+       "runs": [
+        [
+         "Admitted",
+         512
+        ],
+        [
+         "Rejected",
+         313
+        ],
+        [
+         "Admitted",
+         353
+        ],
+        [
+         "Rejected",
+         207
+        ],
+        [
+         "Admitted",
+         120
+        ],
+        [
+         "Rejected",
+         205
+        ],
+        [
+         "Admitted",
+         138
+        ],
+        [
+         "Rejected",
+         279
+        ],
+        [
+         "Admitted",
+         53
+        ],
+        [
+         "Rejected",
+         138
+        ],
+        [
+         "Admitted",
+         22
+        ],
+        [
+         "Rejected",
+         351
+        ]
+       ]
+      }
+     }
+    ],
+    "layout": "stack",
+    "percent": "category"
+   },
+   "expected": {
+    "outer": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "inner": [
+     "Admitted",
+     "Rejected"
+    ],
+    "values": [
+     [
+      512.0,
+      313.0
+     ],
+     [
+      353.0,
+      207.0
+     ],
+     [
+      120.0,
+      205.0
+     ],
+     [
+      138.0,
+      279.0
+     ],
+     [
+      53.0,
+      138.0
+     ],
+     [
+      22.0,
+      351.0
+     ]
+    ],
+    "percents": [
+     [
+      62.06060606060606,
+      37.93939393939394
+     ],
+     [
+      63.035714285714285,
+      36.964285714285715
+     ],
+     [
+      36.92307692307692,
+      63.07692307692308
+     ],
+     [
+      33.093525179856115,
+      66.90647482014388
+     ],
+     [
+      27.74869109947644,
+      72.25130890052355
+     ],
+     [
+      5.898123324396783,
+      94.10187667560322
+     ]
+    ],
+    "n": null,
+    "missing": 0
+   }
+  },
+  {
+   "name": "berkeley-women",
+   "note": "Women: one row per applicant, percent admitted within each major",
+   "input": {
+    "bars": "counts",
+    "categories": [
+     {
+      "name": "Major",
+      "labels": {
+       "runs": [
+        [
+         "A",
+         108
+        ],
+        [
+         "B",
+         25
+        ],
+        [
+         "C",
+         593
+        ],
+        [
+         "D",
+         375
+        ],
+        [
+         "E",
+         393
+        ],
+        [
+         "F",
+         341
+        ]
+       ]
+      }
+     },
+     {
+      "name": "Decision",
+      "labels": {
+       "runs": [
+        [
+         "Admitted",
+         89
+        ],
+        [
+         "Rejected",
+         19
+        ],
+        [
+         "Admitted",
+         17
+        ],
+        [
+         "Rejected",
+         8
+        ],
+        [
+         "Admitted",
+         202
+        ],
+        [
+         "Rejected",
+         391
+        ],
+        [
+         "Admitted",
+         131
+        ],
+        [
+         "Rejected",
+         244
+        ],
+        [
+         "Admitted",
+         94
+        ],
+        [
+         "Rejected",
+         299
+        ],
+        [
+         "Admitted",
+         24
+        ],
+        [
+         "Rejected",
+         317
+        ]
+       ]
+      }
+     }
+    ],
+    "layout": "stack",
+    "percent": "category"
+   },
+   "expected": {
+    "outer": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "inner": [
+     "Admitted",
+     "Rejected"
+    ],
+    "values": [
+     [
+      89.0,
+      19.0
+     ],
+     [
+      17.0,
+      8.0
+     ],
+     [
+      202.0,
+      391.0
+     ],
+     [
+      131.0,
+      244.0
+     ],
+     [
+      94.0,
+      299.0
+     ],
+     [
+      24.0,
+      317.0
+     ]
+    ],
+    "percents": [
+     [
+      82.4074074074074,
+      17.59259259259259
+     ],
+     [
+      68.0,
+      32.0
+     ],
+     [
+      34.064080944350756,
+      65.93591905564924
+     ],
+     [
+      34.93333333333333,
+      65.06666666666666
+     ],
+     [
+      23.918575063613233,
+      76.08142493638677
+     ],
+     [
+      7.038123167155425,
+      92.96187683284458
+     ]
+    ],
+    "n": null,
+    "missing": 0
+   }
+  },
+  {
+   "name": "berkeley-table",
+   "note": "a two-way table, majors by total applicants",
+   "input": {
+    "bars": "table",
+    "ys": [
+     [
+      "Men",
+      [
+       825,
+       560,
+       325,
+       417,
+       191,
+       373
+      ]
+     ],
+     [
+      "Women",
+      [
+       108,
+       25,
+       593,
+       375,
+       393,
+       341
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Major",
+      "labels": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ]
+     }
+    ],
+    "layout": "cluster",
+    "percent": "total",
+    "order": "decreasing"
+   },
+   "expected": {
+    "outer": [
+     "A",
+     "C",
+     "D",
+     "F",
+     "B",
+     "E"
+    ],
+    "inner": [
+     "Men",
+     "Women"
+    ],
+    "values": [
+     [
+      825.0,
+      108.0
+     ],
+     [
+      325.0,
+      593.0
+     ],
+     [
+      417.0,
+      375.0
+     ],
+     [
+      373.0,
+      341.0
+     ],
+     [
+      560.0,
+      25.0
+     ],
+     [
+      191.0,
+      393.0
+     ]
+    ],
+    "percents": [
+     [
+      18.22801590808661,
+      2.3862129916040655
+     ],
+     [
+      7.180733539549271,
+      13.102076889085286
+     ],
+     [
+      9.21343349536014,
+      8.285461776403006
+     ],
+     [
+      8.241272646928856,
+      7.534246575342466
+     ],
+     [
+      12.37295625276182,
+      0.552364118426867
+     ],
+     [
+      4.220061864781264,
+      8.68316394167035
+     ]
+    ],
+    "n": null,
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-sum",
+   "note": "the sum of the etch rate at each power",
+   "input": {
+    "bars": "function",
+    "stat": "sum",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Power",
+      "labels": [
+       "160",
+       "160",
+       "160",
+       "160",
+       "160",
+       "180",
+       "180",
+       "180",
+       "180",
+       "180",
+       "200",
+       "200",
+       "200",
+       "200",
+       "200",
+       "220",
+       "220",
+       "220",
+       "220",
+       "220"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "160",
+     "180",
+     "200",
+     "220"
+    ],
+    "inner": null,
+    "values": [
+     [
+      2756.0
+     ],
+     [
+      2937.0
+     ],
+     [
+      3127.0
+     ],
+     [
+      3535.0
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-mean",
+   "note": "the mean of the etch rate at each power",
+   "input": {
+    "bars": "function",
+    "stat": "mean",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Power",
+      "labels": [
+       "160",
+       "160",
+       "160",
+       "160",
+       "160",
+       "180",
+       "180",
+       "180",
+       "180",
+       "180",
+       "200",
+       "200",
+       "200",
+       "200",
+       "200",
+       "220",
+       "220",
+       "220",
+       "220",
+       "220"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "160",
+     "180",
+     "200",
+     "220"
+    ],
+    "inner": null,
+    "values": [
+     [
+      551.2
+     ],
+     [
+      587.4
+     ],
+     [
+      625.4
+     ],
+     [
+      707.0
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-median",
+   "note": "the median of the etch rate at each power",
+   "input": {
+    "bars": "function",
+    "stat": "median",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Power",
+      "labels": [
+       "160",
+       "160",
+       "160",
+       "160",
+       "160",
+       "180",
+       "180",
+       "180",
+       "180",
+       "180",
+       "200",
+       "200",
+       "200",
+       "200",
+       "200",
+       "220",
+       "220",
+       "220",
+       "220",
+       "220"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "160",
+     "180",
+     "200",
+     "220"
+    ],
+    "inner": null,
+    "values": [
+     [
+      542.0
+     ],
+     [
+      590.0
+     ],
+     [
+      629.0
+     ],
+     [
+      710.0
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-minimum",
+   "note": "the minimum of the etch rate at each power",
+   "input": {
+    "bars": "function",
+    "stat": "minimum",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Power",
+      "labels": [
+       "160",
+       "160",
+       "160",
+       "160",
+       "160",
+       "180",
+       "180",
+       "180",
+       "180",
+       "180",
+       "200",
+       "200",
+       "200",
+       "200",
+       "200",
+       "220",
+       "220",
+       "220",
+       "220",
+       "220"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "160",
+     "180",
+     "200",
+     "220"
+    ],
+    "inner": null,
+    "values": [
+     [
+      530.0
+     ],
+     [
+      565.0
+     ],
+     [
+      600.0
+     ],
+     [
+      685.0
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-maximum",
+   "note": "the maximum of the etch rate at each power",
+   "input": {
+    "bars": "function",
+    "stat": "maximum",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Power",
+      "labels": [
+       "160",
+       "160",
+       "160",
+       "160",
+       "160",
+       "180",
+       "180",
+       "180",
+       "180",
+       "180",
+       "200",
+       "200",
+       "200",
+       "200",
+       "200",
+       "220",
+       "220",
+       "220",
+       "220",
+       "220"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "160",
+     "180",
+     "200",
+     "220"
+    ],
+    "inner": null,
+    "values": [
+     [
+      575.0
+     ],
+     [
+      610.0
+     ],
+     [
+      651.0
+     ],
+     [
+      725.0
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-stdev",
+   "note": "the stdev of the etch rate at each power",
+   "input": {
+    "bars": "function",
+    "stat": "stdev",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Power",
+      "labels": [
+       "160",
+       "160",
+       "160",
+       "160",
+       "160",
+       "180",
+       "180",
+       "180",
+       "180",
+       "180",
+       "200",
+       "200",
+       "200",
+       "200",
+       "200",
+       "220",
+       "220",
+       "220",
+       "220",
+       "220"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "160",
+     "180",
+     "200",
+     "220"
+    ],
+    "inner": null,
+    "values": [
+     [
+      20.017492350441902
+     ],
+     [
+      16.742162345408076
+     ],
+     [
+      20.525593779474445
+     ],
+     [
+      15.247950681976906
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-count",
+   "note": "the count of the etch rate at each power",
+   "input": {
+    "bars": "function",
+    "stat": "count",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Power",
+      "labels": [
+       "160",
+       "160",
+       "160",
+       "160",
+       "160",
+       "180",
+       "180",
+       "180",
+       "180",
+       "180",
+       "200",
+       "200",
+       "200",
+       "200",
+       "200",
+       "220",
+       "220",
+       "220",
+       "220",
+       "220"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "160",
+     "180",
+     "200",
+     "220"
+    ],
+    "inner": null,
+    "values": [
+     [
+      5.0
+     ],
+     [
+      5.0
+     ],
+     [
+      5.0
+     ],
+     [
+      5.0
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-missing",
+   "note": "the missing of the etch rate at each power",
+   "input": {
+    "bars": "function",
+    "stat": "missing",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Power",
+      "labels": [
+       "160",
+       "160",
+       "160",
+       "160",
+       "160",
+       "180",
+       "180",
+       "180",
+       "180",
+       "180",
+       "200",
+       "200",
+       "200",
+       "200",
+       "200",
+       "220",
+       "220",
+       "220",
+       "220",
+       "220"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "160",
+     "180",
+     "200",
+     "220"
+    ],
+    "inner": null,
+    "values": [
+     [
+      0.0
+     ],
+     [
+      0.0
+     ],
+     [
+      0.0
+     ],
+     [
+      0.0
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "etch-grand-mean",
+   "note": "one bar: the grand average",
+   "input": {
+    "bars": "function",
+    "stat": "mean",
+    "ys": [
+     [
+      "Etch rate",
+      [
+       575,
+       542,
+       530,
+       539,
+       570,
+       565,
+       593,
+       590,
+       579,
+       610,
+       600,
+       651,
+       610,
+       637,
+       629,
+       725,
+       700,
+       715,
+       685,
+       710
+      ]
+     ]
+    ],
+    "categories": []
+   },
+   "expected": {
+    "outer": [
+     "Etch rate"
+    ],
+    "inner": null,
+    "values": [
+     [
+      617.75
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      20
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "scrap-by-line",
+   "note": "the bar chart article",
+   "input": {
+    "bars": "table",
+    "ys": [
+     [
+      "Scrapped units",
+      [
+       198,
+       212,
+       240,
+       205,
+       225
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Line",
+      "labels": [
+       "L1",
+       "L2",
+       "L3",
+       "L4",
+       "L5"
+      ]
+     }
+    ],
+    "percent": "total"
+   },
+   "expected": {
+    "outer": [
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5"
+    ],
+    "inner": null,
+    "values": [
+     [
+      198.0
+     ],
+     [
+      212.0
+     ],
+     [
+      240.0
+     ],
+     [
+      205.0
+     ],
+     [
+      225.0
+     ]
+    ],
+    "percents": [
+     [
+      18.333333333333332
+     ],
+     [
+      19.62962962962963
+     ],
+     [
+      22.22222222222222
+     ],
+     [
+      18.98148148148148
+     ],
+     [
+      20.833333333333332
+     ]
+    ],
+    "n": null,
+    "missing": 0
+   }
+  },
+  {
+   "name": "scrap-by-row",
+   "note": "two columns of values, one cluster per row",
+   "input": {
+    "bars": "table",
+    "ys": [
+     [
+      "Scrapped units",
+      [
+       198,
+       212,
+       240,
+       205,
+       225
+      ]
+     ],
+     [
+      "Units produced",
+      [
+       41000,
+       44500,
+       58200,
+       39800,
+       46100
+      ]
+     ]
+    ],
+    "categories": [],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "inner": [
+     "Scrapped units",
+     "Units produced"
+    ],
+    "values": [
+     [
+      198.0,
+      41000.0
+     ],
+     [
+      212.0,
+      44500.0
+     ],
+     [
+      240.0,
+      58200.0
+     ],
+     [
+      205.0,
+      39800.0
+     ],
+     [
+      225.0,
+      46100.0
+     ]
+    ],
+    "percents": null,
+    "n": null,
+    "missing": 0
+   }
+  },
+  {
+   "name": "defects-worksheet",
+   "note": "missing labels left out, L3 has no day-shift defects; worksheet order",
+   "input": {
+    "bars": "counts",
+    "categories": [
+     {
+      "name": "Line",
+      "labels": [
+       "L2",
+       "L1",
+       "L2",
+       null,
+       "L3",
+       "L1",
+       "L2",
+       "L3",
+       "L1",
+       "L2",
+       "L2",
+       "L3",
+       "L1",
+       "L2",
+       null
+      ]
+     },
+     {
+      "name": "Shift",
+      "labels": [
+       "Night",
+       "Day",
+       "Day",
+       "Day",
+       "Night",
+       "Day",
+       "Night",
+       "Night",
+       null,
+       "Day",
+       "Night",
+       "Night",
+       "Day",
+       "Night",
+       "Night"
+      ]
+     }
+    ],
+    "layout": "cluster",
+    "percent": "total",
+    "order": "worksheet"
+   },
+   "expected": {
+    "outer": [
+     "L2",
+     "L1",
+     "L3"
+    ],
+    "inner": [
+     "Night",
+     "Day"
+    ],
+    "values": [
+     [
+      4.0,
+      2.0
+     ],
+     [
+      0.0,
+      3.0
+     ],
+     [
+      3.0,
+      0.0
+     ]
+    ],
+    "percents": [
+     [
+      33.333333333333336,
+      16.666666666666668
+     ],
+     [
+      0.0,
+      25.0
+     ],
+     [
+      25.0,
+      0.0
+     ]
+    ],
+    "n": null,
+    "missing": 3
+   }
+  },
+  {
+   "name": "defects-increasing",
+   "note": "missing labels left out, L3 has no day-shift defects; increasing order",
+   "input": {
+    "bars": "counts",
+    "categories": [
+     {
+      "name": "Line",
+      "labels": [
+       "L2",
+       "L1",
+       "L2",
+       null,
+       "L3",
+       "L1",
+       "L2",
+       "L3",
+       "L1",
+       "L2",
+       "L2",
+       "L3",
+       "L1",
+       "L2",
+       null
+      ]
+     },
+     {
+      "name": "Shift",
+      "labels": [
+       "Night",
+       "Day",
+       "Day",
+       "Day",
+       "Night",
+       "Day",
+       "Night",
+       "Night",
+       null,
+       "Day",
+       "Night",
+       "Night",
+       "Day",
+       "Night",
+       "Night"
+      ]
+     }
+    ],
+    "layout": "cluster",
+    "percent": "total",
+    "order": "increasing"
+   },
+   "expected": {
+    "outer": [
+     "L1",
+     "L3",
+     "L2"
+    ],
+    "inner": [
+     "Day",
+     "Night"
+    ],
+    "values": [
+     [
+      3.0,
+      0.0
+     ],
+     [
+      0.0,
+      3.0
+     ],
+     [
+      2.0,
+      4.0
+     ]
+    ],
+    "percents": [
+     [
+      25.0,
+      0.0
+     ],
+     [
+      0.0,
+      25.0
+     ],
+     [
+      16.666666666666668,
+      33.333333333333336
+     ]
+    ],
+    "n": null,
+    "missing": 3
+   }
+  },
+  {
+   "name": "defects-decreasing",
+   "note": "missing labels left out, L3 has no day-shift defects; decreasing order",
+   "input": {
+    "bars": "counts",
+    "categories": [
+     {
+      "name": "Line",
+      "labels": [
+       "L2",
+       "L1",
+       "L2",
+       null,
+       "L3",
+       "L1",
+       "L2",
+       "L3",
+       "L1",
+       "L2",
+       "L2",
+       "L3",
+       "L1",
+       "L2",
+       null
+      ]
+     },
+     {
+      "name": "Shift",
+      "labels": [
+       "Night",
+       "Day",
+       "Day",
+       "Day",
+       "Night",
+       "Day",
+       "Night",
+       "Night",
+       null,
+       "Day",
+       "Night",
+       "Night",
+       "Day",
+       "Night",
+       "Night"
+      ]
+     }
+    ],
+    "layout": "cluster",
+    "percent": "total",
+    "order": "decreasing"
+   },
+   "expected": {
+    "outer": [
+     "L2",
+     "L1",
+     "L3"
+    ],
+    "inner": [
+     "Day",
+     "Night"
+    ],
+    "values": [
+     [
+      2.0,
+      4.0
+     ],
+     [
+      3.0,
+      0.0
+     ],
+     [
+      0.0,
+      3.0
+     ]
+    ],
+    "percents": [
+     [
+      16.666666666666668,
+      33.333333333333336
+     ],
+     [
+      25.0,
+      0.0
+     ],
+     [
+      0.0,
+      25.0
+     ]
+    ],
+    "n": null,
+    "missing": 3
+   }
+  },
+  {
+   "name": "defects-one",
+   "note": "one category variable, a tie",
+   "input": {
+    "bars": "counts",
+    "categories": [
+     {
+      "name": "Line",
+      "labels": [
+       "L2",
+       "L1",
+       "L2",
+       null,
+       "L3",
+       "L1",
+       "L2",
+       "L3",
+       "L1",
+       "L2",
+       "L2",
+       "L3",
+       "L1",
+       "L2",
+       null
+      ]
+     }
+    ],
+    "order": "decreasing"
+   },
+   "expected": {
+    "outer": [
+     "L2",
+     "L1",
+     "L3"
+    ],
+    "inner": null,
+    "values": [
+     [
+      6.0
+     ],
+     [
+      4.0
+     ],
+     [
+      3.0
+     ]
+    ],
+    "percents": null,
+    "n": null,
+    "missing": 2
+   }
+  },
+  {
+   "name": "ovens-mean",
+   "note": "two variables by oven, with missing values; O4 has one value",
+   "input": {
+    "bars": "function",
+    "stat": "mean",
+    "ys": [
+     [
+      "Hardness",
+      [
+       52.1,
+       53.4,
+       null,
+       51.8,
+       54.0,
+       53.1,
+       52.7,
+       null,
+       55.2
+      ]
+     ],
+     [
+      "Depth",
+      [
+       0.81,
+       0.86,
+       0.79,
+       null,
+       0.88,
+       0.84,
+       0.8,
+       0.83,
+       0.91
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Oven",
+      "labels": [
+       "O1",
+       "O1",
+       "O1",
+       "O2",
+       "O2",
+       "O2",
+       "O3",
+       "O3",
+       "O4"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "O1",
+     "O2",
+     "O3",
+     "O4"
+    ],
+    "inner": [
+     "Hardness",
+     "Depth"
+    ],
+    "values": [
+     [
+      52.75,
+      0.82
+     ],
+     [
+      52.96666666666667,
+      0.86
+     ],
+     [
+      52.7,
+      0.815
+     ],
+     [
+      55.2,
+      0.91
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "ovens-stdev",
+   "note": "two variables by oven, with missing values; O4 has one value",
+   "input": {
+    "bars": "function",
+    "stat": "stdev",
+    "ys": [
+     [
+      "Hardness",
+      [
+       52.1,
+       53.4,
+       null,
+       51.8,
+       54.0,
+       53.1,
+       52.7,
+       null,
+       55.2
+      ]
+     ],
+     [
+      "Depth",
+      [
+       0.81,
+       0.86,
+       0.79,
+       null,
+       0.88,
+       0.84,
+       0.8,
+       0.83,
+       0.91
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Oven",
+      "labels": [
+       "O1",
+       "O1",
+       "O1",
+       "O2",
+       "O2",
+       "O2",
+       "O3",
+       "O3",
+       "O4"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "O1",
+     "O2",
+     "O3",
+     "O4"
+    ],
+    "inner": [
+     "Hardness",
+     "Depth"
+    ],
+    "values": [
+     [
+      0.9192388155425117,
+      0.03605551275463989
+     ],
+     [
+      1.106044001535804,
+      0.0282842712474619
+     ],
+     [
+      null,
+      0.021213203435596427
+     ],
+     [
+      null,
+      null
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "ovens-missing",
+   "note": "two variables by oven, with missing values; O4 has one value",
+   "input": {
+    "bars": "function",
+    "stat": "missing",
+    "ys": [
+     [
+      "Hardness",
+      [
+       52.1,
+       53.4,
+       null,
+       51.8,
+       54.0,
+       53.1,
+       52.7,
+       null,
+       55.2
+      ]
+     ],
+     [
+      "Depth",
+      [
+       0.81,
+       0.86,
+       0.79,
+       null,
+       0.88,
+       0.84,
+       0.8,
+       0.83,
+       0.91
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Oven",
+      "labels": [
+       "O1",
+       "O1",
+       "O1",
+       "O2",
+       "O2",
+       "O2",
+       "O3",
+       "O3",
+       "O4"
+      ]
+     }
+    ],
+    "layout": "cluster"
+   },
+   "expected": {
+    "outer": [
+     "O1",
+     "O2",
+     "O3",
+     "O4"
+    ],
+    "inner": [
+     "Hardness",
+     "Depth"
+    ],
+    "values": [
+     [
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "ovens-no-category",
+   "note": "one bar per variable",
+   "input": {
+    "bars": "function",
+    "stat": "median",
+    "ys": [
+     [
+      "Hardness",
+      [
+       52.1,
+       53.4,
+       null,
+       51.8,
+       54.0,
+       53.1,
+       52.7,
+       null,
+       55.2
+      ]
+     ],
+     [
+      "Depth",
+      [
+       0.81,
+       0.86,
+       0.79,
+       null,
+       0.88,
+       0.84,
+       0.8,
+       0.83,
+       0.91
+      ]
+     ]
+    ],
+    "categories": []
+   },
+   "expected": {
+    "outer": [
+     "Hardness",
+     "Depth"
+    ],
+    "inner": null,
+    "values": [
+     [
+      53.1
+     ],
+     [
+      0.835
+     ]
+    ],
+    "percents": null,
+    "n": [
+     [
+      7
+     ],
+     [
+      8
+     ]
+    ],
+    "missing": 0
+   }
+  },
+  {
+   "name": "table-negative",
+   "note": "negative values and a missing one, which goes last",
+   "input": {
+    "bars": "table",
+    "ys": [
+     [
+      "Change",
+      [
+       12.5,
+       -4.0,
+       null,
+       7.25,
+       -1.5
+      ]
+     ]
+    ],
+    "categories": [
+     {
+      "name": "Month",
+      "labels": [
+       "Jan",
+       "Feb",
+       "Mar",
+       "Apr",
+       "May"
+      ]
+     }
+    ],
+    "order": "increasing"
+   },
+   "expected": {
+    "outer": [
+     "Feb",
+     "May",
+     "Apr",
+     "Jan",
+     "Mar"
+    ],
+    "inner": null,
+    "values": [
+     [
+      -4.0
+     ],
+     [
+      -1.5
+     ],
+     [
+      7.25
+     ],
+     [
+      12.5
+     ],
+     [
+      null
+     ]
+    ],
+    "percents": null,
+    "n": null,
+    "missing": 0
+   }
+  }
+ ],
+ "pie": [
+  {
+   "name": "scrap-cost",
+   "note": "the pie chart article",
+   "input": {
+    "pies": "table",
+    "columns": [
+     {
+      "name": "Scrap cost",
+      "values": [
+       18000,
+       9600,
+       6200,
+       3200,
+       1900,
+       1500,
+       1000
+      ]
+     }
+    ],
+    "categories": {
+     "name": "Defect",
+     "labels": [
+      "Short shots",
+      "Flash",
+      "Sink marks",
+      "Contamination",
+      "Warp",
+      "Burn marks",
+      "Color streaks"
+     ]
+    },
+    "order": "decreasing"
+   },
+   "expected": {
+    "pies": [
+     {
+      "variable": "Scrap cost",
+      "group": null,
+      "total": 41400.0,
+      "missing": 0,
+      "categories": [
+       {
+        "label": "Short shots",
+        "count": 18000.0,
+        "percent": 43.47826086956522
+       },
+       {
+        "label": "Flash",
+        "count": 9600.0,
+        "percent": 23.18840579710145
+       },
+       {
+        "label": "Sink marks",
+        "count": 6200.0,
+        "percent": 14.97584541062802
+       },
+       {
+        "label": "Contamination",
+        "count": 3200.0,
+        "percent": 7.729468599033816
+       },
+       {
+        "label": "Warp",
+        "count": 1900.0,
+        "percent": 4.5893719806763285
+       },
+       {
+        "label": "Burn marks",
+        "count": 1500.0,
+        "percent": 3.6231884057971016
+       },
+       {
+        "label": "Color streaks",
+        "count": 1000.0,
+        "percent": 2.4154589371980677
+       }
+      ],
+      "slices": [
+       {
+        "label": "Short shots",
+        "count": 18000.0,
+        "percent": 43.47826086956522,
+        "combined": 0
+       },
+       {
+        "label": "Flash",
+        "count": 9600.0,
+        "percent": 23.18840579710145,
+        "combined": 0
+       },
+       {
+        "label": "Sink marks",
+        "count": 6200.0,
+        "percent": 14.97584541062802,
+        "combined": 0
+       },
+       {
+        "label": "Contamination",
+        "count": 3200.0,
+        "percent": 7.729468599033816,
+        "combined": 0
+       },
+       {
+        "label": "Warp",
+        "count": 1900.0,
+        "percent": 4.5893719806763285,
+        "combined": 0
+       },
+       {
+        "label": "Burn marks",
+        "count": 1500.0,
+        "percent": 3.6231884057971016,
+        "combined": 0
+       },
+       {
+        "label": "Color streaks",
+        "count": 1000.0,
+        "percent": 2.4154589371980677,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "missing_by": 0
+   }
+  },
+  {
+   "name": "scrap-cost-other",
+   "note": "slices under 5% as Other",
+   "input": {
+    "pies": "table",
+    "columns": [
+     {
+      "name": "Scrap cost",
+      "values": [
+       18000,
+       9600,
+       6200,
+       3200,
+       1900,
+       1500,
+       1000
+      ]
+     }
+    ],
+    "categories": {
+     "name": "Defect",
+     "labels": [
+      "Short shots",
+      "Flash",
+      "Sink marks",
+      "Contamination",
+      "Warp",
+      "Burn marks",
+      "Color streaks"
+     ]
+    },
+    "order": "decreasing",
+    "combine": 5
+   },
+   "expected": {
+    "pies": [
+     {
+      "variable": "Scrap cost",
+      "group": null,
+      "total": 41400.0,
+      "missing": 0,
+      "categories": [
+       {
+        "label": "Short shots",
+        "count": 18000.0,
+        "percent": 43.47826086956522
+       },
+       {
+        "label": "Flash",
+        "count": 9600.0,
+        "percent": 23.18840579710145
+       },
+       {
+        "label": "Sink marks",
+        "count": 6200.0,
+        "percent": 14.97584541062802
+       },
+       {
+        "label": "Contamination",
+        "count": 3200.0,
+        "percent": 7.729468599033816
+       },
+       {
+        "label": "Warp",
+        "count": 1900.0,
+        "percent": 4.5893719806763285
+       },
+       {
+        "label": "Burn marks",
+        "count": 1500.0,
+        "percent": 3.6231884057971016
+       },
+       {
+        "label": "Color streaks",
+        "count": 1000.0,
+        "percent": 2.4154589371980677
+       }
+      ],
+      "slices": [
+       {
+        "label": "Short shots",
+        "count": 18000.0,
+        "percent": 43.47826086956522,
+        "combined": 0
+       },
+       {
+        "label": "Flash",
+        "count": 9600.0,
+        "percent": 23.18840579710145,
+        "combined": 0
+       },
+       {
+        "label": "Sink marks",
+        "count": 6200.0,
+        "percent": 14.97584541062802,
+        "combined": 0
+       },
+       {
+        "label": "Contamination",
+        "count": 3200.0,
+        "percent": 7.729468599033816,
+        "combined": 0
+       },
+       {
+        "label": null,
+        "count": 4400.0,
+        "percent": 10.628019323671497,
+        "combined": 3
+       }
+      ]
+     }
+    ],
+    "missing_by": 0
+   }
+  },
+  {
+   "name": "berkeley-by-sex",
+   "note": "one pie per sex",
+   "input": {
+    "pies": "counts",
+    "columns": [
+     {
+      "name": "Major",
+      "labels": {
+       "runs": [
+        [
+         "A",
+         825
+        ],
+        [
+         "B",
+         560
+        ],
+        [
+         "C",
+         325
+        ],
+        [
+         "D",
+         417
+        ],
+        [
+         "E",
+         191
+        ],
+        [
+         "F",
+         373
+        ],
+        [
+         "A",
+         108
+        ],
+        [
+         "B",
+         25
+        ],
+        [
+         "C",
+         593
+        ],
+        [
+         "D",
+         375
+        ],
+        [
+         "E",
+         393
+        ],
+        [
+         "F",
+         341
+        ]
+       ]
+      }
+     }
+    ],
+    "by": {
+     "name": "Sex",
+     "labels": {
+      "runs": [
+       [
+        "Men",
+        2691
+       ],
+       [
+        "Women",
+        1835
+       ]
+      ]
+     }
+    }
+   },
+   "expected": {
+    "pies": [
+     {
+      "variable": "Major",
+      "group": "Men",
+      "total": 2691.0,
+      "missing": 0,
+      "categories": [
+       {
+        "label": "A",
+        "count": 825.0,
+        "percent": 30.657748049052397
+       },
+       {
+        "label": "B",
+        "count": 560.0,
+        "percent": 20.810107766629507
+       },
+       {
+        "label": "C",
+        "count": 325.0,
+        "percent": 12.077294685990339
+       },
+       {
+        "label": "D",
+        "count": 417.0,
+        "percent": 15.496098104793758
+       },
+       {
+        "label": "E",
+        "count": 191.0,
+        "percent": 7.097733184689706
+       },
+       {
+        "label": "F",
+        "count": 373.0,
+        "percent": 13.861018208844296
+       }
+      ],
+      "slices": [
+       {
+        "label": "A",
+        "count": 825.0,
+        "percent": 30.657748049052397,
+        "combined": 0
+       },
+       {
+        "label": "B",
+        "count": 560.0,
+        "percent": 20.810107766629507,
+        "combined": 0
+       },
+       {
+        "label": "C",
+        "count": 325.0,
+        "percent": 12.077294685990339,
+        "combined": 0
+       },
+       {
+        "label": "D",
+        "count": 417.0,
+        "percent": 15.496098104793758,
+        "combined": 0
+       },
+       {
+        "label": "E",
+        "count": 191.0,
+        "percent": 7.097733184689706,
+        "combined": 0
+       },
+       {
+        "label": "F",
+        "count": 373.0,
+        "percent": 13.861018208844296,
+        "combined": 0
+       }
+      ]
+     },
+     {
+      "variable": "Major",
+      "group": "Women",
+      "total": 1835.0,
+      "missing": 0,
+      "categories": [
+       {
+        "label": "A",
+        "count": 108.0,
+        "percent": 5.885558583106267
+       },
+       {
+        "label": "B",
+        "count": 25.0,
+        "percent": 1.3623978201634876
+       },
+       {
+        "label": "C",
+        "count": 593.0,
+        "percent": 32.31607629427793
+       },
+       {
+        "label": "D",
+        "count": 375.0,
+        "percent": 20.435967302452315
+       },
+       {
+        "label": "E",
+        "count": 393.0,
+        "percent": 21.416893732970028
+       },
+       {
+        "label": "F",
+        "count": 341.0,
+        "percent": 18.583106267029972
+       }
+      ],
+      "slices": [
+       {
+        "label": "A",
+        "count": 108.0,
+        "percent": 5.885558583106267,
+        "combined": 0
+       },
+       {
+        "label": "B",
+        "count": 25.0,
+        "percent": 1.3623978201634876,
+        "combined": 0
+       },
+       {
+        "label": "C",
+        "count": 593.0,
+        "percent": 32.31607629427793,
+        "combined": 0
+       },
+       {
+        "label": "D",
+        "count": 375.0,
+        "percent": 20.435967302452315,
+        "combined": 0
+       },
+       {
+        "label": "E",
+        "count": 393.0,
+        "percent": 21.416893732970028,
+        "combined": 0
+       },
+       {
+        "label": "F",
+        "count": 341.0,
+        "percent": 18.583106267029972,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "missing_by": 0
+   }
+  },
+  {
+   "name": "nine-causes",
+   "note": "more than 7 slices; a blank row",
+   "input": {
+    "pies": "counts",
+    "columns": [
+     {
+      "name": "Cause",
+      "labels": [
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Material",
+       "Material",
+       "Material",
+       "Material",
+       "Material",
+       "Material",
+       "Setup",
+       "Setup",
+       "Setup",
+       "Setup",
+       "Setup",
+       "Sensor",
+       "Sensor",
+       "Sensor",
+       "Sensor",
+       "Power",
+       "Power",
+       "Power",
+       "Operator",
+       "Operator",
+       "Other cause",
+       "Other cause",
+       "Software",
+       null
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "pies": [
+     {
+      "variable": "Cause",
+      "group": null,
+      "total": 39.0,
+      "missing": 1,
+      "categories": [
+       {
+        "label": "Jam",
+        "count": 9.0,
+        "percent": 23.076923076923077
+       },
+       {
+        "label": "Material",
+        "count": 6.0,
+        "percent": 15.384615384615385
+       },
+       {
+        "label": "Operator",
+        "count": 2.0,
+        "percent": 5.128205128205129
+       },
+       {
+        "label": "Other cause",
+        "count": 2.0,
+        "percent": 5.128205128205129
+       },
+       {
+        "label": "Power",
+        "count": 3.0,
+        "percent": 7.6923076923076925
+       },
+       {
+        "label": "Sensor",
+        "count": 4.0,
+        "percent": 10.256410256410257
+       },
+       {
+        "label": "Setup",
+        "count": 5.0,
+        "percent": 12.820512820512821
+       },
+       {
+        "label": "Software",
+        "count": 1.0,
+        "percent": 2.5641025641025643
+       },
+       {
+        "label": "Tooling",
+        "count": 7.0,
+        "percent": 17.94871794871795
+       }
+      ],
+      "slices": [
+       {
+        "label": "Jam",
+        "count": 9.0,
+        "percent": 23.076923076923077,
+        "combined": 0
+       },
+       {
+        "label": "Material",
+        "count": 6.0,
+        "percent": 15.384615384615385,
+        "combined": 0
+       },
+       {
+        "label": "Operator",
+        "count": 2.0,
+        "percent": 5.128205128205129,
+        "combined": 0
+       },
+       {
+        "label": "Power",
+        "count": 3.0,
+        "percent": 7.6923076923076925,
+        "combined": 0
+       },
+       {
+        "label": "Sensor",
+        "count": 4.0,
+        "percent": 10.256410256410257,
+        "combined": 0
+       },
+       {
+        "label": "Setup",
+        "count": 5.0,
+        "percent": 12.820512820512821,
+        "combined": 0
+       },
+       {
+        "label": "Tooling",
+        "count": 7.0,
+        "percent": 17.94871794871795,
+        "combined": 0
+       },
+       {
+        "label": null,
+        "count": 3.0,
+        "percent": 7.6923076923076925,
+        "combined": 2
+       }
+      ]
+     }
+    ],
+    "missing_by": 0
+   }
+  },
+  {
+   "name": "eight-causes",
+   "note": "8 categories: 6 named and Other of 2",
+   "input": {
+    "pies": "counts",
+    "columns": [
+     {
+      "name": "Cause",
+      "labels": [
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Jam",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Tooling",
+       "Material",
+       "Material",
+       "Material",
+       "Material",
+       "Material",
+       "Material",
+       "Setup",
+       "Setup",
+       "Setup",
+       "Setup",
+       "Setup",
+       "Sensor",
+       "Sensor",
+       "Sensor",
+       "Sensor",
+       "Power",
+       "Power",
+       "Power",
+       "Operator",
+       "Operator",
+       "Other cause",
+       "Other cause"
+      ]
+     }
+    ],
+    "order": "increasing"
+   },
+   "expected": {
+    "pies": [
+     {
+      "variable": "Cause",
+      "group": null,
+      "total": 38.0,
+      "missing": 0,
+      "categories": [
+       {
+        "label": "Operator",
+        "count": 2.0,
+        "percent": 5.2631578947368425
+       },
+       {
+        "label": "Other cause",
+        "count": 2.0,
+        "percent": 5.2631578947368425
+       },
+       {
+        "label": "Power",
+        "count": 3.0,
+        "percent": 7.894736842105263
+       },
+       {
+        "label": "Sensor",
+        "count": 4.0,
+        "percent": 10.526315789473685
+       },
+       {
+        "label": "Setup",
+        "count": 5.0,
+        "percent": 13.157894736842104
+       },
+       {
+        "label": "Material",
+        "count": 6.0,
+        "percent": 15.789473684210526
+       },
+       {
+        "label": "Tooling",
+        "count": 7.0,
+        "percent": 18.42105263157895
+       },
+       {
+        "label": "Jam",
+        "count": 9.0,
+        "percent": 23.68421052631579
+       }
+      ],
+      "slices": [
+       {
+        "label": "Power",
+        "count": 3.0,
+        "percent": 7.894736842105263,
+        "combined": 0
+       },
+       {
+        "label": "Sensor",
+        "count": 4.0,
+        "percent": 10.526315789473685,
+        "combined": 0
+       },
+       {
+        "label": "Setup",
+        "count": 5.0,
+        "percent": 13.157894736842104,
+        "combined": 0
+       },
+       {
+        "label": "Material",
+        "count": 6.0,
+        "percent": 15.789473684210526,
+        "combined": 0
+       },
+       {
+        "label": "Tooling",
+        "count": 7.0,
+        "percent": 18.42105263157895,
+        "combined": 0
+       },
+       {
+        "label": "Jam",
+        "count": 9.0,
+        "percent": 23.68421052631579,
+        "combined": 0
+       },
+       {
+        "label": null,
+        "count": 4.0,
+        "percent": 10.526315789473685,
+        "combined": 2
+       }
+      ]
+     }
+    ],
+    "missing_by": 0
+   }
+  },
+  {
+   "name": "one-small",
+   "note": "a single small slice keeps its name; negative and missing values left out",
+   "input": {
+    "pies": "table",
+    "columns": [
+     {
+      "name": "Hours",
+      "values": [
+       40,
+       35,
+       3,
+       22,
+       -2,
+       null
+      ]
+     }
+    ],
+    "categories": {
+     "name": "Area",
+     "labels": [
+      "Press",
+      "Weld",
+      "Paint",
+      "Assembly",
+      "Test",
+      "Pack"
+     ]
+    },
+    "combine": 5
+   },
+   "expected": {
+    "pies": [
+     {
+      "variable": "Hours",
+      "group": null,
+      "total": 100.0,
+      "missing": 2,
+      "categories": [
+       {
+        "label": "Assembly",
+        "count": 22.0,
+        "percent": 22.0
+       },
+       {
+        "label": "Paint",
+        "count": 3.0,
+        "percent": 3.0
+       },
+       {
+        "label": "Press",
+        "count": 40.0,
+        "percent": 40.0
+       },
+       {
+        "label": "Weld",
+        "count": 35.0,
+        "percent": 35.0
+       }
+      ],
+      "slices": [
+       {
+        "label": "Assembly",
+        "count": 22.0,
+        "percent": 22.0,
+        "combined": 0
+       },
+       {
+        "label": "Paint",
+        "count": 3.0,
+        "percent": 3.0,
+        "combined": 0
+       },
+       {
+        "label": "Press",
+        "count": 40.0,
+        "percent": 40.0,
+        "combined": 0
+       },
+       {
+        "label": "Weld",
+        "count": 35.0,
+        "percent": 35.0,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "missing_by": 0
+   }
+  },
+  {
+   "name": "two-columns",
+   "note": "a pie per column, each with its own categories",
+   "input": {
+    "pies": "counts",
+    "columns": [
+     {
+      "name": "Before",
+      "labels": [
+       "Pass",
+       "Fail",
+       "Pass",
+       "Pass",
+       "Rework"
+      ]
+     },
+     {
+      "name": "After",
+      "labels": [
+       "Pass",
+       "Pass",
+       "Pass",
+       "Rework",
+       "Pass",
+       "Pass"
+      ]
+     }
+    ],
+    "order": "decreasing"
+   },
+   "expected": {
+    "pies": [
+     {
+      "variable": "Before",
+      "group": null,
+      "total": 5.0,
+      "missing": 0,
+      "categories": [
+       {
+        "label": "Pass",
+        "count": 3.0,
+        "percent": 60.0
+       },
+       {
+        "label": "Fail",
+        "count": 1.0,
+        "percent": 20.0
+       },
+       {
+        "label": "Rework",
+        "count": 1.0,
+        "percent": 20.0
+       }
+      ],
+      "slices": [
+       {
+        "label": "Pass",
+        "count": 3.0,
+        "percent": 60.0,
+        "combined": 0
+       },
+       {
+        "label": "Fail",
+        "count": 1.0,
+        "percent": 20.0,
+        "combined": 0
+       },
+       {
+        "label": "Rework",
+        "count": 1.0,
+        "percent": 20.0,
+        "combined": 0
+       }
+      ]
+     },
+     {
+      "variable": "After",
+      "group": null,
+      "total": 6.0,
+      "missing": 0,
+      "categories": [
+       {
+        "label": "Pass",
+        "count": 5.0,
+        "percent": 83.33333333333333
+       },
+       {
+        "label": "Rework",
+        "count": 1.0,
+        "percent": 16.666666666666668
+       }
+      ],
+      "slices": [
+       {
+        "label": "Pass",
+        "count": 5.0,
+        "percent": 83.33333333333333,
+        "combined": 0
+       },
+       {
+        "label": "Rework",
+        "count": 1.0,
+        "percent": 16.666666666666668,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "missing_by": 0
+   }
+  }
+ ]
+}

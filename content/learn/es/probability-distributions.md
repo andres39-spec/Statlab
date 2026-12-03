@@ -5,7 +5,7 @@ slug: distribuciones-de-probabilidad
 category: data
 tools: calc.distributions
 related: super-calculator, calculator, distribution-plot, normal-distribution-explained, p-value-explained, random-data
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Una **distribución de probabilidad** describe qué tan probable es cada valor de una cantidad aleatoria: el peso de la siguiente botella, el número de piezas defectuosas en una muestra, el estadístico t de una prueba. Tres funciones responden las preguntas que le hacen los ingenieros. La **PDF** da la densidad en un valor (para conteos, la probabilidad de exactamente ese conteo). La **CDF** da la probabilidad de un valor igual o menor que x. La **CDF inversa** convierte una probabilidad de nuevo en un valor, como un percentil o un valor crítico. Seis distribuciones cubren casi todo el trabajo de calidad: normal, t, chi-cuadrada, F, binomial y Poisson.
@@ -37,10 +37,12 @@ Para conteos, "al menos k" es 1 − F(k − 1). Las seis distribuciones y para q
 | t | grados de libertad | Medias con σ estimada; pruebas t, intervalos | TPDF, TCDF, TINV |
 | Chi-cuadrada | grados de libertad | Varianzas; pruebas sobre conteos | CHISQPDF, CHISQCDF, CHISQINV |
 | F | gl del numerador y del denominador | Razón de dos varianzas; ANOVA | FPDF, FCDF, FINV |
-| Binomial | n ensayos, probabilidad p | Piezas defectuosas en una muestra | BINOMPDF, BINOMCDF |
-| Poisson | media | Defectos por unidad, eventos por periodo | POISSONPDF, POISSONCDF |
+| Binomial | n ensayos, probabilidad p | Piezas defectuosas en una muestra | BINOMPDF, BINOMCDF, BINOMINV |
+| Poisson | media | Defectos por unidad, eventos por periodo | POISSONPDF, POISSONCDF, POISSONINV |
 
-Estas funciones ya funcionan en la [calculadora](learn:calculator) de StatLab (fila por fila sobre una columna) y en la [supercalculadora](learn:super-calculator) (Ctrl+K, una respuesta a la vez). Los argumentos son `NORMCDF(x, media, de)`, `NORMINV(p, media, de)` (omite la media y la de para la normal estándar), `TCDF(x, gl)`, `TINV(p, gl)`, `CHISQCDF(x, gl)`, `CHISQINV(p, gl)`, `FCDF(x, gl1, gl2)`, `FINV(p, gl1, gl2)`, `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)`, `POISSONPDF(k, media)` y `POISSONCDF(k, media)`. Toda CDF da la cola inferior y toda inversa recibe una probabilidad de cola inferior, así que un valor bilateral del 95% usa 0.975. Algunas funciones antiguas de hojas de cálculo con nombres parecidos son bilaterales o de cola superior; revisa qué convención usa cada fuente.
+StatLab también tiene las distribuciones lognormal, exponencial, Weibull y gamma para tiempos de vida y mediciones sesgadas, la beta para proporciones, y la uniforme y la entera para simulaciones, con los nombres en fórmulas LOGNORM…, EXPON…, WEIBULL…, GAMMA…, BETA… y UNIF….
+
+En StatLab, Calc › Distribuciones de probabilidad calcula cualquiera de ellas para valores que escribes o para una columna completa, y las mismas funciones sirven en la [calculadora](learn:calculator) (fila por fila sobre una columna) y en la [supercalculadora](learn:super-calculator) (Ctrl+K, una respuesta a la vez). Los argumentos son `NORMCDF(x, media, de)`, `NORMINV(p, media, de)` (omite la media y la de para la normal estándar), `TCDF(x, gl)`, `TINV(p, gl)`, `CHISQCDF(x, gl)`, `CHISQINV(p, gl)`, `FCDF(x, gl1, gl2)`, `FINV(p, gl1, gl2)`, `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)`, `POISSONPDF(k, media)` y `POISSONCDF(k, media)`. Toda CDF da la cola inferior y toda inversa recibe una probabilidad de cola inferior, así que un valor bilateral del 95% usa 0.975. Algunas funciones antiguas de hojas de cálculo con nombres parecidos son bilaterales o de cola superior; revisa qué convención usa cada fuente.
 
 ## Ejemplo
 
@@ -97,7 +99,7 @@ Para convertir una probabilidad en un valor: percentiles, valores críticos para
 
 ### ¿Puedo calcular esto hoy en StatLab?
 
-Sí. Las funciones de probabilidad funcionan en las fórmulas de la [calculadora](learn:calculator) y de la [supercalculadora](learn:super-calculator), y están verificadas contra valores de referencia con al menos 12 cifras significativas.
+Sí. Calc › Distribuciones de probabilidad da densidades, probabilidades acumuladas e inversas para 13 distribuciones, y las mismas funciones sirven en las fórmulas de la [calculadora](learn:calculator) y de la [supercalculadora](learn:super-calculator). Están verificadas contra valores de referencia con al menos 12 cifras significativas. Para ver un área, dibújala con una [gráfica de distribución](learn:distribution-plot).
 
 ### ¿Cuándo uso la binomial y cuándo la Poisson?
 

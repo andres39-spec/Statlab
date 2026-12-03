@@ -1,5 +1,9 @@
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
+
+// Dialogs, result views and writers load on first use; on a busy CI runner the first such import in
+// a test file can take more than Testing Library's default second, so findBy… and waitFor wait up to 5.
+configure({ asyncUtilTimeout: 5000 })
 
 // jsdom has no modal dialogs. This stand-in only toggles `open`; Chromium covers the real behaviour.
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {

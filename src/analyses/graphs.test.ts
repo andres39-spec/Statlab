@@ -2,20 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { sideBySide } from '../charts/groups'
 import { drawingToSvg, PRINT_PALETTE } from '../charts/shapes'
 import type { Worksheet } from '../data/worksheet'
-import {
-  groupedScript,
-  groupedSeries,
-  histogramScript,
-  isGroupedResult,
-  isHistogramResult,
-  isTimeSeriesResult,
-  readGrouped,
-  readHistogram,
-  readTimeSeries,
-  timeSeriesScript,
-  type GroupedResult,
-  type TimeSeriesResult,
-} from './graphs'
+import { groupedScript, groupedSeries, histogramScript, readGrouped, readHistogram, readTimeSeries, timeSeriesScript } from './graphs'
+import { isGroupedResult, isHistogramResult, isTimeSeriesResult, type GroupedResult, type TimeSeriesResult } from './graphsResult'
 import { groupedView, histogramView, timeSeriesView } from './graphsView'
 import { isAnalysisResult } from './types'
 

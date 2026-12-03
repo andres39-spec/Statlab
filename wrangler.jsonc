@@ -1,10 +1,15 @@
 // Cloudflare Workers config: StatLab is served as static assets, with no Worker code.
-// Workers Builds runs `npm run build`, then `npx wrangler deploy` (main) or a preview build (other branches).
+// Workers Builds runs `npm run build`, then `npx wrangler deploy` (main) or `npx wrangler preview`
+// (other branches), which makes a Worker Preview with its own workers.dev URL.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Must match the Worker's name in the Cloudflare dashboard.
   "name": "statlab",
   "compatibility_date": "2026-11-01",
+  // Serve Previews on workers.dev (Cloudflare marks them noindex), and keep that setting on when
+  // main deploys. StatLab needs no bindings, variables or secrets, so Previews need no settings.
+  "preview_urls": true,
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Unknown paths get 404.html (built from src/site/pages.ts) with a 404 status, so search

@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
 import type { NoteEntry, OutputEntry } from '../output/entries'
 import { isMac } from './shortcuts'
+import type { Freshness } from './useLiveResults'
 
 export type { NewOutputEntry, OutputEntry } from '../output/entries'
 
@@ -22,6 +23,12 @@ interface OutputPaneProps {
   onDismissRemoved: () => void
   onAddNote: (text: string) => void
   onEditNote: (id: string, text: string) => void
+  /** Results that no longer match their data, by entry id. */
+  freshness: ReadonlyMap<string, Freshness>
+  onUpdate: (id: string) => void
+  /** Whether results run again by themselves when their data change. */
+  follow: boolean
+  onFollowChange: (follow: boolean) => void
 }
 
 /** Ctrl+Enter (⌘+Return on a Mac) saves a note; Enter alone starts a new line. */
@@ -100,6 +107,10 @@ export function OutputPane({
   onDismissRemoved,
   onAddNote,
   onEditNote,
+  freshness,
+  onUpdate,
+  follow,
+  onFollowChange,
 }: OutputPaneProps) {
   const { t, lang } = useI18n()
   const titleId = useId()
@@ -134,6 +145,7 @@ export function OutputPane({
     if (entry.kind === 'planned' || (entry.kind === 'message' && !entry.author)) return null
     const parts = [entry.author ? t(ui.entryBy, { name: entry.author }) : '', when(entry.createdAt)]
     if (entry.kind === 'note' && entry.editedAt) parts.push(t(ui.noteEdited))
+    if (entry.kind === 'analysis' && entry.updatedAt) parts.push(t(ui.entryUpdated, { when: when(entry.updatedAt) }))
     return <p className="output__meta">{parts.filter(Boolean).join(' · ')}</p>
   }
 
@@ -153,11 +165,16 @@ export function OutputPane({
         return (
           <AnalysisOutput
             analysis={entry.analysis}
+            title={t(entry.title)}
+            author={entry.author}
+            when={entry.updatedAt ?? entry.createdAt}
             status={entry.status}
             code={entry.code}
             fileName={entry.fileName}
             regional={regional}
             engineState={engineState}
+            freshness={freshness.get(entry.id)}
+            onUpdate={() => onUpdate(entry.id)}
           />
         )
       case 'note':
@@ -193,6 +210,10 @@ export function OutputPane({
           {t(ui.output)}
         </h2>
         <span className="pane__actions">
+          <label className="pane__toggle" title={t(ui.followDataTitle)}>
+            <input type="checkbox" checked={follow} onChange={(event) => onFollowChange(event.target.checked)} />
+            {t(ui.followData)}
+          </label>
           <button type="button" className="pane__action" title={t(ui.addNoteTitle)} onClick={() => setComposing(true)} disabled={composing}>
             {t(ui.addNote)}
           </button>
@@ -222,7 +243,7 @@ export function OutputPane({
             <article
               key={entry.id}
               className={`output__entry${tone(entry)}`}
-              aria-busy={entry.kind === 'analysis' && entry.status.state === 'running'}
+              aria-busy={entry.kind === 'analysis' && (entry.status.state === 'running' || freshness.get(entry.id)?.state === 'updating')}
             >
               <header className="output__head">
                 <h3 className="output__title">{titleOf(entry)}</h3>

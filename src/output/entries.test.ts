@@ -37,6 +37,26 @@ describe('output entries', () => {
     expect(readEntries({ not: 'a list' })).toEqual({ entries: [], skipped: 0 })
   })
 
+  it('read back what a result needs to follow its data, and drop only that if it is damaged', () => {
+    const result: OutputEntry = {
+      ...base,
+      id: 'a',
+      kind: 'analysis',
+      analysis: 'stat.basic.descriptive',
+      title: { en: 'D', es: 'D' },
+      code: 'result = {}',
+      fileName: 'd.py',
+      status: { state: 'failed', reason: 'python', message: 'ValueError' },
+      source: { settings: { columns: ['Diameter'] }, columns: ['Diameter'], data: '0123456789abcdef' },
+      updatedAt: '2026-12-03T10:00:00.000Z',
+    }
+    const json = JSON.parse(JSON.stringify(saveEntries([result])))
+    expect(readEntries(json)).toEqual({ entries: [result], skipped: 0 })
+    const { source: _source, ...without } = result
+    expect(readEntries([{ ...json[0], source: { settings: {}, columns: 'Diameter', data: 'x' } }])).toEqual({ entries: [without], skipped: 0 })
+    expect(readEntries([{ ...json[0], updatedAt: 'yesterday' }])).toEqual({ entries: [], skipped: 1 })
+  })
+
   it('give every entry its own id', () => {
     const ids = new Set(Array.from({ length: 100 }, newEntryId))
     expect(ids.size).toBe(100)

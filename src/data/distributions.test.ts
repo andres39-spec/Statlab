@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  betaCdf,
+  betaInv,
+  betaPdf,
   binomialCdf,
+  binomialInv,
   binomialPdf,
   chiSquareCdf,
   chiSquareInv,
@@ -9,12 +13,30 @@ import {
   factorial,
   fCdf,
   fInv,
+  gammaCdf,
+  gammaInv,
+  gammaPdf,
+  integerCdf,
+  integerInv,
+  integerPdf,
+  lognormalCdf,
+  lognormalInv,
+  exponentialCdf,
+  exponentialInv,
+  exponentialPdf,
   normalCdf,
   normalInv,
   normalPdf,
   poissonCdf,
+  poissonInv,
   tCdf,
   tInv,
+  uniformCdf,
+  uniformInv,
+  uniformPdf,
+  weibullCdf,
+  weibullInv,
+  weibullPdf,
 } from './distributions'
 import references from './references/distributions.json'
 
@@ -87,6 +109,34 @@ describe('inverses undo the distribution functions', () => {
     expect(digits(fCdf(fInv(p, 4, 9)!, 4, 9)!, p)).toBeGreaterThanOrEqual(12)
   })
 
+  it.each([1e-9, 0.01, 0.3, 0.5, 0.7, 0.99, 1 - 1e-9])('p = %s, lognormal to beta', (p) => {
+    expect(digits(lognormalCdf(lognormalInv(p, 2, 0.4)!, 2, 0.4)!, p)).toBeGreaterThanOrEqual(12)
+    // With a threshold, x − threshold loses a digit where x is close to the threshold.
+    expect(digits(lognormalCdf(lognormalInv(p, 2, 0.4, 3)!, 2, 0.4, 3)!, p)).toBeGreaterThanOrEqual(11)
+    expect(digits(exponentialCdf(exponentialInv(p, 5)!, 5)!, p)).toBeGreaterThanOrEqual(12)
+    expect(digits(weibullCdf(weibullInv(p, 1.7, 40)!, 1.7, 40)!, p)).toBeGreaterThanOrEqual(12)
+    expect(digits(weibullCdf(weibullInv(p, 1.7, 40, 2)!, 1.7, 40, 2)!, p)).toBeGreaterThanOrEqual(11)
+    expect(digits(gammaCdf(gammaInv(p, 0.6, 3)!, 0.6, 3)!, p)).toBeGreaterThanOrEqual(12)
+    expect(digits(gammaCdf(gammaInv(p, 40, 0.5, -1)!, 40, 0.5, -1)!, p)).toBeGreaterThanOrEqual(12)
+    expect(digits(betaCdf(betaInv(p, 0.7, 4)!, 0.7, 4)!, p)).toBeGreaterThanOrEqual(11)
+    expect(digits(betaCdf(betaInv(p, 30, 2)!, 30, 2)!, p)).toBeGreaterThanOrEqual(11)
+  })
+
+  it('give the smallest count whose cumulative probability reaches p, for the discrete distributions', () => {
+    for (const k of [0, 1, 3, 7, 10]) {
+      expect(binomialInv(binomialCdf(k, 10, 0.3)!, 10, 0.3)).toBe(k)
+      expect(binomialInv(Math.min(binomialCdf(k, 10, 0.3)! * 1.000001, 1), 10, 0.3)).toBe(Math.min(k + 1, 10))
+      expect(poissonInv(poissonCdf(k, 4.2)!, 4.2)).toBe(k)
+      expect(poissonInv(poissonCdf(k, 4.2)! * 1.000001, 4.2)).toBe(k + 1)
+    }
+    expect(poissonInv(0.5, 1e6)).toBe(1e6)
+    expect(binomialInv(0.5, 100000, 0.5)).toBe(50000)
+    expect(integerInv(0.5, 1, 6)).toBe(3)
+    expect(integerInv(0.51, 1, 6)).toBe(4)
+    expect(integerInv(1, 1, 6)).toBe(6)
+    expect(integerInv(0, -3, 3)).toBe(-3)
+  })
+
   it('are symmetric where the distribution is', () => {
     // Not bit for bit: 0.975 is not exact in binary, so its upper tail is 0.0250000000000000222, not 0.025.
     expect(digits(tInv(0.025, 10)!, -tInv(0.975, 10)!)).toBeGreaterThanOrEqual(14)
@@ -117,6 +167,47 @@ describe('edges and invalid parameters', () => {
     expect(fCdf(0, 2, 5)).toBe(0)
     expect(tCdf(0, 7)).toBe(0.5)
     expect(tInv(0.5, 7)).toBe(0)
+  })
+
+  it('handle thresholds, the ends of the support and bounded distributions', () => {
+    expect(lognormalCdf(5, 0, 1, 5)).toBe(0)
+    expect(lognormalInv(0, 0, 1, 5)).toBe(5)
+    expect(exponentialPdf(1, 2, 3)).toBe(0)
+    expect(exponentialPdf(3, 2, 3)).toBe(0.5)
+    expect(exponentialInv(0, 2, 3)).toBe(3)
+    expect(exponentialInv(1, 2)).toBeNull()
+    expect(weibullPdf(0, 0.5, 1)).toBeNull()
+    expect(weibullPdf(0, 1, 4)).toBe(0.25)
+    expect(weibullPdf(0, 2, 4)).toBe(0)
+    expect(gammaPdf(0, 0.5, 1)).toBeNull()
+    expect(gammaPdf(0, 1, 4)).toBe(0.25)
+    expect(gammaInv(0, 2, 1, 7)).toBe(7)
+    expect(betaPdf(0, 1, 3)).toBe(3)
+    expect(betaPdf(1, 0.5, 0.5)).toBeNull()
+    expect(betaPdf(1.2, 2, 2)).toBe(0)
+    expect(betaCdf(1.2, 2, 2)).toBe(1)
+    expect(betaInv(1, 2, 2)).toBe(1)
+    expect(betaInv(0.5, 3, 3)).toBeCloseTo(0.5, 14)
+    expect(uniformPdf(4, 2, 6)).toBe(0.25)
+    expect(uniformPdf(7, 2, 6)).toBe(0)
+    expect(uniformCdf(1, 2, 6)).toBe(0)
+    expect(uniformInv(1, 2, 6)).toBe(6)
+    expect(integerPdf(3.7, 1, 6)).toBeCloseTo(1 / 6, 15)
+    expect(integerCdf(6, 1, 6)).toBe(1)
+    expect(integerCdf(0, 1, 6)).toBe(0)
+  })
+
+  it('refuse invalid parameters for the newer distributions', () => {
+    expect(lognormalCdf(1, 0, 0)).toBeNull()
+    expect(exponentialCdf(1, -1)).toBeNull()
+    expect(weibullInv(0.5, 0, 1)).toBeNull()
+    expect(gammaCdf(1, 1, 0)).toBeNull()
+    expect(betaInv(1.5, 2, 2)).toBeNull()
+    expect(uniformCdf(1, 3, 3)).toBeNull()
+    expect(integerPdf(1, 1.5, 6)).toBeNull()
+    expect(integerPdf(1, 6, 1)).toBeNull()
+    expect(binomialInv(0.5, 10, 2)).toBeNull()
+    expect(poissonInv(1, 3)).toBeNull()
   })
 
   it('round counts down to whole numbers, as Excel does', () => {
