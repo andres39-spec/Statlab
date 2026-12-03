@@ -1,34 +1,11 @@
 // A five-number summary drawn as a box: box from Q1 to Q3 with the median, whiskers to the
-// minimum and maximum, and the mean as a diamond. Built as an SVG string so the Output pane and
-// exported reports draw the same picture.
+// minimum and maximum, and the mean as a diamond. Built as shapes (./shapes.ts), so the Output pane,
+// exported files and PDF reports draw the same picture.
+import { drawingToSvg, type ChartPalette, type Drawing, type Shape } from './shapes'
 
-/** Colors for the plot: CSS variables in the app (so dark mode follows), fixed colors in files. */
-export interface ChartPalette {
-  box: string
-  boxFill: string
-  mean: string
-  text: string
-  muted: string
-  axis: string
-}
+export { APP_PALETTE, PRINT_PALETTE, type ChartPalette } from './shapes'
 
-export const APP_PALETTE: ChartPalette = {
-  box: 'var(--accent)',
-  boxFill: 'var(--accent-soft)',
-  mean: 'var(--danger)',
-  text: 'var(--text)',
-  muted: 'var(--text-muted)',
-  axis: 'var(--border)',
-}
-
-export const PRINT_PALETTE: ChartPalette = {
-  box: '#1f4fbf',
-  boxFill: '#e3eafa',
-  mean: '#b42318',
-  text: '#1b1f24',
-  muted: '#57606b',
-  axis: '#b8bec7',
-}
+const round = (value: number) => Number(value.toFixed(2))
 
 export interface FiveNumbers {
   min: number | null
@@ -45,9 +22,6 @@ const SIDE = 16
 const BOX_Y = 30
 const BOX_H = 22
 const AXIS_Y = 66
-
-const escape = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** 1, 2 or 5 times a power of ten, at least `raw`. */
 function niceStep(raw: number): number {
@@ -73,45 +47,54 @@ export function axisTicks(lo: number, hi: number): { ticks: number[]; decimals: 
   return { ticks, decimals }
 }
 
-/**
- * The plot for one variable, or null when a statistic is missing (an empty column). `label`
- * describes it for screen readers; `decimal` is the region's decimal separator.
- */
+/** The plot for one variable as shapes, or null when a statistic is missing (an empty column). */
+export function summaryPlotDrawing(stats: FiveNumbers, options: { name: string; label: string; decimal: '.' | ',' }): Drawing | null {
+  const { min, q1, median, q3, max, mean } = stats
+  if (min === null || q1 === null || median === null || q3 === null || max === null || mean === null) return null
+  const { ticks, decimals } = axisTicks(min, max)
+  const lo = ticks[0]
+  const hi = ticks[ticks.length - 1]
+  const x = (value: number) => round(SIDE + ((value - lo) / (hi - lo)) * (WIDTH - 2 * SIDE))
+  const mid = BOX_Y + BOX_H / 2
+  const tickText = (value: number) => {
+    const text = value.toFixed(decimals)
+    return options.decimal === ',' ? text.replace('.', ',') : text
+  }
+  const mx = x(mean)
+  const shapes: Shape[] = [
+    { kind: 'text', x: SIDE, y: 16, text: options.name, color: 'text', bold: true },
+    { kind: 'line', x1: SIDE, y1: AXIS_Y, x2: WIDTH - SIDE, y2: AXIS_Y, color: 'axis', width: 1 },
+    ...ticks.flatMap((tick): Shape[] => [
+      { kind: 'line', x1: x(tick), y1: AXIS_Y, x2: x(tick), y2: AXIS_Y + 4, color: 'axis', width: 1 },
+      { kind: 'text', part: 'tick', x: x(tick), y: AXIS_Y + 17, text: tickText(tick), color: 'muted', anchor: 'middle' },
+    ]),
+    { kind: 'line', part: 'whisker', x1: x(min), y1: mid, x2: x(q1), y2: mid, color: 'box', width: 1.5 },
+    { kind: 'line', part: 'whisker', x1: x(q3), y1: mid, x2: x(max), y2: mid, color: 'box', width: 1.5 },
+    ...[min, max].map((v): Shape => ({ kind: 'line', x1: x(v), y1: mid - 6, x2: x(v), y2: mid + 6, color: 'box', width: 1.5 })),
+    { kind: 'rect', part: 'box', x: x(q1), y: BOX_Y, w: round(x(q3) - x(q1)), h: BOX_H, fill: 'boxFill', color: 'box', width: 1.5 },
+    { kind: 'line', part: 'median', x1: x(median), y1: BOX_Y, x2: x(median), y2: BOX_Y + BOX_H, color: 'box', width: 2.5 },
+    {
+      kind: 'polygon',
+      part: 'mean',
+      points: [
+        [mx, mid - 6],
+        [round(mx + 6), mid],
+        [mx, mid + 6],
+        [round(mx - 6), mid],
+      ],
+      fill: 'mean',
+      color: 'paper',
+      width: 1,
+    },
+  ]
+  return { width: WIDTH, height: HEIGHT, label: options.label, fontSize: 13, shapes }
+}
+
+/** The plot for one variable as SVG, or null when a statistic is missing. `label` describes it for screen readers. */
 export function summaryPlot(
   stats: FiveNumbers,
   options: { name: string; label: string; decimal: '.' | ','; palette: ChartPalette },
 ): string | null {
-  const { min, q1, median, q3, max, mean } = stats
-  if (min === null || q1 === null || median === null || q3 === null || max === null || mean === null) return null
-  const { palette: p, decimal } = options
-  const { ticks, decimals } = axisTicks(min, max)
-  const lo = ticks[0]
-  const hi = ticks[ticks.length - 1]
-  const x = (value: number) => SIDE + ((value - lo) / (hi - lo)) * (WIDTH - 2 * SIDE)
-  const n = (value: number) => Number(value.toFixed(2))
-  const mid = BOX_Y + BOX_H / 2
-  const label = escape(options.label)
-  const tickText = (value: number) => {
-    const text = value.toFixed(decimals)
-    return decimal === ',' ? text.replace('.', ',') : text
-  }
-  const mx = x(mean)
-  const parts = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" role="img" aria-label="${label}" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13">`,
-    `<title>${label}</title>`,
-    `<text x="${SIDE}" y="16" fill="${p.text}" font-weight="600">${escape(options.name)}</text>`,
-    `<line x1="${SIDE}" y1="${AXIS_Y}" x2="${WIDTH - SIDE}" y2="${AXIS_Y}" stroke="${p.axis}"/>`,
-    ...ticks.flatMap((tick) => [
-      `<line x1="${n(x(tick))}" y1="${AXIS_Y}" x2="${n(x(tick))}" y2="${AXIS_Y + 4}" stroke="${p.axis}"/>`,
-      `<text data-part="tick" x="${n(x(tick))}" y="${AXIS_Y + 17}" fill="${p.muted}" text-anchor="middle">${tickText(tick)}</text>`,
-    ]),
-    `<line data-part="whisker" x1="${n(x(min))}" y1="${mid}" x2="${n(x(q1))}" y2="${mid}" stroke="${p.box}" stroke-width="1.5"/>`,
-    `<line data-part="whisker" x1="${n(x(q3))}" y1="${mid}" x2="${n(x(max))}" y2="${mid}" stroke="${p.box}" stroke-width="1.5"/>`,
-    ...[min, max].map((v) => `<line x1="${n(x(v))}" y1="${mid - 6}" x2="${n(x(v))}" y2="${mid + 6}" stroke="${p.box}" stroke-width="1.5"/>`),
-    `<rect data-part="box" x="${n(x(q1))}" y="${BOX_Y}" width="${n(x(q3) - x(q1))}" height="${BOX_H}" fill="${p.boxFill}" stroke="${p.box}" stroke-width="1.5"/>`,
-    `<line data-part="median" x1="${n(x(median))}" y1="${BOX_Y}" x2="${n(x(median))}" y2="${BOX_Y + BOX_H}" stroke="${p.box}" stroke-width="2.5"/>`,
-    `<path data-part="mean" d="M${n(mx)} ${mid - 6}L${n(mx + 6)} ${mid}L${n(mx)} ${mid + 6}L${n(mx - 6)} ${mid}Z" fill="${p.mean}" stroke="#ffffff" stroke-width="1"/>`,
-    '</svg>',
-  ]
-  return parts.join('')
+  const drawing = summaryPlotDrawing(stats, options)
+  return drawing && drawingToSvg(drawing, options.palette)
 }
