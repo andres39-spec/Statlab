@@ -1,4 +1,8 @@
-import type { ComponentType } from 'react'
+import { useMemo, type ComponentType } from 'react'
+import { formulaLink } from '../app/formulaLinks'
+import { learnLink } from '../app/learnLinks'
+import { useI18n } from '../i18n/context'
+import { DialogHelpContext } from '../tools/dialogHelp'
 import { CapabilityNormalDialog, CapabilitySummaryDialog } from './CapabilityDialogs'
 import { BarChartDialog, PieChartDialog } from './CategoryGraphDialogs'
 import { CDialog, IDialog, IMRDialog, MRDialog, NPDialog, PDialog, RDialog, SDialog, UDialog, XbarDialog, XbarRDialog, XbarSDialog } from './ControlChartDialogs'
@@ -51,8 +55,14 @@ const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
 
 export type { AnalysisId }
 
-/** Shows one analysis dialog. The app loads this module, and the dialogs with it, on first use. */
+/** Shows one analysis dialog, with links to learn about it. The app loads this module, and the dialogs with it, on first use. */
 export function AnalysisHost({ id, ...props }: AnalysisProps & { id: AnalysisId }) {
+  const { lang } = useI18n()
   const Analysis: ComponentType<AnalysisProps> = ANALYSES[id]
-  return <Analysis {...props} />
+  const help = useMemo(() => ({ learn: learnLink(id, lang), formulas: formulaLink(id, lang) }), [id, lang])
+  return (
+    <DialogHelpContext.Provider value={help}>
+      <Analysis {...props} />
+    </DialogHelpContext.Provider>
+  )
 }

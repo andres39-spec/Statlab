@@ -526,7 +526,7 @@ Debajo de la tabla, cada resultado te ayuda a leerlo:
 - **Gráficas.** Cada análisis y cada gráfica dibujan las suyas (ve cada uno más abajo); señala una barra o un punto para ver su valor, y lee la línea debajo de la gráfica para saber qué significan sus marcas. Estadísticas descriptivas dibuja una gráfica de resumen: para cada columna, una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta el mínimo y el máximo, y un rombo (◆) en la media. Una caja cargada a un lado, o una media lejos de la mediana, muestra que los datos se cargan hacia ese lado.
 - **Qué dicen estos resultados.** Los mismos números en palabras: cuántos valores se usaron y cuántos se omitieron, dónde está el centro, si los datos se cargan a un lado (con 10 valores o más), qué tan dispersos están, si el mínimo o el máximo está inusualmente lejos (más de 1.5 × RIC de los cuartiles, la regla de Tukey) y un intervalo de 95% de confianza para la media, la media ± t × EE de la media. Toma en cuenta el intervalo solo si los valores son una muestra aleatoria de un proceso estable.
 - **Qué significa cada estadística.** Una definición breve de cada columna de la tabla.
-- **Aprende más.** Un enlace al artículo de Aprende sobre la herramienta, con un ejemplo resuelto y errores comunes. Se abre en una pestaña nueva.
+- **Aprende más.** Un enlace al artículo de Aprende sobre la herramienta, con un ejemplo resuelto y errores comunes, y, en los análisis con fórmulas propias, **Fórmulas**: la sección de la página de fórmulas que las da. Ambos se abren en una pestaña nueva.
 
 Cierra la sección que no necesites y los resultados nuevos lo recordarán en este navegador.
 
@@ -997,7 +997,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad, de distribución, de puntos, de intervalos, de dispersión, de matriz, de burbujas, de barras y circulares (listos); el inicio del centro de aprendizaje |
+| P1 (lista) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad, de distribución, de puntos, de intervalos, de dispersión, de matriz, de burbujas, de barras y circulares; los resultados que siguen a sus datos; el inicio del centro de aprendizaje, con las páginas de referencia y los enlaces desde cada cuadro de diálogo y cada resultado |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
@@ -1057,6 +1057,14 @@ StatLab está hecho con software de código abierto de otras personas, como Reac
 ### Aprende estadística {#learn}
 
 **Ayuda › Aprende estadística (artículos)** abre los artículos de StatLab en una pestaña nueva, en [statlab.cc/es/aprende](https://statlab.cc/es/aprende/) (en inglés, [statlab.cc/learn](https://statlab.cc/learn/)). Hay uno por cada herramienta de los menús, más guías como "CEP explicado": cuándo usar cada método, cómo funciona, un ejemplo resuelto, cómo interpretar los resultados y los errores que hay que evitar.
+
+Cada cuadro de diálogo enlaza con ellos abajo a la izquierda: **Aprende sobre esta herramienta** abre el artículo de la herramienta y **Fórmulas**, en los análisis que tienen las suyas, abre las fórmulas que usa. Ambos se abren en una pestaña nueva, así que el cuadro de diálogo se queda como lo dejaste.
+
+Junto a los artículos hay tres páginas de referencia:
+
+- **Fórmulas**: las fórmulas detrás de los resultados de StatLab, desde las estadísticas descriptivas hasta los límites de control, los índices de capacidad, las pruebas de la gráfica de corridas, la revisión de resolución de los datos y las gráficas de probabilidad.
+- **Constantes de las gráficas de control**: A₂, A₃, c₄, B₃, B₄, d₂, d₃, D₃, D₄ y E₂ para subgrupos de 2 a 25, con cuatro decimales, a partir de los valores exactos que usa StatLab, y cómo se calcula cada una.
+- **Glosario**: los términos que usan los resultados, en orden alfabético, cada uno con su nombre en el otro idioma (español e inglés) y un enlace al artículo que lo explica.
 
 ### Ayuda y comentarios {#feedback}
 

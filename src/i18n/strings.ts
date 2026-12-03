@@ -452,6 +452,8 @@ export const ui = {
   learnMore: { en: 'Learn more:', es: 'Aprende más:' },
   learnAboutTool: { en: 'Read about this tool:', es: 'Lee sobre esta herramienta:' },
   opensInNewTab: { en: '(opens in a new tab)', es: '(se abre en una pestaña nueva)' },
+  dialogLearn: { en: 'Learn about this tool', es: 'Aprende sobre esta herramienta' },
+  formulasLink: { en: 'Formulas', es: 'Fórmulas' },
 
   // ---- Normality test ----
   normalityVariable: { en: 'Variable', es: 'Variable' },

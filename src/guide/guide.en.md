@@ -524,7 +524,7 @@ Under the table, each result helps you read it:
 - **Graphs.** Each analysis and graph draws its own (see each one below); point at a bar or a point to see its value, and read the line under the graph for what its marks mean. Descriptive statistics draws a summary plot: for each column, a box from Q1 to Q3 with a line at the median, whiskers out to the minimum and maximum, and a diamond (◆) at the mean. A box pushed to one side, or a mean far from the median, shows the data lean that way.
 - **What these results say.** The same numbers in plain words: how many values were used and left out, where the middle is, whether the data lean to one side (with 10 values or more), how spread out they are, whether the minimum or maximum is unusually far out (beyond 1.5 × IQR from the quartiles, Tukey's rule), and a 95% confidence interval for the mean, the mean ± t × SE Mean. Read the interval only if the values are a random sample from a stable process.
 - **What each statistic means.** A short definition of every column of the table.
-- **Learn more.** A link to the Learn article about the tool, with a worked example and common mistakes. It opens in a new tab.
+- **Learn more.** A link to the Learn article about the tool, with a worked example and common mistakes, and, for analyses with formulas of their own, **Formulas**: the section of the formulas page that gives them. Both open in a new tab.
 
 Close a section you don't need, and new results remember it in this browser.
 
@@ -995,7 +995,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots, distribution plots, dotplots, interval plots, scatterplots, matrix plots, bubble plots, bar charts and pie charts (ready); the start of the learning center |
+| P1 (done) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots, distribution plots, dotplots, interval plots, scatterplots, matrix plots, bubble plots, bar charts and pie charts; results that follow their data; the start of the learning center, with the reference pages and links from every dialog and result |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
@@ -1055,6 +1055,14 @@ StatLab is built with open-source software by other people, including React, mar
 ### Learn statistics {#learn}
 
 **Help › Learn statistics (articles)** opens StatLab's articles in a new tab, at [statlab.cc/learn](https://statlab.cc/learn/) (in Spanish, [statlab.cc/es/aprende](https://statlab.cc/es/aprende/)). There is one for every tool in the menus, plus guides such as "SPC explained": when to use each method, how it works, a worked example, how to read the results and the mistakes to avoid.
+
+Every dialog links to them at the bottom left: **Learn about this tool** opens the tool's article, and **Formulas**, in the analyses that have their own, opens the formulas behind it. Both open in a new tab, so the dialog stays as you left it.
+
+Three reference pages sit with the articles:
+
+- **Formulas**: the formulas behind StatLab's results, from descriptive statistics to control limits, capability indices, run chart tests, the chunky-data check and probability plots.
+- **Control chart constants**: A₂, A₃, c₄, B₃, B₄, d₂, d₃, D₃, D₄ and E₂ for subgroups of 2 to 25, to four decimals, from the exact values StatLab uses, and how each is calculated.
+- **Glossary**: the terms the results use, in alphabetical order, each with its name in the other language (English and Spanish) and a link to the article that explains it.
 
 ### Help and feedback {#feedback}
 

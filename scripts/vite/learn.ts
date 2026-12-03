@@ -3,11 +3,12 @@
 // demos (src/site/demoClient.ts) becomes its own chunk, built only when an article has a demo and
 // loaded only by pages with one. In development it serves the same pages on request, rebuilt from
 // the files each time, and Vite serves the demo script from its source. The app imports
-// virtual:learn-links, which says which article to link to for each menu tool.
+// virtual:learn-links, which says which article to link to for each menu tool, and
+// virtual:learn-formulas, which says where the formulas page gives each tool's formulas.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
-import { buildSite, readToolLinks, type ArticleSource } from '../../src/site/build.ts'
+import { buildSite, readFormulaLinks, readToolLinks, type ArticleSource } from '../../src/site/build.ts'
 
 const LANGS = ['en', 'es'] as const
 
@@ -21,7 +22,7 @@ function readSources(dir: string): ArticleSource[] {
 }
 
 const LINKS_ID = 'virtual:learn-links'
-const RESOLVED_LINKS_ID = `\0${LINKS_ID}`
+const FORMULAS_ID = 'virtual:learn-formulas'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -35,11 +36,12 @@ export function learnSite(options: { content: string; css: string; demos: string
   return {
     name: 'statlab:learn',
     resolveId(id) {
-      return id === LINKS_ID ? RESOLVED_LINKS_ID : undefined
+      return id === LINKS_ID || id === FORMULAS_ID ? `\0${id}` : undefined
     },
     load(id) {
-      if (id !== RESOLVED_LINKS_ID) return undefined
-      return `export default ${JSON.stringify(readToolLinks(readSources(options.content)))}`
+      if (id === `\0${LINKS_ID}`) return `export default ${JSON.stringify(readToolLinks(readSources(options.content)))}`
+      if (id === `\0${FORMULAS_ID}`) return `export default ${JSON.stringify(readFormulaLinks(readSources(options.content)))}`
+      return undefined
     },
     configResolved(config) {
       building = config.command === 'build'
