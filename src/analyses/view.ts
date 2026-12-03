@@ -5,6 +5,7 @@ import type { Drawing } from '../charts/shapes'
 import type { Regional } from '../data/regional'
 import type { Worksheet } from '../data/worksheet'
 import { translate, type Lang, type Localized } from '../i18n/i18n'
+import { controlChartView } from './controlChartView'
 import { descriptiveView } from './descriptiveView'
 import { graphicalSummaryView } from './graphicalSummaryView'
 import { groupedView, histogramView, timeSeriesView } from './graphsView'
@@ -66,6 +67,8 @@ export function resultView(result: AnalysisResult, regional: Regional, lang: Lan
       return groupedView(result, regional, lang)
     case 'time-series':
       return timeSeriesView(result, regional, lang)
+    case 'control-chart':
+      return controlChartView(result, regional, lang)
   }
 }
 

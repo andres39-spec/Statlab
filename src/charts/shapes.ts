@@ -21,6 +21,9 @@ export interface ChartPalette {
   series2: string
   series3: string
   series4: string
+  /** Control charts: the center line, and the control limits with the points that fail a test. */
+  center: string
+  limit: string
 }
 
 export type ColorRole = keyof ChartPalette
@@ -42,6 +45,8 @@ export const APP_PALETTE: ChartPalette = {
   series2: 'var(--chart-2)',
   series3: 'var(--chart-3)',
   series4: 'var(--chart-4)',
+  center: 'var(--chart-center)',
+  limit: 'var(--danger)',
 }
 
 export const PRINT_PALETTE: ChartPalette = {
@@ -58,6 +63,8 @@ export const PRINT_PALETTE: ChartPalette = {
   series2: '#c2410c',
   series3: '#0f766e',
   series4: '#7e22ce',
+  center: '#15803d',
+  limit: '#b42318',
 }
 
 interface ShapeBase {

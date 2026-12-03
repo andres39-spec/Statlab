@@ -1,6 +1,7 @@
 import type { Range, Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
 import type { PythonScript } from '../engine/protocol'
+import { isControlChartResult, type ControlChartResult } from './controlChartResult'
 import { isDescriptiveResult, type DescriptiveResult } from './descriptive'
 import { isGraphicalSummaryResult, type GraphicalSummaryResult } from './graphicalSummary'
 import { isGroupedResult, isHistogramResult, isTimeSeriesResult, type GroupedResult, type HistogramResult, type TimeSeriesResult } from './graphs'
@@ -15,16 +16,28 @@ export const ANALYSIS_IDS = [
   'graph.boxplot',
   'graph.individual-value',
   'graph.time-series',
+  'stat.control-charts.subgroups.xbar-r',
+  'stat.control-charts.subgroups.xbar-s',
+  'stat.control-charts.subgroups.xbar',
+  'stat.control-charts.subgroups.r',
+  'stat.control-charts.subgroups.s',
+  'stat.control-charts.individuals.i-mr',
+  'stat.control-charts.individuals.i',
+  'stat.control-charts.individuals.mr',
+  'stat.control-charts.attributes.p',
+  'stat.control-charts.attributes.np',
+  'stat.control-charts.attributes.c',
+  'stat.control-charts.attributes.u',
 ] as const
 export type AnalysisId = (typeof ANALYSIS_IDS)[number]
 export const isAnalysisId = (value: unknown): value is AnalysisId => (ANALYSIS_IDS as readonly unknown[]).includes(value)
 
 /** What an analysis gives back, ready to show. */
-export type AnalysisResult = DescriptiveResult | GraphicalSummaryResult | NormalityResult | HistogramResult | GroupedResult | TimeSeriesResult
+export type AnalysisResult = DescriptiveResult | GraphicalSummaryResult | NormalityResult | HistogramResult | GroupedResult | TimeSeriesResult | ControlChartResult
 
 /** A result read back from a project file: checked in full, since the file may come from anyone. */
 export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
-  isDescriptiveResult(value) || isGraphicalSummaryResult(value) || isNormalityResult(value) || isHistogramResult(value) || isGroupedResult(value) || isTimeSeriesResult(value)
+  isDescriptiveResult(value) || isGraphicalSummaryResult(value) || isNormalityResult(value) || isHistogramResult(value) || isGroupedResult(value) || isTimeSeriesResult(value) || isControlChartResult(value)
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {

@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { CDialog, IDialog, IMRDialog, MRDialog, NPDialog, PDialog, RDialog, SDialog, UDialog, XbarDialog, XbarRDialog, XbarSDialog } from './ControlChartDialogs'
 import { DescriptiveDialog } from './DescriptiveDialog'
 import { BoxplotDialog, HistogramDialog, IndividualValueDialog, TimeSeriesDialog } from './GraphDialogs'
 import { GraphicalSummaryDialog } from './GraphicalSummaryDialog'
@@ -14,6 +15,18 @@ const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
   'graph.boxplot': BoxplotDialog,
   'graph.individual-value': IndividualValueDialog,
   'graph.time-series': TimeSeriesDialog,
+  'stat.control-charts.subgroups.xbar-r': XbarRDialog,
+  'stat.control-charts.subgroups.xbar-s': XbarSDialog,
+  'stat.control-charts.subgroups.xbar': XbarDialog,
+  'stat.control-charts.subgroups.r': RDialog,
+  'stat.control-charts.subgroups.s': SDialog,
+  'stat.control-charts.individuals.i-mr': IMRDialog,
+  'stat.control-charts.individuals.i': IDialog,
+  'stat.control-charts.individuals.mr': MRDialog,
+  'stat.control-charts.attributes.p': PDialog,
+  'stat.control-charts.attributes.np': NPDialog,
+  'stat.control-charts.attributes.c': CDialog,
+  'stat.control-charts.attributes.u': UDialog,
 }
 
 export type { AnalysisId }

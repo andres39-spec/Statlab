@@ -11,9 +11,12 @@ StatLab se construye por fases. Hoy puedes:
 - guardar tu trabajo como archivo de proyecto de StatLab y abrirlo después;
 - ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**;
 - calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**;
-- describir tus datos con **Estadísticas › Estadística básica › Estadísticas descriptivas**, y ver el código de Python detrás del resultado.
+- describir tus datos con **Estadísticas › Estadística básica**: estadísticas descriptivas, resumen gráfico y pruebas de normalidad, cada una con el código de Python detrás del resultado;
+- dibujar histogramas, gráficas de caja, de valores individuales y de series de tiempo con el menú **Gráfica**;
+- revisar si un proceso es estable con gráficas de control (**Estadísticas › Gráficas de control**): I-MR, Xbarra-R, Xbarra-S, P, NP, C y U, con las pruebas de causas especiales;
+- juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**.
 
-El resto de la estadística (gráficas, gráficas de control, capacidad, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
+El resto de la estadística (capacidad, más gráficas, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
 > **En una Mac**, presiona <kbd>⌘ Comando</kbd> donde esta guía dice <kbd>Ctrl</kbd>. En teclados en español, <kbd>Shift</kbd> también puede aparecer como <kbd>Mayús</kbd> o <kbd>⇧</kbd>.
 
@@ -530,6 +533,98 @@ El resultado es una **gráfica de probabilidad normal**: cada valor contra el po
 
 Un valor p menor que 0.05 dice que es poco probable que los datos vengan de una distribución normal. Uno mayor solo dice que la prueba no encontró evidencia en contra, no que los datos sean normales. Con menos de 20 valores una prueba casi nunca rechaza; con cientos rechaza diferencias demasiado pequeñas para importar, así que mira también la gráfica. La prueba necesita al menos 3 valores que no sean todos iguales.
 
+### Gráficas de control {#control-charts}
+
+Una gráfica de control dibuja una medida del proceso en orden de tiempo, con una línea central y límites de control a 3 desviaciones estándar de cada lado. Los puntos dentro de los límites, sin ningún patrón, muestran solo variación por causas comunes: el proceso es estable ("está bajo control estadístico"), así que se puede predecir lo que producirá. Un punto fuera de un límite, o un patrón como una racha larga de un lado, señala una causa especial que vale la pena encontrar. Los límites de control salen de la propia variación del proceso, no de la especificación; si lo producido cumple la especificación lo responde un análisis de capacidad.
+
+Las gráficas están en **Estadísticas › Gráficas de control**:
+
+| Submenú | Gráficas | Para |
+| --- | --- | --- |
+| Gráficas de variables para subgrupos | Xbarra-R, Xbarra-S, Xbarra, R, S | mediciones tomadas en subgrupos pequeños, como 5 piezas cada hora |
+| Gráficas de variables para individuos | I-MR, de individuos, de rango móvil | una medición a la vez |
+| Gráficas de atributos | P, NP, C, U | conteos de unidades defectuosas o de defectos |
+
+Cada diálogo pide las columnas a graficar (una gráfica por columna), las [etapas y los valores conocidos](#stages) opcionales y las [pruebas de causas especiales](#special-causes) a aplicar; al principio está marcada la prueba 1. El resultado tiene:
+
+- **La gráfica**: los puntos unidos por líneas, la línea central en verde y los límites en rojo, rotulados a la derecha (LCS, LC y LCI: límite de control superior, línea central, límite de control inferior). Un punto que falla una prueba es un cuadro rojo con el número de la prueba encima. Señala un punto para ver su valor, sus filas de la hoja y las pruebas que falla. Las gráficas de dos paneles (Xbarra-R, Xbarra-S, I-MR) los apilan sobre el mismo eje de tiempo.
+- **Estimaciones**: para cada etapa, el número de puntos, la media (o la proporción o la tasa) y la desviación estándar, marcadas "(conocido)" cuando tú las diste.
+- **Límites de control**: el LCI, la línea central y el LCS de cada panel por etapa. Cuando los tamaños de subgrupo varían, los límites también, y la tabla da su rango.
+- **Pruebas de causas especiales**: los puntos que fallan cada prueba, numerados desde 1 (o nombrados por el identificador de su subgrupo).
+- Una lectura en palabras, un glosario, **Mostrar código** y un lugar en los reportes, como todo análisis.
+
+Los límites y las pruebas se revisan contra los ejemplos publicados del e-Handbook of Statistical Methods de NIST/SEMATECH y contra valores calculados por separado. StatLab calcula exactas las constantes d2, d3 y c4 en lugar de leerlas de las tablas usuales de 3 decimales, así que un límite puede diferir de un cálculo a mano en la quinta cifra significativa.
+
+### Gráficas para subgrupos {#subgroup-charts}
+
+**Gráfica Xbarra-R**, **Xbarra-S**, **Xbarra**, **R** y **S…** dibujan las medias (Xbarra), los rangos (R) o las desviaciones estándar (S) de los subgrupos. En **Cómo están los datos**, elige:
+
+- **Todas las observaciones en una columna**, y luego un **Tamaño del subgrupo** (cada subgrupo son filas consecutivas de ese tamaño, y si el último queda más corto se conserva) o **Identificadores de subgrupo en una columna** (un subgrupo nuevo empieza donde cambia el identificador, como un número de lote o una fecha).
+- **Un subgrupo por fila, en varias columnas**: elige 2 columnas o más, y cada fila es un subgrupo.
+
+Los valores faltantes se quitan de su subgrupo, así que los subgrupos pueden ser de distinto tamaño. La media del proceso μ es la media de todas las observaciones. La desviación estándar σ dentro de los subgrupos sale del método elegido en **Estimar σ dentro de los subgrupos con**:
+
+- **Rbarra**, el rango promedio (el predeterminado de las gráficas Xbarra-R y R): el rango de cada subgrupo dividido entre d2 para su tamaño, promediado con pesos d2²/d3², así que los subgrupos más grandes cuentan más.
+- **Sbarra**, la desviación estándar promedio (el predeterminado de las gráficas Xbarra-S y S): la desviación estándar de cada subgrupo dividida entre c4, promediada con pesos c4²/(1 − c4²).
+- **Desviación estándar combinada** (la predeterminada de la gráfica Xbarra): la raíz de la varianza combinada, dividida entre c4(d + 1), donde d son sus grados de libertad.
+
+Solo los subgrupos de 2 valores o más cuentan para σ; un subgrupo de un valor tiene un punto en la gráfica Xbarra pero ninguno en la R o la S. Para un subgrupo de n valores:
+
+| Gráfica | Línea central | Límites |
+| --- | --- | --- |
+| Xbarra | μ | μ ± 3σ/√n |
+| R | d2·σ | d2·σ ± 3·d3·σ, no menos de 0 |
+| S | c4·σ | c4·σ ± 3·σ·√(1 − c4²), no menos de 0 |
+
+d2 y d3 son la media y la desviación estándar del rango de n valores de una distribución normal, en unidades de σ; c4 es la media de la desviación estándar muestral, en unidades de σ.
+
+### Gráficas para individuos {#individuals-charts}
+
+**Gráfica I-MR…**, **Gráfica de individuos…** y **Gráfica de rango móvil…** dibujan mediciones sueltas (I) y el rango móvil (MR), la diferencia absoluta entre cada valor y el anterior. μ es la media de los valores, y σ es el rango móvil promedio dividido entre d2 = 1.128 (el d2 para 2 valores). Los límites de la gráfica I son μ ± 3σ. La línea central de la gráfica MR es d2·σ y sus límites d2·σ ± 3·d3·σ, no menos de 0. Un rango móvil necesita sus dos valores, así que un valor faltante deja un hueco en la gráfica MR. Un rango móvil nunca abarca dos etapas, así que el primer punto de cada etapa no tiene.
+
+### Gráficas de atributos {#attributes-charts}
+
+Las gráficas de atributos dibujan conteos, una fila por subgrupo:
+
+| Gráfica | Dibuja | Línea central | Límites |
+| --- | --- | --- | --- |
+| P | la proporción defectuosa, conteo/n | p̄ = total de defectuosos / total inspeccionado | p̄ ± 3·√(p̄(1 − p̄)/n), entre 0 y 1 |
+| NP | el número de defectuosos | n·p̄ | n·p̄ ± 3·√(n·p̄(1 − p̄)), entre 0 y n |
+| C | el número de defectos | c̄, el conteo medio | c̄ ± 3·√c̄, no menos de 0 |
+| U | defectos por unidad, conteo/n | ū = total de defectos / total de unidades | ū ± 3·√(ū/n), no menos de 0 |
+
+Para las gráficas P, NP y U, da los **Tamaños de subgrupo** n: **El mismo para todas las filas**, o **En una columna**. En una gráfica U el tamaño es el número de unidades inspeccionadas y puede tener decimales, como metros cuadrados de tela. Una fila con el conteo o el tamaño faltante, o con tamaño 0, se deja fuera. Cuando los tamaños varían, los límites se abren y se cierran: un subgrupo más chico tiene límites más amplios.
+
+### Pruebas de causas especiales {#special-causes}
+
+Las pruebas buscan patrones poco probables cuando solo actúan causas comunes. Su numeración sigue la convención del software de calidad común, con la prueba 2 en 9 puntos:
+
+| Prueba | Un punto falla cuando completa |
+| --- | --- |
+| 1 | 1 punto a más de 3 desviaciones estándar de la línea central |
+| 2 | 9 puntos seguidos del mismo lado de la línea central |
+| 3 | 6 puntos seguidos, todos subiendo o todos bajando |
+| 4 | 14 puntos seguidos, alternando arriba y abajo |
+| 5 | 2 de 3 puntos a más de 2 desviaciones estándar de la línea central (del mismo lado) |
+| 6 | 4 de 5 puntos a más de 1 desviación estándar de la línea central (del mismo lado) |
+| 7 | 15 puntos seguidos a menos de 1 desviación estándar de la línea central (de cualquier lado) |
+| 8 | 8 puntos seguidos a más de 1 desviación estándar de la línea central (de cualquier lado) |
+
+Las 8 se aplican a las gráficas Xbarra e I; las gráficas R, S, MR, P, NP, C y U usan las pruebas 1 a 4. Aquí una desviación estándar es la de cada punto, como σ/√n en una gráfica Xbarra, así que las zonas siguen a los límites cuando los tamaños varían. Falla el punto que completa un patrón, y también cada punto siguiente mientras el patrón continúa: un décimo punto seguido de un lado también falla la prueba 2. El rótulo sobre un punto que falla lista todas las pruebas que falla.
+
+Donde las descripciones de las pruebas dejan una elección, StatLab:
+
+- cuenta un punto justo sobre la línea central en ningún lado, así que corta una racha para la prueba 2;
+- trata dos valores iguales seguidos como ni subiendo ni bajando, así que cortan una racha para las pruebas 3 y 4; los 6 puntos de la prueba 3 son 5 subidas o 5 bajadas;
+- marca un punto en las pruebas 5 y 6 solo cuando ese mismo punto está más allá de la zona;
+- empieza cada prueba de nuevo en cada etapa, y se salta los puntos faltantes, así que una racha sigue a través de un hueco.
+
+### Etapas y valores conocidos {#stages}
+
+Elige una columna en **Etapas** para partir una gráfica donde el proceso cambió, como antes y después de una mejora. Una etapa nueva empieza donde cambia el valor de la columna; cada etapa tiene su propia línea central y sus límites, calculados con sus propios datos, una línea punteada donde empieza y su nombre arriba. En una gráfica para subgrupos, la etapa toma el valor de la primera fila de cada subgrupo.
+
+En **Valores conocidos**, da valores para usar en lugar de las estimaciones, como límites fijados con un periodo estable (límites históricos): una media y una desviación estándar para las gráficas de variables, una proporción defectuosa (entre 0 y 1) para las gráficas P y NP, un conteo medio para las gráficas C y un conteo medio por unidad para las gráficas U. Deja un campo vacío para estimarlo con los datos. Escribe un valor para todas las etapas, o uno por etapa separados por espacios, con `*` para una etapa a estimar: con 2 etapas, `10 *` fija la media de la primera etapa en 10 y estima la de la segunda. Con coma decimal, separa los valores con espacios o con punto y coma.
+
 ### Ver el código {#show-code}
 
 Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
@@ -622,7 +717,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma y las gráficas de caja, de valores individuales y de series de tiempo (listos); más gráficas, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, y las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos (listos); más gráficas, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
