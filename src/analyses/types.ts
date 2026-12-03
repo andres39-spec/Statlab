@@ -1,6 +1,7 @@
 import type { Range, Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
 import type { PythonScript } from '../engine/protocol'
+import { isCapabilityResult, type CapabilityResult } from './capabilityResult'
 import { isControlChartResult, type ControlChartResult } from './controlChartResult'
 import { isDescriptiveResult, type DescriptiveResult } from './descriptive'
 import { isGraphicalSummaryResult, type GraphicalSummaryResult } from './graphicalSummary'
@@ -28,16 +29,18 @@ export const ANALYSIS_IDS = [
   'stat.control-charts.attributes.np',
   'stat.control-charts.attributes.c',
   'stat.control-charts.attributes.u',
+  'stat.quality.capability.normal',
+  'stat.quality.capability.summary',
 ] as const
 export type AnalysisId = (typeof ANALYSIS_IDS)[number]
 export const isAnalysisId = (value: unknown): value is AnalysisId => (ANALYSIS_IDS as readonly unknown[]).includes(value)
 
 /** What an analysis gives back, ready to show. */
-export type AnalysisResult = DescriptiveResult | GraphicalSummaryResult | NormalityResult | HistogramResult | GroupedResult | TimeSeriesResult | ControlChartResult
+export type AnalysisResult = DescriptiveResult | GraphicalSummaryResult | NormalityResult | HistogramResult | GroupedResult | TimeSeriesResult | ControlChartResult | CapabilityResult
 
 /** A result read back from a project file: checked in full, since the file may come from anyone. */
 export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
-  isDescriptiveResult(value) || isGraphicalSummaryResult(value) || isNormalityResult(value) || isHistogramResult(value) || isGroupedResult(value) || isTimeSeriesResult(value) || isControlChartResult(value)
+  isDescriptiveResult(value) || isGraphicalSummaryResult(value) || isNormalityResult(value) || isHistogramResult(value) || isGroupedResult(value) || isTimeSeriesResult(value) || isControlChartResult(value) || isCapabilityResult(value)
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {

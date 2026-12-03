@@ -14,9 +14,10 @@ StatLab is being built in phases. Today you can:
 - describe your data with **Stat › Basic Statistics**: descriptive statistics, a graphical summary and normality tests, each with the Python code behind the result;
 - draw histograms, boxplots, individual value plots and time series plots with the **Graph** menu;
 - check whether a process is stable with control charts (**Stat › Control Charts**): I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
+- measure how well a process meets its specification with **Stat › Quality Tools › Capability analysis**: Cp, Cpk, Pp, Ppk, Cpm and parts per million, alone or in a capability summary with control charts;
 - put your results together in a report (PDF, web page or Markdown) with **File › Report**.
 
-The other statistics (capability, more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
+The other statistics (more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
 > **On a Mac**, press <kbd>⌘ Command</kbd> wherever this guide says <kbd>Ctrl</kbd>.
 
@@ -533,7 +534,7 @@ A p-value below 0.05 says the data are unlikely to come from a normal distributi
 
 ### Control charts {#control-charts}
 
-A control chart plots a process measure in time order, with a center line and control limits 3 standard deviations to either side. Points inside the limits, with no pattern, show only common-cause variation: the process is stable ("in statistical control"), so its output can be predicted. A point beyond a limit, or a pattern such as a long run on one side, signals a special cause worth finding. Control limits come from the process's own variation, not from the specification; whether the output meets the specification is a question for a capability analysis.
+A control chart plots a process measure in time order, with a center line and control limits 3 standard deviations to either side. Points inside the limits, with no pattern, show only common-cause variation: the process is stable ("in statistical control"), so its output can be predicted. A point beyond a limit, or a pattern such as a long run on one side, signals a special cause worth finding. Control limits come from the process's own variation, not from the specification; whether the output meets the specification is a question for a [capability analysis](#capability).
 
 The charts are under **Stat › Control Charts**:
 
@@ -622,6 +623,64 @@ Where descriptions of the tests leave a choice, StatLab:
 Choose a column under **Stages** to split a chart where the process changed, such as before and after an improvement. A new stage starts wherever the column's value changes; each stage gets its own center line and limits from its own data, a dashed line where it starts and its name at the top. On a chart for subgroups, a stage takes the value from each subgroup's first row.
 
 Under **Known values**, give values to use instead of the estimates, such as limits set from a stable period (historical limits): a mean and a standard deviation for variables charts, a proportion defective (between 0 and 1) for P and NP charts, a mean count for C charts and a mean count per unit for U charts. Leave a field empty to estimate it from the data. Write one value for every stage, or one per stage separated by spaces, with `*` for a stage to estimate: with 2 stages, `10 *` fixes the first stage's mean at 10 and estimates the second's. If your numbers use a decimal comma, separate the values with spaces or semicolons.
+
+### Process capability {#capability}
+
+A capability analysis compares a process's spread with its specification: how much of the tolerance it uses, and how many parts per million (PPM) would fall outside. It assumes a stable process and roughly normal data, so check both first with a [control chart](#control-charts) and a [normality test](#normality), or use the [capability summary](#capability-summary), which shows them together.
+
+**Stat › Quality Tools › Capability analysis › Normal…** takes:
+
+- **How the data are arranged**: **All observations in one column**, with a **Subgroup size** (1 for single values in time order) or **Subgroup IDs in a column**; or **One subgroup per row, across columns**, as for the [charts for subgroups](#subgroup-charts).
+- **Specification**: the **Lower specification limit** (LSL), the **Upper specification limit** (USL), or both, and an optional **Target**. With one limit, the indices measure the distance to that limit, and Cp and Pp, which need the tolerance width, are missing.
+- **Estimate σ within with**: for **Subgroups of 2 or more values**, the pooled standard deviation (the default), Rbar or Sbar; for **Single values**, the average moving range (the default), the median moving range or the square root of MSSD. **Use unbiasing constants** divides the pooled standard deviation and Sbar by c4, and MSSD by c4′.
+- **Historical values** (optional): a mean, which replaces the sample mean in every index, and a standard deviation, which replaces σ within.
+- **Process spread, in standard deviations**: 6 by default, so Cp compares the tolerance with 6σ.
+- **Also show**: **Confidence intervals for the indices** (two-sided, or lower bounds, at the level you choose) and **Benchmark Z values**.
+
+The result has:
+
+- **Process data**: the limits and target, the sample mean (and the historical mean if you gave one), N, N*, the number of subgroups, and the standard deviations overall and within, marked "(historical)" when you gave σ.
+- **Potential (within) capability**: Cp, CPL, CPU and Cpk, from σ within, which measures short-term variation inside subgroups (or between neighbouring single values).
+- **Overall capability**: Pp, PPL, PPU and Ppk from the overall standard deviation, which also includes shifts between subgroups, and Cpm when there is a target.
+- **Performance**: parts per million below the LSL, above the USL and in total: observed in the data (a value equal to a limit counts as inside), and expected from the normal curve with each standard deviation.
+- **The capability histogram**: the data's histogram with the normal curves for the overall (solid) and within (dashed) standard deviations, and dashed lines at the limits (red) and target (green).
+- A reading in words, a glossary, **Show code** and a place in reports, like every analysis.
+
+Cpk below Cp means the process is off center; Ppk well below Cpk means it moves between subgroups more than its short-term variation shows, so a control chart is the next stop. A Ppk of 1.33 is a common minimum, and customers often ask for 1.67 on new or critical characteristics.
+
+### Capability summary {#capability-summary}
+
+**Stat › Quality Tools › Capability analysis › Capability summary (normal)…** takes the same choices, plus the [tests for special causes](#special-causes) for its control charts, and shows one picture with:
+
+- **Control charts**: Xbar-R when the largest subgroup has up to 8 values, Xbar-S above that, and I-MR for single values. Their σ comes from Rbar, Sbar or the average moving range, as in Stat › Control Charts, whatever you chose for the capability indices; historical values, if you gave them, set their limits too.
+- **The latest 25 subgroups** (or observations), each value above its subgroup, to spot a recent change.
+- **The capability histogram**.
+- **A normal probability plot** with the Anderson-Darling test.
+- **The capability plot**: the process spread (the mean ± 3 standard deviations, within and overall) drawn over the specification.
+
+The tables are those of the normal capability analysis, plus the normality test. Read the control charts first: the indices only predict future output if the process is stable.
+
+### How capability is calculated {#capability-formulas}
+
+With mean μ (or the historical mean), σ within or overall, and the process spread K (6 by default):
+
+| Index | Formula |
+| --- | --- |
+| Cp, Pp | (USL − LSL) / (K·σ) |
+| CPL, PPL | (μ − LSL) / (K/2·σ) |
+| CPU, PPU | (USL − μ) / (K/2·σ) |
+| Cpk, Ppk | the smaller of the two |
+| Cpm | min(T − LSL, USL − T) / (K/2 · √(Σ(x − T)²/N)), with target T |
+
+The overall standard deviation is the ordinary sample standard deviation. σ within comes from the method you chose:
+
+- **Pooled standard deviation**: the square root of the pooled within-subgroup variance, divided by c4(d + 1), where d is its degrees of freedom.
+- **Rbar** and **Sbar**: each subgroup's range divided by d2 (or standard deviation divided by c4), averaged with the weights given under [Charts for subgroups](#subgroup-charts).
+- **Average moving range**: the mean of the moving ranges of 2 divided by d2 = 1.128. **Median moving range**: their median divided by 0.954. **Square root of MSSD**: √(½·Σd²/m) over the m successive differences d, divided by c4′. A missing value breaks a moving range.
+
+Expected PPM comes from the normal curve's tails: 10⁶·Φ((LSL − μ)/σ) below and 10⁶·(1 − Φ((USL − μ)/σ)) above. Z.LSL and Z.USL are each limit's distance from the mean in standard deviations, and Z.Bench is the expected total proportion out of specification written as a standard normal value (with no 1.5 shift). Confidence intervals use the chi-square distribution for Cp, Pp and Cpm, and Bissell's normal approximation for Cpk and Ppk, with the degrees of freedom of each σ.
+
+These choices match the defaults of common quality software, and the results reproduce published examples, such as Montgomery's piston rings, and values computed independently. StatLab works out c4′ for MSSD exactly, so it can differ from a table's in the third or fourth decimal.
 
 ### Show the code {#show-code}
 
@@ -715,7 +774,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, and control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values (ready); more graphs, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
+| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, and normal capability analysis with the capability summary (ready); more graphs, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |

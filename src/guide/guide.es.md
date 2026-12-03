@@ -14,9 +14,10 @@ StatLab se construye por fases. Hoy puedes:
 - describir tus datos con **Estadísticas › Estadística básica**: estadísticas descriptivas, resumen gráfico y pruebas de normalidad, cada una con el código de Python detrás del resultado;
 - dibujar histogramas, gráficas de caja, de valores individuales y de series de tiempo con el menú **Gráfica**;
 - revisar si un proceso es estable con gráficas de control (**Estadísticas › Gráficas de control**): I-MR, Xbarra-R, Xbarra-S, P, NP, C y U, con las pruebas de causas especiales;
+- medir qué tan bien cumple un proceso su especificación con **Estadísticas › Herramientas de calidad › Análisis de capacidad**: Cp, Cpk, Pp, Ppk, Cpm y partes por millón, solos o en un resumen de capacidad con gráficas de control;
 - juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**.
 
-El resto de la estadística (capacidad, más gráficas, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
+El resto de la estadística (más gráficas, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
 > **En una Mac**, presiona <kbd>⌘ Comando</kbd> donde esta guía dice <kbd>Ctrl</kbd>. En teclados en español, <kbd>Shift</kbd> también puede aparecer como <kbd>Mayús</kbd> o <kbd>⇧</kbd>.
 
@@ -535,7 +536,7 @@ Un valor p menor que 0.05 dice que es poco probable que los datos vengan de una 
 
 ### Gráficas de control {#control-charts}
 
-Una gráfica de control dibuja una medida del proceso en orden de tiempo, con una línea central y límites de control a 3 desviaciones estándar de cada lado. Los puntos dentro de los límites, sin ningún patrón, muestran solo variación por causas comunes: el proceso es estable ("está bajo control estadístico"), así que se puede predecir lo que producirá. Un punto fuera de un límite, o un patrón como una racha larga de un lado, señala una causa especial que vale la pena encontrar. Los límites de control salen de la propia variación del proceso, no de la especificación; si lo producido cumple la especificación lo responde un análisis de capacidad.
+Una gráfica de control dibuja una medida del proceso en orden de tiempo, con una línea central y límites de control a 3 desviaciones estándar de cada lado. Los puntos dentro de los límites, sin ningún patrón, muestran solo variación por causas comunes: el proceso es estable ("está bajo control estadístico"), así que se puede predecir lo que producirá. Un punto fuera de un límite, o un patrón como una racha larga de un lado, señala una causa especial que vale la pena encontrar. Los límites de control salen de la propia variación del proceso, no de la especificación; si lo producido cumple la especificación lo responde un [análisis de capacidad](#capability).
 
 Las gráficas están en **Estadísticas › Gráficas de control**:
 
@@ -624,6 +625,64 @@ Donde las descripciones de las pruebas dejan una elección, StatLab:
 Elige una columna en **Etapas** para partir una gráfica donde el proceso cambió, como antes y después de una mejora. Una etapa nueva empieza donde cambia el valor de la columna; cada etapa tiene su propia línea central y sus límites, calculados con sus propios datos, una línea punteada donde empieza y su nombre arriba. En una gráfica para subgrupos, la etapa toma el valor de la primera fila de cada subgrupo.
 
 En **Valores conocidos**, da valores para usar en lugar de las estimaciones, como límites fijados con un periodo estable (límites históricos): una media y una desviación estándar para las gráficas de variables, una proporción defectuosa (entre 0 y 1) para las gráficas P y NP, un conteo medio para las gráficas C y un conteo medio por unidad para las gráficas U. Deja un campo vacío para estimarlo con los datos. Escribe un valor para todas las etapas, o uno por etapa separados por espacios, con `*` para una etapa a estimar: con 2 etapas, `10 *` fija la media de la primera etapa en 10 y estima la de la segunda. Con coma decimal, separa los valores con espacios o con punto y coma.
+
+### Capacidad del proceso {#capability}
+
+Un análisis de capacidad compara la dispersión de un proceso con su especificación: cuánto de la tolerancia usa y cuántas partes por millón (PPM) caerían fuera. Supone un proceso estable y datos más o menos normales, así que revisa ambas cosas primero con una [gráfica de control](#control-charts) y una [prueba de normalidad](#normality), o usa el [resumen de capacidad](#capability-summary), que las muestra juntas.
+
+**Estadísticas › Herramientas de calidad › Análisis de capacidad › Normal…** pide:
+
+- **Cómo están los datos**: **Todas las observaciones en una columna**, con un **Tamaño del subgrupo** (1 para valores individuales en orden de tiempo) o **Identificadores de subgrupo en una columna**; o **Un subgrupo por fila, en varias columnas**, como en las [gráficas para subgrupos](#subgroup-charts).
+- **Especificación**: el **Límite inferior de especificación** (LIE), el **Límite superior de especificación** (LSE) o ambos, y un **Objetivo** opcional. Con un solo límite, los índices miden la distancia a ese límite, y faltan Cp y Pp, que necesitan el ancho de la tolerancia.
+- **Estimar σ dentro con**: para **Subgrupos de 2 o más valores**, la desviación estándar combinada (la predeterminada), Rbarra o Sbarra; para **Valores individuales**, el rango móvil promedio (el predeterminado), el rango móvil mediano o la raíz cuadrada de la MSSD. **Usar constantes de insesgamiento** divide la desviación estándar combinada y Sbarra entre c4, y la MSSD entre c4′.
+- **Valores históricos** (opcional): una media, que reemplaza la media de la muestra en todos los índices, y una desviación estándar, que reemplaza σ dentro.
+- **Dispersión del proceso, en desviaciones estándar**: 6 de forma predeterminada, así que Cp compara la tolerancia con 6σ.
+- **Mostrar también**: **Intervalos de confianza de los índices** (bilaterales o cotas inferiores, con el nivel que elijas) y **Valores Z de referencia**.
+
+El resultado tiene:
+
+- **Datos del proceso**: los límites y el objetivo, la media de la muestra (y la media histórica si la diste), N, N*, el número de subgrupos y las desviaciones estándar general y dentro, marcadas "(histórico)" cuando diste σ.
+- **Capacidad potencial (dentro)**: Cp, CPL, CPU y Cpk, con σ dentro, que mide la variación de corto plazo dentro de los subgrupos (o entre valores individuales vecinos).
+- **Capacidad general**: Pp, PPL, PPU y Ppk con la desviación estándar general, que también incluye los cambios entre subgrupos, y Cpm cuando hay objetivo.
+- **Desempeño**: partes por millón debajo del LIE, arriba del LSE y en total: observadas en los datos (un valor igual a un límite cuenta como dentro) y esperadas según la curva normal con cada desviación estándar.
+- **El histograma de capacidad**: el histograma de los datos con las curvas normales de la desviación estándar general (continua) y dentro (punteada), y líneas punteadas en los límites (rojo) y el objetivo (verde).
+- Una lectura en palabras, un glosario, **Mostrar código** y un lugar en los reportes, como en todo análisis.
+
+Un Cpk menor que Cp indica que el proceso no está centrado; un Ppk bastante menor que Cpk indica que se mueve entre subgrupos más de lo que muestra su variación de corto plazo, así que lo siguiente es una gráfica de control. Un Ppk de 1,33 es un mínimo común, y los clientes suelen pedir 1,67 en características nuevas o críticas.
+
+### Resumen de capacidad {#capability-summary}
+
+**Estadísticas › Herramientas de calidad › Análisis de capacidad › Resumen de capacidad (normal)…** pide lo mismo, más las [pruebas de causas especiales](#special-causes) de sus gráficas de control, y muestra una sola figura con:
+
+- **Gráficas de control**: Xbarra-R cuando el subgrupo más grande tiene hasta 8 valores, Xbarra-S arriba de eso, e I-MR para valores individuales. Su σ sale de Rbarra, Sbarra o el rango móvil promedio, como en Estadísticas › Gráficas de control, sin importar lo que elegiste para los índices; los valores históricos, si los diste, fijan también sus límites.
+- **Los últimos 25 subgrupos** (u observaciones), cada valor sobre su subgrupo, para ver un cambio reciente.
+- **El histograma de capacidad**.
+- **Una gráfica de probabilidad normal** con la prueba de Anderson-Darling.
+- **La gráfica de capacidad**: la dispersión del proceso (la media ± 3 desviaciones estándar, dentro y general) dibujada sobre la especificación.
+
+Las tablas son las del análisis de capacidad normal, más la prueba de normalidad. Lee primero las gráficas de control: los índices solo predicen la producción futura si el proceso es estable.
+
+### Cómo se calcula la capacidad {#capability-formulas}
+
+Con la media μ (o la media histórica), σ dentro o general y la dispersión del proceso K (6 de forma predeterminada):
+
+| Índice | Fórmula |
+| --- | --- |
+| Cp, Pp | (LSE − LIE) / (K·σ) |
+| CPL, PPL | (μ − LIE) / (K/2·σ) |
+| CPU, PPU | (LSE − μ) / (K/2·σ) |
+| Cpk, Ppk | el menor de los dos |
+| Cpm | min(T − LIE, LSE − T) / (K/2 · √(Σ(x − T)²/N)), con objetivo T |
+
+La desviación estándar general es la desviación estándar muestral de siempre. σ dentro sale del método que elegiste:
+
+- **Desviación estándar combinada**: la raíz cuadrada de la varianza combinada dentro de los subgrupos, dividida entre c4(d + 1), donde d son sus grados de libertad.
+- **Rbarra** y **Sbarra**: el rango de cada subgrupo dividido entre d2 (o su desviación estándar dividida entre c4), promediados con los pesos de [Gráficas para subgrupos](#subgroup-charts).
+- **Rango móvil promedio**: la media de los rangos móviles de 2 dividida entre d2 = 1,128. **Rango móvil mediano**: su mediana dividida entre 0,954. **Raíz cuadrada de la MSSD**: √(½·Σd²/m) sobre las m diferencias sucesivas d, dividida entre c4′. Un valor faltante corta un rango móvil.
+
+Las PPM esperadas salen de las colas de la curva normal: 10⁶·Φ((LIE − μ)/σ) debajo y 10⁶·(1 − Φ((LSE − μ)/σ)) arriba. Z.LIE y Z.LSE son la distancia de cada límite a la media en desviaciones estándar, y Z.Bench es la proporción total esperada fuera de especificación escrita como un valor normal estándar (sin el corrimiento de 1,5). Los intervalos de confianza usan la distribución ji cuadrada para Cp, Pp y Cpm, y la aproximación normal de Bissell para Cpk y Ppk, con los grados de libertad de cada σ.
+
+Estas elecciones coinciden con las predeterminadas del software de calidad común, y los resultados reproducen ejemplos publicados, como los anillos de pistón de Montgomery, y valores calculados de forma independiente. StatLab calcula c4′ de la MSSD de forma exacta, así que puede diferir del de una tabla en el tercer o cuarto decimal.
 
 ### Ver el código {#show-code}
 
@@ -717,7 +776,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, y las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos (listos); más gráficas, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, y el análisis de capacidad normal con el resumen de capacidad (listos); más gráficas, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |

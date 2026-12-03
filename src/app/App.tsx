@@ -63,9 +63,11 @@ const isUndoRedo = (event: KeyboardEvent) =>
   (event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())
 
 const LEAVES = new Map(allLeaves())
+/** Titles for commands whose menu label only makes sense inside its submenu. */
+const TITLES: Partial<Record<CommandId, Localized>> = { 'stat.quality.capability.normal': ui.capNormalTitle }
 /** A command's menu label without the trailing "…", to title its dialog and log entries. */
 const commandTitle = (id: CommandId): Localized => {
-  const label = LEAVES.get(id)?.label ?? { en: id, es: id }
+  const label = TITLES[id] ?? LEAVES.get(id)?.label ?? { en: id, es: id }
   return { en: label.en.replace(/…$/, ''), es: label.es.replace(/…$/, '') }
 }
 
@@ -223,6 +225,8 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'stat.control-charts.attributes.np': () => openAnalysis('stat.control-charts.attributes.np'),
     'stat.control-charts.attributes.c': () => openAnalysis('stat.control-charts.attributes.c'),
     'stat.control-charts.attributes.u': () => openAnalysis('stat.control-charts.attributes.u'),
+    'stat.quality.capability.normal': () => openAnalysis('stat.quality.capability.normal'),
+    'stat.quality.capability.summary': () => openAnalysis('stat.quality.capability.summary'),
     'graph.histogram': () => openAnalysis('graph.histogram'),
     'graph.boxplot': () => openAnalysis('graph.boxplot'),
     'graph.individual-value': () => openAnalysis('graph.individual-value'),
