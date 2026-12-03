@@ -288,7 +288,7 @@ Run typecheck, lint, test and build before every commit. CI (`.github/workflows/
 
 ### Deployment
 
-The site is a Cloudflare Worker named `statlab` that serves `dist/` as static assets, with no Worker code. Workers Builds is connected to this repo: it runs `npm run build`, then deploys `main` to statlab.cc and gives every other branch a preview URL on workers.dev (linked from the commit's check in GitHub). `wrangler.jsonc` configures the Worker (unknown paths get `404.html` with a 404 status); response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off.
+The site is a Cloudflare Worker named `statlab` that serves `dist/` as static assets, with no Worker code. Workers Builds is connected to this repo: it runs `npm run build`, then deploys `main` to statlab.cc (`npx wrangler deploy`) and gives every other branch a Worker Preview (`npx wrangler preview`) with a stable URL on workers.dev, posted on the branch's pull request and linked from the commit's check in GitHub. This needs the one-time switch to Worker Previews in the dashboard (Settings › Builds) and Preview builds turned on there. `wrangler.jsonc` configures the Worker (unknown paths get `404.html` with a 404 status; `preview_urls` keeps the workers.dev Preview URLs on); response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off.
 
 ### Code layout
 
