@@ -533,6 +533,164 @@ export const ui = {
     es: 'Gráfica de resumen de {name}: mínimo {min}, Q1 {q1}, mediana {median}, Q3 {q3}, máximo {max}, media {mean}.',
   },
 
+  // ---- Normality test ----
+  normalityTest: { en: 'Test', es: 'Prueba' },
+  pLessThan: { en: 'less than {p}', es: 'menor que {p}' },
+  pMoreThan: { en: 'more than {p}', es: 'mayor que {p}' },
+  normalityAd: { en: 'Anderson-Darling', es: 'Anderson-Darling' },
+  normalityRj: { en: 'Ryan-Joiner (like Shapiro-Wilk)', es: 'Ryan-Joiner (similar a Shapiro-Wilk)' },
+  normalityKs: { en: 'Kolmogorov-Smirnov', es: 'Kolmogorov-Smirnov' },
+  normalityVariable: { en: 'Variable', es: 'Variable' },
+  normalityPValue: { en: 'P-value', es: 'Valor p' },
+  normalityPlotTitle: { en: 'Probability plot of {name}', es: 'Gráfica de probabilidad de {name}' },
+  normalityPlotSubtitle: { en: 'Normal · mean {mean} · StDev {stdev} · N {n}', es: 'Normal · media {mean} · desv. est. {stdev} · N {n}' },
+  normalityPercent: { en: 'Percent', es: 'Porcentaje' },
+  normalityPointTip: { en: '{value}: {percent}%', es: '{value}: {percent} %' },
+  normalityPlotLabel: {
+    en: 'Normal probability plot of {name}: {n} values against a normal with mean {mean} and standard deviation {stdev}. {test} {statistic}, P-value {p}.',
+    es: 'Gráfica de probabilidad normal de {name}: {n} valores frente a una normal con media {mean} y desviación estándar {stdev}. {test} {statistic}, valor p {p}.',
+  },
+  normalityPlotKey: {
+    en: 'Each point is a value, placed at the percent of a normal distribution it would sit at. If the data are normal, the points follow the straight line, the normal with the data’s mean and standard deviation.',
+    es: 'Cada punto es un valor, ubicado en el porcentaje de una distribución normal en que estaría. Si los datos son normales, los puntos siguen la línea recta, la normal con la media y la desviación estándar de los datos.',
+  },
+  normalityExplainTooFew: {
+    en: 'A normality test needs at least 3 values; {name} has {n}.',
+    es: 'Una prueba de normalidad necesita al menos 3 valores; {name} tiene {n}.',
+  },
+  normalityExplainSame: {
+    en: 'All the values of {name} are the same, so there is no spread to compare with a normal distribution.',
+    es: 'Todos los valores de {name} son iguales, así que no hay dispersión que comparar con una distribución normal.',
+  },
+  normalityExplainWhat: {
+    en: 'The {test} test compares the {n} values of {name} with a normal distribution that has their mean ({mean}) and standard deviation ({stdev}).',
+    es: 'La prueba de {test} compara los {n} valores de {name} con una distribución normal que tiene su media ({mean}) y su desviación estándar ({stdev}).',
+  },
+  normalityExplainFits: {
+    en: 'The p-value is {p}. That is above 0.05, so the data give no evidence against a normal distribution: a normal model is reasonable for them.',
+    es: 'El valor p es {p}. Eso es mayor que 0,05, así que los datos no dan evidencia en contra de una distribución normal: un modelo normal es razonable para ellos.',
+  },
+  normalityExplainFew: {
+    en: 'This does not prove the data are normal: with fewer than 20 values the test can miss real departures, so also look at the plot.',
+    es: 'Esto no prueba que los datos sean normales: con menos de 20 valores la prueba puede pasar por alto desviaciones reales, así que mira también la gráfica.',
+  },
+  normalityExplainNot: {
+    en: 'The p-value is {p}. That is below 0.05, so the data are unlikely to come from a normal distribution. The plot shows how they depart: points bending away from the line at both ends mean heavier or lighter tails than normal; a curve across the whole plot means the data are skewed.',
+    es: 'El valor p es {p}. Eso es menor que 0,05, así que es poco probable que los datos vengan de una distribución normal. La gráfica muestra cómo se apartan: puntos que se alejan de la línea en ambos extremos indican colas más pesadas o más ligeras que la normal; una curva a lo largo de toda la gráfica indica datos sesgados.',
+  },
+  normalityExplainLarge: {
+    en: 'With this many values the test notices even small departures that may not matter in practice; judge from the plot whether the departure is large.',
+    es: 'Con tantos valores la prueba detecta incluso desviaciones pequeñas que quizá no importen en la práctica; juzga con la gráfica si la desviación es grande.',
+  },
+  normalityExplainCapability: {
+    en: 'Capability indices such as Cpk assume normal data, so check this before trusting them.',
+    es: 'Los índices de capacidad como Cpk suponen datos normales, así que revisa esto antes de confiar en ellos.',
+  },
+  glossaryAd: {
+    en: 'the Anderson-Darling statistic: how far the data’s cumulative distribution is from the fitted normal, weighting the tails. Larger means less normal.',
+    es: 'el estadístico de Anderson-Darling: qué tan lejos está la distribución acumulada de los datos de la normal ajustada, dando peso a las colas. Más grande significa menos normal.',
+  },
+  glossaryRj: {
+    en: 'the Ryan-Joiner statistic: the correlation between the data and their normal scores, the values a normal sample would have. Close to 1 means the points follow the line.',
+    es: 'el estadístico de Ryan-Joiner: la correlación entre los datos y sus puntajes normales, los valores que tendría una muestra normal. Cerca de 1 significa que los puntos siguen la línea.',
+  },
+  glossaryKs: {
+    en: 'the Kolmogorov-Smirnov statistic: the largest vertical gap between the data’s cumulative distribution and the fitted normal. Larger means less normal.',
+    es: 'el estadístico de Kolmogorov-Smirnov: la mayor distancia vertical entre la distribución acumulada de los datos y la normal ajustada. Más grande significa menos normal.',
+  },
+  glossaryPValue: {
+    en: 'the chance of a statistic this far from normal if the data really came from a normal distribution. Below 0.05 is the usual sign that they do not. “<0.005” and “>0.100” are bounds, where the method cannot be more exact.',
+    es: 'la probabilidad de un estadístico tan lejos de la normal si los datos de verdad vinieran de una distribución normal. Menos de 0,05 es la señal habitual de que no es así. “<0,005” y “>0,100” son límites, donde el método no puede ser más exacto.',
+  },
+
+  // ---- Graphical summary and histograms ----
+  confidenceLevel: { en: 'Confidence level', es: 'Nivel de confianza' },
+  summaryStatistic: { en: 'Statistic', es: 'Estadística' },
+  summaryA2: { en: 'A² (Anderson-Darling)', es: 'A² (Anderson-Darling)' },
+  summaryVariance: { en: 'Variance', es: 'Varianza' },
+  summarySkewness: { en: 'Skewness', es: 'Asimetría' },
+  summaryKurtosis: { en: 'Kurtosis', es: 'Curtosis' },
+  summaryCiMean: { en: '{level}% CI for the mean', es: 'IC de {level} % para la media' },
+  summaryCiMedian: { en: '{level}% CI for the median', es: 'IC de {level} % para la mediana' },
+  summaryCiStdev: { en: '{level}% CI for the StDev', es: 'IC de {level} % para la desv. est.' },
+  summaryLower: { en: '{name}, lower', es: '{name}, inferior' },
+  summaryUpper: { en: '{name}, upper', es: '{name}, superior' },
+  summaryRange: { en: '{low} to {high}', es: '{low} a {high}' },
+  summaryTitle: { en: 'Summary for {name}', es: 'Resumen de {name}' },
+  summarySubtitle: { en: 'Anderson-Darling normality test: A² {a2}, P-value {p}', es: 'Prueba de normalidad de Anderson-Darling: A² {a2}, valor p {p}' },
+  summaryIntervals: { en: '{level}% confidence intervals', es: 'Intervalos de confianza de {level} %' },
+  summaryLabel: {
+    en: 'Graphical summary of {name}: histogram with a normal curve, boxplot, and {level}% confidence intervals for the mean ({meanLow} to {meanHigh}) and the median ({medianLow} to {medianHigh}).',
+    es: 'Resumen gráfico de {name}: histograma con una curva normal, gráfica de caja e intervalos de confianza de {level} % para la media ({meanLow} a {meanHigh}) y la mediana ({medianLow} a {medianHigh}).',
+  },
+  summaryKey: {
+    en: 'Bars count the values in each range; the curve is the normal with the data’s mean and standard deviation. Under it, the boxplot: box from Q1 to Q3, a line at the median, whiskers to the last values within 1.5 × IQR of the box, circles for values beyond. At the bottom, the ranges likely to hold the process mean and median.',
+    es: 'Las barras cuentan los valores en cada rango; la curva es la normal con la media y la desviación estándar de los datos. Debajo, la gráfica de caja: caja de Q1 a Q3, una línea en la mediana, bigotes hasta los últimos valores dentro de 1,5 × RIC de la caja y círculos para los valores más allá. Abajo, los rangos que probablemente contienen la media y la mediana del proceso.',
+  },
+  summaryMean: { en: 'Mean', es: 'Media' },
+  summaryMedian: { en: 'Median', es: 'Mediana' },
+  frequency: { en: 'Frequency', es: 'Frecuencia' },
+  barTip: { en: '{low} to {high}: {count}', es: '{low} a {high}: {count}' },
+  outlierTip: { en: 'Outlier: {value}', es: 'Valor atípico: {value}' },
+  intervalTip: { en: '{name} {center}, {level}% CI {low} to {high}', es: '{name} {center}, IC de {level} % de {low} a {high}' },
+  summaryExplainNormal: {
+    en: 'The Anderson-Darling p-value is {p}. That is above 0.05: no evidence against a normal distribution, so the bars should roughly follow the curve.',
+    es: 'El valor p de Anderson-Darling es {p}. Eso es mayor que 0,05: no hay evidencia en contra de una distribución normal, así que las barras deberían seguir más o menos la curva.',
+  },
+  summaryExplainNotNormal: {
+    en: 'The Anderson-Darling p-value is {p}. That is below 0.05: the data are unlikely to be normal. Compare the bars with the curve to see where they differ.',
+    es: 'El valor p de Anderson-Darling es {p}. Eso es menor que 0,05: es poco probable que los datos sean normales. Compara las barras con la curva para ver en qué difieren.',
+  },
+  summaryExplainSkewRight: {
+    en: 'The skewness is {skew}: the values stretch further to the right (a longer tail of high values).',
+    es: 'La asimetría es {skew}: los valores se extienden más a la derecha (una cola más larga de valores altos).',
+  },
+  summaryExplainSkewLeft: {
+    en: 'The skewness is {skew}: the values stretch further to the left (a longer tail of low values).',
+    es: 'La asimetría es {skew}: los valores se extienden más a la izquierda (una cola más larga de valores bajos).',
+  },
+  summaryExplainHeavy: {
+    en: 'The kurtosis is {kurtosis}: more values lie far from the mean than a normal distribution would have.',
+    es: 'La curtosis es {kurtosis}: hay más valores lejos de la media de los que tendría una distribución normal.',
+  },
+  summaryExplainLight: {
+    en: 'The kurtosis is {kurtosis}: fewer values lie far from the mean than a normal distribution would have, as in flat or cut-off data.',
+    es: 'La curtosis es {kurtosis}: hay menos valores lejos de la media de los que tendría una distribución normal, como en datos planos o recortados.',
+  },
+  summaryExplainIntervals: {
+    en: 'If the values are a random sample from a stable process, with {level}% confidence its mean is between {meanLow} and {meanHigh} and its standard deviation between {sdLow} and {sdHigh}.',
+    es: 'Si los valores son una muestra aleatoria de un proceso estable, con {level} % de confianza su media está entre {meanLow} y {meanHigh} y su desviación estándar entre {sdLow} y {sdHigh}.',
+  },
+  summaryExplainMedian: {
+    en: 'Its median is between {low} and {high}.',
+    es: 'Su mediana está entre {low} y {high}.',
+  },
+  summaryExplainOutliersOne: {
+    en: '1 value lies beyond the whiskers ({values}); check whether it is a real result or a recording error.',
+    es: '1 valor queda más allá de los bigotes ({values}); revisa si es un resultado real o un error de registro.',
+  },
+  summaryExplainOutliers: {
+    en: '{count} values lie beyond the whiskers ({values}); check whether they are real results or recording errors.',
+    es: '{count} valores quedan más allá de los bigotes ({values}); revisa si son resultados reales o errores de registro.',
+  },
+  glossaryVariance: {
+    en: 'the standard deviation squared, in the data’s units squared.',
+    es: 'la desviación estándar al cuadrado, en las unidades de los datos al cuadrado.',
+  },
+  glossarySkewness: {
+    en: 'how lopsided the data are: 0 for symmetric data, positive for a longer right tail, negative for a longer left tail. Beyond ±1 the lean is strong.',
+    es: 'qué tan cargados a un lado están los datos: 0 para datos simétricos, positivo para una cola derecha más larga, negativo para una cola izquierda más larga. Más allá de ±1 la carga es fuerte.',
+  },
+  glossaryKurtosis: {
+    en: 'how heavy the tails are compared with a normal distribution, which has 0. Positive means more extreme values than normal; negative, fewer.',
+    es: 'qué tan pesadas son las colas comparadas con una distribución normal, que tiene 0. Positivo significa más valores extremos que la normal; negativo, menos.',
+  },
+  glossaryCiTerm: { en: 'CI', es: 'IC' },
+  glossaryCi: {
+    en: 'a confidence interval: a range that, for a random sample from a stable process, holds the process value with the stated confidence. More data make it narrower.',
+    es: 'un intervalo de confianza: un rango que, para una muestra aleatoria de un proceso estable, contiene el valor del proceso con la confianza indicada. Más datos lo hacen más angosto.',
+  },
+
   // ---- Report ----
   reportTitle: { en: 'Report', es: 'Reporte' },
   reportUntitled: { en: 'StatLab report', es: 'Reporte de StatLab' },

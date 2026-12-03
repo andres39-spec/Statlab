@@ -209,6 +209,8 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'calc.super': () => setPad((current) => ({ open: true, focus: current.focus + 1 })),
     'calc.patterned': () => openTool('calc.patterned'),
     'stat.basic.descriptive': () => openAnalysis('stat.basic.descriptive'),
+    'stat.basic.graphical-summary': () => openAnalysis('stat.basic.graphical-summary'),
+    'stat.basic.normality': () => openAnalysis('stat.basic.normality'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
     // The Learn articles are web pages (content/learn/), so they open beside the app.

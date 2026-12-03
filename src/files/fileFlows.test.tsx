@@ -248,7 +248,8 @@ describe('Sharing a project', () => {
     await waitFor(() => expect(lastLogEntry()).toMatch(/Opened bore\.statlab, last saved by Luis on .+: 1 columns, 2 rows and 2 items of output\./))
     const entries = within(log()).getAllByRole('article')
     expect(entries[0].textContent).toContain('Descriptive statistics')
-    expect(within(entries[0]).getAllByRole('cell', { name: '20.0150' })).toHaveLength(2) // Mean and median.
+    // The result's tables load with the first result shown.
+    expect(await within(entries[0]).findAllByRole('cell', { name: '20.0150' }, { timeout: 5000 })).toHaveLength(2) // Mean and median.
     expect(entries[0].textContent).toContain('by Luis')
     expect(entries[1].textContent).toContain('Ana, can you check the gauge?')
   })

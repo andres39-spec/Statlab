@@ -6,6 +6,8 @@ import type { Regional } from '../data/regional'
 import type { Worksheet } from '../data/worksheet'
 import { translate, type Lang, type Localized } from '../i18n/i18n'
 import { descriptiveView } from './descriptiveView'
+import { graphicalSummaryView } from './graphicalSummaryView'
+import { normalityView } from './normalityView'
 import type { AnalysisResult } from './types'
 
 export interface TableData {
@@ -52,6 +54,10 @@ export function resultView(result: AnalysisResult, regional: Regional, lang: Lan
   switch (result.kind) {
     case 'descriptive':
       return descriptiveView(result, regional, lang)
+    case 'graphical-summary':
+      return graphicalSummaryView(result, regional, lang)
+    case 'normality':
+      return normalityView(result, regional, lang)
   }
 }
 

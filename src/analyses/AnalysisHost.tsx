@@ -1,10 +1,14 @@
 import type { ComponentType } from 'react'
 import { DescriptiveDialog } from './DescriptiveDialog'
+import { GraphicalSummaryDialog } from './GraphicalSummaryDialog'
+import { NormalityDialog } from './NormalityDialog'
 import type { AnalysisId, AnalysisProps } from './types'
 
 /** The dialog each analysis opens. */
 const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
   'stat.basic.descriptive': DescriptiveDialog,
+  'stat.basic.graphical-summary': GraphicalSummaryDialog,
+  'stat.basic.normality': NormalityDialog,
 }
 
 export type { AnalysisId }

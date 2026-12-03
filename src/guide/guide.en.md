@@ -488,20 +488,53 @@ Results show two more decimals than your data have; the code (below) gives every
 
 Under the table, each result helps you read it:
 
-- **Summary plot.** For each column, a box from Q1 to Q3 with a line at the median, whiskers out to the minimum and maximum, and a diamond (◆) at the mean. A box pushed to one side, or a mean far from the median, shows the data lean that way.
+- **Graphs.** Each analysis draws its own (see each one in this chapter); point at a bar or a point to see its value, and read the line under the graph for what its marks mean. Descriptive statistics draws a summary plot: for each column, a box from Q1 to Q3 with a line at the median, whiskers out to the minimum and maximum, and a diamond (◆) at the mean. A box pushed to one side, or a mean far from the median, shows the data lean that way.
 - **What these results say.** The same numbers in plain words: how many values were used and left out, where the middle is, whether the data lean to one side (with 10 values or more), how spread out they are, whether the minimum or maximum is unusually far out (beyond 1.5 × IQR from the quartiles, Tukey's rule), and a 95% confidence interval for the mean, the mean ± t × SE Mean. Read the interval only if the values are a random sample from a stable process.
 - **What each statistic means.** A short definition of every column of the table.
 - **Learn more.** A link to the Learn article about the tool, with a worked example and common mistakes. It opens in a new tab.
 
 Close a section you don't need, and new results remember it in this browser.
 
+### Graphical summary {#graphical-summary}
+
+**Stat › Basic Statistics › Graphical summary…** describes numeric columns with one picture each and one table. Choose the columns under **Variables** and a **Confidence level** (90%, 95% or 99%), and press **OK**. For each column you get:
+
+- **A histogram** with the normal curve of the column's mean and standard deviation drawn over it. Bars are centred on round numbers and are never narrower than the data's resolution, so whole numbers get a bar each instead of empty gaps between them. A value on the edge between two bars counts in the right-hand one.
+- **A boxplot** on the same scale: a box from Q1 to Q3 with a line at the median, and whiskers out to the last values within 1.5 × IQR of the quartiles (Tukey's rule). Values beyond the whiskers are drawn as open circles.
+- **Confidence intervals** for the mean and the median, drawn under the boxplot.
+
+The table has one column per variable:
+
+| Statistic | What it is |
+| --- | --- |
+| A², P-value | the Anderson-Darling normality test (see [Normality test](#normality)) |
+| Mean, StDev, Variance | the average, the sample standard deviation (dividing by N − 1) and its square |
+| Skewness, Kurtosis | the shape, adjusted for sample size (as Excel's SKEW and KURT): 0 for a normal distribution; positive skewness means a longer tail to the right, positive kurtosis heavier tails |
+| N, N\* | values used and values missing |
+| Minimum, Q1, Median, Q3, Maximum | the quartiles as in [Descriptive statistics](#descriptive) |
+| Confidence intervals | for the mean, the mean ± t × SE Mean; for the median, from the sorted values, interpolated between the two nearest (the method of Hettmansperger and Sheather), or `*` when the column is too short for the level; for the standard deviation, from the chi-square distribution |
+
+Files and reports get each interval as two rows, lower and upper, with every value at full precision. The statistics are checked against values computed independently with high-precision arithmetic.
+
+### Normality test {#normality}
+
+**Stat › Basic Statistics › Normality test…** checks whether one column could come from a normal distribution, which many tools, such as capability analysis and t tests, assume. Choose the **Variable** and a **Test**:
+
+- **Anderson-Darling**, the usual choice: it gives extra weight to the tails. The p-value comes from D'Agostino and Stephens' formula for A² adjusted for the sample size; very small ones show as <0.005.
+- **Ryan-Joiner**: the correlation between the sorted data and their normal scores, close to the Shapiro-Wilk test. The p-value is interpolated between critical values and shows as <0.010 or >0.100 beyond them.
+- **Kolmogorov-Smirnov**: the largest gap between the data's cumulative percentages and those of the fitted normal, in Lilliefors' version, since the mean and standard deviation come from the data. The p-value is interpolated from Stephens' table and shows as <0.010 or >0.150 beyond it.
+
+The result is a **normal probability plot**: each value against the percent of the data at or below it ((i − 0.3)/(n + 0.4), Benard's approximation), on a scale where data from a normal distribution fall along a straight line. The line is the normal with the data's mean and standard deviation. The table gives N, N\*, the mean, the standard deviation, the test statistic and the p-value.
+
+A p-value below 0.05 says the data are unlikely to come from a normal distribution. A larger one says only that the test found no evidence against it, not that the data are normal. With fewer than 20 values a test rarely rejects; with hundreds it rejects departures too small to matter, so look at the plot as well. The test needs at least 3 values that are not all the same.
+
 ### Show the code {#show-code}
 
-Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy, on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
+Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
 
 ### The Python engine {#engine}
 
-Analyses run in Python (with NumPy), inside your browser. The engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, the engine is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded. The engine is part of StatLab itself and comes from statlab.cc, like the rest of the app: no data is sent anywhere.
+Analyses run in Python (with NumPy, and SciPy for some), inside your browser. The engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, the engine is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded. The engine is part of StatLab itself and comes from statlab.cc, like the rest of the app: no data is sent anywhere.
 
 ## Menus and keyboard {#menus}
 
@@ -541,7 +574,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
 - **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
-- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, so run one while you are online if you plan to work offline.
+- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, and so is SciPy (about 14 MB more), from the first time you run an analysis that uses it, such as the normality test or the graphical summary. If you plan to work offline, run one of those while you are online.
 
 ### Updates and installing StatLab {#updates}
 
@@ -567,7 +600,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (next) | Core graphs, the graphical summary and normality tests, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
+| P1 (in progress) | The graphical summary and normality tests (ready), core graphs, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
@@ -616,11 +649,11 @@ StatLab is free software provided "as is", without warranty of any kind, express
 
 ### Trademarks {#trademarks}
 
-StatLab is an independent open-source project, not affiliated with, sponsored or endorsed by any software company, standards body or consulting firm. Excel, Windows and Edge (Microsoft); Google Sheets and Chrome (Google); Safari, iPhone, iPad and Mac (Apple); Firefox (Mozilla); LibreOffice (The Document Foundation); NumPy; GitHub; Cloudflare; Six Sigma (Motorola); ISO, AIAG and VDA are trademarks of their respective owners, mentioned only to identify those products and standards. Python is a registered trademark of the Python Software Foundation. Methods are credited to the authors and books that describe them, for reference only. Use of NIST reference data does not imply endorsement by NIST.
+StatLab is an independent open-source project, not affiliated with, sponsored or endorsed by any software company, standards body or consulting firm. Excel, Windows and Edge (Microsoft); Google Sheets and Chrome (Google); Safari, iPhone, iPad and Mac (Apple); Firefox (Mozilla); LibreOffice (The Document Foundation); NumPy; SciPy; GitHub; Cloudflare; Six Sigma (Motorola); ISO, AIAG and VDA are trademarks of their respective owners, mentioned only to identify those products and standards. Python is a registered trademark of the Python Software Foundation. Methods are credited to the authors and books that describe them, for reference only. Use of NIST reference data does not imply endorsement by NIST.
 
 ### Open-source licenses {#licenses}
 
-StatLab is built with open-source software by other people, including React, marked, Pyodide, Python and NumPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
+StatLab is built with open-source software by other people, including React, marked, Pyodide, Python, NumPy and SciPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
 
 ### Learn statistics {#learn}
 

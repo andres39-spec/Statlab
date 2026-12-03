@@ -1,0 +1,38 @@
+// Small geometry helpers for charts.
+
+export interface Box {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+type Point = [number, number]
+
+/** The part of the segment from a to b inside the box (Liang-Barsky), or null if none is. */
+export function clipLine(a: Point, b: Point, box: Box): [Point, Point] | null {
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  let t0 = 0
+  let t1 = 1
+  const edges: [number, number][] = [
+    [-dx, a[0] - box.left],
+    [dx, box.right - a[0]],
+    [-dy, a[1] - box.top],
+    [dy, box.bottom - a[1]],
+  ]
+  for (const [p, q] of edges) {
+    if (p === 0) {
+      if (q < 0) return null
+      continue
+    }
+    const t = q / p
+    if (p < 0) t0 = Math.max(t0, t)
+    else t1 = Math.min(t1, t)
+    if (t0 > t1) return null
+  }
+  return [
+    [a[0] + t0 * dx, a[1] + t0 * dy],
+    [a[0] + t1 * dx, a[1] + t1 * dy],
+  ]
+}

@@ -77,7 +77,7 @@ Preguntas que conviene hacer:
 
 Las plantas tienen pisos de producción sin Wi-Fi, laptops bloqueadas y salas de auditoría sin internet. Una herramienta que necesita un instalador con permisos de administrador, o conexión todo el tiempo, puede simplemente no estar disponible donde están los datos.
 
-**Cómo lo aborda StatLab.** Corre en un navegador web sin instalar nada. Después de la primera visita, el navegador guarda una copia de la aplicación, así que abre y funciona sin conexión. El motor de Python (unos 16 MB) se guarda desde la primera vez que corres un análisis, así que corre uno con conexión si piensas trabajar sin ella. En los navegadores que lo permiten, StatLab también se puede instalar como aplicación con su propia ventana.
+**Cómo lo aborda StatLab.** Corre en un navegador web sin instalar nada. Después de la primera visita, el navegador guarda una copia de la aplicación, así que abre y funciona sin conexión. El motor de Python (unos 16 MB, más unos 14 MB de SciPy, que usan algunos análisis) se guarda desde la primera vez que corres un análisis, así que corre uno con conexión si piensas trabajar sin ella. En los navegadores que lo permiten, StatLab también se puede instalar como aplicación con su propia ventana.
 
 ## 5. Meter y sacar datos
 

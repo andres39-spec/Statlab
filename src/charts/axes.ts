@@ -24,6 +24,8 @@ export interface FrameOptions {
   height: number
   fontSize: number
   title?: string
+  /** A smaller line under the title, such as the fitted parameters. */
+  subtitle?: string
   x: AxisSpec
   y: AxisSpec
   xTitle?: string
@@ -127,7 +129,7 @@ export function frame(options: FrameOptions): Frame {
 
   const yLabelWidth = Math.max(0, ...yAxis.ticks.map((tick) => textWidth(tick.label, small)))
   const left = Math.round((options.yTitle ? size * 1.9 : 4) + yLabelWidth + 10)
-  const top = Math.round(options.title ? size * 2.4 : size * 0.9)
+  const top = Math.round((options.title ? size * 2.4 : size * 0.9) + (options.subtitle ? size * 1.3 : 0))
   const bottom = Math.round(height - (size * 1.9 + (options.xTitle ? size * 1.5 : 0)))
   const lastLabel = xAxis.bands ? 0 : textWidth(xAxis.ticks.at(-1)?.label ?? '', small) / 2
   const right = Math.round(width - Math.max(14, lastLabel + 4))
@@ -137,7 +139,11 @@ export function frame(options: FrameOptions): Frame {
   const xBand = xAxis.bands ? (right - left) / xAxis.bands.length : 0
 
   const shapes: Shape[] = []
-  if (options.title) shapes.push({ kind: 'text', part: 'title', x: width / 2, y: size * 1.3, text: options.title, color: 'text', anchor: 'middle', bold: true })
+  if (options.title) shapes.push({ kind: 'text', part: 'title', x: width / 2, y: size * 1.3, text: clip(options.title, width - 8, size), color: 'text', anchor: 'middle', bold: true })
+  if (options.subtitle) {
+    const y = options.title ? size * 2.6 : size * 1.2
+    shapes.push({ kind: 'text', part: 'subtitle', x: width / 2, y, text: clip(options.subtitle, width - 8, small), color: 'muted', anchor: 'middle', size: small })
+  }
   if (options.grid !== false) {
     for (const tick of yAxis.ticks) shapes.push({ kind: 'line', part: 'grid', x1: left, y1: y(tick.at), x2: right, y2: y(tick.at), color: 'grid', width: 1 })
   }

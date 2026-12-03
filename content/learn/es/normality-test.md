@@ -5,7 +5,7 @@ slug: prueba-de-normalidad
 category: basic-statistics
 tools: stat.basic.normality
 related: probability-plot, graphical-summary, normal-distribution-explained, box-cox-transformation, capability-analysis-nonnormal, p-value-explained
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Una **prueba de normalidad** revisa si una columna de datos podría venir de una distribución normal. Combina una **gráfica de probabilidad normal**, donde los datos normales caen sobre una línea recta, con un estadístico de prueba y un valor p. La hipótesis nula es que los datos son normales, así que un valor p pequeño (por lo general menor que 0.05) es evidencia de que no lo son.
@@ -55,7 +55,7 @@ La media es 14.82 ppm, la mediana 12.55 ppm y la desviación estándar 10.97 ppm
 
 | Prueba | Estadístico | Valor p |
 | --- | --- | --- |
-| Anderson–Darling | A² = 1.124 (A*² = 1.172) | 0.005 |
+| Anderson–Darling | A² = 1.124 (A*² = 1.172) | 0.0047, se muestra como <0.005 |
 | Ryan–Joiner | RJ = 0.912 | menor que 0.01 |
 | Kolmogorov–Smirnov | D = 0.212 | cerca de 0.02 (Lilliefors) |
 

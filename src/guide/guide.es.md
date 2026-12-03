@@ -490,20 +490,53 @@ Los resultados muestran dos decimales más que tus datos; el código (abajo) da 
 
 Debajo de la tabla, cada resultado te ayuda a leerlo:
 
-- **Gráfica de resumen.** Para cada columna, una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta el mínimo y el máximo, y un rombo (◆) en la media. Una caja cargada a un lado, o una media lejos de la mediana, muestra que los datos se cargan hacia ese lado.
+- **Gráficas.** Cada análisis dibuja las suyas (ve cada uno en este capítulo); señala una barra o un punto para ver su valor, y lee la línea debajo de la gráfica para saber qué significan sus marcas. Estadísticas descriptivas dibuja una gráfica de resumen: para cada columna, una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta el mínimo y el máximo, y un rombo (◆) en la media. Una caja cargada a un lado, o una media lejos de la mediana, muestra que los datos se cargan hacia ese lado.
 - **Qué dicen estos resultados.** Los mismos números en palabras: cuántos valores se usaron y cuántos se omitieron, dónde está el centro, si los datos se cargan a un lado (con 10 valores o más), qué tan dispersos están, si el mínimo o el máximo está inusualmente lejos (más de 1.5 × RIC de los cuartiles, la regla de Tukey) y un intervalo de 95% de confianza para la media, la media ± t × EE de la media. Toma en cuenta el intervalo solo si los valores son una muestra aleatoria de un proceso estable.
 - **Qué significa cada estadística.** Una definición breve de cada columna de la tabla.
 - **Aprende más.** Un enlace al artículo de Aprende sobre la herramienta, con un ejemplo resuelto y errores comunes. Se abre en una pestaña nueva.
 
 Cierra la sección que no necesites y los resultados nuevos lo recordarán en este navegador.
 
+### Resumen gráfico {#graphical-summary}
+
+**Estadísticas › Estadística básica › Resumen gráfico…** describe columnas numéricas con una imagen para cada una y una tabla. Elige las columnas en **Variables** y un **Nivel de confianza** (90 %, 95 % o 99 %), y presiona **Aceptar**. Para cada columna obtienes:
+
+- **Un histograma** con la curva normal de la media y la desviación estándar de la columna dibujada encima. Las barras se centran en números redondos y nunca son más angostas que la resolución de los datos, así que los números enteros tienen una barra cada uno en lugar de huecos vacíos entre ellos. Un valor justo en el borde entre dos barras cuenta en la de la derecha.
+- **Una gráfica de caja** en la misma escala: una caja de Q1 a Q3 con una línea en la mediana, y bigotes hasta los últimos valores dentro de 1.5 × RIC de los cuartiles (la regla de Tukey). Los valores más allá de los bigotes se dibujan como círculos vacíos.
+- **Intervalos de confianza** para la media y la mediana, dibujados debajo de la gráfica de caja.
+
+La tabla tiene una columna por variable:
+
+| Estadística | Qué es |
+| --- | --- |
+| A², Valor p | la prueba de normalidad de Anderson-Darling (ve [Prueba de normalidad](#normality)) |
+| Media, DesvEst, Varianza | el promedio, la desviación estándar muestral (dividiendo entre N − 1) y su cuadrado |
+| Asimetría, Curtosis | la forma, ajustada por el tamaño de muestra (como COEFICIENTE.ASIMETRIA y CURTOSIS de Excel): 0 para una distribución normal; una asimetría positiva indica una cola más larga a la derecha, una curtosis positiva colas más pesadas |
+| N, N\* | valores usados y valores faltantes |
+| Mínimo, Q1, Mediana, Q3, Máximo | los cuartiles como en [Estadísticas descriptivas](#descriptive) |
+| Intervalos de confianza | para la media, la media ± t × EE de la media; para la mediana, a partir de los valores ordenados, interpolando entre los dos más cercanos (el método de Hettmansperger y Sheather), o `*` cuando la columna es demasiado corta para el nivel; para la desviación estándar, con la distribución chi-cuadrada |
+
+Los archivos y los reportes reciben cada intervalo en dos filas, inferior y superior, con todos los valores a precisión completa. Las estadísticas se comprueban contra valores calculados por separado con aritmética de alta precisión.
+
+### Prueba de normalidad {#normality}
+
+**Estadísticas › Estadística básica › Prueba de normalidad…** revisa si una columna podría venir de una distribución normal, algo que muchas herramientas suponen, como el análisis de capacidad y las pruebas t. Elige la **Variable** y una **Prueba**:
+
+- **Anderson-Darling**, la opción habitual: da más peso a las colas. El valor p sale de la fórmula de D'Agostino y Stephens para A² ajustada por el tamaño de muestra; los muy pequeños se muestran como <0.005.
+- **Ryan-Joiner**: la correlación entre los datos ordenados y sus puntajes normales, cercana a la prueba de Shapiro-Wilk. El valor p se interpola entre valores críticos y se muestra como <0.010 o >0.100 fuera de ellos.
+- **Kolmogorov-Smirnov**: la mayor diferencia entre los porcentajes acumulados de los datos y los de la normal ajustada, en la versión de Lilliefors, porque la media y la desviación estándar salen de los datos. El valor p se interpola en la tabla de Stephens y se muestra como <0.010 o >0.150 fuera de ella.
+
+El resultado es una **gráfica de probabilidad normal**: cada valor contra el porcentaje de los datos que quedan en él o por debajo ((i − 0.3)/(n + 0.4), la aproximación de Benard), en una escala donde los datos de una distribución normal caen sobre una línea recta. La línea es la normal con la media y la desviación estándar de los datos. La tabla da N, N\*, la media, la desviación estándar, el estadístico de la prueba y el valor p.
+
+Un valor p menor que 0.05 dice que es poco probable que los datos vengan de una distribución normal. Uno mayor solo dice que la prueba no encontró evidencia en contra, no que los datos sean normales. Con menos de 20 valores una prueba casi nunca rechaza; con cientos rechaza diferencias demasiado pequeñas para importar, así que mira también la gráfica. La prueba necesita al menos 3 valores que no sean todos iguales.
+
 ### Ver el código {#show-code}
 
-Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy, en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
+Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
 
 ### El motor de Python {#engine}
 
-Los análisis corren en Python (con NumPy), dentro de tu navegador. El motor se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, el motor se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó. El motor es parte de StatLab y viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
+Los análisis corren en Python (con NumPy, y SciPy en algunos), dentro de tu navegador. El motor se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, el motor se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó. El motor es parte de StatLab y viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
 
 ## Menús y teclado {#menus}
 
@@ -543,7 +576,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
 - **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
 - **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
-- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, así que corre uno mientras tengas conexión si piensas trabajar sin ella.
+- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, y SciPy (unos 14 MB más), desde la primera vez que corres un análisis que lo usa, como la prueba de normalidad o el resumen gráfico. Si piensas trabajar sin conexión, corre uno de esos mientras tengas conexión.
 
 ### Actualizaciones e instalar StatLab {#updates}
 
@@ -569,7 +602,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (sigue) | Gráficas básicas, el resumen gráfico y las pruebas de normalidad, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico y las pruebas de normalidad (listos), gráficas básicas, gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, capacidad del proceso, diagramas de Pareto y de causa y efecto, gráficas de corridas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
@@ -618,11 +651,11 @@ StatLab es software gratuito que se ofrece "tal cual", sin garantía de ningún 
 
 ### Marcas {#trademarks}
 
-StatLab es un proyecto independiente de código abierto, sin afiliación, patrocinio ni respaldo de ninguna empresa de software, organismo de normalización o consultora. Excel, Windows y Edge (Microsoft); Google Sheets y Chrome (Google); Safari, iPhone, iPad y Mac (Apple); Firefox (Mozilla); LibreOffice (The Document Foundation); NumPy; GitHub; Cloudflare; Six Sigma (Motorola); ISO, AIAG y VDA son marcas de sus respectivos titulares y se mencionan solo para identificar esos productos y normas. Python es una marca registrada de la Python Software Foundation. Los métodos se atribuyen a los autores y libros que los describen, solo como referencia. El uso de datos de referencia del NIST no implica su respaldo.
+StatLab es un proyecto independiente de código abierto, sin afiliación, patrocinio ni respaldo de ninguna empresa de software, organismo de normalización o consultora. Excel, Windows y Edge (Microsoft); Google Sheets y Chrome (Google); Safari, iPhone, iPad y Mac (Apple); Firefox (Mozilla); LibreOffice (The Document Foundation); NumPy; SciPy; GitHub; Cloudflare; Six Sigma (Motorola); ISO, AIAG y VDA son marcas de sus respectivos titulares y se mencionan solo para identificar esos productos y normas. Python es una marca registrada de la Python Software Foundation. Los métodos se atribuyen a los autores y libros que los describen, solo como referencia. El uso de datos de referencia del NIST no implica su respaldo.
 
 ### Licencias de código abierto {#licenses}
 
-StatLab está hecho con software de código abierto de otras personas, como React, marked, Pyodide, Python y NumPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
+StatLab está hecho con software de código abierto de otras personas, como React, marked, Pyodide, Python, NumPy y SciPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
 
 ### Aprende estadística {#learn}
 

@@ -77,7 +77,7 @@ Questions to ask:
 
 Plants have shop floors without Wi-Fi, locked-down laptops and audit rooms with no internet. A tool that needs an installer with administrator rights, or a constant connection, may simply not be available where the data are.
 
-**How StatLab approaches it.** It runs in a web browser with nothing to install. After the first visit, the browser keeps a copy of the app, so it opens and works with no connection. The Python engine (about 16 MB) is kept from the first time you run an analysis, so run one while online if you plan to work offline. In browsers that support it, StatLab can also be installed as an app with its own window.
+**How StatLab approaches it.** It runs in a web browser with nothing to install. After the first visit, the browser keeps a copy of the app, so it opens and works with no connection. The Python engine (about 16 MB, plus about 14 MB for SciPy, which some analyses use) is kept from the first time you run an analysis, so run one while online if you plan to work offline. In browsers that support it, StatLab can also be installed as an app with its own window.
 
 ## 5. Getting data in and out
 
