@@ -113,7 +113,8 @@ describe('results that follow their data', () => {
     // So does the notebook.
     const downloads = captureDownloads()
     await user.click(within(entry).getByRole('button', { name: 'Download notebook' }))
-    await waitFor(() => expect(downloads.map((d) => d.name)).toEqual(['descriptive_statistics.ipynb']))
+    // The notebook writer loads on first use, which can take a moment when the whole suite runs.
+    await waitFor(() => expect(downloads.map((d) => d.name)).toEqual(['descriptive_statistics.ipynb']), { timeout: 5000 })
     const cells = JSON.parse(await downloads[0].blob.text()).cells as { source: string[] }[]
     expect(cells[0].source.join('')).toMatch(/^# Descriptive statistics\n/)
     expect(cells[1].source.join('')).toBe(again.script.code)
