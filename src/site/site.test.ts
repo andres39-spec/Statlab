@@ -154,7 +154,7 @@ describe('renderArticle', () => {
     expect(demos).toBe(2)
     expect(html).toContain('<figure class="demo demo--normal-area" id="demo-1"')
     expect(html).toContain('<figure class="demo demo--correlation" id="demo-4"')
-    expect(problems).toEqual(['demo 2: "type" must be one of control-shift, xbar-subgroup, capability, normal-area, sample-means, correlation', 'demo 3: "shift" must be a number from -3 to 3'])
+    expect(problems).toEqual(['demo 2: "type" must be one of control-shift, xbar-subgroup, capability, normal-area, sample-means, correlation', 'demo 3: "shift" must be a number from -3 to 3 in steps of 0.1'])
   })
 
   it('collects the frequently asked questions as plain text', () => {

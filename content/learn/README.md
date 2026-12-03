@@ -116,15 +116,17 @@ start at the default.
 
 | `type` | Shows | Settings (default) |
 | --- | --- | --- |
-| `control-shift` | An individuals chart: 25 baseline points set the limits (X̄ ± 3·MR̄/1.128), then 25 new points move with the sliders. Points that fail tests 1, 2 or 3 are marked and named. | `mean` (50), `sigma` (2, more than 0), `unit`, `xLabel`, `yLabel`, `seed`; *`shift`* in σ (0, from −3 to 3), *`spread`* as a multiple of σ (1, from 0.5 to 2.5), *`drift`* in σ per point (0, from 0 to 0.2) |
+| `control-shift` | An individuals chart: 25 baseline points set the limits (X̄ ± 3·MR̄/1.128), then 25 new points move with the sliders. Points that fail tests 1, 2 or 3 are marked and named. | `mean` (50), `sigma` (2, more than 0), `unit`, `xLabel`, `yLabel`, `seed`; *`shift`* in σ (0, from −3 to 3 in steps of 0.1), *`spread`* as a multiple of σ (1, from 0.5 to 2.5 in steps of 0.1), *`drift`* in σ per point (0, from 0 to 0.2 in steps of 0.01) |
 | `xbar-subgroup` | An Xbar chart of 20 baseline subgroups and 10 after a shift; the slider sets the subgroup size n, and the limits use A₂ and d₂ for that n. | `mean` (10), `sigma` (1, more than 0), `shift` in σ (1, from −3 to 3, not 0), *`n`* (2, whole number from 2 to 10), `unit`, `xLabel`, `yLabel`, `seed` |
 | `capability` | A histogram of 125 parts against the specification, with Cp, Cpk, Pp, Ppk and the expected parts per million out of specification. Sliders: the process mean and σ. | `lsl` (9), `usl` (11), `target` (midway), *`mean`* (the target, between `lsl` and `usl`), *`sigma`* (tolerance/8, from tolerance/24 to tolerance/3), `unit`, `xLabel`, `seed` |
 | `normal-area` | A normal curve with the area between two bounds shaded and its probability. Sliders: mean, σ and the two bounds. | *`mean`* (0), *`sd`* (1), *`lower`* (mean − sd), *`upper`* (mean + sd), `min` and `max` (the axis and slider range; default: mean ± 4 sd), `unit`, `xLabel` |
 | `sample-means` | 400 means of samples of size n from a skewed (exponential) population, with the normal curve the central limit theorem predicts and the standard error σ/√n. | `mean` (10, more than 0; σ equals the mean), *`n`* (1, whole number from 1 to 50), `unit`, `xLabel`, `seed` |
-| `correlation` | 50 points whose correlation is exactly r, with the least-squares line, r and R². | *`r`* (0.5, from −0.95 to 0.95), `xLabel` ("X"), `yLabel` ("Y"), `xMean` (0), `xSd` (1), `yMean` (0), `ySd` (1), `seed` |
+| `correlation` | 50 points whose correlation is exactly r, with the least-squares line, r and R². | *`r`* (0.5, from −0.95 to 0.95 in steps of 0.05), `xLabel` ("X"), `yLabel` ("Y"), `xMean` (0), `xSd` (1), `yMean` (0), `ySd` (1), `seed` |
 
 `seed` is a whole number that picks a different simulated data set; the defaults were chosen so
 each demo starts with a clear picture, so change it only with a reason (and check the chart).
+The `capability` and `normal-area` sliders choose their own steps from the range, fine enough
+that every slider starts exactly at the value you give (`"lower": -1.96` gives steps of 0.02).
 
 ````
 ```demo
@@ -133,8 +135,8 @@ each demo starts with a clear picture, so change it only with a reason (and chec
 ````
 
 The build fails, naming the demo by its number on the page, when a demo has an unknown `type`,
-a setting its type does not take, or a value out of range (`demo 2: "shift" must be a number
-from -3 to 3`).
+a setting its type does not take, or a value its slider cannot start at (`demo 2: "shift" must
+be a number from -3 to 3 in steps of 0.1`).
 
 ## Writing
 

@@ -31,7 +31,9 @@ describe('parseDemo', () => {
     fails(json({ type: 'capability', title: 'T', lsl: 10, usl: 9 }), '"lsl" must be less than "usl"')
     fails(json({ type: 'capability', title: 'T', lsl: 9, usl: 11, mean: 12 }), '"mean" must be a number from 9 to 11')
     fails(json({ type: 'capability', title: 'T', sigma: -1 }), '"sigma" must be a number more than 0')
-    fails(json({ type: 'control-shift', title: 'T', shift: 4 }), '"shift" must be a number from -3 to 3')
+    fails(json({ type: 'control-shift', title: 'T', shift: 4 }), '"shift" must be a number from -3 to 3 in steps of 0.1')
+    fails(json({ type: 'control-shift', title: 'T', shift: 1.25 }), '"shift" must be a number from -3 to 3 in steps of 0.1')
+    fails(json({ type: 'control-shift', title: 'T', drift: 0.015 }), '"drift" must be a number from 0 to 0.2 in steps of 0.01')
     fails(json({ type: 'control-shift', title: 'T', seed: 1.5 }), '"seed" must be a whole number from 0 to 4294967295')
     fails(json({ type: 'control-shift', title: 'T', unit: 3 }), '"unit" must be text')
     fails(json({ type: 'xbar-subgroup', title: 'T', n: 11 }), '"n" must be a whole number from 2 to 10')
@@ -39,7 +41,32 @@ describe('parseDemo', () => {
     fails(json({ type: 'normal-area', title: 'T', lower: 2, upper: 1 }), '"lower" must not be more than "upper"')
     fails(json({ type: 'normal-area', title: 'T', min: 5, max: 1 }), '"min" must be less than "max"')
     fails(json({ type: 'sample-means', title: 'T', n: 0 }), '"n" must be a whole number from 1 to 50')
-    fails(json({ type: 'correlation', title: 'T', r: 1 }), '"r" must be a number from -0.95 to 0.95')
+    fails(json({ type: 'correlation', title: 'T', r: 1 }), '"r" must be a number from -0.95 to 0.95 in steps of 0.05')
+    fails(json({ type: 'correlation', title: 'T', r: 0.82 }), '"r" must be a number from -0.95 to 0.95 in steps of 0.05')
+    fails(json({ type: 'normal-area', title: 'T', lower: -1.9600001 }), '"lower" has more decimals than its slider can show')
+  })
+
+  it('starts every slider exactly where the settings put it, with finer steps when they need them', () => {
+    const start = (spec: object) => Object.fromEntries(parseDemo(json(spec)).sliders('en').map((s) => [s.name, s]))
+    const z = start({ type: 'normal-area', title: 'T', lower: -1.96, upper: 1.96 })
+    expect([z.lower.value, z.upper.value, z.lower.step]).toEqual([-1.96, 1.96, 0.02])
+    expect(renderDemo(json({ type: 'normal-area', title: 'T', lower: -1.96, upper: 1.96 }), 'en', 'd').html).toContain('P(−1.96 ≤ X ≤ 1.96) = 0.9500 (95.00%)')
+    // The default bounds (mean ± sd) and mean sit on the grid from min = mean − 4 sd, whatever the sd.
+    const odd = start({ type: 'normal-area', title: 'T', mean: 500, sd: 1.23 })
+    expect([odd.mean.value, odd.sd.value, odd.lower.value, odd.upper.value]).toEqual([500, 1.23, 498.77, 501.23])
+    // The default mean (the middle of the specification) and σ (tolerance/8, Cp = 1.33) for an awkward tolerance.
+    const cap = start({ type: 'capability', title: 'T', lsl: 0, usl: 0.13 })
+    expect([cap.mean.value, cap.sigma.value]).toEqual([0.065, 0.01625])
+    const given = start({ type: 'capability', title: 'T', lsl: 24.95, usl: 25.05, mean: 25.0137, sigma: 0.0125 })
+    expect(given.mean.value).toBe(25.0137)
+    for (const slider of [...Object.values(z), ...Object.values(odd), ...Object.values(cap), ...Object.values(given)]) {
+      expect((slider.max - slider.min) / slider.step).toBeLessThanOrEqual(5000)
+    }
+  })
+
+  it('shows the mean and bounds of a normal-area demo with the decimals of their slider', () => {
+    const html = renderDemo(json({ type: 'normal-area', title: 'T', mean: 500, sd: 1.2, lower: 498, upper: 502, min: 495, max: 505, unit: 'g' }), 'en', 'd').html
+    expect(html).toContain('For a normal distribution with mean 500.0 g and σ = 1.200 g, P(498.0 ≤ X ≤ 502.0) = 0.9044 (90.44%).')
   })
 })
 

@@ -134,6 +134,34 @@ const attr = (v: number) => String(clean(v))
 /** The value nearest `v` on the slider's grid min + k × step. */
 const snap = (v: number, min: number, step: number) => clean(min + Math.round((v - min) / step) * step)
 
+/** Whether `v` is on the grid origin + k × step (a range input would move any other value). */
+const onGrid = (v: number, origin: number, step: number) => Math.abs(snap(v, origin, step) - v) <= 1e-9 * Math.max(1, Math.abs(v))
+
+/** The next nice step below this one: 0.1 → 0.05 → 0.025 → 0.02 → 0.01 → 0.005 … */
+function finer(step: number): number {
+  const power = 10 ** Math.floor(Math.log10(step) + 1e-9)
+  const f = Math.round((step / power) * 1000) / 1000
+  return clean((f > 5 ? 5 : f > 2.5 ? 2.5 : f > 2 ? 2 : f > 1 ? 1 : 0.5) * power)
+}
+
+/** The most positions a computed slider gets; finer steps would make the arrow keys crawl. */
+const MAX_POSITIONS = 5000
+
+/**
+ * The coarsest nice step, from `base` down, whose grid from `origin(step)` holds every starting
+ * value, so each slider starts exactly where the settings (or their defaults) put it.
+ */
+function fitStep(base: number, span: number, origin: (step: number) => number, values: Record<string, number>): number {
+  let step = base
+  for (;;) {
+    const misfit = Object.keys(values).find((key) => !onGrid(values[key], origin(step), step))
+    if (misfit === undefined) return step
+    const next = finer(step)
+    if (span / next > MAX_POSITIONS) throw new DemoError(`"${misfit}" has more decimals than its slider can show`)
+    step = next
+  }
+}
+
 // ---- Reading the JSON -----------------------------------------------------------------------------
 
 type Raw = Record<string, unknown>
@@ -144,6 +172,8 @@ interface NumberCheck {
   integer?: boolean
   positive?: boolean
   nonzero?: boolean
+  /** The value must sit on the grid min + k × step (a slider with a fixed step). */
+  step?: number
 }
 
 class Reader {
@@ -160,7 +190,8 @@ class Reader {
   number(key: string, fallback: number, check: NumberCheck = {}): number {
     const value = this.has(key) ? this.raw[key] : fallback
     const { min, max } = check
-    const range = min !== undefined && max !== undefined ? ` from ${clean(min)} to ${clean(max)}` : ''
+    const steps = check.step === undefined ? '' : ` in steps of ${clean(check.step)}`
+    const range = min !== undefined && max !== undefined ? ` from ${clean(min)} to ${clean(max)}${steps}` : ''
     if (typeof value !== 'number' || !Number.isFinite(value)) throw new DemoError(`"${key}" must be a number${range}`)
     if (check.integer && !Number.isInteger(value)) throw new DemoError(`"${key}" must be a whole number${range}`)
     if (check.positive && !(value > 0)) throw new DemoError(`"${key}" must be a number more than 0`)
@@ -168,6 +199,7 @@ class Reader {
     if ((min !== undefined && value < min - 1e-9) || (max !== undefined && value > max + 1e-9)) {
       throw new DemoError(`"${key}" must be a ${check.integer ? 'whole number' : 'number'}${range}`)
     }
+    if (check.step !== undefined && min !== undefined && !onGrid(value, min, check.step)) throw new DemoError(`"${key}" must be a number${range}`)
     return value
   }
 
@@ -236,9 +268,9 @@ const controlShift = define({
     xLabel: read.text('xLabel'),
     yLabel: read.text('yLabel'),
     seed: read.seed(19),
-    shift: read.number('shift', 0, { min: -3, max: 3 }),
-    spread: read.number('spread', 1, { min: 0.5, max: 2.5 }),
-    drift: read.number('drift', 0, { min: 0, max: 0.2 }),
+    shift: read.number('shift', 0, { min: -3, max: 3, step: 0.1 }),
+    spread: read.number('spread', 1, { min: 0.5, max: 2.5, step: 0.1 }),
+    drift: read.number('drift', 0, { min: 0, max: 0.2, step: 0.01 }),
   }),
   sliders: (s, lang) => [
     { name: 'shift', label: lang === 'en' ? 'Mean shift' : 'Desplazamiento de la media', min: -3, max: 3, step: 0.1, value: snap(s.shift, -3, 0.1), format: (v) => `${signed(v, 1)}σ` },
@@ -407,13 +439,17 @@ const capability = define({
     if (!(lsl < usl)) throw new DemoError('"lsl" must be less than "usl"')
     const tolerance = usl - lsl
     const target = read.number('target', (lsl + usl) / 2, { min: lsl, max: usl })
-    const meanStep = niceStep(tolerance / 100)
-    const sigmaStep = niceStep(tolerance / 240)
-    const sigmaMin = clean(Math.ceil(tolerance / 24 / sigmaStep - 1e-9) * sigmaStep)
-    const sigmaMax = clean(Math.floor(tolerance / 3 / sigmaStep + 1e-9) * sigmaStep)
     const mean = read.number('mean', target, { min: lsl, max: usl })
+    const meanStep = fitStep(niceStep(tolerance / 100), tolerance, () => lsl, { mean })
+    // σ runs from tolerance/24 (Cp = 4) to tolerance/3 (Cp = 0.5), rounded inward to the slider's steps.
+    const sigmaMinFor = (step: number) => clean(Math.ceil(tolerance / 24 / step - 1e-9) * step)
+    const sigmaMaxFor = (step: number) => clean(Math.floor(tolerance / 3 / step + 1e-9) * step)
+    const baseStep = niceStep(tolerance / 240)
     read.number('sigma', tolerance / 8, { positive: true })
-    const sigma = read.number('sigma', tolerance / 8, { min: sigmaMin, max: sigmaMax })
+    const sigma = read.number('sigma', tolerance / 8, { min: sigmaMinFor(baseStep), max: sigmaMaxFor(baseStep) })
+    const sigmaStep = fitStep(baseStep, tolerance / 3, sigmaMinFor, { sigma })
+    const sigmaMin = sigmaMinFor(sigmaStep)
+    const sigmaMax = sigmaMaxFor(sigmaStep)
     return {
       lsl,
       usl,
@@ -528,24 +564,28 @@ const normalArea = define({
     const max = read.number('max', mean + 4 * sd)
     if (!(min < max)) throw new DemoError('"min" must be less than "max"')
     const range = max - min
-    const step = niceStep(range / 160)
-    const sdStep = niceStep(range / 400)
-    const sdMin = clean(Math.ceil(range / 40 / sdStep - 1e-9) * sdStep)
-    const sdMax = clean(Math.floor(range / 4 / sdStep + 1e-9) * sdStep)
+    // σ runs from range/40 to range/4, rounded inward to the slider's steps.
+    const sdMinFor = (step: number) => clean(Math.ceil(range / 40 / step - 1e-9) * step)
+    const sdMaxFor = (step: number) => clean(Math.floor(range / 4 / step + 1e-9) * step)
+    const baseSdStep = niceStep(range / 400)
     read.number('mean', 0, { min, max })
-    read.number('sd', 1, { min: sdMin, max: sdMax })
+    read.number('sd', 1, { min: sdMinFor(baseSdStep), max: sdMaxFor(baseSdStep) })
     const lower = read.number('lower', Math.max(min, mean - sd), { min, max })
     const upper = read.number('upper', Math.min(max, mean + sd), { min, max })
     if (lower > upper) throw new DemoError('"lower" must not be more than "upper"')
+    const sdStep = fitStep(baseSdStep, range / 4, sdMinFor, { sd })
+    const step = fitStep(niceStep(range / 160), range, () => min, { mean, lower, upper })
+    const sdMin = sdMinFor(sdStep)
+    const sdMax = sdMaxFor(sdStep)
     return { mean, sd, min, max, lower, upper, step, sdStep, sdMin, sdMax, unit: read.text('unit'), xLabel: read.text('xLabel') }
   },
   sliders(s, lang) {
-    const d = Math.max(stepDecimals(s.step), stepDecimals(s.sdStep))
-    const format = (v: number) => withUnit(fixed(v, d), s.unit)
+    const format = (v: number) => withUnit(fixed(v, stepDecimals(s.step)), s.unit)
+    const formatSd = (v: number) => withUnit(fixed(v, stepDecimals(s.sdStep)), s.unit)
     const en = lang === 'en'
     return [
       { name: 'mean', label: en ? 'Mean (μ)' : 'Media (μ)', min: s.min, max: s.max, step: s.step, value: snap(s.mean, s.min, s.step), format },
-      { name: 'sd', label: en ? 'Standard deviation (σ)' : 'Desviación estándar (σ)', min: s.sdMin, max: s.sdMax, step: s.sdStep, value: snap(s.sd, s.sdMin, s.sdStep), format },
+      { name: 'sd', label: en ? 'Standard deviation (σ)' : 'Desviación estándar (σ)', min: s.sdMin, max: s.sdMax, step: s.sdStep, value: snap(s.sd, s.sdMin, s.sdStep), format: formatSd },
       { name: 'lower', label: en ? 'Lower bound (a)' : 'Límite inferior (a)', min: s.min, max: s.max, step: s.step, value: snap(s.lower, s.min, s.step), format, atMost: 'upper' },
       { name: 'upper', label: en ? 'Upper bound (b)' : 'Límite superior (b)', min: s.min, max: s.max, step: s.step, value: snap(s.upper, s.min, s.step), format, atLeast: 'lower' },
     ]
@@ -556,9 +596,10 @@ const normalArea = define({
     const a = Math.min(values.lower, values.upper)
     const b = Math.max(values.lower, values.upper)
     const p = model.normalArea(mu, sd, a, b)
-    const d = Math.max(stepDecimals(s.step), stepDecimals(s.sdStep))
+    const d = stepDecimals(s.step)
     const svg = chart({ type: 'curve', title, mean: mu, sd, from: a, to: b, xMin: s.min, xMax: s.max, xLabel: s.xLabel || labelled('X', s.unit) }, lang, ids)
     const f = (v: number) => fixed(v, d)
+    const sdText = fixed(sd, stepDecimals(s.sdStep))
     const probability = p > 0 && p < 0.00005 ? `< 0.0001` : `= ${fixed(p, 4)}`
     const statement = `P(${f(a)} ≤ X ≤ ${f(b)}) ${probability} (${percentText(p)})`
     const za = fixed((a - mu) / sd, 2)
@@ -567,8 +608,8 @@ const normalArea = define({
     const above = normalCdf(-b, -mu, sd)!
     const summary =
       lang === 'en'
-        ? `For a normal distribution with mean ${withUnit(f(mu), s.unit)} and σ = ${withUnit(f(sd), s.unit)}, ${statement}. In z-scores, the bounds are z = ${za} and z = ${zb}.`
-        : `Para una distribución normal con media ${withUnit(f(mu), s.unit)} y σ = ${withUnit(f(sd), s.unit)}, ${statement}. En valores z, los límites son z = ${za} y z = ${zb}.`
+        ? `For a normal distribution with mean ${withUnit(f(mu), s.unit)} and σ = ${withUnit(sdText, s.unit)}, ${statement}. In z-scores, the bounds are z = ${za} and z = ${zb}.`
+        : `Para una distribución normal con media ${withUnit(f(mu), s.unit)} y σ = ${withUnit(sdText, s.unit)}, ${statement}. En valores z, los límites son z = ${za} y z = ${zb}.`
     return {
       svg,
       summary,
@@ -650,7 +691,7 @@ const POINTS = 50
 const correlation = define({
   keys: ['r', 'xLabel', 'yLabel', 'xMean', 'xSd', 'yMean', 'ySd', 'seed'],
   parse: (read) => ({
-    r: read.number('r', 0.5, { min: -0.95, max: 0.95 }),
+    r: read.number('r', 0.5, { min: -0.95, max: 0.95, step: 0.05 }),
     xLabel: read.text('xLabel', 'X'),
     yLabel: read.text('yLabel', 'Y'),
     xMean: read.number('xMean', 0),
