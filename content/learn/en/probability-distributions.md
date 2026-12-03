@@ -5,7 +5,7 @@ slug: probability-distributions
 category: data
 tools: calc.distributions
 related: super-calculator, calculator, distribution-plot, normal-distribution-explained, p-value-explained, random-data
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 A **probability distribution** describes how likely each value of a random quantity is: the weight of the next bottle, the number of defective parts in a sample, the t statistic of a test. Three functions answer the questions engineers ask of it. The **PDF** gives the density at a value (for counts, the probability of exactly that count). The **CDF** gives the probability of a value at or below x. The **inverse CDF** turns a probability back into a value, such as a percentile or a critical value. Six distributions cover most quality work: normal, t, chi-square, F, binomial and Poisson.
@@ -37,10 +37,12 @@ For counts, "at least k" is 1 − F(k − 1). The six distributions and what the
 | t | degrees of freedom | Means when σ is estimated; t-tests, intervals | TPDF, TCDF, TINV |
 | Chi-square | degrees of freedom | Variances; tests on counts | CHISQPDF, CHISQCDF, CHISQINV |
 | F | numerator and denominator df | Ratio of two variances; ANOVA | FPDF, FCDF, FINV |
-| Binomial | n trials, probability p | Defective parts in a sample | BINOMPDF, BINOMCDF |
-| Poisson | mean | Defects per unit, events per period | POISSONPDF, POISSONCDF |
+| Binomial | n trials, probability p | Defective parts in a sample | BINOMPDF, BINOMCDF, BINOMINV |
+| Poisson | mean | Defects per unit, events per period | POISSONPDF, POISSONCDF, POISSONINV |
 
-These functions already work in StatLab's [calculator](learn:calculator) (row by row on a column) and [super calculator](learn:super-calculator) (Ctrl+K, one answer at a time). The arguments are `NORMCDF(x, mean, sd)`, `NORMINV(p, mean, sd)` (leave out mean and sd for the standard normal), `TCDF(x, df)`, `TINV(p, df)`, `CHISQCDF(x, df)`, `CHISQINV(p, df)`, `FCDF(x, df1, df2)`, `FINV(p, df1, df2)`, `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)`, `POISSONPDF(k, mean)` and `POISSONCDF(k, mean)`. Every CDF gives the lower tail and every inverse takes a lower-tail probability, so a two-sided 95% value uses 0.975. Some older spreadsheet functions with similar names are two-sided or upper-tail; check which convention a source uses.
+StatLab also has the lognormal, exponential, Weibull and gamma distributions for lifetimes and skewed measurements, the beta for proportions, and the uniform and integer distributions for simulations, with the formula names LOGNORM…, EXPON…, WEIBULL…, GAMMA…, BETA… and UNIF….
+
+In StatLab, Calc › Probability distributions computes any of these for values you type or for a whole column, and the same functions work in the [calculator](learn:calculator) (row by row on a column) and the [super calculator](learn:super-calculator) (Ctrl+K, one answer at a time). The arguments are `NORMCDF(x, mean, sd)`, `NORMINV(p, mean, sd)` (leave out mean and sd for the standard normal), `TCDF(x, df)`, `TINV(p, df)`, `CHISQCDF(x, df)`, `CHISQINV(p, df)`, `FCDF(x, df1, df2)`, `FINV(p, df1, df2)`, `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)`, `POISSONPDF(k, mean)` and `POISSONCDF(k, mean)`. Every CDF gives the lower tail and every inverse takes a lower-tail probability, so a two-sided 95% value uses 0.975. Some older spreadsheet functions with similar names are two-sided or upper-tail; check which convention a source uses.
 
 ## Example
 
@@ -97,7 +99,7 @@ To turn a probability into a value: percentiles, critical values for tests and i
 
 ### Can I compute these in StatLab today?
 
-Yes. The probability functions work in formulas in the [calculator](learn:calculator) and the [super calculator](learn:super-calculator), and are checked against reference values to at least 12 significant digits.
+Yes. Calc › Probability distributions gives densities, cumulative probabilities and inverses for 13 distributions, and the same functions work in formulas in the [calculator](learn:calculator) and the [super calculator](learn:super-calculator). They are checked against reference values to at least 12 significant digits. To see an area, draw it with a [distribution plot](learn:distribution-plot).
 
 ### When should I use the binomial and when the Poisson?
 
