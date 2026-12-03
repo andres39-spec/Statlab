@@ -1693,11 +1693,18 @@ select {
 /* ---- Home Screen and installed app ------------------------------------------ */
 
 /* Opened from the iPhone Home Screen (or installed on a computer), the page runs without
-   browser bars. iOS blurs whatever sits right under the status bar, so the app bar starts
-   a little lower there. */
+   browser bars. iOS 26 blurs the top of a Home Screen app unless a full-width, opaque bar that
+   is fixed or sticky covers the top edge; then it shows that bar's colour instead. So the app
+   bar sticks to the top there (it has no backdrop-filter, which would bring the blur back), and
+   starts a little lower. */
 @media (display-mode: standalone) {
   :root {
     --app-top-gap: 12px;
+  }
+
+  .appbar {
+    position: sticky;
+    top: 0;
   }
 }
 

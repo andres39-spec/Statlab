@@ -806,11 +806,40 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 - **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
 - **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, y SciPy (unos 14 MB más), desde la primera vez que corres un análisis que lo usa, como la prueba de normalidad o el resumen gráfico. Si piensas trabajar sin conexión, corre uno de esos mientras tengas conexión.
 
-### Actualizaciones e instalar StatLab {#updates}
+### Actualizaciones {#updates}
 
-Cuando se publica una versión nueva de StatLab, tu navegador la descarga en segundo plano. La barra inferior dice entonces **Hay una versión nueva de StatLab**, con un botón **Recargar**. Recargar conserva tu hoja de trabajo y tus resultados; si no recargas, la versión nueva empieza la próxima vez que abras StatLab.
+Cuando se publica una versión nueva de StatLab, tu navegador la descarga en segundo plano. La barra inferior dice entonces **Hay una versión nueva de StatLab**, con un botón **Recargar**. Recargar conserva tu hoja de trabajo y tus resultados; si no recargas, la versión nueva empieza la próxima vez que abras StatLab. Una [aplicación instalada](#install) se actualiza igual.
 
-También puedes instalar StatLab como aplicación, con su propia ventana e ícono: en Chrome o Edge, usa **Instalar** en la barra de direcciones o en el menú del navegador; en un iPhone o iPad, usa **Compartir › Agregar a inicio** en Safari. La aplicación instalada es el mismo StatLab y también funciona sin conexión.
+### Instalar StatLab como aplicación {#install}
+
+Instalarlo pone StatLab en tu pantalla de inicio, en el Dock o en el menú Inicio, con su propio ícono y ventana y sin las barras del navegador. Es el mismo StatLab: funciona sin conexión una vez que cargó, se actualiza solo y tus datos siguen sin salir de tu dispositivo. No pasa por ninguna tienda de aplicaciones.
+
+**iPhone y iPad**
+
+1. Abre **statlab.cc** en Safari.
+2. Toca el botón **Compartir** (un cuadro con una flecha). En iOS 26, si no lo ves, toca primero **•••**.
+3. Desliza hacia abajo y toca **Agregar a inicio**.
+4. Deja activada la opción **Abrir como app web**, si aparece, y toca **Agregar**.
+
+Chrome y Edge en iPhone o iPad también ofrecen **Agregar a inicio** en su menú Compartir (iOS 16.4 y posteriores).
+
+**Android**
+
+1. Abre **statlab.cc** en Chrome.
+2. Toca el menú **⋮** arriba a la derecha.
+3. Toca **Instalar app** (en algunas versiones, **Agregar a la pantalla principal** y luego **Instalar**).
+
+Samsung Internet, Edge y Firefox tienen la misma opción en sus menús.
+
+**Computadora**
+
+- **Chrome o Edge** (Windows, macOS, Linux y ChromeOS): haz clic en el ícono de instalar al final de la barra de direcciones, o abre el menú del navegador y elige **Instalar StatLab SPC** (en Chrome está dentro de **Transmitir, guardar y compartir**; en Edge, dentro de **Aplicaciones**).
+- **Safari en una Mac** (macOS Sonoma y posteriores): elige **Archivo › Agregar al Dock**.
+
+**Ten en cuenta**
+
+- En iPhone y iPad, la app de la pantalla de inicio guarda sus datos aparte de Safari: una hoja de trabajo guardada automáticamente en Safari no aparece en la app, ni al revés. Para pasar tu trabajo, guarda un [archivo de proyecto](#projects) en uno y ábrelo en el otro.
+- Quitar la app también borra lo que guardó automáticamente, así que antes guarda un archivo de proyecto de lo que quieras conservar.
 
 ## Accesibilidad {#accessibility}
 
@@ -844,6 +873,8 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 Cada análisis muestra el código en Python detrás de su resultado, y cada herramienta traerá una lección y un ejemplo resuelto.
 
 ## Solución de problemas {#troubleshooting}
+
+**La parte de arriba de la app de la pantalla de inicio se ve borrosa en un iPhone.** Obtén la versión más reciente: toca **Recargar** cuando la barra inferior ofrezca una versión nueva, o cierra la app y vuelve a abrirla.
 
 **Mis números se volvieron texto.** Alguna celda de la columna contiene texto (por ejemplo `n/a`, `<0.5` o un error de captura). Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> de inmediato para deshacer. Si no, corrige o borra las celdas de texto y luego usa [Datos › Cambiar tipo de datos](#change-type) para regresar la columna a números.
 

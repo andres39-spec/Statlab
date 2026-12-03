@@ -128,6 +128,16 @@ a:hover {
   border-bottom: 1px solid var(--border);
 }
 
+/* In the Home Screen app, iOS 26 blurs the top of the page unless a full-width, opaque bar that
+   is fixed or sticky covers the top edge (see the app's styles.css). */
+@media (display-mode: standalone) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+
 .brand {
   display: flex;
   align-items: center;
