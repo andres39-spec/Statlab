@@ -5,7 +5,8 @@ import { isCapabilityResult, type CapabilityResult } from './capabilityResult'
 import { isControlChartResult, type ControlChartResult } from './controlChartResult'
 import { isDescriptiveResult, type DescriptiveResult } from './descriptive'
 import { isGraphicalSummaryResult, type GraphicalSummaryResult } from './graphicalSummary'
-import { isGroupedResult, isHistogramResult, isTimeSeriesResult, type GroupedResult, type HistogramResult, type TimeSeriesResult } from './graphs'
+import { isGroupedResult, isHistogramResult, isTimeSeriesResult, type GroupedResult, type HistogramResult, type TimeSeriesResult } from './graphsResult'
+import { isDistributionPlotResult, isProbabilityPlotResult, type DistributionPlotResult, type ProbabilityPlotResult } from './distributionResult'
 import { isNormalityResult, type NormalityResult } from './normality'
 import { isCauseEffectResult, isChunkyResult, isParetoResult, isRunChartResult, type CauseEffectResult, type ChunkyResult, type ParetoResult, type RunChartResult } from './qualityResult'
 
@@ -18,6 +19,8 @@ export const ANALYSIS_IDS = [
   'graph.boxplot',
   'graph.individual-value',
   'graph.time-series',
+  'graph.probability',
+  'graph.distribution',
   'stat.control-charts.subgroups.xbar-r',
   'stat.control-charts.subgroups.xbar-s',
   'stat.control-charts.subgroups.xbar',
@@ -54,6 +57,8 @@ export type AnalysisResult =
   | ParetoResult
   | CauseEffectResult
   | ChunkyResult
+  | ProbabilityPlotResult
+  | DistributionPlotResult
 
 /** A result read back from a project file: checked in full, since the file may come from anyone. */
 export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
@@ -62,7 +67,9 @@ export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
   isRunChartResult(value) ||
   isParetoResult(value) ||
   isCauseEffectResult(value) ||
-  isChunkyResult(value)
+  isChunkyResult(value) ||
+  isProbabilityPlotResult(value) ||
+  isDistributionPlotResult(value)
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {

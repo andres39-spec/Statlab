@@ -1207,6 +1207,40 @@ select {
   color: var(--danger);
 }
 
+/* One distribution among several, in Graph › Distribution plot. */
+.dist-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dist-block:has(legend) {
+  padding: 6px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.dist-block legend {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dist-block__remove,
+.dist-add {
+  align-self: flex-start;
+}
+
+.dist-shade {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .tool__empty {
   margin: 0;
   color: var(--text-muted);

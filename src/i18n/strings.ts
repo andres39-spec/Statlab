@@ -463,6 +463,47 @@ export const ui = {
   graphOverlay: { en: 'All series on one graph', es: 'Todas las series en una gráfica' },
   graphWhiskers: { en: 'Whiskers', es: 'Bigotes' },
 
+  // ---- Graph › Probability plot and Distribution plot ----
+  ppPositiveHint: {
+    en: 'Fits only values above 0, and plots them on a log scale.',
+    es: 'Ajusta solo valores mayores que 0 y los grafica en escala logarítmica.',
+  },
+  ppIntervals: { en: 'Confidence intervals for the percentiles', es: 'Intervalos de confianza para los percentiles' },
+  dpDistributionN: { en: 'Distribution {n}', es: 'Distribución {n}' },
+  dpRemove: { en: 'Remove distribution {n}', es: 'Quitar la distribución {n}' },
+  dpAdd: { en: 'Add a distribution to compare', es: 'Agregar una distribución para comparar' },
+  dpShade: { en: 'Shade an area', es: 'Sombrear un área' },
+  dpAreaNone: { en: 'None', es: 'Ninguna' },
+  dpAreaRight: { en: 'Right tail', es: 'Cola derecha' },
+  dpAreaLeft: { en: 'Left tail', es: 'Cola izquierda' },
+  dpAreaBoth: { en: 'Both tails', es: 'Ambas colas' },
+  dpAreaMiddle: { en: 'Middle', es: 'Centro' },
+  dpShadeBy: { en: 'Define the area by', es: 'Definir el área por' },
+  dpByProbability: { en: 'Its probability', es: 'Su probabilidad' },
+  dpByX: { en: 'Values of x', es: 'Valores de x' },
+  dpProbabilityField: { en: 'Probability', es: 'Probabilidad' },
+  dpProbabilityTailHint: { en: 'The tail’s area; the plot finds where the tail starts.', es: 'El área de la cola; la gráfica encuentra dónde empieza la cola.' },
+  dpProbabilityBothHint: { en: 'The two tails’ area together, split evenly between them.', es: 'El área de las dos colas juntas, repartida por igual entre ellas.' },
+  dpProbabilityMiddleHint: {
+    en: 'The middle area, centered so the two tails left out are equal.',
+    es: 'El área central, centrada para que las dos colas que quedan fuera sean iguales.',
+  },
+  dpX: { en: 'x value', es: 'Valor de x' },
+  dpXLow: { en: 'Lower x value', es: 'Valor de x inferior' },
+  dpXHigh: { en: 'Upper x value', es: 'Valor de x superior' },
+  dpDiscreteXHint: {
+    en: 'For counts, the area includes the values typed: P(X ≥ x), P(X ≤ x), or from the lower value to the upper one.',
+    es: 'En conteos, el área incluye los valores escritos: P(X ≥ x), P(X ≤ x), o del valor inferior al superior.',
+  },
+  dpDiscreteProbabilityHint: {
+    en: 'Counts go in whole steps, so each tail is the largest one that does not exceed its share.',
+    es: 'Los conteos van en pasos enteros, así que cada cola es la más grande que no pasa de su parte.',
+  },
+  dpShadeOne: { en: 'To shade an area, plot a single distribution.', es: 'Para sombrear un área, grafica una sola distribución.' },
+  dpProbabilityInvalid: { en: 'Enter a probability between 0 and 1.', es: 'Escribe una probabilidad entre 0 y 1.' },
+  dpXInvalid: { en: 'Enter a number for each x value.', es: 'Escribe un número para cada valor de x.' },
+  dpXOrder: { en: 'The lower x value must be below the upper one.', es: 'El valor de x inferior debe ser menor que el superior.' },
+
   // ---- Control charts ----
   ccTest1: { en: '1 point more than 3 standard deviations from the center line', es: '1 punto a más de 3 desviaciones estándar de la línea central' },
   ccTest2: { en: '9 points in a row on the same side of the center line', es: '9 puntos seguidos del mismo lado de la línea central' },

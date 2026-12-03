@@ -237,6 +237,8 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'graph.boxplot': () => openAnalysis('graph.boxplot'),
     'graph.individual-value': () => openAnalysis('graph.individual-value'),
     'graph.time-series': () => openAnalysis('graph.time-series'),
+    'graph.probability': () => openAnalysis('graph.probability'),
+    'graph.distribution': () => openAnalysis('graph.distribution'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
     // The Learn articles are web pages (content/learn/), so they open beside the app.

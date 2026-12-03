@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import { CapabilityNormalDialog, CapabilitySummaryDialog } from './CapabilityDialogs'
 import { CDialog, IDialog, IMRDialog, MRDialog, NPDialog, PDialog, RDialog, SDialog, UDialog, XbarDialog, XbarRDialog, XbarSDialog } from './ControlChartDialogs'
 import { DescriptiveDialog } from './DescriptiveDialog'
+import { DistributionPlotDialog, ProbabilityPlotDialog } from './DistributionGraphDialogs'
 import { BoxplotDialog, HistogramDialog, IndividualValueDialog, TimeSeriesDialog } from './GraphDialogs'
 import { GraphicalSummaryDialog } from './GraphicalSummaryDialog'
 import { NormalityDialog } from './NormalityDialog'
@@ -17,6 +18,8 @@ const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
   'graph.boxplot': BoxplotDialog,
   'graph.individual-value': IndividualValueDialog,
   'graph.time-series': TimeSeriesDialog,
+  'graph.probability': ProbabilityPlotDialog,
+  'graph.distribution': DistributionPlotDialog,
   'stat.control-charts.subgroups.xbar-r': XbarRDialog,
   'stat.control-charts.subgroups.xbar-s': XbarSDialog,
   'stat.control-charts.subgroups.xbar': XbarDialog,

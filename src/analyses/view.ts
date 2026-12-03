@@ -8,12 +8,14 @@ import { translate, type Lang, type Localized } from '../i18n/i18n'
 import { capabilityView } from './capabilityView'
 import { controlChartView } from './controlChartView'
 import { descriptiveView } from './descriptiveView'
+import { distributionPlotView } from './distributionPlotView'
 import { graphicalSummaryView } from './graphicalSummaryView'
 import { groupedView, histogramView, timeSeriesView } from './graphsView'
 import { normalityView } from './normalityView'
 import { causeEffectView } from './causeEffectView'
 import { chunkyView } from './chunkyView'
 import { paretoView } from './paretoView'
+import { probabilityPlotView } from './probabilityPlotView'
 import { runChartView } from './runChartView'
 import type { AnalysisResult } from './types'
 
@@ -84,6 +86,10 @@ export function resultView(result: AnalysisResult, regional: Regional, lang: Lan
       return causeEffectView(result, regional, lang)
     case 'chunky':
       return chunkyView(result, regional, lang)
+    case 'probability-plot':
+      return probabilityPlotView(result, regional, lang)
+    case 'distribution-plot':
+      return distributionPlotView(result, regional, lang)
   }
 }
 

@@ -794,6 +794,28 @@ Las gráficas leen columnas de la hoja de trabajo y dibujan en el panel de **Res
 
 **Gráfica › Gráfica de series de tiempo…** dibuja los valores de cada columna en el orden de la hoja de trabajo, unidos por líneas, con un hueco donde falta un valor. Elige las columnas en **Series**. El eje del tiempo numera los puntos 1, 2, 3…, o muestra los valores de una columna de **Marca de tiempo**, como fechas (el diálogo empieza con la primera columna de fechas). Con varias series, marca **Todas las series en una gráfica** para encimarlas en colores distintos con una clave; si no, cada una tiene su propia gráfica. Se marcan los puntos hasta 150 por serie; las series más largas se dibujan solo como líneas. La tabla da, para cada serie, N, N\*, la media, la desviación estándar, el mínimo y el máximo.
 
+### Gráfica de probabilidad {#probability-plot}
+
+**Gráfica › Gráfica de probabilidad…** muestra si los datos siguen una distribución, y la ajusta. Cada valor se grafica en su posición de graficación, el porcentaje de valores que se espera en él o por debajo ((i − 0.3) / (n + 0.4) para el i-ésimo menor de n, los rangos medianos); los ejes se estiran para que una muestra de la distribución quede en línea recta.
+
+- Elige una o más columnas en **Variables**, y la **Distribución**: normal, lognormal, exponencial o Weibull. Las tres últimas necesitan valores mayores que 0 y los dibujan en escala logarítmica.
+- La línea es la distribución ajustada: la normal con la media y la desviación estándar de los datos; la lognormal con la media y la desviación estándar de los logaritmos; la exponencial y la Weibull por máxima verosimilitud.
+- Con **Intervalos de confianza para los percentiles** marcado (al 95% si no lo cambias), unas líneas punteadas muestran el intervalo de cada percentil ajustado; vale la pena revisar los puntos que se salen de ellas.
+- La tabla da los parámetros ajustados y el estadístico de Anderson-Darling (AD), más pequeño cuanto mejor es el ajuste; para la normal y la lognormal da también un valor p (menos de 0.05 indica que es poco probable que los datos vengan de esa distribución). Para la exponencial y la Weibull, compara el AD entre distribuciones ajustadas a los mismos datos. Una segunda tabla da los percentiles ajustados (1%, 5%, 10%, 50%, 90%, 95%, 99%) con sus intervalos, como la vida B10 de una pieza.
+
+Los intervalos usan la aproximación normal de cada estimación: para la Weibull, el método delta en escala logarítmica con la covarianza asintótica de los estimadores de máxima verosimilitud. Los ajustes reproducen el ajuste de Weibull que publicó Lawless para los rodamientos de Lieblein y Zelen, y cada número se compara con un cálculo independiente.
+
+### Gráfica de distribución {#distribution-plot}
+
+**Gráfica › Gráfica de distribución…** dibuja la densidad de una distribución, o para conteos la probabilidad de cada valor como barras, para ver su forma o un área bajo ella.
+
+- Elige la **Distribución** y sus parámetros. **Agregar una distribución para comparar** superpone hasta cuatro, cada una en su color con una clave.
+- Con una sola distribución, **Sombrear un área**: la cola derecha, la cola izquierda, ambas colas o el centro. Defínela por **Su probabilidad**, y la gráfica encuentra dónde empieza y termina el área (ambas colas reparten la probabilidad por igual; el centro queda centrado), o por **Valores de x**, y la gráfica da la probabilidad del área.
+- Para conteos, el área incluye los valores escritos (P(X ≥ x), P(X ≤ x), o del valor inferior al superior); por probabilidad, cada cola es la más grande que no pasa de su parte, porque los conteos van en pasos enteros.
+- La tabla da la media y la desviación estándar de cada distribución (\* donde no existen, como en la t con 2 grados de libertad o menos) y la probabilidad del área sombreada.
+
+Por ejemplo, la normal con ambas colas a una probabilidad de 0.05 marca ±1.96, y la t con 10 grados de libertad y una cola derecha de 0.025 marca 2.228, el valor que da una tabla t.
+
 ## Menús y teclado {#menus}
 
 Usa los menús con el ratón o con el teclado:
@@ -887,7 +909,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto y la revisión de resolución de datos (listos); más gráficas, distribuciones de probabilidad y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad y de distribución (listos); más gráficas y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |

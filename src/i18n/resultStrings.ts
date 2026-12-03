@@ -1072,4 +1072,199 @@ export const results = {
     en: 'a family of causes, such as personnel, machines, materials, methods, measurements and environment (the usual six).',
     es: 'una familia de causas, como personal, máquinas, materiales, métodos, mediciones y medio ambiente (las seis habituales).',
   },
+  // Graph › Distribution plot.
+  dpDistribution: { en: 'Distribution', es: 'Distribución' },
+  dpArea: { en: 'Area', es: 'Área' },
+  dpBothTails: { en: 'Both tails', es: 'Ambas colas' },
+  dpProbability: { en: 'Probability', es: 'Probabilidad' },
+  dpDensity: { en: 'Density', es: 'Densidad' },
+  dpDensityOrProbability: { en: 'Density or probability', es: 'Densidad o probabilidad' },
+  dpShadedCaption: { en: 'Shaded area', es: 'Área sombreada' },
+  dpPlotTitle: { en: 'Distribution plot', es: 'Gráfica de distribución' },
+  dpPlotLabel: { en: 'Distribution plot of {names}', es: 'Gráfica de distribución de {names}' },
+  dpExplainMany: {
+    en: 'The graph overlays {n} distributions, so you can compare where each one centers and how widely it spreads.',
+    es: 'La gráfica superpone {n} distribuciones, para que compares dónde se centra cada una y qué tanto se dispersa.',
+  },
+  dpExplainMoments: { en: '{name}: its mean is {mean} and its standard deviation {sd}.', es: '{name}: su media es {mean} y su desviación estándar {sd}.' },
+  dpExplainNoMoments: {
+    en: 'A mean or standard deviation shown as * does not exist: the tails are so heavy that it is infinite or undefined, as for the t distribution with 2 or fewer degrees of freedom.',
+    es: 'Una media o desviación estándar que aparece como * no existe: las colas son tan pesadas que es infinita o no está definida, como en la distribución t con 2 grados de libertad o menos.',
+  },
+  dpExplainCurve: {
+    en: 'Values are most likely where the curve is high. The area under the curve between two values is the probability of a value between them, and the whole area is 1.',
+    es: 'Los valores son más probables donde la curva es alta. El área bajo la curva entre dos valores es la probabilidad de un valor entre ellos, y el área completa es 1.',
+  },
+  dpExplainBars: { en: 'Each bar is the probability of one value, and all the bars add up to 1.', es: 'Cada barra es la probabilidad de un valor, y todas las barras suman 1.' },
+  dpShadeRight: {
+    en: 'The shaded area is the probability of a value of {a} or more: P(X ≥ {a}) = {p}.',
+    es: 'El área sombreada es la probabilidad de un valor de {a} o más: P(X ≥ {a}) = {p}.',
+  },
+  dpShadeLeft: {
+    en: 'The shaded area is the probability of a value of {a} or less: P(X ≤ {a}) = {p}.',
+    es: 'El área sombreada es la probabilidad de un valor de {a} o menos: P(X ≤ {a}) = {p}.',
+  },
+  dpShadeBoth: {
+    en: 'The shaded area is the probability of a value of {a} or less, or of {b} or more: {p} in all, {p1} in the left tail and {p2} in the right.',
+    es: 'El área sombreada es la probabilidad de un valor de {a} o menos, o de {b} o más: {p} en total, {p1} en la cola izquierda y {p2} en la derecha.',
+  },
+  dpShadeMiddle: {
+    en: 'The shaded area is the probability of a value from {a} to {b}: P({a} ≤ X ≤ {b}) = {p}.',
+    es: 'El área sombreada es la probabilidad de un valor de {a} a {b}: P({a} ≤ X ≤ {b}) = {p}.',
+  },
+  dpCutRight: {
+    en: 'The right tail with probability {target} starts at {a}: P(X ≥ {a}) = {p}.',
+    es: 'La cola derecha con probabilidad {target} empieza en {a}: P(X ≥ {a}) = {p}.',
+  },
+  dpCutLeft: {
+    en: 'The left tail with probability {target} ends at {a}: P(X ≤ {a}) = {p}.',
+    es: 'La cola izquierda con probabilidad {target} termina en {a}: P(X ≤ {a}) = {p}.',
+  },
+  dpCutBoth: {
+    en: 'With {target} split evenly between the tails, the left one ends at {a} and the right one starts at {b}: P(X ≤ {a}) = {p1} and P(X ≥ {b}) = {p2}.',
+    es: 'Con {target} repartido por igual entre las colas, la izquierda termina en {a} y la derecha empieza en {b}: P(X ≤ {a}) = {p1} y P(X ≥ {b}) = {p2}.',
+  },
+  dpCutMiddle: {
+    en: 'The middle area with probability {target} runs from {a} to {b}: P({a} ≤ X ≤ {b}) = {p}.',
+    es: 'El área central con probabilidad {target} va de {a} a {b}: P({a} ≤ X ≤ {b}) = {p}.',
+  },
+  dpCutDiscrete: {
+    en: 'Counts go in whole steps, so a tail rarely holds exactly the probability asked for: each tail is the largest one that does not exceed its share.',
+    es: 'Los conteos van en pasos enteros, así que una cola rara vez tiene exactamente la probabilidad pedida: cada cola es la más grande que no pasa de su parte.',
+  },
+  dpKeyCurve: {
+    en: 'The curve shows the density: the area under it between two values is the probability of a value between them.',
+    es: 'La curva muestra la densidad: el área bajo ella entre dos valores es la probabilidad de un valor entre ellos.',
+  },
+  dpKeyBars: { en: 'Each bar shows the probability of that value.', es: 'Cada barra muestra la probabilidad de ese valor.' },
+  dpKeyMixed: {
+    en: 'Curves show densities (the area under a curve between two values is the probability of a value between them); bars show the probability of each count.',
+    es: 'Las curvas muestran densidades (el área bajo una curva entre dos valores es la probabilidad de un valor entre ellos); las barras muestran la probabilidad de cada conteo.',
+  },
+  dpKeyShade: {
+    en: 'The shaded area’s probability is written over it, and dashed lines mark where it starts and ends.',
+    es: 'La probabilidad del área sombreada está escrita sobre ella, y líneas punteadas marcan dónde empieza y termina.',
+  },
+  dpTail: { en: 'Tail', es: 'Cola' },
+  dpGlossaryProbability: {
+    en: 'for a distribution of counts, the chance of each value, P(X = x); together they add up to 1.',
+    es: 'en una distribución de conteos, la probabilidad de cada valor, P(X = x); juntas suman 1.',
+  },
+  dpGlossaryDensity: {
+    en: 'for a continuous distribution, how closely the probability packs around each value. A density is not a probability (it can be above 1); areas under it are.',
+    es: 'en una distribución continua, qué tan concentrada está la probabilidad alrededor de cada valor. Una densidad no es una probabilidad (puede pasar de 1); las áreas bajo ella sí lo son.',
+  },
+  dpGlossaryTail: {
+    en: 'the values at one end of a distribution, beyond a cut. Tail areas give p-values, critical values and the fraction out of specification.',
+    es: 'los valores en un extremo de una distribución, más allá de un corte. Las áreas de las colas dan valores p, valores críticos y la fracción fuera de especificación.',
+  },
+
+  // Graph › Probability plot.
+  ppNameNormal: { en: 'normal', es: 'normal' },
+  ppNameLognormal: { en: 'lognormal', es: 'lognormal' },
+  ppNameExponential: { en: 'exponential', es: 'exponencial' },
+  ppNameWeibull: { en: 'Weibull', es: 'de Weibull' },
+  ppFitsCaption: { en: 'Fitted {distribution} distribution', es: 'Distribución {distribution} ajustada' },
+  ppAdTitle: { en: 'Anderson-Darling statistic: smaller means a closer fit', es: 'Estadístico de Anderson-Darling: más pequeño significa mejor ajuste' },
+  ppPercent: { en: 'Percent', es: 'Porcentaje' },
+  ppPercentile: { en: 'Percentile', es: 'Percentil' },
+  ppLower: { en: 'Lower', es: 'Inferior' },
+  ppUpper: { en: 'Upper', es: 'Superior' },
+  ppPercentilesCaption: { en: 'Fitted percentiles of {name}', es: 'Percentiles ajustados de {name}' },
+  ppPercentilesLevelCaption: {
+    en: 'Fitted percentiles of {name}, with {level}% confidence intervals',
+    es: 'Percentiles ajustados de {name}, con intervalos de confianza del {level} %',
+  },
+  ppPercentTitle: { en: 'The percent of values expected below the percentile', es: 'El porcentaje de valores que se espera por debajo del percentil' },
+  ppPercentileTitle: { en: 'The value with that percent of the fitted distribution below it', es: 'El valor con ese porcentaje de la distribución ajustada por debajo' },
+  ppPlotLabel: {
+    en: 'Probability plot of {name}: {n} values against a fitted {distribution} distribution ({parameters}). AD {ad}.',
+    es: 'Gráfica de probabilidad de {name}: {n} valores frente a una distribución {distribution} ajustada ({parameters}). AD {ad}.',
+  },
+  ppPlotLabelP: {
+    en: 'Probability plot of {name}: {n} values against a fitted {distribution} distribution ({parameters}). AD {ad}, P-value {p}.',
+    es: 'Gráfica de probabilidad de {name}: {n} valores frente a una distribución {distribution} ajustada ({parameters}). AD {ad}, valor p {p}.',
+  },
+  ppKey: {
+    en: 'Each point is a value, placed at the percent of values expected at or below it. The line is the fitted {distribution} distribution: if it fits, the points follow the line.',
+    es: 'Cada punto es un valor, ubicado en el porcentaje de valores que se espera en él o por debajo. La línea es la distribución {distribution} ajustada: si ajusta, los puntos siguen la línea.',
+  },
+  ppKeyBand: {
+    en: 'Each point is a value, placed at the percent of values expected at or below it. The solid line is the fitted {distribution} distribution and the dashed lines are {level}% confidence limits for its percentiles: if it fits, the points follow the line and stay between the limits.',
+    es: 'Cada punto es un valor, ubicado en el porcentaje de valores que se espera en él o por debajo. La línea continua es la distribución {distribution} ajustada y las líneas punteadas son límites de confianza del {level} % para sus percentiles: si ajusta, los puntos siguen la línea y quedan entre los límites.',
+  },
+  ppExplainNonpositive: {
+    en: '{name} has values at or below 0, which a {distribution} distribution cannot produce, so it was not fitted. Try the normal distribution, or shift the values above 0 with Calc › Calculator.',
+    es: '{name} tiene valores menores o iguales a 0, que una distribución {distribution} no puede producir, así que no se ajustó. Prueba la distribución normal, o desplaza los valores por encima de 0 con Calc › Calculadora.',
+  },
+  ppExplainFew: {
+    en: 'A distribution needs at least two different values to fit, and {name} does not have them.',
+    es: 'Una distribución necesita al menos dos valores distintos para ajustarse, y {name} no los tiene.',
+  },
+  ppExplainFit: {
+    en: 'For the {n} values of {name}, the fitted {distribution} distribution has {parameters}.',
+    es: 'Para los {n} valores de {name}, la distribución {distribution} ajustada tiene {parameters}.',
+  },
+  ppExplainFits: {
+    en: 'The Anderson-Darling p-value is {p}, above 0.05: the points follow the line about as closely as a sample from a {distribution} distribution would, so nothing argues against it.',
+    es: 'El valor p de Anderson-Darling es {p}, mayor que 0,05: los puntos siguen la línea tan de cerca como lo haría una muestra de una distribución {distribution}, así que nada indica lo contrario.',
+  },
+  ppExplainNot: {
+    en: 'The Anderson-Darling p-value is {p}, below 0.05: the points stray from the line more than chance explains, so a {distribution} distribution does not describe {name} well. Try another distribution.',
+    es: 'El valor p de Anderson-Darling es {p}, menor que 0,05: los puntos se apartan de la línea más de lo que explica el azar, así que una distribución {distribution} no describe bien {name}. Prueba otra distribución.',
+  },
+  ppExplainFewValues: {
+    en: 'With fewer than 20 values the test can miss real departures, so look at the plot too.',
+    es: 'Con menos de 20 valores la prueba puede pasar por alto desviaciones reales, así que mira también la gráfica.',
+  },
+  ppExplainNoP: {
+    en: 'StatLab gives the Anderson-Darling statistic ({ad}) without a p-value for this distribution: judge the fit by how closely the points follow the line.',
+    es: 'StatLab da el estadístico de Anderson-Darling ({ad}) sin valor p para esta distribución: juzga el ajuste por qué tan de cerca siguen los puntos la línea.',
+  },
+  ppExplainPercentiles: {
+    en: 'By the fit, 10% of values fall below {p10} and half below {p50}; the table lists more percentiles.',
+    es: 'Según el ajuste, el 10 % de los valores queda por debajo de {p10} y la mitad por debajo de {p50}; la tabla da más percentiles.',
+  },
+  ppExplainCompare: {
+    en: 'To choose a distribution, plot the same data with each candidate: the one whose points follow the line most closely, with the smallest AD, fits best.',
+    es: 'Para elegir una distribución, grafica los mismos datos con cada candidata: la que tenga los puntos más cerca de la línea, con el AD más pequeño, ajusta mejor.',
+  },
+  ppGlossaryNormal: {
+    en: 'fitted with the mean and the standard deviation of the data.',
+    es: 'ajustada con la media y la desviación estándar de los datos.',
+  },
+  ppGlossaryLognormal: {
+    en: 'a distribution whose logarithms are normal. Its location and scale are the mean and standard deviation of the natural logarithms of the data. It suits positive, right-skewed data such as times and concentrations.',
+    es: 'una distribución cuyos logaritmos son normales. Su ubicación y su escala son la media y la desviación estándar de los logaritmos naturales de los datos. Sirve para datos positivos y sesgados a la derecha, como tiempos y concentraciones.',
+  },
+  ppGlossaryExponential: {
+    en: 'the distribution of times between events that happen at a steady rate. Its scale is the mean, fitted by maximum likelihood.',
+    es: 'la distribución de los tiempos entre eventos que ocurren a un ritmo constante. Su escala es la media, ajustada por máxima verosimilitud.',
+  },
+  ppGlossaryWeibull: {
+    en: 'the usual model for lifetimes, fitted by maximum likelihood. A shape below 1 means failures become rarer with age (early failures), about 1 a steady rate, and above 1 wear-out; 63.2% of items fail before the scale.',
+    es: 'el modelo habitual para tiempos de vida, ajustado por máxima verosimilitud. Una forma menor que 1 indica fallas que se vuelven más raras con la edad (fallas tempranas), cerca de 1 un ritmo constante y mayor que 1 desgaste; el 63,2 % de las piezas falla antes de la escala.',
+  },
+  ppGlossaryAd: {
+    en: 'the Anderson-Darling statistic: how far the data’s cumulative distribution is from the fitted one, weighting the tails. Smaller means a closer fit; compare it only between fits to the same data.',
+    es: 'el estadístico de Anderson-Darling: qué tan lejos está la distribución acumulada de los datos de la ajustada, dando peso a las colas. Más pequeño significa mejor ajuste; compáralo solo entre ajustes a los mismos datos.',
+  },
+  ppGlossaryP: {
+    en: 'the chance of an AD this large if the data really came from a {distribution} distribution. Below 0.05 is the usual sign that they do not. “<0.005” is a bound, where the method cannot be more exact.',
+    es: 'la probabilidad de un AD así de grande si los datos de verdad vinieran de una distribución {distribution}. Menos de 0,05 es la señal habitual de que no es así. “<0,005” es un límite, donde el método no puede ser más exacto.',
+  },
+  ppGlossaryPercentile: {
+    en: 'the value with a given percent of the fitted distribution below it: the 10th percentile is the value 10% of items fall below (the B10 life, for lifetimes).',
+    es: 'el valor con un porcentaje dado de la distribución ajustada por debajo: el percentil 10 es el valor por debajo del cual queda el 10 % de las piezas (la vida B10, para tiempos de vida).',
+  },
+  ppConfidence: { en: 'Confidence interval', es: 'Intervalo de confianza' },
+  ppGlossaryConfidence: {
+    en: 'the range that holds the true percentile with {level}% confidence, given the sample. It widens toward the ends and with fewer values.',
+    es: 'el rango que contiene el percentil verdadero con {level} % de confianza, según la muestra. Se ensancha hacia los extremos y con menos valores.',
+  },
+  ppPlottingPosition: { en: 'Plotting position', es: 'Posición de graficación' },
+  ppGlossaryPosition: {
+    en: 'the percent each value is plotted at: (i − 0.3)/(n + 0.4) for the i-th smallest of n values (median ranks, by Benard’s approximation).',
+    es: 'el porcentaje en que se grafica cada valor: (i − 0,3)/(n + 0,4) para el i-ésimo menor de n valores (rangos medianos, por la aproximación de Benard).',
+  },
 } satisfies Record<string, Localized>

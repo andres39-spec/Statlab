@@ -792,6 +792,28 @@ Graphs read columns of the worksheet and draw in the **Output** pane, like analy
 
 **Graph › Time series plot…** draws each column's values in worksheet order, joined by lines, with a gap where a value is missing. Choose the columns under **Series**. The time axis numbers the points 1, 2, 3…, or shows the values of a **Time stamp** column, such as dates (the dialog starts with the first date column). With several series, tick **All series on one graph** to overlay them in different colors with a key; otherwise each gets its own graph. Points are marked up to 150 per series; longer series are drawn as lines. The table gives each series' N, N\*, mean, standard deviation, minimum and maximum.
 
+### Probability plot {#probability-plot}
+
+**Graph › Probability plot…** shows whether data follow a distribution, and fits it. Each value is plotted at its plotting position, the percent of values expected at or below it ((i − 0.3) / (n + 0.4) for the i-th smallest of n, the median ranks); the axes are stretched so a sample from the distribution falls on a straight line.
+
+- Choose one or more columns under **Variables**, and the **Distribution**: normal, lognormal, exponential or Weibull. The last three need values above 0 and draw them on a log scale.
+- The line is the fitted distribution: the normal with the data's mean and standard deviation; the lognormal with the mean and standard deviation of the logarithms; the exponential and the Weibull by maximum likelihood.
+- With **Confidence intervals for the percentiles** ticked (95% unless you change it), dashed lines show the interval for each fitted percentile; points that leave them are worth a look.
+- The table gives the fitted parameters and the Anderson-Darling statistic (AD), which is smaller for a closer fit; for the normal and lognormal it also gives a p-value (below 0.05 means the data are unlikely to come from that distribution). For the exponential and Weibull, compare AD between distributions fitted to the same data. A second table lists the fitted percentiles (1%, 5%, 10%, 50%, 90%, 95%, 99%) with their intervals, such as the B10 life of a part.
+
+The intervals use the normal approximation for each estimate: for the Weibull, the delta method on the log scale with the asymptotic covariance of the maximum likelihood estimates. The fits reproduce Lawless's published Weibull fit of Lieblein and Zelen's ball-bearing data, and every number is checked against an independent calculation.
+
+### Distribution plot {#distribution-plot}
+
+**Graph › Distribution plot…** draws a distribution's density, or for counts the probability of each value as bars, to see its shape or an area under it.
+
+- Choose the **Distribution** and its parameters. **Add a distribution to compare** overlays up to four, each in its own color with a key.
+- With a single distribution, **Shade an area**: the right tail, the left tail, both tails or the middle. Define it by **Its probability**, and the plot finds where the area starts and ends (both tails split the probability evenly; the middle is centered), or by **Values of x**, and the plot gives the area's probability.
+- For counts, the area includes the values typed (P(X ≥ x), P(X ≤ x), or from the lower value to the upper one); by probability, each tail is the largest one that does not exceed its share, since counts move in whole steps.
+- The table gives each distribution's mean and standard deviation (\* where they do not exist, as for the t with 2 or fewer degrees of freedom) and the shaded area's probability.
+
+For example, the normal with both tails at a probability of 0.05 marks ±1.96, and the t with 10 degrees of freedom and a right tail of 0.025 marks 2.228, the value a t-table gives.
+
 ## Menus and keyboard {#menus}
 
 Use the menus with the mouse or the keyboard:
@@ -885,7 +907,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams and the chunky-data check (ready); more graphs, probability distributions, and the start of the learning center |
+| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots and distribution plots (ready); more graphs and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |

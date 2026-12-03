@@ -10,7 +10,7 @@ import type { Lang } from '../i18n/i18n'
 import { results } from '../i18n/resultStrings'
 import { ui } from '../i18n/strings'
 import { formatStatistic } from './descriptive'
-import type { GroupedResult, GroupRow, HistogramResult, HistogramRow, TimeSeriesResult } from './graphs'
+import type { GroupedResult, GroupRow, HistogramResult, HistogramRow, TimeSeriesResult } from './graphsResult'
 import { say, type ResultView, type TableData, type ViewGraph } from './view'
 
 type Cell = { shown: string; value: number | null }
