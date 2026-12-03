@@ -259,6 +259,13 @@ Charts and testing, decided on 3 December 2026 (P1, session 6):
 - **SciPy** joins NumPy in the engine (normal quantiles, distributions, special functions). Its 14 MB wheel loads the first time an analysis needs it, not with the app.
 - **Testing:** build straight through; you test the whole app at the end instead of approving a demo at each gate.
 
+Recipes, the AI file and a command line, decided on 3 December 2026:
+
+- **Finish v1 first** (P1, sessions 10 to 13), then three extra builds before P2.
+- **Recipes** (one build): a short, documented list of StatLab commands with their settings, by column name, that StatLab runs on the current worksheet (File › Run recipe) and can save from the output log to rerun on new data. It brings forward P10's saved scripts and command history.
+- **StatLab for AI assistants** (same build): a downloadable Markdown file, generated from the menus, with every command, its options, the recipe format, when to use each tool and the user's column names (summary statistics only if the user chooses). The user gives it to an AI with a question, and the AI answers with a recipe; the data never has to leave the computer, and every number still comes from StatLab's validated code.
+- **Command line** (one or two builds): `npx` runs a recipe on a CSV file and writes the report, reusing the app's code with Pyodide in Node, as the tests already do.
+
 Still open:
 
 - [ ] Sessions per week, which sets the calendar (3 sessions a week puts v1 at 5 weeks).
@@ -332,4 +339,9 @@ The site is a Cloudflare Worker named `statlab` that serves `dist/` as static as
 - [x] P1, session 7 (3 December 2026): Stat › Control Charts: Xbar-R, Xbar-S, Xbar, R, S, I-MR, I, MR, P, NP, C and U charts with the 8 tests for special causes (test 1 on by default, tests 5 to 8 on Xbar and I charts), stages, and known values per stage; data in one column by size or subgroup ID, or one subgroup per row; Rbar, Sbar or pooled σ with Minitab's weights for unequal subgroups; exact d2, d3 and c4. Checked against the e-Handbook's published C, P and I charts and an independent point-by-point reference (`scripts/references/controlCharts.py`). Where published descriptions of the tests leave a choice, the guide's "Tests for special causes" section states ours. First build of the next three-build batch.
 - [x] P1, session 8 (3 December 2026): Stat › Quality Tools › Capability analysis › Normal and Capability summary (normal): Cp, CPL, CPU, Cpk, Pp, PPL, PPU, Ppk and Cpm, observed and expected PPM, benchmark Z, confidence intervals (chi-square, and Bissell's for Cpk and Ppk) or lower bounds; σ within from the pooled standard deviation (default), Rbar or Sbar for subgroups, and the average moving range (default), median moving range or MSSD for single values, with or without unbiasing; historical mean and σ; any process spread in σ; one-sided specifications. The summary adds Xbar-R, Xbar-S or I-MR charts with the tests for special causes, the last 25 subgroups, a normal probability plot with Anderson-Darling and the capability plot. Checked against Montgomery's piston rings as Minitab prints them, the e-Handbook's example and an independent reference (`scripts/references/capability.py`). Second build of the current three-build batch.
 - [x] P1, session 9 (3 December 2026): the rest of Stat › Quality Tools for P1: run chart (single values or subgroup means or medians, runs about the median and up or down with their p-values), Pareto chart (counts or weights such as cost, By groups, Other), cause-and-effect diagram (branches from worksheet columns, the 6M in plain words as defaults) and the chunky-data check (Wheeler's count of the possible range values within the range chart's limits, with the increment found or typed). Checked against Wheeler's rheostat knobs and Figure 9, the Learn articles' examples and an independent reference (`scripts/references/qualityTools.py`). Third build of the 7–8–9 batch, merged to `main`.
-- [ ] P1, session 10: Calc › Random data and Probability distributions, Graph › Probability plot and Distribution plot. After it, the remaining P1 graphs (dotplot, interval, scatter, matrix, bubble, bar and pie) and the learning center's reference pages close P1.
+- [ ] P1, session 10: Calc › Random data and Probability distributions, Graph › Probability plot and Distribution plot.
+- [ ] P1, session 11: Graph › Dotplot, Interval plot, Scatterplot, Matrix plot and Bubble plot.
+- [ ] P1, session 12: Graph › Bar chart and Pie chart; results that rerun when their data change; Show code as a notebook. Merge to `main`.
+- [ ] P1, session 13: the learning center's reference pages (formulas, control chart constants, bilingual glossary) and explain-this links from every dialog; the P1 gate and re-estimate. Merge to `main`: v1.
+- [ ] Extra build: recipes and StatLab for AI assistants.
+- [ ] Extra builds: the command line. Merge to `main`.
