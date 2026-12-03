@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 import { cli } from './scripts/vite/cli.ts'
 import { examples } from './scripts/vite/examples.ts'
 import { learnSite } from './scripts/vite/learn.ts'
+import { assetLimits } from './scripts/vite/limits.ts'
 import { serviceWorker } from './scripts/vite/serviceWorker.ts'
 
 // Cloudflare Workers Builds sets WORKERS_CI_COMMIT_SHA. Showing the short hash in
@@ -25,6 +26,8 @@ export default defineConfig({
     // The command line, bundled for Node and packed for npm at /cli/statlab.tgz.
     cli({ content: 'content/learn', pyodideVersion: pyodide.version }),
     serviceWorker({ entry: 'src/sw/sw.ts', pyodideVersion: pyodide.version }),
+    // Fails the build when the site outgrows Cloudflare's free plan (files, size of a file).
+    assetLimits(),
   ],
   define: {
     __APP_COMMIT__: JSON.stringify(commit),
