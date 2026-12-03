@@ -132,6 +132,8 @@ interface Head {
   css: string
   structured: unknown[]
   noindex?: boolean
+  /** A module script the page loads, such as the interactive demos'. */
+  script?: string
 }
 
 function head(h: Head): string {
@@ -169,7 +171,7 @@ ${alternates}
 <meta property="og:locale" content="${LOCALE[h.lang]}">
 <meta property="og:locale:alternate" content="${LOCALE[other]}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="${h.css}">
+<link rel="stylesheet" href="${h.css}">${h.script ? `\n<script type="module" src="${esc(h.script)}"></script>` : ''}
 ${h.structured.map(jsonLd).join('\n')}
 </head>`
 }
@@ -210,8 +212,11 @@ function faqData(faq: Faq[]) {
   }
 }
 
-/** Renders one article, with its broken links and charts in `problems`. */
-export function articlePage(article: Article, library: Library, css: string): { html: string; problems: string[] } {
+/**
+ * Renders one article, with its broken links and charts in `problems`. `demoScript` is the URL of
+ * the script behind the interactive demos, loaded only by pages that have one.
+ */
+export function articlePage(article: Article, library: Library, css: string, demoScript?: string): { html: string; problems: string[] } {
   const { lang } = article
   const other = library.get(article.id, lang === 'en' ? 'es' : 'en')
   const resolve = (id: string) => {
@@ -265,6 +270,7 @@ export function articlePage(article: Article, library: Library, css: string): { 
     type: 'article',
     css,
     structured,
+    script: rendered.demos > 0 ? demoScript : undefined,
   })}
 <body>
 ${siteHeader(lang, other ? articlePath(other) : hubPath(lang === 'en' ? 'es' : 'en'))}

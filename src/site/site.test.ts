@@ -142,6 +142,21 @@ describe('renderArticle', () => {
     expect(html).toContain('<div class="table-wrap"><table>')
   })
 
+  it('renders demos, numbered on the page, and reports bad ones', () => {
+    const block = (spec: object) => ['```demo', JSON.stringify(spec), '```'].join('\n')
+    const markdown = [
+      block({ type: 'normal-area', title: 'Area' }),
+      block({ type: 'spinner', title: 'T' }),
+      block({ type: 'control-shift', title: 'T', shift: 5 }),
+      block({ type: 'correlation', title: 'r', r: 0.8 }),
+    ].join('\n\n')
+    const { html, problems, demos } = renderArticle(markdown, { lang: 'en', resolve })
+    expect(demos).toBe(2)
+    expect(html).toContain('<figure class="demo demo--normal-area" id="demo-1"')
+    expect(html).toContain('<figure class="demo demo--correlation" id="demo-4"')
+    expect(problems).toEqual(['demo 2: "type" must be one of control-shift, xbar-subgroup, capability, normal-area, sample-means, correlation', 'demo 3: "shift" must be a number from -3 to 3'])
+  })
+
   it('collects the frequently asked questions as plain text', () => {
     const markdown = [
       'Intro.',
@@ -369,6 +384,17 @@ describe('buildSite', () => {
     expect(xml).toContain('<loc>https://statlab.cc/es/aprende/que-es-cep/</loc><lastmod>2026-12-02</lastmod>')
     expect(xml.match(/<url>/g)).toHaveLength(7)
     expect(file('robots.txt')).toContain('Sitemap: https://statlab.cc/sitemap.xml')
+  })
+
+  it('loads the demo script only on pages with a demo', () => {
+    const demo = '```demo\n{"type": "normal-area", "title": "Area"}\n```'
+    const withDemo = buildSite([...sources.slice(0, 2), { ...sources[2], text: `${sources[2].text}\n\n${demo}` }, sources[3]], '/c.css', '2026-12-02', '/assets/learn-demos.js')
+    expect(withDemo.problems).toEqual([])
+    const page = (name: string) => withDemo.files.find((f) => f.fileName === name)?.source ?? ''
+    expect(page('learn/xbar-r-chart/index.html')).toContain('<script type="module" src="/assets/learn-demos.js"></script>')
+    expect(page('learn/xbar-r-chart/index.html')).toContain('<figure class="demo demo--normal-area"')
+    expect(page('learn/what-is-spc/index.html')).not.toContain('learn-demos')
+    expect(page('es/aprende/grafica-xbarra-r/index.html')).not.toContain('learn-demos')
   })
 
   it('reports what keeps the site from building', () => {

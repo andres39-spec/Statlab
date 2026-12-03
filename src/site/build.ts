@@ -40,8 +40,11 @@ export function readToolLinks(sources: readonly ArticleSource[]): ToolLinks {
 
 const indexFile = (path: string) => `${path.slice(1)}index.html`
 
-/** `css` is the stylesheet's URL; `today` (YYYY-MM-DD) dates the home page in the sitemap. */
-export function buildSite(sources: readonly ArticleSource[], css: string, today: string): Site {
+/**
+ * `css` is the stylesheet's URL; `today` (YYYY-MM-DD) dates the home page in the sitemap;
+ * `demoScript` is the URL of the script behind the interactive demos (src/site/demoClient.ts).
+ */
+export function buildSite(sources: readonly ArticleSource[], css: string, today: string, demoScript?: string): Site {
   const problems: string[] = []
   const articles: Article[] = []
   for (const source of sources) {
@@ -57,7 +60,7 @@ export function buildSite(sources: readonly ArticleSource[], css: string, today:
 
   const files: SiteFile[] = []
   for (const article of articles) {
-    const page = articlePage(article, library, css)
+    const page = articlePage(article, library, css, demoScript)
     files.push({ fileName: indexFile(articlePath(article)), source: page.html })
     problems.push(...page.problems)
   }

@@ -1,8 +1,9 @@
-// Turns an article's Markdown into HTML: learn: and app: links, ```formula and ```chart blocks,
-// heading anchors, scrollable tables, and the FAQ that search engines read as structured data.
+// Turns an article's Markdown into HTML: learn: and app: links, ```formula, ```chart and ```demo
+// blocks, heading anchors, scrollable tables, and the FAQ that search engines read as structured data.
 import { Marked, type Token, type Tokens } from 'marked'
 import type { Lang } from '../i18n/i18n'
 import { ChartError, renderChart } from './charts.ts'
+import { DemoError, renderDemo } from './demos.ts'
 
 export interface Faq {
   question: string
@@ -16,6 +17,8 @@ export interface RenderedArticle {
   links: string[]
   /** Broken links and charts, one line each; the page still renders without them. */
   problems: string[]
+  /** How many interactive demos the page has (the page loads their script only when it has one). */
+  demos: number
 }
 
 export interface RenderOptions {
@@ -59,6 +62,8 @@ export function renderArticle(markdown: string, options: RenderOptions): Rendere
   const links: string[] = []
   const anchors = new Map<string, number>()
   let charts = 0
+  let demoBlocks = 0
+  let demos = 0
 
   const marked = new Marked({
     gfm: true,
@@ -73,6 +78,18 @@ export function renderArticle(markdown: string, options: RenderOptions): Rendere
           } catch (error) {
             if (!(error instanceof ChartError)) throw error
             problems.push(`chart ${charts}: ${error.message}`)
+            return ''
+          }
+        }
+        if (lang === 'demo') {
+          demoBlocks++
+          try {
+            const { html } = renderDemo(text, options.lang, `demo-${demoBlocks}`)
+            demos++
+            return html
+          } catch (error) {
+            if (!(error instanceof DemoError)) throw error
+            problems.push(`demo ${demoBlocks}: ${error.message}`)
             return ''
           }
         }
@@ -117,7 +134,7 @@ export function renderArticle(markdown: string, options: RenderOptions): Rendere
   const tokens = marked.lexer(markdown)
   const html = marked.parser(tokens)
   const faq = extractFaq(tokens, marked)
-  return { html, faq, links, problems: [...new Set(problems)] }
+  return { html, faq, links, problems: [...new Set(problems)], demos }
 }
 
 /** The questions (### headings) under the FAQ heading, each with its answer as plain text. */
