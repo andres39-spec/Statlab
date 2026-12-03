@@ -104,18 +104,31 @@ export interface ToolLink {
 }
 export type ToolLinks = Record<string, Partial<Record<Lang, ToolLink>>>
 
-/** For each menu tool, in each language, the article that covers it most closely: the one listing the fewest tools. */
-export function toolLinks(articles: readonly Article[]): ToolLinks {
-  const links: ToolLinks = {}
+/** What the file for AI assistants says about a tool: its article and the article's description. */
+export interface ToolSummary extends ToolLink {
+  description: string
+}
+export type ToolSummaries = Record<string, Partial<Record<Lang, ToolSummary>>>
+
+/** For each menu tool, in each language, something about the article that covers it most closely: the one listing the fewest tools. */
+function byTool<T>(articles: readonly Article[], pick: (article: Article) => T): Record<string, Partial<Record<Lang, T>>> {
+  const out: Record<string, Partial<Record<Lang, T>>> = {}
   const closest = [...articles].sort((p, q) => p.tools.length - q.tools.length || p.id.localeCompare(q.id))
   for (const article of closest) {
     for (const tool of article.tools) {
-      const forTool = (links[tool] ??= {})
-      forTool[article.lang] ??= { path: articlePath(article), title: article.title }
+      const forTool = (out[tool] ??= {})
+      forTool[article.lang] ??= pick(article)
     }
   }
-  return links
+  return out
 }
+
+/** For each menu tool, in each language, the article that covers it most closely. */
+export const toolLinks = (articles: readonly Article[]): ToolLinks => byTool(articles, (article) => ({ path: articlePath(article), title: article.title }))
+
+/** The same articles with their descriptions, for the file for AI assistants. */
+export const toolSummaries = (articles: readonly Article[]): ToolSummaries =>
+  byTool(articles, (article) => ({ path: articlePath(article), title: article.title, description: article.description }))
 
 export const hubPath = (lang: Lang) => (lang === 'en' ? '/learn/' : '/es/aprende/')
 export const articlePath = (article: Pick<Article, 'lang' | 'slug'>) => `${hubPath(article.lang)}${article.slug}/`

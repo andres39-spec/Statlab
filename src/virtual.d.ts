@@ -11,3 +11,9 @@ declare module 'virtual:learn-formulas' {
   const links: Record<string, { en?: string; es?: string }>
   export default links
 }
+
+declare module 'virtual:learn-summaries' {
+  /** For each menu tool, the Learn article about it in each language with its description, for the file for AI assistants (scripts/vite/learn.ts). */
+  const summaries: Record<string, { en?: { path: string; title: string; description: string }; es?: { path: string; title: string; description: string } }>
+  export default summaries
+}
