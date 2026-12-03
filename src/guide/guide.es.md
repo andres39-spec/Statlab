@@ -12,15 +12,33 @@ StatLab se construye por fases. Hoy puedes:
 - ordenar, filtrar, apilar, recodificar y convertir tus datos con el menú **Datos**;
 - calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**;
 - describir tus datos con **Estadísticas › Estadística básica**: estadísticas descriptivas, resumen gráfico y pruebas de normalidad, cada una con el código de Python detrás del resultado;
-- dibujar histogramas, gráficas de caja, de valores individuales y de series de tiempo con el menú **Gráfica**;
+- dibujar histogramas, gráficas de puntos, de caja, de valores individuales, de intervalos, de series de tiempo, de probabilidad y de distribución, gráficas de dispersión, de matriz y de burbujas, y gráficas de barras y circulares con el menú **Gráfica**;
 - revisar si un proceso es estable con gráficas de control (**Estadísticas › Gráficas de control**): I-MR, Xbarra-R, Xbarra-S, P, NP, C y U, con las pruebas de causas especiales;
 - medir qué tan bien cumple un proceso su especificación con **Estadísticas › Herramientas de calidad › Análisis de capacidad**: Cp, Cpk, Pp, Ppk, Cpm y partes por millón, solos o en un resumen de capacidad con gráficas de control;
 - buscar patrones con una gráfica de corridas, ordenar problemas con un diagrama de Pareto, reunir causas posibles en un diagrama de causa y efecto y revisar que las mediciones tengan resolución suficiente (**Estadísticas › Herramientas de calidad**);
-- juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**.
+- juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**;
+- guardar los análisis que hiciste como [receta](#recipes) y volver a ejecutarlos con datos nuevos, o pedirle a un asistente de IA que escriba una.
 
 El resto de la estadística (más gráficas, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
+Para verlo todo en acción, abre [Ayuda › Ejemplos](#examples).
+
 > **En una Mac**, presiona <kbd>⌘ Comando</kbd> donde esta guía dice <kbd>Ctrl</kbd>. En teclados en español, <kbd>Shift</kbd> también puede aparecer como <kbd>Mayús</kbd> o <kbd>⇧</kbd>.
+
+## Ejemplos {#examples}
+
+**Ayuda › Ejemplos** ofrece tres proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
+
+- **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, gráficas en el tiempo, gráficas de control de variables, una gráfica de corridas, la revisión de resolución de datos y el análisis de capacidad.
+- **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares, un diagrama de causa y efecto, gráficas Xbarra-S y una gráfica de puntos.
+- **Elegir proveedor de resina en el laboratorio:** una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, una gráfica de distribución, una gráfica de probabilidad de Weibull y gráficas para individuos.
+
+Cada uno cuenta una historia de planta. Entre los resultados, unas notas explican por qué sigue cada análisis, qué muestra su resultado y qué decide el equipo, y la última nota resume los hallazgos y las acciones.
+
+- **Abrir en StatLab** abre el proyecto con su hoja de trabajo y sus resultados, como si tú lo hubieras hecho: léelo desde el principio, abre **Mostrar código** bajo cualquier resultado, cambia un valor y mira cómo los resultados vuelven a correr, o agrega tus propios análisis. Si tienes trabajo sin guardar, StatLab primero pregunta si quieres guardarlo. Para conservar tus cambios, guarda el proyecto con un nombre tuyo.
+- **Reporte (PDF)** descarga el reporte del proyecto, y **Reporte (página web)** lo abre en una pestaña nueva.
+
+Los ejemplos se descargan de statlab.cc, así que necesitan conexión a internet; no se envía nada tuyo. Conforme lleguen herramientas nuevas, los ejemplos crecerán para mostrarlas.
 
 ## La pantalla {#screen}
 
@@ -277,6 +295,49 @@ Los botones de abajo descargan el reporte completo:
 - **Todo (ZIP)** trae el reporte en los tres formatos, cada gráfica en SVG y PNG, cada tabla en CSV, cada script como archivo `.py`, todos los scripts juntos en un notebook (`code/notebook.ipynb`), todos los datos en CSV y el archivo de proyecto.
 
 El tamaño de papel sigue la región de tu navegador (Carta en América y Filipinas, A4 en el resto) a menos que elijas uno. Tus elecciones se guardan con el proyecto, así que un compañero que lo abra verá el mismo reporte; **Volver a lo predeterminado** las borra. Los reportes se hacen en tu navegador: no se sube nada.
+
+## Recetas {#recipes}
+
+Una receta es una lista de comandos de StatLab con sus opciones, con las columnas por nombre. No lleva valores de la hoja, así que puedes repetir los mismos análisis con los datos de la próxima semana, compartirlos con un compañero o pedirle a un asistente de IA que los escriba. Las recetas ejecutan los comandos de **Estadísticas** y **Gráfica**; los de Datos y Calc, que cambian la hoja, se hacen a mano.
+
+### Guardar una receta {#save-recipe}
+
+**Archivo › Guardar receta…** lista los resultados del panel Resultados, todos marcados. Desmarca los que no quieras, ponle nombre a la receta (al principio, el del proyecto) y revisa la vista previa, que muestra el archivo tal como se guardará. **Guardar** escribe `nombre.recipe.json` (en Chrome y Edge eliges dónde; los demás navegadores lo descargan) y **Copiar** pone el texto en el portapapeles. Cada resultado entra con todas las opciones con que se ejecutó, así que la receta da el mismo resultado con los mismos datos. Los resultados hechos antes de que StatLab guardara sus opciones no pueden ir en una receta y no aparecen.
+
+### Ejecutar una receta {#run-recipe}
+
+**Archivo › Ejecutar receta…** acepta una receta pegada en su cuadro, la respuesta completa de un asistente de IA (StatLab lee el primer bloque JSON que tenga) o un archivo con **Abrir un archivo de receta…**. Antes de ejecutar nada, StatLab revisa cada paso con la hoja tal como está y lista los pasos:
+
+- **✓** el paso está listo; debajo aparecen las columnas que leerá.
+- **✕** el paso no se puede ejecutar, con cada razón: una columna que la hoja no tiene, una opción que falta, está mal escrita o fuera de rango, opciones que el cuadro de diálogo no aceptaría (como subgrupos de 1 en una gráfica Xbarra-R) o un comando planeado para una fase posterior.
+
+El botón dice qué se ejecutará, como **Ejecutar 3 pasos** o **Ejecutar 2 de 3 pasos**. Cada paso agrega un resultado al panel Resultados, igual que su cuadro de diálogo, y un mensaje dice qué receta se ejecutó y cuántos de sus pasos. Los resultados muestran su código, entran en los reportes y siguen a sus datos como cualquier otro.
+
+Las columnas se buscan por nombre, sin importar mayúsculas; una columna sin nombre es `C1`, `C2`, etc., según su lugar. Una opción que el paso omite toma el valor con que empieza su cuadro de diálogo. El [artículo de Aprende sobre recetas](https://statlab.cc/es/aprende/recetas/) muestra el formato del archivo.
+
+### StatLab para asistentes de IA {#ai-assistants}
+
+**Ayuda › StatLab para asistentes de IA…** descarga un archivo Markdown que enseña a un asistente de IA a responder con una receta: cada comando que StatLab puede ejecutar, cada opción con sus valores y su valor predeterminado, las reglas entre opciones, el formato de las recetas, los comandos que todavía no existen y los nombres, tipos y conteos de las columnas de tu hoja. Marca **Agregar las estadísticas de resumen de cada columna** para incluir la media, la desviación estándar, el mínimo y el máximo de cada columna (valores distintos para texto, primera y última fecha para fechas); si no, el archivo no lleva valores de tus datos.
+
+Dale el archivo al asistente con tu pregunta. Pega su respuesta en **Archivo › Ejecutar receta…**, lee la lista de pasos y ejecútala; si un paso tiene un problema, devuélvele el mensaje al asistente. El asistente nunca ve tus datos y todos los números salen de StatLab. Si puedes compartir aunque sea los nombres de las columnas con un servicio de IA depende de las reglas de tu organización.
+
+### La línea de comandos {#command-line}
+
+Para ejecutar una receta sin abrir la app, por ejemplo con cada archivo nuevo que escribe un banco de pruebas, usa la línea de comandos de StatLab. Necesita [Node.js](https://nodejs.org/) 22 o posterior; npm, que viene con Node.js, la obtiene de statlab.cc:
+
+```
+npx -y https://statlab.cc/cli/statlab.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
+```
+
+O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y escribe `statlab` (vuelve a instalarla para actualizarla).
+
+- `statlab run <receta> <datos>` revisa cada paso como lo hace **Archivo › Ejecutar receta…** y, cuando todos están listos, los ejecuta y escribe los archivos que indiques con `-o`: el reporte (`.pdf`, `.html` o `.md`), el reporte con sus gráficas, tablas, código y datos en un ZIP (`.zip`), el proyecto (`.statlab`) o el código como cuaderno (`.ipynb`). Sin `-o` escribe un PDF con el nombre del archivo de datos.
+- `statlab check <receta> <datos>` lista los pasos con ✓ o ✕ y las razones, y no ejecuta nada.
+- `statlab ai-file [datos]` escribe el archivo para asistentes de IA con los nombres de columna de los datos; `--statistics` agrega las estadísticas de resumen de cada columna.
+
+Los datos pueden ser un archivo CSV o de texto (el delimitador, el separador decimal, las fechas y los nombres de columna se detectan como en **Archivo › Importar datos…**), un libro de Excel (`--sheet` elige la hoja) o un proyecto `.statlab`, a cuyos resultados se agrega la ejecución. `--lang es` y `--locale es-MX` fijan el idioma y los formatos de número, que si no siguen los de la computadora; `--title` le da nombre al reporte. El estado de salida es 0 cuando todos los pasos se ejecutaron, 1 cuando un paso no estaba listo o un análisis falló, y 2 para cualquier otro problema, para que un script lo distinga. `statlab help --lang es` lista todas las opciones.
+
+Los datos se quedan en tu computadora. La primera ejecución descarga los paquetes de Python que usa StatLab (NumPy y SciPy, unos 17 MB, de la versión de Pyodide en la red jsDelivr, cada uno verificado contra la huella que Pyodide publica para él) en una carpeta de caché, que `statlab help` indica; define `STATLAB_CACHE` para guardarlos en otro lugar, como una carpeta copiada a una computadora sin internet.
 
 ## Cambiar tus datos: el menú Datos {#data}
 
@@ -942,7 +1003,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
 - **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
 - **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
-- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, y SciPy (unos 14 MB más), desde la primera vez que corres un análisis que lo usa, como la prueba de normalidad o el resumen gráfico. Si piensas trabajar sin conexión, corre uno de esos mientras tengas conexión.
+- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, y SciPy (unos 14 MB más), desde la primera vez que corres un análisis que lo usa, como la prueba de normalidad o el resumen gráfico. Si piensas trabajar sin conexión, corre uno de esos mientras tengas conexión. Los [ejemplos](#examples) de **Ayuda › Ejemplos** se descargan cuando pides uno, así que necesitan conexión.
 
 ### Actualizaciones {#updates}
 

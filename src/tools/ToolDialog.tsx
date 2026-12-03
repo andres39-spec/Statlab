@@ -59,6 +59,7 @@ export function ToolDialog({
   onSubmit,
   canSubmit,
   wide = false,
+  submitLabel,
   children,
 }: {
   title: string
@@ -66,6 +67,8 @@ export function ToolDialog({
   onSubmit: () => void
   canSubmit: boolean
   wide?: boolean
+  /** The submit button's words, when OK would not say what it does. */
+  submitLabel?: string
   children: ReactNode
 }) {
   const { t } = useI18n()
@@ -83,7 +86,7 @@ export function ToolDialog({
             {t(ui.cancel)}
           </button>
           <button type="submit" form={formId} className="button button--primary" disabled={!canSubmit}>
-            {t(ui.ok)}
+            {submitLabel ?? t(ui.ok)}
           </button>
         </>
       }

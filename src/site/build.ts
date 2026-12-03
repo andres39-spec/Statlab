@@ -1,7 +1,7 @@
 // Builds every page of the Learn site from the article sources. Pure: the Vite plugin
 // (scripts/vite/learn.ts) reads the files and writes the output; the tests call it directly.
 import type { Lang } from '../i18n/i18n'
-import { ArticleError, articlePath, checkArticles, createLibrary, hubPath, parseArticle, toolLinks, type Article, type Library, type ToolLinks } from './articles.ts'
+import { ArticleError, articlePath, checkArticles, createLibrary, hubPath, parseArticle, toolLinks, toolSummaries, type Article, type Library, type ToolLinks, type ToolSummaries } from './articles.ts'
 import { formulaLinks, type FormulaLinks } from './formulaSections.ts'
 import { articlePage, hubPage, notFoundPage, robots, sitemap } from './pages.ts'
 
@@ -40,6 +40,11 @@ function parsedArticles(sources: readonly ArticleSource[]): Article[] {
 /** The app's links to the articles about its tools (virtual:learn-links). */
 export function readToolLinks(sources: readonly ArticleSource[]): ToolLinks {
   return toolLinks(parsedArticles(sources))
+}
+
+/** Each tool's article and its description, for the file for AI assistants (virtual:learn-summaries). */
+export function readToolSummaries(sources: readonly ArticleSource[]): ToolSummaries {
+  return toolSummaries(parsedArticles(sources))
 }
 
 /** The app's links to the formulas behind its tools (virtual:learn-formulas). */

@@ -4,11 +4,12 @@
 // loaded only by pages with one. In development it serves the same pages on request, rebuilt from
 // the files each time, and Vite serves the demo script from its source. The app imports
 // virtual:learn-links, which says which article to link to for each menu tool, and
-// virtual:learn-formulas, which says where the formulas page gives each tool's formulas.
+// virtual:learn-formulas, which says where the formulas page gives each tool's formulas, and
+// virtual:learn-summaries, each tool's article with its description, for the file for AI assistants.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
-import { buildSite, readFormulaLinks, readToolLinks, type ArticleSource } from '../../src/site/build.ts'
+import { buildSite, readFormulaLinks, readToolLinks, readToolSummaries, type ArticleSource } from '../../src/site/build.ts'
 
 const LANGS = ['en', 'es'] as const
 
@@ -23,26 +24,38 @@ function readSources(dir: string): ArticleSource[] {
 
 const LINKS_ID = 'virtual:learn-links'
 const FORMULAS_ID = 'virtual:learn-formulas'
+const SUMMARIES_ID = 'virtual:learn-summaries'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
 /** The opening of a ```demo block (src/site/markdown.ts renders it). */
 const DEMO_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*demo(?:[ \t].*)?$/m
 
-export function learnSite(options: { content: string; css: string; demos: string }): Plugin {
-  const readCss = () => readFileSync(options.css, 'utf8')
-  let building = false
-  let demosRef = ''
+/** The virtual modules alone, for builds that use the app's code but make no pages (the Node bundle). */
+export function learnModules(options: { content: string }): Plugin {
   return {
-    name: 'statlab:learn',
+    name: 'statlab:learn-modules',
     resolveId(id) {
-      return id === LINKS_ID || id === FORMULAS_ID ? `\0${id}` : undefined
+      return id === LINKS_ID || id === FORMULAS_ID || id === SUMMARIES_ID ? `\0${id}` : undefined
     },
     load(id) {
       if (id === `\0${LINKS_ID}`) return `export default ${JSON.stringify(readToolLinks(readSources(options.content)))}`
       if (id === `\0${FORMULAS_ID}`) return `export default ${JSON.stringify(readFormulaLinks(readSources(options.content)))}`
+      if (id === `\0${SUMMARIES_ID}`) return `export default ${JSON.stringify(readToolSummaries(readSources(options.content)))}`
       return undefined
     },
+  }
+}
+
+export function learnSite(options: { content: string; css: string; demos: string }): Plugin {
+  const readCss = () => readFileSync(options.css, 'utf8')
+  const modules = learnModules(options)
+  let building = false
+  let demosRef = ''
+  return {
+    name: 'statlab:learn',
+    resolveId: modules.resolveId,
+    load: modules.load,
     configResolved(config) {
       building = config.command === 'build'
     },

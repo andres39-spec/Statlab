@@ -12,15 +12,33 @@ StatLab is being built in phases. Today you can:
 - sort, filter, stack, recode and convert your data with the **Data** menu;
 - calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu;
 - describe your data with **Stat › Basic Statistics**: descriptive statistics, a graphical summary and normality tests, each with the Python code behind the result;
-- draw histograms, boxplots, individual value plots and time series plots with the **Graph** menu;
+- draw histograms, dotplots, boxplots, individual value, interval, time series, probability and distribution plots, scatterplots, matrix and bubble plots, and bar and pie charts with the **Graph** menu;
 - check whether a process is stable with control charts (**Stat › Control Charts**): I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
 - measure how well a process meets its specification with **Stat › Quality Tools › Capability analysis**: Cp, Cpk, Pp, Ppk, Cpm and parts per million, alone or in a capability summary with control charts;
 - look for patterns with a run chart, rank problems with a Pareto chart, collect possible causes in a cause-and-effect diagram, and check that measurements are fine enough with the chunky-data check (**Stat › Quality Tools**);
-- put your results together in a report (PDF, web page or Markdown) with **File › Report**.
+- put your results together in a report (PDF, web page or Markdown) with **File › Report**;
+- save the analyses you ran as a [recipe](#recipes) and run them again on new data, or have an AI assistant write one for you.
 
 The other statistics (more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
+To see all of it at work, open [Help › Examples](#examples).
+
 > **On a Mac**, press <kbd>⌘ Command</kbd> wherever this guide says <kbd>Ctrl</kbd>.
+
+## Examples {#examples}
+
+**Help › Examples** offers three finished projects that together use every tool StatLab has today:
+
+- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, graphs over time, variables control charts, a run chart, the chunky-data check and capability analysis.
+- **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts and a dotplot.
+- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot and charts for individuals.
+
+Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
+
+- **Open in StatLab** opens the project with its worksheet and results, as if you had made it: read it from the top, open **Show code** under any result, change a value and watch the results run again, or add your own analyses. If you have unsaved work, StatLab asks first whether to save it. To keep your changes, save the project under a name of your own.
+- **Report (PDF)** downloads the project's report, and **Report (web page)** opens it in a new tab.
+
+The examples download from statlab.cc, so they need an internet connection; nothing of yours is sent. As new tools arrive, the examples grow to show them.
 
 ## The screen {#screen}
 
@@ -277,6 +295,49 @@ The buttons at the bottom download the whole report:
 - **Everything (ZIP)** holds the report in all three formats, each graph as SVG and PNG, each table as CSV, each script as a `.py` file, every script together in one notebook (`code/notebook.ipynb`), all the data as CSV, and the project file.
 
 The paper size follows your browser's region (Letter in the Americas and the Philippines, A4 elsewhere) unless you choose one. Your choices are saved with the project, so a coworker who opens it gets the same report; **Back to the defaults** clears them. Reports are made in your browser: nothing is uploaded.
+
+## Recipes {#recipes}
+
+A recipe is a list of StatLab commands with their settings, columns by name. It holds no values from the worksheet, so you can run the same analyses again on next week's data, share them with a coworker, or have an AI assistant write them. Recipes run the **Stat** and **Graph** commands; Data and Calc commands, which change the worksheet, are done by hand.
+
+### Save a recipe {#save-recipe}
+
+**File › Save recipe…** lists the results in the output, each ticked. Untick the ones to leave out, give the recipe a name (the project's name at first) and check the preview, which shows the file as it will be saved. **Save** writes `name.recipe.json` (in Chrome and Edge you choose where; other browsers download it), and **Copy** puts the text on the clipboard. Each result goes in with every setting it ran with, so the recipe makes the same result on the same data. Results made before StatLab kept their settings can't go in a recipe and aren't listed.
+
+### Run a recipe {#run-recipe}
+
+**File › Run recipe…** takes a recipe pasted into its box, an AI assistant's whole answer (StatLab reads the first JSON block in it) or a file from **Open a recipe file…**. Before anything runs, StatLab checks each step against the worksheet as it is now and lists the steps:
+
+- **✓** the step is ready; the columns it will read are shown under it.
+- **✕** the step can't run, with each reason: a column the worksheet doesn't have, a setting that is missing, misspelled or out of range, settings the dialog would refuse (such as subgroups of 1 on an Xbar-R chart), or a command that is planned for a later phase.
+
+The button says what will run, such as **Run 3 steps** or **Run 2 of 3 steps**. Each step adds a result to the output, just as its dialog would, and a message in the output names the recipe and how many of its steps ran. The results show their code, go into reports and follow their data like any other.
+
+Columns are found by name, in any case; a column without a name is `C1`, `C2` and so on by its place. A setting a step leaves out takes the value its dialog starts with. The [Learn article on recipes](https://statlab.cc/learn/recipes/) shows the file format.
+
+### StatLab for AI assistants {#ai-assistants}
+
+**Help › StatLab for AI assistants…** downloads a Markdown file that teaches an AI assistant to answer with a recipe: every command StatLab can run, each setting with its values and default, the rules between settings, the recipe format, the commands that aren't built yet, and your worksheet's column names, types and counts. Tick **Add each column's summary statistics** to include each column's mean, standard deviation, minimum and maximum (distinct values for text, first and last date for dates); otherwise the file holds no values from your data.
+
+Give the file to the assistant with your question. Paste its answer into **File › Run recipe…**, read the step list, and run it; if a step has a problem, send the message back to the assistant. The assistant never sees your data, and every number comes from StatLab. Whether you may share even column names with an AI service is up to your organization's rules.
+
+### The command line {#command-line}
+
+To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
+
+```
+npx -y https://statlab.cc/cli/statlab.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+```
+
+Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
+
+- `statlab run <recipe> <data>` checks every step as **File › Run recipe…** does and, when all are ready, runs them and writes the files you name with `-o`: the report (`.pdf`, `.html` or `.md`), the report with its graphs, tables, code and data in a ZIP (`.zip`), the project (`.statlab`) or the code as a notebook (`.ipynb`). Without `-o` it writes a PDF named after the data file.
+- `statlab check <recipe> <data>` lists the steps with ✓ or ✕ and the reasons, and runs nothing.
+- `statlab ai-file [data]` writes the file for AI assistants with the data's column names; `--statistics` adds each column's summary statistics.
+
+The data can be a CSV or text file (the delimiter, decimal mark, dates and column names are detected as in **File › Import data…**), an Excel workbook (`--sheet` picks the sheet) or a `.statlab` project, whose results the run adds to. `--lang es` and `--locale es-MX` set the language and the number formats, which otherwise follow the computer's; `--title` names the report. The exit status is 0 when every step ran, 1 when a step wasn't ready or an analysis failed, and 2 for any other problem, so a script can tell. `statlab help` lists every option.
+
+The data stays on your computer. The first run downloads the Python packages StatLab uses (NumPy and SciPy, about 17 MB, from Pyodide's release on the jsDelivr network, each checked against the fingerprint Pyodide publishes for it) into a cache folder, which `statlab help` names; set `STATLAB_CACHE` to keep them elsewhere, such as a folder copied to a computer without internet.
 
 ## Changing your data: the Data menu {#data}
 
@@ -940,7 +1001,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
 - **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
-- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, and so is SciPy (about 14 MB more), from the first time you run an analysis that uses it, such as the normality test or the graphical summary. If you plan to work offline, run one of those while you are online.
+- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, and so is SciPy (about 14 MB more), from the first time you run an analysis that uses it, such as the normality test or the graphical summary. If you plan to work offline, run one of those while you are online. The [examples](#examples) under **Help › Examples** download when you ask for one, so they need a connection.
 
 ### Updates {#updates}
 

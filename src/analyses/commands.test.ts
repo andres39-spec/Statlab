@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Regional } from '../data/regional'
 import type { Column, Worksheet } from '../data/worksheet'
-import { analysisRun, COMMANDS, rerun, type SettingsOf } from './commands'
+import { analysisRun, COMMANDS, readSettings, rerun, type SettingsOf } from './commands'
 import { BAD, column, columns, list, literal, num, nullable, obj, optionalColumn, percent, tagged } from './shape'
 import { dataFingerprint, findColumn, readSource } from './source'
 import { ANALYSIS_IDS, type AnalysisId } from './types'
@@ -146,6 +146,66 @@ describe('commands', () => {
     // A pie of a table needs its column of labels.
     const pie = analysisRun('graph.pie', sheet, SAMPLES['graph.pie'], US).source
     expect(rerun('graph.pie', { ...pie, settings: { ...(pie.settings as object), categories: null } }, sheet, US)).toEqual({ invalid: true })
+  })
+
+  it('refuses what the dialogs would not let through, since a recipe can say anything', () => {
+    const run = <I extends AnalysisId>(id: I, change: Partial<Record<string, unknown>>) => {
+      const { source } = analysisRun(id, sheet, SAMPLES[id] as never, US)
+      return rerun(id, { ...source, settings: { ...(source.settings as object), ...change } as never }, sheet, US)
+    }
+    const ok = expect.objectContaining({ run: expect.anything() })
+    // Subgroup charts: subgroups of at least 2 values, and one subgroup per row needs 2 columns or more.
+    expect(run('stat.control-charts.subgroups.xbar-r', { subgroup: { kind: 'number', value: 1 } })).toEqual({ invalid: true })
+    expect(run('stat.control-charts.subgroups.xbar-r', { subgroup: { kind: 'number', value: 2.5 } })).toEqual({ invalid: true })
+    expect(run('stat.control-charts.subgroups.xbar-r', { layout: 'rows' })).toEqual({ invalid: true })
+    expect(run('stat.control-charts.subgroups.xbar-r', { layout: 'rows', columns: ['Strength', 'Temp'] })).toEqual(ok)
+    // Other charts take their values one per row.
+    expect(run('stat.control-charts.individuals.i-mr', { layout: 'rows' })).toEqual({ invalid: true })
+    // P and NP charts count whole items; a U chart's sizes may be any positive amount.
+    expect(run('stat.control-charts.attributes.np', { subgroup: { kind: 'number', value: 0 } })).toEqual({ invalid: true })
+    expect(run('stat.control-charts.attributes.np', { subgroup: { kind: 'number', value: 4.5 } })).toEqual({ invalid: true })
+    expect(run('stat.control-charts.attributes.u', { subgroup: { kind: 'number', value: 4.5 } })).toEqual(ok)
+    expect(run('stat.control-charts.attributes.u', { subgroup: { kind: 'number', value: 0 } })).toEqual({ invalid: true })
+    // Known values: a proportion between 0 and 1, positive counts and standard deviations.
+    expect(run('stat.control-charts.attributes.p', { historical: { mean: [1.2], sigma: [] } })).toEqual({ invalid: true })
+    expect(run('stat.control-charts.attributes.c', { historical: { mean: [0], sigma: [] } })).toEqual({ invalid: true })
+    expect(run('stat.control-charts.subgroups.xbar-r', { historical: { mean: [-3], sigma: [0] } })).toEqual({ invalid: true })
+    expect(run('stat.control-charts.subgroups.xbar-r', { historical: { mean: [-3, null], sigma: [null] } })).toEqual(ok)
+    // Capability: a specification limit or two in order, one column (or 2 or more as rows), whole subgroup sizes.
+    expect(run('stat.quality.capability.normal', { lsl: null, usl: null })).toEqual({ invalid: true })
+    expect(run('stat.quality.capability.normal', { lsl: 12, usl: 9 })).toEqual({ invalid: true })
+    expect(run('stat.quality.capability.normal', { lsl: null })).toEqual(ok)
+    expect(run('stat.quality.capability.normal', { columns: ['Strength', 'Temp'] })).toEqual({ invalid: true })
+    expect(run('stat.quality.capability.normal', { layout: 'rows', columns: ['Strength', 'Temp'] })).toEqual(ok)
+    expect(run('stat.quality.capability.normal', { subgroup: { kind: 'number', value: 1.5 } })).toEqual({ invalid: true })
+    expect(run('stat.quality.capability.normal', { historical: { mean: null, sigma: 0 } })).toEqual({ invalid: true })
+    expect(run('stat.quality.capability.normal', { confidence: { level: 30, sides: 'two' } })).toEqual({ invalid: true })
+    // Run chart and chunky-data check: whole subgroup sizes; rows need 2 columns or more.
+    expect(run('stat.quality.run-chart', { subgroup: { kind: 'number', value: 0.5 } })).toEqual({ invalid: true })
+    expect(run('stat.quality.chunky-data', { columns: ['Strength'] })).toEqual({ invalid: true })
+    // Percents strictly between 0 and 100 for Other.
+    expect(run('stat.quality.pareto', { combine: 100 })).toEqual({ invalid: true })
+    expect(run('stat.quality.pareto', { combine: null })).toEqual(ok)
+    expect(run('graph.pie', { combine: 100 })).toEqual({ invalid: true })
+    // Confidence levels from 50% to 99.9%, as the dialogs take them.
+    expect(run('graph.interval', { level: 30 })).toEqual({ invalid: true })
+    expect(run('graph.interval', { level: 30, bars: 'se' })).toEqual(ok)
+    expect(run('graph.probability', { level: 30 })).toEqual({ invalid: true })
+    // A cause-and-effect diagram needs something to draw.
+    expect(run('stat.quality.cause-effect', { effect: ' ', branches: [{ label: ' ', column: null }] })).toEqual({ invalid: true })
+  })
+
+  it('says everything that is wrong with settings, for a recipe to show', () => {
+    expect(readSettings('graph.histogram', { columns: ['Strenght', 'Temp', 'Gone'], fit: 'yes', colour: 1 }, sheet)).toEqual({
+      missing: ['Strenght', 'Gone'],
+      problems: [
+        { path: 'colour', kind: 'unknown' },
+        { path: 'fit', kind: 'expected', expected: 'true | false' },
+      ],
+      invalid: false,
+    })
+    expect(readSettings('stat.quality.pareto', { defects: 'Defect', frequencies: null, by: null, combine: 100 }, sheet)).toEqual({ missing: [], problems: [], invalid: true })
+    expect(readSettings('graph.histogram', { columns: ['strength'], fit: true }, sheet)).toEqual({ settings: { columns: [0], fit: true } })
   })
 
   it('writes columns without a name as C1, C2…, as results show them', () => {

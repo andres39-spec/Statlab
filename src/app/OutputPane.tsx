@@ -29,6 +29,8 @@ interface OutputPaneProps {
   /** Whether results run again by themselves when their data change. */
   follow: boolean
   onFollowChange: (follow: boolean) => void
+  /** Changes to show the log from its first entry, as after opening an example. */
+  fromTop?: number
 }
 
 /** Ctrl+Enter (⌘+Return on a Mac) saves a note; Enter alone starts a new line. */
@@ -111,6 +113,7 @@ export function OutputPane({
   onUpdate,
   follow,
   onFollowChange,
+  fromTop = 0,
 }: OutputPaneProps) {
   const { t, lang } = useI18n()
   const titleId = useId()
@@ -124,6 +127,11 @@ export function OutputPane({
     const body = bodyRef.current
     if (body) body.scrollTop = body.scrollHeight
   }, [entries.length, composing])
+
+  // Or start from the first entry, to read a project from its beginning (after the effect above).
+  useEffect(() => {
+    if (fromTop && bodyRef.current) bodyRef.current.scrollTop = 0
+  }, [fromTop])
 
   // The Remove button that had focus is gone: offer Undo in its place.
   const hadRemoved = useRef(false)

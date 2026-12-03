@@ -24,6 +24,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  // The service worker has its own config (tsconfig.sw.json).
-  "exclude": ["src/sw/sw.ts"]
+  // The service worker (tsconfig.sw.json) and the code that runs in Node (tsconfig.cli.json) have their own configs.
+  "exclude": ["src/sw/sw.ts", "src/node"]
 }

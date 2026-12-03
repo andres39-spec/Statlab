@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import type { AnalysisId, AnalysisRun, AnalysisStatus } from '../analyses/types'
+import { finishedStatus, type AnalysisId, type AnalysisRun, type AnalysisStatus } from '../analyses/types'
 import { columnLabel } from '../data/format'
 import { deleteColumns, deleteRows, insertColumns, insertRows } from '../data/operations'
 import { regionalFor, type Regional } from '../data/regional'
@@ -12,15 +12,17 @@ import { ImportDialog } from '../files/ImportDialog'
 import { ProjectDetailsDialog, UnsavedDialog } from '../files/ProjectDialogs'
 import { useProject } from '../files/useProject'
 import { useI18n } from '../i18n/context'
-import { isLang, LANG_NAMES, LANGS, plural, type Localized } from '../i18n/i18n'
+import { isLang, LANG_NAMES, LANGS, plural } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
 import { useAuthor } from '../output/author'
 import { browserSessionStore, type SessionStore } from '../output/session'
 import { useOutput } from '../output/useOutput'
 import type { LogText } from '../tools/ToolDialog'
 import type { ToolId } from '../tools/ToolHost'
+import type { RecipeKind } from '../recipes/RecipeDialogs'
 import { useWorksheet } from '../worksheet/useWorksheet'
 import { WorksheetPane } from '../worksheet/WorksheetPane'
+import { commandTitle } from './commandTitle'
 import { MenuBar } from './MenuBar'
 import { allLeaves, isCommandId, MENUS, type CommandId, type MenuLeaf, type MenuNode } from './menus'
 import { OutputPane } from './OutputPane'
@@ -57,6 +59,9 @@ const AnalysisHost = lazy(() => import('../analyses/AnalysisHost').then((module)
 /** The super calculator loads when first opened. */
 const ReportDialog = lazy(() => import('../report/ReportDialog').then((module) => ({ default: module.ReportDialog })))
 const SuperCalculator = lazy(() => import('../tools/SuperCalculator').then((module) => ({ default: module.SuperCalculator })))
+/** File › Run recipe and Save recipe and Help › StatLab for AI assistants load together, with the recipe code, when one first opens. */
+const ExamplesDialog = lazy(() => import('../examples/ExamplesDialog').then((module) => ({ default: module.ExamplesDialog })))
+const RecipeHost = lazy(() => import('../recipes/RecipeDialogs').then((module) => ({ default: module.RecipeHost })))
 
 /** Commands that have a keyboard shortcut, from the menu data. */
 const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
@@ -64,15 +69,6 @@ const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isC
 /** Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z (⌘ on a Mac). */
 const isUndoRedo = (event: KeyboardEvent) =>
   (event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())
-
-const LEAVES = new Map(allLeaves())
-/** Titles for commands whose menu label only makes sense inside its submenu. */
-const TITLES: Partial<Record<CommandId, Localized>> = { 'stat.quality.capability.normal': ui.capNormalTitle }
-/** A command's menu label without the trailing "…", to title its dialog and log entries. */
-const commandTitle = (id: CommandId): Localized => {
-  const label = TITLES[id] ?? LEAVES.get(id)?.label ?? { en: id, es: id }
-  return { en: label.en.replace(/…$/, ''), es: label.es.replace(/…$/, '') }
-}
 
 export function App({ store, session, author: initialAuthor, regional, engine = pythonEngine, updates = NO_UPDATE, follow: initialFollow }: AppProps) {
   const { t, lang, setLang } = useI18n()
@@ -91,6 +87,11 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
   const live = useLiveResults({ entries: output.entries, worksheet: sheet.worksheet, regional: formats, engine, update, follow })
   const [details, setDetails] = useState(false)
   const [report, setReport] = useState(false)
+  /** The recipe dialog that is open, if any. */
+  const [recipe, setRecipe] = useState<RecipeKind | null>(null)
+  const [examples, setExamples] = useState(false)
+  /** Bumped to show the Output pane from its first entry, as an opened example reads from its beginning. */
+  const [outputFromTop, setOutputFromTop] = useState(0)
 
   const project = useProject({ sheet, output, author, regional: formats })
   /** Open guide section, or null when the guide is closed. "" opens it at the start. */
@@ -177,8 +178,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
       const settle = (status: AnalysisStatus) => update(entry, (item) => (item.kind === 'analysis' ? { ...item, status } : item))
       engine.run(run.script).then(
         (outcome) => {
-          const result = run.read(outcome.value)
-          settle(result ? { state: 'done', result } : { state: 'failed', reason: 'result', message: '' })
+          settle(finishedStatus(run, outcome.value))
         },
         (error: unknown) =>
           settle({
@@ -199,6 +199,11 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'file.share': project.downloadCopy,
     'file.details': () => setDetails(true),
     'file.report': () => setReport(true),
+    'file.run-recipe': () => {
+      engine.start() // Load Python while the recipe is pasted and checked.
+      setRecipe('run')
+    },
+    'file.save-recipe': () => setRecipe('save'),
     'file.import': project.importData,
     'file.export.csv': project.exportCsv,
     'file.export.xlsx': project.exportXlsx,
@@ -253,9 +258,11 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'graph.bar': () => openAnalysis('graph.bar'),
     'graph.pie': () => openAnalysis('graph.pie'),
     'help.guide': () => setGuide(''),
+    'help.examples': () => setExamples(true),
     'help.shortcuts': () => setGuide('shortcuts'),
     // The Learn articles are web pages (content/learn/), so they open beside the app.
     'help.learn': () => window.open(lang === 'es' ? '/es/aprende/' : '/learn/', '_blank', 'noopener'),
+    'help.ai-assistants': () => setRecipe('ai'),
     'help.about': () => setGuide('about'),
   }
   /** What File › Report shows, while it is open. */
@@ -371,6 +378,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
           onUpdate={(id) => void live.rerunEntry(id)}
           follow={follow}
           onFollowChange={setFollow}
+          fromTop={outputFromTop}
         />
         <WorksheetPane
           sheet={sheet}
@@ -438,6 +446,40 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
               setTool(null)
             }}
             onClose={() => setTool(null)}
+          />
+        </Suspense>
+      )}
+
+      {recipe && (
+        <Suspense fallback={null}>
+          <RecipeHost
+            kind={recipe}
+            title={t(commandTitle(recipe === 'run' ? 'file.run-recipe' : recipe === 'save' ? 'file.save-recipe' : 'help.ai-assistants'))}
+            worksheet={sheet.worksheet}
+            regional={formats}
+            entries={output.entries}
+            projectName={project.name}
+            commandTitle={commandTitle}
+            onRun={(runs, { text, vars }) => {
+              log({ kind: 'message', title: commandTitle('file.run-recipe'), text, vars, tone: 'info' })
+              for (const { id, run } of runs) runAnalysis(id, run)
+              setRecipe(null)
+            }}
+            onMessage={({ text, vars, tone }) => log({ kind: 'message', title: commandTitle('file.save-recipe'), text, vars, tone, transient: true })}
+            onClose={() => setRecipe(null)}
+          />
+        </Suspense>
+      )}
+
+      {examples && (
+        <Suspense fallback={null}>
+          <ExamplesDialog
+            title={t(commandTitle('help.examples'))}
+            onOpen={(name, text) => {
+              setExamples(false)
+              project.openText(name, text, () => setOutputFromTop((count) => count + 1))
+            }}
+            onClose={() => setExamples(false)}
           />
         </Suspense>
       )}

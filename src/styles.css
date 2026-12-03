@@ -1283,6 +1283,188 @@ select {
   color: var(--text-muted);
 }
 
+/* ---- Recipes and the file for AI assistants ------------------------------------- */
+
+.tool__note {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.tool textarea.recipe__text {
+  min-height: 9em;
+}
+
+.recipe__error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.recipe__section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recipe__section h3 {
+  margin: 0;
+}
+
+.recipe__steps,
+.recipe__choices,
+.recipe__problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe__steps {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.recipe__step {
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.recipe__step + .recipe__step {
+  border-top: 1px solid var(--grid-line);
+}
+
+.recipe__mark {
+  flex: none;
+  width: 1.2em;
+  color: var(--chart-center);
+  font-weight: 700;
+}
+
+.recipe__step--problem .recipe__mark {
+  color: var(--danger);
+}
+
+.recipe__about {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recipe__name {
+  font-weight: 500;
+}
+
+.recipe__columns {
+  color: var(--text-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.recipe__problems {
+  color: var(--danger);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.recipe__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 200px;
+  overflow: auto;
+}
+
+.recipe__choices .field--check {
+  display: flex;
+  align-items: flex-start;
+}
+
+.recipe__choices input {
+  margin-top: 3px;
+}
+
+.recipe__preview {
+  max-height: 180px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  background: var(--grid-header);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: pre;
+}
+
+.recipe__copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Help › Examples: one card per finished project. */
+.examples__intro {
+  margin: 0 0 14px;
+}
+
+.examples__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examples__item {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.examples__title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.examples__summary {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+.examples__tools {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+}
+
+.examples__tools summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.examples__tools p {
+  margin: 6px 0 0;
+}
+
+.examples__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.examples__actions a.button {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.examples__error {
+  margin: 8px 0 0;
+  color: var(--danger);
+}
+
 .dialog--guide {
   width: min(1040px, calc(100vw - 32px));
   height: min(820px, calc(100dvh - 48px));
@@ -1548,6 +1730,20 @@ select {
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 0.9em;
+}
+
+/* A command to type: one line that scrolls on its own rather than widening the page. */
+.guide__content pre {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  background: var(--badge-bg);
+  border-radius: 6px;
+}
+
+.guide__content pre code {
+  padding: 0;
+  background: none;
 }
 
 .guide__content kbd {
