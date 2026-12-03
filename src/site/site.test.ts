@@ -186,6 +186,16 @@ describe('renderChart', () => {
     expect(count(svg(specs[6]), /class="c-out"/g)).toBe(1)
   })
 
+  it('draws exactly the bins an article asks for, equal from the minimum to the maximum', () => {
+    // Counts 3, 1, 2, 2 in four bins of width 1 from 0 to 4 (the maximum falls in the last bin).
+    const out = svg({ type: 'histogram', title: 'T', values: [0, 0.2, 0.9, 1.5, 2.1, 2.9, 3.5, 4], bins: 4 })
+    expect(count(out, /class="c-bar"/g)).toBe(4)
+    const heights = [...out.matchAll(/class="c-bar" [^>]*height="([\d.]+)"/g)].map((m) => Number(m[1]))
+    expect(heights[0] / heights[1]).toBeCloseTo(3, 1)
+    expect(heights[2]).toBeCloseTo(heights[3], 5)
+    expect(heights[2] / heights[1]).toBeCloseTo(2, 1)
+  })
+
   it('makes room for long category names', () => {
     const out = svg({ type: 'pareto', title: 'T', categories: ['Misaligned label on carton', 'Short shot', 'Flash'], counts: [9, 5, 1] })
     expect(out).toMatch(/viewBox="0 0 640 (3[1-9]\d|4\d\d)"/)

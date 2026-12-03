@@ -268,13 +268,17 @@ function histogram(spec: Spec, labels: Labels): string {
   const lsl = optionalNumber(spec, 'lsl')
   const usl = optionalNumber(spec, 'usl')
   const target = optionalNumber(spec, 'target')
-  const bins = optionalNumber(spec, 'bins') ?? Math.ceil(Math.log2(values.length) + 1)
+  const asked = optionalNumber(spec, 'bins')
+  const bins = asked ?? Math.ceil(Math.log2(values.length) + 1)
   if (!Number.isInteger(bins) || bins < 1 || bins > 60) throw new ChartError('"bins" must be a whole number from 1 to 60')
   const lo = Math.min(...values)
   const hi = Math.max(...values)
-  const width = lo === hi ? 1 : niceStep((hi - lo) / bins)
-  const start = Math.floor(lo / width + 1e-9) * width
-  const count = Math.max(1, Math.floor((hi - start) / width + 1e-9) + 1)
+  // "bins" asks for exactly that many equal bins from the minimum to the maximum, as an article
+  // describes them; otherwise the bins have a round width (0.05, 0.1, 0.2...) and round edges.
+  const exact = asked !== undefined && lo !== hi
+  const width = exact ? (hi - lo) / bins : lo === hi ? 1 : niceStep((hi - lo) / bins)
+  const start = exact ? lo : Math.floor(lo / width + 1e-9) * width
+  const count = exact ? bins : Math.max(1, Math.floor((hi - start) / width + 1e-9) + 1)
   const counts = new Array<number>(count).fill(0)
   for (const v of values) counts[Math.min(count - 1, Math.floor((v - start) / width + 1e-9))]++
 
