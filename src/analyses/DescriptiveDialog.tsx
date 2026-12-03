@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { useI18n } from '../i18n/context'
 import { dialogs } from '../i18n/dialogStrings'
 import { ColumnList, Empty, ToolDialog } from '../tools/ToolDialog'
-import { descriptiveScript, readDescriptive } from './descriptive'
+import { analysisRun } from './commands'
 import type { AnalysisProps } from './types'
 
 /** Stat › Basic Statistics › Descriptive statistics: pick numeric columns, get the conventional default statistics. */
-export function DescriptiveDialog({ title, worksheet, selection, onRun, onClose }: AnalysisProps) {
+export function DescriptiveDialog({ title, worksheet, selection, regional, onRun, onClose }: AnalysisProps) {
   const { t } = useI18n()
   const numeric = worksheet.columns.flatMap((column, index) => (column.type === 'numeric' && column.values.length > 0 ? [index] : []))
   const selected = numeric.filter((index) => index >= selection.left && index <= selection.right)
@@ -18,8 +18,7 @@ export function DescriptiveDialog({ title, worksheet, selection, onRun, onClose 
       onClose={onClose}
       canSubmit={chosen.length > 0}
       onSubmit={() => {
-        const { script, variables } = descriptiveScript(worksheet, chosen)
-        onRun({ script, fileName: 'descriptive_statistics.py', read: (value) => readDescriptive(value, variables) })
+        onRun(analysisRun('stat.basic.descriptive', worksheet, { columns: chosen }, regional))
       }}
     >
       {numeric.length === 0 ? (

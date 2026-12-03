@@ -7,13 +7,12 @@ import { useI18n } from '../i18n/context'
 import { dialogs } from '../i18n/dialogStrings'
 import { usedColumns } from '../tools/columns'
 import { ColumnList, ColumnSelect, Empty, Field, ToolDialog } from '../tools/ToolDialog'
-import { causeEffectScript, DEFAULT_BRANCHES, readCauseEffect, type CauseEffectBranchSetting } from './causeEffect'
-import { chunkyScript, readChunky } from './chunky'
+import { DEFAULT_BRANCHES, type CauseEffectBranchSetting } from './causeEffect'
+import { analysisRun } from './commands'
 import type { SubgroupSpec } from './controlData'
 import { variableName } from './descriptive'
 import { initialColumns, numericColumns } from './dialogColumns'
-import { paretoScript, readPareto } from './pareto'
-import { readRunChart, runChartScript, type RunChartPlot } from './runChart'
+import type { RunChartPlot } from './runChart'
 import type { AnalysisProps } from './types'
 
 /** Branches a cause-and-effect diagram can have. */
@@ -99,8 +98,7 @@ export function RunChartDialog({ title, worksheet, selection, regional, onRun, o
       wide
       canSubmit={data.ok}
       onSubmit={() => {
-        const { script, meta } = runChartScript(worksheet, { layout: data.layout, columns: data.chosen, subgroup: data.subgroup, plot }, regional)
-        onRun({ script, fileName: 'run_chart.py', read: (value) => readRunChart(value, meta) })
+        onRun(analysisRun('stat.quality.run-chart', worksheet, { layout: data.layout, columns: data.chosen, subgroup: data.subgroup, plot }, regional))
       }}
     >
       {data.numeric.length === 0 ? (
@@ -141,8 +139,7 @@ export function ChunkyDialog({ title, worksheet, selection, regional, onRun, onC
       wide
       canSubmit={data.ok && incrementOk}
       onSubmit={() => {
-        const { script, meta } = chunkyScript(worksheet, { layout: data.layout, columns: data.chosen, subgroup: data.subgroup, increment: typed ? increment : null }, regional)
-        onRun({ script, fileName: 'chunky_data_check.py', read: (value) => readChunky(value, meta) })
+        onRun(analysisRun('stat.quality.chunky-data', worksheet, { layout: data.layout, columns: data.chosen, subgroup: data.subgroup, increment: typed ? increment : null }, regional))
       }}
     >
       {data.numeric.length === 0 ? (
@@ -184,8 +181,7 @@ export function ParetoDialog({ title, worksheet, selection, regional, onRun, onC
       wide
       canSubmit={defects >= 0 && combineOk}
       onSubmit={() => {
-        const { script, meta } = paretoScript(worksheet, { defects, frequencies, by, combine: combine ? percent : null }, regional)
-        onRun({ script, fileName: 'pareto_chart.py', read: (value) => readPareto(value, meta) })
+        onRun(analysisRun('stat.quality.pareto', worksheet, { defects, frequencies, by, combine: combine ? percent : null }, regional))
       }}
     >
       {used.length === 0 ? (
@@ -235,8 +231,7 @@ export function CauseEffectDialog({ title, worksheet, selection, regional, onRun
       wide
       canSubmit={effect.trim() !== '' || branches.some((branch) => branch.label.trim() !== '' || branch.column >= 0)}
       onSubmit={() => {
-        const { script } = causeEffectScript(worksheet, { effect, branches, dropEmpty }, regional)
-        onRun({ script, fileName: 'cause_and_effect.py', read: readCauseEffect })
+        onRun(analysisRun('stat.quality.cause-effect', worksheet, { effect, branches, dropEmpty }, regional))
       }}
     >
       <Field label={t(dialogs.qtEffect)} hint={t(dialogs.qtEffectHint)}>

@@ -3,12 +3,13 @@ import { useI18n } from '../i18n/context'
 import { dialogs } from '../i18n/dialogStrings'
 import { ui } from '../i18n/strings'
 import { ColumnSelect, Empty, ToolDialog } from '../tools/ToolDialog'
-import { NORMALITY_TESTS, normalityScript, readNormality, type NormalityTest } from './normality'
+import { analysisRun } from './commands'
+import { NORMALITY_TESTS, type NormalityTest } from './normality'
 import { TEST_NAME } from './normalityView'
 import type { AnalysisProps } from './types'
 
 /** Stat › Basic Statistics › Normality test: one numeric column and the test to run. */
-export function NormalityDialog({ title, worksheet, selection, onRun, onClose }: AnalysisProps) {
+export function NormalityDialog({ title, worksheet, selection, regional, onRun, onClose }: AnalysisProps) {
   const { t } = useI18n()
   const numeric = worksheet.columns.flatMap((column, index) => (column.type === 'numeric' && column.values.length > 0 ? [index] : []))
   const [column, setColumn] = useState(numeric.find((index) => index >= selection.left && index <= selection.right) ?? numeric[0] ?? -1)
@@ -20,8 +21,7 @@ export function NormalityDialog({ title, worksheet, selection, onRun, onClose }:
       onClose={onClose}
       canSubmit={column >= 0}
       onSubmit={() => {
-        const { script, meta } = normalityScript(worksheet, column, test)
-        onRun({ script, fileName: 'normality_test.py', read: (value) => readNormality(value, meta) })
+        onRun(analysisRun('stat.basic.normality', worksheet, { column, test }, regional))
       }}
     >
       {numeric.length === 0 ? (

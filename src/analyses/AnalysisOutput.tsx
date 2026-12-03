@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useState } from 'react'
+import type { Freshness } from '../app/useLiveResults'
 import type { Regional } from '../data/regional'
 import type { EngineState } from '../engine/engine'
 import { download } from '../files/fileAccess'
@@ -65,25 +66,55 @@ function ShowCode({ code, fileName }: { code: string; fileName: string }) {
   )
 }
 
+/** Whether the result still matches its data, and the Update button when it does not. */
+function FreshnessNote({ freshness, title, onUpdate }: { freshness: Freshness; title: string; onUpdate: () => void }) {
+  const { t } = useI18n()
+  switch (freshness.state) {
+    case 'updating':
+      return <p className="output__text output__running">{t(ui.resultUpdating)}</p>
+    case 'changed':
+      return (
+        <p className="output__stale">
+          {t(ui.resultChanged)}{' '}
+          <button type="button" className="link-button" title={t(ui.resultUpdateTitle, { title })} onClick={onUpdate}>
+            {t(ui.resultUpdate)}
+          </button>
+        </p>
+      )
+    case 'missing':
+      return <p className="output__stale">{t(ui.resultMissing, { columns: freshness.columns.map((name) => `“${name}”`).join(', ') })}</p>
+    case 'invalid':
+      return <p className="output__stale">{t(ui.resultInvalid)}</p>
+  }
+}
+
 /** An analysis in the Output pane: waiting for Python, its result, or what went wrong; and its code. */
 export function AnalysisOutput({
   analysis,
+  title,
   status,
   code,
   fileName,
   regional,
   engineState,
+  freshness,
+  onUpdate,
 }: {
   analysis: AnalysisId
+  title: string
   status: AnalysisStatus
   code: string
   fileName: string
   regional: Regional
   engineState: EngineState
+  /** Absent while the result matches its data. */
+  freshness?: Freshness
+  onUpdate: () => void
 }) {
   const { t } = useI18n()
   return (
     <>
+      {freshness && <FreshnessNote freshness={freshness} title={title} onUpdate={onUpdate} />}
       {status.state === 'running' && (
         <p className="output__text output__running">{t(engineState === 'ready' ? ui.analysisRunning : ui.analysisStarting)}</p>
       )}

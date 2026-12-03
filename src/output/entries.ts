@@ -1,5 +1,6 @@
 // The Output pane's log: what was done and found, kept with the project (autosave and .statlab
 // files) so a coworker who opens the file sees the same results, notes and history.
+import { readSource, type AnalysisSource } from '../analyses/source'
 import { isAnalysisId, isAnalysisResult, type AnalysisId, type AnalysisStatus } from '../analyses/types'
 import type { MenuLeaf, MenuNode } from '../app/menus'
 import type { Localized } from '../i18n/i18n'
@@ -39,6 +40,10 @@ export interface AnalysisEntry extends EntryBase {
   code: string
   fileName: string
   status: AnalysisStatus
+  /** The settings and data it ran with, to run it again when the data change; absent before StatLab could. */
+  source?: AnalysisSource
+  /** When it last ran again on changed data. */
+  updatedAt?: string
 }
 
 /** A comment someone typed into the output. */
@@ -120,10 +125,13 @@ function readEntry(value: unknown): SavedEntry | null {
       return { ...base, kind: 'message', title, text, tone, ...(vars ? { vars } : {}) }
     }
     case 'analysis': {
-      const { analysis, title, code, fileName } = value
+      const { analysis, title, code, fileName, updatedAt } = value
       const status = readStatus(value.status)
       if (!isAnalysisId(analysis) || !isLocalized(title) || !isText(code, 50_000_000) || !isText(fileName, MAX_NAME) || !status) return null
-      return { ...base, kind: 'analysis', analysis, title, code, fileName, status }
+      if (updatedAt !== undefined && !isTime(updatedAt)) return null
+      // A damaged source only means the result cannot follow its data any more.
+      const source = value.source === undefined ? null : readSource(value.source)
+      return { ...base, kind: 'analysis', analysis, title, code, fileName, status, ...(source ? { source } : {}), ...(updatedAt ? { updatedAt: updatedAt as string } : {}) }
     }
     case 'note': {
       const { text, editedAt } = value

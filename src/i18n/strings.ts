@@ -20,6 +20,11 @@ export const ui = {
   guideContents: { en: 'Contents', es: 'Contenido' },
   clearOutput: { en: 'Clear', es: 'Limpiar' },
   clearOutputTitle: { en: 'Remove everything from the output', es: 'Quitar todo de los resultados' },
+  followData: { en: 'Auto-update', es: 'Autoactualizar' },
+  followDataTitle: {
+    en: 'Run results again by themselves when their data change',
+    es: 'Vuelve a calcular los resultados solos cuando cambian sus datos',
+  },
   addNote: { en: 'Add note', es: 'Agregar nota' },
   addNoteTitle: { en: 'Write a note in the output, for yourself or a coworker', es: 'Escribe una nota en los resultados, para ti o para un compañero' },
   note: { en: 'Note', es: 'Nota' },
@@ -39,6 +44,7 @@ export const ui = {
   undoRemove: { en: 'Undo', es: 'Deshacer' },
   dismiss: { en: 'Dismiss', es: 'Descartar' },
   entryBy: { en: 'by {name}', es: 'por {name}' },
+  entryUpdated: { en: 'updated {when}', es: 'actualizado {when}' },
   notBuilt: { en: 'This tool is not built yet.', es: 'Esta herramienta aún no está lista.' },
   plannedFor: { en: 'It is planned for phase {phase}.', es: 'Está prevista para la fase {phase}.' },
   plannedLater: {
@@ -396,6 +402,18 @@ export const ui = {
     es: 'Iniciando el motor de Python… El primer análisis después de abrir StatLab tarda unos segundos; los siguientes empiezan al instante.',
   },
   analysisRunning: { en: 'Calculating…', es: 'Calculando…' },
+  resultChanged: { en: 'Its data changed since this ran.', es: 'Sus datos cambiaron desde que se calculó.' },
+  resultUpdate: { en: 'Update', es: 'Actualizar' },
+  resultUpdateTitle: { en: 'Run “{title}” again on the data as they are now', es: 'Volver a calcular “{title}” con los datos como están ahora' },
+  resultUpdating: { en: 'Updating with the changed data…', es: 'Actualizando con los datos nuevos…' },
+  resultMissing: {
+    en: 'This result can’t follow its data: no column is named {columns} now. Give a column that name again, or run the analysis again from its menu.',
+    es: 'Este resultado no puede seguir a sus datos: ya ninguna columna se llama {columns}. Vuelve a darle ese nombre a una columna o ejecuta el análisis de nuevo desde su menú.',
+  },
+  resultInvalid: {
+    en: 'This result can’t follow its data: StatLab can’t read the settings it ran with.',
+    es: 'Este resultado no puede seguir a sus datos: StatLab no puede leer la configuración con la que se calculó.',
+  },
   analysisStartFailed: {
     en: 'The Python engine could not start ({message}). Check your connection and try again: StatLab needs to be online the first time to keep the engine for offline use.',
     es: 'El motor de Python no pudo iniciar ({message}). Revisa tu conexión e inténtalo de nuevo: StatLab necesita estar en línea la primera vez para guardar el motor y usarlo sin conexión.',

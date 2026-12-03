@@ -8,9 +8,10 @@ import { ui } from '../i18n/strings'
 import { usedColumns } from '../tools/columns'
 import { ColumnList, ColumnSelect, Empty, Field, ToolDialog } from '../tools/ToolDialog'
 import { variableName } from './descriptive'
-import { groupedScript, histogramScript, MAX_BOXES, readGrouped, readHistogram, readTimeSeries, timeSeriesScript } from './graphs'
+import { analysisRun } from './commands'
+import { MAX_BOXES } from './graphs'
 import type { GroupedKind } from './graphsResult'
-import { dotplotScript, intervalScript, MAX_ROWS, readDotplot, readInterval } from './spreadGraphs'
+import { MAX_ROWS } from './spreadGraphs'
 import type { IntervalBars } from './spreadGraphsResult'
 import type { AnalysisProps } from './types'
 import { groupCount, initialColumns, numericColumns } from './dialogColumns'
@@ -25,7 +26,7 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
 }
 
 /** Graph › Histogram: numeric columns, one histogram each, with or without a normal curve. */
-export function HistogramDialog({ title, worksheet, selection, onRun, onClose }: AnalysisProps) {
+export function HistogramDialog({ title, worksheet, selection, regional, onRun, onClose }: AnalysisProps) {
   const { t } = useI18n()
   const numeric = numericColumns(worksheet)
   const [chosen, setChosen] = useState(() => initialColumns(numeric, selection))
@@ -36,8 +37,7 @@ export function HistogramDialog({ title, worksheet, selection, onRun, onClose }:
       onClose={onClose}
       canSubmit={chosen.length > 0}
       onSubmit={() => {
-        const { script, meta } = histogramScript(worksheet, chosen, fit)
-        onRun({ script, fileName: 'histogram.py', read: (value) => readHistogram(value, meta) })
+        onRun(analysisRun('graph.histogram', worksheet, { columns: chosen, fit }, regional))
       }}
     >
       {numeric.length === 0 ? (
@@ -67,8 +67,7 @@ function GroupedGraphDialog({ kind, title, worksheet, selection, regional, onRun
       onClose={onClose}
       canSubmit={chosen.length > 0 && !tooMany}
       onSubmit={() => {
-        const { script, meta } = groupedScript(kind, worksheet, chosen, group, showMean, regional)
-        onRun({ script, fileName: kind === 'boxplot' ? 'boxplot.py' : 'individual_value_plot.py', read: (value) => readGrouped(value, meta) })
+        onRun(analysisRun(kind === 'boxplot' ? 'graph.boxplot' : 'graph.individual-value', worksheet, { columns: chosen, group, showMean }, regional))
       }}
     >
       {numeric.length === 0 ? (
@@ -112,8 +111,7 @@ export function TimeSeriesDialog({ title, worksheet, selection, regional, onRun,
       onClose={onClose}
       canSubmit={chosen.length > 0}
       onSubmit={() => {
-        const { script, meta } = timeSeriesScript(worksheet, chosen, stamp, overlay, regional)
-        onRun({ script, fileName: 'time_series_plot.py', read: (value) => readTimeSeries(value, meta) })
+        onRun(analysisRun('graph.time-series', worksheet, { columns: chosen, stamp, overlay }, regional))
       }}
     >
       {numeric.length === 0 ? (
@@ -166,8 +164,7 @@ export function DotplotDialog({ title, worksheet, selection, regional, onRun, on
       onClose={onClose}
       canSubmit={chosen.length > 0 && groupCount(worksheet, group) <= MAX_ROWS}
       onSubmit={() => {
-        const { script, meta } = dotplotScript(worksheet, chosen, group, regional)
-        onRun({ script, fileName: 'dotplot.py', read: (value) => readDotplot(value, meta) })
+        onRun(analysisRun('graph.dotplot', worksheet, { columns: chosen, group }, regional))
       }}
     >
       {numeric.length === 0 ? (
@@ -201,8 +198,7 @@ export function IntervalPlotDialog({ title, worksheet, selection, regional, onRu
       onClose={onClose}
       canSubmit={chosen.length > 0 && levelOk && groupCount(worksheet, group) <= MAX_ROWS}
       onSubmit={() => {
-        const { script, meta } = intervalScript(worksheet, chosen, group, { bars, level: level ?? 95, pooled, showData }, regional)
-        onRun({ script, fileName: 'interval_plot.py', read: (value) => readInterval(value, meta) })
+        onRun(analysisRun('graph.interval', worksheet, { columns: chosen, group, bars, level: level ?? 95, pooled, showData }, regional))
       }}
     >
       {numeric.length === 0 ? (

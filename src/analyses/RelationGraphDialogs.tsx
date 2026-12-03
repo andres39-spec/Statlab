@@ -8,7 +8,8 @@ import { usedColumns } from '../tools/columns'
 import { ColumnList, ColumnSelect, Empty, ToolDialog } from '../tools/ToolDialog'
 import { variableName } from './descriptive'
 import { groupCount, initialColumns, numericColumns } from './dialogColumns'
-import { bubbleScript, matrixScript, MAX_BUBBLE_GROUPS, MAX_GROUPS, MAX_MATRIX, readBubble, readMatrix, readScatter, scatterScript } from './relationGraphs'
+import { analysisRun } from './commands'
+import { MAX_BUBBLE_GROUPS, MAX_GROUPS, MAX_MATRIX } from './relationGraphs'
 import type { ScatterLine } from './relationGraphsResult'
 import type { AnalysisProps } from './types'
 
@@ -78,8 +79,7 @@ export function ScatterplotDialog({ title, worksheet, selection, regional, onRun
       onClose={onClose}
       canSubmit={chosenYs.length > 0 && x >= 0 && groupCount(worksheet, group) <= MAX_GROUPS}
       onSubmit={() => {
-        const { script, meta } = scatterScript(worksheet, { ys: chosenYs, x, group, line }, regional)
-        onRun({ script, fileName: 'scatterplot.py', read: (value) => readScatter(value, meta) })
+        onRun(analysisRun('graph.scatterplot', worksheet, { ys: chosenYs, x, group, line }, regional))
       }}
     >
       <NumericForm count={numeric.length} need={2}>
@@ -111,8 +111,7 @@ export function MatrixPlotDialog({ title, worksheet, selection, regional, onRun,
       onClose={onClose}
       canSubmit={chosen.length >= 2 && !tooMany && groupCount(worksheet, group) <= MAX_GROUPS}
       onSubmit={() => {
-        const { script, meta } = matrixScript(worksheet, { columns: chosen, group, layout, line: lines }, regional)
-        onRun({ script, fileName: 'matrix_plot.py', read: (value) => readMatrix(value, meta) })
+        onRun(analysisRun('graph.matrix', worksheet, { columns: chosen, group, layout, line: lines }, regional))
       }}
     >
       <NumericForm count={numeric.length} need={2}>
@@ -163,8 +162,7 @@ export function BubblePlotDialog({ title, worksheet, selection, regional, onRun,
       onClose={onClose}
       canSubmit={ready && groupCount(worksheet, group) <= MAX_BUBBLE_GROUPS}
       onSubmit={() => {
-        const { script, meta } = bubbleScript(worksheet, { y, x, size, group, label }, regional)
-        onRun({ script, fileName: 'bubble_plot.py', read: (value) => readBubble(value, meta) })
+        onRun(analysisRun('graph.bubble', worksheet, { y, x, size, group, label }, regional))
       }}
     >
       <NumericForm count={numeric.length} need={3}>

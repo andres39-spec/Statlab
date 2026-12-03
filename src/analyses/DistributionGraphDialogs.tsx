@@ -11,9 +11,9 @@ import { DistributionFields } from '../tools/DistributionFields'
 import { readParameters, startState, type DistributionState } from '../tools/distributionState'
 import { ColumnList, Empty, Field, ToolDialog } from '../tools/ToolDialog'
 import { initialColumns, numericColumns } from './dialogColumns'
-import { distributionPlotScript, readDistributionPlot, validPlot } from './distributionPlot'
+import { analysisRun } from './commands'
+import { validPlot } from './distributionPlot'
 import { PLOT_DISTRIBUTIONS, type PlotDistribution, type PlottedDistribution, type ShadeArea, type ShadeSettings } from './distributionResult'
-import { probabilityPlotScript, readProbabilityPlot } from './probabilityPlot'
 import type { AnalysisProps } from './types'
 
 /** Graph › Probability plot: numeric columns against a fitted normal, lognormal, exponential or Weibull. */
@@ -32,8 +32,7 @@ export function ProbabilityPlotDialog({ title, worksheet, selection, regional, o
       onClose={onClose}
       canSubmit={chosen.length > 0 && levelOk}
       onSubmit={() => {
-        const { script, meta } = probabilityPlotScript(worksheet, { columns: chosen, distribution, level: intervals ? level : null })
-        onRun({ script, fileName: 'probability_plot.py', read: (value) => readProbabilityPlot(value, meta) })
+        onRun(analysisRun('graph.probability', worksheet, { columns: chosen, distribution, level: intervals ? level : null }, regional))
       }}
     >
       {numeric.length === 0 ? (
@@ -79,7 +78,7 @@ const AREAS: { value: ShadeArea | 'none'; label: Localized }[] = [
 ]
 
 /** Graph › Distribution plot: one to four distributions, or one with an area shaded. */
-export function DistributionPlotDialog({ title, regional, onRun, onClose }: AnalysisProps) {
+export function DistributionPlotDialog({ title, worksheet, regional, onRun, onClose }: AnalysisProps) {
   const { t } = useI18n()
   const [states, setStates] = useState<DistributionState[]>(() => [startState('normal', regional)])
   const [area, setArea] = useState<ShadeArea | 'none'>('none')
@@ -135,8 +134,7 @@ export function DistributionPlotDialog({ title, regional, onRun, onClose }: Anal
       wide
       canSubmit={ok}
       onSubmit={() => {
-        const { script, meta } = distributionPlotScript(settings)
-        onRun({ script, fileName: 'distribution_plot.py', read: (value) => readDistributionPlot(value, meta) })
+        onRun(analysisRun('graph.distribution', worksheet, settings, regional))
       }}
     >
       {states.map((state, i) => (

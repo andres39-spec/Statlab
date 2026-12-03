@@ -27,7 +27,7 @@ El resto de la estadística (más gráficas, pruebas de hipótesis y más) llega
 De arriba abajo:
 
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
-2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
+2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Con **Autoactualizar** activado, los resultados se vuelven a calcular solos cuando cambian sus datos (consulta [Resultados que siguen a sus datos](#live-results)). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, si el [motor de Python](#engine) está listo (una vez que lo usaste), y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
 
@@ -769,6 +769,16 @@ Un conteo menor que 3 (o 4) se reporta como muy poca resolución. Las tablas tam
 ### Ver el código {#show-code}
 
 Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
+
+### Resultados que siguen a sus datos {#live-results}
+
+Un resultado recuerda las columnas que leyó, por su nombre, y lo que elegiste en su cuadro de diálogo. Cuando cambias esas columnas (escribes un valor, pegas, ordenas, recodificas, borras una fila), el resultado se vuelve a calcular solo un momento después de que dejas de editar, en el mismo lugar de **Resultados**. El resultado anterior sigue a la vista, marcado **Actualizando con los datos nuevos…**, hasta que llega el nuevo; entonces su línea dice cuándo se **actualizó** y **Mostrar código** muestra el nuevo script. Los resultados cuyas columnas no cambiaron se quedan igual.
+
+**Autoactualizar**, arriba de **Resultados**, activa o desactiva esto en este navegador. Si está desactivado, un resultado cuyos datos cambiaron lo dice y ofrece **Actualizar**, que lo vuelve a calcular con los datos como están ahora.
+
+Un resultado encuentra sus columnas por su nombre, así que mover una columna o insertar otras antes no cambia nada. Si una columna que lee cambia de nombre o se borra, el resultado sigue mostrando los datos como estaban y dice qué nombre le falta: vuelve a darle ese nombre a una columna o ejecuta el análisis de nuevo desde su menú. Las columnas sin nombre se encuentran por su posición (C1, C2…), así que ponles nombre a las columnas que analizas. Un resultado no puede seguir a sus datos si se guardó antes de que StatLab pudiera hacerlo, o si su configuración viene de un StatLab que este no puede leer.
+
+Los reportes siempre usan cada resultado tal como está en **Resultados**.
 
 ### El motor de Python {#engine}
 

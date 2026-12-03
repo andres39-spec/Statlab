@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useI18n } from '../i18n/context'
 import { dialogs } from '../i18n/dialogStrings'
 import { ColumnList, Empty, Field, ToolDialog } from '../tools/ToolDialog'
-import { CONFIDENCE_LEVELS, graphicalSummaryScript, readGraphicalSummary } from './graphicalSummary'
+import { analysisRun } from './commands'
+import { CONFIDENCE_LEVELS } from './graphicalSummary'
 import type { AnalysisProps } from './types'
 
 /** Stat › Basic Statistics › Graphical summary: numeric columns and the confidence level of the intervals. */
@@ -21,8 +22,7 @@ export function GraphicalSummaryDialog({ title, worksheet, selection, regional, 
       onClose={onClose}
       canSubmit={chosen.length > 0}
       onSubmit={() => {
-        const { script, meta } = graphicalSummaryScript(worksheet, chosen, confidence)
-        onRun({ script, fileName: 'graphical_summary.py', read: (value) => readGraphicalSummary(value, meta) })
+        onRun(analysisRun('stat.basic.graphical-summary', worksheet, { columns: chosen, confidence }, regional))
       }}
     >
       {numeric.length === 0 ? (

@@ -27,7 +27,7 @@ The other statistics (more graphs, hypothesis tests and more) arrive phase by ph
 From top to bottom:
 
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
-2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
+2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). With **Auto-update** on, results run again by themselves when their data change (see [Results that follow their data](#live-results)). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, whether the [Python engine](#engine) is ready (once you have used it), and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
 
@@ -767,6 +767,16 @@ A count below 3 (or 4) is reported as severely chunky. The tables also give the 
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
+
+### Results that follow their data {#live-results}
+
+A result remembers the columns it read, by name, and what you chose in its dialog. When you change those columns (type a value, paste, sort, recode, delete a row), the result runs again by itself a moment after you stop editing, in the same place in the Output pane. The old result stays on show, marked **Updating with the changed data…**, until the new one arrives; its line then says when it was **updated**, and **Show code** shows the new script. Results whose columns did not change are left alone.
+
+**Auto-update**, at the top of the Output pane, turns this on or off in this browser. With it off, a result whose data changed says so and offers **Update**, which runs it again on the data as they are now.
+
+A result finds its columns by name, so moving a column, or inserting others before it, changes nothing. If a column it reads is renamed or deleted, the result keeps showing the data as they were and says which name it is missing: give a column that name again, or run the analysis again from its menu. Columns without a name are found by their position (C1, C2…), so name the columns you analyze. A result can't follow its data if it was saved before StatLab could do this, or if its settings come from a StatLab this one can't read.
+
+Reports always use each result as it is in the Output pane.
 
 ### The Python engine {#engine}
 

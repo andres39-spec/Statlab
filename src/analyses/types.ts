@@ -10,6 +10,7 @@ import { isDistributionPlotResult, isProbabilityPlotResult, type DistributionPlo
 import { isNormalityResult, type NormalityResult } from './normality'
 import { isBubblePlotResult, isMatrixPlotResult, isScatterplotResult, type BubblePlotResult, type MatrixPlotResult, type ScatterplotResult } from './relationGraphsResult'
 import { isDotplotResult, isIntervalPlotResult, type DotplotResult, type IntervalPlotResult } from './spreadGraphsResult'
+import type { AnalysisSource } from './source'
 import { isCauseEffectResult, isChunkyResult, isParetoResult, isRunChartResult, type CauseEffectResult, type ChunkyResult, type ParetoResult, type RunChartResult } from './qualityResult'
 
 /** The Stat and Graph commands that run an analysis (AnalysisHost has their dialogs). */
@@ -95,6 +96,8 @@ export interface AnalysisRun {
   fileName: string
   /** The result, or null if the value is not what the script returns. */
   read: (value: unknown) => AnalysisResult | null
+  /** The settings it ran with and a fingerprint of its data, to run it again when the data change. */
+  source: AnalysisSource
 }
 
 export type AnalysisStatus =

@@ -2054,3 +2054,26 @@ select {
   max-width: 440px;
   margin: 0;
 }
+
+/* ---- Results that follow their data ------------------------------------------- */
+
+.pane__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.pane__toggle input {
+  margin: 0;
+}
+
+.output__stale {
+  margin: 2px 0 4px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-hover);
+  font-size: 12px;
+}

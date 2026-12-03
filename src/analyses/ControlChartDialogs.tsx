@@ -7,27 +7,13 @@ import { dialogs } from '../i18n/dialogStrings'
 import { ui } from '../i18n/strings'
 import { usedColumns } from '../tools/columns'
 import { ColumnList, ColumnSelect, Empty, Field, ToolDialog } from '../tools/ToolDialog'
-import { DEFAULT_TESTS, defaultSigma, familyOf, PANELS, parseKnown, readControlChart, SIGMA_METHODS, stageCount, testsFor, controlChartScript, type ControlChartKind, type ControlChartSettings, type SigmaMethod } from './controlCharts'
+import { DEFAULT_TESTS, defaultSigma, familyOf, PANELS, parseKnown, SIGMA_METHODS, stageCount, testsFor, type ControlChartKind, type ControlChartSettings, type SigmaMethod } from './controlCharts'
+import { analysisRun, chartId } from './commands'
 import { initialColumns, numericColumns } from './dialogColumns'
 import type { AnalysisProps } from './types'
 
 const TEST_TEXT: Record<number, Localized> = { 1: ui.ccTest1, 2: ui.ccTest2, 3: ui.ccTest3, 4: ui.ccTest4, 5: ui.ccTest5, 6: ui.ccTest6, 7: ui.ccTest7, 8: ui.ccTest8 }
 const SIGMA_TEXT: Record<SigmaMethod, Localized> = { rbar: dialogs.ccSigmaRbar, sbar: dialogs.ccSigmaSbar, pooled: dialogs.ccSigmaPooled }
-
-const FILE_NAMES: Record<ControlChartKind, string> = {
-  'xbar-r': 'xbar_r_chart.py',
-  'xbar-s': 'xbar_s_chart.py',
-  xbar: 'xbar_chart.py',
-  r: 'r_chart.py',
-  s: 's_chart.py',
-  'i-mr': 'i_mr_chart.py',
-  i: 'individuals_chart.py',
-  mr: 'moving_range_chart.py',
-  p: 'p_chart.py',
-  np: 'np_chart.py',
-  c: 'c_chart.py',
-  u: 'u_chart.py',
-}
 
 const positive = (value: number | null) => (value !== null && value > 0 ? value : null)
 
@@ -98,9 +84,8 @@ function ControlChartDialog({ kind, title, worksheet, selection, regional, onRun
       wide
       canSubmit={canSubmit}
       onSubmit={() => {
-        const settings: ControlChartSettings = { ...draft, historical: { mean: takesMean ? mean.values : [], sigma: takesSigma ? sd.values : [] } }
-        const { script, meta } = controlChartScript(worksheet, settings, regional)
-        onRun({ script, fileName: FILE_NAMES[kind], read: (value) => readControlChart(value, meta) })
+        const { kind: _kind, ...settings } = { ...draft, historical: { mean: takesMean ? mean.values : [], sigma: takesSigma ? sd.values : [] } }
+        onRun(analysisRun(chartId(kind), worksheet, settings, regional))
       }}
     >
       {numeric.length === 0 ? (

@@ -9,15 +9,13 @@ import { ui } from '../i18n/strings'
 import { usedColumns } from '../tools/columns'
 import { ColumnList, ColumnSelect, Empty, Field, ToolDialog } from '../tools/ToolDialog'
 import {
-  capabilityScript,
   INDIVIDUAL_METHODS,
-  readCapability,
   SUBGROUP_METHODS,
   type CapabilityAnalysis,
-  type CapabilitySettings,
   type IndividualMethod,
   type SubgroupMethod,
 } from './capability'
+import { analysisRun, type CapabilityCommandSettings } from './commands'
 import { DEFAULT_TESTS } from './controlChartResult'
 import { initialColumns, numericColumns } from './dialogColumns'
 import type { AnalysisProps } from './types'
@@ -25,8 +23,6 @@ import type { AnalysisProps } from './types'
 const TEST_TEXT: Record<number, Localized> = { 1: ui.ccTest1, 2: ui.ccTest2, 3: ui.ccTest3, 4: ui.ccTest4, 5: ui.ccTest5, 6: ui.ccTest6, 7: ui.ccTest7, 8: ui.ccTest8 }
 const SUBGROUP_TEXT: Record<SubgroupMethod, Localized> = { pooled: dialogs.ccSigmaPooled, rbar: dialogs.ccSigmaRbar, sbar: dialogs.ccSigmaSbar }
 const INDIVIDUAL_TEXT: Record<IndividualMethod, Localized> = { 'average-mr': dialogs.capAverageMr, 'median-mr': dialogs.capMedianMr, mssd: dialogs.capMssd }
-const FILE_NAMES: Record<CapabilityAnalysis, string> = { normal: 'capability_analysis.py', summary: 'capability_summary.py' }
-
 /** A whole number from `min` up, or null. */
 function wholeNumber(text: string, min: number): number | null {
   const value = Number(text.trim())
@@ -94,8 +90,7 @@ function CapabilityDialog({ analysis, title, worksheet, selection, regional, onR
       wide
       canSubmit={canSubmit}
       onSubmit={() => {
-        const settings: CapabilitySettings = {
-          analysis,
+        const settings: CapabilityCommandSettings = {
           layout,
           columns: chosen,
           subgroup: sizeMode === 'column' && sizeColumn >= 0 ? { kind: 'column', column: sizeColumn } : { kind: 'number', value: sizeNumber ?? 1 },
@@ -111,8 +106,7 @@ function CapabilityDialog({ analysis, title, worksheet, selection, regional, onR
           zValues,
           tests: analysis === 'summary' ? tests : [],
         }
-        const { script, meta } = capabilityScript(worksheet, settings, regional)
-        onRun({ script, fileName: FILE_NAMES[analysis], read: (value) => readCapability(value, meta) })
+        onRun(analysisRun(analysis === 'normal' ? 'stat.quality.capability.normal' : 'stat.quality.capability.summary', worksheet, settings, regional))
       }}
     >
       {numeric.length === 0 ? (
