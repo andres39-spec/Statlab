@@ -178,6 +178,28 @@ describe('the PDF report', () => {
     expect(text).toContain('(P\\341gina 1 de 1) Tj')
   })
 
+  it('draws circles, open paths, dashes and upright axis titles as vectors', () => {
+    const chart: Drawing = {
+      width: 200,
+      height: 100,
+      label: 'Chart',
+      fontSize: 12,
+      shapes: [
+        { kind: 'circle', cx: 50, cy: 50, r: 4, fill: 'point', color: 'paper', width: 1 },
+        { kind: 'path', points: [[0, 0], [100, 50], [200, 0]], color: 'curve', width: 2, dash: true },
+        { kind: 'rect', x: 10, y: 10, w: 20, h: 20, fill: null, color: 'axis', width: 1 },
+        { kind: 'text', x: 10, y: 50, text: 'Percent', color: 'text', rotate: -90, anchor: 'middle', size: 10 },
+      ],
+    }
+    const text = ascii(reportPdf(doc([{ kind: 'drawing', drawing: chart, parts: [], name: 'chart' }]), 'letter', new Date('2026-12-03T12:00:00Z')))
+    // Four Bézier arcs make the circle, filled and outlined.
+    expect(text.match(/ c /g)?.length).toBeGreaterThanOrEqual(4)
+    expect(text).toMatch(/h B\n/)
+    expect(text).toMatch(/\[3\.75 3\] 0 d [^\n]* S\n/)
+    expect(text).toMatch(/ re S\n/)
+    expect(text).toMatch(/\/F1 7\.5 Tf [^\n]* 0 1 -1 0 [\d.]+ [\d.]+ Tm \(Percent\) Tj/)
+  })
+
   it('fits A4 and Letter', () => {
     expect(PAPER_SIZES.letter).toEqual([612, 792])
     expect(PAPER_SIZES.a4).toEqual([595.28, 841.89])

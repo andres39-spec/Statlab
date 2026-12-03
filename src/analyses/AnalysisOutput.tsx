@@ -1,54 +1,40 @@
-import { useEffect, useId, useState, type SyntheticEvent } from 'react'
+import { useEffect, useId, useMemo, useState, type SyntheticEvent } from 'react'
 import { learnLink } from '../app/learnLinks'
-import { APP_PALETTE, summaryPlot } from '../charts/summaryPlot'
+import { APP_PALETTE, drawingToSvg } from '../charts/shapes'
 import type { Regional } from '../data/regional'
 import type { EngineState } from '../engine/engine'
 import { download } from '../files/fileAccess'
 import { useI18n } from '../i18n/context'
 import type { Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
-import { formatStatistic, STATISTICS, type DescriptiveResult, type Statistic } from './descriptive'
-import { explainDescriptive } from './explain'
-import type { AnalysisId, AnalysisStatus } from './types'
+import type { AnalysisId, AnalysisResult, AnalysisStatus } from './types'
+import { resultView, type ResultView, type ViewGraph, type ViewTable } from './view'
 
-const HEADERS: Record<Statistic, { label: Localized; title?: Localized }> = {
-  N: { label: ui.statN, title: ui.statNTitle },
-  'N*': { label: ui.statNMissing, title: ui.statNMissingTitle },
-  Mean: { label: ui.statMean },
-  'SE Mean': { label: ui.statSEMean, title: ui.statSEMeanTitle },
-  StDev: { label: ui.statStDev, title: ui.statStDevTitle },
-  Minimum: { label: ui.statMinimum },
-  Q1: { label: ui.statQ1, title: ui.statQ1Title },
-  Median: { label: ui.statMedian },
-  Q3: { label: ui.statQ3, title: ui.statQ3Title },
-  Maximum: { label: ui.statMaximum },
-}
-
-/** One row per variable, one column per statistic. */
-function DescriptiveTable({ result, regional }: { result: DescriptiveResult; regional: Regional }) {
+/** A results table: the first column names the rows; headings with a meaning explain it on hover. */
+function StatsTable({ table: view }: { table: ViewTable }) {
   const { t } = useI18n()
+  const { table, titles, caption } = view
   return (
-    <div className="stats" role="region" aria-label={t(ui.analysisTable)} tabIndex={0}>
+    <div className="stats" role="region" aria-label={caption ?? t(ui.analysisTable)} tabIndex={0}>
       <table className="stats__table">
+        {caption && <caption className="stats__caption">{caption}</caption>}
         <thead>
           <tr>
-            <th scope="col">{t(ui.analysisVariable)}</th>
-            {STATISTICS.map((statistic) => {
-              const { label, title } = HEADERS[statistic]
-              return (
-                <th key={statistic} scope="col">
-                  {title ? <abbr title={t(title)}>{t(label)}</abbr> : t(label)}
-                </th>
-              )
-            })}
+            {table.head.map((head, i) => (
+              <th key={i} scope="col">
+                {titles?.[i] ? <abbr title={titles[i]}>{head}</abbr> : head}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {result.rows.map((row) => (
-            <tr key={row.name}>
-              <th scope="row">{row.name}</th>
-              {STATISTICS.map((statistic) => (
-                <td key={statistic}>{formatStatistic(row.stats[statistic], statistic, row.decimals, regional)}</td>
+          {table.rows.map((row, r) => (
+            <tr key={r}>
+              <th scope="row">{row[0]}</th>
+              {row.slice(1).map((cell, i) => (
+                <td key={i} className={table.numeric[i + 1] ? undefined : 'stats__text'}>
+                  {cell}
+                </td>
               ))}
             </tr>
           ))}
@@ -81,48 +67,23 @@ function useRememberedOpen(key: string, initial: boolean): [boolean, (event: Syn
   return [open, onToggle]
 }
 
-/** One summary plot per variable, drawn in the app's colors. */
-function SummaryPlots({ result, regional }: { result: DescriptiveResult; regional: Regional }) {
-  const { t } = useI18n()
-  const plots = result.rows.flatMap((row) => {
-    const { Minimum: min, Q1: q1, Median: median, Q3: q3, Maximum: max, Mean: mean } = row.stats
-    const show = (value: number | null) => formatStatistic(value, 'Mean', row.decimals, regional)
-    const label = t(ui.summaryPlotLabel, {
-      name: row.name,
-      min: show(min),
-      q1: show(q1),
-      median: show(median),
-      q3: show(q3),
-      max: show(max),
-      mean: show(mean),
-    })
-    const svg = summaryPlot({ min, q1, median, q3, max, mean }, { name: row.name, label, decimal: regional.decimal, palette: APP_PALETTE })
-    return svg ? [{ name: row.name, svg }] : []
-  })
-  if (plots.length === 0) return null
+/** A graph in the app's colors, in pieces when it has them so each scales on its own; with how to read it. */
+function Graph({ graph }: { graph: ViewGraph }) {
+  const pieces = graph.parts.length ? graph.parts : [graph.drawing]
   return (
-    <figure className="summary-plot">
-      {plots.map((plot) => (
-        // The SVG is built by summaryPlot, which escapes every piece of text it writes.
-        <div key={plot.name} className="summary-plot__chart" dangerouslySetInnerHTML={{ __html: plot.svg }} />
+    <figure className="chart">
+      {pieces.map((piece, i) => (
+        // drawingToSvg escapes every piece of text it writes.
+        <div key={i} className="chart__picture" style={{ maxWidth: piece.width }} dangerouslySetInnerHTML={{ __html: drawingToSvg(piece, APP_PALETTE) }} />
       ))}
-      <figcaption className="summary-plot__key">
-        <strong>{t(ui.summaryPlotTitle)}.</strong> {t(ui.summaryPlotKey)}
-      </figcaption>
+      {graph.key && (
+        <figcaption className="chart__key">
+          <strong>{graph.title}.</strong> {graph.key}
+        </figcaption>
+      )}
     </figure>
   )
 }
-
-/** The statistics that the glossary defines, each with the table's own heading. */
-const GLOSSARY: { terms: Statistic[]; text: Localized }[] = [
-  { terms: ['N'], text: ui.glossaryN },
-  { terms: ['N*'], text: ui.glossaryNMissing },
-  { terms: ['Mean'], text: ui.glossaryMean },
-  { terms: ['SE Mean'], text: ui.glossarySEMean },
-  { terms: ['StDev'], text: ui.glossaryStDev },
-  { terms: ['Q1', 'Median', 'Q3'], text: ui.glossaryQuartiles },
-  { terms: ['Minimum', 'Maximum'], text: ui.glossaryExtremes },
-]
 
 /** A link to the Learn article about a tool, opening in a new tab. */
 export function LearnLink({ tool, lead }: { tool: string; lead: Localized }) {
@@ -140,36 +101,55 @@ export function LearnLink({ tool, lead }: { tool: string; lead: Localized }) {
   )
 }
 
-/** What the results say in words, what each statistic means, and where to learn more. */
-function DescriptiveExplanation({ result, regional, analysis }: { result: DescriptiveResult; regional: Regional; analysis: AnalysisId }) {
+/** What the results say in words, what each term means, and where to learn more. */
+function Explanation({ view, analysis }: { view: ResultView; analysis: AnalysisId }) {
   const { t } = useI18n()
   const [explainOpen, onExplainToggle] = useRememberedOpen('explain', true)
   const [glossaryOpen, onGlossaryToggle] = useRememberedOpen('glossary', false)
   return (
     <div className="explain">
-      <details className="explain__section" open={explainOpen} onToggle={onExplainToggle}>
-        <summary>{t(ui.explainTitle)}</summary>
-        {result.rows.map((row) => (
-          <p key={row.name} className="explain__text">
-            {explainDescriptive(row, regional)
-              .map((sentence) => t(sentence.text, sentence.vars))
-              .join(' ')}
-          </p>
-        ))}
-      </details>
-      <details className="explain__section" open={glossaryOpen} onToggle={onGlossaryToggle}>
-        <summary>{t(ui.glossaryTitle)}</summary>
-        <dl className="explain__glossary">
-          {GLOSSARY.map(({ terms, text }) => (
-            <div key={terms.join()}>
-              <dt>{terms.map((term) => t(HEADERS[term].label)).join(', ')}</dt>
-              <dd>{t(text)}</dd>
-            </div>
+      {view.explain.length > 0 && (
+        <details className="explain__section" open={explainOpen} onToggle={onExplainToggle}>
+          <summary>{t(ui.explainTitle)}</summary>
+          {view.explain.map((paragraph, i) => (
+            <p key={i} className="explain__text">
+              {paragraph}
+            </p>
           ))}
-        </dl>
-      </details>
+        </details>
+      )}
+      {view.glossary.length > 0 && (
+        <details className="explain__section" open={glossaryOpen} onToggle={onGlossaryToggle}>
+          <summary>{t(ui.glossaryTitle)}</summary>
+          <dl className="explain__glossary">
+            {view.glossary.map(({ term, text }) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
       <LearnLink tool={analysis} lead={ui.learnMore} />
     </div>
+  )
+}
+
+/** A finished result: its tables, graphs and reading, in the reader's language and numbers. */
+function Result({ result, regional, analysis }: { result: AnalysisResult; regional: Regional; analysis: AnalysisId }) {
+  const { lang } = useI18n()
+  const view = useMemo(() => resultView(result, regional, lang), [result, regional, lang])
+  return (
+    <>
+      {view.tables.map((table, i) => (
+        <StatsTable key={i} table={table} />
+      ))}
+      {view.graphs.map((graph, i) => (
+        <Graph key={i} graph={graph} />
+      ))}
+      <Explanation view={view} analysis={analysis} />
+    </>
   )
 }
 
@@ -258,13 +238,7 @@ export function AnalysisOutput({
               : t(ui.analysisBadResult)}
         </p>
       )}
-      {status.state === 'done' && (
-        <>
-          <DescriptiveTable result={status.result} regional={regional} />
-          <SummaryPlots result={status.result} regional={regional} />
-          <DescriptiveExplanation result={status.result} regional={regional} analysis={analysis} />
-        </>
-      )}
+      {status.state === 'done' && <Result result={status.result} regional={regional} analysis={analysis} />}
       <ShowCode code={code} fileName={fileName} />
     </>
   )

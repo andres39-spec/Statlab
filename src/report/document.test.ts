@@ -100,6 +100,7 @@ describe('the report', () => {
       expect.stringMatching(/^meta: by Ana · Dec 2, 2026/),
       'table 11×1',
       'drawing 01-descriptive-statistics',
+      'meta: Box from Q1 to Q3 with a line at the median; a diamond at the mean; whiskers to the minimum and maximum.',
       'heading: What these results say',
       expect.stringMatching(/^paragraph: Bore has 5 values\. The mean \(average\) is 20\.0220/),
       'link: Descriptive statistics',

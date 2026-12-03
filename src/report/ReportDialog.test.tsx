@@ -148,7 +148,7 @@ describe('the Report dialog', () => {
     const downloads = captureDownloads()
     const { user, dialog } = setup()
     await user.click(within(dialog).getByRole('button', { name: 'Download the table of Descriptive statistics as CSV' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Download the summary plot of Descriptive statistics as SVG' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Download Summary plot (Descriptive statistics) as SVG' }))
     await user.click(within(dialog).getByRole('button', { name: 'Download the Python code of Descriptive statistics as .py' }))
     await user.click(within(dialog).getByRole('button', { name: 'Download the data as CSV' }))
     await waitFor(() => expect(downloads).toHaveLength(4))

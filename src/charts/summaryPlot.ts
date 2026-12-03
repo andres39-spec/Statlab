@@ -1,6 +1,7 @@
 // A five-number summary drawn as a box: box from Q1 to Q3 with the median, whiskers to the
 // minimum and maximum, and the mean as a diamond. Built as shapes (./shapes.ts), so the Output pane,
 // exported files and PDF reports draw the same picture.
+import { niceTicks } from './axes'
 import { drawingToSvg, type ChartPalette, type Drawing, type Shape } from './shapes'
 
 export { APP_PALETTE, PRINT_PALETTE, type ChartPalette } from './shapes'
@@ -23,27 +24,9 @@ const BOX_Y = 30
 const BOX_H = 22
 const AXIS_Y = 66
 
-/** 1, 2 or 5 times a power of ten, at least `raw`. */
-function niceStep(raw: number): number {
-  const power = 10 ** Math.floor(Math.log10(raw))
-  const unit = raw / power
-  const e = 1e-9 // (20.05 − 20) / 5 is 0.010000000000000142, still a step of 0.01
-  return (unit <= 1 + e ? 1 : unit <= 2 + e ? 2 : unit <= 5 + e ? 5 : 10) * power
-}
-
 /** Round tick values from at or below `lo` to at or above `hi`, about five of them, and the decimals they need. */
 export function axisTicks(lo: number, hi: number): { ticks: number[]; decimals: number } {
-  if (lo === hi) {
-    const half = lo === 0 ? 1 : Math.abs(lo) * 0.2
-    return axisTicks(lo - half, hi + half)
-  }
-  const step = niceStep((hi - lo) / 5)
-  const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9))
-  const first = Math.floor(lo / step + 1e-9)
-  const last = Math.ceil(hi / step - 1e-9)
-  const ticks: number[] = []
-  // Rounding each tick to the step's decimals keeps 0.30000000000000004 out of the labels.
-  for (let i = first; i <= last; i++) ticks.push(Number((i * step).toFixed(decimals)) + 0)
+  const { ticks, decimals } = niceTicks(lo, hi, 5)
   return { ticks, decimals }
 }
 
