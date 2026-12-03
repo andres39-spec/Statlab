@@ -1,8 +1,11 @@
 import type { ComponentType } from 'react'
+import { CapabilityNormalDialog, CapabilitySummaryDialog } from './CapabilityDialogs'
+import { CDialog, IDialog, IMRDialog, MRDialog, NPDialog, PDialog, RDialog, SDialog, UDialog, XbarDialog, XbarRDialog, XbarSDialog } from './ControlChartDialogs'
 import { DescriptiveDialog } from './DescriptiveDialog'
 import { BoxplotDialog, HistogramDialog, IndividualValueDialog, TimeSeriesDialog } from './GraphDialogs'
 import { GraphicalSummaryDialog } from './GraphicalSummaryDialog'
 import { NormalityDialog } from './NormalityDialog'
+import { CauseEffectDialog, ChunkyDialog, ParetoDialog, RunChartDialog } from './QualityToolDialogs'
 import type { AnalysisId, AnalysisProps } from './types'
 
 /** The dialog each analysis opens. */
@@ -14,6 +17,24 @@ const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
   'graph.boxplot': BoxplotDialog,
   'graph.individual-value': IndividualValueDialog,
   'graph.time-series': TimeSeriesDialog,
+  'stat.control-charts.subgroups.xbar-r': XbarRDialog,
+  'stat.control-charts.subgroups.xbar-s': XbarSDialog,
+  'stat.control-charts.subgroups.xbar': XbarDialog,
+  'stat.control-charts.subgroups.r': RDialog,
+  'stat.control-charts.subgroups.s': SDialog,
+  'stat.control-charts.individuals.i-mr': IMRDialog,
+  'stat.control-charts.individuals.i': IDialog,
+  'stat.control-charts.individuals.mr': MRDialog,
+  'stat.control-charts.attributes.p': PDialog,
+  'stat.control-charts.attributes.np': NPDialog,
+  'stat.control-charts.attributes.c': CDialog,
+  'stat.control-charts.attributes.u': UDialog,
+  'stat.quality.run-chart': RunChartDialog,
+  'stat.quality.pareto': ParetoDialog,
+  'stat.quality.cause-effect': CauseEffectDialog,
+  'stat.quality.chunky-data': ChunkyDialog,
+  'stat.quality.capability.normal': CapabilityNormalDialog,
+  'stat.quality.capability.summary': CapabilitySummaryDialog,
 }
 
 export type { AnalysisId }

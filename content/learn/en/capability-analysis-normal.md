@@ -5,7 +5,7 @@ slug: capability-analysis-normal
 category: capability
 tools: stat.quality.capability.normal
 related: capability-summary, cp-cpk-pp-ppk, process-capability-explained, normality-test, sigma-level-ppm-dpmo, capability-analysis-nonnormal
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 A **normal capability analysis** tells you whether a stable process can keep its output inside the specification limits. It fits a normal distribution to your measurements, compares its spread with the tolerance, and reports capability indices (Cp, Cpk, Pp, Ppk, Cpm) and the expected parts per million (PPM) out of specification. It assumes the data come from a stable process and follow a normal distribution reasonably well.
@@ -21,7 +21,7 @@ A **normal capability analysis** tells you whether a stable process can keep its
 
 You give the analysis the measurements, the lower and upper specification limits (LSL, USL), and optionally a target T. It estimates two standard deviations:
 
-- **Within σ** measures short-term variation, inside subgroups. With subgroups it is the pooled standard deviation, the square root of the average subgroup variance (weighted by degrees of freedom). For individual data it is MR̄/1.128, the average moving range divided by d₂. Some programs divide the pooled standard deviation by an unbiasing constant c₄; the difference is small, and StatLab states its choice in the output.
+- **Within σ** measures short-term variation, inside subgroups. With subgroups, the usual default is the pooled standard deviation (the square root of the average subgroup variance, weighted by degrees of freedom) divided by the unbiasing constant c₄, which corrects its slight tendency to come out low. For individual data it is MR̄/1.128, the average moving range divided by d₂. The average range divided by d₂ (R̄/d₂) and the average standard deviation divided by c₄ (S̄/c₄) are common alternatives, and StatLab lets you choose.
 - **Overall σ** is the ordinary sample standard deviation of all values. It includes shifts between subgroups as well as variation within them.
 
 The potential (within) indices use within σ:
@@ -34,10 +34,10 @@ Cpk = min(USL − x̄, x̄ − LSL) / (3σ_within)
 Pp and Ppk are the same formulas with overall σ. Cpk and Ppk look only at the nearer limit, so they drop when the mean drifts off center. Cpm also penalizes distance from the target:
 
 ```formula
-Cpm = (USL − LSL) / (6 √(s² + (x̄ − T)²))
+Cpm = min(T − LSL, USL − T) / (3 √(Σ(x − T)² / N))
 ```
 
-Definitions of Cpm vary slightly between references (n or n − 1 in s, within or overall σ); this one uses the overall sample standard deviation. Expected PPM is the area of the fitted normal curve outside each limit, times one million: PPM above USL = (1 − Φ((USL − x̄)/σ)) × 10⁶, where Φ is the standard normal cumulative distribution.
+The square root is the spread of the values around the target rather than around their mean, so it grows as the mean moves away from T. When the target sits in the middle of the tolerance, the numerator is half the tolerance and Cpm = (USL − LSL) / (6 √(Σ(x − T)² / N)). Definitions vary slightly between references (N or N − 1, within or overall variation); this one is the usual default. Expected PPM is the area of the fitted normal curve outside each limit, times one million: PPM above USL = (1 − Φ((USL − x̄)/σ)) × 10⁶, where Φ is the standard normal cumulative distribution.
 
 ## Example
 
@@ -52,7 +52,7 @@ A lathe turns hydraulic valve pins with a diameter specification of 8.000 ± 0.0
 | 5 | 8.003 | 7.998 | 7.996 | 8.006 | 8.012 |
 | 6 | 8.004 | 8.001 | 8.008 | 8.010 | 8.003 |
 
-The mean of all 30 pins is x̄ = 8.0065 mm. The pooled within-subgroup standard deviation is 0.005560 mm, and the overall standard deviation is 0.006720 mm.
+The mean of all 30 pins is x̄ = 8.0065 mm. The pooled within-subgroup standard deviation is 0.005560 mm; divided by c₄ = 0.9896 (for its 24 degrees of freedom) it gives within σ = 0.005618 mm. The overall standard deviation is 0.006720 mm.
 
 ```chart
 {"type": "histogram", "title": "Valve pin diameter against the specification", "values": [8.011, 8.007, 8.012, 7.995, 8.017, 8.010, 8.016, 8.010, 8.009, 8.014, 8.016, 8.009, 8.010, 8.015, 8.005, 7.996, 8.008, 8.001, 7.993, 8.000, 8.003, 7.998, 7.996, 8.006, 8.012, 8.004, 8.001, 8.008, 8.010, 8.003], "lsl": 7.97, "usl": 8.03, "target": 8, "xLabel": "Diameter (mm)"}
@@ -60,24 +60,24 @@ The mean of all 30 pins is x̄ = 8.0065 mm. The pooled within-subgroup standard 
 
 Working through the within indices:
 
-- Cp = 0.060 / (6 × 0.005560) = 1.80
-- CPU = (8.030 − 8.0065) / (3 × 0.005560) = 1.41 and CPL = (8.0065 − 7.970) / (3 × 0.005560) = 2.19, so Cpk = 1.41
+- Cp = 0.060 / (6 × 0.005618) = 1.78
+- CPU = (8.030 − 8.0065) / (3 × 0.005618) = 1.39 and CPL = (8.0065 − 7.970) / (3 × 0.005618) = 2.17, so Cpk = 1.39
 
-With overall σ = 0.006720, Pp = 1.49 and Ppk = 1.17. Cpm, with the target at 8.000, is 0.060 / (6 × √(0.006720² + 0.0065²)) = 1.07.
+With overall σ = 0.006720, Pp = 1.49 and Ppk = 1.17. For Cpm, the spread around the target is √(Σ(x − 8.000)² / 30) = 0.009268 mm, so Cpm = 0.030 / (3 × 0.009268) = 1.08.
 
 | | Index | PPM above USL | PPM total |
 | --- | --- | --- | --- |
-| Within | Cp 1.80, Cpk 1.41 | 11.9 | 11.9 |
+| Within | Cp 1.78, Cpk 1.39 | 14.4 | 14.4 |
 | Overall | Pp 1.49, Ppk 1.17 | 235 | 235 |
 
 No pin of the 30 is out of specification, so the observed PPM is 0.
 
 ## How to read the results
 
-- **Cp against Cpk.** Cp is 1.80 but Cpk only 1.41. The spread would fit the tolerance comfortably if the process were centered; the mean sits 0.0065 mm above the target, toward the USL. Re-centering the tool offset is the cheapest gain.
-- **Cpk against Ppk.** Cpk (1.41) is clearly above Ppk (1.17). The difference comes from the subgroup means moving around: subgroup 4 averages 7.9996 and subgroup 2 averages 8.0118. Within an hour the process is capable; over the shift it is not quite at 1.33. Look for the cause of the hour-to-hour shifts (tool wear, warm-up, offsets) on the [Xbar-S chart](learn:xbar-s-chart).
-- **Cpm.** At 1.07 it is the lowest index because it counts both the spread and the distance from the target.
-- **Expected PPM.** About 12 PPM short term and about 235 PPM long term, all at the upper limit. See [sigma level, PPM and DPMO](learn:sigma-level-ppm-dpmo) to convert these into other scales.
+- **Cp against Cpk.** Cp is 1.78 but Cpk only 1.39. The spread would fit the tolerance comfortably if the process were centered; the mean sits 0.0065 mm above the target, toward the USL. Re-centering the tool offset is the cheapest gain.
+- **Cpk against Ppk.** Cpk (1.39) is clearly above Ppk (1.17). The difference comes from the subgroup means moving around: subgroup 4 averages 7.9996 and subgroup 2 averages 8.0118. Within an hour the process is capable; over the shift it is not quite at 1.33. Look for the cause of the hour-to-hour shifts (tool wear, warm-up, offsets) on the [Xbar-R chart](learn:xbar-r-chart), which the [capability summary](learn:capability-summary) draws next to the indices.
+- **Cpm.** At 1.08 it is the lowest index because it counts both the spread and the distance from the target.
+- **Expected PPM.** About 14 PPM short term and about 235 PPM long term, all at the upper limit. See [sigma level, PPM and DPMO](learn:sigma-level-ppm-dpmo) to convert these into other scales.
 - **Observed PPM.** Zero out of 30 says little; you would need thousands of parts to observe rates of a few hundred PPM.
 
 ## Common mistakes
@@ -108,4 +108,4 @@ Yes. If the mean is outside the specification limits, the distance to the nearer
 
 ### Why do two programs give slightly different Cpk on the same data?
 
-They may estimate within σ differently: pooled standard deviation with or without the c₄ constant, average range divided by d₂, or average moving range. In this example, dividing by c₄ = 0.9896 changes Cpk from 1.41 to 1.39. Use the same method when you compare studies.
+They may estimate within σ differently: pooled standard deviation with or without the c₄ constant, average range divided by d₂, or average moving range. In this example, Cpk is 1.39 with the pooled standard deviation divided by c₄, 1.41 without c₄, and 1.37 with the average range divided by d₂ (R̄ = 0.01333, d₂ = 2.326). Use the same method when you compare studies.

@@ -5,7 +5,7 @@ slug: resumen-de-capacidad
 category: capability
 tools: stat.quality.capability.summary
 related: capability-analysis-normal, i-mr-chart, normality-test, cp-cpk-pp-ppk, process-capability-explained
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Un **resumen de capacidad** reúne en una página todo lo que necesitas para juzgar un estudio de capacidad: gráficas de control de los datos, una gráfica de los subgrupos o valores más recientes, un histograma contra los límites de especificación, una gráfica de probabilidad normal, una gráfica de capacidad que compara la dispersión del proceso con la tolerancia y los índices de capacidad. Los índices solo son confiables si el proceso es estable y más o menos normal, y el resumen te permite revisar ambas cosas antes de leer los números.
@@ -24,7 +24,7 @@ Un buen resumen de capacidad muestra seis paneles. Para datos en subgrupos:
 1. **Gráfica Xbarra** de las medias de los subgrupos, para revisar que el centro del proceso sea estable.
 2. **Gráfica R** o **gráfica S** de la dispersión de los subgrupos, para revisar que la variación de corto plazo sea estable.
 3. **Gráfica de los últimos subgrupos**: los valores individuales de los subgrupos más recientes (con frecuencia los últimos 25), para ver un cambio reciente o un valor raro que los promedios esconden.
-4. **Histograma de capacidad** con el LEI, el LES y el objetivo, y las curvas normales ajustadas con σ dentro y σ general.
+4. **Histograma de capacidad** con el LIE, el LSE y el objetivo, y las curvas normales ajustadas con σ dentro y σ general.
 5. **Gráfica de probabilidad normal** con una prueba de Anderson-Darling, para revisar el supuesto de normalidad.
 6. **Gráfica de capacidad**: barras horizontales para el intervalo dentro (x̄ ± 3σ_dentro), el intervalo general (x̄ ± 3σ_general) y la especificación, junto a Cp, Cpk, Pp y Ppk.
 
@@ -34,7 +34,7 @@ Con datos individuales, los dos primeros paneles son una [gráfica I-MR](learn:i
 σ_dentro = MR̄ / 1.128
 ```
 
-Con subgrupos es la desviación estándar combinada. σ general es siempre la desviación estándar muestral. Los índices siguen las fórmulas de siempre, explicadas en [Cp vs Cpk vs Pp vs Ppk](learn:cp-cpk-pp-ppk).
+Con subgrupos es, de forma predeterminada, la desviación estándar combinada dividida entre la constante de insesgamiento c₄, mientras que las gráficas de control conservan su R̄/d₂ o S̄/c₄ de siempre. σ general es siempre la desviación estándar muestral. Los índices siguen las fórmulas de siempre, explicadas en [Cp vs Cpk vs Pp vs Ppk](learn:cp-cpk-pp-ppk).
 
 ## Ejemplo
 
@@ -69,7 +69,7 @@ Lee los paneles en orden y detente en el primero que falle.
 - **Primero las gráficas de control.** Aquí ambas están bajo control, así que el proceso es predecible y los índices describen su futuro, no solo su pasado.
 - **Últimos valores.** Las horas más recientes se dispersan igual que las anteriores; no hay señal de un cambio reciente.
 - **Gráfica de probabilidad normal.** Un valor p de 0.90 respalda el modelo normal, así que las PPM estimadas con las colas normales son razonables.
-- **Gráfica de capacidad.** Ambos intervalos quedan dentro de la especificación, con más espacio arriba (2.2 mL hasta el LES) que abajo (1.0 mL hasta el LEI). Cp es 1.67 pero Cpk es 1.42 porque la media está 0.6 mL debajo de la mitad de la tolerancia (501 mL). Subir un poco el punto de ajuste del llenado acercaría Cpk a Cp.
+- **Gráfica de capacidad.** Ambos intervalos quedan dentro de la especificación, con más espacio arriba (2.2 mL hasta el LSE) que abajo (1.0 mL hasta el LIE). Cp es 1.67 pero Cpk es 1.42 porque la media está 0.6 mL debajo de la mitad de la tolerancia (501 mL). Subir un poco el punto de ajuste del llenado acercaría Cpk a Cp.
 - **Dentro contra general.** Cpk (1.42) y Ppk (1.43) son casi iguales, que es como se ve un proceso estable: no hay cambios de hora a hora más allá del ruido de corto plazo. Una diferencia clara entre ellos te mandaría de regreso a las gráficas de control.
 
 ## Errores comunes

@@ -51,7 +51,7 @@ Una línea de moldeo fabrica tapas de plástico. Cada día un inspector revisa 2
 
 En total, 56 de 5,000 tapas fueron defectuosas: p̄ = 56 / 5,000 = 0.0112, o 1.12%.
 
-Los límites de la gráfica P son p̄ ± 3√(p̄(1 − p̄)/250): LSC = 3.12% y LIC = 0 (el valor inferior sería negativo). El día más alto es 2.4%, así que todos los días están dentro de los límites.
+Los límites de la gráfica P son p̄ ± 3√(p̄(1 − p̄)/250): LCS = 3.12% y LCI = 0 (el valor inferior sería negativo). El día más alto es 2.4%, así que todos los días están dentro de los límites.
 
 ```chart
 {"type": "control", "title": "Gráfica P de tapas, porcentaje defectuoso", "y": [1.2, 2.4, 0.4, 2.4, 0.8, 1.2, 2.0, 0.8, 1.2, 0.0, 1.6, 1.2, 0.8, 1.6, 0.8, 1.2, 0.4, 0.8, 0.8, 0.8], "center": 1.12, "ucl": 3.12, "lcl": 0, "xLabel": "Día", "yLabel": "Defectuosas (%)"}

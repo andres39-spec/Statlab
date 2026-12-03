@@ -365,8 +365,20 @@ describe('buildSite', () => {
   it('shows where each tool is in the menus and whether it works yet', () => {
     const en = file('learn/xbar-r-chart/index.html')
     expect(en).toContain('Stat › Control Charts › Variables charts for subgroups › Xbar-R chart')
-    expect(en).toContain('Coming in phase P1')
-    expect(file('es/aprende/grafica-xbarra-r/index.html')).toContain('Llega en la fase P1')
+    expect(en).toContain('Available now')
+    expect(file('es/aprende/grafica-xbarra-r/index.html')).toContain('Disponible')
+    // A tool still to be built names its phase (the scatterplot until it is built).
+    const planned = buildSite(
+      [
+        { lang: 'en', id: 'scatterplot', text: `${front({ slug: 'scatterplot', tools: 'graph.scatterplot' })}Body.` },
+        { lang: 'es', id: 'scatterplot', text: `${front({ slug: 'grafica-de-dispersion', tools: 'graph.scatterplot' })}Cuerpo.` },
+      ],
+      '/c.css',
+      '2026-12-02',
+    )
+    const page = (name: string) => planned.files.find((f) => f.fileName === name)?.source ?? ''
+    expect(page('learn/scatterplot/index.html')).toContain('Coming in phase P1')
+    expect(page('es/aprende/grafica-de-dispersion/index.html')).toContain('Llega en la fase P1')
     expect(file('learn/what-is-spc/index.html')).not.toContain('class="toolbox"')
   })
 

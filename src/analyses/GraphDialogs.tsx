@@ -8,14 +8,7 @@ import { ColumnList, ColumnSelect, Empty, ToolDialog } from '../tools/ToolDialog
 import { variableName } from './descriptive'
 import { groupedScript, histogramScript, MAX_BOXES, readGrouped, readHistogram, readTimeSeries, timeSeriesScript, type GroupedKind } from './graphs'
 import type { AnalysisProps } from './types'
-
-const numericColumns = (worksheet: Worksheet) => worksheet.columns.flatMap((column, index) => (column.type === 'numeric' && column.values.length > 0 ? [index] : []))
-
-/** The numeric columns selected in the worksheet, or the only one there is. */
-function initialColumns(numeric: number[], selection: AnalysisProps['selection']): number[] {
-  const selected = numeric.filter((index) => index >= selection.left && index <= selection.right)
-  return selected.length > 0 ? selected : numeric.length === 1 ? numeric : []
-}
+import { initialColumns, numericColumns } from './dialogColumns'
 
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (

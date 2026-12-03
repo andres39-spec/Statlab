@@ -28,6 +28,8 @@
   --chart-2: #c2410c;
   --chart-3: #0f766e;
   --chart-4: #7e22ce;
+  /* Control charts: the center line (the limits use --danger). */
+  --chart-center: #15803d;
   --shadow-menu: 0 10px 28px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.08);
   --radius: 6px;
 
@@ -62,6 +64,7 @@
     --chart-2: #fb923c;
     --chart-3: #2dd4bf;
     --chart-4: #c084fc;
+    --chart-center: #4ade80;
     --shadow-menu: 0 10px 28px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
   }
 }
@@ -1135,6 +1138,15 @@ select {
 
 .field--radios {
   gap: 6px;
+}
+
+/* A field that belongs to the radio button above it. */
+.field--nested {
+  margin-left: 24px;
+}
+
+.field--error .field__hint {
+  color: var(--danger);
 }
 
 .tool__rules {

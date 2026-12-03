@@ -5,7 +5,7 @@ slug: diagrama-de-causa-y-efecto
 category: quality-tools
 tools: stat.quality.cause-effect
 related: five-whys, root-cause-analysis-tools, pareto-chart, fmea-explained, dominant-cause-search-explained, 8d-problem-solving
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 Un **diagrama de causa y efecto**, también llamado diagrama de Ishikawa o de espina de pescado, ordena las causas posibles de un problema. El problema (el efecto) va en la cabeza del pescado. Las categorías principales de causas forman las espinas, y de ellas salen las causas específicas. Kaoru Ishikawa popularizó el diagrama en la industria japonesa. Organiza lo que un equipo sabe y sospecha; no prueba nada, así que las causas que enlista todavía deben verificarse con datos.
@@ -20,7 +20,7 @@ Un **diagrama de causa y efecto**, también llamado diagrama de Ishikawa o de es
 ## Cómo funciona
 
 1. **Redacta el efecto de forma específica y medible.** "Piezas fundidas malas" invita a respuestas vagas. "Porosidad por gas detectada con rayos X en el 6.2% de las carcasas de bomba en mayo" le dice a todos qué, dónde, cuánto y cuándo.
-2. **Elige las categorías principales.** El conjunto clásico para manufactura son las **6M**: mano de obra, máquina, método, material, medición y medio ambiente. También puedes usar los pasos del proceso, o categorías que se ajusten a un proceso administrativo.
+2. **Elige las categorías principales.** El conjunto clásico para manufactura son las **6M**: mano de obra, máquina, método, material, medición y medio ambiente. También puedes usar los pasos del proceso, o categorías que se ajusten a un proceso administrativo. El diagrama de StatLab empieza con las 6M en palabras simples (Personal, Máquinas, Materiales, Métodos, Mediciones y Medio ambiente), y puedes cambiarles el nombre, agregar ramas o quitarlas.
 3. **Haz una lluvia de ideas en cada categoría.** Para cada causa, pregunta "¿por qué pasaría esto?" y agrega la respuesta como una rama más pequeña. Dos o tres niveles suelen bastar.
 4. **Marca a los sospechosos.** Encierra en un círculo las causas que tienen evidencia o que el equipo considera probables. Anota junto a cada una cómo podrías verificarla.
 5. **Verifica con datos.** Revisa las causas marcadas una por una, con un conteo estratificado, una [gráfica de concentración](learn:concentration-chart), una [gráfica multi-vari](learn:multi-vari-chart) o una prueba. Tacha las causas que los datos descartan.

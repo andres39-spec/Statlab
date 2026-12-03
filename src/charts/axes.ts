@@ -33,6 +33,14 @@ export interface FrameOptions {
   decimal: Decimal
   /** Grid lines at the vertical axis's ticks (default) or none. */
   grid?: boolean
+  /** Room to keep right of the plot area, for labels at the ends of lines. */
+  rightRoom?: number
+  /** The least room left of the plot area, so stacked panels can share their left edge. */
+  leftRoom?: number
+  /** Extra room above the plot area, under the titles, such as for a legend. */
+  topRoom?: number
+  /** Extra room below the horizontal axis, such as for labels written upward. */
+  bottomRoom?: number
 }
 
 export interface Frame {
@@ -128,11 +136,11 @@ export function frame(options: FrameOptions): Frame {
   const xAxis = resolve(options.x, Math.max(3, Math.round(width / 80)), options.decimal)
 
   const yLabelWidth = Math.max(0, ...yAxis.ticks.map((tick) => textWidth(tick.label, small)))
-  const left = Math.round((options.yTitle ? size * 1.9 : 4) + yLabelWidth + 10)
-  const top = Math.round((options.title ? size * 2.4 : size * 0.9) + (options.subtitle ? size * 1.3 : 0))
-  const bottom = Math.round(height - (size * 1.9 + (options.xTitle ? size * 1.5 : 0)))
+  const left = Math.max(options.leftRoom ?? 0, Math.round((options.yTitle ? size * 1.9 : 4) + yLabelWidth + 10))
+  const top = Math.round((options.title ? size * 2.4 : size * 0.9) + (options.subtitle ? size * 1.3 : 0) + (options.topRoom ?? 0))
+  const bottom = Math.round(height - (size * 1.9 + (options.xTitle ? size * 1.5 : 0) + (options.bottomRoom ?? 0)))
   const lastLabel = xAxis.bands ? 0 : textWidth(xAxis.ticks.at(-1)?.label ?? '', small) / 2
-  const right = Math.round(width - Math.max(14, lastLabel + 4))
+  const right = Math.round(width - Math.max(14, lastLabel + 4, options.rightRoom ?? 0))
 
   const x = (value: number) => left + ((value - xAxis.lo) / (xAxis.hi - xAxis.lo)) * (right - left)
   const y = (value: number) => bottom - ((value - yAxis.lo) / (yAxis.hi - yAxis.lo)) * (bottom - top)

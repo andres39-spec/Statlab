@@ -5,7 +5,7 @@ slug: chunky-data-check
 category: quality-tools
 tools: stat.quality.chunky-data
 related: i-mr-chart, r-chart, xbar-r-chart, measurement-system-analysis-explained, gage-rr-crossed, run-chart
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 **Chunky data** are measurements recorded in steps that are too large compared with the variation of the process. When most readings land on two or three values, a control chart's limits come out too tight, and the chart flags points that are perfectly normal. The **chunky-data check** compares the measurement increment with the range chart and tells you whether the data can support control limits at all.
@@ -25,13 +25,13 @@ The rule used here follows Donald Wheeler's chunky-data rule:
 
 1. Find the **measurement increment**, the smallest step between recorded values.
 2. List the values a range can take: 0, 1 increment, 2 increments, and so on.
-3. Count how many of these possible values lie below the upper limit of the range chart (or moving range chart), counting zero.
-4. With moving ranges, or subgroups of 2 to 4, the data are chunky if **three or fewer** possible values lie below the limit. With subgroups of 5 or more, they are chunky if **four or fewer** do.
+3. Count how many of these possible values lie within the limits of the range chart (or moving range chart), counting zero. Up to subgroups of 6 the lower limit is zero; from 7 on it is above zero, and the count starts there.
+4. With moving ranges, or subgroups of 2, the data are chunky if **three or fewer** possible values lie within the limits, and four is the borderline. With subgroups of 3 or more, they are chunky if **four or fewer** do, and five is the borderline.
 
 For moving ranges of two, the upper range limit is 3.267 MR̄, and the process standard deviation is estimated as σ̂ = MR̄ / 1.128. So the limit sits at about 3.7σ̂, and the rule flags data whose increment is larger than about 1.2σ̂. In plain terms: if the gage steps are bigger than the short-term standard deviation of the process, the chart cannot see the process.
 
 ```formula
-Possible range values below the limit = number of k = 0, 1, 2, … with k × increment < UCL(R)
+Possible range values = number of k = 0, 1, 2, … with LCL(R) ≤ k × increment ≤ UCL(R)
 ```
 
 ## Example
@@ -54,7 +54,7 @@ The I-MR calculations give a mean of 12.0020 mm, MR̄ = 0.00421 mm and σ̂ = 0.
 
 Pin 18 is above the upper limit, and the two moving ranges around it (0.02 mm) are above the moving range limit. The operator stops the grinder, checks the wheel and the coolant, and finds nothing.
 
-**The check.** The increment is 0.01 mm. The possible moving ranges are 0, 0.01, 0.02 mm and so on. Only two of them, 0 and 0.01 mm, lie below the limit of 0.0138 mm. Two is fewer than three, so the data are chunky. Another sign: 13 of the 19 moving ranges are exactly zero.
+**The check.** The increment is 0.01 mm. The possible moving ranges are 0, 0.01, 0.02 mm and so on. Only two of them, 0 and 0.01 mm, lie within the limits, which run from zero to 0.0138 mm. Three or fewer means chunky data, and two is below even that: the data are severely chunky. Another sign: 13 of the 19 moving ranges are exactly zero.
 
 The quality engineer measures the same 20 pins again with a digital gage that reads to 0.001 mm:
 
@@ -66,13 +66,15 @@ The quality engineer measures the same 20 pins again with a digital gage that re
 | 12.008 | 12.003 | 12.004 | 12.000 |
 | 11.997 | 12.012 | 12.003 | 12.004 |
 
-Now the mean is 12.0025 mm, MR̄ = 0.00658 mm, σ̂ = 0.00583 mm, the limits are 11.9850 and 12.0200 mm, and the upper moving range limit is 0.0215 mm. That leaves 22 possible range values (0 to 0.021 mm) below the limit, far more than three.
+Now the mean is 12.0025 mm, MR̄ = 0.00658 mm, σ̂ = 0.00583 mm, the limits are 11.9850 and 12.0200 mm, and the upper moving range limit is 0.0215 mm. That leaves 22 possible range values (0 to 0.021 mm) within the limits, far more than three.
 
 ```chart
 {"type": "control", "title": "Individuals chart from the 0.001 mm digital gage", "y": [12.003, 11.998, 12.002, 12.008, 11.997, 12.001, 12.004, 11.996, 12.003, 12.012, 12.002, 11.995, 12.001, 12.004, 12.003, 11.999, 12.002, 12.016, 12.000, 12.004], "center": 12.0025, "ucl": 12.02, "lcl": 11.985, "xLabel": "Pin", "yLabel": "Diameter (mm)"}
 ```
 
 All 20 pins are inside the limits. Pin 18 was the largest pin, but not a signal.
+
+Wheeler shows the same effect with 27 subgroups of 5 rheostat knob measurements in his article "What is Chunky Data?". Recorded to 0.001 inch, 19 possible ranges lie within the range chart's limits, and the average and range chart shows a process in control. Rounded to 0.01 inch, the upper range limit falls to 0.0102 inch, only 2 possible ranges (0 and 0.01) lie within it, and the chart now shows 4 averages and 2 ranges outside their limits. The parts did not change; the chart lost its view of them.
 
 ## How to read the results
 

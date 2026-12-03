@@ -11,9 +11,14 @@ StatLab is being built in phases. Today you can:
 - save your work as a StatLab project file and open it again later;
 - sort, filter, stack, recode and convert your data with the **Data** menu;
 - calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu;
-- describe your data with **Stat › Basic Statistics › Descriptive statistics**, and see the Python code behind the result.
+- describe your data with **Stat › Basic Statistics**: descriptive statistics, a graphical summary and normality tests, each with the Python code behind the result;
+- draw histograms, boxplots, individual value plots and time series plots with the **Graph** menu;
+- check whether a process is stable with control charts (**Stat › Control Charts**): I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
+- measure how well a process meets its specification with **Stat › Quality Tools › Capability analysis**: Cp, Cpk, Pp, Ppk, Cpm and parts per million, alone or in a capability summary with control charts;
+- look for patterns with a run chart, rank problems with a Pareto chart, collect possible causes in a cause-and-effect diagram, and check that measurements are fine enough with the chunky-data check (**Stat › Quality Tools**);
+- put your results together in a report (PDF, web page or Markdown) with **File › Report**.
 
-The other statistics (graphs, control charts, capability, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
+The other statistics (more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
 > **On a Mac**, press <kbd>⌘ Command</kbd> wherever this guide says <kbd>Ctrl</kbd>.
 
@@ -528,6 +533,209 @@ The result is a **normal probability plot**: each value against the percent of t
 
 A p-value below 0.05 says the data are unlikely to come from a normal distribution. A larger one says only that the test found no evidence against it, not that the data are normal. With fewer than 20 values a test rarely rejects; with hundreds it rejects departures too small to matter, so look at the plot as well. The test needs at least 3 values that are not all the same.
 
+### Control charts {#control-charts}
+
+A control chart plots a process measure in time order, with a center line and control limits 3 standard deviations to either side. Points inside the limits, with no pattern, show only common-cause variation: the process is stable ("in statistical control"), so its output can be predicted. A point beyond a limit, or a pattern such as a long run on one side, signals a special cause worth finding. Control limits come from the process's own variation, not from the specification; whether the output meets the specification is a question for a [capability analysis](#capability).
+
+The charts are under **Stat › Control Charts**:
+
+| Submenu | Charts | For |
+| --- | --- | --- |
+| Variables charts for subgroups | Xbar-R, Xbar-S, Xbar, R, S | measurements taken in small subgroups, such as 5 parts every hour |
+| Variables charts for individuals | I-MR, Individuals, Moving range | one measurement at a time |
+| Attributes charts | P, NP, C, U | counts of defective units or of defects |
+
+Each dialog takes the columns to chart (one chart per column), optional [stages and known values](#stages), and the [tests for special causes](#special-causes) to run; test 1 is ticked at first. The result has:
+
+- **The chart**: the points joined by lines, the center line in green and the limits in red, labelled on the right (UCL, CL and LCL: upper control limit, center line, lower control limit). A point that fails a test is a red square with the test number above it. Point at a point to see its value, its worksheet rows and the tests it fails. Charts with two panels (Xbar-R, Xbar-S, I-MR) stack them on the same time axis.
+- **Estimates**: for each stage, the number of points, the mean (or the proportion or rate) and the standard deviation, marked "(known)" when you gave them.
+- **Control limits**: each panel's LCL, center line and UCL per stage. When subgroup sizes vary the limits vary too, and the table gives their range.
+- **Tests for special causes**: the points that fail each test, numbered from 1 (or named by their subgroup ID).
+- A reading in words, a glossary, **Show code** and a place in reports, like every analysis.
+
+The limits and tests are checked against the published examples of the NIST/SEMATECH e-Handbook of Statistical Methods and against values computed independently. StatLab works out the constants d2, d3 and c4 exactly instead of reading them from the usual 3-decimal tables, so a limit can differ from a hand calculation in the fifth significant digit.
+
+### Charts for subgroups {#subgroup-charts}
+
+**Xbar-R**, **Xbar-S**, **Xbar**, **R** and **S chart…** plot the subgroup means (Xbar), ranges (R) or standard deviations (S). Under **How the data are arranged**, choose:
+
+- **All observations in one column**, then either a **Subgroup size** (consecutive rows of that size form each subgroup, and a shorter last subgroup is kept) or **Subgroup IDs in a column** (a new subgroup starts wherever the ID changes, such as a batch number or a date).
+- **One subgroup per row, across columns**: choose 2 or more columns, and each row is a subgroup.
+
+Missing values are left out of their subgroup, so subgroups can differ in size. The process mean μ is the mean of all the observations. The standard deviation σ within subgroups comes from the method chosen under **Estimate σ within subgroups with**:
+
+- **Rbar**, the average range (the default for Xbar-R and R charts): each subgroup's range divided by d2 for its size, averaged with weights d2²/d3², so larger subgroups count more.
+- **Sbar**, the average standard deviation (the default for Xbar-S and S charts): each subgroup's standard deviation divided by c4, averaged with weights c4²/(1 − c4²).
+- **Pooled standard deviation** (the default for the Xbar chart): the square root of the pooled variance, divided by c4(d + 1), where d is its degrees of freedom.
+
+Only subgroups of 2 or more values count toward σ; a subgroup of one value gets a point on the Xbar chart but none on the R or S chart. For a subgroup of n values:
+
+| Chart | Center line | Limits |
+| --- | --- | --- |
+| Xbar | μ | μ ± 3σ/√n |
+| R | d2·σ | d2·σ ± 3·d3·σ, not below 0 |
+| S | c4·σ | c4·σ ± 3·σ·√(1 − c4²), not below 0 |
+
+d2 and d3 are the mean and standard deviation of the range of n values from a normal distribution, in units of σ; c4 is the mean of the sample standard deviation, in units of σ.
+
+### Charts for individuals {#individuals-charts}
+
+**I-MR chart…**, **Individuals chart…** and **Moving range chart…** plot single measurements (I) and the moving range (MR), the absolute difference between each value and the one before. μ is the mean of the values, and σ is the average moving range divided by d2 = 1.128 (the d2 for 2 values). The I chart's limits are μ ± 3σ. The MR chart's center line is d2·σ and its limits d2·σ ± 3·d3·σ, not below 0. A moving range needs both of its values, so a missing value leaves a gap on the MR chart. A moving range never spans two stages, so the first point of each stage has none.
+
+### Attributes charts {#attributes-charts}
+
+Attributes charts plot counts, one row per subgroup:
+
+| Chart | Plots | Center line | Limits |
+| --- | --- | --- | --- |
+| P | the proportion defective, count/n | p̄ = total defective / total inspected | p̄ ± 3·√(p̄(1 − p̄)/n), between 0 and 1 |
+| NP | the number defective | n·p̄ | n·p̄ ± 3·√(n·p̄(1 − p̄)), between 0 and n |
+| C | the number of defects | c̄, the mean count | c̄ ± 3·√c̄, not below 0 |
+| U | defects per unit, count/n | ū = total defects / total units | ū ± 3·√(ū/n), not below 0 |
+
+For P, NP and U charts, give the **Subgroup sizes** n: **The same for every row**, or **In a column**. For a U chart the size is the number of units inspected and can have decimals, such as square meters of fabric. A row with a missing count or size, or a size of 0, is left out. When sizes vary, the limits step in and out: a smaller subgroup gets wider limits.
+
+### Tests for special causes {#special-causes}
+
+The tests look for patterns that are unlikely when only common causes are at work. Their numbering follows the convention of common quality software, with Test 2 at 9 points:
+
+| Test | A point fails when it completes |
+| --- | --- |
+| 1 | 1 point more than 3 standard deviations from the center line |
+| 2 | 9 points in a row on the same side of the center line |
+| 3 | 6 points in a row, all increasing or all decreasing |
+| 4 | 14 points in a row, alternating up and down |
+| 5 | 2 out of 3 points more than 2 standard deviations from the center line (same side) |
+| 6 | 4 out of 5 points more than 1 standard deviation from the center line (same side) |
+| 7 | 15 points in a row within 1 standard deviation of the center line (either side) |
+| 8 | 8 points in a row more than 1 standard deviation from the center line (either side) |
+
+All 8 run on Xbar and I charts; R, S, MR, P, NP, C and U charts take tests 1 to 4. A standard deviation here is that of each point, such as σ/√n on an Xbar chart, so the zones follow the limits when sizes vary. The point that completes a pattern fails, and so does every later point while the pattern goes on: a 10th point in a row on one side fails test 2 too. The label above a failing point lists every test it fails.
+
+Where descriptions of the tests leave a choice, StatLab:
+
+- counts a point exactly on the center line on neither side, so it ends a run for test 2;
+- treats two equal values in a row as neither rising nor falling, so they end a run for tests 3 and 4; test 3's 6 points make 5 rises or 5 falls;
+- flags a point for tests 5 and 6 only when that point itself is beyond the zone;
+- starts every test afresh at each stage, and passes over missing points, so a run continues across a gap.
+
+### Stages and known values {#stages}
+
+Choose a column under **Stages** to split a chart where the process changed, such as before and after an improvement. A new stage starts wherever the column's value changes; each stage gets its own center line and limits from its own data, a dashed line where it starts and its name at the top. On a chart for subgroups, a stage takes the value from each subgroup's first row.
+
+Under **Known values**, give values to use instead of the estimates, such as limits set from a stable period (historical limits): a mean and a standard deviation for variables charts, a proportion defective (between 0 and 1) for P and NP charts, a mean count for C charts and a mean count per unit for U charts. Leave a field empty to estimate it from the data. Write one value for every stage, or one per stage separated by spaces, with `*` for a stage to estimate: with 2 stages, `10 *` fixes the first stage's mean at 10 and estimates the second's. If your numbers use a decimal comma, separate the values with spaces or semicolons.
+
+### Process capability {#capability}
+
+A capability analysis compares a process's spread with its specification: how much of the tolerance it uses, and how many parts per million (PPM) would fall outside. It assumes a stable process and roughly normal data, so check both first with a [control chart](#control-charts) and a [normality test](#normality), or use the [capability summary](#capability-summary), which shows them together.
+
+**Stat › Quality Tools › Capability analysis › Normal…** takes:
+
+- **How the data are arranged**: **All observations in one column**, with a **Subgroup size** (1 for single values in time order) or **Subgroup IDs in a column**; or **One subgroup per row, across columns**, as for the [charts for subgroups](#subgroup-charts).
+- **Specification**: the **Lower specification limit** (LSL), the **Upper specification limit** (USL), or both, and an optional **Target**. With one limit, the indices measure the distance to that limit, and Cp and Pp, which need the tolerance width, are missing.
+- **Estimate σ within with**: for **Subgroups of 2 or more values**, the pooled standard deviation (the default), Rbar or Sbar; for **Single values**, the average moving range (the default), the median moving range or the square root of MSSD. **Use unbiasing constants** divides the pooled standard deviation and Sbar by c4, and MSSD by c4′.
+- **Historical values** (optional): a mean, which replaces the sample mean in every index, and a standard deviation, which replaces σ within.
+- **Process spread, in standard deviations**: 6 by default, so Cp compares the tolerance with 6σ.
+- **Also show**: **Confidence intervals for the indices** (two-sided, or lower bounds, at the level you choose) and **Benchmark Z values**.
+
+The result has:
+
+- **Process data**: the limits and target, the sample mean (and the historical mean if you gave one), N, N*, the number of subgroups, and the standard deviations overall and within, marked "(historical)" when you gave σ.
+- **Potential (within) capability**: Cp, CPL, CPU and Cpk, from σ within, which measures short-term variation inside subgroups (or between neighbouring single values).
+- **Overall capability**: Pp, PPL, PPU and Ppk from the overall standard deviation, which also includes shifts between subgroups, and Cpm when there is a target.
+- **Performance**: parts per million below the LSL, above the USL and in total: observed in the data (a value equal to a limit counts as inside), and expected from the normal curve with each standard deviation.
+- **The capability histogram**: the data's histogram with the normal curves for the overall (solid) and within (dashed) standard deviations, and dashed lines at the limits (red) and target (green).
+- A reading in words, a glossary, **Show code** and a place in reports, like every analysis.
+
+Cpk below Cp means the process is off center; Ppk well below Cpk means it moves between subgroups more than its short-term variation shows, so a control chart is the next stop. A Ppk of 1.33 is a common minimum, and customers often ask for 1.67 on new or critical characteristics.
+
+### Capability summary {#capability-summary}
+
+**Stat › Quality Tools › Capability analysis › Capability summary (normal)…** takes the same choices, plus the [tests for special causes](#special-causes) for its control charts, and shows one picture with:
+
+- **Control charts**: Xbar-R when the largest subgroup has up to 8 values, Xbar-S above that, and I-MR for single values. Their σ comes from Rbar, Sbar or the average moving range, as in Stat › Control Charts, whatever you chose for the capability indices; historical values, if you gave them, set their limits too.
+- **The latest 25 subgroups** (or observations), each value above its subgroup, to spot a recent change.
+- **The capability histogram**.
+- **A normal probability plot** with the Anderson-Darling test.
+- **The capability plot**: the process spread (the mean ± 3 standard deviations, within and overall) drawn over the specification.
+
+The tables are those of the normal capability analysis, plus the normality test. Read the control charts first: the indices only predict future output if the process is stable.
+
+### How capability is calculated {#capability-formulas}
+
+With mean μ (or the historical mean), σ within or overall, and the process spread K (6 by default):
+
+| Index | Formula |
+| --- | --- |
+| Cp, Pp | (USL − LSL) / (K·σ) |
+| CPL, PPL | (μ − LSL) / (K/2·σ) |
+| CPU, PPU | (USL − μ) / (K/2·σ) |
+| Cpk, Ppk | the smaller of the two |
+| Cpm | min(T − LSL, USL − T) / (K/2 · √(Σ(x − T)²/N)), with target T |
+
+The overall standard deviation is the ordinary sample standard deviation. σ within comes from the method you chose:
+
+- **Pooled standard deviation**: the square root of the pooled within-subgroup variance, divided by c4(d + 1), where d is its degrees of freedom.
+- **Rbar** and **Sbar**: each subgroup's range divided by d2 (or standard deviation divided by c4), averaged with the weights given under [Charts for subgroups](#subgroup-charts).
+- **Average moving range**: the mean of the moving ranges of 2 divided by d2 = 1.128. **Median moving range**: their median divided by 0.954. **Square root of MSSD**: √(½·Σd²/m) over the m successive differences d, divided by c4′. A missing value breaks a moving range.
+
+Expected PPM comes from the normal curve's tails: 10⁶·Φ((LSL − μ)/σ) below and 10⁶·(1 − Φ((USL − μ)/σ)) above. Z.LSL and Z.USL are each limit's distance from the mean in standard deviations, and Z.Bench is the expected total proportion out of specification written as a standard normal value (with no 1.5 shift). Confidence intervals use the chi-square distribution for Cp, Pp and Cpm, and Bissell's normal approximation for Cpk and Ppk, with the degrees of freedom of each σ.
+
+These choices match the defaults of common quality software, and the results reproduce published examples, such as Montgomery's piston rings, and values computed independently. StatLab works out c4′ for MSSD exactly, so it can differ from a table's in the third or fourth decimal.
+
+### Run chart {#run-chart}
+
+A run chart plots values in time order around their median and tests whether the pattern looks random. It needs no control limits and no normal data, so it suits a first look at a process, or too few data for a control chart.
+
+**Stat › Quality Tools › Run chart…** takes the data arranged as for the [charts for subgroups](#subgroup-charts): **All observations in one column**, with a **Subgroup size** (1 for single values in time order) or **Subgroup IDs in a column**, or **One subgroup per row, across columns**. With subgroups, **Each subgroup’s point** is **Its mean** or **Its median**, and the subgroup's values appear as small gray points behind it.
+
+The chart has the median of the points as its center line. Two tests follow:
+
+- **Runs about the median**: a run is a stretch of points on the same side of the median. Too few runs suggest **clustering**, points bunched together as when the process shifts; too many suggest **mixtures**, points alternating as when two streams are mixed. A point exactly on the median counts as below it.
+- **Runs up or down**: a run is a stretch of steps in the same direction. Too few suggest **trends**, a drift; too many suggest **oscillation**, as when a process is adjusted too often. A step to an equal value counts as a step down.
+
+Each test gives the number of runs, the number expected if the order were random, the longest run (counted in points) and two p-values, one for each kind of departure; a p-value below 0.05 is worth investigating. The p-values use the normal approximation. With m points above the median and n on or below it (N in all), the expected number of runs is 1 + 2mn/N, with variance 2mn(2mn − N)/(N²(N − 1)); the expected number of runs up or down is (2N − 1)/3, with variance (16N − 29)/90. The approximation needs about 10 points or more, and the reading warns when there are fewer.
+
+### Pareto chart {#pareto}
+
+A Pareto chart sorts problems by size so the few that matter most stand out: bars from the largest category down, and a line of the cumulative percent, read on the right-hand axis.
+
+**Stat › Quality Tools › Pareto chart…** takes:
+
+- **Defects or categories**: a column with one row per defect, each counted once, or one row per category with its count in another column.
+- **Frequencies** (optional): that column of counts, or of costs to rank the problems by money.
+- **By variable** (optional): one chart for each of its values, such as each shift or line, in the order the values first appear in the worksheet.
+- **Combine the smallest categories into Other**: once the cumulative percent passes the percent you give (95 by default), the remaining categories share one bar, **Other**, drawn last. A single category left over keeps its own name.
+
+Categories with equal counts keep the order in which they first appear. Rows without a category, or with a missing or negative frequency, are left out, and the reading says how many. Each chart comes with a table of counts, percents and cumulative percents, and the reading names the few categories that make up 80% of the total, or says when the problem is spread more evenly.
+
+### Cause-and-effect diagram {#cause-effect}
+
+A cause-and-effect (fishbone) diagram lays out the possible causes of a problem in groups, so a team can see them together and choose which ones to check with data.
+
+**Stat › Quality Tools › Cause-and-effect diagram…** takes:
+
+- **Effect (the problem)**: written in the box at the head of the diagram.
+- **Branches**: each with a name and a worksheet column that lists its causes, one per row. The dialog starts with the usual six groups (Personnel, Machines, Materials, Methods, Measurements and Environment) or, if you selected two or more columns, with those columns. Rename a branch, choose its column, or **Add a branch**, up to 12. A branch without a name takes its column's name; one with neither is left out.
+- **Leave out branches without causes**: hides the branches whose column is empty or not chosen.
+
+Blank cells and repeated causes are left out. Up to 12 causes are drawn on a branch; the rest are counted on the drawing, and the table under it lists every cause. The diagram collects ideas, not proof: check the likely causes with data, for example with a [Pareto chart](#pareto) or a [run chart](#run-chart).
+
+### Chunky-data check {#chunky-data}
+
+Data recorded too coarsely, such as to the nearest 0.01 mm when the process varies by a few thousandths, hide the process's variation in the rounding. Many ranges come out zero, the control limits come out too tight, and the charts show signals that are not real. This check, following Donald J. Wheeler, tells you whether the measurement increment is fine enough for control charts and capability.
+
+**Stat › Quality Tools › Chunky-data check…** takes the data arranged as for the [run chart](#run-chart), and an optional **Measurement increment**. Left empty, the increment is found in the data as the greatest common divisor of the differences between the values (written to 12 significant digits, so floating-point noise doesn't shrink it); or type your gage's resolution, such as 0.01.
+
+A range is the difference of two recorded values, so it can only be 0, 1, 2… times the increment. The result draws the range chart (the moving range chart for single values) with these possible values as dashed lines, and counts how many lie within its limits: from zero, or from the lower limit for subgroups of 7 or more, up to the upper limit. The limits are those of an R or MR chart from the average range; when subgroups differ in size, each size gets its own limits and its own count. Wheeler's rule reads the count:
+
+| Ranges | Chunky | Borderline | Adequate |
+| --- | --- | --- | --- |
+| Moving ranges, and subgroups of 2 | 3 or fewer | 4 | 5 or more |
+| Subgroups of 3 or more | 4 or fewer | 5 | 6 or more |
+
+A count below 3 (or 4) is reported as severely chunky. The tables also give the increment, the number of distinct values, σ within and the number of zero ranges. When the data are chunky, record one more decimal or measure with a finer gage before trusting control limits or capability indices.
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
@@ -620,7 +828,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots (ready); more graphs, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, process capability, Pareto, cause-and-effect and run charts, probability distributions, and the start of the learning center |
+| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams and the chunky-data check (ready); more graphs, probability distributions, and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
