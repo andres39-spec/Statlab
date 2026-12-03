@@ -47,7 +47,7 @@ De arriba abajo:
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
 2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Con **Autoactualizar** activado, los resultados se vuelven a calcular solos cuando cambian sus datos (consulta [Resultados que siguen a sus datos](#live-results)). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
-4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, si el [motor de Python](#engine) está listo (una vez que lo usaste), y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
+4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, si el [motor de Python](#engine) está listo (una vez que lo usaste), y el número de versión que usas (por ejemplo *Versión 6d7a121*), con **Buscar actualizaciones** al lado (consulta [Actualizaciones](#updates)). Incluye el número de versión cuando reportes un problema.
 
 Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
 
@@ -1007,7 +1007,9 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 
 ### Actualizaciones {#updates}
 
-Cuando se publica una versión nueva de StatLab, tu navegador la descarga en segundo plano. La barra inferior dice entonces **Hay una versión nueva de StatLab**, con un botón **Recargar**. Recargar conserva tu hoja de trabajo y tus resultados; si no recargas, la versión nueva empieza la próxima vez que abras StatLab. Una [aplicación instalada](#install) se actualiza igual.
+StatLab busca una versión nueva al abrirse, cada vez que vuelves a él y cada hora mientras sigue abierto. Cuando encuentra una, tu navegador la descarga en segundo plano, y la barra inferior dice entonces **Hay una versión nueva de StatLab**, con un botón **Recargar**. Recargar conserva tu hoja de trabajo y tus resultados. Si no recargas, la versión nueva empieza sola la próxima vez que abras StatLab, salvo que haya otra ventana o pestaña de StatLab abierta; entonces la barra inferior vuelve a ofrecer **Recargar**. Una [aplicación instalada](#install) se actualiza igual.
+
+Para buscar en ese momento, haz clic en **Buscar actualizaciones** en la barra inferior, junto al número de versión. La barra dice **Buscando actualizaciones…** y luego **StatLab está al día** o **Descargando la versión nueva…**, seguido del botón **Recargar**. Buscar necesita conexión a internet; sin conexión, avisa que no se pudo conectar con statlab.cc.
 
 ### Instalar StatLab como aplicación {#install}
 
@@ -1073,7 +1075,9 @@ Cada análisis muestra el código en Python detrás de su resultado, y cada herr
 
 ## Solución de problemas {#troubleshooting}
 
-**La parte de arriba de la app de la pantalla de inicio se ve borrosa en un iPhone.** Obtén la versión más reciente: toca **Recargar** cuando la barra inferior ofrezca una versión nueva, o cierra la app y vuelve a abrirla.
+**La app de la pantalla de inicio no muestra la versión más reciente.** Un teléfono suele reanudar una app donde la dejaste en lugar de abrirla de nuevo. Desplázate al final de la página, toca **Buscar actualizaciones** y luego **Recargar** cuando ofrezca la versión nueva. Si el botón todavía no aparece, tu app es anterior a él: ciérrala (deslízala hacia arriba en el selector de apps), ábrela otra vez, espera unos segundos y toca **Recargar** cuando la barra inferior ofrezca una versión nueva.
+
+**La parte de arriba de la app de la pantalla de inicio se ve borrosa en un iPhone.** Obtén la versión más reciente, como en la respuesta anterior.
 
 **Mis números se volvieron texto.** Alguna celda de la columna contiene texto (por ejemplo `n/a`, `<0.5` o un error de captura). Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> de inmediato para deshacer. Si no, corrige o borra las celdas de texto y luego usa [Datos › Cambiar tipo de datos](#change-type) para regresar la columna a números.
 

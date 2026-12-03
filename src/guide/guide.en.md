@@ -47,7 +47,7 @@ From top to bottom:
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
 2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). With **Auto-update** on, results run again by themselves when their data change (see [Results that follow their data](#live-results)). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
-4. **The status bar.** A reminder that your data stays on this computer, whether the [Python engine](#engine) is ready (once you have used it), and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
+4. **The status bar.** A reminder that your data stays on this computer, whether the [Python engine](#engine) is ready (once you have used it), and the build number of the version you are using (for example *Build 6d7a121*), with **Check for updates** beside it (see [Updates](#updates)). Please include the build number when you report a problem.
 
 When the [super calculator](#super-calculator) is open, it sits to the right of the output and the worksheet (above them on a phone).
 
@@ -1005,7 +1005,9 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 
 ### Updates {#updates}
 
-When a new version of StatLab is published, your browser downloads it in the background. The status bar then says **A new version of StatLab is ready**, with a **Reload** button. Reloading keeps your worksheet and your output; if you don't reload, the new version starts the next time you open StatLab. An [installed app](#install) updates the same way.
+StatLab looks for a new version when it opens, whenever you come back to it, and every hour while it stays open. When it finds one, your browser downloads it in the background, and the status bar then says **A new version of StatLab is ready**, with a **Reload** button. Reloading keeps your worksheet and your output. If you don't reload, the new version starts by itself the next time you open StatLab, unless another StatLab window or tab is open; then the status bar offers **Reload** again. An [installed app](#install) updates the same way.
+
+To look right away, click **Check for updates** in the status bar, beside the build number. The status bar says **Checking for updates…**, then either **StatLab is up to date** or **Downloading the new version…** followed by the **Reload** offer. Checking needs an internet connection; offline, it says it couldn't reach statlab.cc.
 
 ### Install StatLab as an app {#install}
 
@@ -1071,7 +1073,9 @@ Every analysis shows the Python code behind its result, and every tool will come
 
 ## Troubleshooting {#troubleshooting}
 
-**The top of the Home Screen app looks blurred on an iPhone.** Get the latest version: tap **Reload** when the status bar offers a new version, or close the app and open it again.
+**The Home Screen app doesn't show the latest version.** A phone often resumes an app where you left it instead of opening it again. Scroll to the bottom of the page, tap **Check for updates**, then **Reload** when it offers the new version. If the button isn't there yet, your app predates it: close the app (swipe it away in the app switcher), open it again, wait a few seconds and tap **Reload** when the status bar offers a new version.
+
+**The top of the Home Screen app looks blurred on an iPhone.** Get the latest version, as in the previous answer.
 
 **My numbers became text.** A cell in the column contains text (for example `n/a`, `<0.5` or a typo). Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> right away to undo. Otherwise fix or clear the text cells, then use [Data › Change data type](#change-type) to turn the column back into numbers.
 

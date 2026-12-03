@@ -5,9 +5,10 @@
 //   time the engine loads (16 MB, so only for those who use it). Everything else goes to the network.
 // - Activate: deletes the caches of older builds and engines.
 //
-// A new build waits until the page asks it to take over (src/app/serviceWorker.ts).
+// A new build waits until the page asks it to take over (src/app/serviceWorker.ts): when the user
+// chooses Reload, or at once when the app opens on an older build and no other app window is open.
 // scripts/vite/serviceWorker.ts builds this file into dist/sw.js and fills in __SW_CONFIG__.
-import { appCacheName, engineCacheName, staleCaches, strategyFor, type RouteContext, type Strategy } from './routes'
+import { appCacheName, engineCacheName, mayTakeOver, staleCaches, strategyFor, type RouteContext, type Strategy } from './routes'
 
 declare const self: ServiceWorkerGlobalScope
 declare const __SW_CONFIG__: { version: string; paths: string[]; pyodideVersion: string }
@@ -50,8 +51,18 @@ self.addEventListener('activate', (event) => {
 })
 
 self.addEventListener('message', (event) => {
-  if ((event.data as { type?: string } | null)?.type === 'skip-waiting') void self.skipWaiting()
+  const type = (event.data as { type?: string } | null)?.type
+  // The user chose Reload.
+  if (type === 'skip-waiting') void self.skipWaiting()
+  // An app page has just opened on the older build while this one waited (a phone resumes apps
+  // rather than reopening them): take over now, unless another app window is open.
+  else if (type === 'take-over-if-alone') event.waitUntil(takeOverIfAlone())
 })
+
+async function takeOverIfAlone() {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  if (mayTakeOver(windows.map((client) => client.url), self.location.origin)) await self.skipWaiting()
+}
 
 self.addEventListener('fetch', (event) => {
   const strategy = strategyFor(event.request, context)

@@ -189,7 +189,10 @@ select {
 
 .statusbar__end {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 2px;
 }
 
 .statusbar__update:empty {
@@ -214,6 +217,35 @@ select {
 
 .statusbar__reload:hover {
   filter: brightness(1.1);
+}
+
+.statusbar__check {
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.statusbar__check:hover {
+  background: var(--surface-hover);
+}
+
+.statusbar__check[aria-disabled='true'] {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* Fingers need bigger targets than a mouse pointer. */
+@media (pointer: coarse) {
+  .statusbar__reload,
+  .statusbar__check {
+    min-height: 28px;
+    padding: 0 12px;
+  }
 }
 
 .statusbar__engine--failed {
