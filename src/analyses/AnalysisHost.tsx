@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { CapabilityNormalDialog, CapabilitySummaryDialog } from './CapabilityDialogs'
+import { BarChartDialog, PieChartDialog } from './CategoryGraphDialogs'
 import { CDialog, IDialog, IMRDialog, MRDialog, NPDialog, PDialog, RDialog, SDialog, UDialog, XbarDialog, XbarRDialog, XbarSDialog } from './ControlChartDialogs'
 import { DescriptiveDialog } from './DescriptiveDialog'
 import { DistributionPlotDialog, ProbabilityPlotDialog } from './DistributionGraphDialogs'
@@ -26,6 +27,8 @@ const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
   'graph.scatterplot': ScatterplotDialog,
   'graph.matrix': MatrixPlotDialog,
   'graph.bubble': BubblePlotDialog,
+  'graph.bar': BarChartDialog,
+  'graph.pie': PieChartDialog,
   'stat.control-charts.subgroups.xbar-r': XbarRDialog,
   'stat.control-charts.subgroups.xbar-s': XbarSDialog,
   'stat.control-charts.subgroups.xbar': XbarDialog,

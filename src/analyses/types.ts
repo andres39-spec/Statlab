@@ -2,6 +2,7 @@ import type { Range, Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
 import type { PythonScript } from '../engine/protocol'
 import { isCapabilityResult, type CapabilityResult } from './capabilityResult'
+import { isBarChartResult, isPieChartResult, type BarChartResult, type PieChartResult } from './categoryGraphsResult'
 import { isControlChartResult, type ControlChartResult } from './controlChartResult'
 import { isDescriptiveResult, type DescriptiveResult } from './descriptive'
 import { isGraphicalSummaryResult, type GraphicalSummaryResult } from './graphicalSummary'
@@ -29,6 +30,8 @@ export const ANALYSIS_IDS = [
   'graph.scatterplot',
   'graph.matrix',
   'graph.bubble',
+  'graph.bar',
+  'graph.pie',
   'stat.control-charts.subgroups.xbar-r',
   'stat.control-charts.subgroups.xbar-s',
   'stat.control-charts.subgroups.xbar',
@@ -72,6 +75,8 @@ export type AnalysisResult =
   | ScatterplotResult
   | MatrixPlotResult
   | BubblePlotResult
+  | BarChartResult
+  | PieChartResult
 
 /** A result read back from a project file: checked in full, since the file may come from anyone. */
 export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
@@ -87,7 +92,9 @@ export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
   isIntervalPlotResult(value) ||
   isScatterplotResult(value) ||
   isMatrixPlotResult(value) ||
-  isBubblePlotResult(value)
+  isBubblePlotResult(value) ||
+  isBarChartResult(value) ||
+  isPieChartResult(value)
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {

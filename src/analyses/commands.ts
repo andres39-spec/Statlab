@@ -7,6 +7,8 @@ import type { Worksheet } from '../data/worksheet'
 import { DISTRIBUTION_IDS } from '../data/distributionIds'
 import { capabilityScript, readCapability } from './capability'
 import { INDIVIDUAL_METHODS, SUBGROUP_METHODS, type CapabilitySettings } from './capabilityResult'
+import { barChartScript, pieChartScript, readBarChart, readPieChart, type BarChartSettings, type PieChartSettings } from './categoryGraphs'
+import { ADDITIVE_STATS, BAR_LAYOUTS, BAR_PERCENTS, BAR_SOURCES, BAR_STATS, CATEGORY_ORDERS, PIE_LABELS, PIE_SOURCES } from './categoryGraphsResult'
 import { causeEffectScript, readCauseEffect, type CauseEffectSettings } from './causeEffect'
 import { chunkyScript, readChunky, type ChunkySettings } from './chunky'
 import { familyOf, SIGMA_METHODS, type ControlChartKind, type ControlChartSettings } from './controlChartResult'
@@ -93,6 +95,8 @@ export interface SettingsOf {
   'graph.scatterplot': ScatterSettings
   'graph.matrix': MatrixSettings
   'graph.bubble': BubbleSettings
+  'graph.bar': BarChartSettings
+  'graph.pie': PieChartSettings
   'stat.control-charts.subgroups.xbar-r': ChartSettings
   'stat.control-charts.subgroups.xbar-s': ChartSettings
   'stat.control-charts.subgroups.xbar': ChartSettings
@@ -123,6 +127,21 @@ interface Command<S> {
 }
 
 // ---- Shared pieces ----
+
+/** The most variables a bar chart summarizes or plots at once, one color each. */
+export const MAX_BAR_VARIABLES = 7
+/** The most columns a pie chart draws a pie for. */
+export const MAX_PIES = 10
+
+/** What a bar chart's settings must hold together: the columns each kind of bar needs, and percents only of values that add up. */
+export function validBarChart(s: BarChartSettings): boolean {
+  if (s.bars === 'counts' ? s.ys.length > 0 || s.categories.length === 0 : s.ys.length === 0) return false
+  if (s.ys.length > 1 && s.categories.length > 1) return false
+  const adds = s.bars !== 'function' || ADDITIVE_STATS.includes(s.stat)
+  const twoLevels = s.categories.length === 2 || (s.ys.length > 1 && (s.categories.length === 1 || s.bars === 'table'))
+  if (s.percent !== 'none' && !adds) return false
+  return s.percent !== 'category' || twoLevels
+}
 
 const layout = choice(['column', 'rows'])
 const subgroup = tagged<SubgroupSpec>('kind', {
@@ -289,6 +308,41 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
       const { script, meta } = bubbleScript(worksheet, s, regional)
       return { script, read: (value) => readBubble(value, meta) }
     },
+  },
+  'graph.bar': {
+    shape: obj({
+      bars: choice(BAR_SOURCES),
+      ys: list(column, { max: MAX_BAR_VARIABLES }),
+      stat: choice(BAR_STATS),
+      categories: list(column, { max: 2 }),
+      layout: choice(BAR_LAYOUTS),
+      percent: choice(BAR_PERCENTS),
+      order: choice(CATEGORY_ORDERS),
+      labels: bool,
+    }),
+    fileName: 'bar_chart.py',
+    build: (worksheet, s, regional) => {
+      const { script, meta } = barChartScript(worksheet, s, regional)
+      return { script, read: (value) => readBarChart(value, meta) }
+    },
+    valid: validBarChart,
+  },
+  'graph.pie': {
+    shape: obj({
+      pies: choice(PIE_SOURCES),
+      columns: columns(1, MAX_PIES),
+      categories: optionalColumn,
+      by: optionalColumn,
+      order: choice(CATEGORY_ORDERS),
+      combine: nullable(num({ min: 0.01, max: 100 })),
+      labels: choice(PIE_LABELS),
+    }),
+    fileName: 'pie_chart.py',
+    build: (worksheet, s, regional) => {
+      const { script, meta } = pieChartScript(worksheet, s, regional)
+      return { script, read: (value) => readPieChart(value, meta) }
+    },
+    valid: (s) => (s.pies === 'table') === (s.categories >= 0),
   },
   'stat.control-charts.subgroups.xbar-r': chart('xbar-r', 'xbar_r_chart.py'),
   'stat.control-charts.subgroups.xbar-s': chart('xbar-s', 'xbar_s_chart.py'),

@@ -1223,7 +1223,7 @@ export const results = {
   },
   ppExplainPercentiles: {
     en: 'By the fit, 10% of values fall below {p10} and half below {p50}; the table lists more percentiles.',
-    es: 'Según el ajuste, el 10 % de los valores queda por debajo de {p10} y la mitad por debajo de {p50}; la tabla da más percentiles.',
+    es: 'Según el ajuste, el 10% de los valores queda por debajo de {p10} y la mitad por debajo de {p50}; la tabla da más percentiles.',
   },
   ppExplainCompare: {
     en: 'To choose a distribution, plot the same data with each candidate: the one whose points follow the line most closely, with the smallest AD, fits best.',
@@ -1243,7 +1243,7 @@ export const results = {
   },
   ppGlossaryWeibull: {
     en: 'the usual model for lifetimes, fitted by maximum likelihood. A shape below 1 means failures become rarer with age (early failures), about 1 a steady rate, and above 1 wear-out; 63.2% of items fail before the scale.',
-    es: 'el modelo habitual para tiempos de vida, ajustado por máxima verosimilitud. Una forma menor que 1 indica fallas que se vuelven más raras con la edad (fallas tempranas), cerca de 1 un ritmo constante y mayor que 1 desgaste; el 63,2 % de las piezas falla antes de la escala.',
+    es: 'el modelo habitual para tiempos de vida, ajustado por máxima verosimilitud. Una forma menor que 1 indica fallas que se vuelven más raras con la edad (fallas tempranas), cerca de 1 un ritmo constante y mayor que 1 desgaste; el 63,2% de las piezas falla antes de la escala.',
   },
   ppGlossaryAd: {
     en: 'the Anderson-Darling statistic: how far the data’s cumulative distribution is from the fitted one, weighting the tails. Smaller means a closer fit; compare it only between fits to the same data.',
@@ -1255,7 +1255,7 @@ export const results = {
   },
   ppGlossaryPercentile: {
     en: 'the value with a given percent of the fitted distribution below it: the 10th percentile is the value 10% of items fall below (the B10 life, for lifetimes).',
-    es: 'el valor con un porcentaje dado de la distribución ajustada por debajo: el percentil 10 es el valor por debajo del cual queda el 10 % de las piezas (la vida B10, para tiempos de vida).',
+    es: 'el valor con un porcentaje dado de la distribución ajustada por debajo: el percentil 10 es el valor por debajo del cual queda el 10% de las piezas (la vida B10, para tiempos de vida).',
   },
   ppConfidence: { en: 'Confidence interval', es: 'Intervalo de confianza' },
   ppGlossaryConfidence: {
@@ -1360,7 +1360,7 @@ export const results = {
   },
   ipExplainSeRead: {
     en: 'A ±1 standard error bar is roughly a 68% interval for large samples, and less for small ones. The bars show how precisely each mean is known, not how much individual values vary.',
-    es: 'Una barra de ±1 error estándar es más o menos un intervalo de 68 % en muestras grandes, y menos en las pequeñas. Las barras muestran con qué precisión se conoce cada media, no cuánto varían los valores individuales.',
+    es: 'Una barra de ±1 error estándar es más o menos un intervalo de 68% en muestras grandes, y menos en las pequeñas. Las barras muestran con qué precisión se conoce cada media, no cuánto varían los valores individuales.',
   },
   ipGlossaryCi: {
     en: 'a range of process means consistent with the data: x̄ ± t × s/√n, with t from Student’s t distribution for {level}% confidence.',
@@ -1492,5 +1492,99 @@ export const results = {
   bubbleGlossary: {
     en: 'a circle whose area, not its radius, is proportional to the size value, so its radius grows with the square root of the value.',
     es: 'un círculo cuya área, no su radio, es proporcional al valor del tamaño, así que su radio crece con la raíz cuadrada del valor.',
+  },
+  // ——— Bar chart ———
+  bcTitle: { en: 'Bar chart of {what}', es: 'Gráfica de barras de {what}' },
+  bcTitleBy: { en: 'Bar chart of {what} by {by}', es: 'Gráfica de barras de {what} por {by}' },
+  bcOf: { en: '{stat} of {name}', es: '{stat} de {name}' },
+  bcStatSum: { en: 'Sum', es: 'Suma' },
+  bcStatCount: { en: 'Count', es: 'Conteo' },
+  bcStatMissing: { en: 'Missing', es: 'Faltantes' },
+  bcValue: { en: 'Value', es: 'Valor' },
+  bcRow: { en: 'Row', es: 'Fila' },
+  bcPercentHead: { en: 'Percent', es: 'Porcentaje' },
+  bcPercentWithin: { en: 'Percent within {name}', es: 'Porcentaje dentro de {name}' },
+  bcNTitle: { en: 'Number of values behind the bar', es: 'Número de valores detrás de la barra' },
+  bcListAnd: { en: '{list} and {last}', es: '{list} y {last}' },
+  bcSubtitleTotal: { en: 'Percent of all bars', es: 'Porcentaje de todas las barras' },
+  bcSubtitleWithin: { en: 'Percent within each {name}', es: 'Porcentaje dentro de cada {name}' },
+  bcTipN: { en: 'from {n} values', es: 'de {n} valores' },
+  bcKeyCluster: { en: 'Bars side by side compare the values of {name} within each category.', es: 'Las barras lado a lado comparan los valores de {name} dentro de cada categoría.' },
+  bcKeyStack: { en: 'Each stacked bar is a category’s total, split by {name}.', es: 'Cada barra apilada es el total de una categoría, dividido por {name}.' },
+  bcExplainEmpty: { en: 'There are no bars to draw: no row has a value for every category variable.', es: 'No hay barras que dibujar: ninguna fila tiene valor en todas las variables de categoría.' },
+  bcExplainCounts: { en: 'The chart counts {n} rows in {k} categories of {name}.', es: 'La gráfica cuenta {n} filas en {k} categorías de {name}.' },
+  bcExplainRange: { en: 'The tallest bar is {top}, at {topValue}; the shortest is {bottom}, at {bottomValue}.', es: 'La barra más alta es {top}, con {topValue}; la más baja es {bottom}, con {bottomValue}.' },
+  bcExplainStackRange: { en: 'The tallest stack is {top}, at {topValue}; the shortest is {bottom}, at {bottomValue}.', es: 'La pila más alta es {top}, con {topValue}; la más baja es {bottom}, con {bottomValue}.' },
+  bcExplainShareRange: { en: 'The largest share is {top}, at {topValue}; the smallest is {bottom}, at {bottomValue}.', es: 'La mayor proporción es {top}, con {topValue}; la menor es {bottom}, con {bottomValue}.' },
+  bcExplainEqual: { en: 'Every bar has the same value, {value}.', es: 'Todas las barras tienen el mismo valor, {value}.' },
+  bcExplainWithin: {
+    en: 'The bars of each {name} add up to 100%, so they show the share of each value of {inner} within it, whatever the category’s size. Check the counts in the table before comparing small categories.',
+    es: 'Las barras de cada {name} suman 100%, así que muestran la proporción de cada valor de {inner} dentro de ella, sea cual sea su tamaño. Revisa los conteos de la tabla antes de comparar categorías pequeñas.',
+  },
+  bcExplainTotal: { en: 'Each bar is a percent of the total of every bar.', es: 'Cada barra es un porcentaje del total de todas las barras.' },
+  bcExplainSpread: {
+    en: 'A bar of a mean, median or other summary hides how spread out the values are and how many there are. An interval plot or individual value plot shows both.',
+    es: 'Una barra de una media, mediana u otro resumen oculta cuánto se dispersan los valores y cuántos hay. Una gráfica de intervalos o de valores individuales muestra ambas cosas.',
+  },
+  bcExplainStackedStat: {
+    en: 'Stacking adds the bars of each category together; a total of means or medians rarely means anything, so side-by-side bars usually read better here.',
+    es: 'Apilar suma las barras de cada categoría; un total de medias o medianas rara vez significa algo, así que aquí las barras lado a lado suelen leerse mejor.',
+  },
+  bcExplainFew: { en: 'Some bars rest on only one or two values (see N in the table).', es: 'Algunas barras se basan en solo uno o dos valores (ve N en la tabla).' },
+  bcExplainMissingOne: { en: '1 row without a category was left out.', es: 'Se omitió 1 fila sin categoría.' },
+  bcExplainMissing: { en: '{n} rows without a category were left out.', es: 'Se omitieron {n} filas sin categoría.' },
+  bcExplainTooMany: {
+    en: 'The chart is not drawn: {name} has {k} values, and a chart keeps at most {max} apart by color. Make {name} the first category variable, so its values run along the axis, or use a subset of the data. The table lists every bar.',
+    es: 'No se dibuja la gráfica: {name} tiene {k} valores, y una gráfica distingue por color a lo más {max}. Haz de {name} la primera variable de categoría, para que sus valores vayan a lo largo del eje, o usa un subconjunto de los datos. La tabla muestra todas las barras.',
+  },
+  bcGlossaryTerm: { en: 'bar chart', es: 'gráfica de barras' },
+  bcGlossary: {
+    en: 'a bar per category on a common baseline at zero, its length proportional to the value, so the eye compares lengths.',
+    es: 'una barra por categoría sobre una base común en cero, con su longitud proporcional al valor, para que el ojo compare longitudes.',
+  },
+  bcGlossaryClusterTerm: { en: 'clustered bars', es: 'barras agrupadas' },
+  bcGlossaryCluster: {
+    en: 'the bars of a second variable side by side within each category, so values within a category compare easily.',
+    es: 'las barras de una segunda variable lado a lado dentro de cada categoría, para comparar fácilmente los valores dentro de una categoría.',
+  },
+  bcGlossaryStackTerm: { en: 'stacked bars', es: 'barras apiladas' },
+  bcGlossaryStack: {
+    en: 'the bars of a second variable piled into one bar per category, whose height is the category’s total. Only the bottom segments share a baseline, so the others are harder to compare.',
+    es: 'las barras de una segunda variable apiladas en una barra por categoría, cuya altura es el total de la categoría. Solo los segmentos de abajo comparten base, así que los demás son más difíciles de comparar.',
+  },
+  bcGlossaryWithinTerm: { en: 'percent within a category', es: 'porcentaje dentro de una categoría' },
+  bcGlossaryWithin: {
+    en: 'each bar divided by its category’s total, so every category adds up to 100%. It compares make-up, not size.',
+    es: 'cada barra dividida entre el total de su categoría, así que cada categoría suma 100%. Compara la composición, no el tamaño.',
+  },
+
+  // ——— Pie chart ———
+  pcTitle: { en: 'Pie chart of {name}', es: 'Gráfica circular de {name}' },
+  pcNameBy: { en: '{name}, {by} = {group}', es: '{name}, {by} = {group}' },
+  pcSubtitle: { en: 'Total {total}', es: 'Total {total}' },
+  pcKeyOther: { en: 'The grey slice, Other, combines the smallest categories.', es: 'La rebanada gris, Otros, junta las categorías más pequeñas.' },
+  pcExplainEmpty: { en: 'There is nothing to draw: no row has a category and a value above zero.', es: 'No hay nada que dibujar: ninguna fila tiene categoría y un valor mayor que cero.' },
+  pcExplainTop: { en: '{top} is the largest slice, {percent} of the total of {total}.', es: '{top} es la rebanada más grande, {percent} del total de {total}.' },
+  pcExplainHalf: { en: '{top} alone is more than half of the total of {total}: {percent}.', es: '{top} por sí sola es más de la mitad del total de {total}: {percent}.' },
+  pcExplainTwo: { en: 'Together, {a} and {b} make up {percent}.', es: 'Juntas, {a} y {b} suman {percent}.' },
+  pcExplainOther: { en: 'Other combines {names}: {percent} together.', es: 'Otros junta {names}: {percent} en total.' },
+  pcExplainOtherMany: { en: 'Other combines {k} small categories: {percent} together.', es: 'Otros junta {k} categorías pequeñas: {percent} en total.' },
+  pcExplainMany: {
+    en: 'With {k} slices, the small ones are hard to compare by angle; a bar chart or Pareto chart ranks them more clearly.',
+    es: 'Con {k} rebanadas, las pequeñas son difíciles de comparar por su ángulo; una gráfica de barras o un diagrama de Pareto las ordena con más claridad.',
+  },
+  pcExplainMissingValues: { en: '{n} rows without a category, or with a missing or negative value, were left out.', es: 'Se omitieron {n} filas sin categoría, o con un valor faltante o negativo.' },
+  pcExplainCompare: {
+    en: 'Each category keeps its color in every pie. Pies side by side are hard to compare; the tables, or a bar chart with percents within each group, show differences more clearly.',
+    es: 'Cada categoría conserva su color en todas las gráficas. Las gráficas circulares lado a lado son difíciles de comparar; las tablas, o una gráfica de barras con porcentajes dentro de cada grupo, muestran mejor las diferencias.',
+  },
+  pcGlossaryTerm: { en: 'pie chart', es: 'gráfica circular' },
+  pcGlossary: {
+    en: 'a circle split into slices whose angles are proportional to each category’s share of a total, starting at 12 o’clock and going clockwise.',
+    es: 'un círculo dividido en rebanadas cuyos ángulos son proporcionales a la parte de un total de cada categoría, empezando a las 12 y en el sentido del reloj.',
+  },
+  pcGlossaryOther: {
+    en: 'one slice for the categories under the chosen percent, and for the smallest when more than {max} would need a color of their own.',
+    es: 'una sola rebanada para las categorías por debajo del porcentaje elegido, y para las más pequeñas cuando más de {max} necesitarían un color propio.',
   },
 } satisfies Record<string, Localized>

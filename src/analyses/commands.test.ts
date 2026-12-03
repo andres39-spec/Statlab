@@ -65,6 +65,8 @@ const SAMPLES: { [I in AnalysisId]: SettingsOf[I] } = {
   'graph.scatterplot': { ys: [0], x: 1, group: 2, line: 'linear' },
   'graph.matrix': { columns: [0, 1, 6], group: -1, layout: 'lower', line: true },
   'graph.bubble': { y: 0, x: 1, size: 6, group: 2, label: 5 },
+  'graph.bar': { bars: 'function', ys: [0], stat: 'mean', categories: [2, 5], layout: 'cluster', percent: 'none', order: 'alphabetical', labels: true },
+  'graph.pie': { pies: 'table', columns: [6], categories: 5, by: 2, order: 'decreasing', combine: 5, labels: 'both' },
   'stat.control-charts.subgroups.xbar-r': chartSettings([0], { kind: 'number', value: 2 }),
   'stat.control-charts.subgroups.xbar-s': chartSettings([0], { kind: 'number', value: 5 }),
   'stat.control-charts.subgroups.xbar': chartSettings([0], { kind: 'column', column: 2 }),
@@ -132,6 +134,18 @@ describe('commands', () => {
     // Checks beyond the shape: a normal distribution needs σ > 0.
     const plot = analysisRun('graph.distribution', sheet, SAMPLES['graph.distribution'], US).source
     expect(rerun('graph.distribution', { ...plot, settings: { distributions: [{ id: 'normal', values: [0, -1] }], shade: null } }, sheet, US)).toEqual({ invalid: true })
+    // A bar chart: percents only of values that add up, and counts need a category.
+    const bar = analysisRun('graph.bar', sheet, SAMPLES['graph.bar'], US).source
+    const barWith = (change: object) => rerun('graph.bar', { ...bar, settings: { ...(bar.settings as object), ...change } }, sheet, US)
+    expect(barWith({ percent: 'total' })).toEqual({ invalid: true })
+    expect(barWith({ percent: 'total', stat: 'sum' })).toHaveProperty('run')
+    expect(barWith({ bars: 'counts' })).toEqual({ invalid: true })
+    expect(barWith({ bars: 'counts', ys: [] })).toHaveProperty('run')
+    expect(barWith({ ys: ['Strength', 'Temp'] })).toEqual({ invalid: true })
+    expect(barWith({ percent: 'category', stat: 'count', categories: ['Mold'] })).toEqual({ invalid: true })
+    // A pie of a table needs its column of labels.
+    const pie = analysisRun('graph.pie', sheet, SAMPLES['graph.pie'], US).source
+    expect(rerun('graph.pie', { ...pie, settings: { ...(pie.settings as object), categories: null } }, sheet, US)).toEqual({ invalid: true })
   })
 
   it('writes columns without a name as C1, C2…, as results show them', () => {

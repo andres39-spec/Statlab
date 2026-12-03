@@ -250,6 +250,8 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'graph.scatterplot': () => openAnalysis('graph.scatterplot'),
     'graph.matrix': () => openAnalysis('graph.matrix'),
     'graph.bubble': () => openAnalysis('graph.bubble'),
+    'graph.bar': () => openAnalysis('graph.bar'),
+    'graph.pie': () => openAnalysis('graph.pie'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
     // The Learn articles are web pages (content/learn/), so they open beside the app.

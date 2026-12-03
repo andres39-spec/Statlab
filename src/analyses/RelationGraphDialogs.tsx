@@ -14,7 +14,7 @@ import type { ScatterLine } from './relationGraphsResult'
 import type { AnalysisProps } from './types'
 
 /** Radio buttons for one of a few choices. */
-function Radios<T extends string>({ name, label, options, value, onChange }: { name: string; label: string; options: { value: T; label: Localized }[]; value: T; onChange: (value: T) => void }) {
+export function Radios<T extends string>({ name, label, options, value, onChange }: { name: string; label: string; options: { value: T; label: Localized }[]; value: T; onChange: (value: T) => void }) {
   const { t } = useI18n()
   return (
     <fieldset className="field field--radios">

@@ -6,6 +6,7 @@ import type { Regional } from '../data/regional'
 import type { Worksheet } from '../data/worksheet'
 import { translate, type Lang, type Localized } from '../i18n/i18n'
 import { capabilityView } from './capabilityView'
+import { barChartView, pieChartView } from './categoryGraphsView'
 import { controlChartView } from './controlChartView'
 import { descriptiveView } from './descriptiveView'
 import { distributionPlotView } from './distributionPlotView'
@@ -102,6 +103,10 @@ export function resultView(result: AnalysisResult, regional: Regional, lang: Lan
       return matrixView(result, regional, lang)
     case 'bubble-plot':
       return bubbleView(result, regional, lang)
+    case 'bar-chart':
+      return barChartView(result, regional, lang)
+    case 'pie-chart':
+      return pieChartView(result, regional, lang)
   }
 }
 

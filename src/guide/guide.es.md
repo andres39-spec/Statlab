@@ -848,6 +848,36 @@ Una correlación y una recta describen solo patrones lineales, así que busca en
 
 Lee primero las posiciones y después los tamaños: el ojo compara áreas solo a grandes rasgos, así que usa la tabla o la hoja de trabajo para los valores exactos.
 
+### Gráfica de barras {#bar-chart}
+
+**Gráfica › Gráfica de barras…** compara un número entre categorías, una barra por categoría sobre un eje que siempre empieza en cero. **Las barras muestran**:
+
+- **Conteos de cada categoría**: el número de filas con cada valor de la columna en **Categorías a lo largo del eje**, como tipos de defecto.
+- **Una función de una variable**: un estadístico de cada columna en **Variables**, por categoría: la suma, la media, la mediana, el mínimo, el máximo, la desviación estándar, el conteo de valores (N) o el conteo de valores faltantes (N\*). Sin categoría, cada variable tiene una barra.
+- **Valores de una tabla**: los valores tal cual, cuando la hoja ya tiene los totales, con la columna de categoría nombrando cada fila; una categoría con varias filas recibe su suma. Sin categoría, cada fila tiene una barra, numerada.
+
+Para dividir cada barra, elige una columna en **Grupos dentro de cada categoría**, o elige varias variables (hasta 7), que entonces forman los grupos. **Grupos dentro de una categoría** los pone **Lado a lado**, para comparar dentro de cada categoría, o **Apilados**, para mostrar el total de cada categoría y su composición. Cada grupo conserva un color en todas las barras, nombrado en una clave bajo la gráfica. Una gráfica distingue por color a lo más 7 grupos, así que una columna con más valores va mejor a lo largo del eje.
+
+- **Mostrar** los valores, el **Porcentaje de todas las barras** o el **Porcentaje dentro de cada categoría**, donde las barras de cada categoría suman 100%. Los porcentajes solo se ofrecen para valores que se suman: conteos, sumas, N, N\* y tablas.
+- **Orden de las categorías**: alfabético (números y fechas de menor a mayor, y "Línea 2" antes de "Línea 10"), como aparecen primero en la hoja, o de menor a mayor o de mayor a menor tamaño, según el total de las barras de cada categoría.
+- Marca **Escribir el valor de cada barra sobre ella** para etiquetar las barras.
+- Se omiten y se cuentan las filas sin categoría. La tabla muestra cada barra con su valor, su porcentaje cuando se muestra y, para una función, el número de valores detrás de ella.
+
+Una barra de una media o mediana oculta cuánto se dispersan los valores y cuántos hay; la lectura lo dice, y la [gráfica de intervalos](#interval-plot) o la [de valores individuales](#individual-value-plot) muestran ambas cosas. Las medias o medianas apiladas suman un total que rara vez significa algo. Los conteos, sumas, medias y porcentajes reproducen la tabla de admisiones de Berkeley de Freedman, Pisani y Purves y los totales y promedios de la velocidad de grabado de Montgomery.
+
+### Gráfica circular {#pie-chart}
+
+**Gráfica › Gráfica circular…** muestra cómo se divide un todo en partes: el ángulo de cada rebanada es su parte del total. Las rebanadas empiezan a las 12 y siguen en el sentido del reloj, cada una con su nombre y porcentaje al lado.
+
+- **Las rebanadas muestran** **Conteos de cada categoría**, una gráfica por cada columna en **Variables de categoría**, contando sus filas; o **Valores de una tabla**, una gráfica por cada columna en **Valores**, sumando los valores de cada categoría de la columna **Categorías**. Se omiten y se cuentan las filas con un valor faltante o negativo. Hasta 10 columnas.
+- Elige una **Variable de agrupación** para tener una gráfica por valor, como cada turno (hasta 24). Una categoría tiene el mismo color en todas las gráficas.
+- **Orden de las categorías**: de mayor a menor tamaño (al inicio, para que la rebanada más grande vaya primero), de menor a mayor, alfabético o como en la hoja.
+- Marca **Juntar las rebanadas pequeñas en Otros** para poner las categorías por debajo de un porcentaje (5% al inicio) en una sola rebanada gris, Otros, que siempre junta al menos dos. A lo más 7 rebanadas conservan su nombre y color: más allá de eso, las más pequeñas van a Otros, lo marques o no.
+- **Etiquetas de las rebanadas** muestran el nombre con el porcentaje, el valor o ambos.
+- La tabla muestra cada categoría con su valor y porcentaje, incluidas las de Otros.
+
+Una gráfica circular sirve para pocas partes grandes de un todo con sentido. Para comparar partes parecidas, ordenar muchas categorías o comparar periodos, una [gráfica de barras](#bar-chart) o un [diagrama de Pareto](#pareto) se leen con más precisión, y la lectura sugiere uno cuando la gráfica tiene más de seis rebanadas.
+
 ### Gráfica de series de tiempo {#time-series-plot}
 
 **Gráfica › Gráfica de series de tiempo…** dibuja los valores de cada columna en el orden de la hoja de trabajo, unidos por líneas, con un hueco donde falta un valor. Elige las columnas en **Series**. El eje del tiempo numera los puntos 1, 2, 3…, o muestra los valores de una columna de **Marca de tiempo**, como fechas (el diálogo empieza con la primera columna de fechas). Con varias series, marca **Todas las series en una gráfica** para encimarlas en colores distintos con una clave; si no, cada una tiene su propia gráfica. Se marcan los puntos hasta 150 por serie; las series más largas se dibujan solo como líneas. La tabla da, para cada serie, N, N\*, la media, la desviación estándar, el mínimo y el máximo.
@@ -967,7 +997,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad, de distribución, de puntos, de intervalos, de dispersión, de matriz y de burbujas (listos); las gráficas de barras y circulares y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad, de distribución, de puntos, de intervalos, de dispersión, de matriz, de burbujas, de barras y circulares (listos); el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |

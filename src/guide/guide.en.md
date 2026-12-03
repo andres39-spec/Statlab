@@ -846,6 +846,36 @@ A correlation and a line describe only straight-line patterns, so look at the po
 
 Read positions first and sizes second: the eye compares areas only roughly, so use the table or the worksheet for exact values.
 
+### Bar chart {#bar-chart}
+
+**Graph › Bar chart…** compares a number across categories, one bar per category on an axis that always starts at zero. **Bars show**:
+
+- **Counts of each category**: the number of rows with each value of the column under **Categories along the axis**, such as defect types.
+- **A function of a variable**: a statistic of each column under **Variables**, for each category: the sum, mean, median, minimum, maximum, standard deviation, the count of values (N) or the count of missing values (N\*). Without a category, each variable gets one bar.
+- **Values from a table**: the values as they are, when the worksheet already holds totals, with the category column naming each row; a category with several rows gets their sum. Without a category, each row gets a bar, numbered.
+
+To split each bar, choose a column under **Groups within each category**, or choose several variables (up to 7), which then form the groups. **Groups within a category** sets them **Side by side**, to compare within each category, or **Stacked**, to show each category's total and its make-up. Each group keeps one color in every bar, named in a key under the chart. A chart tells at most 7 groups apart by color, so a column with more values belongs along the axis instead.
+
+- **Show** the values, the **Percent of all bars**, or the **Percent within each category**, where each category's bars add up to 100%. Percents are offered only for values that add up: counts, sums, N, N\* and tables.
+- **Order of the categories**: alphabetical (numbers and dates ascending, and "Line 2" before "Line 10"), as they first appear in the worksheet, or by increasing or decreasing size, by the total of each category's bars.
+- Tick **Write each bar's value on it** to label the bars.
+- Rows without a category are left out and counted. The table lists every bar with its value, its percent when shown, and for a function the number of values behind it.
+
+A bar of a mean or median hides how spread out the values are and how many there are; the reading says so, and the [interval plot](#interval-plot) or [individual value plot](#individual-value-plot) shows both. Stacked means or medians add up to a total that rarely means anything. The counts, sums, means and percents reproduce Freedman, Pisani and Purves's Berkeley admissions table and Montgomery's etch-rate totals and averages.
+
+### Pie chart {#pie-chart}
+
+**Graph › Pie chart…** shows how a whole divides into parts: each slice's angle is its share of the total. Slices start at 12 o'clock and go clockwise, each with its name and percent beside it.
+
+- **Slices show** **Counts of each category**, a pie for each column under **Categorical variables**, counting its rows; or **Values from a table**, a pie for each column under **Values**, adding up the values of each category in the **Categories** column. Rows with a missing or negative value are left out and counted. Up to 10 columns.
+- Choose a **By variable** for one pie per value, such as each shift (up to 24). A category has the same color in every pie.
+- **Order of the categories**: decreasing size (to start, so the largest slice comes first), increasing size, alphabetical, or as in the worksheet.
+- Tick **Combine small slices into Other** to put the categories under a percent (5% to start) into one grey slice, Other, which always combines at least two. At most 7 slices keep their own name and color: beyond that, the smallest go into Other whether or not you tick it.
+- **Slice labels** show the name with the percent, the value, or both.
+- The table lists every category with its value and percent, including those in Other.
+
+A pie suits a few large shares of a meaningful whole. To compare similar shares, rank many categories or compare periods, a [bar chart](#bar-chart) or a [Pareto chart](#pareto) reads more accurately, and the reading suggests one when a pie has more than six slices.
+
 ### Time series plot {#time-series-plot}
 
 **Graph › Time series plot…** draws each column's values in worksheet order, joined by lines, with a gap where a value is missing. Choose the columns under **Series**. The time axis numbers the points 1, 2, 3…, or shows the values of a **Time stamp** column, such as dates (the dialog starts with the first date column). With several series, tick **All series on one graph** to overlay them in different colors with a key; otherwise each gets its own graph. Points are marked up to 150 per series; longer series are drawn as lines. The table gives each series' N, N\*, mean, standard deviation, minimum and maximum.
@@ -965,7 +995,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots, distribution plots, dotplots, interval plots, scatterplots, matrix plots and bubble plots (ready); bar and pie charts and the start of the learning center |
+| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots, distribution plots, dotplots, interval plots, scatterplots, matrix plots, bubble plots, bar charts and pie charts (ready); the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
