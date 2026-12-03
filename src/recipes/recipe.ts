@@ -10,7 +10,7 @@ import { columnRef } from '../analyses/source'
 import { isAnalysisId, type AnalysisId } from '../analyses/types'
 import { allLeaves, type Phase } from '../app/menus'
 import type { Worksheet } from '../data/worksheet'
-import type { Localized } from '../i18n/i18n'
+import { plural, type Localized } from '../i18n/i18n'
 import { recipes as words } from '../i18n/recipeStrings'
 import type { OutputEntry } from '../output/entries'
 import { RECIPE_DEFAULTS } from './defaults'
@@ -187,6 +187,14 @@ export function errorText(error: RecipeError): { text: Localized; vars?: Record<
     case 'too-many':
       return { text: words.recipeTooMany, vars: { max: error.max } }
   }
+}
+
+/** The log line for a recipe that ran `ready` of its `count` steps. */
+export function recipeLog(name: string, ready: number, count: number): { text: Localized; vars: Record<string, string> } {
+  const quoted = name ? ` ${quote(name)}` : ''
+  return ready < count
+    ? { text: words.runRecipeLogSome, vars: { ready: String(ready), count: String(count), name: quoted } }
+    : { text: plural(count, words.runRecipeLogOne, words.runRecipeLogAll), vars: { count: String(count), name: quoted } }
 }
 
 /** A recipe of these results, in order: each one's command and the settings it ran with. Results from before StatLab kept their settings are left out. */

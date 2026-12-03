@@ -124,6 +124,7 @@ export const COMMANDS = [
   'graph.bar',
   'graph.pie',
   'help.guide',
+  'help.examples',
   'help.shortcuts',
   'help.learn',
   'help.ai-assistants',
@@ -470,6 +471,7 @@ const GRAPH = submenu('graph', 'Graph', 'Gráfica', [
 
 const HELP = submenu('help', 'Help', 'Ayuda', [
   command('guide', 'How to use StatLab', 'Cómo usar StatLab'),
+  command('examples', 'Examples…', 'Ejemplos…'),
   command('shortcuts', 'Keyboard shortcuts', 'Atajos de teclado'),
   command('learn', 'Learn statistics (articles)', 'Aprende estadística (artículos)'),
   command('ai-assistants', 'StatLab for AI assistants…', 'StatLab para asistentes de IA…'),

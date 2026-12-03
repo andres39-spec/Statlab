@@ -21,7 +21,24 @@ StatLab se construye por fases. Hoy puedes:
 
 El resto de la estadística (más gráficas, pruebas de hipótesis y más) llega fase por fase. Los menús **Estadísticas** y **Gráfica** ya muestran todo lo planeado; consulta [Lo que viene](#coming).
 
+Para verlo todo en acción, abre [Ayuda › Ejemplos](#examples).
+
 > **En una Mac**, presiona <kbd>⌘ Comando</kbd> donde esta guía dice <kbd>Ctrl</kbd>. En teclados en español, <kbd>Shift</kbd> también puede aparecer como <kbd>Mayús</kbd> o <kbd>⇧</kbd>.
+
+## Ejemplos {#examples}
+
+**Ayuda › Ejemplos** ofrece tres proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
+
+- **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, gráficas en el tiempo, gráficas de control de variables, una gráfica de corridas, la revisión de resolución de datos y el análisis de capacidad.
+- **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares, un diagrama de causa y efecto, gráficas Xbarra-S y una gráfica de puntos.
+- **Elegir proveedor de resina en el laboratorio:** una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, una gráfica de distribución, una gráfica de probabilidad de Weibull y gráficas para individuos.
+
+Cada uno cuenta una historia de planta. Entre los resultados, unas notas explican por qué sigue cada análisis, qué muestra su resultado y qué decide el equipo, y la última nota resume los hallazgos y las acciones.
+
+- **Abrir en StatLab** abre el proyecto con su hoja de trabajo y sus resultados, como si tú lo hubieras hecho: léelo desde el principio, abre **Mostrar código** bajo cualquier resultado, cambia un valor y mira cómo los resultados vuelven a correr, o agrega tus propios análisis. Si tienes trabajo sin guardar, StatLab primero pregunta si quieres guardarlo. Para conservar tus cambios, guarda el proyecto con un nombre tuyo.
+- **Reporte (PDF)** descarga el reporte del proyecto, y **Reporte (página web)** lo abre en una pestaña nueva.
+
+Los ejemplos se descargan de statlab.cc, así que necesitan conexión a internet; no se envía nada tuyo. Conforme lleguen herramientas nuevas, los ejemplos crecerán para mostrarlas.
 
 ## La pantalla {#screen}
 
@@ -968,7 +985,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
 - **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
 - **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
-- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, y SciPy (unos 14 MB más), desde la primera vez que corres un análisis que lo usa, como la prueba de normalidad o el resumen gráfico. Si piensas trabajar sin conexión, corre uno de esos mientras tengas conexión.
+- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, y SciPy (unos 14 MB más), desde la primera vez que corres un análisis que lo usa, como la prueba de normalidad o el resumen gráfico. Si piensas trabajar sin conexión, corre uno de esos mientras tengas conexión. Los [ejemplos](#examples) de **Ayuda › Ejemplos** se descargan cuando pides uno, así que necesitan conexión.
 
 ### Actualizaciones {#updates}
 

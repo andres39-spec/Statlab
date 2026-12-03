@@ -1,5 +1,5 @@
 // The words of recipes: File › Run recipe and Save recipe, what a recipe step can get wrong, and
-// the file for AI assistants. They load with those dialogs, not with the app.
+// the file for AI assistants; and of Help › Examples. They load with those dialogs, not with the app.
 import type { Localized } from './i18n'
 
 export const recipes = {
@@ -235,5 +235,20 @@ export const recipes = {
   aiByHand: {
     en: 'The Data and Calc menus (sorting, subsets, stacking, recoding, the calculator, random data) change the worksheet by hand; recipes don’t run them.',
     es: 'Los menús Datos y Calc (ordenar, subconjuntos, apilar, recodificar, la calculadora, datos aleatorios) cambian la hoja a mano; las recetas no los ejecutan.',
+  },
+
+  // ---- Help › Examples ----
+  examplesIntro: {
+    en: 'Three finished projects that together use every tool StatLab has today. Between the results, notes explain each step: why it comes next and what it shows. Open one to explore it and change it, or read its report. As StatLab gains tools, the examples grow to show them.',
+    es: 'Tres proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy. Entre los resultados, unas notas explican cada paso: por qué sigue y qué muestra. Abre uno para explorarlo y cambiarlo, o lee su reporte. Conforme StatLab gane herramientas, los ejemplos crecerán para mostrarlas.',
+  },
+  examplesOpen: { en: 'Open in StatLab', es: 'Abrir en StatLab' },
+  examplesOpening: { en: 'Opening…', es: 'Abriendo…' },
+  examplesPdf: { en: 'Report (PDF)', es: 'Reporte (PDF)' },
+  examplesWeb: { en: 'Report (web page)', es: 'Reporte (página web)' },
+  examplesTools: { en: 'The {count} tools it uses', es: 'Las {count} herramientas que usa' },
+  examplesFailed: {
+    en: 'StatLab couldn’t download this example ({detail}). The examples need an internet connection.',
+    es: 'StatLab no pudo descargar este ejemplo ({detail}). Los ejemplos necesitan conexión a internet.',
   },
 } satisfies Record<string, Localized>

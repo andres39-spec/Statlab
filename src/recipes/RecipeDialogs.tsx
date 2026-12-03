@@ -8,13 +8,13 @@ import type { Regional } from '../data/regional'
 import type { Worksheet } from '../data/worksheet'
 import { chooseFile, download, downloadName, saveFile, type FileKind } from '../files/fileAccess'
 import { useI18n } from '../i18n/context'
-import { plural, type Localized } from '../i18n/i18n'
+import type { Localized } from '../i18n/i18n'
 import { recipes as words } from '../i18n/recipeStrings'
 import type { AnalysisEntry, OutputEntry } from '../output/entries'
 import { DialogHelpContext } from '../tools/dialogHelp'
 import { Field, ToolDialog, type LogText } from '../tools/ToolDialog'
 import { aiFile } from './aiFile'
-import { checkStep, errorText, parseRecipe, problemText, recipeFromEntries, recipeText, type StepCheck } from './recipe'
+import { checkStep, errorText, parseRecipe, problemText, recipeFromEntries, recipeLog, recipeText, type StepCheck } from './recipe'
 
 export type RecipeKind = 'run' | 'save' | 'ai'
 
@@ -135,11 +135,7 @@ function RunRecipeDialog({ title, worksheet, regional, commandTitle, onRun, onCl
       : t(words.runRecipeRunSome, { ready: String(ready.length), count: String(count) })
 
   const run = () => {
-    const name = recipe?.name ? ` “${recipe.name}”` : ''
-    const log: LogText =
-      ready.length < count
-        ? { text: words.runRecipeLogSome, vars: { ready: String(ready.length), count: String(count), name } }
-        : { text: plural(count, words.runRecipeLogOne, words.runRecipeLogAll), vars: { count: String(count), name } }
+    const log: LogText = recipeLog(recipe?.name ?? '', ready.length, count)
     onRun(
       ready.map((check) => ({ id: check.id, run: analysisRun(check.id, worksheet, check.settings as never, regional) })),
       log,

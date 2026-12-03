@@ -146,11 +146,12 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
 
   const newProject = () => afterSaving('new', startNew)
 
-  const openProjectText = (name: string, text: string, handle: FileSystemFileHandle | null) => {
+  /** Open a project file's text; false if it isn't one, after saying why. */
+  const openProjectText = (name: string, text: string, handle: FileSystemFileHandle | null): boolean => {
     const result = parseProject(text)
     if ('error' in result) {
       message(ui.logOpenTitle, PROJECT_ERRORS[result.error], { name }, 'error')
-      return
+      return false
     }
     edit(() => ({ worksheet: result.worksheet, conversions: [] }))
     const session: ProjectSession = { info: result.info, output: result.output, report: result.report }
@@ -165,7 +166,14 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
     if (result.savedBy && result.savedAt) message(ui.logOpenTitle, ui.logOpenedBy, { ...vars, by: result.savedBy, when: dateTime(result.savedAt) })
     else message(ui.logOpenTitle, ui.logOpened, vars)
     if (result.skipped > 0) message(ui.logOpenTitle, ui.logSkipped, { name, count: count(result.skipped) }, 'error')
+    return true
   }
+
+  /** Open a project from text fetched from elsewhere, such as an example, after asking to save unsaved work. */
+  const openText = (name: string, text: string, onOpened?: () => void) =>
+    afterSaving('open', () => {
+      if (openProjectText(name, text, null)) onOpened?.()
+    })
 
   /** Open whatever file the user picked or dropped: a project opens, data files go to the import dialog. */
   const openFile = async (file: File, handle: FileSystemFileHandle | null = null) => {
@@ -174,7 +182,7 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
     try {
       if (extension === PROJECT_EXTENSION || extension === '.json') {
         const text = await file.text()
-        afterSaving('open', () => openProjectText(name, text, handle))
+        afterSaving('open', () => void openProjectText(name, text, handle))
       } else if (extension === '.xls') {
         message(ui.logImportTitle, ui.errorLegacyXls, { name }, 'error')
       } else if (WORKBOOK_EXTENSIONS.includes(extension)) {
@@ -280,6 +288,7 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
     exportCsv: () => exportData('csv'),
     exportXlsx: () => exportData('xlsx'),
     openFile,
+    openText,
     applyImport,
     cancelImport: () => setImportSource(null),
   }

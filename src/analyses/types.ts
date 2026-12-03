@@ -113,6 +113,12 @@ export type AnalysisStatus =
   /** `interrupted`: the project was saved while the analysis was still running. */
   | { state: 'failed'; reason: 'start' | 'python' | 'result' | 'interrupted'; message: string }
 
+/** How a run that finished stands: done with its result, or failed if the script returned something else. */
+export function finishedStatus(run: Pick<AnalysisRun, 'read'>, value: unknown): AnalysisStatus {
+  const result = run.read(value)
+  return result ? { state: 'done', result } : { state: 'failed', reason: 'result', message: '' }
+}
+
 /** What every analysis dialog receives. */
 export interface AnalysisProps {
   title: string

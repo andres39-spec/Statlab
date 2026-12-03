@@ -1405,6 +1405,66 @@ select {
   gap: 10px;
 }
 
+/* Help › Examples: one card per finished project. */
+.examples__intro {
+  margin: 0 0 14px;
+}
+
+.examples__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examples__item {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.examples__title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.examples__summary {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+.examples__tools {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+}
+
+.examples__tools summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.examples__tools p {
+  margin: 6px 0 0;
+}
+
+.examples__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.examples__actions a.button {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.examples__error {
+  margin: 8px 0 0;
+  color: var(--danger);
+}
+
 .dialog--guide {
   width: min(1040px, calc(100vw - 32px));
   height: min(820px, calc(100dvh - 48px));

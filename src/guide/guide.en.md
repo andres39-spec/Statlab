@@ -21,7 +21,24 @@ StatLab is being built in phases. Today you can:
 
 The other statistics (more graphs, hypothesis tests and more) arrive phase by phase. The **Stat** and **Graph** menus already list everything that is planned; see [What's coming](#coming).
 
+To see all of it at work, open [Help › Examples](#examples).
+
 > **On a Mac**, press <kbd>⌘ Command</kbd> wherever this guide says <kbd>Ctrl</kbd>.
+
+## Examples {#examples}
+
+**Help › Examples** offers three finished projects that together use every tool StatLab has today:
+
+- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, graphs over time, variables control charts, a run chart, the chunky-data check and capability analysis.
+- **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts and a dotplot.
+- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot and charts for individuals.
+
+Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
+
+- **Open in StatLab** opens the project with its worksheet and results, as if you had made it: read it from the top, open **Show code** under any result, change a value and watch the results run again, or add your own analyses. If you have unsaved work, StatLab asks first whether to save it. To keep your changes, save the project under a name of your own.
+- **Report (PDF)** downloads the project's report, and **Report (web page)** opens it in a new tab.
+
+The examples download from statlab.cc, so they need an internet connection; nothing of yours is sent. As new tools arrive, the examples grow to show them.
 
 ## The screen {#screen}
 
@@ -966,7 +983,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
 - **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
-- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, and so is SciPy (about 14 MB more), from the first time you run an analysis that uses it, such as the normality test or the graphical summary. If you plan to work offline, run one of those while you are online.
+- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, and so is SciPy (about 14 MB more), from the first time you run an analysis that uses it, such as the normality test or the graphical summary. If you plan to work offline, run one of those while you are online. The [examples](#examples) under **Help › Examples** download when you ask for one, so they need a connection.
 
 ### Updates {#updates}
 
