@@ -804,11 +804,40 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
 - **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, and so is SciPy (about 14 MB more), from the first time you run an analysis that uses it, such as the normality test or the graphical summary. If you plan to work offline, run one of those while you are online.
 
-### Updates and installing StatLab {#updates}
+### Updates {#updates}
 
-When a new version of StatLab is published, your browser downloads it in the background. The status bar then says **A new version of StatLab is ready**, with a **Reload** button. Reloading keeps your worksheet and your output; if you don't reload, the new version starts the next time you open StatLab.
+When a new version of StatLab is published, your browser downloads it in the background. The status bar then says **A new version of StatLab is ready**, with a **Reload** button. Reloading keeps your worksheet and your output; if you don't reload, the new version starts the next time you open StatLab. An [installed app](#install) updates the same way.
 
-You can also install StatLab as an app, with its own window and icon: in Chrome or Edge, use **Install** in the address bar or the browser menu; on an iPhone or iPad, use **Share › Add to Home Screen** in Safari. The installed app is the same StatLab and works offline too.
+### Install StatLab as an app {#install}
+
+Installing puts StatLab on your Home Screen, dock or Start menu, with its own icon and window and no browser bars. It's the same StatLab: it works offline once it has loaded, it updates itself, and your data still stays on your device. There is no app store involved.
+
+**iPhone and iPad**
+
+1. Open **statlab.cc** in Safari.
+2. Tap the **Share** button (a square with an arrow). On iOS 26, tap **•••** first if you don't see it.
+3. Scroll down and tap **Add to Home Screen**.
+4. Leave **Open as Web App** on, if it's shown, and tap **Add**.
+
+Chrome and Edge on an iPhone or iPad offer **Add to Home Screen** in their Share menu too (iOS 16.4 and later).
+
+**Android**
+
+1. Open **statlab.cc** in Chrome.
+2. Tap the **⋮** menu at the top right.
+3. Tap **Install app** (in some versions, **Add to Home screen**, then **Install**).
+
+Samsung Internet, Edge and Firefox have the same option in their menus.
+
+**Computer**
+
+- **Chrome or Edge** (Windows, macOS, Linux and ChromeOS): click the install icon at the right end of the address bar, or open the browser menu and choose **Install StatLab SPC** (in Chrome it's under **Cast, save and share**; in Edge, under **Apps**).
+- **Safari on a Mac** (macOS Sonoma and later): choose **File › Add to Dock**.
+
+**Good to know**
+
+- On an iPhone or iPad, the Home Screen app keeps its own storage, apart from Safari: a worksheet autosaved in Safari doesn't appear in the app, and the other way round. To move your work, save a [project file](#projects) in one and open it in the other.
+- Removing the app also removes what it autosaved, so save a project file of anything you want to keep first.
 
 ## Accessibility {#accessibility}
 
@@ -842,6 +871,8 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 Every analysis shows the Python code behind its result, and every tool will come with a lesson and a worked example.
 
 ## Troubleshooting {#troubleshooting}
+
+**The top of the Home Screen app looks blurred on an iPhone.** Get the latest version: tap **Reload** when the status bar offers a new version, or close the app and open it again.
 
 **My numbers became text.** A cell in the column contains text (for example `n/a`, `<0.5` or a typo). Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> right away to undo. Otherwise fix or clear the text cells, then use [Data › Change data type](#change-type) to turn the column back into numbers.
 
