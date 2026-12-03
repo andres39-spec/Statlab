@@ -537,6 +537,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 
 ## Privacy and offline use {#privacy}
 
+- **Who is responsible.** StatLab and statlab.cc are run by Jose Andres Ledezma Sanchez, who is responsible for this notice. For questions about privacy, open an issue at [github.com/andres39-spec/Statlab/issues](https://github.com/andres39-spec/Statlab/issues); please do not include confidential data.
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
 - **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
@@ -605,7 +606,7 @@ Every analysis shows the Python code behind its result, and every tool will come
 
 ## About StatLab {#about}
 
-StatLab is free and open-source software under the MIT license. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
+StatLab is free and open-source software under the MIT license, made and run by Jose Andres Ledezma Sanchez. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 The build number at the bottom right of the screen identifies exactly which version you are using.
 

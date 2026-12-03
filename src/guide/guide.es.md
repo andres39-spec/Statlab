@@ -539,6 +539,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 
 ## Privacidad y uso sin conexión {#privacy}
 
+- **Responsable.** StatLab y statlab.cc los opera Jose Andres Ledezma Sanchez, responsable de este aviso. Para preguntas sobre privacidad, abre un issue en [github.com/andres39-spec/Statlab/issues](https://github.com/andres39-spec/Statlab/issues); por favor no incluyas datos confidenciales.
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
 - **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
 - **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
@@ -607,7 +608,7 @@ Cada análisis muestra el código en Python detrás de su resultado, y cada herr
 
 ## Acerca de StatLab {#about}
 
-StatLab es software libre y de código abierto bajo la licencia MIT. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
+StatLab es software libre y de código abierto bajo la licencia MIT, creado y operado por Jose Andres Ledezma Sanchez. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 El número de versión en la esquina inferior derecha de la pantalla identifica exactamente qué versión usas.
 
