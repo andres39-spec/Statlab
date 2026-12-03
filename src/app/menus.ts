@@ -85,6 +85,8 @@ export const COMMANDS = [
   'calc.calculator',
   'calc.super',
   'calc.patterned',
+  'calc.random',
+  'calc.distributions',
   'stat.basic.descriptive',
   'stat.basic.graphical-summary',
   'stat.basic.normality',
@@ -157,8 +159,8 @@ const CALC = submenu('calc', 'Calc', 'Calc', [
   command('super', 'Super calculator', 'Supercalculadora', { key: 'k' }),
   command('patterned', 'Make patterned data…', 'Crear datos con patrón…'),
   SEP,
-  leaf('random', 'Random data', 'Datos aleatorios', 'P1'),
-  leaf('distributions', 'Probability distributions', 'Distribuciones de probabilidad', 'P1'),
+  command('random', 'Random data…', 'Datos aleatorios…'),
+  command('distributions', 'Probability distributions…', 'Distribuciones de probabilidad…'),
 ])
 
 const STAT = submenu('stat', 'Stat', 'Estadísticas', [

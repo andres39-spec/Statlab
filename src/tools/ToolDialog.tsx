@@ -22,6 +22,8 @@ export interface ToolProps {
   selection: Range
   /** Apply the change as one undo step and log it. */
   onApply: (change: (worksheet: Worksheet) => Worksheet, log: LogText) => void
+  /** Log a result that leaves the worksheet as it is. */
+  onReport: (log: LogText) => void
   onClose: () => void
 }
 

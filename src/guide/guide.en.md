@@ -434,11 +434,17 @@ The super calculator remembers its lines and variables in this browser until you
 | `TCDF(x, df)`, `TPDF(x, df)`, `TINV(p, df)` | Student's t with df degrees of freedom |
 | `CHISQCDF(x, df)`, `CHISQPDF(x, df)`, `CHISQINV(p, df)` | chi-square with df degrees of freedom |
 | `FCDF(x, df1, df2)`, `FPDF(x, df1, df2)`, `FINV(p, df1, df2)` | F with numerator and denominator degrees of freedom |
-| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)` | binomial: the chance of exactly k, or at most k, in n trials with probability p |
-| `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)` | Poisson: the chance of exactly k, or at most k, events |
+| `LOGNORMCDF(x, location, scale, threshold)`, `LOGNORMPDF`, `LOGNORMINV(p, …)` | lognormal: location and scale are the mean and standard deviation of ln(x − threshold) |
+| `EXPONCDF(x, scale, threshold)`, `EXPONPDF`, `EXPONINV(p, …)` | exponential, with the scale as its mean (1 / rate) |
+| `WEIBULLCDF(x, shape, scale, threshold)`, `WEIBULLPDF`, `WEIBULLINV(p, …)` | Weibull |
+| `GAMMACDF(x, shape, scale, threshold)`, `GAMMAPDF`, `GAMMAINV(p, …)` | gamma, with mean shape × scale |
+| `BETACDF(x, a, b)`, `BETAPDF`, `BETAINV(p, a, b)` | beta, for values between 0 and 1 |
+| `UNIFCDF(x, lower, upper)`, `UNIFPDF`, `UNIFINV(p, lower, upper)` | uniform between two ends |
+| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)`, `BINOMINV(q, n, p)` | binomial: the chance of exactly k, or at most k, in n trials with probability p |
+| `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)`, `POISSONINV(q, mean)` | Poisson: the chance of exactly k, or at most k, events |
 | `FACT(n)`, `COMBIN(n, k)` | n factorial, and the number of ways to choose k items from n |
 
-The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is tested against reference values, agreeing to at least 12 significant digits at the tested points.
+The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. The threshold of the lognormal, exponential, Weibull and gamma, the lowest possible value, can be left out for 0. For counts, `BINOMINV` and `POISSONINV` give the smallest k whose cumulative probability reaches q. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is tested against reference values, agreeing to at least 12 significant digits at the tested points.
 
 > **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
@@ -468,6 +474,28 @@ So `('Diameter' - MEAN(Diameter)) / STDEV(Diameter)` standardizes a column, and 
 | 0, 1, 0.25 | 1 | 1 | 0 0.25 0.5 0.75 1 |
 
 For example, 10 parts measured by 3 operators twice: parts 1 to 10 with each value repeated 2 times and the list 3 times, then operators 1 to 3 with each value repeated 20 times.
+
+### Random data {#random-data}
+
+**Calc › Random data…** fills new columns with random values from a distribution: for a simulation, a practice dataset or to see how much samples vary.
+
+1. Choose the **Distribution** and type its parameters. The 13 distributions are those of [Probability distributions](#probability-distributions); the line under the list says what the parameters mean.
+2. Give the number of **Rows** (it starts at the worksheet's length) and **Columns**, up to a million values in all, and optionally a name.
+3. Check the **Seed**. The same seed and settings always give the same values, on any computer, so a simulation can be repeated; a new seed is chosen each time the dialog opens, and the output keeps the one used.
+4. The preview shows the first values; press **OK** to add the columns at the right of the worksheet, as one undo step.
+
+The numbers come from xoshiro128\*\*, a well-tested generator, turned into each distribution by standard exact methods; tests check every distribution's values against its own cumulative probabilities.
+
+### Probability distributions {#probability-distributions}
+
+**Calc › Probability distributions…** answers questions such as "what share of parts falls below 9.95?" or "what value cuts off the top 1%?" for 13 distributions: normal, lognormal, exponential, Weibull, gamma, beta, uniform, t, chi-square, F, binomial, Poisson and integer (every whole number from a minimum to a maximum, like a die).
+
+1. Choose the **Distribution** and type its parameters.
+2. Under **Calculate**, choose the **Probability density** f(x) (for counts, the **Probability** P(X = x)), the **Cumulative probability** P(X ≤ x), or the **Inverse cumulative probability**, the x that has a given probability at or below it.
+3. Under **Input**, type one or more values separated by spaces, or choose a column to get the results in a new column.
+4. The preview shows the answers; press **OK** to write them to the output, or to store the column.
+
+For counts the inverse gives the smallest x whose cumulative probability reaches the one asked for, and says the probability it reaches, since a count can rarely hit it exactly. The same calculations are available as [formula functions](#formulas), such as `WEIBULLINV(0.1, 2, 1000)`, for the calculator and the super calculator.
 
 ## Analyses: the Stat menu {#stat}
 

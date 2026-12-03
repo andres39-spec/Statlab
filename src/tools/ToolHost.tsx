@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { CommandId } from '../app/menus'
 import { CalculatorTool } from './CalculatorTool'
+import { ProbabilityTool, RandomDataTool } from './DistributionTools'
 import { ChangeTypeTool, ExtractDateTool, PatternTool, RecodeTool, SortTool, StackTool, SubsetTool, UnstackTool } from './DataTools'
 import type { ToolProps } from './ToolDialog'
 
@@ -15,6 +16,8 @@ const TOOLS = {
   'data.extract-date': ExtractDateTool,
   'calc.calculator': CalculatorTool,
   'calc.patterned': PatternTool,
+  'calc.random': RandomDataTool,
+  'calc.distributions': ProbabilityTool,
 } satisfies Partial<Record<CommandId, ComponentType<ToolProps>>>
 
 export type ToolId = keyof typeof TOOLS

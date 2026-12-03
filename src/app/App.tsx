@@ -210,6 +210,8 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'calc.calculator': () => openTool('calc.calculator'),
     'calc.super': () => setPad((current) => ({ open: true, focus: current.focus + 1 })),
     'calc.patterned': () => openTool('calc.patterned'),
+    'calc.random': () => openTool('calc.random'),
+    'calc.distributions': () => openTool('calc.distributions'),
     'stat.basic.descriptive': () => openAnalysis('stat.basic.descriptive'),
     'stat.basic.graphical-summary': () => openAnalysis('stat.basic.graphical-summary'),
     'stat.basic.normality': () => openAnalysis('stat.basic.normality'),
@@ -410,6 +412,10 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
             selection={tool.selection}
             onApply={(change, text) => {
               applyChange(tool.id, change, text)
+              setTool(null)
+            }}
+            onReport={({ text, vars }) => {
+              log({ kind: 'message', title: commandTitle(tool.id), text, vars, tone: 'info' })
               setTool(null)
             }}
             onClose={() => setTool(null)}

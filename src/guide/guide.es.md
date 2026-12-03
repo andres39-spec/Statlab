@@ -436,11 +436,17 @@ Los nombres de las funciones están en inglés, como en Excel en inglés: `MEAN`
 | `TCDF(x, gl)`, `TPDF(x, gl)`, `TINV(p, gl)` | t de Student con gl grados de libertad |
 | `CHISQCDF(x, gl)`, `CHISQPDF(x, gl)`, `CHISQINV(p, gl)` | ji cuadrada con gl grados de libertad |
 | `FCDF(x, gl1, gl2)`, `FPDF(x, gl1, gl2)`, `FINV(p, gl1, gl2)` | F con grados de libertad del numerador y del denominador |
-| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)` | binomial: la probabilidad de exactamente k, o de a lo más k, en n ensayos con probabilidad p |
-| `POISSONPDF(k, media)`, `POISSONCDF(k, media)` | Poisson: la probabilidad de exactamente k, o de a lo más k, eventos |
+| `LOGNORMCDF(x, ubicación, escala, umbral)`, `LOGNORMPDF`, `LOGNORMINV(p, …)` | lognormal: la ubicación y la escala son la media y la desviación estándar de ln(x − umbral) |
+| `EXPONCDF(x, escala, umbral)`, `EXPONPDF`, `EXPONINV(p, …)` | exponencial, con la escala como su media (1 / tasa) |
+| `WEIBULLCDF(x, forma, escala, umbral)`, `WEIBULLPDF`, `WEIBULLINV(p, …)` | Weibull |
+| `GAMMACDF(x, forma, escala, umbral)`, `GAMMAPDF`, `GAMMAINV(p, …)` | gamma, con media forma × escala |
+| `BETACDF(x, a, b)`, `BETAPDF`, `BETAINV(p, a, b)` | beta, para valores entre 0 y 1 |
+| `UNIFCDF(x, inferior, superior)`, `UNIFPDF`, `UNIFINV(p, inferior, superior)` | uniforme entre dos extremos |
+| `BINOMPDF(k, n, p)`, `BINOMCDF(k, n, p)`, `BINOMINV(q, n, p)` | binomial: la probabilidad de exactamente k, o de a lo más k, en n ensayos con probabilidad p |
+| `POISSONPDF(k, media)`, `POISSONCDF(k, media)`, `POISSONINV(q, media)` | Poisson: la probabilidad de exactamente k, o de a lo más k, eventos |
 | `FACT(n)`, `COMBIN(n, k)` | el factorial de n, y las formas de elegir k elementos de n |
 
-Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor (la probabilidad acumulada inversa). Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se prueba contra valores de referencia y coincide con al menos 12 cifras significativas en los puntos probados.
+Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor (la probabilidad acumulada inversa). Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. El umbral de la lognormal, la exponencial, la Weibull y la gamma, el valor más bajo posible, se puede omitir si es 0. Para conteos, `BINOMINV` y `POISSONINV` dan el menor k cuya probabilidad acumulada llega a q. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se prueba contra valores de referencia y coincide con al menos 12 cifras significativas en los puntos probados.
 
 > **¿Vienes de Excel?** Las funciones nuevas de Excel (INV.T, INV.CHICUAD e INV.F) coinciden con StatLab. Las antiguas no: DISTR.T.INV (`TINV`) es bilateral, y DISTR.F.INV (`FINV`) y PRUEBA.CHI.INV (`CHIINV`) usan la cola superior. Por eso `TINV(0.05, 10)` del Excel antiguo es `TINV(0.975, 10)` aquí, y `FINV(0.05, 3, 10)` es `FINV(0.95, 3, 10)`.
 
@@ -470,6 +476,28 @@ Así, `('Diámetro' - MEAN(Diámetro)) / STDEV(Diámetro)` estandariza una colum
 | 0, 1, 0.25 | 1 | 1 | 0 0.25 0.5 0.75 1 |
 
 Por ejemplo, 10 piezas medidas por 3 operadores dos veces: piezas de 1 a 10 repitiendo cada valor 2 veces y la lista 3 veces, y luego operadores de 1 a 3 repitiendo cada valor 20 veces.
+
+### Datos aleatorios {#random-data}
+
+**Calc › Datos aleatorios…** llena columnas nuevas con valores aleatorios de una distribución: para una simulación, un conjunto de datos de práctica o para ver cuánto varían las muestras.
+
+1. Elige la **Distribución** y escribe sus parámetros. Las 13 distribuciones son las de [Distribuciones de probabilidad](#probability-distributions); la línea bajo la lista dice qué significan los parámetros.
+2. Da el número de **Filas** (empieza con el largo de la hoja de trabajo) y de **Columnas**, hasta un millón de valores en total, y si quieres un nombre.
+3. Revisa la **Semilla**. La misma semilla y los mismos ajustes dan siempre los mismos valores, en cualquier computadora, así que una simulación se puede repetir; cada vez que se abre el diálogo se elige una semilla nueva, y la salida guarda la que se usó.
+4. La vista previa muestra los primeros valores; presiona **Aceptar** para agregar las columnas a la derecha de la hoja, como un solo paso de deshacer.
+
+Los números vienen de xoshiro128\*\*, un generador bien probado, convertidos a cada distribución con métodos exactos estándar; las pruebas comparan los valores de cada distribución con sus propias probabilidades acumuladas.
+
+### Distribuciones de probabilidad {#probability-distributions}
+
+**Calc › Distribuciones de probabilidad…** responde preguntas como "¿qué proporción de piezas queda por debajo de 9.95?" o "¿qué valor deja arriba el 1%?" para 13 distribuciones: normal, lognormal, exponencial, Weibull, gamma, beta, uniforme, t, chi-cuadrada, F, binomial, Poisson y entera (cada entero de un mínimo a un máximo, como un dado).
+
+1. Elige la **Distribución** y escribe sus parámetros.
+2. En **Calcular**, elige la **Densidad de probabilidad** f(x) (para conteos, la **Probabilidad** P(X = x)), la **Probabilidad acumulada** P(X ≤ x) o la **Probabilidad acumulada inversa**, el x que tiene una probabilidad dada en él o por debajo.
+3. En **Entrada**, escribe uno o más valores separados por espacios, o elige una columna para obtener los resultados en una columna nueva.
+4. La vista previa muestra las respuestas; presiona **Aceptar** para escribirlas en la salida, o para guardar la columna.
+
+Para conteos, la inversa da el menor x cuya probabilidad acumulada llega a la pedida, y dice la probabilidad que alcanza, porque un conteo rara vez la alcanza exactamente. Los mismos cálculos están disponibles como [funciones de fórmula](#formulas), como `WEIBULLINV(0.1, 2, 1000)`, para la calculadora y la supercalculadora.
 
 ## Análisis: el menú Estadísticas {#stat}
 
