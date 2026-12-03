@@ -14,6 +14,8 @@ let pyodide: PyodideAPI
 beforeAll(async () => {
   pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname) })
   await pyodide.loadPackage(['numpy', 'scipy'], { messageCallback: () => {} })
+  // The first import of SciPy takes several seconds on a CI runner; do it here, not in the first test.
+  await pyodide.runPythonAsync('import numpy\nfrom scipy import stats')
 }, 120_000)
 
 async function summarize(columns: (number | null)[][], confidence = 0.95): Promise<SummaryRow[]> {

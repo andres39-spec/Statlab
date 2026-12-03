@@ -17,6 +17,7 @@ let pyodide: PyodideAPI
 beforeAll(async () => {
   pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname) })
   await pyodide.loadPackage(['numpy'], { messageCallback: () => {} })
+  await pyodide.runPythonAsync('import numpy')
 }, 120_000)
 
 const numeric = (name: string, values: CellValue[]): Column => ({ name, type: 'numeric', values })
