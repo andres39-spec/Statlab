@@ -129,6 +129,32 @@ export interface GraphSeries {
   values: readonly CellValue[]
 }
 
+/** A group column's groups in order (numbers and dates ascending, text alphabetically), and each row's group. */
+export interface GroupIndex {
+  name: string
+  /** Each group's value as the worksheet shows it. */
+  labels: string[]
+  /** Each row's group, as an index into labels; null for a row with no group. */
+  of: (number | null)[]
+}
+
+/** The groups of a column, or null for no column (-1). */
+export function groupIndex(worksheet: Worksheet, groupColumn: number, regional: Regional): GroupIndex | null {
+  const group = groupColumn >= 0 ? worksheet.columns[groupColumn] : undefined
+  if (!group) return null
+  const keys = [...new Set(group.values.filter((value): value is number | string => value !== null))]
+  if (group.type === 'text') {
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+    keys.sort((a, b) => collator.compare(String(a), String(b)))
+  } else keys.sort((a, b) => Number(a) - Number(b))
+  const position = new Map(keys.map((key, i) => [key, i]))
+  return {
+    name: variableName(worksheet, groupColumn),
+    labels: keys.map((key) => displayValue(key, group.type, regional)),
+    of: group.values.map((value) => (value === null ? null : (position.get(value) ?? null))),
+  }
+}
+
 /**
  * The variables' values, split by the group column when there is one (-1 for none): one series per
  * variable and group, groups in order (numbers and dates ascending, text alphabetically). Rows with
@@ -140,8 +166,8 @@ export function groupedSeries(
   groupColumn: number,
   regional: Regional,
 ): { series: GraphSeries[]; groupName: string | null } {
-  const group = groupColumn >= 0 ? worksheet.columns[groupColumn] : undefined
-  if (!group) {
+  const groups = groupIndex(worksheet, groupColumn, regional)
+  if (!groups) {
     return {
       series: columns.map((index) => {
         const values = worksheet.columns[index]?.values ?? []
@@ -150,23 +176,18 @@ export function groupedSeries(
       groupName: null,
     }
   }
-  const keys = [...new Set(group.values.filter((value): value is number | string => value !== null))]
-  if (group.type === 'text') {
-    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-    keys.sort((a, b) => collator.compare(String(a), String(b)))
-  } else keys.sort((a, b) => Number(a) - Number(b))
   const series = columns.flatMap((index) => {
     const values = worksheet.columns[index]?.values ?? []
     const variable = variableName(worksheet, index)
     const decimals = dataDecimals(values)
-    return keys.map((key) => ({
+    return groups.labels.map((label, g) => ({
       variable,
-      group: displayValue(key, group.type, regional),
+      group: label,
       decimals,
-      values: group.values.flatMap((value, row) => (value === key ? [values[row] ?? null] : [])),
+      values: groups.of.flatMap((of, row) => (of === g ? [values[row] ?? null] : [])),
     }))
   })
-  return { series, groupName: variableName(worksheet, groupColumn) }
+  return { series, groupName: groups.name }
 }
 
 export interface GroupedMeta {
