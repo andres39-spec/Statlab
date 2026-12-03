@@ -1,0 +1,107 @@
+---
+title: Regresión de Cox (riesgos proporcionales) con un ejemplo
+description: Cómo la regresión de Cox compara el riesgo de falla entre condiciones sin suponer una distribución de vida, con un ejemplo de sellos de bomba.
+slug: regresion-de-cox
+category: reliability
+tools: stat.reliability.cox
+related: regression-with-life-data, reliability-distribution-analysis, binary-logistic-regression, repairable-systems
+updated: 2026-12-02
+---
+
+La **regresión de Cox**, o modelo de riesgos proporcionales, relaciona el riesgo de falla con predictores como la condición de operación, el proveedor o una variable medida, usando tiempos a la falla que pueden estar censurados. No supone una distribución Weibull ni ninguna otra. En cambio, estima **razones de riesgo** (hazard ratios): cuántas veces más alta es la tasa de falla en una condición que en otra, en cualquier momento.
+
+## Cuándo usarla
+
+- Tienes datos de campo o de prueba con tiempos de falla, algunos censurados, y varios factores que pueden afectar la vida.
+- Te interesa saber qué factores aumentan el riesgo y cuánto, más que pronosticar una vida B10.
+- Ninguna distribución de vida ajusta bien, o las unidades se observaron durante periodos muy distintos.
+- Necesitas ajustar una comparación por otro factor, por ejemplo el tipo de servicio ajustado por la calidad de la instalación.
+
+## Cómo funciona
+
+El modelo dice que el riesgo de la unidad i en el tiempo t es un riesgo base común h₀(t) multiplicado por un factor que depende de sus predictores:
+
+```formula
+h(t | x) = h₀(t) · exp(β₁x₁ + β₂x₂ + …)
+```
+
+El riesgo base h₀(t) puede tener cualquier forma y nunca se estima directamente. Los coeficientes se obtienen maximizando la **verosimilitud parcial**: en cada tiempo de falla, pregunta qué tan probable era que la unidad que falló, y no otra de las que seguían en riesgo, fuera la que fallara. Las unidades censuradas cuentan en los conjuntos de riesgo hasta que salen del estudio. Cuando varias unidades fallan al mismo tiempo, comparten el conjunto de riesgo; este ejemplo usa el método de Breslow para esos empates.
+
+Cada coeficiente se convierte en una razón de riesgo:
+
+```formula
+HR = exp(β)
+```
+
+Una HR de 2 para un factor sí/no significa que las unidades con el factor fallan al doble de tasa que las que no lo tienen, a cualquier edad. Para un predictor numérico, la HR aplica por cada unidad del predictor. Las pruebas usan el estadístico z = β / EE(β) para cada término y una prueba de razón de verosimilitud para el modelo completo.
+
+El supuesto clave está en el nombre: los riesgos son **proporcionales**, así que la razón entre dos grupos se mantiene igual en el tiempo.
+
+## Ejemplo
+
+Una refinería da seguimiento durante dos años (730 días) a 20 bombas de proceso idénticas después de cambiar el diseño del sello. Diez bombas trabajan en servicio limpio y diez con lodo abrasivo. Al instalarlas, la cuadrilla de mantenimiento registra la vibración de cada bomba (mm/s). La respuesta son los días hasta la primera falla del sello; las bombas sin falla quedan censuradas (+) al final del estudio o cuando salieron de servicio.
+
+| Limpio: días | Vibración | Lodo: días | Vibración |
+| --- | --- | --- | --- |
+| 110 | 4.1 | 368 | 2.5 |
+| 222 | 4.2 | 170 | 4.0 |
+| 119 | 3.8 | 7 | 4.0 |
+| 730+ | 1.6 | 140 | 1.7 |
+| 41 | 1.7 | 5 | 4.4 |
+| 632+ | 2.5 | 159 | 2.5 |
+| 170 | 4.1 | 438 | 2.0 |
+| 134 | 4.4 | 17 | 3.1 |
+| 730+ | 3.1 | 24 | 3.4 |
+| 521+ | 3.9 | 730+ | 1.6 |
+
+Hay 15 fallas de sello. Las estimaciones de supervivencia de Kaplan-Meier ya muestran la diferencia entre servicios:
+
+```chart
+{"type": "lines", "title": "Fracción de bombas sin falla de sello", "x": ["0", "100", "200", "300", "400", "500", "600", "700"], "series": [{"name": "Servicio limpio", "y": [1, 0.9, 0.5, 0.4, 0.4, 0.4, 0.4, 0.4]}, {"name": "Servicio con lodo", "y": [1, 0.6, 0.3, 0.3, 0.2, 0.1, 0.1, 0.1]}], "xLabel": "Días en servicio", "yLabel": "Supervivencia"}
+```
+
+El modelo de Cox con ambos predictores:
+
+| Término | Coeficiente | EE | z | p | Razón de riesgo | IC de 95% |
+| --- | --- | --- | --- | --- | --- | --- |
+| Servicio con lodo | 1.453 | 0.602 | 2.41 | 0.016 | 4.28 | 1.31 a 13.9 |
+| Vibración (mm/s) | 0.855 | 0.336 | 2.54 | 0.011 | 2.35 | 1.22 a 4.54 |
+
+La prueba de razón de verosimilitud del modelo da χ² = 9.03 con 2 grados de libertad, p = 0.011.
+
+- Una bomba en servicio con lodo tiene unas 4.3 veces la tasa de falla de sello de una bomba en servicio limpio con la misma vibración de instalación.
+- Cada 1 mm/s adicional de vibración al instalar multiplica la tasa de falla por cerca de 2.35. Una bomba instalada a 4 mm/s tiene 2.35² ≈ 5.5 veces el riesgo de una instalada a 2 mm/s.
+
+Aquí el ajuste importa. Sola, la variable de servicio da una HR de apenas 2.04 con p = 0.18. Las bombas con lodo se instalaron, por casualidad, con menos vibración (media de 2.92 mm/s contra 3.34 mm/s), lo que ocultaba parte del efecto del lodo hasta que la vibración entró al modelo.
+
+## Cómo interpretar los resultados
+
+- **Lee razones de riesgo, no coeficientes.** Una HR mayor que 1 aumenta el riesgo; menor que 1 lo reduce. Un intervalo que no incluye el 1 indica un efecto estadísticamente claro.
+- **Mira el ancho del intervalo.** Con 15 fallas, la HR del lodo podría estar entre 1.3 y 14. La dirección es clara; el tamaño no.
+- **Revisa los riesgos proporcionales.** Grafica ln(−ln S(t)) contra ln(t) para cada grupo: curvas más o menos paralelas apoyan el modelo. Las revisiones formales usan los residuos de Schoenfeld escalados.
+- **Recuerda lo que el modelo no da.** No hay vida B10 sin estimar el riesgo base; para percentiles de vida usa la [regresión Weibull](learn:regression-with-life-data).
+
+## Errores comunes
+
+- **Comparar grupos sin ajustar.** Como muestra el ejemplo, un segundo factor desbalanceado puede ocultar o exagerar un efecto.
+- **Ignorar curvas de supervivencia que se cruzan.** Si un grupo falla temprano y el otro tarde, los riesgos no son proporcionales y una sola HR engaña.
+- **Tratar las unidades censuradas como fallas o eliminarlas.** Las bombas retiradas por otras razones cuentan en los conjuntos de riesgo hasta que salen.
+- **Ajustar muchos predictores con pocas fallas.** Una guía común es al menos diez fallas por predictor; este ejemplo, con 15 fallas y dos predictores, ya está en el límite.
+
+## Preguntas frecuentes
+
+### ¿Qué diferencia hay entre razón de riesgo y riesgo relativo?
+
+La razón de riesgo compara tasas de falla instantáneas entre las unidades que siguen funcionando. El riesgo relativo compara la probabilidad de fallar antes de un tiempo fijo. Son parecidos cuando las fallas son raras y se separan a medida que se acumulan.
+
+### ¿Por qué se dice que la regresión de Cox es semiparamétrica?
+
+El efecto de los predictores es paramétrico (el factor exp(βx)), pero el riesgo base queda totalmente libre. Por eso es robusta a la forma de la distribución de vida.
+
+### ¿Puede la regresión de Cox manejar predictores que cambian con el tiempo?
+
+Sí, con covariables dependientes del tiempo, como la carga de una bomba cada mes. Los datos se dividen en intervalos, una fila por intervalo, lo que requiere cuidado al prepararlos.
+
+### ¿Cuándo conviene más un modelo Weibull?
+
+Cuando los datos siguen bien una Weibull y necesitas pronósticos como la vida B10 o la confiabilidad a un tiempo de misión, o cuando tienes que extrapolar más allá de los tiempos observados.

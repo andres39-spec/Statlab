@@ -1,0 +1,108 @@
+---
+title: Probit analysis for stress-response (go/no-go) data
+description: How probit analysis fits the probability of failure against stress level from pass/fail tests, with a drop-test example and the stress for 5% and 10% failures.
+slug: probit-analysis
+category: reliability
+tools: stat.reliability.probit
+related: binary-logistic-regression, accelerated-life-testing, reliability-distribution-analysis, normal-distribution-explained
+updated: 2026-12-02
+---
+
+**Probit analysis** models the probability that a unit fails as a function of the stress applied to it, when each test gives only a pass or a fail. You cannot see the exact stress at which each unit would have failed, only whether it survived the level you applied. Probit analysis assumes those unseen strengths follow a normal (or another) distribution and estimates it, so you can read off the stress at which 1%, 10% or 50% of units fail.
+
+## When to use it
+
+- Drop, impact, burst or shock tests where each unit is tested once at a set level and you record pass or fail.
+- Fuses, airbag initiators, detonators or relays tested for "operates / does not operate" at several input levels.
+- Dielectric or insulation tests at fixed voltages, recording breakdown or no breakdown.
+- Any go/no-go test where you want a stress limit with a stated failure probability, not just a pass rate.
+
+## How it works
+
+Think of each unit as having a strength S. A unit tested at stress x fails if S ≤ x. If strength is normal with mean μ and standard deviation σ, the probability of failure at stress x is:
+
+```formula
+P(x) = Φ( (x − μ) / σ )
+```
+
+where Φ is the standard normal cumulative distribution. Equivalently, Φ⁻¹(P) = β₀ + β₁x is a straight line, with β₁ = 1/σ and β₀ = −μ/σ. Φ⁻¹ is the "probit" that gives the method its name.
+
+At each stress level i you test nᵢ units and see rᵢ failures. The parameters are found by maximum likelihood, from the binomial probability of each observed count:
+
+```formula
+ln L = Σ [ rᵢ · ln P(xᵢ) + (nᵢ − rᵢ) · ln(1 − P(xᵢ)) ]
+```
+
+Once μ and σ are known, the stress at which a fraction p of units fail is:
+
+```formula
+x_p = μ + z_p · σ
+```
+
+with z_p the standard normal quantile (z = −1.645 for 5%, −1.282 for 10%). Other distributions give related models: the logistic gives logit analysis ([binary logistic regression](learn:binary-logistic-regression)), and using ln(x) as the stress gives a lognormal strength. A goodness-of-fit test compares observed and expected failures at each level.
+
+## Example
+
+A maker of handheld scanners tests the housing by dropping units onto concrete. Fifteen new units are dropped once from each of six heights, and the inspector records whether the housing cracks:
+
+| Height (m) | 0.6 | 0.8 | 1.0 | 1.2 | 1.4 | 1.6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Units dropped | 15 | 15 | 15 | 15 | 15 | 15 |
+| Cracked | 0 | 2 | 3 | 9 | 11 | 14 |
+
+The normal probit fit by maximum likelihood:
+
+| Estimate | Value | SE |
+| --- | --- | --- |
+| Mean strength μ (50% height) | 1.184 m | 0.047 |
+| Standard deviation σ | 0.283 m | 0.049 |
+
+In regression form, probit(P) = −4.185 + 3.535 × height. The fitted line against the observed fractions:
+
+```chart
+{"type": "lines", "title": "Fraction of housings cracked by drop height", "x": ["0.6", "0.8", "1.0", "1.2", "1.4", "1.6"], "series": [{"name": "Observed", "y": [0, 0.133, 0.2, 0.6, 0.733, 0.933]}, {"name": "Probit fit", "y": [0.02, 0.087, 0.258, 0.523, 0.778, 0.929]}], "xLabel": "Drop height (m)", "yLabel": "Fraction cracked"}
+```
+
+Expected cracks at each height (15 × fitted P) are 0.29, 1.31, 3.87, 7.84, 11.67 and 13.94. The Pearson goodness-of-fit statistic is 1.49 with 6 − 2 = 4 degrees of freedom, p = 0.83, so the normal model fits.
+
+Heights for low failure fractions, with approximate 95% intervals from the normal approximation:
+
+| Fraction cracked | Height | Approximate 95% CI |
+| --- | --- | --- |
+| 10% | 0.821 m | 0.672 to 0.970 m |
+| 5% | 0.718 m | 0.540 to 0.897 m |
+| 1% | 0.526 m | 0.289 to 0.763 m |
+
+For 10%: 1.184 − 1.282 × 0.283 = 0.821 m. If the requirement is that no more than 5% of housings crack in a 0.75 m drop from a counter, the estimate (0.718 m) falls short, and the lower confidence bound (0.54 m) shows how far from the requirement the design could be.
+
+## How to read the results
+
+- **Check the goodness-of-fit test first.** A small p-value means the normal curve does not describe the data; try ln(stress) or a logistic model.
+- **Report percentiles with intervals.** The 1% height rests on the tail of the model, far below most of the data, and its interval is wide.
+- **Interpret σ as the spread of strength.** A small σ means units are consistent and fail over a narrow band of stress; a large σ points to variation in material or assembly.
+- **Look at the levels you tested.** Most information comes from levels where some units pass and some fail. All-pass or all-fail levels add little.
+
+## Common mistakes
+
+- **Retesting the same unit at increasing levels.** Damage accumulates, so the strength is no longer that of a new unit. Each unit should see one test, unless the method is designed for step tests.
+- **Using too few units per level.** With 3 units per level, the observed fractions jump in steps of 33% and the fit is very uncertain.
+- **Extrapolating to 0.1% or 1 ppm.** The normal tail is an assumption; data at 15 units per level cannot confirm it there.
+- **Putting all levels at one end.** If nearly everything cracks at every height tested, μ and σ cannot be separated.
+
+## Frequently asked questions
+
+### What is the difference between probit and logit analysis?
+
+They use different curves for P(x): the normal for probit, the logistic for logit. The two are very close between 10% and 90% and differ mainly in the tails, where the logistic is heavier.
+
+### Should I use the stress or the log of the stress?
+
+Use the one that fits better and makes physical sense. Strength that cannot be negative and is skewed, such as burst pressure, often fits better with ln(stress).
+
+### What are fiducial limits?
+
+Fiducial limits are another way to put confidence bounds on a stress percentile, common in probit software. They can be wider and asymmetric compared with the simple normal approximation used here, especially in the tails.
+
+### How do I choose the stress levels?
+
+Spread them across the range where failure goes from rare to common, ideally from about 10% to 90%. A short pilot run, or the up-and-down (staircase) method, helps find that range first.
