@@ -32,12 +32,21 @@ export function deserialize(data: unknown): Worksheet | null {
   return { columns }
 }
 
-/** Where the worksheet is kept between visits. */
-export interface WorksheetStore {
-  load(): Promise<Worksheet | null>
-  save(worksheet: Worksheet): Promise<void>
+/** Where something is kept between visits: the worksheet, or the rest of the project. */
+export interface RecordStore<T> {
+  load(): Promise<T | null>
+  save(value: T): Promise<void>
   /** Save right now, synchronously where possible, as the page closes. */
-  flush?(worksheet: Worksheet): void
+  flush?(value: T): void
+}
+
+/** Where the worksheet is kept between visits. */
+export type WorksheetStore = RecordStore<Worksheet>
+
+/** An autosaved value and when it was saved. */
+export interface Saved<T> {
+  savedAt: number
+  value: T
 }
 
 /** An autosaved worksheet and when it was saved. */
@@ -56,15 +65,12 @@ export function readAutosave(data: unknown): Autosave | null {
   return worksheet ? { savedAt: 0, worksheet } : null
 }
 
-export const newestAutosave = (a: Autosave | null, b: Autosave | null): Autosave | null =>
+export const newestAutosave = <T extends { savedAt: number }>(a: T | null, b: T | null): T | null =>
   !a ? b : !b ? a : b.savedAt > a.savedAt ? b : a
 
 const DB_NAME = 'statlab'
 const STORE = 'autosave'
-const KEY = 'worksheet'
-/** Backup written synchronously as the page closes, since an IndexedDB write may not finish in time. */
-const BACKUP_KEY = 'statlab.worksheetBackup'
-/** Larger worksheets skip the backup: localStorage holds only a few megabytes. */
+/** Larger records skip the backup: localStorage holds only a few megabytes. */
 const BACKUP_MAX_CHARS = 3_000_000
 
 function openDb(): Promise<IDBDatabase> {
@@ -76,18 +82,28 @@ function openDb(): Promise<IDBDatabase> {
   })
 }
 
-function readBackup(): Autosave | null {
+/** How one kind of record is stored: its database key, its backup key, and its JSON form. */
+interface RecordFormat<T> {
+  key: string
+  /** localStorage key of the copy written synchronously as the page closes. */
+  backupKey: string
+  /** The record as JSON, with its time: { savedAt, ... }. */
+  write(value: T, savedAt: number): unknown
+  read(data: unknown): Saved<T> | null
+}
+
+function readBackup<T>(format: RecordFormat<T>): Saved<T> | null {
   try {
-    const text = localStorage.getItem(BACKUP_KEY)
-    return text ? readAutosave(JSON.parse(text)) : null
+    const text = localStorage.getItem(format.backupKey)
+    return text ? format.read(JSON.parse(text)) : null
   } catch {
     return null
   }
 }
 
-function removeBackup() {
+function removeBackup(key: string) {
   try {
-    localStorage.removeItem(BACKUP_KEY)
+    localStorage.removeItem(key)
   } catch {
     // Storage blocked: nothing to remove.
   }
@@ -97,11 +113,11 @@ function removeBackup() {
  * Autosave in the browser's IndexedDB: on this computer only, nothing is uploaded.
  * As the page closes, a synchronous localStorage backup covers a write that may not
  * finish; loading takes whichever copy is newer. Fails quietly where storage is
- * blocked (private windows); the worksheet still works.
+ * blocked (private windows); the app still works.
  */
-export function browserStore(): WorksheetStore {
+function browserRecord<T>(format: RecordFormat<T>): RecordStore<T> {
   if (typeof indexedDB === 'undefined') {
-    return { load: async () => readBackup()?.worksheet ?? null, save: async () => {} }
+    return { load: async () => readBackup(format)?.value ?? null, save: async () => {} }
   }
   // One connection for the whole visit, so a save as the page closes starts at once.
   let connection: Promise<IDBDatabase> | null = null
@@ -114,10 +130,10 @@ export function browserStore(): WorksheetStore {
     })
     return connection
   }
-  const run = <T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> =>
+  const run = <R>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<R>): Promise<R> =>
     database().then(
       (db) =>
-        new Promise<T>((resolve, reject) => {
+        new Promise<R>((resolve, reject) => {
           const tx = db.transaction(STORE, mode)
           const request = action(tx.objectStore(STORE))
           tx.oncomplete = () => resolve(request.result)
@@ -125,11 +141,11 @@ export function browserStore(): WorksheetStore {
         }),
     )
 
-  const save = async (worksheet: Worksheet, savedAt = Date.now()) => {
+  const save = async (value: T, savedAt = Date.now()) => {
     try {
-      await run('readwrite', (store) => store.put({ savedAt, worksheet: serialize(worksheet) }, KEY))
+      await run('readwrite', (store) => store.put(format.write(value, savedAt), format.key))
       if (backupAt !== null && backupAt <= savedAt) {
-        removeBackup()
+        removeBackup(format.backupKey)
         backupAt = null
       }
     } catch {
@@ -139,26 +155,51 @@ export function browserStore(): WorksheetStore {
 
   return {
     async load() {
-      const stored = await run('readonly', (store) => store.get(KEY)).then(readAutosave, () => null)
-      const backup = readBackup()
+      const stored = await run('readonly', (store) => store.get(format.key)).then(format.read, () => null)
+      const backup = readBackup(format)
       backupAt = backup?.savedAt ?? null
       const newest = newestAutosave(stored, backup)
-      if (newest && newest === backup) await save(backup.worksheet, backup.savedAt)
-      return newest?.worksheet ?? null
+      if (newest && newest === backup) await save(backup.value, backup.savedAt)
+      return newest?.value ?? null
     },
-    save: (worksheet) => save(worksheet),
-    flush(worksheet) {
+    save: (value) => save(value),
+    flush(value) {
       const savedAt = Date.now()
       try {
-        const text = JSON.stringify({ savedAt, worksheet: serialize(worksheet) })
+        const text = JSON.stringify(format.write(value, savedAt))
         if (text.length <= BACKUP_MAX_CHARS) {
-          localStorage.setItem(BACKUP_KEY, text)
+          localStorage.setItem(format.backupKey, text)
           backupAt = savedAt
         }
       } catch {
         // Too big or blocked: the IndexedDB save below is the only copy.
       }
-      void save(worksheet, savedAt)
+      void save(value, savedAt)
     },
   }
 }
+
+/** The worksheet, autosaved in this browser. */
+export const browserStore = (): WorksheetStore =>
+  browserRecord<Worksheet>({
+    key: 'worksheet',
+    backupKey: 'statlab.worksheetBackup',
+    write: (worksheet, savedAt) => ({ savedAt, worksheet: serialize(worksheet) }),
+    read: (data) => {
+      const saved = readAutosave(data)
+      return saved && { savedAt: saved.savedAt, value: saved.worksheet }
+    },
+  })
+
+/** Any other part of the project, autosaved in this browser under its own key. */
+export const browserRecordStore = <T>(key: string, write: (value: T) => unknown, read: (data: unknown) => T | null): RecordStore<T> =>
+  browserRecord<T>({
+    key,
+    backupKey: `statlab.${key}Backup`,
+    write: (value, savedAt) => ({ savedAt, value: write(value) }),
+    read: (data) => {
+      if (!isRecord(data) || typeof data.savedAt !== 'number') return null
+      const value = read(data.value)
+      return value === null ? null : { savedAt: data.savedAt, value }
+    },
+  })

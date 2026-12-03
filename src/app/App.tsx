@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import type { AnalysisId } from '../analyses/AnalysisHost'
-import type { AnalysisRun } from '../analyses/types'
+import type { AnalysisId, AnalysisRun, AnalysisStatus } from '../analyses/types'
 import { columnLabel } from '../data/format'
 import { deleteColumns, deleteRows, insertColumns, insertRows } from '../data/operations'
 import { regionalFor, type Regional } from '../data/regional'
@@ -9,23 +8,31 @@ import { rowCount, usedColumnCount, type Range, type Worksheet } from '../data/w
 import { EngineError, pythonEngine, type Engine } from '../engine/engine'
 import { useEngineState } from '../engine/useEngineState'
 import { ImportDialog } from '../files/ImportDialog'
+import { ProjectDetailsDialog, UnsavedDialog } from '../files/ProjectDialogs'
 import { useProject } from '../files/useProject'
 import { useI18n } from '../i18n/context'
 import { isLang, LANG_NAMES, LANGS, plural, type Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
+import { useAuthor } from '../output/author'
+import { browserSessionStore, type SessionStore } from '../output/session'
+import { useOutput } from '../output/useOutput'
 import type { LogText } from '../tools/ToolDialog'
 import type { ToolId } from '../tools/ToolHost'
 import { useWorksheet } from '../worksheet/useWorksheet'
 import { WorksheetPane } from '../worksheet/WorksheetPane'
 import { MenuBar } from './MenuBar'
 import { allLeaves, isCommandId, MENUS, type CommandId, type MenuLeaf, type MenuNode } from './menus'
-import { OutputPane, type NewOutputEntry, type OutputEntry } from './OutputPane'
+import { OutputPane } from './OutputPane'
 import { NO_UPDATE, type AppUpdate } from './serviceWorker'
 import { matchesShortcut } from './shortcuts'
 
 interface AppProps {
   /** Where the worksheet is kept between visits. Default: the browser's IndexedDB. */
   store?: WorksheetStore
+  /** Where the output, project details and report settings are kept between visits. Default: the browser's IndexedDB. */
+  session?: SessionStore
+  /** The user's name for notes and saved projects. Default: as kept in this browser. */
+  author?: string
   /** Number and date conventions. Default: the browser's locale. */
   regional?: Regional
   /** Runs the analyses. Default: Python (Pyodide) in a web worker. */
@@ -60,25 +67,22 @@ const commandTitle = (id: CommandId): Localized => {
   return { en: label.en.replace(/…$/, ''), es: label.es.replace(/…$/, '') }
 }
 
-export function App({ store, regional, engine = pythonEngine, updates = NO_UPDATE }: AppProps) {
+export function App({ store, session, author: initialAuthor, regional, engine = pythonEngine, updates = NO_UPDATE }: AppProps) {
   const { t, lang, setLang } = useI18n()
   const langId = useId()
   const activeStore = useMemo(() => store ?? browserStore(), [store])
+  const sessionStore = useMemo(() => session ?? browserSessionStore(), [session])
   const formats = useMemo(() => regional ?? regionalFor(navigator.language), [regional])
   const sheet = useWorksheet(activeStore)
   const engineState = useEngineState(engine)
   const updateReady = useSyncExternalStore(updates.subscribe, () => updates.available)
 
-  const [entries, setEntries] = useState<OutputEntry[]>([])
-  const nextId = useRef(1)
-  const log = useCallback((entry: NewOutputEntry): number => {
-    const id = nextId.current++
-    setEntries((previous) => [...previous, { ...entry, id } as OutputEntry])
-    return id
-  }, [])
-  const clearOutput = useCallback(() => setEntries([]), [])
+  const [author, setAuthor] = useAuthor(initialAuthor)
+  const output = useOutput(sessionStore, author)
+  const { log, update } = output
+  const [details, setDetails] = useState(false)
 
-  const project = useProject({ sheet, regional: formats, log })
+  const project = useProject({ sheet, output, author, regional: formats })
   /** Open guide section, or null when the guide is closed. "" opens it at the start. */
   const [guide, setGuide] = useState<string | null>(null)
   /** The Data or Calc dialog that is open, and the selection it started from. */
@@ -151,9 +155,15 @@ export function App({ store, regional, engine = pythonEngine, updates = NO_UPDAT
   /** Run an analysis in Python and show it in the Output pane, first as running, then with its result. */
   const runAnalysis = useCallback(
     (id: AnalysisId, run: AnalysisRun) => {
-      const entry = log({ kind: 'analysis', title: commandTitle(id), code: run.script.code, fileName: run.fileName, status: { state: 'running' } })
-      const settle = (status: Extract<OutputEntry, { kind: 'analysis' }>['status']) =>
-        setEntries((previous) => previous.map((item) => (item.id === entry && item.kind === 'analysis' ? { ...item, status } : item)))
+      const entry = log({
+        kind: 'analysis',
+        analysis: id,
+        title: commandTitle(id),
+        code: run.script.code,
+        fileName: run.fileName,
+        status: { state: 'running' },
+      })
+      const settle = (status: AnalysisStatus) => update(entry, (item) => (item.kind === 'analysis' ? { ...item, status } : item))
       engine.run(run.script).then(
         (outcome) => {
           const result = run.read(outcome.value)
@@ -167,14 +177,16 @@ export function App({ store, regional, engine = pythonEngine, updates = NO_UPDAT
           }),
       )
     },
-    [engine, log],
+    [engine, log, update],
   )
 
   const handlers: Record<CommandId, () => unknown> = {
-    'file.new': project.newWorksheet,
+    'file.new': project.newProject,
     'file.open': project.open,
     'file.save': project.save,
     'file.save-as': project.saveAs,
+    'file.share': project.downloadCopy,
+    'file.details': () => setDetails(true),
     'file.import': project.importData,
     'file.export.csv': project.exportCsv,
     'file.export.xlsx': project.exportXlsx,
@@ -195,6 +207,8 @@ export function App({ store, regional, engine = pythonEngine, updates = NO_UPDAT
     'stat.basic.descriptive': () => openAnalysis('stat.basic.descriptive'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
+    // The Learn articles are web pages (content/learn/), so they open beside the app.
+    'help.learn': () => window.open(lang === 'es' ? '/es/aprende/' : '/learn/', '_blank', 'noopener'),
     'help.about': () => setGuide('about'),
   }
   // Keyboard shortcuts and the menu call the latest handlers.
@@ -284,7 +298,20 @@ export function App({ store, regional, engine = pythonEngine, updates = NO_UPDAT
       </header>
 
       <main className={`workspace${pad.open ? ' workspace--with-pad' : ''}`}>
-        <OutputPane entries={entries} regional={formats} engineState={engineState} onClear={clearOutput} />
+        <OutputPane
+          entries={output.entries}
+          regional={formats}
+          engineState={engineState}
+          removedCount={output.removedCount}
+          onClear={output.clear}
+          onRemove={output.remove}
+          onUndoRemove={output.undoRemove}
+          onDismissRemoved={output.dismissRemoved}
+          onAddNote={(text) => log({ kind: 'note', text })}
+          onEditNote={(id, text) =>
+            update(id, (entry) => (entry.kind === 'note' ? { ...entry, text, editedAt: new Date().toISOString() } : entry))
+          }
+        />
         <WorksheetPane
           sheet={sheet}
           regional={formats}
@@ -367,6 +394,24 @@ export function App({ store, regional, engine = pythonEngine, updates = NO_UPDAT
           />
         </Suspense>
       )}
+
+      {details && (
+        <ProjectDetailsDialog
+          info={output.info}
+          author={author}
+          onSave={(info, name) => {
+            setDetails(false)
+            setAuthor(name)
+            if (info.title !== output.info.title || info.description !== output.info.description) {
+              output.setInfo(info)
+              log({ kind: 'message', title: ui.logDetailsTitle, text: ui.logDetails, tone: 'info', transient: true })
+            }
+          }}
+          onClose={() => setDetails(false)}
+        />
+      )}
+
+      {project.unsaved && <UnsavedDialog prompt={project.unsaved} />}
 
       {project.importSource && (
         <ImportDialog

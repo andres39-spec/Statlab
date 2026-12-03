@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { LANG_STORAGE_KEY } from '../i18n/i18n'
 import { App } from './App'
@@ -95,5 +95,43 @@ describe('App updates', () => {
     expect(screen.getByText('A new version of StatLab is ready.', { exact: false }).getAttribute('role')).toBe('status')
     await user.click(screen.getByRole('button', { name: 'Reload' }))
     expect(updates.applied).toBe(1)
+  })
+})
+
+describe('App learn articles', () => {
+  it('opens the Learn articles in a new tab, in the interface language', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { user } = setup()
+    await user.click(screen.getByRole('menuitem', { name: 'Help' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Learn statistics (articles)' }))
+    expect(open).toHaveBeenCalledWith('/learn/', '_blank', 'noopener')
+    open.mockRestore()
+  })
+})
+
+describe('App output across visits', () => {
+  it('brings back the last visit’s output and saves new notes', async () => {
+    const user = userEvent.setup()
+    const saved: unknown[] = []
+    const session = {
+      load: async () => ({
+        info: { title: '', description: '' },
+        output: [{ id: 'e-1', createdAt: '2026-12-01T10:00:00.000Z', kind: 'note' as const, text: 'From yesterday' }],
+        report: { toggled: [], paper: 'auto' as const },
+      }),
+      save: async (value: unknown) => {
+        saved.push(value)
+      },
+    }
+    render(
+      <I18nProvider>
+        <App store={{ load: async () => null, save: async () => {} }} session={session} />
+      </I18nProvider>,
+    )
+    expect(await within(outputLog()).findByText('From yesterday')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Add note' }))
+    await user.type(screen.getByRole('textbox', { name: 'Note text' }), 'And today{Control>}{Enter}{/Control}')
+    await vi.waitFor(() => expect(saved.length).toBeGreaterThan(0))
+    expect((saved.at(-1) as { output: { text: string }[] }).output.map((entry) => entry.text)).toEqual(['From yesterday', 'And today'])
   })
 })

@@ -1560,3 +1560,168 @@ select {
     padding: 8px 16px 32px;
   }
 }
+
+/* ---- Output entries: who and when, notes, removing ---------------------------- */
+
+.pane__actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.pane__actions .pane__action {
+  margin-left: 0;
+}
+
+.output__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.output__head .output__title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The × is drawn by CSS, so copying a result's text leaves it out. */
+.output__remove {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.output__remove::before {
+  content: '×';
+  font-size: 16px;
+}
+
+.output__entry:hover .output__remove,
+.output__remove:focus-visible {
+  opacity: 1;
+}
+
+.output__remove:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.output__meta {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.output__entry--note {
+  padding: 8px 10px;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.output__entry + .output__entry--note,
+.output__entry--note + .output__entry {
+  border-top-color: transparent;
+}
+
+.output__note {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output__edit {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.output__undo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.output__undo:empty {
+  display: none;
+}
+
+.output__dismiss {
+  margin-left: auto;
+  padding: 0 6px;
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.note-editor {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.note-editor__text {
+  width: 100%;
+  min-height: 4.5em;
+  padding: 6px 8px;
+  resize: vertical;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+}
+
+.note-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.note-editor__hint {
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ---- Project details and unsaved changes ------------------------------------ */
+
+.details__form {
+  display: grid;
+  gap: 14px;
+  min-width: min(480px, 100%);
+}
+
+.details__form input,
+.details__form textarea {
+  width: 100%;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+}
+
+.details__form textarea {
+  resize: vertical;
+}
+
+.unsaved__text {
+  max-width: 440px;
+  margin: 0;
+}

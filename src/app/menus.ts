@@ -65,6 +65,8 @@ export const COMMANDS = [
   'file.open',
   'file.save',
   'file.save-as',
+  'file.share',
+  'file.details',
   'file.import',
   'file.export.csv',
   'file.export.xlsx',
@@ -85,17 +87,20 @@ export const COMMANDS = [
   'stat.basic.descriptive',
   'help.guide',
   'help.shortcuts',
+  'help.learn',
   'help.about',
 ] as const
 export type CommandId = (typeof COMMANDS)[number]
 export const isCommandId = (id: string): id is CommandId => (COMMANDS as readonly string[]).includes(id)
 
 const FILE = submenu('file', 'File', 'Archivo', [
-  command('new', 'New worksheet', 'Hoja de trabajo nueva'),
+  command('new', 'New project', 'Proyecto nuevo'),
   SEP,
   command('open', 'Open project…', 'Abrir proyecto…', { key: 'o' }),
   command('save', 'Save project', 'Guardar proyecto', { key: 's' }),
   command('save-as', 'Save project as…', 'Guardar proyecto como…', { key: 's', shift: true }),
+  command('share', 'Download a copy to share', 'Descargar una copia para compartir'),
+  command('details', 'Project details…', 'Datos del proyecto…'),
   SEP,
   command('import', 'Import data…', 'Importar datos…'),
   submenu('export', 'Export data', 'Exportar datos', [
@@ -423,6 +428,7 @@ const GRAPH = submenu('graph', 'Graph', 'Gráfica', [
 const HELP = submenu('help', 'Help', 'Ayuda', [
   command('guide', 'How to use StatLab', 'Cómo usar StatLab'),
   command('shortcuts', 'Keyboard shortcuts', 'Atajos de teclado'),
+  command('learn', 'Learn statistics (articles)', 'Aprende estadística (artículos)'),
   SEP,
   command('about', 'About StatLab', 'Acerca de StatLab'),
 ])

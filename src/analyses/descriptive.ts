@@ -129,6 +129,23 @@ export function readDescriptive(value: unknown, variables: readonly DescriptiveV
   return { kind: 'descriptive', rows }
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
+
+/** Whether a value read from a project file is a complete descriptive result. */
+export function isDescriptiveResult(value: unknown): value is DescriptiveResult {
+  if (!isRecord(value) || value.kind !== 'descriptive' || !Array.isArray(value.rows)) return false
+  return value.rows.every(
+    (row: unknown) =>
+      isRecord(row) &&
+      typeof row.name === 'string' &&
+      Number.isInteger(row.decimals) &&
+      (row.decimals as number) >= 0 &&
+      (row.decimals as number) <= 10 &&
+      isRecord(row.stats) &&
+      STATISTICS.every((statistic) => isStatValue((row.stats as Record<string, unknown>)[statistic])),
+  )
+}
+
 /** Significant digits for values too large or too small for fixed decimals. */
 const FALLBACK_DIGITS = 6
 

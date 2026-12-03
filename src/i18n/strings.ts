@@ -19,6 +19,26 @@ export const ui = {
   guideTitle: { en: 'How to use StatLab', es: 'Cómo usar StatLab' },
   guideContents: { en: 'Contents', es: 'Contenido' },
   clearOutput: { en: 'Clear', es: 'Limpiar' },
+  clearOutputTitle: { en: 'Remove everything from the output', es: 'Quitar todo de los resultados' },
+  addNote: { en: 'Add note', es: 'Agregar nota' },
+  addNoteTitle: { en: 'Write a note in the output, for yourself or a coworker', es: 'Escribe una nota en los resultados, para ti o para un compañero' },
+  note: { en: 'Note', es: 'Nota' },
+  noteLabel: { en: 'Note text', es: 'Texto de la nota' },
+  notePlaceholder: {
+    en: 'What you checked, decided or want a coworker to look at…',
+    es: 'Lo que revisaste, decidiste o quieres que un compañero revise…',
+  },
+  noteSave: { en: 'Save note', es: 'Guardar nota' },
+  noteCancel: { en: 'Cancel', es: 'Cancelar' },
+  noteEdit: { en: 'Edit', es: 'Editar' },
+  noteEdited: { en: 'edited', es: 'editada' },
+  noteHint: { en: '{keys} saves the note.', es: '{keys} guarda la nota.' },
+  removeEntry: { en: 'Remove “{title}” from the output', es: 'Quitar “{title}” de los resultados' },
+  removedOne: { en: 'Removed 1 item from the output.', es: 'Se quitó 1 elemento de los resultados.' },
+  removedMany: { en: 'Removed {count} items from the output.', es: 'Se quitaron {count} elementos de los resultados.' },
+  undoRemove: { en: 'Undo', es: 'Deshacer' },
+  dismiss: { en: 'Dismiss', es: 'Descartar' },
+  entryBy: { en: 'by {name}', es: 'por {name}' },
   notBuilt: { en: 'This tool is not built yet.', es: 'Esta herramienta aún no está lista.' },
   plannedFor: { en: 'It is planned for phase {phase}.', es: 'Está prevista para la fase {phase}.' },
   plannedLater: {
@@ -52,13 +72,29 @@ export const ui = {
   fileKindXlsx: { en: 'Excel workbook', es: 'Libro de Excel' },
   dropHint: { en: 'Drop the file to open or import it', es: 'Suelta el archivo para abrirlo o importarlo' },
 
-  logNewTitle: { en: 'New worksheet', es: 'Hoja de trabajo nueva' },
+  logNewTitle: { en: 'New project', es: 'Proyecto nuevo' },
   logNew: {
-    en: 'Started an empty worksheet. {undo} brings back the previous one.',
-    es: 'Se empezó una hoja de trabajo vacía. {undo} recupera la anterior.',
+    en: 'Started a new project with an empty worksheet. {undo} brings back the previous worksheet.',
+    es: 'Se empezó un proyecto nuevo con una hoja de trabajo vacía. {undo} recupera la hoja anterior.',
   },
   logOpenTitle: { en: 'Open project', es: 'Abrir proyecto' },
-  logOpened: { en: 'Opened {name}: {columns} columns, {rows} rows.', es: 'Se abrió {name}: {columns} columnas, {rows} filas.' },
+  logOpened: {
+    en: 'Opened {name}: {columns} columns, {rows} rows and {results} items of output.',
+    es: 'Se abrió {name}: {columns} columnas, {rows} filas y {results} elementos de resultados.',
+  },
+  logOpenedBy: {
+    en: 'Opened {name}, last saved by {by} on {when}: {columns} columns, {rows} rows and {results} items of output.',
+    es: 'Se abrió {name}, guardado por última vez por {by} el {when}: {columns} columnas, {rows} filas y {results} elementos de resultados.',
+  },
+  logSkipped: {
+    en: '{count} items of output in {name} could not be read and were left out. They may come from a newer version of StatLab: reload this page and open the file again.',
+    es: '{count} elementos de resultados de {name} no se pudieron leer y se omitieron. Puede que vengan de una versión más nueva de StatLab: recarga esta página y vuelve a abrir el archivo.',
+  },
+  logCopyTitle: { en: 'Download a copy to share', es: 'Descargar una copia para compartir' },
+  logCopied: {
+    en: 'Downloaded {name}, with the worksheet, the output and the project details. Send it to a coworker: they open it with File › Open project, add to it, save it and send it back.',
+    es: 'Se descargó {name}, con la hoja de trabajo, los resultados y los datos del proyecto. Envíalo a un compañero: lo abre con Archivo › Abrir proyecto, agrega lo suyo, lo guarda y te lo devuelve.',
+  },
   logSaveTitle: { en: 'Save project', es: 'Guardar proyecto' },
   logSaved: { en: 'Saved {name}.', es: 'Se guardó {name}.' },
   logSavedDownload: {
@@ -79,6 +115,40 @@ export const ui = {
     en: '{name} was saved by a newer version of StatLab. Reload this page to get the latest version, then open it again.',
     es: '{name} se guardó con una versión más nueva de StatLab. Recarga esta página para obtener la última versión y vuelve a abrirlo.',
   },
+  unsavedTitle: { en: 'Save your changes?', es: '¿Guardar los cambios?' },
+  unsavedOpen: {
+    en: 'Opening a project replaces the worksheet, the output and the project details. Save the work in {name} first?',
+    es: 'Abrir un proyecto reemplaza la hoja de trabajo, los resultados y los datos del proyecto. ¿Guardar antes el trabajo de {name}?',
+  },
+  unsavedNew: {
+    en: 'A new project starts with an empty worksheet and output. Save the work in {name} first?',
+    es: 'Un proyecto nuevo empieza con la hoja de trabajo y los resultados vacíos. ¿Guardar antes el trabajo de {name}?',
+  },
+  unsavedSave: { en: 'Save', es: 'Guardar' },
+  unsavedDiscard: { en: 'Don’t save', es: 'No guardar' },
+  unsavedCancel: { en: 'Cancel', es: 'Cancelar' },
+
+  detailsTitle: { en: 'Project details', es: 'Datos del proyecto' },
+  detailsProjectTitle: { en: 'Project title', es: 'Título del proyecto' },
+  detailsProjectTitleHint: {
+    en: 'Heads the report, such as “Line 3 bore diameter study”.',
+    es: 'Encabeza el informe, por ejemplo “Estudio del diámetro de barreno de la línea 3”.',
+  },
+  detailsDescription: { en: 'Description', es: 'Descripción' },
+  detailsDescriptionHint: {
+    en: 'The problem, the goal or anything a coworker should know first.',
+    es: 'El problema, la meta o lo que un compañero deba saber primero.',
+  },
+  detailsAuthor: { en: 'Your name', es: 'Tu nombre' },
+  detailsAuthorHint: {
+    en: 'Signs the results and notes you add and the projects you save, so coworkers can tell who did what. Kept in this browser.',
+    es: 'Firma los resultados y notas que agregas y los proyectos que guardas, para que tus compañeros sepan quién hizo qué. Se guarda en este navegador.',
+  },
+  detailsSave: { en: 'Save details', es: 'Guardar datos' },
+  detailsCancel: { en: 'Cancel', es: 'Cancelar' },
+  logDetailsTitle: { en: 'Project details', es: 'Datos del proyecto' },
+  logDetails: { en: 'Updated the project details.', es: 'Se actualizaron los datos del proyecto.' },
+
   errorDamagedProject: { en: '{name} is damaged and could not be opened.', es: '{name} está dañado y no se pudo abrir.' },
   errorRead: { en: 'Could not read {name}.', es: 'No se pudo leer {name}.' },
   errorSave: {
@@ -336,6 +406,10 @@ export const ui = {
     es: 'El motor de Python no pudo iniciar ({message}). Revisa tu conexión e inténtalo de nuevo: StatLab necesita estar en línea la primera vez para guardar el motor y usarlo sin conexión.',
   },
   analysisPythonFailed: { en: 'Python reported an error: {message}', es: 'Python informó un error: {message}' },
+  analysisInterrupted: {
+    en: 'The project was saved while this analysis was still running, so it has no result. Run it again from the Stat menu.',
+    es: 'El proyecto se guardó mientras este análisis seguía en curso, así que no tiene resultado. Vuelve a ejecutarlo desde el menú Estadísticas.',
+  },
   analysisBadResult: {
     en: 'The analysis returned a result StatLab could not read.',
     es: 'El análisis devolvió un resultado que StatLab no pudo leer.',
@@ -382,7 +456,7 @@ export const ui = {
   updateReady: { en: 'A new version of StatLab is ready.', es: 'Hay una versión nueva de StatLab.' },
   updateReload: { en: 'Reload', es: 'Recargar' },
   updateReloadTitle: {
-    en: 'Reload into the new version. Your worksheet is kept; the output is cleared.',
-    es: 'Recarga con la versión nueva. Tu hoja de trabajo se conserva; los resultados se borran.',
+    en: 'Reload into the new version. Your worksheet and output are kept.',
+    es: 'Recarga con la versión nueva. Tu hoja de trabajo y tus resultados se conservan.',
   },
 } satisfies Record<string, Localized>

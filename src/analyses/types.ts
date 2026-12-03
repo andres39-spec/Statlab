@@ -1,10 +1,18 @@
 import type { Range, Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
 import type { PythonScript } from '../engine/protocol'
-import type { DescriptiveResult } from './descriptive'
+import { isDescriptiveResult, type DescriptiveResult } from './descriptive'
+
+/** The Stat and Graph commands that run an analysis (AnalysisHost has their dialogs). */
+export const ANALYSIS_IDS = ['stat.basic.descriptive'] as const
+export type AnalysisId = (typeof ANALYSIS_IDS)[number]
+export const isAnalysisId = (value: unknown): value is AnalysisId => (ANALYSIS_IDS as readonly unknown[]).includes(value)
 
 /** What an analysis gives back, ready to show. */
 export type AnalysisResult = DescriptiveResult
+
+/** A result read back from a project file: checked in full, since the file may come from anyone. */
+export const isAnalysisResult = (value: unknown): value is AnalysisResult => isDescriptiveResult(value)
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {
@@ -18,7 +26,8 @@ export interface AnalysisRun {
 export type AnalysisStatus =
   | { state: 'running' }
   | { state: 'done'; result: AnalysisResult }
-  | { state: 'failed'; reason: 'start' | 'python' | 'result'; message: string }
+  /** `interrupted`: the project was saved while the analysis was still running. */
+  | { state: 'failed'; reason: 'start' | 'python' | 'result' | 'interrupted'; message: string }
 
 /** What every analysis dialog receives. */
 export interface AnalysisProps {

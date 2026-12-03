@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import type { NewOutputEntry } from '../app/OutputPane'
 import { undoKeys } from '../app/shortcuts'
 import type { Regional } from '../data/regional'
 import { emptyWorksheet, rowCount, usedColumnCount, type Worksheet } from '../data/worksheet'
 import { useI18n } from '../i18n/context'
 import type { Localized } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
+import type { ProjectSession } from '../output/session'
+import { EMPTY_SESSION } from '../output/session'
+import type { Output } from '../output/useOutput'
 import type { WorksheetState } from '../worksheet/useWorksheet'
 import { csvBlob, csvOptionsFor, worksheetToCsv } from './csv'
 import { decodeText } from './detect'
-import { chooseFile, saveFile, type FileKind, type SaveResult } from './fileAccess'
+import { chooseFile, download, downloadName, saveFile, type FileKind, type SaveResult } from './fileAccess'
 import type { ImportSource } from './ImportDialog'
 import { countData, importRows, type ImportOptions } from './importData'
 import { parseProject, projectToJson, PROJECT_EXTENSION, type ProjectError } from './project'
@@ -20,8 +22,18 @@ interface Project {
   name: string
   /** Where Save writes without asking, when the browser allows it. */
   handle: FileSystemFileHandle | null
-  /** The worksheet as last saved or opened, to tell whether there are unsaved changes. */
-  saved: Worksheet
+  /** The worksheet and output revision as last saved or opened, to tell whether there are unsaved changes. */
+  saved: { worksheet: Worksheet; revision: number }
+}
+
+/** A step that would replace the work in progress, waiting for the user to save it or not. */
+export interface UnsavedPrompt {
+  action: 'open' | 'new'
+  /** The project's name, or Untitled. */
+  name: string
+  save: () => Promise<void>
+  discard: () => void
+  cancel: () => void
 }
 
 const TEXT_EXTENSIONS = ['.csv', '.tsv', '.txt', '.tab', '.dat']
@@ -51,19 +63,28 @@ function commitPendingEdit() {
 
 interface UseProjectOptions {
   sheet: WorksheetState
+  output: Output
+  /** Who saves, from Project details: written into the file. */
+  author: string
   regional: Regional
-  log: (entry: NewOutputEntry) => void
 }
 
-/** The File menu: project files, data import and export, and the project's name and saved state. */
-export function useProject({ sheet, regional, log }: UseProjectOptions) {
+/**
+ * The File menu: project files (worksheet, output and details together), data import and
+ * export, sharing a copy, and the project's name and saved state.
+ */
+export function useProject({ sheet, output, author, regional }: UseProjectOptions) {
   const { t, lang } = useI18n()
   const [project, setProject] = useState<Project | null>(null)
   const [importSource, setImportSource] = useState<ImportSource | null>(null)
+  const [unsaved, setUnsaved] = useState<UnsavedPrompt | null>(null)
   const { edit, getWorksheet } = sheet
+  const { log } = output
 
-  const message = (title: Localized, text: Localized, vars?: Record<string, string>, tone: 'info' | 'error' = 'info') =>
-    log({ kind: 'message', title, text, vars, tone })
+  /** Log a message. Messages about files are about this session only, so they are not saved with the project. */
+  const message = (title: Localized, text: Localized, vars?: Record<string, string>, tone: 'info' | 'error' = 'info', keep = false) =>
+    log({ kind: 'message', title, text, vars, tone, ...(keep ? {} : { transient: true }) })
+  const dateTime = (iso: string) => new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
   const count = (n: number) => new Intl.NumberFormat(lang).format(n)
 
   const kinds = {
@@ -81,11 +102,49 @@ export function useProject({ sheet, regional, log }: UseProjectOptions) {
     },
   } satisfies Record<string, FileKind>
 
-  const newWorksheet = () => {
+  /** The file's name, or one made from the project title, or Untitled. */
+  const currentName = () => {
+    if (project) return project.name
+    const title = output.info.title.replace(/[/\\:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
+    return `${title || t(ui.untitled)}${PROJECT_EXTENSION}`
+  }
+
+  /** Whether there is work that replacing the project would lose. */
+  const hasUnsavedWork = () => {
+    if (project) return getWorksheet() !== project.saved.worksheet || output.getRevision() !== project.saved.revision
+    const session = output.getSession()
+    return usedColumnCount(getWorksheet()) > 0 || session.output.length > 0 || session.info.title !== '' || session.info.description !== ''
+  }
+
+  /** Run a step that replaces the project, after asking to save unsaved work. */
+  const afterSaving = (action: UnsavedPrompt['action'], run: () => void | Promise<void>) => {
+    if (!hasUnsavedWork()) {
+      void run()
+      return
+    }
+    setUnsaved({
+      action,
+      name: currentName(),
+      save: async () => {
+        setUnsaved(null)
+        if (await save(false)) await run()
+      },
+      discard: () => {
+        setUnsaved(null)
+        void run()
+      },
+      cancel: () => setUnsaved(null),
+    })
+  }
+
+  const startNew = () => {
     if (getWorksheet().columns.length > 0) edit(() => ({ worksheet: emptyWorksheet(), conversions: [] }))
+    output.replace(EMPTY_SESSION)
     setProject(null)
     message(ui.logNewTitle, ui.logNew, { undo: undoKeys() })
   }
+
+  const newProject = () => afterSaving('new', startNew)
 
   const openProjectText = (name: string, text: string, handle: FileSystemFileHandle | null) => {
     const result = parseProject(text)
@@ -94,12 +153,18 @@ export function useProject({ sheet, regional, log }: UseProjectOptions) {
       return
     }
     edit(() => ({ worksheet: result.worksheet, conversions: [] }))
-    setProject({ name, handle, saved: result.worksheet })
-    message(ui.logOpenTitle, ui.logOpened, {
+    const session: ProjectSession = { info: result.info, output: result.output, report: result.report }
+    const revision = output.replace(session)
+    setProject({ name, handle, saved: { worksheet: result.worksheet, revision } })
+    const vars = {
       name,
       columns: count(usedColumnCount(result.worksheet)),
       rows: count(rowCount(result.worksheet)),
-    })
+      results: count(result.output.length),
+    }
+    if (result.savedBy && result.savedAt) message(ui.logOpenTitle, ui.logOpenedBy, { ...vars, by: result.savedBy, when: dateTime(result.savedAt) })
+    else message(ui.logOpenTitle, ui.logOpened, vars)
+    if (result.skipped > 0) message(ui.logOpenTitle, ui.logSkipped, { name, count: count(result.skipped) }, 'error')
   }
 
   /** Open whatever file the user picked or dropped: a project opens, data files go to the import dialog. */
@@ -108,7 +173,8 @@ export function useProject({ sheet, regional, log }: UseProjectOptions) {
     const extension = extensionOf(name)
     try {
       if (extension === PROJECT_EXTENSION || extension === '.json') {
-        openProjectText(name, await file.text(), handle)
+        const text = await file.text()
+        afterSaving('open', () => openProjectText(name, text, handle))
       } else if (extension === '.xls') {
         message(ui.logImportTitle, ui.errorLegacyXls, { name }, 'error')
       } else if (WORKBOOK_EXTENSIONS.includes(extension)) {
@@ -140,11 +206,13 @@ export function useProject({ sheet, regional, log }: UseProjectOptions) {
     if (!importSource) return
     edit((worksheet) => importRows(worksheet, rows, options))
     const size = countData(rows, options.header)
-    message(ui.logImportTitle, ui.logImported, {
-      name: importSource.name,
-      columns: count(size.columns),
-      rows: count(size.rows),
-    })
+    message(
+      ui.logImportTitle,
+      ui.logImported,
+      { name: importSource.name, columns: count(size.columns), rows: count(size.rows) },
+      'info',
+      true,
+    )
     setImportSource(null)
   }
 
@@ -153,14 +221,30 @@ export function useProject({ sheet, regional, log }: UseProjectOptions) {
     else if (result.status === 'failed') message(title, ui.errorSave, { name }, 'error')
   }
 
-  const save = async (saveAs: boolean) => {
+  /** The project file as it would be saved right now, and what it saved. */
+  const projectBlob = () => {
     commitPendingEdit()
     const worksheet = getWorksheet()
-    const name = project?.name ?? `${t(ui.untitled)}${PROJECT_EXTENSION}`
-    const blob = new Blob([projectToJson(worksheet)], { type: 'application/json' })
+    const revision = output.getRevision()
+    const json = projectToJson({ worksheet, ...output.getSession() }, { savedBy: author, app: __APP_COMMIT__ })
+    return { blob: new Blob([json], { type: 'application/json' }), saved: { worksheet, revision } }
+  }
+
+  /** Save the project; resolves to whether it was saved. */
+  const save = async (saveAs: boolean): Promise<boolean> => {
+    const name = currentName()
+    const { blob, saved } = projectBlob()
     const result = await saveFile(blob, { suggestedName: name, kind: kinds.project, handle: saveAs ? null : project?.handle })
-    if (result.status === 'saved') setProject({ name: result.name, handle: result.handle, saved: worksheet })
+    if (result.status === 'saved') setProject({ name: result.name, handle: result.handle, saved })
     reportSave(result, ui.logSaveTitle, ui.logSaved, ui.logSavedDownload, name)
+    return result.status === 'saved'
+  }
+
+  /** Download the project as a file to send to someone, without changing where Save writes. */
+  const downloadCopy = () => {
+    const name = downloadName(currentName())
+    download(projectBlob().blob, name)
+    message(ui.logCopyTitle, ui.logCopied, { name })
   }
 
   const exportData = async (format: 'csv' | 'xlsx') => {
@@ -170,7 +254,7 @@ export function useProject({ sheet, regional, log }: UseProjectOptions) {
       message(ui.logExportTitle, ui.errorEmptyExport, undefined, 'error')
       return
     }
-    const base = project ? project.name.replace(/\.statlab$/i, '') : t(ui.untitled)
+    const base = currentName().replace(/\.statlab$/i, '')
     const name = `${base}.${format}`
     const blob = format === 'csv' ? csvBlob(worksheetToCsv(worksheet, csvOptionsFor(regional))) : await worksheetToXlsx(worksheet)
     const result = await saveFile(blob, { suggestedName: name, kind: format === 'csv' ? kinds.csv : kinds.xlsx })
@@ -179,12 +263,15 @@ export function useProject({ sheet, regional, log }: UseProjectOptions) {
 
   return {
     name: project?.name ?? null,
-    dirty: project !== null && sheet.worksheet !== project.saved,
+    dirty: project !== null && (sheet.worksheet !== project.saved.worksheet || output.revision !== project.saved.revision),
     importSource,
-    newWorksheet,
+    /** Asking whether to save before the project is replaced, or null. */
+    unsaved,
+    newProject,
     open,
     save: () => save(false),
     saveAs: () => save(true),
+    downloadCopy,
     importData,
     exportCsv: () => exportData('csv'),
     exportXlsx: () => exportData('xlsx'),

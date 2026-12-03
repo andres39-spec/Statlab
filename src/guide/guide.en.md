@@ -22,11 +22,11 @@ The other statistics (graphs, control charts, capability, hypothesis tests and m
 From top to bottom:
 
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
-2. **Results.** A running log of what you do: files opened, saved, imported and exported, and later the output of every analysis. **Clear** empties it. The log follows the interface language: switch languages and the whole log switches too.
+2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
 4. **The status bar.** A reminder that your data stays on this computer, whether the [Python engine](#engine) is ready (once you have used it), and the build number of the version you are using (for example *Build 6d7a121*). Please include it when you report a problem.
 
-When the [super calculator](#super-calculator) is open, it sits to the right of Results and the worksheet (above them on a phone).
+When the [super calculator](#super-calculator) is open, it sits to the right of the output and the worksheet (above them on a phone).
 
 ### Language and number formats {#language}
 
@@ -144,7 +144,7 @@ StatLab keeps your work in two ways.
 
 ### Automatic saving in this browser {#autosave}
 
-Every change is saved automatically in this browser on this computer, so closing the tab or the browser loses nothing: the worksheet is there the next time you open StatLab.
+Every change is saved automatically in this browser on this computer, so closing the tab or the browser loses nothing: the worksheet, the output and the project details are there the next time you open StatLab.
 
 This copy is **not a backup**:
 
@@ -156,11 +156,18 @@ To keep your work safely, save it as a project file.
 
 ### Project files (.statlab) {#projects}
 
-A project file holds your whole worksheet (data, column names and types) in one file that you keep wherever you like: your documents, a network drive, a USB stick, email.
+A project file holds everything in one file that you keep wherever you like (your documents, a network drive, a USB stick, email):
+
+- the worksheet: data, column names and types;
+- the output: every analysis with its results and code, your notes, and what was done to the data (messages about opening, saving and exporting stay behind);
+- the [project details](#project-details): title, description, and who saved it last;
+- the settings of the report.
 
 - **Save:** **File › Save project** or <kbd>Ctrl</kbd>+<kbd>S</kbd>. The first time, choose where to save it.
 - **Save a copy under another name:** **File › Save project as…** or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
-- **Open:** **File › Open project…** or <kbd>Ctrl</kbd>+<kbd>O</kbd>. You can also drag a `.statlab` file onto the worksheet. Opening replaces the worksheet; <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings the previous one back.
+- **Open:** **File › Open project…** or <kbd>Ctrl</kbd>+<kbd>O</kbd>. You can also drag a `.statlab` file onto the worksheet. Opening replaces the worksheet, the output and the project details. If you have unsaved work, StatLab first asks whether to save it; after opening, <kbd>Ctrl</kbd>+<kbd>Z</kbd> still brings the previous worksheet back.
+
+Project files saved by older versions of StatLab open as before, with an empty output.
 
 The project's name appears in the top-right corner and in the browser tab. A dot (**•**) next to it means there are changes you have not saved yet.
 
@@ -171,9 +178,34 @@ The project's name appears in the top-right corner and in the browser tab. A dot
 | Chrome, Edge | Writes over the same file each time, after you choose it once. |
 | Firefox, Safari, others | Downloads a new copy to your Downloads folder each time. Accents are removed from the file name (*Sin título* becomes *Sin titulo*) so every browser keeps the name and extension. |
 
+### Sharing a project with a coworker {#sharing}
+
+A project file opens the same way on any computer with a browser, so it is the way to share your work: your coworker sees the same data, results, notes and history, adds to them, and sends the file back.
+
+1. Choose **File › Download a copy to share**. The project downloads as a `.statlab` file, without changing where **Save** writes.
+2. Send the file by email, chat or a shared folder.
+3. Your coworker opens [statlab.cc](https://statlab.cc), chooses **File › Open project…** and picks the file. Nothing to install, no account.
+4. They look, run more analyses, add notes, and save it (**File › Save project**). Then they send the file back.
+5. You open the file they sent: their results and notes are at the end of the output, signed with their name.
+
+Results and notes show who added them and when, once each of you writes your name in **File › Project details…** (it is kept in your browser, and goes into the files you save). Opening a project replaces what you have open, so save your own copy first if you want to compare.
+
+The file holds your data in plain form, as the Show code scripts do: share it only with people who may see the data.
+
+### Notes {#notes}
+
+**Add note**, at the top of the output, writes a comment where you are in the log: what you checked, what you decided, a question for a coworker. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Return</kbd> on a Mac) saves it and <kbd>Esc</kbd> cancels. **Edit** under a note changes it; the note then says *edited*. Notes are saved with the project and go into the report.
+
+### Project details {#project-details}
+
+**File › Project details…** holds:
+
+- **Project title**, which heads the report, and a **description**: the problem, the goal, or what a coworker should know first. Both are saved with the project.
+- **Your name**, which signs the results and notes you add and the projects you save. It is kept in this browser, not in the project, until you save a file.
+
 ### Starting over {#new}
 
-**File › New worksheet** empties the worksheet and closes the project. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> if you change your mind.
+**File › New project** starts with an empty worksheet and an empty output, after asking whether to save unsaved work. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to bring the previous worksheet back.
 
 ## Importing data {#importing}
 
@@ -199,7 +231,7 @@ Before anything changes, StatLab shows a preview of the first 10 rows, typed the
 | **Sheet** | For a workbook with several sheets, which one to import. |
 | **Put the data** | When the worksheet already has data: **Replace the worksheet**, or **Add after the current columns**. |
 
-Press **Import** to bring the data in, or **Cancel** (or <kbd>Esc</kbd>) to leave the worksheet as it was. The Results log records what was imported. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes an import.
+Press **Import** to bring the data in, or **Cancel** (or <kbd>Esc</kbd>) to leave the worksheet as it was. The output records what was imported. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes an import.
 
 Delimiter, decimal separator and dates are settings for text files only; Excel files store real numbers and dates.
 
@@ -227,7 +259,7 @@ The **Data** menu rearranges and converts the data in your worksheet. Every comm
 - opens a dialog that starts from the column you selected, so select a cell in the column you mean first;
 - shows what it will do before you press **OK**, where it can (how many rows a subset keeps, for example);
 - changes the worksheet as **one step** that <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes;
-- writes what it did in **Results**.
+- writes what it did in the **Output** pane.
 
 New columns go after the last column in use, and take a name based on the original (*Line_coded*, *Measured_weekday*). If that name is taken, a number is added (*Line_coded_2*).
 
@@ -279,7 +311,7 @@ Values that no rule matches stay as they are. The new column is numeric if every
 
 | From | To | What happens |
 | --- | --- | --- |
-| Text | Numbers | Each value is read as you would type it. Values that are not numbers become missing, and Results says how many. |
+| Text | Numbers | Each value is read as you would type it. Values that are not numbers become missing, and the output says how many. |
 | Text | Dates | Read in your region's date order. Values that are not dates become missing. |
 | Numbers or dates | Text | Each value becomes text, written in full as you would type it. |
 | Dates | Numbers | Day numbers, as in Excel: `46358.5` is 2 December 2026 at 12:00. |
@@ -313,7 +345,7 @@ To delete rows 5 to 9, for example, click row number 5, <kbd>Shift</kbd>+click r
 3. Watch the **Preview**: it shows the kind of result and its first values, or what is wrong and where.
 4. Press **OK** (or <kbd>Enter</kbd> in the formula; <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line).
 
-Results says which formula went into which column, so your work stays traceable.
+The output says which formula went into which column, so your work stays traceable.
 
 ### The super calculator {#super-calculator}
 
@@ -413,7 +445,7 @@ For example, 10 parts measured by 3 operators twice: parts 1 to 10 with each val
 
 ## Analyses: the Stat menu {#stat}
 
-Analyses read columns of the worksheet and write their results in **Results**. They never change your data. Each result shows the Python code that produced it (see [Show the code](#show-code)).
+Analyses read columns of the worksheet and write their results in the **Output** pane. They never change your data. Each result shows the Python code that produced it (see [Show the code](#show-code)).
 
 ### Descriptive statistics {#descriptive}
 
@@ -448,7 +480,7 @@ Use the menus with the mouse or the keyboard:
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P1**) are planned: choosing one tells you in Results which phase brings it.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P1**) are planned: choosing one tells you in the output which phase brings it.
 
 ## Keyboard shortcuts {#shortcuts}
 
@@ -479,7 +511,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 
 ### Updates and installing StatLab {#updates}
 
-When a new version of StatLab is published, your browser downloads it in the background. The status bar then says **A new version of StatLab is ready**, with a **Reload** button. Reloading keeps your worksheet and clears the output pane; if you don't reload, the new version starts the next time you open StatLab.
+When a new version of StatLab is published, your browser downloads it in the background. The status bar then says **A new version of StatLab is ready**, with a **Reload** button. Reloading keeps your worksheet and your output; if you don't reload, the new version starts the next time you open StatLab.
 
 You can also install StatLab as an app, with its own window and icon: in Chrome or Edge, use **Install** in the address bar or the browser menu; on an iPhone or iPad, use **Share › Add to Home Screen** in Safari. The installed app is the same StatLab and works offline too.
 
@@ -543,6 +575,10 @@ Every analysis shows the Python code behind its result, and every tool will come
 StatLab is free and open-source software under the MIT license. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 The build number at the bottom right of the screen identifies exactly which version you are using.
+
+### Learn statistics {#learn}
+
+**Help › Learn statistics (articles)** opens StatLab's articles in a new tab, at [statlab.cc/learn](https://statlab.cc/learn/) (in Spanish, [statlab.cc/es/aprende](https://statlab.cc/es/aprende/)). There is one for every tool in the menus, plus guides such as "SPC explained": when to use each method, how it works, a worked example, how to read the results and the mistakes to avoid.
 
 ### Help and feedback {#feedback}
 

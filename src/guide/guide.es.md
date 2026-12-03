@@ -22,7 +22,7 @@ El resto de la estadística (gráficas, gráficas de control, capacidad, pruebas
 De arriba abajo:
 
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
-2. **Resultados.** Un registro de lo que haces: archivos abiertos, guardados, importados y exportados, y más adelante el resultado de cada análisis. **Limpiar** lo vacía. El registro sigue el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
+2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
 4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, si el [motor de Python](#engine) está listo (una vez que lo usaste), y el número de versión que usas (por ejemplo *Versión 6d7a121*). Inclúyelo cuando reportes un problema.
 
@@ -144,7 +144,7 @@ StatLab conserva tu trabajo de dos formas.
 
 ### Guardado automático en este navegador {#autosave}
 
-Cada cambio se guarda automáticamente en este navegador, en esta computadora, así que cerrar la pestaña o el navegador no pierde nada: la hoja estará ahí la próxima vez que abras StatLab.
+Cada cambio se guarda automáticamente en este navegador, en esta computadora, así que cerrar la pestaña o el navegador no pierde nada: la hoja, los resultados y los datos del proyecto estarán ahí la próxima vez que abras StatLab.
 
 Esta copia **no es un respaldo**:
 
@@ -156,11 +156,18 @@ Para conservar tu trabajo de forma segura, guárdalo como archivo de proyecto.
 
 ### Archivos de proyecto (.statlab) {#projects}
 
-Un archivo de proyecto guarda toda tu hoja de trabajo (datos, nombres y tipos de columna) en un solo archivo que guardas donde quieras: tus documentos, una unidad de red, una memoria USB, el correo.
+Un archivo de proyecto guarda todo en un solo archivo que guardas donde quieras (tus documentos, una unidad de red, una memoria USB, el correo):
+
+- la hoja de trabajo: datos, nombres y tipos de columna;
+- los resultados: cada análisis con su resultado y su código, tus notas y lo que se hizo con los datos (los avisos de abrir, guardar y exportar no se guardan);
+- los [datos del proyecto](#project-details): título, descripción y quién lo guardó por última vez;
+- la configuración del informe.
 
 - **Guardar:** **Archivo › Guardar proyecto** o <kbd>Ctrl</kbd>+<kbd>S</kbd>. La primera vez, elige dónde guardarlo.
 - **Guardar una copia con otro nombre:** **Archivo › Guardar proyecto como…** o <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
-- **Abrir:** **Archivo › Abrir proyecto…** o <kbd>Ctrl</kbd>+<kbd>O</kbd>. También puedes arrastrar un archivo `.statlab` a la hoja de trabajo. Abrir reemplaza la hoja; <kbd>Ctrl</kbd>+<kbd>Z</kbd> recupera la anterior.
+- **Abrir:** **Archivo › Abrir proyecto…** o <kbd>Ctrl</kbd>+<kbd>O</kbd>. También puedes arrastrar un archivo `.statlab` a la hoja de trabajo. Abrir reemplaza la hoja, los resultados y los datos del proyecto. Si tienes trabajo sin guardar, StatLab primero pregunta si quieres guardarlo; después de abrir, <kbd>Ctrl</kbd>+<kbd>Z</kbd> todavía recupera la hoja anterior.
+
+Los archivos guardados con versiones anteriores de StatLab se abren igual que antes, con los resultados vacíos.
 
 El nombre del proyecto aparece en la esquina superior derecha y en la pestaña del navegador. Un punto (**•**) junto a él significa que hay cambios que aún no guardas.
 
@@ -171,9 +178,34 @@ El nombre del proyecto aparece en la esquina superior derecha y en la pestaña d
 | Chrome, Edge | Escribe sobre el mismo archivo cada vez, después de que lo eliges una vez. |
 | Firefox, Safari y otros | Descarga una copia nueva a tu carpeta de Descargas cada vez. Se quitan los acentos del nombre del archivo (*Sin título* queda como *Sin titulo*) para que todos los navegadores conserven el nombre y la extensión. |
 
+### Compartir un proyecto con un compañero {#sharing}
+
+Un archivo de proyecto se abre igual en cualquier computadora con navegador, así que es la forma de compartir tu trabajo: tu compañero ve los mismos datos, resultados, notas e historial, agrega lo suyo y te devuelve el archivo.
+
+1. Elige **Archivo › Descargar una copia para compartir**. El proyecto se descarga como archivo `.statlab`, sin cambiar dónde escribe **Guardar**.
+2. Envía el archivo por correo, chat o una carpeta compartida.
+3. Tu compañero abre [statlab.cc](https://statlab.cc), elige **Archivo › Abrir proyecto…** y escoge el archivo. Sin instalar nada y sin cuenta.
+4. Revisa, hace más análisis, agrega notas y lo guarda (**Archivo › Guardar proyecto**). Luego te devuelve el archivo.
+5. Abres el archivo que te envió: sus resultados y notas aparecen al final de los resultados, firmados con su nombre.
+
+Los resultados y las notas muestran quién los agregó y cuándo, una vez que cada quien escribe su nombre en **Archivo › Datos del proyecto…** (se guarda en tu navegador y va en los archivos que guardas). Abrir un proyecto reemplaza lo que tienes abierto, así que guarda antes tu propia copia si quieres comparar.
+
+El archivo contiene tus datos tal cual, como los scripts de Mostrar código: compártelo solo con personas que puedan ver esos datos.
+
+### Notas {#notes}
+
+**Agregar nota**, arriba de los resultados, escribe un comentario donde vas en el registro: lo que revisaste, lo que decidiste, una pregunta para un compañero. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>Return</kbd> en Mac) la guarda y <kbd>Esc</kbd> la cancela. **Editar**, debajo de una nota, la cambia; la nota dice entonces *editada*. Las notas se guardan con el proyecto y van en el informe.
+
+### Datos del proyecto {#project-details}
+
+**Archivo › Datos del proyecto…** contiene:
+
+- El **título del proyecto**, que encabeza el informe, y una **descripción**: el problema, la meta o lo que un compañero deba saber primero. Ambos se guardan con el proyecto.
+- **Tu nombre**, que firma los resultados y notas que agregas y los proyectos que guardas. Se guarda en este navegador, no en el proyecto, hasta que guardas un archivo.
+
 ### Empezar de nuevo {#new}
 
-**Archivo › Hoja de trabajo nueva** vacía la hoja y cierra el proyecto. Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> si cambias de opinión.
+**Archivo › Proyecto nuevo** empieza con la hoja de trabajo y los resultados vacíos, después de preguntar si quieres guardar el trabajo sin guardar. Presiona <kbd>Ctrl</kbd>+<kbd>Z</kbd> para recuperar la hoja anterior.
 
 ## Importar datos {#importing}
 
@@ -481,7 +513,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 
 ### Actualizaciones e instalar StatLab {#updates}
 
-Cuando se publica una versión nueva de StatLab, tu navegador la descarga en segundo plano. La barra inferior dice entonces **Hay una versión nueva de StatLab**, con un botón **Recargar**. Recargar conserva tu hoja de trabajo y borra el panel de resultados; si no recargas, la versión nueva empieza la próxima vez que abras StatLab.
+Cuando se publica una versión nueva de StatLab, tu navegador la descarga en segundo plano. La barra inferior dice entonces **Hay una versión nueva de StatLab**, con un botón **Recargar**. Recargar conserva tu hoja de trabajo y tus resultados; si no recargas, la versión nueva empieza la próxima vez que abras StatLab.
 
 También puedes instalar StatLab como aplicación, con su propia ventana e ícono: en Chrome o Edge, usa **Instalar** en la barra de direcciones o en el menú del navegador; en un iPhone o iPad, usa **Compartir › Agregar a inicio** en Safari. La aplicación instalada es el mismo StatLab y también funciona sin conexión.
 
@@ -545,6 +577,10 @@ Cada análisis muestra el código en Python detrás de su resultado, y cada herr
 StatLab es software libre y de código abierto bajo la licencia MIT. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 El número de versión en la esquina inferior derecha de la pantalla identifica exactamente qué versión usas.
+
+### Aprende estadística {#learn}
+
+**Ayuda › Aprende estadística (artículos)** abre los artículos de StatLab en una pestaña nueva, en [statlab.cc/es/aprende](https://statlab.cc/es/aprende/) (en inglés, [statlab.cc/learn](https://statlab.cc/learn/)). Hay uno por cada herramienta de los menús, más guías como "CEP explicado": cuándo usar cada método, cómo funciona, un ejemplo resuelto, cómo interpretar los resultados y los errores que hay que evitar.
 
 ### Ayuda y comentarios {#feedback}
 
