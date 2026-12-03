@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { Worksheet } from '../data/worksheet'
 import { useI18n } from '../i18n/context'
+import { dialogs } from '../i18n/dialogStrings'
 import { ui } from '../i18n/strings'
 import { usedColumns } from '../tools/columns'
 import { ColumnList, ColumnSelect, Empty, ToolDialog } from '../tools/ToolDialog'
@@ -37,11 +38,11 @@ export function HistogramDialog({ title, worksheet, selection, onRun, onClose }:
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
-          <ColumnList label={t(ui.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
-          <Check label={t(ui.graphFitNormal)} checked={fit} onChange={setFit} />
+          <ColumnList label={t(dialogs.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
+          <Check label={t(dialogs.graphFitNormal)} checked={fit} onChange={setFit} />
         </>
       )}
     </ToolDialog>
@@ -74,20 +75,20 @@ function GroupedGraphDialog({ kind, title, worksheet, selection, regional, onRun
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
-          <ColumnList label={t(ui.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
+          <ColumnList label={t(dialogs.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
           <ColumnSelect
-            label={t(ui.graphGroups)}
+            label={t(dialogs.graphGroups)}
             worksheet={worksheet}
             columns={usedColumns(worksheet).filter((index) => !chosen.includes(index))}
             value={group}
             onChange={setGroup}
             allowNone
-            hint={tooMany ? t(ui.graphTooManyGroups, { name: variableName(worksheet, group), count: String(groups), max: String(MAX_BOXES) }) : t(ui.graphGroupsHint)}
+            hint={tooMany ? t(dialogs.graphTooManyGroups, { name: variableName(worksheet, group), count: String(groups), max: String(MAX_BOXES) }) : t(dialogs.graphGroupsHint)}
           />
-          <Check label={t(ui.graphShowMean)} checked={showMean} onChange={setShowMean} />
+          <Check label={t(dialogs.graphShowMean)} checked={showMean} onChange={setShowMean} />
         </>
       )}
     </ToolDialog>
@@ -119,20 +120,20 @@ export function TimeSeriesDialog({ title, worksheet, selection, regional, onRun,
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
           <ColumnList label={t(ui.graphSeries)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
           <ColumnSelect
-            label={t(ui.graphStamp)}
+            label={t(dialogs.graphStamp)}
             worksheet={worksheet}
             columns={usedColumns(worksheet).filter((index) => !chosen.includes(index))}
             value={stamp}
             onChange={setStamp}
             allowNone
-            hint={t(ui.graphStampHint)}
+            hint={t(dialogs.graphStampHint)}
           />
-          {chosen.length > 1 && <Check label={t(ui.graphOverlay)} checked={overlay} onChange={setOverlay} />}
+          {chosen.length > 1 && <Check label={t(dialogs.graphOverlay)} checked={overlay} onChange={setOverlay} />}
         </>
       )}
     </ToolDialog>

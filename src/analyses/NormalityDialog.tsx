@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/context'
+import { dialogs } from '../i18n/dialogStrings'
 import { ui } from '../i18n/strings'
 import { ColumnSelect, Empty, ToolDialog } from '../tools/ToolDialog'
 import { NORMALITY_TESTS, normalityScript, readNormality, type NormalityTest } from './normality'
@@ -24,12 +25,12 @@ export function NormalityDialog({ title, worksheet, selection, onRun, onClose }:
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
           <ColumnSelect label={t(ui.normalityVariable)} worksheet={worksheet} columns={numeric} value={column} onChange={setColumn} />
           <fieldset className="field field--radios">
-            <legend className="field__label">{t(ui.normalityTest)}</legend>
+            <legend className="field__label">{t(dialogs.normalityTest)}</legend>
             {NORMALITY_TESTS.map((choice) => (
               <label key={choice}>
                 <input type="radio" name="normality-test" checked={test === choice} onChange={() => setTest(choice)} />

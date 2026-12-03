@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/context'
-import { ui } from '../i18n/strings'
+import { dialogs } from '../i18n/dialogStrings'
 import { ColumnList, Empty, Field, ToolDialog } from '../tools/ToolDialog'
 import { CONFIDENCE_LEVELS, graphicalSummaryScript, readGraphicalSummary } from './graphicalSummary'
 import type { AnalysisProps } from './types'
@@ -26,11 +26,11 @@ export function GraphicalSummaryDialog({ title, worksheet, selection, regional, 
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
         <>
-          <ColumnList label={t(ui.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
-          <Field label={t(ui.confidenceLevel)}>
+          <ColumnList label={t(dialogs.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
+          <Field label={t(dialogs.confidenceLevel)}>
             {(id) => (
               <select id={id} value={confidence} onChange={(event) => setConfidence(Number(event.target.value))}>
                 {CONFIDENCE_LEVELS.map((level) => (

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n/context'
-import { ui } from '../i18n/strings'
+import { dialogs } from '../i18n/dialogStrings'
 import { ColumnList, Empty, ToolDialog } from '../tools/ToolDialog'
 import { descriptiveScript, readDescriptive } from './descriptive'
 import type { AnalysisProps } from './types'
@@ -23,9 +23,9 @@ export function DescriptiveDialog({ title, worksheet, selection, onRun, onClose 
       }}
     >
       {numeric.length === 0 ? (
-        <Empty text={t(ui.analysisNoNumeric)} />
+        <Empty text={t(dialogs.analysisNoNumeric)} />
       ) : (
-        <ColumnList label={t(ui.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
+        <ColumnList label={t(dialogs.analysisVariables)} worksheet={worksheet} columns={numeric} value={chosen} onChange={setChosen} />
       )}
     </ToolDialog>
   )
