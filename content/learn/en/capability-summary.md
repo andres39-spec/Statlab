@@ -5,7 +5,7 @@ slug: capability-summary
 category: capability
 tools: stat.quality.capability.summary
 related: capability-analysis-normal, i-mr-chart, normality-test, cp-cpk-pp-ppk, process-capability-explained
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 A **capability summary** puts on one page everything you need to judge a capability study: control charts of the data, a plot of the most recent subgroups or values, a histogram against the specification limits, a normal probability plot, a capability plot comparing the process spread with the tolerance, and the capability indices. The indices are only trustworthy if the process is stable and roughly normal, and the summary lets you check both before you read the numbers.
@@ -34,7 +34,7 @@ For individual data, the first two panels are an [I-MR chart](learn:i-mr-chart) 
 σ_within = MR̄ / 1.128
 ```
 
-With subgroups it is the pooled standard deviation. Overall σ is always the sample standard deviation. The indices follow the usual formulas, explained in [Cp vs Cpk vs Pp vs Ppk](learn:cp-cpk-pp-ppk).
+With subgroups it is, by default, the pooled standard deviation divided by the unbiasing constant c₄, while the control charts keep their usual R̄/d₂ or S̄/c₄. Overall σ is always the sample standard deviation. The indices follow the usual formulas, explained in [Cp vs Cpk vs Pp vs Ppk](learn:cp-cpk-pp-ppk).
 
 ## Example
 
