@@ -36,6 +36,49 @@ export const dialogs = {
   },
   graphOverlay: { en: 'All series on one graph', es: 'Todas las series en una gráfica' },
 
+  // ---- Graph › Interval plot ----
+  graphBars: { en: 'Bars show', es: 'Las barras muestran' },
+  graphBarsCi: { en: 'A confidence interval for the mean', es: 'Un intervalo de confianza para la media' },
+  graphBarsSe: { en: 'The mean ± 1 standard error', es: 'La media ± 1 error estándar' },
+  graphPooled: { en: 'Use the groups’ pooled standard deviation', es: 'Usar la desviación estándar combinada de los grupos' },
+  graphPooledHint: {
+    en: 'As one-way ANOVA does; it assumes the groups spread alike.',
+    es: 'Como lo hace el ANOVA de un factor; supone que los grupos se dispersan igual.',
+  },
+  graphShowData: { en: 'Show the data', es: 'Mostrar los datos' },
+
+  // ---- Graph › Scatterplot, Matrix plot and Bubble plot ----
+  graphNeedColumns: { en: 'This graph needs at least {n} numeric columns with data.', es: 'Esta gráfica necesita al menos {n} columnas numéricas con datos.' },
+  graphYVariables: { en: 'Y variables', es: 'Variables Y' },
+  graphYVariable: { en: 'Y variable', es: 'Variable Y' },
+  graphXVariable: { en: 'X variable', es: 'Variable X' },
+  graphYHint: { en: 'Each one gets its own graph against X. Hold Ctrl (⌘ on a Mac) or Shift to choose several.', es: 'Cada una tiene su propia gráfica contra X. Mantén Ctrl (⌘ en Mac) o Shift para elegir varias.' },
+  graphColorGroupsHint: {
+    en: 'Marks the groups of this column with colors and symbols, each with its own line.',
+    es: 'Marca los grupos de esta columna con colores y símbolos, cada uno con su propia línea.',
+  },
+  graphLine: { en: 'Line', es: 'Línea' },
+  graphLineNone: { en: 'None', es: 'Ninguna' },
+  graphLineLinear: { en: 'Least-squares line', es: 'Recta de mínimos cuadrados' },
+  graphLineConnect: { en: 'Connect the points, from the smallest x to the largest', es: 'Unir los puntos, de la x más pequeña a la más grande' },
+  graphMatrixHint: {
+    en: 'Choose 2 to {max} columns. Hold Ctrl (⌘ on a Mac) or Shift to choose several.',
+    es: 'Elige de 2 a {max} columnas. Mantén Ctrl (⌘ en Mac) o Shift para elegir varias.',
+  },
+  graphMatrixTooMany: { en: 'Choose at most {max} columns.', es: 'Elige como máximo {max} columnas.' },
+  graphMatrixLayout: { en: 'Panels', es: 'Paneles' },
+  graphMatrixFull: { en: 'Every pair, both ways', es: 'Cada par, en ambos sentidos' },
+  graphMatrixLower: { en: 'Each pair once (lower left)', es: 'Cada par una vez (abajo a la izquierda)' },
+  graphMatrixLines: { en: 'Add least-squares lines', es: 'Agregar rectas de mínimos cuadrados' },
+  graphBubbleSize: { en: 'Bubble size', es: 'Tamaño de burbuja' },
+  graphBubbleSizeHint: {
+    en: 'Each bubble’s area is proportional to this column; rows with a negative size are left out.',
+    es: 'El área de cada burbuja es proporcional a esta columna; se omiten las filas con tamaño negativo.',
+  },
+  graphBubbleGroupsHint: { en: 'Colors the bubbles by the groups of this column, up to {max} groups.', es: 'Colorea las burbujas según los grupos de esta columna, hasta {max} grupos.' },
+  graphBubbleLabel: { en: 'Bubble labels (optional)', es: 'Etiquetas de burbuja (opcional)' },
+  graphBubbleLabelHint: { en: 'Writes this column’s value beside each bubble.', es: 'Escribe el valor de esta columna junto a cada burbuja.' },
+
   // ---- Graph › Probability plot and Distribution plot ----
   ppPositiveHint: {
     en: 'Fits only values above 0, and plots them on a log scale.',

@@ -16,6 +16,8 @@ import { causeEffectView } from './causeEffectView'
 import { chunkyView } from './chunkyView'
 import { paretoView } from './paretoView'
 import { probabilityPlotView } from './probabilityPlotView'
+import { bubbleView, matrixView, scatterView } from './relationGraphsView'
+import { dotplotView, intervalView } from './spreadGraphsView'
 import { runChartView } from './runChartView'
 import type { AnalysisResult } from './types'
 
@@ -90,6 +92,16 @@ export function resultView(result: AnalysisResult, regional: Regional, lang: Lan
       return probabilityPlotView(result, regional, lang)
     case 'distribution-plot':
       return distributionPlotView(result, regional, lang)
+    case 'dotplot':
+      return dotplotView(result, regional, lang)
+    case 'interval-plot':
+      return intervalView(result, regional, lang)
+    case 'scatterplot':
+      return scatterView(result, regional, lang)
+    case 'matrix-plot':
+      return matrixView(result, regional, lang)
+    case 'bubble-plot':
+      return bubbleView(result, regional, lang)
   }
 }
 

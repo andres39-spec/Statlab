@@ -782,6 +782,15 @@ Las gráficas leen columnas de la hoja de trabajo y dibujan en el panel de **Res
 
 **Gráfica › Histograma…** dibuja un histograma por cada columna numérica elegida en **Variables**. Las barras son todas del mismo ancho, están centradas en números redondos y nunca son más angostas que la resolución de los datos, así que los datos registrados a 0.1 no dejan una barra vacía de por medio. Hay unas √N barras, de 5 a 25; menos solo cuando los datos son demasiado gruesos para 5, como números enteros del 1 al 3. Un valor justo en el borde entre dos barras cuenta en la de la derecha. Marca **Ajustar una distribución normal** para dibujar sobre las barras la curva normal con la media y la desviación estándar de la columna. La tabla da N, N\*, la media, la desviación estándar y la asimetría.
 
+### Gráfica de puntos {#dotplot}
+
+**Gráfica › Gráfica de puntos…** dibuja un punto por valor a lo largo de una recta numérica; los valores que caen en el mismo intervalo angosto se apilan, así que la altura de una pila muestra cuántos lo comparten. Elige una o más columnas en **Variables**: sin grupos, cada una tiene su fila de puntos, todas en la misma escala. Elige una columna en **Grupos** para darle a cada grupo su propia fila, con una gráfica por variable (como máximo 50 grupos).
+
+- Los intervalos son tan anchos como la resolución de los datos, el paso más fino con que se registraron, cuando el rango abarca como máximo 60 de esos pasos, así que cada valor posible tiene su propia columna. Si no, toman el ancho redondo más pequeño (1, 2 o 5 por una potencia de 10) que deja unas 60 columnas. Todas las filas usan el mismo ancho, y un valor justo en el borde entre dos intervalos cuenta en el de arriba.
+- Cuando la pila más alta no cabe, cada punto representa varios valores, y la clave bajo la gráfica dice cuántos.
+- Columnas regulares con huecos entre ellas vienen del redondeo o de un instrumento burdo, no del proceso: mira la [revisión de resolución de datos](#chunky-data).
+- La tabla da, para cada fila, N, N\*, la media, la desviación estándar, el mínimo, la mediana y el máximo.
+
 ### Gráfica de caja {#boxplot}
 
 **Gráfica › Gráfica de caja…** dibuja una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta los últimos valores dentro de 1.5 × RIC de la caja (la regla de Tukey) y círculos para los valores más allá. Los cuartiles son los de [Estadísticas descriptivas](#descriptive). Elige una o más columnas en **Variables**: sin grupos, quedan lado a lado en una gráfica. Elige una columna en **Grupos** para dividir cada variable según sus valores, con una gráfica por variable y una caja por grupo; los grupos van de menor a mayor (el texto en orden alfabético) y las filas sin grupo se omiten. Una gráfica muestra como máximo 50 grupos. Marca **Marcar las medias** para agregar un rombo en cada media. La tabla da, para cada caja, N, N\*, el mínimo, los cuartiles, el máximo, el RIC y el número de valores atípicos.
@@ -789,6 +798,45 @@ Las gráficas leen columnas de la hoja de trabajo y dibujan en el panel de **Res
 ### Gráfica de valores individuales {#individual-value-plot}
 
 **Gráfica › Gráfica de valores individuales…** dibuja cada valor como un punto, por variable o por grupo, con las mismas opciones que la gráfica de caja. Los puntos con el mismo valor, o casi, se ponen lado a lado, centrados, para que ninguno tape a otro. Sirve para muestras chicas, donde una caja dice poco. La tabla da, para cada grupo, N, N\*, la media, la desviación estándar, el mínimo, la mediana y el máximo.
+
+### Gráfica de intervalos {#interval-plot}
+
+**Gráfica › Gráfica de intervalos…** dibuja cada media como un punto con una barra que muestra con qué precisión se conoce, por variable o por grupo, con las mismas **Variables** y **Grupos** que la gráfica de caja.
+
+- **Las barras muestran** un intervalo de confianza para la media, x̄ ± t × s/√n con t de la distribución t de Student con n − 1 grados de libertad (95 % si no cambias el nivel), o la media ± 1 error estándar, s/√n.
+- Con grupos, marca **Usar la desviación estándar combinada de los grupos** para darles a todos los grupos de una variable una sola desviación estándar, √(Σ(n − 1)s² / Σ(n − 1)) con Σ(n − 1) grados de libertad, como lo hace el ANOVA de un factor. Así los grupos del mismo tamaño tienen barras del mismo ancho, y un grupo con un solo valor también tiene barra.
+- Marca **Mostrar los datos** para dibujar los valores como puntos claros junto a cada barra.
+- La tabla da, para cada barra, N, N\*, la media, la desviación estándar, el error estándar de la media y sus dos extremos; con la combinada, una segunda tabla da la desviación estándar combinada de cada variable y sus grados de libertad.
+
+Las barras muestran con qué precisión se conoce cada media, no cuánto varían los valores individuales. Los intervalos de confianza que no se traslapan indican una diferencia real, pero los que se traslapan no prueban que las medias sean iguales; las pruebas de hipótesis de la fase P2 las comparan como se debe. La desviación estándar combinada reproduce los valores certificados por el NIST para sus conjuntos de datos de ANOVA de un factor SiRstv y AtmWtAg.
+
+### Gráfica de dispersión {#scatterplot}
+
+**Gráfica › Gráfica de dispersión…** grafica cada columna elegida en **Variables Y** contra la **Variable X**, una gráfica por cada Y, con un punto por cada fila que tiene ambos valores; las filas a las que les falta alguno se omiten y se cuentan. El diálogo empieza con las columnas seleccionadas: la primera como X y la siguiente como Y.
+
+- Elige una columna en **Grupos** para marcar sus grupos con colores y símbolos (hasta 16), nombrados en una clave.
+- **Línea**: ninguna; la **recta de mínimos cuadrados**, una por grupo sobre los valores de x de ese grupo; o **Unir los puntos** de la x más pequeña a la más grande, como para una respuesta medida en ajustes crecientes.
+- La tabla da N y la correlación de Pearson r de cada gráfica o grupo; con la recta de mínimos cuadrados, también su intersección y su pendiente, la desviación estándar residual S = √(SCE / (n − 2)) y R-cuad. La lectura pone r en palabras: 0.9 o más (en tamaño) es muy fuerte, 0.7 fuerte, 0.4 moderada, y menos de 0.2 poca o ninguna relación lineal.
+
+Una correlación y una recta describen solo patrones lineales, así que busca en los puntos curvas, grupos y valores inusuales. La recta reproduce el ajuste certificado por el NIST para los datos de Norris.
+
+### Gráfica de matriz {#matrix-plot}
+
+**Gráfica › Gráfica de matriz…** dibuja en una cuadrícula una pequeña gráfica de dispersión de cada par de entre 2 y 10 columnas, para revisar muchas relaciones a la vez. El panel de la fila i y la columna j grafica la variable de la fila i en el eje vertical contra la de la columna j en el horizontal; los paneles de una fila comparten la escala vertical y los de una columna la horizontal, así que un punto se puede seguir por la cuadrícula.
+
+- **Paneles**: **Cada par, en ambos sentidos**, o **Cada par una vez**, debajo de la diagonal.
+- Elige una columna en **Grupos** para colorear los puntos por grupo, y marca **Agregar rectas de mínimos cuadrados** para dibujar una recta en cada panel (una por grupo).
+- Cada par usa las filas que tienen sus dos valores, así que un valor faltante quita un punto solo de los paneles de su columna. La tabla da la r de Pearson de cada par, y una segunda tabla el número de filas detrás de ella cuando no es el mismo para todos.
+
+### Gráfica de burbujas {#bubble-plot}
+
+**Gráfica › Gráfica de burbujas…** grafica la **Variable Y** contra la **Variable X** con un círculo por fila cuya área, no su radio, es proporcional a la columna **Tamaño de burbuja**: una burbuja con el doble de área representa el doble del valor. Una clave a la derecha muestra tamaños de referencia.
+
+- Se omiten las filas con un valor faltante, y también las de tamaño negativo, porque un área no puede ser negativa; la lectura cuenta ambas.
+- Elige una columna en **Grupos** para colorear las burbujas por grupo (hasta 4, porque las burbujas distinguen los grupos solo por el color), y una columna en **Etiquetas de burbuja** para escribir su valor junto a cada burbuja, como una máquina o un proveedor.
+- Las burbujas más grandes se dibujan primero, para que las chicas queden visibles encima. La tabla da N, la media, la desviación estándar, el mínimo y el máximo de X, de Y y del tamaño sobre las burbujas graficadas.
+
+Lee primero las posiciones y después los tamaños: el ojo compara áreas solo a grandes rasgos, así que usa la tabla o la hoja de trabajo para los valores exactos.
 
 ### Gráfica de series de tiempo {#time-series-plot}
 
@@ -909,7 +957,7 @@ StatLab sigue un plan de construcción público. Las etiquetas de fase de los me
 | Fase | Qué trae |
 | --- | --- |
 | P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad y de distribución (listos); más gráficas y el inicio del centro de aprendizaje |
+| P1 (en curso) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad, de distribución, de puntos, de intervalos, de dispersión, de matriz y de burbujas (listos); las gráficas de barras y circulares y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
 | P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |

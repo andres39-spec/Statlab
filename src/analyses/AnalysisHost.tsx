@@ -3,9 +3,10 @@ import { CapabilityNormalDialog, CapabilitySummaryDialog } from './CapabilityDia
 import { CDialog, IDialog, IMRDialog, MRDialog, NPDialog, PDialog, RDialog, SDialog, UDialog, XbarDialog, XbarRDialog, XbarSDialog } from './ControlChartDialogs'
 import { DescriptiveDialog } from './DescriptiveDialog'
 import { DistributionPlotDialog, ProbabilityPlotDialog } from './DistributionGraphDialogs'
-import { BoxplotDialog, HistogramDialog, IndividualValueDialog, TimeSeriesDialog } from './GraphDialogs'
+import { BoxplotDialog, DotplotDialog, HistogramDialog, IndividualValueDialog, IntervalPlotDialog, TimeSeriesDialog } from './GraphDialogs'
 import { GraphicalSummaryDialog } from './GraphicalSummaryDialog'
 import { NormalityDialog } from './NormalityDialog'
+import { BubblePlotDialog, MatrixPlotDialog, ScatterplotDialog } from './RelationGraphDialogs'
 import { CauseEffectDialog, ChunkyDialog, ParetoDialog, RunChartDialog } from './QualityToolDialogs'
 import type { AnalysisId, AnalysisProps } from './types'
 
@@ -20,6 +21,11 @@ const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
   'graph.time-series': TimeSeriesDialog,
   'graph.probability': ProbabilityPlotDialog,
   'graph.distribution': DistributionPlotDialog,
+  'graph.dotplot': DotplotDialog,
+  'graph.interval': IntervalPlotDialog,
+  'graph.scatterplot': ScatterplotDialog,
+  'graph.matrix': MatrixPlotDialog,
+  'graph.bubble': BubblePlotDialog,
   'stat.control-charts.subgroups.xbar-r': XbarRDialog,
   'stat.control-charts.subgroups.xbar-s': XbarSDialog,
   'stat.control-charts.subgroups.xbar': XbarDialog,

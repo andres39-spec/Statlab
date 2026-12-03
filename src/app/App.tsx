@@ -239,6 +239,11 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'graph.time-series': () => openAnalysis('graph.time-series'),
     'graph.probability': () => openAnalysis('graph.probability'),
     'graph.distribution': () => openAnalysis('graph.distribution'),
+    'graph.dotplot': () => openAnalysis('graph.dotplot'),
+    'graph.interval': () => openAnalysis('graph.interval'),
+    'graph.scatterplot': () => openAnalysis('graph.scatterplot'),
+    'graph.matrix': () => openAnalysis('graph.matrix'),
+    'graph.bubble': () => openAnalysis('graph.bubble'),
     'help.guide': () => setGuide(''),
     'help.shortcuts': () => setGuide('shortcuts'),
     // The Learn articles are web pages (content/learn/), so they open beside the app.

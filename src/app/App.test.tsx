@@ -30,11 +30,11 @@ describe('App', () => {
   it('logs a chosen command with its menu path and planned phase', async () => {
     const { user } = setup()
     await user.click(screen.getByRole('menuitem', { name: 'Graph' }))
-    await user.click(screen.getByRole('menuitem', { name: /^Scatterplot/ }))
+    await user.click(screen.getByRole('menuitem', { name: /^Graph builder/ }))
 
     const log = outputLog()
-    expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Graph › Scatterplot')
-    expect(log.textContent).toContain('It is planned for phase P1.')
+    expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Graph › Graph builder')
+    expect(log.textContent).toContain('It is planned for phase P10.')
     const lesson = within(log).getByRole('link', { name: /\(opens in a new tab\)$/ })
     expect(lesson.getAttribute('href')).toMatch(/^\/learn\/[a-z0-9-]+\/$/)
     expect(log.textContent).toContain('Read about this tool:')
@@ -46,7 +46,7 @@ describe('App', () => {
   it('switches the whole interface to Spanish and remembers the choice', async () => {
     const { user } = setup()
     await user.click(screen.getByRole('menuitem', { name: 'Graph' }))
-    await user.click(screen.getByRole('menuitem', { name: /^Dotplot/ }))
+    await user.click(screen.getByRole('menuitem', { name: /^Graph builder/ }))
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'es')
 
@@ -55,8 +55,8 @@ describe('App', () => {
     expect(screen.getByRole('menuitem', { name: 'Estadísticas' })).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Idioma' })).toBeTruthy()
     const log = screen.getByRole('log', { name: 'Resultados' })
-    expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Gráfica › Gráfica de puntos')
-    expect(log.textContent).toContain('Está prevista para la fase P1.')
+    expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Gráfica › Generador de gráficas')
+    expect(log.textContent).toContain('Está prevista para la fase P10.')
   })
 })
 

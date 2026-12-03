@@ -1000,6 +1000,16 @@ select {
   gap: 6px;
 }
 
+/* A check box with a hint under its label. */
+.field--check-hint {
+  align-items: flex-start;
+}
+
+.field--check-hint .field__hint {
+  display: block;
+  margin-top: 2px;
+}
+
 .field--radios label {
   display: flex;
   align-items: center;

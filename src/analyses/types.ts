@@ -8,6 +8,8 @@ import { isGraphicalSummaryResult, type GraphicalSummaryResult } from './graphic
 import { isGroupedResult, isHistogramResult, isTimeSeriesResult, type GroupedResult, type HistogramResult, type TimeSeriesResult } from './graphsResult'
 import { isDistributionPlotResult, isProbabilityPlotResult, type DistributionPlotResult, type ProbabilityPlotResult } from './distributionResult'
 import { isNormalityResult, type NormalityResult } from './normality'
+import { isBubblePlotResult, isMatrixPlotResult, isScatterplotResult, type BubblePlotResult, type MatrixPlotResult, type ScatterplotResult } from './relationGraphsResult'
+import { isDotplotResult, isIntervalPlotResult, type DotplotResult, type IntervalPlotResult } from './spreadGraphsResult'
 import { isCauseEffectResult, isChunkyResult, isParetoResult, isRunChartResult, type CauseEffectResult, type ChunkyResult, type ParetoResult, type RunChartResult } from './qualityResult'
 
 /** The Stat and Graph commands that run an analysis (AnalysisHost has their dialogs). */
@@ -21,6 +23,11 @@ export const ANALYSIS_IDS = [
   'graph.time-series',
   'graph.probability',
   'graph.distribution',
+  'graph.dotplot',
+  'graph.interval',
+  'graph.scatterplot',
+  'graph.matrix',
+  'graph.bubble',
   'stat.control-charts.subgroups.xbar-r',
   'stat.control-charts.subgroups.xbar-s',
   'stat.control-charts.subgroups.xbar',
@@ -59,6 +66,11 @@ export type AnalysisResult =
   | ChunkyResult
   | ProbabilityPlotResult
   | DistributionPlotResult
+  | DotplotResult
+  | IntervalPlotResult
+  | ScatterplotResult
+  | MatrixPlotResult
+  | BubblePlotResult
 
 /** A result read back from a project file: checked in full, since the file may come from anyone. */
 export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
@@ -69,7 +81,12 @@ export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
   isCauseEffectResult(value) ||
   isChunkyResult(value) ||
   isProbabilityPlotResult(value) ||
-  isDistributionPlotResult(value)
+  isDistributionPlotResult(value) ||
+  isDotplotResult(value) ||
+  isIntervalPlotResult(value) ||
+  isScatterplotResult(value) ||
+  isMatrixPlotResult(value) ||
+  isBubblePlotResult(value)
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {

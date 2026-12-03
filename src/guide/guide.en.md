@@ -780,6 +780,15 @@ Graphs read columns of the worksheet and draw in the **Output** pane, like analy
 
 **Graph › Histogram…** draws one histogram per numeric column chosen under **Variables**. Bars are as wide as each other, centred on round numbers, and never narrower than the data's resolution, so data recorded to 0.1 don't leave every other bar empty. There are about √N bars, from 5 to 25; fewer only when the data are too coarse for 5, such as whole numbers from 1 to 3. A value on the edge between two bars counts in the right-hand one. Tick **Fit a normal distribution** to draw the normal curve with the column's mean and standard deviation over the bars. The table gives N, N\*, the mean, the standard deviation and the skewness.
 
+### Dotplot {#dotplot}
+
+**Graph › Dotplot…** draws one dot per value along a number line; values in the same narrow interval stack up, so the height of a stack shows how many share it. Choose one or more columns under **Variables**: without groups each gets a row of dots, all on one scale. Choose a column under **Groups** to give each group its own row, with one graph per variable (at most 50 groups).
+
+- The intervals are as wide as the data's resolution, the finest step they are recorded to, when the range spans at most 60 such steps, so each possible value has its own column. Otherwise they take the smallest round width (1, 2 or 5 times a power of 10) that keeps about 60 columns. Every row uses the same width, and a value on the edge between two intervals counts in the upper one.
+- When the tallest stack would not fit, each dot stands for several values, and the key under the graph says how many.
+- Regular columns with empty ones between them come from rounding or a coarse gage, not from the process: see the [chunky-data check](#chunky-data).
+- The table gives each row's N, N\*, mean, standard deviation, minimum, median and maximum.
+
 ### Boxplot {#boxplot}
 
 **Graph › Boxplot…** draws a box from Q1 to Q3 with a line at the median, whiskers to the last values within 1.5 × IQR of the box (Tukey's rule) and circles for the values beyond them. Quartiles are those of [Descriptive statistics](#descriptive). Choose one or more columns under **Variables**: without groups they stand side by side on one graph. Choose a column under **Groups** to split each variable by its values, with one graph per variable and a box per group; groups are ordered from smallest to largest (text alphabetically), and rows with no group are left out. A graph shows at most 50 groups. Tick **Mark the means** to add a diamond at each mean. The table gives each box's N, N\*, minimum, quartiles, maximum, IQR and number of outliers.
@@ -787,6 +796,45 @@ Graphs read columns of the worksheet and draw in the **Output** pane, like analy
 ### Individual value plot {#individual-value-plot}
 
 **Graph › Individual value plot…** draws every value as a point, by variable or by group, with the same choices as the boxplot. Points with the same or nearly the same value are set side by side, centred, so none hides another. It suits small samples, where a box says little. The table gives each group's N, N\*, mean, standard deviation, minimum, median and maximum.
+
+### Interval plot {#interval-plot}
+
+**Graph › Interval plot…** draws each mean as a dot with a bar for how precisely it is known, by variable or by group, with the same **Variables** and **Groups** as the boxplot.
+
+- **Bars show** a confidence interval for the mean, x̄ ± t × s/√n with t from Student's t distribution on n − 1 degrees of freedom (95% unless you change the level), or the mean ± 1 standard error, s/√n.
+- With groups, tick **Use the groups' pooled standard deviation** to give every group of a variable one standard deviation, √(Σ(n − 1)s² / Σ(n − 1)) on Σ(n − 1) degrees of freedom, as one-way ANOVA does. Equal-sized groups then get bars of equal width, and a group with a single value gets a bar too.
+- Tick **Show the data** to draw the values as light points beside each bar.
+- The table gives each bar's N, N\*, mean, standard deviation, standard error of the mean and its two ends; with pooling, a second table gives each variable's pooled standard deviation and degrees of freedom.
+
+Bars show how precisely each mean is known, not how much single values vary. Confidence intervals that do not overlap point to a real difference, but overlapping ones do not prove the means equal; the hypothesis tests of phase P2 compare them properly. The pooled standard deviation reproduces NIST's certified values for its SiRstv and AtmWtAg one-way ANOVA data sets.
+
+### Scatterplot {#scatterplot}
+
+**Graph › Scatterplot…** plots each column chosen under **Y variables** against the **X variable**, one graph per Y, with a point for every row that has both values; rows missing either are left out and counted. The dialog starts with the selected columns: the first as X and the next as Y.
+
+- Choose a column under **Groups** to mark its groups with colors and symbols (up to 16), named in a key.
+- **Line**: none; the **least-squares line**, one per group over that group's x values; or **Connect the points** from the smallest x to the largest, as for a response measured at increasing settings.
+- The table gives N and Pearson's correlation r for each graph or group; with the least-squares line, also its intercept and slope, the residual standard deviation S = √(SSE / (n − 2)) and R-sq. The reading puts r in words: 0.9 or more (in size) is very strong, 0.7 strong, 0.4 moderate, and below 0.2 little or no straight-line relationship.
+
+A correlation and a line describe only straight-line patterns, so look at the points for curves, clusters and unusual values. The line reproduces NIST's certified fit of the Norris data.
+
+### Matrix plot {#matrix-plot}
+
+**Graph › Matrix plot…** draws a small scatterplot of every pair of 2 to 10 columns in a grid, to scan many relationships at once. The panel in row i and column j plots row i's variable up the side against column j's along the bottom; panels in a row share their vertical scale and panels in a column their horizontal one, so a point can be followed across the grid.
+
+- **Panels**: **Every pair, both ways**, or **Each pair once**, below the diagonal.
+- Choose a column under **Groups** to color the points by group, and tick **Add least-squares lines** to draw a line in each panel (one per group).
+- Each pair uses the rows that have both of its values, so a missing value removes a point only from the panels of its column. The table gives Pearson's r of each pair, and a second table the number of rows behind it when those differ.
+
+### Bubble plot {#bubble-plot}
+
+**Graph › Bubble plot…** plots the **Y variable** against the **X variable** with a circle for each row whose area, not its radius, is proportional to the **Bubble size** column: a bubble with twice the area stands for twice the value. A key on the right shows reference sizes.
+
+- Rows with a missing value are left out, and so are rows with a negative size, since an area cannot be negative; the reading counts both.
+- Choose a column under **Groups** to color the bubbles by group (up to 4, as bubbles tell groups apart by color alone), and a column under **Bubble labels** to write its value beside each bubble, such as a machine or a supplier.
+- The largest bubbles are drawn first, so small ones stay visible on top. The table gives N, the mean, standard deviation, minimum and maximum of X, Y and the size over the plotted bubbles.
+
+Read positions first and sizes second: the eye compares areas only roughly, so use the table or the worksheet for exact values.
 
 ### Time series plot {#time-series-plot}
 
@@ -907,7 +955,7 @@ StatLab follows a published build plan. The phase badges in the menus refer to i
 | Phase | What it brings |
 | --- | --- |
 | P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots and distribution plots (ready); more graphs and the start of the learning center |
+| P1 (in progress) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots, distribution plots, dotplots, interval plots, scatterplots, matrix plots and bubble plots (ready); bar and pie charts and the start of the learning center |
 | P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
