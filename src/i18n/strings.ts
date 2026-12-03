@@ -448,6 +448,91 @@ export const ui = {
   statQ3Title: { en: 'Third quartile', es: 'Tercer cuartil' },
   statMaximum: { en: 'Maximum', es: 'Máximo' },
 
+  // ---- Explaining results ----
+  explainTitle: { en: 'What these results say', es: 'Qué dicen estos resultados' },
+  explainEmpty: { en: '{name} has no values to describe.', es: '{name} no tiene valores que describir.' },
+  explainCountOne: { en: '{name} has 1 value.', es: '{name} tiene 1 valor.' },
+  explainCount: { en: '{name} has {n} values.', es: '{name} tiene {n} valores.' },
+  explainMissingOne: { en: '1 empty cell was left out.', es: 'Se omitió 1 celda vacía.' },
+  explainMissing: { en: '{missing} empty cells were left out.', es: 'Se omitieron {missing} celdas vacías.' },
+  explainCenter: {
+    en: 'The mean (average) is {mean} and the median (middle value) is {median}.',
+    es: 'La media (promedio) es {mean} y la mediana (valor central) es {median}.',
+  },
+  explainBalanced: {
+    en: 'They are close, so the values spread about evenly on both sides of the middle.',
+    es: 'Están cerca, así que los valores se reparten de forma pareja a ambos lados del centro.',
+  },
+  explainRight: {
+    en: 'The mean is well above the median: a few high values pull it up, so the data lean to the right (right-skewed). Here the median describes a typical value better than the mean.',
+    es: 'La media está bastante arriba de la mediana: unos cuantos valores altos la jalan hacia arriba, así que los datos se cargan a la derecha (sesgo a la derecha). Aquí la mediana describe un valor típico mejor que la media.',
+  },
+  explainLeft: {
+    en: 'The mean is well below the median: a few low values pull it down, so the data lean to the left (left-skewed). Here the median describes a typical value better than the mean.',
+    es: 'La media está bastante abajo de la mediana: unos cuantos valores bajos la jalan hacia abajo, así que los datos se cargan a la izquierda (sesgo a la izquierda). Aquí la mediana describe un valor típico mejor que la media.',
+  },
+  explainFewForShape: {
+    en: 'With fewer than 10 values, the shape of the data is hard to judge.',
+    es: 'Con menos de 10 valores, es difícil juzgar la forma de los datos.',
+  },
+  explainSingle: {
+    en: 'With a single value there is no spread to measure, so the standard deviation shows *.',
+    es: 'Con un solo valor no hay dispersión que medir, así que la desviación estándar aparece como *.',
+  },
+  explainSame: { en: 'All the values are the same: there is no spread.', es: 'Todos los valores son iguales: no hay dispersión.' },
+  explainSpread: {
+    en: 'A typical value lies about {stdev} from the mean (the standard deviation). The middle half of the values lies between {q1} and {q3} (Q1 and Q3), and all of them between {min} and {max}.',
+    es: 'Un valor típico está a unos {stdev} de la media (la desviación estándar). La mitad central de los valores está entre {q1} y {q3} (Q1 y Q3), y todos entre {min} y {max}.',
+  },
+  explainRange: {
+    en: 'A typical value lies about {stdev} from the mean (the standard deviation), and all of them lie between {min} and {max}.',
+    es: 'Un valor típico está a unos {stdev} de la media (la desviación estándar), y todos están entre {min} y {max}.',
+  },
+  explainHigh: {
+    en: 'At least one value is unusually high: the maximum, {max}, is beyond Q3 + 1.5 × IQR = {fence}. Check it (a typing error, a different part, a real event?) before relying on the mean and standard deviation.',
+    es: 'Al menos un valor es inusualmente alto: el máximo, {max}, pasa de Q3 + 1.5 × RIC = {fence}. Revísalo (¿un error al capturar, otra pieza, un evento real?) antes de confiar en la media y la desviación estándar.',
+  },
+  explainLow: {
+    en: 'At least one value is unusually low: the minimum, {min}, is below Q1 − 1.5 × IQR = {fence}. Check it (a typing error, a different part, a real event?) before relying on the mean and standard deviation.',
+    es: 'Al menos un valor es inusualmente bajo: el mínimo, {min}, está debajo de Q1 − 1.5 × RIC = {fence}. Revísalo (¿un error al capturar, otra pieza, un evento real?) antes de confiar en la media y la desviación estándar.',
+  },
+  explainInterval: {
+    en: 'If these values are a random sample from a stable process, the process mean is between {low} and {high} with 95% confidence: the mean ± {t} × SE Mean, where {t} is the t value for {df} degrees of freedom.',
+    es: 'Si estos valores son una muestra aleatoria de un proceso estable, la media del proceso está entre {low} y {high} con 95% de confianza: la media ± {t} × EE de la media, donde {t} es el valor t para {df} grados de libertad.',
+  },
+  glossaryTitle: { en: 'What each statistic means', es: 'Qué significa cada estadística' },
+  glossaryN: { en: 'the number of values used.', es: 'el número de valores usados.' },
+  glossaryNMissing: {
+    en: 'the number of empty (missing) cells, left out of every calculation.',
+    es: 'el número de celdas vacías (faltantes), que se dejan fuera de todo cálculo.',
+  },
+  glossaryMean: { en: 'the average: the sum of the values divided by N.', es: 'el promedio: la suma de los valores dividida entre N.' },
+  glossarySEMean: {
+    en: 'standard error of the mean, StDev ÷ √N: how much the mean itself would change from one sample to the next.',
+    es: 'error estándar de la media, Desv. est. ÷ √N: cuánto cambiaría la media misma de una muestra a otra.',
+  },
+  glossaryStDev: {
+    en: 'standard deviation: the typical distance of a value from the mean (sample formula, with N − 1).',
+    es: 'desviación estándar: la distancia típica de un valor a la media (fórmula de muestra, con N − 1).',
+  },
+  glossaryQuartiles: {
+    en: 'the values a quarter, half and three quarters of the way through the sorted data. The middle half of the values lies between Q1 and Q3; IQR = Q3 − Q1.',
+    es: 'los valores a un cuarto, la mitad y tres cuartos del camino en los datos ordenados. La mitad central de los valores está entre Q1 y Q3; RIC = Q3 − Q1.',
+  },
+  glossaryExtremes: { en: 'the smallest and largest values.', es: 'el valor más chico y el más grande.' },
+  learnMore: { en: 'Learn more:', es: 'Aprende más:' },
+  learnAboutTool: { en: 'Read about this tool:', es: 'Lee sobre esta herramienta:' },
+  opensInNewTab: { en: '(opens in a new tab)', es: '(se abre en una pestaña nueva)' },
+  summaryPlotTitle: { en: 'Summary plot', es: 'Gráfica de resumen' },
+  summaryPlotKey: {
+    en: 'Box from Q1 to Q3 with a line at the median; ◆ the mean; whiskers to the minimum and maximum.',
+    es: 'Caja de Q1 a Q3 con una línea en la mediana; ◆ la media; bigotes hasta el mínimo y el máximo.',
+  },
+  summaryPlotLabel: {
+    en: 'Summary plot of {name}: minimum {min}, Q1 {q1}, median {median}, Q3 {q3}, maximum {max}, mean {mean}.',
+    es: 'Gráfica de resumen de {name}: mínimo {min}, Q1 {q1}, mediana {median}, Q3 {q3}, máximo {max}, media {mean}.',
+  },
+
   dataStaysLocal: {
     en: 'Your data stays on this computer. Nothing is uploaded.',
     es: 'Tus datos se quedan en esta computadora. No se sube nada.',

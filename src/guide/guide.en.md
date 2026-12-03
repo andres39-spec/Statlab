@@ -463,6 +463,17 @@ Analyses read columns of the worksheet and write their results in the **Output**
 
 Results show two more decimals than your data have; the code (below) gives every value in full. A statistic that cannot be worked out, such as the standard deviation of a single value, shows as `*`. The means and standard deviations are checked against the certified values of NIST's Statistical Reference Datasets.
 
+### Reading the results {#reading-results}
+
+Under the table, each result helps you read it:
+
+- **Summary plot.** For each column, a box from Q1 to Q3 with a line at the median, whiskers out to the minimum and maximum, and a diamond (◆) at the mean. A box pushed to one side, or a mean far from the median, shows the data lean that way.
+- **What these results say.** The same numbers in plain words: how many values were used and left out, where the middle is, whether the data lean to one side (with 10 values or more), how spread out they are, whether the minimum or maximum is unusually far out (beyond 1.5 × IQR from the quartiles, Tukey's rule), and a 95% confidence interval for the mean, the mean ± t × SE Mean. Read the interval only if the values are a random sample from a stable process.
+- **What each statistic means.** A short definition of every column of the table.
+- **Learn more.** A link to the Learn article about the tool, with a worked example and common mistakes. It opens in a new tab.
+
+Close a section you don't need, and new results remember it in this browser.
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. It runs as is with Python 3 and NumPy, on your computer or in a notebook, so you can check a result, reuse the calculation or learn how it works.
@@ -480,7 +491,7 @@ Use the menus with the mouse or the keyboard:
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P1**) are planned: choosing one tells you in the output which phase brings it.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P1**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
 
 ## Keyboard shortcuts {#shortcuts}
 

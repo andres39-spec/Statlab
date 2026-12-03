@@ -484,6 +484,85 @@ select {
   cursor: help;
 }
 
+/* The summary plot scales down with the pane; its SVG is drawn 400 wide. */
+.summary-plot {
+  margin: 8px 0 4px;
+}
+
+.summary-plot__chart svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+}
+
+.summary-plot__key {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.explain {
+  margin: 6px 0 2px;
+  font-size: 13px;
+}
+
+.explain__section {
+  margin: 4px 0;
+}
+
+.explain__section > summary {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.explain__section > summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.explain__text {
+  max-width: 72ch;
+  margin: 4px 0 6px;
+  line-height: 1.5;
+}
+
+.explain__glossary {
+  margin: 4px 0 6px;
+  max-width: 72ch;
+}
+
+.explain__glossary div {
+  margin: 0 0 4px;
+}
+
+.explain__glossary dt {
+  display: inline;
+  font-weight: 600;
+}
+
+.explain__glossary dt::after {
+  content: ': ';
+}
+
+.explain__glossary dd {
+  display: inline;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.output__learn {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+
+.output__learn a {
+  color: var(--accent);
+}
+
 .code__actions {
   display: flex;
   flex-wrap: wrap;

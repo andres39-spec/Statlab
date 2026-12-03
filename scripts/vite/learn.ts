@@ -1,10 +1,11 @@
 // Vite plugin: builds the Learn articles in content/learn/ into static pages (src/site/build.ts),
 // plus the hubs, the 404 page, sitemap.xml and robots.txt. In development it serves the same
-// pages on request, rebuilt from the files each time.
+// pages on request, rebuilt from the files each time. The app imports virtual:learn-links, which
+// says which article to link to for each menu tool.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
-import { buildSite, type ArticleSource } from '../../src/site/build.ts'
+import { buildSite, readToolLinks, type ArticleSource } from '../../src/site/build.ts'
 
 const LANGS = ['en', 'es'] as const
 
@@ -17,12 +18,22 @@ function readSources(dir: string): ArticleSource[] {
   )
 }
 
+const LINKS_ID = 'virtual:learn-links'
+const RESOLVED_LINKS_ID = `\0${LINKS_ID}`
+
 const today = () => new Date().toISOString().slice(0, 10)
 
 export function learnSite(options: { content: string; css: string }): Plugin {
   const readCss = () => readFileSync(options.css, 'utf8')
   return {
     name: 'statlab:learn',
+    resolveId(id) {
+      return id === LINKS_ID ? RESOLVED_LINKS_ID : undefined
+    },
+    load(id) {
+      if (id !== RESOLVED_LINKS_ID) return undefined
+      return `export default ${JSON.stringify(readToolLinks(readSources(options.content)))}`
+    },
     generateBundle() {
       const ref = this.emitFile({ type: 'asset', name: 'learn.css', source: readCss() })
       const site = buildSite(readSources(options.content), `/${this.getFileName(ref)}`, today())

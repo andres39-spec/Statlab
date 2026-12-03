@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { checkArticles, createLibrary, parseArticle, type Article } from './articles'
+import { checkArticles, createLibrary, parseArticle, toolLinks, type Article } from './articles'
 import { buildSite, type ArticleSource } from './build'
 import { CHART_TYPES, ChartError, renderChart } from './charts'
 import { anchorFor, renderArticle } from './markdown'
@@ -78,6 +78,25 @@ describe('checkArticles', () => {
       article('a', 'en', { category: 'spc', title: 'Another tool', tools: ['stat.basic.descriptive'] }),
     ])
     expect(library.inLang('en').map((a) => a.id)).toEqual(['g', 'a', 't', 'z'])
+  })
+})
+
+describe('toolLinks', () => {
+  it('links each tool, in each language, to the article that covers it most closely', () => {
+    const tool = 'stat.control-charts.subgroups.xbar-r'
+    const other = 'stat.control-charts.subgroups.xbar-s'
+    const read = (id: string, lang: 'en' | 'es', tools: string, title: string) =>
+      parseArticle(id, lang, front({ slug: id, tools, title }))
+    const links = toolLinks([
+      read('subgroup-charts', 'en', `${tool}, ${other}`, 'Subgroup charts'),
+      read('xbar-r-chart', 'en', tool, 'Xbar-R chart'),
+      read('xbar-r-chart', 'es', tool, 'Gráfica Xbar-R'),
+    ])
+    expect(links[tool]).toEqual({
+      en: { path: '/learn/xbar-r-chart/', title: 'Xbar-R chart' },
+      es: { path: '/es/aprende/xbar-r-chart/', title: 'Gráfica Xbar-R' },
+    })
+    expect(links[other]).toEqual({ en: { path: '/learn/subgroup-charts/', title: 'Subgroup charts' } })
   })
 })
 

@@ -1,7 +1,7 @@
 // Builds every page of the Learn site from the article sources. Pure: the Vite plugin
 // (scripts/vite/learn.ts) reads the files and writes the output; the tests call it directly.
 import type { Lang } from '../i18n/i18n'
-import { ArticleError, articlePath, checkArticles, createLibrary, hubPath, parseArticle, type Article, type Library } from './articles.ts'
+import { ArticleError, articlePath, checkArticles, createLibrary, hubPath, parseArticle, toolLinks, type Article, type Library, type ToolLinks } from './articles.ts'
 import { articlePage, hubPage, notFoundPage, robots, sitemap } from './pages.ts'
 
 export interface ArticleSource {
@@ -22,6 +22,20 @@ export interface Site {
   library: Library
   /** Everything that stops the site from building, one line each. */
   problems: string[]
+}
+
+/** The app's links to the articles about its tools (virtual:learn-links). Articles that do not parse are left out; the build reports them. */
+export function readToolLinks(sources: readonly ArticleSource[]): ToolLinks {
+  return toolLinks(
+    sources.flatMap((source) => {
+      try {
+        return [parseArticle(source.id, source.lang, source.text)]
+      } catch (error) {
+        if (error instanceof ArticleError) return []
+        throw error
+      }
+    }),
+  )
 }
 
 const indexFile = (path: string) => `${path.slice(1)}index.html`

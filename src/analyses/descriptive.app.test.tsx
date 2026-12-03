@@ -106,6 +106,35 @@ describe('Stat › Basic Statistics › Descriptive statistics', () => {
     expect(screen.getByText('Python: ready')).toBeTruthy()
   })
 
+  it('says what the results mean, defines each statistic and links to the lesson', async () => {
+    const { user, dialog, reply, lastRun } = await setup()
+    await user.click(within(dialog).getByRole('button', { name: 'OK' }))
+    reply({ type: 'done', id: lastRun().id, outcome: { value: { Diameter: stats(10) }, stdout: '' } })
+    const entry = within(output()).getByRole('article')
+    await within(entry).findByRole('table')
+
+    // Open at first: the reading in words, with the region's numbers.
+    const reading = within(entry).getByText('What these results say').closest('details')!
+    expect(reading.open).toBe(true)
+    expect(reading.textContent).toContain('Diameter has 3 values. 1 empty cell was left out. The mean (average) is 10.000')
+    expect(reading.textContent).toContain('the t value for 2 degrees of freedom')
+
+    // The glossary starts closed, and stays the way the reader leaves it for the next results.
+    const glossary = within(entry).getByText('What each statistic means').closest('details')!
+    expect(glossary.open).toBe(false)
+    await user.click(within(glossary).getByText('What each statistic means'))
+    expect(glossary.open).toBe(true)
+    expect(within(glossary).getByText('SE Mean').nextElementSibling?.textContent).toMatch(/^standard error of the mean/)
+    expect(localStorage.getItem('statlab.open.glossary')).toBe('1')
+
+    const plot = within(entry).getByRole('img', { name: /^Summary plot of Diameter: minimum 9.800, Q1 9.800, median 10.000/ })
+    expect(plot.tagName.toLowerCase()).toBe('svg')
+
+    const lesson = within(entry).getByRole('link', { name: /\(opens in a new tab\)$/ })
+    expect(lesson.getAttribute('href')).toBe('/learn/descriptive-statistics/')
+    expect(lesson.getAttribute('target')).toBe('_blank')
+  })
+
   it('starts from the selected columns', async () => {
     const user = userEvent.setup()
     const { engine } = controlledEngine()

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { AnalysisOutput } from '../analyses/AnalysisOutput'
+import { AnalysisOutput, LearnLink } from '../analyses/AnalysisOutput'
 import type { Regional } from '../data/regional'
 import type { EngineState } from '../engine/engine'
 import { useI18n } from '../i18n/context'
@@ -141,14 +141,24 @@ export function OutputPane({
     switch (entry.kind) {
       case 'planned':
         return (
-          <p className="output__text">
-            {t(ui.notBuilt)}{' '}
-            {!entry.leaf.phase || entry.leaf.phase === 'Later' ? t(ui.plannedLater) : t(ui.plannedFor, { phase: entry.leaf.phase })}
-          </p>
+          <>
+            <p className="output__text">
+              {t(ui.notBuilt)}{' '}
+              {!entry.leaf.phase || entry.leaf.phase === 'Later' ? t(ui.plannedLater) : t(ui.plannedFor, { phase: entry.leaf.phase })}
+            </p>
+            <LearnLink tool={entry.trail.map((node) => node.id).join('.')} lead={ui.learnAboutTool} />
+          </>
         )
       case 'analysis':
         return (
-          <AnalysisOutput status={entry.status} code={entry.code} fileName={entry.fileName} regional={regional} engineState={engineState} />
+          <AnalysisOutput
+            analysis={entry.analysis}
+            status={entry.status}
+            code={entry.code}
+            fileName={entry.fileName}
+            regional={regional}
+            engineState={engineState}
+          />
         )
       case 'note':
         return editing === entry.id ? (

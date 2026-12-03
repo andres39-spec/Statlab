@@ -465,6 +465,17 @@ Los análisis leen columnas de la hoja de trabajo y escriben sus resultados en *
 
 Los resultados muestran dos decimales más que tus datos; el código (abajo) da cada valor completo. Una estadística que no se puede calcular, como la desviación estándar de un solo valor, se muestra como `*`. Las medias y desviaciones estándar se verifican contra los valores certificados de los Statistical Reference Datasets de NIST.
 
+### Leer los resultados {#reading-results}
+
+Debajo de la tabla, cada resultado te ayuda a leerlo:
+
+- **Gráfica de resumen.** Para cada columna, una caja de Q1 a Q3 con una línea en la mediana, bigotes hasta el mínimo y el máximo, y un rombo (◆) en la media. Una caja cargada a un lado, o una media lejos de la mediana, muestra que los datos se cargan hacia ese lado.
+- **Qué dicen estos resultados.** Los mismos números en palabras: cuántos valores se usaron y cuántos se omitieron, dónde está el centro, si los datos se cargan a un lado (con 10 valores o más), qué tan dispersos están, si el mínimo o el máximo está inusualmente lejos (más de 1.5 × RIC de los cuartiles, la regla de Tukey) y un intervalo de 95% de confianza para la media, la media ± t × EE de la media. Toma en cuenta el intervalo solo si los valores son una muestra aleatoria de un proceso estable.
+- **Qué significa cada estadística.** Una definición breve de cada columna de la tabla.
+- **Aprende más.** Un enlace al artículo de Aprende sobre la herramienta, con un ejemplo resuelto y errores comunes. Se abre en una pestaña nueva.
+
+Cierra la sección que no necesites y los resultados nuevos lo recordarán en este navegador.
+
 ### Ver el código {#show-code}
 
 Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. Funciona tal cual con Python 3 y NumPy, en tu computadora o en un notebook, para revisar un resultado, reutilizar el cálculo o aprender cómo funciona.
@@ -482,7 +493,7 @@ Usa los menús con el ratón o con el teclado:
 3. Usa <kbd>↑</kbd> y <kbd>↓</kbd> para elegir una opción, <kbd>→</kbd> para abrir un submenú y <kbd>Enter</kbd> para ejecutarla. Escribir una letra salta a la siguiente opción que empieza con ella.
 4. <kbd>Esc</kbd> cierra un menú.
 
-Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P1**) están planeadas: al elegir una, Resultados te dice qué fase la trae.
+Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P1**) están planeadas: al elegir una, Resultados te dice qué fase la trae, con un enlace a su artículo de Aprende.
 
 ## Atajos de teclado {#shortcuts}
 

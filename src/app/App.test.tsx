@@ -39,6 +39,9 @@ describe('App', () => {
       'Stat › Control Charts › Variables charts for individuals › I-MR chart',
     )
     expect(log.textContent).toContain('It is planned for phase P1.')
+    const lesson = within(log).getByRole('link', { name: /\(opens in a new tab\)$/ })
+    expect(lesson.getAttribute('href')).toMatch(/^\/learn\/[a-z0-9-]+\/$/)
+    expect(log.textContent).toContain('Read about this tool:')
 
     await user.click(screen.getByRole('button', { name: 'Clear' }))
     expect(within(outputLog()).getByText(/Choose an analysis/)).toBeTruthy()

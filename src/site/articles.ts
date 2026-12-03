@@ -96,6 +96,26 @@ export function parseArticle(id: string, lang: Lang, text: string): Article {
   }
 }
 
+/** Where the app links to read about a tool. */
+export interface ToolLink {
+  path: string
+  title: string
+}
+export type ToolLinks = Record<string, Partial<Record<Lang, ToolLink>>>
+
+/** For each menu tool, in each language, the article that covers it most closely: the one listing the fewest tools. */
+export function toolLinks(articles: readonly Article[]): ToolLinks {
+  const links: ToolLinks = {}
+  const closest = [...articles].sort((p, q) => p.tools.length - q.tools.length || p.id.localeCompare(q.id))
+  for (const article of closest) {
+    for (const tool of article.tools) {
+      const forTool = (links[tool] ??= {})
+      forTool[article.lang] ??= { path: articlePath(article), title: article.title }
+    }
+  }
+  return links
+}
+
 export const hubPath = (lang: Lang) => (lang === 'en' ? '/learn/' : '/es/aprende/')
 export const articlePath = (article: Pick<Article, 'lang' | 'slug'>) => `${hubPath(article.lang)}${article.slug}/`
 
