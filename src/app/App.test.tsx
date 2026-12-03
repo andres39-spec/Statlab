@@ -29,12 +29,11 @@ describe('App', () => {
 
   it('logs a chosen command with its menu path and planned phase', async () => {
     const { user } = setup()
-    await user.click(screen.getByRole('menuitem', { name: 'Stat' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Quality Tools' }))
-    await user.click(screen.getByRole('menuitem', { name: /^Run chart/ }))
+    await user.click(screen.getByRole('menuitem', { name: 'Graph' }))
+    await user.click(screen.getByRole('menuitem', { name: /^Scatterplot/ }))
 
     const log = outputLog()
-    expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Stat › Quality Tools › Run chart')
+    expect(within(log).getByRole('heading', { level: 3 }).textContent).toBe('Graph › Scatterplot')
     expect(log.textContent).toContain('It is planned for phase P1.')
     const lesson = within(log).getByRole('link', { name: /\(opens in a new tab\)$/ })
     expect(lesson.getAttribute('href')).toMatch(/^\/learn\/[a-z0-9-]+\/$/)

@@ -19,6 +19,10 @@ export interface ControlPanel {
   labels: { ucl: string | null; center: string | null; lcl: string | null }
   /** Tooltip of a point. */
   tip: (index: number, value: number) => string
+  /** The values behind each point, such as a subgroup's observations under its mean (run charts), drawn as small marks. */
+  observations?: readonly (readonly (number | null)[])[]
+  /** Values the statistic can take, drawn as light lines instead of the grid (the chunky-data check). */
+  levels?: readonly number[]
 }
 
 export interface ControlChartInput {
@@ -78,7 +82,7 @@ function panelDrawing(input: ControlChartInput, panel: ControlPanel, first: bool
   const stageStarts = input.stages.map((stage) => stage.start)
   let lo = Infinity
   let hi = -Infinity
-  for (const list of [panel.values, panel.center, panel.ucl, panel.lcl])
+  for (const list of [panel.values, panel.center, panel.ucl, panel.lcl, ...(panel.observations ?? [])])
     for (const value of list) {
       if (value === null) continue
       if (value < lo) lo = value
@@ -106,9 +110,11 @@ function panelDrawing(input: ControlChartInput, panel: ControlPanel, first: bool
     decimal: input.decimal,
     rightRoom: Math.max(rightRoom, margins?.right ?? 0),
     leftRoom: margins?.left,
+    grid: !panel.levels,
   })
   const shapes: Shape[] = [...f.shapes]
   const x = (index: number) => f.x(index + 1)
+  for (const level of panel.levels ?? []) shapes.push({ kind: 'line', part: 'level', x1: f.left, y1: f.y(level), x2: f.right, y2: f.y(level), color: 'grid', width: 1.2, dash: true })
 
   // Stage boundaries, and the stages' names on the top panel.
   input.stages.forEach((stage, k) => {
@@ -136,6 +142,11 @@ function panelDrawing(input: ControlChartInput, panel: ControlPanel, first: bool
   line(panel.ucl, 'ucl', 'limit')
   line(panel.lcl, 'lcl', 'limit')
   line(panel.center, 'center', 'center')
+
+  // The observations behind each point, small and muted.
+  panel.observations?.forEach((values, i) => {
+    for (const value of values) if (value !== null) shapes.push({ kind: 'circle', part: 'observation', cx: x(i), cy: f.y(value), r: 1.5, fill: 'muted', color: 'muted', width: 0 })
+  })
 
   // The statistic: a line through the points, broken at missing values and between stages.
   for (const [from, to] of runs(panel.values.length, stageStarts, (i) => panel.values[i] !== null)) {

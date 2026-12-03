@@ -367,18 +367,18 @@ describe('buildSite', () => {
     expect(en).toContain('Stat › Control Charts › Variables charts for subgroups › Xbar-R chart')
     expect(en).toContain('Available now')
     expect(file('es/aprende/grafica-xbarra-r/index.html')).toContain('Disponible')
-    // A tool still to be built names its phase (the run chart until it is built).
+    // A tool still to be built names its phase (the scatterplot until it is built).
     const planned = buildSite(
       [
-        { lang: 'en', id: 'run-chart', text: `${front({ slug: 'run-chart', tools: 'stat.quality.run-chart' })}Body.` },
-        { lang: 'es', id: 'run-chart', text: `${front({ slug: 'grafica-de-corridas', tools: 'stat.quality.run-chart' })}Cuerpo.` },
+        { lang: 'en', id: 'scatterplot', text: `${front({ slug: 'scatterplot', tools: 'graph.scatterplot' })}Body.` },
+        { lang: 'es', id: 'scatterplot', text: `${front({ slug: 'grafica-de-dispersion', tools: 'graph.scatterplot' })}Cuerpo.` },
       ],
       '/c.css',
       '2026-12-02',
     )
     const page = (name: string) => planned.files.find((f) => f.fileName === name)?.source ?? ''
-    expect(page('learn/run-chart/index.html')).toContain('Coming in phase P1')
-    expect(page('es/aprende/grafica-de-corridas/index.html')).toContain('Llega en la fase P1')
+    expect(page('learn/scatterplot/index.html')).toContain('Coming in phase P1')
+    expect(page('es/aprende/grafica-de-dispersion/index.html')).toContain('Llega en la fase P1')
     expect(file('learn/what-is-spc/index.html')).not.toContain('class="toolbox"')
   })
 

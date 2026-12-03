@@ -11,6 +11,10 @@ import { descriptiveView } from './descriptiveView'
 import { graphicalSummaryView } from './graphicalSummaryView'
 import { groupedView, histogramView, timeSeriesView } from './graphsView'
 import { normalityView } from './normalityView'
+import { causeEffectView } from './causeEffectView'
+import { chunkyView } from './chunkyView'
+import { paretoView } from './paretoView'
+import { runChartView } from './runChartView'
 import type { AnalysisResult } from './types'
 
 export interface TableData {
@@ -72,6 +76,14 @@ export function resultView(result: AnalysisResult, regional: Regional, lang: Lan
       return controlChartView(result, regional, lang)
     case 'capability':
       return capabilityView(result, regional, lang)
+    case 'run-chart':
+      return runChartView(result, regional, lang)
+    case 'pareto':
+      return paretoView(result, regional, lang)
+    case 'cause-effect':
+      return causeEffectView(result, regional, lang)
+    case 'chunky':
+      return chunkyView(result, regional, lang)
   }
 }
 

@@ -763,4 +763,313 @@ export const results = {
     en: 'the range likely to hold the process’s true index; the indices are estimates from a sample, and small samples give wide intervals.',
     es: 'el rango que probablemente contiene el índice verdadero del proceso; los índices son estimaciones de una muestra, y las muestras pequeñas dan intervalos amplios.',
   },
+  // Run chart
+  rcTitle: { en: 'Run chart of {name}', es: 'Gráfica de corridas de {name}' },
+  rcMedianLabel: { en: 'Median={value}', es: 'Mediana={value}' },
+  rcSubgroup: { en: 'Subgroup', es: 'Subgrupo' },
+  rcPointSubgroup: { en: 'subgroup {i}', es: 'subgrupo {i}' },
+  rcYMean: { en: 'Subgroup mean', es: 'Media del subgrupo' },
+  rcYMedian: { en: 'Subgroup median', es: 'Mediana del subgrupo' },
+  rcLabel: {
+    en: '{title}: {n} points in time order around a median of {median}; {runs} runs about the median and {updown} runs up or down.',
+    es: '{title}: {n} puntos en orden de tiempo alrededor de una mediana de {median}; {runs} corridas alrededor de la mediana y {updown} corridas hacia arriba o hacia abajo.',
+  },
+  rcKey: {
+    en: 'Points in time order, joined by a line; the green line is the median of the points.',
+    es: 'Puntos en orden de tiempo, unidos por una línea; la línea verde es la mediana de los puntos.',
+  },
+  rcKeyObservations: {
+    en: 'Small grey dots are the values in each subgroup.',
+    es: 'Los puntos grises pequeños son los valores de cada subgrupo.',
+  },
+  rcAboutCaption: { en: 'Runs about the median', es: 'Corridas alrededor de la mediana' },
+  rcUpDownCaption: { en: 'Runs up or down', es: 'Corridas hacia arriba o hacia abajo' },
+  rcPoints: { en: 'Points', es: 'Puntos' },
+  rcRuns: { en: 'Runs', es: 'Corridas' },
+  rcExpected: { en: 'Expected runs', es: 'Corridas esperadas' },
+  rcLongest: { en: 'Longest run', es: 'Corrida más larga' },
+  rcLongestTitle: { en: 'Points in the longest run', es: 'Puntos de la corrida más larga' },
+  rcPClustering: { en: 'P clustering', es: 'P agrupamiento' },
+  rcPMixtures: { en: 'P mixtures', es: 'P mezclas' },
+  rcPTrends: { en: 'P trends', es: 'P tendencias' },
+  rcPOscillation: { en: 'P oscillation', es: 'P oscilación' },
+  rcPTitle: { en: 'Approximate p-value, from the normal approximation', es: 'Valor p aproximado, por la aproximación normal' },
+  rcExplainPoints: { en: '{name}: {n} points around a median of {median}.', es: '{name}: {n} puntos alrededor de una mediana de {median}.' },
+  rcExplainGroupedMean: { en: 'Each point is the mean of a subgroup.', es: 'Cada punto es la media de un subgrupo.' },
+  rcExplainGroupedMedian: { en: 'Each point is the median of a subgroup.', es: 'Cada punto es la mediana de un subgrupo.' },
+  rcExplainClustering: {
+    en: 'There are fewer runs about the median than chance would give ({runs}, where about {expected} are expected; p = {p} for clustering): the points tend to stay on one side for a while, as when the process shifts, drifts or moves in cycles.',
+    es: 'Hay menos corridas alrededor de la mediana de las que daría el azar ({runs}, cuando se esperan unas {expected}; p = {p} para agrupamiento): los puntos tienden a quedarse de un lado por un tiempo, como cuando el proceso se desplaza, se desvía o va en ciclos.',
+  },
+  rcExplainMixtures: {
+    en: 'There are more runs about the median than chance would give ({runs}, where about {expected} are expected; p = {p} for mixtures): the points cross the median too often, as when the data mix two sources taken in turn, such as two machines or two operators.',
+    es: 'Hay más corridas alrededor de la mediana de las que daría el azar ({runs}, cuando se esperan unas {expected}; p = {p} para mezclas): los puntos cruzan la mediana demasiado seguido, como cuando los datos mezclan dos fuentes tomadas por turnos, como dos máquinas o dos operadores.',
+  },
+  rcExplainAboutRandom: {
+    en: 'The {runs} runs about the median are close to the {expected} that chance would give (p = {p1} for clustering and {p2} for mixtures): no sign of clustering or mixtures.',
+    es: 'Las {runs} corridas alrededor de la mediana están cerca de las {expected} que daría el azar (p = {p1} para agrupamiento y {p2} para mezclas): no hay señal de agrupamiento ni de mezclas.',
+  },
+  rcExplainTrends: {
+    en: 'There are fewer runs up or down than chance would give ({runs}, where about {expected} are expected; p = {p} for trends): the points keep rising or falling for a while, a sign of a trend.',
+    es: 'Hay menos corridas hacia arriba o hacia abajo de las que daría el azar ({runs}, cuando se esperan unas {expected}; p = {p} para tendencias): los puntos siguen subiendo o bajando por un tiempo, señal de una tendencia.',
+  },
+  rcExplainOscillation: {
+    en: 'There are more runs up or down than chance would give ({runs}, where about {expected} are expected; p = {p} for oscillation): the points zigzag up and down, as when a process is adjusted after every reading.',
+    es: 'Hay más corridas hacia arriba o hacia abajo de las que daría el azar ({runs}, cuando se esperan unas {expected}; p = {p} para oscilación): los puntos suben y bajan en zigzag, como cuando el proceso se ajusta después de cada lectura.',
+  },
+  rcExplainUpDownRandom: {
+    en: 'The {runs} runs up or down are close to the {expected} that chance would give (p = {p1} for trends and {p2} for oscillation): no sign of trends or oscillation.',
+    es: 'Las {runs} corridas hacia arriba o hacia abajo están cerca de las {expected} que daría el azar (p = {p1} para tendencias y {p2} para oscilación): no hay señal de tendencias ni de oscilación.',
+  },
+  rcExplainLongest: {
+    en: 'The longest run about the median has {k} points, from {from} to {to}.',
+    es: 'La corrida más larga alrededor de la mediana tiene {k} puntos, de {from} a {to}.',
+  },
+  rcExplainNoAbout: {
+    en: 'No point lies above the median, so the runs about it cannot be tested.',
+    es: 'Ningún punto queda por encima de la mediana, así que las corridas alrededor de ella no se pueden probar.',
+  },
+  rcExplainOnMedianOne: { en: '1 point lies on the median; it counts as below it.', es: '1 punto queda sobre la mediana; cuenta como debajo de ella.' },
+  rcExplainOnMedian: { en: '{k} points lie on the median; they count as below it.', es: '{k} puntos quedan sobre la mediana; cuentan como debajo de ella.' },
+  rcExplainFlatOne: {
+    en: 'Two points in a row are equal once; that step counts as part of a run down.',
+    es: 'Dos puntos seguidos son iguales una vez; ese paso cuenta como parte de una corrida hacia abajo.',
+  },
+  rcExplainFlat: {
+    en: 'Two points in a row are equal {k} times; those steps count as part of a run down.',
+    es: 'Dos puntos seguidos son iguales {k} veces; esos pasos cuentan como parte de una corrida hacia abajo.',
+  },
+  rcExplainFew: {
+    en: 'With fewer than 10 points the p-values, from a normal approximation, are rough.',
+    es: 'Con menos de 10 puntos los valores p, que vienen de una aproximación normal, son burdos.',
+  },
+  rcExplainNoData: { en: '{name} has no values to plot.', es: '{name} no tiene valores que graficar.' },
+  rcExplainSignal: {
+    en: 'A p-value below 0.05 suggests a pattern that chance alone rarely gives; look at the chart for where it happens.',
+    es: 'Un valor p menor que 0,05 sugiere un patrón que el azar rara vez da; busca en la gráfica dónde ocurre.',
+  },
+  rcGlossaryAboutTerm: { en: 'run about the median', es: 'corrida alrededor de la mediana' },
+  rcGlossaryAbout: {
+    en: 'one or more points in a row on the same side of the median; a point on the median counts as below it.',
+    es: 'uno o más puntos seguidos del mismo lado de la mediana; un punto sobre la mediana cuenta como debajo de ella.',
+  },
+  rcGlossaryUpDownTerm: { en: 'run up or down', es: 'corrida hacia arriba o hacia abajo' },
+  rcGlossaryUpDown: {
+    en: 'points in a row that keep rising, or keep falling; a step to an equal value belongs to a run down. Its length counts its points.',
+    es: 'puntos seguidos que siguen subiendo, o siguen bajando; un paso a un valor igual pertenece a una corrida hacia abajo. Su longitud cuenta sus puntos.',
+  },
+  rcGlossaryClusteringTerm: { en: 'clustering and mixtures', es: 'agrupamiento y mezclas' },
+  rcGlossaryClustering: {
+    en: 'too few runs about the median (points bunched on one side) and too many (points that keep crossing the median), compared with random data.',
+    es: 'muy pocas corridas alrededor de la mediana (puntos amontonados de un lado) y demasiadas (puntos que cruzan la mediana una y otra vez), comparado con datos aleatorios.',
+  },
+  rcGlossaryTrendsTerm: { en: 'trends and oscillation', es: 'tendencias y oscilación' },
+  rcGlossaryTrends: {
+    en: 'too few runs up or down (long climbs or falls) and too many (a zigzag), compared with random data.',
+    es: 'muy pocas corridas hacia arriba o hacia abajo (subidas o bajadas largas) y demasiadas (un zigzag), comparado con datos aleatorios.',
+  },
+
+  // Pareto chart
+  paTitle: { en: 'Pareto chart of {name}', es: 'Diagrama de Pareto de {name}' },
+  paTitleBy: { en: 'Pareto chart of {name}, {by} = {group}', es: 'Diagrama de Pareto de {name}, {by} = {group}' },
+  paCount: { en: 'Count', es: 'Conteo' },
+  paPercent: { en: 'Percent', es: 'Porcentaje' },
+  paCumulative: { en: 'Cum %', es: '% acum.' },
+  paCumulativeTitle: { en: 'Cumulative percent', es: 'Porcentaje acumulado' },
+  paCategory: { en: 'Category', es: 'Categoría' },
+  paOther: { en: 'Other', es: 'Otros' },
+  paOtherTip: { en: 'Other ({count} categories)', es: 'Otros ({count} categorías)' },
+  paTip: { en: '{label}: {count} ({percent})', es: '{label}: {count} ({percent})' },
+  paCumulativeTip: { en: 'Cumulative through {label}: {percent}', es: 'Acumulado hasta {label}: {percent}' },
+  paLabel: {
+    en: '{title}: {k} bars from the largest down, totalling {total}; the largest is {top} with {percent}.',
+    es: '{title}: {k} barras de la mayor a la menor, con un total de {total}; la mayor es {top} con {percent}.',
+  },
+  paKey: {
+    en: 'Bars from the largest category down; the red line is the cumulative percent, read on the right axis.',
+    es: 'Barras de la categoría mayor a la menor; la línea roja es el porcentaje acumulado, que se lee en el eje derecho.',
+  },
+  paKeyOther: { en: 'The grey bar, Other, combines the smallest categories.', es: 'La barra gris, Otros, junta las categorías más pequeñas.' },
+  paExplainTotal: {
+    en: '{categories}, {total} in all. The largest, {top}, accounts for {percent} of the total.',
+    es: '{categories}, {total} en total. La mayor, {top}, representa el {percent} del total.',
+  },
+  paExplainTotalBy: {
+    en: '{group}: {categories}, {total} in all. The largest, {top}, accounts for {percent} of the total.',
+    es: '{group}: {categories}, {total} en total. La mayor, {top}, representa el {percent} del total.',
+  },
+  paCategoriesOne: { en: '1 category', es: '1 categoría' },
+  paCategoriesMany: { en: '{k} categories', es: '{k} categorías' },
+  paExplainVital: {
+    en: 'The first {m} of the {k} categories ({names}) account for {percent} of the total: those are the vital few to work on first.',
+    es: 'Las primeras {m} de las {k} categorías ({names}) representan el {percent} del total: son los pocos vitales con los que conviene empezar.',
+  },
+  paExplainFlat: {
+    en: 'It takes {m} of the {k} categories to reach 80% of the total, so the problem is spread more evenly than the usual pattern of a few large categories and many small ones. Look for another way to group the problems, or weigh them by a measure such as cost.',
+    es: 'Se necesitan {m} de las {k} categorías para llegar al 80% del total: el problema está más repartido que en el patrón habitual de pocas categorías grandes y muchas pequeñas. Busca otra forma de agrupar los problemas, o pondéralos con una medida como el costo.',
+  },
+  paExplainOther: {
+    en: 'Other combines the {count} smallest categories ({percent} of the total), after the cumulative percent passed {combine}%.',
+    es: 'Otros junta las {count} categorías más pequeñas ({percent} del total), después de que el porcentaje acumulado pasó del {combine}%.',
+  },
+  paExplainMissingOne: {
+    en: '1 row without a category, or with a missing or negative count, was left out.',
+    es: 'Se omitió 1 fila sin categoría, o con un conteo faltante o negativo.',
+  },
+  paExplainMissing: {
+    en: '{n} rows without a category, or with a missing or negative count, were left out.',
+    es: 'Se omitieron {n} filas sin categoría, o con un conteo faltante o negativo.',
+  },
+  paExplainMissingBy: { en: '{n} rows without a value of {by} were left out.', es: 'Se omitieron {n} filas sin valor de {by}.' },
+  paExplainEmpty: { en: 'There is nothing to count: no row has a category and a valid count.', es: 'No hay nada que contar: ninguna fila tiene categoría y un conteo válido.' },
+  paExplainZero: { en: 'Every count is zero, so there are no percents.', es: 'Todos los conteos son cero, así que no hay porcentajes.' },
+  paGlossaryParetoTerm: { en: 'Pareto principle', es: 'principio de Pareto' },
+  paGlossaryPareto: {
+    en: 'most of a problem usually comes from a few of its causes (the vital few), and the rest from many small ones; the chart shows which is which.',
+    es: 'la mayor parte de un problema suele venir de unas pocas de sus causas (los pocos vitales), y el resto de muchas pequeñas; la gráfica muestra cuáles son cuáles.',
+  },
+  paGlossaryCumulative: {
+    en: 'the share of the total held by a bar and all the bars before it.',
+    es: 'la parte del total que suman una barra y todas las anteriores.',
+  },
+  paGlossaryOther: {
+    en: 'one bar for the smallest categories, once the bars before it pass the chosen cumulative percent; it is always last, whatever its size.',
+    es: 'una barra para las categorías más pequeñas, una vez que las barras anteriores pasan el porcentaje acumulado elegido; siempre va al final, sea cual sea su tamaño.',
+  },
+
+  // Chunky-data check
+  ckTitle: { en: 'Chunky-data check of {name}', es: 'Revisión de resolución de datos de {name}' },
+  ckChartTitle: { en: 'Range chart of {name} with the possible ranges', es: 'Gráfica de rangos de {name} con los rangos posibles' },
+  ckChartTitleMR: { en: 'Moving range chart of {name} with the possible ranges', es: 'Gráfica de rangos móviles de {name} con los rangos posibles' },
+  ckLabel: {
+    en: '{title}: {n} ranges; {count} possible values of the range lie within the limits, up to {ucl}.',
+    es: '{title}: {n} rangos; {count} valores posibles del rango quedan dentro de los límites, hasta {ucl}.',
+  },
+  ckKey: {
+    en: 'The dashed lines mark the values the range can take, multiples of the increment ({increment}); the red lines are the limits of the range chart.',
+    es: 'Las líneas punteadas marcan los valores que puede tomar el rango, múltiplos del incremento ({increment}); las líneas rojas son los límites de la gráfica de rangos.',
+  },
+  ckKeyMany: {
+    en: 'The red lines are the limits of the range chart; the possible values are too many to draw.',
+    es: 'Las líneas rojas son los límites de la gráfica de rangos; los valores posibles son demasiados para dibujarlos.',
+  },
+  ckDataCaption: { en: 'Data', es: 'Datos' },
+  ckLimitsCaption: { en: 'Possible values within the limits', es: 'Valores posibles dentro de los límites' },
+  ckIncrement: { en: 'Increment', es: 'Incremento' },
+  ckIncrementTitle: { en: 'The step between recorded values', es: 'El paso entre los valores registrados' },
+  ckDistinct: { en: 'Distinct values', es: 'Valores distintos' },
+  ckRangesOf: { en: 'Ranges of', es: 'Rangos de' },
+  ckMoving: { en: 'moving ranges', es: 'rangos móviles' },
+  ckSubgroupsOf: { en: 'subgroups of {n}', es: 'subgrupos de {n}' },
+  ckRanges: { en: 'Ranges', es: 'Rangos' },
+  ckZeros: { en: 'Zero ranges', es: 'Rangos cero' },
+  ckValues: { en: 'Possible values', es: 'Valores posibles' },
+  ckValuesTitle: { en: 'Multiples of the increment, zero included, within the limits', es: 'Múltiplos del incremento, incluido el cero, dentro de los límites' },
+  ckVerdict: { en: 'Verdict', es: 'Veredicto' },
+  ckAdequate: { en: 'adequate', es: 'adecuados' },
+  ckBorderline: { en: 'borderline', es: 'en el límite' },
+  ckChunky: { en: 'chunky', es: 'gruesos' },
+  ckSevere: { en: 'severely chunky', es: 'muy gruesos' },
+  ckGiven: { en: '{value} (given)', es: '{value} (dado)' },
+  ckExplainIncrement: {
+    en: '{name} was recorded in steps of {increment}: {distinct} different values among {n}.',
+    es: '{name} se registró en pasos de {increment}: {distinct} valores distintos entre {n}.',
+  },
+  ckExplainGiven: {
+    en: 'With the increment you gave, {increment}, the range of {name} can only take multiples of it ({distinct} different values among the {n} recorded).',
+    es: 'Con el incremento que diste, {increment}, el rango de {name} solo puede tomar múltiplos de él ({distinct} valores distintos entre los {n} registrados).',
+  },
+  ckExplainConstant: {
+    en: 'All {n} values of {name} are equal: the data show no variation at all, so the measurements cannot tell one part from another. Use a finer gage.',
+    es: 'Los {n} valores de {name} son iguales: los datos no muestran ninguna variación, así que las mediciones no distinguen una pieza de otra. Usa un instrumento más fino.',
+  },
+  ckExplainAdequate: {
+    en: 'Within the limits of the chart for {kind} (up to {ucl}), the range can take {count} values, more than {borderline}: the data are fine enough to show the process’s variation.',
+    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango puede tomar {count} valores, más de {borderline}: los datos son lo bastante finos para mostrar la variación del proceso.',
+  },
+  ckExplainBorderline: {
+    en: 'Within the limits of the chart for {kind} (up to {ucl}), the range can take {count} values: right at the borderline. The chart may give a few false alarms; one more decimal in the data would help.',
+    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango puede tomar {count} valores: justo en el límite. La gráfica puede dar algunas falsas alarmas; un decimal más en los datos ayudaría.',
+  },
+  ckExplainChunky: {
+    en: 'Within the limits of the chart for {kind} (up to {ucl}), the range can take only {count} values: the data are chunky. The limits come out too tight and the chart will show signals that are not real. Record one more decimal, or measure with a finer gage.',
+    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango solo puede tomar {count} valores: los datos son gruesos. Los límites salen demasiado estrechos y la gráfica mostrará señales que no son reales. Registra un decimal más, o mide con un instrumento más fino.',
+  },
+  ckExplainSevere: {
+    en: 'Within the limits of the chart for {kind} (up to {ucl}), the range can take only {count}: the data are severely chunky, and the measurements hide the process’s variation. Record at least one more decimal, or measure with a finer gage, before using control charts or capability on these data.',
+    es: 'Dentro de los límites de la gráfica para {kind} (hasta {ucl}), el rango solo puede tomar {count}: los datos son muy gruesos y las mediciones ocultan la variación del proceso. Registra al menos un decimal más, o mide con un instrumento más fino, antes de usar gráficas de control o capacidad con estos datos.',
+  },
+  ckValuesOne: { en: '1 value', es: '1 valor' },
+  ckValuesMany: { en: '{count} values', es: '{count} valores' },
+  ckExplainZeros: { en: '{zeros} of the {ranges} ranges are zero.', es: '{zeros} de los {ranges} rangos son cero.' },
+  ckExplainNoRanges: {
+    en: '{name} has no ranges to check: it needs two values in a row, or subgroups of 2 or more.',
+    es: '{name} no tiene rangos que revisar: necesita dos valores seguidos, o subgrupos de 2 o más.',
+  },
+  ckExplainRule: {
+    en: 'The rule (Wheeler): with moving ranges and subgroups of 2, three or fewer possible values within the limits mean chunky data and four is the borderline; with subgroups of 3 or more, four or fewer mean chunky data and five is the borderline.',
+    es: 'La regla (Wheeler): con rangos móviles y subgrupos de 2, tres o menos valores posibles dentro de los límites indican datos gruesos y cuatro es el límite; con subgrupos de 3 o más, cuatro o menos indican datos gruesos y cinco es el límite.',
+  },
+  ckGlossaryIncrementTerm: { en: 'measurement increment', es: 'incremento de medición' },
+  ckGlossaryIncrement: {
+    en: 'the smallest step between recorded values, such as 0.01 mm; found as the greatest common divisor of the differences between the values.',
+    es: 'el paso más pequeño entre los valores registrados, como 0,01 mm; se encuentra como el máximo común divisor de las diferencias entre los valores.',
+  },
+  ckGlossaryChunkyTerm: { en: 'chunky data', es: 'datos gruesos' },
+  ckGlossaryChunky: {
+    en: 'data recorded so coarsely that the variation between readings is lost in the rounding: many ranges come out zero and the control limits come out too tight.',
+    es: 'datos registrados de forma tan burda que la variación entre lecturas se pierde en el redondeo: muchos rangos salen cero y los límites de control salen demasiado estrechos.',
+  },
+  ckGlossaryValuesTerm: { en: 'possible values of the range', es: 'valores posibles del rango' },
+  ckGlossaryValues: {
+    en: 'a range is a difference of recorded values, so it can only be 0, 1, 2… times the increment; the check counts how many of these fall within the range chart’s limits.',
+    es: 'un rango es una diferencia de valores registrados, así que solo puede ser 0, 1, 2… veces el incremento; la revisión cuenta cuántos de ellos caen dentro de los límites de la gráfica de rangos.',
+  },
+
+  // Cause-and-effect diagram
+  ceTitle: { en: 'Cause-and-effect diagram', es: 'Diagrama de causa y efecto' },
+  ceTitleFor: { en: 'Cause-and-effect diagram for {effect}', es: 'Diagrama de causa y efecto de {effect}' },
+  ceEffect: { en: 'Effect', es: 'Efecto' },
+  ceMore: { en: '+{count} more', es: '+{count} más' },
+  ceLabel: {
+    en: '{title}: {k} branches with {n} possible causes. {list}',
+    es: '{title}: {k} ramas con {n} causas posibles. {list}',
+  },
+  ceBranch: { en: 'Branch', es: 'Rama' },
+  ceCauses: { en: 'Causes', es: 'Causas' },
+  ceCount: { en: 'N', es: 'N' },
+  ceCountTitle: { en: 'Number of causes on the branch', es: 'Número de causas en la rama' },
+  ceNoCauses: { en: '(none yet)', es: '(ninguna aún)' },
+  ceExplainCount: {
+    en: 'The diagram lists {causes} of {effect} on {branches}. The branch with the most is {top} ({count}).',
+    es: 'El diagrama lista {causes} de {effect} en {branches}. La rama con más es {top} ({count}).',
+  },
+  ceCausesOne: { en: '1 possible cause', es: '1 causa posible' },
+  ceCausesMany: { en: '{n} possible causes', es: '{n} causas posibles' },
+  ceBranchesOne: { en: '1 branch', es: '1 rama' },
+  ceBranchesMany: { en: '{k} branches', es: '{k} ramas' },
+  ceTheEffect: { en: 'the effect', es: 'el efecto' },
+  ceExplainNone: {
+    en: 'No causes are listed yet. Type them in a column per branch, one cause per row, and run the diagram again.',
+    es: 'Aún no hay causas. Escríbelas en una columna por rama, una causa por fila, y vuelve a generar el diagrama.',
+  },
+  ceExplainEmpty: { en: 'No causes yet under: {labels}.', es: 'Aún no hay causas en: {labels}.' },
+  ceExplainCrowded: {
+    en: 'The diagram writes up to 12 causes per branch; the table lists them all.',
+    es: 'El diagrama escribe hasta 12 causas por rama; la tabla las lista todas.',
+  },
+  ceExplainNext: {
+    en: 'A cause on the diagram is a suspect, not a finding: check the likeliest ones with data, for example with a run chart, a Pareto chart or a designed experiment.',
+    es: 'Una causa en el diagrama es una sospecha, no un hallazgo: comprueba las más probables con datos, por ejemplo con una gráfica de corridas, un diagrama de Pareto o un experimento diseñado.',
+  },
+  ceGlossaryEffectTerm: { en: 'effect', es: 'efecto' },
+  ceGlossaryEffect: {
+    en: 'the problem being studied, stated as a measurable result, such as "shaft diameter too large", at the head of the diagram.',
+    es: 'el problema que se estudia, dicho como un resultado medible, como "diámetro del eje demasiado grande", en la cabeza del diagrama.',
+  },
+  ceGlossaryBranchTerm: { en: 'branch', es: 'rama' },
+  ceGlossaryBranch: {
+    en: 'a family of causes, such as personnel, machines, materials, methods, measurements and environment (the usual six).',
+    es: 'una familia de causas, como personal, máquinas, materiales, métodos, mediciones y medio ambiente (las seis habituales).',
+  },
 } satisfies Record<string, Localized>

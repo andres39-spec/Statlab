@@ -5,6 +5,7 @@ import { DescriptiveDialog } from './DescriptiveDialog'
 import { BoxplotDialog, HistogramDialog, IndividualValueDialog, TimeSeriesDialog } from './GraphDialogs'
 import { GraphicalSummaryDialog } from './GraphicalSummaryDialog'
 import { NormalityDialog } from './NormalityDialog'
+import { CauseEffectDialog, ChunkyDialog, ParetoDialog, RunChartDialog } from './QualityToolDialogs'
 import type { AnalysisId, AnalysisProps } from './types'
 
 /** The dialog each analysis opens. */
@@ -28,6 +29,10 @@ const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
   'stat.control-charts.attributes.np': NPDialog,
   'stat.control-charts.attributes.c': CDialog,
   'stat.control-charts.attributes.u': UDialog,
+  'stat.quality.run-chart': RunChartDialog,
+  'stat.quality.pareto': ParetoDialog,
+  'stat.quality.cause-effect': CauseEffectDialog,
+  'stat.quality.chunky-data': ChunkyDialog,
   'stat.quality.capability.normal': CapabilityNormalDialog,
   'stat.quality.capability.summary': CapabilitySummaryDialog,
 }
