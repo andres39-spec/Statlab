@@ -40,6 +40,12 @@ Un punto fuera de un límite es la señal más clara, pero no la única. Patrone
 
 La gráfica que uses depende de los datos: [gráficas Xbarra-R](learn:xbar-r-chart) para subgrupos pequeños de mediciones, [gráficas I-MR](learn:i-mr-chart) para una medición a la vez, [gráficas P](learn:p-chart) para la fracción defectuosa, [gráficas C](learn:c-chart) y [U](learn:u-chart) para conteos de defectos, y otras. La [guía para elegir](learn:choosing-a-control-chart) recorre la decisión.
 
+Pruébalo: mueve los controles para desplazar la media del proceso, ampliar su dispersión o agregar una deriva lenta, y observa qué puntos marca la gráfica.
+
+```demo
+{"type": "control-shift", "title": "Peso de llenado: lo que un cambio en el proceso le hace a la gráfica", "mean": 500, "sigma": 1.2, "unit": "g", "xLabel": "Botella", "yLabel": "Peso de llenado (g)"}
+```
+
 ## Los límites de control no son límites de especificación
 
 Es la confusión más común en SPC, así que vale la pena explicarla con detalle.

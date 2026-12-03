@@ -38,6 +38,12 @@ A z of 2 means two standard deviations above the mean, whatever the units. The a
 
 The tails are thin. Only 1,350 values per million lie more than 3σ above the mean, and as many below. That is why control charts put their limits at ±3σ: under a stable, normal process, a point falls outside by chance only about once in 370 points. It is also why the area beyond a specification limit, and so the parts per million, changes so fast as the mean moves toward that limit.
 
+Try it: move the limits, or the mean and standard deviation, and see what share of the curve lies between the limits.
+
+```demo
+{"type": "normal-area", "title": "Area under the standard normal curve", "lower": -1.96, "upper": 1.96, "xLabel": "z"}
+```
+
 ## Why so many measurements look normal
 
 When a result is the sum of many small, independent effects, none of them dominant, the total tends toward a normal distribution whatever the shape of each effect. A machined diameter is the sum of small contributions from tool wear, temperature, spindle runout, material hardness and the gage. This tendency is the central limit theorem.
@@ -45,6 +51,12 @@ When a result is the sum of many small, independent effects, none of them domina
 It also explains why **averages** are closer to normal than individual values. The mean of a subgroup of n parts varies with a standard deviation of σ/√n, and its distribution is nearer to a bell even when the individual values are a little skewed. This is one reason Xbar charts work well.
 
 Sums of independent normal variables are normal too, with variances that add. Stack three parts whose lengths each vary with σ = 0.02 mm and the assembly varies with σ = √(3 × 0.02²) = 0.0346 mm, not 0.06 mm.
+
+Try it: raise the sample size and watch the means of skewed repair times pile up into a bell shape, narrowing as σ/√n.
+
+```demo
+{"type": "sample-means", "title": "Means of repair times: the central limit theorem at work", "mean": 10, "unit": "min", "xLabel": "Mean repair time (min)"}
+```
 
 ## Worked example: jars below the label weight
 

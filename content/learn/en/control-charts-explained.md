@@ -101,6 +101,12 @@ Two related tools are not control charts in the strict sense. A [run chart](lear
 4. **Rule out the data and the gage.** A typing error, a mixed-up sample or a [measurement system](learn:measurement-system-analysis-explained) problem can look exactly like a process signal.
 5. **Act on what you find,** record it next to the chart, and only then decide whether the limits need to be recalculated.
 
+Try it: move the sliders to shift the process mean, widen its spread or add a slow drift, and watch which points the chart flags.
+
+```demo
+{"type": "control-shift", "title": "A 1.5σ shift on an individuals chart", "mean": 500, "sigma": 1.2, "shift": 1.5, "unit": "g", "xLabel": "Bottle", "yLabel": "Fill weight (g)"}
+```
+
 ## Common mistakes
 
 - **Using specification limits as control limits.** Specification limits come from the drawing, not from the process. A chart with spec limits cannot tell you whether the process changed.

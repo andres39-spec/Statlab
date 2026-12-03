@@ -74,6 +74,12 @@ Batch 17 (89.0 KU) is below the lower limit, and the moving range into it (6.9 K
 - **Runs and trends on the I chart** (Tests 2, 3, 5, 6) show gradual changes: a raw material drifting, an instrument aging, a seasonal effect.
 - **σ̂ is the short-term standard deviation.** It is what you use for Cp and Cpk in a [capability analysis](learn:capability-analysis-normal) of individual values. Here it was 1.70 KU before the cleanup, while the overall standard deviation of all 25 batches was 1.80 KU.
 
+Try it: move the sliders to shift the process mean, widen its spread or add a slow drift, and watch which points the chart flags.
+
+```demo
+{"type": "control-shift", "title": "Tool wear: a slow drift on an individuals chart", "mean": 12.5, "sigma": 0.02, "drift": 0.1, "unit": "mm", "xLabel": "Part", "yLabel": "Bore diameter (mm)"}
+```
+
 ## Common mistakes
 
 - **Using the overall standard deviation for the limits.** It treats the shifts as noise and widens the limits.

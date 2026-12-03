@@ -38,6 +38,12 @@ Un z de 2 significa dos desviaciones estándar arriba de la media, sean cuales s
 
 Las colas son delgadas. Solo 1,350 valores por millón quedan a más de 3σ arriba de la media, y otros tantos abajo. Por eso las gráficas de control ponen sus límites en ±3σ: en un proceso estable y normal, un punto cae fuera por azar solo una vez cada 370 puntos, más o menos. También por eso el área más allá de un límite de especificación, y con ella las partes por millón, cambia tan rápido cuando la media se acerca a ese límite.
 
+Pruébalo: mueve los límites, o la media y la desviación estándar, y mira qué proporción de la curva queda entre los límites.
+
+```demo
+{"type": "normal-area", "title": "Área bajo la curva normal estándar", "lower": -1.96, "upper": 1.96, "xLabel": "z"}
+```
+
 ## Por qué tantas mediciones se ven normales
 
 Cuando un resultado es la suma de muchos efectos pequeños e independientes, sin que ninguno domine, el total tiende a una distribución normal sea cual sea la forma de cada efecto. Un diámetro maquinado es la suma de pequeñas contribuciones del desgaste de la herramienta, la temperatura, el cabeceo del husillo, la dureza del material y el instrumento. Esta tendencia es el teorema del límite central.
@@ -45,6 +51,12 @@ Cuando un resultado es la suma de muchos efectos pequeños e independientes, sin
 También explica por qué los **promedios** se parecen más a una normal que los valores individuales. La media de un subgrupo de n piezas varía con una desviación estándar de σ/√n, y su distribución se acerca más a una campana aunque los valores individuales estén un poco sesgados. Es una de las razones por las que las gráficas Xbarra funcionan bien.
 
 Las sumas de variables normales independientes también son normales, y sus varianzas se suman. Si apilas tres piezas cuyas longitudes varían cada una con σ = 0.02 mm, el ensamble varía con σ = √(3 × 0.02²) = 0.0346 mm, no 0.06 mm.
+
+Pruébalo: aumenta el tamaño de muestra y mira cómo las medias de tiempos de reparación sesgados se acomodan en forma de campana, cada vez más angosta, como σ/√n.
+
+```demo
+{"type": "sample-means", "title": "Medias de tiempos de reparación: el teorema del límite central en acción", "mean": 10, "unit": "min", "xLabel": "Tiempo medio de reparación (min)"}
+```
 
 ## Ejemplo resuelto: frascos abajo del peso de la etiqueta
 

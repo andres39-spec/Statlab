@@ -47,6 +47,12 @@ Cp and Pp ignore where the mean is; they only compare widths. Cpk and Ppk use th
 
 The **expected PPM** (parts per million) is the area of the fitted distribution beyond each specification limit, times one million. It translates the indices into a number of bad parts, which is often easier to discuss.
 
+Try it: move the process mean and spread against the same specification, and watch Cp, Cpk and the expected defects change.
+
+```demo
+{"type": "capability", "title": "Shaft diameter against its specification", "lsl": 24.95, "usl": 25.05, "mean": 25.02, "sigma": 0.0125, "unit": "mm", "xLabel": "Diameter (mm)"}
+```
+
 ## Example: turned shafts
 
 A CNC lathe turns shafts with a diameter specification of 12.00 ± 0.05 mm (LSL 11.95 mm, USL 12.05 mm). An [I-MR chart](learn:i-mr-chart) of the last 30 shafts, one measured every 20 minutes, shows a stable process. The values in mm:

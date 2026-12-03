@@ -45,6 +45,12 @@ A₂, D₃ and D₄ are constants that depend only on the subgroup size. They co
 
 On the Xbar chart you can apply all eight [tests for special causes](learn:special-cause-tests). On the R chart, apply only Tests 1 to 4: ranges have a skewed distribution, so the 1σ and 2σ zones do not carry the same probabilities they do for means.
 
+Try it: change the subgroup size and see how much sooner the chart catches the same 1σ shift.
+
+```demo
+{"type": "xbar-subgroup", "title": "Larger subgroups catch a 1σ shift sooner", "mean": 25, "sigma": 0.01, "shift": 1, "unit": "mm", "xLabel": "Subgroup", "yLabel": "Mean diameter (mm)"}
+```
+
 ## Example
 
 A CNC lathe turns steel pins with a nominal diameter of 8.000 mm. Every hour the operator measures 5 consecutive pins. After 20 hours there are 100 diameters in 20 subgroups. The first few:

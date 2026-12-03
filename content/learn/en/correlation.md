@@ -43,6 +43,12 @@ tanh( artanh(r) ± z(1 − α/2) / √(n − 3) )
 
 Assumptions: independent pairs; for the p-value and interval, roughly bivariate normal data. Pearson's r itself only measures straight-line association.
 
+Try it: change the correlation and see how tightly the points follow the line.
+
+```demo
+{"type": "correlation", "title": "Oven temperature and hardness", "r": 0.8, "xLabel": "Oven temperature (°C)", "yLabel": "Hardness (HRC)", "xMean": 180, "xSd": 8, "yMean": 42, "ySd": 2.5}
+```
+
 ## Example
 
 A packaging line seals pouches with heated jaws. The engineer suspects that the jaw temperature drifts during a shift and affects seal strength. She records the jaw temperature and pulls one pouch at each of 15 points in the shift, measuring seal strength in N per 15 mm:

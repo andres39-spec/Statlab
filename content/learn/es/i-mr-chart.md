@@ -74,6 +74,12 @@ El lote 17 (89.0 KU) queda bajo el límite inferior, y el rango móvil que llega
 - **Rachas y tendencias en la gráfica I** (pruebas 2, 3, 5 y 6) muestran cambios graduales: una materia prima que se desvía, un instrumento que envejece, un efecto de temporada.
 - **σ̂ es la desviación estándar a corto plazo.** Es la que usas para Cp y Cpk en un [análisis de capacidad](learn:capability-analysis-normal) de valores individuales. Aquí era 1.70 KU antes de la limpieza, mientras que la desviación estándar total de los 25 lotes era 1.80 KU.
 
+Pruébalo: mueve los controles para desplazar la media del proceso, ampliar su dispersión o agregar una deriva lenta, y observa qué puntos marca la gráfica.
+
+```demo
+{"type": "control-shift", "title": "Desgaste de la herramienta: una deriva lenta en una gráfica de individuales", "mean": 12.5, "sigma": 0.02, "drift": 0.1, "unit": "mm", "xLabel": "Pieza", "yLabel": "Diámetro del barreno (mm)"}
+```
+
 ## Errores comunes
 
 - **Usar la desviación estándar total para los límites.** Trata los corrimientos como ruido y ensancha los límites.

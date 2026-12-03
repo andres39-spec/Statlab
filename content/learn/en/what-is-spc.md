@@ -40,6 +40,12 @@ A point beyond a limit is the clearest signal, but not the only one. Patterns su
 
 Which chart you use depends on the data: [Xbar-R charts](learn:xbar-r-chart) for small subgroups of measurements, [I-MR charts](learn:i-mr-chart) for one measurement at a time, [P charts](learn:p-chart) for the fraction defective, [C](learn:c-chart) and [U charts](learn:u-chart) for counts of defects, and more. The [decision guide](learn:choosing-a-control-chart) walks through the choice.
 
+Try it: move the sliders to shift the process mean, widen its spread or add a slow drift, and watch which points the chart flags.
+
+```demo
+{"type": "control-shift", "title": "Fill weight: what a change in the process does to the chart", "mean": 500, "sigma": 1.2, "unit": "g", "xLabel": "Bottle", "yLabel": "Fill weight (g)"}
+```
+
 ## Control limits are not specification limits
 
 This is the most common confusion in SPC, so it is worth spelling out.

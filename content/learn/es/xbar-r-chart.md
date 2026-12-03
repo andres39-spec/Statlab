@@ -45,6 +45,12 @@ A₂, D₃ y D₄ son constantes que dependen solo del tamaño de subgrupo. Vien
 
 En la gráfica Xbarra puedes aplicar las ocho [pruebas de causas especiales](learn:special-cause-tests). En la gráfica R aplica solo las pruebas 1 a 4: los rangos tienen una distribución asimétrica, así que las zonas de 1σ y 2σ no tienen las mismas probabilidades que en las medias.
 
+Pruébalo: cambia el tamaño del subgrupo y mira qué tan pronto detecta la gráfica el mismo cambio de 1σ.
+
+```demo
+{"type": "xbar-subgroup", "title": "Los subgrupos más grandes detectan antes un cambio de 1σ", "mean": 25, "sigma": 0.01, "shift": 1, "unit": "mm", "xLabel": "Subgrupo", "yLabel": "Diámetro medio (mm)"}
+```
+
 ## Ejemplo
 
 Un torno CNC fabrica pernos de acero con un diámetro nominal de 8.000 mm. Cada hora el operador mide 5 pernos consecutivos. Después de 20 horas hay 100 diámetros en 20 subgrupos. Los primeros:

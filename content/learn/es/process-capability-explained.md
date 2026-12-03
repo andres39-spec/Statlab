@@ -47,6 +47,12 @@ LSE y LIE son los límites de especificación superior e inferior. Cp y Pp ignor
 
 Las **PPM esperadas** (partes por millón) son el área de la distribución ajustada más allá de cada límite de especificación, por un millón. Traducen los índices a un número de piezas malas, que a menudo es más fácil de discutir.
 
+Pruébalo: mueve la media y la dispersión del proceso contra la misma especificación, y observa cómo cambian Cp, Cpk y los defectos esperados.
+
+```demo
+{"type": "capability", "title": "Diámetro de la flecha contra su especificación", "lsl": 24.95, "usl": 25.05, "mean": 25.02, "sigma": 0.0125, "unit": "mm", "xLabel": "Diámetro (mm)"}
+```
+
 ## Ejemplo: flechas torneadas
 
 Un torno CNC produce flechas con una especificación de diámetro de 12.00 ± 0.05 mm (LIE 11.95 mm, LSE 12.05 mm). Una [gráfica I-MR](learn:i-mr-chart) de las últimas 30 flechas, una medida cada 20 minutos, muestra un proceso estable. Los valores en mm:

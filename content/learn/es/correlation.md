@@ -43,6 +43,12 @@ La **rho de Spearman** es la r de Pearson calculada sobre los rangos de x y de y
 
 Supuestos: pares independientes; para el valor p y el intervalo, datos más o menos normales bivariados. La r de Pearson en sí solo mide asociación en línea recta.
 
+Pruébalo: cambia la correlación y mira qué tan de cerca siguen los puntos a la línea.
+
+```demo
+{"type": "correlation", "title": "Temperatura del horno y dureza", "r": 0.8, "xLabel": "Temperatura del horno (°C)", "yLabel": "Dureza (HRC)", "xMean": 180, "xSd": 8, "yMean": 42, "ySd": 2.5}
+```
+
 ## Ejemplo
 
 Una línea de empaque sella bolsas con mordazas calientes. La ingeniera sospecha que la temperatura de las mordazas se desvía durante el turno y afecta la resistencia del sello. Registra la temperatura de las mordazas y toma una bolsa en cada uno de 15 momentos del turno, midiendo la resistencia del sello en N por 15 mm:

@@ -101,6 +101,12 @@ Dos herramientas relacionadas no son gráficas de control en sentido estricto. U
 4. **Descarta los datos y el instrumento.** Un error de captura, una muestra revuelta o un problema del [sistema de medición](learn:measurement-system-analysis-explained) pueden verse exactamente como una señal del proceso.
 5. **Actúa según lo que encuentres,** regístralo junto a la gráfica y solo entonces decide si hay que recalcular los límites.
 
+Pruébalo: mueve los controles para desplazar la media del proceso, ampliar su dispersión o agregar una deriva lenta, y observa qué puntos marca la gráfica.
+
+```demo
+{"type": "control-shift", "title": "Un cambio de 1.5σ en una gráfica de individuales", "mean": 500, "sigma": 1.2, "shift": 1.5, "unit": "g", "xLabel": "Botella", "yLabel": "Peso de llenado (g)"}
+```
+
 ## Errores comunes
 
 - **Usar los límites de especificación como límites de control.** Los límites de especificación vienen del plano, no del proceso. Una gráfica con límites de especificación no puede decirte si el proceso cambió.
