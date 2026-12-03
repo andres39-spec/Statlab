@@ -25,7 +25,7 @@ import { paretoScript, readPareto, type ParetoSettings } from './pareto'
 import { probabilityPlotScript, readProbabilityPlot, type ProbabilityPlotSettings } from './probabilityPlot'
 import { bubbleScript, matrixScript, MAX_MATRIX, readBubble, readMatrix, readScatter, scatterScript, type BubbleSettings, type MatrixSettings, type ScatterSettings } from './relationGraphs'
 import { readRunChart, runChartScript, type RunChartSettings } from './runChart'
-import { BAD, bool, choice, column, columns, list, literal, nullable, num, obj, optionalColumn, percent, tagged, text, type Shape } from './shape'
+import { BAD, bool, choice, column, columns, list, literal, nullable, num, obj, optionalColumn, percent, tagged, text, type ObjShape, type Problem, type Shape } from './shape'
 import { columnRef, dataFingerprint, findColumn, type AnalysisSource } from './source'
 import { dotplotScript, intervalScript, readDotplot, readInterval } from './spreadGraphs'
 import type { IntervalBars } from './spreadGraphsResult'
@@ -117,12 +117,15 @@ export interface SettingsOf {
   'stat.quality.capability.summary': CapabilityCommandSettings
 }
 
-interface Command<S> {
-  shape: Shape<S>
+export interface Command<S> {
+  shape: ObjShape<S>
   /** File name for "Download .py". */
   fileName: string
   build: (worksheet: Worksheet, settings: S, regional: Regional) => Pick<AnalysisRun, 'script' | 'read'>
-  /** Checks the shape alone cannot make, such as a distribution's parameters. */
+  /**
+   * Checks the shape alone cannot make, such as a distribution's parameters or a subgroup size
+   * of at least 2: whatever the dialog would not let through, since a recipe can say anything.
+   */
   valid?: (settings: S) => boolean
 }
 
@@ -151,6 +154,36 @@ const subgroup = tagged<SubgroupSpec>('kind', {
 const tests: Shape<number[]> = list(num({ min: 1, max: 8, integer: true }), { max: 8 })
 const level = num({ min: 1, max: 99.99 })
 
+/** A confidence level as the dialogs take it, in percent. */
+const dialogLevel = (value: number) => value >= 50 && value <= 99.9
+const wholeAtLeast = (value: number, min: number) => Number.isInteger(value) && value >= min
+/** A percent for Other, strictly between 0 and 100, or none. */
+const combineOk = (value: number | null) => value === null || (value > 0 && value < 100)
+
+/** Columns and subgroups as the run chart, chunky-data check and capability dialogs take them: one subgroup per row across 2 columns or more, or whole subgroup sizes. */
+function subgroupsOk(s: { layout: 'column' | 'rows'; columns: number[]; subgroup: SubgroupSpec }, oneColumn = false): boolean {
+  if (s.layout === 'rows') return s.columns.length >= 2
+  if (oneColumn && s.columns.length !== 1) return false
+  return s.subgroup.kind === 'column' || wholeAtLeast(s.subgroup.value, 1)
+}
+
+/** What the control chart dialog lets through for a chart of this kind. */
+function chartValid(kind: ControlChartKind) {
+  const family = familyOf(kind)
+  return (s: ChartSettings): boolean => {
+    if (family !== 'subgroups' && s.layout !== 'column') return false
+    if (family === 'subgroups' && s.layout === 'rows' && s.columns.length < 2) return false
+    if (s.subgroup.kind === 'number') {
+      const size = s.subgroup.value
+      if (family === 'subgroups' && s.layout === 'column' && !wholeAtLeast(size, 2)) return false
+      if ((kind === 'p' || kind === 'np') && !wholeAtLeast(size, 1)) return false
+      if (kind === 'u' && !(size > 0)) return false
+    }
+    const meanOk = (value: number) => (kind === 'p' || kind === 'np' ? value > 0 && value < 1 : family === 'attributes' ? value > 0 : true)
+    return s.historical.mean.every((value) => value === null || meanOk(value)) && s.historical.sigma.every((value) => value === null || value > 0)
+  }
+}
+
 const grouped = (kind: GroupedKind, fileName: string): Command<GroupedSettings> => ({
   shape: obj({ columns: columns(), group: optionalColumn, showMean: bool }),
   fileName,
@@ -160,7 +193,7 @@ const grouped = (kind: GroupedKind, fileName: string): Command<GroupedSettings> 
   },
 })
 
-const chartShape: Shape<ChartSettings> = obj({
+const chartShape: ObjShape<ChartSettings> = obj({
   columns: columns(),
   layout,
   subgroup,
@@ -177,9 +210,10 @@ const chart = (kind: ControlChartKind, fileName: string): Command<ChartSettings>
     const { script, meta } = controlChartScript(worksheet, { kind, ...s }, regional)
     return { script, read: (value) => readControlChart(value, meta) }
   },
+  valid: chartValid(kind),
 })
 
-const capabilityShape: Shape<CapabilityCommandSettings> = obj({
+const capabilityShape: ObjShape<CapabilityCommandSettings> = obj({
   layout,
   columns: columns(),
   subgroup,
@@ -191,7 +225,7 @@ const capabilityShape: Shape<CapabilityCommandSettings> = obj({
   unbiased: bool,
   historical: obj({ mean: nullable(num()), sigma: nullable(num({ min: 0 })) }),
   tolerance: num({ min: 0.01, max: 100 }),
-  confidence: nullable(obj({ level: percent({ min: 1, max: 99.99 }), sides: choice(['two', 'lower']) })),
+  confidence: nullable(obj({ level: percent({ min: 50, max: 99.9 }), sides: choice(['two', 'lower']) })),
   zValues: bool,
   tests,
 })
@@ -203,6 +237,11 @@ const capability = (analysis: CapabilitySettings['analysis'], fileName: string):
     const { script, meta } = capabilityScript(worksheet, { analysis, ...s }, regional)
     return { script, read: (value) => readCapability(value, meta) }
   },
+  valid: (s) =>
+    subgroupsOk(s, true) &&
+    (s.lsl !== null || s.usl !== null) &&
+    (s.lsl === null || s.usl === null || s.lsl < s.usl) &&
+    (s.historical.sigma === null || s.historical.sigma > 0),
 })
 
 /** Every command, keyed by its menu id. */
@@ -250,7 +289,7 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     },
   },
   'graph.probability': {
-    shape: obj({ columns: columns(), distribution: choice(PLOT_DISTRIBUTIONS), level: nullable(level) }),
+    shape: obj({ columns: columns(), distribution: choice(PLOT_DISTRIBUTIONS), level: nullable(num({ min: 50, max: 99.9 })) }),
     fileName: 'probability_plot.py',
     build: (worksheet, s) => {
       const { script, meta } = probabilityPlotScript(worksheet, s)
@@ -284,6 +323,7 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
       const { script, meta } = intervalScript(worksheet, chosen, group, settings, regional)
       return { script, read: (value) => readInterval(value, meta) }
     },
+    valid: (s) => s.bars === 'se' || dialogLevel(s.level),
   },
   'graph.scatterplot': {
     shape: obj({ ys: columns(), x: column, group: optionalColumn, line: choice(['none', 'linear', 'connect']) }),
@@ -342,7 +382,7 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
       const { script, meta } = pieChartScript(worksheet, s, regional)
       return { script, read: (value) => readPieChart(value, meta) }
     },
-    valid: (s) => (s.pies === 'table') === (s.categories >= 0),
+    valid: (s) => (s.pies === 'table') === (s.categories >= 0) && combineOk(s.combine),
   },
   'stat.control-charts.subgroups.xbar-r': chart('xbar-r', 'xbar_r_chart.py'),
   'stat.control-charts.subgroups.xbar-s': chart('xbar-s', 'xbar_s_chart.py'),
@@ -363,6 +403,7 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
       const { script, meta } = runChartScript(worksheet, s, regional)
       return { script, read: (value) => readRunChart(value, meta) }
     },
+    valid: (s) => subgroupsOk(s),
   },
   'stat.quality.pareto': {
     shape: obj({ defects: column, frequencies: optionalColumn, by: optionalColumn, combine: nullable(num({ min: 0, max: 100 })) }),
@@ -371,11 +412,13 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
       const { script, meta } = paretoScript(worksheet, s, regional)
       return { script, read: (value) => readPareto(value, meta) }
     },
+    valid: (s) => combineOk(s.combine),
   },
   'stat.quality.cause-effect': {
     shape: obj({ effect: text(500), branches: list(obj({ label: text(200), column: optionalColumn }), { max: 20 }), dropEmpty: bool }),
     fileName: 'cause_and_effect.py',
     build: (worksheet, s, regional) => ({ script: causeEffectScript(worksheet, s, regional).script, read: readCauseEffect }),
+    valid: (s) => s.effect.trim() !== '' || s.branches.some((branch) => branch.label.trim() !== '' || branch.column >= 0),
   },
   'stat.quality.chunky-data': {
     shape: obj({ layout, columns: columns(), subgroup, increment: nullable(num({ min: 1e-12 })) }),
@@ -384,6 +427,7 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
       const { script, meta } = chunkyScript(worksheet, s, regional)
       return { script, read: (value) => readChunky(value, meta) }
     },
+    valid: (s) => subgroupsOk(s),
   },
   'stat.quality.capability.normal': capability('normal', 'capability_analysis.py'),
   'stat.quality.capability.summary': capability('summary', 'capability_summary.py'),
@@ -406,6 +450,28 @@ export function analysisRun<I extends AnalysisId>(id: I, worksheet: Worksheet, s
   return { ...command.build(worksheet, settings, regional), fileName: command.fileName, source }
 }
 
+/**
+ * Settings read from JSON against the worksheet as it is now, columns found by name; or all that is
+ * wrong with them: the columns the worksheet lacks, where the JSON is not of the command's shape,
+ * and whether, though of its shape, they break the command's other rules (`invalid`).
+ */
+export type Reading<S> = { settings: S } | { missing: string[]; problems: Problem[]; invalid: boolean }
+
+export function readSettings<I extends AnalysisId>(id: I, json: unknown, worksheet: Worksheet): Reading<SettingsOf[I]> {
+  const command = COMMANDS[id] as Command<SettingsOf[I]>
+  const missing: string[] = []
+  const problems: Problem[] = []
+  const find = (ref: string) => {
+    const index = findColumn(worksheet, ref)
+    if (index < 0 && !missing.includes(ref)) missing.push(ref)
+    return index
+  }
+  const settings = command.shape.read(json, find, (problem) => problems.push(problem))
+  if (settings === BAD || missing.length > 0) return { missing, problems, invalid: false }
+  if (command.valid && !command.valid(settings)) return { missing, problems, invalid: true }
+  return { settings }
+}
+
 export type Rerun = { run: AnalysisRun } | { missing: string[] } | { invalid: true }
 
 /**
@@ -413,14 +479,7 @@ export type Rerun = { run: AnalysisRun } | { missing: string[] } | { invalid: tr
  * Missing columns are named; settings that are not of the command's shape are invalid.
  */
 export function rerun(id: AnalysisId, source: AnalysisSource, worksheet: Worksheet, regional: Regional): Rerun {
-  const command = COMMANDS[id] as Command<unknown>
-  const missing: string[] = []
-  const settings = command.shape.read(source.settings, (ref) => {
-    const index = findColumn(worksheet, ref)
-    if (index < 0 && !missing.includes(ref)) missing.push(ref)
-    return index
-  })
-  if (missing.length > 0) return { missing }
-  if (settings === BAD || (command.valid && !command.valid(settings))) return { invalid: true }
-  return { run: analysisRun(id, worksheet, settings as never, regional) }
+  const reading = readSettings(id, source.settings, worksheet)
+  if ('settings' in reading) return { run: analysisRun(id, worksheet, reading.settings as never, regional) }
+  return reading.missing.length > 0 ? { missing: reading.missing } : { invalid: true }
 }
