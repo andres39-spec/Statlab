@@ -174,7 +174,7 @@ describe('renameColumn', () => {
 })
 
 describe('missing values at the end of a column', () => {
-  // Minitab counts a * at the end of a column as a missing value (N*); blank cells past the
+  // A * at the end of a column counts as a missing value (N*), as statistics packages commonly do; blank cells past the
   // last entry are simply outside the column. A column's length tells the two apart.
   it('keeps a * typed at or past the end, so it counts as missing', () => {
     const start = sheet({ name: '', type: 'numeric', values: [1, 2] })

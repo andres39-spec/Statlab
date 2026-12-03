@@ -23,6 +23,10 @@ export default defineConfig({
   define: {
     __APP_COMMIT__: JSON.stringify(commit),
   },
+  build: {
+    // The licenses of the npm packages in the bundle, linked from public/licenses/index.html.
+    license: { fileName: 'licenses/third-party.txt' },
+  },
   // The Python engine's worker imports Pyodide at run time, which needs an ES module worker.
   worker: {
     format: 'es',

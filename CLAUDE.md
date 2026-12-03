@@ -6,13 +6,13 @@ Dec 2, 2026 · @Andres Ledezma
 
 StatLab is a free, open-source statistics app that runs in any browser and covers Minitab's quality toolkit. It adds a built-in project workspace for DMAIC and Shainin-style problem solving.
 
-It is for engineers, Six Sigma belts and students who need Minitab-grade analysis without a license.
+It is for engineers, Six Sigma belts and students who need commercial-grade analysis, held to published reference answers, without a license.
 
 - **Free and open source:** MIT license, public GitHub repo from day one.
 - **Runs in the browser, offline:** no install, no account, no server; it keeps working without internet after the first load.
-- **Data stays on the PC:** nothing is uploaded, so confidential production data is safe to use.
+- **Data stays on the PC:** nothing is uploaded. Whether a company's confidential data may be used is still up to its own rules.
 - **Numbers you can trust:** no analysis ships until it reproduces published reference answers (see Validation plan).
-- **Familiar to Minitab users:** same menu logic and the same default estimators, so results line up.
+- **Familiar to users of commercial packages:** conventional menus and the widely used default estimators, so results can be compared.
 - **Teaches as it works:** every tool ships with a lesson and a worked example (see Learning center).
 - **Shows its work:** every result can display the Python code that produced it.
 - **Bilingual:** English and Spanish interface from the first release.
@@ -74,9 +74,9 @@ Not planned: Minitab's separate server products for live data connections (Conne
 
 ## Project workspace
 
-Yes: DMAIC, Red X-style and other improvement projects live in the same file as the data and analyses. Each analysis sits inside a project phase, so tollgate reviews pull from work already done.
+Yes: DMAIC, dominant-cause search and other improvement projects live in the same file as the data and analyses. Each analysis sits inside a project phase, so tollgate reviews pull from work already done.
 
-Minitab sells this as a separate product, [Minitab Workspace](https://www.minitab.com/en-us/products/workspace/features/), with roadmaps for DMAIC, CDOV, QFD, Kaizen Event, PDCA and Just Do It. Workspace records results through capture forms; here the analyses themselves live in the project and rerun when data change.
+Minitab sells this as a separate product, [Minitab Workspace](https://www.minitab.com/en-us/products/workspace/features/), with roadmaps for DMAIC, CDOV, QFD, kaizen event, PDCA and Just Do It. Workspace records results through capture forms; here the analyses themselves live in the project and rerun when data change.
 
 | DMAIC phase | Tools in the app | Tollgate output |
 | --- | --- | --- |
@@ -84,14 +84,14 @@ Minitab sells this as a separate product, [Minitab Workspace](https://www.minita
 | Measure | Process map with swimlanes, data collection plan, MSA studies, baseline control chart and capability | Accepted measurement system and baseline capability |
 | Analyze | Fishbone, 5 Whys, C&E matrix, multi-vari, dominant-cause search, hypothesis tests, regression | Root cause confirmed with data |
 | Improve | DOE, Pugh matrix, solution desirability matrix, PFMEA with AIAG-VDA action priority, pilot plan, before/after test | Improvement proven against the baseline |
-| Control | Control plan, control charts, Pre-Control, Positrol plan, standard work, handoff checklist | Stable process and owner sign-off |
+| Control | Control plan, control charts, Pre-Control, key-settings lock plan, standard work, handoff checklist | Stable process and owner sign-off |
 
 Other roadmaps, each a template with its own phases and tollgates:
 
 - **DMADV and CDOV** for new product and process designs.
-- **Dominant-cause search (Red X-style):** define the problem output, check the measurement, converge with multi-vari, components search and paired comparisons, confirm with B vs C, set realistic tolerances, then lock in with Positrol and Pre-Control.
+- **Dominant-cause search:** define the problem output, check the measurement, converge with multi-vari, components search and paired comparisons, confirm with B vs C, set realistic tolerances, then lock in with a key-settings lock plan and Pre-Control.
 - **8D** for customer complaints, D0 to D8.
-- **A3, PDCA and Kaizen event** for lean improvements.
+- **A3, PDCA and kaizen event** for lean improvements.
 - **QFD and Just do it** for design planning and quick fixes.
 
 The tool library matches Workspace's:
@@ -119,7 +119,7 @@ Yes: a Learn area teaches every tool with lessons and worked examples, so people
 | Quizzes | Short knowledge checks at the end of each lesson | Every phase |
 | Case-study projects | Complete DMAIC, dominant-cause and 8D projects at a fictional plant, worked in the project workspace | P4 onward |
 | Simulators | Virtual processes to sample from: a machining line for SPC, a gage for MSA, a catapult for DOE | P10 |
-| Learning paths | Yellow, Green and Black Belt tracks plus SPC, MSA, DOE and dominant-cause tracks; progress saves in the browser | P10 |
+| Learning paths | Tracks covering the topics of typical Yellow, Green and Black Belt courses (not a certification) plus SPC, MSA, DOE and dominant-cause tracks; progress saves in the browser | P10 |
 | Reference | Formulas, control chart constants and a bilingual glossary | P1 |
 
 Example: the capability lesson loads 125 shaft diameters (mm) from a CNC lathe, runs the analysis, and asks why Cpk is lower than Cp. The answer points to the off-center mean on the histogram.
@@ -144,7 +144,7 @@ In the app these tools carry generic names, because Red X®, Shainin® and Isopl
 | Realistic tolerance parallelogram | Sets the cause's tolerance from a scatter plot against the output spec | Fitted line plot | P5 |
 | Measurement agreement plot | Plots two readings of the same parts to compare measurement and part variation (Bhote's Isoplot method) | Gage R&R | P5 |
 | Pre-Control | Green, yellow and red zones from the spec, with qualification and sampling rules | Acceptance control charts | P5 |
-| Positrol and process certification | Locks who, how, where and when for key settings; checks readiness before production | Control plan (Workspace) | P5 |
+| Key-settings lock plan and process certification | Locks who, how, where and when for key settings; checks readiness before production | Control plan (Workspace) | P5 |
 | Dominant-cause and 8D roadmaps | Project templates that walk through these tools in order | Not among Workspace's roadmaps | P4 |
 | Chunky-data check | Flags measurements recorded too coarsely to show process variation (Wheeler) | None | P1 |
 | Super calculator | A calculator panel beside the worksheet (Ctrl+K): probabilities and critical values, column statistics, variables and `ans`, with a history kept in the browser | Calc › Calculator (columns only) | P0 |
@@ -170,7 +170,7 @@ Every analysis ships only after automated tests reproduce reference answers, and
 - **Certified data:** NIST's [Statistical Reference Datasets](https://www.nist.gov/itl/sed/statistical-reference-datasets-strd) give certified values for univariate statistics, ANOVA, and linear and nonlinear regression. Target: at least 6 matching significant digits on the lower- and average-difficulty sets.
 - **Textbook examples:** worked examples from Wheeler's Understanding Statistical Process Control, Pyzdek and Keller's Six Sigma Handbook and Bhote's World Class Quality become test cases, cited by page.
 - **Published studies:** SAS documents Wheeler's EMP wafer study with its full data ([SAS example](https://support.sas.com/documentation/cdl/en/qcug/66857/HTML/default/qcug_grr_sect010.htm)), a ready test for P3.
-- **Minitab's defaults:** pooled standard deviation for within-subgroup sigma on Xbar charts, and an average moving range of length 2 for I-MR ([Minitab white paper](https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Variables_Control_Charts.pdf)). Using the same estimators keeps our Cpk in line with Minitab's on the same data.
+- **Widely used defaults:** pooled standard deviation for within-subgroup sigma on Xbar charts, and an average moving range of length 2 for I-MR ([Minitab white paper](https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Variables_Control_Charts.pdf)). Using the same estimators lets our Cpk be compared with other packages' on the same data.
 - **Cross-checks:** random datasets run through R's qcc package and statsmodels to catch silent errors.
 - **Automation:** each analysis keeps its input CSV files and expected results in the repo. GitHub Actions runs the suite on every push and blocks a merge on any mismatch.
 
@@ -216,6 +216,9 @@ Give the app and its tools original names: the statistical methods are free to i
 - **CART®, TreeNet®, MARS® and Random Forests®** appear as trademarks on Minitab's features page. Use "decision tree", "gradient boosting", "adaptive regression splines" and "random forest".
 - **No copying:** Minitab's help text, sample data, icons and screen layouts stay out. Same methods, our own words and design.
 - **Book examples** serve as test references cited by page; the app ships only original or public-domain lessons and data.
+- **More names to avoid**, also rejected by `menus.test.ts` and `content.test.ts`: GREEN Y®, Rolling Top 5, Shainin System, Gemba Kaizen, Blitz QFD and Global 8D. KAIZEN® is registered for software (Kaizen Institute), so write "kaizen" only in lowercase, as a description. POSITROL® is registered by unrelated companies, so the UI says "key-settings lock plan" and articles may credit the Positrol method to Bhote. Learning paths say they cover a typical course's topics and are not a certification.
+- **Standards' tables are copyrighted:** don't ship the AIAG-VDA FMEA action priority tables, VDA 5 or ISO 2859 tables verbatim. Write original criteria, let users load their own licensed tables, or use public-domain sources (MIL-STD-105E, MIL-STD-414) and OC formulas.
+- **Notices the site carries:** open-source licenses at /licenses/ (`public/licenses/`, plus Vite's `licenses/third-party.txt`; `licenses.test.ts` checks they match the engine's versions), and no-warranty, trademark and privacy wording in the guide's About and Privacy sections and the Learn footer. Never write "NIST-certified" or imply that NIST or any standards body endorses StatLab.
 
 | Library | Role | License |
 | --- | --- | --- |

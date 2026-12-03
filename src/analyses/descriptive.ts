@@ -2,7 +2,7 @@ import type { Regional } from '../data/regional'
 import { uniqueName, type CellValue, type Worksheet } from '../data/worksheet'
 import type { PythonScript } from '../engine/protocol'
 
-/** Minitab's default statistics, in its order. */
+/** The conventional default statistics, in the usual order. */
 export const STATISTICS = ['N', 'N*', 'Mean', 'SE Mean', 'StDev', 'Minimum', 'Q1', 'Median', 'Q3', 'Maximum'] as const
 export type Statistic = (typeof STATISTICS)[number]
 

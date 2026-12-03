@@ -4,7 +4,7 @@ import { parseNumber } from './parse'
 import type { CellValue, ColumnType, Worksheet } from './worksheet'
 
 /**
- * The Calc › Calculator formula language. Minitab style, with Excel spellings
+ * The Calc › Calculator formula language, in the conventional column-formula style, with Excel spellings
  * accepted: C1 or 'Column name' (or a bare name without spaces), "text", numbers
  * with a decimal point, + - * / ^ (or **), & to join text, = == <> != < <= > >=,
  * AND OR NOT (or && || !), * for a missing value, and functions such as MEAN(C1),

@@ -110,7 +110,7 @@ result = {"mean": float(mean), "sd": float((Decimal(variance.numerator) / Decima
 /**
  * Quartiles and the median sit at rank (n + 1)p of the sorted data, interpolating between
  * neighbours: definition 6 of Hyndman and Fan (1996), the default in the NIST/SEMATECH
- * e-Handbook of Statistical Methods, section 7.2.6.2, and the one Minitab uses.
+ * e-Handbook of Statistical Methods, section 7.2.6.2, and common in engineering statistics software.
  * https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm
  */
 describe('quartiles', () => {

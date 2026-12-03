@@ -17,7 +17,10 @@ const site = buildSite(sources, '/assets/learn.css', '2026-12-02')
 const articles = site.library.articles
 
 /** Trademarks that stay out of StatLab's words (CLAUDE.md, "Naming and legal"). */
-const TRADEMARKS = [/minitab/i, /\bred[ -]?x\b/i, /shainin/i, /isoplot/i, /sixpack/i, /\bCART\b/, /treenet/i, /\bMARS\b/, /Random Forests/, /®|™/]
+const TRADEMARKS = [
+  /minitab/i, /\bred[ -]?x\b/i, /\bgreen[ -]?y\b/i, /shainin/i, /isoplot/i, /sixpack/i, /rolling top 5/i, /gemba ?kaizen/i, /blitz qfd/i, /global 8d/i,
+  /\bCART\b/, /treenet/i, /\bMARS\b/, /Random Forests/, /®|™/,
+]
 
 describe('Learn articles', () => {
   it('build without problems', () => {
@@ -51,6 +54,11 @@ describe('Learn articles', () => {
   it('answer common questions in tool articles', () => {
     const missing = articles.filter((a) => a.tools.length > 0 && !/^## (Frequently asked questions|Preguntas frecuentes)\s*$/m.test(a.body))
     expect(missing.map((a) => `${a.lang}/${a.id}`)).toEqual([])
+  })
+
+  it('write kaizen only as a lowercase description, never as a name', () => {
+    const found = articles.filter((a) => /\bKaizen\b/.test(`${a.title}\n${a.description}\n${a.body}`)).map((a) => `${a.lang}/${a.id}`)
+    expect(found).toEqual([])
   })
 
   it('keep trademarks out', () => {

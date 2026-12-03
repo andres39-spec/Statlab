@@ -280,7 +280,7 @@ describe('calculate, for the super calculator', () => {
     expect(calc('UPPER(Line)').value).toEqual({ type: 'text', values: ['A', 'B', 'A'], scalar: false })
   })
 
-  it('stores a result in a variable with =, := or Minitab’s LET', () => {
+  it('stores a result in a variable with =, := or LET', () => {
     expect(calc('x = 2 + 3')).toEqual({ name: 'x', value: number(5) })
     expect(calc('Total := SUM(Diameter)')).toEqual({ name: 'Total', value: number(6) })
     expect(calc('let k1 = 4')).toEqual({ name: 'k1', value: number(4) })

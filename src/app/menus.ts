@@ -433,7 +433,7 @@ const HELP = submenu('help', 'Help', 'Ayuda', [
   command('about', 'About StatLab', 'Acerca de StatLab'),
 ])
 
-/** The menu bar, left to right, in the order Minitab users expect. The project workspace joins in P4. */
+/** The menu bar, left to right, in the conventional order for statistics software. The project workspace joins in P4. */
 export const MENUS: readonly Submenu[] = [FILE, DATA, CALC, STAT, GRAPH, HELP]
 
 /** Every leaf with its dotted id (file.save, stat.basic.descriptive...). */

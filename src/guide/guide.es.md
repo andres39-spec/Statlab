@@ -2,7 +2,7 @@
 
 StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear.
 
-**Tus datos nunca salen de tu computadora.** Todo lo que escribes, pegas o importas se queda en este navegador, en esta computadora. No se sube nada, así que puedes usar datos de producción confidenciales con tranquilidad.
+**Tus datos nunca salen de tu computadora.** Todo lo que escribes, pegas o importas se queda en este navegador, en esta computadora. StatLab nunca sube tus datos. Si puedes usar datos confidenciales lo siguen decidiendo las reglas de tu empresa.
 
 StatLab se construye por fases. Hoy puedes:
 
@@ -414,7 +414,7 @@ Los nombres de las funciones están en inglés, como en Excel en inglés: `MEAN`
 | `POISSONPDF(k, media)`, `POISSONCDF(k, media)` | Poisson: la probabilidad de exactamente k, o de a lo más k, eventos |
 | `FACT(n)`, `COMBIN(n, k)` | el factorial de n, y las formas de elegir k elementos de n |
 
-Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor (la probabilidad acumulada inversa). Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se verifica contra valores de referencia con al menos 12 cifras significativas.
+Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la cola inferior), y las `…INV` convierten una probabilidad de cola inferior de vuelta en un valor (la probabilidad acumulada inversa). Así, el valor t bilateral al 95% con 10 grados de libertad es `TINV(0.975, 10)` (2.228), y la proporción de piezas arriba de un límite superior de 10.1 es `1 - NORMCDF(10.1, 10, 0.03)`. Los conteos (k y n) se redondean hacia abajo a enteros, y los parámetros fuera de su rango, como una desviación estándar de 0 o una probabilidad mayor que 1, dan un valor faltante. Cada función se prueba contra valores de referencia y coincide con al menos 12 cifras significativas en los puntos probados.
 
 > **¿Vienes de Excel?** Las funciones nuevas de Excel (INV.T, INV.CHICUAD e INV.F) coinciden con StatLab. Las antiguas no: DISTR.T.INV (`TINV`) es bilateral, y DISTR.F.INV (`FINV`) y PRUEBA.CHI.INV (`CHIINV`) usan la cola superior. Por eso `TINV(0.05, 10)` del Excel antiguo es `TINV(0.975, 10)` aquí, y `FINV(0.05, 3, 10)` es `FINV(0.95, 3, 10)`.
 
@@ -519,7 +519,8 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 ## Privacidad y uso sin conexión {#privacy}
 
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
-- **Sin cuenta ni rastreo.** StatLab no usa analítica ni publicidad. Como cualquier sitio web, el servidor que entrega la aplicación ve las solicitudes de los archivos de la propia aplicación, nunca tus datos.
+- **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
+- **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
 - **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, así que corre uno mientras tengas conexión si piensas trabajar sin ella.
 
 ### Actualizaciones e instalar StatLab {#updates}
@@ -588,6 +589,18 @@ Cada análisis muestra el código en Python detrás de su resultado, y cada herr
 StatLab es software libre y de código abierto bajo la licencia MIT. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 El número de versión en la esquina inferior derecha de la pantalla identifica exactamente qué versión usas.
+
+### Sin garantía {#warranty}
+
+StatLab es software gratuito que se ofrece "tal cual", sin garantía de ningún tipo, expresa o implícita, incluida la de idoneidad para un fin determinado. Los resultados pueden ser incorrectos por errores del software, métodos o datos inadecuados, o mal uso. Verifica de forma independiente los resultados importantes ([Ver el código](#show-code) ayuda) y haz que una persona calificada los revise antes de basar en ellos decisiones de liberación de producto, seguridad, salud o cumplimiento. StatLab no está validado para usos regulados como GxP, 21 CFR Parte 11 de la FDA, dispositivos médicos o laboratorios clínicos; si tu trabajo exige software validado, validarlo para tu uso previsto es tu responsabilidad. Los artículos de Aprende son material educativo general, no asesoría profesional. En la medida en que la ley lo permita, los autores y colaboradores no son responsables de daños derivados del uso de StatLab, sus resultados o sus artículos. Los términos completos están en la licencia MIT.
+
+### Marcas {#trademarks}
+
+StatLab es un proyecto independiente de código abierto, sin afiliación, patrocinio ni respaldo de ninguna empresa de software, organismo de normalización o consultora. Excel, Windows y Edge (Microsoft); Google Sheets y Chrome (Google); Safari, iPhone, iPad y Mac (Apple); Firefox (Mozilla); LibreOffice (The Document Foundation); NumPy; GitHub; Cloudflare; Six Sigma (Motorola); ISO, AIAG y VDA son marcas de sus respectivos titulares y se mencionan solo para identificar esos productos y normas. Python es una marca registrada de la Python Software Foundation. Los métodos se atribuyen a los autores y libros que los describen, solo como referencia. El uso de datos de referencia del NIST no implica su respaldo.
+
+### Licencias de código abierto {#licenses}
+
+StatLab está hecho con software de código abierto de otras personas, como React, marked, Pyodide, Python y NumPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
 
 ### Aprende estadística {#learn}
 

@@ -199,6 +199,12 @@ a:hover {
   margin: 4px 0;
 }
 
+.site-footer__note {
+  max-width: 640px;
+  margin: 12px auto 0 !important;
+  font-size: 12.5px;
+}
+
 /* ---- Page ----------------------------------------------------------------- */
 
 .page {

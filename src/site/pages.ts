@@ -37,6 +37,11 @@ const T = {
     es: 'StatLab SPC: estadística gratuita y de código abierto para ingenieros, en tu navegador.',
   },
   source: { en: 'Source code', es: 'Código fuente' },
+  licenses: { en: 'Open-source licenses', es: 'Licencias de código abierto' },
+  disclaimer: {
+    en: 'These articles are general education, not professional advice. Examples use invented data. StatLab is provided as is, without warranty, and is not affiliated with any software company or standards body; product names are trademarks of their owners.',
+    es: 'Estos artículos son material educativo general, no asesoría profesional. Los ejemplos usan datos inventados. StatLab se ofrece tal cual, sin garantía, y no está afiliado a ninguna empresa de software ni organismo de normalización; los nombres de productos son marcas de sus titulares.',
+  },
   hubTitle: { en: 'Learn statistics for engineers: SPC, capability, DOE and more', es: 'Aprende estadística para ingenieros: CEP, capacidad, DOE y más' },
   hubHeading: { en: 'Learn statistics for engineering', es: 'Aprende estadística para ingeniería' },
   hubDescription: {
@@ -185,7 +190,8 @@ function siteHeader(lang: Lang, otherLangPath: string): string {
 function siteFooter(lang: Lang): string {
   return `<footer class="site-footer">
 <p>${esc(t('footer', lang))}</p>
-<p><a href="/">${esc(t('openApp', lang))}</a> · <a href="${hubPath(lang)}">${esc(t('learn', lang))}</a> · <a href="${REPO}" rel="noopener">${esc(t('source', lang))}</a></p>
+<p><a href="/">${esc(t('openApp', lang))}</a> · <a href="${hubPath(lang)}">${esc(t('learn', lang))}</a> · <a href="${REPO}" rel="noopener">${esc(t('source', lang))}</a> · <a href="/licenses/">${esc(t('licenses', lang))}</a></p>
+<p class="site-footer__note">${esc(t('disclaimer', lang))}</p>
 </footer>
 </body>
 </html>

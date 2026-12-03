@@ -26,4 +26,6 @@ Every push runs the same checks in GitHub Actions. Cloudflare Workers Builds dep
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). StatLab is provided as is, without warranty: check important results independently, and note that it is not validated for regulated uses such as GxP or FDA 21 CFR Part 11. The open-source software it includes keeps its own licenses, listed at [statlab.cc/licenses](https://statlab.cc/licenses/).
+
+"StatLab SPC" and its logo identify this project; the MIT license covers the code, not the name or logo. StatLab is independent and not affiliated with, sponsored or endorsed by any statistics software company or standards body. Other product names are trademarks of their owners and are used only to identify those products.

@@ -84,7 +84,7 @@ describe('how results show', () => {
     expect(formatStatistic(1.23456789e-12, 'Mean', 2, DE)).toBe('1,23457e-12')
   })
 
-  it('lists Minitab’s default statistics', () => {
+  it('lists the conventional default statistics', () => {
     expect(STATISTICS).toEqual(['N', 'N*', 'Mean', 'SE Mean', 'StDev', 'Minimum', 'Q1', 'Median', 'Q3', 'Maximum'])
   })
 })

@@ -5,7 +5,7 @@ import { ColumnList, Empty, ToolDialog } from '../tools/ToolDialog'
 import { descriptiveScript, readDescriptive } from './descriptive'
 import type { AnalysisProps } from './types'
 
-/** Stat › Basic Statistics › Descriptive statistics: pick numeric columns, get Minitab's default statistics. */
+/** Stat › Basic Statistics › Descriptive statistics: pick numeric columns, get the conventional default statistics. */
 export function DescriptiveDialog({ title, worksheet, selection, onRun, onClose }: AnalysisProps) {
   const { t } = useI18n()
   const numeric = worksheet.columns.flatMap((column, index) => (column.type === 'numeric' && column.values.length > 0 ? [index] : []))

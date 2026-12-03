@@ -261,6 +261,13 @@ describe('buildSite', () => {
     ])
   })
 
+  it('ends every page with the licenses and a disclaimer, in its language', () => {
+    expect(file('learn/xbar-r-chart/index.html')).toContain('<a href="/licenses/">Open-source licenses</a>')
+    expect(file('learn/xbar-r-chart/index.html')).toContain('not professional advice')
+    expect(file('es/aprende/index.html')).toContain('<a href="/licenses/">Licencias de código abierto</a>')
+    expect(file('es/aprende/index.html')).toContain('sin garantía')
+  })
+
   it('links each page to its translation and to articles in its own language', () => {
     const es = file('es/aprende/grafica-xbarra-r/index.html')
     expect(es).toContain('<html lang="es">')

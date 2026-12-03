@@ -2,7 +2,7 @@
 
 StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create.
 
-**Your data never leaves your computer.** Everything you type, paste or import stays in this browser on this computer. Nothing is uploaded, so confidential production data is safe to use.
+**Your data never leaves your computer.** Everything you type, paste or import stays in this browser on this computer. StatLab never uploads your data. Whether you may use confidential data is still up to your company's rules.
 
 StatLab is being built in phases. Today you can:
 
@@ -412,7 +412,7 @@ The super calculator remembers its lines and variables in this browser until you
 | `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)` | Poisson: the chance of exactly k, or at most k, events |
 | `FACT(n)`, `COMBIN(n, k)` | n factorial, and the number of ways to choose k items from n |
 
-The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is checked against reference values to at least 12 significant digits.
+The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is tested against reference values, agreeing to at least 12 significant digits at the tested points.
 
 > **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
@@ -517,7 +517,8 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 ## Privacy and offline use {#privacy}
 
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
-- **No account, no tracking.** StatLab does not use analytics or advertising. Like any website, the server that delivers the app sees requests for the app's own files, never your data.
+- **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
+- **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
 - **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, so run one while you are online if you plan to work offline.
 
 ### Updates and installing StatLab {#updates}
@@ -586,6 +587,18 @@ Every analysis shows the Python code behind its result, and every tool will come
 StatLab is free and open-source software under the MIT license. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 The build number at the bottom right of the screen identifies exactly which version you are using.
+
+### No warranty {#warranty}
+
+StatLab is free software provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. Results can be wrong because of software errors, unsuitable methods or data, or misuse. Check important results independently ([Show the code](#show-code) helps) and have them reviewed by a qualified person before you base decisions about product release, safety, health or compliance on them. StatLab is not validated for regulated uses such as GxP, FDA 21 CFR Part 11, medical devices or clinical laboratories; if your work requires validated software, validating it for your intended use is your responsibility. The Learn articles are general education, not professional advice. To the extent permitted by law, the authors and contributors are not liable for any damages arising from the use of StatLab, its results or its articles. The full terms are in the MIT license.
+
+### Trademarks {#trademarks}
+
+StatLab is an independent open-source project, not affiliated with, sponsored or endorsed by any software company, standards body or consulting firm. Excel, Windows and Edge (Microsoft); Google Sheets and Chrome (Google); Safari, iPhone, iPad and Mac (Apple); Firefox (Mozilla); LibreOffice (The Document Foundation); NumPy; GitHub; Cloudflare; Six Sigma (Motorola); ISO, AIAG and VDA are trademarks of their respective owners, mentioned only to identify those products and standards. Python is a registered trademark of the Python Software Foundation. Methods are credited to the authors and books that describe them, for reference only. Use of NIST reference data does not imply endorsement by NIST.
+
+### Open-source licenses {#licenses}
+
+StatLab is built with open-source software by other people, including React, marked, Pyodide, Python and NumPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
 
 ### Learn statistics {#learn}
 
