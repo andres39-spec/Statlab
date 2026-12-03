@@ -22,3 +22,16 @@ export function readReportSettings(data: unknown): ReportSettings {
   const paper = PAPERS.includes(data.paper as Paper) ? (data.paper as Paper) : 'auto'
   return { toggled, paper }
 }
+
+/** Regions that use US Letter paper; the rest of the world uses A4. */
+const LETTER_REGIONS = new Set(['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'VE', 'CR', 'GT', 'PR', 'PA', 'SV', 'DO', 'NI', 'HN', 'BO'])
+
+/** The page size for a setting: auto follows the first browser language that names a region. */
+export function resolvePaper(paper: Paper, languages: readonly string[]): 'letter' | 'a4' {
+  if (paper !== 'auto') return paper
+  for (const language of languages) {
+    const region = language.split(/[-_]/)[1]
+    if (region && /^[A-Za-z]{2}$/.test(region)) return LETTER_REGIONS.has(region.toUpperCase()) ? 'letter' : 'a4'
+  }
+  return languages[0]?.toLowerCase().startsWith('en') ? 'letter' : 'a4'
+}

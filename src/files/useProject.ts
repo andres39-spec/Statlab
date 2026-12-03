@@ -247,6 +247,9 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
     message(ui.logCopyTitle, ui.logCopied, { name })
   }
 
+  /** The project file as it would be downloaded now, for the report's ZIP. */
+  const projectFile = () => ({ name: downloadName(currentName()), blob: projectBlob().blob })
+
   const exportData = async (format: 'csv' | 'xlsx') => {
     commitPendingEdit()
     const worksheet = getWorksheet()
@@ -272,6 +275,7 @@ export function useProject({ sheet, output, author, regional }: UseProjectOption
     save: () => save(false),
     saveAs: () => save(true),
     downloadCopy,
+    projectFile,
     importData,
     exportCsv: () => exportData('csv'),
     exportXlsx: () => exportData('xlsx'),

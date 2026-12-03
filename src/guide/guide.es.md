@@ -252,6 +252,27 @@ Delimitador, separador decimal y fechas son opciones solo para archivos de texto
 
 La primera fila lleva los nombres de columna (o la etiqueta, como C3, si una columna no tiene nombre). El archivo se llama como el proyecto, o *Sin título*. Exportar guarda una copia: no cambia tu proyecto.
 
+## Reportes {#report}
+
+**Archivo › Reporte…** redacta el proyecto para quien lo va a leer: el título y la descripción de Datos del proyecto, los datos y cada resultado con su tabla, su gráfica de resumen y su explicación, en el orden del panel Resultados. El cuadro lista lo que puede llevar el reporte, cada cosa con su casilla, y junto a la lista muestra el reporte como se va a imprimir.
+
+- **Portada:** el título, la descripción, quién preparó el trabajo (los nombres que firmaron resultados y notas, y el tuyo), la fecha y el nombre del archivo de proyecto.
+- **Datos:** la hoja de trabajo como tabla, a lo más sus primeras 500 filas. Empieza sin marcar cuando la hoja tiene más de 1,000 celdas.
+- **Cada análisis,** con casillas para su tabla, su gráfica, la explicación en palabras y el código de Python (sin marcar al principio). Los análisis que fallaron o que siguen corriendo no aparecen.
+- **Las notas** empiezan marcadas; **los mensajes**, como las importaciones, empiezan sin marcar.
+
+Los botones pequeños junto a cada elemento descargan solo esa parte: los datos o una tabla en **CSV** o **Excel**, una gráfica en **SVG** (nítida a cualquier tamaño) o **PNG** (para presentaciones), y el código como script **.py**.
+
+Los botones de abajo descargan el reporte completo:
+
+- **Imprimir…** abre el cuadro de impresión del navegador, con páginas numeradas; la mayoría de los navegadores también pueden guardar un PDF desde ahí.
+- **PDF** tiene páginas numeradas, marcadores para cada sección y enlaces que funcionan. Usa fuentes que tiene cualquier lector de PDF, que cubren el español, el inglés y los demás idiomas de Europa occidental; las letras de otros alfabetos aparecen como `?`, así que para esos usa la página web.
+- **Página web (HTML)** es un solo archivo que se abre en cualquier navegador.
+- **Markdown** es texto simple con tablas, para wikis y apps de notas, con las gráficas dentro del archivo.
+- **Todo (ZIP)** trae el reporte en los tres formatos, cada gráfica en SVG y PNG, cada tabla en CSV, cada script como archivo `.py`, todos los datos en CSV y el archivo de proyecto.
+
+El tamaño de papel sigue la región de tu navegador (Carta en América y Filipinas, A4 en el resto) a menos que elijas uno. Tus elecciones se guardan con el proyecto, así que un compañero que lo abra verá el mismo reporte; **Volver a lo predeterminado** las borra. Los reportes se hacen en tu navegador: no se sube nada.
+
 ## Cambiar tus datos: el menú Datos {#data}
 
 El menú **Datos** reorganiza y convierte los datos de la hoja de trabajo. Cada comando:

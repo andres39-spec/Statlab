@@ -3,6 +3,7 @@ import type { AnalysisId, AnalysisRun, AnalysisStatus } from '../analyses/types'
 import { columnLabel } from '../data/format'
 import { deleteColumns, deleteRows, insertColumns, insertRows } from '../data/operations'
 import { regionalFor, type Regional } from '../data/regional'
+import { learnLink } from './learnLinks'
 import { browserStore, type WorksheetStore } from '../data/storage'
 import { rowCount, usedColumnCount, type Range, type Worksheet } from '../data/worksheet'
 import { EngineError, pythonEngine, type Engine } from '../engine/engine'
@@ -51,6 +52,7 @@ const ToolHost = lazy(() => import('../tools/ToolHost').then((module) => ({ defa
 const AnalysisHost = lazy(() => import('../analyses/AnalysisHost').then((module) => ({ default: module.AnalysisHost })))
 
 /** The super calculator loads when first opened. */
+const ReportDialog = lazy(() => import('../report/ReportDialog').then((module) => ({ default: module.ReportDialog })))
 const SuperCalculator = lazy(() => import('../tools/SuperCalculator').then((module) => ({ default: module.SuperCalculator })))
 
 /** Commands that have a keyboard shortcut, from the menu data. */
@@ -81,6 +83,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
   const output = useOutput(sessionStore, author)
   const { log, update } = output
   const [details, setDetails] = useState(false)
+  const [report, setReport] = useState(false)
 
   const project = useProject({ sheet, output, author, regional: formats })
   /** Open guide section, or null when the guide is closed. "" opens it at the start. */
@@ -187,6 +190,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'file.save-as': project.saveAs,
     'file.share': project.downloadCopy,
     'file.details': () => setDetails(true),
+    'file.report': () => setReport(true),
     'file.import': project.importData,
     'file.export.csv': project.exportCsv,
     'file.export.xlsx': project.exportXlsx,
@@ -211,6 +215,15 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'help.learn': () => window.open(lang === 'es' ? '/es/aprende/' : '/learn/', '_blank', 'noopener'),
     'help.about': () => setGuide('about'),
   }
+  /** What File › Report shows, while it is open. */
+  const reportInput = useMemo(
+    () =>
+      report
+        ? { info: output.info, entries: output.entries, worksheet: sheet.worksheet, author, fileName: project.name, regional: formats, lang, learnLink }
+        : null,
+    [report, output.info, output.entries, sheet.worksheet, author, project.name, formats, lang],
+  )
+
   // Keyboard shortcuts and the menu call the latest handlers.
   const handlersRef = useRef(handlers)
   const historyRef = useRef({ undo: sheet.undo, redo: sheet.redo })
@@ -409,6 +422,18 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
           }}
           onClose={() => setDetails(false)}
         />
+      )}
+
+      {reportInput && (
+        <Suspense fallback={null}>
+          <ReportDialog
+            input={reportInput}
+            settings={output.report}
+            onChange={output.setReport}
+            projectFile={project.projectFile}
+            onClose={() => setReport(false)}
+          />
+        </Suspense>
       )}
 
       {project.unsaved && <UnsavedDialog prompt={project.unsaved} />}

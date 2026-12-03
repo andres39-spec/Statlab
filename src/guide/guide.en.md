@@ -252,6 +252,27 @@ Delimiter, decimal separator and dates are settings for text files only; Excel f
 
 The first row holds the column names (or the label, such as C3, for a column without a name). The file name follows the project name, or *Untitled*. Export saves a copy: it does not change your project.
 
+## Reports {#report}
+
+**File › Report…** writes up the project for someone who will read it: the title and description from Project details, the data, and each result with its table, summary plot and explanation, in Output order. The dialog lists what the report can hold, each with a check box, and shows the report as it will print next to the list.
+
+- **Cover:** the title, the description, who prepared the work (the names that signed results and notes, and yours), the date and the project file's name.
+- **Data:** the worksheet as a table, at most its first 500 rows. It starts unticked when the worksheet has more than 1,000 cells.
+- **Each analysis,** with boxes for its table, its graph, the explanation in words and the Python code (unticked at first). Analyses that failed or are still running are left out.
+- **Notes** start ticked; **messages** such as imports start unticked.
+
+The small buttons next to an item download just that piece: the data or a table as **CSV** or **Excel**, a graph as **SVG** (sharp at any size) or **PNG** (for slides), and the code as a **.py** script.
+
+The buttons at the bottom download the whole report:
+
+- **Print…** opens your browser's print dialog, with numbered pages; most browsers can also save a PDF from there.
+- **PDF** has numbered pages, bookmarks for each section and working links. It uses fonts every PDF reader has, which cover English, Spanish and the other Western European languages; letters from other alphabets show as `?`, so use the web page for those.
+- **Web page (HTML)** is one file that opens in any browser.
+- **Markdown** is plain text with tables, for wikis and notes apps, with the graphs embedded in the file.
+- **Everything (ZIP)** holds the report in all three formats, each graph as SVG and PNG, each table as CSV, each script as a `.py` file, all the data as CSV, and the project file.
+
+The paper size follows your browser's region (Letter in the Americas and the Philippines, A4 elsewhere) unless you choose one. Your choices are saved with the project, so a coworker who opens it gets the same report; **Back to the defaults** clears them. Reports are made in your browser: nothing is uploaded.
+
 ## Changing your data: the Data menu {#data}
 
 The **Data** menu rearranges and converts the data in your worksheet. Every command:

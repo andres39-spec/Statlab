@@ -67,6 +67,7 @@ export const COMMANDS = [
   'file.save-as',
   'file.share',
   'file.details',
+  'file.report',
   'file.import',
   'file.export.csv',
   'file.export.xlsx',
@@ -101,6 +102,7 @@ const FILE = submenu('file', 'File', 'Archivo', [
   command('save-as', 'Save project as…', 'Guardar proyecto como…', { key: 's', shift: true }),
   command('share', 'Download a copy to share', 'Descargar una copia para compartir'),
   command('details', 'Project details…', 'Datos del proyecto…'),
+  command('report', 'Report…', 'Reporte…'),
   SEP,
   command('import', 'Import data…', 'Importar datos…'),
   submenu('export', 'Export data', 'Exportar datos', [
