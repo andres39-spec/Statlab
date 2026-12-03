@@ -35,6 +35,9 @@ describe('parseArgs', () => {
 
   it('leaves out what is not given', () => {
     expect(ok(['check', 'r.json', 'd.xlsx'])).toEqual({ command: 'check', recipe: 'r.json', data: 'd.xlsx', out: [], statistics: false, quiet: false })
+    // A recipe that brings its own data needs no data file.
+    expect(ok(['run', 'project.json', '-o', 'p.pdf'])).toEqual({ command: 'run', recipe: 'project.json', out: ['p.pdf'], statistics: false, quiet: false })
+    expect(ok(['mcp', '--lang', 'es', '--paper', 'a4'])).toEqual({ command: 'mcp', lang: 'es', paper: 'a4', out: [], statistics: false, quiet: false })
     expect(ok(['ai-file'])).toEqual({ command: 'ai-file', out: [], statistics: false, quiet: false })
     expect(ok(['ai-file', 'd.csv', '--statistics', '--header'])).toEqual({ command: 'ai-file', data: 'd.csv', header: true, out: [], statistics: true, quiet: false })
   })
@@ -52,7 +55,9 @@ describe('parseArgs', () => {
   it('names what is wrong', () => {
     expect(error(['plot'])).toEqual({ kind: 'unknown-command', command: 'plot' })
     expect(error(['--lang', 'en'])).toEqual({ kind: 'no-command' })
-    expect(error(['run', 'r.json'])).toEqual({ kind: 'needs-files', command: 'run' })
+    expect(error(['run'])).toEqual({ kind: 'needs-files', command: 'run' })
+    expect(error(['mcp', 'r.json'])).toEqual({ kind: 'extra-argument', argument: 'r.json' })
+    expect(error(['mcp', '--out', 'x.pdf'])).toEqual({ kind: 'not-for-command', option: '--out', command: 'mcp' })
     expect(error(['check'])).toEqual({ kind: 'needs-files', command: 'check' })
     expect(error(['run', 'r.json', 'd.csv', 'e.csv'])).toEqual({ kind: 'extra-argument', argument: 'e.csv' })
     expect(error(['ai-file', 'd.csv', 'e.csv'])).toEqual({ kind: 'extra-argument', argument: 'e.csv' })

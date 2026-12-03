@@ -1,12 +1,15 @@
 // The examples' published files: for each example and language, the project file that Help › Examples
 // opens, and its report as a PDF and a web page, all made by running the analyses with the Python
-// engine in Node. scripts/vite/examples.ts writes them into the site at build time and serves them in
-// development, so they always come from the code being deployed.
+// engine in Node. Also the file for AI assistants in each language, for someone who has never opened
+// StatLab to give their assistant. scripts/vite/examples.ts writes them into the site at build time
+// and serves them in development, so they always come from the code being deployed.
 import { buildExample, EXAMPLE_AUTHOR, examplePaper } from '../examples/build'
 import { examplePath, type Example } from '../examples/example'
 import { EXAMPLES, EXAMPLES_DATE } from '../examples/examples'
 import { projectToJson } from '../files/project'
-import { LANGS } from '../i18n/i18n'
+import { LANGS, translate } from '../i18n/i18n'
+import { recipes } from '../i18n/recipeStrings'
+import { aiFile } from '../recipes/aiFile'
 import { buildReport } from '../report/document'
 import { reportHtml } from '../report/html'
 import { reportPdf } from '../report/pdf'
@@ -41,3 +44,15 @@ export async function exampleFiles(options: { packageDir: string; app: string; e
   }
   return files
 }
+
+/** The file for AI assistants, as StatLab makes it with an empty worksheet, at /ai/<its name> in each language. */
+export function aiFiles(options: { app: string; date: string }): PublishedFile[] {
+  return LANGS.map((lang) => ({
+    path: aiFilePath(lang),
+    contentType: 'text/markdown; charset=utf-8',
+    body: aiFile({ worksheet: { columns: [] }, lang, statistics: false, build: options.app, date: options.date }),
+  }))
+}
+
+/** Where the site publishes the file for AI assistants in a language. */
+export const aiFilePath = (lang: (typeof LANGS)[number]) => `/ai/${translate(recipes.aiFileName, lang)}`

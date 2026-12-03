@@ -298,7 +298,7 @@ The paper size follows your browser's region (Letter in the Americas and the Phi
 
 ## Recipes {#recipes}
 
-A recipe is a list of StatLab commands with their settings, columns by name. It holds no values from the worksheet, so you can run the same analyses again on next week's data, share them with a coworker, or have an AI assistant write them. Recipes run the **Stat** and **Graph** commands; Data and Calc commands, which change the worksheet, are done by hand.
+A recipe is a list of StatLab commands with their settings, columns by name. Saved from your results, it holds no values from the worksheet, so you can run the same analyses again on next week's data or share them with a coworker. A recipe can also carry a whole project: its data, title and description, and notes between the analyses. That is how an AI assistant hands you a finished project (see [StatLab for AI assistants](#ai-assistants)). Recipes run the **Stat** and **Graph** commands; Data and Calc commands, which change the worksheet, are done by hand.
 
 ### Save a recipe {#save-recipe}
 
@@ -306,20 +306,32 @@ A recipe is a list of StatLab commands with their settings, columns by name. It 
 
 ### Run a recipe {#run-recipe}
 
-**File › Run recipe…** takes a recipe pasted into its box, an AI assistant's whole answer (StatLab reads the first JSON block in it) or a file from **Open a recipe file…**. Before anything runs, StatLab checks each step against the worksheet as it is now and lists the steps:
+**File › Run recipe…** takes a recipe pasted into its box, an AI assistant's whole answer (StatLab reads the first JSON block in it) or a file from **Open a recipe file…**. **File › Open project…** also opens a recipe file (`.json`) straight into Run recipe, and so does dropping one on StatLab, or a text file holding an assistant's answer. Before anything runs, StatLab checks each step against the worksheet as it is now and lists the steps:
 
 - **✓** the step is ready; the columns it will read are shown under it.
 - **✕** the step can't run, with each reason: a column the worksheet doesn't have, a setting that is missing, misspelled or out of range, settings the dialog would refuse (such as subgroups of 1 on an Xbar-R chart), or a command that is planned for a later phase.
+- **✎** a note, which goes into the output as it is.
 
-The button says what will run, such as **Run 3 steps** or **Run 2 of 3 steps**. Each step adds a result to the output, just as its dialog would, and a message in the output names the recipe and how many of its steps ran. The results show their code, go into reports and follow their data like any other.
+The button says what will run, such as **Run 3 steps** or **Run 2 of 3 steps**. Each step adds a result or a note to the output, just as its dialog would, and a message in the output names the recipe and how many of its steps ran. The results show their code, go into reports and follow their data like any other. If the project has no title yet, it takes the recipe's name and description.
+
+A recipe that brings its own data starts a new project. Run recipe then shows a **Data** section with each column, its type and the number of rows, and the steps are checked against those data, not your worksheet. If the data have a problem, such as text in a numeric column or two columns with the same name, StatLab names each one by column and row, and nothing runs until whoever wrote the recipe fixes it. **Start the project** asks whether to save your current work (as File › Open project… does), then puts the data in the worksheet, takes the recipe's name and description as the project's details, and adds its notes and results in order, ready for **File › Report…**.
 
 Columns are found by name, in any case; a column without a name is `C1`, `C2` and so on by its place. A setting a step leaves out takes the value its dialog starts with. The [Learn article on recipes](https://statlab.cc/learn/recipes/) shows the file format.
 
 ### StatLab for AI assistants {#ai-assistants}
 
-**Help › StatLab for AI assistants…** downloads a Markdown file that teaches an AI assistant to answer with a recipe: every command StatLab can run, each setting with its values and default, the rules between settings, the recipe format, the commands that aren't built yet, and your worksheet's column names, types and counts. Tick **Add each column's summary statistics** to include each column's mean, standard deviation, minimum and maximum (distinct values for text, first and last date for dates); otherwise the file holds no values from your data.
+With an AI assistant, you don't need to know StatLab to get a finished project. **Help › StatLab for AI assistants…** downloads a Markdown file for the assistant; anyone can also download it from the site, without opening StatLab, at [statlab.cc/ai/statlab-for-ai-assistants.md](https://statlab.cc/ai/statlab-for-ai-assistants.md) ([in Spanish](https://statlab.cc/ai/statlab-para-asistentes-de-ia.md)).
 
-Give the file to the assistant with your question. Paste its answer into **File › Run recipe…**, read the step list, and run it; if a step has a problem, send the message back to the assistant. The assistant never sees your data, and every number comes from StatLab. Whether you may share even column names with an AI service is up to your organization's rules.
+1. Give the file to your assistant (attach it in a chat, or add it to a project) and say what you want to find out, such as "Is lathe 3 capable of holding 25.00 ± 0.05 mm?".
+2. The assistant interviews you, as the file tells it: your question, the facts it needs (specification limits, how the samples were taken), then your data, which you paste from a spreadsheet, attach or type. It reads the data back to you, asks about anything odd and proposes a plan.
+3. It writes one project: your data, a title and description, notes that tell the story, and the analyses in order. It gives it to you as a `.json` file or as a block of text.
+4. Open the file with **File › Open project…** (or drop it on StatLab), or paste the answer into **File › Run recipe…**. Check the list and click **Start the project**: every analysis runs, and the project is ready for **File › Report…**. If StatLab names a problem, send its message back to the assistant.
+
+The file holds every command StatLab can run, with each setting, its values and default and the rules between settings, which question each command answers, the project format with a worked example, and the commands that aren't built yet, so the assistant never invents one. It tells the assistant never to state results: every number comes from StatLab's tested code. If you paste results back, it helps you read them and can write a closing note with the findings.
+
+Made from the app, the file also lists your worksheet's column names, types and counts, so the assistant can write a recipe for data you already have. Tick **Add each column's summary statistics** to include each column's mean, standard deviation, minimum and maximum (distinct values for text, first and last date for dates); otherwise the file holds no values from your data.
+
+Data you give an AI assistant go to the company that runs it, so whether you may share them, or even column names, is up to your organization's rules. StatLab itself uploads nothing.
 
 ### The command line {#command-line}
 
@@ -331,13 +343,32 @@ npx -y https://statlab.cc/cli/statlab.tgz run weekly.recipe.json lot-12.csv -o l
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
 
-- `statlab run <recipe> <data>` checks every step as **File › Run recipe…** does and, when all are ready, runs them and writes the files you name with `-o`: the report (`.pdf`, `.html` or `.md`), the report with its graphs, tables, code and data in a ZIP (`.zip`), the project (`.statlab`) or the code as a notebook (`.ipynb`). Without `-o` it writes a PDF named after the data file.
-- `statlab check <recipe> <data>` lists the steps with ✓ or ✕ and the reasons, and runs nothing.
+- `statlab run <recipe> [data]` checks every step as **File › Run recipe…** does and, when all are ready, runs them and writes the files you name with `-o`: the report (`.pdf`, `.html` or `.md`), the report with its graphs, tables, code and data in a ZIP (`.zip`), the project (`.statlab`) or the code as a notebook (`.ipynb`). Without `-o` it writes a PDF named after the data file. A recipe that brings its own data, such as a project an AI assistant wrote, runs without a data file; its name and description become the report's title and description.
+- `statlab check <recipe> [data]` lists the steps with ✓ or ✕ and the reasons, and runs nothing.
 - `statlab ai-file [data]` writes the file for AI assistants with the data's column names; `--statistics` adds each column's summary statistics.
+- `statlab mcp` serves StatLab's tools to an AI app on your computer (see [Connect an AI app](#mcp)).
 
 The data can be a CSV or text file (the delimiter, decimal mark, dates and column names are detected as in **File › Import data…**), an Excel workbook (`--sheet` picks the sheet) or a `.statlab` project, whose results the run adds to. `--lang es` and `--locale es-MX` set the language and the number formats, which otherwise follow the computer's; `--title` names the report. The exit status is 0 when every step ran, 1 when a step wasn't ready or an analysis failed, and 2 for any other problem, so a script can tell. `statlab help` lists every option.
 
 The data stays on your computer. The first run downloads the Python packages StatLab uses (NumPy and SciPy, about 17 MB, from Pyodide's release on the jsDelivr network, each checked against the fingerprint Pyodide publishes for it) into a cache folder, which `statlab help` names; set `STATLAB_CACHE` to keep them elsewhere, such as a folder copied to a computer without internet.
+
+### Connect an AI app (MCP) {#mcp}
+
+AI apps that support the Model Context Protocol (MCP), such as Claude, Codex and others, can run StatLab on your computer themselves: they check and run the project, write the report and the `.statlab` file, and read the report back to explain it. `statlab mcp` is that connection; the app starts it when it needs it, and it needs Node.js 22 or later, like the command line. To add it:
+
+```
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp
+```
+
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab.tgz` and `mcp`. Add `--lang es` for Spanish reports. Then ask the app to use StatLab with your question. It gets four tools:
+
+- **get_guide** gives it the same guide as the file for AI assistants, so it interviews you and plans the analyses the same way.
+- **describe_data** reads a data file on your computer (CSV, text, Excel or a `.statlab` project) and tells it the columns, their types and summary statistics, never the values.
+- **check_recipe** checks a recipe against a data file or the data it brings, and names every problem.
+- **run_recipe** runs it and writes the files it names: the report (PDF, web page, Markdown or ZIP), the project and the code as a notebook. It answers with what the report says, without your data, so the app can explain the results quoting StatLab's numbers.
+
+The tools read and write files where the app asks, relative to the folder the app started them in. From a data file, the app gets only column names, types and summary statistics, and the report text without the data table; anything you paste into the chat, though, goes to the app's company, as with any assistant.
 
 ## Changing your data: the Data menu {#data}
 

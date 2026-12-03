@@ -73,6 +73,7 @@ export const ui = {
   untitled: { en: 'Untitled', es: 'Sin título' },
   unsavedChanges: { en: 'unsaved changes', es: 'cambios sin guardar' },
   fileKindProject: { en: 'StatLab project', es: 'Proyecto de StatLab' },
+  fileKindRecipe: { en: 'StatLab recipe or AI project', es: 'Receta de StatLab o proyecto de IA' },
   fileKindData: { en: 'Data files (CSV, TXT, Excel)', es: 'Archivos de datos (CSV, TXT, Excel)' },
   fileKindCsv: { en: 'CSV file', es: 'Archivo CSV' },
   fileKindXlsx: { en: 'Excel workbook', es: 'Libro de Excel' },

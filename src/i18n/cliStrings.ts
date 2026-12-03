@@ -7,21 +7,28 @@ export const cli = {
     en: `StatLab {version}: runs StatLab recipes on data files and writes the reports, on your computer.
 
 Usage:
-  statlab run <recipe> <data> [options]    Run a recipe's steps on the data and write the report
-  statlab check <recipe> <data> [options]  Check every step against the data, without running it
-  statlab ai-file [<data>] [options]       Write the file for AI assistants, with the data's column names
-  statlab help                             Show this help
-  statlab --version                        Show the version
+  statlab run <recipe> [<data>] [options]    Run a recipe's steps on the data and write the report
+  statlab check <recipe> [<data>] [options]  Check every step against the data, without running it
+  statlab ai-file [<data>] [options]         Write the file for AI assistants, with the data's column names
+  statlab mcp [options]                      Serve StatLab's tools to an AI app on this computer (MCP)
+  statlab help                               Show this help
+  statlab --version                          Show the version
 
-A recipe is a .json file from File › Save recipe, or an AI assistant's answer.
+A recipe is a .json file from File › Save recipe, or an AI assistant's answer. A recipe that
+brings its own data (an AI assistant's project) needs no data file.
 Data files: .csv, .tsv or .txt (the delimiter, decimal mark, dates and column names are detected),
 .xlsx (the first sheet, or --sheet), or a .statlab project (its worksheet; run adds to its results).
+
+To give an AI app StatLab's tools, add this command to it as an MCP server, such as:
+  claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp
+  codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp
 
 Options:
   -o, --out <file>   A file to write; give it more than once for several. By its extension:
                      .pdf, .html or .md for the report, .zip for the report with its parts,
                      .statlab for the project, .ipynb for the results' Python code.
-                     run writes <data name>.pdf when no --out is given; ai-file, {aiFile}.
+                     run writes <data name>.pdf when no --out is given (or <recipe name>.pdf
+                     when the recipe brings its data); ai-file, {aiFile}.
   --title <text>     The report's title (by default, the recipe's name)
   --sheet <name>     The Excel sheet to read
   --header           The first row holds column names
@@ -32,7 +39,8 @@ Options:
   --statistics       ai-file: add each column's summary statistics
   -q, --quiet        Show only problems
 
-Exit status: 0 when every step ran, 1 when a step is not ready or failed, 2 for any other problem.
+Exit status: 0 when every step ran, 1 when a step or the recipe's data is not ready or a step
+failed, 2 for any other problem.
 The data never leaves your computer. The first run downloads the Python packages StatLab uses
 (NumPy and SciPy, checked against Pyodide's lock file) into {cache};
 set STATLAB_CACHE to keep them elsewhere.
@@ -40,21 +48,28 @@ More: https://statlab.cc/learn/recipes/`,
     es: `StatLab {version}: ejecuta recetas de StatLab sobre archivos de datos y escribe los reportes, en tu computadora.
 
 Uso:
-  statlab run <receta> <datos> [opciones]    Ejecuta los pasos de una receta sobre los datos y escribe el reporte
-  statlab check <receta> <datos> [opciones]  Revisa cada paso contra los datos, sin ejecutarlo
-  statlab ai-file [<datos>] [opciones]       Escribe el archivo para asistentes de IA, con los nombres de columna de los datos
-  statlab help                               Muestra esta ayuda
-  statlab --version                          Muestra la versión
+  statlab run <receta> [<datos>] [opciones]    Ejecuta los pasos de una receta sobre los datos y escribe el reporte
+  statlab check <receta> [<datos>] [opciones]  Revisa cada paso contra los datos, sin ejecutarlo
+  statlab ai-file [<datos>] [opciones]         Escribe el archivo para asistentes de IA, con los nombres de columna de los datos
+  statlab mcp [opciones]                       Ofrece las herramientas de StatLab a una app de IA de esta computadora (MCP)
+  statlab help                                 Muestra esta ayuda
+  statlab --version                            Muestra la versión
 
-Una receta es un archivo .json de Archivo › Guardar receta, o la respuesta de un asistente de IA.
+Una receta es un archivo .json de Archivo › Guardar receta, o la respuesta de un asistente de IA. Una receta
+que trae sus propios datos (el proyecto de un asistente de IA) no necesita archivo de datos.
 Archivos de datos: .csv, .tsv o .txt (se detectan el delimitador, el separador decimal, las fechas y los nombres
 de columna), .xlsx (la primera hoja, o --sheet) o un proyecto .statlab (su hoja de trabajo; run agrega a sus resultados).
+
+Para darle las herramientas de StatLab a una app de IA, agrega este comando como servidor MCP, por ejemplo:
+  claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp --lang es
+  codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp --lang es
 
 Opciones:
   -o, --out <archivo>  Un archivo por escribir; dalo más de una vez para varios. Según su extensión:
                        .pdf, .html o .md para el reporte, .zip para el reporte con sus partes,
                        .statlab para el proyecto, .ipynb para el código de Python de los resultados.
-                       Sin --out, run escribe <nombre de los datos>.pdf; ai-file, {aiFile}.
+                       Sin --out, run escribe <nombre de los datos>.pdf (o <nombre de la receta>.pdf
+                       si la receta trae sus datos); ai-file, {aiFile}.
   --title <texto>      El título del reporte (por omisión, el nombre de la receta)
   --sheet <nombre>     La hoja de Excel por leer
   --header             La primera fila tiene los nombres de columna
@@ -65,7 +80,8 @@ Opciones:
   --statistics         ai-file: agrega las estadísticas de resumen de cada columna
   -q, --quiet          Muestra solo los problemas
 
-Estado de salida: 0 cuando todos los pasos se ejecutaron, 1 cuando un paso no está listo o falló, 2 para cualquier otro problema.
+Estado de salida: 0 cuando todos los pasos se ejecutaron, 1 cuando un paso o los datos de la receta no están
+listos o un paso falló, 2 para cualquier otro problema.
 Los datos nunca salen de tu computadora. La primera ejecución descarga los paquetes de Python que usa StatLab
 (NumPy y SciPy, verificados contra el archivo de bloqueo de Pyodide) en {cache};
 define STATLAB_CACHE para guardarlos en otro lugar.
@@ -76,12 +92,12 @@ Más: https://statlab.cc/es/aprende/recetas/`,
 
   // ---- Reading the command ----
   cliUnknownCommand: { en: 'There is no command “{command}”.', es: 'No hay un comando “{command}”.' },
-  cliNoCommand: { en: 'Name a command: run, check or ai-file.', es: 'Indica un comando: run, check o ai-file.' },
+  cliNoCommand: { en: 'Name a command: run, check, ai-file or mcp.', es: 'Indica un comando: run, check, ai-file o mcp.' },
   cliUnknownOption: { en: 'There is no option “{option}”.', es: 'No hay una opción “{option}”.' },
   cliOptionValue: { en: 'The option {option} needs a value.', es: 'La opción {option} necesita un valor.' },
   cliNeedsFiles: {
-    en: '“statlab {command}” needs a recipe file and a data file.',
-    es: '“statlab {command}” necesita un archivo de receta y un archivo de datos.',
+    en: '“statlab {command}” needs a recipe file, and a data file unless the recipe brings its own data.',
+    es: '“statlab {command}” necesita un archivo de receta, y un archivo de datos salvo que la receta traiga sus propios datos.',
   },
   cliExtraArgument: { en: 'Unexpected argument “{argument}”.', es: 'Argumento inesperado: “{argument}”.' },
   cliBadLang: { en: 'The language must be en or es, not “{value}”.', es: 'El idioma debe ser en o es, no “{value}”.' },
@@ -123,6 +139,16 @@ Más: https://statlab.cc/es/aprende/recetas/`,
     en: 'It needs a newer StatLab (recipe version {version}). Update the command line: npm install -g https://statlab.cc/cli/statlab.tgz',
     es: 'Necesita un StatLab más nuevo (receta versión {version}). Actualiza la línea de comandos: npm install -g https://statlab.cc/cli/statlab.tgz',
   },
+  cliNeedsData: {
+    en: '{file} brings no data of its own: give a data file after it.',
+    es: '{file} no trae datos propios: da un archivo de datos después de ella.',
+  },
+  cliDataTwice: {
+    en: '{file} brings its own data, so it takes no data file.',
+    es: '{file} trae sus propios datos, así que no lleva archivo de datos.',
+  },
+  cliRecipeData: { en: 'the recipe’s data', es: 'los datos de la receta' },
+  cliDataProblems: { en: 'The recipe’s data has problems:', es: 'Los datos de la receta tienen problemas:' },
   cliDataRowsOne: { en: '{file}: 1 row of {columns}', es: '{file}: 1 fila de {columns}' },
   cliDataRows: { en: '{file}: {rows} rows of {columns}', es: '{file}: {rows} filas de {columns}' },
   cliNoColumns: { en: '{file} holds no data.', es: '{file} no tiene datos.' },
@@ -133,6 +159,8 @@ Más: https://statlab.cc/es/aprende/recetas/`,
   cliStepsReadyOne: { en: 'The step is ready.', es: 'El paso está listo.' },
   cliStepsReady: { en: 'All {count} steps are ready.', es: 'Los {count} pasos están listos.' },
   cliStepsSome: { en: '{ready} of {count} steps are ready.', es: '{ready} de {count} pasos están listos.' },
+  cliNoAnalyses: { en: 'The recipe has no analyses to run, only data or notes.', es: 'La receta no tiene análisis por ejecutar, solo datos o notas.' },
+  cliNote: { en: 'Note', es: 'Nota' },
   cliNothingRan: {
     en: 'Nothing was run. Fix the steps marked ✕ in the recipe, or the data, and try again.',
     es: 'No se ejecutó nada. Corrige los pasos marcados con ✕ en la receta, o los datos, y vuelve a intentarlo.',
@@ -152,4 +180,21 @@ Más: https://statlab.cc/es/aprende/recetas/`,
     es: '{failed} de {count} análisis fallaron; el reporte dice por qué.',
   },
   cliWrote: { en: 'Wrote {file}', es: 'Se escribió {file}' },
+
+  // ---- statlab mcp: what its tools answer ----
+  mcpStarted: {
+    en: 'StatLab’s MCP server is running: an AI app talks to it on this terminal’s input and output. Stop it with Ctrl+C.',
+    es: 'El servidor MCP de StatLab está en marcha: una app de IA le habla por la entrada y salida de esta terminal. Detenlo con Ctrl+C.',
+  },
+  mcpArgument: { en: '“{name}” must be {expected}.', es: '“{name}” debe ser {expected}.' },
+  mcpNeedRecipe: {
+    en: 'Give the recipe as "recipe" (the JSON object, or its text) or as "recipe_file" (the path of a .json file).',
+    es: 'Da la receta como "recipe" (el objeto JSON, o su texto) o como "recipe_file" (la ruta de un archivo .json).',
+  },
+  mcpReport: { en: 'What the report says (graphs by their titles):', es: 'Lo que dice el reporte (las gráficas por su título):' },
+  mcpCut: {
+    en: '[The report goes on; the files written hold all of it.]',
+    es: '[El reporte sigue; los archivos escritos lo tienen completo.]',
+  },
+  mcpFile: { en: '{file}: {rows} rows', es: '{file}: {rows} filas' },
 } satisfies Record<string, Localized>

@@ -100,7 +100,7 @@ export async function buildExample(example: Example, lang: Lang, options: Exampl
       output.push({ ...stamp, id: id(index), kind: 'message', title: commandTitle('calc.calculator'), text: ui.logCalculated, vars, tone: 'info' })
     } else {
       const check = checkStep({ command: item.command, settings: item.settings(column, lang) }, worksheet)
-      if (!check.ok) throw new Error(`Example ${example.id} (${lang}): the ${item.command} step does not check: ${JSON.stringify(check.problems)}`)
+      if (!check.ok || check.kind !== 'analysis') throw new Error(`Example ${example.id} (${lang}): the ${item.command} step does not check: ${JSON.stringify(check)}`)
       const entry = await runAnalysisEntry(check.id, check.settings, { worksheet, regional, runScript: options.runScript, now: () => options.now, author: EXAMPLE_AUTHOR })
       if (entry.status.state !== 'done') throw new Error(`Example ${example.id} (${lang}): ${item.command} failed: ${JSON.stringify(entry.status)}`)
       output.push({ ...entry, id: id(index) })

@@ -1,6 +1,6 @@
 ---
-title: Recetas: repite análisis con datos nuevos o pídelos a una IA
-description: Cómo las recetas de StatLab guardan las opciones de tus resultados, los repiten con datos nuevos y dejan que un asistente de IA sugiera análisis sin ver tus datos.
+title: Recetas: repite análisis o deja que una IA arme tu proyecto
+description: Cómo las recetas de StatLab guardan las opciones de tus resultados y los repiten con datos nuevos, y cómo un asistente de IA puede entrevistarte y darte un proyecto completo, listo para el reporte.
 slug: recetas
 category: data
 tools: file.run-recipe, file.save-recipe, help.ai-assistants
@@ -8,12 +8,13 @@ related: project-files, project-reports, i-mr-chart, cp-cpk-pp-ppk
 updated: 2026-12-03
 ---
 
-Una **receta** es una lista corta de comandos de StatLab, cada uno con sus opciones, que nombra las columnas por su nombre. StatLab escribe una a partir de los resultados que ya tienes y la ejecuta con los datos que tenga la hoja en ese momento: el lote de la próxima semana, otra línea, otro turno. Como una receta es texto simple, también puede escribirla un asistente de IA. Le das al asistente un archivo que explica los comandos de StatLab, te responde con una receta y StatLab hace todos los cálculos.
+Una **receta** es una lista corta de comandos de StatLab, cada uno con sus opciones, que nombra las columnas por su nombre. StatLab escribe una a partir de los resultados que ya tienes y la ejecuta con los datos que tenga la hoja en ese momento: el lote de la próxima semana, otra línea, otro turno. Una receta también puede llevar un proyecto completo: los datos, un título y una descripción, y notas entre los análisis. Como una receta es texto simple, puede escribirla un asistente de IA. Le das al asistente un archivo que explica StatLab, te pregunta qué necesitas y te pide tus datos, y te entrega un proyecto que StatLab abre y ejecuta, haciendo todos los cálculos.
 
 ## Cuándo usarla
 
 - Haces los mismos análisis con cada lote nuevo de datos: la revisión semanal de capacidad, las gráficas de control del mes.
 - Quieres que tus compañeros hagan las mismas gráficas con las mismas opciones, para que sus resultados se comparen con los tuyos.
+- Eres nuevo en StatLab, o en la estadística, y quieres que un asistente de IA arme todo el proyecto a partir de tu pregunta y tus datos.
 - Quieres ayuda de un asistente de IA para elegir análisis sin enviarle tus mediciones.
 - Quieres un registro legible de qué comandos y opciones produjeron un resultado.
 
@@ -33,15 +34,16 @@ StatLab revisa cada paso con la hoja antes de ejecutar nada y lista los pasos:
 
 - **✓** el paso está listo. Debajo aparecen las columnas que leerá.
 - **✕** el paso no se puede ejecutar, con cada razón: una columna que la hoja no tiene, una opción que falta, está mal escrita o fuera de rango, opciones que no van juntas (subgrupos de 1 en una gráfica Xbarra-R, por ejemplo) o un comando que StatLab todavía no tiene.
+- **✎** una nota, que entra al panel Resultados tal como está escrita.
 
-El botón dice cuántos pasos se ejecutarán, como **Ejecutar 3 pasos** o **Ejecutar 2 de 3 pasos**. Cada paso agrega un resultado al panel Resultados, igual que su cuadro de diálogo. Un mensaje registra qué receta se ejecutó.
+El botón dice cuántos pasos se ejecutarán, como **Ejecutar 3 pasos** o **Ejecutar 2 de 3 pasos**. Cada paso agrega un resultado o una nota al panel Resultados, igual que su cuadro de diálogo. Un mensaje registra qué receta se ejecutó.
 
 ### El archivo de receta
 
 ```json
 {
   "format": "statlab-recipe",
-  "version": 1,
+  "version": 2,
   "name": "Revisión de lote de ejes",
   "steps": [
     { "command": "graph.histogram", "settings": { "columns": ["Diámetro"], "fit": true } },
@@ -52,11 +54,40 @@ El botón dice cuántos pasos se ejecutarán, como **Ejecutar 3 pasos** o **Ejec
 
 Cada paso nombra un comando por su identificador (`graph.histogram` es **Gráfica › Histograma**) y da sus opciones. Las opciones omitidas toman los valores con que empieza el cuadro de diálogo del comando. Los nombres de columna coinciden sin importar mayúsculas, y una columna sin nombre es `C1`, `C2`, etc., según su lugar. Las recetas ejecutan los comandos de los menús Estadísticas y Gráfica; los de Datos y Calc, que cambian la hoja, se hacen a mano.
 
-### Recetas de un asistente de IA
+### Un proyecto completo en un archivo
 
-Elige **Ayuda › StatLab para asistentes de IA…** y descarga el archivo. Lista cada comando que StatLab puede ejecutar con cada opción, sus valores y su valor predeterminado; el formato de las recetas; los comandos que todavía no existen; y los nombres y tipos de las columnas de tu hoja. Las estadísticas de resumen de cada columna solo se incluyen si marcas la casilla.
+Una receta también puede traer sus propios datos, una descripción y notas:
 
-Dale el archivo a un asistente de IA con tu pregunta, como *"¿Está centrado el diámetro interior entre 9.98 y 10.02 mm?"*. Te responde con una receta y unas frases sobre lo que muestra cada paso. Pega la respuesta completa en **Archivo › Ejecutar receta…**. Si StatLab encuentra un problema en un paso, devuélvele el mensaje al asistente para que lo corrija.
+```json
+{
+  "format": "statlab-recipe",
+  "version": 2,
+  "name": "Diámetros de ejes del torno 3",
+  "description": "¿El torno 3 hace ejes dentro de 25.00 ± 0.05 mm?",
+  "data": {
+    "columns": [
+      { "name": "Diámetro (mm)", "type": "numeric", "values": [25.012, 24.998, 25.004, 25.021, 24.99, 25.007] },
+      { "name": "Operador", "type": "text", "values": ["Ana", "Ana", "Ana", "Luis", "Luis", "Luis"] }
+    ]
+  },
+  "steps": [
+    { "note": "Seis ejes medidos en el orden en que se hicieron. Primero, ¿el diámetro es estable?" },
+    { "command": "stat.control-charts.individuals.i-mr", "settings": { "columns": ["Diámetro (mm)"] } },
+    { "note": "Después, ¿los dos operadores son distintos?" },
+    { "command": "graph.boxplot", "settings": { "columns": ["Diámetro (mm)"], "group": "Operador" } }
+  ]
+}
+```
+
+Las columnas son `numeric` (números JSON), `text` (textos) o `date` (escritas `"2026-12-01"` o `"2026-12-01 14:30"`), con `null` para un valor faltante. Una receta así empieza un proyecto nuevo: Ejecutar receta muestra los datos y revisa los pasos con ellos, y **Empezar el proyecto** pone los datos en la hoja, toma el nombre y la descripción como detalles del proyecto y agrega las notas y los resultados en orden. Si los datos tienen un problema, como texto en una columna numérica, StatLab lo nombra por columna y fila y no ejecuta nada. **Archivo › Abrir proyecto…** también abre un archivo de receta, igual que soltarlo sobre StatLab.
+
+### Proyectos de un asistente de IA
+
+Descarga el archivo para asistentes de IA: en StatLab, **Ayuda › StatLab para asistentes de IA…**, o directo del sitio, sin abrir StatLab, en [statlab.cc/ai/statlab-para-asistentes-de-ia.md](https://statlab.cc/ai/statlab-para-asistentes-de-ia.md). Dáselo a un asistente de IA con tu pregunta, como *"¿Está centrado el diámetro interior entre 9.98 y 10.02 mm?"*.
+
+El archivo le indica al asistente que te entreviste: qué quieres averiguar, los datos que necesita (límites de especificación, cómo se tomaron las muestras) y después tus datos, que pegas desde una hoja de cálculo, adjuntas o escribes. Te lee tus datos de vuelta, te pregunta por lo que se vea raro y te propone un plan. Luego escribe todo el proyecto como una receta: tus datos, un título y una descripción, notas que explican cada paso y los análisis. Abre su archivo con **Archivo › Abrir proyecto…**, o pega su respuesta en **Archivo › Ejecutar receta…**, y haz clic en **Empezar el proyecto**. El proyecto queda listo para **Archivo › Reporte…**, y si StatLab encuentra un problema, devuélvele el mensaje al asistente para que lo corrija.
+
+El archivo lista cada comando que StatLab puede ejecutar con cada opción, sus valores y su valor predeterminado, qué preguntas responde cada comando, el formato del proyecto con un ejemplo completo y los comandos que todavía no existen. Hecho desde la app, también da los nombres y tipos de las columnas de tu hoja, para que el asistente escriba una receta para datos que ya tienes; las estadísticas de resumen de cada columna solo se incluyen si marcas la casilla. Le indica al asistente que nunca dé resultados: todos los números salen de StatLab.
 
 ### Recetas desde la línea de comandos
 
@@ -66,7 +97,11 @@ La línea de comandos de StatLab ejecuta una receta sobre un archivo de datos si
 npx -y https://statlab.cc/cli/statlab.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf -o lote-12.statlab
 ```
 
-Lee archivos CSV, de texto y de Excel y proyectos `.statlab`, revisa cada paso como lo hace **Archivo › Ejecutar receta…**, los ejecuta con el mismo código de Python que la app y escribe el reporte como PDF, página web, Markdown o ZIP, además del proyecto y un cuaderno con el código si los pides. `statlab check` solo revisa los pasos y `statlab ai-file` escribe el archivo para asistentes de IA. El estado de salida dice si todos los pasos se ejecutaron, para que un script dé una alarma cuando no. Los datos se quedan en la computadora; la primera ejecución descarga NumPy y SciPy para Python. `statlab help --lang es` lista todas las opciones, y la guía de la app (**Ayuda › Cómo usar StatLab**) las explica.
+Lee archivos CSV, de texto y de Excel y proyectos `.statlab`, revisa cada paso como lo hace **Archivo › Ejecutar receta…**, los ejecuta con el mismo código de Python que la app y escribe el reporte como PDF, página web, Markdown o ZIP, además del proyecto y un cuaderno con el código si los pides. Una receta que trae sus propios datos no necesita archivo de datos. `statlab check` solo revisa los pasos y `statlab ai-file` escribe el archivo para asistentes de IA. El estado de salida dice si todos los pasos se ejecutaron, para que un script dé una alarma cuando no. Los datos se quedan en la computadora; la primera ejecución descarga NumPy y SciPy para Python. `statlab help --lang es` lista todas las opciones, y la guía de la app (**Ayuda › Cómo usar StatLab**) las explica.
+
+### Apps de IA en tu computadora (MCP)
+
+Las apps de IA compatibles con el Model Context Protocol, como Claude y Codex, pueden ejecutar StatLab por su cuenta con `statlab mcp`. Agrégalo una vez, por ejemplo con `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp`, y la app obtiene cuatro herramientas: la guía, una descripción de un archivo de datos (columnas, tipos y estadísticas de resumen, nunca los valores), una revisión y una ejecución que escribe el reporte y el proyecto `.statlab`. La app te entrevista como dice el archivo para asistentes de IA, ejecuta el proyecto en tu computadora y te explica el reporte con los números de StatLab.
 
 ## Ejemplo
 
@@ -89,13 +124,13 @@ Su supervisor pregunta si los ejes del turno de noche son distintos de los del t
 - **Ejecutar una receta con datos que tienen otros nombres de columna.** Una receta encuentra las columnas por su nombre. Cambia el nombre de las columnas, o los nombres en la receta, en lugar de renombrar cualquier columna para que los pasos funcionen.
 - **Conservar opciones que ya no aplican.** Una receta guardada con subgrupos de 5 sigue usando 5 aunque los datos nuevos se hayan tomado en subgrupos de 4. Lee los pasos antes de ejecutarlos.
 - **Creerle al asistente los resultados.** El asistente escribe la receta sin ver tus datos; StatLab calcula los números. Lee tú los resultados y revisa que el análisis responda tu pregunta.
-- **Compartir más de lo que tus reglas permiten.** El archivo para asistentes de IA lleva los nombres de tus columnas, y las estadísticas de resumen si las agregas. Si puedes compartir aunque sea eso con un servicio de IA depende de tu organización.
+- **Compartir más de lo que tus reglas permiten.** Los datos que le das a un asistente de IA van a la empresa que lo opera. El archivo para asistentes de IA lleva los nombres de tus columnas, y las estadísticas de resumen si las agregas. Si puedes compartir tus datos, o aunque sea eso, depende de tu organización.
 
 ## Preguntas frecuentes
 
 ### ¿Una receta lleva mis datos?
 
-No. Lleva comandos, opciones y nombres de columna. Los valores de la hoja se quedan en StatLab y en tu archivo de proyecto.
+Una que guarda StatLab, no: lleva comandos, opciones y nombres de columna, y los valores de la hoja se quedan en StatLab y en tu archivo de proyecto. Una receta puede llevar datos, como el proyecto de un asistente de IA, pero solo los que alguien escribió en ella.
 
 ### ¿Puedo editar una receta a mano?
 
@@ -103,7 +138,7 @@ Sí. Es texto JSON simple, un paso por línea. StatLab revisa cada paso cuando l
 
 ### ¿Qué asistentes de IA pueden escribir recetas?
 
-Cualquier asistente que pueda leer un archivo o un mensaje largo. El archivo explica los comandos, el formato de las recetas y qué responder, así que el asistente no necesita nada más de StatLab.
+Cualquier asistente que pueda leer un archivo o un mensaje largo. El archivo explica cómo entrevistarte, los comandos, el formato del proyecto y qué responder, así que el asistente no necesita nada más de StatLab.
 
 ### ¿Qué pasa con un paso que StatLab no puede ejecutar?
 

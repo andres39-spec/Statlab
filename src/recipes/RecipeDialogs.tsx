@@ -5,18 +5,29 @@ import { analysisRun } from '../analyses/commands'
 import type { AnalysisId, AnalysisRun } from '../analyses/types'
 import { learnLink } from '../app/learnLinks'
 import type { Regional } from '../data/regional'
-import type { Worksheet } from '../data/worksheet'
+import { rowCount, type Worksheet } from '../data/worksheet'
 import { chooseFile, download, downloadName, saveFile, type FileKind } from '../files/fileAccess'
 import { useI18n } from '../i18n/context'
-import type { Localized } from '../i18n/i18n'
+import { plural, type Localized } from '../i18n/i18n'
 import { recipes as words } from '../i18n/recipeStrings'
-import type { AnalysisEntry, OutputEntry } from '../output/entries'
+import type { AnalysisEntry, OutputEntry, ProjectInfo } from '../output/entries'
 import { DialogHelpContext } from '../tools/dialogHelp'
 import { Field, ToolDialog, type LogText } from '../tools/ToolDialog'
 import { aiFile } from './aiFile'
-import { checkStep, errorText, parseRecipe, problemText, recipeFromEntries, recipeLog, recipeText, type StepCheck } from './recipe'
+import { errorText, parseRecipe, problemText, recipeFromEntries, recipeLog, recipeStartLog, recipeText, type StepCheck } from './recipe'
+import { dataProblemText, prepareRecipe } from './recipeData'
 
 export type RecipeKind = 'run' | 'save' | 'ai'
+
+/** What a recipe puts in the Output pane, in order: notes, and analyses to run. */
+export type RecipeItem = { kind: 'note'; text: string } | { kind: 'analysis'; id: AnalysisId; run: AnalysisRun }
+
+/** A project to start from a recipe that brings its own data. */
+export interface RecipeProject {
+  worksheet: Worksheet
+  info: ProjectInfo
+  items: RecipeItem[]
+}
 
 interface RecipeProps {
   title: string
@@ -28,8 +39,12 @@ interface RecipeProps {
   projectName: string | null
   /** The name of each analysis, as its menu and results give it. */
   commandTitle: (id: AnalysisId) => Localized
-  /** Run these analyses, in order, after logging what the recipe did. */
-  onRun: (runs: { id: AnalysisId; run: AnalysisRun }[], log: LogText) => void
+  /** Add these notes and run these analyses, in order, after logging what the recipe did; `details` are the recipe's name and description. */
+  onRun: (items: RecipeItem[], log: LogText, details: ProjectInfo) => void
+  /** Start a new project from a recipe that brings its own data, logging these lines first. */
+  onStart: (project: RecipeProject, log: readonly LogText[]) => void
+  /** A recipe to show when Run recipe opens, such as a file opened with File › Open. */
+  initial?: { name: string; text: string }
   /** Say what happened to a saved recipe (for this session only). */
   onMessage: (log: LogText & { tone: 'info' | 'error' }) => void
   onClose: () => void
@@ -70,11 +85,25 @@ function CopyButton({ text }: { text: () => string }) {
   )
 }
 
-/** One step of a recipe as checked: what it runs and on which columns, or what is wrong with it. */
+/** One step of a recipe as checked: what it runs and on which columns, a note, or what is wrong with it. */
 function StepItem({ check, step, index, commandTitle }: { check: StepCheck; step: unknown; index: number; commandTitle: RecipeProps['commandTitle'] }) {
   const { t } = useI18n()
+  if (check.ok && check.kind === 'note') {
+    return (
+      <li className="recipe__step recipe__step--note">
+        <span className="recipe__mark" aria-hidden="true">
+          ✎
+        </span>
+        <div className="recipe__about">
+          <span className="recipe__name">{t(words.runRecipeNote)}</span>
+          <span className="recipe__columns">{check.text.length > 160 ? `${check.text.slice(0, 159)}…` : check.text}</span>
+        </div>
+      </li>
+    )
+  }
   const command = typeof step === 'object' && step !== null && typeof (step as { command?: unknown }).command === 'string' ? (step as { command: string }).command : ''
-  const name = check.id ? t(commandTitle(check.id)) : command || t(words.runRecipeUnnamedStep, { number: String(index + 1) })
+  const id = check.ok ? check.id : check.id
+  const name = id ? t(commandTitle(id)) : command || t(words.runRecipeUnnamedStep, { number: String(index + 1) })
   return (
     <li className={`recipe__step${check.ok ? '' : ' recipe__step--problem'}`}>
       <span className="recipe__mark" aria-hidden="true">
@@ -100,17 +129,46 @@ function StepItem({ check, step, index, commandTitle }: { check: StepCheck; step
   )
 }
 
-/** File › Run recipe: paste or open a recipe, see each step checked against the worksheet, and run the ones that are ready. */
-function RunRecipeDialog({ title, worksheet, regional, commandTitle, onRun, onClose }: RecipeProps) {
+const TYPE_WORDS = { numeric: words.aiTypeNumeric, text: words.aiTypeText, date: words.aiTypeDate }
+
+/** What a recipe's own data hold: each column with its type, and the rows. */
+function DataSummary({ worksheet }: { worksheet: Worksheet }) {
   const { t } = useI18n()
-  const [text, setText] = useState('')
+  const rows = rowCount(worksheet)
+  return (
+    <p className="recipe__columns">
+      {worksheet.columns.map((column) => `${column.name} (${t(TYPE_WORDS[column.type])})`).join(', ')}
+      {' · '}
+      {t(plural(rows, words.runRecipeDataRowsOne, words.runRecipeDataRows), { rows: String(rows) })}
+    </p>
+  )
+}
+
+/** The checks to run, in order: each note as written, each analysis with its script made for the worksheet it runs on. */
+function itemsOf(checks: readonly StepCheck[], worksheet: Worksheet, regional: Regional): RecipeItem[] {
+  return checks.flatMap((check): RecipeItem[] => {
+    if (!check.ok) return []
+    if (check.kind === 'note') return [{ kind: 'note', text: check.text }]
+    return [{ kind: 'analysis', id: check.id, run: analysisRun(check.id, worksheet, check.settings as never, regional) }]
+  })
+}
+
+/**
+ * File › Run recipe: paste or open a recipe, see each step checked, and run the ones that are
+ * ready. A recipe that brings its own data starts a new project with them instead.
+ */
+function RunRecipeDialog({ title, worksheet, regional, commandTitle, onRun, onStart, onClose, initial }: RecipeProps) {
+  const { t } = useI18n()
+  const [text, setText] = useState(initial?.text ?? '')
   const [fileError, setFileError] = useState<Localized | null>(null)
   const stepsId = useId()
+  const dataId = useId()
   const parsed = useMemo(() => parseRecipe(text), [text])
   const recipe = 'recipe' in parsed ? parsed.recipe : null
-  const checks = useMemo(() => (recipe ? recipe.steps.map((step) => checkStep(step, worksheet)) : []), [recipe, worksheet])
-  const ready = checks.flatMap((check) => (check.ok ? [check] : []))
-  const count = checks.length
+  const prepared = useMemo(() => (recipe ? prepareRecipe(recipe, worksheet) : null), [recipe, worksheet])
+  const own = recipe?.data !== undefined
+  const { commands: count, ready } = prepared?.counts ?? { commands: 0, ready: 0 }
+  const dataProblems = prepared?.dataProblems ?? []
 
   const open = async () => {
     const opened = await chooseFile([KINDS.json(t), KINDS.text(t)])
@@ -127,25 +185,32 @@ function RunRecipeDialog({ title, worksheet, regional, commandTitle, onRun, onCl
     }
   }
 
-  const submitLabel =
-    ready.length === count
-      ? count === 1
-        ? t(words.runRecipeRunOne)
-        : t(words.runRecipeRunAll, { count: String(count) })
-      : t(words.runRecipeRunSome, { ready: String(ready.length), count: String(count) })
+  const label = (one: Localized, all: Localized, some: Localized) =>
+    ready === count ? (count === 1 ? t(one) : t(all, { count: String(count) })) : t(some, { ready: String(ready), count: String(count) })
+  const submitLabel = !prepared
+    ? undefined
+    : own
+      ? count === 0 || dataProblems.length > 0
+        ? t(words.runRecipeStart)
+        : label(words.runRecipeStartOne, words.runRecipeStartAll, words.runRecipeStartSome)
+      : count > 0
+        ? label(words.runRecipeRunOne, words.runRecipeRunAll, words.runRecipeRunSome)
+        : undefined
+  const canRun = prepared !== null && dataProblems.length === 0 && (own || ready > 0)
 
   const run = () => {
-    const log: LogText = recipeLog(recipe?.name ?? '', ready.length, count)
-    onRun(
-      ready.map((check) => ({ id: check.id, run: analysisRun(check.id, worksheet, check.settings as never, regional) })),
-      log,
-    )
+    if (!recipe || !prepared || !canRun) return
+    const log: LogText = recipeLog(recipe.name, ready, count)
+    const items = itemsOf(prepared.checks, prepared.worksheet, regional)
+    const details = { title: recipe.name, description: recipe.description }
+    if (prepared.data) onStart({ worksheet: prepared.data, info: details, items }, [recipeStartLog(recipe.name, rowCount(prepared.data)), ...(count > 0 ? [log] : [])])
+    else onRun(items, log, details)
   }
 
   const problem = 'error' in parsed && parsed.error.kind !== 'empty' ? errorText(parsed.error) : null
 
   return (
-    <ToolDialog title={title} onClose={onClose} wide canSubmit={ready.length > 0} submitLabel={count > 0 ? submitLabel : undefined} onSubmit={run}>
+    <ToolDialog title={title} onClose={onClose} wide canSubmit={canRun} submitLabel={submitLabel} onSubmit={run}>
       <p className="tool__note">{t(words.runRecipeIntro)}</p>
       <Field label={t(words.runRecipeText)} hint={fileError ? t(fileError) : undefined} className={fileError ? 'field--error' : ''}>
         {(id, describedBy) => (
@@ -171,15 +236,40 @@ function RunRecipeDialog({ title, worksheet, regional, commandTitle, onRun, onCl
       </button>
       <div aria-live="polite">
         {problem && <p className="recipe__error">{t(problem.text, problem.vars)}</p>}
-        {recipe && <p className="field__hint">{t(words.runRecipeSummary, { ready: String(ready.length), count: String(count) })}</p>}
+        {prepared && !own && count > 0 && <p className="field__hint">{t(words.runRecipeSummary, { ready: String(ready), count: String(count) })}</p>}
       </div>
-      {recipe && (
+      {recipe && own && (
+        <section aria-labelledby={dataId} className="recipe__section">
+          <h3 id={dataId} className="field__label">
+            {t(words.runRecipeData)}
+          </h3>
+          {prepared?.data ? (
+            <>
+              <DataSummary worksheet={prepared.data} />
+              <p className="field__hint">{t(words.runRecipeNewProject)}</p>
+            </>
+          ) : (
+            <>
+              <p className="recipe__error">{t(words.runRecipeDataProblems)}</p>
+              <ul className="recipe__problems recipe__data-problems">
+                {dataProblems.map((item, at) => {
+                  const { text: words_, vars } = dataProblemText(item)
+                  return <li key={at}>{t(words_, vars)}</li>
+                })}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+      {recipe && prepared && recipe.steps.length > 0 && dataProblems.length === 0 && (
         <section aria-labelledby={stepsId} className="recipe__section">
           <h3 id={stepsId} className="field__label">
             {recipe.name ? t(words.runRecipeStepsNamed, { name: recipe.name }) : t(words.runRecipeSteps)}
           </h3>
+          {own && recipe.description && <p className="recipe__description">{recipe.description}</p>}
+          {own && count > 0 && <p className="field__hint">{t(words.runRecipeSummary, { ready: String(ready), count: String(count) })}</p>}
           <ol className="recipe__steps">
-            {checks.map((check, index) => (
+            {prepared.checks.map((check, index) => (
               <StepItem key={index} check={check} step={recipe.steps[index]} index={index} commandTitle={commandTitle} />
             ))}
           </ol>

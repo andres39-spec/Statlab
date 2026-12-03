@@ -19,7 +19,7 @@ import { browserSessionStore, type SessionStore } from '../output/session'
 import { useOutput } from '../output/useOutput'
 import type { LogText } from '../tools/ToolDialog'
 import type { ToolId } from '../tools/ToolHost'
-import type { RecipeKind } from '../recipes/RecipeDialogs'
+import type { RecipeItem, RecipeKind } from '../recipes/RecipeDialogs'
 import { useWorksheet } from '../worksheet/useWorksheet'
 import { WorksheetPane } from '../worksheet/WorksheetPane'
 import { commandTitle } from './commandTitle'
@@ -97,11 +97,23 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
   const [report, setReport] = useState(false)
   /** The recipe dialog that is open, if any. */
   const [recipe, setRecipe] = useState<RecipeKind | null>(null)
+  /** A recipe opened with File › Open or dropped, for Run recipe to start with; `serial` tells one from the next. */
+  const [recipeFile, setRecipeFile] = useState<{ name: string; text: string; serial: number } | null>(null)
   const [examples, setExamples] = useState(false)
   /** Bumped to show the Output pane from its first entry, as an opened example reads from its beginning. */
   const [outputFromTop, setOutputFromTop] = useState(0)
 
-  const project = useProject({ sheet, output, author, regional: formats })
+  const project = useProject({
+    sheet,
+    output,
+    author,
+    regional: formats,
+    onRecipe: (name, text) => {
+      engine.start() // Load Python while the recipe is checked.
+      setRecipeFile((previous) => ({ name, text, serial: (previous?.serial ?? 0) + 1 }))
+      setRecipe('run')
+    },
+  })
   /** Open guide section, or null when the guide is closed. "" opens it at the start. */
   const [guide, setGuide] = useState<string | null>(null)
   /** The Data or Calc dialog that is open, and the selection it started from. */
@@ -199,6 +211,18 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     [engine, log, update],
   )
 
+  /** A recipe's notes and analyses, in order, in the Output pane. */
+  const runRecipeItems = (items: readonly RecipeItem[]) => {
+    for (const item of items) {
+      if (item.kind === 'note') log({ kind: 'note', text: item.text })
+      else runAnalysis(item.id, item.run)
+    }
+  }
+  const closeRecipe = () => {
+    setRecipe(null)
+    setRecipeFile(null)
+  }
+
   const handlers: Record<CommandId, () => unknown> = {
     'file.new': project.newProject,
     'file.open': project.open,
@@ -209,6 +233,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'file.report': () => setReport(true),
     'file.run-recipe': () => {
       engine.start() // Load Python while the recipe is pasted and checked.
+      setRecipeFile(null)
       setRecipe('run')
     },
     'file.save-recipe': () => setRecipe('save'),
@@ -475,20 +500,32 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
       {recipe && (
         <Suspense fallback={null}>
           <RecipeHost
+            key={recipe === 'run' && recipeFile ? `file-${recipeFile.serial}` : recipe}
             kind={recipe}
+            initial={recipe === 'run' && recipeFile ? recipeFile : undefined}
             title={t(commandTitle(recipe === 'run' ? 'file.run-recipe' : recipe === 'save' ? 'file.save-recipe' : 'help.ai-assistants'))}
             worksheet={sheet.worksheet}
             regional={formats}
             entries={output.entries}
             projectName={project.name}
             commandTitle={commandTitle}
-            onRun={(runs, { text, vars }) => {
+            onRun={(items, { text, vars }, details) => {
+              closeRecipe()
               log({ kind: 'message', title: commandTitle('file.run-recipe'), text, vars, tone: 'info' })
-              for (const { id, run } of runs) runAnalysis(id, run)
-              setRecipe(null)
+              // A project without a title takes the recipe's name and description.
+              if (!output.info.title && details.title) output.setInfo({ title: details.title, description: output.info.description || details.description })
+              runRecipeItems(items)
+            }}
+            onStart={({ worksheet, info, items }, lines) => {
+              closeRecipe()
+              project.startProject(worksheet, info, () => {
+                for (const { text, vars } of lines) log({ kind: 'message', title: commandTitle('file.run-recipe'), text, vars, tone: 'info' })
+                runRecipeItems(items)
+                setOutputFromTop((count) => count + 1)
+              })
             }}
             onMessage={({ text, vars, tone }) => log({ kind: 'message', title: commandTitle('file.save-recipe'), text, vars, tone, transient: true })}
-            onClose={() => setRecipe(null)}
+            onClose={closeRecipe}
           />
         </Suspense>
       )}

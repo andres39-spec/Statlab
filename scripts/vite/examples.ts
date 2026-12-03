@@ -1,7 +1,7 @@
 // Vite plugin: the finished projects under Help › Examples (src/examples/). At build time it runs
 // every example's analyses with the Python engine in Node (src/node/examples.ts) and adds the project
-// files and reports to the site under /examples/; in development it makes them on the first request
-// and again after a source file changes. They are not part of the app's offline cache: like the
+// files and reports to the site under /examples/, and the file for AI assistants under /ai/; in
+// development it makes them on the first request and again after a source file changes. They are not part of the app's offline cache: like the
 // Learn articles, they are pages of the site.
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createServer, type Plugin, type ResolvedConfig, type ViteDevServer } from 'vite'
@@ -15,6 +15,7 @@ interface PublishedFile {
 }
 interface Generator {
   exampleFiles(options: { packageDir: string; app: string }): Promise<PublishedFile[]>
+  aiFiles(options: { app: string; date: string }): PublishedFile[]
 }
 const GENERATOR = '/src/node/examples.ts'
 
@@ -22,7 +23,8 @@ export function examples(options: { content: string; packageDir: string; app: st
   let config: ResolvedConfig
   const make = async (server: ViteDevServer): Promise<PublishedFile[]> => {
     const generator = (await server.ssrLoadModule(GENERATOR)) as Generator
-    return generator.exampleFiles({ packageDir: options.packageDir, app: options.app })
+    const ai = generator.aiFiles({ app: options.app, date: new Date().toISOString().slice(0, 10) })
+    return [...ai, ...(await generator.exampleFiles({ packageDir: options.packageDir, app: options.app }))]
   }
   return {
     name: 'statlab:examples',
@@ -36,7 +38,7 @@ export function examples(options: { content: string; packageDir: string; app: st
       })
       server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: (error?: unknown) => void) => {
         const path = req.url?.split('?')[0]
-        if (!path?.startsWith('/examples/')) return next()
+        if (!path?.startsWith('/examples/') && !path?.startsWith('/ai/')) return next()
         files ??= make(server).then((list) => new Map(list.map((file) => [file.path, file])))
         files.then(
           (found) => {

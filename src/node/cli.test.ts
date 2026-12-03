@@ -40,6 +40,7 @@ function fakeIo(files: Record<string, string> = {}, overrides: Partial<CliIo> = 
     },
     out: (line) => io.stdout.push(line),
     err: (line) => io.stderr.push(line),
+    input: async function* () {},
     python: {
       missing: () => {
         throw new Error('Python should not be needed')
@@ -69,7 +70,8 @@ describe('statlab help and version', () => {
     const io = fakeIo()
     expect(await runCli([], io)).toBe(0)
     const help = io.stdout.join('\n')
-    expect(help).toContain('statlab run <recipe> <data> [options]')
+    expect(help).toContain('statlab run <recipe> [<data>] [options]')
+    expect(help).toContain('claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab.tgz mcp')
     expect(help).toContain('/cache/pyodide/')
     expect(help).toContain('statlab-for-ai-assistants.md')
     const es = fakeIo({}, { locale: 'es-MX' })
@@ -82,8 +84,8 @@ describe('statlab help and version', () => {
     expect(await runCli(['plot', 'x.csv'], io)).toBe(2)
     expect(io.stderr).toEqual(['There is no command “plot”.', 'Run “statlab help” to see how to use it.'])
     const es = fakeIo()
-    expect(await runCli(['run', 'r.json', '--lang', 'es'], es)).toBe(2)
-    expect(es.stderr[0]).toBe('“statlab run” necesita un archivo de receta y un archivo de datos.')
+    expect(await runCli(['run', '--lang', 'es'], es)).toBe(2)
+    expect(es.stderr[0]).toBe('“statlab run” necesita un archivo de receta, y un archivo de datos salvo que la receta traiga sus propios datos.')
   })
 })
 
@@ -226,6 +228,63 @@ describe('statlab run', () => {
     expect(io.stdout).toEqual([])
     expect(io.stderr[0]).toMatch(/^StatLab couldn’t download the Python packages it uses \(fetch failed\)/)
     expect(io.files.has('/work/lot.pdf')).toBe(false)
+  })
+})
+
+describe('a recipe that brings its own data (an AI assistant’s project)', () => {
+  const DATA = { columns: [{ name: 'Diameter', type: 'numeric', values: [25.012, 24.998, 25.004, 25.021, 24.99] }] }
+  const project = (steps: unknown[], data: unknown = DATA) =>
+    JSON.stringify({ format: 'statlab-recipe', version: 2, name: 'Lathe 3', description: 'Shaft diameters in March.', data, steps })
+  const NOTE = { note: 'First, the numbers that describe the diameters.' }
+  const python = { missing: () => [], download: async () => {}, start: async () => ({ run: async () => ({ value: null, stdout: '' }) }) }
+
+  it('checks its steps against its data, with no data file, and lists its notes', async () => {
+    const io = fakeIo({ 'lathe.json': project([NOTE, DESCRIPTIVE]) })
+    expect(await runCli(['check', 'lathe.json'], io)).toBe(0)
+    expect(io.stdout).toEqual([
+      'the recipe’s data: 5 rows of Diameter',
+      'Recipe “Lathe 3”',
+      '  · 1. Note: First, the numbers that describe the diameters.',
+      '  ✓ 2. Descriptive statistics: Diameter',
+      'The step is ready.',
+    ])
+  })
+
+  it('runs into a project with its title, description and notes, named after the recipe file', async () => {
+    const io = fakeIo({ 'lathe.recipe.json': project([NOTE, DESCRIPTIVE, { note: 'Then a control chart.' }, IMR]) }, { python })
+    expect(await runCli(['run', 'lathe.recipe.json', '-o', 'lathe.statlab'], io)).toBe(1) // Fake Python gives no result.
+    const made = parseProject(text(io, 'lathe.statlab'))
+    if ('error' in made) throw new Error(made.error)
+    expect(made.info).toEqual({ title: 'Lathe 3', description: 'Shaft diameters in March.' })
+    expect(made.worksheet).toEqual({ columns: [{ name: 'Diameter', type: 'numeric', values: [25.012, 24.998, 25.004, 25.021, 24.99] }] })
+    expect(made.output.map((entry) => entry.kind)).toEqual(['message', 'note', 'analysis', 'note', 'analysis'])
+    expect(made.output[1]).toMatchObject({ kind: 'note', text: NOTE.note })
+
+    const named = fakeIo({ 'lathe.recipe.json': project([NOTE]) }, { python })
+    expect(await runCli(['run', 'lathe.recipe.json'], named)).toBe(0)
+    expect(named.stdout).toContain('The recipe has no analyses to run, only data or notes.')
+    expect(named.stdout.at(-1)).toBe('Wrote lathe.pdf')
+  })
+
+  it('names every problem with its data, and runs nothing', async () => {
+    const data = { columns: [{ name: 'Diameter', type: 'numeric', values: [25.01, '25,02'] }] }
+    const io = fakeIo({ 'lathe.json': project([DESCRIPTIVE], data) })
+    expect(await runCli(['run', 'lathe.json'], io)).toBe(1)
+    expect(io.stdout).toEqual([
+      'The recipe’s data has problems:',
+      '  ✕ Column 1 (“Diameter”), row 2: a numeric column takes numbers, or null when missing.',
+    ])
+    expect(io.stderr).toEqual(['Nothing was run. Fix the steps marked ✕ in the recipe, or the data, and try again.'])
+    expect(io.files.has('/work/lathe.pdf')).toBe(false)
+  })
+
+  it('takes a data file only when the recipe brings none', async () => {
+    const twice = fakeIo({ 'lathe.json': project([DESCRIPTIVE]), 'lot.csv': CSV })
+    expect(await runCli(['check', 'lathe.json', 'lot.csv'], twice)).toBe(2)
+    expect(twice.stderr[0]).toBe('lathe.json brings its own data, so it takes no data file.')
+    const none = fakeIo({ 'r.json': recipe([DESCRIPTIVE]) })
+    expect(await runCli(['check', 'r.json'], none)).toBe(2)
+    expect(none.stderr[0]).toBe('r.json brings no data of its own: give a data file after it.')
   })
 })
 

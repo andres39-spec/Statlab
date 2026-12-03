@@ -29,7 +29,7 @@ describe('recipe steps in the Node engine', () => {
       checkStep({ command: 'stat.basic.descriptive', settings: { columns: ['Speed'] } }, worksheet),
       checkStep({ command: 'stat.control-charts.individuals.i-mr', settings: { columns: ['Speed'] } }, worksheet),
     ]
-    const entries = await runSteps(steps, { worksheet, regional: DEFAULT_REGIONAL, runScript: engine.run, now: () => new Date() })
+    const entries = (await runSteps(steps, { worksheet, regional: DEFAULT_REGIONAL, runScript: engine.run, now: () => new Date() })).flatMap((entry) => (entry.kind === 'analysis' ? [entry] : []))
     expect(entries.map((entry) => entry.status.state)).toEqual(['done', 'done'])
     const status = entries[0].status
     if (status.state !== 'done' || status.result.kind !== 'descriptive') throw new Error('expected descriptive statistics')

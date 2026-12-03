@@ -33,7 +33,8 @@ const base64 = (text: string) => {
   return btoa(binary)
 }
 
-export type MarkdownImages = 'inline' | 'files'
+/** Graphs as data URIs, as links to their files in the ZIP, or as their labels alone (for an AI app reading the results). */
+export type MarkdownImages = 'inline' | 'files' | 'labels'
 
 /** Where a graph's SVG file sits in the ZIP download. */
 export const graphPath = (name: string) => `graphs/${name}.svg`
@@ -52,6 +53,7 @@ function blockMarkdown(block: Block, images: MarkdownImages): string {
       return [tableMarkdown(block.table), block.note ? `*${escapeMarkdown(block.note)}*` : ''].filter(Boolean).join('\n\n')
     case 'drawing': {
       const alt = escapeMarkdown(block.drawing.label)
+      if (images === 'labels') return `*[${alt}]*`
       const src = images === 'inline' ? `data:image/svg+xml;base64,${base64(drawingToSvg(block.drawing, PRINT_PALETTE))}` : graphPath(block.name)
       return `![${alt}](${src})`
     }

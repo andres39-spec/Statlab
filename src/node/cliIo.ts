@@ -2,6 +2,7 @@
 // Python with its packages downloaded into the cache folder the first time they are needed.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { createInterface } from 'node:readline'
 import type { CliIo } from './cli'
 import { downloadPackages, missingPackages, startEngine } from './engine'
 
@@ -19,6 +20,7 @@ export function systemIo(): CliIo {
     },
     out: (line) => process.stdout.write(`${line}\n`),
     err: (line) => process.stderr.write(`${line}\n`),
+    input: () => createInterface({ input: process.stdin, crlfDelay: Infinity }),
     python: {
       missing: missingPackages,
       download: (dir, entries, onFile) => downloadPackages(dir, entries, { onFile }),

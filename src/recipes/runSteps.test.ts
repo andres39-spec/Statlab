@@ -24,10 +24,11 @@ describe('running checked steps outside the app', () => {
       now: () => now,
       author: 'Ana',
     })
-    expect(entries.map((entry) => entry.analysis)).toEqual(['graph.histogram', 'stat.basic.descriptive'])
-    expect(entries.map((entry) => entry.title.en)).toEqual(['Histogram', 'Descriptive statistics'])
-    expect(entries.map((entry) => entry.code)).toEqual(scripts)
-    expect(entries[0].source?.columns).toEqual(['Diameter'])
+    const analyses = entries.filter((entry) => entry.kind === 'analysis')
+    expect(analyses.map((entry) => entry.analysis)).toEqual(['graph.histogram', 'stat.basic.descriptive'])
+    expect(analyses.map((entry) => entry.title.en)).toEqual(['Histogram', 'Descriptive statistics'])
+    expect(analyses.map((entry) => entry.code)).toEqual(scripts)
+    expect(analyses[0].source?.columns).toEqual(['Diameter'])
     expect(entries[0]).toMatchObject({ kind: 'analysis', createdAt: now.toISOString(), author: 'Ana', status: { state: 'failed', reason: 'result' } })
     expect(new Set(entries.map((entry) => entry.id)).size).toBe(2)
   })
@@ -44,8 +45,24 @@ describe('running checked steps outside the app', () => {
       now: () => now,
     })
     expect(calls).toBe(2)
-    expect(entries[0].status).toEqual({ state: 'failed', reason: 'python', message: 'ValueError: too few values' })
+    expect(entries[0]).toMatchObject({ status: { state: 'failed', reason: 'python', message: 'ValueError: too few values' } })
     expect(entries[0].author).toBeUndefined()
+  })
+
+  it('puts each note where the recipe has it, signed like the results, and tells of each entry as it is made', async () => {
+    const steps = [{ note: 'Shape first.' }, { command: 'graph.histogram', settings: { columns: ['Diameter'] } }, { note: 'Then the numbers.' }].map((step) => checkStep(step, worksheet))
+    const made: string[] = []
+    const entries = await runSteps(steps, {
+      worksheet,
+      regional: DEFAULT_REGIONAL,
+      runScript: async () => ({ value: null, stdout: '' }),
+      now: () => now,
+      author: 'Ana',
+      onEntry: (entry) => made.push(entry.kind),
+    })
+    expect(entries.map((entry) => entry.kind)).toEqual(['note', 'analysis', 'note'])
+    expect(made).toEqual(['note', 'analysis', 'note'])
+    expect(entries[0]).toEqual({ id: expect.stringMatching(/^e-/), createdAt: now.toISOString(), author: 'Ana', kind: 'note', text: 'Shape first.' })
   })
 
   it('skips steps that did not pass their check', async () => {
