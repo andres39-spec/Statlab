@@ -1,0 +1,2975 @@
+{
+ "runChart": [
+  {
+   "name": "learn-cycle-time",
+   "note": "Learn article \"Run chart\": 24 daily cycle times",
+   "data": {
+    "values": [
+     14.2,
+     13.8,
+     14.5,
+     14.1,
+     13.6,
+     14.4,
+     14.0,
+     13.9,
+     14.9,
+     15.2,
+     15.0,
+     14.8,
+     15.3,
+     15.1,
+     14.7,
+     15.4,
+     15.0,
+     14.3,
+     13.7,
+     14.1,
+     13.5,
+     14.4,
+     13.8,
+     14.2
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 24,
+    "missing": 0,
+    "points": [
+     14.2,
+     13.8,
+     14.5,
+     14.1,
+     13.6,
+     14.4,
+     14.0,
+     13.9,
+     14.9,
+     15.2,
+     15.0,
+     14.8,
+     15.3,
+     15.1,
+     14.7,
+     15.4,
+     15.0,
+     14.3,
+     13.7,
+     14.1,
+     13.5,
+     14.4,
+     13.8,
+     14.2
+    ],
+    "median": 14.350000000000001,
+    "about": {
+     "runs": 9,
+     "expected": 13.0,
+     "sd": 2.3956482285140717,
+     "above": 12,
+     "below": 12,
+     "longest": 9,
+     "longestFrom": 8,
+     "longestTo": 16,
+     "z": -1.6696942198734437,
+     "clustering": 0.04748993897023353,
+     "mixtures": 0.9525100610297664
+    },
+    "updown": {
+     "runs": 16,
+     "expected": 15.666666666666666,
+     "sd": 1.9860625479688307,
+     "longest": 4,
+     "longestFrom": 15,
+     "longestTo": 18,
+     "z": 0.16783627165933782,
+     "trends": 0.566643956713849,
+     "oscillation": 0.43335604328615096
+    }
+   }
+  },
+  {
+   "name": "median-ties",
+   "note": "points on the median count as below it; a flat step joins a run down",
+   "data": {
+    "values": [
+     5,
+     3,
+     5,
+     7,
+     5,
+     5,
+     2,
+     8,
+     5,
+     6,
+     4
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 11,
+    "missing": 0,
+    "points": [
+     5.0,
+     3.0,
+     5.0,
+     7.0,
+     5.0,
+     5.0,
+     2.0,
+     8.0,
+     5.0,
+     6.0,
+     4.0
+    ],
+    "median": 5.0,
+    "about": {
+     "runs": 7,
+     "expected": 5.363636363636363,
+     "sd": 1.211514999924195,
+     "above": 3,
+     "below": 8,
+     "longest": 3,
+     "longestFrom": 0,
+     "longestTo": 2,
+     "z": 1.3506755066722445,
+     "clustering": 0.9116002991776446,
+     "mixtures": 0.08839970082235538
+    },
+    "updown": {
+     "runs": 7,
+     "expected": 7.0,
+     "sd": 1.2780193008453875,
+     "longest": 4,
+     "longestFrom": 3,
+     "longestTo": 6,
+     "z": 0.0,
+     "trends": 0.5,
+     "oscillation": 0.5
+    }
+   }
+  },
+  {
+   "name": "random-50",
+   "note": "",
+   "data": {
+    "values": [
+     9.23,
+     9.04,
+     9.74,
+     10.89,
+     10.24,
+     10.09,
+     9.8,
+     9.89,
+     10.2,
+     10.1,
+     9.8,
+     10.18,
+     10.19,
+     10.43,
+     10.9,
+     8.93,
+     9.91,
+     10.2,
+     10.52,
+     10.45,
+     9.74,
+     10.53,
+     9.83,
+     9.68,
+     10.43,
+     9.27,
+     10.78,
+     9.33,
+     10.39,
+     9.85,
+     10.35,
+     10.06,
+     9.53,
+     10.46,
+     9.82,
+     10.08,
+     10.83,
+     10.02,
+     9.56,
+     9.04,
+     10.25,
+     10.2,
+     10.3,
+     10.29,
+     9.82,
+     9.88,
+     10.48,
+     10.91,
+     9.64,
+     10.63
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 50,
+    "missing": 0,
+    "points": [
+     9.23,
+     9.04,
+     9.74,
+     10.89,
+     10.24,
+     10.09,
+     9.8,
+     9.89,
+     10.2,
+     10.1,
+     9.8,
+     10.18,
+     10.19,
+     10.43,
+     10.9,
+     8.93,
+     9.91,
+     10.2,
+     10.52,
+     10.45,
+     9.74,
+     10.53,
+     9.83,
+     9.68,
+     10.43,
+     9.27,
+     10.78,
+     9.33,
+     10.39,
+     9.85,
+     10.35,
+     10.06,
+     9.53,
+     10.46,
+     9.82,
+     10.08,
+     10.83,
+     10.02,
+     9.56,
+     9.04,
+     10.25,
+     10.2,
+     10.3,
+     10.29,
+     9.82,
+     9.88,
+     10.48,
+     10.91,
+     9.64,
+     10.63
+    ],
+    "median": 10.094999999999999,
+    "about": {
+     "runs": 28,
+     "expected": 26.0,
+     "sd": 3.499271061118826,
+     "above": 25,
+     "below": 25,
+     "longest": 4,
+     "longestFrom": 11,
+     "longestTo": 14,
+     "z": 0.5715476066494082,
+     "clustering": 0.716185750368332,
+     "mixtures": 0.283814249631668
+    },
+    "updown": {
+     "runs": 30,
+     "expected": 33.0,
+     "sd": 2.9268868558020253,
+     "longest": 5,
+     "longestFrom": 10,
+     "longestTo": 14,
+     "z": -1.0249798327711372,
+     "trends": 0.1526863517895465,
+     "oscillation": 0.8473136482104535
+    }
+   }
+  },
+  {
+   "name": "trend",
+   "note": "a drift: few runs up or down",
+   "data": {
+    "values": [
+     -0.1,
+     0.3,
+     0.2,
+     0.2,
+     0.4,
+     0.9,
+     1.1,
+     0.9,
+     1.3,
+     1.4,
+     2.2,
+     2.4,
+     2.2,
+     2.2,
+     2.8,
+     3.1,
+     3.5,
+     3.6,
+     3.6,
+     3.5,
+     4.3,
+     4.3,
+     4.1,
+     5.2,
+     5.1,
+     5.0,
+     5.2,
+     5.6,
+     5.5,
+     5.5
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 30,
+    "missing": 0,
+    "points": [
+     -0.1,
+     0.3,
+     0.2,
+     0.2,
+     0.4,
+     0.9,
+     1.1,
+     0.9,
+     1.3,
+     1.4,
+     2.2,
+     2.4,
+     2.2,
+     2.2,
+     2.8,
+     3.1,
+     3.5,
+     3.6,
+     3.6,
+     3.5,
+     4.3,
+     4.3,
+     4.1,
+     5.2,
+     5.1,
+     5.0,
+     5.2,
+     5.6,
+     5.5,
+     5.5
+    ],
+    "median": 2.95,
+    "about": {
+     "runs": 2,
+     "expected": 16.0,
+     "sd": 2.6909811055347133,
+     "above": 15,
+     "below": 15,
+     "longest": 15,
+     "longestFrom": 0,
+     "longestTo": 14,
+     "z": -5.202563470700445,
+     "clustering": 9.827909803921481e-08,
+     "mixtures": 0.9999999017209019
+    },
+    "updown": {
+     "runs": 14,
+     "expected": 19.666666666666668,
+     "sd": 2.238551118717442,
+     "longest": 5,
+     "longestFrom": 7,
+     "longestTo": 11,
+     "z": -2.531399269503094,
+     "trends": 0.005680422195306447,
+     "oscillation": 0.9943195778046936
+    }
+   }
+  },
+  {
+   "name": "alternating",
+   "note": "a sawtooth: many runs both ways",
+   "data": {
+    "values": [
+     9.44,
+     10.52,
+     9.24,
+     10.53,
+     9.55,
+     10.5,
+     9.61,
+     10.45,
+     9.62,
+     10.42,
+     9.57,
+     10.67,
+     9.43,
+     10.41,
+     9.54,
+     10.52,
+     9.49,
+     10.49,
+     9.75,
+     10.57,
+     9.54,
+     10.62,
+     9.34,
+     10.54,
+     9.67,
+     10.52
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 26,
+    "missing": 0,
+    "points": [
+     9.44,
+     10.52,
+     9.24,
+     10.53,
+     9.55,
+     10.5,
+     9.61,
+     10.45,
+     9.62,
+     10.42,
+     9.57,
+     10.67,
+     9.43,
+     10.41,
+     9.54,
+     10.52,
+     9.49,
+     10.49,
+     9.75,
+     10.57,
+     9.54,
+     10.62,
+     9.34,
+     10.54,
+     9.67,
+     10.52
+    ],
+    "median": 10.08,
+    "about": {
+     "runs": 26,
+     "expected": 14.0,
+     "sd": 2.4979991993593593,
+     "above": 13,
+     "below": 13,
+     "longest": 1,
+     "longestFrom": 0,
+     "longestTo": 0,
+     "z": 4.803844614152614,
+     "clustering": 0.9999992217618128,
+     "mixtures": 7.782381872267763e-07
+    },
+    "updown": {
+     "runs": 25,
+     "expected": 17.0,
+     "sd": 2.073644135332772,
+     "longest": 2,
+     "longestFrom": 0,
+     "longestTo": 1,
+     "z": 3.8579425773632967,
+     "trends": 0.9999428272487559,
+     "oscillation": 5.717275124406118e-05
+    }
+   }
+  },
+  {
+   "name": "subgroups-means",
+   "note": "",
+   "data": {
+    "values": [
+     20.15,
+     20.01,
+     20.22,
+     20.16,
+     19.94,
+     17.27,
+     19.01,
+     20.84,
+     21.32,
+     18.85,
+     19.41,
+     19.97,
+     19.84,
+     17.57,
+     18.24,
+     20.58,
+     21.1,
+     21.27,
+     19.83,
+     19.65,
+     20.42,
+     19.9,
+     20.43,
+     21.14,
+     20.77,
+     20.57,
+     20.45,
+     19.95,
+     19.22,
+     19.6,
+     20.19,
+     19.12,
+     18.27,
+     21.21,
+     18.36,
+     19.49,
+     20.52,
+     20.38,
+     21.46,
+     19.17,
+     20.06,
+     19.07,
+     19.3,
+     18.8,
+     20.07,
+     20.91,
+     19.67,
+     20.4,
+     18.7,
+     19.67,
+     19.76,
+     21.32,
+     18.94,
+     18.51,
+     19.47,
+     20.47,
+     21.38,
+     20.42,
+     19.52,
+     19.55
+    ],
+    "size": 4
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 60,
+    "missing": 0,
+    "points": [
+     20.134999999999998,
+     19.265,
+     19.8875,
+     19.057499999999997,
+     20.4625,
+     20.4725,
+     20.435,
+     19.5325,
+     19.3325,
+     20.3825,
+     19.3075,
+     20.2625,
+     19.8625,
+     19.3475,
+     20.2175
+    ],
+    "median": 19.8875,
+    "about": {
+     "runs": 9,
+     "expected": 8.466666666666667,
+     "sd": 1.8571184369578826,
+     "above": 7,
+     "below": 8,
+     "longest": 3,
+     "longestFrom": 1,
+     "longestTo": 3,
+     "z": 0.28718326344709527,
+     "clustering": 0.613013999674934,
+     "mixtures": 0.386986000325066
+    },
+    "updown": {
+     "runs": 10,
+     "expected": 9.666666666666666,
+     "sd": 1.5311578770474468,
+     "longest": 4,
+     "longestFrom": 5,
+     "longestTo": 8,
+     "z": 0.21770017209205406,
+     "trends": 0.5861686352076024,
+     "oscillation": 0.41383136479239757
+    }
+   }
+  },
+  {
+   "name": "subgroups-medians",
+   "note": "",
+   "data": {
+    "values": [
+     19.88,
+     18.42,
+     20.87,
+     20.84,
+     20.71,
+     19.82,
+     20.02,
+     19.42,
+     20.15,
+     19.7,
+     18.55,
+     19.88,
+     17.74,
+     19.42,
+     18.93,
+     19.3,
+     19.9,
+     21.3,
+     21.24,
+     22.24,
+     21.92,
+     21.48,
+     18.84,
+     21.77,
+     19.16,
+     19.96,
+     20.64,
+     17.46,
+     19.88,
+     20.1,
+     20.99,
+     21.22,
+     21.37,
+     18.64,
+     22.39,
+     19.65,
+     17.63,
+     20.28,
+     20.2,
+     20.53,
+     22.09,
+     19.37,
+     19.63,
+     19.78,
+     20.49,
+     19.68,
+     19.99,
+     19.99,
+     20.19,
+     20.75,
+     20.6,
+     19.44,
+     20.41,
+     19.01,
+     19.42,
+     20.56,
+     20.54,
+     19.88,
+     20.67,
+     22.1
+    ],
+    "size": 5
+   },
+   "settings": {
+    "plot": "median"
+   },
+   "expected": {
+    "N": 60,
+    "missing": 0,
+    "points": [
+     20.71,
+     19.82,
+     18.93,
+     21.24,
+     21.48,
+     19.96,
+     21.22,
+     20.2,
+     19.78,
+     19.99,
+     19.44,
+     20.56
+    ],
+    "median": 20.095,
+    "about": {
+     "runs": 7,
+     "expected": 7.0,
+     "sd": 1.651445647689541,
+     "above": 6,
+     "below": 6,
+     "longest": 3,
+     "longestFrom": 8,
+     "longestTo": 10,
+     "z": 0.0,
+     "clustering": 0.5,
+     "mixtures": 0.5
+    },
+    "updown": {
+     "runs": 8,
+     "expected": 7.666666666666667,
+     "sd": 1.3457752825457567,
+     "longest": 3,
+     "longestFrom": 0,
+     "longestTo": 2,
+     "z": 0.24768870230903497,
+     "trends": 0.5978123631013785,
+     "oscillation": 0.40218763689862147
+    }
+   }
+  },
+  {
+   "name": "ids-with-missing",
+   "note": "unequal subgroups by ID, one subgroup with no values",
+   "data": {
+    "values": [
+     5.1,
+     5.3,
+     null,
+     4.9,
+     5.0,
+     5.4,
+     5.6,
+     5.2,
+     null,
+     null,
+     4.8,
+     5.0,
+     5.1,
+     5.5,
+     5.3,
+     4.7,
+     4.9,
+     5.0,
+     5.2
+    ],
+    "ids": [
+     1,
+     1,
+     1,
+     2,
+     2,
+     3,
+     3,
+     3,
+     4,
+     4,
+     5,
+     5,
+     6,
+     6,
+     6,
+     7,
+     7,
+     8,
+     8
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 16,
+    "missing": 3,
+    "points": [
+     5.199999999999999,
+     4.95,
+     5.3999999999999995,
+     null,
+     4.9,
+     5.3,
+     4.800000000000001,
+     5.1
+    ],
+    "median": 5.1,
+    "about": {
+     "runs": 6,
+     "expected": 4.428571428571429,
+     "sd": 1.178030178747903,
+     "above": 3,
+     "below": 4,
+     "longest": 2,
+     "longestFrom": 6,
+     "longestTo": 7,
+     "z": 1.3339459376998313,
+     "clustering": 0.9088892125333344,
+     "mixtures": 0.09111078746666557
+    },
+    "updown": {
+     "runs": 6,
+     "expected": 4.333333333333333,
+     "sd": 0.9603240193925289,
+     "longest": 2,
+     "longestFrom": 0,
+     "longestTo": 1,
+     "z": 1.7355253362515584,
+     "trends": 0.9586761010894426,
+     "oscillation": 0.04132389891055743
+    }
+   }
+  },
+  {
+   "name": "rows",
+   "note": "",
+   "data": {
+    "rows": [
+     [
+      3.1,
+      3.4,
+      3.2
+     ],
+     [
+      3.6,
+      3.3,
+      3.5
+     ],
+     [
+      2.9,
+      3.0,
+      null
+     ],
+     [
+      3.8,
+      3.7,
+      3.9
+     ],
+     [
+      3.3,
+      3.2,
+      3.4
+     ],
+     [
+      3.0,
+      3.1,
+      2.8
+     ],
+     [
+      3.6,
+      3.5,
+      3.4
+     ],
+     [
+      3.2,
+      3.3,
+      3.1
+     ]
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 23,
+    "missing": 1,
+    "points": [
+     3.233333333333333,
+     3.466666666666667,
+     2.95,
+     3.8000000000000003,
+     3.3000000000000003,
+     2.966666666666667,
+     3.5,
+     3.1999999999999997
+    ],
+    "median": 3.2666666666666666,
+    "about": {
+     "runs": 7,
+     "expected": 5.0,
+     "sd": 1.3093073414159544,
+     "above": 4,
+     "below": 4,
+     "longest": 2,
+     "longestFrom": 3,
+     "longestTo": 4,
+     "z": 1.5275252316519468,
+     "clustering": 0.9366847710261914,
+     "mixtures": 0.06331522897380859
+    },
+    "updown": {
+     "runs": 6,
+     "expected": 5.0,
+     "sd": 1.0488088481701516,
+     "longest": 3,
+     "longestFrom": 3,
+     "longestTo": 5,
+     "z": 0.9534625892455924,
+     "trends": 0.8298221288073993,
+     "oscillation": 0.17017787119260075
+    }
+   }
+  },
+  {
+   "name": "two-points",
+   "note": "",
+   "data": {
+    "values": [
+     1.5,
+     2.5
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 2,
+    "missing": 0,
+    "points": [
+     1.5,
+     2.5
+    ],
+    "median": 2.0,
+    "about": {
+     "runs": 2,
+     "expected": 2.0,
+     "sd": null,
+     "above": 1,
+     "below": 1,
+     "longest": 1,
+     "longestFrom": 0,
+     "longestTo": 0,
+     "z": null,
+     "clustering": null,
+     "mixtures": null
+    },
+    "updown": {
+     "runs": 1,
+     "expected": 1.0,
+     "sd": 0.18257418583505536,
+     "longest": 2,
+     "longestFrom": 0,
+     "longestTo": 1,
+     "z": 0.0,
+     "trends": 0.5,
+     "oscillation": 0.5
+    }
+   }
+  },
+  {
+   "name": "constant",
+   "note": "every point on the median: no point above, so no test about the median",
+   "data": {
+    "values": [
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 12,
+    "missing": 0,
+    "points": [
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0,
+     7.0
+    ],
+    "median": 7.0,
+    "about": {
+     "runs": 1,
+     "expected": 1.0,
+     "sd": null,
+     "above": 0,
+     "below": 12,
+     "longest": 12,
+     "longestFrom": 0,
+     "longestTo": 11,
+     "z": null,
+     "clustering": null,
+     "mixtures": null
+    },
+    "updown": {
+     "runs": 1,
+     "expected": 7.666666666666667,
+     "sd": 1.3457752825457567,
+     "longest": 12,
+     "longestFrom": 0,
+     "longestTo": 11,
+     "z": -4.953774046180699,
+     "trends": 3.6393862075710074e-07,
+     "oscillation": 0.9999996360613792
+    }
+   }
+  },
+  {
+   "name": "one-point",
+   "note": "",
+   "data": {
+    "values": [
+     null,
+     4.2,
+     null
+    ]
+   },
+   "settings": {
+    "plot": "mean"
+   },
+   "expected": {
+    "N": 1,
+    "missing": 2,
+    "points": [
+     null,
+     4.2,
+     null
+    ],
+    "median": 4.2,
+    "about": {
+     "runs": 1,
+     "expected": 1.0,
+     "sd": null,
+     "above": 0,
+     "below": 1,
+     "longest": 1,
+     "longestFrom": 1,
+     "longestTo": 1,
+     "z": null,
+     "clustering": null,
+     "mixtures": null
+    },
+    "updown": null
+   }
+  }
+ ],
+ "pareto": [
+  {
+   "name": "raw-95",
+   "note": "one row per defect, a tie (Dent and Burr), two blank rows",
+   "data": {
+    "defects": [
+     "Scratch",
+     "Dent",
+     "Burr",
+     "Burr",
+     "Warp",
+     "Scratch",
+     "Scratch",
+     "Scratch",
+     "Dent",
+     "Scratch",
+     null,
+     "Scratch",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Stain",
+     "Scratch",
+     "Stain",
+     "Burr",
+     "Porosity",
+     "Porosity",
+     "Dent",
+     "Scratch",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Scratch",
+     "Dent",
+     "Dent",
+     "Scratch",
+     "Dent",
+     "Crack",
+     "Burr",
+     "Burr",
+     "Dent",
+     "Crack",
+     "Porosity",
+     "Scratch",
+     "Burr",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Crack",
+     "Porosity",
+     "Scratch",
+     "Porosity",
+     "Scratch",
+     "Scratch",
+     "Burr",
+     null,
+     "Porosity",
+     "Porosity"
+    ]
+   },
+   "settings": {
+    "combine": 95
+   },
+   "expected": {
+    "groups": [
+     {
+      "name": null,
+      "total": 53.0,
+      "missing": 2,
+      "bars": [
+       {
+        "label": "Scratch",
+        "count": 18,
+        "percent": 33.9622641509434,
+        "cumulative": 33.9622641509434,
+        "combined": 0
+       },
+       {
+        "label": "Dent",
+        "count": 11,
+        "percent": 20.754716981132077,
+        "cumulative": 54.716981132075475,
+        "combined": 0
+       },
+       {
+        "label": "Burr",
+        "count": 11,
+        "percent": 20.754716981132077,
+        "cumulative": 75.47169811320755,
+        "combined": 0
+       },
+       {
+        "label": "Porosity",
+        "count": 7,
+        "percent": 13.20754716981132,
+        "cumulative": 88.67924528301887,
+        "combined": 0
+       },
+       {
+        "label": "Crack",
+        "count": 3,
+        "percent": 5.660377358490566,
+        "cumulative": 94.33962264150944,
+        "combined": 0
+       },
+       {
+        "label": "Stain",
+        "count": 2,
+        "percent": 3.7735849056603774,
+        "cumulative": 98.11320754716981,
+        "combined": 0
+       },
+       {
+        "label": "Warp",
+        "count": 1,
+        "percent": 1.8867924528301887,
+        "cumulative": 100.0,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "byMissing": 0
+   }
+  },
+  {
+   "name": "raw-80",
+   "note": "",
+   "data": {
+    "defects": [
+     "Scratch",
+     "Dent",
+     "Burr",
+     "Burr",
+     "Warp",
+     "Scratch",
+     "Scratch",
+     "Scratch",
+     "Dent",
+     "Scratch",
+     null,
+     "Scratch",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Stain",
+     "Scratch",
+     "Stain",
+     "Burr",
+     "Porosity",
+     "Porosity",
+     "Dent",
+     "Scratch",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Scratch",
+     "Dent",
+     "Dent",
+     "Scratch",
+     "Dent",
+     "Crack",
+     "Burr",
+     "Burr",
+     "Dent",
+     "Crack",
+     "Porosity",
+     "Scratch",
+     "Burr",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Crack",
+     "Porosity",
+     "Scratch",
+     "Porosity",
+     "Scratch",
+     "Scratch",
+     "Burr",
+     null,
+     "Porosity",
+     "Porosity"
+    ]
+   },
+   "settings": {
+    "combine": 80
+   },
+   "expected": {
+    "groups": [
+     {
+      "name": null,
+      "total": 53.0,
+      "missing": 2,
+      "bars": [
+       {
+        "label": "Scratch",
+        "count": 18,
+        "percent": 33.9622641509434,
+        "cumulative": 33.9622641509434,
+        "combined": 0
+       },
+       {
+        "label": "Dent",
+        "count": 11,
+        "percent": 20.754716981132077,
+        "cumulative": 54.716981132075475,
+        "combined": 0
+       },
+       {
+        "label": "Burr",
+        "count": 11,
+        "percent": 20.754716981132077,
+        "cumulative": 75.47169811320755,
+        "combined": 0
+       },
+       {
+        "label": "Porosity",
+        "count": 7,
+        "percent": 13.20754716981132,
+        "cumulative": 88.67924528301887,
+        "combined": 0
+       },
+       {
+        "label": null,
+        "count": 6.0,
+        "percent": 11.320754716981131,
+        "cumulative": 100.0,
+        "combined": 3
+       }
+      ]
+     }
+    ],
+    "byMissing": 0
+   }
+  },
+  {
+   "name": "raw-all",
+   "note": "do not combine",
+   "data": {
+    "defects": [
+     "Scratch",
+     "Dent",
+     "Burr",
+     "Burr",
+     "Warp",
+     "Scratch",
+     "Scratch",
+     "Scratch",
+     "Dent",
+     "Scratch",
+     null,
+     "Scratch",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Stain",
+     "Scratch",
+     "Stain",
+     "Burr",
+     "Porosity",
+     "Porosity",
+     "Dent",
+     "Scratch",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Scratch",
+     "Dent",
+     "Dent",
+     "Scratch",
+     "Dent",
+     "Crack",
+     "Burr",
+     "Burr",
+     "Dent",
+     "Crack",
+     "Porosity",
+     "Scratch",
+     "Burr",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Crack",
+     "Porosity",
+     "Scratch",
+     "Porosity",
+     "Scratch",
+     "Scratch",
+     "Burr",
+     null,
+     "Porosity",
+     "Porosity"
+    ]
+   },
+   "settings": {
+    "combine": null
+   },
+   "expected": {
+    "groups": [
+     {
+      "name": null,
+      "total": 53.0,
+      "missing": 2,
+      "bars": [
+       {
+        "label": "Scratch",
+        "count": 18,
+        "percent": 33.9622641509434,
+        "cumulative": 33.9622641509434,
+        "combined": 0
+       },
+       {
+        "label": "Dent",
+        "count": 11,
+        "percent": 20.754716981132077,
+        "cumulative": 54.716981132075475,
+        "combined": 0
+       },
+       {
+        "label": "Burr",
+        "count": 11,
+        "percent": 20.754716981132077,
+        "cumulative": 75.47169811320755,
+        "combined": 0
+       },
+       {
+        "label": "Porosity",
+        "count": 7,
+        "percent": 13.20754716981132,
+        "cumulative": 88.67924528301887,
+        "combined": 0
+       },
+       {
+        "label": "Crack",
+        "count": 3,
+        "percent": 5.660377358490566,
+        "cumulative": 94.33962264150944,
+        "combined": 0
+       },
+       {
+        "label": "Stain",
+        "count": 2,
+        "percent": 3.7735849056603774,
+        "cumulative": 98.11320754716981,
+        "combined": 0
+       },
+       {
+        "label": "Warp",
+        "count": 1,
+        "percent": 1.8867924528301887,
+        "cumulative": 100.0,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "byMissing": 0
+   }
+  },
+  {
+   "name": "table",
+   "note": "labels with frequencies: repeated labels add up; a zero count stays; rows without a label or a frequency are left out",
+   "data": {
+    "defects": [
+     "Paint run",
+     "Missing screw",
+     "Loose cable",
+     "Label",
+     "Scratch",
+     "Missing screw",
+     "Dent",
+     null,
+     "Gap"
+    ],
+    "frequencies": [
+     12,
+     30,
+     8,
+     0,
+     25,
+     6,
+     4,
+     3,
+     null
+    ]
+   },
+   "settings": {
+    "combine": 90
+   },
+   "expected": {
+    "groups": [
+     {
+      "name": null,
+      "total": 85.0,
+      "missing": 2,
+      "bars": [
+       {
+        "label": "Missing screw",
+        "count": 36,
+        "percent": 42.35294117647059,
+        "cumulative": 42.35294117647059,
+        "combined": 0
+       },
+       {
+        "label": "Scratch",
+        "count": 25,
+        "percent": 29.41176470588235,
+        "cumulative": 71.76470588235294,
+        "combined": 0
+       },
+       {
+        "label": "Paint run",
+        "count": 12,
+        "percent": 14.117647058823529,
+        "cumulative": 85.88235294117646,
+        "combined": 0
+       },
+       {
+        "label": "Loose cable",
+        "count": 8,
+        "percent": 9.411764705882353,
+        "cumulative": 95.29411764705883,
+        "combined": 0
+       },
+       {
+        "label": null,
+        "count": 4.0,
+        "percent": 4.705882352941177,
+        "cumulative": 100.0,
+        "combined": 2
+       }
+      ]
+     }
+    ],
+    "byMissing": 0
+   }
+  },
+  {
+   "name": "one-left",
+   "note": "a single category left over keeps its name",
+   "data": {
+    "defects": [
+     "A",
+     "B",
+     "C"
+    ],
+    "frequencies": [
+     70,
+     25,
+     5
+    ]
+   },
+   "settings": {
+    "combine": 90
+   },
+   "expected": {
+    "groups": [
+     {
+      "name": null,
+      "total": 100.0,
+      "missing": 0,
+      "bars": [
+       {
+        "label": "A",
+        "count": 70,
+        "percent": 70.0,
+        "cumulative": 70.0,
+        "combined": 0
+       },
+       {
+        "label": "B",
+        "count": 25,
+        "percent": 25.0,
+        "cumulative": 95.0,
+        "combined": 0
+       },
+       {
+        "label": "C",
+        "count": 5,
+        "percent": 5.0,
+        "cumulative": 100.0,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "byMissing": 0
+   }
+  },
+  {
+   "name": "costs",
+   "note": "frequencies as costs",
+   "data": {
+    "defects": [
+     "Rework",
+     "Scrap",
+     "Warranty",
+     "Sorting"
+    ],
+    "frequencies": [
+     1250.5,
+     3400.25,
+     980.0,
+     410.75
+    ]
+   },
+   "settings": {
+    "combine": 95
+   },
+   "expected": {
+    "groups": [
+     {
+      "name": null,
+      "total": 6041.5,
+      "missing": 0,
+      "bars": [
+       {
+        "label": "Scrap",
+        "count": 3400.25,
+        "percent": 56.281552594554334,
+        "cumulative": 56.281552594554334,
+        "combined": 0
+       },
+       {
+        "label": "Rework",
+        "count": 1250.5,
+        "percent": 20.698502027642142,
+        "cumulative": 76.98005462219648,
+        "combined": 0
+       },
+       {
+        "label": "Warranty",
+        "count": 980.0,
+        "percent": 16.22113713481751,
+        "cumulative": 93.20119175701399,
+        "combined": 0
+       },
+       {
+        "label": "Sorting",
+        "count": 410.75,
+        "percent": 6.798808242986014,
+        "cumulative": 100.0,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "byMissing": 0
+   }
+  },
+  {
+   "name": "by-shift",
+   "note": "one chart per shift",
+   "data": {
+    "defects": [
+     "Scratch",
+     "Dent",
+     "Burr",
+     "Burr",
+     "Warp",
+     "Scratch",
+     "Scratch",
+     "Scratch",
+     "Dent",
+     "Scratch",
+     null,
+     "Scratch",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Stain",
+     "Scratch",
+     "Stain",
+     "Burr",
+     "Porosity",
+     "Porosity",
+     "Dent",
+     "Scratch",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Scratch",
+     "Dent",
+     "Dent",
+     "Scratch",
+     "Dent",
+     "Crack",
+     "Burr",
+     "Burr",
+     "Dent",
+     "Crack",
+     "Porosity",
+     "Scratch",
+     "Burr",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Burr",
+     "Scratch",
+     "Dent",
+     "Crack",
+     "Porosity",
+     "Scratch",
+     "Porosity",
+     "Scratch",
+     "Scratch",
+     "Burr",
+     null,
+     "Porosity",
+     "Porosity"
+    ],
+    "by": [
+     "A",
+     "A",
+     "A",
+     "A",
+     "B",
+     "B",
+     "B",
+     "A",
+     "B",
+     "A",
+     "A",
+     "A",
+     "A",
+     "B",
+     "B",
+     "B",
+     "A",
+     "B",
+     "B",
+     "A",
+     "A",
+     "A",
+     "B",
+     "A",
+     "A",
+     "B",
+     "B",
+     "B",
+     "B",
+     "B",
+     "A",
+     "A",
+     "A",
+     "A",
+     "A",
+     "A",
+     "A",
+     "B",
+     "A",
+     "A",
+     "A",
+     "B",
+     "A",
+     "B",
+     "A",
+     "B",
+     "B",
+     "B",
+     "B",
+     "A",
+     "A",
+     "A",
+     "A",
+     "B",
+     "A"
+    ]
+   },
+   "settings": {
+    "combine": 95
+   },
+   "expected": {
+    "groups": [
+     {
+      "name": "A",
+      "total": 30.0,
+      "missing": 2,
+      "bars": [
+       {
+        "label": "Burr",
+        "count": 10,
+        "percent": 33.333333333333336,
+        "cumulative": 33.333333333333336,
+        "combined": 0
+       },
+       {
+        "label": "Scratch",
+        "count": 9,
+        "percent": 30.0,
+        "cumulative": 63.333333333333336,
+        "combined": 0
+       },
+       {
+        "label": "Dent",
+        "count": 5,
+        "percent": 16.666666666666668,
+        "cumulative": 80.0,
+        "combined": 0
+       },
+       {
+        "label": "Porosity",
+        "count": 4,
+        "percent": 13.333333333333334,
+        "cumulative": 93.33333333333333,
+        "combined": 0
+       },
+       {
+        "label": "Crack",
+        "count": 2,
+        "percent": 6.666666666666667,
+        "cumulative": 100.0,
+        "combined": 0
+       }
+      ]
+     },
+     {
+      "name": "B",
+      "total": 23.0,
+      "missing": 0,
+      "bars": [
+       {
+        "label": "Scratch",
+        "count": 9,
+        "percent": 39.130434782608695,
+        "cumulative": 39.130434782608695,
+        "combined": 0
+       },
+       {
+        "label": "Dent",
+        "count": 6,
+        "percent": 26.08695652173913,
+        "cumulative": 65.21739130434783,
+        "combined": 0
+       },
+       {
+        "label": "Porosity",
+        "count": 3,
+        "percent": 13.043478260869565,
+        "cumulative": 78.26086956521739,
+        "combined": 0
+       },
+       {
+        "label": "Stain",
+        "count": 2,
+        "percent": 8.695652173913043,
+        "cumulative": 86.95652173913044,
+        "combined": 0
+       },
+       {
+        "label": "Warp",
+        "count": 1,
+        "percent": 4.3478260869565215,
+        "cumulative": 91.30434782608695,
+        "combined": 0
+       },
+       {
+        "label": "Burr",
+        "count": 1,
+        "percent": 4.3478260869565215,
+        "cumulative": 95.65217391304348,
+        "combined": 0
+       },
+       {
+        "label": "Crack",
+        "count": 1,
+        "percent": 4.3478260869565215,
+        "cumulative": 100.0,
+        "combined": 0
+       }
+      ]
+     }
+    ],
+    "byMissing": 0
+   }
+  }
+ ],
+ "chunky": {
+  "cases": [
+   {
+    "name": "rheostat-0.001",
+    "note": "Wheeler's figure 1 and 3: 19 possible values below 0.01810",
+    "data": {
+     "rows": [
+      [
+       0.14,
+       0.143,
+       0.137,
+       0.134,
+       0.135
+      ],
+      [
+       0.138,
+       0.143,
+       0.143,
+       0.145,
+       0.146
+      ],
+      [
+       0.139,
+       0.133,
+       0.147,
+       0.148,
+       0.149
+      ],
+      [
+       0.143,
+       0.141,
+       0.137,
+       0.138,
+       0.14
+      ],
+      [
+       0.142,
+       0.142,
+       0.145,
+       0.135,
+       0.136
+      ],
+      [
+       0.136,
+       0.144,
+       0.143,
+       0.136,
+       0.137
+      ],
+      [
+       0.142,
+       0.147,
+       0.137,
+       0.142,
+       0.138
+      ],
+      [
+       0.143,
+       0.137,
+       0.145,
+       0.137,
+       0.138
+      ],
+      [
+       0.141,
+       0.142,
+       0.147,
+       0.14,
+       0.14
+      ],
+      [
+       0.142,
+       0.137,
+       0.134,
+       0.14,
+       0.132
+      ],
+      [
+       0.137,
+       0.147,
+       0.142,
+       0.137,
+       0.135
+      ],
+      [
+       0.137,
+       0.146,
+       0.142,
+       0.142,
+       0.146
+      ],
+      [
+       0.142,
+       0.142,
+       0.139,
+       0.141,
+       0.142
+      ],
+      [
+       0.137,
+       0.145,
+       0.144,
+       0.137,
+       0.14
+      ],
+      [
+       0.144,
+       0.142,
+       0.143,
+       0.135,
+       0.144
+      ],
+      [
+       0.133,
+       0.132,
+       0.144,
+       0.145,
+       0.141
+      ],
+      [
+       0.137,
+       0.137,
+       0.142,
+       0.143,
+       0.141
+      ],
+      [
+       0.137,
+       0.142,
+       0.142,
+       0.145,
+       0.143
+      ],
+      [
+       0.142,
+       0.142,
+       0.143,
+       0.14,
+       0.135
+      ],
+      [
+       0.136,
+       0.142,
+       0.14,
+       0.139,
+       0.137
+      ],
+      [
+       0.142,
+       0.144,
+       0.14,
+       0.138,
+       0.143
+      ],
+      [
+       0.139,
+       0.146,
+       0.143,
+       0.14,
+       0.139
+      ],
+      [
+       0.14,
+       0.145,
+       0.142,
+       0.139,
+       0.137
+      ],
+      [
+       0.134,
+       0.147,
+       0.143,
+       0.141,
+       0.142
+      ],
+      [
+       0.138,
+       0.145,
+       0.141,
+       0.137,
+       0.141
+      ],
+      [
+       0.14,
+       0.145,
+       0.143,
+       0.144,
+       0.138
+      ],
+      [
+       0.145,
+       0.145,
+       0.137,
+       0.138,
+       0.14
+      ]
+     ]
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": 0.001,
+     "distinct": 18,
+     "sigma": 0.0036783391709178373,
+     "sizes": [
+      {
+       "n": 5,
+       "ranges": 27,
+       "zeros": 0,
+       "center": 0.008555555555555535,
+       "ucl": 0.01809071490804259,
+       "lcl": null,
+       "values": 19,
+       "verdict": "adequate"
+      }
+     ]
+    }
+   },
+   {
+    "name": "rheostat-0.01",
+    "note": "Wheeler's figure 2 and 4: 2 possible values below 0.0102",
+    "data": {
+     "rows": [
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.13,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.15
+      ],
+      [
+       0.14,
+       0.13,
+       0.15,
+       0.15,
+       0.15
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.15,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.15,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.13,
+       0.14,
+       0.13
+      ],
+      [
+       0.14,
+       0.15,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.15,
+       0.14,
+       0.14,
+       0.15
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.13,
+       0.13,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.15,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.13,
+       0.15,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ],
+      [
+       0.14,
+       0.14,
+       0.14,
+       0.14,
+       0.14
+      ]
+     ]
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": 0.01,
+     "distinct": 3,
+     "sigma": 0.00207006100527844,
+     "sizes": [
+      {
+       "n": 5,
+       "ranges": 27,
+       "zeros": 16,
+       "center": 0.004814814814814811,
+       "ucl": 0.010180921809720953,
+       "lcl": null,
+       "values": 2,
+       "verdict": "severe"
+      }
+     ]
+    }
+   },
+   {
+    "name": "rheostat-column",
+    "note": "the same, as one column with subgroups of 5",
+    "data": {
+     "values": [
+      0.14,
+      0.14,
+      0.14,
+      0.13,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.15,
+      0.14,
+      0.13,
+      0.15,
+      0.15,
+      0.15,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.15,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.15,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.13,
+      0.14,
+      0.13,
+      0.14,
+      0.15,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.15,
+      0.14,
+      0.14,
+      0.15,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.13,
+      0.13,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.15,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.13,
+      0.15,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14,
+      0.14
+     ],
+     "size": 5
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": 0.01,
+     "distinct": 3,
+     "sigma": 0.00207006100527844,
+     "sizes": [
+      {
+       "n": 5,
+       "ranges": 27,
+       "zeros": 16,
+       "center": 0.004814814814814811,
+       "ucl": 0.010180921809720953,
+       "lcl": null,
+       "values": 2,
+       "verdict": "severe"
+      }
+     ]
+    }
+   },
+   {
+    "name": "pins-coarse",
+    "note": "Learn article: snap gage, 0.01 mm",
+    "data": {
+     "values": [
+      12.0,
+      12.0,
+      12.0,
+      12.01,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.01,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.02,
+      12.0,
+      12.0
+     ]
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": 0.01,
+     "distinct": 3,
+     "sigma": 0.003731481791379954,
+     "sizes": [
+      {
+       "n": 2,
+       "ranges": 19,
+       "zeros": 13,
+       "center": 0.004210526315789384,
+       "ucl": 0.013753818607530641,
+       "lcl": null,
+       "values": 2,
+       "verdict": "severe"
+      }
+     ]
+    }
+   },
+   {
+    "name": "pins-fine",
+    "note": "Learn article: digital gage, 0.001 mm",
+    "data": {
+     "values": [
+      12.003,
+      11.998,
+      12.002,
+      12.008,
+      11.997,
+      12.001,
+      12.004,
+      11.996,
+      12.003,
+      12.012,
+      12.002,
+      11.995,
+      12.001,
+      12.004,
+      12.003,
+      11.999,
+      12.002,
+      12.016,
+      12.0,
+      12.004
+     ]
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": 0.001,
+     "distinct": 13,
+     "sigma": 0.005830440299031219,
+     "sizes": [
+      {
+       "n": 2,
+       "ranges": 19,
+       "zeros": 0,
+       "center": 0.0065789473684209595,
+       "ucl": 0.02149034157426678,
+       "lcl": null,
+       "values": 22,
+       "verdict": "adequate"
+      }
+     ]
+    }
+   },
+   {
+    "name": "pins-fine-given",
+    "note": "a coarser gage judged against the fine data",
+    "data": {
+     "values": [
+      12.003,
+      11.998,
+      12.002,
+      12.008,
+      11.997,
+      12.001,
+      12.004,
+      11.996,
+      12.003,
+      12.012,
+      12.002,
+      11.995,
+      12.001,
+      12.004,
+      12.003,
+      11.999,
+      12.002,
+      12.016,
+      12.0,
+      12.004
+     ]
+    },
+    "settings": {
+     "increment": 0.01
+    },
+    "expected": {
+     "increment": 0.01,
+     "distinct": 13,
+     "sigma": 0.005830440299031219,
+     "sizes": [
+      {
+       "n": 2,
+       "ranges": 19,
+       "zeros": 0,
+       "center": 0.0065789473684209595,
+       "ucl": 0.02149034157426678,
+       "lcl": null,
+       "values": 3,
+       "verdict": "chunky"
+      }
+     ]
+    }
+   },
+   {
+    "name": "ids-unequal",
+    "note": "half-unit increments, subgroups of 3 and 4 by ID, a missing value",
+    "data": {
+     "values": [
+      8.5,
+      9.0,
+      8.5,
+      9.5,
+      9.0,
+      9.0,
+      8.5,
+      10.0,
+      9.5,
+      9.0,
+      8.0,
+      9.0,
+      9.5,
+      9.0,
+      8.5,
+      9.0,
+      9.5,
+      9.5,
+      null,
+      9.0
+     ],
+     "ids": [
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      5,
+      5,
+      5,
+      6,
+      6,
+      6
+     ]
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": 0.5,
+     "distinct": 5,
+     "sigma": 0.5419862986617429,
+     "sizes": [
+      {
+       "n": 2,
+       "ranges": 1,
+       "zeros": 0,
+       "center": 0.6115660482611173,
+       "ucl": 1.99770001739813,
+       "lcl": null,
+       "values": 4,
+       "verdict": "borderline"
+      },
+      {
+       "n": 3,
+       "ranges": 3,
+       "zeros": 0,
+       "center": 0.9173490723916757,
+       "ucl": 2.3617989314776136,
+       "lcl": null,
+       "values": 5,
+       "verdict": "borderline"
+      },
+      {
+       "n": 4,
+       "ranges": 2,
+       "zeros": 0,
+       "center": 1.1158146966959388,
+       "ucl": 2.546346670839993,
+       "lcl": null,
+       "values": 6,
+       "verdict": "adequate"
+      }
+     ]
+    }
+   },
+   {
+    "name": "size-8",
+    "note": "subgroups of 8: the range chart has a lower limit, so zero is not within the limits",
+    "data": {
+     "values": [
+      50.5,
+      49.5,
+      51.5,
+      49.0,
+      48.0,
+      50.0,
+      51.0,
+      49.0,
+      52.0,
+      46.5,
+      48.0,
+      50.0,
+      48.5,
+      48.0,
+      51.5,
+      50.5,
+      50.0,
+      51.0,
+      49.5,
+      50.0,
+      49.0,
+      46.5,
+      52.0,
+      50.5,
+      52.0,
+      50.5,
+      48.0,
+      48.0,
+      48.5,
+      48.0,
+      49.0,
+      50.0,
+      49.5,
+      51.5,
+      50.0,
+      50.5,
+      47.5,
+      51.5,
+      51.5,
+      50.5,
+      51.0,
+      50.0,
+      52.0,
+      50.5,
+      50.0,
+      49.0,
+      49.0,
+      52.0,
+      49.0,
+      47.5,
+      50.5,
+      48.5,
+      49.0,
+      48.0,
+      46.5,
+      51.5,
+      49.5,
+      50.0,
+      50.5,
+      48.5,
+      50.0,
+      49.0,
+      51.0,
+      49.0,
+      52.0,
+      50.0,
+      51.0,
+      52.5,
+      50.5,
+      49.0,
+      47.5,
+      49.0,
+      49.5,
+      49.0,
+      49.0,
+      51.0,
+      50.5,
+      49.0,
+      51.5,
+      50.0
+     ],
+     "size": 8
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": 0.5,
+     "distinct": 12,
+     "sigma": 1.4224498206419995,
+     "sizes": [
+      {
+       "n": 8,
+       "ranges": 10,
+       "zeros": 0,
+       "center": 4.05,
+       "ucl": 7.548507466833643,
+       "lcl": 0.5514925331663569,
+       "values": 14,
+       "verdict": "adequate"
+      }
+     ]
+    }
+   },
+   {
+    "name": "constant",
+    "note": "no variation at all",
+    "data": {
+     "values": [
+      3.2,
+      3.2,
+      3.2,
+      3.2,
+      3.2,
+      3.2,
+      3.2,
+      3.2,
+      3.2,
+      3.2
+     ]
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": null,
+     "distinct": 1,
+     "sigma": 0.0,
+     "sizes": [
+      {
+       "n": 2,
+       "ranges": 9,
+       "zeros": 9,
+       "center": 0.0,
+       "ucl": 0.0,
+       "lcl": null,
+       "values": 1,
+       "verdict": "severe"
+      }
+     ]
+    }
+   },
+   {
+    "name": "integers",
+    "note": "counts recorded as whole numbers",
+    "data": {
+     "values": [
+      35.0,
+      28.0,
+      36.0,
+      48.0,
+      50.0,
+      41.0,
+      45.0,
+      37.0,
+      37.0,
+      42.0,
+      26.0,
+      27.0,
+      32.0,
+      38.0,
+      45.0,
+      36.0,
+      31.0,
+      42.0,
+      38.0,
+      53.0,
+      41.0,
+      39.0,
+      32.0,
+      40.0,
+      43.0,
+      48.0,
+      36.0,
+      37.0,
+      30.0,
+      40.0
+     ],
+     "size": 3
+    },
+    "settings": {
+     "increment": null
+    },
+    "expected": {
+     "increment": 1.0,
+     "distinct": 19,
+     "sigma": 6.498997453320225,
+     "sizes": [
+      {
+       "n": 3,
+       "ranges": 10,
+       "zeros": 0,
+       "center": 11.0,
+       "ucl": 28.32050418770282,
+       "lcl": null,
+       "values": 29,
+       "verdict": "adequate"
+      }
+     ]
+    }
+   }
+  ],
+  "figure9": [
+   {
+    "n": 2,
+    "lcl": null,
+    "ucl": 3.6858865663777736,
+    "values": 4
+   },
+   {
+    "n": 3,
+    "lcl": null,
+    "ucl": 4.357672762778876,
+    "values": 5
+   },
+   {
+    "n": 4,
+    "lcl": null,
+    "ucl": 4.6981753544828715,
+    "values": 5
+   },
+   {
+    "n": 5,
+    "lcl": null,
+    "ucl": 4.9181747705795456,
+    "values": 5
+   },
+   {
+    "n": 6,
+    "lcl": null,
+    "ucl": 5.0785317795754175,
+    "values": 6
+   },
+   {
+    "n": 7,
+    "lcl": 0.20474074434693268,
+    "ucl": 5.203972758080684,
+    "values": 5
+   },
+   {
+    "n": 8,
+    "lcl": 0.3877061427147215,
+    "ucl": 5.306695081466387,
+    "values": 5
+   },
+   {
+    "n": 9,
+    "lcl": 0.5465235007584934,
+    "ucl": 5.39352914807845,
+    "values": 5
+   },
+   {
+    "n": 10,
+    "lcl": 0.6863534411121122,
+    "ucl": 5.468657482228577,
+    "values": 5
+   }
+  ],
+  "rheostat": {
+   "fine": {
+    "mean": 0.14062962962962963,
+    "rbar": 0.008555555555555535,
+    "xbarLimits": [
+     0.13569461977134614,
+     0.14556463948791312
+    ],
+    "rUcl": 0.01809071490804259,
+    "averagesOutside": [],
+    "rangesOutside": []
+   },
+   "rounded": {
+    "mean": 0.1402962962962963,
+    "rbar": 0.004814814814814811,
+    "xbarLimits": [
+     0.13751901802107183,
+     0.14307357457152078
+    ],
+    "rUcl": 0.010180921809720954,
+    "averagesOutside": [
+     2,
+     9,
+     11,
+     15
+    ],
+    "rangesOutside": [
+     2,
+     23
+    ]
+   }
+  }
+ }
+}
