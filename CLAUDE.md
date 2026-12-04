@@ -1,6 +1,6 @@
 # StatLab — Product & Build Plan
 
-Dec 2, 2026 · @Andres Ledezma
+Dec 2, 2026 · @Andres Ledezma · rewritten for Rust on 4 December 2026
 
 ## Goal and principles
 
@@ -14,24 +14,35 @@ It is for engineers, Six Sigma belts and students who need commercial-grade anal
 - **Numbers you can trust:** no analysis ships until it reproduces published reference answers (see Validation plan).
 - **Familiar to users of commercial packages:** conventional menus and the widely used default estimators, so results can be compared.
 - **Teaches as it works:** every tool ships with a lesson and a worked example (see Learning center).
-- **Shows its work:** every result can display the Python code that produced it.
+- **Shows its work:** every result can display Python code (NumPy and SciPy) that reproduces it, and tests check that this code gives the engine's numbers. The Rust source behind every result is public.
 - **Bilingual:** English and Spanish interface from the first release.
+- **Rust throughout (decided 4 December 2026):** the interface, the statistics engine and the command line are being rewritten in Rust, compiled to WebAssembly for the browser and to native programs for the command line. The aim is one small, fast codebase that runs anywhere, phones included, and a validated open-source statistics library that others can use too.
 
 ## Architecture
 
-Everything runs in the browser tab: a TypeScript interface, a Python statistics engine in a web worker, and project files kept on the user's PC.
+Everything runs in the browser tab, written in Rust: the interface and the statistics engine compile to WebAssembly, the engine runs in a web worker so the interface stays responsive, and project files stay on the user's PC. No data leaves the tab. The command line is the same Rust code compiled as a native program.
 
-&#91;embedded content: planned architecture · browser only, no server\]
+Today (4 December 2026) the app is still the TypeScript interface with a Python engine (Pyodide) in a web worker. The transition in Roadmap and effort replaces it piece by piece while statlab.cc keeps working; this is where it ends up:
 
-The interface hands each analysis to the Python worker and draws the result it gets back; no data leaves the tab.
+| Crate (planned) | What it holds | What it replaces |
+| --- | --- | --- |
+| `statlab-core` | The numerics: special functions, the 13 distributions, seeded random numbers, root finding, quadrature, optimization, linear algebra on faer | `src/data/distributions.ts`, `random.ts` and the NumPy and SciPy calls |
+| `statlab-engine` | Every Stat and Graph analysis: settings in, result out, in the result shapes the app already stores in project files | The Python scripts built in `src/analyses/` |
+| `statlab-data` | The worksheet model, number and date formats, the formula language, the Data and Calc operations, CSV, Excel and `.statlab` files, recipes | `src/data/`, `src/files/`, `src/recipes/` |
+| `statlab-report` | Chart shapes, SVG, PDF, HTML, Markdown, notebooks (the Show-code Python), ZIP, the examples and the file for AI assistants | `src/charts/`, `src/report/`, `src/examples/` |
+| `statlab-web` | The interface (Leptos, confirmed in R0) and the engine's worker | `src/app/`, `src/worksheet/`, `src/tools/`, `src/output/` and React |
+| `statlab-cli` | `statlab` and `statlab mcp`, native for Windows, macOS and Linux, and as WebAssembly for `npx` | `src/node/` |
+| `statlab-site` | The Learn pages, sitemap and guide, built at build time | `src/site/` and the Vite plugins |
 
-The first load is heavy, since [statsmodels alone is an 8.1 MB download](https://anaconda.org/channels/pyodide/packages/statsmodels/files). After that the service worker serves everything from the cache, and the worker keeps the interface responsive during long analyses.
+A few pieces stay in other languages by necessity: the HTML shell and the CSS; the service worker, which browsers run only as JavaScript; Python, mpmath, SciPy and statsmodels as the referee in tests, never in the app; the Playwright end-to-end tests; the CI workflow (YAML); and the lessons and guides (Markdown).
+
+The first load drops from tens of MB (Pyodide, NumPy and SciPy; SciPy alone is 13.4 MiB) to a few MB, and analyses start at once. The size budgets are set in R0 from measurements, and CI checks them. After the first load the service worker serves everything from the cache, as today.
 
 ## Minitab features we will match
 
 The plan matches Minitab Statistical Software 22.6 (released 21 October 2026) area by area. Phases P0 and P1 deliver everyday SPC and capability work as v1.
 
-Phase numbers follow the build order in Roadmap and effort. Sources: Minitab's [features list](https://minitab.com/en-us/products/minitab/features) and [22.x release notes](https://www.minitab.com/en-us/support/minitab/).
+Phase numbers name areas of work; Roadmap and effort gives the order they are built in, after the move to Rust (R0 to R11). The hardest math of several areas waits for P11, last. Sources: Minitab's [features list](https://minitab.com/en-us/products/minitab/features) and [22.x release notes](https://www.minitab.com/en-us/support/minitab/).
 
 | Minitab area | What we will build | Phase |
 | --- | --- | --- |
@@ -44,8 +55,8 @@ Phase numbers follow the build order in Roadmap and effort. Sources: Minitab's [
 | Graph Builder | Drag-and-drop chart builder with live editing; tabulated statistics | P10 |
 | Descriptive statistics | Descriptive statistics, graphical summary, normality tests (Anderson-Darling, Ryan-Joiner, Kolmogorov-Smirnov) | P1 |
 | Basic tests | 1-sample Z; 1- and 2-sample t (Welch df); paired t; 1 and 2 proportions (exact, Wilson, Agresti-Coull); 1 and 2 variances; Poisson rates; correlation and covariance; outlier tests; Poisson goodness of fit | P2 |
-| ANOVA | One-way ANOVA; Tukey, Fisher, Dunnett and Hsu MCB comparisons; test for equal variances; analysis of means; main effects and interaction plots | P2 |
-| ANOVA: advanced | General linear model, mixed models, MANOVA | P6 |
+| ANOVA | One-way ANOVA; Tukey, Fisher, Dunnett and Hsu MCB comparisons; test for equal variances; analysis of means; main effects and interaction plots | P2; Dunnett and Hsu MCB in P11 |
+| ANOVA: advanced | General linear model, mixed models, MANOVA | P6 (general linear model with fixed factors); P11 (mixed models, MANOVA) |
 | Tables | Tally, cross tabulation, chi-square, Fisher's exact, chi-square goodness of fit | P2 |
 | Nonparametrics | Sign, Wilcoxon, Mann-Whitney, Kruskal-Wallis, Mood's median, Friedman, runs test | P2 |
 | Equivalence tests | 1-sample, 2-sample, paired, 2x2 crossover | P2 |
@@ -54,21 +65,21 @@ Phase numbers follow the build order in Roadmap and effort. Sources: Minitab's [
 | Control charts: advanced | I-MR-R/S, zone, Z-MR, Laney P' and U', MA, EWMA, CUSUM, T², generalized variance, MEWMA, G and T charts | P8 |
 | Control charts: new in 22.6 | Shewhart charts with extended control limits, acceptance control charts | P8 |
 | Capability: core | Normal capability and Capability Sixpack (Cp, Cpk, Pp, Ppk, Cpm, PPM) | P1 |
-| Capability: advanced | Individual distribution ID; Box-Cox and Johnson transforms; nonnormal, nonparametric, automated, binomial, Poisson, batch and between/within capability; AIAG/VDA index names | P8 |
+| Capability: advanced | Individual distribution ID; Box-Cox and Johnson transforms; nonnormal, nonparametric, automated, binomial, Poisson, batch and between/within capability; AIAG/VDA index names | P8; individual distribution ID, Johnson transforms and automated capability in P11 |
 | Pareto, cause-and-effect, run chart | Pareto chart, fishbone diagram, run chart | P1 |
 | Multi-Vari and variability charts | Multi-vari chart, variability chart | P5 |
 | Tolerance intervals and acceptance sampling | Tolerance intervals; sampling plans with OC curves | P8 |
-| Measurement systems | Data collection worksheets; gage R&R crossed (ANOVA and Xbar-R), nested and expanded; gage run chart; linearity and bias; Type 1; attribute gage study; attribute agreement; EMP crossed (Wheeler's method) | P3 |
+| Measurement systems | Data collection worksheets; gage R&R crossed (ANOVA and Xbar-R), nested and expanded; gage run chart; linearity and bias; Type 1; attribute gage study; attribute agreement; EMP crossed (Wheeler's method) | P3; expanded gage R&R in P11 |
 | Measurement systems: VDA 5 | VDA 5 for Type 1 and gage R&R studies | P8 |
 | Regression | Linear with categorical terms; stepwise (p-value, AICc, BIC); best subsets; residual plots; prediction; response optimizer; model validation | P6 |
-| Regression: other models | Nonlinear, orthogonal, partial least squares, binary/ordinal/nominal logistic, Poisson | P6 |
-| Design of experiments | Two-level full and fractional factorial, Plackett-Burman, definitive screening, general factorial, split-plot, response surface, mixture, D-optimal, Taguchi and user-specified designs; binary responses; botched runs; normal, half-normal and Pareto effects plots; optimizer | P7 |
-| Reliability and survival | Distribution analysis (exact and censored data), threshold distributions, multiple failure modes, Weibayes, accelerated life testing, regression with life data, Cox regression, probit, test plans, repairable systems, warranty, stability studies | P9 |
-| Time series | Trend, decomposition, moving average, exponential smoothing, Winters' method, ACF, PACF, CCF, ARIMA, augmented Dickey-Fuller, best-ARIMA forecast | P9 |
-| Multivariate | Principal components, factor, discriminant, cluster, correspondence, item analysis (Cronbach's alpha) | P9 |
+| Regression: other models | Nonlinear, orthogonal, partial least squares, binary/ordinal/nominal logistic, Poisson | P6 (binary logistic, Poisson); P11 (the rest) |
+| Design of experiments | Two-level full and fractional factorial, Plackett-Burman, definitive screening, general factorial, split-plot, response surface, mixture, D-optimal, Taguchi and user-specified designs; binary responses; botched runs; normal, half-normal and Pareto effects plots; optimizer | P7; D-optimal, definitive screening and split-plot designs in P11 |
+| Reliability and survival | Distribution analysis (exact and censored data), threshold distributions, multiple failure modes, Weibayes, accelerated life testing, regression with life data, Cox regression, probit, test plans, repairable systems, warranty, stability studies | P11 |
+| Time series | Trend, decomposition, moving average, exponential smoothing, Winters' method, ACF, PACF, CCF, ARIMA, augmented Dickey-Fuller, best-ARIMA forecast | P9; ARIMA, augmented Dickey-Fuller and best-ARIMA forecast in P11 |
+| Multivariate | Principal components, factor, discriminant, cluster, correspondence, item analysis (Cronbach's alpha) | P9 (principal components, cluster, item analysis); P11 (factor, discriminant, correspondence) |
 | Assistant | Guided MSA, capability, graphical analysis, hypothesis tests, regression, DOE and control charts, with data checks and report cards | P10 |
-| Macros and customization | Python console and saved scripts instead of Minitab macros; command history; preferences | P10 |
-| Predictive Analytics module | Decision trees, random forests, gradient boosting, automated model comparison (scikit-learn runs in Pyodide) | Later |
+| Macros and customization | Recipes (shipped early) and saved scripts instead of Minitab macros; command history; preferences; a Python console is an open decision | P10 |
+| Predictive Analytics module | Decision trees, random forests, gradient boosting, automated model comparison | After P11 |
 
 Not planned: Minitab's separate server products for live data connections (Connect), server-side SPC (Real-Time SPC) and model deployment (Model Ops). The app stays offline and local by design.
 
@@ -157,13 +168,58 @@ In the app these tools carry generic names, because Red X®, Shainin® and Isopl
 
 ## Roadmap and effort
 
-v1 (P0 and P1) ships after 13 build sessions, and the full plan takes 78 sessions. At 3 sessions a week, that is 5 weeks to v1 and 26 weeks to the end.
+Decided on 4 December 2026: StatLab moves to Rust in full. First the transition (R0 to R11) rewrites what v1 already does, the easier and most used parts first, while statlab.cc keeps working; new features wait until it ends. Then the remaining phases are built in Rust, the everyday analyses first, and the hardest math, gathered in P11, comes last.
 
-&#91;embedded content: Claude's estimate · 11 phases, 78 build sessions\]
+A session is one Claude Code run that ends in tested, reviewed work. Every phase includes the lessons and worked examples for its tools; the transition changes a lesson only where a screen looks different.
 
-A session is one Claude Code run that ends in tested, reviewed features. Every phase includes the lessons and worked examples for its tools.
+### The transition to Rust
 
-Re-estimated after P1 (3 December 2026): the 13 planned sessions delivered v1's scope as planned, with extra builds for the super calculator, reports, plain-language readings, interactive demos and a legal review alongside them. Sessions held their planned size, so the estimate for the rest stands: 65 sessions for P2 to P10, plus three or four for recipes, the AI file and the command line, about 69 in all. The calendar still depends on the sessions per week (an open decision). Re-estimate again at the P2 gate.
+| Phase | What moves to Rust | Sessions | Effort |
+| --- | --- | --- | --- |
+| R0 | Foundations: a Cargo workspace; CI with rustfmt, clippy, the tests and the WebAssembly build with size budgets; a check that Cloudflare's Workers Builds can build Rust; the Rust engine inside today's web worker, with a switch per command between Rust and Python; the differential test harness; a trial of the interface framework (a 100,000-row worksheet grid and a dialog, checked with a screen reader); the menus' phase labels updated to this plan | 1–2 | high |
+| R1 | The numerical core: special functions, the 13 distributions to 12 significant digits (`references/distributions.json`), the seeded generator value for value, root finding, quadrature (exact d2 and d3), optimization and least squares | 2 | high; xhigh for far tails |
+| R2 | Descriptive statistics, graphical summary, normality tests, and the statistics behind every Graph command | 2 | high |
+| R3 | The 12 control charts with the 8 tests, stages and known values; run chart, Pareto chart, cause-and-effect diagram and chunky-data check | 2 | high |
+| R4 | Capability analysis and summary with their intervals; probability plot (maximum likelihood fits, percentile intervals); distribution plot. **M1: every v1 analysis runs on Rust, and the app no longer downloads Python** | 2 | high; xhigh for the intervals |
+| R5 | The worksheet model, number and date formats, the formula language (checked against NIST NumAcc), the Data and Calc operations, CSV, text, Excel and `.statlab` files, recipes versions 1 and 2 | 2 | high |
+| R6 | Chart shapes, SVG, PDF, HTML, Markdown, notebooks with the Show-code Python, ZIP, the examples and the file for AI assistants | 2 | high |
+| R7 | `statlab` and `statlab mcp` as native programs for Windows, macOS and Linux, and the npx package as WebAssembly with no Python download. **M2: the command line is Rust** | 1 | medium |
+| R8 | The interface shell: menus, dialogs, status bar, updates, autosave, shortcuts, both languages | 2 | medium |
+| R9 | The worksheet grid: virtual scrolling, editing, selection, copy and paste with Excel and Google Sheets, undo | 2–3 | high |
+| R10 | Every dialog, the Output pane and result views, the super calculator, live results, File › Report, recipes and Help › Examples | 3–4 | medium |
+| R11 | The Learn site and the guide built by Rust; statlab.cc switches to the Rust app; TypeScript, React and Pyodide leave the repo. **M3: StatLab is Rust** | 1–2 | medium |
+
+That is 22 to 26 sessions; plan on 24. M1 comes first because it is the biggest gain for users: a first load of a few MB instead of tens, and analyses that start at once on phones.
+
+### After the transition
+
+| Order | Phase | What | Sessions | Effort |
+| --- | --- | --- | --- | --- |
+| 1 | P2 | Basic tests, one-way ANOVA with Tukey and Fisher comparisons, tables, nonparametrics, equivalence tests, power and sample size, resampling | 9 | high |
+| 2 | P3 | Measurement systems, except expanded gage R&R | 6 | high |
+| 3 | P6 | Regression: linear with categorical terms, stepwise, best subsets, binary logistic and Poisson, prediction, the response optimizer; general linear model with fixed factors | 6 | high |
+| 4 | P7 | Design of experiments: factorial, fractional, Plackett-Burman, general factorial, response surface, mixture and Taguchi designs, effects plots and the optimizer; 3D graphs | 7 | high |
+| 5 | P8 | Advanced control charts and capability, tolerance intervals, acceptance sampling. **M4: most everyday quality work** | 7 | high |
+| 6 | P4 | The project workspace | 8 | medium |
+| 7 | P5 | The dominant-cause toolkit, Pre-Control, the OEE calculator | 5 | high for the tests, medium for the rest |
+| 8 | P9 | Time series and multivariate methods, except those in P11 | 5 | high |
+| 9 | P10 | Assistant, Graph Builder, advanced graphs, plant-floor mode, simulators, learning paths. **M5: everything but the hardest math** | 10 | medium |
+| 10 | P11 | The hardest math, last: mixed models and MANOVA; expanded gage R&R; nonlinear, orthogonal, partial least squares and ordinal and nominal logistic regression; D-optimal, definitive screening and split-plot designs; Dunnett and Hsu MCB; individual distribution identification and Johnson transforms; ARIMA and the augmented Dickey-Fuller test; reliability and survival (censored data, accelerated life, Cox regression, warranty, repairable systems); factor, discriminant and correspondence analysis. **M6: the full plan** | 25 | Fable 5.2 high (Opus 5.5 xhigh without Fable) |
+
+The predictive analytics module comes after P11.
+
+| Milestone | Reached after | Sessions from the start of R0 | Weeks at 3 sessions a week |
+| --- | --- | --- | --- |
+| M1: no Python in the app | R4 | about 10 | 3–4 |
+| M2: Rust command line | R7 | about 15 | 5 |
+| M3: StatLab is Rust | R11 | about 24 | 8 |
+| M4: most everyday quality work | P8 | about 59 | 20 |
+| M5: everything but the hardest math | P10 | about 87 | 29 |
+| M6: the full plan | P11 | about 112 | 37 |
+
+Compared with staying on Python (about 69 sessions left), the move costs about 43 more: 24 for the transition and about 19 for writing in Rust the numerics that SciPy and statsmodels would have given. These estimates are less certain than the old ones; re-estimate after R4, with the first measured Rust sessions, and again at M3.
+
+Before the move: v1 (P0 and P1) shipped in its 13 planned sessions, with extra builds alongside for the super calculator, reports, plain-language readings, interactive demos, a legal review, recipes, the file for AI assistants, Help › Examples, the command line, the MCP server and the Claude Code plugin (re-estimated 3 December 2026).
 
 ## Validation plan
 
@@ -173,12 +229,14 @@ Every analysis ships only after automated tests reproduce reference answers, and
 - **Textbook examples:** worked examples from Wheeler's Understanding Statistical Process Control, Pyzdek and Keller's Six Sigma Handbook and Bhote's World Class Quality become test cases, cited by page. Capability reproduces Montgomery's piston rings as Minitab's help prints them and the e-Handbook's capability example (`scripts/references/capability.py`). The chunky-data check reproduces Wheeler's rheostat knobs and his Figure 9 from "What is Chunky Data?" (Quality Digest manuscript 235), and the run chart follows the runs formulas of Minitab's help (`scripts/references/qualityTools.py`). The probability plot reproduces Lawless's Weibull fit of Lieblein and Zelen's ball bearings (Statistical Models and Methods for Lifetime Data, 2nd ed., section 5.2), with the percentiles' intervals from the smallest-extreme-value covariance (`scripts/references/probabilityPlot.py`). The interval plot's pooled standard deviation reproduces NIST StRD's certified SiRstv and AtmWtAg one-way ANOVA values and Montgomery's plasma etch intervals (Design and Analysis of Experiments, 8th ed., Example 3.1), and the scatterplot's least-squares line NIST's certified Norris fit (`scripts/references/graphStatistics.py`). The Learn page of control chart constants is drawn from the engine's exact d2, d3 and c4 and checked against the published table (Montgomery, Introduction to Statistical Quality Control, Appendix VI, and the e-Handbook's section 6.3.2) in `src/site/reference.test.ts`. The bar and pie charts reproduce Freedman, Pisani and Purves's Berkeley admissions table (Statistics, 4th ed., ch. 2 §4) and Montgomery's etch-rate totals and averages (Table 3.1), worked out with exact fractions (`scripts/references/categoryGraphs.py`).
 - **Published studies:** SAS documents Wheeler's EMP wafer study with its full data ([SAS example](https://support.sas.com/documentation/cdl/en/qcug/66857/HTML/default/qcug_grr_sect010.htm)), a ready test for P3.
 - **Widely used defaults:** within-subgroup sigma from Rbar on Xbar-R and R charts, Sbar on Xbar-S and S charts (Minitab's Stat menu; its Assistant uses the pooled standard deviation on every Xbar chart), and the pooled standard deviation on the Xbar chart alone, where Minitab's help does not say, and an average moving range of length 2 for I-MR ([Minitab white paper](https://support.minitab.com/en-us/minitab/19/media/pdfs/translate/Assistant_Variables_Control_Charts.pdf)). Every dialog lets the user choose the estimator. Using the same estimators lets our Cpk be compared with other packages' on the same data.
-- **Cross-checks:** random datasets run through R's qcc package and statsmodels to catch silent errors.
-- **Automation:** each analysis keeps its input CSV files and expected results in the repo. GitHub Actions runs the suite on every push and blocks a merge on any mismatch.
+- **Cross-checks:** random datasets run through R's qcc package and statsmodels to catch silent errors. In P11, statsmodels and R's packages for mixed models, survival and time series (pinned versions, in CI only) check the hardest methods.
+- **Differential tests during the transition:** a Rust command replaces its Python version only when it passes every reference test the Python version passes and agrees with the Python engine, on the reference datasets and on seeded random ones, to 12 significant digits (or a tolerance written in the test, with its reason). The `references/*.json` files and `scripts/references/*.py` stay the source of truth, and the Rust tests read the same files.
+- **Python as the referee:** after the transition, CI still runs mpmath, SciPy and statsmodels (pinned) to make reference values and to check that every result's Show-code Python reproduces the Rust engine's numbers.
+- **Automation:** each analysis keeps its input CSV files and expected results in the repo. GitHub Actions runs the suite (cargo, and npm until M3) on every push and blocks a merge on any mismatch.
 
 ## Building it with Claude
 
-Yes, Opus 5.5 can build all of it. Use high effort for the statistics engines and the default medium for interface work. Bring in Fable 5.2 for the hardest math and to review each phase's tests.
+Yes, Opus 5.5 can build all of it, in Rust too. Use high effort for the numerics, the statistics engines and the worksheet grid, and medium for interface work. Bring in Fable 5.2 for the hardest math (P11) and to review each phase's tests.
 
 |  | Opus 5.5 | Fable 5.2 |
 | --- | --- | --- |
@@ -192,20 +250,26 @@ Fable 5.2 is Anthropic's most capable model for technical work, and it costs 2×
 
 | Work | Model | Effort |
 | --- | --- | --- |
-| Interface, layout, lessons and translations | Opus 5.5 | medium (default) |
-| Statistics engines and their tests | Opus 5.5 | high |
+| Rust foundations, numerics and engine ports (R0 to R6) | Opus 5.5 | high |
+| Far-tail precision of special functions; intervals from maximum likelihood fits | Opus 5.5 | xhigh, or Fable 5.2 at high |
+| Command line, interface shell, dialogs and views (R7, R8, R10, R11) | Opus 5.5 | medium |
+| Worksheet grid (R9) | Opus 5.5 | high |
+| New statistics engines and their tests (P2 to P10) | Opus 5.5 | high |
+| Interface, layout, lessons and translations | Opus 5.5 | medium |
 | Long unattended runs, over 30 minutes | Opus 5.5 | xhigh |
-| Mixed models, DOE generators, censored-data fitting | Fable 5.2 | high |
-| Gate review of each phase's tests and math | Fable 5.2 | high |
+| The hardest math (P11): mixed models, DOE generators, censored-data fitting and the rest | Fable 5.2 | high (Opus 5.5 at xhigh when Fable is unavailable) |
+| Review of each phase's and milestone's tests and math | Fable 5.2 | high, as a fresh reviewer (Opus 5.5 at xhigh when Fable is unavailable) |
+
+Claude applies this table itself (decided 4 December 2026). The session starts at high; within it, Claude hands a piece of work to a subagent or a separate cloud session with the model and effort the table gives, and does so for P11's hardest math and for every review, without asking first. When Fable 5.2 is unavailable it uses Opus 5.5 at xhigh and says so.
 
 Anthropic's rule of thumb: raise effort when Claude skips steps such as running tests, and switch to a bigger model when the problem is genuinely hard.
 
 Each build session runs the same way:
 
 1. Start Claude Code in the repo with `claude --model opus`, then type `/effort high`.
-2. Claude writes the reference tests first, then the code, then runs the full suite.
-3. Claude merges to `main` through a pull request every three builds, or at a major build, once CI is green; Cloudflare deploys `main` to statlab.cc. You test the whole app when it is finished.
-4. At each gate, a Fable 5.2 session reviews the tests and the math with fresh eyes, when Fable credits are available; until then Opus 5.5 builds and checks everything.
+2. Claude writes the reference tests first, then the code, then runs the full suite (cargo, and npm until M3).
+3. Claude merges to `main` through a pull request every three builds, or at a major build or milestone, once CI is green; Cloudflare deploys `main` to statlab.cc. You test the whole app when it is finished.
+4. At each gate and milestone, a fresh reviewer (Fable 5.2 when credits are available, otherwise Opus 5.5 at xhigh) checks the tests and the math.
 
 Sources: [Fable 5.2](https://anthropic.com/claude/fable), [Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5), [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort), [Claude Code model settings](https://code.claude.com/docs/en/model-config), [choosing model vs effort](https://www.claude.com/blog/claude-model-and-effort-level-in-claude-code).
 
@@ -224,25 +288,27 @@ Give the app and its tools original names: the statistical methods are free to i
 
 | Library | Role | License |
 | --- | --- | --- |
-| Pyodide | Python in the browser | MPL-2.0 |
-| NumPy, SciPy, pandas, statsmodels | Statistics | BSD-3-Clause |
-| React | Interface | MIT |
-| TanStack Virtual (with our own grid) | Worksheet grid | MIT |
-| read-excel-file, write-excel-file | Excel import and export | MIT |
+| Pyodide | Python in the browser and in Node; leaves the app at M1 and the repo at M3 | MPL-2.0 |
+| NumPy, SciPy, pandas, statsmodels | Statistics today; after the transition, only the referee in tests | BSD-3-Clause |
+| React | Interface until M3 | MIT |
+| TanStack Virtual (with our own grid) | Worksheet grid until M3 | MIT |
+| read-excel-file, write-excel-file | Excel import and export until R5 | MIT |
 | Sora (via Fontsource) | Wordmark font, bundled | OFL-1.1 |
-| marked | Markdown for the user guide and lessons | MIT |
+| marked | Markdown for the user guide and lessons until R11 | MIT |
+
+Planned Rust libraries, each checked for a permissive license before it is added: faer (linear algebra), wasm-bindgen and web-sys (the browser), Leptos (the interface; Dioxus if R0's trial rules Leptos out), calamine and rust_xlsxwriter (Excel), pulldown-cmark (Markdown), serde and serde_json (files and results). The special functions and distributions are our own code, ported from the tested TypeScript and Python.
 
 All are permissive, so the app itself can be MIT. AGPL-3.0, jamovi's choice, would instead require anyone who runs a modified copy as a website to share its source with its users.
 
 ## Open decisions
 
-Six of eight choices are settled; two remain before P0 starts.
+Most choices are settled; the open ones are at the end. The move to Rust (4 December 2026) replaces some earlier choices, which stay below as history and are marked.
 
 Decided on 2 December 2026:
 
 - **Name:** StatLab at statlab.cc, branded as StatLab SPC to stand apart from the TU Eindhoven and FU Berlin teaching tools and StatLab Medical Products.
 - **License:** MIT.
-- **Interface:** React.
+- **Interface:** React (replaced by Rust on 4 December 2026).
 - **Learning center:** built fresh, not reused from PyQuest.
 - **v1 scope:** P0 + P1 (worksheet, core graphs, SPC, capability and the learning center shell).
 
@@ -268,16 +334,30 @@ Recipes, the AI file and a command line, decided on 3 December 2026:
 - **StatLab for AI assistants** (same build): a downloadable Markdown file, generated from the menus, with every command, its options, the recipe format, when to use each tool and the user's column names (summary statistics only if the user chooses). The user gives it to an AI with a question, and the AI answers with a recipe; the data never has to leave the computer, and every number still comes from StatLab's validated code.
 - **Command line** (one or two builds): `npx` runs a recipe on a CSV file and writes the report, reusing the app's code with Pyodide in Node, as the tests already do.
 
+Rust, decided on 4 December 2026:
+
+- **Rust in full:** the interface, the engine, the command line and the site's generator move to Rust (see Architecture); TypeScript, React and Pyodide leave the repo at M3.
+- **Transition first, features after:** R0 to R11 come before P2, with no new features meanwhile, only fixes. statlab.cc keeps working throughout, since commands switch from Python to Rust one at a time.
+- **Nothing breaks for users:** `.statlab` files (versions 1 and 2), recipes (versions 1 and 2), the results stored in projects, autosaved work, URLs, the command line's arguments and exit codes, and the MCP tools all stay compatible.
+- **Show the code:** results show Python (NumPy and SciPy) that reproduces them, checked by tests, instead of the code that produced them; the Rust source is public.
+- **Interface framework:** Leptos, unless R0's trial finds a blocker; Dioxus is the fallback.
+- **Our own numerics:** the special functions and distributions are ported from our tested code rather than taken from statrs, whose generic inverse CDF its own documentation says may be ill-behaved; faer does the linear algebra.
+- **Build order:** after the transition, the everyday analyses (P2, P3, P6, P7, P8) come before the workspace and the remaining areas; the hardest math is gathered in P11, last.
+- **Effort and delegation:** Claude follows the table in Building it with Claude by itself, handing work to Fable 5.2 or a fresh reviewer where it says.
+- **The command line ships two ways:** native programs attached to GitHub releases (built by a release workflow, R7) and the npx package from statlab.cc as WebAssembly, so the Claude Code plugin keeps working.
+
 Still open:
 
-- [ ] Sessions per week, which sets the calendar (3 sessions a week puts v1 at 5 weeks).
+- [ ] Sessions per week, which sets the calendar (3 sessions a week puts M3, StatLab in Rust, at about 8 weeks).
+- [ ] Publishing the Rust statistics library on crates.io: its name and when (M1 at the earliest, with your go-ahead).
+- [ ] A Python console in P10: drop it, since recipes cover saved scripts, or offer it as an optional download.
 - [ ] Create the public GitHub repo (in progress) and build in Claude Code.
 
 Names ruled out on 2 December 2026: Microtab is an existing cross-tabulation package ([review](https://www.quirks.com/articles/software-review-microtab-data-editing-and-cleaning-workhorse-gets-an-update), [USPTO filing](https://trademarks.justia.com/742/07/microtab-74207595.html)) and reads as a play on Minitab. QualityQuest is listed as quality-management software ([Capterra](https://www.capterra.it/alternatives/136111/compliancequest)), and SigmaQuest was a quality-data software company ([record](https://markinton.com/trademark/sigmaquest-78250266)). Check any finalist with USPTO and Mexico's IMPI before launch.
 
 ## Development
 
-The sections above say what to build; this one says how the code is organized and checked.
+The sections above say what to build; this one says how the code is organized and checked. Until M3 the repo holds both today's TypeScript app and the Rust crates that replace it.
 
 ### Commands
 
@@ -293,14 +373,19 @@ Node 22 (see `.nvmrc`), npm.
 | `npm run engine` | Copy the Python engine (Pyodide) into `public/pyodide/`; `dev`, `test` and `build` run it first |
 | `npm run cli:smoke` | Install the command line from `dist/cli/statlab-<version>.tgz` (after `build`; it must match `dist/cli/statlab.tgz` byte for byte) into a new folder, as npm does from statlab.cc, and run it, including `statlab mcp` driven by the official MCP client |
 | `npx wrangler dev` | Serve `dist/` the way Cloudflare does (routing, `_headers`) |
+| `cargo test --workspace` | The Rust tests (from R0) |
+| `cargo clippy --workspace --all-targets -- -D warnings` | Rust lint; any warning fails (from R0) |
+| `cargo fmt --all --check` | Rust formatting (from R0) |
 
-Run typecheck, lint, test and build before every commit. CI (`.github/workflows/ci.yml`) runs the same four on every push and pull request, then the command line's smoke test; don't merge red CI.
+Run typecheck, lint, test and build before every commit, and from R0 also cargo's fmt, clippy and test. CI (`.github/workflows/ci.yml`) runs the same on every push and pull request, then the command line's smoke test; don't merge red CI. Rust 1.97 is installed in the cloud environment; R0 adds the WebAssembly target (`rustup target add wasm32-unknown-unknown`) and pins the toolchain in `rust-toolchain.toml`.
 
 ### Deployment
 
-The site is a Cloudflare Worker named `statlab` that serves `dist/` as static assets, with no Worker code. Workers Builds is connected to this repo: it runs `npm run build`, then deploys `main` to statlab.cc (`npx wrangler deploy`) and gives every other branch a Worker Preview (`npx wrangler preview`) with a stable URL on workers.dev, posted on the branch's pull request and linked from the commit's check in GitHub. This needs the one-time switch to Worker Previews in the dashboard (Settings › Builds) and Preview builds turned on there. The build also writes the examples (`/examples/`), the files for AI assistants (`/ai/statlab-for-ai-assistants.md` and `/ai/statlab-para-asistentes-de-ia.md`, for an empty worksheet) and the command line's package, twice: at this version's address (`/cli/statlab-<version>.tgz`, which every `npx` command names, since npx keeps the copy it first downloads from an address) and at `/cli/statlab.tgz`, always the newest, for `npm install -g`; so all of them come from the deployed commit. It ends by checking `dist/` against Cloudflare's free plan (20,000 files, 25 MiB a file): over 15,000 files or a file over 20 MiB fails the build, above 80% of either (12,000 files, a 16 MiB file) it warns, and its last line says how close the site is (`scripts/vite/limits.ts`, with the rules in `src/site/assetLimits.ts`). On GitHub Actions the check also writes its warnings and failures as annotations (on the run's page and the pull request's checks) and a "Site size on Cloudflare's free plan" section in the run's summary. A failed build shows as a red check on the commit and its pull request, GitHub emails the account that pushed when CI fails, and Workers Builds keeps the last good deploy live. `wrangler.jsonc` configures the Worker (unknown paths get `404.html` with a 404 status; `preview_urls` keeps the workers.dev Preview URLs on); response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off.
+The site is a Cloudflare Worker named `statlab` that serves `dist/` as static assets, with no Worker code. Workers Builds is connected to this repo: it runs `npm run build`, then deploys `main` to statlab.cc (`npx wrangler deploy`) and gives every other branch a Worker Preview (`npx wrangler preview`) with a stable URL on workers.dev, posted on the branch's pull request and linked from the commit's check in GitHub. This needs the one-time switch to Worker Previews in the dashboard (Settings › Builds) and Preview builds turned on there. The build also writes the examples (`/examples/`), the files for AI assistants (`/ai/statlab-for-ai-assistants.md` and `/ai/statlab-para-asistentes-de-ia.md`, for an empty worksheet) and the command line's package, twice: at this version's address (`/cli/statlab-<version>.tgz`, which every `npx` command names, since npx keeps the copy it first downloads from an address) and at `/cli/statlab.tgz`, always the newest, for `npm install -g`; so all of them come from the deployed commit. It ends by checking `dist/` against Cloudflare's free plan (20,000 files, 25 MiB a file): over 15,000 files or a file over 20 MiB fails the build, above 80% of either (12,000 files, a 16 MiB file) it warns, and its last line says how close the site is (`scripts/vite/limits.ts`, with the rules in `src/site/assetLimits.ts`). On GitHub Actions the check also writes its warnings and failures as annotations (on the run's page and the pull request's checks) and a "Site size on Cloudflare's free plan" section in the run's summary. A failed build shows as a red check on the commit and its pull request, GitHub emails the account that pushed when CI fails, and Workers Builds keeps the last good deploy live. `wrangler.jsonc` configures the Worker (unknown paths get `404.html` with a 404 status; `preview_urls` keeps the workers.dev Preview URLs on); response headers live in `public/_headers`. There is no deploy workflow in GitHub Actions, and GitHub Pages stays off. From R0, `npm run build` also compiles the Rust code to WebAssembly; R0 checks that Workers Builds' build image can do that, and installs the toolchain in the build command if it can't. From R7, a release workflow in GitHub Actions builds the native command line for GitHub releases; it deploys nothing.
 
 ### Code layout
+
+This is today's TypeScript app, which the transition replaces. Each Rust crate (see Architecture) gets its entry here when it lands, and an entry leaves when its TypeScript is removed.
 
 - `src/app/`: the shell (`App.tsx`, `MenuBar.tsx`, `OutputPane.tsx`, `Dialog.tsx` on the native `<dialog>`, `shortcuts.ts`), `learnLinks.ts` and `formulaLinks.ts` (each tool's Learn article and its section of the formulas page; the second loads only with dialogs and results), and `useLiveResults.ts`, which compares each result's data fingerprint with the worksheet after every pause in editing and runs changed results again in place (or offers Update when Auto-update is off).
 - `src/app/menus.ts`: the menus as data. An unbuilt command names the phase that delivers it, from the feature table above; a working command has no phase, is listed in `COMMANDS`, and gets its handler in `App.tsx` (a test keeps the two in step). Building a tool means wiring up its entry, not editing the menu component.
@@ -331,6 +416,9 @@ The site is a Cloudflare Worker named `statlab` that serves `dist/` as static as
 - Help › Examples shows everything that works: a phase that adds a Stat or Graph command adds it to one of the examples in `src/examples/`, with notes that explain it (`examples.test.ts` fails until every command is used), and updates any note whose numbers change (`src/node/examples.python.test.ts`). Bump `EXAMPLES_DATE` when the examples change.
 - Raise `CLI_VERSION` (`src/node/cliVersion.ts`) whenever the command line or `statlab mcp` changes, since npx never fetches an address again; `cliAddress.test.ts` and `plugin.test.ts` then fail until the guide, the Learn article and the plugin name the new address and version.
 - Names follow "Naming and legal"; `menus.test.ts` rejects trademarked names in menu labels.
+- Rust (from R0): the stable toolchain pinned in `rust-toolchain.toml`; rustfmt; clippy with warnings as errors; no `unsafe`; a dependency only with a reason in the commit message; the WebAssembly files kept within size budgets that CI checks. Load the engine's WebAssembly in the worker on first use, as the Python engine is today.
+- During the transition, a command switches from Python to Rust only when it passes its reference and differential tests (Validation plan), one command at a time, so statlab.cc never loses a feature. No new features until M3, only fixes; file formats, the result shapes stored in projects, recipes, URLs, command-line arguments and MCP tools stay compatible.
+- Effort and model follow the table in "Building it with Claude", including handing the hardest math and reviews to Fable 5.2 or a fresh reviewer.
 - The user guide describes every working feature. Any change a user can see updates `src/guide/guide.en.md` and `guide.es.md` in the same commit; tests require both to have the same sections, with an explicit `{#id}` on every heading.
 - Check user-facing changes in a real browser (Playwright with the preinstalled Chromium), not only in jsdom: several bugs (download names, autosave on reload, dialog focus) only showed up there.
 - Work on a feature branch in small, focused commits. Merge to `main` through a pull request every three build sessions, or sooner at a major build (such as the end of a phase), once CI and the Cloudflare preview look right. Between merges, push each build to the branch.
@@ -358,3 +446,4 @@ The site is a Cloudflare Worker named `statlab` that serves `dist/` as static as
 - [x] Fix (3 December 2026): updates on the iPhone. The status bar has Check for updates beside the build number, saying whether StatLab is up to date, downloading a new version or couldn't reach statlab.cc; StatLab also looks for a new version as it opens and whenever it comes back into view, since a Home Screen app is resumed rather than reopened and its hourly timer stops in the background; and a new version already waiting when the app opens takes over at once unless another app window is open. Checked in Chromium against a server publishing successive builds.
 - [x] Extra build (3 December 2026): projects built by an AI, and StatLab for AI apps. Recipes (version 2) can bring their data, a title, a description and notes, so one file holds a whole project; File › Open project…, dropping the file or Run recipe shows the data and every step checked, and **Start the project** puts the data in the worksheet and adds the notes and results, ready for File › Report. The file for AI assistants is now an interview: the assistant asks the person's question, the facts it needs and their data, reads the data back, proposes a plan and writes the project, never stating a result; it is also published for an empty worksheet at /ai/. `statlab run` takes such a project without a data file, and `statlab mcp` serves StatLab's guide, data description, check and run to AI apps on the same computer over MCP. The build checks the site against Cloudflare's free-plan limits, and the Report dialog's file buttons now wrap below their label instead of squeezing it. Tested in jsdom, in Node with Python, by installing the tarball and driving `statlab mcp` with the official client, and in Chromium.
 - [x] Extra build (3 December 2026): StatLab's Claude Code plugin and the command line's versioned address. The repository is a plugin marketplace (`.claude-plugin/marketplace.json`) with one plugin (`plugins/statlab/`) that starts `statlab mcp`, so Claude Code users install StatLab with `claude plugin marketplace add andres39-spec/Statlab` and `claude plugin install statlab@statlab`. npx keeps the copy it first downloads from an address, and 1.0.0 had shipped before `mcp` without a new version, so the command line is now 1.1.0 at `/cli/statlab-1.1.0.tgz` as well as `/cli/statlab.tgz`; every npx command names the versioned address, and tests keep the guide, Learn article, help text and plugin in step with `CLI_VERSION`. The free-plan check now warns above 80% of its limits and, on GitHub Actions, writes annotations and a section in the run's summary. Validated with `claude plugin validate` and installed from the local marketplace in a clean Claude Code home.
+- [x] Plan (4 December 2026): StatLab moves to Rust in full. The transition (R0 to R11, about 24 sessions) ports what v1 does, the most used and easiest parts first, while statlab.cc keeps working: the numerical core and engine first (M1, no Python in the app), then the files, reports and command line (M2), then the interface (M3). Afterwards the everyday analyses (P2, P3, P6, P7, P8) come first, then the workspace and the remaining areas, and the hardest math, gathered in P11, last. Claude applies the effort table itself. Next: R0.
