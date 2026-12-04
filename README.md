@@ -1,28 +1,43 @@
 # StatLab
 
-Free, open-source statistics for engineers, in the browser.
+Free, open-source statistics for engineers, in the browser. Written in Rust.
 
-StatLab aims to cover the everyday quality toolkit (SPC, capability, measurement systems analysis, hypothesis tests, DOE) in an app that needs no install, no account and no server. Your data never leaves your computer. The interface is in English and Spanish.
+StatLab covers the everyday quality toolkit (SPC, capability, measurement systems analysis, hypothesis tests, DOE) in an app that needs no install, no account and no server. It runs as WebAssembly in any browser, phones included, and keeps working offline; the command line is a native program for Windows, macOS and Linux. Your data never leaves your computer. The interface is in English and Spanish, and every result is checked against published reference answers.
 
-**Status:** early development. The worksheet (typing, paste from Excel, undo, autosave in your browser), project files, CSV and Excel import and export, the Data and Calc menus (sort, subset, stack, recode, calculator) a super calculator with probability functions, the Python statistics engine with descriptive statistics and Show code, and offline use are in place; the analyses arrive phase by phase. Each menu entry shows the phase that delivers it. Inside the app, **Help › How to use StatLab** explains everything that works today, in English and Spanish, and [statlab.cc/learn](https://statlab.cc/learn/) has an article for every tool. See [CLAUDE.md](CLAUDE.md) for the full product and build plan.
+Live site: https://statlab.cc · Learn: [statlab.cc/learn](https://statlab.cc/learn/) · Plan: [CLAUDE.md](CLAUDE.md)
 
-Live site: https://statlab.cc
+## Status
+
+statlab.cc runs v1: the worksheet, project files, CSV and Excel import and export, the Data and Calc menus, a super calculator, descriptive statistics, normality tests, every core graph, 12 control charts with the tests for special causes, capability analysis, the quality tools, reports, recipes, worked examples and a command line. Inside the app, **Help › How to use StatLab** explains everything that works.
+
+v1 is being brought into Rust one command at a time, while the site keeps working. Each command switches only when it reproduces the published reference answers and matches v1 to 12 significant digits.
+
+| Milestone | What it means |
+| --- | --- |
+| M1 | Every analysis runs in Rust; the app loads in a few MB and analyses start at once |
+| M2 | The command line is a native Rust program |
+| M3 | StatLab is Rust, and v1's TypeScript leaves the repo |
+
+Until M3, GitHub's language bar shows mostly TypeScript. What stays outside Rust for good is short and listed in [CLAUDE.md](CLAUDE.md#architecture): the HTML page and its CSS, generated JavaScript glue, a few lines to start the service worker and the npx package, Python as an independent referee in the tests, the CI file and the Markdown docs.
 
 ## Develop
 
-Requires Node 22 (see `.nvmrc`).
+```sh
+cargo test --workspace   # the Rust tests (from R0)
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all --check
+```
+
+Until M3, v1 needs Node 22 (see `.nvmrc`):
 
 ```sh
 npm install
 npm run dev        # http://localhost:5173
-npm test           # unit and interaction tests
-npm run lint
-npm run build      # typecheck + production build into dist/
+npm test
+npm run build      # into dist/
 ```
 
-`dev`, `test` and `build` first copy the Python engine (Pyodide) into `public/pyodide/`, downloading its package wheels once. Learn articles live in `content/learn/` as Markdown; see its README.
-
-Every push runs the same checks in GitHub Actions. Cloudflare Workers Builds deploys `main` to statlab.cc and gives every other branch a preview URL.
+Learn articles live in `content/learn/` as Markdown; see its README. Every push runs the same checks in GitHub Actions. Cloudflare Workers Builds deploys `main` to statlab.cc and gives every other branch a preview URL.
 
 ## License
 
