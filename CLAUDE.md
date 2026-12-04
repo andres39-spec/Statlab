@@ -189,7 +189,7 @@ A session is one Claude Code run that ends in tested, reviewed work. Every phase
 | R10 | Every dialog, the Output pane and result views, the super calculator, live results, File › Report, recipes and Help › Examples | 3–4 | medium |
 | R11 | The Learn site and the guide built by Rust; statlab.cc switches to the Rust app; TypeScript, React and Pyodide leave the repo. **M3: StatLab is Rust** | 1–2 | medium |
 
-That is 22 to 26 sessions; plan on 24. M1 comes first because it is the biggest gain for users: a first load of a few MB instead of tens, and analyses that start at once on phones.
+That is 22 to 26 sessions; plan on 24. Two of 2026's large AI-assisted ports set how each phase is done (see Open decisions): translate first and refactor after M3, and once R1 is in, port independent commands in parallel, which may shorten R2 to R6; the re-estimate after R4 says by how much. M1 comes first because it is the biggest gain for users: a first load of a few MB instead of tens, and analyses that start at once on phones.
 
 ### After the transition
 
@@ -344,6 +344,7 @@ Rust, decided on 4 December 2026:
 - **Our own numerics:** the special functions and distributions are ported from our tested code rather than taken from statrs, whose generic inverse CDF its own documentation says may be ill-behaved; faer does the linear algebra.
 - **Build order:** after the transition, the everyday analyses (P2, P3, P6, P7, P8) come before the workspace and the remaining areas; the hardest math is gathered in P11, last.
 - **Effort and delegation:** Claude follows the table in Building it with Claude by itself, handing work to Fable 5.2 or a fresh reviewer where it says.
+- **Lessons from other ports:** GitHub moved Copilot's agent runtime from TypeScript to Rust (over 800,000 lines) one component per pull request, with the remaining TypeScript calling the new Rust through a thin wrapper, as our per-command switch does ([GitHub Blog](https://github.blog/ai-and-ml/migrating-the-github-copilot-runtime-to-rust-using-copilot/)). Bun ported 535,496 lines of Zig to Rust with Claude agents working in parallel, first as a faithful file-by-file translation, refactored only after the release, and held to its existing test suite ([Bun blog](https://bun.com/blog/bun-in-rust.md)). StatLab is about 40,000 lines of code and 15,000 of tests, so we take both: translate first, and port in parallel where commands are independent. The difference is the Python engine: SciPy has no Rust equivalent, so R1 to R4 write new numerics against the reference tests rather than translate.
 - **The command line ships two ways:** native programs attached to GitHub releases (built by a release workflow, R7) and the npx package from statlab.cc as WebAssembly, so the Claude Code plugin keeps working.
 
 Still open:
@@ -417,6 +418,8 @@ This is today's TypeScript app, which the transition replaces. Each Rust crate (
 - Raise `CLI_VERSION` (`src/node/cliVersion.ts`) whenever the command line or `statlab mcp` changes, since npx never fetches an address again; `cliAddress.test.ts` and `plugin.test.ts` then fail until the guide, the Learn article and the plugin name the new address and version.
 - Names follow "Naming and legal"; `menus.test.ts` rejects trademarked names in menu labels.
 - Rust (from R0): the stable toolchain pinned in `rust-toolchain.toml`; rustfmt; clippy with warnings as errors; no `unsafe`; a dependency only with a reason in the commit message; the WebAssembly files kept within size budgets that CI checks. Load the engine's WebAssembly in the worker on first use, as the Python engine is today.
+- Translate first: during the transition, port TypeScript faithfully, module by module, keeping its names, structure and order, so each pull request can be read side by side with the code it replaces; refactor into idiomatic Rust only after M3. Code that calls NumPy or SciPy is the exception: its Rust is new numerics, held to the reference tests.
+- Parallel ports: once R1 is in, commands with their own reference tests can be ported by several agents at once, one command each, every one passing its differential tests before it switches. That spends a burst of tokens, so Claude asks before each such run.
 - During the transition, a command switches from Python to Rust only when it passes its reference and differential tests (Validation plan), one command at a time, so statlab.cc never loses a feature. No new features until M3, only fixes; file formats, the result shapes stored in projects, recipes, URLs, command-line arguments and MCP tools stay compatible.
 - Effort and model follow the table in "Building it with Claude", including handing the hardest math and reviews to Fable 5.2 or a fresh reviewer.
 - The user guide describes every working feature. Any change a user can see updates `src/guide/guide.en.md` and `guide.es.md` in the same commit; tests require both to have the same sections, with an explicit `{#id}` on every heading.
