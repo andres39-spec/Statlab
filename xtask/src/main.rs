@@ -1,0 +1,245 @@
+//! StatLab's build tasks, run with `cargo xtask <task>`.
+//!
+//! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/
+//!   (`npm run rust`, which `dev`, `typecheck`, `test` and `build` run first). It compiles
+//!   statlab-web for wasm32-unknown-unknown, runs wasm-bindgen (whose version must be exactly the
+//!   crate's), shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if it is over
+//!   its size budget.
+//! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into that
+//!   WebAssembly, which the site serves at /licenses/ (a test fails when it is out of date).
+
+use std::env;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
+
+/// The engine's WebAssembly may not grow past this many bytes (measured at 118 KB in R0, with
+/// Pareto alone; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 150 * 1024;
+/// Above this share of the budget, the build says so.
+const WARN_SHARE: f64 = 0.8;
+
+const TARGET: &str = "wasm32-unknown-unknown";
+/// Where the licenses of the engine's crates go, from the repository's root.
+const LICENSES: &str = "public/licenses/rust.txt";
+const OUT_NAME: &str = "statlab_engine";
+
+type Result<T> = std::result::Result<T, String>;
+
+fn main() -> ExitCode {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let outcome = match args.first().map(String::as_str) {
+        Some("wasm") => wasm(&args[1..]),
+        Some("licenses") => rust_licenses().and_then(|text| fs::write(root().join(LICENSES), text).map_err(|error| error.to_string())),
+        _ => Err("Usage: cargo xtask wasm [--out <folder>] | cargo xtask licenses".to_owned()),
+    };
+    match outcome {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            eprintln!("xtask: {message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// The repository's root: xtask's parent folder.
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("xtask sits in the repository").to_path_buf()
+}
+
+fn run(command: &mut Command) -> Result<String> {
+    let shown = format!("{command:?}");
+    let output = command.output().map_err(|error| format!("could not run {shown}: {error}"))?;
+    if !output.status.success() {
+        return Err(format!("{shown} failed:\n{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr)));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// The version of a package in Cargo.lock.
+fn locked_version(lock: &str, package: &str) -> Option<String> {
+    let mut lines = lock.lines();
+    while let Some(line) = lines.next() {
+        if line.trim() == format!("name = \"{package}\"") {
+            let version = lines.next()?.trim().strip_prefix("version = \"")?.strip_suffix('"')?;
+            return Some(version.to_owned());
+        }
+    }
+    None
+}
+
+fn wasm(args: &[String]) -> Result<()> {
+    let root = root();
+    let out = match args {
+        [] => root.join("src/engine/rust"),
+        [flag, folder] if flag == "--out" => PathBuf::from(folder),
+        _ => return Err("Usage: cargo xtask wasm [--out <folder>]".to_owned()),
+    };
+    let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+
+    // The CLI writes glue for its own version of the crate's ABI, so the two must match.
+    let lock = fs::read_to_string(root.join("Cargo.lock")).map_err(|error| format!("Cargo.lock: {error}"))?;
+    let wanted = locked_version(&lock, "wasm-bindgen").ok_or("Cargo.lock has no wasm-bindgen")?;
+    let installed = run(Command::new("wasm-bindgen").arg("--version"))
+        .map_err(|error| format!("{error}\nInstall it with: cargo install --locked wasm-bindgen-cli --version {wanted}"))?;
+    if installed.split_whitespace().nth(1) != Some(wanted.as_str()) {
+        return Err(format!(
+            "wasm-bindgen-cli {wanted} is needed, but {} is installed.\nInstall it with: cargo install --locked wasm-bindgen-cli --version {wanted}",
+            installed.trim()
+        ));
+    }
+
+    run(Command::new(&cargo).current_dir(&root).args(["build", "--quiet", "--release", "--package", "statlab-web", "--target", TARGET]))?;
+    let compiled = root.join(format!("target/{TARGET}/release/statlab_web.wasm"));
+    let staging = root.join("target/statlab-engine");
+    if staging.exists() {
+        fs::remove_dir_all(&staging).map_err(|error| error.to_string())?;
+    }
+    run(Command::new("wasm-bindgen")
+        .arg("--target")
+        .arg("web")
+        .arg("--out-name")
+        .arg(OUT_NAME)
+        .arg("--out-dir")
+        .arg(&staging)
+        .arg(&compiled))?;
+
+    // After wasm-bindgen, not by stripping in Cargo, which loses the target-features section
+    // wasm-bindgen reads.
+    let wasm_opt = root.join(if cfg!(windows) { "node_modules/.bin/wasm-opt.cmd" } else { "node_modules/.bin/wasm-opt" });
+    if !wasm_opt.exists() {
+        return Err("wasm-opt is missing: run npm ci (it comes from npm's binaryen package).".to_owned());
+    }
+    let wasm = staging.join(format!("{OUT_NAME}_bg.wasm"));
+    run(Command::new(&wasm_opt).arg("-Oz").arg(&wasm).arg("-o").arg(&wasm))?;
+
+    let size = fs::metadata(&wasm).map_err(|error| error.to_string())?.len();
+    let share = size as f64 / ENGINE_BUDGET as f64;
+    let summary = format!(
+        "The engine's WebAssembly is {:.1} KB, {:.0}% of its {} KB budget.",
+        size as f64 / 1024.0,
+        share * 100.0,
+        ENGINE_BUDGET / 1024
+    );
+    if size > ENGINE_BUDGET {
+        return Err(format!("{summary} Make it smaller, or raise ENGINE_BUDGET in xtask/src/main.rs with a reason."));
+    }
+    if share > WARN_SHARE {
+        eprintln!("xtask: warning: {summary}");
+    }
+
+    // Copy what changed, so Vite reloads only when the engine did.
+    fs::create_dir_all(&out).map_err(|error| error.to_string())?;
+    for name in [format!("{OUT_NAME}.js"), format!("{OUT_NAME}.d.ts"), format!("{OUT_NAME}_bg.wasm"), format!("{OUT_NAME}_bg.wasm.d.ts")] {
+        let from = staging.join(&name);
+        let to = out.join(&name);
+        let bytes = fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
+        if fs::read(&to).ok().as_deref() != Some(bytes.as_slice()) {
+            fs::write(&to, bytes).map_err(|error| format!("{}: {error}", to.display()))?;
+        }
+    }
+    println!("{summary}");
+    Ok(())
+}
+
+/// The licenses of the crates compiled into the engine's WebAssembly: statlab-web's normal
+/// dependencies for wasm32, not its build tools or procedural macros, and not StatLab's own crates.
+/// For a crate offered under a choice of licenses, MIT's text; for one under several at once
+/// (such as Unicode-3.0 as well), each text.
+fn rust_licenses() -> Result<String> {
+    let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    let json =
+        run(Command::new(&cargo).current_dir(root()).args(["metadata", "--format-version", "1", "--locked", "--filter-platform", TARGET]))?;
+    let metadata: serde_json::Value = serde_json::from_str(&json).map_err(|error| error.to_string())?;
+    let packages = metadata["packages"].as_array().ok_or("cargo metadata has no packages")?;
+    let package = |id: &str| packages.iter().find(|package| package["id"] == id);
+    let nodes = metadata["resolve"]["nodes"].as_array().ok_or("cargo metadata has no resolve")?;
+    let root_id = packages
+        .iter()
+        .find(|package| package["name"] == "statlab-web")
+        .and_then(|package| package["id"].as_str())
+        .ok_or("no statlab-web")?;
+
+    let mut seen: Vec<String> = Vec::new();
+    let mut stack = vec![root_id.to_owned()];
+    while let Some(id) = stack.pop() {
+        if seen.contains(&id) {
+            continue;
+        }
+        let node = nodes.iter().find(|node| node["id"] == id.as_str()).ok_or("a package without a node")?;
+        for dep in node["deps"].as_array().into_iter().flatten() {
+            let normal = dep["dep_kinds"].as_array().into_iter().flatten().any(|kind| kind["kind"].is_null());
+            let id = dep["pkg"].as_str().unwrap_or_default();
+            let macro_only = package(id).and_then(|package| package["targets"].as_array()).is_some_and(|targets| {
+                targets.iter().any(|target| target["kind"].as_array().is_some_and(|kinds| kinds.iter().any(|kind| kind == "proc-macro")))
+            });
+            if normal && !macro_only {
+                stack.push(id.to_owned());
+            }
+        }
+        seen.push(id);
+    }
+
+    let mut crates: Vec<&serde_json::Value> =
+        seen.iter().filter_map(|id| package(id)).filter(|package| !package["source"].is_null()).collect();
+    crates.sort_by_key(|package| {
+        (package["name"].as_str().unwrap_or_default().to_owned(), package["version"].as_str().unwrap_or_default().to_owned())
+    });
+    let mut text = String::from(
+        "Open-source software in StatLab's Rust engine (the WebAssembly in /assets/), with its licenses.\n\
+         Where a crate offers a choice of licenses, StatLab uses it under the MIT license.\n\
+         Written by `cargo xtask licenses` from Cargo.lock.\n",
+    );
+    for package in crates {
+        let name = package["name"].as_str().unwrap_or_default();
+        let version = package["version"].as_str().unwrap_or_default();
+        let license = package["license"].as_str().unwrap_or("see its files");
+        let folder =
+            Path::new(package["manifest_path"].as_str().unwrap_or_default()).parent().ok_or("a manifest without a folder")?.to_path_buf();
+        text.push_str(&format!("\n{}\n{name} {version} ({license})\n{}\n", "=".repeat(78), "=".repeat(78)));
+        let mut files: Vec<&str> = Vec::new();
+        files.push(if folder.join("LICENSE-MIT").exists() { "LICENSE-MIT" } else { "LICENSE" });
+        if license.contains("AND") && folder.join("LICENSE-UNICODE").exists() {
+            files.push("LICENSE-UNICODE");
+        }
+        for file in files {
+            let body = fs::read_to_string(folder.join(file)).map_err(|error| format!("{name} {version}, {file}: {error}"))?;
+            text.push('\n');
+            text.push_str(body.trim_end());
+            text.push('\n');
+        }
+    }
+    Ok(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::locked_version;
+
+    /// The site's list of the engine's licenses matches Cargo.lock: run `cargo xtask licenses`.
+    #[test]
+    fn serves_the_licenses_of_the_crates_in_the_engine() {
+        let written = std::fs::read_to_string(super::root().join(super::LICENSES)).unwrap_or_default();
+        assert!(written == super::rust_licenses().unwrap(), "public/licenses/rust.txt is out of date: run cargo xtask licenses");
+        for name in ["serde_json", "wasm-bindgen", "Unicode"] {
+            assert!(written.contains(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn reads_a_version_from_cargo_lock() {
+        let lock = "[[package]]\nname = \"wasm-bindgen\"\nversion = \"0.2.130\"\n\n[[package]]\nname = \"wasm-bindgen-macro\"\nversion = \"0.2.130\"\n";
+        assert_eq!(locked_version(lock, "wasm-bindgen").as_deref(), Some("0.2.130"));
+        assert_eq!(locked_version(lock, "serde"), None);
+    }
+
+    /// The script that installs the CLI on build machines installs the version Cargo.lock has.
+    #[test]
+    fn installs_the_wasm_bindgen_cli_the_crate_needs() {
+        let root = super::root();
+        let lock = std::fs::read_to_string(root.join("Cargo.lock")).unwrap();
+        let script = std::fs::read_to_string(root.join("scripts/rust/cargo.sh")).unwrap();
+        let pinned = script.lines().find_map(|line| line.strip_prefix("WASM_BINDGEN=")).unwrap();
+        assert_eq!(Some(pinned.to_owned()), locked_version(&lock, "wasm-bindgen"));
+    }
+}

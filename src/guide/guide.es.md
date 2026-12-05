@@ -885,9 +885,13 @@ Un resultado encuentra sus columnas por su nombre, así que mover una columna o 
 
 Los reportes siempre usan cada resultado tal como está en **Resultados**.
 
-### El motor de Python {#engine}
+### Los motores de análisis {#engine}
 
-Los análisis corren en Python (con NumPy, y SciPy en algunos), dentro de tu navegador. El motor se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, el motor se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó. El motor es parte de StatLab y viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
+StatLab está pasando sus análisis de Python a un motor propio, escrito en Rust, un comando a la vez; un comando pasa solo cuando da los mismos resultados que antes, con 12 cifras significativas. El [diagrama de Pareto](#pareto) ya corre en Rust. Ese motor es parte de la aplicación misma (unos 60 KB), arranca al instante y funciona sin conexión desde tu primera visita.
+
+Los demás análisis corren en Python (con NumPy, y SciPy en algunos), dentro de tu navegador. El motor de Python se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó.
+
+**Mostrar código** muestra Python para cada resultado, sea cual sea el motor que lo calculó, y ese Python da los mismos números. Ambos motores son parte de StatLab y vienen de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
 
 ## Gráficas: el menú Gráfica {#graph}
 
@@ -1099,21 +1103,24 @@ Si algo no te funciona, avísanos (consulta [Ayuda y comentarios](#feedback)).
 
 ## Lo que viene {#coming}
 
-StatLab sigue un plan de construcción público. Las etiquetas de fase de los menús se refieren a él:
+StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11): los análisis empezarán al instante, también en teléfonos, y la aplicación descargará unos pocos MB en vez de decenas. Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. El [diagrama de Pareto](#pareto) ya pasó.
+
+Después llegan las funciones nuevas, en este orden. Las etiquetas de fase de los menús se refieren a ellas:
 
 | Fase | Qué trae |
 | --- | --- |
-| P0 (lista) | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, el motor de estadística en Python con estadísticas descriptivas y Ver el código, el uso sin conexión y las actualizaciones |
-| P1 (lista) | El resumen gráfico, las pruebas de normalidad, el histograma, las gráficas de caja, de valores individuales y de series de tiempo, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios, las distribuciones de probabilidad y las gráficas de probabilidad, de distribución, de puntos, de intervalos, de dispersión, de matriz, de burbujas, de barras y circulares; los resultados que siguen a sus datos; el inicio del centro de aprendizaje, con las páginas de referencia y los enlaces desde cada cuadro de diálogo y cada resultado |
-| P2 | Pruebas de hipótesis, ANOVA, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra |
-| P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, concordancia de atributos |
-| P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
-| P5 | Herramientas de causa dominante (búsqueda de componentes, comparaciones pareadas, B vs C, Precontrol y más), gráficas multi-vari, OEE |
-| P6 | Regresión y el modelo lineal general |
+| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje |
+| P2 | Pruebas de hipótesis, ANOVA de un factor con comparaciones de Tukey y Fisher, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra, remuestreo |
+| P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, estudios tipo 1 y por atributos, concordancia de atributos |
+| P6 | Regresión (lineal, por pasos, mejores subconjuntos, logística binaria y de Poisson), el optimizador de respuesta y el modelo lineal general |
 | P7 | Diseño de experimentos y gráficas 3D |
 | P8 | Gráficas de control y capacidad avanzadas, intervalos de tolerancia, muestreo de aceptación |
-| P9 | Confiabilidad, series de tiempo y análisis multivariado |
-| P10 | Asistente, generador de gráficas, gráficas avanzadas y modo planta |
+| P4 | El espacio de proyectos para DMAIC, causa dominante y 8D |
+| P5 | Herramientas de causa dominante (búsqueda de componentes, comparaciones pareadas, B vs C, Precontrol y más), gráficas multi-vari, OEE |
+| P9 | Series de tiempo y análisis multivariado |
+| P10 | Asistente, generador de gráficas, gráficas avanzadas, modo planta, simuladores y rutas de aprendizaje |
+| P11 | Las matemáticas más difíciles: confiabilidad y supervivencia, modelos mixtos y MANOVA, regresión no lineal, de mínimos cuadrados parciales y logística ordinal y nominal, diseños óptimos, ARIMA, identificación de distribución y transformación de Johnson, R&R ampliado, análisis factorial, discriminante y de correspondencia |
+| Después | Análisis predictivo: árboles de decisión, bosques aleatorios, potenciación del gradiente |
 
 Cada análisis muestra el código en Python detrás de su resultado, y cada herramienta traerá una lección y un ejemplo resuelto.
 
@@ -1137,9 +1144,9 @@ Cada análisis muestra el código en Python detrás de su resultado, y cada herr
 
 **Guardar descarga una copia cada vez.** Tu navegador no puede escribir sobre archivos. Usa Chrome o Edge para guardar sobre el mismo archivo, o quédate con la descarga más reciente.
 
-**El primer análisis tarda unos segundos.** Es el motor de Python cargándose; consulta [El motor de Python](#engine). Los siguientes análisis son rápidos.
+**El primer análisis tarda unos segundos.** Es el motor de Python cargándose; consulta [Los motores de análisis](#engine). Los siguientes análisis son rápidos.
 
-**"El motor de Python no pudo iniciar".** El motor se descarga la primera vez que se usa. Revisa tu conexión a internet y vuelve a correr el análisis.
+**"El motor de análisis no pudo iniciar".** El motor de Python se descarga la primera vez que se usa. Revisa tu conexión a internet y vuelve a correr el análisis.
 
 **Mi hoja de trabajo desapareció.** La copia automática vive en un navegador de una computadora y se borra al limpiar los datos de navegación o al cerrar una ventana privada. Abre tu archivo `.statlab` más reciente con **Archivo › Abrir proyecto…**.
 

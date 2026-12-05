@@ -7,13 +7,13 @@ import { command, leaf, SEP, submenu, type Submenu } from './menus'
 
 const FIXTURE: Submenu[] = [
   submenu('stat', 'Stat', 'Estadísticas', [
-    leaf('alpha', 'Alpha', 'Alfa', 'P1'),
+    leaf('alpha', 'Alpha', 'Alfa', 'P11'),
     SEP,
     submenu('group', 'Group', 'Grupo', [leaf('beta', 'Beta', 'Beta', 'P2'), leaf('gamma', 'Gamma', 'Gamma', 'P3')]),
     leaf('delta', 'Delta', 'Delta', 'Later'),
   ]),
   submenu('graph', 'Graph', 'Gráfica', [
-    leaf('histogram', 'Histogram', 'Histograma', 'P1'),
+    leaf('histogram', 'Histogram', 'Histograma', 'P11'),
     command('save', 'Save', 'Guardar', { key: 's' }),
   ]),
 ]
@@ -203,7 +203,7 @@ describe('MenuBar', () => {
   it('tells screen readers which phase brings each unbuilt command', async () => {
     const { user } = setup()
     await user.click(item('Stat'))
-    expect(item('Alpha, coming in phase P1')).toBeTruthy()
+    expect(item('Alpha, coming in phase P11')).toBeTruthy()
     expect(item('Delta, coming in a later release')).toBeTruthy()
   })
 })

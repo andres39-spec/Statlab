@@ -1,0 +1,29 @@
+# StatLab's Rust code (see "Architecture" in CLAUDE.md). Crates land in the phase that needs them.
+[workspace]
+resolver = "3"
+members = ["crates/statlab-core", "crates/statlab-engine", "crates/statlab-web", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/andres39-spec/Statlab"
+rust-version = "1.97"
+
+[workspace.dependencies]
+statlab-core = { path = "crates/statlab-core" }
+statlab-engine = { path = "crates/statlab-engine" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+# Must be exactly the version of the wasm-bindgen CLI that builds the WebAssembly (cargo xtask wasm checks).
+wasm-bindgen = "=0.2.130"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = true
+codegen-units = 1

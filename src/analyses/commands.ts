@@ -25,6 +25,7 @@ import { paretoScript, readPareto, type ParetoSettings } from './pareto'
 import { probabilityPlotScript, readProbabilityPlot, type ProbabilityPlotSettings } from './probabilityPlot'
 import { bubbleScript, matrixScript, MAX_MATRIX, readBubble, readMatrix, readScatter, scatterScript, type BubbleSettings, type MatrixSettings, type ScatterSettings } from './relationGraphs'
 import { readRunChart, runChartScript, type RunChartSettings } from './runChart'
+import { RUST_COMMANDS } from './rustCommands'
 import { BAD, bool, choice, column, columns, list, literal, nullable, num, obj, optionalColumn, percent, tagged, text, type ObjShape, type Problem, type Shape } from './shape'
 import { columnRef, dataFingerprint, findColumn, type AnalysisSource } from './source'
 import { dotplotScript, intervalScript, readDotplot, readInterval } from './spreadGraphs'
@@ -121,7 +122,8 @@ export interface Command<S> {
   shape: ObjShape<S>
   /** File name for "Download .py". */
   fileName: string
-  build: (worksheet: Worksheet, settings: S, regional: Regional) => Pick<AnalysisRun, 'script' | 'read'>
+  /** The run: the Python script and how to read its result, and the Rust engine's input for a command ported to Rust. */
+  build: (worksheet: Worksheet, settings: S, regional: Regional) => Pick<AnalysisRun, 'script' | 'read' | 'rust'>
   /**
    * Checks the shape alone cannot make, such as a distribution's parameters or a subgroup size
    * of at least 2: whatever the dialog would not let through, since a recipe can say anything.
@@ -409,8 +411,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ defects: column, frequencies: optionalColumn, by: optionalColumn, combine: nullable(num({ min: 0, max: 100 })) }),
     fileName: 'pareto_chart.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = paretoScript(worksheet, s, regional)
-      return { script, read: (value) => readPareto(value, meta) }
+      const { script, meta, input } = paretoScript(worksheet, s, regional)
+      return { script, read: (value) => readPareto(value, meta), rust: { command: 'stat.quality.pareto', input } }
     },
     valid: (s) => combineOk(s.combine),
   },
@@ -447,7 +449,8 @@ export function analysisRun<I extends AnalysisId>(id: I, worksheet: Worksheet, s
   })
   const fingerprint = dataFingerprint(worksheet, refs)
   const source: AnalysisSource = { settings: json, columns: refs, data: 'data' in fingerprint ? fingerprint.data : '' }
-  return { ...command.build(worksheet, settings, regional), fileName: command.fileName, source }
+  const { rust, ...built } = command.build(worksheet, settings, regional)
+  return { ...built, ...(rust && RUST_COMMANDS.has(id) ? { rust } : {}), fileName: command.fileName, source }
 }
 
 /**

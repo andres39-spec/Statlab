@@ -1,10 +1,13 @@
-// The Python engine: Pyodide in a web worker, so long analyses never freeze the page.
+// The engines' worker, so long analyses never freeze the page: Python (Pyodide) for the commands
+// not yet in Rust, and the Rust engine compiled to WebAssembly (crates/statlab-web, built into
+// ./rust/ by `cargo xtask wasm`) for those that are. Each loads only when a request first needs it.
 // Pyodide and its packages are served by StatLab itself, from /pyodide/<version>/
 // (see scripts/pyodide/prepare.mjs), so no code is fetched from another site.
 import type { PyodideAPI } from 'pyodide'
 import config from './pyodide.json'
 import type { EngineMessage, EngineRequest } from './protocol'
 import { pythonErrorMessage, runScript } from './run'
+import { rustOutcome } from './rustRun'
 
 const scope = self as unknown as {
   postMessage: (message: EngineMessage) => void
@@ -23,16 +26,51 @@ function start(): Promise<PyodideAPI> {
   return pyodide
 }
 
+type RustEngine = typeof import('./rust/statlab_engine')
+let rust: Promise<RustEngine> | null = null
+
+/** The Rust engine, loaded on first use: its glue, then its WebAssembly. */
+function startRust(): Promise<RustEngine> {
+  rust ??= (async () => {
+    const [engine, { default: wasmUrl }] = await Promise.all([import('./rust/statlab_engine'), import('./rust/statlab_engine_bg.wasm?url')])
+    await engine.default({ module_or_path: wasmUrl })
+    return engine
+  })().catch((error: unknown) => {
+    rust = null // Try again next time.
+    throw error
+  })
+  return rust
+}
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
 /** Requests run one at a time, in order. */
 let queue = Promise.resolve()
 
 scope.onmessage = ({ data: request }) => {
   queue = queue.then(async () => {
+    if (request.type === 'rust') {
+      let engine: RustEngine
+      try {
+        engine = await startRust()
+      } catch (error) {
+        post({ type: 'error', id: request.id, message: messageOf(error), start: true })
+        return
+      }
+      try {
+        post({ type: 'done', id: request.id, outcome: rustOutcome(engine.run, request.call) })
+      } catch (error) {
+        // A trap leaves the WebAssembly's memory in an unknown state: this worker must go.
+        const restart = error instanceof WebAssembly.RuntimeError
+        post({ type: 'error', id: request.id, message: messageOf(error), ...(restart ? { restart: true as const } : {}) })
+      }
+      return
+    }
     let engine: PyodideAPI
     try {
       engine = await start()
     } catch (error) {
-      post({ type: 'failed', message: error instanceof Error ? error.message : String(error) })
+      post({ type: 'failed', message: messageOf(error) })
       return
     }
     if (request.type === 'start') {

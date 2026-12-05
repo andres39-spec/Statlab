@@ -25,5 +25,5 @@
   },
   "include": ["src"],
   // The service worker (tsconfig.sw.json) and the code that runs in Node (tsconfig.cli.json) have their own configs.
-  "exclude": ["src/sw/sw.ts", "src/node"]
+  "exclude": ["src/sw/sw.ts", "src/node", "src/**/*.differential.test.ts"]
 }

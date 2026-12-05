@@ -9,10 +9,12 @@
     "node": ">=22"
   },
   "scripts": {
-    "engine": "node scripts/pyodide/prepare.mjs",
+    "engine": "npm run engine:python && npm run engine:rust",
+    "engine:python": "node scripts/pyodide/prepare.mjs",
+    "engine:rust": "sh scripts/rust/cargo.sh xtask wasm",
     "dev": "npm run engine && vite",
     "build": "npm run engine && tsc -b && vite build",
-    "typecheck": "tsc -b",
+    "typecheck": "npm run engine:rust && tsc -b",
     "lint": "oxlint --deny-warnings",
     "test": "npm run engine && vitest run",
     "test:watch": "npm run engine && vitest",
@@ -38,6 +40,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "binaryen": "132.0.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.96.0",
     "typescript": "~7.0.2",

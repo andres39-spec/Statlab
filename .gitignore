@@ -165,3 +165,7 @@ vite.config.ts.timestamp-*
 
 # The Python engine, copied and downloaded by scripts/pyodide/prepare.mjs
 /public/pyodide/
+
+# Rust: the build folder, and the engine's WebAssembly, built by `cargo xtask wasm`
+/target/
+/src/engine/rust/

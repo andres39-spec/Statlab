@@ -397,7 +397,7 @@ export const ui = {
   logDeletedColumns: { en: 'Deleted columns {first} to {last}.', es: 'Se eliminaron las columnas {first} a {last}.' },
   logDeletedColumn: { en: 'Deleted column {first}.', es: 'Se eliminó la columna {first}.' },
 
-  // ---- Analyses and the Python engine ----
+  // ---- Analyses and the engines (Python, and Rust for the commands ported so far) ----
   analysisStarting: {
     en: 'Starting the Python engine… The first analysis after opening StatLab takes a few seconds; the next ones start at once.',
     es: 'Iniciando el motor de Python… El primer análisis después de abrir StatLab tarda unos segundos; los siguientes empiezan al instante.',
@@ -416,10 +416,10 @@ export const ui = {
     es: 'Este resultado no puede seguir a sus datos: StatLab no puede leer la configuración con la que se calculó.',
   },
   analysisStartFailed: {
-    en: 'The Python engine could not start ({message}). Check your connection and try again: StatLab needs to be online the first time to keep the engine for offline use.',
-    es: 'El motor de Python no pudo iniciar ({message}). Revisa tu conexión e inténtalo de nuevo: StatLab necesita estar en línea la primera vez para guardar el motor y usarlo sin conexión.',
+    en: 'The analysis engine could not start ({message}). Check your connection and try again: StatLab needs to be online the first time to keep the engine for offline use.',
+    es: 'El motor de análisis no pudo iniciar ({message}). Revisa tu conexión e inténtalo de nuevo: StatLab necesita estar en línea la primera vez para guardar el motor y usarlo sin conexión.',
   },
-  analysisPythonFailed: { en: 'Python reported an error: {message}', es: 'Python informó un error: {message}' },
+  analysisPythonFailed: { en: 'The engine reported an error: {message}', es: 'El motor informó un error: {message}' },
   analysisInterrupted: {
     en: 'The project was saved while this analysis was still running, so it has no result. Run it again from the Stat menu.',
     es: 'El proyecto se guardó mientras este análisis seguía en curso, así que no tiene resultado. Vuelve a ejecutarlo desde el menú Estadísticas.',

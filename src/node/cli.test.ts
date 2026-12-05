@@ -195,7 +195,7 @@ describe('statlab run', () => {
       'Downloading the Python packages StatLab uses, this time only…',
       '  numpy (3.3 MB)',
       'Starting Python…',
-      '  ✕ Descriptive statistics: Python reported an error: ValueError: no Python in /cache/pyodide/314.0.8',
+      '  ✕ Descriptive statistics: The engine reported an error: ValueError: no Python in /cache/pyodide/314.0.8',
       'Wrote out/lot.statlab',
       'Wrote lot.pdf',
     ])

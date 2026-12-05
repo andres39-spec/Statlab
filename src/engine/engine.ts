@@ -1,4 +1,4 @@
-import type { EngineMessage, EngineRequest, PythonOutcome, PythonScript } from './protocol'
+import type { EngineMessage, EngineRequest, PythonOutcome, PythonScript, RustCall } from './protocol'
 
 /** Not started yet; loading Python (the first analysis waits for this); ready; or could not start. */
 export type EngineState = 'off' | 'starting' | 'ready' | 'failed'
@@ -11,7 +11,10 @@ export interface WorkerLike {
   onerror: ((event: ErrorEvent) => void) | null
 }
 
-/** Why a script did not give a result: Python could not start, or the script raised an error. */
+/**
+ * Why a script did not give a result: an engine could not start, or the script (or Rust command)
+ * reported an error.
+ */
 export class EngineError extends Error {
   readonly reason: 'start' | 'python'
   constructor(reason: 'start' | 'python', message: string) {
@@ -26,16 +29,23 @@ export interface Engine {
   start(): void
   /** Run a script; Python starts first if it has not. */
   run(script: PythonScript): Promise<PythonOutcome>
+  /** Run a command in the Rust engine, which loads on first use without starting Python. */
+  runRust(call: RustCall): Promise<PythonOutcome>
   /** Be told when the state changes. Returns a function that stops it. */
   subscribe(listener: () => void): () => void
 }
 
-/** The Python engine, in a worker that `makeWorker` creates when it is first needed. */
+type RunRequest = Extract<EngineRequest, { id: number }>
+
+/**
+ * The engines, in a worker that `makeWorker` creates when it is first needed. The state is
+ * Python's: the Rust engine loads in a moment, so its runs leave it as it is.
+ */
 export function createEngine(makeWorker: () => WorkerLike): Engine {
   let state: EngineState = 'off'
   let worker: WorkerLike | null = null
   let nextId = 1
-  const pending = new Map<number, { resolve: (outcome: PythonOutcome) => void; reject: (error: EngineError) => void }>()
+  const pending = new Map<number, { request: RunRequest; resolve: (outcome: PythonOutcome) => void; reject: (error: EngineError) => void }>()
   const listeners = new Set<() => void>()
 
   const setState = (next: EngineState) => {
@@ -53,6 +63,20 @@ export function createEngine(makeWorker: () => WorkerLike): Engine {
     pending.clear()
   }
 
+  /** The Rust engine stopped: a new worker takes over what the old one had not answered. */
+  const restart = () => {
+    worker?.terminate()
+    worker = null
+    setState('off')
+    const waiting = [...pending.values()]
+    if (waiting.length === 0) return
+    const fresh = ensureWorker()
+    for (const { request } of waiting) {
+      if (request.type === 'run') setState('starting')
+      fresh.postMessage(request)
+    }
+  }
+
   const ensureWorker = (): WorkerLike => {
     if (worker) return worker
     const created = makeWorker()
@@ -66,11 +90,12 @@ export function createEngine(makeWorker: () => WorkerLike): Engine {
           return
         case 'done':
         case 'error': {
-          setState('ready')
-          const request = pending.get(message.id)
+          const waiting = pending.get(message.id)
           pending.delete(message.id)
-          if (message.type === 'done') request?.resolve(message.outcome)
-          else request?.reject(new EngineError('python', message.message))
+          if (waiting?.request.type === 'run') setState('ready')
+          if (message.type === 'done') waiting?.resolve(message.outcome)
+          else waiting?.reject(new EngineError(message.start ? 'start' : 'python', message.message))
+          if (message.type === 'error' && message.restart) restart()
         }
       }
     }
@@ -79,8 +104,15 @@ export function createEngine(makeWorker: () => WorkerLike): Engine {
       fail(event.message || 'The Python engine stopped.')
     }
     worker = created
-    setState('starting')
     return created
+  }
+
+  const send = (request: RunRequest): Promise<PythonOutcome> => {
+    const target = ensureWorker()
+    return new Promise((resolve, reject) => {
+      pending.set(request.id, { request, resolve, reject })
+      target.postMessage(request)
+    })
   }
 
   return {
@@ -88,15 +120,19 @@ export function createEngine(makeWorker: () => WorkerLike): Engine {
       return state
     },
     start() {
-      if (state === 'off' || state === 'failed') ensureWorker().postMessage({ type: 'start' })
+      if (state !== 'off' && state !== 'failed') return
+      const target = ensureWorker()
+      setState('starting')
+      target.postMessage({ type: 'start' })
     },
     run(script) {
-      const target = ensureWorker()
-      const id = nextId++
-      return new Promise((resolve, reject) => {
-        pending.set(id, { resolve, reject })
-        target.postMessage({ type: 'run', id, script })
-      })
+      const request: RunRequest = { type: 'run', id: nextId++, script }
+      const outcome = send(request)
+      if (state === 'off' || state === 'failed') setState('starting')
+      return outcome
+    },
+    runRust(call) {
+      return send({ type: 'rust', id: nextId++, call })
     },
     subscribe(listener) {
       listeners.add(listener)
@@ -105,7 +141,7 @@ export function createEngine(makeWorker: () => WorkerLike): Engine {
   }
 }
 
-/** The app's Python engine. Its worker, and Python with it, load when first needed. */
+/** The app's engines. Their worker, and each engine in it, load when first needed. */
 export const pythonEngine = createEngine(
-  () => new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module', name: 'Python engine' }) as WorkerLike,
+  () => new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module', name: 'StatLab engine' }) as WorkerLike,
 )

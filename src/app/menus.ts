@@ -2,10 +2,11 @@ import type { Localized } from '../i18n/i18n'
 import type { Shortcut } from './shortcuts'
 
 /**
- * Build phases from "Roadmap and effort" in CLAUDE.md. Each menu leaf names the
- * phase that delivers it, following the plan's feature table.
+ * The new-feature phases from "Roadmap and effort" in CLAUDE.md (P2 to P11; R0 to R11 bring what
+ * already works into Rust and add nothing). Each menu leaf names the phase that delivers it,
+ * following the plan's feature table; Later is the predictive analytics module, after P11.
  */
-export const PHASES = ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'Later'] as const
+export const PHASES = ['P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'Later'] as const
 export type Phase = (typeof PHASES)[number]
 
 /** A menu command: one analysis, graph or tool. */
@@ -210,13 +211,13 @@ const STAT = submenu('stat', 'Stat', 'Estadísticas', [
     leaf('fitted-line', 'Fitted line plot', 'Gráfica de línea ajustada', 'P6'),
     leaf('optimizer', 'Response optimizer', 'Optimizador de respuesta', 'P6'),
     SEP,
-    leaf('nonlinear', 'Nonlinear regression', 'Regresión no lineal', 'P6'),
-    leaf('orthogonal', 'Orthogonal regression', 'Regresión ortogonal', 'P6'),
-    leaf('pls', 'Partial least squares', 'Mínimos cuadrados parciales', 'P6'),
+    leaf('nonlinear', 'Nonlinear regression', 'Regresión no lineal', 'P11'),
+    leaf('orthogonal', 'Orthogonal regression', 'Regresión ortogonal', 'P11'),
+    leaf('pls', 'Partial least squares', 'Mínimos cuadrados parciales', 'P11'),
     SEP,
     leaf('binary-logistic', 'Binary logistic regression', 'Regresión logística binaria', 'P6'),
-    leaf('ordinal-logistic', 'Ordinal logistic regression', 'Regresión logística ordinal', 'P6'),
-    leaf('nominal-logistic', 'Nominal logistic regression', 'Regresión logística nominal', 'P6'),
+    leaf('ordinal-logistic', 'Ordinal logistic regression', 'Regresión logística ordinal', 'P11'),
+    leaf('nominal-logistic', 'Nominal logistic regression', 'Regresión logística nominal', 'P11'),
     leaf('poisson', 'Poisson regression', 'Regresión de Poisson', 'P6'),
   ]),
   submenu('anova', 'ANOVA', 'ANOVA', [
@@ -228,8 +229,8 @@ const STAT = submenu('stat', 'Stat', 'Estadísticas', [
     leaf('interaction', 'Interaction plot', 'Gráfica de interacción', 'P2'),
     SEP,
     leaf('glm', 'General linear model', 'Modelo lineal general', 'P6'),
-    leaf('mixed', 'Mixed effects model', 'Modelo de efectos mixtos', 'P6'),
-    leaf('manova', 'MANOVA', 'MANOVA', 'P6'),
+    leaf('mixed', 'Mixed effects model', 'Modelo de efectos mixtos', 'P11'),
+    leaf('manova', 'MANOVA', 'MANOVA', 'P11'),
   ]),
   submenu('doe', 'DOE', 'DOE', [
     leaf('factorial', 'Factorial design', 'Diseño factorial', 'P7'),
@@ -237,7 +238,7 @@ const STAT = submenu('stat', 'Stat', 'Estadísticas', [
     leaf('response-surface', 'Response surface design', 'Diseño de superficie de respuesta', 'P7'),
     leaf('mixture', 'Mixture design', 'Diseño de mezclas', 'P7'),
     leaf('taguchi', 'Taguchi design', 'Diseño de Taguchi', 'P7'),
-    leaf('optimal', 'Optimal design', 'Diseño óptimo', 'P7'),
+    leaf('optimal', 'Optimal design', 'Diseño óptimo', 'P11'),
     SEP,
     leaf('effects-plots', 'Effects plots', 'Gráficas de efectos', 'P7'),
   ]),
@@ -302,17 +303,17 @@ const STAT = submenu('stat', 'Stat', 'Estadísticas', [
       leaf('batch', 'Batch', 'Por lotes', 'P8'),
       leaf('binomial', 'Binomial', 'Binomial', 'P8'),
       leaf('poisson', 'Poisson', 'Poisson', 'P8'),
-      leaf('automated', 'Automated', 'Automatizada', 'P8'),
+      leaf('automated', 'Automated', 'Automatizada', 'P11'),
     ]),
-    leaf('distribution-id', 'Individual distribution identification', 'Identificación de distribución individual', 'P8'),
+    leaf('distribution-id', 'Individual distribution identification', 'Identificación de distribución individual', 'P11'),
     leaf('box-cox', 'Box-Cox transformation', 'Transformación de Box-Cox', 'P8'),
-    leaf('johnson', 'Johnson transformation', 'Transformación de Johnson', 'P8'),
+    leaf('johnson', 'Johnson transformation', 'Transformación de Johnson', 'P11'),
     SEP,
     submenu('gage', 'Gage study', 'Estudio del sistema de medición', [
       leaf('worksheet', 'Create gage R&R study worksheet', 'Crear hoja de trabajo para estudio R&R', 'P3'),
       leaf('crossed', 'Gage R&R (crossed)', 'R&R del sistema de medición (cruzado)', 'P3'),
       leaf('nested', 'Gage R&R (nested)', 'R&R del sistema de medición (anidado)', 'P3'),
-      leaf('expanded', 'Expanded gage R&R', 'R&R del sistema de medición ampliado', 'P3'),
+      leaf('expanded', 'Expanded gage R&R', 'R&R del sistema de medición ampliado', 'P11'),
       leaf('run-chart', 'Gage run chart', 'Gráfica de corridas del sistema de medición', 'P3'),
       leaf('linearity-bias', 'Gage linearity and bias', 'Linealidad y sesgo del sistema de medición', 'P3'),
       leaf('type-1', 'Type 1 gage study', 'Estudio tipo 1 del sistema de medición', 'P3'),
@@ -347,24 +348,24 @@ const STAT = submenu('stat', 'Stat', 'Estadísticas', [
   ]),
   SEP,
   submenu('reliability', 'Reliability/Survival', 'Confiabilidad/Supervivencia', [
-    leaf('distribution', 'Distribution analysis', 'Análisis de distribución', 'P9'),
-    leaf('accelerated-life', 'Accelerated life testing', 'Pruebas de vida acelerada', 'P9'),
-    leaf('life-regression', 'Regression with life data', 'Regresión con datos de vida', 'P9'),
-    leaf('cox', 'Cox regression', 'Regresión de Cox', 'P9'),
-    leaf('probit', 'Probit analysis', 'Análisis probit', 'P9'),
+    leaf('distribution', 'Distribution analysis', 'Análisis de distribución', 'P11'),
+    leaf('accelerated-life', 'Accelerated life testing', 'Pruebas de vida acelerada', 'P11'),
+    leaf('life-regression', 'Regression with life data', 'Regresión con datos de vida', 'P11'),
+    leaf('cox', 'Cox regression', 'Regresión de Cox', 'P11'),
+    leaf('probit', 'Probit analysis', 'Análisis probit', 'P11'),
     SEP,
-    leaf('test-plans', 'Test plans', 'Planes de prueba', 'P9'),
-    leaf('repairable', 'Repairable systems', 'Sistemas reparables', 'P9'),
-    leaf('warranty', 'Warranty analysis', 'Análisis de garantía', 'P9'),
-    leaf('stability', 'Stability study', 'Estudio de estabilidad', 'P9'),
+    leaf('test-plans', 'Test plans', 'Planes de prueba', 'P11'),
+    leaf('repairable', 'Repairable systems', 'Sistemas reparables', 'P11'),
+    leaf('warranty', 'Warranty analysis', 'Análisis de garantía', 'P11'),
+    leaf('stability', 'Stability study', 'Estudio de estabilidad', 'P11'),
   ]),
   submenu('multivariate', 'Multivariate', 'Multivariado', [
     leaf('principal-components', 'Principal components', 'Componentes principales', 'P9'),
-    leaf('factor', 'Factor analysis', 'Análisis factorial', 'P9'),
-    leaf('discriminant', 'Discriminant analysis', 'Análisis discriminante', 'P9'),
+    leaf('factor', 'Factor analysis', 'Análisis factorial', 'P11'),
+    leaf('discriminant', 'Discriminant analysis', 'Análisis discriminante', 'P11'),
     leaf('cluster-observations', 'Cluster observations', 'Conglomerado de observaciones', 'P9'),
     leaf('cluster-variables', 'Cluster variables', 'Conglomerado de variables', 'P9'),
-    leaf('correspondence', 'Correspondence analysis', 'Análisis de correspondencia', 'P9'),
+    leaf('correspondence', 'Correspondence analysis', 'Análisis de correspondencia', 'P11'),
     leaf('item', 'Item analysis', 'Análisis de ítems', 'P9'),
   ]),
   submenu('time-series', 'Time Series', 'Series de tiempo', [
@@ -379,9 +380,9 @@ const STAT = submenu('stat', 'Stat', 'Estadísticas', [
     leaf('partial-autocorrelation', 'Partial autocorrelation', 'Autocorrelación parcial', 'P9'),
     leaf('cross-correlation', 'Cross correlation', 'Correlación cruzada', 'P9'),
     SEP,
-    leaf('arima', 'ARIMA', 'ARIMA', 'P9'),
-    leaf('best-arima', 'Forecast with best ARIMA', 'Pronóstico con el mejor ARIMA', 'P9'),
-    leaf('dickey-fuller', 'Augmented Dickey-Fuller test', 'Prueba de Dickey-Fuller aumentada', 'P9'),
+    leaf('arima', 'ARIMA', 'ARIMA', 'P11'),
+    leaf('best-arima', 'Forecast with best ARIMA', 'Pronóstico con el mejor ARIMA', 'P11'),
+    leaf('dickey-fuller', 'Augmented Dickey-Fuller test', 'Prueba de Dickey-Fuller aumentada', 'P11'),
   ]),
   submenu('tables', 'Tables', 'Tablas', [
     leaf('tally', 'Tally individual variables', 'Recuento de variables individuales', 'P2'),

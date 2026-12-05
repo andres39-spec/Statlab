@@ -1,0 +1,17 @@
+[package]
+name = "statlab-engine"
+description = "StatLab's Stat and Graph analyses: settings and data in, the result the app stores out."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+statlab-core.workspace = true
+# Inputs and results travel as JSON, in the shapes v1's Python scripts use.
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

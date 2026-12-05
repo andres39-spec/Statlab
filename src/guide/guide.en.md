@@ -883,9 +883,13 @@ A result finds its columns by name, so moving a column, or inserting others befo
 
 Reports always use each result as it is in the Output pane.
 
-### The Python engine {#engine}
+### The analysis engines {#engine}
 
-Analyses run in Python (with NumPy, and SciPy for some), inside your browser. The engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, the engine is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded. The engine is part of StatLab itself and comes from statlab.cc, like the rest of the app: no data is sent anywhere.
+StatLab is moving its analyses from Python to its own engine, written in Rust, one command at a time; a command moves only once it gives the same results as before, to 12 significant digits. The [Pareto chart](#pareto) already runs in Rust. That engine is part of the app itself (about 60 KB), starts in a moment and works offline from your first visit.
+
+The other analyses run in Python (with NumPy, and SciPy for some), inside your browser. The Python engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, it is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded.
+
+**Show code** shows Python for every result, whichever engine computed it, and that Python gives the same numbers. Both engines are part of StatLab and come from statlab.cc, like the rest of the app: no data is sent anywhere.
 
 ## Graphs: the Graph menu {#graph}
 
@@ -1097,21 +1101,24 @@ If something does not work for you, please tell us (see [Help and feedback](#fee
 
 ## What's coming {#coming}
 
-StatLab follows a published build plan. The phase badges in the menus refer to it:
+StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11): analyses will start at once, on phones too, and the app will download a few MB instead of tens. Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. The [Pareto chart](#pareto) has already moved.
+
+Then the new features come, in this order. The phase badges in the menus refer to them:
 
 | Phase | What it brings |
 | --- | --- |
-| P0 (done) | The worksheet, files, the Data and Calc menus, the super calculator, the Python statistics engine with descriptive statistics and Show code, offline use and updates |
-| P1 (done) | The graphical summary, normality tests, histogram, boxplot, individual value and time series plots, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data, probability distributions, probability plots, distribution plots, dotplots, interval plots, scatterplots, matrix plots, bubble plots, bar charts and pie charts; results that follow their data; the start of the learning center, with the reference pages and links from every dialog and result |
-| P2 | Hypothesis tests, ANOVA, tables and chi-square, nonparametric and equivalence tests, power and sample size |
-| P3 | Measurement systems analysis: gage R&R, linearity and bias, attribute agreement |
-| P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
-| P5 | Dominant-cause tools (components search, paired comparisons, B vs C, Pre-Control and more), multi-vari charts, OEE |
-| P6 | Regression and the general linear model |
+| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center |
+| P2 | Hypothesis tests, one-way ANOVA with Tukey and Fisher comparisons, tables and chi-square, nonparametric and equivalence tests, power and sample size, resampling |
+| P3 | Measurement systems analysis: gage R&R, linearity and bias, Type 1 and attribute gage studies, attribute agreement |
+| P6 | Regression (linear, stepwise, best subsets, binary logistic and Poisson), the response optimizer and the general linear model |
 | P7 | Design of experiments and 3D graphs |
 | P8 | Advanced control charts and capability, tolerance intervals, acceptance sampling |
-| P9 | Reliability, time series and multivariate analysis |
-| P10 | Assistant, graph builder, advanced graphs and plant-floor mode |
+| P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
+| P5 | Dominant-cause tools (components search, paired comparisons, B vs C, Pre-Control and more), multi-vari charts, OEE |
+| P9 | Time series and multivariate analysis |
+| P10 | Assistant, graph builder, advanced graphs, plant-floor mode, simulators and learning paths |
+| P11 | The hardest math: reliability and survival analysis, mixed models and MANOVA, nonlinear, partial least squares and ordinal and nominal logistic regression, optimal designs, ARIMA, distribution identification and Johnson transformations, expanded gage R&R, factor, discriminant and correspondence analysis |
+| Later | Predictive analytics: decision trees, random forests, gradient boosting |
 
 Every analysis shows the Python code behind its result, and every tool will come with a lesson and a worked example.
 
@@ -1135,9 +1142,9 @@ Every analysis shows the Python code behind its result, and every tool will come
 
 **Save downloads a copy every time.** Your browser cannot write over files. Use Chrome or Edge to save over the same file, or keep the newest download.
 
-**The first analysis takes a few seconds.** That is the Python engine loading; see [The Python engine](#engine). The next analyses are fast.
+**The first analysis takes a few seconds.** That is the Python engine loading; see [The analysis engines](#engine). The next analyses are fast.
 
-**"The Python engine could not start".** The engine is downloaded the first time it is used. Check your internet connection and run the analysis again.
+**"The analysis engine could not start".** The Python engine is downloaded the first time it is used. Check your internet connection and run the analysis again.
 
 **My worksheet is gone.** The automatic copy lives in one browser on one computer and is deleted when browsing data is cleared or a private window closes. Open your latest `.statlab` file with **File › Open project…**.
 

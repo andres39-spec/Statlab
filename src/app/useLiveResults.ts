@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { dataFingerprint } from '../analyses/source'
-import type { AnalysisStatus } from '../analyses/types'
+import { runIn, type AnalysisStatus } from '../analyses/types'
 import type { Regional } from '../data/regional'
 import type { Worksheet } from '../data/worksheet'
 import { EngineError, type Engine } from '../engine/engine'
@@ -96,7 +96,7 @@ export function useLiveResults({ entries, worksheet, regional, engine, update, f
         const { run } = outcome
         let status: AnalysisStatus
         try {
-          const result = run.read((await engine.run(run.script)).value)
+          const result = run.read((await runIn(engine, run)).value)
           status = result ? { state: 'done', result } : { state: 'failed', reason: 'result', message: '' }
         } catch (error) {
           status = {
