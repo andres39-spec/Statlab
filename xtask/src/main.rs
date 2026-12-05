@@ -210,7 +210,13 @@ fn rust_licenses() -> Result<String> {
             Path::new(package["manifest_path"].as_str().unwrap_or_default()).parent().ok_or("a manifest without a folder")?.to_path_buf();
         text.push_str(&format!("\n{}\n{name} {version} ({license})\n{}\n", "=".repeat(78), "=".repeat(78)));
         let mut files: Vec<&str> = Vec::new();
-        files.push(if folder.join("LICENSE-MIT").exists() { "LICENSE-MIT" } else { "LICENSE" });
+        // The MIT text where a crate offers a choice, else its one license file, whatever its name.
+        files.push(
+            ["LICENSE-MIT", "LICENSE", "LICENSE.txt", "LICENSE.md"]
+                .into_iter()
+                .find(|file| folder.join(file).exists())
+                .unwrap_or("LICENSE"),
+        );
         if license.contains("AND") && folder.join("LICENSE-UNICODE").exists() {
             files.push("LICENSE-UNICODE");
         }

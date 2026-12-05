@@ -1,6 +1,6 @@
 [package]
 name = "statlab-core"
-description = "StatLab's numerics: exact sums, and from R1 the special functions and distributions."
+description = "StatLab's numerics: sums, special functions, the 13 distributions, seeded random numbers, root finding, quadrature and least squares."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,6 +9,9 @@ rust-version.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+libm.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true

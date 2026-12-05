@@ -1,5 +1,6 @@
-//! Exact summation, as Python's `math.fsum`: the correctly rounded sum of the values, whatever
-//! their order, so a total does not depend on how many small values follow a large one.
+//! Sums as v1's Python adds them: exactly, as Python's `math.fsum`, the correctly rounded sum of
+//! the values, whatever their order, so a total does not depend on how many small values follow a
+//! large one; and pairwise, as NumPy's `np.sum` (`np_sum`, at the end).
 //!
 //! A translation of CPython's `math_fsum` (Modules/mathmodule.c), which keeps the running sum as
 //! a list of non-overlapping partial sums (Shewchuk, "Adaptive Precision Floating-Point Arithmetic
@@ -82,6 +83,51 @@ fn round_partials(partials: &[f64]) -> f64 {
         }
     }
     hi
+}
+
+/// NumPy's `np.sum` of a float64 array, value for value: the reduction starts from 0.0 and adds
+/// the pairwise sum of the values, so a sum of negative zeros is +0.0 as in NumPy. v1's Python
+/// engine adds this way everywhere (`np.sum`, `.mean()`), so a translation that adds in any other
+/// order can part from it in the last bits.
+pub fn np_sum(values: &[f64]) -> f64 {
+    0.0 + pairwise_sum(values)
+}
+
+/// NumPy's `ndarray.mean`: `np_sum` divided by the count; NaN for no values (NumPy warns).
+pub fn np_mean(values: &[f64]) -> f64 {
+    np_sum(values) / values.len() as f64
+}
+
+/// NumPy's `pairwise_sum` (numpy/_core/src/umath/loops_utils.h.src): a plain loop below 8 values,
+/// eight running sums up to 128 values, and halves (a multiple of 8 values in the first) beyond.
+fn pairwise_sum(a: &[f64]) -> f64 {
+    const BLOCK: usize = 128;
+    let n = a.len();
+    if n < 8 {
+        let mut res = 0.0;
+        for &v in a {
+            res += v;
+        }
+        res
+    } else if n <= BLOCK {
+        let mut r = [a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]];
+        let mut i = 8;
+        while i < n - n % 8 {
+            for (j, r) in r.iter_mut().enumerate() {
+                *r += a[i + j];
+            }
+            i += 8;
+        }
+        let mut res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
+        for &v in &a[i..] {
+            res += v;
+        }
+        res
+    } else {
+        let mut n2 = n / 2;
+        n2 -= n2 % 8;
+        pairwise_sum(&a[..n2]) + pairwise_sum(&a[n2..])
+    }
 }
 
 #[cfg(test)]

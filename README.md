@@ -10,7 +10,7 @@ Live site: https://statlab.cc · Learn: [statlab.cc/learn](https://statlab.cc/le
 
 statlab.cc runs v1: the worksheet, project files, CSV and Excel import and export, the Data and Calc menus, a super calculator, descriptive statistics, normality tests, every core graph, 12 control charts with the tests for special causes, capability analysis, the quality tools, reports, recipes, worked examples and a command line. Inside the app, **Help › How to use StatLab** explains everything that works.
 
-v1 was built in TypeScript with a Python engine, and is being brought into Rust one command at a time, while the site keeps working. Each command switches only when it reproduces the published reference answers and matches v1 to 12 significant digits. In Rust so far: the Pareto chart, which statlab.cc already runs in Rust, and the first part of the numerical core (seeded random numbers, the special functions and the 13 distributions), held to v1 at over 150,000 points, which the Calc dialogs switch to when they move.
+v1 was built in TypeScript with a Python engine, and is being brought into Rust one command at a time, while the site keeps working. Each command switches only when it reproduces the published reference answers and matches v1 to 12 significant digits. In Rust so far: the Pareto chart, which statlab.cc already runs in Rust, and the numerical core: seeded random numbers, the special functions and the 13 distributions, held to v1 at over 150,000 points, which the Calc dialogs switch to when they move; and root finding, quadrature, the control chart constants and least squares, held to the NumPy, SciPy and v1 Python they replace, ready for the analyses that use them.
 
 | Milestone | What it means |
 | --- | --- |
