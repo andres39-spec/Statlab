@@ -13,9 +13,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
-/// The engine's WebAssembly may not grow past this many bytes (measured at 118 KB in R0, with
-/// Pareto alone; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 150 * 1024;
+/// The engine's WebAssembly may not grow past this many bytes (measured at 118 KB in R0 with
+/// Pareto alone, and at about 152 KB once serde_json reads every number exactly, its
+/// float_roundtrip feature; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 160 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -89,7 +90,16 @@ fn wasm(args: &[String]) -> Result<()> {
         ));
     }
 
-    run(Command::new(&cargo).current_dir(&root).args(["build", "--quiet", "--release", "--package", "statlab-web", "--target", TARGET]))?;
+    run(Command::new(&cargo).current_dir(&root).args([
+        "build",
+        "--quiet",
+        "--locked",
+        "--release",
+        "--package",
+        "statlab-web",
+        "--target",
+        TARGET,
+    ]))?;
     let compiled = root.join(format!("target/{TARGET}/release/statlab_web.wasm"));
     let staging = root.join("target/statlab-engine");
     if staging.exists() {

@@ -19,7 +19,7 @@ if [ -n "${CI:-}${WORKERS_CI:-}" ]; then
   fi
   # With no arguments, the toolchain rust-toolchain.toml names, with its components and targets.
   rustup toolchain install
-  if ! wasm-bindgen --version 2>/dev/null | grep -q " $WASM_BINDGEN\$"; then
+  if [ "$(wasm-bindgen --version 2>/dev/null | cut -d" " -f2)" != "$WASM_BINDGEN" ]; then
     if [ "$(uname -s)-$(uname -m)" != "Linux-x86_64" ]; then
       echo "Install wasm-bindgen-cli $WASM_BINDGEN: cargo install --locked wasm-bindgen-cli --version $WASM_BINDGEN" >&2
       exit 1

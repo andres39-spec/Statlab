@@ -85,6 +85,29 @@ describe('Pareto chart: Rust against Python', () => {
     }
   }, 60_000)
 
+  it('agrees on a tie that only exact numbers keep', async () => {
+    // B's count equals A's two counts added, so both engines must read each number exactly.
+    const worksheet = { columns: [text('Defect', ['B', 'A', 'A']), numeric('N', [7.2807536163217605, 2.91, 4.37075361632176])] }
+    const { python, found } = await compare(worksheet, { defects: 0, frequencies: 1, by: -1, combine: null })
+    expect(found).toEqual([])
+    expect((python as { groups: { bars: { label: string }[] }[] }).groups[0].bars[0].label).toBe('B')
+  })
+
+  it('agrees exactly at the threshold for combining', async () => {
+    for (const combine of [49, 50, 75]) {
+      const worksheet = { columns: [text('Defect', ['A', 'B', 'C', 'D']), numeric('N', [5, 5, 5, 5])] }
+      expect((await compare(worksheet, { defects: 0, frequencies: 1, by: -1, combine })).found, `${combine}`).toEqual([])
+    }
+  })
+
+  it('agrees on labels cut in the middle of a character', async () => {
+    // LEFT("😀 Dent", 1) keeps half of a surrogate pair, which is not valid text.
+    const worksheet = { columns: [text('Defect', ['\ud83d', '😀 Dent', '\ud83d', 'x\udc00'])] }
+    const { python, found } = await compare(worksheet, { defects: 0, frequencies: -1, by: -1, combine: null })
+    expect(found).toEqual([])
+    expect((python as { groups: { bars: { label: string }[] }[] }).groups[0].bars.map((bar) => bar.label)).toEqual(['\ufffd', '😀 Dent', 'x\ufffd'])
+  })
+
   it('agrees on an empty column and when every count is zero', async () => {
     for (const worksheet of [{ columns: [text('Defect', [])] }, { columns: [text('Defect', ['A', 'B']), numeric('N', [0, 0])] }]) {
       const settings: ParetoSettings = { defects: 0, frequencies: worksheet.columns.length - 1 || -1, by: -1, combine: 95 }

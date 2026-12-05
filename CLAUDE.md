@@ -51,7 +51,7 @@ At R11 the build moves from Vite and the npm scripts to `cargo xtask`, and the e
 
 The live app at statlab.cc is v1, built before this plan in TypeScript with a Python engine. Phases R0 to R11 bring all of it into Rust (see Roadmap and effort), and [docs/v1-code-map.md](docs/v1-code-map.md) maps its code for the port.
 
-The first load is a few MB, and analyses start at once, phones included. The size budgets are set from measurements and CI checks them: R0 measured the engine's WebAssembly at 118 KB (about 58 KB gzipped) with one command and set its budget at 150 KB (`ENGINE_BUDGET` in `xtask/src/main.rs`), raised a little above each new measurement as commands move. After the first load the service worker serves everything from the cache, so the app works offline.
+The first load is a few MB, and analyses start at once, phones included. The size budgets are set from measurements and CI checks them: R0 measured the engine's WebAssembly at about 152 KB (about 70 KB gzipped) with one command and set its budget at 160 KB (`ENGINE_BUDGET` in `xtask/src/main.rs`), raised a little above each new measurement as commands move. After the first load the service worker serves everything from the cache, so the app works offline.
 
 ## Minitab features we will match
 

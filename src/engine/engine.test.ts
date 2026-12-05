@@ -82,6 +82,15 @@ describe('the engines', () => {
     await expect(run).rejects.toMatchObject({ reason: 'start', message: 'out of memory' })
   })
 
+  it('fails waiting Rust runs too when the worker crashes, since one may be the cause', async () => {
+    const { workers, make } = fakeWorker()
+    const engine = createEngine(make)
+    const run = engine.runRust({ command: 'a', input: null })
+    workers[0].onerror?.({ message: 'out of memory', preventDefault() {} } as ErrorEvent)
+    await expect(run).rejects.toMatchObject({ reason: 'start', message: 'out of memory' })
+    expect(workers).toHaveLength(1)
+  })
+
   it('runs Rust commands without starting Python or changing its state', async () => {
     const { workers, make } = fakeWorker()
     const engine = createEngine(make)
@@ -122,5 +131,31 @@ describe('the engines', () => {
     await expect(next).resolves.toMatchObject({ value: 2 })
     await expect(python).resolves.toMatchObject({ value: 3 })
     expect(engine.state).toBe('ready')
+  })
+
+  it('keeps waiting Rust runs when Python cannot start, sending them to the new worker', async () => {
+    const { workers, make } = fakeWorker()
+    const engine = createEngine(make)
+    const python = engine.run(script)
+    const rust = engine.runRust({ command: 'stat.quality.pareto', input: null })
+    workers[0].reply({ type: 'failed', message: 'Failed to fetch' })
+    await expect(python).rejects.toMatchObject({ reason: 'start', message: 'Failed to fetch' })
+    expect(engine.state).toBe('failed')
+    expect(workers).toHaveLength(2)
+    expect(workers[1].requests).toEqual([{ type: 'rust', id: 2, call: { command: 'stat.quality.pareto', input: null } }])
+    workers[1].reply({ type: 'done', id: 2, outcome: { value: 'chart', stdout: '' } })
+    await expect(rust).resolves.toMatchObject({ value: 'chart' })
+    expect(engine.state).toBe('failed')
+  })
+
+  it('ignores what a replaced worker still sends', async () => {
+    const { workers, make } = fakeWorker()
+    const engine = createEngine(make)
+    void engine.runRust({ command: 'a', input: null }).catch(() => {})
+    const next = engine.runRust({ command: 'b', input: null })
+    workers[0].reply({ type: 'error', id: 1, message: 'unreachable', restart: true })
+    workers[0].reply({ type: 'done', id: 2, outcome: { value: 'stale', stdout: '' } })
+    workers[1].reply({ type: 'done', id: 2, outcome: { value: 'fresh', stdout: '' } })
+    await expect(next).resolves.toMatchObject({ value: 'fresh' })
   })
 })

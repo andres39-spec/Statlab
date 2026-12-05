@@ -95,3 +95,40 @@ fn writes_the_result_as_the_python_script_does() {
         })
     );
 }
+
+/// A category whose share reaches the threshold exactly is not yet past it: with four equal
+/// counts and 50%, the third bar is still drawn, and the last one is never combined alone.
+#[test]
+fn combines_only_past_the_threshold() {
+    let input = ParetoInput {
+        defects: ["A", "B", "C", "D"].iter().map(|label| Some((*label).to_owned())).collect(),
+        frequencies: Some(vec![Some(5.0); 4]),
+        groups: None,
+        combine: Some(50.0),
+    };
+    let bars: Vec<_> = pareto_chart(&input).groups[0].bars.iter().map(|bar| (bar.label.clone(), bar.combined)).collect();
+    let want: Vec<_> = ["A", "B", "C", "D"].iter().map(|label| (Some((*label).to_owned()), 0)).collect();
+    assert_eq!(bars, want);
+
+    let input = ParetoInput { combine: Some(49.0), ..input };
+    let bars: Vec<_> = pareto_chart(&input).groups[0].bars.iter().map(|bar| (bar.label.clone(), bar.combined)).collect();
+    assert_eq!(bars, [(Some("A".to_owned()), 0), (Some("B".to_owned()), 0), (None, 2)]);
+}
+
+/// Numbers in the engine's JSON are read exactly as JavaScript wrote them: shortest round-trip
+/// decimals that serde_json's default fast parser can read 1 ulp off, which can break a tie.
+#[test]
+fn reads_numbers_exactly() {
+    for text in ["3577.0184593862186", "7.2807536163217605", "4.37075361632176", "2.2250738585072014e-308", "1.7976931348623157e308"] {
+        let parsed: f64 = serde_json::from_str(text).unwrap();
+        assert_eq!(parsed.to_bits(), text.parse::<f64>().unwrap().to_bits(), "{text}");
+    }
+    // B's count equals A's two counts added in order, so Python keeps B first (a stable sort).
+    let json = statlab_engine::run(
+        "stat.quality.pareto",
+        r#"{"defects": ["B", "A", "A"], "frequencies": [7.2807536163217605, 2.91, 4.37075361632176], "groups": null, "combine": null}"#,
+    )
+    .unwrap();
+    let value: Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(value["groups"][0]["bars"][0]["label"], "B");
+}

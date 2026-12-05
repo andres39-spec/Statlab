@@ -44,12 +44,14 @@ function startRust(): Promise<RustEngine> {
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
-/** Requests run one at a time, in order. */
+/** Rust requests, in order, apart from Python's: a Rust run never waits for Pyodide to load. */
+let rustQueue = Promise.resolve()
+/** Python requests run one at a time, in order. */
 let queue = Promise.resolve()
 
 scope.onmessage = ({ data: request }) => {
-  queue = queue.then(async () => {
-    if (request.type === 'rust') {
+  if (request.type === 'rust') {
+    rustQueue = rustQueue.then(async () => {
       let engine: RustEngine
       try {
         engine = await startRust()
@@ -64,8 +66,10 @@ scope.onmessage = ({ data: request }) => {
         const restart = error instanceof WebAssembly.RuntimeError
         post({ type: 'error', id: request.id, message: messageOf(error), ...(restart ? { restart: true as const } : {}) })
       }
-      return
-    }
+    })
+    return
+  }
+  queue = queue.then(async () => {
     let engine: PyodideAPI
     try {
       engine = await start()

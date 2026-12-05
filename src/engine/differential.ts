@@ -10,7 +10,8 @@ export interface Difference {
 }
 
 /** Numbers agree when they differ by at most this share of the larger, 10^-digits. */
-export const agree = (a: number, b: number, digits = 12) => a === b || Math.abs(a - b) <= 10 ** -digits * Math.max(Math.abs(a), Math.abs(b))
+export const agree = (a: number, b: number, digits = 12) =>
+  a === b || (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 10 ** -digits * Math.max(Math.abs(a), Math.abs(b)))
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 

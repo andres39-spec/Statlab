@@ -1,4 +1,4 @@
-# The Rust toolchain every build uses: CI, Workers Builds (scripts/rust/install.sh) and your machine.
+# The Rust toolchain every build uses: CI, Workers Builds (scripts/rust/cargo.sh) and your machine.
 [toolchain]
 channel = "1.97.0"
 profile = "minimal"

@@ -17,9 +17,10 @@ pub fn fsum<I: IntoIterator<Item = f64>>(values: I) -> f64 {
     for value in values {
         let mut x = value;
         if !x.is_finite() {
-            // Python keeps infinities and NaN apart from the partials.
+            // Python keeps infinities and NaN apart, and drops the partials: the special decides.
             special += x;
             has_special = true;
+            partials.clear();
             continue;
         }
         let mut i = 0;
@@ -41,7 +42,9 @@ pub fn fsum<I: IntoIterator<Item = f64>>(values: I) -> f64 {
             x = hi;
         }
         partials.truncate(i);
-        partials.push(x);
+        if x != 0.0 {
+            partials.push(x);
+        }
     }
     if has_special {
         return special;
@@ -129,5 +132,22 @@ mod tests {
         assert!(fsum([f64::INFINITY, f64::NEG_INFINITY]).is_nan());
         assert!(fsum([1.0, f64::NAN]).is_nan());
         assert_eq!(fsum([f64::MAX, f64::MAX]), f64::INFINITY);
+    }
+
+    /// CPython keeps no zero partials, so a sum of negative zeros is +0.0 (`math.fsum([-0.0])`).
+    #[test]
+    fn sums_negative_zeros_to_positive_zero() {
+        assert_eq!(fsum([-0.0]).to_bits(), 0.0_f64.to_bits());
+        assert_eq!(fsum([-0.0, -0.0]).to_bits(), 0.0_f64.to_bits());
+        assert_eq!(fsum(std::iter::empty()).to_bits(), 0.0_f64.to_bits());
+    }
+
+    /// An infinity or NaN clears the partials, as in CPython, so finite values around it cannot
+    /// overflow into a different answer.
+    #[test]
+    fn lets_an_infinity_or_nan_decide_the_sum() {
+        assert!(fsum([1e308, f64::NAN, 1e308]).is_nan());
+        assert_eq!(fsum([1e308, f64::NEG_INFINITY, 1e308]), f64::NEG_INFINITY);
+        assert_eq!(fsum([-1e308, f64::INFINITY, -1e308]), f64::INFINITY);
     }
 }

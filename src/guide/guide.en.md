@@ -885,7 +885,7 @@ Reports always use each result as it is in the Output pane.
 
 ### The analysis engines {#engine}
 
-StatLab is moving its analyses from Python to its own engine, written in Rust, one command at a time; a command moves only once it gives the same results as before, to 12 significant digits. The [Pareto chart](#pareto) already runs in Rust. That engine is part of the app itself (about 60 KB), starts in a moment and works offline from your first visit.
+StatLab is moving its analyses from Python to its own engine, written in Rust, one command at a time; a command moves only once it gives the same results as before, to 12 significant digits. The [Pareto chart](#pareto) already runs in Rust. That engine is part of the app itself (about 70 KB), starts in a moment and works offline from your first visit.
 
 The other analyses run in Python (with NumPy, and SciPy for some), inside your browser. The Python engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, it is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded.
 

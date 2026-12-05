@@ -31,12 +31,16 @@ export interface ParetoMeta {
   decimals: number
 }
 
-/** A cell as a category label: as the worksheet shows it, trimmed; null for a blank or missing cell. */
+/**
+ * A cell as a category label: as the worksheet shows it, trimmed; null for a blank or missing cell.
+ * Half of a surrogate pair (as LEFT can leave) becomes U+FFFD, so the label is valid text for both
+ * engines.
+ */
 function labelOf(worksheet: Worksheet, column: number, row: number, regional: Regional): string | null {
   const source = worksheet.columns[column]
   const value = source?.values[row] ?? null
   if (!source || value === null) return null
-  const text = displayValue(value, source.type, regional).trim()
+  const text = displayValue(value, source.type, regional).trim().replace(/\p{Cs}/gu, '\ufffd')
   return text === '' ? null : text
 }
 

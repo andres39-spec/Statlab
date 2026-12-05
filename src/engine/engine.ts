@@ -54,13 +54,31 @@ export function createEngine(makeWorker: () => WorkerLike): Engine {
     listeners.forEach((listener) => listener())
   }
 
-  /** Python could not start: every waiting script fails, and the next request tries again in a new worker. */
-  const fail = (message: string) => {
+  /** Send what is still waiting to a new worker. */
+  const resend = () => {
+    if (pending.size === 0) return
+    const fresh = ensureWorker()
+    for (const { request } of pending.values()) {
+      if (request.type === 'run') setState('starting')
+      fresh.postMessage(request)
+    }
+  }
+
+  /**
+   * Python could not start, or the worker crashed: every waiting script fails, and the next one
+   * tries again in a new worker. When only Python failed to load, waiting Rust runs, which do not
+   * need it, go to a new worker now; after a crash they fail too, since one of them may be the cause.
+   */
+  const fail = (message: string, keepRust: boolean) => {
     worker?.terminate()
     worker = null
     setState('failed')
-    for (const { reject } of pending.values()) reject(new EngineError('start', message))
-    pending.clear()
+    for (const [id, { request, reject }] of pending) {
+      if (keepRust && request.type === 'rust') continue
+      reject(new EngineError('start', message))
+      pending.delete(id)
+    }
+    resend()
   }
 
   /** The Rust engine stopped: a new worker takes over what the old one had not answered. */
@@ -68,25 +86,21 @@ export function createEngine(makeWorker: () => WorkerLike): Engine {
     worker?.terminate()
     worker = null
     setState('off')
-    const waiting = [...pending.values()]
-    if (waiting.length === 0) return
-    const fresh = ensureWorker()
-    for (const { request } of waiting) {
-      if (request.type === 'run') setState('starting')
-      fresh.postMessage(request)
-    }
+    resend()
   }
 
   const ensureWorker = (): WorkerLike => {
     if (worker) return worker
     const created = makeWorker()
     created.onmessage = ({ data: message }) => {
+      // A replaced worker may still have answers on their way: its runs went to the new one.
+      if (worker !== created) return
       switch (message.type) {
         case 'ready':
           setState('ready')
           return
         case 'failed':
-          fail(message.message)
+          fail(message.message, true)
           return
         case 'done':
         case 'error': {
@@ -101,7 +115,8 @@ export function createEngine(makeWorker: () => WorkerLike): Engine {
     }
     created.onerror = (event) => {
       event.preventDefault?.()
-      fail(event.message || 'The Python engine stopped.')
+      if (worker !== created) return
+      fail(event.message || 'The Python engine stopped.', false)
     }
     worker = created
     return created

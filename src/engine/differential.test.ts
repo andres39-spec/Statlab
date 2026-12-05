@@ -9,6 +9,10 @@ describe('the differential check', () => {
     expect(agree(0, 1e-300)).toBe(false)
     expect(agree(0, -0)).toBe(true)
     expect(agree(5, 5.000001, 6)).toBe(true)
+    expect(agree(Infinity, Infinity)).toBe(true)
+    expect(agree(Infinity, 1)).toBe(false)
+    expect(agree(Infinity, -Infinity)).toBe(false)
+    expect(agree(NaN, NaN)).toBe(false)
   })
 
   it('finds every difference with its path, whatever the order of the keys', () => {
