@@ -1,0 +1,14 @@
+[package]
+name = "xtask"
+description = "StatLab's build tasks, run with `cargo xtask`."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+# Reads `cargo metadata` for the licenses task.
+serde_json.workspace = true
+
+[lints]
+workspace = true

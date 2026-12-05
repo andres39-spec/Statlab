@@ -1,0 +1,18 @@
+[package]
+name = "statlab-web"
+description = "StatLab in the browser: for now the engine's entry point for the app's web worker."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+statlab-engine.workspace = true
+wasm-bindgen.workspace = true
+
+[lints]
+workspace = true

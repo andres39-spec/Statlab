@@ -37,6 +37,7 @@ async function open(path: string[], dialogName: string) {
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
   const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
+  const lastRust = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
   const store: WorksheetStore = { load: async () => start, save: async () => {} }
   render(
     <I18nProvider>
@@ -46,7 +47,7 @@ async function open(path: string[], dialogName: string) {
   await waitFor(() => expect(screen.getByRole('grid', { name: 'Worksheet' }).querySelector('[data-row="0"][data-col="0"]')?.textContent).toBe('14.2'))
   for (const name of path) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
   const dialog = await screen.findByRole('dialog', { name: dialogName })
-  return { user, dialog, reply, lastRun }
+  return { user, dialog, reply, lastRun, lastRust, requests }
 }
 
 const entry = () => within(screen.getByRole('log', { name: 'Output' })).getByRole('article')
@@ -76,8 +77,8 @@ describe('Stat › Quality Tools', () => {
     expect(within(entry()).getAllByRole('img', { name: /Run chart of Cycle/ }).length).toBeGreaterThan(0)
   })
 
-  it('runs a Pareto chart of a text column, combining after a valid percent', async () => {
-    const { user, dialog, reply, lastRun } = await open(['Stat', 'Quality Tools', 'Pareto chart'], 'Pareto chart')
+  it('runs a Pareto chart of a text column in Rust, combining after a valid percent, and shows its Python', async () => {
+    const { user, dialog, reply, lastRust, requests } = await open(['Stat', 'Quality Tools', 'Pareto chart'], 'Pareto chart')
     expect(within(dialog).getByRole('combobox', { name: 'Defects or categories' })).toHaveProperty('value', '1')
     const ok = within(dialog).getByRole('button', { name: 'OK' })
     const percent = within(dialog).getByRole('textbox', { name: 'After this cumulative percent' })
@@ -90,10 +91,12 @@ describe('Stat › Quality Tools', () => {
     expect(ok).toHaveProperty('disabled', false)
     await user.click(ok)
 
-    const run = lastRun()
-    expect(run.script.packages).toEqual([])
-    expect(run.script.code).toContain('combine = None')
-    expect(run.script.code).toContain('defects = [\n    "Scratch", "Dent", "Scratch", "Burr", "Scratch", "Dent",\n    None, "Scratch",\n]')
+    const run = lastRust()
+    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(run.call).toEqual({
+      command: 'stat.quality.pareto',
+      input: { defects: ['Scratch', 'Dent', 'Scratch', 'Burr', 'Scratch', 'Dent', null, 'Scratch'], frequencies: null, groups: null, combine: null },
+    })
     const bars = [
       { label: 'Scratch', count: 4, percent: 57.14, cumulative: 57.14, combined: 0 },
       { label: 'Dent', count: 2, percent: 28.57, cumulative: 85.71, combined: 0 },
@@ -103,6 +106,10 @@ describe('Stat › Quality Tools', () => {
     const table = await within(entry()).findByRole('table')
     expect(within(table).getAllByRole('row').map((row) => row.textContent)).toEqual(['CategoryCountPercentCum %', 'Scratch457.1%57.1%', 'Dent228.6%85.7%', 'Burr114.3%100.0%'])
     expect(within(entry()).getAllByRole('img', { name: /Pareto chart of Defect/ }).length).toBeGreaterThan(0)
+    await user.click(within(entry()).getByRole('button', { name: 'Show code' }))
+    const code = within(entry()).getByLabelText('Python code').textContent
+    expect(code).toContain('combine = None')
+    expect(code).toContain('defects = [\n    "Scratch", "Dent", "Scratch", "Burr", "Scratch", "Dent",\n    None, "Scratch",\n]')
   })
 
   it('draws a cause-and-effect diagram from the usual six branches and the columns chosen', async () => {

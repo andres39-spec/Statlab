@@ -1,6 +1,7 @@
 // @vitest-environment node
 // The site serves the Python engine's files, so it serves their licenses too (public/licenses/).
 // These checks fail when the engine's version changes and the license files are not refreshed.
+// The Rust engine's (rust.txt) are checked against Cargo.lock by `cargo test -p xtask`.
 import { describe, expect, it } from 'vitest'
 import lockText from '../../node_modules/pyodide/pyodide-lock.json?raw'
 import pyodide from './pyodide.json'
@@ -36,7 +37,7 @@ describe('open-source licenses', () => {
 
   it('are all linked from the licenses page, with StatLab’s own license', () => {
     const page = read('public/licenses/index.html')
-    for (const file of ['third-party.txt', 'pyodide.txt', 'python.txt', 'numpy.txt', 'scipy.txt', 'emscripten.txt']) expect(page).toContain(`href="${file}"`)
+    for (const file of ['third-party.txt', 'rust.txt', 'pyodide.txt', 'python.txt', 'numpy.txt', 'scipy.txt', 'emscripten.txt']) expect(page).toContain(`href="${file}"`)
     const mit = read('LICENSE').trim().replaceAll('"', '&quot;').replaceAll("'", '&#x27;')
     expect(page).toContain(mit)
   })

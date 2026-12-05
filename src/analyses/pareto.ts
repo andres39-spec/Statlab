@@ -1,6 +1,7 @@
 // Stat › Quality Tools › Pareto chart: the categories of defects (or causes, or costs) from the
 // largest down, with the cumulative percent. The script has the categories written in (what Show
-// code shows); Python counts and orders them, and the app draws the chart (src/charts/pareto.ts).
+// code shows); the Rust engine (crates/statlab-engine/src/pareto.rs) counts and orders them from
+// the same data, as the script does, and the app draws the chart (src/charts/pareto.ts).
 import { displayValue } from '../data/format'
 import type { Regional } from '../data/regional'
 import type { CellValue, Worksheet } from '../data/worksheet'
@@ -30,17 +31,31 @@ export interface ParetoMeta {
   decimals: number
 }
 
-/** A cell as a category label: as the worksheet shows it, trimmed; null for a blank or missing cell. */
+/**
+ * A cell as a category label: as the worksheet shows it, trimmed; null for a blank or missing cell.
+ * Half of a surrogate pair (as LEFT can leave) becomes U+FFFD, so the label is valid text for both
+ * engines.
+ */
 function labelOf(worksheet: Worksheet, column: number, row: number, regional: Regional): string | null {
   const source = worksheet.columns[column]
   const value = source?.values[row] ?? null
   if (!source || value === null) return null
-  const text = displayValue(value, source.type, regional).trim()
+  const text = displayValue(value, source.type, regional).trim().replace(/\p{Cs}/gu, '\ufffd')
   return text === '' ? null : text
 }
 
+/** The variables the script starts with, as plain data: the Rust engine's input (crates/statlab-engine/src/pareto.rs). */
+export interface ParetoInput {
+  defects: (string | null)[]
+  /** Null for a missing value (nan in the script). */
+  frequencies: (number | null)[] | null
+  groups: (string | null)[] | null
+  combine: number | null
+}
+
 const pyText = (value: string | null) => (value === null ? 'None' : JSON.stringify(value))
-const pyNumber = (value: CellValue) => (typeof value === 'number' && Number.isFinite(value) ? String(value) : 'nan')
+const pyNumber = (value: number | null) => (value === null ? 'nan' : String(value))
+const finite = (value: CellValue) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
 /** A Python list, a few items to a line. */
 function pyList(items: string[], perLine: number): string {
@@ -136,15 +151,21 @@ if plt is not None:
     plt.show()
 `
 
-/** The Python behind a Pareto chart. */
-export function paretoScript(worksheet: Worksheet, settings: ParetoSettings, regional: Regional): { script: PythonScript; meta: ParetoMeta } {
+/** The Python behind a Pareto chart, and the same data for the Rust engine. */
+export function paretoScript(worksheet: Worksheet, settings: ParetoSettings, regional: Regional): { script: PythonScript; meta: ParetoMeta; input: ParetoInput } {
   const used = [settings.defects, settings.frequencies, settings.by].filter((index) => index >= 0)
   const length = Math.max(0, ...used.map((index) => worksheet.columns[index]?.values.length ?? 0))
   const rows = Array.from({ length }, (_, row) => row)
-  const defects = pyList(rows.map((row) => pyText(labelOf(worksheet, settings.defects, row, regional))), 6)
   const frequencyValues = settings.frequencies >= 0 ? rows.map((row) => worksheet.columns[settings.frequencies]?.values[row] ?? null) : null
-  const frequencies = frequencyValues ? pyList(frequencyValues.map(pyNumber), 10) : 'None'
-  const groups = settings.by >= 0 ? pyList(rows.map((row) => pyText(labelOf(worksheet, settings.by, row, regional))), 6) : 'None'
+  const input: ParetoInput = {
+    defects: rows.map((row) => labelOf(worksheet, settings.defects, row, regional)),
+    frequencies: frequencyValues ? frequencyValues.map(finite) : null,
+    groups: settings.by >= 0 ? rows.map((row) => labelOf(worksheet, settings.by, row, regional)) : null,
+    combine: settings.combine,
+  }
+  const defects = pyList(input.defects.map(pyText), 6)
+  const frequencies = input.frequencies ? pyList(input.frequencies.map(pyNumber), 10) : 'None'
+  const groups = input.groups ? pyList(input.groups.map(pyText), 6) : 'None'
   return {
     script: { code: CODE(defects, frequencies, groups, settings.combine), packages: [] },
     meta: {
@@ -154,6 +175,7 @@ export function paretoScript(worksheet: Worksheet, settings: ParetoSettings, reg
       combine: settings.combine,
       decimals: frequencyValues ? dataDecimals(frequencyValues) : 0,
     },
+    input,
   }
 }
 

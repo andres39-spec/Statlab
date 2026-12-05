@@ -1,0 +1,77 @@
+//! StatLab's Stat and Graph analyses. Each command takes its input as JSON, in the shape of the
+//! variables v1's Python script for it starts with (see the command's module), and gives back the
+//! JSON that script's `result` is, so the app reads a Rust result exactly as a Python one.
+//!
+//! During R0 to R11 a command moves here from Python only when it passes its reference tests and
+//! agrees with the Python engine to 12 significant digits (src/engine/differential.ts).
+
+use std::fmt;
+
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+
+pub mod pareto;
+
+/// Why a command gave no result: its input was not of its shape, or the command does not exist.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EngineError(String);
+
+impl EngineError {
+    pub fn new(message: impl Into<String>) -> Self {
+        Self(message.into())
+    }
+}
+
+impl fmt::Display for EngineError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for EngineError {}
+
+/// The commands this engine runs, by their menu id.
+pub const COMMANDS: &[&str] = &["stat.quality.pareto"];
+
+/// Run a command on its JSON input and give back its result as JSON.
+pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
+    match command {
+        "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
+        _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
+    }
+}
+
+fn run_with<I, O>(input: &str, command: impl FnOnce(I) -> Result<O, EngineError>) -> Result<String, EngineError>
+where
+    I: DeserializeOwned,
+    O: Serialize,
+{
+    let input: I =
+        serde_json::from_str(input).map_err(|error| EngineError::new(format!("The input is not what this command takes: {error}.")))?;
+    let output = command(input)?;
+    // Non-finite numbers become null, as v1's engine writes them (src/engine/run.ts).
+    serde_json::to_string(&output).map_err(|error| EngineError::new(error.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_an_unknown_command() {
+        assert_eq!(run("stat.basic.nothing", "{}"), Err(EngineError::new("The Rust engine has no command named stat.basic.nothing.")));
+    }
+
+    #[test]
+    fn refuses_input_of_the_wrong_shape() {
+        let error = run("stat.quality.pareto", r#"{"defects": 3}"#).unwrap_err();
+        assert!(error.to_string().starts_with("The input is not what this command takes"), "{error}");
+    }
+
+    #[test]
+    fn lists_every_command_it_runs() {
+        for command in COMMANDS {
+            assert!(run(command, "null").unwrap_err().to_string().starts_with("The input"), "{command}");
+        }
+    }
+}

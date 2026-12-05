@@ -31,7 +31,7 @@ const entries: OutputEntry[] = [
   analysis('a1', { state: 'done', result }),
   analysis('a2', { state: 'failed', reason: 'python', message: 'boom' }),
   { id: 'n1', createdAt: at, author: 'Luis', kind: 'note', text: 'Bore is centred.\n\nCheck the gauge next week.' },
-  { id: 'p1', createdAt: at, kind: 'planned', leaf: { kind: 'leaf', id: 'xbar-r', label: { en: 'Xbar-R', es: 'Xbar-R' }, phase: 'P1' }, trail: [] },
+  { id: 'p1', createdAt: at, kind: 'planned', leaf: { kind: 'leaf', id: 'xbar-r', label: { en: 'Xbar-R', es: 'Xbar-R' }, phase: 'P2' }, trail: [] },
 ]
 
 const worksheet: Worksheet = { columns: [{ name: 'Bore', type: 'numeric', values: [20.01, 20.03, 20.02, 20.05, 20] }] }
