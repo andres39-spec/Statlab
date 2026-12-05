@@ -25,7 +25,8 @@ pub enum RootError {
 
 /// A root of `f` between `a` and `b`, where f changes sign, to within `xtol + rtol·|root|`, in at
 /// most `maxiter` iterations: Brent's method (1973), a translation of SciPy's brentq.c
-/// (scipy/optimize/Zeros/brentq.c) with the checks of its Python wrapper.
+/// (scipy/optimize/Zeros/brentq.c) with the checks of its Python wrapper (a NaN tolerance is
+/// refused here, where SciPy would carry on).
 pub fn brentq(mut f: impl FnMut(f64) -> f64, a: f64, b: f64, xtol: f64, rtol: f64, maxiter: usize) -> Result<Root, RootError> {
     if xtol.is_nan() || xtol <= 0.0 || rtol.is_nan() || rtol < 4.0 * f64::EPSILON {
         return Err(RootError::Tolerance);

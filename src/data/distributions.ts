@@ -22,7 +22,8 @@ const MAX_ITERATIONS = 10_000
 /**
  * e to the sum of these terms, added in this order; NaN where the terms (and `parts`, the size of
  * terms already summed into one) are so large that the sum keeps fewer than about 6 significant
- * digits of the result, as ln Γ of a parameter beyond about 10⁸ does, unless the result is 0 anyway.
+ * digits of the result, as ln Γ of a parameter beyond about 10⁸ does, unless the result is 0 anyway:
+ * 0 even at the top of the sum's error, size·ε.
  */
 function expOfSum(terms: readonly number[], parts = 0): number {
   let [sum, size] = [0, parts]
@@ -30,8 +31,8 @@ function expOfSum(terms: readonly number[], parts = 0): number {
     sum += term
     size += Math.abs(term)
   }
-  const value = Math.exp(sum)
-  return size * Number.EPSILON > 1e-6 && value !== 0 ? NaN : value
+  const error = size * Number.EPSILON
+  return error > 1e-6 && Math.exp(sum + error) !== 0 ? NaN : Math.exp(sum)
 }
 
 /** A tail probability, or NaN when the computation stopped short of one (see `converged`). */

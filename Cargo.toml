@@ -15,7 +15,7 @@ statlab-core = { path = "crates/statlab-core" }
 statlab-engine = { path = "crates/statlab-engine" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
-# fdlibm's erfc, exp, log and pow, as CPython takes them from the C library.
+# erfc, which Rust's standard library lacks (CPython takes it from the C library).
 libm = "0.2.16"
 # Must be exactly the version of the wasm-bindgen CLI that builds the WebAssembly (cargo xtask wasm checks).
 wasm-bindgen = "=0.2.130"

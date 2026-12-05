@@ -43,15 +43,16 @@ pub(crate) fn js_pow(base: f64, exponent: f64) -> f64 {
 
 /// e to the sum of these terms, added in this order; NaN where the terms (and `parts`, the size of
 /// terms already summed into one) are so large that the sum keeps fewer than about 6 significant
-/// digits of the result, as ln Γ of a parameter beyond about 10⁸ does, unless the result is 0 anyway.
+/// digits of the result, as ln Γ of a parameter beyond about 10⁸ does, unless the result is 0 anyway:
+/// 0 even at the top of the sum's error, size·ε.
 fn exp_of_sum(terms: &[f64], parts: f64) -> f64 {
     let (mut sum, mut size) = (0.0, parts);
     for term in terms {
         sum += term;
         size += term.abs();
     }
-    let value = sum.exp();
-    if size * f64::EPSILON > 1e-6 && value != 0.0 { f64::NAN } else { value }
+    let error = size * f64::EPSILON;
+    if error > 1e-6 && (sum + error).exp() != 0.0 { f64::NAN } else { sum.exp() }
 }
 
 /// A tail probability, or NaN when the computation stopped short of one.

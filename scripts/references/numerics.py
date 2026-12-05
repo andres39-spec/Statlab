@@ -5,8 +5,8 @@ SciPy and CPython that v1's Python engine leans on, so the Rust translations can
 - np.sum and ndarray.mean, which add by pairwise summation in blocks of 8 and 128, value for value
   (the sums are bit for bit, on values spread over 20 orders of magnitude, where the order of
   addition shows);
-- math.erfc, which CPython takes from the C library (fdlibm's, as the Rust libm crate's), and
-  math.lgamma, which CPython works out with its own Lanczos approximation, not the C library's,
+- erfc, correctly rounded by mpmath (CPython takes math.erfc from the platform's C library, so
+  no one platform's is the reference), and math.lgamma, which CPython works out with its own Lanczos approximation, not the C library's,
   bit for bit;
 - scipy.optimize.brentq, root, iterations and function calls, on functions both languages
   evaluate identically (arithmetic only);
@@ -18,11 +18,12 @@ SciPy and CPython that v1's Python engine leans on, so the Rust translations can
 
 The output is src/data/references/numerics.json. Run from the repository root:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install numpy scipy
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install numpy==2.5.3 scipy==1.18.1 mpmath==1.4.1
     /tmp/refenv/bin/python scripts/references/numerics.py > src/data/references/numerics.json
 """
 import json, math, random, re, sys
 from pathlib import Path
+import mpmath as mp
 import numpy as np
 import scipy
 from scipy import optimize
@@ -67,9 +68,11 @@ points = [0.5, 1, 2, 3, 4.5, 1e-21, 1e-20, 2e-20, 4.999999999999999, 5, 5.000000
 points += [10 ** rng.uniform(-19, 300) for _ in range(150)] + [rng.uniform(0, 30) for _ in range(150)] + [-rng.uniform(0, 30) for _ in range(50)]
 out["lgamma"] = [[x, math.lgamma(x)] for x in points if x != math.floor(x) or x > 0]
 
-# ——— erfc, which CPython takes from the C library ———
-points = [0, 1e-300, 0.5, -0.5, 0.84375, 1.25, 2.857142857142857, 6, 27, 28, -6, -1e-10] + [rng.uniform(-8, 30) for _ in range(300)] + [-12 / math.sqrt(2) + 0.1 * i for i in range(241)]
-out["erfc"] = [[x, math.erfc(x)] for x in points]
+# ——— erfc, correctly rounded ———
+mp.mp.dps = 40
+points = [0, 1e-300, 0.5, -0.5, 0.84375, 1.25, 1.5293771575596873, 2.857142857142857, 6, 27, 28, -6, -1e-10]
+points += [rng.uniform(-8, 30) for _ in range(300)] + [-12 / math.sqrt(2) + 0.1 * i for i in range(241)] + [rng.uniform(-6, 6) for _ in range(2000)]
+out["erfc"] = [[x, float(mp.erfc(mp.mpf(x)))] for x in points]
 
 # ——— Brent's root finder ———
 FUNCTIONS = {
@@ -91,6 +94,24 @@ out["brentq"] = roots
 
 # ——— Gauss-Legendre ———
 out["leggauss"] = {str(n): [list(v) for v in np.polynomial.legendre.leggauss(n)] for n in (1, 2, 5, 20, 100)}
+
+
+def exact_leggauss(n):
+    """The weights to 40 digits, from each NumPy node polished by mpmath's root finder."""
+    nodes = np.polynomial.legendre.leggauss(n)[0]
+    weights = []
+    for x0 in nodes:
+        r = mp.findroot(lambda t: mp.legendre(n, t), mp.mpf(x0))
+        d = mp.diff(lambda t: mp.legendre(n, t), r)
+        weights.append(float(2 / ((1 - r**2) * d**2)))
+    return weights
+
+
+out["leggauss_exact_weights"] = {str(n): exact_leggauss(n) for n in (5, 20, 100)}
+
+# ——— Grids ———
+out["arange"] = [{"args": list(args), "values": np.arange(*args).tolist()}
+                 for args in [(-12, 12 + 0.1 / 2, 0.1), (-60, 60 + 0.05 / 2, 0.05), (0, 1, 0.1), (0.3, 7.1, 0.7), (-1, 1, 0.25), (5, 5, 1), (5, 1, 1), (1e-3, 2e-3, 1e-4)]]
 
 # ——— v1's d2, d3 and c4 ———
 exact = json.loads((ROOT / "src/analyses/references/control-charts.json").read_text())["constants"]

@@ -72,16 +72,24 @@ function withinInputRounding(f: (x: number) => number | null, x: number, value: 
   return at !== null && ends.length >= 2 && value >= Math.min(...ends) && value <= Math.max(...ends)
 }
 
+/** The distributions whose functions take e to a sum of ln Γ terms of their parameters. */
+const LN_GAMMA: readonly DistributionId[] = ['gamma', 'chisquare', 'beta', 't', 'f', 'binomial', 'poisson']
+
 /**
- * The second tolerance, with its reason: at large parameters the functions take e to a sum of
- * terms as large as ln Γ(P) ≈ P ln P, which cancel down to a small exponent; each language's
- * rounding of those terms leaves about P ln P · ε of error in it (a binomial with n = 10⁷ differs
- * by 1e-10, both right to about 8 digits). Both give no value once fewer than about 6 digits would
- * survive, so a difference within this bound is the cancellation's, not a bug.
+ * The second tolerance, with its reason: at large parameters the distributions in `LN_GAMMA` take
+ * e to a sum of terms as large as ln Γ(P) ≈ P ln P, which cancel down to a small exponent; each
+ * language's rounding of those terms leaves about P ln P · ε of error in it (a binomial with
+ * n = 10⁷ differs by 1e-10, both right to about 8 digits). P is the largest parameter, or for the
+ * binomial and Poisson the count too, whose ln Γ(k + 1) is a term. Both give no value once fewer
+ * than about 6 digits would survive, so a difference within this bound, and never beyond 1e-6 of
+ * the value, is the cancellation's, not a bug.
  */
-function withinCancellation(values: number[], x: number, a: number, b: number): boolean {
-  const largest = Math.max(1, ...values.map(Math.abs), Math.abs(x))
-  return Math.abs(a - b) <= 8 * Number.EPSILON * Math.max(1, largest * Math.log(largest)) * Math.max(Math.abs(a), Math.abs(b))
+function withinCancellation(id: DistributionId, values: number[], x: number, a: number, b: number): boolean {
+  if (!LN_GAMMA.includes(id)) return false
+  const counted = id === 'binomial' || id === 'poisson' ? [...values, x] : values
+  const largest = Math.max(1, ...counted.map(Math.abs))
+  const allowance = Math.min(1e-6, Number.EPSILON * Math.max(1, largest * Math.log(largest)))
+  return Math.abs(a - b) <= allowance * Math.max(Math.abs(a), Math.abs(b))
 }
 
 /**
@@ -96,11 +104,11 @@ function compareProbabilities(id: DistributionId, values: number[], mode: Probab
   const cases = found.map((d) => ({ ...d, x: x[Number(/\[(\d+)\]$/.exec(d.path)?.[1])], mode, values }))
   type Case = (typeof cases)[number]
   const numbers = (d: Case): d is Case & { rust: number; python: number } => typeof d.rust === 'number' && typeof d.python === 'number'
-  const cancelled = (d: Case) => numbers(d) && mode !== 'inv' && withinCancellation(values, d.x, d.rust, d.python)
+  const cancelled = (d: Case) => numbers(d) && mode !== 'inv' && withinCancellation(id, values, d.x, d.rust, d.python)
   // An inverse is determined only up to the points whose probability is the same double: at a
   // subnormal probability, a wide stretch of x (a t with 815 degrees of freedom at 5e-324).
   const sameProbability = (d: Case & { rust: number; python: number }) =>
-    mode === 'inv' && probabilityOf('cdf', id, values, d.rust) === probabilityOf('cdf', id, values, d.python)
+    mode === 'inv' && probabilityOf('cdf', id, values, d.rust) !== null && probabilityOf('cdf', id, values, d.rust) === probabilityOf('cdf', id, values, d.python)
   const indistinct = (d: Case) => numbers(d) && !cancelled(d) && sameProbability(d)
   const explained = (d: Case) => numbers(d) && !cancelled(d) && !indistinct(d) && withinInputRounding(f, d.x, d.rust)
   const unexplained = (d: Case) => !cancelled(d) && !indistinct(d) && !explained(d)
@@ -117,9 +125,14 @@ describe('Probability distributions: Rust against TypeScript', () => {
   })
 
   it('accepts a difference beyond 12 digits at large parameters only within their cancellation', () => {
-    expect(withinCancellation([1e7, 0.5], 5e6, 1.2e-4, 1.2e-4 * (1 + 1e-10))).toBe(true)
-    expect(withinCancellation([1e7, 0.5], 5e6, 1.2e-4, 1.2e-4 * (1 + 1e-5))).toBe(false)
-    expect(withinCancellation([10, 0.5], 3, 0.2, 0.2 * (1 + 1e-12))).toBe(false)
+    // A binomial with n = 10⁷: P ln P · ε ≈ 3.6e-8.
+    expect(withinCancellation('binomial', [1e7, 0.5], 5e6, 1.2e-4, 1.2e-4 * (1 + 1e-10))).toBe(true)
+    expect(withinCancellation('binomial', [1e7, 0.5], 5e6, 1.2e-4, 1.2e-4 * (1 + 1e-7))).toBe(false)
+    expect(withinCancellation('binomial', [10, 0.5], 3, 0.2, 0.2 * (1 + 1e-12))).toBe(false)
+    // Only where ln Γ terms cancel, only the parameters for a continuous one, and never beyond 1e-6.
+    expect(withinCancellation('normal', [1e7, 1], 1e7, 0.5, 0.5 * (1 + 1e-10))).toBe(false)
+    expect(withinCancellation('gamma', [2, 1, 0], 1e7, 1e-6, 1e-6 * (1 + 1e-10))).toBe(false)
+    expect(withinCancellation('poisson', [1e300], 1e300, 0.5, 0.5 * (1 + 1e-5))).toBe(false)
   })
 
   // Large parameters on purpose, where e to a sum of large ln Γ terms cancels (see withinCancellation).

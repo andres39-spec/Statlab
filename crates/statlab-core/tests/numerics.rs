@@ -1,9 +1,15 @@
 //! The numerical core v1's Python engine takes from NumPy, SciPy and CPython, translated to Rust
-//! and held to them through src/data/references/numerics.json (scripts/references/numerics.py):
-//! NumPy's pairwise sums, CPython's lgamma and SciPy's brentq bit for bit, erfc to the last bits;
-//! the Gauss-Legendre nodes to the last bits and the weights to NumPy's own accuracy; and v1's own Python functions (d2 and d3,
-//! c4, the mean and standard deviation, the least-squares line) to 12 significant digits, as the
-//! differential tests ask of a command.
+//! and held to them through src/data/references/numerics.json (scripts/references/numerics.py,
+//! which runs v1's own Python): NumPy's pairwise sums and grids, CPython's lgamma, SciPy's brentq,
+//! v1's mean, standard deviation and least-squares line bit for bit; erfc within 2 units in the
+//! last place of the correctly rounded value; the Gauss-Legendre nodes to the last bit and the
+//! weights to 2e-13 of the exact ones; v1's d2 and d3 to 1e-14 and 1e-13, and c4 to 12 digits.
+//!
+//! "Bit for bit" holds where both sides use the same exp, ln and pow, as these native tests do
+//! (glibc's). In the app, the WebAssembly's exp, ln and pow (Rust's own) and Pyodide's differ in
+//! the last bit at a few percent of arguments, so the app agrees to about 1e-14 instead, except
+//! where a formula magnifies that bit (c4 at large n, below); each command's differential test
+//! holds the WebAssembly to Pyodide itself.
 
 use serde_json::Value;
 use statlab_core::constants::{c4, range_constants};
@@ -68,10 +74,9 @@ fn works_out_lgamma_and_erfc_as_cpython() {
     assert_eq!(lgamma(-3.0), f64::INFINITY);
     assert_eq!(lgamma(f64::NEG_INFINITY), f64::INFINITY);
     assert!(lgamma(f64::NAN).is_nan());
-    // CPython takes erfc from the platform's C library. The references come from glibc's, which
-    // has its own; the app's Python (Pyodide) has musl's, fdlibm's, which the libm crate ports.
-    // glibc's and fdlibm's differ by up to 2 units in the last place at about one point in ten,
-    // so that is the tolerance here; the differential tests hold the Rust to Pyodide itself.
+    // CPython takes erfc from the platform's C library, so no platform's is the reference: the
+    // correctly rounded value (mpmath) is, and the libm crate's stays within 2 units in the last
+    // place of it, as glibc's does; Pyodide's differs from both by an ulp or two at some points.
     for pair in REFERENCES["erfc"].as_array().unwrap() {
         let (x, expected) = (pair[0].as_f64().unwrap(), pair[1].as_f64().unwrap());
         let ulps = (erfc(x).to_bits() as i64 - expected.to_bits() as i64).abs();
@@ -126,10 +131,16 @@ fn gives_numpys_gauss_legendre_nodes_and_weights() {
         let (want_nodes, want_weights) = (numbers(&expected[0]), numbers(&expected[1]));
         assert_eq!((nodes.len(), weights.len()), (n, n));
         for i in 0..n {
-            assert!((nodes[i] - want_nodes[i]).abs() <= 4.0 * f64::EPSILON, "node {i} of {n}: {} against {}", nodes[i], want_nodes[i]);
-            // NumPy's weights near the ends are 2e-12 off the exact ones (mpmath: the end weight of 100
-            // nodes is 7.3463449050567e-4, NumPy's 7.346344905072278e-4, ours 7.34634490505586e-4).
+            assert!((nodes[i] - want_nodes[i]).abs() <= f64::EPSILON, "node {i} of {n}: {} against {}", nodes[i], want_nodes[i]);
+            // NumPy's own weights near the ends are 2e-12 off the exact ones at n = 100 (mpmath: the
+            // end weight is 7.3463449050567e-4, NumPy's 7.346344905072278e-4, ours 7.34634490505586e-4),
+            // so against NumPy the tolerance is its error; against the exact ones, below, it is 2e-13.
             assert!((weights[i] / want_weights[i] - 1.0).abs() <= 5e-12, "weight {i} of {n}: {} against {}", weights[i], want_weights[i]);
+        }
+        if let Some(exact) = REFERENCES["leggauss_exact_weights"].get(n.to_string()) {
+            for (i, want) in numbers(exact).iter().enumerate() {
+                assert!((weights[i] / want - 1.0).abs() <= 2e-13, "weight {i} of {n}: {} against the exact {want}", weights[i]);
+            }
         }
         // Exact for polynomials of degree up to 2n − 1: ∫ x^(2n−2) over [−1, 1] = 2 / (2n − 1).
         let moment: f64 = nodes.iter().zip(&weights).map(|(x, w)| w * x.powi(2 * n as i32 - 2)).sum();
@@ -139,14 +150,14 @@ fn gives_numpys_gauss_legendre_nodes_and_weights() {
 
 #[test]
 fn spaces_a_grid_as_numpy_arange() {
-    let x = arange(-12.0, 12.05, 0.1);
-    assert_eq!(x.len(), 241);
-    let delta = (-12.0 + 0.1) - -12.0;
-    for (i, v) in x.iter().enumerate() {
-        assert_eq!(v.to_bits(), (-12.0 + i as f64 * delta).to_bits());
+    for case in REFERENCES["arange"].as_array().unwrap() {
+        let [start, stop, step] = [0, 1, 2].map(|i| case["args"][i].as_f64().unwrap());
+        let got: Vec<u64> = arange(start, stop, step).iter().map(|v| v.to_bits()).collect();
+        let want: Vec<u64> = numbers(&case["values"]).iter().map(|v| v.to_bits()).collect();
+        assert_eq!(got, want, "arange({start}, {stop}, {step})");
     }
-    assert!(arange(1.0, 1.0, 0.1).is_empty());
-    assert_eq!(arange(0.0, 3.0, 1.0), vec![0.0, 1.0, 2.0]);
+    // The fourth value of v1's grid is −12 + 3·delta, not −12 + 3·0.1.
+    assert_ne!(arange(-12.0, 12.05, 0.1)[3].to_bits(), (-12.0 + 3.0 * 0.1_f64).to_bits());
 }
 
 #[test]
@@ -156,23 +167,40 @@ fn gives_v1s_d2_d3_and_c4() {
         let json: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         json["constants"].clone()
     };
+    let mut checked = 0;
     for (n, expected) in REFERENCES["range_constants"].as_object().unwrap() {
         let size: u32 = n.parse().unwrap();
         let (d2, d3) = range_constants(size);
-        assert!(agrees(d2, expected["d2"].as_f64().unwrap()), "d2({n}) = {d2} against v1's {}", expected["d2"]);
-        assert!(agrees(d3, expected["d3"].as_f64().unwrap()), "d3({n}) = {d3} against v1's {}", expected["d3"]);
-        // And, like v1's, to the exact values (mpmath) to 12 digits, 2e-12 for d3.
+        // The nodes' and weights' last bits are not NumPy's, which d3 feels at 1e-14 and d2 not at all.
+        assert!((d2 / expected["d2"].as_f64().unwrap() - 1.0).abs() < 1e-14, "d2({n}) = {d2} against v1's {}", expected["d2"]);
+        assert!((d3 / expected["d3"].as_f64().unwrap() - 1.0).abs() < 1e-13, "d3({n}) = {d3} against v1's {}", expected["d3"]);
+        // And, like v1's, to the exact values (mpmath): the grid's own error.
         if let Some(e) = exact.get(n) {
-            assert!((d2 / e["d2"].as_f64().unwrap() - 1.0).abs() < 1e-12, "d2({n}) = {d2} against the exact {}", e["d2"]);
-            assert!((d3 / e["d3"].as_f64().unwrap() - 1.0).abs() < 2e-12, "d3({n}) = {d3} against the exact {}", e["d3"]);
+            assert!((d2 / e["d2"].as_f64().unwrap() - 1.0).abs() < 1e-14, "d2({n}) = {d2} against the exact {}", e["d2"]);
+            assert!((d3 / e["d3"].as_f64().unwrap() - 1.0).abs() < 2e-13, "d3({n}) = {d3} against the exact {}", e["d3"]);
+            checked += 1;
         }
     }
+    assert_eq!(checked, 52, "the exact sizes from 2 to 100");
     // d2(2) = 2/√π exactly; the grid gives it to 15 digits.
     assert!((range_constants(2).0 * std::f64::consts::PI.sqrt() / 2.0 - 1.0).abs() < 1e-14);
     for pair in REFERENCES["c4"].as_array().unwrap() {
         let (n, expected) = (pair[0].as_f64().unwrap(), pair[1].as_f64().unwrap());
         assert!(agrees(c4(n), expected), "c4({n}) = {} against v1's {expected}", c4(n));
     }
+    // Against the exact c4, v1's formula is right to its own bound: the two log-gammas, about
+    // (n/2)·ln(n/2) each, cancel, so a unit in their last place is ε·(n/2)·ln(n/2) of c4. That is
+    // also how far the app's WebAssembly and Pyodide can part, since their ln differs by an ulp at
+    // a few percent of arguments: 12 digits up to n ≈ 2,000, 1e-11 at 10⁴, 1e-8 at 10⁷.
+    let bound = |n: f64| 4.0 * f64::EPSILON * (1.0 + n / 2.0 * (n / 2.0).ln());
+    let mut sizes = 0;
+    for (n, e) in exact.as_object().unwrap() {
+        let n: f64 = n.parse().unwrap();
+        let want = e["c4"].as_f64().unwrap();
+        assert!((c4(n) / want - 1.0).abs() <= bound(n), "c4({n}) = {} against the exact {want}", c4(n));
+        sizes += 1;
+    }
+    assert_eq!(sizes, 52);
 }
 
 #[test]
@@ -181,10 +209,12 @@ fn fits_v1s_least_squares_line() {
         let (x, y) = (numbers(&case["x"]), numbers(&case["y"]));
         let LineFit { r, intercept, slope, s, rsq } = line_fit(&x, &y);
         let fit = &case["fit"];
+        // Only + − × ÷ and √, after NumPy's sums, so bit for bit.
         for (name, actual, key) in
             [("r", r, "r"), ("intercept", intercept, "Intercept"), ("slope", slope, "Slope"), ("S", s, "S"), ("R-sq", rsq, "R-sq")]
         {
-            assert!(agrees(actual, number(&fit[key])), "{name} of {x:?}: {actual} against {}", fit[key]);
+            let want = number(&fit[key]);
+            assert!(actual.to_bits() == want.to_bits() || (actual.is_nan() && want.is_nan()), "{name} of {x:?}: {actual} against {want}");
         }
     }
     // NIST's certified Norris values, to the 12 digits the line is worked out to.

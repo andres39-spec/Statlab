@@ -243,6 +243,8 @@ fn gives_no_value_where_ln_gamma_of_a_parameter_is_too_large_to_keep_6_digits() 
     assert!(none(beta_cdf(0.5, 1e12, 1e12)));
     assert!(none(t_cdf(1.0, 1e15)));
     assert!(none(gamma_pdf(1e12, 1e12, 1.0, 0.0)));
+    // About 6.3e-10 (SciPy), and once a confident 0: the sum's error, about 5,000, could reach it.
+    assert!(none(poisson_pdf(300000000300000000.0, 3e17)));
     // Unless the answer is 0 to every digit anyway.
     assert_eq!(beta_cdf(0.4, 1e12, 1e12), Some(0.0));
     assert_eq!(binomial_pdf(0.0, 1e15, 0.5), Some(0.0));

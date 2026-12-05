@@ -25,8 +25,11 @@ static RANGE_CONSTANTS: LazyLock<Mutex<HashMap<u32, (f64, f64)>>> = LazyLock::ne
 /// and E[W²] = 2 ∫∫ 1 − Φ(x + w)ⁿ − (1 − Φ(x))ⁿ + (Φ(x + w) − Φ(x))ⁿ dw dx over w > 0 (Tippett,
 /// 1925), worked out as v1 does: x on a grid of step 0.1 over [−12, 12], w by 100-point
 /// Gauss-Legendre over [0, 20], which gives 12 significant digits (d2(2) = 2/√π = 1.128379…).
-/// Each size is worked out once.
+/// Each size is worked out once. For n of 2 or more; below, where v1 has no constants, NaN.
 pub fn range_constants(n: u32) -> (f64, f64) {
+    if n < 2 {
+        return (f64::NAN, f64::NAN);
+    }
     if let Some(&found) = RANGE_CONSTANTS.lock().unwrap().get(&n) {
         return found;
     }
@@ -58,8 +61,10 @@ pub fn range_constants(n: u32) -> (f64, f64) {
 }
 
 /// c4, E[S]/σ for samples of `n` values from a normal distribution: √(2/(n − 1))·Γ(n/2)/Γ((n − 1)/2),
-/// with Python's lgamma. The two log-gammas cancel as n grows, so it keeps about 13 digits at
-/// n = 1,000 and 11 at 10⁴, as v1's.
+/// with Python's lgamma, for n of 2 or more. The two log-gammas, about (n/2)·ln(n/2) each, cancel,
+/// so a unit in their last place is ε·(n/2)·ln(n/2) of c4: 12 digits up to n ≈ 2,000, then about
+/// 1e-11 at 10⁴ and 1e-8 at 10⁷, as v1's. That is also how far the app's WebAssembly and Pyodide
+/// part there, their ln differing in the last bit; the differential tests of R3 and R4 write it down.
 pub fn c4(n: f64) -> f64 {
     (2.0 / (n - 1.0)).sqrt() * (lgamma(n / 2.0) - lgamma((n - 1.0) / 2.0)).exp()
 }

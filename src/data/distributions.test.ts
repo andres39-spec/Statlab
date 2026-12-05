@@ -29,6 +29,7 @@ import {
   normalPdf,
   poissonCdf,
   poissonInv,
+  poissonPdf,
   tCdf,
   tInv,
   uniformCdf,
@@ -268,6 +269,8 @@ describe('parameters too large to compute', () => {
     expect(betaCdf(0.4, 1e12, 1e12)).toBe(0) // far in the lower tail: 0 to every digit
     expect(none(tCdf(1, 1e15))).toBe(true)
     expect(none(gammaPdf(1e12, 1e12, 1))).toBe(true)
+    // About 6.3e-10 (SciPy), and once a confident 0: the sum's error, about 5,000, could reach it.
+    expect(none(poissonPdf(300000000300000000, 3e17))).toBe(true)
     expect(binomialPdf(0, 1e15, 0.5)).toBe(0)
     expect(normalCdf(-1e6)).toBe(0)
     expect(normalCdf(1e6)).toBe(1)

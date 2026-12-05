@@ -1,8 +1,9 @@
-//! The functions of Python's `math` module that v1's Python engine uses and Rust lacks, as CPython
-//! computes them, so a translation of that Python gives the same last bits.
+//! The functions of Python's `math` module that v1's Python engine uses and Rust lacks: `lgamma`
+//! as CPython computes it (bit for bit, given the same exp and ln), and `erfc`.
 
-/// `math.erfc`, which CPython takes from the platform's C library: in the app's Python (Pyodide)
-/// musl's, fdlibm's, which the `libm` crate ports; glibc's differs by up to 2 units in the last place.
+/// `math.erfc`. CPython takes it from the platform's C library, so its last bits vary (glibc's,
+/// Pyodide's); the `libm` crate's, a port of FreeBSD's and musl's, is within 2 units in the last
+/// place of the correctly rounded value, as glibc's is.
 pub fn erfc(x: f64) -> f64 {
     libm::erfc(x)
 }

@@ -1,7 +1,7 @@
 //! Quadrature as v1's Python does it: NumPy's evenly spaced grids (`np.arange`) and Gauss-Legendre
 //! nodes and weights (`numpy.polynomial.legendre.leggauss`), for d2 and d3 (see `constants`).
 
-/// `np.arange(start, stop, step)` for floats: ⌈(stop − start)/step⌉ values, the second
+/// `np.arange(start, stop, step)` for the finite grids v1 uses: ⌈(stop − start)/step⌉ values, the second
 /// start + step and the k-th start + k·delta, delta being the second minus the first, as NumPy
 /// fills them (so −12 + 3·0.1 is not quite what it gives for the fourth value).
 pub fn arange(start: f64, stop: f64, step: f64) -> Vec<f64> {
@@ -18,8 +18,8 @@ pub fn arange(start: f64, stop: f64, step: f64) -> Vec<f64> {
 /// The `n` Gauss-Legendre nodes on [−1, 1], ascending, and their weights: ∑ wᵢ f(xᵢ) is ∫ f
 /// exactly for polynomials of degree up to 2n − 1. NumPy finds the nodes as a matrix's eigenvalues
 /// and polishes them with a Newton step; here Newton's method on the Legendre recurrence takes each
-/// node to the last bit (both agree within a few ε, the weights to 1e-14), and the weights are
-/// 2 / ((1 − x²) P′ₙ(x)²).
+/// node to within an ε of NumPy's, and the weights are 2 / ((1 − x²) P′ₙ(x)²), within 2e-13 of the
+/// exact ones (NumPy's are 2e-12 off near the ends at n = 100).
 pub fn leggauss(n: usize) -> (Vec<f64>, Vec<f64>) {
     let (mut nodes, mut weights) = (vec![0.0; n], vec![0.0; n]);
     let order = n as f64;
