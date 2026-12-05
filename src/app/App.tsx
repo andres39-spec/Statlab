@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { finishedStatus, type AnalysisId, type AnalysisRun, type AnalysisStatus } from '../analyses/types'
+import { RUST_COMMANDS } from '../analyses/rustCommands'
+import { finishedStatus, runIn, type AnalysisId, type AnalysisRun, type AnalysisStatus } from '../analyses/types'
 import { columnLabel } from '../data/format'
 import { deleteColumns, deleteRows, insertColumns, insertRows } from '../data/operations'
 import { regionalFor, type Regional } from '../data/regional'
@@ -179,7 +180,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
 
   const openTool = (id: ToolId) => setTool({ id, selection: selectionRef.current })
   const openAnalysis = (id: AnalysisId) => {
-    engine.start() // Load Python while the dialog is open.
+    if (!RUST_COMMANDS.has(id)) engine.start() // Load Python while the dialog is open; the Rust engine needs no head start.
     setAnalysis({ id, selection: selectionRef.current })
   }
 
@@ -196,7 +197,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
         source: run.source,
       })
       const settle = (status: AnalysisStatus) => update(entry, (item) => (item.kind === 'analysis' ? { ...item, status } : item))
-      engine.run(run.script).then(
+      runIn(engine, run).then(
         (outcome) => {
           settle(finishedStatus(run, outcome.value))
         },

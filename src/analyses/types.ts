@@ -1,6 +1,7 @@
 import type { Range, Worksheet } from '../data/worksheet'
 import type { Regional } from '../data/regional'
-import type { PythonScript } from '../engine/protocol'
+import type { Engine } from '../engine/engine'
+import type { PythonOutcome, PythonScript, RustCall } from '../engine/protocol'
 import { isCapabilityResult, type CapabilityResult } from './capabilityResult'
 import { isBarChartResult, isPieChartResult, type BarChartResult, type PieChartResult } from './categoryGraphsResult'
 import { isControlChartResult, type ControlChartResult } from './controlChartResult'
@@ -98,7 +99,13 @@ export const isAnalysisResult = (value: unknown): value is AnalysisResult =>
 
 /** An analysis to run: its Python, and how to read what the Python returns. */
 export interface AnalysisRun {
+  /** The Python that computes the result, which Show code shows whichever engine runs it. */
   script: PythonScript
+  /**
+   * The same run for the Rust engine, when this command runs in Rust (RUST_COMMANDS in
+   * rustCommands.ts): the browser's engine then runs this instead of the script.
+   */
+  rust?: RustCall
   /** File name for "Download .py". */
   fileName: string
   /** The result, or null if the value is not what the script returns. */
@@ -112,6 +119,11 @@ export type AnalysisStatus =
   | { state: 'done'; result: AnalysisResult }
   /** `interrupted`: the project was saved while the analysis was still running. */
   | { state: 'failed'; reason: 'start' | 'python' | 'result' | 'interrupted'; message: string }
+
+/** Run an analysis in the engine its command uses: Rust once it has moved there, Python until then. */
+export function runIn(engine: Pick<Engine, 'run' | 'runRust'>, run: Pick<AnalysisRun, 'script' | 'rust'>): Promise<PythonOutcome> {
+  return run.rust ? engine.runRust(run.rust) : engine.run(run.script)
+}
 
 /** How a run that finished stands: done with its result, or failed if the script returned something else. */
 export function finishedStatus(run: Pick<AnalysisRun, 'read'>, value: unknown): AnalysisStatus {

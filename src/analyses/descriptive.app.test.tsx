@@ -165,7 +165,7 @@ describe('Stat › Basic Statistics › Descriptive statistics', () => {
     await user.selectOptions(within(dialog).getByRole('listbox', { name: 'Variables' }), ['C1 Diameter', 'C3 Width'])
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
     reply({ type: 'error', id: lastRun().id, message: 'ValueError: bad input' })
-    expect((await within(output()).findByRole('alert')).textContent).toBe('Python reported an error: ValueError: bad input')
+    expect((await within(output()).findByRole('alert')).textContent).toBe('The engine reported an error: ValueError: bad input')
 
     for (const name of ['Stat', 'Basic Statistics', 'Descriptive statistics']) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
     const again = await screen.findByRole('dialog', { name: 'Descriptive statistics' })
@@ -173,7 +173,7 @@ describe('Stat › Basic Statistics › Descriptive statistics', () => {
     await user.click(within(again).getByRole('button', { name: 'OK' }))
     reply({ type: 'failed', message: 'Failed to fetch' })
     await waitFor(() => expect(within(output()).getAllByRole('alert')).toHaveLength(2))
-    expect(within(output()).getAllByRole('alert')[1].textContent).toMatch(/^The Python engine could not start \(Failed to fetch\)/)
+    expect(within(output()).getAllByRole('alert')[1].textContent).toMatch(/^The analysis engine could not start \(Failed to fetch\)/)
     expect(screen.getByText('Python: could not start')).toBeTruthy()
   })
 })

@@ -26,5 +26,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/node", "src/globals.d.ts", "src/virtual.d.ts"]
+  "include": ["src/node", "src/**/*.differential.test.ts", "src/globals.d.ts", "src/virtual.d.ts"]
 }
