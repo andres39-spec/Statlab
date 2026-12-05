@@ -76,6 +76,9 @@ fn refuses_what_the_dialog_never_sends() {
     assert_eq!(error("calc.random", input("normal", json!([0, 1]), 1.0, 1_000_001)), "At most 1000000 values can be made in one go.");
     let overflow = json!({ "distribution": "normal", "parameters": [0, 1], "seed": 1, "rows": usize::MAX, "columns": 2 });
     assert_eq!(error("calc.random", overflow), "At most 1000000 values can be made in one go.");
+    // No rows in billions of columns would still be billions of empty columns.
+    let empty = json!({ "distribution": "normal", "parameters": [0, 1], "seed": 1, "rows": 0, "columns": 4_294_967_295_u64 });
+    assert_eq!(error("calc.random", empty), "At most 1000000 values can be made in one go.");
 }
 
 #[test]

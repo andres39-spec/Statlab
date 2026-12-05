@@ -4,7 +4,7 @@
 // TypeScript, which Calc › Probability distributions and Calc › Random data run (see "Validation
 // plan" in CLAUDE.md): the same arguments through both, on seeded random parameters across every
 // distribution, agreeing to 12 significant digits, and random data drawn value for value.
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { differences } from '../engine/differential'
 import { runRust } from '../node/rustEngine'
 import { probabilityOf, randomColumns, type ProbabilityMode } from '../tools/probability'
@@ -13,22 +13,27 @@ import { createRandom, type Random } from './random'
 
 const MODES: ProbabilityMode[] = ['pdf', 'cdf', 'inv']
 
-/** A value of this kind across many orders of magnitude, and now and then one out of range. */
+/**
+ * A value of this kind across many orders of magnitude, now and then one out of range, and one in
+ * ten far out (to 1e±300, counts to 1e15), where the functions give a value only while about 6
+ * digits survive and must give no value in both languages at the same parameters.
+ */
 function parameter(random: Random, kind: ParameterKind): number {
   const u = random.next()
   if (u < 0.03) return [-1, 0, 1.5, 0.5, 1e308][Math.floor(random.next() * 5)]
   const v = random.next()
+  const far = random.next() < 0.1
   switch (kind) {
     case 'real':
-      return (v - 0.5) * 10 ** Math.floor(random.next() * 6 - 2)
+      return (v - 0.5) * 10 ** Math.floor(far ? random.next() * 600 - 300 : random.next() * 6 - 2)
     case 'positive':
-      return 10 ** (-3 + 6 * v)
+      return far ? 10 ** (-300 + 600 * random.next()) : 10 ** (-3 + 6 * v)
     case 'probability':
       return u < 0.06 ? Math.round(v) : v
     case 'count':
-      return u < 0.06 ? 0 : Math.floor(10 ** (v * (random.next() < 0.1 ? 7 : 3)))
+      return u < 0.06 ? 0 : Math.floor(10 ** (v * (far ? 15 : random.next() < 0.1 ? 7 : 3)))
     case 'whole':
-      return Math.floor((v - 0.5) * 10 ** Math.floor(random.next() * 4))
+      return Math.floor((v - 0.5) * 10 ** Math.floor(random.next() * (far ? 16 : 4)))
   }
 }
 
@@ -57,22 +62,49 @@ const rust = (command: string, input: unknown) => runRust({ command, input }).va
  * compute the same formulas, but V8's exp, ln and pow and Rust's may differ in the last bit, and
  * where a function magnifies that (a lognormal with σ = 0.008 far out, an inverse at a subnormal
  * probability), the results can part beyond 12 digits. Such a Rust value must still be one the
- * TypeScript gives for an input that agrees with this one to 12 digits (or by one subnormal step).
+ * TypeScript gives for an input that agrees with this one to 12 digits (or by one subnormal step;
+ * at the smallest probability, the step below is 0, which has no value, so one side suffices).
  */
 function withinInputRounding(f: (x: number) => number | null, x: number, value: number): boolean {
   const step = Math.max(Math.abs(x) * 1e-12, Number.MIN_VALUE)
-  const ends = [f(x - step), f(x + step), f(x)].filter((y): y is number => y !== null)
-  return ends.length === 3 && value >= Math.min(...ends) && value <= Math.max(...ends)
+  const at = f(x)
+  const ends = [f(x - step), f(x + step), at].filter((y): y is number => y !== null)
+  return at !== null && ends.length >= 2 && value >= Math.min(...ends) && value <= Math.max(...ends)
 }
 
-/** Where the engines disagree beyond 12 digits: `unexplained` beyond input rounding too, which fails the test. */
+/**
+ * The second tolerance, with its reason: at large parameters the functions take e to a sum of
+ * terms as large as ln Γ(P) ≈ P ln P, which cancel down to a small exponent; each language's
+ * rounding of those terms leaves about P ln P · ε of error in it (a binomial with n = 10⁷ differs
+ * by 1e-10, both right to about 8 digits). Both give no value once fewer than about 6 digits would
+ * survive, so a difference within this bound is the cancellation's, not a bug.
+ */
+function withinCancellation(values: number[], x: number, a: number, b: number): boolean {
+  const largest = Math.max(1, ...values.map(Math.abs), Math.abs(x))
+  return Math.abs(a - b) <= 8 * Number.EPSILON * Math.max(1, largest * Math.log(largest)) * Math.max(Math.abs(a), Math.abs(b))
+}
+
+/**
+ * Where the engines disagree beyond 12 digits: `cancellation` within the cancellation of large
+ * parameters, `indistinct` an inverse whose two answers have the same probability, `explained`
+ * within input rounding, and `unexplained` beyond all three, which fails the test.
+ */
 function compareProbabilities(id: DistributionId, values: number[], mode: ProbabilityMode, x: number[]) {
   const f = (point: number) => probabilityOf(mode, id, values, point)
   const typescript = x.map(f)
   const found = differences(typescript, rust('calc.distributions', { mode, distribution: id, parameters: values, x }))
   const cases = found.map((d) => ({ ...d, x: x[Number(/\[(\d+)\]$/.exec(d.path)?.[1])], mode, values }))
-  const explained = (d: (typeof cases)[number]) => typeof d.rust === 'number' && typeof d.python === 'number' && withinInputRounding(f, d.x, d.rust)
-  return { explained: cases.filter(explained), unexplained: cases.filter((d) => !explained(d)) }
+  type Case = (typeof cases)[number]
+  const numbers = (d: Case): d is Case & { rust: number; python: number } => typeof d.rust === 'number' && typeof d.python === 'number'
+  const cancelled = (d: Case) => numbers(d) && mode !== 'inv' && withinCancellation(values, d.x, d.rust, d.python)
+  // An inverse is determined only up to the points whose probability is the same double: at a
+  // subnormal probability, a wide stretch of x (a t with 815 degrees of freedom at 5e-324).
+  const sameProbability = (d: Case & { rust: number; python: number }) =>
+    mode === 'inv' && probabilityOf('cdf', id, values, d.rust) === probabilityOf('cdf', id, values, d.python)
+  const indistinct = (d: Case) => numbers(d) && !cancelled(d) && sameProbability(d)
+  const explained = (d: Case) => numbers(d) && !cancelled(d) && !indistinct(d) && withinInputRounding(f, d.x, d.rust)
+  const unexplained = (d: Case) => !cancelled(d) && !indistinct(d) && !explained(d)
+  return { cancellation: cases.filter(cancelled), indistinct: cases.filter(indistinct), explained: cases.filter(explained), unexplained: cases.filter(unexplained) }
 }
 
 describe('Probability distributions: Rust against TypeScript', () => {
@@ -84,27 +116,68 @@ describe('Probability distributions: Rust against TypeScript', () => {
     expect(withinInputRounding(() => null, 1, 1)).toBe(false)
   })
 
+  it('accepts a difference beyond 12 digits at large parameters only within their cancellation', () => {
+    expect(withinCancellation([1e7, 0.5], 5e6, 1.2e-4, 1.2e-4 * (1 + 1e-10))).toBe(true)
+    expect(withinCancellation([1e7, 0.5], 5e6, 1.2e-4, 1.2e-4 * (1 + 1e-5))).toBe(false)
+    expect(withinCancellation([10, 0.5], 3, 0.2, 0.2 * (1 + 1e-12))).toBe(false)
+  })
+
+  // Large parameters on purpose, where e to a sum of large ln Γ terms cancels (see withinCancellation).
+  const LARGE: Partial<Record<DistributionId, number[][]>> = {
+    binomial: [[1e7, 0.3], [123456789, 0.5], [1e12, 1e-6]],
+    poisson: [[1e7], [3.3e9]],
+    gamma: [[1e7, 1, 0], [2.5e8, 0.01, 5]],
+    beta: [[1e6, 1e6], [3e7, 2e5]],
+    t: [[1e7], [4e9]],
+    chisquare: [[1e8]],
+    f: [[1e6, 1e7], [5e8, 20]],
+  }
+
+  // Every distribution's comparisons run once, before the tests that read them, so each test
+  // stands alone (it can run by itself with -t).
+  const found = new Map<DistributionId, ReturnType<typeof compareProbabilities>[]>()
   let points = 0
-  const explained: unknown[] = []
-  it.each(DISTRIBUTION_IDS.map((id) => [id]))('agrees on %s at 80 seeded random parameter sets', (id) => {
-    const random = createRandom(20261205 + DISTRIBUTION_IDS.indexOf(id))
-    const unexplained = []
-    for (let i = 0; i < 80; i++) {
-      const values = i === 0 ? DISTRIBUTIONS[id].params.map((p) => p.default) : parameters(random, id)
-      for (const mode of MODES) {
-        const x = pointsFor(random, id, values, mode)
-        points += x.length
-        const found = compareProbabilities(id, values, mode, x)
-        explained.push(...found.explained)
-        unexplained.push(...found.unexplained)
+  beforeAll(() => {
+    for (const id of DISTRIBUTION_IDS) {
+      const random = createRandom(20261205 + DISTRIBUTION_IDS.indexOf(id))
+      const all = []
+      for (let i = 0; i < 80; i++) {
+        const values = i === 0 ? DISTRIBUTIONS[id].params.map((p) => p.default) : parameters(random, id)
+        for (const mode of MODES) {
+          const x = pointsFor(random, id, values, mode)
+          points += x.length
+          all.push(compareProbabilities(id, values, mode, x))
+        }
       }
+      for (const values of LARGE[id] ?? []) {
+        for (const mode of MODES) {
+          const x = pointsFor(random, id, values, mode)
+          points += x.length
+          all.push(compareProbabilities(id, values, mode, x))
+        }
+      }
+      found.set(id, all)
     }
-    expect(unexplained).toEqual([])
-  }, 120_000)
+  }, 300_000)
+  const all = (part: 'cancellation' | 'indistinct' | 'explained' | 'unexplained', id?: DistributionId) =>
+    [...found].filter(([key]) => id === undefined || key === id).flatMap(([, results]) => results.flatMap((r) => r[part]))
+
+  it.each(DISTRIBUTION_IDS.map((id) => [id]))('agrees on %s at 80 seeded random parameter sets', (id) => {
+    expect(all('unexplained', id)).toEqual([])
+  })
 
   it('needs input rounding to explain a difference only rarely, not as a drift', () => {
     expect(points).toBeGreaterThan(100_000)
+    const explained = all('explained')
     expect(explained.length, JSON.stringify(explained, null, 1)).toBeLessThanOrEqual(5)
+  })
+
+  it('finds two inverses with the same probability only where it is subnormal', () => {
+    for (const d of all('indistinct')) expect(d.x, JSON.stringify(d)).toBeLessThan(2 ** -1022)
+  })
+
+  it('meets the cancellation only at large parameters', () => {
+    for (const d of all('cancellation')) expect(Math.max(...d.values.map(Math.abs), Math.abs(d.x)), JSON.stringify(d)).toBeGreaterThan(1e4)
   })
 })
 

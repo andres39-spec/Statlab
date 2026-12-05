@@ -219,3 +219,87 @@ fn fills_optional_arguments_with_their_defaults() {
     assert_eq!(call("NORMCDF", &[0.0, 0.0, 1.0, 1.0]), None);
     assert_eq!(call("NOSUCH", &[1.0]), None);
 }
+
+/// No value: none for invalid parameters, NaN where the computation could not give a trustworthy one.
+fn none(value: Option<f64>) -> bool {
+    value.is_none_or(f64::is_nan)
+}
+
+#[test]
+fn gives_no_value_where_the_series_or_continued_fraction_would_stop_short() {
+    // Each of these once came back wrong after 10,000 iterations, as in v1 (src/data/distributions.test.ts).
+    assert!(none(poisson_cdf(1e8, 1e8)));
+    assert!(none(poisson_cdf(9e15, 9e15)));
+    assert!(none(gamma_cdf(1e8, 1e8, 1.0, 0.0)));
+    assert!(none(chi_square_cdf(2e8, 2e8)));
+    assert!(none(binomial_cdf(5e11, 1e12, 0.5)));
+    assert!(none(beta_cdf(0.5, 1e15, 1e15)));
+    assert!(none(gamma_inv(0.5, 1e8, 1.0, 0.0)));
+}
+
+#[test]
+fn gives_no_value_where_ln_gamma_of_a_parameter_is_too_large_to_keep_6_digits() {
+    assert!(none(binomial_pdf(5e14, 1e15, 0.5)));
+    assert!(none(beta_cdf(0.5, 1e12, 1e12)));
+    assert!(none(t_cdf(1.0, 1e15)));
+    assert!(none(gamma_pdf(1e12, 1e12, 1.0, 0.0)));
+    // Unless the answer is 0 to every digit anyway.
+    assert_eq!(beta_cdf(0.4, 1e12, 1e12), Some(0.0));
+    assert_eq!(binomial_pdf(0.0, 1e15, 0.5), Some(0.0));
+    assert_eq!(normal_cdf(-1e6, 0.0, 1.0), Some(0.0));
+    assert_eq!(normal_cdf(1e6, 0.0, 1.0), Some(1.0));
+    assert_eq!(gamma_cdf(1e12, 1.0, 1.0, 0.0), Some(1.0));
+}
+
+#[test]
+fn still_gives_values_where_they_converge_as_scipy_does_to_8_digits() {
+    // SciPy 1.18.1.
+    assert!(digits(poisson_cdf(1e6, 1e6).unwrap(), 0.5002659614862837) >= 8.0);
+    assert!(digits(gamma_cdf(1e6, 1e6, 1.0, 0.0).unwrap(), 0.5001329807608725) >= 8.0);
+    assert!(digits(binomial_cdf(5e5, 1e6, 0.5).unwrap(), 0.5003989421806654) >= 8.0);
+    assert!(digits(beta_cdf(0.5, 1e5, 1e5).unwrap(), 0.49999999999999895) >= 8.0);
+    assert!(digits(t_cdf(1.0, 1e6).unwrap(), 0.8413446250832108) >= 8.0);
+    assert!(digits(chi_square_cdf(1e6, 1e6).unwrap(), 0.5001880631966055) >= 8.0);
+}
+
+#[test]
+fn answers_at_once_never_searching_for_seconds() {
+    let start = std::time::Instant::now();
+    assert!(none(poisson_inv(0.999, 1e11)));
+    assert!(none(poisson_inv(0.9, 1e13)));
+    assert!(none(binomial_inv(0.5, 1e13, 0.3)));
+    assert!(none(binomial_inv(0.5, 2f64.powi(60), 0.5)));
+    assert_eq!(combinations(1e15, 100_000.0), None);
+    assert_eq!(combinations(1e300, 30_000.0), None);
+    assert_eq!(combinations(200_000.0, 100_000.0), None);
+    assert!(start.elapsed().as_secs_f64() < 2.0, "{:?}", start.elapsed());
+}
+
+#[test]
+fn gives_the_same_combinations_up_to_the_largest_double_and_none_past_it() {
+    // From v1's BigInt arithmetic (Number(bigint) rounds to nearest, ties to even).
+    assert_eq!(combinations(1020.0, 510.0), Some(2.8062677682996225e305));
+    assert_eq!(combinations(1028.0, 514.0), Some(7.156051054877897e307));
+    assert_eq!(combinations(1029.0, 514.0), Some(1.429820686498904e308));
+    assert_eq!(combinations(1029.0, 515.0), Some(1.429820686498904e308));
+    assert_eq!(combinations(1030.0, 515.0), None);
+    assert_eq!(combinations(2000.0, 150.0), Some(8.09386119817196e229));
+    assert_eq!(combinations(1e15, 60.0), None);
+    for (m, expected) in [
+        (134217729.0, 9007199321849856.0),
+        (134217731.0, 9007199590285316.0),
+        (150000001.0, 11250000075000000.0),
+        (170000003.0, 14450000425000004.0),
+        (189812531.0, 18014398367406716.0),
+    ] {
+        assert_eq!(combinations(m, 2.0), Some(expected), "COMBIN({m}, 2)");
+    }
+}
+
+#[test]
+fn follows_javascript_on_nan_and_powers_of_one() {
+    // JavaScript: NaN < 0 and NaN > 1 are both false, so the density is NaN, not 0.
+    assert!(beta_pdf(f64::NAN, 2.0, 2.0).unwrap().is_nan());
+    // JavaScript's 1 ** Infinity is NaN (Rust's powf gives 1): log1p(−p) is exactly −1 here.
+    assert!(none(weibull_inv(0.6321205588285577, 5e-324, 2.0, 0.0)));
+}

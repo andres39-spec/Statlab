@@ -246,3 +246,63 @@ describe('factorials and combinations', () => {
     expect(combinations(60, 30)).toBe(118264581564861424)
   })
 })
+
+/** No value: null for invalid parameters, NaN where the computation could not give a trustworthy one. */
+const none = (value: number | null) => value === null || Number.isNaN(value)
+
+describe('parameters too large to compute', () => {
+  it('give no value where the series or continued fraction would stop short, rather than a wrong one', () => {
+    // Each of these once came back wrong after 10,000 iterations (true values from SciPy in brackets).
+    expect(none(poissonCdf(1e8, 1e8))).toBe(true) // 0.6587 (0.500027)
+    expect(none(poissonCdf(9e15, 9e15))).toBe(true) // −6.9e15 (about 0.5)
+    expect(none(gammaCdf(1e8, 1e8, 1))).toBe(true) // 0.341 (about 0.5)
+    expect(none(chiSquareCdf(2e8, 2e8))).toBe(true)
+    expect(none(binomialCdf(5e11, 1e12, 0.5))).toBe(true) // 0.518 (0.5000004)
+    expect(none(betaCdf(0.5, 1e15, 1e15))).toBe(true) // −4.45 (0.5)
+    expect(none(gammaInv(0.5, 1e8, 1))).toBe(true)
+  })
+
+  it('give no value where ln Γ of a parameter is too large to keep 6 digits, unless the answer is 0 anyway', () => {
+    expect(none(binomialPdf(5e14, 1e15, 0.5))).toBe(true)
+    expect(none(betaCdf(0.5, 1e12, 1e12))).toBe(true)
+    expect(betaCdf(0.4, 1e12, 1e12)).toBe(0) // far in the lower tail: 0 to every digit
+    expect(none(tCdf(1, 1e15))).toBe(true)
+    expect(none(gammaPdf(1e12, 1e12, 1))).toBe(true)
+    expect(binomialPdf(0, 1e15, 0.5)).toBe(0)
+    expect(normalCdf(-1e6)).toBe(0)
+    expect(normalCdf(1e6)).toBe(1)
+    expect(gammaCdf(1e12, 1, 1)).toBe(1)
+  })
+
+  it('still give values where they converge, as SciPy 1.18.1 does to 8 digits', () => {
+    expect(digits(poissonCdf(1e6, 1e6)!, 0.5002659614862837)).toBeGreaterThanOrEqual(8)
+    expect(digits(gammaCdf(1e6, 1e6, 1)!, 0.5001329807608725)).toBeGreaterThanOrEqual(8)
+    expect(digits(binomialCdf(5e5, 1e6, 0.5)!, 0.5003989421806654)).toBeGreaterThanOrEqual(8)
+    expect(digits(betaCdf(0.5, 1e5, 1e5)!, 0.49999999999999895)).toBeGreaterThanOrEqual(8)
+    expect(digits(tCdf(1, 1e6)!, 0.8413446250832108)).toBeGreaterThanOrEqual(8)
+    expect(digits(chiSquareCdf(1e6, 1e6)!, 0.5001880631966055)).toBeGreaterThanOrEqual(8)
+  })
+
+  it('answer at once, never searching for seconds', () => {
+    const start = performance.now()
+    expect(none(poissonInv(0.999, 1e11))).toBe(true) // once 9 s, and wrong
+    expect(none(poissonInv(0.9, 1e13))).toBe(true)
+    expect(none(binomialInv(0.5, 1e13, 0.3))).toBe(true)
+    expect(none(binomialInv(0.5, 2 ** 60, 0.5))).toBe(true)
+    expect(combinations(1e15, 100_000)).toBeNull() // once 46 s
+    expect(combinations(1e300, 30_000)).toBeNull() // once 215 s
+    expect(combinations(200_000, 100_000)).toBeNull()
+    expect(performance.now() - start).toBeLessThan(2000)
+  })
+
+  it('give the same combinations up to the largest double, and none past it', () => {
+    // Values before the early stop, from BigInt arithmetic.
+    expect(combinations(1020, 510)).toBe(2.8062677682996225e305)
+    expect(combinations(1028, 514)).toBe(7.156051054877897e307)
+    expect(combinations(1029, 514)).toBe(1.429820686498904e308)
+    expect(combinations(1029, 515)).toBe(1.429820686498904e308)
+    expect(combinations(1030, 515)).toBeNull()
+    expect(combinations(2000, 150)).toBe(8.09386119817196e229)
+    expect(combinations(1e15, 60)).toBeNull()
+  })
+})

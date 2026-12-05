@@ -336,6 +336,17 @@ describe('Random data', () => {
     expect(screen.getByRole('status').textContent).toBe('The seed is a whole number from 1 to 4294967295.')
     expect(ok().disabled).toBe(true)
   })
+  it('says when parameters are too large to draw from, rather than drawing wrong values', async () => {
+    const { user, ok } = open('calc.random')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Distribution' }), 'poisson')
+    await user.clear(field('Mean'))
+    await user.type(field('Mean'), '1000000000')
+    expect(screen.getByRole('status').textContent).toBe('These parameters are too large to draw values from.')
+    expect(ok().disabled).toBe(true)
+    await user.clear(field('Mean'))
+    await user.type(field('Mean'), '1000000')
+    expect(ok().disabled).toBe(false)
+  })
 })
 
 describe('Probability distributions', () => {

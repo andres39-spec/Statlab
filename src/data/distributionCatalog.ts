@@ -98,8 +98,11 @@ export interface DistributionSpec {
   cdf: (x: number, values: readonly number[]) => number | null
   /** The value with this lower-tail probability; for discrete distributions the smallest x with P(X ≤ x) ≥ p. */
   inv: (p: number, values: readonly number[]) => number | null
-  /** A function that draws one value each call, for valid parameters. */
-  sampler: (random: Random, values: readonly number[]) => () => number
+  /**
+   * A function that draws one value each call, for valid parameters; null for parameters too large to
+   * sample faithfully (a Poisson mean of 10⁹, whose cumulative probability cannot be computed).
+   */
+  sampler: (random: Random, values: readonly number[]) => (() => number) | null
 }
 
 const param = (id: ParameterId, kind: ParameterKind, value: number): ParameterSpec => ({ id, kind, default: value })
@@ -168,7 +171,9 @@ function discreteSampler(
   high: number,
   up: (k: number) => number,
   down: (k: number) => number,
-): () => number {
+): (() => number) | null {
+  // Without the probabilities at the mode, the walk would draw wrong values, or never end.
+  if (!(pmf > 0 && cdf >= 0 && cdf <= 1)) return null
   return () => {
     const u = random.next()
     let [k, p, f] = [mode, pmf, cdf]
@@ -386,9 +391,10 @@ export function validParameters(spec: DistributionSpec, values: readonly number[
   return spec.consistent ? spec.consistent(values) : true
 }
 
-/** `count` values drawn from the distribution, or null for invalid parameters. */
+/** `count` values drawn from the distribution, or null for invalid parameters or ones too large to sample. */
 export function randomValues(spec: DistributionSpec, values: readonly number[], random: Random, count: number): number[] | null {
   if (!validParameters(spec, values)) return null
   const draw = spec.sampler(random, values)
+  if (!draw) return null
   return Array.from({ length: count }, draw)
 }

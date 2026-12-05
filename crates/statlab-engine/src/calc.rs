@@ -63,7 +63,8 @@ pub fn random_columns(input: &RandomInput) -> Result<Option<Vec<Vec<f64>>>, Engi
     if !is_seed(input.seed) {
         return Err(EngineError::new("The seed must be a whole number from 1 to 4,294,967,295."));
     }
-    let count = input.rows.checked_mul(input.columns).filter(|&count| count <= MAX_RANDOM_VALUES);
+    // Columns are bounded too: no rows in billions of columns would still be billions of columns.
+    let count = input.rows.checked_mul(input.columns).filter(|&count| count <= MAX_RANDOM_VALUES && input.columns <= MAX_RANDOM_VALUES);
     let count = count.ok_or_else(|| EngineError::new(format!("At most {MAX_RANDOM_VALUES} values can be made in one go.")))?;
     // is_seed has checked that the seed is a whole number that fits in 32 bits.
     let mut random = create_random(input.seed as u32);

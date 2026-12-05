@@ -647,6 +647,10 @@ export const ui = {
     en: 'Enter whole numbers of rows and columns, 1 or more, up to {max} values in all.',
     es: 'Escribe números enteros de filas y columnas, 1 o más, hasta {max} valores en total.',
   },
+  randomTooLarge: {
+    en: 'These parameters are too large to draw values from.',
+    es: 'Estos parámetros son demasiado grandes para generar valores.',
+  },
   randomSeedInvalid: { en: 'The seed is a whole number from 1 to {max}.', es: 'La semilla es un entero de 1 a {max}.' },
   randomPreview: { en: 'First values: {sample}', es: 'Primeros valores: {sample}' },
   logRandom: {

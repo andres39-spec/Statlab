@@ -158,3 +158,17 @@ fn gives_every_distribution_valid_defaults_that_its_functions_accept() {
         assert_eq!(DistributionId::parse(id.as_str()), Some(id));
     }
 }
+
+#[test]
+fn refuses_parameters_too_large_to_sample_rather_than_drawing_wrong_values() {
+    let start = std::time::Instant::now();
+    let mut random = create_random(1);
+    assert_eq!(random_values(DistributionId::Poisson.spec(), &[1e9], &mut random, 5), None);
+    assert_eq!(random_values(DistributionId::Poisson.spec(), &[9e15], &mut random, 5), None);
+    assert_eq!(random_values(DistributionId::Binomial.spec(), &[1e13, 0.3], &mut random, 100), None);
+    assert_eq!(random_values(DistributionId::Binomial.spec(), &[9e15, 0.5], &mut random, 5), None);
+    assert!(start.elapsed().as_secs_f64() < 2.0, "{:?}", start.elapsed());
+    let draws = random_values(DistributionId::Poisson.spec(), &[1e6], &mut random, 200).unwrap();
+    let mean = draws.iter().sum::<f64>() / 200.0;
+    assert!((mean - 1e6).abs() < 5.0 * 1e3 / 200f64.sqrt(), "{mean}");
+}

@@ -146,7 +146,7 @@ fn gamma_sampler(shape: f64) -> impl FnMut(&mut dyn Random) -> f64 {
                 break;
             }
         }
-        if boosted { value * random.next().powf(1.0 / shape) } else { value }
+        if boosted { value * js_pow(random.next(), 1.0 / shape) } else { value }
     }
 }
 
@@ -161,8 +161,12 @@ fn discrete_sampler(
     high: f64,
     up: impl Fn(f64) -> f64 + 'static,
     down: impl Fn(f64) -> f64 + 'static,
-) -> Sampler {
-    Box::new(move |random| {
+) -> Option<Sampler> {
+    // Without the probabilities at the mode, the walk would draw wrong values, or never end.
+    if !(pmf > 0.0 && (0.0..=1.0).contains(&cdf)) {
+        return None;
+    }
+    Some(Box::new(move |random| {
         let u = random.next();
         let (mut k, mut p, mut f) = (mode, pmf, cdf);
         if u <= f {
@@ -183,7 +187,7 @@ fn discrete_sampler(
             }
         }
         k
-    })
+    }))
 }
 
 // ---- The catalog ---------------------------------------------------------------------
@@ -233,6 +237,9 @@ impl DistributionSpec {
     /// Density (continuous) or probability of exactly x (discrete); none where undefined, such as
     /// an infinite density.
     pub fn pdf(&self, x: f64, v: &[f64]) -> Option<f64> {
+        if v.len() < self.params.len() {
+            return None;
+        }
         match self.id {
             D::Normal => normal_pdf(x, v[0], v[1]),
             D::Lognormal => lognormal_pdf(x, v[0], v[1], v[2]),
@@ -251,6 +258,9 @@ impl DistributionSpec {
     }
 
     pub fn cdf(&self, x: f64, v: &[f64]) -> Option<f64> {
+        if v.len() < self.params.len() {
+            return None;
+        }
         match self.id {
             D::Normal => normal_cdf(x, v[0], v[1]),
             D::Lognormal => lognormal_cdf(x, v[0], v[1], v[2]),
@@ -271,6 +281,9 @@ impl DistributionSpec {
     /// The value with this lower-tail probability; for discrete distributions the smallest x with
     /// P(X ≤ x) ≥ p.
     pub fn inv(&self, p: f64, v: &[f64]) -> Option<f64> {
+        if v.len() < self.params.len() {
+            return None;
+        }
         match self.id {
             D::Normal => normal_inv(p, v[0], v[1]),
             D::Lognormal => lognormal_inv(p, v[0], v[1], v[2]),
@@ -288,9 +301,14 @@ impl DistributionSpec {
         }
     }
 
-    /// A function that draws one value each call, for valid parameters.
-    pub fn sampler(&self, v: &[f64]) -> Sampler {
-        match self.id {
+    /// A function that draws one value each call, for valid parameters; none for parameters too
+    /// large to sample faithfully (a Poisson mean of 10⁹, whose cumulative probability cannot be
+    /// computed), or too few of them.
+    pub fn sampler(&self, v: &[f64]) -> Option<Sampler> {
+        if v.len() < self.params.len() {
+            return None;
+        }
+        Some(match self.id {
             D::Normal => {
                 let (m, s) = (v[0], v[1]);
                 let mut z = normal_sampler();
@@ -307,7 +325,7 @@ impl DistributionSpec {
             }
             D::Weibull => {
                 let (k, s, t) = (v[0], v[1], v[2]);
-                Box::new(move |random| t + s * (-random.next().ln()).powf(1.0 / k))
+                Box::new(move |random| t + s * js_pow(-random.next().ln(), 1.0 / k))
             }
             D::Gamma => {
                 let (k, s, t) = (v[0], v[1], v[2]);
@@ -343,14 +361,14 @@ impl DistributionSpec {
             D::Binomial => {
                 let (n, p) = (v[0], v[1]);
                 if p == 0.0 {
-                    return Box::new(|_| 0.0);
+                    return Some(Box::new(|_| 0.0));
                 }
                 if p == 1.0 {
-                    return Box::new(move |_| n);
+                    return Some(Box::new(move |_| n));
                 }
                 let mode = ((n + 1.0) * p).floor().min(n);
                 let odds = p / (1.0 - p);
-                discrete_sampler(
+                return discrete_sampler(
                     mode,
                     binomial_pdf(mode, n, p).unwrap_or(f64::NAN),
                     binomial_cdf(mode, n, p).unwrap_or(f64::NAN),
@@ -358,12 +376,12 @@ impl DistributionSpec {
                     n,
                     move |k| ((n - k) / (k + 1.0)) * odds,
                     move |k| k / (n - k + 1.0) / odds,
-                )
+                );
             }
             D::Poisson => {
                 let m = v[0];
                 let mode = m.floor();
-                discrete_sampler(
+                return discrete_sampler(
                     mode,
                     poisson_pdf(mode, m).unwrap_or(f64::NAN),
                     poisson_cdf(mode, m).unwrap_or(f64::NAN),
@@ -371,13 +389,13 @@ impl DistributionSpec {
                     f64::INFINITY,
                     move |k| m / (k + 1.0),
                     move |k| k / m,
-                )
+                );
             }
             D::Integer => {
                 let (a, b) = (v[0], v[1]);
                 Box::new(move |random| a + (random.next() * (b - a + 1.0)).floor())
             }
-        }
+        })
     }
 }
 
@@ -400,11 +418,11 @@ pub fn valid_parameters(spec: &DistributionSpec, values: &[f64]) -> bool {
         && spec.consistent(values)
 }
 
-/// `count` values drawn from the distribution, or none for invalid parameters.
+/// `count` values drawn from the distribution, or none for invalid parameters or ones too large to sample.
 pub fn random_values(spec: &DistributionSpec, values: &[f64], random: &mut dyn Random, count: usize) -> Option<Vec<f64>> {
     if !valid_parameters(spec, values) {
         return None;
     }
-    let mut draw = spec.sampler(values);
+    let mut draw = spec.sampler(values)?;
     Some((0..count).map(|_| draw(random)).collect())
 }

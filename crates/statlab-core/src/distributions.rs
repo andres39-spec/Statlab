@@ -35,6 +35,30 @@ fn js_min(a: f64, b: f64) -> f64 {
     if a.is_nan() || b.is_nan() { f64::NAN } else { a.min(b) }
 }
 
+/// JavaScript's `**`: NaN for a NaN exponent, and for 1 or −1 to an infinite power, where Rust's
+/// `powf` gives 1.
+pub(crate) fn js_pow(base: f64, exponent: f64) -> f64 {
+    if exponent.is_nan() || (exponent.is_infinite() && base.abs() == 1.0) { f64::NAN } else { base.powf(exponent) }
+}
+
+/// e to the sum of these terms, added in this order; NaN where the terms (and `parts`, the size of
+/// terms already summed into one) are so large that the sum keeps fewer than about 6 significant
+/// digits of the result, as ln Γ of a parameter beyond about 10⁸ does, unless the result is 0 anyway.
+fn exp_of_sum(terms: &[f64], parts: f64) -> f64 {
+    let (mut sum, mut size) = (0.0, parts);
+    for term in terms {
+        sum += term;
+        size += term.abs();
+    }
+    let value = sum.exp();
+    if size * f64::EPSILON > 1e-6 && value != 0.0 { f64::NAN } else { value }
+}
+
+/// A tail probability, or NaN when the computation stopped short of one.
+fn probability(p: f64) -> f64 {
+    if (-1e-9..=1.0 + 1e-9).contains(&p) { p } else { f64::NAN }
+}
+
 // ---- Special functions --------------------------------------------------------------
 
 /// Lanczos coefficients (g = 7, n = 9): about 15 correct digits.
@@ -75,19 +99,25 @@ fn gamma_regularized(a: f64, x: f64, upper: bool) -> f64 {
     if x <= 0.0 {
         return if upper { 1.0 } else { 0.0 };
     }
-    let front = (-x + a * x.ln() - ln_gamma(a)).exp();
+    let front = exp_of_sum(&[-x, a * x.ln(), -ln_gamma(a)], 0.0);
     if x < a + 1.0 {
         // Series for P.
         let mut term = 1.0 / a;
         let mut total = term;
+        let mut converged = false;
         for n in 1..MAX_ITERATIONS {
             term *= x / (a + f64::from(n));
             total += term;
             if term.abs() < total.abs() * EPS {
+                converged = true;
                 break;
             }
         }
-        let p = front * total;
+        // Stopping short gives a wrong probability (P(10⁸, 10⁸) came out 0.341): none at all instead.
+        if !converged {
+            return f64::NAN;
+        }
+        let p = probability(front * total);
         return if upper { 1.0 - p } else { p };
     }
     // Continued fraction for Q (modified Lentz).
@@ -95,6 +125,7 @@ fn gamma_regularized(a: f64, x: f64, upper: bool) -> f64 {
     let mut c = 1.0 / TINY;
     let mut d = 1.0 / b;
     let mut h = d;
+    let mut converged = false;
     for i in 1..MAX_ITERATIONS {
         let i = f64::from(i);
         let an = -i * (i - a);
@@ -111,14 +142,18 @@ fn gamma_regularized(a: f64, x: f64, upper: bool) -> f64 {
         let step = d * c;
         h *= step;
         if (step - 1.0).abs() < EPS {
+            converged = true;
             break;
         }
     }
-    let q = front * h;
+    if !converged {
+        return f64::NAN;
+    }
+    let q = probability(front * h);
     if upper { q } else { 1.0 - q }
 }
 
-/// Continued fraction for the incomplete beta function (modified Lentz).
+/// Continued fraction for the incomplete beta function (modified Lentz); NaN if it does not converge.
 fn beta_fraction(a: f64, b: f64, x: f64) -> f64 {
     let (qab, qap, qam) = (a + b, a + 1.0, a - 1.0);
     let mut c = 1.0;
@@ -155,10 +190,10 @@ fn beta_fraction(a: f64, b: f64, x: f64) -> f64 {
         let step = d * c;
         h *= step;
         if (step - 1.0).abs() < EPS {
-            break;
+            return h;
         }
     }
-    h
+    f64::NAN
 }
 
 /// Regularized incomplete beta I_x(a, b), or its complement 1 − I_x(a, b) when `upper` is set.
@@ -170,12 +205,12 @@ fn beta_regularized(a: f64, b: f64, x: f64, y: f64, upper: bool) -> f64 {
     if y <= 0.0 {
         return if upper { 0.0 } else { 1.0 };
     }
-    let front = (ln_gamma(a + b) - ln_gamma(a) - ln_gamma(b) + a * x.ln() + b * y.ln()).exp();
+    let front = exp_of_sum(&[ln_gamma(a + b), -ln_gamma(a), -ln_gamma(b), a * x.ln(), b * y.ln()], 0.0);
     if x < (a + 1.0) / (a + b + 2.0) {
-        let lower = (front * beta_fraction(a, b, x)) / a;
+        let lower = probability((front * beta_fraction(a, b, x)) / a);
         return if upper { 1.0 - lower } else { lower };
     }
-    let complement = (front * beta_fraction(b, a, y)) / b;
+    let complement = probability((front * beta_fraction(b, a, y)) / b);
     if upper { complement } else { 1.0 - complement }
 }
 
@@ -196,6 +231,9 @@ fn solve(increasing: impl Fn(f64) -> f64, slope: impl Fn(f64) -> f64, target: f6
         let f = increasing(x) - target;
         if f == 0.0 {
             return x;
+        }
+        if f.is_nan() {
+            return f64::NAN;
         }
         if f < 0.0 {
             lo = x;
@@ -310,7 +348,10 @@ pub fn t_pdf(x: f64, df: f64) -> Option<f64> {
     if !positive(&[df]) {
         return None;
     }
-    Some((log_gamma((df + 1.0) / 2.0) - log_gamma(df / 2.0) - 0.5 * (df * PI).ln() - ((df + 1.0) / 2.0) * ((x * x) / df).ln_1p()).exp())
+    Some(exp_of_sum(
+        &[log_gamma((df + 1.0) / 2.0), -log_gamma(df / 2.0), -0.5 * (df * PI).ln(), -((df + 1.0) / 2.0) * ((x * x) / df).ln_1p()],
+        0.0,
+    ))
 }
 
 pub fn t_cdf(x: f64, df: f64) -> Option<f64> {
@@ -352,7 +393,7 @@ fn standard_gamma_pdf(x: f64, shape: f64) -> f64 {
             0.0
         };
     }
-    ((shape - 1.0) * x.ln() - x - log_gamma(shape)).exp()
+    exp_of_sum(&[(shape - 1.0) * x.ln(), -x, -log_gamma(shape)], 0.0)
 }
 
 /// The quantile of the gamma distribution with scale 1, for 0 < p < 1.
@@ -360,7 +401,7 @@ fn standard_gamma_inv(p: f64, shape: f64) -> f64 {
     // Wilson–Hilferty, on the chi-square with 2 × shape degrees of freedom, for the starting point.
     let z = normal_inv(p, 0.0, 1.0).unwrap_or(f64::NAN);
     let h = 1.0 / (9.0 * shape);
-    let guess = js_max(shape * (1.0 - h + z * h.sqrt()).powf(3.0), 1e-8);
+    let guess = js_max(shape * js_pow(1.0 - h + z * h.sqrt(), 3.0), 1e-8);
     let pdf = |x: f64| standard_gamma_pdf(x, shape);
     if p <= 0.5 {
         solve(|x| gamma_regularized(shape, x, false), pdf, p, guess)
@@ -388,7 +429,7 @@ pub fn chi_square_pdf(x: f64, df: f64) -> Option<f64> {
         };
     }
     let k = df / 2.0;
-    Some(((k - 1.0) * x.ln() - x / 2.0 - k * LN_2 - log_gamma(k)).exp())
+    Some(exp_of_sum(&[(k - 1.0) * x.ln(), -x / 2.0, -k * LN_2, -log_gamma(k)], 0.0))
 }
 
 pub fn chi_square_cdf(x: f64, df: f64) -> Option<f64> {
@@ -435,8 +476,10 @@ pub fn f_pdf(x: f64, d1: f64, d2: f64) -> Option<f64> {
         };
     }
     let denominator = d1 * x + d2;
-    let log_beta = log_gamma(d1 / 2.0) + log_gamma(d2 / 2.0) - log_gamma((d1 + d2) / 2.0);
-    Some(((d1 / 2.0) * ((d1 * x) / denominator).ln() + (d2 / 2.0) * (d2 / denominator).ln() - x.ln() - log_beta).exp())
+    let (g1, g2, g12) = (log_gamma(d1 / 2.0), log_gamma(d2 / 2.0), log_gamma((d1 + d2) / 2.0));
+    let log_beta = g1 + g2 - g12;
+    let parts = g1.abs() + g2.abs() + g12.abs();
+    Some(exp_of_sum(&[(d1 / 2.0) * ((d1 * x) / denominator).ln(), (d2 / 2.0) * (d2 / denominator).ln(), -x.ln(), -log_beta], parts))
 }
 
 pub fn f_cdf(x: f64, d1: f64, d2: f64) -> Option<f64> {
@@ -482,7 +525,7 @@ pub fn binomial_pdf(k: f64, n: f64, p: f64) -> Option<f64> {
     if p == 1.0 {
         return Some(if j == n { 1.0 } else { 0.0 });
     }
-    Some((log_gamma(n + 1.0) - log_gamma(j + 1.0) - log_gamma(n - j + 1.0) + j * p.ln() + (n - j) * (-p).ln_1p()).exp())
+    Some(exp_of_sum(&[log_gamma(n + 1.0), -log_gamma(j + 1.0), -log_gamma(n - j + 1.0), j * p.ln(), (n - j) * (-p).ln_1p()], 0.0))
 }
 
 pub fn binomial_cdf(k: f64, n: f64, p: f64) -> Option<f64> {
@@ -511,7 +554,7 @@ pub fn poisson_pdf(k: f64, mean: f64) -> Option<f64> {
     if mean == 0.0 {
         return Some(if j == 0.0 { 1.0 } else { 0.0 });
     }
-    Some((j * mean.ln() - mean - log_gamma(j + 1.0)).exp())
+    Some(exp_of_sum(&[j * mean.ln(), -mean, -log_gamma(j + 1.0)], 0.0))
 }
 
 pub fn poisson_cdf(k: f64, mean: f64) -> Option<f64> {
@@ -606,7 +649,7 @@ pub fn weibull_pdf(x: f64, shape: f64, scale: f64, threshold: f64) -> Option<f64
             Some(0.0)
         };
     }
-    Some(((shape / scale).ln() + (shape - 1.0) * z.ln() - z.powf(shape)).exp())
+    Some(((shape / scale).ln() + (shape - 1.0) * z.ln() - js_pow(z, shape)).exp())
 }
 
 pub fn weibull_cdf(x: f64, shape: f64, scale: f64, threshold: f64) -> Option<f64> {
@@ -614,14 +657,14 @@ pub fn weibull_cdf(x: f64, shape: f64, scale: f64, threshold: f64) -> Option<f64
         return None;
     }
     let z = (x - threshold) / scale;
-    Some(if z <= 0.0 { 0.0 } else { -(-z.powf(shape)).exp_m1() })
+    Some(if z <= 0.0 { 0.0 } else { -(-js_pow(z, shape)).exp_m1() })
 }
 
 pub fn weibull_inv(p: f64, shape: f64, scale: f64, threshold: f64) -> Option<f64> {
     if !positive(&[shape, scale]) || !threshold.is_finite() || !(0.0..1.0).contains(&p) {
         return None;
     }
-    Some(threshold + scale * (-(-p).ln_1p()).powf(1.0 / shape))
+    Some(threshold + scale * js_pow(-(-p).ln_1p(), 1.0 / shape))
 }
 
 pub fn gamma_pdf(x: f64, shape: f64, scale: f64, threshold: f64) -> Option<f64> {
@@ -655,7 +698,9 @@ pub fn beta_pdf(x: f64, a: f64, b: f64) -> Option<f64> {
     if !positive(&[a, b]) {
         return None;
     }
-    if !(0.0..=1.0).contains(&x) {
+    // As JavaScript's x < 0 || x > 1, which is false for NaN (a range's `contains` is not).
+    #[allow(clippy::manual_range_contains)]
+    if x < 0.0 || x > 1.0 {
         return Some(0.0);
     }
     // At the ends the density is infinite (shape below 1), the other shape (shape 1) or 0.
@@ -677,7 +722,7 @@ pub fn beta_pdf(x: f64, a: f64, b: f64) -> Option<f64> {
             Some(0.0)
         };
     }
-    Some(((a - 1.0) * x.ln() + (b - 1.0) * (-x).ln_1p() - log_gamma(a) - log_gamma(b) + log_gamma(a + b)).exp())
+    Some(exp_of_sum(&[(a - 1.0) * x.ln(), (b - 1.0) * (-x).ln_1p(), -log_gamma(a), -log_gamma(b), log_gamma(a + b)], 0.0))
 }
 
 pub fn beta_cdf(x: f64, a: f64, b: f64) -> Option<f64> {
@@ -754,12 +799,18 @@ pub fn uniform_inv(p: f64, lower: f64, upper: f64) -> Option<f64> {
 fn discrete_inv(cdf: impl Fn(f64) -> f64, p: f64, guess: f64, low: f64, high: f64) -> Option<f64> {
     let target = p * (1.0 - 64.0 * f64::EPSILON);
     let mut k = js_min(js_max(guess.floor(), low), high);
-    for _ in 0..10_000_000 {
+    // The normal approximation starts within a few hundred steps of the answer, even in the far tails.
+    for _ in 0..100_000 {
         // Past 2^53 whole numbers run together (k - 1 == k), and the search could not end.
         if !is_safe_integer(k) {
             return None;
         }
-        if cdf(k) >= target {
+        let f = cdf(k);
+        // A cumulative probability that could not be computed (too large a mean or count) ends the search.
+        if f.is_nan() {
+            return None;
+        }
+        if f >= target {
             if k == low || cdf(k - 1.0) < target {
                 return Some(k);
             }
@@ -875,6 +926,10 @@ pub fn combinations(n: f64, k: f64) -> Option<f64> {
     for i in 1..=(r as u32) {
         result.mul(&big::Big::from_integer(m - r + f64::from(i)));
         result.div_small(i);
+        // result is now C(m − r + i, i), which only grows with i: past the largest double it stays past.
+        if result.bit_length() > 1024 {
+            return None;
+        }
     }
     finite(result.to_f64())
 }
@@ -975,7 +1030,7 @@ mod big {
             self.trim();
         }
 
-        fn bit_length(&self) -> u32 {
+        pub fn bit_length(&self) -> u32 {
             match self.0.last() {
                 None => 0,
                 Some(&top) => 32 * (self.0.len() as u32 - 1) + (32 - top.leading_zeros()),
