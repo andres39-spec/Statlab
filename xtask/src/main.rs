@@ -1,7 +1,7 @@
 //! StatLab's build tasks, run with `cargo xtask <task>`.
 //!
 //! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/
-//!   (`npm run rust`, which `dev`, `typecheck`, `test` and `build` run first). It compiles
+//!   (`npm run engine:rust`, which `dev`, `typecheck`, `test` and `build` run first). It compiles
 //!   statlab-web for wasm32-unknown-unknown, runs wasm-bindgen (whose version must be exactly the
 //!   crate's), shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if it is over
 //!   its size budget.
@@ -15,7 +15,7 @@ use std::process::{Command, ExitCode};
 
 /// The engine's WebAssembly may not grow past this many bytes (measured at 118 KB in R0 with
 /// Pareto alone, and at about 152 KB once serde_json reads every number exactly, its
-/// float_roundtrip feature; at 207 KB, 88 KB gzipped, in R1 with the 13 distributions, their
+/// float_roundtrip feature; at 209 KB, 89 KB gzipped, in R1 with the 13 distributions, their
 /// special functions, the seeded generator and its samplers, and the math library WebAssembly has
 /// to carry; raise it as commands move to Rust, a little above each measurement).
 const ENGINE_BUDGET: u64 = 216 * 1024;

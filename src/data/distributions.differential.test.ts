@@ -167,7 +167,7 @@ describe('Probability distributions: Rust against TypeScript', () => {
   })
 
   it('needs input rounding to explain a difference only rarely, not as a drift', () => {
-    expect(points).toBeGreaterThan(100_000)
+    expect(points).toBeGreaterThan(150_000)
     const explained = all('explained')
     expect(explained.length, JSON.stringify(explained, null, 1)).toBeLessThanOrEqual(5)
   })

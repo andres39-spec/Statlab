@@ -7,12 +7,12 @@ The live app at statlab.cc is v1, written in TypeScript with a Python engine (Py
 | Library | Role | License | Leaves |
 | --- | --- | --- | --- |
 | Pyodide | Python in the browser and in Node | MPL-2.0 | The app at M1, the repo at M3 |
-| NumPy, SciPy, pandas, statsmodels | The statistics engine; after M1 only the referee in tests | BSD-3-Clause | The app at M1 |
+| NumPy, SciPy | The statistics engine; after M1 only the referee in tests | BSD-3-Clause | The app at M1 |
 | React, react-dom | Interface | MIT | M3 |
 | TanStack Virtual (with our own grid) | Worksheet grid | MIT | M3 |
 | read-excel-file, write-excel-file | Excel import and export | MIT | R5 |
 | marked | Markdown for the user guide and lessons | MIT | R11 |
-| Vite, Vitest, oxlint, Playwright | Build, tests and lint | MIT and Apache-2.0 | R11 |
+| Vite, Vitest, oxlint (and the preinstalled Playwright for browser checks) | Build, tests and lint | MIT and Apache-2.0 | R11 |
 
 ## Rules for v1 code until it is ported
 

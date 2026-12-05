@@ -1,6 +1,6 @@
 ## Bienvenido a StatLab {#welcome}
 
-StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear.
+StatLab es una aplicación de estadística gratuita y de código abierto para ingenieros. Funciona en tu navegador web: no hay nada que instalar ni cuenta que crear. Se está convirtiendo en una aplicación totalmente en Rust: su motor estadístico, su interfaz y su línea de comandos se reescriben en Rust, una parte a la vez, para que arranque más rápido y funcione bien en teléfonos (consulta [Lo que viene](#coming)).
 
 **Tus datos nunca salen de tu computadora.** Todo lo que escribes, pegas o importas se queda en este navegador, en esta computadora. StatLab nunca sube tus datos. Si puedes usar datos confidenciales lo siguen decidiendo las reglas de tu empresa.
 
@@ -13,7 +13,7 @@ StatLab se construye por fases. Hoy puedes:
 - calcular columnas nuevas con fórmulas, crear datos con patrón y obtener respuestas rápidas (también probabilidades) en la supercalculadora, con el menú **Calc**;
 - describir tus datos con **Estadísticas › Estadística básica**: estadísticas descriptivas, resumen gráfico y pruebas de normalidad, cada una con el código de Python detrás del resultado;
 - dibujar histogramas, gráficas de puntos, de caja, de valores individuales, de intervalos, de series de tiempo, de probabilidad y de distribución, gráficas de dispersión, de matriz y de burbujas, y gráficas de barras y circulares con el menú **Gráfica**;
-- revisar si un proceso es estable con gráficas de control (**Estadísticas › Gráficas de control**): I-MR, Xbarra-R, Xbarra-S, P, NP, C y U, con las pruebas de causas especiales;
+- revisar si un proceso es estable con gráficas de control (**Estadísticas › Gráficas de control**): 12 gráficas, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U, con las pruebas de causas especiales;
 - medir qué tan bien cumple un proceso su especificación con **Estadísticas › Herramientas de calidad › Análisis de capacidad**: Cp, Cpk, Pp, Ppk, Cpm y partes por millón, solos o en un resumen de capacidad con gráficas de control;
 - buscar patrones con una gráfica de corridas, ordenar problemas con un diagrama de Pareto, reunir causas posibles en un diagrama de causa y efecto y revisar que las mediciones tengan resolución suficiente (**Estadísticas › Herramientas de calidad**);
 - juntar tus resultados en un reporte (PDF, página web o Markdown) con **Archivo › Reporte**;
@@ -606,7 +606,7 @@ Para conteos, la inversa da el menor x cuya probabilidad acumulada llega a la pe
 
 ## Análisis: el menú Estadísticas {#stat}
 
-Los análisis leen columnas de la hoja de trabajo y escriben sus resultados en **Resultados**. Nunca cambian tus datos. Cada resultado muestra el código de Python que lo produjo (consulta [Ver el código](#show-code)).
+Los análisis leen columnas de la hoja de trabajo y escriben sus resultados en **Resultados**. Nunca cambian tus datos. Cada resultado muestra código de Python que lo reproduce (consulta [Ver el código](#show-code)).
 
 ### Estadísticas descriptivas {#descriptive}
 
@@ -782,7 +782,7 @@ El resultado tiene:
 - **El histograma de capacidad**: el histograma de los datos con las curvas normales de la desviación estándar general (continua) y dentro (punteada), y líneas punteadas en los límites (rojo) y el objetivo (verde).
 - Una lectura en palabras, un glosario, **Mostrar código** y un lugar en los reportes, como en todo análisis.
 
-Un Cpk menor que Cp indica que el proceso no está centrado; un Ppk bastante menor que Cpk indica que se mueve entre subgrupos más de lo que muestra su variación de corto plazo, así que lo siguiente es una gráfica de control. Un Ppk de 1,33 es un mínimo común, y los clientes suelen pedir 1,67 en características nuevas o críticas.
+Un Cpk menor que Cp indica que el proceso no está centrado; un Ppk bastante menor que Cpk indica que se mueve entre subgrupos más de lo que muestra su variación de corto plazo, así que lo siguiente es una gráfica de control. Un Ppk de 1.33 es un mínimo común, y los clientes suelen pedir 1.67 en características nuevas o críticas.
 
 ### Resumen de capacidad {#capability-summary}
 
@@ -812,9 +812,9 @@ La desviación estándar general es la desviación estándar muestral de siempre
 
 - **Desviación estándar combinada**: la raíz cuadrada de la varianza combinada dentro de los subgrupos, dividida entre c4(d + 1), donde d son sus grados de libertad.
 - **Rbarra** y **Sbarra**: el rango de cada subgrupo dividido entre d2 (o su desviación estándar dividida entre c4), promediados con los pesos de [Gráficas para subgrupos](#subgroup-charts).
-- **Rango móvil promedio**: la media de los rangos móviles de 2 dividida entre d2 = 1,128. **Rango móvil mediano**: su mediana dividida entre 0,954. **Raíz cuadrada de la MSSD**: √(½·Σd²/m) sobre las m diferencias sucesivas d, dividida entre c4′. Un valor faltante corta un rango móvil.
+- **Rango móvil promedio**: la media de los rangos móviles de 2 dividida entre d2 = 1.128. **Rango móvil mediano**: su mediana dividida entre 0.954. **Raíz cuadrada de la MSSD**: √(½·Σd²/m) sobre las m diferencias sucesivas d, dividida entre c4′. Un valor faltante corta un rango móvil.
 
-Las PPM esperadas salen de las colas de la curva normal: 10⁶·Φ((LIE − μ)/σ) debajo y 10⁶·(1 − Φ((LSE − μ)/σ)) arriba. Z.LIE y Z.LSE son la distancia de cada límite a la media en desviaciones estándar, y Z.Bench es la proporción total esperada fuera de especificación escrita como un valor normal estándar (sin el corrimiento de 1,5). Los intervalos de confianza usan la distribución ji cuadrada para Cp, Pp y Cpm, y la aproximación normal de Bissell para Cpk y Ppk, con los grados de libertad de cada σ.
+Las PPM esperadas salen de las colas de la curva normal: 10⁶·Φ((LIE − μ)/σ) debajo y 10⁶·(1 − Φ((LSE − μ)/σ)) arriba. Z.LIE y Z.LSE son la distancia de cada límite a la media en desviaciones estándar, y Z.Bench es la proporción total esperada fuera de especificación escrita como un valor normal estándar (sin el corrimiento de 1.5). Los intervalos de confianza usan la distribución ji cuadrada para Cp, Pp y Cpm, y la aproximación normal de Bissell para Cpk y Ppk, con los grados de libertad de cada σ.
 
 Estas elecciones coinciden con las predeterminadas del software de calidad común, y los resultados reproducen ejemplos publicados, como los anillos de pistón de Montgomery, y valores calculados de forma independiente. StatLab calcula c4′ de la MSSD de forma exacta, así que puede diferir del de una tabla en el tercer o cuarto decimal.
 
@@ -873,7 +873,7 @@ Un conteo menor que 3 (o 4) se reporta como muy poca resolución. Las tablas tam
 
 ### Ver el código {#show-code}
 
-Debajo de cada resultado, **Mostrar código** abre el código de Python que lo produjo, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. **Descargar notebook** lo guarda como notebook de Jupyter (`.ipynb`) que se abre en Jupyter, VS Code o Google Colab: un encabezado con el nombre del resultado, el script y una celda que muestra `result`, los valores que StatLab lee de él. El código funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), para revisar un resultado, reutilizar el cálculo o aprender cómo funciona. Archivo › Reporte descarga los scripts de varios resultados juntos en un notebook (consulta [Reportes](#report)).
+Debajo de cada resultado, **Mostrar código** abre código de Python que lo reproduce, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. **Descargar notebook** lo guarda como notebook de Jupyter (`.ipynb`) que se abre en Jupyter, VS Code o Google Colab: un encabezado con el nombre del resultado, el script y una celda que muestra `result`, los valores que StatLab lee de él. El código funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), para revisar un resultado, reutilizar el cálculo o aprender cómo funciona. Archivo › Reporte descarga los scripts de varios resultados juntos en un notebook (consulta [Reportes](#report)).
 
 ### Resultados que siguen a sus datos {#live-results}
 
@@ -887,7 +887,7 @@ Los reportes siempre usan cada resultado tal como está en **Resultados**.
 
 ### Los motores de análisis {#engine}
 
-StatLab está pasando sus análisis de Python a un motor propio, escrito en Rust, un comando a la vez; un comando pasa solo cuando da los mismos resultados que antes, con 12 cifras significativas. El [diagrama de Pareto](#pareto) ya corre en Rust. Ese motor es parte de la aplicación misma (unos 70 KB), arranca al instante y funciona sin conexión desde tu primera visita.
+StatLab está pasando sus análisis de Python a un motor propio, escrito en Rust, un comando a la vez; un comando pasa solo cuando da los mismos resultados que antes, con 12 cifras significativas. El [diagrama de Pareto](#pareto) ya corre en Rust, y las funciones de probabilidad y los números aleatorios detrás de [Distribuciones de probabilidad](#probability-distributions) y [Datos aleatorios](#random-data) ya se reescribieron en Rust y se compararon con los actuales en más de 150,000 puntos; esos diálogos pasan a ellos más adelante en el plan. Ese motor es parte de la aplicación misma (unos 90 KB comprimido), arranca al instante y funciona sin conexión desde tu primera visita.
 
 Los demás análisis corren en Python (con NumPy, y SciPy en algunos), dentro de tu navegador. El motor de Python se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó.
 
@@ -1022,7 +1022,7 @@ Usa los menús con el ratón o con el teclado:
 3. Usa <kbd>↑</kbd> y <kbd>↓</kbd> para elegir una opción, <kbd>→</kbd> para abrir un submenú y <kbd>Enter</kbd> para ejecutarla. Escribir una letra salta a la siguiente opción que empieza con ella.
 4. <kbd>Esc</kbd> cierra un menú.
 
-Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P1**) están planeadas: al elegir una, Resultados te dice qué fase la trae, con un enlace a su artículo de Aprende.
+Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una etiqueta de fase (como **P2**) están planeadas: al elegir una, Resultados te dice qué fase la trae, con un enlace a su artículo de Aprende.
 
 ## Atajos de teclado {#shortcuts}
 
@@ -1103,13 +1103,13 @@ Si algo no te funciona, avísanos (consulta [Ayuda y comentarios](#feedback)).
 
 ## Lo que viene {#coming}
 
-StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11): los análisis empezarán al instante, también en teléfonos, y la aplicación descargará unos pocos MB en vez de decenas. Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. El [diagrama de Pareto](#pareto) ya pasó.
+StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11): los análisis empezarán al instante, también en teléfonos, y la aplicación descargará unos pocos MB en vez de decenas. Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. Al final, StatLab es una aplicación totalmente en Rust. El [diagrama de Pareto](#pareto) ya pasó, y las funciones de probabilidad y los números aleatorios ya se reescribieron en Rust, listos para el cambio.
 
 Después llegan las funciones nuevas, en este orden. Las etiquetas de fase de los menús se refieren a ellas:
 
 | Fase | Qué trae |
 | --- | --- |
-| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (I-MR, Xbarra-R, Xbarra-S, P, NP, C, U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje |
+| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (12, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje |
 | P2 | Pruebas de hipótesis, ANOVA de un factor con comparaciones de Tukey y Fisher, tablas y chi-cuadrada, pruebas no paramétricas y de equivalencia, potencia y tamaño de muestra, remuestreo |
 | P3 | Análisis del sistema de medición: R&R, linealidad y sesgo, estudios tipo 1 y por atributos, concordancia de atributos |
 | P6 | Regresión (lineal, por pasos, mejores subconjuntos, logística binaria y de Poisson), el optimizador de respuesta y el modelo lineal general |
@@ -1154,7 +1154,7 @@ Cada análisis muestra el código en Python detrás de su resultado, y cada herr
 
 ## Acerca de StatLab {#about}
 
-StatLab es software libre y de código abierto bajo la licencia MIT, creado y operado por Jose Andres Ledezma Sanchez. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
+StatLab es software libre y de código abierto bajo la licencia MIT, creado y operado por Jose Andres Ledezma Sanchez. Se está convirtiendo en una aplicación totalmente en Rust, compilada a WebAssembly para el navegador. Su código, plan de construcción y avance son públicos en [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 El número de versión en la esquina inferior derecha de la pantalla identifica exactamente qué versión usas.
 
@@ -1168,7 +1168,7 @@ StatLab es un proyecto independiente de código abierto, sin afiliación, patroc
 
 ### Licencias de código abierto {#licenses}
 
-StatLab está hecho con software de código abierto de otras personas, como React, marked, Pyodide, Python, NumPy y SciPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
+StatLab está hecho con software de código abierto de otras personas, como React, marked, Pyodide, Python, NumPy y SciPy, y, en su motor de Rust, serde y wasm-bindgen. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
 
 ### Aprende estadística {#learn}
 

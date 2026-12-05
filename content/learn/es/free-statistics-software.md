@@ -59,7 +59,7 @@ Preguntas que conviene hacer:
 - ¿La documentación dice la fórmula y el estimador detrás de cada resultado?
 - ¿Puedes ver, o exportar, el cálculo mismo?
 
-**Cómo lo aborda StatLab.** Su guía del usuario dice qué definiciones usa, como los cuartiles en el rango (n + 1)p, la definición del e-Handbook de NIST/SEMATECH. Su plan de construcción fija desde antes los estimadores de las herramientas que vienen, siguiendo valores predeterminados de ingeniería muy usados: σ como MR̄/1.128 en gráficas de individuos y la desviación estándar combinada para la capacidad dentro de subgrupos. Debajo de cada resultado de análisis, **Mostrar código** abre el código Python que lo produjo, con tus datos incluidos, que puedes copiar o descargar como archivo `.py` y correr con Python 3 y NumPy. El código fuente de toda la aplicación es público.
+**Cómo lo aborda StatLab.** Su guía del usuario dice qué definiciones usa, como los cuartiles en el rango (n + 1)p, la definición del e-Handbook de NIST/SEMATECH. Su plan de construcción fija desde antes los estimadores de las herramientas que vienen, siguiendo valores predeterminados de ingeniería muy usados: σ como MR̄/1.128 en gráficas de individuos y la desviación estándar combinada para la capacidad dentro de subgrupos. Debajo de cada resultado de análisis, **Mostrar código** abre código Python que lo reproduce, con tus datos incluidos, que puedes copiar o descargar como archivo `.py` y correr con Python 3 y NumPy. El código fuente de toda la aplicación es público.
 
 ## 3. Privacidad de los datos
 
@@ -71,7 +71,7 @@ Preguntas que conviene hacer:
 - ¿La herramienta pide una cuenta? ¿Rastrea el uso?
 - ¿Podrías usarla en una red con reglas estrictas de manejo de datos?
 
-**Cómo lo aborda StatLab.** Todo corre dentro de tu navegador en tu computadora: la hoja, los cálculos y el motor de estadística en Python. Nada de lo que escribes, pegas o importas se sube. StatLab no tiene cuenta ni publicidad, y no agrega analítica propia. Como cualquier sitio web, el servicio que entrega los archivos de la aplicación (Cloudflare) ve tu dirección IP cuando carga la página, pero nunca tus datos. Los archivos van solo entre StatLab y tu propio disco. Si puedes usar datos confidenciales en cualquier herramienta lo siguen decidiendo las reglas de tu empresa.
+**Cómo lo aborda StatLab.** Todo corre dentro de tu navegador en tu computadora: la hoja, los cálculos y los motores de estadística (Python, y Rust conforme la app pasa a él). Nada de lo que escribes, pegas o importas se sube. StatLab no tiene cuenta ni publicidad, y no agrega analítica propia. Como cualquier sitio web, el servicio que entrega los archivos de la aplicación (Cloudflare) ve tu dirección IP cuando carga la página, pero nunca tus datos. Los archivos van solo entre StatLab y tu propio disco. Si puedes usar datos confidenciales en cualquier herramienta lo siguen decidiendo las reglas de tu empresa.
 
 ## 4. Uso sin conexión e instalación
 
