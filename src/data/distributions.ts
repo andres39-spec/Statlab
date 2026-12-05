@@ -498,6 +498,8 @@ function discreteInv(cdf: (k: number) => number, p: number, guess: number, low: 
   const target = p * (1 - 64 * Number.EPSILON)
   let k = Math.min(Math.max(Math.floor(guess), low), high)
   for (let steps = 0; steps < 10_000_000; steps++) {
+    // Past 2^53 whole numbers run together (k - 1 === k), and the search could not end.
+    if (!Number.isSafeInteger(k)) return null
     if (cdf(k) >= target) {
       if (k === low || cdf(k - 1) < target) return k
       k--

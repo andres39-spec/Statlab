@@ -15,8 +15,10 @@ use std::process::{Command, ExitCode};
 
 /// The engine's WebAssembly may not grow past this many bytes (measured at 118 KB in R0 with
 /// Pareto alone, and at about 152 KB once serde_json reads every number exactly, its
-/// float_roundtrip feature; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 160 * 1024;
+/// float_roundtrip feature; at 207 KB, 88 KB gzipped, in R1 with the 13 distributions, their
+/// special functions, the seeded generator and its samplers, and the math library WebAssembly has
+/// to carry; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 216 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

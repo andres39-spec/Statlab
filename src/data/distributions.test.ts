@@ -130,6 +130,11 @@ describe('inverses undo the distribution functions', () => {
       expect(poissonInv(poissonCdf(k, 4.2)! * 1.000001, 4.2)).toBe(k + 1)
     }
     expect(poissonInv(0.5, 1e6)).toBe(1e6)
+    // Past 2^53 whole numbers run together (k - 1 === k), so no search could end: no value, at once.
+    const start = performance.now()
+    expect(poissonInv(0.5, 1e308)).toBeNull()
+    expect(poissonInv(0.5, 2 ** 60)).toBeNull()
+    expect(performance.now() - start).toBeLessThan(1000)
     expect(binomialInv(0.5, 100000, 0.5)).toBe(50000)
     expect(integerInv(0.5, 1, 6)).toBe(3)
     expect(integerInv(0.51, 1, 6)).toBe(4)
