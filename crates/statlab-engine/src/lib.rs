@@ -2,6 +2,9 @@
 //! variables v1's Python script for it starts with (see the command's module), and gives back the
 //! JSON that script's `result` is, so the app reads a Rust result exactly as a Python one.
 //!
+//! Calc › Random data and Calc › Probability distributions are the exception: v1 computes them in
+//! TypeScript, so their inputs are the arguments of its functions (see `calc`).
+//!
 //! During R0 to R11 a command moves here from Python only when it passes its reference tests and
 //! agrees with the Python engine to 12 significant digits (src/engine/differential.ts).
 
@@ -10,6 +13,7 @@ use std::fmt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+pub mod calc;
 pub mod pareto;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
@@ -31,11 +35,13 @@ impl fmt::Display for EngineError {
 impl std::error::Error for EngineError {}
 
 /// The commands this engine runs, by their menu id.
-pub const COMMANDS: &[&str] = &["stat.quality.pareto"];
+pub const COMMANDS: &[&str] = &["calc.random", "calc.distributions", "stat.quality.pareto"];
 
 /// Run a command on its JSON input and give back its result as JSON.
 pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
     match command {
+        "calc.random" => run_with(input, |input| calc::random_columns(&input)),
+        "calc.distributions" => run_with(input, |input| calc::probabilities(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }

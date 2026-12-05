@@ -33,8 +33,8 @@ const T = {
     es: 'StatLab SPC es estadística gratuita y de código abierto para ingenieros. Corre en tu navegador, funciona sin conexión y nunca sube tus datos.',
   },
   footer: {
-    en: 'StatLab SPC: free, open-source statistics for engineers, in your browser.',
-    es: 'StatLab SPC: estadística gratuita y de código abierto para ingenieros, en tu navegador.',
+    en: 'StatLab SPC: free, open-source statistics for engineers, in your browser, becoming a fully Rust app.',
+    es: 'StatLab SPC: estadística gratuita y de código abierto para ingenieros, en tu navegador, en camino a ser una aplicación totalmente en Rust.',
   },
   source: { en: 'Source code', es: 'Código fuente' },
   licenses: { en: 'Open-source licenses', es: 'Licencias de código abierto' },

@@ -19,6 +19,24 @@
 const EPS = 1e-16
 const TINY = 1e-300
 const MAX_ITERATIONS = 10_000
+/**
+ * e to the sum of these terms, added in this order; NaN where the terms (and `parts`, the size of
+ * terms already summed into one) are so large that the sum keeps fewer than about 6 significant
+ * digits of the result, as ln Γ of a parameter beyond about 10⁸ does, unless the result is 0 anyway:
+ * 0 even at the top of the sum's error, size·ε.
+ */
+function expOfSum(terms: readonly number[], parts = 0): number {
+  let [sum, size] = [0, parts]
+  for (const term of terms) {
+    sum += term
+    size += Math.abs(term)
+  }
+  const error = size * Number.EPSILON
+  return error > 1e-6 && Math.exp(sum + error) !== 0 ? NaN : Math.exp(sum)
+}
+
+/** A tail probability, or NaN when the computation stopped short of one (see `converged`). */
+const probability = (p: number) => (p >= -1e-9 && p <= 1 + 1e-9 ? p : NaN)
 const LOG_SQRT_2PI = 0.5 * Math.log(2 * Math.PI)
 
 // ---- Special functions --------------------------------------------------------------
@@ -46,17 +64,23 @@ const lnGamma = (a: number) => (a === 0.5 ? LOG_GAMMA_HALF : logGamma(a))
 /** Regularized incomplete gamma: the lower tail P(a, x), or the upper tail Q(a, x). */
 function gammaRegularized(a: number, x: number, upper: boolean): number {
   if (x <= 0) return upper ? 1 : 0
-  const front = Math.exp(-x + a * Math.log(x) - lnGamma(a))
+  const front = expOfSum([-x, a * Math.log(x), -lnGamma(a)])
   if (x < a + 1) {
     // Series for P.
     let term = 1 / a
     let total = term
+    let converged = false
     for (let n = 1; n < MAX_ITERATIONS; n++) {
       term *= x / (a + n)
       total += term
-      if (Math.abs(term) < Math.abs(total) * EPS) break
+      if (Math.abs(term) < Math.abs(total) * EPS) {
+        converged = true
+        break
+      }
     }
-    const p = front * total
+    // Stopping short gives a wrong probability (P(10⁸, 10⁸) came out 0.341): none at all instead.
+    if (!converged) return NaN
+    const p = probability(front * total)
     return upper ? 1 - p : p
   }
   // Continued fraction for Q (modified Lentz).
@@ -64,6 +88,7 @@ function gammaRegularized(a: number, x: number, upper: boolean): number {
   let c = 1 / TINY
   let d = 1 / b
   let h = d
+  let converged = false
   for (let i = 1; i < MAX_ITERATIONS; i++) {
     const an = -i * (i - a)
     b += 2
@@ -74,13 +99,17 @@ function gammaRegularized(a: number, x: number, upper: boolean): number {
     d = 1 / d
     const step = d * c
     h *= step
-    if (Math.abs(step - 1) < EPS) break
+    if (Math.abs(step - 1) < EPS) {
+      converged = true
+      break
+    }
   }
-  const q = front * h
+  if (!converged) return NaN
+  const q = probability(front * h)
   return upper ? q : 1 - q
 }
 
-/** Continued fraction for the incomplete beta function (modified Lentz). */
+/** Continued fraction for the incomplete beta function (modified Lentz); NaN if it does not converge. */
 function betaFraction(a: number, b: number, x: number): number {
   const [qab, qap, qam] = [a + b, a + 1, a - 1]
   let c = 1
@@ -105,9 +134,9 @@ function betaFraction(a: number, b: number, x: number): number {
     d = 1 / d
     const step = d * c
     h *= step
-    if (Math.abs(step - 1) < EPS) break
+    if (Math.abs(step - 1) < EPS) return h
   }
-  return h
+  return NaN
 }
 
 /**
@@ -117,12 +146,12 @@ function betaFraction(a: number, b: number, x: number): number {
 function betaRegularized(a: number, b: number, x: number, y: number, upper: boolean): number {
   if (x <= 0) return upper ? 1 : 0
   if (y <= 0) return upper ? 0 : 1
-  const front = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(y))
+  const front = expOfSum([lnGamma(a + b), -lnGamma(a), -lnGamma(b), a * Math.log(x), b * Math.log(y)])
   if (x < (a + 1) / (a + b + 2)) {
-    const lower = (front * betaFraction(a, b, x)) / a
+    const lower = probability((front * betaFraction(a, b, x)) / a)
     return upper ? 1 - lower : lower
   }
-  const complement = (front * betaFraction(b, a, y)) / b
+  const complement = probability((front * betaFraction(b, a, y)) / b)
   return upper ? complement : 1 - complement
 }
 
@@ -142,6 +171,7 @@ function solve(increasing: (x: number) => number, slope: (x: number) => number, 
   for (let i = 0; i < 400; i++) {
     const f = increasing(x) - target
     if (f === 0) return x
+    if (Number.isNaN(f)) return NaN
     if (f < 0) lo = x
     else hi = x
     const d = slope(x)
@@ -226,7 +256,7 @@ function tUpper(t: number, df: number): number {
 
 export function tPdf(x: number, df: number): number | null {
   if (!positive(df)) return null
-  return Math.exp(logGamma((df + 1) / 2) - logGamma(df / 2) - 0.5 * Math.log(df * Math.PI) - ((df + 1) / 2) * Math.log1p((x * x) / df))
+  return expOfSum([logGamma((df + 1) / 2), -logGamma(df / 2), -0.5 * Math.log(df * Math.PI), -((df + 1) / 2) * Math.log1p((x * x) / df)])
 }
 
 export function tCdf(x: number, df: number): number | null {
@@ -255,7 +285,7 @@ export function tInv(p: number, df: number): number | null {
 function standardGammaPdf(x: number, shape: number): number {
   if (x < 0) return 0
   if (x === 0) return shape < 1 ? Infinity : shape === 1 ? 1 : 0
-  return Math.exp((shape - 1) * Math.log(x) - x - logGamma(shape))
+  return expOfSum([(shape - 1) * Math.log(x), -x, -logGamma(shape)])
 }
 
 /** The quantile of the gamma distribution with scale 1, for 0 < p < 1. */
@@ -277,7 +307,7 @@ export function chiSquarePdf(x: number, df: number): number | null {
   if (x < 0) return 0
   if (x === 0) return df < 2 ? null : df === 2 ? 0.5 : 0
   const k = df / 2
-  return Math.exp((k - 1) * Math.log(x) - x / 2 - k * Math.LN2 - logGamma(k))
+  return expOfSum([(k - 1) * Math.log(x), -x / 2, -k * Math.LN2, -logGamma(k)])
 }
 
 export function chiSquareCdf(x: number, df: number): number | null {
@@ -304,8 +334,10 @@ export function fPdf(x: number, d1: number, d2: number): number | null {
   if (x < 0) return 0
   if (x === 0) return d1 < 2 ? null : d1 === 2 ? 1 : 0
   const denominator = d1 * x + d2
-  const logBeta = logGamma(d1 / 2) + logGamma(d2 / 2) - logGamma((d1 + d2) / 2)
-  return Math.exp((d1 / 2) * Math.log((d1 * x) / denominator) + (d2 / 2) * Math.log(d2 / denominator) - Math.log(x) - logBeta)
+  const [g1, g2, g12] = [logGamma(d1 / 2), logGamma(d2 / 2), logGamma((d1 + d2) / 2)]
+  const logBeta = g1 + g2 - g12
+  const parts = Math.abs(g1) + Math.abs(g2) + Math.abs(g12)
+  return expOfSum([(d1 / 2) * Math.log((d1 * x) / denominator), (d2 / 2) * Math.log(d2 / denominator), -Math.log(x), -logBeta], parts)
 }
 
 export function fCdf(x: number, d1: number, d2: number): number | null {
@@ -332,7 +364,7 @@ export function binomialPdf(k: number, n: number, p: number): number | null {
   if (j < 0 || j > n) return 0
   if (p === 0) return j === 0 ? 1 : 0
   if (p === 1) return j === n ? 1 : 0
-  return Math.exp(logGamma(n + 1) - logGamma(j + 1) - logGamma(n - j + 1) + j * Math.log(p) + (n - j) * Math.log1p(-p))
+  return expOfSum([logGamma(n + 1), -logGamma(j + 1), -logGamma(n - j + 1), j * Math.log(p), (n - j) * Math.log1p(-p)])
 }
 
 export function binomialCdf(k: number, n: number, p: number): number | null {
@@ -349,7 +381,7 @@ export function poissonPdf(k: number, mean: number): number | null {
   const j = Math.floor(k)
   if (j < 0) return 0
   if (mean === 0) return j === 0 ? 1 : 0
-  return Math.exp(j * Math.log(mean) - mean - logGamma(j + 1))
+  return expOfSum([j * Math.log(mean), -mean, -logGamma(j + 1)])
 }
 
 export function poissonCdf(k: number, mean: number): number | null {
@@ -447,7 +479,7 @@ export function betaPdf(x: number, a: number, b: number): number | null {
   // At the ends the density is infinite (shape below 1), the other shape (shape 1) or 0.
   if (x === 0) return a < 1 ? null : a === 1 ? b : 0
   if (x === 1) return b < 1 ? null : b === 1 ? a : 0
-  return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x) - logGamma(a) - logGamma(b) + logGamma(a + b))
+  return expOfSum([(a - 1) * Math.log(x), (b - 1) * Math.log1p(-x), -logGamma(a), -logGamma(b), logGamma(a + b)])
 }
 
 export function betaCdf(x: number, a: number, b: number): number | null {
@@ -497,8 +529,14 @@ export function uniformInv(p: number, lower: number, upper: number): number | nu
 function discreteInv(cdf: (k: number) => number, p: number, guess: number, low: number, high: number): number | null {
   const target = p * (1 - 64 * Number.EPSILON)
   let k = Math.min(Math.max(Math.floor(guess), low), high)
-  for (let steps = 0; steps < 10_000_000; steps++) {
-    if (cdf(k) >= target) {
+  // The normal approximation starts within a few hundred steps of the answer, even in the far tails.
+  for (let steps = 0; steps < 100_000; steps++) {
+    // Past 2^53 whole numbers run together (k - 1 === k), and the search could not end.
+    if (!Number.isSafeInteger(k)) return null
+    const f = cdf(k)
+    // A cumulative probability that could not be computed (too large a mean or count) ends the search.
+    if (Number.isNaN(f)) return null
+    if (f >= target) {
       if (k === low || cdf(k - 1) < target) return k
       k--
     } else {
@@ -548,6 +586,9 @@ export function integerInv(p: number, minimum: number, maximum: number): number 
 
 // ---- Counting ------------------------------------------------------------------------
 
+/** 2^1024: a whole number this large is beyond the largest double. */
+const LARGEST = 2n ** 1024n
+
 const toNumber = (n: bigint) => {
   const x = Number(n)
   return Number.isFinite(x) ? x : null
@@ -570,7 +611,11 @@ export function combinations(n: number, k: number): number | null {
   const r = Math.min(j, m - j)
   if (r > 100_000) return null
   let result = 1n
-  for (let i = 1; i <= r; i++) result = (result * BigInt(m - r + i)) / BigInt(i)
+  for (let i = 1; i <= r; i++) {
+    result = (result * BigInt(m - r + i)) / BigInt(i)
+    // result is now C(m − r + i, i), which only grows with i: past the largest double it stays past.
+    if (result >= LARGEST) return null
+  }
   return toNumber(result)
 }
 

@@ -59,7 +59,7 @@ Questions to ask:
 - Does the documentation state the formula and the estimator behind each result?
 - Can you see, or export, the calculation itself?
 
-**How StatLab approaches it.** Its user guide states the definitions it uses, such as quartiles at rank (n + 1)p, the definition of the NIST/SEMATECH e-Handbook. Its build plan fixes the estimators for later tools in advance, following widely used engineering defaults: σ as MR̄/1.128 for individuals charts and the pooled standard deviation for within-subgroup capability. Under every analysis result, **Show code** opens the Python code that produced it, with your data written in, which you can copy or download as a `.py` file and run with Python 3 and NumPy. The source code of the whole app is public.
+**How StatLab approaches it.** Its user guide states the definitions it uses, such as quartiles at rank (n + 1)p, the definition of the NIST/SEMATECH e-Handbook. Its build plan fixes the estimators for later tools in advance, following widely used engineering defaults: σ as MR̄/1.128 for individuals charts and the pooled standard deviation for within-subgroup capability. Under every analysis result, **Show code** opens Python code that reproduces it, with your data written in, which you can copy or download as a `.py` file and run with Python 3 and NumPy. The source code of the whole app is public.
 
 ## 3. Data privacy
 
@@ -71,7 +71,7 @@ Questions to ask:
 - Does the tool require an account? Does it track usage?
 - Could you use it on a network with strict data-handling rules?
 
-**How StatLab approaches it.** Everything runs inside your browser on your computer: the worksheet, the calculations and the Python statistics engine. Nothing you type, paste or import is uploaded. StatLab has no account and no advertising, and adds no analytics of its own. Like any website, the service that delivers the app's files (Cloudflare) sees your IP address when the page loads, but never your data. Files go between StatLab and your own disk only. Whether you may use confidential data in any tool is still up to your company's rules.
+**How StatLab approaches it.** Everything runs inside your browser on your computer: the worksheet, the calculations and the statistics engines (Python, and Rust as the app moves to it). Nothing you type, paste or import is uploaded. StatLab has no account and no advertising, and adds no analytics of its own. Like any website, the service that delivers the app's files (Cloudflare) sees your IP address when the page loads, but never your data. Files go between StatLab and your own disk only. Whether you may use confidential data in any tool is still up to your company's rules.
 
 ## 4. Offline use and installation
 

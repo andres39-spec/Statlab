@@ -1,7 +1,17 @@
-//! StatLab's numerics. R0 brings the exact sum the first engine command needs; R1 adds the
-//! special functions, the 13 distributions, seeded random numbers, root finding, quadrature and
-//! optimization, each held to `references/*.json`.
+//! StatLab's numerics. R0 brought the exact sum the first engine command needs; R1 the special
+//! functions, the 13 distributions and seeded random numbers, then the rest of what v1's Python
+//! takes from NumPy, SciPy and CPython: NumPy's pairwise sums, CPython's lgamma and erfc, Brent's
+//! root finder, Gauss-Legendre quadrature, the control chart constants, and moments and least
+//! squares, each held to `references/*.json`.
 
+pub mod constants;
+pub mod distribution_catalog;
+pub mod distributions;
+pub mod moments;
+pub mod pymath;
+pub mod quadrature;
+pub mod random;
+pub mod roots;
 pub mod sum;
 
 pub use sum::fsum;

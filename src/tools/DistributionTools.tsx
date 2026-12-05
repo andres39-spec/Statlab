@@ -44,10 +44,14 @@ export function RandomDataTool({ title, worksheet, regional, onApply, onClose }:
   const sizeOk = rows !== null && columns !== null && rows * columns <= MAX_RANDOM_VALUES
   const seed = parseNumber(seedText, regional.decimal)
   const seedOk = seed !== null && isSeed(seed)
-  const ready = 'values' in parameters && sizeOk && seedOk ? { values: parameters.values, rows: rows!, columns: columns!, seed: seed! } : null
+  const valid = 'values' in parameters && sizeOk && seedOk ? { values: parameters.values, rows: rows!, columns: columns!, seed: seed! } : null
 
   // The first values of the first column: the same draws OK stores, since the column starts the sequence.
-  const first = ready ? (randomColumns(state.id, ready.values, ready.seed, Math.min(ready.rows, 8), 1)?.[0] ?? []) : []
+  // None for parameters too large to sample (randomValues refuses them).
+  const firstColumn = valid ? randomColumns(state.id, valid.values, valid.seed, Math.min(valid.rows, 8), 1) : null
+  const tooLarge = valid !== null && firstColumn === null
+  const ready = tooLarge ? null : valid
+  const first = firstColumn?.[0] ?? []
   const preview = first.map((value) => displayNumber(value, regional)).join(regional.decimal === ',' ? '; ' : ', ') + (ready && ready.rows > 8 ? ', …' : '')
 
   const problem =
@@ -57,7 +61,9 @@ export function RandomDataTool({ title, worksheet, regional, onApply, onClose }:
         ? t(ui.randomSizeInvalid, { max: new Intl.NumberFormat(lang).format(MAX_RANDOM_VALUES) })
         : !seedOk
           ? t(ui.randomSeedInvalid, { max: String(MAX_SEED) })
-          : null
+          : tooLarge
+            ? t(ui.randomTooLarge)
+            : null
 
   return (
     <ToolDialog
@@ -162,7 +168,7 @@ export function ProbabilityTool({ title, worksheet, regional, selection, onApply
     if (kind === 'cdf') return translate(ui.probResultCumulative, language, { x: show(x), value: show(result) })
     if (!spec.discrete) return translate(ui.probResultInverse, language, { value: show(result), p: show(x) })
     const reached = spec.cdf(result, values)
-    return translate(ui.probResultInverseDiscrete, language, { value: show(result), p: show(x), reached: reached === null ? '*' : show(reached) })
+    return translate(ui.probResultInverseDiscrete, language, { value: show(result), p: show(x), reached: reached === null || !Number.isFinite(reached) ? '*' : show(reached) })
   }
   const separator = regional.decimal === ',' ? ' · ' : '; '
   const results = (language: Lang, values: readonly number[], inputs: readonly number[]) => inputs.map((x) => resultLine(x, language, values)).join(separator)

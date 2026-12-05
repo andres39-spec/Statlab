@@ -1,7 +1,7 @@
 //! StatLab's build tasks, run with `cargo xtask <task>`.
 //!
 //! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/
-//!   (`npm run rust`, which `dev`, `typecheck`, `test` and `build` run first). It compiles
+//!   (`npm run engine:rust`, which `dev`, `typecheck`, `test` and `build` run first). It compiles
 //!   statlab-web for wasm32-unknown-unknown, runs wasm-bindgen (whose version must be exactly the
 //!   crate's), shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if it is over
 //!   its size budget.
@@ -15,8 +15,10 @@ use std::process::{Command, ExitCode};
 
 /// The engine's WebAssembly may not grow past this many bytes (measured at 118 KB in R0 with
 /// Pareto alone, and at about 152 KB once serde_json reads every number exactly, its
-/// float_roundtrip feature; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 160 * 1024;
+/// float_roundtrip feature; at 209 KB, 89 KB gzipped, in R1 with the 13 distributions, their
+/// special functions, the seeded generator and its samplers, and the math library WebAssembly has
+/// to carry; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 216 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -208,7 +210,13 @@ fn rust_licenses() -> Result<String> {
             Path::new(package["manifest_path"].as_str().unwrap_or_default()).parent().ok_or("a manifest without a folder")?.to_path_buf();
         text.push_str(&format!("\n{}\n{name} {version} ({license})\n{}\n", "=".repeat(78), "=".repeat(78)));
         let mut files: Vec<&str> = Vec::new();
-        files.push(if folder.join("LICENSE-MIT").exists() { "LICENSE-MIT" } else { "LICENSE" });
+        // The MIT text where a crate offers a choice, else its one license file, whatever its name.
+        files.push(
+            ["LICENSE-MIT", "LICENSE", "LICENSE.txt", "LICENSE.md"]
+                .into_iter()
+                .find(|file| folder.join(file).exists())
+                .unwrap_or("LICENSE"),
+        );
         if license.contains("AND") && folder.join("LICENSE-UNICODE").exists() {
             files.push("LICENSE-UNICODE");
         }

@@ -1,6 +1,6 @@
 ## Welcome to StatLab {#welcome}
 
-StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create.
+StatLab is a free, open-source statistics app for engineers. It runs in your web browser: there is nothing to install and no account to create. It is becoming a fully Rust app: its statistics engine, its interface and its command line are being rewritten in Rust, one part at a time, so it starts faster and runs well on phones (see [What's coming](#coming)).
 
 **Your data never leaves your computer.** Everything you type, paste or import stays in this browser on this computer. StatLab never uploads your data. Whether you may use confidential data is still up to your company's rules.
 
@@ -13,7 +13,7 @@ StatLab is being built in phases. Today you can:
 - calculate new columns with formulas, make patterned data, and work out quick answers (probabilities included) in the super calculator, with the **Calc** menu;
 - describe your data with **Stat › Basic Statistics**: descriptive statistics, a graphical summary and normality tests, each with the Python code behind the result;
 - draw histograms, dotplots, boxplots, individual value, interval, time series, probability and distribution plots, scatterplots, matrix and bubble plots, and bar and pie charts with the **Graph** menu;
-- check whether a process is stable with control charts (**Stat › Control Charts**): I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
+- check whether a process is stable with control charts (**Stat › Control Charts**): 12 charts, including I-MR, Xbar-R, Xbar-S, P, NP, C and U, with the tests for special causes;
 - measure how well a process meets its specification with **Stat › Quality Tools › Capability analysis**: Cp, Cpk, Pp, Ppk, Cpm and parts per million, alone or in a capability summary with control charts;
 - look for patterns with a run chart, rank problems with a Pareto chart, collect possible causes in a cause-and-effect diagram, and check that measurements are fine enough with the chunky-data check (**Stat › Quality Tools**);
 - put your results together in a report (PDF, web page or Markdown) with **File › Report**;
@@ -363,7 +363,7 @@ claude plugin marketplace add andres39-spec/Statlab
 claude plugin install statlab@statlab
 ```
 
-Plugins from this repository don't update by themselves unless you turn that on in `/plugin` › Marketplaces; to update by hand, run `claude plugin marketplace update statlab`, then `claude plugin update statlab@statlab`.
+Plugins from this repository don't update by themselves unless you turn that on in `/plugin` › Marketplaces; to update by hand, run `claude plugin marketplace update statlab`, then `claude plugin update statlab@statlab`. For reports in Spanish, ask Claude: every tool takes the language.
 
 In other apps, add the server yourself:
 
@@ -549,7 +549,7 @@ The super calculator remembers its lines and variables in this browser until you
 | `POISSONPDF(k, mean)`, `POISSONCDF(k, mean)`, `POISSONINV(q, mean)` | Poisson: the chance of exactly k, or at most k, events |
 | `FACT(n)`, `COMBIN(n, k)` | n factorial, and the number of ways to choose k items from n |
 
-The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. The threshold of the lognormal, exponential, Weibull and gamma, the lowest possible value, can be left out for 0. For counts, `BINOMINV` and `POISSONINV` give the smallest k whose cumulative probability reaches q. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is tested against reference values, agreeing to at least 12 significant digits at the tested points.
+The `…CDF` functions give the probability of a value at or below x (the lower tail), and the `…INV` functions turn a lower-tail probability back into a value (the inverse cumulative probability). So the two-sided 95% t value with 10 degrees of freedom is `TINV(0.975, 10)` (2.228), and the share of parts above an upper limit of 10.1 is `1 - NORMCDF(10.1, 10, 0.03)`. The threshold of the lognormal, exponential, Weibull and gamma, the lowest possible value, can be left out for 0. For counts, `BINOMINV` and `POISSONINV` give the smallest k whose cumulative probability reaches q. Past about 9 × 10^15 (2^53), where whole numbers can no longer be told apart, they give a missing value. With very large parameters (counts or degrees of freedom in the billions, say) a function gives a missing value rather than a wrong number wherever its calculation would keep fewer than about 6 significant digits or does not converge. Counts (k and n) are rounded down to whole numbers, and parameters outside their range, such as a standard deviation of 0 or a probability above 1, give a missing value. Every function is tested against reference values, agreeing to at least 12 significant digits at the tested points.
 
 > **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
@@ -585,7 +585,7 @@ For example, 10 parts measured by 3 operators twice: parts 1 to 10 with each val
 **Calc › Random data…** fills new columns with random values from a distribution: for a simulation, a practice dataset or to see how much samples vary.
 
 1. Choose the **Distribution** and type its parameters. The 13 distributions are those of [Probability distributions](#probability-distributions); the line under the list says what the parameters mean.
-2. Give the number of **Rows** (it starts at the worksheet's length) and **Columns**, up to a million values in all, and optionally a name.
+2. Give the number of **Rows** (it starts at the worksheet's length) and **Columns**, up to a million values in all, and optionally a name. Parameters too large to draw from faithfully, such as a Poisson mean of a billion, are refused with a message rather than drawn wrongly.
 3. Check the **Seed**. The same seed and settings always give the same values, on any computer, so a simulation can be repeated; a new seed is chosen each time the dialog opens, and the output keeps the one used.
 4. The preview shows the first values; press **OK** to add the columns at the right of the worksheet, as one undo step.
 
@@ -604,7 +604,7 @@ For counts the inverse gives the smallest x whose cumulative probability reaches
 
 ## Analyses: the Stat menu {#stat}
 
-Analyses read columns of the worksheet and write their results in the **Output** pane. They never change your data. Each result shows the Python code that produced it (see [Show the code](#show-code)).
+Analyses read columns of the worksheet and write their results in the **Output** pane. They never change your data. Each result shows Python code that reproduces it (see [Show the code](#show-code)).
 
 ### Descriptive statistics {#descriptive}
 
@@ -871,7 +871,7 @@ A count below 3 (or 4) is reported as severely chunky. The tables also give the 
 
 ### Show the code {#show-code}
 
-Under every result, **Show code** opens the Python that produced it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
+Under every result, **Show code** opens Python that reproduces it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
 
 ### Results that follow their data {#live-results}
 
@@ -885,7 +885,7 @@ Reports always use each result as it is in the Output pane.
 
 ### The analysis engines {#engine}
 
-StatLab is moving its analyses from Python to its own engine, written in Rust, one command at a time; a command moves only once it gives the same results as before, to 12 significant digits. The [Pareto chart](#pareto) already runs in Rust. That engine is part of the app itself (about 70 KB), starts in a moment and works offline from your first visit.
+StatLab is moving its analyses from Python to its own engine, written in Rust, one command at a time; a command moves only once it gives the same results as before, to 12 significant digits. The [Pareto chart](#pareto) already runs in Rust, and the probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust and checked against today's at over 150,000 points; those dialogs switch to them later in the plan. That engine is part of the app itself (about 90 KB compressed), starts in a moment and works offline from your first visit.
 
 The other analyses run in Python (with NumPy, and SciPy for some), inside your browser. The Python engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, it is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded.
 
@@ -1020,7 +1020,7 @@ Use the menus with the mouse or the keyboard:
 3. Use <kbd>↑</kbd> and <kbd>↓</kbd> to choose an item, <kbd>→</kbd> to open a submenu, and <kbd>Enter</kbd> to run it. Typing a letter jumps to the next item that starts with it.
 4. <kbd>Esc</kbd> closes a menu.
 
-Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P1**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
+Menu items that work show their keyboard shortcut. Items with a phase badge (such as **P2**) are planned: choosing one tells you in the output which phase brings it, with a link to its Learn article.
 
 ## Keyboard shortcuts {#shortcuts}
 
@@ -1101,13 +1101,13 @@ If something does not work for you, please tell us (see [Help and feedback](#fee
 
 ## What's coming {#coming}
 
-StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11): analyses will start at once, on phones too, and the app will download a few MB instead of tens. Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. The [Pareto chart](#pareto) has already moved.
+StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11): analyses will start at once, on phones too, and the app will download a few MB instead of tens. Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. At the end, StatLab is a fully Rust app. The [Pareto chart](#pareto) has already moved, and the probability functions and random numbers have been rewritten in Rust, ready to switch over.
 
 Then the new features come, in this order. The phase badges in the menus refer to them:
 
 | Phase | What it brings |
 | --- | --- |
-| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (I-MR, Xbar-R, Xbar-S, P, NP, C, U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center |
+| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center |
 | P2 | Hypothesis tests, one-way ANOVA with Tukey and Fisher comparisons, tables and chi-square, nonparametric and equivalence tests, power and sample size, resampling |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, Type 1 and attribute gage studies, attribute agreement |
 | P6 | Regression (linear, stepwise, best subsets, binary logistic and Poisson), the response optimizer and the general linear model |
@@ -1152,7 +1152,7 @@ Every analysis shows the Python code behind its result, and every tool will come
 
 ## About StatLab {#about}
 
-StatLab is free and open-source software under the MIT license, made and run by Jose Andres Ledezma Sanchez. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
+StatLab is free and open-source software under the MIT license, made and run by Jose Andres Ledezma Sanchez. It is becoming a fully Rust app, compiled to WebAssembly for the browser. Its code, build plan and progress are public at [github.com/andres39-spec/Statlab](https://github.com/andres39-spec/Statlab).
 
 The build number at the bottom right of the screen identifies exactly which version you are using.
 
@@ -1166,7 +1166,7 @@ StatLab is an independent open-source project, not affiliated with, sponsored or
 
 ### Open-source licenses {#licenses}
 
-StatLab is built with open-source software by other people, including React, marked, Pyodide, Python, NumPy and SciPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
+StatLab is built with open-source software by other people, including React, marked, Pyodide, Python, NumPy and SciPy, and, in its Rust engine, serde and wasm-bindgen. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
 
 ### Learn statistics {#learn}
 

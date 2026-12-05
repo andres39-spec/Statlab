@@ -4,14 +4,18 @@ import { describe, expect, it } from 'vitest'
 import { RUST_COMMANDS } from '../analyses/rustCommands'
 import { runRust, rustCommands } from './rustEngine'
 
-const analyses = new URL('../analyses/', import.meta.url)
-const differentialTests = readdirSync(analyses)
+const source = new URL('../', import.meta.url)
+const differentialTests = readdirSync(source, { recursive: true, encoding: 'utf8' })
   .filter((name) => name.endsWith('.differential.test.ts'))
-  .map((name) => readFileSync(new URL(name, analyses), 'utf8'))
+  .map((name) => readFileSync(new URL(name, source), 'utf8'))
 
 describe('the Rust engine in Node', () => {
   it.each([...RUST_COMMANDS])('runs %s, which has differential tests against Python', (id) => {
     expect(rustCommands()).toContain(id)
+    expect(differentialTests.some((source) => source.includes(`'${id}'`))).toBe(true)
+  })
+
+  it.each(rustCommands())('has differential tests for %s, every command it runs, switched or not', (id) => {
     expect(differentialTests.some((source) => source.includes(`'${id}'`))).toBe(true)
   })
 

@@ -1,0 +1,138 @@
+"""
+Reference values for StatLab's numerical core in Rust (crates/statlab-core): the parts of NumPy,
+SciPy and CPython that v1's Python engine leans on, so the Rust translations can be held to them.
+
+- np.sum and ndarray.mean, which add by pairwise summation in blocks of 8 and 128, value for value
+  (the sums are bit for bit, on values spread over 20 orders of magnitude, where the order of
+  addition shows);
+- erfc, correctly rounded by mpmath (CPython takes math.erfc from the platform's C library, so
+  no one platform's is the reference), and math.lgamma, which CPython works out with its own Lanczos approximation, not the C library's,
+  bit for bit;
+- scipy.optimize.brentq, root, iterations and function calls, on functions both languages
+  evaluate identically (arithmetic only);
+- numpy.polynomial.legendre.leggauss, the Gauss-Legendre nodes and weights;
+- v1's own Python, run as the app runs it, taken from the TypeScript that holds it:
+  range_constants (d2 and d3) and c4 from src/analyses/controlPython.ts, mean_sd from
+  src/analyses/pythonParts.ts and line_fit from src/analyses/relationGraphs.ts. Its d2 and d3 are
+  also compared here with the exact ones in src/analyses/references/control-charts.json.
+
+The output is src/data/references/numerics.json. Run from the repository root:
+
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install numpy==2.5.3 scipy==1.18.1 mpmath==1.4.1
+    /tmp/refenv/bin/python scripts/references/numerics.py > src/data/references/numerics.json
+"""
+import json, math, random, re, sys
+from pathlib import Path
+import mpmath as mp
+import numpy as np
+import scipy
+from scipy import optimize
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def v1_python(path, name):
+    """The Python that v1 keeps in a TypeScript template literal named `name`."""
+    text = (ROOT / path).read_text()
+    match = re.search(r"const %s = `(.*?)`" % name, text, re.S)
+    code = match.group(1)
+    assert "${" not in code, name
+    return code
+
+
+namespace = {"np": np, "math": math, "nan": float("nan")}
+for path, name in [("src/analyses/controlPython.ts", "RANGE_CONSTANTS"), ("src/analyses/controlPython.ts", "C4"),
+                   ("src/analyses/pythonParts.ts", "MOMENTS_CODE"), ("src/analyses/relationGraphs.ts", "LINE_CODE")]:
+    exec(v1_python(path, name), namespace)
+
+rng = random.Random(20261205)
+out = {"versions": {"numpy": np.__version__, "scipy": scipy.__version__, "python": sys.version.split()[0]},
+       "generator": "scripts/references/numerics.py"}
+
+# ——— Pairwise sums ———
+sizes = list(range(0, 20)) + [31, 32, 33, 127, 128, 129, 130, 135, 136, 137, 255, 256, 257, 263, 264, 1000, 1023, 1024, 1025, 4097]
+sums = []
+for n in sizes:
+    values = [rng.uniform(-1, 1) * 10 ** rng.randint(-8, 12) for _ in range(n)]
+    a = np.array(values, dtype=float)
+    case = {"values": values, "sum": float(np.sum(a))}
+    if n:
+        case["mean"] = float(a.mean())
+        m, s = namespace["mean_sd"](a)
+        case["mean_sd"] = [m, None if math.isnan(s) else s]
+    sums.append(case)
+out["sums"] = sums
+
+# ——— CPython's lgamma ———
+points = [0.5, 1, 2, 3, 4.5, 1e-21, 1e-20, 2e-20, 4.999999999999999, 5, 5.000000000000001, 10, 170.5, 1e10, 1e300, -0.5, -1.5, -2.25, -7.3, -100.5, -1e-21]
+points += [10 ** rng.uniform(-19, 300) for _ in range(150)] + [rng.uniform(0, 30) for _ in range(150)] + [-rng.uniform(0, 30) for _ in range(50)]
+out["lgamma"] = [[x, math.lgamma(x)] for x in points if x != math.floor(x) or x > 0]
+
+# ——— erfc, correctly rounded ———
+mp.mp.dps = 40
+points = [0, 1e-300, 0.5, -0.5, 0.84375, 1.25, 1.5293771575596873, 2.857142857142857, 6, 27, 28, -6, -1e-10]
+points += [rng.uniform(-8, 30) for _ in range(300)] + [-12 / math.sqrt(2) + 0.1 * i for i in range(241)] + [rng.uniform(-6, 6) for _ in range(2000)]
+out["erfc"] = [[x, float(mp.erfc(mp.mpf(x)))] for x in points]
+
+# ——— Brent's root finder ———
+FUNCTIONS = {
+    "cubic": lambda x: x * x * x - 2 * x - 5,
+    "flat": lambda x: (x - 1) * (x - 1) * (x - 1),
+    "steep": lambda x: 1e6 * x - 3,
+    "rational": lambda x: 1 / (x + 0.5) - 0.3,
+    "kink": lambda x: x - 0.7 if x > 0.7 else 10 * (x - 0.7),
+}
+roots = []
+for name, a, b, xtol, rtol in [("cubic", 2, 3, 2e-12, 8.881784197001252e-16), ("cubic", -5, 10, 1e-14, 1e-15), ("flat", 0, 3, 2e-12, 8.881784197001252e-16),
+                               ("flat", -10, 1.5, 1e-14, 1e-15), ("steep", -1, 1, 2e-12, 8.881784197001252e-16), ("rational", 0, 10, 1e-14, 1e-15),
+                               ("kink", 0, 1, 2e-12, 8.881784197001252e-16), ("kink", -3, 0.9, 1e-14, 1e-15), ("cubic", 2.0945514815423265, 3, 1e-14, 1e-15)]:
+    for maxiter in (100, 3):
+        root, info = optimize.brentq(FUNCTIONS[name], a, b, xtol=xtol, rtol=rtol, maxiter=maxiter, full_output=True, disp=False)
+        roots.append({"function": name, "a": a, "b": b, "xtol": xtol, "rtol": rtol, "maxiter": maxiter, "root": root, "converged": bool(info.converged),
+                      "iterations": info.iterations, "function_calls": info.function_calls})
+out["brentq"] = roots
+
+# ——— Gauss-Legendre ———
+out["leggauss"] = {str(n): [list(v) for v in np.polynomial.legendre.leggauss(n)] for n in (1, 2, 5, 20, 100)}
+
+
+def exact_leggauss(n):
+    """The weights to 40 digits, from each NumPy node polished by mpmath's root finder."""
+    nodes = np.polynomial.legendre.leggauss(n)[0]
+    weights = []
+    for x0 in nodes:
+        r = mp.findroot(lambda t: mp.legendre(n, t), mp.mpf(x0))
+        d = mp.diff(lambda t: mp.legendre(n, t), r)
+        weights.append(float(2 / ((1 - r**2) * d**2)))
+    return weights
+
+
+out["leggauss_exact_weights"] = {str(n): exact_leggauss(n) for n in (5, 20, 100)}
+
+# ——— Grids ———
+out["arange"] = [{"args": list(args), "values": np.arange(*args).tolist()}
+                 for args in [(-12, 12 + 0.1 / 2, 0.1), (-60, 60 + 0.05 / 2, 0.05), (0, 1, 0.1), (0.3, 7.1, 0.7), (-1, 1, 0.25), (5, 5, 1), (5, 1, 1), (1e-3, 2e-3, 1e-4)]]
+
+# ——— v1's d2, d3 and c4 ———
+exact = json.loads((ROOT / "src/analyses/references/control-charts.json").read_text())["constants"]
+constants = {}
+for n in range(2, 101):
+    d2, d3 = namespace["range_constants"](n)
+    constants[str(n)] = {"d2": d2, "d3": d3}
+    if str(n) in exact:
+        e = exact[str(n)]
+        assert abs(d2 / e["d2"] - 1) < 1e-12 and abs(d3 / e["d3"] - 1) < 2e-12, (n, d2, e["d2"], d3, e["d3"])
+out["range_constants"] = constants
+out["c4"] = [[n, namespace["c4"](n)] for n in [2, 3, 5, 10, 25, 26, 100, 101, 1000, 4001, 123457, 10 ** 7]]
+
+# ——— v1's least-squares line ———
+lines = []
+graph = json.loads((ROOT / "src/analyses/references/graph-statistics.json").read_text())
+norris = graph["regression"]["norris"]
+for x, y in [(norris["x"], norris["y"]), ([1, 2, 3, 4, 5], [2.1, 3.9, 6.2, 7.8, 10.1]), ([1e9 + v for v in (1, 2, 3, 4)], [5, 3, 4, 1]),
+             ([3, 3, 3], [1, 2, 3]), ([1, 2], [5, 5]), ([2.5], [1]), ([], [])]:
+    fit = namespace["line_fit"](np.array(x, dtype=float), np.array(y, dtype=float))
+    lines.append({"x": x, "y": y, "fit": {k: None if math.isnan(v) else v for k, v in fit.items()}})
+out["line_fit"] = lines
+
+print(json.dumps(out, indent=1))
