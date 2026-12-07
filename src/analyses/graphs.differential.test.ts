@@ -21,7 +21,7 @@ type Graph = (typeof GRAPHS)[number]
 
 let pyodide: PyodideAPI
 beforeAll(async () => {
-  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname) })
+  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname) })
   await pyodide.loadPackage(['numpy'], { messageCallback: () => {} })
   await pyodide.runPythonAsync('import numpy')
 }, 120_000)

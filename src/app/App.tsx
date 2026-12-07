@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { RUST_COMMANDS } from '../analyses/rustCommands'
 import { finishedStatus, runIn, type AnalysisId, type AnalysisRun, type AnalysisStatus } from '../analyses/types'
 import { columnLabel } from '../data/format'
 import { deleteColumns, deleteRows, insertColumns, insertRows } from '../data/operations'
@@ -7,8 +6,7 @@ import { regionalFor, type Regional } from '../data/regional'
 import { learnLink } from './learnLinks'
 import { browserStore, type WorksheetStore } from '../data/storage'
 import { rowCount, usedColumnCount, type Range, type Worksheet } from '../data/worksheet'
-import { EngineError, pythonEngine, type Engine } from '../engine/engine'
-import { useEngineState } from '../engine/useEngineState'
+import { appEngine, EngineError, type Engine } from '../engine/engine'
 import { ImportDialog } from '../files/ImportDialog'
 import { ProjectDetailsDialog, UnsavedDialog } from '../files/ProjectDialogs'
 import { useProject } from '../files/useProject'
@@ -40,7 +38,7 @@ interface AppProps {
   author?: string
   /** Number and date conventions. Default: the browser's locale. */
   regional?: Regional
-  /** Runs the analyses. Default: Python (Pyodide) in a web worker. */
+  /** Runs the analyses. Default: the Rust engine in a web worker. */
   engine?: Engine
   /** New versions of the app, from the service worker. Default: none. */
   updates?: AppUpdate
@@ -79,14 +77,13 @@ const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isC
 const isUndoRedo = (event: KeyboardEvent) =>
   (event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())
 
-export function App({ store, session, author: initialAuthor, regional, engine = pythonEngine, updates = NO_UPDATE, follow: initialFollow }: AppProps) {
+export function App({ store, session, author: initialAuthor, regional, engine = appEngine, updates = NO_UPDATE, follow: initialFollow }: AppProps) {
   const { t, lang, setLang } = useI18n()
   const langId = useId()
   const activeStore = useMemo(() => store ?? browserStore(), [store])
   const sessionStore = useMemo(() => session ?? browserSessionStore(), [session])
   const formats = useMemo(() => regional ?? regionalFor(navigator.language), [regional])
   const sheet = useWorksheet(activeStore)
-  const engineState = useEngineState(engine)
   const updateStatus = useSyncExternalStore(updates.subscribe, () => updates.status)
 
   const [author, setAuthor] = useAuthor(initialAuthor)
@@ -110,7 +107,6 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     author,
     regional: formats,
     onRecipe: (name, text) => {
-      engine.start() // Load Python while the recipe is checked.
       setRecipeFile((previous) => ({ name, text, serial: (previous?.serial ?? 0) + 1 }))
       setRecipe('run')
     },
@@ -180,11 +176,10 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
 
   const openTool = (id: ToolId) => setTool({ id, selection: selectionRef.current })
   const openAnalysis = (id: AnalysisId) => {
-    if (!RUST_COMMANDS.has(id)) engine.start() // Load Python while the dialog is open; the Rust engine needs no head start.
     setAnalysis({ id, selection: selectionRef.current })
   }
 
-  /** Run an analysis in Python and show it in the Output pane, first as running, then with its result. */
+  /** Run an analysis and show it in the Output pane, first as running, then with its result. */
   const runAnalysis = useCallback(
     (id: AnalysisId, run: AnalysisRun) => {
       const entry = log({
@@ -233,7 +228,6 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     'file.details': () => setDetails(true),
     'file.report': () => setReport(true),
     'file.run-recipe': () => {
-      engine.start() // Load Python while the recipe is pasted and checked.
       setRecipeFile(null)
       setRecipe('run')
     },
@@ -398,7 +392,6 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
         <OutputPane
           entries={output.entries}
           regional={formats}
-          engineState={engineState}
           removedCount={output.removedCount}
           onClear={output.clear}
           onRemove={output.remove}
@@ -450,11 +443,6 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
               UPDATE_MESSAGES[updateStatus] && t(UPDATE_MESSAGES[updateStatus])
             )}
           </span>
-          {engineState !== 'off' && (
-            <span className={`statusbar__engine statusbar__engine--${engineState}`}>
-              {t(engineState === 'starting' ? ui.engineStarting : engineState === 'ready' ? ui.engineReady : ui.engineFailed)}
-            </span>
-          )}
           <span className="statusbar__build">{t(ui.build, { commit: __APP_COMMIT__ })}</span>
           {updateStatus !== 'off' && updateStatus !== 'ready' && (
             // Stays put while a check runs, so keyboard focus is not lost; the status says what is happening.

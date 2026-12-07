@@ -47,7 +47,7 @@ From top to bottom:
 1. **The app bar.** The StatLab logo, then the menus: **File**, **Data**, **Calc**, **Stat**, **Graph** and **Help**. On the right are the name of the open project (if you saved or opened one) and the language selector.
 2. **Output.** A running log of your work: the results of every analysis, your [notes](#notes), and what you did to the data. **Add note** writes a comment into it; the **×** on an entry removes it, and **Clear** removes everything (**Undo** puts it back). With **Auto-update** on, results run again by themselves when their data change (see [Results that follow their data](#live-results)). The output is saved with the project. It follows the interface language: switch languages and the whole log switches too.
 3. **Worksheet.** Your data, in columns C1, C2, C3… like a spreadsheet. Messages about your data (for example, a column that changed type) appear at the right end of its title bar.
-4. **The status bar.** A reminder that your data stays on this computer, whether the [Python engine](#engine) is ready (once you have used it), and the build number of the version you are using (for example *Build 6d7a121*), with **Check for updates** beside it (see [Updates](#updates)). Please include the build number when you report a problem.
+4. **The status bar.** A reminder that your data stays on this computer, and the build number of the version you are using (for example *Build 6d7a121*), with **Check for updates** beside it (see [Updates](#updates)). Please include the build number when you report a problem.
 
 When the [super calculator](#super-calculator) is open, it sits to the right of the output and the worksheet (above them on a phone).
 
@@ -883,13 +883,11 @@ A result finds its columns by name, so moving a column, or inserting others befo
 
 Reports always use each result as it is in the Output pane.
 
-### The analysis engines {#engine}
+### The analysis engine {#engine}
 
-StatLab is moving its analyses from Python to its own engine, written in Rust, one command at a time; a command moves only once it gives the same results as before, to 12 significant digits. [Descriptive statistics](#descriptive), the [Graphical summary](#graphical-summary), the [Normality test](#normality), the 12 [control charts](#control-charts) with their [tests for special causes](#special-causes), the [Run chart](#run-chart), the [Pareto chart](#pareto), the [Cause-and-effect diagram](#cause-effect), the [Chunky-data check](#chunky-data), the [Histogram](#histogram), [Boxplot](#boxplot), [Individual value plot](#individual-value-plot), [Time series plot](#time-series-plot), [Dotplot](#dotplot), [Interval plot](#interval-plot), [Scatterplot](#scatterplot), [Matrix plot](#matrix-plot), [Bubble plot](#bubble-plot), [Bar chart](#bar-chart) and [Pie chart](#pie-chart) already run in Rust, so they start at once without loading Python, and the probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust and checked against today's at over 150,000 points; those dialogs switch to them later in the plan. That engine is part of the app itself (about 150 KB compressed), starts in a moment and works offline from your first visit.
+Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and compiled to WebAssembly. It replaced the Python engine of earlier versions one command at a time, and each command moved only once it gave the same results as before, to 12 significant digits, on published reference data and on thousands of random datasets. The engine is part of the app itself (about 180 KB compressed): it starts in a moment, even on a phone, and works offline from your first visit, with nothing more to download. The probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust too and checked against today's at over 150,000 points; those dialogs switch to them later in the plan.
 
-The other analyses run in Python (with NumPy, and SciPy for some), inside your browser. The Python engine loads the first time you open an analysis after starting StatLab, which takes a few seconds; after that, results come back at once. Once loaded, it is kept in your browser, so it also works offline and starts faster on later visits. The status bar shows **Python: ready** once it has loaded.
-
-**Show code** shows Python for every result, whichever engine computed it, and that Python gives the same numbers. Both engines are part of StatLab and come from statlab.cc, like the rest of the app: no data is sent anywhere.
+**Show code** still shows Python for every result, and that Python gives the same numbers, so you can check any result with code StatLab did not write. The engine comes from statlab.cc, like the rest of the app: no data is sent anywhere.
 
 ## Graphs: the Graph menu {#graph}
 
@@ -1049,7 +1047,7 @@ Menu items that work show their keyboard shortcut. Items with a phase badge (suc
 - **Nothing is uploaded.** Your data is processed inside your browser. Files you open, import, save and export go between StatLab and your own computer only.
 - **No account, no tracking.** StatLab has no accounts, adds no analytics or advertising of its own, and sets no cookies. StatLab is served by Cloudflare, which processes your IP address, your browser type and the files requested in order to deliver and protect the site, as any web host does. It never receives your data.
 - **What your browser keeps.** To save your work automatically, remember your language, your name and the calculator's history, and work offline, StatLab stores data in this browser (IndexedDB, localStorage and the service worker's cache). Nobody else can see it. Clearing this site's data in your browser deletes it.
-- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app. The Python engine (about 16 MB) is kept too, from the first time you run an analysis, and so is SciPy (about 14 MB more), from the first time you run an analysis that uses it, such as the normality test or the graphical summary. If you plan to work offline, run one of those while you are online. The [examples](#examples) under **Help › Examples** download when you ask for one, so they need a connection.
+- **Offline.** After your first visit, StatLab opens and works with no internet connection: your browser keeps a copy of the app, its analysis engine included. The [examples](#examples) under **Help › Examples** download when you ask for one, so they need a connection.
 
 ### Updates {#updates}
 
@@ -1101,7 +1099,7 @@ If something does not work for you, please tell us (see [Help and feedback](#fee
 
 ## What's coming {#coming}
 
-StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11): analyses will start at once, on phones too, and the app will download a few MB instead of tens. Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. At the end, StatLab is a fully Rust app. [Descriptive statistics](#descriptive), the [Graphical summary](#graphical-summary), the [Normality test](#normality), the [control charts](#control-charts), the [Run chart](#run-chart), [Pareto chart](#pareto), [Cause-and-effect diagram](#cause-effect) and [Chunky-data check](#chunky-data), and every Graph command but the [Probability plot](#probability-plot) and [Distribution plot](#distribution-plot) have already moved (see [The analysis engines](#engine)), and the probability functions and random numbers have been rewritten in Rust, ready to switch over.
+StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11). Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. At the end, StatLab is a fully Rust app. Every Stat and Graph command has already moved, so analyses start at once, on phones too, and the app no longer downloads Python (see [The analysis engine](#engine)); the probability functions and random numbers have been rewritten in Rust as well, ready to switch over. Next come the worksheet, files and recipes, then the reports, the command line and the interface.
 
 Then the new features come, in this order. The phase badges in the menus refer to them:
 
@@ -1142,9 +1140,7 @@ Every analysis shows the Python code behind its result, and every tool will come
 
 **Save downloads a copy every time.** Your browser cannot write over files. Use Chrome or Edge to save over the same file, or keep the newest download.
 
-**The first analysis takes a few seconds.** That is the Python engine loading; see [The analysis engines](#engine). The next analyses are fast.
-
-**"The analysis engine could not start".** The Python engine is downloaded the first time it is used. Check your internet connection and run the analysis again.
+**"The analysis engine could not start".** The engine comes with the app the first time you open StatLab. If that visit was cut short, check your internet connection and reload the page.
 
 **My worksheet is gone.** The automatic copy lives in one browser on one computer and is deleted when browsing data is cleared or a private window closes. Open your latest `.statlab` file with **File › Open project…**.
 
@@ -1166,7 +1162,7 @@ StatLab is an independent open-source project, not affiliated with, sponsored or
 
 ### Open-source licenses {#licenses}
 
-StatLab is built with open-source software by other people, including React, marked, Pyodide, Python, NumPy and SciPy, and, in its Rust engine, serde and wasm-bindgen. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
+StatLab is built with open-source software by other people, including React and marked and, in its Rust engine, serde and wasm-bindgen; the command line also uses Pyodide, Python, NumPy and SciPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
 
 ### Learn statistics {#learn}
 

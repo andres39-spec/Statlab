@@ -104,7 +104,7 @@ describe('Stat › Control Charts › I-MR chart', () => {
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
     const run = lastRust()
-    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(requests.map((request) => request.type)).toEqual(['rust'])
     expect(run.call).toEqual({
       command: 'stat.control-charts.individuals.i-mr',
       input: {

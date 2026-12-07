@@ -13,7 +13,7 @@ function filesUnder(dir: string): string[] {
     .map((entry) => relative(dir, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
 }
 
-export function serviceWorker(options: { entry: string; pyodideVersion: string }): Plugin {
+export function serviceWorker(options: { entry: string }): Plugin {
   let publicDir = ''
   return {
     name: 'statlab:service-worker',
@@ -44,7 +44,7 @@ export function serviceWorker(options: { entry: string; pyodideVersion: string }
         configFile: false,
         logLevel: 'warn',
         publicDir: false,
-        define: { __SW_CONFIG__: JSON.stringify({ version, paths, pyodideVersion: options.pyodideVersion }) },
+        define: { __SW_CONFIG__: JSON.stringify({ version, paths }) },
         build: {
           write: false,
           emptyOutDir: false,

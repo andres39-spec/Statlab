@@ -40,7 +40,6 @@ async function open(path: string[], dialogName: string, start: Worksheet = moldi
     return worker
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
-  const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
   const lastRust = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
   const store: WorksheetStore = { load: async () => start, save: async () => {} }
   render(
@@ -51,7 +50,7 @@ async function open(path: string[], dialogName: string, start: Worksheet = moldi
   await waitFor(() => expect(screen.getByRole('grid', { name: 'Worksheet' }).querySelector('[data-row="0"][data-col="0"]')?.textContent).toBe(start.columns[0].values[0]?.toString()))
   for (const name of path) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
   const dialog = await screen.findByRole('dialog', { name: dialogName })
-  return { user, dialog, reply, lastRun, lastRust, requests }
+  return { user, dialog, reply, lastRust, requests }
 }
 
 const entry = () => within(screen.getByRole('log', { name: 'Output' })).getByRole('article')

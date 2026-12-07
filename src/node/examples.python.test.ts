@@ -14,7 +14,7 @@ import { buildExample, exampleRegional, type BuiltExample } from '../examples/bu
 import type { Example } from '../examples/example'
 import { EXAMPLES, EXAMPLES_DATE } from '../examples/examples'
 
-const prepared = decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname)
+const prepared = decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname)
 const built = new Map<string, BuiltExample>()
 const key = (example: Example, lang: Lang) => `${example.id}/${lang}`
 

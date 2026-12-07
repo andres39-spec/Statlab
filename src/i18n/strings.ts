@@ -397,11 +397,7 @@ export const ui = {
   logDeletedColumns: { en: 'Deleted columns {first} to {last}.', es: 'Se eliminaron las columnas {first} a {last}.' },
   logDeletedColumn: { en: 'Deleted column {first}.', es: 'Se eliminó la columna {first}.' },
 
-  // ---- Analyses and the engines (Python, and Rust for the commands ported so far) ----
-  analysisStarting: {
-    en: 'Starting the Python engine… The first analysis after opening StatLab takes a few seconds; the next ones start at once.',
-    es: 'Iniciando el motor de Python… El primer análisis después de abrir StatLab tarda unos segundos; los siguientes empiezan al instante.',
-  },
+  // ---- Analyses and the engine ----
   analysisRunning: { en: 'Calculating…', es: 'Calculando…' },
   resultChanged: { en: 'Its data changed since this ran.', es: 'Sus datos cambiaron desde que se calculó.' },
   resultUpdate: { en: 'Update', es: 'Actualizar' },
@@ -444,9 +440,6 @@ export const ui = {
     es: 'El código de Python que produjo estos resultados, con tus datos incluidos. Funciona tal cual con Python 3 y NumPy.',
   },
   codeLabel: { en: 'Python code', es: 'Código de Python' },
-  engineStarting: { en: 'Python: starting…', es: 'Python: iniciando…' },
-  engineReady: { en: 'Python: ready', es: 'Python: listo' },
-  engineFailed: { en: 'Python: could not start', es: 'Python: no pudo iniciar' },
 
   // ---- Explaining results ----
   explainTitle: { en: 'What these results say', es: 'Qué dicen estos resultados' },

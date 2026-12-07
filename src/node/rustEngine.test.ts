@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { RUST_COMMANDS } from '../analyses/rustCommands'
+import { COMMANDS } from '../analyses/commands'
 import { runRust, rustCommands } from './rustEngine'
 
 const source = new URL('../', import.meta.url)
@@ -10,12 +10,12 @@ const differentialTests = readdirSync(source, { recursive: true, encoding: 'utf8
   .map((name) => readFileSync(new URL(name, source), 'utf8'))
 
 describe('the Rust engine in Node', () => {
-  it.each([...RUST_COMMANDS])('runs %s, which has differential tests against Python', (id) => {
+  it.each(Object.keys(COMMANDS))('runs %s, every Stat and Graph command, which has differential tests against Python', (id) => {
     expect(rustCommands()).toContain(id)
     expect(differentialTests.some((source) => source.includes(`'${id}'`))).toBe(true)
   })
 
-  it.each(rustCommands())('has differential tests for %s, every command it runs, switched or not', (id) => {
+  it.each(rustCommands())('has differential tests for %s, every command it runs', (id) => {
     expect(differentialTests.some((source) => source.includes(`'${id}'`))).toBe(true)
   })
 

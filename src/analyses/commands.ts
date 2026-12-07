@@ -25,7 +25,6 @@ import { paretoScript, readPareto, type ParetoSettings } from './pareto'
 import { probabilityPlotScript, readProbabilityPlot, type ProbabilityPlotSettings } from './probabilityPlot'
 import { bubbleScript, matrixScript, MAX_MATRIX, readBubble, readMatrix, readScatter, scatterScript, type BubbleSettings, type MatrixSettings, type ScatterSettings } from './relationGraphs'
 import { readRunChart, runChartScript, type RunChartSettings } from './runChart'
-import { RUST_COMMANDS } from './rustCommands'
 import { BAD, bool, choice, column, columns, list, literal, nullable, num, obj, optionalColumn, percent, tagged, text, type ObjShape, type Problem, type Shape } from './shape'
 import { columnRef, dataFingerprint, findColumn, type AnalysisSource } from './source'
 import { dotplotScript, intervalScript, readDotplot, readInterval } from './spreadGraphs'
@@ -122,7 +121,7 @@ export interface Command<S> {
   shape: ObjShape<S>
   /** File name for "Download .py". */
   fileName: string
-  /** The run: the Python script and how to read its result, and the Rust engine's input for a command ported to Rust. */
+  /** The run: the Python script (Show code), the Rust engine's input, and how to read the result. */
   build: (worksheet: Worksheet, settings: S, regional: Regional) => Pick<AnalysisRun, 'script' | 'read' | 'rust'>
   /**
    * Checks the shape alone cannot make, such as a distribution's parameters or a subgroup size
@@ -452,8 +451,7 @@ export function analysisRun<I extends AnalysisId>(id: I, worksheet: Worksheet, s
   })
   const fingerprint = dataFingerprint(worksheet, refs)
   const source: AnalysisSource = { settings: json, columns: refs, data: 'data' in fingerprint ? fingerprint.data : '' }
-  const { rust, ...built } = command.build(worksheet, settings, regional)
-  return { ...built, ...(rust && RUST_COMMANDS.has(id) ? { rust } : {}), fileName: command.fileName, source }
+  return { ...command.build(worksheet, settings, regional), fileName: command.fileName, source }
 }
 
 /**

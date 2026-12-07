@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useState } from 'react'
 import type { Freshness } from '../app/useLiveResults'
 import type { Regional } from '../data/regional'
-import type { EngineState } from '../engine/engine'
 import { download } from '../files/fileAccess'
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
@@ -103,7 +102,7 @@ function FreshnessNote({ freshness, title, onUpdate }: { freshness: Freshness; t
   }
 }
 
-/** An analysis in the Output pane: waiting for Python, its result, or what went wrong; and its code. */
+/** An analysis in the Output pane: running, its result, or what went wrong; and its code. */
 export function AnalysisOutput({
   analysis,
   title,
@@ -111,7 +110,6 @@ export function AnalysisOutput({
   code,
   fileName,
   regional,
-  engineState,
   freshness,
   onUpdate,
   author,
@@ -126,7 +124,6 @@ export function AnalysisOutput({
   code: string
   fileName: string
   regional: Regional
-  engineState: EngineState
   /** Absent while the result matches its data. */
   freshness?: Freshness
   onUpdate: () => void
@@ -136,7 +133,7 @@ export function AnalysisOutput({
     <>
       {freshness && <FreshnessNote freshness={freshness} title={title} onUpdate={onUpdate} />}
       {status.state === 'running' && (
-        <p className="output__text output__running">{t(engineState === 'ready' ? ui.analysisRunning : ui.analysisStarting)}</p>
+        <p className="output__text output__running">{t(ui.analysisRunning)}</p>
       )}
       {status.state === 'failed' && (
         <p className="output__text output__failure" role="alert">

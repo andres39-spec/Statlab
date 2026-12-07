@@ -21,12 +21,10 @@ export interface PythonOutcome {
 }
 
 /** Messages to the engine's worker. */
-export type EngineRequest = { type: 'start' } | { type: 'run'; id: number; script: PythonScript } | { type: 'rust'; id: number; call: RustCall }
+export type EngineRequest = { type: 'rust'; id: number; call: RustCall }
 
 /** Messages from the engine's worker. */
 export type EngineMessage =
-  | { type: 'ready' }
-  | { type: 'failed'; message: string }
   | { type: 'done'; id: number; outcome: PythonOutcome }
   /**
    * `start`: the engine could not load; `restart`: the Rust engine stopped (a WebAssembly trap)

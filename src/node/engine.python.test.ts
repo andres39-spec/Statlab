@@ -11,7 +11,7 @@ import { checkStep } from '../recipes/recipe'
 import { runSteps } from '../recipes/runSteps'
 import { startEngine, type NodeEngine } from './engine'
 
-const prepared = decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname)
+const prepared = decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname)
 let engine: NodeEngine
 beforeAll(async () => {
   engine = await startEngine(prepared)

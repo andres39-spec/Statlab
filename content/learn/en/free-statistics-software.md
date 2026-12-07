@@ -5,7 +5,7 @@ slug: free-statistics-software
 category: basic-statistics
 tools:
 related: statistics-for-engineers, descriptive-statistics, project-files, import-data, export-data
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 
 Good free statistics software for engineering work gives **results you can verify, methods you can see, and control over your data**. Before you rely on any tool, check six things: whether its results are validated against published reference values, whether it tells you exactly which formulas and defaults it uses, where your data go, whether it works offline, whether you can get data in and out in common formats, and whether it works in your language and number format. Price is the easy part; a wrong Cpk or a leaked production file costs far more than a license.
@@ -71,13 +71,13 @@ Questions to ask:
 - Does the tool require an account? Does it track usage?
 - Could you use it on a network with strict data-handling rules?
 
-**How StatLab approaches it.** Everything runs inside your browser on your computer: the worksheet, the calculations and the statistics engines (Python, and Rust as the app moves to it). Nothing you type, paste or import is uploaded. StatLab has no account and no advertising, and adds no analytics of its own. Like any website, the service that delivers the app's files (Cloudflare) sees your IP address when the page loads, but never your data. Files go between StatLab and your own disk only. Whether you may use confidential data in any tool is still up to your company's rules.
+**How StatLab approaches it.** Everything runs inside your browser on your computer: the worksheet, the calculations and the statistics engine, written in Rust. Nothing you type, paste or import is uploaded. StatLab has no account and no advertising, and adds no analytics of its own. Like any website, the service that delivers the app's files (Cloudflare) sees your IP address when the page loads, but never your data. Files go between StatLab and your own disk only. Whether you may use confidential data in any tool is still up to your company's rules.
 
 ## 4. Offline use and installation
 
 Plants have shop floors without Wi-Fi, locked-down laptops and audit rooms with no internet. A tool that needs an installer with administrator rights, or a constant connection, may simply not be available where the data are.
 
-**How StatLab approaches it.** It runs in a web browser with nothing to install. After the first visit, the browser keeps a copy of the app, so it opens and works with no connection. The Python engine (about 16 MB, plus about 14 MB for SciPy, which some analyses use) is kept from the first time you run an analysis, so run one while online if you plan to work offline. In browsers that support it, StatLab can also be installed as an app with its own window.
+**How StatLab approaches it.** It runs in a web browser with nothing to install. After the first visit, the browser keeps a copy of the app, its analysis engine included (about 180 KB compressed, written in Rust), so it opens and works with no connection. In browsers that support it, StatLab can also be installed as an app with its own window.
 
 ## 5. Getting data in and out
 

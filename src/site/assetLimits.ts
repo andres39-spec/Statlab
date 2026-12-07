@@ -7,7 +7,7 @@ export const ASSET_LIMITS = { files: 15_000, fileBytes: 20 * 1024 * 1024 }
 export const ASSET_WARNING = { files: 12_000, fileBytes: 16 * 1024 * 1024 }
 
 export interface AssetFile {
-  /** From the site's root, such as pyodide/314.0.8/pyodide.asm.wasm. */
+  /** From the site's root, such as assets/statlab_engine_bg-1a2b3c.wasm. */
   path: string
   bytes: number
 }

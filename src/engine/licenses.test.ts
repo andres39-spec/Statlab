@@ -23,7 +23,7 @@ const lock = JSON.parse(lockText) as {
 }
 
 describe('open-source licenses', () => {
-  it('name the versions of the engine the site serves', () => {
+  it('name the versions of Python the command line uses', () => {
     expect(read('public/licenses/pyodide.txt')).toContain(`Pyodide ${pyodide.version}`)
     expect(read('public/licenses/pyodide.txt')).toContain('Mozilla Public License Version 2.0')
     expect(read('public/licenses/python.txt')).toContain(`Python ${lock.info.python}`)

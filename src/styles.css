@@ -248,10 +248,6 @@ select {
   }
 }
 
-.statusbar__engine--failed {
-  color: var(--danger);
-}
-
 .statusbar__build {
   font-family: var(--font-mono);
 }

@@ -1,6 +1,7 @@
 // The differential check of R0 to R11 (see "Validation plan" in CLAUDE.md): a command's Rust result
-// must agree with its Python result to 12 significant digits, field by field, before the command
-// switches to Rust (src/analyses/rustCommands.ts). The *.differential.test.ts files run both.
+// must agree with its Python result to 12 significant digits, field by field: the app runs the
+// Rust, and Show code, the command line and the examples the Python until R7. The
+// *.differential.test.ts files run both.
 
 /** A place where the two results disagree: its path in the result, and each engine's value there. */
 export interface Difference {

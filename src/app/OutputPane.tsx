@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AnalysisOutput, LearnLink } from '../analyses/AnalysisOutput'
 import type { Regional } from '../data/regional'
-import type { EngineState } from '../engine/engine'
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
 import type { NoteEntry, OutputEntry } from '../output/entries'
@@ -14,7 +13,6 @@ interface OutputPaneProps {
   entries: readonly OutputEntry[]
   regional: Regional
   /** Whether Python is ready, to say what a running analysis waits for. */
-  engineState: EngineState
   /** How many entries the last removal took out, while Undo can put them back. */
   removedCount: number
   onClear: () => void
@@ -101,7 +99,6 @@ function NoteEditor({ initial, onSave, onCancel }: { initial: string; onSave: (t
 export function OutputPane({
   entries,
   regional,
-  engineState,
   removedCount,
   onClear,
   onRemove,
@@ -180,7 +177,6 @@ export function OutputPane({
             code={entry.code}
             fileName={entry.fileName}
             regional={regional}
-            engineState={engineState}
             freshness={freshness.get(entry.id)}
             onUpdate={() => onUpdate(entry.id)}
           />

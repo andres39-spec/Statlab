@@ -111,7 +111,7 @@ describe('Stat › Quality Tools › Capability analysis › Normal', () => {
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
     const run = lastRust()
-    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(requests.map((request) => request.type)).toEqual(['rust'])
     expect(run.call.command).toBe('stat.quality.capability.normal')
     expect(run.call.input).toMatchObject({ name: 'Bore', lsl: 9.5, usl: 10.6, target: null, method: 'rbar', confidence: null, summary: null })
     expect((run.call.input as { subgroups: number[][] }).subgroups[0]).toEqual([10.1, 10.3])
@@ -125,7 +125,7 @@ describe('Stat › Quality Tools › Capability analysis › Normal', () => {
     expect(entry.textContent).toContain('1 of the 10 values is outside the specification (100000 PPM).')
   })
 
-  it('runs in Rust without starting Python, and says what went wrong when the engine reports an error', async () => {
+  it('runs in Rust, and says what went wrong when the engine reports an error', async () => {
     const { user, dialog, reply, lastRust, requests } = await openNormal()
     expect(requests).toEqual([])
     await user.type(within(dialog).getByRole('textbox', { name: 'Subgroup size' }), '2')
@@ -134,6 +134,6 @@ describe('Stat › Quality Tools › Capability analysis › Normal', () => {
     const output = within(screen.getByRole('log', { name: 'Output' }))
     reply({ type: 'error', id: lastRust().id, message: 'The input is not what this command takes' })
     expect((await output.findByRole('alert')).textContent).toBe('The engine reported an error: The input is not what this command takes')
-    expect(requests.some((request) => request.type === 'start' || request.type === 'run')).toBe(false)
+    expect(requests.every((request) => request.type === 'rust')).toBe(true)
   })
 })

@@ -12,7 +12,7 @@ import { serviceWorker } from './scripts/vite/serviceWorker.ts'
 // the status bar makes it obvious which commit a deployment or preview is running.
 const commit = process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? 'dev'
 
-/** The Pyodide version the engine loads (scripts/pyodide/prepare.mjs copies its files into public/). */
+/** The Pyodide version of the command line and the examples (scripts/pyodide/prepare.mjs puts its files in node_modules/.statlab/). */
 const pyodide = JSON.parse(readFileSync(new URL('./src/engine/pyodide.json', import.meta.url), 'utf8')) as { version: string }
 
 // https://vite.dev/config/
@@ -22,10 +22,10 @@ export default defineConfig({
     // The Learn articles (content/learn/) as static pages, with the sitemap and 404 page.
     learnSite({ content: 'content/learn', css: 'src/site/learn.css', demos: 'src/site/demoClient.ts' }),
     // Help › Examples: finished projects and their reports, made with the Python engine in Node.
-    examples({ content: 'content/learn', packageDir: `public/pyodide/${pyodide.version}`, app: commit }),
+    examples({ content: 'content/learn', packageDir: `node_modules/.statlab/pyodide/${pyodide.version}`, app: commit }),
     // The command line, bundled for Node and packed for npm at /cli/statlab.tgz.
     cli({ content: 'content/learn', pyodideVersion: pyodide.version }),
-    serviceWorker({ entry: 'src/sw/sw.ts', pyodideVersion: pyodide.version }),
+    serviceWorker({ entry: 'src/sw/sw.ts' }),
     // Fails the build when the site outgrows Cloudflare's free plan (files, size of a file).
     assetLimits(),
   ],
@@ -36,7 +36,7 @@ export default defineConfig({
     // The licenses of the npm packages in the bundle, linked from public/licenses/index.html.
     license: { fileName: 'licenses/third-party.txt' },
   },
-  // The Python engine's worker imports Pyodide at run time, which needs an ES module worker.
+  // The engine's worker imports the Rust engine's glue, an ES module.
   worker: {
     format: 'es',
   },

@@ -32,7 +32,6 @@ async function open(path: string[], dialogName: string) {
     return worker
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
-  const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
   const lastRust = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
   const store: WorksheetStore = { load: async () => start, save: async () => {} }
   render(
@@ -43,7 +42,7 @@ async function open(path: string[], dialogName: string) {
   await waitFor(() => expect(screen.getByRole('grid', { name: 'Worksheet' }).querySelector('[data-row="0"][data-col="0"]')?.textContent).toBe('120'))
   for (const name of path) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
   const dialog = await screen.findByRole('dialog', { name: dialogName })
-  return { user, dialog, reply, lastRun, lastRust, requests }
+  return { user, dialog, reply, lastRust, requests }
 }
 
 const entry = () => within(screen.getByRole('log', { name: 'Output' })).getByRole('article')
@@ -63,7 +62,7 @@ describe('Graph › Probability plot', () => {
     await user.click(ok)
 
     const run = lastRust()
-    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(requests.map((request) => request.type)).toEqual(['rust'])
     expect(run.call).toEqual({ command: 'graph.probability', input: { columns: [{ name: 'Hours', values: [120, 85, 240, 160, 60, null] }], distribution: 'weibull', level: 0.95 } })
     const percent = [12.96, 31.48, 50, 68.52, 87.04]
     const line = { percent: [1, 50, 99], fit: [20, 140, 330], lower: [10, 120, 250], upper: [40, 165, 440] }
@@ -112,7 +111,7 @@ describe('Graph › Distribution plot', () => {
     await user.click(ok)
 
     const run = lastRust()
-    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(requests.map((request) => request.type)).toEqual(['rust'])
     expect(run.call).toEqual({
       command: 'graph.distribution',
       input: { distributions: [{ name: 'normal', parameters: [0, 15] }], shade: { by: 'probability', area: 'middle', values: [0.95] } },

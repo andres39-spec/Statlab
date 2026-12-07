@@ -67,7 +67,7 @@ describe('Stat › Quality Tools', () => {
     await user.click(ok)
 
     const run = lastRust()
-    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(requests.map((request) => request.type)).toEqual(['rust'])
     expect(run.call).toEqual({ command: 'stat.quality.run-chart', input: { charts: [{ name: 'Cycle', values: start.columns[0].values }], plot: 'mean' } })
     const about = { runs: 2, expected: 5, above: 4, below: 4, on_median: 0, longest: 4, first: 0, last: 3, z: -2.29, clustering: 0.011, mixtures: 0.989 }
     const updown = { runs: 5, expected: 5, flat: 0, longest: 2, first: 1, last: 2, z: 0, trends: 0.5, oscillation: 0.5 }
@@ -92,7 +92,7 @@ describe('Stat › Quality Tools', () => {
     await user.click(ok)
 
     const run = lastRust()
-    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(requests.map((request) => request.type)).toEqual(['rust'])
     expect(run.call).toEqual({
       command: 'stat.quality.pareto',
       input: { defects: ['Scratch', 'Dent', 'Scratch', 'Burr', 'Scratch', 'Dent', null, 'Scratch'], frequencies: null, groups: null, combine: null },
