@@ -1,7 +1,8 @@
 //! StatLab in the browser, built by `cargo xtask wasm` into three WebAssembly files: with the
 //! `engine` feature, the Rust engine's entry point for the app's web worker
 //! (src/engine/engine.worker.ts); with `data`, the worksheet's (formats, the formula language,
-//! the Data and Calc operations, and text files) for the page; and with `excel`, Excel workbooks,
+//! the Data and Calc operations, text and project files, and recipes) for the page; and with
+//! `excel`, Excel workbooks,
 //! loaded only when one is opened or saved. R8 adds the interface.
 
 use wasm_bindgen::prelude::*;
