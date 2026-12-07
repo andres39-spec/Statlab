@@ -1,0 +1,230 @@
+//! What v1's Python takes from SciPy's special functions and Rust lacks: `log_ndtr`, the log of the
+//! standard normal's cumulative probability behind `stats.norm.logcdf` and `logsf`, and the
+//! adjusted skewness and kurtosis of `stats.skew` and `stats.kurtosis`. SciPy's `t.ppf`, `chi2.ppf` and `binom.cdf`
+//! are `distributions::t_inv`, `chi_square_inv` and `binomial_cdf`.
+
+use std::f64::consts::{FRAC_1_SQRT_2, PI};
+
+use crate::distributions::{log_gamma, t_inv, t_pdf};
+use crate::pymath::normal_inv_cdf;
+use crate::sum::np_mean;
+
+/// `scipy.special.log_ndtr`: ln P(Z <= x) for a standard normal Z, accurate in both tails. SciPy
+/// computes it from Faddeeva's erfcx: ln(erfcx(−t)/2) − t² below x = −1 and ln(1 − erfc(t)/2) from
+/// there up, with t = x/√2. Below −1 this takes ln(erfc(−t)/2), and past −20, where erfc would
+/// lose its digits to underflow, Cephes' asymptotic series; each agrees with SciPy to an ulp or two.
+pub fn log_ndtr(x: f64) -> f64 {
+    let t = x * FRAC_1_SQRT_2;
+    if x >= -1.0 || x.is_nan() {
+        return (-libm::erfc(t) / 2.0).ln_1p();
+    }
+    if x > -20.0 {
+        return (libm::erfc(-t) / 2.0).ln();
+    }
+    let log_lhs = -0.5 * x * x - (-x).ln() - 0.5 * (2.0 * PI).ln();
+    let (mut last_total, mut right_hand_side, mut numerator, mut denom_factor) = (0.0_f64, 1.0_f64, 1.0_f64, 1.0_f64);
+    let denom_cons = 1.0 / (x * x);
+    let (mut sign, mut i) = (1.0_f64, 0.0_f64);
+    while (last_total - right_hand_side).abs() > f64::EPSILON {
+        i += 1.0;
+        last_total = right_hand_side;
+        sign = -sign;
+        denom_factor *= denom_cons;
+        numerator *= 2.0 * i - 1.0;
+        right_hand_side += sign * numerator * denom_factor;
+    }
+    log_lhs + right_hand_side.ln()
+}
+
+/// The central moments SciPy's `skew` and `kurtosis` take: the mean of (x − x̄)^order, with
+/// x̄ NumPy's mean, and whether the second is too small to tell from rounding (SciPy's `zero`).
+fn central_moments(data: &[f64]) -> (f64, f64, f64, f64, bool) {
+    let mean = np_mean(data);
+    let deviations: Vec<f64> = data.iter().map(|x| x - mean).collect();
+    let moment = |order: f64| np_mean(&deviations.iter().map(|d| if order == 2.0 { d * d } else { d.powf(order) }).collect::<Vec<_>>());
+    let (m2, m3, m4) = (moment(2.0), moment(3.0), moment(4.0));
+    let floor = f64::EPSILON * mean;
+    (mean, m2, m3, m4, m2 <= floor * floor)
+}
+
+/// `scipy.stats.skew(data, bias=False)`: the adjusted Fisher-Pearson skewness G1; NaN when the
+/// spread is too small to tell from rounding.
+pub fn skew_unbiased(data: &[f64]) -> f64 {
+    let n = data.len() as f64;
+    let (_, m2, m3, _, zero) = central_moments(data);
+    if zero {
+        return f64::NAN;
+    }
+    if data.len() > 2 { ((n - 1.0) * n).sqrt() / (n - 2.0) * m3 / m2.powf(1.5) } else { m3 / m2.powf(1.5) }
+}
+
+/// `scipy.stats.kurtosis(data, bias=False)`: the adjusted excess kurtosis G2 (Fisher's); NaN when the
+/// spread is too small to tell from rounding.
+pub fn kurtosis_unbiased(data: &[f64]) -> f64 {
+    let n = data.len() as f64;
+    let (_, m2, _, m4, zero) = central_moments(data);
+    if zero {
+        return f64::NAN;
+    }
+    if data.len() > 3 {
+        let corrected = 1.0 / (n - 2.0) / (n - 3.0) * ((n * n - 1.0) * m4 / (m2 * m2) - 3.0 * ((n - 1.0) * (n - 1.0)));
+        // SciPy adds 3 to give the kurtosis, then takes 3 away for the excess.
+        (corrected + 3.0) - 3.0
+    } else {
+        m4 / (m2 * m2) - 3.0
+    }
+}
+
+/// `stats.binom.cdf(k, n, 0.5)` for k = 0, 1, …, n in turn: C(n, j)/2^n summed term by term,
+/// each term from the last by the ratio (n − j)/(j + 1), the running sums scaled by exact powers of
+/// two so that none underflows. Within about 1e-13 of SciPy's (Boost's incomplete beta) for n in
+/// the thousands, where `distributions::binomial_cdf` (v1's, kept for the Calc formulas) parts by
+/// up to 5.6e-12.
+pub fn binomial_half_cdfs(n: u64) -> impl Iterator<Item = f64> {
+    let (mut term, mut total, mut scale, mut j) = (1.0_f64, 1.0_f64, 0_i32, 0_u64);
+    std::iter::from_fn(move || {
+        if j > n {
+            return None;
+        }
+        let cdf = if j == n { 1.0 } else { libm::scalbn(total, scale - n as i32) };
+        term = term * (n - j) as f64 / (j + 1) as f64;
+        total += term;
+        if total > 2f64.powi(600) {
+            (term, total, scale) = (term * 2f64.powi(-600), total * 2f64.powi(-600), scale + 600);
+        }
+        j += 1;
+        Some(cdf)
+    })
+}
+
+/// ln Γ(a + ½) − ln Γ(a). From a = 10 up, its asymptotic series (the Bernoulli polynomials'
+/// B_k(½) − B_k(0)), within 1.1e-15 of it there and closer beyond, where the difference of the two
+/// log-gammas, each near a ln a, would lose digits to cancellation (8e-12 at a = 5,000).
+fn ln_gamma_half_ratio(a: f64) -> f64 {
+    if a < 10.0 {
+        return log_gamma(a + 0.5) - log_gamma(a);
+    }
+    let w = 1.0 / (a * a);
+    let series =
+        (-1.0 / 8.0 + w * (1.0 / 192.0 + w * (-1.0 / 640.0 + w * (17.0 / 14336.0 + w * (-31.0 / 18432.0 + w * (691.0 / 180224.0)))))) / a;
+    0.5 * a.ln() + series
+}
+
+/// Evaluates a continued fraction 1/(1 + d1/(1 + d2/(1 + …))) from its tail back, over 32 levels,
+/// then 64, and so on until two depths agree. `level(k, f, g)` gives f_k and f_k − 1 from
+/// f_(k+1) = f and f_(k+1) − 1 = g, each kept so that neither is found from the other by a
+/// cancelling subtraction.
+fn backward_fraction(level: impl Fn(u32, f64, f64) -> (f64, f64)) -> f64 {
+    let mut previous = f64::NAN;
+    let mut depth = 32;
+    while depth <= 1 << 16 {
+        let (mut f, mut g) = (1.0, 0.0);
+        for k in (1..=depth).rev() {
+            (f, g) = level(k, f, g);
+        }
+        let value = 1.0 / f;
+        if (value - previous).abs() <= f64::EPSILON * value.abs() {
+            return value;
+        }
+        previous = value;
+        depth *= 2;
+    }
+    previous
+}
+
+/// The continued fraction of I_x(a, b) (`beta_fraction`'s) at x = 1/(1 + u), written in u. Its odd
+/// levels are 1 − c·x/f with c·x close to 1 for x near 1, where x itself, rounded, would lose 1e-12;
+/// in u each is ((1 − c) + u + (f − 1)(1 + u))/((1 + u) f), with 1 − c a ratio of exact
+/// polynomials, and nothing cancels.
+fn beta_fraction_in_u(a: f64, b: f64, u: f64) -> f64 {
+    backward_fraction(|k, f, g| {
+        let m = f64::from(k / 2);
+        if k % 2 == 0 {
+            let g = m * (b - m) / ((1.0 + u) * (a + 2.0 * m - 1.0) * (a + 2.0 * m)) / f;
+            (1.0 + g, g)
+        } else {
+            let one_minus_c = (a * (2.0 * m + 1.0 - b) + m * (3.0 * m + 2.0 - b)) / ((a + 2.0 * m) * (a + 2.0 * m + 1.0));
+            let f = (one_minus_c + u + g * (1.0 + u)) / ((1.0 + u) * f);
+            (f, f - 1.0)
+        }
+    })
+}
+
+/// The continued fraction of I_y(a, b) as it is, from its tail back.
+fn beta_fraction_in_y(a: f64, b: f64, y: f64) -> f64 {
+    backward_fraction(|k, f, _| {
+        let m = f64::from(k / 2);
+        let d = if k % 2 == 0 {
+            m * (b - m) * y / ((a + 2.0 * m - 1.0) * (a + 2.0 * m))
+        } else {
+            -(a + m) * (a + b + m) * y / ((a + 2.0 * m) * (a + 2.0 * m + 1.0))
+        };
+        (1.0 + d / f, d / f)
+    })
+}
+
+/// P(T > t) and P(0 < T < t) for Student's t with ν degrees of freedom and t >= 0: ½ I_x(ν/2, ½)
+/// and ½ I_y(½, ν/2), with x = ν/(ν + t²) and y = 1 − x, the smaller of the pair from its continued
+/// fraction and the other as its complement: the tail for t >= 1, in u = t²/ν, and the centre
+/// below, where y's fraction has nothing to cancel. Their prefactor x^(ν/2) y^½ / B(ν/2, ½) comes
+/// from ln(1 + u) and ln Γ(a + ½) − ln Γ(a), whose sum stays small however large ν is. Both hold to
+/// a few units in the last place against mpmath, out to a million degrees of freedom.
+fn t_tails(t: f64, nu: f64) -> (f64, f64) {
+    let a = nu / 2.0;
+    let u = t * t / nu;
+    let y = u / (1.0 + u);
+    let front = (-a * u.ln_1p() + 0.5 * y.ln() - 0.5 * PI.ln() + ln_gamma_half_ratio(a)).exp();
+    let (lower, complement) = if t >= 1.0 {
+        let lower = front * beta_fraction_in_u(a, 0.5, u) / a;
+        (lower, 1.0 - lower)
+    } else {
+        let complement = front * beta_fraction_in_y(0.5, a, y) / 0.5;
+        (1.0 - complement, complement)
+    };
+    (0.5 * lower, 0.5 * complement)
+}
+
+/// P(T > t) for Student's t with ν degrees of freedom and t >= 0 (`stats.t.sf`).
+pub fn t_upper_tail(t: f64, nu: f64) -> f64 {
+    t_tails(t, nu).0
+}
+
+/// `stats.t.ppf(p, ν)` (SciPy's stdtrit, from Boost): Newton steps on `t_upper_tail` from a close
+/// start, v1's inverse below 1,000 degrees of freedom and Fisher's expansion about the normal
+/// quantile above (Abramowitz and Stegun 26.7.5). v1's own inverse parts from SciPy's by 1.4e-12 at
+/// 1,000 degrees of freedom and 2.3e-11 at 9,999, from the cancellation in its prefactor.
+pub fn t_quantile(p: f64, nu: f64) -> f64 {
+    if !(p > 0.0 && p < 1.0) || nu.is_nan() || nu <= 0.0 {
+        return f64::NAN;
+    }
+    if p == 0.5 {
+        return 0.0;
+    }
+    // Upper tail q = 1 − p, exact for p >= ½; the quantile is odd about ½.
+    let (q, sign) = if p > 0.5 { (1.0 - p, 1.0) } else { (p, -1.0) };
+    let mut t = if nu < 1000.0 {
+        t_inv(1.0 - q, nu).unwrap_or(f64::NAN)
+    } else {
+        let z = normal_inv_cdf(1.0 - q);
+        let z2 = z * z;
+        let g1 = (z2 + 1.0) * z / 4.0;
+        let g2 = ((5.0 * z2 + 16.0) * z2 + 3.0) * z / 96.0;
+        let g3 = (((3.0 * z2 + 19.0) * z2 + 17.0) * z2 - 15.0) * z / 384.0;
+        let g4 = ((((79.0 * z2 + 776.0) * z2 + 1482.0) * z2 - 1920.0) * z2 - 945.0) * z / 92160.0;
+        z + (g1 + (g2 + (g3 + g4 / nu) / nu) / nu) / nu
+    };
+    for _ in 0..8 {
+        // P(T > t) − q, near the centre as (½ − q) − P(0 < T < t), where ½ − q is exact.
+        let (upper, central) = t_tails(t, nu);
+        let residual = if q < 0.25 { upper - q } else { (0.5 - q) - central };
+        let step = residual / t_pdf(t, nu).unwrap_or(f64::NAN);
+        if !step.is_finite() {
+            break;
+        }
+        t += step;
+        if step.abs() <= 2.0 * f64::EPSILON * t.abs() {
+            break;
+        }
+    }
+    sign * t
+}

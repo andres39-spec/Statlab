@@ -18,6 +18,7 @@ use statlab_core::moments::{LineFit, line_fit, mean_sd, np_corrcoef};
 use statlab_core::pymath::{erfc, lgamma, normal_inv_cdf};
 use statlab_core::quadrature::{arange, leggauss};
 use statlab_core::roots::{RootError, brentq};
+use statlab_core::scipy::{binomial_half_cdfs, kurtosis_unbiased, log_ndtr, skew_unbiased, t_quantile, t_upper_tail};
 use statlab_core::sum::{np_mean, np_quantile_weibull, np_sum, sort_floats};
 use std::sync::LazyLock;
 
@@ -334,4 +335,91 @@ fn correlates_as_numpy_corrcoef() {
         assert!((found - r).abs() <= 8.0 * f64::EPSILON, "corrcoef: {found} against {r} for {x:?}");
         assert!((-1.0..=1.0).contains(&found));
     }
+}
+
+#[test]
+fn takes_the_log_of_the_normal_probability_as_scipy() {
+    let cases = REFERENCES["log_ndtr"].as_array().unwrap();
+    assert!(cases.len() > 300);
+    let mut worst = 0.0_f64;
+    for case in cases {
+        let (x, expected) = (case[0].as_f64().unwrap(), case[1].as_f64().unwrap());
+        // SciPy's erfc is Faddeeva's, this the libm crate's: they part by a few ulps. Past x = 8, where
+        // the value is −erfc(x/√2)/2 and below 1e-15, both carry the rounding of exp(−x²/2): at x = 30,
+        // SciPy is 5.7e-14 from mpmath's 40 digits, glibc's erfc 1.8e-14, the libm crate's 3e-14.
+        let found = log_ndtr(x);
+        let error = (found - expected).abs() / expected.abs();
+        let tolerance = if x > 8.0 { 1e-13 } else { 16.0 * f64::EPSILON };
+        if x <= 8.0 {
+            worst = worst.max(error / f64::EPSILON);
+        }
+        assert!(error <= tolerance, "log_ndtr({x}): {found} against {expected}");
+    }
+    eprintln!("log_ndtr: up to x = 8, at worst {worst:.1} ulps from SciPy");
+    assert!(log_ndtr(f64::NAN).is_nan());
+    assert_eq!(log_ndtr(f64::INFINITY), 0.0);
+}
+
+#[test]
+fn takes_skewness_and_kurtosis_as_scipy() {
+    let cases = REFERENCES["skew_kurtosis"].as_array().unwrap();
+    assert_eq!(cases.len(), 25);
+    for case in cases {
+        let x: Vec<f64> = case["x"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        for (found, expected) in [(skew_unbiased(&x), &case["skew"]), (kurtosis_unbiased(&x), &case["kurtosis"])] {
+            match expected.as_f64() {
+                // NumPy's pow and this one part by an ulp; a third or fourth power of a deviation,
+                // averaged, keeps that to a few ulps of the result.
+                Some(expected) => {
+                    assert!((found - expected).abs() <= 1e-14 * expected.abs().max(1.0), "{found} against {expected} for {x:?}")
+                }
+                None => assert!(found.is_nan(), "{found} for {x:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn sums_the_binomial_with_half_as_scipy() {
+    let cases = REFERENCES["binom_half_cdf"].as_array().unwrap();
+    let mut worst = 0.0_f64;
+    for case in cases {
+        let n = case["n"].as_u64().unwrap();
+        let expected: Vec<f64> = case["cdf"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        let found: Vec<f64> = binomial_half_cdfs(n).collect();
+        assert_eq!(found.len(), expected.len());
+        for (k, (found, expected)) in found.iter().zip(&expected).enumerate() {
+            let error = if *expected == 0.0 { found.abs() } else { (found - expected).abs() / expected };
+            // The median's interval reads 1 − 2·cdf, where a cdf below 1e-12 is lost to rounding;
+            // far below it (2.7e-226 at n = 1075) the two part by up to 1e-13.
+            let tolerance = if *expected >= 1e-12 { 1e-13 } else { 1e-11 };
+            if *expected >= 1e-12 {
+                worst = worst.max(error);
+            }
+            assert!(error < tolerance, "binom.cdf({k}, {n}, 0.5): {found} against {expected}");
+        }
+    }
+    eprintln!("binom.cdf(k, n, 0.5): from 1e-12 up, at worst {worst:.1e} from SciPy");
+}
+
+#[test]
+fn takes_the_t_distribution_as_scipy() {
+    // Each case: SciPy's value and the exact one (mpmath, 40 digits). This holds to the exact value
+    // within 1e-14; SciPy's own t.ppf parts from it by up to 1.2e-13 near p = ½, so against SciPy the
+    // bound is 2e-13.
+    let mut worst = [0.0_f64; 4];
+    for (key, slot) in [("t_sf", 2), ("t_ppf", 0)] {
+        for case in REFERENCES[key].as_array().unwrap() {
+            let (x, df) = (case[0].as_f64().unwrap(), case[1].as_f64().unwrap());
+            let (scipy, exact) = (case[2].as_f64().unwrap(), case[3].as_f64().unwrap());
+            let found = if key == "t_ppf" { t_quantile(x, df) } else { t_upper_tail(x, df) };
+            let (to_exact, to_scipy) = ((found - exact).abs() / exact.abs(), (found - scipy).abs() / scipy.abs());
+            (worst[slot], worst[slot + 1]) = (worst[slot].max(to_exact), worst[slot + 1].max(to_scipy));
+            assert!(to_exact < 1e-14, "{key}({x}, {df}): {found}, exactly {exact}");
+            assert!(to_scipy < 2e-13, "{key}({x}, {df}): {found}, SciPy {scipy}");
+        }
+    }
+    eprintln!("t.ppf at worst {:.1e} from exact, {:.1e} from SciPy; t.sf {:.1e} and {:.1e}", worst[0], worst[1], worst[2], worst[3]);
+    assert!(t_quantile(0.0, 5.0).is_nan() && t_quantile(0.95, 0.0).is_nan());
+    assert_eq!(t_quantile(0.5, 7.0), 0.0);
 }

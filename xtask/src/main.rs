@@ -19,9 +19,11 @@ use std::process::{Command, ExitCode};
 /// special functions, the seeded generator and its samplers, and the math library WebAssembly has
 /// to carry; at 218 KB in R2 with Descriptive statistics, which sorts with statlab-core's own
 /// merge sort rather than the standard library's, 6 KB smaller; at 231 KB with the Normality test,
-/// which brings `erfc`, the normal inverse and `corrcoef` that later commands share; raise it as
-/// commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 236 * 1024;
+/// which brings `erfc`, the normal inverse and `corrcoef` that later commands share; at 252 KB with
+/// the Graphical summary, which rounds its bins with exact integer arithmetic rather than the
+/// standard library's float formatting and parsing, 20 KB larger; raise it as commands move to
+/// Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 256 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

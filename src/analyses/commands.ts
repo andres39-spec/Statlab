@@ -260,8 +260,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns(), confidence: percent({ min: 1, max: 99.99 }) }),
     fileName: 'graphical_summary.py',
     build: (worksheet, s) => {
-      const { script, meta } = graphicalSummaryScript(worksheet, s.columns, s.confidence)
-      return { script, read: (value) => readGraphicalSummary(value, meta) }
+      const { script, meta, input } = graphicalSummaryScript(worksheet, s.columns, s.confidence)
+      return { script, read: (value) => readGraphicalSummary(value, meta), rust: { command: 'stat.basic.graphical-summary', input } }
     },
   },
   'stat.basic.normality': {
