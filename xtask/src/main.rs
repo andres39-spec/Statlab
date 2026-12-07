@@ -45,8 +45,10 @@ const ENGINE_BUDGET: u64 = 440 * 1024;
 /// The worksheet's WebAssembly (formats, the formula language, the Data and Calc operations and
 /// the text files, from statlab-data, for the page), measured at 375.6 KB in R5a and 405.3 KB
 /// with the text files, most of that serde's code for each command's JSON, a couple of KB each;
-/// raise it a little above each measurement as R5 adds to it.
-const DATA_BUDGET: u64 = 420 * 1024;
+/// 481.3 KB with project files, which bring a JSON reader and writer that behave as JavaScript's,
+/// the checks of the 21 kinds of saved result, the output log and the report settings; raise it a
+/// little above each measurement as R5 adds to it.
+const DATA_BUDGET: u64 = 490 * 1024;
 /// Budget for the Excel WebAssembly (statlab-data's workbook reader and writer, with deflate), loaded
 /// only when a workbook is opened or saved, as v1 loads read-excel-file and write-excel-file;
 /// measured at 239.7 KB in R5.

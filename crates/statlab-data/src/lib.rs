@@ -5,14 +5,19 @@
 
 pub mod commands;
 pub mod delimited;
+pub mod entries;
 pub mod files;
 pub mod format;
 pub mod formula;
 pub mod history;
 pub mod js;
+pub mod json;
 pub mod operations;
 pub mod parse;
 pub mod regional;
+pub mod report_settings;
+pub mod results;
+pub mod source;
 pub mod storage;
 pub mod worksheet;
 

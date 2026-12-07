@@ -8,17 +8,23 @@ use serde_json::{Value as Json, json};
 use std::cmp::Ordering;
 
 use crate::delimited::{parse_delimited, to_delimited};
+use crate::entries::{read_entries, read_info, save_entries};
 use crate::files::csv::{CsvOptions, csv_options_for, worksheet_to_csv};
 use crate::files::detect::{decode_text, detect_date_order, detect_decimal, detect_delimiter, detect_regional};
 use crate::files::import_data::{ImportOptions, count_data, import_rows, suggest_header};
+use crate::files::project::{ProjectContent, parse_project, project_to_json};
 use crate::format::{column_label, display_number, display_value, format_date, format_number, format_value};
 use crate::formula::{FormulaValue, calculate, evaluate_formula, formula_functions, is_reserved_name};
+use crate::json::{self, Js};
 use crate::operations::{
     DatePart, Pattern, RecodeRule, SortKey, StackOptions, change_column_type, delete_columns, delete_rows, extract_date_part, filter_rows,
     insert_columns, insert_rows, parse_row_list, patterned_values, recode_column, sort_rows, stack_columns, store_column, unstack_column,
 };
 use crate::parse::{ParsedCell, decimal_hint, parse_date, parse_input, parse_number};
 use crate::regional::{DateOrder, Decimal, Regional};
+use crate::report_settings::read_report_settings;
+use crate::results::is_analysis_result;
+use crate::source::{column_ref, data_fingerprint, find_column, read_source};
 use crate::storage::{deserialize, read_autosave, serialize};
 use crate::worksheet::{CellValue, Column, ColumnType, Fill, Range, Worksheet, clear_range, paste_block, rename_column, write_block};
 
@@ -78,6 +84,18 @@ pub const COMMANDS: &[&str] = &[
     "storage.serialize",
     "storage.deserialize",
     "storage.readAutosave",
+    "json.roundTrip",
+    "results.check",
+    "source.read",
+    "source.fingerprint",
+    "source.findColumn",
+    "source.columnRef",
+    "entries.read",
+    "entries.save",
+    "entries.readInfo",
+    "report.read",
+    "project.parse",
+    "project.toJson",
 ];
 
 fn field<T: DeserializeOwned>(input: &Json, name: &str) -> Result<T, String> {
@@ -116,8 +134,14 @@ fn ascii(text: &str) -> Result<u8, String> {
 #[derive(Deserialize)]
 struct Variable(String, FormulaValue);
 
+/// A value from its JSON text, read as `JSON.parse` does; none if it throws.
+fn js_input(text: &str) -> Option<Js> {
+    json::parse(text).ok()
+}
+
 /// Run a worksheet command on its JSON input and give its JSON output.
 pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, String> {
+    let source = input;
     let input: Json = serde_json::from_str(input).map_err(|error| format!("input: {error}"))?;
     let regional = || field::<Regional>(&input, "regional");
     let worksheet = || field::<Worksheet>(&input, "worksheet");
@@ -240,6 +264,49 @@ pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, Stri
         "storage.serialize" => json!(serialize(&worksheet()?)),
         "storage.deserialize" => json!(deserialize(input.get("data").unwrap_or(&Json::Null))),
         "storage.readAutosave" => json!(read_autosave(input.get("data").unwrap_or(&Json::Null))),
+        "json.roundTrip" => match json::parse(&text()?) {
+            Ok(value) => json!({ "text": json::stringify(&value) }),
+            Err(_) => json!({ "error": true }),
+        },
+        "results.check" => json!(js_input(&text()?).is_some_and(|value| is_analysis_result(Some(&value)))),
+        "source.read" => {
+            js_input(&text()?).and_then(|value| read_source(Some(&value))).map_or(Json::Null, |source| json::to_serde(&source))
+        }
+        "source.fingerprint" => match data_fingerprint(&worksheet()?, &field::<Vec<String>>(&input, "refs")?) {
+            Ok(data) => json!({ "data": data }),
+            Err(missing) => json!({ "missing": missing }),
+        },
+        "source.findColumn" => json!(find_column(&worksheet()?, &field::<String>(&input, "ref")?).map_or(-1, |index| index as i64)),
+        "source.columnRef" => json!(column_ref(&worksheet()?, field(&input, "index")?)),
+        "entries.read" => {
+            let (entries, skipped) = read_entries(js_input(&text()?).as_ref());
+            json!({ "entries": json::to_serde(&Js::Array(entries)), "skipped": skipped })
+        }
+        "entries.save" => match js_input(&text()?) {
+            Some(Js::Array(entries)) => json::to_serde(&Js::Array(save_entries(&entries))),
+            _ => return Err("text: not a list of entries".to_owned()),
+        },
+        "entries.readInfo" => json::to_serde(&read_info(js_input(&text()?).as_ref())),
+        "report.read" => json::to_serde(&read_report_settings(js_input(&text()?).as_ref())),
+        "project.parse" => match parse_project(&text()?) {
+            Err(error) => json!({ "error": error.code() }),
+            Ok(opened) => json!({
+                "worksheet": opened.content.worksheet,
+                "info": json::to_serde(&opened.content.info),
+                "output": json::to_serde(&opened.content.output),
+                "report": json::to_serde(&opened.content.report),
+                "savedAt": opened.saved_at,
+                "savedBy": opened.saved_by,
+                "skipped": opened.skipped,
+            }),
+        },
+        "project.toJson" => {
+            // Read again in its own order, which serde_json's map would sort.
+            let raw = js_input(source);
+            let part = |name: &str| json::get(raw.as_ref(), name).cloned().unwrap_or(Js::Null);
+            let content = ProjectContent { worksheet: worksheet()?, info: part("info"), output: part("output"), report: part("report") };
+            json!(project_to_json(&content, field(&input, "now")?, &field::<String>(&input, "savedBy")?, &field::<String>(&input, "app")?)?)
+        }
         _ => return Err(format!("Unknown command: {command}")),
     };
     Ok(output.to_string())

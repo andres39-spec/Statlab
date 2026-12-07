@@ -486,6 +486,27 @@ impl UtcDate {
     }
 }
 
+/// `new Date(time).toISOString()`, or none where it throws (an Invalid Date).
+pub fn to_iso_string(time: f64) -> Option<String> {
+    let date = UtcDate::new(time)?;
+    let t = time_clip(time)?;
+    let year = if (0.0..=9999.0).contains(&date.year) {
+        pad(date.year, 4)
+    } else {
+        format!("{}{}", if date.year < 0.0 { '-' } else { '+' }, pad(date.year.abs(), 6))
+    };
+    let millis = t.rem_euclid(1000.0);
+    Some(format!(
+        "{year}-{}-{}T{}:{}:{}.{}Z",
+        pad(date.month + 1.0, 2),
+        pad(date.day, 2),
+        pad(date.hours, 2),
+        pad(date.minutes, 2),
+        pad(date.seconds, 2),
+        pad(millis, 3)
+    ))
+}
+
 /// Year, month (1 to 12) and day of the `days`th day since 1970-01-01, in the proleptic
 /// Gregorian calendar (Howard Hinnant's algorithm).
 pub fn civil_from_days(days: i64) -> (i64, i64, i64) {
