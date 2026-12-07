@@ -83,6 +83,9 @@ describe('rows', () => {
     expect(parseRowList('0')).toBeNull()
     expect(parseRowList('a')).toBeNull()
     expect(parseRowList('')).toBeNull()
+    // Past 2^53 a row number cannot be counted on from (this looped forever until R5).
+    expect(parseRowList('100000000000000000000')).toBeNull()
+    expect(parseRowList('9007199254740991')).toEqual([9007199254740990])
   })
 })
 

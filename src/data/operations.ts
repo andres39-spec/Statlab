@@ -123,7 +123,8 @@ export function parseRowList(text: string): number[] | null {
     const match = /^(\d+)(?::(\d+))?$/.exec(part)
     if (!match) return null
     const [a, b] = [Number(match[1]), Number(match[2] ?? match[1])]
-    if (a < 1 || b < 1 || Math.abs(b - a) > 1_000_000) return null
+    // Past 2^53, row++ no longer moves on, so such numbers are not read.
+    if (a < 1 || b < 1 || !Number.isSafeInteger(a) || !Number.isSafeInteger(b) || Math.abs(b - a) > 1_000_000) return null
     for (let row = Math.min(a, b); row <= Math.max(a, b); row++) rows.add(row - 1)
   }
   return [...rows].sort((x, y) => x - y)

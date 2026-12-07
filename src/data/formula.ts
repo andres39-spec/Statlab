@@ -362,6 +362,10 @@ function variance(values: readonly number[]): number | null {
   return (sum(deviations.map((x) => x * x)) - (d * d) / n) / (n - 1)
 }
 
+// Folds, since spreading a long column into Math.min(...values) overflows the call stack.
+const smallest = (values: readonly number[]) => values.reduce((m, x) => Math.min(m, x), Infinity)
+const largest = (values: readonly number[]) => values.reduce((m, x) => Math.max(m, x), -Infinity)
+
 function median(values: readonly number[]): number | null {
   if (values.length === 0) return null
   const sorted = [...values].sort((a, b) => a - b)
@@ -511,13 +515,13 @@ const FUNCTIONS: Record<string, FunctionSpec> = {
     return v === null ? null : Math.sqrt(Math.max(v, 0))
   }),
   SUM: aggregate(sum),
-  MIN: aggregate((values) => Math.min(...values), true, true),
-  MAX: aggregate((values) => Math.max(...values), true, true),
+  MIN: aggregate(smallest, true, true),
+  MAX: aggregate(largest, true, true),
   RANGE: {
     min: 1,
     max: Infinity,
     run: (ctx, args, position, name) => {
-      const result = aggregate((values) => Math.max(...values) - Math.min(...values), true).run(ctx, args, position, name)
+      const result = aggregate((values) => largest(values) - smallest(values), true).run(ctx, args, position, name)
       // A range of dates is a number of days.
       const days = args.some((a) => a.kind === 'date')
       const value = result.values[0] as number | null
