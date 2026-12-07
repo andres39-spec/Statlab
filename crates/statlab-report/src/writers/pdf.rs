@@ -10,11 +10,11 @@ use super::document::{Block, ReportDoc, code as lang_code};
 use super::font_metrics::{HELVETICA, HELVETICA_BOLD};
 use super::html::Paper;
 use super::normalize::{nfc, nfd};
-use super::view_types::TableData;
 use super::zip::crc32;
 use crate::charts::shapes::{Anchor, ColorRole, Drawing, Kind, PRINT_PALETTE};
 use crate::i18n::strings as ui;
 use crate::i18n::translate;
+use crate::views::TableData;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Font {

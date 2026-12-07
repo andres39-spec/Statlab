@@ -4,7 +4,8 @@
 //! these in place of what the TypeScript computes or looks up itself:
 //!
 //! - `views`: each entry's result view (null for entries that are not finished analyses), as v1's
-//!   `resultView` gives it; at the merge with the views, `view_of` calls them instead.
+//!   `resultView` gives it, so the tests can give both sides the same views, altered ones too; left
+//!   out, the views are `crate::views`' own, as v1's `viewOf` makes them.
 //! - `learnLinks`: the Learn article of each tool, in the report's language (v1's `learnLink`).
 //! - `timeZoneOffset`: the local time's offset from UTC in minutes east, 0 when left out.
 
@@ -27,10 +28,11 @@ use super::markdown::{MarkdownImages, report_markdown};
 use super::normalize::{nfc, nfd};
 use super::notebook::{NotebookResult, notebook};
 use super::pdf::{report_pdf, win_ansi};
-use super::view_types::ResultView;
 use super::zip::{ZipFile, zip};
 use super::{base64, from_base64};
 use crate::i18n::Lang;
+use crate::views::results::AnalysisResult;
+use crate::views::{ResultView, result_view};
 
 /// The commands, by name.
 pub const COMMANDS: &[&str] = &[
@@ -75,18 +77,26 @@ struct ReportJson {
     #[serde(default)]
     learn_links: BTreeMap<String, LearnLink>,
     #[serde(default)]
-    views: Vec<Option<ResultView>>,
+    views: Option<Vec<Option<ResultView>>>,
 }
 
-/// The view of an entry, found by where it is among the entries.
+/// A view with nothing in it, for an entry without one.
+fn empty_view() -> ResultView {
+    ResultView { tables: Vec::new(), graphs: Vec::new(), explain: Vec::new(), glossary: Vec::new() }
+}
+
+/// The view of an entry: the one given for it, found by where it is among the entries, or else
+/// v1's `viewOf`, the result view of its result.
 fn view_in(json: &ReportJson, entries: &[OutputEntry], entry: &AnalysisEntry) -> ResultView {
+    let Some(views) = &json.views else {
+        let result = entry.status.get("result").map(AnalysisResult::from_value);
+        return match result {
+            Some(Ok(result)) => result_view(&result, json.regional, json.lang),
+            _ => empty_view(),
+        };
+    };
     let at = entries.iter().position(|candidate| matches!(candidate, OutputEntry::Analysis(analysis) if std::ptr::eq(analysis, entry)));
-    at.and_then(|at| json.views.get(at).cloned().flatten()).unwrap_or(ResultView {
-        tables: Vec::new(),
-        graphs: Vec::new(),
-        explain: Vec::new(),
-        glossary: Vec::new(),
-    })
+    at.and_then(|at| views.get(at).cloned().flatten()).unwrap_or_else(empty_view)
 }
 
 /// Run `f` on the report input the JSON describes.

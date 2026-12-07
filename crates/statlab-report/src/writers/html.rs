@@ -3,10 +3,10 @@
 //! loads from the network.
 
 use super::document::{Block, ReportDoc, code};
-use super::view_types::TableData;
 use crate::charts::shapes::{FONT_FAMILY, PRINT_PALETTE, drawing_to_svg, escape};
 use crate::i18n::strings as ui;
 use crate::i18n::translate;
+use crate::views::TableData;
 
 /// A string for CSS `content`, quoted and escaped.
 fn css_string(text: &str) -> String {

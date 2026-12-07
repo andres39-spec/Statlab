@@ -7,8 +7,8 @@ use statlab_data::js;
 
 use super::base64;
 use super::document::{Block, ReportDoc};
-use super::view_types::TableData;
 use crate::charts::shapes::{PRINT_PALETTE, drawing_to_svg};
+use crate::views::TableData;
 
 /// `^` and `$` of a multiline JavaScript pattern: the line ends.
 fn split_lines(text: &str) -> Vec<(&str, &str)> {

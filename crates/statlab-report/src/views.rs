@@ -30,11 +30,11 @@ use crate::charts::axes::Decimal as ChartDecimal;
 use crate::charts::shapes::Drawing;
 use crate::i18n::{Lang, Localized, translate};
 use results::AnalysisResult;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use statlab_data::regional::{Decimal, Regional};
 use statlab_data::worksheet::{Column, ColumnType, Value, Worksheet};
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TableData {
     pub head: Vec<String>,
     pub rows: Vec<Vec<String>>,
@@ -44,7 +44,14 @@ pub struct TableData {
     pub sheet: Worksheet,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+impl TableData {
+    /// `table.numeric[i]`, false past its end as JavaScript's undefined.
+    pub fn is_numeric(&self, column: usize) -> bool {
+        self.numeric.get(column) == Some(&true)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ViewTable {
     pub table: TableData,
     /// What a heading means, shown when pointing at it; by column.
@@ -55,7 +62,7 @@ pub struct ViewTable {
     pub caption: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ViewGraph {
     /// Such as "Summary plot" or "Histogram of Bore".
     pub title: String,
@@ -68,13 +75,13 @@ pub struct ViewGraph {
     pub key: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GlossaryEntry {
     pub term: String,
     pub text: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ResultView {
     pub tables: Vec<ViewTable>,
     pub graphs: Vec<ViewGraph>,

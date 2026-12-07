@@ -20,10 +20,10 @@ use statlab_data::worksheet::{Worksheet, row_count, used_column_count};
 
 use super::intl::{DateStyle, format_date};
 use super::normalize::nfd;
-use super::view_types::{ResultView, TableData};
 use crate::charts::shapes::Drawing;
 use crate::i18n::strings as ui;
 use crate::i18n::{Lang, Localized, plural, translate};
+use crate::views::{ResultView, TableData};
 
 pub const SITE: &str = "https://statlab.cc";
 

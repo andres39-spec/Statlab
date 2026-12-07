@@ -20,7 +20,6 @@ pub mod normalize;
 pub mod notebook;
 pub mod pdf;
 pub mod unicode;
-pub mod view_types;
 pub mod zip;
 
 /// Bytes as base64 (RFC 4648, with padding), as `btoa` writes a binary string.
