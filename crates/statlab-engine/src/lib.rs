@@ -18,6 +18,7 @@ pub mod capability;
 pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
+pub mod distribution_plot;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod normality;
@@ -52,6 +53,7 @@ pub const COMMANDS: &[&str] = &[
     "calc.distributions",
     "graph.bar",
     "graph.boxplot",
+    "graph.distribution",
     "graph.bubble",
     "graph.dotplot",
     "graph.histogram",
@@ -92,6 +94,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "calc.distributions" => run_with(input, |input| calc::probabilities(&input)),
         "graph.bar" => run_with(input, |input| category_graphs::bar_chart(&input)),
         "graph.pie" => run_with(input, |input| category_graphs::pie_chart(&input)),
+        "graph.distribution" => run_with(input, |input| distribution_plot::distribution_plot(&input)),
         "graph.probability" => run_with(input, |input| probability_plot::probability_plot(&input)),
         "graph.histogram" => run_with(input, |input| graphs::histogram_graph(&input)),
         "graph.boxplot" | "graph.individual-value" => run_with(input, |input| Ok(graphs::grouped_graph(&input))),

@@ -10,6 +10,7 @@ export const RUST_COMMANDS: ReadonlySet<AnalysisId> = new Set<AnalysisId>([
   'graph.bar',
   'graph.boxplot',
   'graph.bubble',
+  'graph.distribution',
   'graph.dotplot',
   'graph.histogram',
   'graph.individual-value',

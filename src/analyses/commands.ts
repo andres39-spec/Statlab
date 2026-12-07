@@ -305,8 +305,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     }),
     fileName: 'distribution_plot.py',
     build: (_worksheet, s) => {
-      const { script, meta } = distributionPlotScript(s)
-      return { script, read: (value) => readDistributionPlot(value, meta) }
+      const { script, meta, input } = distributionPlotScript(s)
+      return { script, read: (value) => readDistributionPlot(value, meta), rust: { command: 'graph.distribution', input } }
     },
     valid: validPlot,
   },

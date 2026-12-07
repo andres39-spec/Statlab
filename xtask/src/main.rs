@@ -35,8 +35,9 @@ use std::process::{Command, ExitCode};
 /// that number back through the same serde_json reader as every input, since a second one costs
 /// 5 KB; 365 KB once the gate review's fixes refused malformed stages and sizes rather than read
 /// past them; 387 KB with the Capability analysis and summary, whose intervals need χ²'s inverse;
-/// raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 404 * 1024;
+/// 400 KB with the Probability plot; 429 KB with the Distribution plot, SciPy's 13 frozen
+/// distributions with their tails and inverses; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 432 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

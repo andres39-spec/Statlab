@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analysisRun } from './commands'
+import { analysisRun, COMMANDS } from './commands'
 import { RUST_COMMANDS } from './rustCommands'
 import type { AnalysisId } from './types'
 
@@ -13,10 +13,9 @@ describe('the switch between the engines', () => {
     expect(run.script.code).toContain('defects = [\n    "A", "B", "A",\n]')
   })
 
-  it('keeps every other command in Python', () => {
-    // The distribution plot stays in Python until the end of R4.
-    const id: AnalysisId = 'graph.distribution'
-    expect(RUST_COMMANDS.has(id)).toBe(false)
-    expect(analysisRun(id, worksheet, { distributions: [{ id: 'normal', values: [0, 1] }], shade: null }, regional).rust).toBeUndefined()
+  it('runs every Stat and Graph command in Rust (M1: the app no longer needs Python)', () => {
+    for (const id of Object.keys(COMMANDS) as AnalysisId[]) expect(RUST_COMMANDS.has(id), id).toBe(true)
+    const run = analysisRun('graph.distribution', worksheet, { distributions: [{ id: 'normal', values: [0, 1] }], shade: null }, regional)
+    expect(run.rust).toEqual({ command: 'graph.distribution', input: { distributions: [{ name: 'normal', parameters: [0, 1] }], shade: null } })
   })
 })

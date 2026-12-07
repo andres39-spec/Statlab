@@ -79,7 +79,7 @@ describe('Graph › Probability plot', () => {
 
 describe('Graph › Distribution plot', () => {
   it('compares up to four distributions, and shades an area of one', async () => {
-    const { user, dialog, reply, lastRun } = await open(['Graph', 'Distribution plot'], 'Distribution plot')
+    const { user, dialog, reply, lastRust, requests } = await open(['Graph', 'Distribution plot'], 'Distribution plot')
     const ok = within(dialog).getByRole('button', { name: 'OK' })
     const add = within(dialog).getByRole('button', { name: 'Add a distribution to compare' })
     await user.click(add)
@@ -111,9 +111,12 @@ describe('Graph › Distribution plot', () => {
     await user.type(probability, '0.95')
     await user.click(ok)
 
-    const run = lastRun()
-    expect(run.script.code).toContain('{"name": "normal", "parameters": [0, 15]}')
-    expect(run.script.code).toContain('shade = {"by": "probability", "area": "middle", "values": [0.95]}')
+    const run = lastRust()
+    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(run.call).toEqual({
+      command: 'graph.distribution',
+      input: { distributions: [{ name: 'normal', parameters: [0, 15] }], shade: { by: 'probability', area: 'middle', values: [0.95] } },
+    })
     const x = Array.from({ length: 41 }, (_, i) => -60 + 3 * i)
     const curve = { discrete: false, x, y: x.map((v) => normalPdf(v, 0, 15)), mean: 0, sd: 15 }
     reply({ type: 'done', id: run.id, outcome: { value: { curves: [curve], shade: { cuts: [-29.399, 29.399], probability: 0.95, pieces: [0.95] } }, stdout: '' } })

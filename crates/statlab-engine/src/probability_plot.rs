@@ -13,7 +13,7 @@ use statlab_core::sum::{np_mean, np_sum, sort_floats};
 use crate::EngineError;
 use crate::descriptive::present;
 use crate::normality::anderson_darling_p;
-use crate::parts::{PyDict, dict_literal};
+use crate::parts::{PyDict, dict_literal, linspace};
 
 /// One column of `columns = {...}`: its name and values (None for a missing value, nan in the script).
 #[derive(Debug, Clone, Deserialize)]
@@ -228,14 +228,6 @@ fn fit(x: &[f64], distribution: Distribution) -> Result<Fit, EngineError> {
             Ok(Fit { params: vec![scale], lower, upper, kind: Percentiles::Exponential { scale, n } })
         }
     }
-}
-
-/// `np.linspace(start, stop, num)`: i·step + start, with the last point exactly `stop`.
-fn linspace(start: f64, stop: f64, num: usize) -> Vec<f64> {
-    let step = (stop - start) / (num - 1) as f64;
-    let mut out: Vec<f64> = (0..num).map(|i| i as f64 * step + start).collect();
-    out[num - 1] = stop;
-    out
 }
 
 /// `plot(values)` of the script.
