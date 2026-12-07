@@ -30,11 +30,26 @@ interface PreparedChart {
   rows: [number, number][]
   observations: (number | null)[][] | null
   literal: string
+  /** The same data as plain values, for the Rust engine. */
+  data: QualitySeries
+}
+
+/** One chart's data as the script's `charts` holds it, as plain data (null for nan). */
+export interface QualitySeries {
+  name: string
+  values?: (number | null)[]
+  subgroups?: (number | null)[][]
+}
+
+/** The run chart script's variables, as plain data: the Rust engine's input. */
+export interface RunChartInput {
+  charts: QualitySeries[]
+  plot: RunChartPlot
 }
 
 export interface RunChartMeta {
   plot: RunChartPlot
-  charts: Omit<PreparedChart, 'literal'>[]
+  charts: Omit<PreparedChart, 'literal' | 'data'>[]
 }
 
 const pythonNumber = (value: CellValue) => (typeof value === 'number' && Number.isFinite(value) ? String(value) : 'nan')
@@ -58,6 +73,7 @@ function prepare(worksheet: Worksheet, settings: RunChartSettings, regional: Reg
       rows: data.rows,
       observations: grouped ? data.subgroups.map((group) => group.map(asNumber)) : null,
       literal,
+      data: grouped ? { name, subgroups: data.subgroups.map((group) => group.map(asNumber)) } : { name, values: data.subgroups.map((group) => asNumber(group[0] ?? null)) },
     }
   })
 }
@@ -209,11 +225,12 @@ if plt is not None:
 `
 
 /** The Python behind a run chart. */
-export function runChartScript(worksheet: Worksheet, settings: RunChartSettings, regional: Regional): { script: PythonScript; meta: RunChartMeta } {
+export function runChartScript(worksheet: Worksheet, settings: RunChartSettings, regional: Regional): { script: PythonScript; meta: RunChartMeta; input: RunChartInput } {
   const charts = prepare(worksheet, settings, regional)
   const grouped = charts.some((chart) => chart.grouped)
   return {
     script: { code: CODE(charts.map((chart) => chart.literal).join('\n'), settings.plot, grouped), packages: ['numpy'] },
+    input: { charts: charts.map((chart) => chart.data), plot: settings.plot },
     meta: { plot: settings.plot, charts: charts.map(({ name, decimals, grouped, labels, rows, observations }) => ({ name, decimals, grouped, labels, rows, observations })) },
   }
 }

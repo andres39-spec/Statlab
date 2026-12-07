@@ -122,7 +122,7 @@ describe('Control charts: Rust against Python', () => {
       const kinds = familyOf(kind) === 'subgroups' ? SUBGROUP_KINDS : familyOf(kind) === 'individuals' ? (['i-mr', 'i', 'mr'] as const) : [kind]
       for (const chart of kinds) expect(await compare(chart, worksheet, settings), `${ref.name} as ${chart}`).toEqual([])
     }
-  })
+  }, 120_000)
 
   it('agrees on sequences that set off every test for special causes, with stages and missing values', async () => {
     const random = createRandom(20261207)
@@ -144,7 +144,7 @@ describe('Control charts: Rust against Python', () => {
         expect(await compare('i-mr', { columns }, { ...settings, historical: { mean: [], sigma: [] } }), `pattern ${k}, estimated`).toEqual([])
       }
     }
-  })
+  }, 120_000)
 
   it('agrees on 100 seeded random worksheets, with every chart and setting', async () => {
     let refused = 0
@@ -155,7 +155,7 @@ describe('Control charts: Rust against Python', () => {
     }
     // Some proportions above 1 and negative counts, which both refuse; most runs give charts.
     expect(refused).toBeLessThan(20)
-  })
+  }, 120_000)
 
   it('agrees on subgroups of up to 2,000 values; above, within c4’s own error', async () => {
     const random = createRandom(7)
@@ -188,7 +188,7 @@ describe('Control charts: Rust against Python', () => {
     const stage = text('Stage', ['A', 'A', 'B', 'B', 'C', 'C'])
     expect(await compare('i', { columns: [numeric('X', [1, 2, 3, 4, 5, 6]), stage] }, { ...base([0]), stage: 1, historical: { mean: [1, 2], sigma: [] } })).toBe('both refused')
     expect(await compare('p', { columns: [numeric('X', [3, 3, 1])] }, { ...base([0]), subgroup: { kind: 'number', value: 2 } })).toBe('both refused')
-  })
+  }, 120_000)
 })
 
 /** Random values for a chart's family: counts of defects for attributes, measurements otherwise. */

@@ -29,9 +29,12 @@ use std::process::{Command, ExitCode};
 /// chart, after writing their comprehensions as loops saved 13 KB (each iterator chain with its own
 /// closure is its own copy of the iterator's code), the rest their logic and serde's code for their
 /// inputs; at 332 KB with the 12 control charts, after writing them as loops saved 5 KB, about 17 KB
-/// of it serde's code for their inputs and results, 4 KB the quadrature behind d2 and d3; raise it
-/// as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 334 * 1024;
+/// of it serde's code for their inputs and results, 4 KB the quadrature behind d2 and d3; at 364 KB
+/// with the Run chart, Chunky-data check and Cause-and-effect diagram, 7 KB of it the exact decimal
+/// arithmetic that finds the measurement increment as Python's Decimal and int do, and reading
+/// that number back through the same serde_json reader as every input, since a second one costs
+/// 5 KB; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 366 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

@@ -22,6 +22,7 @@ pub mod graphs;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
+pub mod quality_tools;
 pub mod relation_graphs;
 pub mod spread_graphs;
 
@@ -73,7 +74,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.attributes.np",
     "stat.control-charts.attributes.c",
     "stat.control-charts.attributes.u",
+    "stat.quality.cause-effect",
+    "stat.quality.chunky-data",
     "stat.quality.pareto",
+    "stat.quality.run-chart",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -103,7 +107,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
                 control_charts::control_charts(&input)
             })
         }
+        "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
+        "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
+        "stat.quality.run-chart" => run_with(input, |input| quality_tools::run_chart(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }
