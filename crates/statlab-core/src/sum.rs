@@ -98,6 +98,79 @@ pub fn np_mean(values: &[f64]) -> f64 {
     np_sum(values) / values.len() as f64
 }
 
+/// NumPy's `np.median` of values already in order: the middle value, or the mean of the middle two
+/// (`np.mean`, so their sum halved); NaN for none.
+pub fn np_median(sorted: &[f64]) -> f64 {
+    let n = sorted.len();
+    if n == 0 {
+        return f64::NAN;
+    }
+    let half = n / 2;
+    if n % 2 == 1 { np_mean(&sorted[half..=half]) } else { np_mean(&sorted[half - 1..=half]) }
+}
+
+/// The values in ascending order (`np.sort`), by a merge sort: small in WebAssembly, where the
+/// standard library's sort costs about 6 KB for each type it sorts. Values that compare equal keep
+/// their order; −0 comes before 0 and NaN last, as `f64::total_cmp` orders them (NumPy treats −0
+/// and 0 as equal, so either order is one NumPy could give).
+pub fn sort_floats(values: &mut [f64]) {
+    let n = values.len();
+    let mut buffer = values.to_vec();
+    let mut width = 1;
+    // Bottom-up: merge runs of `width` from `values` into `buffer`, then swap their roles.
+    let (mut from, mut to): (&mut [f64], &mut [f64]) = (values, &mut buffer);
+    let mut in_values = true;
+    while width < n {
+        let mut start = 0;
+        while start < n {
+            let middle = (start + width).min(n);
+            let end = (start + 2 * width).min(n);
+            let (mut i, mut j) = (start, middle);
+            for slot in &mut to[start..end] {
+                if j >= end || (i < middle && from[i].total_cmp(&from[j]).is_le()) {
+                    *slot = from[i];
+                    i += 1;
+                } else {
+                    *slot = from[j];
+                    j += 1;
+                }
+            }
+            start = end;
+        }
+        std::mem::swap(&mut from, &mut to);
+        in_values = !in_values;
+        width *= 2;
+    }
+    if !in_values {
+        to.copy_from_slice(from);
+    }
+}
+
+/// NumPy's `np.quantile(sorted, p, method="weibull")` of values already in order: rank (n + 1)p,
+/// interpolated between its neighbours as NumPy's `_lerp` does (from the upper neighbour once the
+/// fraction reaches ½), the smallest value below rank 1 and the largest above rank n; NaN for none.
+pub fn np_quantile_weibull(sorted: &[f64], p: f64) -> f64 {
+    let n = sorted.len();
+    if n == 0 {
+        return f64::NAN;
+    }
+    // _compute_virtual_index(n, p, 0, 0): n·p + (0 + p·(1 − 0 − 0)) − 1.
+    let virtual_index = n as f64 * p + (0.0 + p * 1.0) - 1.0;
+    // _get_indexes: the neighbours, both the last value above the range and the first below it.
+    let (previous, next, previous_index) = if virtual_index >= (n - 1) as f64 {
+        (n - 1, n - 1, -1.0)
+    } else if virtual_index < 0.0 {
+        (0, 0, 0.0)
+    } else {
+        let floor = virtual_index.floor();
+        (floor as usize, floor as usize + 1, floor)
+    };
+    let gamma = virtual_index - previous_index;
+    let (a, b) = (sorted[previous], sorted[next]);
+    let difference = b - a;
+    if gamma >= 0.5 { b - difference * (1.0 - gamma) } else { a + difference * gamma }
+}
+
 /// NumPy's `pairwise_sum` (numpy/_core/src/umath/loops_utils.h.src): a plain loop below 8 values,
 /// eight running sums up to 128 values, and halves (a multiple of 8 values in the first) beyond.
 fn pairwise_sum(a: &[f64]) -> f64 {

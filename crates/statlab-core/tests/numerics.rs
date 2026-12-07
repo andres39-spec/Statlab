@@ -3,7 +3,8 @@
 //! which runs v1's own Python): NumPy's pairwise sums and grids, CPython's lgamma, SciPy's brentq,
 //! v1's mean, standard deviation and least-squares line bit for bit; erfc within 2 units in the
 //! last place of the correctly rounded value; the Gauss-Legendre nodes to the last bit and the
-//! weights to 2e-13 of the exact ones; v1's d2 and d3 to 1e-14 and 1e-13, and c4 to 12 digits.
+//! weights to 2e-13 of the exact ones; v1's d2 and d3 to 1e-14 and 1e-13, and c4 to 12 digits;
+//! NumPy's quantiles at rank (n + 1)p and Python's normal inverse (statistics.NormalDist) bit for bit.
 //!
 //! "Bit for bit" holds where both sides use the same exp, ln and pow, as these native tests do
 //! (glibc's). In the app, the WebAssembly's exp, ln and pow (Rust's own) and Pyodide's differ in
@@ -13,11 +14,12 @@
 
 use serde_json::Value;
 use statlab_core::constants::{c4, range_constants};
-use statlab_core::moments::{LineFit, line_fit, mean_sd};
-use statlab_core::pymath::{erfc, lgamma};
+use statlab_core::moments::{LineFit, line_fit, mean_sd, np_corrcoef};
+use statlab_core::pymath::{erfc, lgamma, normal_inv_cdf};
 use statlab_core::quadrature::{arange, leggauss};
 use statlab_core::roots::{RootError, brentq};
-use statlab_core::sum::{np_mean, np_sum};
+use statlab_core::scipy::{binomial_half_cdfs, kurtosis_unbiased, log_ndtr, skew_unbiased, t_quantile, t_upper_tail};
+use statlab_core::sum::{np_mean, np_median, np_quantile_weibull, np_sum, sort_floats};
 use std::sync::LazyLock;
 
 static REFERENCES: LazyLock<Value> = LazyLock::new(|| {
@@ -266,4 +268,160 @@ fn fits_the_weibull_of_v1s_probability_plot() {
         checked += 1;
     }
     assert_eq!(checked, 2);
+}
+
+#[test]
+fn takes_quantiles_at_rank_n_plus_1_p_as_numpy() {
+    let cases = REFERENCES["quantile_weibull"].as_array().unwrap();
+    assert!(cases.len() >= 30);
+    for case in cases {
+        let sorted = numbers(&case["sorted"]);
+        for (p, q) in numbers(&case["p"]).into_iter().zip(numbers(&case["q"])) {
+            assert_eq!(np_quantile_weibull(&sorted, p).to_bits(), q.to_bits(), "p = {p} of {} values", sorted.len());
+        }
+        assert_eq!(np_median(&sorted).to_bits(), case["median"].as_f64().unwrap().to_bits(), "the median of {} values", sorted.len());
+    }
+    assert!(np_median(&[]).is_nan());
+    // Below rank 1 and above rank n, the smallest and largest value.
+    assert_eq!(np_quantile_weibull(&[1.0, 2.0, 3.0], 0.1), 1.0);
+    assert_eq!(np_quantile_weibull(&[1.0, 2.0, 3.0], 0.9), 3.0);
+    assert!(np_quantile_weibull(&[], 0.5).is_nan());
+}
+
+#[test]
+fn sorts_as_the_standard_library_does() {
+    let mut state = 20261207_u64;
+    let mut next = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 11) as f64 / (1u64 << 53) as f64
+    };
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 100, 1000, 1023, 1025] {
+        let values: Vec<f64> = (0..n).map(|_| if next() < 0.3 { (next() * 5.0).floor() } else { (next() - 0.5) * 1e6 }).collect();
+        let (mut ours, mut theirs) = (values.clone(), values);
+        sort_floats(&mut ours);
+        theirs.sort_by(f64::total_cmp);
+        assert_eq!(
+            ours.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            theirs.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            "{n} values"
+        );
+    }
+    let mut special = [0.0, f64::NAN, -0.0, f64::INFINITY, -1.0, f64::NEG_INFINITY];
+    sort_floats(&mut special);
+    assert_eq!(format!("{special:?}"), "[-inf, -1.0, -0.0, 0.0, inf, NaN]");
+}
+
+#[test]
+fn inverts_the_normal_as_python_statistics() {
+    let cases = REFERENCES["normal_inv_cdf"].as_array().unwrap();
+    assert!(cases.len() > 400);
+    for case in cases {
+        let (p, x) = (case[0].as_f64().unwrap(), case[1].as_f64().unwrap());
+        assert_eq!(normal_inv_cdf(p).to_bits(), x.to_bits(), "inv_cdf({p})");
+    }
+    // Python raises an error outside (0, 1); here that is NaN.
+    for p in [0.0, 1.0, -0.5, 2.0, f64::NAN] {
+        assert!(normal_inv_cdf(p).is_nan(), "{p}");
+    }
+}
+
+#[test]
+fn correlates_as_numpy_corrcoef() {
+    let cases = REFERENCES["corrcoef"].as_array().unwrap();
+    assert_eq!(cases.len(), 24);
+    let floats = |v: &Value| v.as_array().unwrap().iter().map(|x| x.as_f64().unwrap()).collect::<Vec<_>>();
+    for case in cases {
+        let (x, y, r) = (floats(&case["x"]), floats(&case["y"]), case["r"].as_f64().unwrap());
+        // NumPy here sums its products with BLAS; Pyodide's, like this one, in a plain loop.
+        let found = np_corrcoef(&x, &y);
+        assert!((found - r).abs() <= 8.0 * f64::EPSILON, "corrcoef: {found} against {r} for {x:?}");
+        assert!((-1.0..=1.0).contains(&found));
+    }
+}
+
+#[test]
+fn takes_the_log_of_the_normal_probability_as_scipy() {
+    let cases = REFERENCES["log_ndtr"].as_array().unwrap();
+    assert!(cases.len() > 300);
+    let mut worst = 0.0_f64;
+    for case in cases {
+        let (x, expected) = (case[0].as_f64().unwrap(), case[1].as_f64().unwrap());
+        // SciPy's erfc and the libm crate's part by up to 10 ulps here. Past x = 8, where
+        // the value is −erfc(x/√2)/2 and below 1e-15, both carry the rounding of exp(−x²/2): at x = 30,
+        // SciPy is 5.7e-14 from mpmath's 40 digits, glibc's erfc 1.8e-14, the libm crate's 3e-14.
+        let found = log_ndtr(x);
+        let error = (found - expected).abs() / expected.abs();
+        let tolerance = if x > 8.0 { 1e-13 } else { 16.0 * f64::EPSILON };
+        if x <= 8.0 {
+            worst = worst.max(error / f64::EPSILON);
+        }
+        assert!(error <= tolerance, "log_ndtr({x}): {found} against {expected}");
+    }
+    eprintln!("log_ndtr: up to x = 8, at worst {worst:.1} ulps from SciPy");
+    assert!(log_ndtr(f64::NAN).is_nan());
+    assert_eq!(log_ndtr(f64::INFINITY), 0.0);
+}
+
+#[test]
+fn takes_skewness_and_kurtosis_as_scipy() {
+    let cases = REFERENCES["skew_kurtosis"].as_array().unwrap();
+    assert_eq!(cases.len(), 25);
+    for case in cases {
+        let x: Vec<f64> = case["x"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        for (found, expected) in [(skew_unbiased(&x), &case["skew"]), (kurtosis_unbiased(&x), &case["kurtosis"])] {
+            match expected.as_f64() {
+                // NumPy's pow and this one part by an ulp; a third or fourth power of a deviation,
+                // averaged, keeps that to a few ulps of the result.
+                Some(expected) => {
+                    assert!((found - expected).abs() <= 1e-14 * expected.abs().max(1.0), "{found} against {expected} for {x:?}")
+                }
+                None => assert!(found.is_nan(), "{found} for {x:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn sums_the_binomial_with_half_as_scipy() {
+    let cases = REFERENCES["binom_half_cdf"].as_array().unwrap();
+    let mut worst = 0.0_f64;
+    for case in cases {
+        let n = case["n"].as_u64().unwrap();
+        let expected: Vec<f64> = case["cdf"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        let found: Vec<f64> = binomial_half_cdfs(n).collect();
+        assert_eq!(found.len(), expected.len());
+        for (k, (found, expected)) in found.iter().zip(&expected).enumerate() {
+            let error = if *expected == 0.0 { found.abs() } else { (found - expected).abs() / expected };
+            // The median's interval reads 1 − 2·cdf, where a cdf below 1e-12 is lost to rounding;
+            // far below it (2.7e-226 at n = 1075) the two part by up to 1e-13.
+            let tolerance = if *expected >= 1e-12 { 1e-13 } else { 1e-11 };
+            if *expected >= 1e-12 {
+                worst = worst.max(error);
+            }
+            assert!(error < tolerance, "binom.cdf({k}, {n}, 0.5): {found} against {expected}");
+        }
+    }
+    eprintln!("binom.cdf(k, n, 0.5): from 1e-12 up, at worst {worst:.1e} from SciPy");
+}
+
+#[test]
+fn takes_the_t_distribution_as_scipy() {
+    // Each case: SciPy's value and the exact one (mpmath, 40 digits). This holds to the exact value
+    // within 1e-14; SciPy's own t.ppf parts from it by up to 1.2e-13 near p = ½, so against SciPy the
+    // bound is 2e-13.
+    let mut worst = [0.0_f64; 4];
+    for (key, slot) in [("t_sf", 2), ("t_ppf", 0)] {
+        for case in REFERENCES[key].as_array().unwrap() {
+            let (x, df) = (case[0].as_f64().unwrap(), case[1].as_f64().unwrap());
+            let (scipy, exact) = (case[2].as_f64().unwrap(), case[3].as_f64().unwrap());
+            let found = if key == "t_ppf" { t_quantile(x, df) } else { t_upper_tail(x, df) };
+            let (to_exact, to_scipy) = ((found - exact).abs() / exact.abs(), (found - scipy).abs() / scipy.abs());
+            (worst[slot], worst[slot + 1]) = (worst[slot].max(to_exact), worst[slot + 1].max(to_scipy));
+            assert!(to_exact < 1e-14, "{key}({x}, {df}): {found}, exactly {exact}");
+            assert!(to_scipy < 2e-13, "{key}({x}, {df}): {found}, SciPy {scipy}");
+        }
+    }
+    eprintln!("t.ppf at worst {:.1e} from exact, {:.1e} from SciPy; t.sf {:.1e} and {:.1e}", worst[0], worst[1], worst[2], worst[3]);
+    assert!(t_quantile(0.0, 5.0).is_nan() && t_quantile(0.95, 0.0).is_nan());
+    assert_eq!(t_quantile(0.5, 7.0), 0.0);
 }

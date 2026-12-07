@@ -44,6 +44,14 @@ export function dataDecimals(values: readonly CellValue[]): number {
   return Math.min(most, 10)
 }
 
+/** A cell as the Rust engine reads it: a finite number, or null for what the script writes as nan. */
+export const finiteOrNull = (value: CellValue) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
+
+/** The variables the script starts with, as plain data: the Rust engine's input (crates/statlab-engine/src/descriptive.rs). */
+export interface DescriptiveInput {
+  columns: { name: string; values: (number | null)[] }[]
+}
+
 /** A number as Python reads it back exactly: JavaScript's shortest round-trip form, or nan. */
 const pythonNumber = (value: CellValue) => (typeof value === 'number' && Number.isFinite(value) ? String(value) : 'nan')
 
@@ -103,13 +111,17 @@ for name, stats in result.items():
     print(name[:15].ljust(16) + "".join(f"{stats[s]:12.6g}" for s in statistics))
 `
 
-/** The Python that computes descriptive statistics of numeric columns, with their data written in. */
-export function descriptiveScript(worksheet: Worksheet, columns: readonly number[]): { script: PythonScript; variables: DescriptiveVariable[] } {
+/** The Python that computes descriptive statistics of numeric columns, with their data written in, and the same data for the Rust engine. */
+export function descriptiveScript(
+  worksheet: Worksheet,
+  columns: readonly number[],
+): { script: PythonScript; variables: DescriptiveVariable[]; input: DescriptiveInput } {
   const variables = columns.map((index) => ({ name: variableName(worksheet, index), decimals: dataDecimals(worksheet.columns[index]?.values ?? []) }))
   const literal = columns
     .map((index, i) => `    ${JSON.stringify(variables[i].name)}: [\n${pythonValues(worksheet.columns[index]?.values ?? [])}\n    ],`)
     .join('\n')
-  return { script: { code: CODE(literal), packages: ['numpy'] }, variables }
+  const input = { columns: columns.map((index, i) => ({ name: variables[i].name, values: (worksheet.columns[index]?.values ?? []).map(finiteOrNull) })) }
+  return { script: { code: CODE(literal), packages: ['numpy'] }, variables, input }
 }
 
 const isStatValue = (value: unknown): value is number | null => value === null || (typeof value === 'number' && Number.isFinite(value))

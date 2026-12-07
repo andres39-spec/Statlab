@@ -33,7 +33,7 @@ function controlledEngine() {
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
   const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
-  return { engine, reply, lastRun }
+  return { engine, reply, lastRun, requests }
 }
 
 async function openNormal() {
@@ -123,5 +123,27 @@ describe('Stat › Quality Tools › Capability analysis › Normal', () => {
     expect(within(entry).getByRole('table', { name: 'Performance (parts per million)' })).toBeTruthy()
     expect(within(entry).getAllByRole('img', { name: /Capability histogram of Bore/ }).length).toBeGreaterThan(0)
     expect(entry.textContent).toContain('1 of the 10 values is outside the specification (100000 PPM).')
+  })
+
+  it('starts Python as the dialog opens, and says so while it loads, or when it cannot', async () => {
+    const { user, dialog, reply, lastRun, requests } = await openNormal()
+    expect(requests).toEqual([{ type: 'start' }])
+    await user.type(within(dialog).getByRole('textbox', { name: 'Subgroup size' }), '2')
+    await user.type(within(dialog).getByRole('textbox', { name: 'Upper specification limit' }), '10.6')
+    await user.click(within(dialog).getByRole('button', { name: 'OK' }))
+    const output = within(screen.getByRole('log', { name: 'Output' }))
+    expect(output.getByText(/^Starting the Python engine/)).toBeTruthy()
+    reply({ type: 'error', id: lastRun().id, message: 'ValueError: bad input' })
+    expect((await output.findByRole('alert')).textContent).toBe('The engine reported an error: ValueError: bad input')
+
+    for (const name of ['Stat', 'Quality Tools', 'Capability analysis', 'Normal']) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
+    const again = await screen.findByRole('dialog', { name: 'Normal capability analysis' })
+    await user.type(within(again).getByRole('textbox', { name: 'Subgroup size' }), '2')
+    await user.type(within(again).getByRole('textbox', { name: 'Upper specification limit' }), '10.6')
+    await user.click(within(again).getByRole('button', { name: 'OK' }))
+    reply({ type: 'failed', message: 'Failed to fetch' })
+    await waitFor(() => expect(output.getAllByRole('alert')).toHaveLength(2))
+    expect(output.getAllByRole('alert')[1].textContent).toMatch(/^The analysis engine could not start \(Failed to fetch\)/)
+    expect(screen.getByText('Python: could not start')).toBeTruthy()
   })
 })

@@ -1,6 +1,6 @@
 //! Moments and least squares as v1's Python works them out: `mean_sd` (src/analyses/pythonParts.ts)
 //! and the least-squares line `line_fit` (src/analyses/relationGraphs.ts), from the deviations
-//! from the means so that large offsets lose no digits.
+//! from the means so that large offsets lose no digits; and NumPy's `corrcoef`.
 
 use crate::sum::{np_mean, np_sum};
 
@@ -17,6 +17,21 @@ pub fn mean_sd(data: &[f64]) -> (f64, f64) {
     let squares: Vec<f64> = data.iter().map(|x| (x - mean) * (x - mean)).collect();
     let sd = if n > 1 { (np_sum(&squares) / (n - 1) as f64).sqrt() } else { f64::NAN };
     (mean, sd)
+}
+
+/// NumPy's `np.corrcoef(x, y)[0, 1]`: the covariances from the deviations from each mean, their
+/// sums of products in a plain loop (NumPy's own dot, which Pyodide's NumPy uses for want of a
+/// BLAS), times 1/(n − 1), divided by each standard deviation in turn and clipped to [−1, 1].
+pub fn np_corrcoef(x: &[f64], y: &[f64]) -> f64 {
+    let n = x.len();
+    let (xm, ym) = (np_mean(x), np_mean(y));
+    let dx: Vec<f64> = x.iter().map(|v| v - xm).collect();
+    let dy: Vec<f64> = y.iter().map(|v| v - ym).collect();
+    let dot = |a: &[f64], b: &[f64]| a.iter().zip(b).fold(0.0, |sum, (a, b)| sum + a * b);
+    let scale = 1.0 / (n as f64 - 1.0);
+    let (sxx, syy, sxy) = (dot(&dx, &dx) * scale, dot(&dy, &dy) * scale, dot(&dx, &dy) * scale);
+    // np.clip, which keeps NaN as clamp does.
+    (sxy / sxx.sqrt() / syy.sqrt()).clamp(-1.0, 1.0)
 }
 
 /// The least-squares line y = intercept + slope·x and how well it fits; NaN where a value has no

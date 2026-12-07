@@ -105,9 +105,9 @@ describe('a project an AI assistant wrote', () => {
     expect(log[2]).toContain('Five shafts measured on the bench micrometer, one missing.')
     expect(log[3]).toContain('Descriptive statistics')
     expect(log).toHaveLength(4)
-    // The analysis runs on the recipe's data.
-    const run = requests.find((request) => request.type === 'run')
-    expect(run?.type === 'run' ? run.script.code : '').toContain('25.012')
+    // The analysis runs on the recipe's data, in the Rust engine.
+    const run = requests.find((request) => request.type === 'rust')
+    expect(run?.type === 'rust' ? JSON.stringify(run.call.input) : '').toContain('25.012')
 
     // The project takes the recipe's name and description, ready for File › Report.
     await choose(user, 'File', 'Project details…')

@@ -14,7 +14,15 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 pub mod calc;
+pub mod category_graphs;
+pub mod descriptive;
+pub mod graphical_summary;
+pub mod graphs;
+pub mod normality;
 pub mod pareto;
+pub mod parts;
+pub mod relation_graphs;
+pub mod spread_graphs;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,13 +43,44 @@ impl fmt::Display for EngineError {
 impl std::error::Error for EngineError {}
 
 /// The commands this engine runs, by their menu id.
-pub const COMMANDS: &[&str] = &["calc.random", "calc.distributions", "stat.quality.pareto"];
+pub const COMMANDS: &[&str] = &[
+    "calc.random",
+    "calc.distributions",
+    "graph.bar",
+    "graph.boxplot",
+    "graph.bubble",
+    "graph.dotplot",
+    "graph.histogram",
+    "graph.individual-value",
+    "graph.interval",
+    "graph.matrix",
+    "graph.pie",
+    "graph.scatterplot",
+    "graph.time-series",
+    "stat.basic.descriptive",
+    "stat.basic.graphical-summary",
+    "stat.basic.normality",
+    "stat.quality.pareto",
+];
 
 /// Run a command on its JSON input and give back its result as JSON.
 pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
     match command {
         "calc.random" => run_with(input, |input| calc::random_columns(&input)),
         "calc.distributions" => run_with(input, |input| calc::probabilities(&input)),
+        "graph.bar" => run_with(input, |input| category_graphs::bar_chart(&input)),
+        "graph.pie" => run_with(input, |input| category_graphs::pie_chart(&input)),
+        "graph.histogram" => run_with(input, |input| graphs::histogram_graph(&input)),
+        "graph.boxplot" | "graph.individual-value" => run_with(input, |input| Ok(graphs::grouped_graph(&input))),
+        "graph.dotplot" => run_with(input, |input| spread_graphs::dotplot(&input)),
+        "graph.interval" => run_with(input, |input| Ok(spread_graphs::interval_plot(&input))),
+        "graph.bubble" => run_with(input, |input| Ok(relation_graphs::bubble_plot(&input))),
+        "graph.matrix" => run_with(input, |input| Ok(relation_graphs::matrix_plot(&input))),
+        "graph.scatterplot" => run_with(input, |input| Ok(relation_graphs::scatterplot(&input))),
+        "graph.time-series" => run_with(input, |input| Ok(graphs::time_series_graph(&input))),
+        "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
+        "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
+        "stat.basic.normality" => run_with(input, |input| Ok(normality::normality_test(&input))),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }

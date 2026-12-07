@@ -20,7 +20,7 @@ import {
   type PieSource,
 } from './categoryGraphsResult'
 import { isRecord } from './graphsResult'
-import { dataDecimals, variableName } from './descriptive'
+import { dataDecimals, finiteOrNull, variableName } from './descriptive'
 
 export { isBarChartResult, isPieChartResult, type BarChartResult, type PieChartResult }
 
@@ -113,6 +113,35 @@ const pyLabels = (labels: (string | null)[], indent: string) => pyList(labels.ma
 const pyCategory = (c: CategoryColumn, indent: string) =>
   `(${JSON.stringify(c.name)}, ${pyLabels(c.labels, indent)}, ${pyList(c.levels.map(pyText), 6, indent)})`
 const pyValues = (values: readonly CellValue[], indent: string) => pyList(values.map(pyNumber), 10, indent)
+
+// ——— Rust inputs ———
+
+/** A category variable as the scripts write it, as plain data. */
+type CategoryInput = Pick<CategoryColumn, 'name' | 'labels' | 'levels'>
+const categoryInput = (c: CategoryColumn): CategoryInput => ({ name: c.name, labels: c.labels, levels: c.levels })
+const valuesInput = (worksheet: Worksheet, index: number) => ({ name: variableName(worksheet, index), values: (worksheet.columns[index]?.values ?? []).map(finiteOrNull) })
+
+/** The bar chart script's variables, as plain data: the Rust engine's input. */
+export interface BarChartInput {
+  bars: BarSource
+  stat: BarStat
+  ys: { name: string; values: (number | null)[] }[]
+  categories: CategoryInput[]
+  order: CategoryOrder
+  percent: BarPercent
+  layout: BarLayout
+}
+
+/** The pie chart script's variables, as plain data: the Rust engine's input. Each column is a
+ * category variable for counts, or a column of values for a table. */
+export interface PieChartInput {
+  pies: PieSource
+  columns: (CategoryInput | { name: string; values: (number | null)[] })[]
+  categories: CategoryInput | null
+  by: CategoryInput | null
+  order: CategoryOrder
+  combine: number | null
+}
 
 // ——— Bar chart ———
 
@@ -273,8 +302,8 @@ if plt is not None and outer:
     plt.show()
 `
 
-/** The Python behind a bar chart. */
-export function barChartScript(worksheet: Worksheet, settings: BarChartSettings, regional: Regional): { script: PythonScript; meta: BarChartMeta } {
+/** The Python behind a bar chart, its meta and the Rust engine's input. */
+export function barChartScript(worksheet: Worksheet, settings: BarChartSettings, regional: Regional): { script: PythonScript; meta: BarChartMeta; input: BarChartInput } {
   const ys = settings.bars === 'counts' ? [] : settings.ys
   const categories = settings.categories.map((index) => categoryColumn(worksheet, index, regional, settings.order))
   const yList = ys.map((index) => `    (${JSON.stringify(variableName(worksheet, index))}, ${pyValues(worksheet.columns[index]?.values ?? [], '    ')}),`)
@@ -301,6 +330,15 @@ export function barChartScript(worksheet: Worksheet, settings: BarChartSettings,
       order: settings.order,
       labels: settings.labels,
       decimals: dataDecimals(ys.flatMap((index) => worksheet.columns[index]?.values ?? [])),
+    },
+    input: {
+      bars: settings.bars,
+      stat,
+      ys: ys.map((index) => valuesInput(worksheet, index)),
+      categories: categories.map(categoryInput),
+      order: settings.order,
+      percent: settings.percent,
+      layout: settings.layout,
     },
   }
 }
@@ -423,13 +461,14 @@ if plt is not None:
     plt.show()
 `
 
-/** The Python behind a pie chart. */
-export function pieChartScript(worksheet: Worksheet, settings: PieChartSettings, regional: Regional): { script: PythonScript; meta: PieChartMeta } {
+/** The Python behind a pie chart, its meta and the Rust engine's input. */
+export function pieChartScript(worksheet: Worksheet, settings: PieChartSettings, regional: Regional): { script: PythonScript; meta: PieChartMeta; input: PieChartInput } {
   const table = settings.pies === 'table'
-  const columns = settings.columns.map((index) =>
+  const counted = table ? [] : settings.columns.map((index) => categoryColumn(worksheet, index, regional, settings.order))
+  const columns = settings.columns.map((index, i) =>
     table
       ? `    (${JSON.stringify(variableName(worksheet, index))}, ${pyValues(worksheet.columns[index]?.values ?? [], '    ')}),`
-      : `    ${pyCategory(categoryColumn(worksheet, index, regional, settings.order), '    ')},`,
+      : `    ${pyCategory(counted[i], '    ')},`,
   )
   const labels = table && settings.categories >= 0 ? categoryColumn(worksheet, settings.categories, regional, settings.order) : null
   const by = settings.by >= 0 ? categoryColumn(worksheet, settings.by, regional, 'alphabetical') : null
@@ -444,6 +483,14 @@ export function pieChartScript(worksheet: Worksheet, settings: PieChartSettings,
       combine: settings.combine,
       labels: settings.labels,
       decimals: table ? dataDecimals(settings.columns.flatMap((index) => worksheet.columns[index]?.values ?? [])) : 0,
+    },
+    input: {
+      pies: settings.pies,
+      columns: table ? settings.columns.map((index) => valuesInput(worksheet, index)) : counted.map(categoryInput),
+      categories: labels ? categoryInput(labels) : null,
+      by: by ? categoryInput(by) : null,
+      order: settings.order,
+      combine: settings.combine,
     },
   }
 }

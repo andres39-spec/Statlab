@@ -17,8 +17,19 @@ use std::process::{Command, ExitCode};
 /// Pareto alone, and at about 152 KB once serde_json reads every number exactly, its
 /// float_roundtrip feature; at 209 KB, 89 KB gzipped, in R1 with the 13 distributions, their
 /// special functions, the seeded generator and its samplers, and the math library WebAssembly has
-/// to carry; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 216 * 1024;
+/// to carry; at 218 KB in R2 with Descriptive statistics, which sorts with statlab-core's own
+/// merge sort rather than the standard library's, 6 KB smaller; at 231 KB with the Normality test,
+/// which brings `erfc`, the normal inverse and `corrcoef` that later commands share; at 252 KB with
+/// the Graphical summary, which rounds its bins with exact integer arithmetic rather than the
+/// standard library's float formatting and parsing, 20 KB larger; at 220 KB with the core graphs,
+/// once built at opt-level "z" (Cargo's `wasm` profile), which saved 50 KB; at 234 KB with the
+/// Dotplot and Interval plot, most of it serde's code for their inputs and results; at 260 KB with
+/// the Scatterplot, Matrix plot and Bubble plot, again mostly serde's, after reading group numbers
+/// as floats saved the 7 KB of integer sorting and parsing; at 294 KB with the Bar chart and Pie
+/// chart, after writing their comprehensions as loops saved 13 KB (each iterator chain with its own
+/// closure is its own copy of the iterator's code), the rest their logic and serde's code for their
+/// inputs; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 296 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -96,13 +107,14 @@ fn wasm(args: &[String]) -> Result<()> {
         "build",
         "--quiet",
         "--locked",
-        "--release",
+        "--profile",
+        "wasm",
         "--package",
         "statlab-web",
         "--target",
         TARGET,
     ]))?;
-    let compiled = root.join(format!("target/{TARGET}/release/statlab_web.wasm"));
+    let compiled = root.join(format!("target/{TARGET}/wasm/statlab_web.wasm"));
     let staging = root.join("target/statlab-engine");
     if staging.exists() {
         fs::remove_dir_all(&staging).map_err(|error| error.to_string())?;

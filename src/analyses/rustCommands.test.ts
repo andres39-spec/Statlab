@@ -14,8 +14,9 @@ describe('the switch between the engines', () => {
   })
 
   it('keeps every other command in Python', () => {
-    const id: AnalysisId = 'stat.basic.descriptive'
+    // The probability plot stays in Python until R4.
+    const id: AnalysisId = 'graph.probability'
     expect(RUST_COMMANDS.has(id)).toBe(false)
-    expect(analysisRun(id, worksheet, { columns: [0] }, regional).rust).toBeUndefined()
+    expect(analysisRun(id, worksheet, { columns: [0], distribution: 'normal', level: 95 }, regional).rust).toBeUndefined()
   })
 })

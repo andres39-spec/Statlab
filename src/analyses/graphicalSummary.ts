@@ -1,9 +1,11 @@
 // Stat › Basic Statistics › Graphical summary: for each column, the Anderson-Darling normality test,
 // the usual statistics with skewness and kurtosis, confidence intervals for the mean, median and
 // standard deviation, and the histogram, boxplot and interval plot that go with them.
+// The engine computes every number (Rust, crates/statlab-engine/src/graphical_summary.rs, translated
+// from the Python below, which Show code keeps); ./graphicalSummaryView.ts draws them.
 import type { Worksheet } from '../data/worksheet'
 import type { PythonScript } from '../engine/protocol'
-import { dataDecimals, pythonValues, variableName } from './descriptive'
+import { dataDecimals, finiteOrNull, pythonValues, variableName } from './descriptive'
 import type { PValue } from './normality'
 import { BINS_CODE, BOX_CODE, MOMENTS_CODE, QUARTILES_CODE } from './pythonParts'
 
@@ -160,11 +162,21 @@ export function graphicalSummaryScript(
   worksheet: Worksheet,
   columns: readonly number[],
   confidence: number,
-): { script: PythonScript; meta: SummaryMeta } {
+): { script: PythonScript; meta: SummaryMeta; input: GraphicalSummaryInput } {
   const variables = columns.map((index) => ({ name: variableName(worksheet, index), decimals: dataDecimals(worksheet.columns[index]?.values ?? []) }))
   const literal = columns.map((index, i) => `    ${JSON.stringify(variables[i].name)}: [\n${pythonValues(worksheet.columns[index]?.values ?? [])}\n    ],`).join('\n')
   const decimals = variables.map((variable) => `${JSON.stringify(variable.name)}: ${variable.decimals}`).join(', ')
-  return { script: { code: CODE(literal, decimals, confidence), packages: ['numpy', 'scipy'] }, meta: { variables, confidence } }
+  const input = {
+    columns: columns.map((index, i) => ({ name: variables[i].name, values: (worksheet.columns[index]?.values ?? []).map(finiteOrNull), decimals: variables[i].decimals })),
+    confidence,
+  }
+  return { script: { code: CODE(literal, decimals, confidence), packages: ['numpy', 'scipy'] }, meta: { variables, confidence }, input }
+}
+
+/** The variables the script starts with, as plain data: the Rust engine's input (crates/statlab-engine/src/graphical_summary.rs). */
+export interface GraphicalSummaryInput {
+  columns: { name: string; values: (number | null)[]; decimals: number }[]
+  confidence: number
 }
 
 export interface SummaryMeta {

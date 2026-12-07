@@ -190,8 +190,8 @@ const grouped = (kind: GroupedKind, fileName: string): Command<GroupedSettings> 
   shape: obj({ columns: columns(), group: optionalColumn, showMean: bool }),
   fileName,
   build: (worksheet, s, regional) => {
-    const { script, meta } = groupedScript(kind, worksheet, s.columns, s.group, s.showMean, regional)
-    return { script, read: (value) => readGrouped(value, meta) }
+    const { script, meta, input } = groupedScript(kind, worksheet, s.columns, s.group, s.showMean, regional)
+    return { script, read: (value) => readGrouped(value, meta), rust: { command: `graph.${kind}`, input } }
   },
 })
 
@@ -252,32 +252,32 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns() }),
     fileName: 'descriptive_statistics.py',
     build: (worksheet, s) => {
-      const { script, variables } = descriptiveScript(worksheet, s.columns)
-      return { script, read: (value) => readDescriptive(value, variables) }
+      const { script, variables, input } = descriptiveScript(worksheet, s.columns)
+      return { script, read: (value) => readDescriptive(value, variables), rust: { command: 'stat.basic.descriptive', input } }
     },
   },
   'stat.basic.graphical-summary': {
     shape: obj({ columns: columns(), confidence: percent({ min: 1, max: 99.99 }) }),
     fileName: 'graphical_summary.py',
     build: (worksheet, s) => {
-      const { script, meta } = graphicalSummaryScript(worksheet, s.columns, s.confidence)
-      return { script, read: (value) => readGraphicalSummary(value, meta) }
+      const { script, meta, input } = graphicalSummaryScript(worksheet, s.columns, s.confidence)
+      return { script, read: (value) => readGraphicalSummary(value, meta), rust: { command: 'stat.basic.graphical-summary', input } }
     },
   },
   'stat.basic.normality': {
     shape: obj({ column, test: choice(NORMALITY_TESTS) }),
     fileName: 'normality_test.py',
     build: (worksheet, s) => {
-      const { script, meta } = normalityScript(worksheet, s.column, s.test)
-      return { script, read: (value) => readNormality(value, meta) }
+      const { script, meta, input } = normalityScript(worksheet, s.column, s.test)
+      return { script, read: (value) => readNormality(value, meta), rust: { command: 'stat.basic.normality', input } }
     },
   },
   'graph.histogram': {
     shape: obj({ columns: columns(), fit: bool }),
     fileName: 'histogram.py',
     build: (worksheet, s) => {
-      const { script, meta } = histogramScript(worksheet, s.columns, s.fit)
-      return { script, read: (value) => readHistogram(value, meta) }
+      const { script, meta, input } = histogramScript(worksheet, s.columns, s.fit)
+      return { script, read: (value) => readHistogram(value, meta), rust: { command: 'graph.histogram', input } }
     },
   },
   'graph.boxplot': grouped('boxplot', 'boxplot.py'),
@@ -286,8 +286,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns(), stamp: optionalColumn, overlay: bool }),
     fileName: 'time_series_plot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = timeSeriesScript(worksheet, s.columns, s.stamp, s.overlay, regional)
-      return { script, read: (value) => readTimeSeries(value, meta) }
+      const { script, meta, input } = timeSeriesScript(worksheet, s.columns, s.stamp, s.overlay, regional)
+      return { script, read: (value) => readTimeSeries(value, meta), rust: { command: 'graph.time-series', input } }
     },
   },
   'graph.probability': {
@@ -314,16 +314,16 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns(), group: optionalColumn }),
     fileName: 'dotplot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = dotplotScript(worksheet, s.columns, s.group, regional)
-      return { script, read: (value) => readDotplot(value, meta) }
+      const { script, meta, input } = dotplotScript(worksheet, s.columns, s.group, regional)
+      return { script, read: (value) => readDotplot(value, meta), rust: { command: 'graph.dotplot', input } }
     },
   },
   'graph.interval': {
     shape: obj({ columns: columns(), group: optionalColumn, bars: choice(['ci', 'se']), level, pooled: bool, showData: bool }),
     fileName: 'interval_plot.py',
     build: (worksheet, { columns: chosen, group, ...settings }, regional) => {
-      const { script, meta } = intervalScript(worksheet, chosen, group, settings, regional)
-      return { script, read: (value) => readInterval(value, meta) }
+      const { script, meta, input } = intervalScript(worksheet, chosen, group, settings, regional)
+      return { script, read: (value) => readInterval(value, meta), rust: { command: 'graph.interval', input } }
     },
     valid: (s) => s.bars === 'se' || dialogLevel(s.level),
   },
@@ -331,24 +331,24 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ ys: columns(), x: column, group: optionalColumn, line: choice(['none', 'linear', 'connect']) }),
     fileName: 'scatterplot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = scatterScript(worksheet, s, regional)
-      return { script, read: (value) => readScatter(value, meta) }
+      const { script, meta, input } = scatterScript(worksheet, s, regional)
+      return { script, read: (value) => readScatter(value, meta), rust: { command: 'graph.scatterplot', input } }
     },
   },
   'graph.matrix': {
     shape: obj({ columns: columns(2, MAX_MATRIX), group: optionalColumn, layout: choice(['full', 'lower']), line: bool }),
     fileName: 'matrix_plot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = matrixScript(worksheet, s, regional)
-      return { script, read: (value) => readMatrix(value, meta) }
+      const { script, meta, input } = matrixScript(worksheet, s, regional)
+      return { script, read: (value) => readMatrix(value, meta), rust: { command: 'graph.matrix', input } }
     },
   },
   'graph.bubble': {
     shape: obj({ y: column, x: column, size: column, group: optionalColumn, label: optionalColumn }),
     fileName: 'bubble_plot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = bubbleScript(worksheet, s, regional)
-      return { script, read: (value) => readBubble(value, meta) }
+      const { script, meta, input } = bubbleScript(worksheet, s, regional)
+      return { script, read: (value) => readBubble(value, meta), rust: { command: 'graph.bubble', input } }
     },
   },
   'graph.bar': {
@@ -364,8 +364,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     }),
     fileName: 'bar_chart.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = barChartScript(worksheet, s, regional)
-      return { script, read: (value) => readBarChart(value, meta) }
+      const { script, meta, input } = barChartScript(worksheet, s, regional)
+      return { script, read: (value) => readBarChart(value, meta), rust: { command: 'graph.bar', input } }
     },
     valid: validBarChart,
   },
@@ -381,8 +381,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     }),
     fileName: 'pie_chart.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = pieChartScript(worksheet, s, regional)
-      return { script, read: (value) => readPieChart(value, meta) }
+      const { script, meta, input } = pieChartScript(worksheet, s, regional)
+      return { script, read: (value) => readPieChart(value, meta), rust: { command: 'graph.pie', input } }
     },
     valid: (s) => (s.pies === 'table') === (s.categories >= 0) && combineOk(s.combine),
   },

@@ -57,7 +57,8 @@ async function setup(follow: boolean) {
     return worker
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
-  const runs = () => requests.filter((request): request is Extract<EngineRequest, { type: 'run' }> => request.type === 'run')
+  // Descriptive statistics runs in the Rust engine; Show code keeps its Python.
+  const runs = () => requests.filter((request): request is Extract<EngineRequest, { type: 'rust' }> => request.type === 'rust')
   const store: WorksheetStore = { load: async () => start, save: async () => {} }
   const saved: unknown[] = []
   const session: SessionStore = { load: async () => null, save: async (value) => void saved.push(value) }
@@ -97,7 +98,7 @@ describe('results that follow their data', () => {
     await user.keyboard('16{Enter}')
     await waitFor(() => expect(runs()).toHaveLength(2), { timeout: 3000 })
     const again = runs()[1]
-    expect(again.script.code).toContain('10.2, 9.8, 16,')
+    expect(again.call.input).toEqual({ columns: [{ name: 'Diameter', values: [10.2, 9.8, 16] }] })
     // While it runs, the old result stays, marked as updating.
     expect(within(entry).getByText('Updating with the changed data…')).toBeTruthy()
     expect(entry.getAttribute('aria-busy')).toBe('true')
@@ -109,7 +110,8 @@ describe('results that follow their data', () => {
     expect(within(entry).getByText(/· updated /)).toBeTruthy()
     // Show code shows the script that made the new result.
     await user.click(within(entry).getByRole('button', { name: 'Show code' }))
-    expect(within(entry).getByLabelText('Python code').textContent).toBe(again.script.code)
+    const code = within(entry).getByLabelText('Python code').textContent!
+    expect(code).toContain('10.2, 9.8, 16,')
     // So does the notebook.
     const downloads = captureDownloads()
     await user.click(within(entry).getByRole('button', { name: 'Download notebook' }))
@@ -117,7 +119,7 @@ describe('results that follow their data', () => {
     await waitFor(() => expect(downloads.map((d) => d.name)).toEqual(['descriptive_statistics.ipynb']), { timeout: 5000 })
     const cells = JSON.parse(await downloads[0].blob.text()).cells as { source: string[] }[]
     expect(cells[0].source.join('')).toMatch(/^# Descriptive statistics\n/)
-    expect(cells[1].source.join('')).toBe(again.script.code)
+    expect(cells[1].source.join('')).toBe(code)
     // The project keeps what it needs to run the result again.
     await waitFor(() => expect(JSON.stringify(saved.at(-1))).toContain('"source":{"settings":{"columns":["Diameter"]}'))
   })

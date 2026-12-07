@@ -1,9 +1,10 @@
 // Stat › Basic Statistics › Normality test: one column against a normal distribution with its own
 // mean and standard deviation, by Anderson-Darling, Ryan-Joiner or Kolmogorov-Smirnov, with a
-// normal probability plot. Python computes every number; ./normalityView.ts draws them.
+// normal probability plot. The engine computes every number (Rust, crates/statlab-engine/src/normality.rs,
+// translated from the Python below, which Show code keeps); ./normalityView.ts draws them.
 import type { Worksheet } from '../data/worksheet'
 import type { PythonScript } from '../engine/protocol'
-import { dataDecimals, pythonValues, variableName } from './descriptive'
+import { dataDecimals, finiteOrNull, pythonValues, variableName } from './descriptive'
 import { ANDERSON_DARLING_CODE } from './pythonParts'
 
 export const NORMALITY_TESTS = ['ad', 'rj', 'ks'] as const
@@ -169,11 +170,25 @@ if plt is not None and n >= 3 and sd > 0:
     plt.show()
 `
 
-/** The Python that tests one column for normality, with its data written in. */
-export function normalityScript(worksheet: Worksheet, column: number, test: NormalityTest): { script: PythonScript; meta: NormalityMeta } {
+/** The variables the script starts with, as plain data: the Rust engine's input (crates/statlab-engine/src/normality.rs). */
+export interface NormalityInput {
+  values: (number | null)[]
+  test: NormalityTest
+}
+
+/** The Python that tests one column for normality, with its data written in, and the same data for the Rust engine. */
+export function normalityScript(
+  worksheet: Worksheet,
+  column: number,
+  test: NormalityTest,
+): { script: PythonScript; meta: NormalityMeta; input: NormalityInput } {
   const name = variableName(worksheet, column)
   const values = worksheet.columns[column]?.values ?? []
-  return { script: { code: CODE(name, pythonValues(values), test), packages: ['numpy'] }, meta: { name, decimals: dataDecimals(values), test } }
+  return {
+    script: { code: CODE(name, pythonValues(values), test), packages: ['numpy'] },
+    meta: { name, decimals: dataDecimals(values), test },
+    input: { values: values.map(finiteOrNull), test },
+  }
 }
 
 export interface NormalityMeta {

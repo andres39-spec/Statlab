@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agree, differences } from './differential'
+import { agree, differences, shapeAgree } from './differential'
 
 describe('the differential check', () => {
   it('lets numbers differ only past the 12th significant digit', () => {
@@ -32,5 +32,11 @@ describe('the differential check', () => {
     expect(differences([1], { 0: 1 })).toHaveLength(1)
     expect(differences(1, '1')).toHaveLength(1)
     expect(differences(null, null)).toEqual([])
+  })
+
+  it('lets skewness and kurtosis near 0 differ by up to 1e-12, and nothing else', () => {
+    const found = differences({ Skewness: -4.5e-16, Kurtosis: 2e-13, Mean: 4.5e-16, S: 1 }, { Skewness: -7.6e-16, Kurtosis: 1.3e-12, Mean: 7.6e-16, S: 1 })
+    expect(shapeAgree(found).map((d) => d.path)).toEqual(['result.Kurtosis', 'result.Mean'])
+    expect(shapeAgree(differences({ Skewness: 0.5 }, { Skewness: 0.5 + 1e-11 }))).toHaveLength(1)
   })
 })
