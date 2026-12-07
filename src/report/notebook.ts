@@ -37,7 +37,7 @@ export function notebook(results: readonly NotebookResult[], lang: Lang, title?:
     const value = new Date(iso)
     return Number.isNaN(value.getTime()) ? '' : new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeStyle: 'short' }).format(value)
   }
-  const meta = (result: NotebookResult) => [result.author ? BY[lang].replace('{name}', result.author) : '', date(result.when)].filter(Boolean).join(' · ')
+  const meta = (result: NotebookResult) => [result.author ? BY[lang].replace('{name}', () => result.author ?? '') : '', date(result.when)].filter(Boolean).join(' · ')
 
   const single = results.length === 1
   markdown(`# ${title || (single ? results[0].title : UNTITLED[lang])}\n\n${single && meta(results[0]) ? `${meta(results[0])}\n\n` : ''}${MADE_WITH[lang]}`)
