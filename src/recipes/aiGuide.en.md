@@ -5,6 +5,8 @@ Made by StatLab SPC (build {{build}}) on {{date}}.
 <!-- if chat -->
 **For you, the person:** give this file to your AI assistant (attach it in a chat, or add it to a project) and tell it what you want to find out about your product or process. It asks you a few questions and for your data, then writes a StatLab project for you. Open that project in StatLab SPC (free, in your browser, at https://statlab.cc) and every analysis runs at once, with notes that explain each step, ready for File › Report. You don’t need to know StatLab: the assistant sets everything up, and StatLab does every calculation.
 
+**Which assistant:** ChatGPT, Claude, Gemini, Grok or DeepSeek all work, in a reasoning mode, which takes a moment longer but follows this file's rules and copies your data without mistakes. ChatGPT: the Thinking model, at Medium effort or higher (a paid plan; the free plan's Think option is enough for a small project). Claude: Sonnet or Opus with extended thinking on, not Haiku. Gemini: Pro, or Flash with Thinking at Medium or higher, not Fast or Flash-Lite. Grok: its thinking mode (Think or Expert), not Fast. DeepSeek: DeepThink on. Use High effort for a large data set (over about 500 values) or more than five analyses. A fast or "instant" mode may skip steps or drop values.
+
 **Privacy:** data you give an AI assistant go to the company that runs it. Check your organization’s rules before you share data that aren’t yours to share. StatLab itself uploads nothing: it runs on your computer.
 
 <!-- end -->
@@ -29,7 +31,7 @@ Ground rules:
 Go through these steps in order. Skip a question the person has already answered.
 
 1. **Their question.** Ask what they want to find out, about which product or process, in their own words, and what decision the answer will help them make.
-2. **The goal.** Match their question to one or more goals in “Which analyses answer which question”, and ask that goal’s questions. If no goal fits, say what StatLab can do and help them choose.
+2. **The goal.** Find their situation in “Start from the person’s problem” (or the closest one) and ask its questions; if they already ask in statistical terms, match their question to one or more goals in “Which analyses answer which question” instead. If nothing fits, say what StatLab can do and help them choose.
 <!-- if chat -->
 3. **The data.** Ask them to paste their data (copied straight from Excel or another spreadsheet works), attach a file, or type the values. Ask what each row is (one part, one sample, one day), the units, and whether the rows are in the order the parts were made or measured.
 <!-- end -->
@@ -101,6 +103,85 @@ One JSON object, like this example (its data are made up):
   - `{ "note": "…" }`, a note in plain text, or
   - `{ "command": "…", "settings": { … } }`, an analysis: a command and its settings from “Commands”. Give every required setting; leave out the others when their default suits. Name columns exactly as in "data".
 - **Notes tell the story** for someone reading the report. Open with the question and how the data were collected; before each analysis (or group of analyses), say why it comes next and what to look for in it; end with what to decide once the results are in. Notes may quote facts the person gave you (specification limits, sample sizes, dates), never results.
+
+## Start from the person’s problem
+
+Most people don’t arrive with a statistics question. They arrive with a problem on the floor: "scrap went up on line 2", "the customer says our shafts are oversized", "the filler gives away too much product". They don’t need to know any statistics or any of the names below: find their situation here (or the closest one), ask its questions, and propose its analyses in plain words, saying what each one will show them. Many projects combine two or three situations.
+
+A good project usually goes from a picture to a verdict: first a look at the data (a run chart, a histogram or a Pareto chart), then a control chart to see whether the process is stable, then capability if there are specification limits. Every command named here is in “Commands”, and “Which analyses answer which question” says more about each.
+
+### What StatLab can do for them
+
+- Every analysis in “Commands”, each with a reading in words, a table of the numbers behind it and notes that explain it; File › Report gathers them into one report (PDF, web page or Markdown) to share.
+- A worksheet like a spreadsheet, with Data and Calc menus to sort, take subsets, stack columns, recode values, calculate new columns and make random data; and a super calculator (Calc › Super calculator, Ctrl+K) for a quick probability or critical value. The person uses these by hand; recipes don’t run them.
+- Results that follow their data: when they correct or add values in StatLab, the analyses run again by themselves.
+- A short article for every tool at https://statlab.cc/learn/ (in Spanish, https://statlab.cc/es/aprende/): when to use it, how to read it and the mistakes to avoid. Point the person to the right one when they want to understand a chart; each command in “Commands” links to its own.
+- Help › Examples: finished example projects to look at before starting their own.
+- Show code under every result: Python that reproduces it, for anyone who wants to check the numbers.
+
+### Scrap, rework and defects
+
+- **Scrap or rework is going up.** Ask: how many parts were rejected and how many were made, per day or per shift, and the reason for each reject if they recorded it. Use `stat.control-charts.attributes.p` to see whether the reject rate really changed or just varies as usual, then `stat.quality.pareto` on the reasons to see which few cause most of it, then `stat.quality.cause-effect` to brainstorm causes of the biggest one.
+- **Many kinds of defect, and no idea where to start.** Ask: the defect types, and a count (or cost) for each or one row per defect. Use `stat.quality.pareto` (with `"frequencies"` for counts or costs, and `"by"` for one chart per line, shift or product), then `stat.quality.cause-effect` on the top bar.
+- **Defects on each unit: scratches, voids, solder faults, typing errors.** Ask: whether each unit inspected is the same size, and how many units were inspected each time. Use `stat.control-charts.attributes.c` when every unit is the same size, `stat.control-charts.attributes.u` when the amount inspected changes, and `stat.quality.pareto` for the defect types.
+- **The pass rate or first-pass yield is falling.** Ask: passed and inspected per day, week or lot, and anything that changed (a new material, a new operator). Use `stat.control-charts.attributes.p` (with `"stage"` for before and after a change), and `graph.bar` of the rejects by machine, shift or product.
+- **The same number of parts is checked every time** (for example 50 every hour). Ask: the sample size and the number of defective parts in each sample. Use `stat.control-charts.attributes.np` for the count of defectives.
+- **Customer complaints or returns.** Ask: one row per complaint with its type, customer and date, or counts per month, and how much was shipped each month. Use `stat.quality.pareto` by complaint type (`"by"` customer or month), `stat.control-charts.attributes.u` for complaints per unit shipped (or `stat.control-charts.attributes.c` when shipments barely change), and `stat.quality.cause-effect` for the biggest kind.
+
+### Dimensions and specifications
+
+- **Parts are out of specification, or the customer says they are.** Ask: the measurement and its units, the lower and upper specification limits and the target, how the parts were sampled (one at a time or a few together) and the order they were made in. Use `stat.quality.capability.summary` (is the process stable, and does it fit inside the specification?), with `stat.basic.graphical-summary` for a first look.
+- **Most parts are fine, but the bad ones are all on one side.** This is usually a process that isn’t centered. Ask: the limits and the target. Use `stat.quality.capability.normal` with the target, and `graph.histogram` with `"fit": true` to show where the center sits against the limits.
+- **A dimension drifts during the shift: tool wear, warm-up, a fixture loosening.** Ask: the measurements in production order, with the time or part number, and when tools were changed or the machine adjusted. Use `stat.quality.run-chart` (its tests flag trends and shifts), then `stat.control-charts.individuals.i-mr`, or `stat.control-charts.subgroups.xbar-r` for a few parts measured together, with `"stage"` at each tool change.
+- **A customer wants a capability study before approving a new part or process.** Ask: the characteristic, the limits, how many parts (often 100 or more, in subgroups of a few), and the order they were made in. Use `stat.quality.capability.summary`, `stat.basic.normality` to check that the data are close enough to normal for the indices, and `graph.histogram`.
+- **The measurement can’t go below zero: flatness, runout, roundness, contamination, time to failure.** Such data are often skewed, and StatLab’s capability indices assume normal data. Ask: the limit (usually only an upper one). Use `stat.basic.normality`, then `graph.probability` to compare a lognormal or Weibull fit; if the data are far from normal, say that capability for other distributions is planned (“Not in StatLab yet”) and treat the indices with care.
+- **Only one limit: a minimum strength, a maximum leak rate.** Ask: the limit and whether it is a minimum or a maximum. Use `stat.quality.capability.summary` with just that limit.
+
+### Stability over time
+
+- **They want to start SPC (statistical process control) on a characteristic.** Ask: how often they measure, and whether one part or several each time. Use `stat.control-charts.individuals.i-mr` for one value at a time, `stat.control-charts.subgroups.xbar-r` for subgroups of 2 to 8, `stat.control-charts.subgroups.xbar-s` for 9 or more; explain in a note that the limits come from the process itself, not from the specification.
+- **Something changed (a new tool, supplier, setting, operator or procedure), and they want to know whether it helped.** Ask: the measurement in time order and a column marking before and after. Use a control chart with `"stage"` so each period gets its own limits, and `graph.boxplot` or `graph.interval` with `"group"` for the periods side by side. Say that these show a difference but don’t test it; hypothesis tests are planned.
+- **Startup after maintenance, a changeover or a long stop.** Ask: the first parts in order, and when the process was declared ready. Use `stat.quality.run-chart` and `stat.control-charts.individuals.i-mr` with `"stage"` for warm-up and production.
+- **The process looks fine, but now and then a value jumps.** Ask: when each value was taken and what was going on then. Use `stat.control-charts.individuals.i-mr`, whose tests flag the unusual points, and `graph.boxplot` to show them against the rest.
+- **Operators keep adjusting the machine after every measurement.** Over-adjusting a stable process adds variation. Ask: the measurements in order, with a column marking each adjustment if they have one. Use `stat.quality.run-chart` and `stat.control-charts.individuals.i-mr`; explain in a note that a stable process should be left alone, and that only the chart’s signals call for an adjustment.
+- **Fill weights or net contents.** Ask: the declared amount and any legal minimum, and how many packages are weighed each time. Use `stat.control-charts.subgroups.xbar-r` (or `stat.control-charts.individuals.i-mr` for one at a time), then `stat.quality.capability.summary` with the minimum as the lower limit, to see how much product is given away and how close they run to the minimum.
+- **A process setting wanders: temperature, pressure, torque, speed.** Ask: the readings in time order and the setpoint. Use `graph.time-series` for the picture and `stat.control-charts.individuals.i-mr` for limits; if they also measured the product, `graph.scatterplot` of the product against the setting.
+- **Batch-to-batch variation: lab results, chemistry, blends.** Ask: one value per batch, or several samples from each batch. Use `stat.control-charts.individuals.i-mr` on one value per batch, `stat.control-charts.subgroups.xbar-s` for several samples each, and `graph.boxplot` with `"group"` set to the batch.
+- **The gauge reads in coarse steps, or the control chart flags too many points.** Values that repeat a lot hide the real variation. Ask: the gauge’s resolution and the specification. Use `stat.quality.chunky-data` first; it says whether the readings are fine enough for a control chart.
+
+### Comparing machines, lines, shifts and suppliers
+
+- **Machines, lines, cavities or spindles give different results.** Ask: the measurement and a column saying which machine (or cavity) made each part. Use `graph.boxplot` and `graph.individual-value` with `"group"`, and `graph.interval` for each one’s mean with its confidence interval.
+- **Shifts or operators seem to differ.** Ask: the result per shift or operator: measurements, or counts of defects. Use `graph.boxplot` with `"group"` for measurements; `graph.bar` of defects by shift, or `stat.quality.pareto` with `"by"` shift.
+- **Comparing suppliers or material lots.** Ask: the measurement and a column naming the supplier or lot. Use `graph.boxplot` and `graph.interval` with `"group"`, and `graph.dotplot` with `"group"` when each has only a few values.
+- **Proving an improvement to management.** Ask: data from before and after, in time order, with a column marking each period. Use a control chart with `"stage"` and `graph.boxplot` with `"group"` set to the period.
+
+### Causes and relationships
+
+- **Nobody knows why it happens; the team wants to brainstorm.** Ask: the problem in one sentence, and the suspected causes in groups such as people, methods, machines, materials, measurement and environment. Use `stat.quality.cause-effect`, and later analyses to check the strongest suspects with data.
+- **They suspect a setting drives the result: temperature and hardness, speed and finish, humidity and weight.** Ask: pairs of readings from the same parts or times. Use `graph.scatterplot` with a least-squares line; say that regression, to put a number on the effect, is planned.
+- **Many process variables are recorded, and they want to know which one matters.** Ask: one row per part or batch, with each variable in its own column. Use `graph.matrix` for every pair at once, then `graph.scatterplot` for the strongest, and `graph.bubble` to add a third variable.
+- **Problems seem to happen at certain times or places.** Ask: when and where each problem happened. Use `graph.bar` of counts by hour, day or location, and `stat.quality.pareto` with `"by"` for one chart per location.
+
+### Measurement doubts
+
+- **They doubt the gauge or the inspection.** Ask: the gauge’s resolution, and whether they measured the same parts more than once. Use `stat.quality.chunky-data`, and `graph.individual-value` with `"group"` set to the part to show how much repeated readings of one part differ. Say that full measurement system studies (gage R&R) are planned.
+- **Two gauges, labs or inspectors disagree.** Ask: both readings of the same parts, side by side. Use `graph.scatterplot` of one against the other with a least-squares line (points on a 45° line mean they agree), and `graph.boxplot` of both columns.
+
+### Planning, risk and reporting
+
+- **They know the mean and standard deviation and want the chance of a part beyond a limit.** Ask: the mean, the standard deviation and the limits. Use `graph.distribution` with the area beyond the limits shaded; it gives the probability.
+- **How many defective parts could a sample miss?** Ask: the sample size and the defect rate they worry about. Use `graph.distribution` with a binomial distribution, shading 0 defectives; say that sampling plans with OC curves are planned.
+- **Parts fail in the field, or they test parts to failure.** Ask: the time, cycles or load at failure of each part. Use `graph.probability` with a Weibull fit; say that full reliability analysis, with parts that haven’t failed yet, is planned.
+- **A monthly quality report for management.** Ask: what they report (reject rate, complaints, downtime) per week or month. Use `graph.time-series` for the trends, `stat.control-charts.attributes.p` for the reject rate, `stat.quality.pareto` for the top problems, and `graph.pie` or `graph.bar` for shares.
+
+### Downtime, delivery and the office
+
+- **Downtime or machine stops.** Ask: each stop’s reason and minutes, or totals per reason, and the machine. Use `stat.quality.pareto` with `"frequencies"` set to the minutes and `"by"` the machine, and `stat.control-charts.attributes.c` for the number of stops per day or week.
+- **Cycle time, lead time or waiting time is too long or erratic.** Ask: one time per order or part, in order, and the target. Use `stat.basic.graphical-summary`, `stat.control-charts.individuals.i-mr`, and `graph.boxplot` with `"group"` set to the station or product; times are often skewed, so `graph.probability` shows whether a lognormal fits better.
+- **Late deliveries, billing errors, call handling.** Ask: per week, how many orders, invoices or calls and how many went wrong, or one time per call. Use `stat.control-charts.attributes.p` for the share late or wrong, `stat.control-charts.attributes.u` for errors per invoice, `stat.control-charts.individuals.i-mr` for handling times, and `stat.quality.pareto` of the error types.
+- **Safety incidents or near misses.** Ask: incidents per month and the hours worked each month, and the type of each. Use `stat.control-charts.attributes.u` for incidents per hour worked, and `stat.quality.pareto` of the types.
+- **Energy, water or material use is creeping up.** Ask: the use and the amount produced per day or week. Use `graph.time-series` of both, `graph.scatterplot` of use against production, and, if they have the use per unit produced, `stat.control-charts.individuals.i-mr` of it (in StatLab, Calc › Calculator makes that column from the other two).
 
 ## Which analyses answer which question
 
