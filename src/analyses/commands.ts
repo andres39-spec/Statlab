@@ -252,8 +252,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns() }),
     fileName: 'descriptive_statistics.py',
     build: (worksheet, s) => {
-      const { script, variables } = descriptiveScript(worksheet, s.columns)
-      return { script, read: (value) => readDescriptive(value, variables) }
+      const { script, variables, input } = descriptiveScript(worksheet, s.columns)
+      return { script, read: (value) => readDescriptive(value, variables), rust: { command: 'stat.basic.descriptive', input } }
     },
   },
   'stat.basic.graphical-summary': {

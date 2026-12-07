@@ -42,8 +42,8 @@ function controlledEngine() {
     return worker
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
-  const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
-  return { engine, requests, reply, lastRun }
+  const lastRust = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
+  return { engine, requests, reply, lastRust }
 }
 
 async function setup() {
@@ -65,9 +65,9 @@ const output = () => screen.getByRole('log', { name: 'Output' })
 const stats = (value: number) => ({ N: 3, 'N*': 1, Mean: value, 'SE Mean': 0.1155, StDev: 0.2, Minimum: 9.8, Q1: 9.8, Median: 10, Q3: 10.2, Maximum: 10.2 })
 
 describe('Stat › Basic Statistics › Descriptive statistics', () => {
-  it('starts Python as the dialog opens, offering only numeric columns', async () => {
+  it('opens without loading Python, which it does not need, offering only numeric columns', async () => {
     const { dialog, requests } = await setup()
-    expect(requests).toEqual([{ type: 'start' }])
+    expect(requests).toEqual([])
     const list = within(dialog).getByRole('listbox', { name: 'Variables' })
     expect(within(list).getAllByRole('option').map((option) => option.textContent)).toEqual(['C1 Diameter', 'C3 Width'])
     // The worksheet's selection starts in C1, so the dialog starts with it.
@@ -81,18 +81,17 @@ describe('Stat › Basic Statistics › Descriptive statistics', () => {
     ])
   })
 
-  it('runs the analysis, then shows the statistics and the code that produced them', async () => {
-    const { user, dialog, reply, lastRun } = await setup()
+  it('runs the analysis in Rust, then shows the statistics and the Python that reproduces them', async () => {
+    const { user, dialog, reply, lastRust, requests } = await setup()
     await user.selectOptions(within(dialog).getByRole('listbox', { name: 'Variables' }), ['C1 Diameter'])
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
     expect(screen.queryByRole('dialog')).toBeNull()
 
     const entry = within(output()).getByRole('article')
     expect(entry.getAttribute('aria-busy')).toBe('true')
-    expect(within(entry).getByText(/^Starting the Python engine/)).toBeTruthy()
-    const run = lastRun()
-    expect(run.script.packages).toEqual(['numpy'])
-    expect(run.script.code).toContain('"Diameter": [\n        10.2, 9.8, nan, 10,\n    ],')
+    const run = lastRust()
+    expect(requests.map((request) => request.type)).toEqual(['rust'])
+    expect(run.call).toEqual({ command: 'stat.basic.descriptive', input: { columns: [{ name: 'Diameter', values: [10.2, 9.8, null, 10] }] } })
 
     reply({ type: 'done', id: run.id, outcome: { value: { Diameter: stats(10) }, stdout: '' } })
     const table = await within(entry).findByRole('table')
@@ -105,16 +104,16 @@ describe('Stat › Basic Statistics › Descriptive statistics', () => {
     expect(within(row).getByRole('rowheader').textContent).toBe('Diameter')
 
     await user.click(within(entry).getByRole('button', { name: 'Show code' }))
-    expect(within(entry).getByLabelText('Python code').textContent).toBe(run.script.code)
+    const code = within(entry).getByLabelText('Python code').textContent!
+    expect(code).toContain('"Diameter": [\n        10.2, 9.8, nan, 10,\n    ],')
     await user.click(within(entry).getByRole('button', { name: 'Copy code' }))
-    expect(await navigator.clipboard.readText()).toBe(run.script.code)
-    expect(screen.getByText('Python: ready')).toBeTruthy()
+    expect(await navigator.clipboard.readText()).toBe(code)
   })
 
   it('says what the results mean, defines each statistic and links to the lesson', async () => {
-    const { user, dialog, reply, lastRun } = await setup()
+    const { user, dialog, reply, lastRust } = await setup()
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
-    reply({ type: 'done', id: lastRun().id, outcome: { value: { Diameter: stats(10) }, stdout: '' } })
+    reply({ type: 'done', id: lastRust().id, outcome: { value: { Diameter: stats(10) }, stdout: '' } })
     const entry = within(output()).getByRole('article')
     await within(entry).findByRole('table')
 
@@ -160,20 +159,11 @@ describe('Stat › Basic Statistics › Descriptive statistics', () => {
     expect(chosen.map((option) => option.textContent)).toEqual(['C3 Width'])
   })
 
-  it('says what went wrong when Python cannot start or the script fails', async () => {
-    const { user, dialog, reply, lastRun } = await setup()
+  it('says what went wrong when the engine reports an error', async () => {
+    const { user, dialog, reply, lastRust } = await setup()
     await user.selectOptions(within(dialog).getByRole('listbox', { name: 'Variables' }), ['C1 Diameter', 'C3 Width'])
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
-    reply({ type: 'error', id: lastRun().id, message: 'ValueError: bad input' })
-    expect((await within(output()).findByRole('alert')).textContent).toBe('The engine reported an error: ValueError: bad input')
-
-    for (const name of ['Stat', 'Basic Statistics', 'Descriptive statistics']) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
-    const again = await screen.findByRole('dialog', { name: 'Descriptive statistics' })
-    await user.selectOptions(within(again).getByRole('listbox', { name: 'Variables' }), ['C1 Diameter'])
-    await user.click(within(again).getByRole('button', { name: 'OK' }))
-    reply({ type: 'failed', message: 'Failed to fetch' })
-    await waitFor(() => expect(within(output()).getAllByRole('alert')).toHaveLength(2))
-    expect(within(output()).getAllByRole('alert')[1].textContent).toMatch(/^The analysis engine could not start \(Failed to fetch\)/)
-    expect(screen.getByText('Python: could not start')).toBeTruthy()
+    reply({ type: 'error', id: lastRust().id, message: 'The input is not what this command takes' })
+    expect((await within(output()).findByRole('alert')).textContent).toBe('The engine reported an error: The input is not what this command takes')
   })
 })

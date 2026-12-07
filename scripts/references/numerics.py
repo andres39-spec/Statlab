@@ -11,6 +11,8 @@ SciPy and CPython that v1's Python engine leans on, so the Rust translations can
 - scipy.optimize.brentq, root, iterations and function calls, on functions both languages
   evaluate identically (arithmetic only);
 - numpy.polynomial.legendre.leggauss, the Gauss-Legendre nodes and weights;
+- np.quantile with method="weibull" (rank (n + 1)p), value for value, and statistics.NormalDist.inv_cdf
+  (Wichura's AS241), which the descriptive statistics and the normality test use;
 - v1's own Python, run as the app runs it, taken from the TypeScript that holds it:
   range_constants (d2 and d3) and c4 from src/analyses/controlPython.ts, mean_sd from
   src/analyses/pythonParts.ts and line_fit from src/analyses/relationGraphs.ts. Its d2 and d3 are
@@ -134,5 +136,25 @@ for x, y in [(norris["x"], norris["y"]), ([1, 2, 3, 4, 5], [2.1, 3.9, 6.2, 7.8, 
     fit = namespace["line_fit"](np.array(x, dtype=float), np.array(y, dtype=float))
     lines.append({"x": x, "y": y, "fit": {k: None if math.isnan(v) else v for k, v in fit.items()}})
 out["line_fit"] = lines
+
+# ——— np.quantile(method="weibull"), at rank (n + 1)p ———
+quantiles = []
+for n in list(range(1, 13)) + [50, 101, 1000]:
+    for spread in ("wide", "ties"):
+        if spread == "wide":
+            values = [rng.uniform(-1, 1) * 10 ** rng.randint(-6, 9) for _ in range(n)]
+        else:
+            values = [rng.choice([1.5, 2.25, -0.1, 7.0]) for _ in range(n)]
+        data = np.sort(np.array(values, dtype=float))
+        p = [0.25, 0.5, 0.75, 0.0, 1.0, 0.01, 0.99, 1 / 3, 0.1, 0.9]
+        quantiles.append({"sorted": data.tolist(), "p": p, "q": np.quantile(data, p, method="weibull").tolist()})
+out["quantile_weibull"] = quantiles
+
+# ——— statistics.NormalDist().inv_cdf (Wichura's AS241) ———
+from statistics import NormalDist
+probabilities = [1e-300, 1e-100, 1e-20, 1e-10, 1e-5, 0.001, 0.01, 0.024, 0.025, 0.0251, 0.1, 0.3, 0.42, 0.425, 0.4251,
+                 0.5, 0.5749, 0.575, 0.58, 0.9, 0.975, 0.976, 0.999, 1 - 1e-10, 1 - 2 ** -53]
+probabilities += [rng.random() for _ in range(300)] + [10 ** -rng.uniform(1, 300) for _ in range(100)]
+out["normal_inv_cdf"] = [[p, NormalDist().inv_cdf(p)] for p in probabilities]
 
 print(json.dumps(out, indent=1))

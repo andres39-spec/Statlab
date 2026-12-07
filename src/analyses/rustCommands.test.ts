@@ -14,8 +14,8 @@ describe('the switch between the engines', () => {
   })
 
   it('keeps every other command in Python', () => {
-    const id: AnalysisId = 'stat.basic.descriptive'
+    const id: AnalysisId = 'graph.histogram'
     expect(RUST_COMMANDS.has(id)).toBe(false)
-    expect(analysisRun(id, worksheet, { columns: [0] }, regional).rust).toBeUndefined()
+    expect(analysisRun(id, worksheet, { columns: [0], fit: false }, regional).rust).toBeUndefined()
   })
 })

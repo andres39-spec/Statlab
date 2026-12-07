@@ -3,7 +3,8 @@
 //! which runs v1's own Python): NumPy's pairwise sums and grids, CPython's lgamma, SciPy's brentq,
 //! v1's mean, standard deviation and least-squares line bit for bit; erfc within 2 units in the
 //! last place of the correctly rounded value; the Gauss-Legendre nodes to the last bit and the
-//! weights to 2e-13 of the exact ones; v1's d2 and d3 to 1e-14 and 1e-13, and c4 to 12 digits.
+//! weights to 2e-13 of the exact ones; v1's d2 and d3 to 1e-14 and 1e-13, and c4 to 12 digits;
+//! NumPy's quantiles at rank (n + 1)p and Python's normal inverse (statistics.NormalDist) bit for bit.
 //!
 //! "Bit for bit" holds where both sides use the same exp, ln and pow, as these native tests do
 //! (glibc's). In the app, the WebAssembly's exp, ln and pow (Rust's own) and Pyodide's differ in
@@ -14,10 +15,10 @@
 use serde_json::Value;
 use statlab_core::constants::{c4, range_constants};
 use statlab_core::moments::{LineFit, line_fit, mean_sd};
-use statlab_core::pymath::{erfc, lgamma};
+use statlab_core::pymath::{erfc, lgamma, normal_inv_cdf};
 use statlab_core::quadrature::{arange, leggauss};
 use statlab_core::roots::{RootError, brentq};
-use statlab_core::sum::{np_mean, np_sum};
+use statlab_core::sum::{np_mean, np_quantile_weibull, np_sum, sort_floats};
 use std::sync::LazyLock;
 
 static REFERENCES: LazyLock<Value> = LazyLock::new(|| {
@@ -266,4 +267,57 @@ fn fits_the_weibull_of_v1s_probability_plot() {
         checked += 1;
     }
     assert_eq!(checked, 2);
+}
+
+#[test]
+fn takes_quantiles_at_rank_n_plus_1_p_as_numpy() {
+    let cases = REFERENCES["quantile_weibull"].as_array().unwrap();
+    assert!(cases.len() >= 30);
+    for case in cases {
+        let sorted = numbers(&case["sorted"]);
+        for (p, q) in numbers(&case["p"]).into_iter().zip(numbers(&case["q"])) {
+            assert_eq!(np_quantile_weibull(&sorted, p).to_bits(), q.to_bits(), "p = {p} of {} values", sorted.len());
+        }
+    }
+    // Below rank 1 and above rank n, the smallest and largest value.
+    assert_eq!(np_quantile_weibull(&[1.0, 2.0, 3.0], 0.1), 1.0);
+    assert_eq!(np_quantile_weibull(&[1.0, 2.0, 3.0], 0.9), 3.0);
+    assert!(np_quantile_weibull(&[], 0.5).is_nan());
+}
+
+#[test]
+fn sorts_as_the_standard_library_does() {
+    let mut state = 20261207_u64;
+    let mut next = || {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (state >> 11) as f64 / (1u64 << 53) as f64
+    };
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 100, 1000, 1023, 1025] {
+        let values: Vec<f64> = (0..n).map(|_| if next() < 0.3 { (next() * 5.0).floor() } else { (next() - 0.5) * 1e6 }).collect();
+        let (mut ours, mut theirs) = (values.clone(), values);
+        sort_floats(&mut ours);
+        theirs.sort_by(f64::total_cmp);
+        assert_eq!(
+            ours.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            theirs.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            "{n} values"
+        );
+    }
+    let mut special = [0.0, f64::NAN, -0.0, f64::INFINITY, -1.0, f64::NEG_INFINITY];
+    sort_floats(&mut special);
+    assert_eq!(format!("{special:?}"), "[-inf, -1.0, -0.0, 0.0, inf, NaN]");
+}
+
+#[test]
+fn inverts_the_normal_as_python_statistics() {
+    let cases = REFERENCES["normal_inv_cdf"].as_array().unwrap();
+    assert!(cases.len() > 400);
+    for case in cases {
+        let (p, x) = (case[0].as_f64().unwrap(), case[1].as_f64().unwrap());
+        assert_eq!(normal_inv_cdf(p).to_bits(), x.to_bits(), "inv_cdf({p})");
+    }
+    // Python raises an error outside (0, 1); here that is NaN.
+    for p in [0.0, 1.0, -0.5, 2.0, f64::NAN] {
+        assert!(normal_inv_cdf(p).is_nan(), "{p}");
+    }
 }
