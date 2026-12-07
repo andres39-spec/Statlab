@@ -209,8 +209,8 @@ const chart = (kind: ControlChartKind, fileName: string): Command<ChartSettings>
   shape: chartShape,
   fileName,
   build: (worksheet, s, regional) => {
-    const { script, meta } = controlChartScript(worksheet, { kind, ...s }, regional)
-    return { script, read: (value) => readControlChart(value, meta) }
+    const { script, meta, input } = controlChartScript(worksheet, { kind, ...s }, regional)
+    return { script, read: (value) => readControlChart(value, meta), rust: { command: `stat.control-charts.${familyOf(kind)}.${kind}`, input } }
   },
   valid: chartValid(kind),
 })
@@ -402,8 +402,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ layout, columns: columns(), subgroup, plot: choice(['mean', 'median']) }),
     fileName: 'run_chart.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = runChartScript(worksheet, s, regional)
-      return { script, read: (value) => readRunChart(value, meta) }
+      const { script, meta, input } = runChartScript(worksheet, s, regional)
+      return { script, read: (value) => readRunChart(value, meta), rust: { command: 'stat.quality.run-chart', input } }
     },
     valid: (s) => subgroupsOk(s),
   },
@@ -419,15 +419,18 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
   'stat.quality.cause-effect': {
     shape: obj({ effect: text(500), branches: list(obj({ label: text(200), column: optionalColumn }), { max: 20 }), dropEmpty: bool }),
     fileName: 'cause_and_effect.py',
-    build: (worksheet, s, regional) => ({ script: causeEffectScript(worksheet, s, regional).script, read: readCauseEffect }),
+    build: (worksheet, s, regional) => {
+      const { script, input } = causeEffectScript(worksheet, s, regional)
+      return { script, read: readCauseEffect, rust: { command: 'stat.quality.cause-effect', input } }
+    },
     valid: (s) => s.effect.trim() !== '' || s.branches.some((branch) => branch.label.trim() !== '' || branch.column >= 0),
   },
   'stat.quality.chunky-data': {
     shape: obj({ layout, columns: columns(), subgroup, increment: nullable(num({ min: 1e-12 })) }),
     fileName: 'chunky_data_check.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = chunkyScript(worksheet, s, regional)
-      return { script, read: (value) => readChunky(value, meta) }
+      const { script, meta, input } = chunkyScript(worksheet, s, regional)
+      return { script, read: (value) => readChunky(value, meta), rust: { command: 'stat.quality.chunky-data', input } }
     },
     valid: (s) => subgroupsOk(s),
   },

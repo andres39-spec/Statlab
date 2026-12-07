@@ -4,8 +4,7 @@
 use crate::pymath::{erfc, lgamma};
 use crate::quadrature::{arange, leggauss};
 use crate::sum::np_sum;
-use std::collections::HashMap;
-use std::sync::{LazyLock, Mutex};
+use std::sync::Mutex;
 
 /// The standard normal cumulative probability, as v1's Python writes it: ½·erfc(−t/√2).
 fn normal_cdf(t: f64) -> f64 {
@@ -18,7 +17,9 @@ fn power(a: f64, n: f64) -> f64 {
     if n == 2.0 { a * a } else { a.powf(n) }
 }
 
-static RANGE_CONSTANTS: LazyLock<Mutex<HashMap<u32, (f64, f64)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+/// The sizes worked out so far, with their constants: a list rather than a hash map, which would
+/// cost the engine's WebAssembly several KB for the few sizes a chart uses.
+static RANGE_CONSTANTS: Mutex<Vec<(u32, (f64, f64))>> = Mutex::new(Vec::new());
 
 /// d2 and d3: the mean and standard deviation of the range of `n` values from a normal
 /// distribution with standard deviation 1. With Φ the normal CDF, E[W] = ∫ 1 − Φ(x)ⁿ − (1 − Φ(x))ⁿ dx
@@ -30,7 +31,7 @@ pub fn range_constants(n: u32) -> (f64, f64) {
     if n < 2 {
         return (f64::NAN, f64::NAN);
     }
-    if let Some(&found) = RANGE_CONSTANTS.lock().unwrap().get(&n) {
+    if let Some(&(_, found)) = RANGE_CONSTANTS.lock().unwrap().iter().find(|(size, _)| *size == n) {
         return found;
     }
     let size = f64::from(n);
@@ -56,7 +57,7 @@ pub fn range_constants(n: u32) -> (f64, f64) {
     let terms: Vec<f64> = weights.iter().zip(row_sums).map(|(weight, row)| weight * 10.0 * h * row).collect();
     let ew2 = 2.0 * np_sum(&terms);
     let found = (d2, (ew2 - d2 * d2).sqrt());
-    RANGE_CONSTANTS.lock().unwrap().insert(n, found);
+    RANGE_CONSTANTS.lock().unwrap().push((n, found));
     found
 }
 

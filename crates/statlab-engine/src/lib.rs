@@ -15,12 +15,14 @@ use serde::de::DeserializeOwned;
 
 pub mod calc;
 pub mod category_graphs;
+pub mod control_charts;
 pub mod descriptive;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
+pub mod quality_tools;
 pub mod relation_graphs;
 pub mod spread_graphs;
 
@@ -60,7 +62,22 @@ pub const COMMANDS: &[&str] = &[
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
+    "stat.control-charts.subgroups.xbar-r",
+    "stat.control-charts.subgroups.xbar-s",
+    "stat.control-charts.subgroups.xbar",
+    "stat.control-charts.subgroups.r",
+    "stat.control-charts.subgroups.s",
+    "stat.control-charts.individuals.i-mr",
+    "stat.control-charts.individuals.i",
+    "stat.control-charts.individuals.mr",
+    "stat.control-charts.attributes.p",
+    "stat.control-charts.attributes.np",
+    "stat.control-charts.attributes.c",
+    "stat.control-charts.attributes.u",
+    "stat.quality.cause-effect",
+    "stat.quality.chunky-data",
     "stat.quality.pareto",
+    "stat.quality.run-chart",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -81,7 +98,19 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
         "stat.basic.normality" => run_with(input, |input| Ok(normality::normality_test(&input))),
+        command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
+            run_with(input, |input: control_charts::ControlChartInput| {
+                // The chart in the input is the one the command names.
+                if command.rsplit('.').next() != Some(input.chart.as_str()) {
+                    return Err(EngineError::new(format!("The input is for a {} chart, not {command}.", input.chart)));
+                }
+                control_charts::control_charts(&input)
+            })
+        }
+        "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
+        "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
+        "stat.quality.run-chart" => run_with(input, |input| quality_tools::run_chart(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

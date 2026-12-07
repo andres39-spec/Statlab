@@ -11,6 +11,7 @@ import { columnSubgroups, rowSubgroups, type SubgroupSpec } from './controlData'
 import { isCount, isRecord, isStat, isStats } from './controlChartResult'
 import { RANGE_CONSTANTS } from './controlPython'
 import { dataDecimals, pythonValues, variableName } from './descriptive'
+import type { QualitySeries } from './runChart'
 import { isChunkyResult, type ChunkyLimits, type ChunkyResult, type ChunkyRow } from './qualityResult'
 
 export { isChunkyResult, type ChunkyLimits, type ChunkyResult, type ChunkyRow }
@@ -32,14 +33,23 @@ interface PreparedCheck {
   labels: string[] | null
   rows: [number, number][]
   literal: string
+  /** The same data as plain values, for the Rust engine. */
+  data: QualitySeries
+}
+
+/** The chunky-data check script's variables, as plain data: the Rust engine's input. */
+export interface ChunkyInput {
+  charts: QualitySeries[]
+  increment: number | null
 }
 
 export interface ChunkyMeta {
   given: boolean
-  checks: Omit<PreparedCheck, 'literal'>[]
+  checks: Omit<PreparedCheck, 'literal' | 'data'>[]
 }
 
 const pythonNumber = (value: CellValue) => (typeof value === 'number' && Number.isFinite(value) ? String(value) : 'nan')
+const asNumber = (value: CellValue) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
 function prepare(worksheet: Worksheet, settings: ChunkySettings, regional: Regional): PreparedCheck[] {
   const sets =
@@ -52,7 +62,8 @@ function prepare(worksheet: Worksheet, settings: ChunkySettings, regional: Regio
     const literal = individual
       ? `    ${JSON.stringify(name)}: {\n        "values": [\n${pythonValues(data.subgroups.map((group) => group[0] ?? null))}\n        ],\n    },`
       : `    ${JSON.stringify(name)}: {\n        "subgroups": [\n${data.subgroups.map((group) => `            [${group.map(pythonNumber).join(', ')}],`).join('\n')}\n        ],\n    },`
-    return { name, decimals: dataDecimals(values), individual, labels: data.labels, rows: data.rows, literal }
+    const plain: QualitySeries = individual ? { name, values: data.subgroups.map((group) => asNumber(group[0] ?? null)) } : { name, subgroups: data.subgroups.map((group) => group.map(asNumber)) }
+    return { name, decimals: dataDecimals(values), individual, labels: data.labels, rows: data.rows, literal, data: plain }
   })
 }
 
@@ -189,11 +200,12 @@ for name, row in result.items():
 `
 
 /** The Python behind a chunky-data check. */
-export function chunkyScript(worksheet: Worksheet, settings: ChunkySettings, regional: Regional): { script: PythonScript; meta: ChunkyMeta } {
+export function chunkyScript(worksheet: Worksheet, settings: ChunkySettings, regional: Regional): { script: PythonScript; meta: ChunkyMeta; input: ChunkyInput } {
   const checks = prepare(worksheet, settings, regional)
   const increment = settings.increment !== null && Number.isFinite(settings.increment) && settings.increment > 0 ? settings.increment : null
   return {
     script: { code: CODE(checks.map((check) => check.literal).join('\n'), increment), packages: ['numpy'] },
+    input: { charts: checks.map((check) => check.data), increment },
     meta: { given: increment !== null, checks: checks.map(({ name, decimals, individual, labels, rows }) => ({ name, decimals, individual, labels, rows })) },
   }
 }

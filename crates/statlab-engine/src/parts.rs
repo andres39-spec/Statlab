@@ -4,6 +4,7 @@
 
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
+use statlab_core::fsum;
 use statlab_core::sum::np_quantile_weibull;
 
 use crate::EngineError;
@@ -24,6 +25,36 @@ impl<T> PyDict<T> {
             None => self.0.push((key.to_owned(), value)),
         }
     }
+}
+
+/// What a Python dict literal such as `charts = {...}` keeps of a list of named entries: for a name
+/// given twice, the last entry's data at the first one's place, so data given earlier is never
+/// worked out (and never refused).
+pub fn dict_literal<T>(items: &[T], name: fn(&T) -> &str) -> Vec<&T> {
+    let mut kept: Vec<&T> = Vec::new();
+    for item in items {
+        match kept.iter_mut().find(|k| name(k) == name(item)) {
+            Some(k) => *k = item,
+            None => kept.push(item),
+        }
+    }
+    kept
+}
+
+/// `math.fsum`, which raises where `fsum` gives NaN or an infinity: `ValueError` for both
+/// infinities, `OverflowError` for finite values whose total is too large.
+pub fn py_fsum(values: &[f64]) -> Result<f64, EngineError> {
+    let total = fsum(values.iter().copied());
+    let mut finite = true;
+    let mut nan = false;
+    for v in values {
+        finite &= v.is_finite();
+        nan |= v.is_nan();
+    }
+    if (total.is_nan() && !nan) || (total.is_infinite() && finite) {
+        return Err(EngineError::new("The values add up to more than the largest number there is (about 1.8e308)."));
+    }
+    Ok(total)
 }
 
 impl<T> Default for PyDict<T> {

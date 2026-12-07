@@ -88,19 +88,33 @@ if plt is not None:
     plt.show()
 `
 
+/** The diagram script's variables, as plain data: the Rust engine's input. */
+export interface CauseEffectInput {
+  effect: string
+  branches: { label: string; cells: (string | null)[] }[]
+  drop_empty: boolean
+}
+
 /** The Python behind a cause-and-effect diagram. */
-export function causeEffectScript(worksheet: Worksheet, settings: CauseEffectSettings, regional: Regional): { script: PythonScript } {
+export function causeEffectScript(worksheet: Worksheet, settings: CauseEffectSettings, regional: Regional): { script: PythonScript; input: CauseEffectInput } {
   const branches = settings.branches
     .filter((branch) => branch.label.trim() !== '' || branch.column >= 0)
     .map((branch) => {
       const column = branch.column >= 0 ? worksheet.columns[branch.column] : undefined
       const label = branch.label.trim() || (branch.column >= 0 ? variableName(worksheet, branch.column) : '')
-      const cells = (column?.values ?? []).map((value) => (value === null ? 'None' : JSON.stringify(displayValue(value, column!.type, regional))))
-      const lines: string[] = []
-      for (let i = 0; i < cells.length; i += 6) lines.push(`        ${cells.slice(i, i + 6).join(', ')},`)
-      return `    (${JSON.stringify(label)}, [${lines.length ? `\n${lines.join('\n')}\n    ` : ''}]),`
+      return { label, cells: (column?.values ?? []).map((value) => (value === null ? null : displayValue(value, column!.type, regional))) }
     })
-  return { script: { code: CODE(settings.effect.trim(), branches.join('\n'), settings.dropEmpty), packages: [] } }
+  const literals = branches.map(({ label, cells }) => {
+    const items = cells.map((cell) => (cell === null ? 'None' : JSON.stringify(cell)))
+    const lines: string[] = []
+    for (let i = 0; i < items.length; i += 6) lines.push(`        ${items.slice(i, i + 6).join(', ')},`)
+    return `    (${JSON.stringify(label)}, [${lines.length ? `\n${lines.join('\n')}\n    ` : ''}]),`
+  })
+  const effect = settings.effect.trim()
+  return {
+    script: { code: CODE(effect, literals.join('\n'), settings.dropEmpty), packages: [] },
+    input: { effect, branches, drop_empty: settings.dropEmpty },
+  }
 }
 
 /** The engine's result; null if it is not what the script returns. */

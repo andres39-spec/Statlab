@@ -35,8 +35,8 @@ function controlledEngine() {
     return worker
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
-  const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
-  return { engine, reply, lastRun }
+  const lastRust = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
+  return { engine, reply, lastRust, requests }
 }
 
 async function openIMR() {
@@ -98,14 +98,26 @@ describe('Stat › Control Charts › I-MR chart', () => {
   })
 
   it('runs the chart and shows the limits, the failing point and the graph', async () => {
-    const { user, dialog, reply, lastRun } = await openIMR()
+    const { user, dialog, reply, lastRust, requests } = await openIMR()
     await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Stages (optional)' }), 'C2-T Phase')
     await user.click(within(dialog).getByLabelText('Test 2: 9 points in a row on the same side of the center line'))
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
-    const run = lastRun()
-    expect(run.script.code).toContain('tests = {1: 3, 2: 9}')
-    expect(run.script.code).toContain('"stages": [0, 4],')
+    const run = lastRust()
+    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(run.call).toEqual({
+      command: 'stat.control-charts.individuals.i-mr',
+      input: {
+        chart: 'i-mr',
+        charts: [{ name: 'Width', values: start.columns[0].values, stages: [0, 4] }],
+        tests: [
+          [1, 3],
+          [2, 9],
+        ],
+        sigma: 'pooled', // the dialog's default; individuals charts do not use it
+        historical: { mean: [null], sigma: [null] },
+      },
+    })
     reply({ type: 'done', id: run.id, outcome: { value: { Width: { ...answer.Width, panels: { i: { ...answer.Width.panels.i, tests: { 1: [3], 2: [] } }, mr: { ...answer.Width.panels.mr, tests: { 1: [3], 2: [] } } } } }, stdout: '' } })
 
     const entry = within(screen.getByRole('log', { name: 'Output' })).getByRole('article')
