@@ -240,7 +240,7 @@ function summaryGraph(result: CapabilityResult, regional: Regional, t: Say): { g
   const span = (sigma: number | null) => (mean === null || sigma === null ? null : { low: data(mean - half * sigma), high: data(mean + half * sigma) })
   const spanText = (sigma: number | null) => {
     const s = span(sigma)
-    return s ? t(results.capSpecBoth, s) : '*'
+    return s ? t(results.capSpecBoth, { lsl: s.low, usl: s.high }) : '*'
   }
   const plot = capabilityPlot({
     title: t(results.capPlotTitle),

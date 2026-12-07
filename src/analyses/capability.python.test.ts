@@ -246,6 +246,9 @@ describe('capability summary views of real results', () => {
     expect(graph.drawing.height).toBe(graph.parts.reduce((sum, part) => sum + part.height, 0))
     expect(graph.drawing.label).toContain('the last 6 subgroups')
     expect(graph.drawing.label).toContain('AD 0.400, P-value 0.342')
+    // The capability plot names its within and overall spans (v1 left “{lsl} to {usl}” unfilled).
+    expect(graph.parts.at(-1)?.label).toMatch(/^[^{}]*$/)
+    expect(graph.parts.at(-1)?.label).toMatch(/\d to \d/)
     expect(view.explain[0]).toMatch(/^Read the control charts first.* No point of the Xbar chart of Data fails test 1/)
     expect(view.tables.at(-1)?.table.rows).toEqual([['0.400', '0.342']])
     expect(view.explain.join(' ')).toContain('The Anderson-Darling p-value is 0.342: no evidence against a normal distribution')

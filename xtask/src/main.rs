@@ -56,11 +56,13 @@ const DATA_BUDGET: u64 = 560 * 1024;
 /// measured at 239.7 KB in R5.
 const EXCEL_BUDGET: u64 = 250 * 1024;
 /// Budget for the outputs' WebAssembly (statlab-report: the charts as shapes and SVG, and from R6 on
-/// the result views and reports), which the page does not load until R10; measured at 1090.1 KB
-/// with Help › Examples and the file for AI assistants, which bring statlab-data's formulas,
-/// recipes and project files and the guide's two templates; 1376.9 KB with the analyses' builders
-/// and their Show-code Python; provisional until R6's four parts are all in, then set a little
-/// above the measurement.
+/// the result views and reports), which the page does not load until R10. Measured at 604.5 KB
+/// with the charts; R6's four parts each added to it on their own: the result views to 1253.2 KB
+/// (about 120 KB of it the words of `resultStrings.ts` in both languages, much of the rest serde's
+/// code for the 70 kinds of result and row the views read), Help › Examples and the file for AI
+/// assistants to 1090.1 KB (statlab-data's formulas, recipes and project files and the guide's
+/// two templates), the analyses' builders with their Show-code Python, and the report writers to
+/// 901.5 KB (57 KB of it Unicode's normalization tables); provisional until all four are in.
 const REPORT_BUDGET: u64 = 2048 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
