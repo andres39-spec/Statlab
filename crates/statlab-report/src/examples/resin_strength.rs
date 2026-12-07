@@ -1,0 +1,123 @@
+//! Example 3 (v1's `src/examples/resinStrength.ts`): which resin supplier should a lab approve? A
+//! calculated column, interval plots, scatterplots, a matrix plot and a bubble plot, a distribution
+//! plot of the risk below the minimum strength, a Weibull probability plot of fatigue life, and I
+//! and MR charts of incoming lots.
+
+use statlab_data::json::Js;
+use statlab_data::worksheet::ColumnType;
+
+use super::data::{RESIN_AREA, RESIN_CYCLES, RESIN_ELONGATION, RESIN_LOAD, RESIN_MOISTURE, RESIN_TEMPERATURE, RESIN_VISCOSITY, numbers};
+use super::example::{
+    ColumnValues, Example, ExampleColumn, calculation, list, names, number, number_cells, object, step, text, text_cells,
+};
+use super::notes::resin as N;
+use crate::i18n::Localized;
+
+/// The lowest tensile strength the part's drawing accepts, MPa.
+pub const MINIMUM_STRENGTH: f64 = 45.0;
+/// Supplier B's strength as the distribution plot draws it: the mean and standard deviation, rounded.
+pub const SUPPLIER_B: (f64, f64) = (48.33, 1.44);
+
+fn named(en: &'static str, es: &'static str) -> Localized {
+    Localized { en, es }
+}
+
+fn numeric(key: &'static str, name: Localized, values: &str) -> ExampleColumn {
+    ExampleColumn { key, name, kind: ColumnType::Numeric, values: Some(ColumnValues::Same(number_cells(numbers(values)))), formula: None }
+}
+
+pub fn resin_strength() -> Example {
+    let load = numbers(RESIN_LOAD);
+    Example {
+        id: "resin-strength",
+        file: named("resin-strength", "resistencia-de-resina"),
+        title: named("Choosing a resin supplier in the lab", "Elegir proveedor de resina en el laboratorio"),
+        summary: named(
+            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, interval, scatter, matrix and bubble plots, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, and I and MR charts of incoming lots.",
+            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull y gráficas I y MR de los lotes que llegan.",
+        ),
+        columns: vec![
+            ExampleColumn {
+                key: "supplier",
+                name: named("Supplier", "Proveedor"),
+                kind: ColumnType::Text,
+                values: Some(ColumnValues::Same(text_cells((0..load.len()).map(|i| &"ABC"[i / 15..i / 15 + 1])))),
+                formula: None,
+            },
+            numeric("temperature", named("Mold temp", "Temp molde"), RESIN_TEMPERATURE),
+            numeric("moisture", named("Moisture", "Humedad"), RESIN_MOISTURE),
+            numeric("area", named("Area", "Área"), RESIN_AREA),
+            numeric("load", named("Load", "Carga"), RESIN_LOAD),
+            ExampleColumn {
+                key: "strength",
+                name: named("Strength", "Resistencia"),
+                kind: ColumnType::Numeric,
+                values: None,
+                formula: Some(Box::new(|c| format!("round('{}' / '{}', 2)", c("load"), c("area")))),
+            },
+            numeric("elongation", named("Elongation", "Elongación"), RESIN_ELONGATION),
+            numeric("viscosity", named("Viscosity", "Viscosidad"), RESIN_VISCOSITY),
+            numeric("cycles", named("Cycles", "Ciclos"), RESIN_CYCLES),
+        ],
+        givens: &["0.01", "10,000", "446"],
+        items: vec![
+            N::intro,
+            calculation("strength"),
+            N::calculation,
+            step("stat.basic.descriptive", |c, _| object([("columns", names(c, ["strength", "elongation"]))])),
+            N::descriptive,
+            step("graph.interval", |c, _| {
+                object([
+                    ("columns", names(c, ["strength"])),
+                    ("group", text(c("supplier"))),
+                    ("bars", text("ci")),
+                    ("level", number(95.0)),
+                    ("showData", Js::Bool(true)),
+                ])
+            }),
+            N::interval,
+            step("graph.scatterplot", |c, _| {
+                object([
+                    ("ys", names(c, ["strength"])),
+                    ("x", text(c("temperature"))),
+                    ("group", text(c("supplier"))),
+                    ("line", text("linear")),
+                ])
+            }),
+            N::scatterplot,
+            step("graph.matrix", |c, _| {
+                object([
+                    ("columns", names(c, ["strength", "elongation", "temperature", "moisture"])),
+                    ("layout", text("lower")),
+                    ("line", Js::Bool(true)),
+                ])
+            }),
+            N::matrix,
+            step("graph.bubble", |c, _| {
+                object([
+                    ("y", text(c("strength"))),
+                    ("x", text(c("temperature"))),
+                    ("size", text(c("moisture"))),
+                    ("group", text(c("supplier"))),
+                ])
+            }),
+            N::bubble,
+            step("graph.distribution", |_, _| {
+                object([
+                    (
+                        "distributions",
+                        list([object([("id", text("normal")), ("values", list([number(SUPPLIER_B.0), number(SUPPLIER_B.1)]))])]),
+                    ),
+                    ("shade", object([("by", text("x")), ("area", text("left")), ("values", list([number(MINIMUM_STRENGTH)]))])),
+                ])
+            }),
+            N::distribution,
+            step("graph.probability", |c, _| object([("columns", names(c, ["cycles"])), ("distribution", text("weibull"))])),
+            N::weibull,
+            step("stat.control-charts.individuals.i", |c, _| object([("columns", names(c, ["viscosity"]))])),
+            step("stat.control-charts.individuals.mr", |c, _| object([("columns", names(c, ["viscosity"]))])),
+            N::lots,
+            N::conclusion,
+        ],
+    }
+}
