@@ -6,6 +6,7 @@
 pub mod charts;
 pub mod commands;
 pub mod examples;
+pub mod i18n;
 pub mod scripts;
 pub mod views;
 pub mod writers;
@@ -15,8 +16,9 @@ use serde_json::Value;
 /// A part's commands: their names, and what runs them (`None` for a command not its own).
 type Part = (&'static [&'static str], fn(&str, &Value) -> Option<Result<Value, String>>);
 
-const PARTS: [Part; 5] = [
+const PARTS: [Part; 6] = [
     (commands::COMMANDS, commands::run),
+    (i18n::COMMANDS, i18n::run),
     (views::commands::COMMANDS, views::commands::run),
     (scripts::commands::COMMANDS, scripts::commands::run),
     (writers::commands::COMMANDS, writers::commands::run),
