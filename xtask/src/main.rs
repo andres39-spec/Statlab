@@ -22,9 +22,10 @@ use std::process::{Command, ExitCode};
 /// which brings `erfc`, the normal inverse and `corrcoef` that later commands share; at 252 KB with
 /// the Graphical summary, which rounds its bins with exact integer arithmetic rather than the
 /// standard library's float formatting and parsing, 20 KB larger; at 220 KB with the core graphs,
-/// once built at opt-level "z" (Cargo's `wasm` profile), which saved 50 KB; raise it as commands
-/// move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 224 * 1024;
+/// once built at opt-level "z" (Cargo's `wasm` profile), which saved 50 KB; at 234 KB with the
+/// Dotplot and Interval plot, most of it serde's code for their inputs and results; raise it as
+/// commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 238 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

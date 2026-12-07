@@ -52,7 +52,7 @@ const POW10: [f64; 23] =
     [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22];
 
 /// Python's `10 ** k` for an integer k: exact (an int) from 0 up, `pow(10.0, k)` below.
-fn ten_to(k: f64) -> f64 {
+pub(crate) fn ten_to(k: f64) -> f64 {
     if (0.0..=22.0).contains(&k) { POW10[k as usize] } else { 10f64.powf(k) }
 }
 
@@ -94,7 +94,7 @@ fn round_to(x: f64, digits: usize) -> f64 {
 }
 
 /// `float(f"{x:.12g}")`: x to 12 significant digits.
-fn significant_12(x: f64) -> f64 {
+pub(crate) fn significant_12(x: f64) -> f64 {
     if x == 0.0 || !x.is_finite() {
         return x;
     }
@@ -115,7 +115,7 @@ fn significant_12(x: f64) -> f64 {
 }
 
 /// Python's `max(a, b)`: a unless b is larger.
-fn py_max(a: f64, b: f64) -> f64 {
+pub(crate) fn py_max(a: f64, b: f64) -> f64 {
     if b > a { b } else { a }
 }
 

@@ -41,6 +41,7 @@ async function open(path: string[], dialogName: string, start: Worksheet = moldi
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
   const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
+  const lastRust = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
   const store: WorksheetStore = { load: async () => start, save: async () => {} }
   render(
     <I18nProvider>
@@ -50,7 +51,7 @@ async function open(path: string[], dialogName: string, start: Worksheet = moldi
   await waitFor(() => expect(screen.getByRole('grid', { name: 'Worksheet' }).querySelector('[data-row="0"][data-col="0"]')?.textContent).toBe(start.columns[0].values[0]?.toString()))
   for (const name of path) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
   const dialog = await screen.findByRole('dialog', { name: dialogName })
-  return { user, dialog, reply, lastRun }
+  return { user, dialog, reply, lastRun, lastRust, requests }
 }
 
 const entry = () => within(screen.getByRole('log', { name: 'Output' })).getByRole('article')
@@ -59,17 +60,18 @@ const fit = (r: number | null, intercept: number, slope: number) => ({ r, Interc
 
 describe('Graph › Dotplot', () => {
   it('splits a variable by a group column and draws a row per group', async () => {
-    const { user, dialog, reply, lastRun } = await open(['Graph', 'Dotplot'], 'Dotplot')
+    const { user, dialog, reply, lastRust, requests } = await open(['Graph', 'Dotplot'], 'Dotplot')
     // The cursor's column, Temp, starts chosen; swap it for Strength.
     await user.selectOptions(within(dialog).getByRole('listbox', { name: 'Variables' }), ['C2 Strength'])
     await user.deselectOptions(within(dialog).getByRole('listbox', { name: 'Variables' }), ['C1 Temp'])
     await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Groups (optional)' }), 'C3-T Mold')
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
-    const run = lastRun()
-    expect(run.script.packages).toEqual(['numpy'])
-    expect(run.script.code).toContain('{"variable": "Strength", "group": "M1", "values": [')
-    expect(run.script.code).toContain('resolution = 1e-1')
+    // It runs in Rust, so Python is not loaded for it.
+    expect(requests.map((request) => request.type)).toEqual(['rust'])
+    const run = lastRust()
+    expect(run.call.command).toBe('graph.dotplot')
+    expect(run.call.input).toMatchObject({ rows: [{ variable: 'Strength', group: 'M1', values: [41.2, 43.9, 46.1] }, { variable: 'Strength', group: 'M2' }], decimals: 1 })
     const row = (n: number, centers: number[], counts: number[]) => ({ N: n, 'N*': 0, Mean: 45, StDev: 2, Minimum: 41.2, Median: 45, Maximum: 50.3, centers, counts })
     reply({ type: 'done', id: run.id, outcome: { value: { width: 0.2, rows: [row(3, [41.2, 44, 46.2], [1, 1, 1]), row(2, [47.8, 50.4], [1, 1])] }, stdout: '' } })
     const img = await within(entry()).findAllByRole('img', { name: /^Dotplot of Strength by Mold\. M1: 3 values/ })
@@ -80,7 +82,7 @@ describe('Graph › Dotplot', () => {
 
 describe('Graph › Interval plot', () => {
   it('offers pooling only with groups, checks the level and sends the choices', async () => {
-    const { user, dialog, reply, lastRun } = await open(['Graph', 'Interval plot'], 'Interval plot')
+    const { user, dialog, reply, lastRust } = await open(['Graph', 'Interval plot'], 'Interval plot')
     const ok = within(dialog).getByRole('button', { name: 'OK' })
     // The cursor's column, Temp, starts chosen; swap it for Strength.
     await user.selectOptions(within(dialog).getByRole('listbox', { name: 'Variables' }), ['C2 Strength'])
@@ -99,10 +101,9 @@ describe('Graph › Interval plot', () => {
     await user.click(within(dialog).getByRole('checkbox', { name: 'Show the data' }))
     await user.click(ok)
 
-    const run = lastRun()
-    expect(run.script.packages).toEqual(['numpy', 'scipy'])
-    expect(run.script.code).toContain('level = 90')
-    expect(run.script.code).toContain('pooled = True')
+    const run = lastRust()
+    expect(run.call.command).toBe('graph.interval')
+    expect(run.call.input).toMatchObject({ bars: 'ci', level: 90, pooled: true, show_data: true })
     const row = (n: number, mean: number, values: number[]) => ({ N: n, 'N*': 0, Mean: mean, StDev: 2, 'SE Mean': 1, DF: 3, Lower: mean - 2.35, Upper: mean + 2.35, values })
     reply({ type: 'done', id: run.id, outcome: { value: { rows: [row(3, 43.73, [41.2, 43.9, 46.1]), row(2, 49.05, [47.8, 50.3])], pooled: { Strength: { StDev: 1.9, DF: 3 } } }, stdout: '' } })
     const table = await within(entry()).findByRole('table', { name: '90% confidence intervals for the mean, with the pooled standard deviation' })

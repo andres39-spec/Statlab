@@ -1,10 +1,11 @@
 // Graph › Dotplot and Graph › Interval plot: one or more variables, optionally split by a group
-// column, as stacks of dots on a shared scale or as each mean with an interval around it. Python
-// works out the numbers; ./spreadGraphsView.ts draws them.
+// column, as stacks of dots on a shared scale or as each mean with an interval around it. The Rust
+// engine works out the numbers since R2 (crates/statlab-engine/src/spread_graphs.rs), from the same
+// variables the Python script, kept for Show code, starts with; ./spreadGraphsView.ts draws them.
 import type { Regional } from '../data/regional'
 import type { Worksheet } from '../data/worksheet'
 import type { PythonScript } from '../engine/protocol'
-import { pythonValues } from './descriptive'
+import { finiteOrNull, pythonValues } from './descriptive'
 import { groupedSeries } from './graphs'
 import { isCount, isNumbers, isRecord, isStat } from './graphsResult'
 import { MOMENTS_CODE } from './pythonParts'
@@ -33,6 +34,27 @@ function rowsLiteral(series: readonly (SeriesMeta & { values: readonly (number |
   return series
     .map((s) => `    {"variable": ${JSON.stringify(s.variable)}, "group": ${s.group === null ? 'None' : JSON.stringify(s.group)}, "values": [\n${pythonValues(s.values)}\n    ]},`)
     .join('\n')
+}
+
+/** The rows as plain data: the Rust engine's input. */
+const rowsInput = (series: readonly (SeriesMeta & { values: readonly (number | string | null)[] })[]) =>
+  series.map((s) => ({ variable: s.variable, group: s.group, values: s.values.map(finiteOrNull) }))
+
+type RowsInput = ReturnType<typeof rowsInput>
+
+/** The dotplot script's variables, as plain data: the Rust engine's input. */
+export interface DotplotInput {
+  rows: RowsInput
+  decimals: number
+}
+
+/** The interval plot script's variables, as plain data: the Rust engine's input. */
+export interface IntervalInput {
+  rows: RowsInput
+  bars: IntervalBars
+  level: number
+  pooled: boolean
+  show_data: boolean
 }
 
 const isRows = (value: unknown, length: number): value is Record<string, unknown>[] => Array.isArray(value) && value.length === length && value.every(isRecord)
@@ -118,12 +140,18 @@ if plt is not None:
 `
 
 /** The Python behind Graph › Dotplot: one row of dots per variable, or per variable and group. */
-export function dotplotScript(worksheet: Worksheet, columns: readonly number[], groupColumn: number, regional: Regional): { script: PythonScript; meta: DotplotMeta } {
+export function dotplotScript(
+  worksheet: Worksheet,
+  columns: readonly number[],
+  groupColumn: number,
+  regional: Regional,
+): { script: PythonScript; meta: DotplotMeta; input: DotplotInput } {
   const { series, groupName } = groupedSeries(worksheet, columns, groupColumn, regional)
   const decimals = Math.max(0, ...series.map((s) => s.decimals))
   return {
     script: { code: DOTPLOT_CODE(rowsLiteral(series), groupName, decimals), packages: ['numpy'] },
     meta: { groupName, series: series.map(({ variable, group, decimals }) => ({ variable, group, decimals })) },
+    input: { rows: rowsInput(series), decimals },
   }
 }
 
@@ -244,7 +272,7 @@ export function intervalScript(
   groupColumn: number,
   settings: IntervalSettings,
   regional: Regional,
-): { script: PythonScript; meta: IntervalMeta } {
+): { script: PythonScript; meta: IntervalMeta; input: IntervalInput } {
   const { series, groupName } = groupedSeries(worksheet, columns, groupColumn, regional)
   const meta: IntervalMeta = {
     bars: settings.bars,
@@ -255,7 +283,8 @@ export function intervalScript(
     groupName,
     series: series.map(({ variable, group, decimals }) => ({ variable, group, decimals })),
   }
-  return { script: { code: INTERVAL_CODE(rowsLiteral(series), groupName, meta), packages: ['numpy', 'scipy'] }, meta }
+  const input = { rows: rowsInput(series), bars: meta.bars, level: meta.level ?? 95, pooled: meta.pooled, show_data: meta.showData }
+  return { script: { code: INTERVAL_CODE(rowsLiteral(series), groupName, meta), packages: ['numpy', 'scipy'] }, meta, input }
 }
 
 export function readInterval(value: unknown, meta: IntervalMeta): IntervalPlotResult | null {

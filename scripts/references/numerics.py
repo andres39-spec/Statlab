@@ -11,7 +11,7 @@ SciPy and CPython that v1's Python engine leans on, so the Rust translations can
 - scipy.optimize.brentq, root, iterations and function calls, on functions both languages
   evaluate identically (arithmetic only);
 - numpy.polynomial.legendre.leggauss, the Gauss-Legendre nodes and weights;
-- np.quantile with method="weibull" (rank (n + 1)p), value for value, and statistics.NormalDist.inv_cdf
+- np.quantile with method="weibull" (rank (n + 1)p) and np.median, value for value, and statistics.NormalDist.inv_cdf
   (Wichura's AS241), which the descriptive statistics and the normality test use, and np.corrcoef
   (the Ryan-Joiner test's R), to within a few units in the last place, since this NumPy's dot is
   BLAS's and Pyodide's is a plain loop;
@@ -153,7 +153,7 @@ for n in list(range(1, 13)) + [50, 101, 1000]:
             values = [rng.choice([1.5, 2.25, -0.1, 7.0]) for _ in range(n)]
         data = np.sort(np.array(values, dtype=float))
         p = [0.25, 0.5, 0.75, 0.0, 1.0, 0.01, 0.99, 1 / 3, 0.1, 0.9]
-        quantiles.append({"sorted": data.tolist(), "p": p, "q": np.quantile(data, p, method="weibull").tolist()})
+        quantiles.append({"sorted": data.tolist(), "p": p, "q": np.quantile(data, p, method="weibull").tolist(), "median": float(np.median(data))})
 out["quantile_weibull"] = quantiles
 
 # ——— statistics.NormalDist().inv_cdf (Wichura's AS241) ———

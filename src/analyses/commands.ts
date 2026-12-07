@@ -314,16 +314,16 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns(), group: optionalColumn }),
     fileName: 'dotplot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = dotplotScript(worksheet, s.columns, s.group, regional)
-      return { script, read: (value) => readDotplot(value, meta) }
+      const { script, meta, input } = dotplotScript(worksheet, s.columns, s.group, regional)
+      return { script, read: (value) => readDotplot(value, meta), rust: { command: 'graph.dotplot', input } }
     },
   },
   'graph.interval': {
     shape: obj({ columns: columns(), group: optionalColumn, bars: choice(['ci', 'se']), level, pooled: bool, showData: bool }),
     fileName: 'interval_plot.py',
     build: (worksheet, { columns: chosen, group, ...settings }, regional) => {
-      const { script, meta } = intervalScript(worksheet, chosen, group, settings, regional)
-      return { script, read: (value) => readInterval(value, meta) }
+      const { script, meta, input } = intervalScript(worksheet, chosen, group, settings, regional)
+      return { script, read: (value) => readInterval(value, meta), rust: { command: 'graph.interval', input } }
     },
     valid: (s) => s.bars === 'se' || dialogLevel(s.level),
   },

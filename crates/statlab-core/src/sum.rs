@@ -98,6 +98,17 @@ pub fn np_mean(values: &[f64]) -> f64 {
     np_sum(values) / values.len() as f64
 }
 
+/// NumPy's `np.median` of values already in order: the middle value, or the mean of the middle two
+/// (`np.mean`, so their sum halved); NaN for none.
+pub fn np_median(sorted: &[f64]) -> f64 {
+    let n = sorted.len();
+    if n == 0 {
+        return f64::NAN;
+    }
+    let half = n / 2;
+    if n % 2 == 1 { np_mean(&sorted[half..=half]) } else { np_mean(&sorted[half - 1..=half]) }
+}
+
 /// The values in ascending order (`np.sort`), by a merge sort: small in WebAssembly, where the
 /// standard library's sort costs about 6 KB for each type it sorts. Values that compare equal keep
 /// their order; −0 comes before 0 and NaN last, as `f64::total_cmp` orders them (NumPy treats −0

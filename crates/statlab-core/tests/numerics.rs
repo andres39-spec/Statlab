@@ -19,7 +19,7 @@ use statlab_core::pymath::{erfc, lgamma, normal_inv_cdf};
 use statlab_core::quadrature::{arange, leggauss};
 use statlab_core::roots::{RootError, brentq};
 use statlab_core::scipy::{binomial_half_cdfs, kurtosis_unbiased, log_ndtr, skew_unbiased, t_quantile, t_upper_tail};
-use statlab_core::sum::{np_mean, np_quantile_weibull, np_sum, sort_floats};
+use statlab_core::sum::{np_mean, np_median, np_quantile_weibull, np_sum, sort_floats};
 use std::sync::LazyLock;
 
 static REFERENCES: LazyLock<Value> = LazyLock::new(|| {
@@ -279,7 +279,9 @@ fn takes_quantiles_at_rank_n_plus_1_p_as_numpy() {
         for (p, q) in numbers(&case["p"]).into_iter().zip(numbers(&case["q"])) {
             assert_eq!(np_quantile_weibull(&sorted, p).to_bits(), q.to_bits(), "p = {p} of {} values", sorted.len());
         }
+        assert_eq!(np_median(&sorted).to_bits(), case["median"].as_f64().unwrap().to_bits(), "the median of {} values", sorted.len());
     }
+    assert!(np_median(&[]).is_nan());
     // Below rank 1 and above rank n, the smallest and largest value.
     assert_eq!(np_quantile_weibull(&[1.0, 2.0, 3.0], 0.1), 1.0);
     assert_eq!(np_quantile_weibull(&[1.0, 2.0, 3.0], 0.9), 3.0);
