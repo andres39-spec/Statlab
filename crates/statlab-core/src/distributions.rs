@@ -411,6 +411,35 @@ fn standard_gamma_inv(p: f64, shape: f64) -> f64 {
     }
 }
 
+/// The gamma distribution with scale 1's value with upper-tail probability q, 0 < q < 1 (SciPy's
+/// `gammainccinv`): solved in the upper tail below ½, where 1 − q would lose q's digits.
+fn standard_gamma_isf(q: f64, shape: f64) -> f64 {
+    if q >= 0.5 {
+        return standard_gamma_inv(1.0 - q, shape);
+    }
+    let z = -lower_quantile(q);
+    let h = 1.0 / (9.0 * shape);
+    let guess = js_max(shape * js_pow(1.0 - h + z * h.sqrt(), 3.0), 1e-8);
+    solve(|x| -gamma_regularized(shape, x, true), |x| standard_gamma_pdf(x, shape), -q, guess)
+}
+
+/// The regularized incomplete gamma functions, P(a, x) or (`upper`) Q(a, x), for a > 0 and x ≥ 0
+/// (SciPy's `gammainc` and `gammaincc`), and their inverses in x for 0 < p < 1 (`gammaincinv` and
+/// `gammainccinv`): the tails of the gamma and chi-square distributions.
+pub fn regularized_gamma(a: f64, x: f64, upper: bool) -> f64 {
+    gamma_regularized(a, x, upper)
+}
+
+pub fn regularized_gamma_inv(p: f64, a: f64, upper: bool) -> f64 {
+    if upper { standard_gamma_isf(p, a) } else { standard_gamma_inv(p, a) }
+}
+
+/// The regularized incomplete beta function I_x(a, b), or (`upper`) 1 − I_x(a, b), with y = 1 − x
+/// given separately so it keeps its digits (SciPy's `betainc` and `betaincc`).
+pub fn regularized_beta(a: f64, b: f64, x: f64, y: f64, upper: bool) -> f64 {
+    beta_regularized(a, b, x, y, upper)
+}
+
 // ---- Chi-square ----------------------------------------------------------------------
 
 pub fn chi_square_pdf(x: f64, df: f64) -> Option<f64> {

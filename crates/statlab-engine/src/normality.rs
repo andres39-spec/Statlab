@@ -71,10 +71,15 @@ pub fn anderson_darling(x: &[f64], mean: f64, sd: f64) -> f64 {
     -(n as f64) - np_sum(&terms) / n as f64
 }
 
-/// The p-value of A², from A*² = A²(1 + 0.75/n + 2.25/n²) (D'Agostino and Stephens, 1986, table 4.9).
+/// The p-value of A², from A*² = A²(1 + 0.75/n + 2.25/n²) (D'Agostino and Stephens, 1986, table 4.9);
+/// a bound, below 0.005, from A*² = 10 on.
 pub fn anderson_darling_p(a2: f64, n: usize) -> PValue {
     let n = n as f64;
     let a = a2 * (1.0 + 0.75 / n + 2.25 / (n * n));
+    // The fitted curve for a ≥ 0.6 is far below 0.005 by a = 10 but turns up again past a ≈ 153.
+    if a >= 10.0 {
+        return (0.005, Some("<"));
+    }
     let p = if a >= 0.6 {
         (1.2937 - 5.709 * a + 0.0186 * (a * a)).exp()
     } else if a > 0.34 {

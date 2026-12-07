@@ -4,10 +4,9 @@ const ROOT_FILES = /^(favicon\.(ico|svg)|apple-touch-icon\.png|icon-[\w-]+\.png|
 /**
  * The files the service worker caches when it installs, as site paths, from the built files
  * (paths relative to the output folder). That is the app's page, as "/", everything under
- * assets/ (scripts, styles, fonts, all with a content hash in their names) and the icons.
- *
- * The Python engine is cached separately when first used, being 16 MB; the articles, the
- * share image and the server's own files are not part of the app.
+ * assets/ (scripts, styles, fonts and the engine's WebAssembly, all with a content hash in their
+ * names) and the icons. The articles, the share image and the server's own files are not part of
+ * the app.
  */
 export function precachePaths(files: readonly string[]): string[] {
   const paths = files

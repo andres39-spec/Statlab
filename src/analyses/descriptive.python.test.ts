@@ -11,8 +11,8 @@ import { descriptiveScript, readDescriptive, type DescriptiveRow } from './descr
 
 let pyodide: PyodideAPI
 beforeAll(async () => {
-  // public/pyodide/ is filled by scripts/pyodide/prepare.mjs, which npm test runs first.
-  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname) })
+  // node_modules/.statlab/pyodide/ is filled by scripts/pyodide/prepare.mjs, which npm test runs first.
+  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname) })
 }, 120_000)
 
 async function describeColumns(...columns: (number | null)[][]): Promise<DescriptiveRow[]> {

@@ -12,7 +12,7 @@ import references from './references/normality.json'
 
 let pyodide: PyodideAPI
 beforeAll(async () => {
-  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname) })
+  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname) })
   await pyodide.loadPackage(['numpy', 'scipy'], { messageCallback: () => {} })
   // The first import of SciPy takes several seconds on a CI runner; do it here, not in the first test.
   await pyodide.runPythonAsync('import numpy\nfrom scipy import stats')

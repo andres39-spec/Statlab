@@ -1,6 +1,6 @@
 // @vitest-environment node
 // The command line end to end, with Python: a recipe run on a CSV file into every kind of output,
-// then run again on the project it wrote. The packages come from public/pyodide/, as STATLAB_CACHE.
+// then run again on the project it wrote. The packages come from node_modules/.statlab/, as STATLAB_CACHE.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,7 +10,7 @@ import type { CliIo } from './cli'
 import { runCli } from './cli'
 import { systemIo } from './cliIo'
 
-const cache = decodeURIComponent(new URL('../../public/', import.meta.url).pathname)
+const cache = decodeURIComponent(new URL('../../node_modules/.statlab/', import.meta.url).pathname)
 const values = Array.from({ length: 40 }, (_, i) => Number((25 + (((i * 37) % 17) - 8) * 0.002).toFixed(3)))
 const csv = `Diameter,Shift\n${values.map((value, i) => `${value},${'ABC'[i % 3]}`).join('\n')}\n`
 const recipe = {

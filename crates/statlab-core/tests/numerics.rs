@@ -18,7 +18,7 @@ use statlab_core::moments::{LineFit, line_fit, mean_sd, np_corrcoef};
 use statlab_core::pymath::{erfc, lgamma, normal_inv_cdf};
 use statlab_core::quadrature::{arange, leggauss};
 use statlab_core::roots::{RootError, brentq};
-use statlab_core::scipy::{binomial_half_cdfs, kurtosis_unbiased, log_ndtr, skew_unbiased, t_quantile, t_upper_tail};
+use statlab_core::scipy::{binomial_half_cdfs, binomial_pmf, kurtosis_unbiased, log_ndtr, ndtr, skew_unbiased, t_quantile, t_upper_tail};
 use statlab_core::sum::{np_mean, np_median, np_quantile_weibull, np_sum, sort_floats};
 use std::sync::LazyLock;
 
@@ -424,4 +424,68 @@ fn takes_the_t_distribution_as_scipy() {
     eprintln!("t.ppf at worst {:.1e} from exact, {:.1e} from SciPy; t.sf {:.1e} and {:.1e}", worst[0], worst[1], worst[2], worst[3]);
     assert!(t_quantile(0.0, 5.0).is_nan() && t_quantile(0.95, 0.0).is_nan());
     assert_eq!(t_quantile(0.5, 7.0), 0.0);
+}
+
+#[test]
+fn ndtr_is_scipys_normal_cumulative_probability() {
+    // scipy.special.ndtr (SciPy 1.18.1), each side of 1/√2 and far into both tails. Its erf and erfc
+    // are Cephes', ours the libm crate's: they part by a few ulps in the lower tail (30 at most out
+    // to −10 over 20,000 points, R4b's probe), well inside 1e-13.
+    let cases = [
+        (-37.5, 4.605353009581954e-308),
+        (-20.0, 2.7536241186061556e-89),
+        (-8.0, 6.22096057427174e-16),
+        (-4.5, 3.3976731247300535e-06),
+        (-1.0, 0.15865525393145707),
+        (-0.5, 0.3085375387259869),
+        (0.0, 0.5),
+        (0.3, 0.6179114221889526),
+        (0.75, 0.7733726476231317),
+        (1.0, 0.8413447460685429),
+        (2.5, 0.9937903346742238),
+        (4.5, 0.9999966023268753),
+        (8.0, 0.9999999999999993),
+        (9.0, 1.0),
+    ];
+    for (x, expected) in cases {
+        let found = ndtr(x);
+        assert!((found - expected).abs() <= 1e-13 * expected, "ndtr({x}) = {found}, SciPy {expected}");
+    }
+    // Near 1 it rounds as SciPy does, 1 − ½·erfc(x/√2), exactly.
+    assert_eq!(ndtr(4.5), 0.9999966023268753);
+}
+
+#[test]
+#[allow(clippy::excessive_precision, reason = "mpmath's values, to 20 digits")]
+fn binomial_pmf_keeps_its_digits_for_large_counts() {
+    // C(n, k) p^k (1 − p)^(n − k) by mpmath at 50 digits. The density from ln Γ terms (v1's
+    // `binomial_pdf`) parts from these by 1e-12 at n = 1000, where the terms near 5,900 cancel;
+    // Loader's saddle-point method, like Boost's (SciPy's binom.pmf), keeps about 15 digits.
+    let cases = [
+        (3.0, 1000.0, 0.01, 0.0073932227782228452633),
+        (8.0, 1000.0, 0.01, 0.11282406866670626679),
+        (10.0, 1000.0, 0.01, 0.12574021112620737993),
+        (30.0, 1000.0, 0.01, 1.4179959906581918595e-7),
+        (0.0, 1000.0, 0.01, 0.000043171247410658241911),
+        (1000.0, 1000.0, 0.999, 0.36769542477096371772),
+        (500.0, 1000.0, 0.5, 0.025225018178360801907),
+        (3.0, 10.0, 0.3, 0.266827932),
+        (0.0, 10.0, 0.3, 0.02824752490000000448),
+        (10.0, 10.0, 0.3, 5.9048999999999978147e-6),
+        (7.0, 20.0, 0.5, 0.0739288330078125),
+        (12345.0, 100000.0, 0.1234, 0.0038306404726962530242),
+        (1.0, 1.0, 0.5, 0.5),
+        (150.0, 200.0, 0.73, 0.052909978208052913077),
+    ];
+    for (k, n, p, expected) in cases {
+        let found = binomial_pmf(k, n, p);
+        assert!((found - expected).abs() <= 2e-15 * expected, "{k} of {n} at {p}: {found} against {expected}");
+    }
+    // The ends: certain outcomes, and nothing outside 0 to n.
+    assert_eq!(binomial_pmf(0.0, 10.0, 0.0), 1.0);
+    assert_eq!(binomial_pmf(3.0, 10.0, 0.0), 0.0);
+    assert_eq!(binomial_pmf(10.0, 10.0, 1.0), 1.0);
+    assert_eq!(binomial_pmf(9.0, 10.0, 1.0), 0.0);
+    assert_eq!(binomial_pmf(0.0, 0.0, 0.4), 1.0);
+    assert_eq!(binomial_pmf(11.0, 10.0, 0.4), 0.0);
 }

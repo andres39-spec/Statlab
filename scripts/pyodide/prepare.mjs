@@ -1,7 +1,8 @@
-// Puts the Python engine in public/pyodide/<version>/: Pyodide's core from the npm package, and
-// the Python packages StatLab uses (src/engine/pyodide.json) from Pyodide's own release on jsDelivr.
-// The app then serves the engine itself, so the browser never loads code from another site and the
-// service worker can keep it for offline use.
+// Puts the Python engine in node_modules/.statlab/pyodide/<version>/: Pyodide's core from the npm
+// package, and the Python packages StatLab uses (src/engine/pyodide.json) from Pyodide's own release
+// on jsDelivr. The app runs on the Rust engine and does not ship them; the reference and
+// differential tests, the examples the build writes and the command line's smoke test use them, laid
+// out as the command line's cache (STATLAB_CACHE=node_modules/.statlab).
 //
 //   node scripts/pyodide/prepare.mjs
 //
@@ -30,7 +31,7 @@ if (installed !== config.version) {
   throw new Error(`src/engine/pyodide.json asks for Pyodide ${config.version}, but ${installed} is installed. Keep the two in step.`)
 }
 
-const outDir = join(root, 'public/pyodide')
+const outDir = join(root, 'node_modules/.statlab/pyodide')
 const out = join(outDir, config.version)
 const cache = join(root, 'node_modules/.cache/statlab-pyodide', config.version)
 const CORE = ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json']

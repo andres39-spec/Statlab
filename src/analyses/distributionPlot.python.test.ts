@@ -14,7 +14,7 @@ import type { DistributionPlotSettings, ShadeSettings } from './distributionResu
 
 let pyodide: PyodideAPI
 beforeAll(async () => {
-  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname) })
+  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname) })
   await pyodide.loadPackage(['numpy', 'scipy'], { messageCallback: () => {} })
   await pyodide.runPythonAsync('import numpy, scipy.stats')
 }, 180_000)
@@ -69,6 +69,16 @@ describe('distribution plot curves', () => {
     close(curve.mean, mean, 12)
     if (sd === null) expect(curve.sd).toBeNull()
     else close(curve.sd, sd, 12)
+  })
+
+  it('gives the standard deviation of a wide integer range, past 32-bit squares', async () => {
+    // Pyodide's NumPy holds ends that fit in 32 bits as int32, and squared 50,001 to a negative
+    // variance; the script passes them as int64.
+    for (const high of [50_000, 2 ** 31 - 2]) {
+      const { curves } = await run({ distributions: [{ id: 'integer', values: [0, high] }], shade: null })
+      close(curves[0].mean, high / 2, 12)
+      close(curves[0].sd, Math.sqrt(((high + 1) ** 2 - 1) / 12), 12)
+    }
   })
 
   it('overlays several distributions on their own grids', async () => {

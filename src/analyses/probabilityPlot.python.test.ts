@@ -14,7 +14,7 @@ import references from './references/probability-plot.json'
 
 let pyodide: PyodideAPI
 beforeAll(async () => {
-  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname) })
+  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname) })
   await pyodide.loadPackage(['numpy', 'scipy'], { messageCallback: () => {} })
   await pyodide.runPythonAsync('import numpy, scipy.stats')
 }, 180_000)

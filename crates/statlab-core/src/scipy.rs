@@ -1,13 +1,30 @@
-//! What v1's Python takes from SciPy's special functions and Rust lacks: `log_ndtr`, the log of the
+//! What v1's Python takes from SciPy's special functions and Rust lacks: `ndtr`, the standard
+//! normal's cumulative probability behind `stats.norm.cdf` and `sf`, `log_ndtr`, the log of the
 //! standard normal's cumulative probability behind `stats.norm.logcdf` and `logsf`, and the
-//! adjusted skewness and kurtosis of `stats.skew` and `stats.kurtosis`. SciPy's `t.ppf`, `chi2.ppf` and `binom.cdf`
-//! are `distributions::t_inv`, `chi_square_inv` and `binomial_cdf`.
+//! adjusted skewness and kurtosis of `stats.skew` and `stats.kurtosis`, Student's t, and `binom.pmf`
+//! (Loader's binomial density). SciPy's `chi2.ppf` and `binom.cdf` are `distributions::chi_square_inv`
+//! and `binomial_cdf`.
 
 use std::f64::consts::{FRAC_1_SQRT_2, PI};
 
 use crate::distributions::{log_gamma, t_inv, t_pdf};
 use crate::pymath::normal_inv_cdf;
 use crate::sum::np_mean;
+
+/// `scipy.special.ndtr`, behind `stats.norm.cdf` and (as ndtr(−x)) `stats.norm.sf`: P(Z <= x) for a
+/// standard normal Z, as Cephes computes it, with t = x/√2: ½ + ½·erf(t) for |t| < 1/√2, else
+/// ½·erfc(|t|), taken from 1 for t > 0. Near 1 this rounds as SciPy does, where ½·erfc(−t) can
+/// part from it by an ulp, which an inverse would multiply by 1/φ(x) (1e5 at x = 4.5). Its erf and
+/// erfc are the libm crate's, not Cephes', so the two can part in the last bit.
+pub fn ndtr(x: f64) -> f64 {
+    let t = x * FRAC_1_SQRT_2;
+    let z = t.abs();
+    if z < FRAC_1_SQRT_2 {
+        return 0.5 + 0.5 * libm::erf(t);
+    }
+    let y = 0.5 * libm::erfc(z);
+    if t > 0.0 { 1.0 - y } else { y }
+}
 
 /// `scipy.special.log_ndtr`: ln P(Z <= x) for a standard normal Z, accurate in both tails, with
 /// t = x/√2: ln(1 − erfc(t)/2) from x = −1 up, ln(erfc(−t)/2) below, and past −20, where erfc would
@@ -99,10 +116,126 @@ pub fn binomial_half_cdfs(n: u64) -> impl Iterator<Item = f64> {
     })
 }
 
-/// ln Γ(a + ½) − ln Γ(a). From a = 10 up, its asymptotic series (the Bernoulli polynomials'
+/// The Stirling series' error, ln Γ(n + 1) − (n + ½) ln n + n − ln √(2π), for Loader's binomial
+/// density: from mpmath at the half-integers up to 15, and from the series above.
+#[allow(clippy::excessive_precision, reason = "mpmath's values, to 25 digits")]
+pub(crate) fn stirling_error(n: f64) -> f64 {
+    const HALVES: [f64; 31] = [
+        0.0,
+        0.1534264097200273452913839,
+        0.08106146679532725821967026,
+        0.0548141210519176538961387,
+        0.04134069595540929409382208,
+        0.03316287351993628748511051,
+        0.02767792568499833914878929,
+        0.02374616365629749597133028,
+        0.02079067210376509311152277,
+        0.01848845053267318523077936,
+        0.01664469118982119216319487,
+        0.01513497322191737887351384,
+        0.01387612882307074799874573,
+        0.01281046524292022692425066,
+        0.01189670994589177009505572,
+        0.01110455975820691732663076,
+        0.01041126526197209649747857,
+        0.009799416126158803298390373,
+        0.009255462182712732917728637,
+        0.008768700134139385462955047,
+        0.008330563433362871256469319,
+        0.007934114564314020547249562,
+        0.007573675487951840794972024,
+        0.007244554301320383179546197,
+        0.006942840107209529865664153,
+        0.006665247032707682442356181,
+        0.006408994188004207068439631,
+        0.006171712263039457647534605,
+        0.005951370112758847735624416,
+        0.005746216513010115682026102,
+        0.00555473355196280137103869,
+    ];
+    const S0: f64 = 1.0 / 12.0;
+    const S1: f64 = 1.0 / 360.0;
+    const S2: f64 = 1.0 / 1260.0;
+    const S3: f64 = 1.0 / 1680.0;
+    const S4: f64 = 1.0 / 1188.0;
+    if n <= 15.0 {
+        let twice = n + n;
+        if twice.fract() == 0.0 {
+            return HALVES[twice as usize];
+        }
+        return crate::pymath::lgamma(n + 1.0) - (n + 0.5) * n.ln() + n - 0.5 * (2.0 * PI).ln();
+    }
+    let nn = n * n;
+    if n > 500.0 {
+        return (S0 - S1 / nn) / n;
+    }
+    if n > 80.0 {
+        return (S0 - (S1 - S2 / nn) / nn) / n;
+    }
+    if n > 35.0 {
+        return (S0 - (S1 - (S2 - S3 / nn) / nn) / nn) / n;
+    }
+    (S0 - (S1 - (S2 - (S3 - S4 / nn) / nn) / nn) / nn) / n
+}
+
+/// x ln(x/m) + m − x, the deviance term of Loader's binomial density, by its series where x is
+/// close to m and the closed form would cancel.
+pub(crate) fn deviance(x: f64, m: f64) -> f64 {
+    if (x - m).abs() < 0.1 * (x + m) {
+        let mut v = (x - m) / (x + m);
+        let mut s = (x - m) * v;
+        if s.abs() < f64::MIN_POSITIVE {
+            return s;
+        }
+        let mut ej = 2.0 * x * v;
+        v *= v;
+        for j in 1..1000 {
+            ej *= v;
+            let next = s + ej / f64::from(2 * j + 1);
+            if next == s {
+                return next;
+            }
+            s = next;
+        }
+    }
+    x * (x / m).ln() + m - x
+}
+
+/// P(X = k) for a binomial X with n trials and event probability p, for whole 0 <= k <= n:
+/// SciPy's `binom.pmf` (Boost's density) to about 15 digits however large n is, by Loader's
+/// saddle-point method ("Fast and accurate computation of binomial probabilities", 2000, as R's
+/// dbinom), where a sum of ln Γ terms near n ln n would cancel away digits.
+pub fn binomial_pmf(k: f64, n: f64, p: f64) -> f64 {
+    let q = 1.0 - p;
+    if p == 0.0 {
+        return if k == 0.0 { 1.0 } else { 0.0 };
+    }
+    if q == 0.0 {
+        return if k == n { 1.0 } else { 0.0 };
+    }
+    if k < 0.0 || k > n {
+        return 0.0;
+    }
+    if k == 0.0 {
+        if n == 0.0 {
+            return 1.0;
+        }
+        let lc = if p < 0.1 { -deviance(n, n * q) - n * p } else { n * q.ln() };
+        return lc.exp();
+    }
+    if k == n {
+        let lc = if q < 0.1 { -deviance(n, n * p) - n * q } else { n * p.ln() };
+        return lc.exp();
+    }
+    let lc = stirling_error(n) - stirling_error(k) - stirling_error(n - k) - deviance(k, n * p) - deviance(n - k, n * q);
+    let lf = (2.0 * PI).ln() + k.ln() + (-k / n).ln_1p();
+    (lc - 0.5 * lf).exp()
+}
+
+/// ln Γ(a + ½) − ln Γ(a), SciPy's `log(poch(a, ½))` in `stats.t.pdf`. From a = 10 up, its asymptotic series (the Bernoulli polynomials'
 /// B_k(½) − B_k(0)), within 1.1e-15 of it there and closer beyond, where the difference of the two
 /// log-gammas, each near a ln a, would lose digits to cancellation (8e-12 at a = 5,000).
-fn ln_gamma_half_ratio(a: f64) -> f64 {
+pub fn ln_gamma_half_ratio(a: f64) -> f64 {
     if a < 10.0 {
         return log_gamma(a + 0.5) - log_gamma(a);
     }

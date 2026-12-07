@@ -14,14 +14,17 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 pub mod calc;
+pub mod capability;
 pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
+pub mod distribution_plot;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
+pub mod probability_plot;
 pub mod quality_tools;
 pub mod relation_graphs;
 pub mod spread_graphs;
@@ -50,6 +53,7 @@ pub const COMMANDS: &[&str] = &[
     "calc.distributions",
     "graph.bar",
     "graph.boxplot",
+    "graph.distribution",
     "graph.bubble",
     "graph.dotplot",
     "graph.histogram",
@@ -57,6 +61,7 @@ pub const COMMANDS: &[&str] = &[
     "graph.interval",
     "graph.matrix",
     "graph.pie",
+    "graph.probability",
     "graph.scatterplot",
     "graph.time-series",
     "stat.basic.descriptive",
@@ -74,6 +79,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.attributes.np",
     "stat.control-charts.attributes.c",
     "stat.control-charts.attributes.u",
+    "stat.quality.capability.normal",
+    "stat.quality.capability.summary",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -87,6 +94,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "calc.distributions" => run_with(input, |input| calc::probabilities(&input)),
         "graph.bar" => run_with(input, |input| category_graphs::bar_chart(&input)),
         "graph.pie" => run_with(input, |input| category_graphs::pie_chart(&input)),
+        "graph.distribution" => run_with(input, |input| distribution_plot::distribution_plot(&input)),
+        "graph.probability" => run_with(input, |input| probability_plot::probability_plot(&input)),
         "graph.histogram" => run_with(input, |input| graphs::histogram_graph(&input)),
         "graph.boxplot" | "graph.individual-value" => run_with(input, |input| Ok(graphs::grouped_graph(&input))),
         "graph.dotplot" => run_with(input, |input| spread_graphs::dotplot(&input)),
@@ -107,6 +116,13 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
                 control_charts::control_charts(&input)
             })
         }
+        "stat.quality.capability.normal" | "stat.quality.capability.summary" => run_with(input, |input: capability::CapabilityInput| {
+            // A summary, and only a summary, has its control chart.
+            if input.summary.is_some() != (command == "stat.quality.capability.summary") {
+                return Err(EngineError::new(format!("The input is not what {command} takes.")));
+            }
+            capability::capability_analysis(&input)
+        }),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),

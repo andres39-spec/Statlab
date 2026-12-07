@@ -25,7 +25,6 @@ import { paretoScript, readPareto, type ParetoSettings } from './pareto'
 import { probabilityPlotScript, readProbabilityPlot, type ProbabilityPlotSettings } from './probabilityPlot'
 import { bubbleScript, matrixScript, MAX_MATRIX, readBubble, readMatrix, readScatter, scatterScript, type BubbleSettings, type MatrixSettings, type ScatterSettings } from './relationGraphs'
 import { readRunChart, runChartScript, type RunChartSettings } from './runChart'
-import { RUST_COMMANDS } from './rustCommands'
 import { BAD, bool, choice, column, columns, list, literal, nullable, num, obj, optionalColumn, percent, tagged, text, type ObjShape, type Problem, type Shape } from './shape'
 import { columnRef, dataFingerprint, findColumn, type AnalysisSource } from './source'
 import { dotplotScript, intervalScript, readDotplot, readInterval } from './spreadGraphs'
@@ -122,7 +121,7 @@ export interface Command<S> {
   shape: ObjShape<S>
   /** File name for "Download .py". */
   fileName: string
-  /** The run: the Python script and how to read its result, and the Rust engine's input for a command ported to Rust. */
+  /** The run: the Python script (Show code), the Rust engine's input, and how to read the result. */
   build: (worksheet: Worksheet, settings: S, regional: Regional) => Pick<AnalysisRun, 'script' | 'read' | 'rust'>
   /**
    * Checks the shape alone cannot make, such as a distribution's parameters or a subgroup size
@@ -236,8 +235,8 @@ const capability = (analysis: CapabilitySettings['analysis'], fileName: string):
   shape: capabilityShape,
   fileName,
   build: (worksheet, s, regional) => {
-    const { script, meta } = capabilityScript(worksheet, { analysis, ...s }, regional)
-    return { script, read: (value) => readCapability(value, meta) }
+    const { script, meta, input } = capabilityScript(worksheet, { analysis, ...s }, regional)
+    return { script, read: (value) => readCapability(value, meta), rust: { command: `stat.quality.capability.${analysis}`, input } }
   },
   valid: (s) =>
     subgroupsOk(s, true) &&
@@ -294,8 +293,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns(), distribution: choice(PLOT_DISTRIBUTIONS), level: nullable(num({ min: 50, max: 99.9 })) }),
     fileName: 'probability_plot.py',
     build: (worksheet, s) => {
-      const { script, meta } = probabilityPlotScript(worksheet, s)
-      return { script, read: (value) => readProbabilityPlot(value, meta) }
+      const { script, meta, input } = probabilityPlotScript(worksheet, s)
+      return { script, read: (value) => readProbabilityPlot(value, meta), rust: { command: 'graph.probability', input } }
     },
   },
   'graph.distribution': {
@@ -305,8 +304,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     }),
     fileName: 'distribution_plot.py',
     build: (_worksheet, s) => {
-      const { script, meta } = distributionPlotScript(s)
-      return { script, read: (value) => readDistributionPlot(value, meta) }
+      const { script, meta, input } = distributionPlotScript(s)
+      return { script, read: (value) => readDistributionPlot(value, meta), rust: { command: 'graph.distribution', input } }
     },
     valid: validPlot,
   },
@@ -452,8 +451,7 @@ export function analysisRun<I extends AnalysisId>(id: I, worksheet: Worksheet, s
   })
   const fingerprint = dataFingerprint(worksheet, refs)
   const source: AnalysisSource = { settings: json, columns: refs, data: 'data' in fingerprint ? fingerprint.data : '' }
-  const { rust, ...built } = command.build(worksheet, settings, regional)
-  return { ...built, ...(rust && RUST_COMMANDS.has(id) ? { rust } : {}), fileName: command.fileName, source }
+  return { ...command.build(worksheet, settings, regional), fileName: command.fileName, source }
 }
 
 /**

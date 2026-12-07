@@ -4,7 +4,7 @@
 import type { Localized } from './i18n'
 
 export const dialogs = {
-  // ---- Analyses and the Python engine ----
+  // ---- Analyses ----
   analysisVariables: { en: 'Variables', es: 'Variables' },
   analysisNoNumeric: {
     en: 'There are no numeric columns to analyze. Type, paste or import some numbers first.',

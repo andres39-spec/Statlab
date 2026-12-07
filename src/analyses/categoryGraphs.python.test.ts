@@ -18,7 +18,7 @@ const REGIONAL = { decimal: '.', dateOrder: 'mdy' } as const
 
 let pyodide: PyodideAPI
 beforeAll(async () => {
-  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname) })
+  pyodide = await loadPyodide({ indexURL: decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname) })
 }, 120_000)
 
 type Labels = (string | null)[] | { runs: [string | null, number][] }

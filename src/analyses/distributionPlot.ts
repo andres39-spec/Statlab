@@ -1,6 +1,7 @@
 // Graph › Distribution plot: the density (or probabilities) of up to four distributions on one
 // graph, or one distribution with an area shaded by x values or by probability. Python computes the
-// curves and areas with SciPy; ./distributionPlotView.ts draws them.
+// curves and areas with SciPy, and the Rust engine the same way (crates/statlab-engine/src/distribution_plot.rs);
+// ./distributionPlotView.ts draws them.
 import { DISTRIBUTIONS, validParameters } from '../data/distributionCatalog'
 import type { PythonScript } from '../engine/protocol'
 import { isRecord } from './controlChartResult'
@@ -63,7 +64,9 @@ def frozen(name, p):
     if name == "poisson":  # mean
         return stats.poisson(p[0])
     if name == "integer":  # minimum, maximum: every whole number between equally likely
-        return stats.randint(int(p[0]), int(p[1]) + 1)
+        # As int64: NumPy keeps ends that fit in 32 bits as int32 on Pyodide, and its variance
+        # squares high − low, which would wrap past 46,340.
+        return stats.randint(np.int64(int(p[0])), np.int64(int(p[1]) + 1))
     raise ValueError(name)
 
 
@@ -199,13 +202,20 @@ if plt is not None:
 
 const pythonList = (values: readonly number[]) => `[${values.map((value) => String(value)).join(', ')}]`
 
-/** The Python behind a distribution plot. */
-export function distributionPlotScript(settings: DistributionPlotSettings): { script: PythonScript; meta: DistributionPlotMeta } {
+/**
+ * The Python behind a distribution plot, and the Rust engine's input: the variables the script starts
+ * with (crates/statlab-engine/src/distribution_plot.rs).
+ */
+export function distributionPlotScript(settings: DistributionPlotSettings): { script: PythonScript; meta: DistributionPlotMeta; input: unknown } {
   const distributions = settings.distributions.map(({ id, values }) => `    {"name": ${JSON.stringify(id)}, "parameters": ${pythonList(values)}},`).join('\n')
   const shade = settings.shade
     ? `{"by": ${JSON.stringify(settings.shade.by)}, "area": ${JSON.stringify(settings.shade.area)}, "values": ${pythonList(settings.shade.values)}}`
     : 'None'
-  return { script: { code: CODE(distributions, shade), packages: ['numpy', 'scipy'] }, meta: settings }
+  const input = {
+    distributions: settings.distributions.map(({ id, values }) => ({ name: id, parameters: [...values] })),
+    shade: settings.shade ? { by: settings.shade.by, area: settings.shade.area, values: [...settings.shade.values] } : null,
+  }
+  return { script: { code: CODE(distributions, shade), packages: ['numpy', 'scipy'] }, meta: settings, input }
 }
 
 /** The engine's result; null if it is not what the script returns. */

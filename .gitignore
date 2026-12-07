@@ -163,7 +163,7 @@ vite.config.ts.timestamp-*
 .wrangler
 .dev.vars*
 
-# The Python engine, copied and downloaded by scripts/pyodide/prepare.mjs
+# The Python engine of v1, which the app no longer ships: older checkouts put it here
 /public/pyodide/
 
 # Rust: the build folder, and the engine's WebAssembly, built by `cargo xtask wasm`

@@ -251,6 +251,15 @@ pub fn tukey_box(data: &[f64], q1: f64, q3: f64) -> Whiskers {
     }
 }
 
+/// `np.linspace(start, stop, num)` for num >= 2 and start != stop: i·step + start with step =
+/// (stop − start)/(num − 1), and the last point exactly `stop`.
+pub(crate) fn linspace(start: f64, stop: f64, num: usize) -> Vec<f64> {
+    let step = (stop - start) / (num - 1) as f64;
+    let mut out: Vec<f64> = (0..num).map(|i| i as f64 * step + start).collect();
+    out[num - 1] = stop;
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

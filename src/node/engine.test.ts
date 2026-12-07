@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import config from '../engine/pyodide.json'
 import { defaultPackageDir, downloadPackages, enginePackages, missingPackages, packageUrl } from './engine'
 
-const prepared = decodeURIComponent(new URL(`../../public/pyodide/${config.version}/`, import.meta.url).pathname)
+const prepared = decodeURIComponent(new URL(`../../node_modules/.statlab/pyodide/${config.version}/`, import.meta.url).pathname)
 const temp: string[] = []
 afterEach(() => temp.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })))
 const tempDir = () => {

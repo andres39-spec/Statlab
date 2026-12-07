@@ -5,7 +5,7 @@ slug: software-de-estadistica-gratis
 category: basic-statistics
 tools:
 related: statistics-for-engineers, descriptive-statistics, project-files, import-data, export-data
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 
 Un buen software de estadística gratuito para trabajo de ingeniería te da **resultados que puedes verificar, métodos que puedes ver y control sobre tus datos**. Antes de confiar en cualquier herramienta, revisa seis cosas: si sus resultados están validados contra valores de referencia publicados, si te dice exactamente qué fórmulas y qué valores predeterminados usa, a dónde van tus datos, si funciona sin conexión, si puedes meter y sacar datos en formatos comunes, y si funciona en tu idioma y con tu formato de números. El precio es lo fácil; un Cpk equivocado o un archivo de producción filtrado cuestan mucho más que una licencia.
@@ -71,13 +71,13 @@ Preguntas que conviene hacer:
 - ¿La herramienta pide una cuenta? ¿Rastrea el uso?
 - ¿Podrías usarla en una red con reglas estrictas de manejo de datos?
 
-**Cómo lo aborda StatLab.** Todo corre dentro de tu navegador en tu computadora: la hoja, los cálculos y los motores de estadística (Python, y Rust conforme la app pasa a él). Nada de lo que escribes, pegas o importas se sube. StatLab no tiene cuenta ni publicidad, y no agrega analítica propia. Como cualquier sitio web, el servicio que entrega los archivos de la aplicación (Cloudflare) ve tu dirección IP cuando carga la página, pero nunca tus datos. Los archivos van solo entre StatLab y tu propio disco. Si puedes usar datos confidenciales en cualquier herramienta lo siguen decidiendo las reglas de tu empresa.
+**Cómo lo aborda StatLab.** Todo corre dentro de tu navegador en tu computadora: la hoja, los cálculos y el motor de estadística, escrito en Rust. Nada de lo que escribes, pegas o importas se sube. StatLab no tiene cuenta ni publicidad, y no agrega analítica propia. Como cualquier sitio web, el servicio que entrega los archivos de la aplicación (Cloudflare) ve tu dirección IP cuando carga la página, pero nunca tus datos. Los archivos van solo entre StatLab y tu propio disco. Si puedes usar datos confidenciales en cualquier herramienta lo siguen decidiendo las reglas de tu empresa.
 
 ## 4. Uso sin conexión e instalación
 
 Las plantas tienen pisos de producción sin Wi-Fi, laptops bloqueadas y salas de auditoría sin internet. Una herramienta que necesita un instalador con permisos de administrador, o conexión todo el tiempo, puede simplemente no estar disponible donde están los datos.
 
-**Cómo lo aborda StatLab.** Corre en un navegador web sin instalar nada. Después de la primera visita, el navegador guarda una copia de la aplicación, así que abre y funciona sin conexión. El motor de Python (unos 16 MB, más unos 14 MB de SciPy, que usan algunos análisis) se guarda desde la primera vez que corres un análisis, así que corre uno con conexión si piensas trabajar sin ella. En los navegadores que lo permiten, StatLab también se puede instalar como aplicación con su propia ventana.
+**Cómo lo aborda StatLab.** Corre en un navegador web sin instalar nada. Después de la primera visita, el navegador guarda una copia de la aplicación, con su motor de análisis (unos 180 KB comprimido, escrito en Rust), así que abre y funciona sin conexión. En los navegadores que lo permiten, StatLab también se puede instalar como aplicación con su propia ventana.
 
 ## 5. Meter y sacar datos
 

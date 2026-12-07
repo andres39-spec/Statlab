@@ -47,7 +47,7 @@ De arriba abajo:
 1. **La barra superior.** El logotipo de StatLab y los menús: **Archivo**, **Datos**, **Calc**, **Estadísticas**, **Gráfica** y **Ayuda**. A la derecha, el nombre del proyecto abierto (si guardaste o abriste uno) y el selector de idioma.
 2. **Resultados.** Un registro de tu trabajo: el resultado de cada análisis, tus [notas](#notes) y lo que hiciste con los datos. **Agregar nota** escribe un comentario en él; la **×** de cada elemento lo quita, y **Limpiar** quita todo (**Deshacer** lo devuelve). Con **Autoactualizar** activado, los resultados se vuelven a calcular solos cuando cambian sus datos (consulta [Resultados que siguen a sus datos](#live-results)). Los resultados se guardan con el proyecto. Siguen el idioma de la interfaz: si cambias de idioma, todo el registro cambia también.
 3. **Hoja de trabajo.** Tus datos, en columnas C1, C2, C3… como en una hoja de cálculo. Los avisos sobre tus datos (por ejemplo, una columna que cambió de tipo) aparecen al final de su barra de título, a la derecha.
-4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, si el [motor de Python](#engine) está listo (una vez que lo usaste), y el número de versión que usas (por ejemplo *Versión 6d7a121*), con **Buscar actualizaciones** al lado (consulta [Actualizaciones](#updates)). Incluye el número de versión cuando reportes un problema.
+4. **La barra inferior.** Un recordatorio de que tus datos se quedan en esta computadora, y el número de versión que usas (por ejemplo *Versión 6d7a121*), con **Buscar actualizaciones** al lado (consulta [Actualizaciones](#updates)). Incluye el número de versión cuando reportes un problema.
 
 Cuando la [supercalculadora](#super-calculator) está abierta, queda a la derecha de Resultados y de la hoja de trabajo (arriba de ellas en un teléfono).
 
@@ -885,13 +885,11 @@ Un resultado encuentra sus columnas por su nombre, así que mover una columna o 
 
 Los reportes siempre usan cada resultado tal como está en **Resultados**.
 
-### Los motores de análisis {#engine}
+### El motor de análisis {#engine}
 
-StatLab está pasando sus análisis de Python a un motor propio, escrito en Rust, un comando a la vez; un comando pasa solo cuando da los mismos resultados que antes, con 12 cifras significativas. Las [estadísticas descriptivas](#descriptive), el [resumen gráfico](#graphical-summary), la [prueba de normalidad](#normality), las 12 [gráficas de control](#control-charts) con sus [pruebas de causas especiales](#special-causes), la [gráfica de corridas](#run-chart), el [diagrama de Pareto](#pareto), el [diagrama de causa y efecto](#cause-effect), la [revisión de resolución de datos](#chunky-data), el [histograma](#histogram), la [gráfica de caja](#boxplot), la [gráfica de valores individuales](#individual-value-plot), la [gráfica de series de tiempo](#time-series-plot), la [gráfica de puntos](#dotplot), la [gráfica de intervalos](#interval-plot), la [gráfica de dispersión](#scatterplot), la [gráfica de matriz](#matrix-plot), la [gráfica de burbujas](#bubble-plot), la [gráfica de barras](#bar-chart) y la [gráfica circular](#pie-chart) ya corren en Rust, así que empiezan al instante sin cargar Python, y las funciones de probabilidad y los números aleatorios detrás de [Distribuciones de probabilidad](#probability-distributions) y [Datos aleatorios](#random-data) ya se reescribieron en Rust y se compararon con los actuales en más de 150,000 puntos; esos diálogos pasan a ellos más adelante en el plan. Ese motor es parte de la aplicación misma (unos 150 KB comprimido), arranca al instante y funciona sin conexión desde tu primera visita.
+Todos los análisis de Estadísticas y Gráfica corren en el motor propio de StatLab, escrito en Rust y compilado a WebAssembly. Reemplazó al motor de Python de las versiones anteriores un comando a la vez, y cada comando pasó solo cuando daba los mismos resultados que antes, con 12 cifras significativas, en datos de referencia publicados y en miles de conjuntos de datos aleatorios. El motor es parte de la aplicación misma (unos 180 KB comprimido): arranca al instante, incluso en un teléfono, y funciona sin conexión desde tu primera visita, sin nada más que descargar. Las funciones de probabilidad y los números aleatorios detrás de [Distribuciones de probabilidad](#probability-distributions) y [Datos aleatorios](#random-data) también se reescribieron en Rust y se compararon con los actuales en más de 150,000 puntos; esos diálogos pasan a ellos más adelante en el plan.
 
-Los demás análisis corren en Python (con NumPy, y SciPy en algunos), dentro de tu navegador. El motor de Python se carga la primera vez que abres un análisis después de iniciar StatLab, lo que tarda unos segundos; después, los resultados llegan al instante. Una vez cargado, se guarda en tu navegador, así que también funciona sin conexión y arranca más rápido en visitas posteriores. La barra inferior muestra **Python: listo** cuando ya se cargó.
-
-**Mostrar código** muestra Python para cada resultado, sea cual sea el motor que lo calculó, y ese Python da los mismos números. Ambos motores son parte de StatLab y vienen de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
+**Mostrar código** sigue mostrando Python para cada resultado, y ese Python da los mismos números, así que puedes comprobar cualquier resultado con código que StatLab no escribió. El motor viene de statlab.cc, como el resto de la aplicación: no se envía ningún dato a ningún lado.
 
 ## Gráficas: el menú Gráfica {#graph}
 
@@ -1051,7 +1049,7 @@ Las opciones que ya funcionan muestran su atajo de teclado. Las que tienen una e
 - **No se sube nada.** Tus datos se procesan dentro de tu navegador. Los archivos que abres, importas, guardas y exportas van solo entre StatLab y tu propia computadora.
 - **Sin cuenta ni rastreo.** StatLab no tiene cuentas, no agrega analítica ni publicidad propias y no usa cookies. StatLab se sirve desde Cloudflare, que trata tu dirección IP, tu tipo de navegador y los archivos que se solicitan para entregar y proteger el sitio, como cualquier servicio de alojamiento. Nunca recibe tus datos.
 - **Lo que guarda tu navegador.** Para guardar tu trabajo automáticamente, recordar tu idioma, tu nombre y el historial de la calculadora, y funcionar sin conexión, StatLab guarda datos en este navegador (IndexedDB, localStorage y la caché del service worker). Nadie más puede verlos. Si borras los datos de este sitio en tu navegador, se eliminan.
-- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación. El motor de Python (unos 16 MB) también se guarda, desde la primera vez que corres un análisis, y SciPy (unos 14 MB más), desde la primera vez que corres un análisis que lo usa, como la prueba de normalidad o el resumen gráfico. Si piensas trabajar sin conexión, corre uno de esos mientras tengas conexión. Los [ejemplos](#examples) de **Ayuda › Ejemplos** se descargan cuando pides uno, así que necesitan conexión.
+- **Sin conexión.** Después de tu primera visita, StatLab abre y funciona sin conexión a internet: tu navegador guarda una copia de la aplicación, con su motor de análisis. Los [ejemplos](#examples) de **Ayuda › Ejemplos** se descargan cuando pides uno, así que necesitan conexión.
 
 ### Actualizaciones {#updates}
 
@@ -1103,7 +1101,7 @@ Si algo no te funciona, avísanos (consulta [Ayuda y comentarios](#feedback)).
 
 ## Lo que viene {#coming}
 
-StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11): los análisis empezarán al instante, también en teléfonos, y la aplicación descargará unos pocos MB en vez de decenas. Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. Al final, StatLab es una aplicación totalmente en Rust. Las [estadísticas descriptivas](#descriptive), el [resumen gráfico](#graphical-summary), la [prueba de normalidad](#normality), las [gráficas de control](#control-charts), la [gráfica de corridas](#run-chart), el [diagrama de Pareto](#pareto), el [diagrama de causa y efecto](#cause-effect), la [revisión de resolución de datos](#chunky-data) y todos los comandos del menú Gráfica salvo la [gráfica de probabilidad](#probability-plot) y la [gráfica de distribución](#distribution-plot) ya pasaron (consulta [Los motores de análisis](#engine)), y las funciones de probabilidad y los números aleatorios ya se reescribieron en Rust, listos para el cambio.
+StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11). Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. Al final, StatLab es una aplicación totalmente en Rust. Todos los comandos de Estadísticas y Gráfica ya pasaron, así que los análisis empiezan al instante, también en teléfonos, y la aplicación ya no descarga Python (consulta [El motor de análisis](#engine)); las funciones de probabilidad y los números aleatorios también ya se reescribieron en Rust, listos para el cambio. Después siguen la hoja de trabajo, los archivos y las recetas, luego los reportes, la línea de comandos y la interfaz.
 
 Después llegan las funciones nuevas, en este orden. Las etiquetas de fase de los menús se refieren a ellas:
 
@@ -1144,9 +1142,7 @@ Cada análisis muestra el código en Python detrás de su resultado, y cada herr
 
 **Guardar descarga una copia cada vez.** Tu navegador no puede escribir sobre archivos. Usa Chrome o Edge para guardar sobre el mismo archivo, o quédate con la descarga más reciente.
 
-**El primer análisis tarda unos segundos.** Es el motor de Python cargándose; consulta [Los motores de análisis](#engine). Los siguientes análisis son rápidos.
-
-**"El motor de análisis no pudo iniciar".** El motor de Python se descarga la primera vez que se usa. Revisa tu conexión a internet y vuelve a correr el análisis.
+**"El motor de análisis no pudo iniciar".** El motor llega con la aplicación la primera vez que abres StatLab. Si esa visita se interrumpió, revisa tu conexión a internet y vuelve a cargar la página.
 
 **Mi hoja de trabajo desapareció.** La copia automática vive en un navegador de una computadora y se borra al limpiar los datos de navegación o al cerrar una ventana privada. Abre tu archivo `.statlab` más reciente con **Archivo › Abrir proyecto…**.
 
@@ -1168,7 +1164,7 @@ StatLab es un proyecto independiente de código abierto, sin afiliación, patroc
 
 ### Licencias de código abierto {#licenses}
 
-StatLab está hecho con software de código abierto de otras personas, como React, marked, Pyodide, Python, NumPy y SciPy, y, en su motor de Rust, serde y wasm-bindgen. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
+StatLab está hecho con software de código abierto de otras personas, como React y marked y, en su motor de Rust, serde y wasm-bindgen; la línea de comandos también usa Pyodide, Python, NumPy y SciPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
 
 ### Aprende estadística {#learn}
 
