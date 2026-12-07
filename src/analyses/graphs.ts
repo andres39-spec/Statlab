@@ -1,11 +1,13 @@
 // The Graph menu's core graphs: Histogram, Boxplot, Individual value plot and Time series plot.
-// Each builds a Python script with the data written in (what Show code shows); Python works out the
-// numbers (bars, quartiles, whiskers, summaries) and the app draws them (src/charts/).
+// Each builds a Python script with the data written in (what Show code shows) and the same variables
+// as plain data for the Rust engine (crates/statlab-engine/src/graphs.rs), which runs them since R2;
+// the engine works out the numbers (bars, quartiles, whiskers, summaries) and the app draws them
+// (src/charts/).
 import { displayValue } from '../data/format'
 import type { Regional } from '../data/regional'
 import type { CellValue, Worksheet } from '../data/worksheet'
 import type { PythonScript } from '../engine/protocol'
-import { dataDecimals, pythonValues, variableName } from './descriptive'
+import { dataDecimals, finiteOrNull, pythonValues, variableName } from './descriptive'
 import {
   isBins,
   isCount,
@@ -100,12 +102,20 @@ if plt is not None:
     plt.show()
 `
 
+/** The histogram script's variables, as plain data: the Rust engine's input. */
+export interface HistogramInput {
+  columns: { name: string; values: (number | null)[]; decimals: number }[]
+}
+
 /** The Python behind Graph › Histogram, one histogram per column. */
-export function histogramScript(worksheet: Worksheet, columns: readonly number[], fit: boolean): { script: PythonScript; meta: HistogramMeta } {
+export function histogramScript(worksheet: Worksheet, columns: readonly number[], fit: boolean): { script: PythonScript; meta: HistogramMeta; input: HistogramInput } {
   const variables = columns.map((index) => ({ name: variableName(worksheet, index), decimals: dataDecimals(worksheet.columns[index]?.values ?? []) }))
   const data = columns.map((index, i) => literal(variables[i].name, worksheet.columns[index]?.values ?? [])).join('\n')
   const decimals = variables.map((variable) => `${JSON.stringify(variable.name)}: ${variable.decimals}`).join(', ')
-  return { script: { code: HISTOGRAM_CODE(data, decimals, fit), packages: ['numpy'] }, meta: { variables, fit } }
+  const input = {
+    columns: columns.map((index, i) => ({ name: variables[i].name, values: (worksheet.columns[index]?.values ?? []).map(finiteOrNull), decimals: variables[i].decimals })),
+  }
+  return { script: { code: HISTOGRAM_CODE(data, decimals, fit), packages: ['numpy'] }, meta: { variables, fit }, input }
 }
 
 export function readHistogram(value: unknown, meta: HistogramMeta): HistogramResult | null {
@@ -256,6 +266,12 @@ ${
     plt.show()
 `
 
+/** The boxes, as plain data, and whether the plot lists every value: the Rust engine's input. */
+export interface GroupedInput {
+  boxes: { variable: string; group: string | null; values: (number | null)[] }[]
+  individual: boolean
+}
+
 /** The Python behind Graph › Boxplot and Graph › Individual value plot. */
 export function groupedScript(
   kind: GroupedKind,
@@ -264,7 +280,7 @@ export function groupedScript(
   groupColumn: number,
   showMean: boolean,
   regional: Regional,
-): { script: PythonScript; meta: GroupedMeta } {
+): { script: PythonScript; meta: GroupedMeta; input: GroupedInput } {
   const { series, groupName } = groupedSeries(worksheet, columns, groupColumn, regional)
   const boxes = series
     .map((s) => `    {"variable": ${JSON.stringify(s.variable)}, "group": ${s.group === null ? 'None' : JSON.stringify(s.group)}, "values": [\n${pythonValues(s.values)}\n    ]},`)
@@ -272,6 +288,7 @@ export function groupedScript(
   return {
     script: { code: GROUPED_CODE(kind, boxes, groupName, showMean), packages: ['numpy'] },
     meta: { kind, groupName, showMean, series: series.map(({ variable, group, decimals }) => ({ variable, group, decimals })) },
+    input: { boxes: series.map((s) => ({ variable: s.variable, group: s.group, values: s.values.map(finiteOrNull) })), individual: kind === 'individual-value' },
   }
 }
 
@@ -355,6 +372,11 @@ if plt is not None:
     plt.show()
 `
 
+/** The series, as plain data: the Rust engine's input. */
+export interface TimeSeriesInput {
+  series: { name: string; values: (number | null)[] }[]
+}
+
 /** The Python behind Graph › Time series plot; `stampColumn` (-1 for none) labels the time axis. */
 export function timeSeriesScript(
   worksheet: Worksheet,
@@ -362,7 +384,7 @@ export function timeSeriesScript(
   stampColumn: number,
   overlay: boolean,
   regional: Regional,
-): { script: PythonScript; meta: TimeSeriesMeta } {
+): { script: PythonScript; meta: TimeSeriesMeta; input: TimeSeriesInput } {
   const variables = columns.map((index) => ({ name: variableName(worksheet, index), decimals: dataDecimals(worksheet.columns[index]?.values ?? []) }))
   const data = columns.map((index, i) => literal(variables[i].name, worksheet.columns[index]?.values ?? [])).join('\n')
   const stamp = stampColumn >= 0 ? worksheet.columns[stampColumn] : undefined
@@ -370,6 +392,7 @@ export function timeSeriesScript(
   return {
     script: { code: TIME_SERIES_CODE(data, overlay && columns.length > 1), packages: ['numpy'] },
     meta: { overlay: overlay && columns.length > 1, stampName: stamp ? variableName(worksheet, stampColumn) : null, stamps, variables },
+    input: { series: columns.map((index, i) => ({ name: variables[i].name, values: (worksheet.columns[index]?.values ?? []).map(finiteOrNull) })) },
   }
 }
 

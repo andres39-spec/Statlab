@@ -16,6 +16,7 @@ use serde::de::DeserializeOwned;
 pub mod calc;
 pub mod descriptive;
 pub mod graphical_summary;
+pub mod graphs;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
@@ -42,6 +43,10 @@ impl std::error::Error for EngineError {}
 pub const COMMANDS: &[&str] = &[
     "calc.random",
     "calc.distributions",
+    "graph.boxplot",
+    "graph.histogram",
+    "graph.individual-value",
+    "graph.time-series",
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
@@ -53,6 +58,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
     match command {
         "calc.random" => run_with(input, |input| calc::random_columns(&input)),
         "calc.distributions" => run_with(input, |input| calc::probabilities(&input)),
+        "graph.histogram" => run_with(input, |input| Ok(graphs::histogram_graph(&input))),
+        "graph.boxplot" | "graph.individual-value" => run_with(input, |input| Ok(graphs::grouped_graph(&input))),
+        "graph.time-series" => run_with(input, |input| Ok(graphs::time_series_graph(&input))),
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| Ok(graphical_summary::graphical_summary(&input))),
         "stat.basic.normality" => run_with(input, |input| Ok(normality::normality_test(&input))),

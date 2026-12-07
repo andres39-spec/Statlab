@@ -21,9 +21,10 @@ use std::process::{Command, ExitCode};
 /// merge sort rather than the standard library's, 6 KB smaller; at 231 KB with the Normality test,
 /// which brings `erfc`, the normal inverse and `corrcoef` that later commands share; at 252 KB with
 /// the Graphical summary, which rounds its bins with exact integer arithmetic rather than the
-/// standard library's float formatting and parsing, 20 KB larger; raise it as commands move to
-/// Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 256 * 1024;
+/// standard library's float formatting and parsing, 20 KB larger; at 220 KB with the core graphs,
+/// once built at opt-level "z" (Cargo's `wasm` profile), which saved 50 KB; raise it as commands
+/// move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 224 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -101,13 +102,14 @@ fn wasm(args: &[String]) -> Result<()> {
         "build",
         "--quiet",
         "--locked",
-        "--release",
+        "--profile",
+        "wasm",
         "--package",
         "statlab-web",
         "--target",
         TARGET,
     ]))?;
-    let compiled = root.join(format!("target/{TARGET}/release/statlab_web.wasm"));
+    let compiled = root.join(format!("target/{TARGET}/wasm/statlab_web.wasm"));
     let staging = root.join("target/statlab-engine");
     if staging.exists() {
         fs::remove_dir_all(&staging).map_err(|error| error.to_string())?;

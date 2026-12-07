@@ -190,8 +190,8 @@ const grouped = (kind: GroupedKind, fileName: string): Command<GroupedSettings> 
   shape: obj({ columns: columns(), group: optionalColumn, showMean: bool }),
   fileName,
   build: (worksheet, s, regional) => {
-    const { script, meta } = groupedScript(kind, worksheet, s.columns, s.group, s.showMean, regional)
-    return { script, read: (value) => readGrouped(value, meta) }
+    const { script, meta, input } = groupedScript(kind, worksheet, s.columns, s.group, s.showMean, regional)
+    return { script, read: (value) => readGrouped(value, meta), rust: { command: `graph.${kind}`, input } }
   },
 })
 
@@ -276,8 +276,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns(), fit: bool }),
     fileName: 'histogram.py',
     build: (worksheet, s) => {
-      const { script, meta } = histogramScript(worksheet, s.columns, s.fit)
-      return { script, read: (value) => readHistogram(value, meta) }
+      const { script, meta, input } = histogramScript(worksheet, s.columns, s.fit)
+      return { script, read: (value) => readHistogram(value, meta), rust: { command: 'graph.histogram', input } }
     },
   },
   'graph.boxplot': grouped('boxplot', 'boxplot.py'),
@@ -286,8 +286,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns(), stamp: optionalColumn, overlay: bool }),
     fileName: 'time_series_plot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = timeSeriesScript(worksheet, s.columns, s.stamp, s.overlay, regional)
-      return { script, read: (value) => readTimeSeries(value, meta) }
+      const { script, meta, input } = timeSeriesScript(worksheet, s.columns, s.stamp, s.overlay, regional)
+      return { script, read: (value) => readTimeSeries(value, meta), rust: { command: 'graph.time-series', input } }
     },
   },
   'graph.probability': {

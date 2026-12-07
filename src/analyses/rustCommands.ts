@@ -6,4 +6,13 @@
 // Python until R7.
 import type { AnalysisId } from './types'
 
-export const RUST_COMMANDS: ReadonlySet<AnalysisId> = new Set<AnalysisId>(['stat.basic.descriptive', 'stat.basic.graphical-summary', 'stat.basic.normality', 'stat.quality.pareto'])
+export const RUST_COMMANDS: ReadonlySet<AnalysisId> = new Set<AnalysisId>([
+  'graph.boxplot',
+  'graph.histogram',
+  'graph.individual-value',
+  'graph.time-series',
+  'stat.basic.descriptive',
+  'stat.basic.graphical-summary',
+  'stat.basic.normality',
+  'stat.quality.pareto',
+])

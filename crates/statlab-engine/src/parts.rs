@@ -1,9 +1,44 @@
 //! The Python that several of v1's scripts share (src/analyses/pythonParts.ts), translated line by
 //! line: histogram bars centred on round numbers (`BINS_CODE`), the quartiles (`QUARTILES_CODE`)
-//! and Tukey's box (`BOX_CODE`).
+//! and Tukey's box (`BOX_CODE`); and `PyDict`, a Python dict's keys in order.
 
-use serde::Serialize;
+use serde::ser::SerializeMap;
+use serde::{Serialize, Serializer};
 use statlab_core::sum::np_quantile_weibull;
+
+/// A Python dict with string keys, in the order they were first set: setting a key again replaces
+/// its value in place, as `{"a": 1, "b": 2, "a": 3}` is `{"a": 3, "b": 2}`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PyDict<T>(pub Vec<(String, T)>);
+
+impl<T> PyDict<T> {
+    pub fn new() -> Self {
+        Self(Vec::new())
+    }
+
+    pub fn insert(&mut self, key: &str, value: T) {
+        match self.0.iter_mut().find(|(name, _)| name == key) {
+            Some(entry) => entry.1 = value,
+            None => self.0.push((key.to_owned(), value)),
+        }
+    }
+}
+
+impl<T> Default for PyDict<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<T: Serialize> Serialize for PyDict<T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(Some(self.0.len()))?;
+        for (key, value) in &self.0 {
+            map.serialize_entry(key, value)?;
+        }
+        map.end()
+    }
+}
 
 /// Histogram bars: their edges, one more than their counts (both empty with no data).
 #[derive(Debug, Clone, PartialEq, Serialize)]
