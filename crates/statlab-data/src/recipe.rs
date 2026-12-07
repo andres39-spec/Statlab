@@ -1,0 +1,564 @@
+//! v1's `src/recipes/recipe.ts` and `defaults.ts`: recipes, a list of StatLab commands with their
+//! settings, columns by name, that StatLab runs on the worksheet as it is now (File › Run recipe).
+//! StatLab writes one from results (File › Save recipe); a person or an AI assistant can write one
+//! too, so reading is lenient about where the recipe sits in the text (the first JSON block of an
+//! assistant's answer will do) and exact about what it asks for: each step is checked like a
+//! project file's settings, and every problem is named, so whoever wrote it can fix it.
+//!
+//! Version 2 lets a recipe be a whole project: a description, notes between the steps, and its
+//! own data (`recipe_data.rs`). Version 1 recipes are version 2 recipes without them. The words
+//! that explain each problem stay with the interface, in the TypeScript, until R8.
+//!
+//! One difference from v1: a text that is not JSON says why in words of its own, not V8's
+//! (`JSON.parse`'s messages are the browser's).
+
+use crate::js;
+use crate::json::{self, Js};
+use crate::menu_leaves::menu_leaf;
+use crate::results::ANALYSIS_IDS;
+use crate::settings::{Reading, read_settings, write_settings};
+use crate::shape::Problem;
+use crate::worksheet::Worksheet;
+
+/// What the first line of a recipe file says it is.
+pub const RECIPE_FORMAT: &str = "statlab-recipe";
+pub const RECIPE_VERSION: f64 = 2.0;
+/// The most steps a recipe holds, notes included.
+pub const MAX_STEPS: usize = 200;
+const MAX_NAME: f64 = 200.0;
+const MAX_TEXT: usize = 100_000;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Recipe {
+    pub name: String,
+    /// What the project is about, for the report's first page.
+    pub description: String,
+    /// Each step as written, a command or a note: checked against the worksheet when it runs.
+    pub steps: Vec<Js>,
+    /// The data the recipe brings, as written: checked when it runs. None if it brings none.
+    pub data: Option<Js>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum RecipeError {
+    Empty,
+    Json(String),
+    Shape,
+    Project,
+    Newer(String),
+    NoSteps,
+    TooMany(String),
+}
+
+// ---- Finding the recipe in a text -----------------------------------------------------------
+
+fn is_terminator(c: char) -> bool {
+    js::is_line_terminator(c)
+}
+
+/// The closing fence of a code block whose content ends at `e` (a line feed), if one is there:
+/// `\n {0,3}` the opening fence `[ \t]*$`. Gives where the match ends.
+fn closing(t: &[char], e: usize, fence: char, length: usize) -> Option<usize> {
+    let n = t.len();
+    let mut k = e + 1;
+    let mut spaces = 0;
+    while spaces < 3 && k < n && t[k] == ' ' {
+        k += 1;
+        spaces += 1;
+    }
+    for _ in 0..length {
+        if k >= n || t[k] != fence {
+            return None;
+        }
+        k += 1;
+    }
+    while k < n && (t[k] == ' ' || t[k] == '\t') {
+        k += 1;
+    }
+    (k == n || is_terminator(t[k])).then_some(k)
+}
+
+/// A fenced code block starting at `p`, as the regular expression
+/// `/^ {0,3}(`{3,}|~{3,})[^\n]*\n([\s\S]*?)\n {0,3}\1[ \t]*$/gm` finds it: its content and where
+/// the match ends. A longer opening fence is tried first, then shorter ones, as the regular
+/// expression backtracks.
+fn fence_at(t: &[char], p: usize) -> Option<(String, usize)> {
+    let n = t.len();
+    if p > 0 && !is_terminator(t[p - 1]) {
+        return None;
+    }
+    let mut i = p;
+    let mut spaces = 0;
+    while spaces < 3 && i < n && t[i] == ' ' {
+        i += 1;
+        spaces += 1;
+    }
+    let fence = *t.get(i)?;
+    if fence != '`' && fence != '~' {
+        return None;
+    }
+    let mut run = 0;
+    while i + run < n && t[i + run] == fence {
+        run += 1;
+    }
+    if run < 3 {
+        return None;
+    }
+    // The rest of the opening line, then its line feed.
+    let mut j = i + run;
+    while j < n && t[j] != '\n' {
+        j += 1;
+    }
+    if j >= n {
+        return None;
+    }
+    let start = j + 1;
+    for length in (3..=run).rev() {
+        for e in start..n {
+            if t[e] == '\n'
+                && let Some(end) = closing(t, e, fence, length)
+            {
+                return Some((t[start..e].iter().collect(), end));
+            }
+        }
+    }
+    None
+}
+
+/// Fenced code blocks, in order: an assistant's answer puts its recipe in one.
+fn code_blocks(text: &str) -> Vec<String> {
+    let t: Vec<char> = text.chars().collect();
+    let mut blocks = Vec::new();
+    let mut p = 0;
+    while p <= t.len() {
+        match fence_at(&t, p) {
+            Some((content, end)) => {
+                blocks.push(content);
+                p = end;
+            }
+            None => p += 1,
+        }
+    }
+    blocks
+}
+
+/// Where the recipe may be: each code block, the text itself, and whatever lies between its first
+/// and last bracket.
+fn candidates(text: &str) -> Vec<String> {
+    let mut out = code_blocks(text);
+    out.push(text.to_owned());
+    let first = text.find(['[', '{']);
+    let last = text.rfind(['}', ']']);
+    if let (Some(first), Some(last)) = (first, last)
+        && last > first
+    {
+        out.push(text[first..=last].to_owned());
+    }
+    out
+}
+
+fn has(value: &Js, key: &str) -> bool {
+    value.get(key).is_some()
+}
+
+fn looks_like_recipe(value: &Js) -> bool {
+    matches!(value, Js::Array(_))
+        || (matches!(value, Js::Object(_))
+            && (has(value, "steps") || has(value, "data") || matches!(value.get("format"), Some(Js::String(_)))))
+}
+
+/// `parseRecipe`: the recipe in a text, or why there is none.
+pub fn parse_recipe(text: &str) -> Result<Recipe, RecipeError> {
+    let trimmed = js::trim(text);
+    if trimmed.is_empty() {
+        return Err(RecipeError::Empty);
+    }
+    let mut parsed: Option<Js> = None;
+    let mut mistake: Option<String> = None;
+    for candidate in candidates(trimmed) {
+        match json::parse(&candidate) {
+            Ok(value) => {
+                if looks_like_recipe(&value) {
+                    return read_recipe(value);
+                }
+                parsed.get_or_insert(value);
+            }
+            Err(error) => {
+                mistake.get_or_insert(error);
+            }
+        }
+    }
+    match parsed {
+        Some(value) => read_recipe(value),
+        None => Err(RecipeError::Json(mistake.unwrap_or_default())),
+    }
+}
+
+fn text_of(value: Option<&Js>, max: f64) -> String {
+    match value {
+        Some(Js::String(text)) => js::slice(js::trim(text), 0.0, Some(max)),
+        _ => String::new(),
+    }
+}
+
+fn read_recipe(value: Js) -> Result<Recipe, RecipeError> {
+    if let Js::Array(steps) = value {
+        return with_steps(Recipe { name: String::new(), description: String::new(), steps, data: None });
+    }
+    if !matches!(value, Js::Object(_)) {
+        return Err(RecipeError::Shape);
+    }
+    let format = value.get("format");
+    if matches!(format, Some(Js::String(format)) if format == "statlab-project") {
+        return Err(RecipeError::Project);
+    }
+    if format.is_some() && !matches!(format, Some(Js::String(format)) if format == RECIPE_FORMAT) {
+        return Err(RecipeError::Shape);
+    }
+    match value.get("version") {
+        Some(Js::Number(version)) if *version > RECIPE_VERSION => return Err(RecipeError::Newer(js::number_to_string(*version))),
+        None => {}
+        Some(Js::Number(version)) if *version == 1.0 || *version == 2.0 => {}
+        Some(_) => return Err(RecipeError::Shape),
+    }
+    let data = value.get("data").cloned();
+    let steps = match value.get("steps") {
+        None if data.is_some() => Vec::new(),
+        Some(Js::Array(steps)) => steps.clone(),
+        _ => return Err(RecipeError::Shape),
+    };
+    with_steps(Recipe {
+        name: text_of(value.get("name"), MAX_NAME),
+        description: text_of(value.get("description"), MAX_TEXT as f64),
+        steps,
+        data,
+    })
+}
+
+/// A recipe with data may have no steps: it starts a project with that data and nothing else.
+fn with_steps(recipe: Recipe) -> Result<Recipe, RecipeError> {
+    if recipe.steps.is_empty() && recipe.data.is_none() {
+        return Err(RecipeError::NoSteps);
+    }
+    if recipe.steps.len() > MAX_STEPS {
+        return Err(RecipeError::TooMany(MAX_STEPS.to_string()));
+    }
+    Ok(recipe)
+}
+
+// ---- Checking each step ------------------------------------------------------------------
+
+/// Something wrong with one step.
+#[derive(Clone, Debug, PartialEq)]
+pub enum StepProblem {
+    NoCommand,
+    UnknownCommand(String),
+    Planned { command: String, phase: String },
+    NotAnalysis(String),
+    StepKey(String),
+    NoteText,
+    Columns(Vec<String>),
+    Setting(Problem),
+    Rules,
+}
+
+/// A step ready to run, with its settings and the columns it reads, or a note, or what is wrong with it.
+#[derive(Clone, Debug, PartialEq)]
+pub enum StepCheck {
+    Analysis { id: String, settings: Js, columns: Vec<String> },
+    Note(String),
+    Bad { id: Option<String>, problems: Vec<StepProblem> },
+}
+
+/// The keys of an object other than these, in the order `Object.keys` gives them.
+fn extra_keys(entries: &[(String, Js)], known: &[&str]) -> Vec<String> {
+    json::ordered(entries).into_iter().filter(|(key, _)| !known.contains(&key.as_str())).map(|(key, _)| key.clone()).collect()
+}
+
+/// A note to put in the Output pane between the results, as written.
+fn check_note(entries: &[(String, Js)], step: &Js) -> StepCheck {
+    let extra = extra_keys(entries, &["note"]);
+    if !extra.is_empty() {
+        return StepCheck::Bad { id: None, problems: extra.into_iter().map(StepProblem::StepKey).collect() };
+    }
+    match step.get("note") {
+        Some(Js::String(note)) if !js::trim(note).is_empty() && js::length(note) <= MAX_TEXT => StepCheck::Note(js::trim(note).to_owned()),
+        _ => StepCheck::Bad { id: None, problems: vec![StepProblem::NoteText] },
+    }
+}
+
+/// How many of the checks are commands, how many of those are ready, and how many are notes.
+pub fn count_steps(checks: &[StepCheck]) -> (usize, usize, usize) {
+    let notes = checks.iter().filter(|check| matches!(check, StepCheck::Note(_))).count();
+    let ready = checks.iter().filter(|check| matches!(check, StepCheck::Analysis { .. })).count();
+    let bad = checks.iter().filter(|check| matches!(check, StepCheck::Bad { .. })).count();
+    (ready + bad, ready, notes)
+}
+
+/// `checkStep`: a step checked against the worksheet as it is now, its defaults filled in and its
+/// columns found by name.
+pub fn check_step(step: &Js, worksheet: &Worksheet) -> StepCheck {
+    let Js::Object(entries) = step else {
+        return StepCheck::Bad { id: None, problems: vec![StepProblem::NoCommand] };
+    };
+    if has(step, "note") {
+        return check_note(entries, step);
+    }
+    let command = match step.get("command") {
+        Some(Js::String(command)) if !command.is_empty() => command,
+        _ => return StepCheck::Bad { id: None, problems: vec![StepProblem::NoCommand] },
+    };
+    if !ANALYSIS_IDS.contains(&command.as_str()) {
+        let problem = match menu_leaf(command) {
+            Some(Some(phase)) => StepProblem::Planned { command: command.clone(), phase: phase.to_owned() },
+            Some(None) => StepProblem::NotAnalysis(command.clone()),
+            None => StepProblem::UnknownCommand(command.clone()),
+        };
+        return StepCheck::Bad { id: None, problems: vec![problem] };
+    }
+    let id = command.clone();
+    let extra = extra_keys(entries, &["command", "settings"]);
+    if !extra.is_empty() {
+        return StepCheck::Bad { id: Some(id), problems: extra.into_iter().map(StepProblem::StepKey).collect() };
+    }
+    let given = step.get("settings").cloned().unwrap_or(Js::Object(Vec::new()));
+    // `{ ...RECIPE_DEFAULTS[id], ...given }`: the step's own settings over the defaults, one field at a time.
+    let json = match given {
+        Js::Object(given) => {
+            let mut merged: Vec<(String, Js)> = recipe_defaults(&id).into_iter().map(|(key, value)| (key.to_owned(), value)).collect();
+            for (key, value) in given {
+                match merged.iter_mut().find(|(known, _)| *known == key) {
+                    Some(entry) => entry.1 = value,
+                    None => merged.push((key, value)),
+                }
+            }
+            Js::Object(merged)
+        }
+        other => other,
+    };
+    match read_settings(&id, &json, worksheet) {
+        Reading::Settings(settings) => {
+            let columns = write_settings(&id, &settings, worksheet).map(|(_, columns)| columns).unwrap_or_default();
+            StepCheck::Analysis { id, settings, columns }
+        }
+        Reading::Wrong { missing, problems, invalid } => {
+            let mut out = Vec::new();
+            if !missing.is_empty() {
+                out.push(StepProblem::Columns(missing));
+            }
+            out.extend(problems.into_iter().map(StepProblem::Setting));
+            if invalid {
+                out.push(StepProblem::Rules);
+            }
+            StepCheck::Bad { id: Some(id), problems: out }
+        }
+    }
+}
+
+// ---- What a step may leave out -------------------------------------------------------------
+
+fn s(text: &str) -> Js {
+    Js::String(text.to_owned())
+}
+
+fn single() -> Js {
+    Js::Object(vec![("kind".to_owned(), s("number")), ("value".to_owned(), Js::Number(1.0))])
+}
+
+/// The tests for special causes a chart runs unless told otherwise: Test 1 alone.
+fn default_tests() -> Js {
+    Js::Array(vec![Js::Number(1.0)])
+}
+
+fn default_sigma(kind: &str) -> &'static str {
+    match kind {
+        "xbar-r" | "r" => "rbar",
+        "xbar-s" | "s" => "sbar",
+        _ => "pooled",
+    }
+}
+
+fn no_history(empty: Js) -> Js {
+    Js::Object(vec![("mean".to_owned(), empty.clone()), ("sigma".to_owned(), empty)])
+}
+
+/// v1's `RECIPE_DEFAULTS`: the settings a step may leave out, as JSON, what each command's dialog
+/// starts with. A step's settings go over these one field at a time, so an object or a list
+/// replaces its default as a whole. Columns never have a default, nor does anything no default
+/// could guess right, such as a subgroup size or what a bar chart's bars show.
+pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
+    if let Some(kind) = id.strip_prefix("stat.control-charts.").and_then(|rest| rest.split_once('.')).map(|(_, kind)| kind) {
+        // Individuals and C charts take one value per row, so their subgroup size is 1 too.
+        let one = matches!(kind, "i-mr" | "i" | "mr" | "c");
+        let mut defaults = vec![("layout", s("column"))];
+        if one {
+            defaults.push(("subgroup", single()));
+        }
+        defaults.extend([
+            ("stage", Js::Null),
+            ("tests", default_tests()),
+            ("sigma", s(default_sigma(kind))),
+            ("historical", no_history(Js::Array(Vec::new()))),
+        ]);
+        return defaults;
+    }
+    match id {
+        "stat.basic.graphical-summary" => vec![("confidence", Js::Number(95.0))],
+        "stat.basic.normality" => vec![("test", s("ad"))],
+        "graph.histogram" => vec![("fit", Js::Bool(false))],
+        "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
+        "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],
+        "graph.probability" => vec![("distribution", s("normal")), ("level", Js::Number(95.0))],
+        "graph.distribution" => vec![("shade", Js::Null)],
+        "graph.dotplot" => vec![("group", Js::Null)],
+        "graph.interval" => vec![
+            ("group", Js::Null),
+            ("bars", s("ci")),
+            ("level", Js::Number(95.0)),
+            ("pooled", Js::Bool(false)),
+            ("showData", Js::Bool(false)),
+        ],
+        "graph.scatterplot" => vec![("group", Js::Null), ("line", s("none"))],
+        "graph.matrix" => vec![("group", Js::Null), ("layout", s("full")), ("line", Js::Bool(false))],
+        "graph.bubble" => vec![("group", Js::Null), ("label", Js::Null)],
+        "graph.bar" => vec![
+            ("ys", Js::Array(Vec::new())),
+            ("stat", s("mean")),
+            ("layout", s("cluster")),
+            ("percent", s("none")),
+            ("order", s("alphabetical")),
+            ("labels", Js::Bool(false)),
+        ],
+        "graph.pie" => {
+            vec![("categories", Js::Null), ("by", Js::Null), ("order", s("decreasing")), ("combine", Js::Null), ("labels", s("percent"))]
+        }
+        "stat.quality.run-chart" => vec![("layout", s("column")), ("subgroup", single()), ("plot", s("mean"))],
+        "stat.quality.pareto" => vec![("frequencies", Js::Null), ("by", Js::Null), ("combine", Js::Number(95.0))],
+        "stat.quality.cause-effect" => vec![("dropEmpty", Js::Bool(false))],
+        "stat.quality.chunky-data" => vec![("layout", s("column")), ("subgroup", single()), ("increment", Js::Null)],
+        "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
+            ("layout", s("column")),
+            ("lsl", Js::Null),
+            ("usl", Js::Null),
+            ("target", Js::Null),
+            ("subgroupMethod", s("pooled")),
+            ("individualMethod", s("average-mr")),
+            ("unbiased", Js::Bool(true)),
+            ("historical", no_history(Js::Null)),
+            ("tolerance", Js::Number(6.0)),
+            ("confidence", Js::Null),
+            ("zValues", Js::Bool(false)),
+            ("tests", default_tests()),
+        ],
+        _ => Vec::new(),
+    }
+}
+
+// ---- Writing recipes ---------------------------------------------------------------------
+
+/// `recipeFromEntries`: a recipe of these results, in order: each one's command and the settings it
+/// ran with. Results from before StatLab kept their settings are left out.
+pub fn recipe_from_entries(name: &str, entries: &[Js]) -> Recipe {
+    let steps = entries
+        .iter()
+        .filter(|entry| matches!(entry.get("kind"), Some(Js::String(kind)) if kind == "analysis"))
+        .filter_map(|entry| {
+            let source = entry.get("source").filter(|source| crate::entries::is_truthy(Some(source)))?;
+            Some(Js::Object(vec![
+                ("command".to_owned(), entry.get("analysis").cloned().unwrap_or(Js::Null)),
+                ("settings".to_owned(), source.get("settings").cloned().unwrap_or(Js::Null)),
+            ]))
+        })
+        .collect();
+    Recipe { name: name.to_owned(), description: String::new(), steps, data: None }
+}
+
+/// `jsonInline`: JSON on one line, with spaces, the way a person would write it.
+pub fn json_inline(value: &Js) -> String {
+    match value {
+        Js::Array(items) => format!("[{}]", items.iter().map(json_inline).collect::<Vec<_>>().join(", ")),
+        Js::Object(entries) if entries.is_empty() => "{}".to_owned(),
+        Js::Object(entries) => {
+            let fields: Vec<String> =
+                json::ordered(entries).into_iter().map(|(key, item)| format!("{}: {}", quoted(key), json_inline(item))).collect();
+            format!("{{ {} }}", fields.join(", "))
+        }
+        _ => json::stringify(value),
+    }
+}
+
+fn quoted(text: &str) -> String {
+    let mut out = String::new();
+    json::write_string(&mut out, text);
+    out
+}
+
+/// A list of items, one to a line, indented under its key.
+fn lines(items: &[Js], indent: &str) -> String {
+    items.iter().map(|item| format!("{indent}{}", json_inline(item))).collect::<Vec<_>>().join(",\n")
+}
+
+/// `recipeText`: a recipe file: what it is, its name and description on lines of their own, its
+/// data a column to a line, then one step to a line.
+pub fn recipe_text(recipe: &Recipe) -> String {
+    let mut out = vec![
+        "{".to_owned(),
+        format!("  \"format\": {},", quoted(RECIPE_FORMAT)),
+        format!("  \"version\": {},", js::number_to_string(RECIPE_VERSION)),
+        format!("  \"name\": {},", quoted(&recipe.name)),
+    ];
+    if !recipe.description.is_empty() {
+        out.push(format!("  \"description\": {},", quoted(&recipe.description)));
+    }
+    if let Some(data) = &recipe.data {
+        if let Js::Object(entries) = data
+            && entries.len() == 1
+            && let Some(Js::Array(columns)) = data.get("columns")
+        {
+            out.extend([
+                "  \"data\": {".to_owned(),
+                "    \"columns\": [".to_owned(),
+                lines(columns, "      "),
+                "    ]".to_owned(),
+                "  },".to_owned(),
+            ]);
+        } else {
+            out.push(format!("  \"data\": {},", json_inline(data)));
+        }
+    }
+    out.push("  \"steps\": [".to_owned());
+    if !recipe.steps.is_empty() {
+        out.push(lines(&recipe.steps, "    "));
+    }
+    out.extend(["  ]".to_owned(), "}".to_owned(), String::new()]);
+    out.join("\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_code_blocks_as_the_regular_expression_does() {
+        assert_eq!(code_blocks("Here:\n```json\n[1]\n```\nDone"), vec!["[1]"]);
+        // A longer opening fence closes with a shorter one once the longer finds no close.
+        assert_eq!(code_blocks("````\n[1]\n```"), vec!["[1]"]);
+        assert_eq!(code_blocks("~~~\na\n~~~~"), Vec::<String>::new());
+        assert_eq!(code_blocks("```\n```"), Vec::<String>::new());
+        assert_eq!(code_blocks("```\n\n```"), vec![""]);
+        assert_eq!(code_blocks("    ```\na\n```"), Vec::<String>::new());
+        assert_eq!(code_blocks("```\na\n```\n```\nb\n```"), vec!["a", "b"]);
+        assert_eq!(code_blocks("x\r```\na\n``` \t\r\ny"), vec!["a"]);
+    }
+
+    #[test]
+    fn reads_recipes_leniently() {
+        let recipe = parse_recipe("Try this:\n```\n{\"name\": \" Shafts \", \"steps\": [{\"note\": \"Hi\"}]}\n```").unwrap();
+        assert_eq!(recipe.name, "Shafts");
+        assert_eq!(parse_recipe("  "), Err(RecipeError::Empty));
+        assert_eq!(parse_recipe("{\"format\": \"statlab-project\"}"), Err(RecipeError::Project));
+        assert_eq!(parse_recipe("{\"version\": 3, \"steps\": [1]}"), Err(RecipeError::Newer("3".to_owned())));
+        assert_eq!(parse_recipe("[]"), Err(RecipeError::NoSteps));
+        assert!(matches!(parse_recipe("nope"), Err(RecipeError::Json(_))));
+    }
+}

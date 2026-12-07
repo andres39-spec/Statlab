@@ -191,7 +191,7 @@ pub fn save_entries(entries: &[Js]) -> Vec<Js> {
 }
 
 /// JavaScript's truthiness.
-fn is_truthy(value: Option<&Js>) -> bool {
+pub fn is_truthy(value: Option<&Js>) -> bool {
     match value {
         None | Some(Js::Null) => false,
         Some(Js::Bool(b)) => *b,

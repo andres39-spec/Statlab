@@ -16,14 +16,19 @@ use crate::files::project::{ProjectContent, parse_project, project_to_json};
 use crate::format::{column_label, display_number, display_value, format_date, format_number, format_value};
 use crate::formula::{FormulaValue, calculate, evaluate_formula, formula_functions, is_reserved_name};
 use crate::json::{self, Js};
+use crate::menu_leaves::MENU_LEAVES;
 use crate::operations::{
     DatePart, Pattern, RecodeRule, SortKey, StackOptions, change_column_type, delete_columns, delete_rows, extract_date_part, filter_rows,
     insert_columns, insert_rows, parse_row_list, patterned_values, recode_column, sort_rows, stack_columns, store_column, unstack_column,
 };
 use crate::parse::{ParsedCell, decimal_hint, parse_date, parse_input, parse_number};
+use crate::recipe::{check_step, json_inline, parse_recipe, recipe_defaults, recipe_from_entries, recipe_text};
+use crate::recipe_data::{prepare_recipe, read_recipe_data};
+use crate::recipe_json::{prepared_json, reading_json, recipe_data_json, recipe_error_json, recipe_from_js, recipe_json, step_check_json};
 use crate::regional::{DateOrder, Decimal, Regional};
 use crate::report_settings::read_report_settings;
 use crate::results::is_analysis_result;
+use crate::settings::{read_settings, shape_of, write_settings};
 use crate::source::{column_ref, data_fingerprint, find_column, read_source};
 use crate::storage::{deserialize, read_autosave, serialize};
 use crate::worksheet::{CellValue, Column, ColumnType, Fill, Range, Worksheet, clear_range, paste_block, rename_column, write_block};
@@ -96,6 +101,18 @@ pub const COMMANDS: &[&str] = &[
     "report.read",
     "project.parse",
     "project.toJson",
+    "settings.read",
+    "settings.write",
+    "settings.doc",
+    "recipe.parse",
+    "recipe.checkStep",
+    "recipe.defaults",
+    "recipe.data",
+    "recipe.prepare",
+    "recipe.fromEntries",
+    "recipe.text",
+    "recipe.jsonInline",
+    "menu.leaves",
 ];
 
 fn field<T: DeserializeOwned>(input: &Json, name: &str) -> Result<T, String> {
@@ -307,6 +324,50 @@ pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, Stri
             let content = ProjectContent { worksheet: worksheet()?, info: part("info"), output: part("output"), report: part("report") };
             json!(project_to_json(&content, field(&input, "now")?, &field::<String>(&input, "savedBy")?, &field::<String>(&input, "app")?)?)
         }
+        "settings.read" => {
+            let id = field::<String>(&input, "id")?;
+            if shape_of(&id).is_none() {
+                return Err(format!("id: {id} is not a command"));
+            }
+            let settings = js_input(&text()?).ok_or("text: not JSON")?;
+            reading_json(&read_settings(&id, &settings, &worksheet()?))
+        }
+        "settings.write" => {
+            let id = field::<String>(&input, "id")?;
+            let settings = js_input(&text()?).ok_or("text: not JSON")?;
+            let (written, columns) = write_settings(&id, &settings, &worksheet()?).ok_or_else(|| format!("id: {id} is not a command"))?;
+            json!({ "json": json::to_serde(&written), "columns": columns })
+        }
+        "settings.doc" => {
+            let id = field::<String>(&input, "id")?;
+            let shape = shape_of(&id).ok_or_else(|| format!("id: {id} is not a command"))?;
+            let fields: Vec<Json> = shape.fields().iter().map(|(key, field)| json!([key, field.doc(true)])).collect();
+            json!({ "doc": shape.doc(false), "inline": shape.doc(true), "fields": fields })
+        }
+        "recipe.parse" => match parse_recipe(&text()?) {
+            Ok(recipe) => json!({ "recipe": recipe_json(&recipe) }),
+            Err(error) => json!({ "error": recipe_error_json(&error) }),
+        },
+        "recipe.checkStep" => step_check_json(&check_step(&js_input(&text()?).ok_or("text: not JSON")?, &worksheet()?)),
+        "recipe.defaults" => {
+            let defaults = recipe_defaults(&field::<String>(&input, "id")?);
+            json::to_serde(&Js::Object(defaults.into_iter().map(|(key, value)| (key.to_owned(), value)).collect()))
+        }
+        "recipe.data" => recipe_data_json(&read_recipe_data(&js_input(&text()?).ok_or("text: not JSON")?)),
+        "recipe.prepare" => {
+            let recipe = js_input(&text()?).as_ref().and_then(recipe_from_js).ok_or("text: not a recipe")?;
+            prepared_json(&recipe, &prepare_recipe(&recipe, &worksheet()?))
+        }
+        "recipe.fromEntries" => match js_input(&text()?) {
+            Some(Js::Array(entries)) => recipe_json(&recipe_from_entries(&field::<String>(&input, "name")?, &entries)),
+            _ => return Err("text: not a list of entries".to_owned()),
+        },
+        "recipe.text" => {
+            let recipe = js_input(&text()?).as_ref().and_then(recipe_from_js).ok_or("text: not a recipe")?;
+            json!(recipe_text(&recipe))
+        }
+        "recipe.jsonInline" => json!(json_inline(&js_input(&text()?).ok_or("text: not JSON")?)),
+        "menu.leaves" => json!(MENU_LEAVES.iter().map(|(id, phase)| json!([id, phase])).collect::<Vec<_>>()),
         _ => return Err(format!("Unknown command: {command}")),
     };
     Ok(output.to_string())
