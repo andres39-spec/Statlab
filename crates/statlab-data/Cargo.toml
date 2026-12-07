@@ -1,0 +1,17 @@
+[package]
+name = "statlab-data"
+description = "StatLab's worksheet: typed columns, number and date formats, the formula language, the Data and Calc operations, and files."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+statlab-core.workspace = true
+libm.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -1,12 +1,13 @@
 //! StatLab's build tasks, run with `cargo xtask <task>`.
 //!
-//! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/
-//!   (`npm run engine:rust`, which `dev`, `typecheck`, `test` and `build` run first). It compiles
-//!   statlab-web for wasm32-unknown-unknown, runs wasm-bindgen (whose version must be exactly the
-//!   crate's), shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if it is over
-//!   its size budget.
-//! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into that
-//!   WebAssembly, which the site serves at /licenses/ (a test fails when it is out of date).
+//! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/, and the
+//!   worksheet's for the page into src/data/rust/ (`npm run engine:rust`, which `dev`,
+//!   `typecheck`, `test` and `build` run first). It compiles statlab-web for wasm32-unknown-unknown
+//!   with each one's features, runs wasm-bindgen (whose version must be exactly the crate's),
+//!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if either is over its
+//!   size budget.
+//! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into those
+//!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
 
 use std::env;
 use std::fs;
@@ -40,13 +41,15 @@ use std::process::{Command, ExitCode};
 /// and beta functions that keep their digits from shapes of 0.001 to 10⁹, beside v1's, which Calc
 /// keeps until R10; raise it as commands move to Rust, a little above each measurement).
 const ENGINE_BUDGET: u64 = 440 * 1024;
+/// The worksheet's WebAssembly (formats, the formula language and the Data and Calc operations,
+/// from statlab-data, for the page), measured at 375.6 KB in R5.
+const DATA_BUDGET: u64 = 400 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
 const TARGET: &str = "wasm32-unknown-unknown";
 /// Where the licenses of the engine's crates go, from the repository's root.
 const LICENSES: &str = "public/licenses/rust.txt";
-const OUT_NAME: &str = "statlab_engine";
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -55,7 +58,7 @@ fn main() -> ExitCode {
     let outcome = match args.first().map(String::as_str) {
         Some("wasm") => wasm(&args[1..]),
         Some("licenses") => rust_licenses().and_then(|text| fs::write(root().join(LICENSES), text).map_err(|error| error.to_string())),
-        _ => Err("Usage: cargo xtask wasm [--out <folder>] | cargo xtask licenses".to_owned()),
+        _ => Err("Usage: cargo xtask wasm | cargo xtask licenses".to_owned()),
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
@@ -92,13 +95,31 @@ fn locked_version(lock: &str, package: &str) -> Option<String> {
     None
 }
 
+/// One WebAssembly file of statlab-web: its features, its name and folder, and its budget.
+struct Build {
+    what: &'static str,
+    features: &'static [&'static str],
+    name: &'static str,
+    folder: &'static str,
+    budget: u64,
+}
+
+const BUILDS: [Build; 2] = [
+    Build { what: "The engine's WebAssembly", features: &[], name: "statlab_engine", folder: "src/engine/rust", budget: ENGINE_BUDGET },
+    Build {
+        what: "The worksheet's WebAssembly",
+        features: &["--no-default-features", "--features", "data"],
+        name: "statlab_data",
+        folder: "src/data/rust",
+        budget: DATA_BUDGET,
+    },
+];
+
 fn wasm(args: &[String]) -> Result<()> {
+    if !args.is_empty() {
+        return Err("Usage: cargo xtask wasm".to_owned());
+    }
     let root = root();
-    let out = match args {
-        [] => root.join("src/engine/rust"),
-        [flag, folder] if flag == "--out" => PathBuf::from(folder),
-        _ => return Err("Usage: cargo xtask wasm [--out <folder>]".to_owned()),
-    };
     let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
 
     // The CLI writes glue for its own version of the crate's ABI, so the two must match.
@@ -112,67 +133,59 @@ fn wasm(args: &[String]) -> Result<()> {
             installed.trim()
         ));
     }
-
-    run(Command::new(&cargo).current_dir(&root).args([
-        "build",
-        "--quiet",
-        "--locked",
-        "--profile",
-        "wasm",
-        "--package",
-        "statlab-web",
-        "--target",
-        TARGET,
-    ]))?;
-    let compiled = root.join(format!("target/{TARGET}/wasm/statlab_web.wasm"));
-    let staging = root.join("target/statlab-engine");
-    if staging.exists() {
-        fs::remove_dir_all(&staging).map_err(|error| error.to_string())?;
-    }
-    run(Command::new("wasm-bindgen")
-        .arg("--target")
-        .arg("web")
-        .arg("--out-name")
-        .arg(OUT_NAME)
-        .arg("--out-dir")
-        .arg(&staging)
-        .arg(&compiled))?;
-
     // After wasm-bindgen, not by stripping in Cargo, which loses the target-features section
     // wasm-bindgen reads.
     let wasm_opt = root.join(if cfg!(windows) { "node_modules/.bin/wasm-opt.cmd" } else { "node_modules/.bin/wasm-opt" });
     if !wasm_opt.exists() {
         return Err("wasm-opt is missing: run npm ci (it comes from npm's binaryen package).".to_owned());
     }
-    let wasm = staging.join(format!("{OUT_NAME}_bg.wasm"));
-    run(Command::new(&wasm_opt).arg("-Oz").arg(&wasm).arg("-o").arg(&wasm))?;
 
-    let size = fs::metadata(&wasm).map_err(|error| error.to_string())?.len();
-    let share = size as f64 / ENGINE_BUDGET as f64;
-    let summary = format!(
-        "The engine's WebAssembly is {:.1} KB, {:.0}% of its {} KB budget.",
-        size as f64 / 1024.0,
-        share * 100.0,
-        ENGINE_BUDGET / 1024
-    );
-    if size > ENGINE_BUDGET {
-        return Err(format!("{summary} Make it smaller, or raise ENGINE_BUDGET in xtask/src/main.rs with a reason."));
-    }
-    if share > WARN_SHARE {
-        eprintln!("xtask: warning: {summary}");
-    }
-
-    // Copy what changed, so Vite reloads only when the engine did.
-    fs::create_dir_all(&out).map_err(|error| error.to_string())?;
-    for name in [format!("{OUT_NAME}.js"), format!("{OUT_NAME}.d.ts"), format!("{OUT_NAME}_bg.wasm"), format!("{OUT_NAME}_bg.wasm.d.ts")] {
-        let from = staging.join(&name);
-        let to = out.join(&name);
-        let bytes = fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
-        if fs::read(&to).ok().as_deref() != Some(bytes.as_slice()) {
-            fs::write(&to, bytes).map_err(|error| format!("{}: {error}", to.display()))?;
+    for build in &BUILDS {
+        run(Command::new(&cargo)
+            .current_dir(&root)
+            .args(["build", "--quiet", "--locked", "--profile", "wasm", "--package", "statlab-web", "--target", TARGET])
+            .args(build.features))?;
+        let compiled = root.join(format!("target/{TARGET}/wasm/statlab_web.wasm"));
+        let staging = root.join("target").join(build.name);
+        if staging.exists() {
+            fs::remove_dir_all(&staging).map_err(|error| error.to_string())?;
         }
+        run(Command::new("wasm-bindgen")
+            .arg("--target")
+            .arg("web")
+            .arg("--out-name")
+            .arg(build.name)
+            .arg("--out-dir")
+            .arg(&staging)
+            .arg(&compiled))?;
+        let wasm = staging.join(format!("{}_bg.wasm", build.name));
+        run(Command::new(&wasm_opt).arg("-Oz").arg(&wasm).arg("-o").arg(&wasm))?;
+
+        let size = fs::metadata(&wasm).map_err(|error| error.to_string())?.len();
+        let share = size as f64 / build.budget as f64;
+        let summary =
+            format!("{} is {:.1} KB, {:.0}% of its {} KB budget.", build.what, size as f64 / 1024.0, share * 100.0, build.budget / 1024);
+        if size > build.budget {
+            return Err(format!("{summary} Make it smaller, or raise its budget in xtask/src/main.rs with a reason."));
+        }
+        if share > WARN_SHARE {
+            eprintln!("xtask: warning: {summary}");
+        }
+
+        // Copy what changed, so Vite reloads only when the WebAssembly did.
+        let out = root.join(build.folder);
+        fs::create_dir_all(&out).map_err(|error| error.to_string())?;
+        let name = build.name;
+        for file in [format!("{name}.js"), format!("{name}.d.ts"), format!("{name}_bg.wasm"), format!("{name}_bg.wasm.d.ts")] {
+            let from = staging.join(&file);
+            let to = out.join(&file);
+            let bytes = fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
+            if fs::read(&to).ok().as_deref() != Some(bytes.as_slice()) {
+                fs::write(&to, bytes).map_err(|error| format!("{}: {error}", to.display()))?;
+            }
+        }
+        println!("{summary}");
     }
-    println!("{summary}");
     Ok(())
 }
 
@@ -182,8 +195,15 @@ fn wasm(args: &[String]) -> Result<()> {
 /// (such as Unicode-3.0 as well), each text.
 fn rust_licenses() -> Result<String> {
     let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
-    let json =
-        run(Command::new(&cargo).current_dir(root()).args(["metadata", "--format-version", "1", "--locked", "--filter-platform", TARGET]))?;
+    let json = run(Command::new(&cargo).current_dir(root()).args([
+        "metadata",
+        "--format-version",
+        "1",
+        "--locked",
+        "--all-features",
+        "--filter-platform",
+        TARGET,
+    ]))?;
     let metadata: serde_json::Value = serde_json::from_str(&json).map_err(|error| error.to_string())?;
     let packages = metadata["packages"].as_array().ok_or("cargo metadata has no packages")?;
     let package = |id: &str| packages.iter().find(|package| package["id"] == id);

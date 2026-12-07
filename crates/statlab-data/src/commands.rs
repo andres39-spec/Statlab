@@ -1,0 +1,188 @@
+//! Every worksheet operation by name, with its JSON input and output in the shapes v1's
+//! TypeScript uses, so the TypeScript and the Rust can be run side by side (the differential
+//! tests in `src/data/*.differential.test.ts`), and the browser can call the Rust.
+
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
+use serde_json::{Value as Json, json};
+use std::cmp::Ordering;
+
+use crate::format::{column_label, display_number, display_value, format_date, format_number, format_value};
+use crate::formula::{FormulaValue, calculate, evaluate_formula, formula_functions, is_reserved_name};
+use crate::operations::{
+    DatePart, Pattern, RecodeRule, SortKey, StackOptions, change_column_type, delete_columns, delete_rows, extract_date_part, filter_rows,
+    insert_columns, insert_rows, parse_row_list, patterned_values, recode_column, sort_rows, stack_columns, store_column, unstack_column,
+};
+use crate::parse::{ParsedCell, decimal_hint, parse_date, parse_input, parse_number};
+use crate::regional::{DateOrder, Decimal, Regional};
+use crate::worksheet::{CellValue, Column, ColumnType, Fill, Range, Worksheet, clear_range, paste_block, rename_column, write_block};
+
+/// How text is ordered: `compare` as JavaScript's `localeCompare`, `natural` as an
+/// `Intl.Collator` with `numeric: true`.
+pub struct TextOrder<'a> {
+    pub compare: &'a dyn Fn(&str, &str) -> Ordering,
+    pub natural: &'a dyn Fn(&str, &str) -> Ordering,
+}
+
+/// The commands `run` knows.
+pub const COMMANDS: &[&str] = &[
+    "parse.input",
+    "parse.number",
+    "parse.date",
+    "parse.decimalHint",
+    "format.number",
+    "format.display",
+    "format.date",
+    "format.value",
+    "format.displayValue",
+    "format.label",
+    "worksheet.writeBlock",
+    "worksheet.pasteBlock",
+    "worksheet.clearRange",
+    "worksheet.renameColumn",
+    "formula.evaluate",
+    "formula.calculate",
+    "formula.isReservedName",
+    "formula.functions",
+    "operations.storeColumn",
+    "operations.sortRows",
+    "operations.filterRows",
+    "operations.deleteRows",
+    "operations.insertRows",
+    "operations.parseRowList",
+    "operations.insertColumns",
+    "operations.deleteColumns",
+    "operations.stackColumns",
+    "operations.unstackColumn",
+    "operations.recodeColumn",
+    "operations.changeColumnType",
+    "operations.extractDatePart",
+    "operations.patternedValues",
+];
+
+fn field<T: DeserializeOwned>(input: &Json, name: &str) -> Result<T, String> {
+    serde_json::from_value(input.get(name).cloned().unwrap_or(Json::Null)).map_err(|error| format!("{name}: {error}"))
+}
+
+fn optional<T: DeserializeOwned>(input: &Json, name: &str) -> Result<Option<T>, String> {
+    match input.get(name) {
+        None | Some(Json::Null) => Ok(None),
+        Some(_) => field(input, name).map(Some),
+    }
+}
+
+fn parsed_json(cell: ParsedCell) -> Json {
+    match cell {
+        ParsedCell::Missing => json!({ "kind": "missing" }),
+        ParsedCell::Number(value) => json!({ "kind": "number", "value": value }),
+        ParsedCell::Date(value) => json!({ "kind": "date", "value": value }),
+        ParsedCell::Text(value) => json!({ "kind": "text", "value": value }),
+    }
+}
+
+fn decimal_json(decimal: Option<Decimal>) -> Json {
+    serde_json::to_value(decimal).unwrap_or(Json::Null)
+}
+
+/// Variables as `[name, value]` pairs, in the order they were made.
+#[derive(Deserialize)]
+struct Variable(String, FormulaValue);
+
+/// Run a worksheet command on its JSON input and give its JSON output.
+pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, String> {
+    let input: Json = serde_json::from_str(input).map_err(|error| format!("input: {error}"))?;
+    let regional = || field::<Regional>(&input, "regional");
+    let worksheet = || field::<Worksheet>(&input, "worksheet");
+    let text = || field::<String>(&input, "text");
+    let output = match command {
+        "parse.input" => parsed_json(parse_input(&text()?, regional()?)),
+        "parse.number" => json!(parse_number(&text()?, field(&input, "preferred")?)),
+        "parse.date" => json!(parse_date(&text()?, field::<DateOrder>(&input, "order")?)),
+        "parse.decimalHint" => decimal_json(decimal_hint(&text()?)),
+        "format.number" => json!(format_number(field(&input, "value")?, regional()?)),
+        "format.display" => json!(display_number(field(&input, "value")?, regional()?)),
+        "format.date" => json!(format_date(field(&input, "timestamp")?, regional()?)),
+        "format.value" | "format.displayValue" => {
+            let (value, kind) = (field::<CellValue>(&input, "value")?, field::<ColumnType>(&input, "type")?);
+            let write = if command == "format.value" { format_value } else { display_value };
+            json!(write(&value, kind, regional()?))
+        }
+        "format.label" => json!(column_label(field(&input, "index")?, optional::<Column>(&input, "column")?.as_ref())),
+        "worksheet.writeBlock" => {
+            let text_columns: Option<Vec<usize>> = optional(&input, "textColumns")?;
+            let block: Vec<Vec<String>> = field(&input, "block")?;
+            json!(write_block(
+                &worksheet()?,
+                field(&input, "top")?,
+                field(&input, "left")?,
+                &block,
+                regional()?,
+                &text_columns.unwrap_or_default()
+            ))
+        }
+        "worksheet.pasteBlock" => {
+            let text_columns: Option<Vec<usize>> = optional(&input, "textColumns")?;
+            let block: Vec<Vec<String>> = field(&input, "block")?;
+            let fill: Option<Fill> = optional(&input, "fill")?;
+            json!(paste_block(
+                &worksheet()?,
+                field(&input, "top")?,
+                field(&input, "left")?,
+                &block,
+                regional()?,
+                fill,
+                &text_columns.unwrap_or_default()
+            ))
+        }
+        "worksheet.clearRange" => json!(clear_range(&worksheet()?, field::<Range>(&input, "range")?)),
+        "worksheet.renameColumn" => json!(rename_column(&worksheet()?, field(&input, "index")?, &field::<String>(&input, "name")?)),
+        "formula.evaluate" => match evaluate_formula(&text()?, &worksheet()?, order.compare) {
+            Ok(result) => json!({ "result": result }),
+            Err(error) => json!({ "error": error }),
+        },
+        "formula.calculate" => {
+            let variables: Vec<Variable> = field(&input, "variables")?;
+            let variables: Vec<(String, FormulaValue)> = variables.into_iter().map(|Variable(name, value)| (name, value)).collect();
+            match calculate(&field::<String>(&input, "input")?, &worksheet()?, &variables, order.compare) {
+                Ok(calculation) => json!({ "calculation": calculation }),
+                Err(error) => json!({ "error": error }),
+            }
+        }
+        "formula.isReservedName" => json!(is_reserved_name(&field::<String>(&input, "name")?)),
+        "formula.functions" => json!(formula_functions()),
+        "operations.storeColumn" => json!(store_column(&worksheet()?, field(&input, "index")?, field(&input, "column")?)),
+        "operations.sortRows" => {
+            let (columns, keys): (Vec<usize>, Vec<SortKey>) = (field(&input, "columns")?, field(&input, "keys")?);
+            json!(sort_rows(&worksheet()?, &columns, &keys, order.natural))
+        }
+        "operations.filterRows" => {
+            let keep: Vec<usize> = field(&input, "rows")?;
+            json!(filter_rows(&worksheet()?, |row| keep.binary_search(&row).is_ok()))
+        }
+        "operations.deleteRows" => json!(delete_rows(&worksheet()?, field(&input, "first")?, field(&input, "last")?)),
+        "operations.insertRows" => json!(insert_rows(&worksheet()?, field(&input, "at")?, field(&input, "count")?)),
+        "operations.parseRowList" => json!(parse_row_list(&text()?)),
+        "operations.insertColumns" => json!(insert_columns(&worksheet()?, field(&input, "at")?, field(&input, "count")?)),
+        "operations.deleteColumns" => json!(delete_columns(&worksheet()?, field(&input, "first")?, field(&input, "last")?)),
+        "operations.stackColumns" => {
+            let (sources, options): (Vec<usize>, StackOptions) = (field(&input, "sources")?, field(&input, "options")?);
+            json!(stack_columns(&worksheet()?, &sources, &options, regional()?))
+        }
+        "operations.unstackColumn" => {
+            json!(unstack_column(&worksheet()?, field(&input, "values")?, field(&input, "by")?, field(&input, "at")?, regional()?))
+        }
+        "operations.recodeColumn" => {
+            let rules: Vec<RecodeRule> = field(&input, "rules")?;
+            json!({ "worksheet": recode_column(&worksheet()?, field(&input, "index")?, &rules, field(&input, "target")?, regional()?) })
+        }
+        "operations.changeColumnType" => {
+            json!(change_column_type(&worksheet()?, field(&input, "index")?, field(&input, "to")?, regional()?))
+        }
+        "operations.extractDatePart" => {
+            json!(extract_date_part(&worksheet()?, field(&input, "index")?, field::<DatePart>(&input, "part")?, field(&input, "target")?))
+        }
+        "operations.patternedValues" => json!(patterned_values(field::<Pattern>(&input, "pattern")?)),
+        _ => return Err(format!("Unknown command: {command}")),
+    };
+    Ok(output.to_string())
+}
