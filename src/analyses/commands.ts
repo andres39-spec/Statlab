@@ -236,8 +236,8 @@ const capability = (analysis: CapabilitySettings['analysis'], fileName: string):
   shape: capabilityShape,
   fileName,
   build: (worksheet, s, regional) => {
-    const { script, meta } = capabilityScript(worksheet, { analysis, ...s }, regional)
-    return { script, read: (value) => readCapability(value, meta) }
+    const { script, meta, input } = capabilityScript(worksheet, { analysis, ...s }, regional)
+    return { script, read: (value) => readCapability(value, meta), rust: { command: `stat.quality.capability.${analysis}`, input } }
   },
   valid: (s) =>
     subgroupsOk(s, true) &&

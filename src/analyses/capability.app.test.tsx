@@ -32,8 +32,8 @@ function controlledEngine() {
     return worker
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
-  const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
-  return { engine, reply, lastRun, requests }
+  const lastRust = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
+  return { engine, reply, lastRust, requests }
 }
 
 async function openNormal() {
@@ -103,18 +103,18 @@ describe('Stat › Quality Tools › Capability analysis › Normal', () => {
   })
 
   it('runs the analysis and shows the indices, the parts per million and the histogram', async () => {
-    const { user, dialog, reply, lastRun } = await openNormal()
+    const { user, dialog, reply, lastRust, requests } = await openNormal()
     await user.type(within(dialog).getByRole('textbox', { name: 'Subgroup size' }), '2')
     await user.type(within(dialog).getByRole('textbox', { name: 'Lower specification limit' }), '9.5')
     await user.type(within(dialog).getByRole('textbox', { name: 'Upper specification limit' }), '10.6')
     await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Subgroups of 2 or more values' }), 'rbar')
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
-    const run = lastRun()
-    expect(run.script.packages).toEqual(['numpy'])
-    expect(run.script.code).toContain('lsl, usl, target = 9.5, 10.6, None')
-    expect(run.script.code).toContain('within_method = "rbar"')
-    expect(run.script.code).toContain('    [10.1, 10.3],')
+    const run = lastRust()
+    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(run.call.command).toBe('stat.quality.capability.normal')
+    expect(run.call.input).toMatchObject({ name: 'Bore', lsl: 9.5, usl: 10.6, target: null, method: 'rbar', confidence: null, summary: null })
+    expect((run.call.input as { subgroups: number[][] }).subgroups[0]).toEqual([10.1, 10.3])
     reply({ type: 'done', id: run.id, outcome: { value: answer, stdout: '' } })
 
     const entry = within(screen.getByRole('log', { name: 'Output' })).getByRole('article')
@@ -125,25 +125,15 @@ describe('Stat › Quality Tools › Capability analysis › Normal', () => {
     expect(entry.textContent).toContain('1 of the 10 values is outside the specification (100000 PPM).')
   })
 
-  it('starts Python as the dialog opens, and says so while it loads, or when it cannot', async () => {
-    const { user, dialog, reply, lastRun, requests } = await openNormal()
-    expect(requests).toEqual([{ type: 'start' }])
+  it('runs in Rust without starting Python, and says what went wrong when the engine reports an error', async () => {
+    const { user, dialog, reply, lastRust, requests } = await openNormal()
+    expect(requests).toEqual([])
     await user.type(within(dialog).getByRole('textbox', { name: 'Subgroup size' }), '2')
     await user.type(within(dialog).getByRole('textbox', { name: 'Upper specification limit' }), '10.6')
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
     const output = within(screen.getByRole('log', { name: 'Output' }))
-    expect(output.getByText(/^Starting the Python engine/)).toBeTruthy()
-    reply({ type: 'error', id: lastRun().id, message: 'ValueError: bad input' })
-    expect((await output.findByRole('alert')).textContent).toBe('The engine reported an error: ValueError: bad input')
-
-    for (const name of ['Stat', 'Quality Tools', 'Capability analysis', 'Normal']) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
-    const again = await screen.findByRole('dialog', { name: 'Normal capability analysis' })
-    await user.type(within(again).getByRole('textbox', { name: 'Subgroup size' }), '2')
-    await user.type(within(again).getByRole('textbox', { name: 'Upper specification limit' }), '10.6')
-    await user.click(within(again).getByRole('button', { name: 'OK' }))
-    reply({ type: 'failed', message: 'Failed to fetch' })
-    await waitFor(() => expect(output.getAllByRole('alert')).toHaveLength(2))
-    expect(output.getAllByRole('alert')[1].textContent).toMatch(/^The analysis engine could not start \(Failed to fetch\)/)
-    expect(screen.getByText('Python: could not start')).toBeTruthy()
+    reply({ type: 'error', id: lastRust().id, message: 'The input is not what this command takes' })
+    expect((await output.findByRole('alert')).textContent).toBe('The engine reported an error: The input is not what this command takes')
+    expect(requests.some((request) => request.type === 'start' || request.type === 'run')).toBe(false)
   })
 })

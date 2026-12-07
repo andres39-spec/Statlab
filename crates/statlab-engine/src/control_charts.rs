@@ -154,7 +154,7 @@ fn ptp(values: &[f64]) -> f64 {
 }
 
 /// NumPy's sum of squared deviations from `mean`, `np.sum((g - mean) ** 2)`, each square a product.
-fn squared_deviations(values: &[f64], mean: f64) -> f64 {
+pub(crate) fn squared_deviations(values: &[f64], mean: f64) -> f64 {
     let mut squares = Vec::with_capacity(values.len());
     for x in values {
         let d = x - mean;
@@ -165,7 +165,7 @@ fn squared_deviations(values: &[f64], mean: f64) -> f64 {
 
 /// NumPy's `g.std(ddof=1)` for 2 or more values: the mean as the sum over n, then the sum of the
 /// squared deviations, over n − 1, and its square root.
-fn std_ddof1(values: &[f64]) -> f64 {
+pub(crate) fn std_ddof1(values: &[f64]) -> f64 {
     let n = values.len() as f64;
     (squared_deviations(values, np_sum(values) / n) / (n - 1.0)).sqrt()
 }
@@ -173,7 +173,7 @@ fn std_ddof1(values: &[f64]) -> f64 {
 /// σ within subgroups from the subgroups with 2 or more values, each subgroup weighted as in
 /// Minitab's methods for unequal sizes: Rbar (weights d2²/d3²), Sbar (weights c4²/(1 − c4²)) or
 /// the pooled standard deviation divided by c4(d + 1), d its degrees of freedom.
-fn within_sigma(groups: &[Vec<f64>], method: &str) -> Result<f64, EngineError> {
+pub(crate) fn within_sigma(groups: &[Vec<f64>], method: &str) -> Result<f64, EngineError> {
     let (mut terms, mut weights) = (Vec::new(), Vec::new());
     // The pooled standard deviation's degrees of freedom, and Python's sum of the groups' sums of
     // squares, one after another from 0.
@@ -532,6 +532,51 @@ fn attribute_chart(chart: &'static str, data: &ChartData, counts: &[Option<f64>]
     Ok(Chart { panels, stages, sizes: data.sizes.as_ref().map(|_| n), observed, missing: size - observed })
 }
 
+/// The panels a chart shows, each with the points failing the tests it takes: all 8 on Xbar and I
+/// charts, tests 1 to 4 on the others.
+fn panels_out(panels: &[(&'static str, Panel)], shown: &[&'static str], tests: &[(u32, u32)], starts: &[usize]) -> PyDict<PanelOutput> {
+    let mut out = PyDict::new();
+    for &statistic in shown {
+        let p = &panels.iter().find(|(name, _)| *name == statistic).expect("every chart has its panels").1;
+        let mut chosen = Vec::new();
+        for &(test, k) in tests {
+            if statistic == "xbar" || statistic == "i" || test <= 4 {
+                chosen.push((test, k));
+            }
+        }
+        let tests = special_causes(p, starts, &chosen);
+        out.insert(
+            statistic,
+            PanelOutput { values: p.values.clone(), center: p.center.clone(), ucl: p.ucl.clone(), lcl: p.lcl.clone(), tests },
+        );
+    }
+    out
+}
+
+/// A chart's panels, its stages and its subgroup sizes (None for single values).
+pub(crate) type ChartParts = (PyDict<PanelOutput>, Vec<StageOutput>, Option<Vec<f64>>);
+
+/// The capability summary's control chart (an Xbar-R, Xbar-S or I-MR chart, as `chart` says), in
+/// one stage, with the capability analysis's own historical mean and σ: its panels, its stage and
+/// its subgroup sizes (None for single values).
+pub(crate) fn summary_chart(
+    chart: &str,
+    subgroups: &[Vec<Option<f64>>],
+    values: &[Option<f64>],
+    tests: &[(u32, u32)],
+    mean: Option<f64>,
+    sigma: Option<f64>,
+) -> Result<ChartParts, EngineError> {
+    let historical = Historical { mean: vec![mean], sigma: vec![sigma] };
+    let data = ChartData { name: String::new(), subgroups: None, values: None, counts: None, sizes: None, stages: vec![0] };
+    let (chart, shown): (Chart, &[&'static str]) = match chart {
+        "i-mr" => (individuals_chart(&data, values, &historical)?, &["i", "mr"]),
+        "xbar-r" => (subgroup_chart(&data, subgroups, "rbar", &historical)?, &["xbar", "r"]),
+        _ => (subgroup_chart(&data, subgroups, "sbar", &historical)?, &["xbar", "s"]),
+    };
+    Ok((panels_out(&chart.panels, shown, tests, &data.stages), chart.stages, chart.sizes))
+}
+
 fn chart_name(data: &ChartData) -> &str {
     &data.name
 }
@@ -549,22 +594,7 @@ pub fn control_charts(input: &ControlChartInput) -> Result<PyDict<ChartRow>, Eng
             Family::Attributes => attribute_chart(shown[0], data, data.counts.as_ref().ok_or_else(missing_data)?, &input.historical)?,
         };
         let Chart { panels, stages, sizes, observed, missing } = chart;
-        let mut out = PyDict::new();
-        for &statistic in shown {
-            let p = &panels.iter().find(|(name, _)| *name == statistic).expect("every chart has its panels").1;
-            // All 8 tests on Xbar and I charts; tests 1 to 4 on the others.
-            let mut chosen = Vec::new();
-            for &(test, k) in &input.tests {
-                if statistic == "xbar" || statistic == "i" || test <= 4 {
-                    chosen.push((test, k));
-                }
-            }
-            let tests = special_causes(p, &data.stages, &chosen);
-            out.insert(
-                statistic,
-                PanelOutput { values: p.values.clone(), center: p.center.clone(), ucl: p.ucl.clone(), lcl: p.lcl.clone(), tests },
-            );
-        }
+        let out = panels_out(&panels, shown, &input.tests, &data.stages);
         result.insert(&data.name, ChartRow { n: observed, missing, sizes, stages, panels: out });
     }
     Ok(result)

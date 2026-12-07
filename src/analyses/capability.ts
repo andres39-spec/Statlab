@@ -43,7 +43,11 @@ const isValue = (value: unknown): value is number => typeof value === 'number' &
 const py = (value: number | null) => (value === null ? 'None' : String(value))
 
 /** The Python behind a capability analysis or summary. */
-export function capabilityScript(worksheet: Worksheet, settings: CapabilitySettings, regional: Regional): { script: PythonScript; meta: CapabilityMeta } {
+export function capabilityScript(
+  worksheet: Worksheet,
+  settings: CapabilitySettings,
+  regional: Regional,
+): { script: PythonScript; meta: CapabilityMeta; input: unknown } {
   const rows = settings.layout === 'rows'
   const data = rows ? rowSubgroups(worksheet, settings.columns) : columnSubgroups(worksheet, settings.columns[0], settings.subgroup, regional)
   const name = rows ? settings.columns.map((index) => variableName(worksheet, index)).join(', ') : variableName(worksheet, settings.columns[0])
@@ -72,9 +76,26 @@ export function capabilityScript(worksheet: Worksheet, settings: CapabilitySetti
     sides: settings.confidence?.sides ?? 'two',
     summary: summary ? { chart, tests: `{${tests.map((test) => `${test}: ${TEST_K[test]}`).join(', ')}}` } : null,
   })
+  // The same variables for the Rust engine (crates/statlab-engine/src/capability.rs).
+  const input = {
+    name,
+    subgroups: data.subgroups.map((group) => group.map((value) => (isValue(value) ? value : null))),
+    decimals,
+    lsl: settings.lsl,
+    usl: settings.usl,
+    target: settings.target,
+    method,
+    unbiased: settings.unbiased,
+    historical: { mean: settings.historical.mean, sigma: settings.historical.sigma },
+    tolerance: settings.tolerance,
+    confidence: settings.confidence ? settings.confidence.level : null,
+    sides: settings.confidence?.sides ?? 'two',
+    summary: summary ? { chart, tests: tests.map((test) => [test, TEST_K[test]]) } : null,
+  }
   return {
     script: { code, packages: settings.confidence ? ['numpy', 'scipy'] : ['numpy'] },
     meta: { settings: { ...settings, tests: summary ? tests : [] }, name, decimals, labels: data.labels, rows: data.rows, chart, method },
+    input,
   }
 }
 

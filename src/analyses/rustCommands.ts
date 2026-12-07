@@ -33,6 +33,8 @@ export const RUST_COMMANDS: ReadonlySet<AnalysisId> = new Set<AnalysisId>([
   'stat.control-charts.subgroups.xbar',
   'stat.control-charts.subgroups.xbar-r',
   'stat.control-charts.subgroups.xbar-s',
+  'stat.quality.capability.normal',
+  'stat.quality.capability.summary',
   'stat.quality.cause-effect',
   'stat.quality.chunky-data',
   'stat.quality.pareto',
