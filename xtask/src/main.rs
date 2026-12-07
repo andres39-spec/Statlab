@@ -62,8 +62,9 @@ const EXCEL_BUDGET: u64 = 250 * 1024;
 /// code for the 70 kinds of result and row the views read), Help › Examples and the file for AI
 /// assistants to 1090.1 KB (statlab-data's formulas, recipes and project files and the guide's
 /// two templates), the analyses' builders with their Show-code Python, and the report writers to
-/// 901.5 KB (57 KB of it Unicode's normalization tables); provisional until all four are in.
-const REPORT_BUDGET: u64 = 2048 * 1024;
+/// 901.5 KB (57 KB of it Unicode's normalization tables); 2249.5 KB with all four together;
+/// provisional until they are wired to one another.
+const REPORT_BUDGET: u64 = 2560 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
