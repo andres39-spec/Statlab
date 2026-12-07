@@ -711,10 +711,9 @@ fn area(name: &str) -> Result<ShadedArea, String> {
 }
 
 /// Run a chart command on its JSON input, and give back its output as JSON.
-pub fn run(command: &str, input: &str) -> Result<String, String> {
-    let input: Value = serde_json::from_str(input).map_err(|error| error.to_string())?;
-    let output = run_value(command, &input)?;
-    serde_json::to_string(&output).map_err(|error| error.to_string())
+/// Run a chart command on its input, or `None` when the command is not a chart's.
+pub fn run(command: &str, input: &Value) -> Option<Result<Value, String>> {
+    COMMANDS.contains(&command).then(|| run_value(command, input))
 }
 
 fn run_value(command: &str, input: &Value) -> Result<Value, String> {

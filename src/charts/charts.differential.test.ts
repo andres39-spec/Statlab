@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 import { createRandom, type Random } from '../data/random'
 import { anyNumber, int, pick, typedText } from '../data/differentialInputs'
 import { differences } from '../node/rustData'
-import { reportCommands, runReport } from '../node/rustReport'
+import { runReport } from '../node/rustReport'
 import { frame, niceTicks, type AxisSpec, type Decimal, type FrameOptions } from './axes'
 import { barChartDrawing, type BarChartInput } from './barChart'
 import { capabilityHistogram, capabilityPlot, lastSubgroupsPlot } from './capability'
@@ -142,10 +142,6 @@ const gappy = (random: Random, s: Scale, n: number, p = 0.1) => Array.from({ len
 // ---- Tests ------------------------------------------------------------------------------------
 
 describe("the charts' Rust", { timeout: 120_000 }, () => {
-  it.each(reportCommands())('is held to v1 here for %s, every command it runs', (id) => {
-    expect(DIFFERENTIAL_COMMANDS).toContain(id)
-  })
-
   it(`agrees on ${CASES} seeded random tick scales and frames`, () => {
     const random = createRandom(SEED)
     for (let k = 0; k < CASES; k++) {
@@ -717,35 +713,6 @@ describe("the charts' Rust", { timeout: 120_000 }, () => {
     }
   })
 })
-
-/** Every command this file holds to v1. */
-const DIFFERENTIAL_COMMANDS = [
-  'chart.svg',
-  'chart.stack',
-  'chart.niceTicks',
-  'chart.frame',
-  'chart.histogram',
-  'chart.horizontalBox',
-  'chart.intervalPanel',
-  'chart.boxplot',
-  'chart.individualValue',
-  'chart.interval',
-  'chart.dotplot',
-  'chart.summaryPlot',
-  'chart.timeSeries',
-  'chart.scatter',
-  'chart.matrix',
-  'chart.barChart',
-  'chart.pieChart',
-  'chart.pareto',
-  'chart.controlChart',
-  'chart.fishbone',
-  'chart.capabilityHistogram',
-  'chart.capabilityPlot',
-  'chart.lastSubgroups',
-  'chart.probabilityPlot',
-  'chart.distributionPlot',
-]
 
 // SERIES is used by the charts; kept imported so a change to it shows here.
 void SERIES

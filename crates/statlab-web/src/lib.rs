@@ -76,7 +76,7 @@ pub fn worksheet_to_xlsx(worksheet: &str) -> Result<Vec<u8>, JsError> {
     Ok(statlab_data::files::xlsx::worksheet_to_xlsx(&worksheet))
 }
 
-/// Run an output command (`statlab_report::COMMANDS`) on its JSON input.
+/// Run an output command (`statlab_report::commands()`) on its JSON input.
 #[cfg(feature = "report")]
 #[wasm_bindgen]
 pub fn run(command: &str, input: &str) -> Result<String, JsError> {
@@ -87,7 +87,7 @@ pub fn run(command: &str, input: &str) -> Result<String, JsError> {
 #[cfg(feature = "report")]
 #[wasm_bindgen]
 pub fn commands() -> Vec<String> {
-    statlab_report::COMMANDS.iter().map(|command| (*command).to_owned()).collect()
+    statlab_report::commands().into_iter().map(str::to_owned).collect()
 }
 
 /// This build's version, as in Cargo.toml.
