@@ -265,3 +265,9 @@ fn cause_effect_strips_what_python_strips_and_keeps_at_most_200_causes() {
     });
     assert_eq!(single.branches[0].causes, ["x"]);
 }
+
+#[test]
+fn an_increment_past_the_largest_double_is_infinite_as_python_makes_it() {
+    // float(Decimal(2e308)) is inf; Python then raises when it counts the possible values.
+    assert_eq!(increment_of(&[-1e308, 1e308]), Some(f64::INFINITY));
+}

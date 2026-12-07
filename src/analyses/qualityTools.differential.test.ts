@@ -158,11 +158,29 @@ describe('Chunky-data check: Rust against Python', () => {
       [0.1 + 0.2, 0.6, 1.25, 1 / 3],
       [123456789012.5, 123456789012.25, 7e-8],
       [-1e-5, 2.5e-6, 1e-6],
+      [-1e308, 1e308],
+      [-9e307, 9e307, 9e307],
+      [-1e308, 1e308, 0],
     ]) {
       const settings: ChunkySettings = { layout: 'column', columns: [0], subgroup: { kind: 'number', value: 1 }, increment: null }
       const found = await chunky({ columns: [numeric('X', values)] }, settings)
       expect(found === 'both refused' ? [] : found, String(values)).toEqual([])
     }
+  }, 120_000)
+})
+
+describe('Run chart and Chunky-data check: the refusals and dicts of Python', () => {
+  it('refuses subgroup means whose sum overflows, as math.fsum raises', async () => {
+    const settings: RunChartSettings = { layout: 'column', columns: [0], subgroup: { kind: 'number', value: 2 }, plot: 'mean' }
+    expect(await runChart({ columns: [numeric('X', [1e308, 1e308, 1, 2])] }, settings)).toBe('both refused')
+    expect(await runChart({ columns: [numeric('X', [1e308, 1e308, 1, 2])] }, { ...settings, plot: 'median' })).toEqual([])
+  }, 120_000)
+
+  it('keeps only the last data of a repeated name, even where the earlier data would be refused', async () => {
+    const settings: ChunkySettings = { layout: 'column', columns: [0, 1], subgroup: { kind: 'number', value: 1 }, increment: 1e-12 }
+    expect(await chunky({ columns: [numeric('X', [0, 1e300, 0]), numeric('X', [1, 2, 3])] }, settings)).toEqual([])
+    const run: RunChartSettings = { layout: 'column', columns: [0, 1, 2], subgroup: { kind: 'number', value: 1 }, plot: 'mean' }
+    expect(await runChart({ columns: [numeric('A', [1, 2, 3]), numeric('B', [4, 6, 5]), numeric('A', [9, 7, 8, 1])] }, run)).toEqual([])
   }, 120_000)
 })
 

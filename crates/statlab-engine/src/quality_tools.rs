@@ -6,11 +6,11 @@
 use serde::{Deserialize, Serialize};
 use statlab_core::constants::range_constants;
 use statlab_core::pymath::erfc;
-use statlab_core::sum::{fsum, np_median, np_sum, sort_floats};
+use statlab_core::sum::{np_median, np_sum, sort_floats};
 
 use crate::EngineError;
 use crate::descriptive::present;
-use crate::parts::PyDict;
+use crate::parts::{PyDict, dict_literal, py_fsum};
 
 /// One chart's or check's data, as the scripts' `charts` hold it: single values, or subgroups.
 #[derive(Debug, Clone, Deserialize)]
@@ -109,7 +109,7 @@ fn points_of(chart: &Series, plot: &str) -> Result<(Vec<f64>, Vec<f64>), EngineE
             sort_floats(&mut g);
             points.push(np_median(&g));
         } else {
-            points.push(fsum(g.iter().copied()) / g.len() as f64);
+            points.push(py_fsum(&g)? / g.len() as f64);
         }
         observations.extend_from_slice(&nan_for_missing(group));
     }
@@ -214,7 +214,7 @@ fn runs_up_down(x: &[f64], place: &[usize]) -> Option<RunsUpDown> {
 /// points there are, for each chart by name.
 pub fn run_chart(input: &RunChartInput) -> Result<PyDict<RunChartRow>, EngineError> {
     let mut result = PyDict::new();
-    for chart in &input.charts {
+    for chart in dict_literal(&input.charts, series_name) {
         let (points, observations) = points_of(chart, &input.plot)?;
         let (mut place, mut x) = (Vec::new(), Vec::new());
         for (k, &point) in points.iter().enumerate() {
@@ -565,7 +565,12 @@ pub fn increment_of(values: &[f64]) -> Option<f64> {
         }
     }
     // The same reader as every command's input, so that no second copy of serde_json's parser comes in.
-    serde_json::from_str(std::str::from_utf8(&text).ok()?).ok()
+    // It refuses a number past the largest double, which Python's float(Decimal) makes infinite.
+    Some(serde_json::from_str(std::str::from_utf8(&text).ok()?).unwrap_or(f64::INFINITY))
+}
+
+fn series_name(series: &Series) -> &str {
+    &series.name
 }
 
 /// How many different values there are as written to 12 significant digits (−0 apart from 0, as
@@ -733,7 +738,7 @@ fn check(chart: &Series, increment: Option<f64>) -> Result<ChunkyRow, EngineErro
 /// The chunky-data check's `result`: each check by name.
 pub fn chunky_check(input: &ChunkyInput) -> Result<PyDict<ChunkyRow>, EngineError> {
     let mut result = PyDict::new();
-    for chart in &input.charts {
+    for chart in dict_literal(&input.charts, series_name) {
         result.insert(&chart.name, check(chart, input.increment)?);
     }
     Ok(result)

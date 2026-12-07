@@ -336,3 +336,28 @@ fn refuses_what_v1s_python_raises_on() {
     };
     assert!(control_charts(&input).is_err());
 }
+
+#[test]
+fn refuses_stages_out_of_order_or_past_the_data_and_too_few_sizes_rather_than_crash() {
+    for (command, input) in [
+        (
+            "stat.control-charts.individuals.i",
+            r#"{"chart":"i","charts":[{"name":"X","values":[1,2,3,4],"stages":[2,1]}],"tests":[[1,3]],"sigma":"rbar","historical":{"mean":[]}}"#,
+        ),
+        (
+            "stat.control-charts.individuals.i",
+            r#"{"chart":"i","charts":[{"name":"X","values":[1,2,3,4],"stages":[0,9]}],"tests":[[1,3]],"sigma":"rbar","historical":{"mean":[]}}"#,
+        ),
+        (
+            "stat.control-charts.subgroups.xbar-r",
+            r#"{"chart":"xbar-r","charts":[{"name":"X","subgroups":[[1,2],[3,4]],"stages":[0,3]}],"tests":[[1,3]],"sigma":"rbar","historical":{"mean":[]}}"#,
+        ),
+        (
+            "stat.control-charts.attributes.p",
+            r#"{"chart":"p","charts":[{"name":"X","counts":[1,2,3],"sizes":[5,5],"stages":[0]}],"tests":[[1,3]],"sigma":"rbar","historical":{"mean":[]}}"#,
+        ),
+    ] {
+        let error = statlab_engine::run(command, input).expect_err(input);
+        assert!(error.to_string().contains("The input is not what this command takes"), "{error}");
+    }
+}

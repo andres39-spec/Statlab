@@ -33,8 +33,9 @@ use std::process::{Command, ExitCode};
 /// with the Run chart, Chunky-data check and Cause-and-effect diagram, 7 KB of it the exact decimal
 /// arithmetic that finds the measurement increment as Python's Decimal and int do, and reading
 /// that number back through the same serde_json reader as every input, since a second one costs
-/// 5 KB; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 366 * 1024;
+/// 5 KB; 365 KB once the gate review's fixes refused malformed stages and sizes rather than read
+/// past them; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 368 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

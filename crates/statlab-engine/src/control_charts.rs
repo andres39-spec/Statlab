@@ -10,7 +10,7 @@ use statlab_core::sum::{np_mean, np_sum};
 
 use crate::EngineError;
 use crate::descriptive::present;
-use crate::parts::PyDict;
+use crate::parts::{PyDict, dict_literal};
 
 /// The variables the script starts with: the chart (which sets its family and panels), `charts`
 /// in order (a name given twice keeps its first place and its last data, as in a dict literal),
@@ -208,12 +208,18 @@ fn within_sigma(groups: &[Vec<f64>], method: &str) -> Result<f64, EngineError> {
 }
 
 /// Each stage's points, as (first, past the last).
-fn stage_bounds(starts: &[usize], length: usize) -> Vec<(usize, usize)> {
+/// The app always gives stage starts in order and within the data; input from elsewhere that
+/// doesn't is refused here rather than read past the end.
+fn stage_bounds(starts: &[usize], length: usize) -> Result<Vec<(usize, usize)>, EngineError> {
     let mut bounds = Vec::with_capacity(starts.len());
     for (k, &start) in starts.iter().enumerate() {
-        bounds.push((start, if k + 1 < starts.len() { starts[k + 1] } else { length }));
+        let end = if k + 1 < starts.len() { starts[k + 1] } else { length };
+        if start > end || end > length {
+            return Err(EngineError::new("The input is not what this command takes: the stages must start in order, within the data."));
+        }
+        bounds.push((start, end));
     }
-    bounds
+    Ok(bounds)
 }
 
 /// The historical value for a stage: one value for all stages or one per stage; None to estimate.
@@ -271,7 +277,8 @@ fn special_causes(p: &Panel, starts: &[usize], chosen: &[(u32, u32)]) -> PyDict<
         z.push((value - p.center[i]) / p.sd[i]);
     }
     let mut failed: Vec<Vec<usize>> = vec![Vec::new(); chosen.len()];
-    for (a, b) in stage_bounds(starts, values.len()) {
+    // The chart itself has already refused stages that don't fit its points.
+    for (a, b) in stage_bounds(starts, values.len()).unwrap_or_default() {
         let mut points = Vec::new();
         for (i, z) in z.iter().enumerate().take(b).skip(a) {
             if z.is_finite() {
@@ -389,7 +396,7 @@ fn subgroup_chart(
     let nan = || vec![f64::NAN; count];
     let (mut values, mut center, mut sd) = ([nan(), nan(), nan()], [nan(), nan(), nan()], [nan(), nan(), nan()]);
     let mut stages = Vec::new();
-    for (k, (a, b)) in stage_bounds(&data.stages, count).into_iter().enumerate() {
+    for (k, (a, b)) in stage_bounds(&data.stages, count)?.into_iter().enumerate() {
         let observations = groups[a..b].concat();
         let mu = match known(&historical.mean, k)? {
             Some(mu) => mu,
@@ -437,7 +444,7 @@ fn individuals_chart(data: &ChartData, values: &[Option<f64>], historical: &Hist
         (vec![f64::NAN; size], vec![f64::NAN; size], vec![f64::NAN; size], vec![f64::NAN; size]);
     let (d2, d3) = range_constants(2);
     let mut stages = Vec::new();
-    for (k, (a, b)) in stage_bounds(&data.stages, size).into_iter().enumerate() {
+    for (k, (a, b)) in stage_bounds(&data.stages, size)?.into_iter().enumerate() {
         for i in a + 1..b {
             mr[i] = (x[i] - x[i - 1]).abs();
         }
@@ -471,6 +478,9 @@ fn attribute_chart(chart: &'static str, data: &ChartData, counts: &[Option<f64>]
     let x = nan_for_missing(counts);
     let size = x.len();
     let n = match &data.sizes {
+        Some(sizes) if sizes.len() < size => {
+            return Err(EngineError::new("The input is not what this command takes: there are fewer subgroup sizes than counts."));
+        }
         Some(sizes) => nan_for_missing(sizes),
         None => vec![1.0; size],
     };
@@ -481,7 +491,7 @@ fn attribute_chart(chart: &'static str, data: &ChartData, counts: &[Option<f64>]
     let (mut values, mut center, mut sd, mut upper) =
         (vec![f64::NAN; size], vec![f64::NAN; size], vec![f64::NAN; size], vec![f64::NAN; size]);
     let mut stages = Vec::new();
-    for (k, (a, b)) in stage_bounds(&data.stages, size).into_iter().enumerate() {
+    for (k, (a, b)) in stage_bounds(&data.stages, size)?.into_iter().enumerate() {
         let rate = match known(&historical.mean, k)? {
             Some(rate) => rate,
             None => {
@@ -522,13 +532,17 @@ fn attribute_chart(chart: &'static str, data: &ChartData, counts: &[Option<f64>]
     Ok(Chart { panels, stages, sizes: data.sizes.as_ref().map(|_| n), observed, missing: size - observed })
 }
 
+fn chart_name(data: &ChartData) -> &str {
+    &data.name
+}
+
 /// The script's `result`: each chart by name, with the panels its kind shows.
 pub fn control_charts(input: &ControlChartInput) -> Result<PyDict<ChartRow>, EngineError> {
     let (family, shown) =
         chart_kind(&input.chart).ok_or_else(|| EngineError::new(format!("There is no control chart named {}.", input.chart)))?;
     let missing_data = || EngineError::new("The input is not what this command takes: a chart has no data of its kind.");
     let mut result = PyDict::new();
-    for data in &input.charts {
+    for data in dict_literal(&input.charts, chart_name) {
         let chart = match family {
             Family::Subgroups => subgroup_chart(data, data.subgroups.as_ref().ok_or_else(missing_data)?, &input.sigma, &input.historical)?,
             Family::Individuals => individuals_chart(data, data.values.as_ref().ok_or_else(missing_data)?, &input.historical)?,

@@ -153,7 +153,8 @@ describe('Control charts: Rust against Python', () => {
       if (found === 'both refused') refused++
       else expect(found, `case ${k}: ${kind}`).toEqual([])
     }
-    // Some proportions above 1 and negative counts, which both refuse; most runs give charts.
+    // Some proportions above 1, which both refuse (negative counts and historical proportions outside
+    // 0 to 1 are tried in the refusals below); most runs give charts.
     expect(refused).toBeLessThan(20)
   }, 120_000)
 
@@ -169,8 +170,8 @@ describe('Control charts: Rust against Python', () => {
     // c4 = √(2/(n − 1))·exp(lgamma(n/2) − lgamma((n − 1)/2)): its two log-gammas, about (n/2)·ln(n/2) each,
     // cancel, so a last-bit difference between WebAssembly's ln and Pyodide's moves c4 by up to
     // ε·(n/2)·ln(n/2) (statlab-core's constants.rs), 1e-11 at n = 10⁴; σ from Sbar or the pooled
-    // standard deviation, divided by c4, and the S chart's limits carry that, and √(1 − c4²) adds the
-    // factor 2n of its cancellation to the S chart's σ. 1e-12·n bounds both with room to spare.
+    // standard deviation, divided by c4, and the S chart's limits carry that; √(1 − c4²) multiplies it
+    // by about 2n, but that term is only about 1/√(2n) of each limit. 1e-12·n bounds both with room to spare.
     const size = 6000
     const values = Array.from({ length: size * 2 }, () => 10 + random.next())
     for (const sigma of SIGMA_METHODS) {
@@ -188,6 +189,18 @@ describe('Control charts: Rust against Python', () => {
     const stage = text('Stage', ['A', 'A', 'B', 'B', 'C', 'C'])
     expect(await compare('i', { columns: [numeric('X', [1, 2, 3, 4, 5, 6]), stage] }, { ...base([0]), stage: 1, historical: { mean: [1, 2], sigma: [] } })).toBe('both refused')
     expect(await compare('p', { columns: [numeric('X', [3, 3, 1])] }, { ...base([0]), subgroup: { kind: 'number', value: 2 } })).toBe('both refused')
+    expect(await compare('c', { columns: [numeric('X', [-1, -2, 1])] }, base([0]))).toBe('both refused')
+    expect(await compare('p', { columns: [numeric('X', [1, 0, 1])] }, { ...base([0]), subgroup: { kind: 'number', value: 2 }, historical: { mean: [1.5], sigma: [] } })).toBe('both refused')
+    expect(await compare('np', { columns: [numeric('X', [1, 0, 1])] }, { ...base([0]), subgroup: { kind: 'number', value: 2 }, historical: { mean: [-0.1], sigma: [] } })).toBe('both refused')
+  }, 120_000)
+
+  it('keeps, as a Python dict does, only the last data of a repeated name, even where the earlier data would be refused', async () => {
+    const pairs = { kind: 'number', value: 2 } as const
+    expect(await compare('p', { columns: [numeric('D', [3, 3]), numeric('D', [0, 1])] }, { ...base([0, 1]), subgroup: pairs })).toEqual([])
+    const stage = text('Stage', ['A', 'A', 'B', 'B', 'C', 'C'])
+    const columns = [numeric('X', [1, 2, 3, 4, 5, 6]), numeric('X', [1, 3]), stage]
+    expect(await compare('xbar-r', { columns }, { ...base([0, 1]), subgroup: pairs, stage: 2, historical: { mean: [1, 2], sigma: [] } })).toEqual([])
+    expect(await compare('i', { columns: [numeric('A', [1, 2]), numeric('B', [3, 4, 9]), numeric('A', [5, 7, 6])] }, base([0, 1, 2]))).toEqual([])
   }, 120_000)
 })
 

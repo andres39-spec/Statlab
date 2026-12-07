@@ -14,6 +14,7 @@ use statlab_core::sum::sort_floats;
 
 use crate::EngineError;
 use crate::descriptive::NamedColumn;
+use crate::parts::py_fsum;
 
 /// A column as the scripts write it: a category variable (its name, each row's category, None for
 /// a row without one, and the order of the categories), or, for a pie chart of a table, a column
@@ -38,22 +39,6 @@ fn label_at(labels: &[Option<String>], row: usize) -> Option<&str> {
 /// A row's value as the scripts read it: nan for a missing one, or past the end of the column.
 fn value_at(values: &[Option<f64>], row: usize) -> f64 {
     values.get(row).copied().flatten().unwrap_or(f64::NAN)
-}
-
-/// `math.fsum`, which raises where `fsum` gives NaN or an infinity: `ValueError` for both
-/// infinities, `OverflowError` for finite values whose total is too large.
-fn py_fsum(values: &[f64]) -> Result<f64, EngineError> {
-    let total = fsum(values.iter().copied());
-    let mut finite = true;
-    let mut nan = false;
-    for v in values {
-        finite &= v.is_finite();
-        nan |= v.is_nan();
-    }
-    if (total.is_nan() && !nan) || (total.is_infinite() && finite) {
-        return Err(EngineError::new("The values add up to more than the largest number there is (about 1.8e308)."));
-    }
-    Ok(total)
 }
 
 /// `statistics.median`: the middle value in order, or the mean of the middle two, `(a + b) / 2`.
