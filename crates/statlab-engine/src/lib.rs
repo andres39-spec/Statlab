@@ -20,6 +20,7 @@ pub mod graphs;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
+pub mod relation_graphs;
 pub mod spread_graphs;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
@@ -45,10 +46,13 @@ pub const COMMANDS: &[&str] = &[
     "calc.random",
     "calc.distributions",
     "graph.boxplot",
+    "graph.bubble",
     "graph.dotplot",
     "graph.histogram",
     "graph.individual-value",
     "graph.interval",
+    "graph.matrix",
+    "graph.scatterplot",
     "graph.time-series",
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
@@ -65,6 +69,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "graph.boxplot" | "graph.individual-value" => run_with(input, |input| Ok(graphs::grouped_graph(&input))),
         "graph.dotplot" => run_with(input, |input| Ok(spread_graphs::dotplot(&input))),
         "graph.interval" => run_with(input, |input| Ok(spread_graphs::interval_plot(&input))),
+        "graph.bubble" => run_with(input, |input| Ok(relation_graphs::bubble_plot(&input))),
+        "graph.matrix" => run_with(input, |input| Ok(relation_graphs::matrix_plot(&input))),
+        "graph.scatterplot" => run_with(input, |input| Ok(relation_graphs::scatterplot(&input))),
         "graph.time-series" => run_with(input, |input| Ok(graphs::time_series_graph(&input))),
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| Ok(graphical_summary::graphical_summary(&input))),

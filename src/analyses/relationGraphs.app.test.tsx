@@ -114,7 +114,7 @@ describe('Graph › Interval plot', () => {
 
 describe('Graph › Scatterplot', () => {
   it('starts with Y against X, adds groups and lines, and shows each group’s fit', async () => {
-    const { user, dialog, reply, lastRun } = await open(['Graph', 'Scatterplot'], 'Scatterplot')
+    const { user, dialog, reply, lastRust } = await open(['Graph', 'Scatterplot'], 'Scatterplot')
     // The worksheet's cursor is on Temp, so Temp is X and the next column is Y.
     expect((within(dialog).getByRole('combobox', { name: 'X variable' }) as HTMLSelectElement).selectedOptions[0].textContent).toBe('C1 Temp')
     const ys = within(dialog).getByRole('listbox', { name: 'Y variables' }) as HTMLSelectElement
@@ -125,10 +125,9 @@ describe('Graph › Scatterplot', () => {
     await user.click(within(dialog).getByRole('radio', { name: 'Least-squares line' }))
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
-    const run = lastRun()
-    expect(run.script.code).toContain('line = "linear"')
-    expect(run.script.code).toContain('{"y": "Strength", "x": "Temp", "groups": [')
-    expect(run.script.code).toContain('{"group": "M2", "x": [')
+    const run = lastRust()
+    expect(run.call.command).toBe('graph.scatterplot')
+    expect(run.call.input).toMatchObject({ line: 'linear', plots: [{ y: 'Strength', x: 'Temp', groups: [{ group: 'M1', x: [180, 190, 200] }, { group: 'M2' }] }] })
     const value = [{ 'N*': 1, groups: [{ x: [180, 190, 200], y: [41.2, 43.9, 46.1], fit: fit(0.998, -2.81, 0.245) }, { x: [210, 220], y: [47.8, 50.3], fit: fit(1, -4.7, 0.25) }] }]
     reply({ type: 'done', id: run.id, outcome: { value, stdout: '' } })
     const table = await within(entry()).findByRole('table', { name: 'Correlation and least-squares line' })
@@ -148,7 +147,7 @@ describe('Graph › Scatterplot', () => {
 describe('Graph › Matrix plot', () => {
   it('takes 2 to 10 columns, sends the layout and lines, and tabulates r', async () => {
     const wide: Worksheet = { columns: Array.from({ length: 11 }, (_, i) => ({ name: `X${i + 1}`, type: 'numeric' as const, values: [i, i + 1, i * 2] })) }
-    const { user, dialog, reply, lastRun } = await open(['Graph', 'Matrix plot'], 'Matrix plot', wide)
+    const { user, dialog, reply, lastRust } = await open(['Graph', 'Matrix plot'], 'Matrix plot', wide)
     const ok = within(dialog).getByRole('button', { name: 'OK' })
     const list = within(dialog).getByRole('listbox', { name: 'Variables' })
     await user.selectOptions(list, wide.columns.map((column, i) => `C${i + 1} ${column.name}`))
@@ -160,8 +159,9 @@ describe('Graph › Matrix plot', () => {
     await user.click(within(dialog).getByRole('checkbox', { name: 'Add least-squares lines' }))
     await user.click(ok)
 
-    const run = lastRun()
-    expect(run.script.code).toContain('lines = True')
+    const run = lastRust()
+    expect(run.call.command).toBe('graph.matrix')
+    expect(run.call.input).toMatchObject({ columns: [{ name: 'X1', values: [0, 1, 0] }, { name: 'X2' }, { name: 'X3' }], groups: null, fit_lines: true })
     const r = [
       [1, 0.5, 0.9],
       [0.5, 1, 0.2],
@@ -179,7 +179,7 @@ describe('Graph › Matrix plot', () => {
 describe('Graph › Bubble plot', () => {
   it('fills X, Y and size, limits groups to four and labels the bubbles', async () => {
     const plants: Worksheet = { ...molding, columns: [...molding.columns, { name: 'Plant', type: 'text', values: ['A', 'B', 'C', 'D', 'E', 'F'] }] }
-    const { user, dialog, reply, lastRun } = await open(['Graph', 'Bubble plot'], 'Bubble plot', plants)
+    const { user, dialog, reply, lastRust } = await open(['Graph', 'Bubble plot'], 'Bubble plot', plants)
     const ok = within(dialog).getByRole('button', { name: 'OK' })
     const chosen = (name: string) => (within(dialog).getByRole('combobox', { name }) as HTMLSelectElement).selectedOptions[0].textContent
     expect([chosen('X variable'), chosen('Y variable'), chosen('Bubble size')]).toEqual(['C1 Temp', 'C2 Strength', 'C4 Cost'])
@@ -190,8 +190,9 @@ describe('Graph › Bubble plot', () => {
     await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Bubble labels (optional)' }), 'C5-T Plant')
     await user.click(ok)
 
-    const run = lastRun()
-    expect(run.script.code).toContain('groups = [0, 0, 0, 1, 1, 1]')
+    const run = lastRust()
+    expect(run.call.command).toBe('graph.bubble')
+    expect(run.call.input).toMatchObject({ x: [180, 190, 200, 210, 220, 230], y: [41.2, 43.9, 46.1, 47.8, 50.3, null], groups: [0, 0, 0, 1, 1, 1] })
     const stats = { Mean: 1, StDev: 1, Minimum: 0, Maximum: 2 }
     const value = { rows: [0, 1, 2, 3, 4], x: [180, 190, 200, 210, 220], y: [41.2, 43.9, 46.1, 47.8, 50.3], size: [12, 15, 9, 20, 11], 'N*': 1, negative: 0, r: 0.998, stats: { x: stats, y: stats, size: stats } }
     reply({ type: 'done', id: run.id, outcome: { value, stdout: '' } })

@@ -4,7 +4,7 @@ import type { Regional } from '../data/regional'
 import type { CellValue, Worksheet } from '../data/worksheet'
 import { displayValue } from '../data/format'
 import type { PythonScript } from '../engine/protocol'
-import { dataDecimals, pythonValues, variableName } from './descriptive'
+import { dataDecimals, finiteOrNull, pythonValues, variableName } from './descriptive'
 import { groupIndex } from './graphs'
 import { isCount, isNumbers, isRecord, isStat } from './graphsResult'
 import { MOMENTS_CODE } from './pythonParts'
@@ -143,8 +143,18 @@ if plt is not None:
     plt.show()
 `
 
-/** The Python behind Graph › Scatterplot: each Y against X, split by groups if asked. */
-export function scatterScript(worksheet: Worksheet, settings: ScatterSettings, regional: Regional): { script: PythonScript; meta: ScatterMeta } {
+/** The scatterplot script's variables, as plain data: the Rust engine's input. */
+export interface ScatterInput {
+  plots: { y: string; x: string; groups: { group: string | null; x: (number | null)[]; y: (number | null)[] }[] }[]
+  line: ScatterLine
+}
+
+/** The Python behind Graph › Scatterplot, its meta and the Rust engine's input. */
+export function scatterScript(
+  worksheet: Worksheet,
+  settings: ScatterSettings,
+  regional: Regional,
+): { script: PythonScript; meta: ScatterMeta; input: ScatterInput } {
   const groups = groupIndex(worksheet, settings.group, regional)
   const x = variable(worksheet, settings.x)
   const plots = settings.ys.map((yIndex) => {
@@ -173,6 +183,18 @@ export function scatterScript(worksheet: Worksheet, settings: ScatterSettings, r
       groupName: groups?.name ?? null,
       line: settings.line,
       pairs: plots.map((plot) => ({ y: plot.y, x, groups: plot.sets.map((set) => set.label), ungrouped: plot.ungrouped })),
+    },
+    input: {
+      plots: plots.map((plot) => ({
+        y: plot.y.name,
+        x: x.name,
+        groups: plot.sets.map((set) => ({
+          group: set.label,
+          x: set.rows.map((row) => finiteOrNull(plot.xs[row])),
+          y: set.rows.map((row) => finiteOrNull(plot.ys[row])),
+        })),
+      })),
+      line: settings.line,
     },
   }
 }
@@ -271,8 +293,15 @@ if plt is not None:
     plt.show()
 `
 
-/** The Python behind Graph › Matrix plot. */
-export function matrixScript(worksheet: Worksheet, settings: MatrixSettings, regional: Regional): { script: PythonScript; meta: MatrixMeta } {
+/** The matrix plot script's variables, as plain data: the Rust engine's input. */
+export interface MatrixInput {
+  columns: { name: string; values: (number | null)[] }[]
+  groups: number[] | null
+  fit_lines: boolean
+}
+
+/** The Python behind Graph › Matrix plot, its meta and the Rust engine's input. */
+export function matrixScript(worksheet: Worksheet, settings: MatrixSettings, regional: Regional): { script: PythonScript; meta: MatrixMeta; input: MatrixInput } {
   const groups = groupIndex(worksheet, settings.group, regional)
   const rows = Array.from({ length: rowCount(worksheet, settings.columns) }, (_, row) => row).filter((row) => !groups || (groups.of[row] ?? null) !== null)
   const variables = settings.columns.map((index) => ({
@@ -287,6 +316,7 @@ export function matrixScript(worksheet: Worksheet, settings: MatrixSettings, reg
   return {
     script: { code: MATRIX_CODE(columns, ids ? `[${ids.join(', ')}]` : 'None', groups?.name ?? null, settings.line), packages: ['numpy'] },
     meta: { layout: settings.layout, line: settings.line, groupName: groups?.name ?? null, groupNames: groups?.labels ?? [], groups: ids, variables },
+    input: { columns: variables.map((v) => ({ name: v.name, values: v.values.map(finiteOrNull) })), groups: ids, fit_lines: settings.line },
   }
 }
 
@@ -402,8 +432,16 @@ if plt is not None:
     plt.show()
 `
 
-/** The Python behind Graph › Bubble plot. */
-export function bubbleScript(worksheet: Worksheet, settings: BubbleSettings, regional: Regional): { script: PythonScript; meta: BubbleMeta } {
+/** The bubble plot script's variables, as plain data: the Rust engine's input. */
+export interface BubbleInput {
+  x: (number | null)[]
+  y: (number | null)[]
+  size: (number | null)[]
+  groups: (number | null)[] | null
+}
+
+/** The Python behind Graph › Bubble plot, its meta and the Rust engine's input. */
+export function bubbleScript(worksheet: Worksheet, settings: BubbleSettings, regional: Regional): { script: PythonScript; meta: BubbleMeta; input: BubbleInput } {
   const groups = groupIndex(worksheet, settings.group, regional)
   const rows = rowCount(worksheet, [settings.y, settings.x, settings.size])
   const data = (['x', 'y', 'size'] as const).map((key) => `${key} = ${list(valuesOf(worksheet, settings[key], rows))}`).join('\n')
@@ -425,6 +463,12 @@ export function bubbleScript(worksheet: Worksheet, settings: BubbleSettings, reg
       groups: ids,
       labelName: labelColumn ? variableName(worksheet, settings.label) : null,
       labels,
+    },
+    input: {
+      x: valuesOf(worksheet, settings.x, rows).map(finiteOrNull),
+      y: valuesOf(worksheet, settings.y, rows).map(finiteOrNull),
+      size: valuesOf(worksheet, settings.size, rows).map(finiteOrNull),
+      groups: ids,
     },
   }
 }

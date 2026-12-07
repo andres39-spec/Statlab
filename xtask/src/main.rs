@@ -23,9 +23,11 @@ use std::process::{Command, ExitCode};
 /// the Graphical summary, which rounds its bins with exact integer arithmetic rather than the
 /// standard library's float formatting and parsing, 20 KB larger; at 220 KB with the core graphs,
 /// once built at opt-level "z" (Cargo's `wasm` profile), which saved 50 KB; at 234 KB with the
-/// Dotplot and Interval plot, most of it serde's code for their inputs and results; raise it as
-/// commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 238 * 1024;
+/// Dotplot and Interval plot, most of it serde's code for their inputs and results; at 260 KB with
+/// the Scatterplot, Matrix plot and Bubble plot, again mostly serde's, after reading group numbers
+/// as floats saved the 7 KB of integer sorting and parsing; raise it as commands move to Rust, a
+/// little above each measurement).
+const ENGINE_BUDGET: u64 = 262 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

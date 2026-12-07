@@ -8,10 +8,13 @@ import type { AnalysisId } from './types'
 
 export const RUST_COMMANDS: ReadonlySet<AnalysisId> = new Set<AnalysisId>([
   'graph.boxplot',
+  'graph.bubble',
   'graph.dotplot',
   'graph.histogram',
   'graph.individual-value',
   'graph.interval',
+  'graph.matrix',
+  'graph.scatterplot',
   'graph.time-series',
   'stat.basic.descriptive',
   'stat.basic.graphical-summary',

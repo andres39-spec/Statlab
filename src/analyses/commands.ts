@@ -331,24 +331,24 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ ys: columns(), x: column, group: optionalColumn, line: choice(['none', 'linear', 'connect']) }),
     fileName: 'scatterplot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = scatterScript(worksheet, s, regional)
-      return { script, read: (value) => readScatter(value, meta) }
+      const { script, meta, input } = scatterScript(worksheet, s, regional)
+      return { script, read: (value) => readScatter(value, meta), rust: { command: 'graph.scatterplot', input } }
     },
   },
   'graph.matrix': {
     shape: obj({ columns: columns(2, MAX_MATRIX), group: optionalColumn, layout: choice(['full', 'lower']), line: bool }),
     fileName: 'matrix_plot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = matrixScript(worksheet, s, regional)
-      return { script, read: (value) => readMatrix(value, meta) }
+      const { script, meta, input } = matrixScript(worksheet, s, regional)
+      return { script, read: (value) => readMatrix(value, meta), rust: { command: 'graph.matrix', input } }
     },
   },
   'graph.bubble': {
     shape: obj({ y: column, x: column, size: column, group: optionalColumn, label: optionalColumn }),
     fileName: 'bubble_plot.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = bubbleScript(worksheet, s, regional)
-      return { script, read: (value) => readBubble(value, meta) }
+      const { script, meta, input } = bubbleScript(worksheet, s, regional)
+      return { script, read: (value) => readBubble(value, meta), rust: { command: 'graph.bubble', input } }
     },
   },
   'graph.bar': {
