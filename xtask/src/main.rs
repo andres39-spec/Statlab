@@ -56,8 +56,11 @@ const DATA_BUDGET: u64 = 560 * 1024;
 /// measured at 239.7 KB in R5.
 const EXCEL_BUDGET: u64 = 250 * 1024;
 /// Budget for the outputs' WebAssembly (statlab-report: the charts as shapes and SVG, and from R6 on
-/// the result views and reports), which the page does not load until R10.
-const REPORT_BUDGET: u64 = 1024 * 1024;
+/// the result views and reports), which the page does not load until R10. Measured at 604.5 KB
+/// with the charts, and 1253.2 KB with the result views: about 120 KB of that is the words of
+/// `resultStrings.ts` in both languages, and much of the rest serde's code for the 70 kinds of
+/// result and row the views read; raise it a little above each measurement as R6 adds to it.
+const REPORT_BUDGET: u64 = 1280 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

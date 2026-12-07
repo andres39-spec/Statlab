@@ -1,0 +1,780 @@
+//! The results the views show, as the engine gives them and project files keep them: v1's result
+//! types (`src/analyses/types.ts`'s `AnalysisResult` and the `*Result.ts` files it gathers), read
+//! from JSON. Numbers are `f64` as in JavaScript, `None` where v1 has null; positions in a list
+//! (points, stages, groups) are `usize`. Choices v1 types as string unions stay strings, compared
+//! as v1 compares them.
+
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer};
+use serde_json::Value;
+use std::collections::HashMap;
+
+/// A statistic by name, as v1's `Record<Statistic, number | null>`.
+pub type Stats = HashMap<String, Option<f64>>;
+
+/// `stats[name]`: null, or missing, is `None`.
+pub fn stat(stats: &Stats, name: &str) -> Option<f64> {
+    stats.get(name).copied().flatten()
+}
+
+/// What an analysis gives back, ready to show (`AnalysisResult`), told apart by its `kind`. It is
+/// read by hand rather than with serde's `tag = "kind"`, whose buffered reading doubled the
+/// WebAssembly's code for every result type.
+#[derive(Clone, Debug)]
+pub enum AnalysisResult {
+    Descriptive(DescriptiveResult),
+    GraphicalSummary(GraphicalSummaryResult),
+    Normality(NormalityResult),
+    Histogram(HistogramResult),
+    Boxplot(GroupedResult),
+    IndividualValue(GroupedResult),
+    TimeSeries(TimeSeriesResult),
+    ControlChart(ControlChartResult),
+    Capability(Box<CapabilityResult>),
+    RunChart(RunChartResult),
+    Pareto(ParetoResult),
+    CauseEffect(CauseEffectResult),
+    Chunky(ChunkyResult),
+    ProbabilityPlot(ProbabilityPlotResult),
+    DistributionPlot(DistributionPlotResult),
+    Dotplot(DotplotResult),
+    IntervalPlot(IntervalPlotResult),
+    Scatterplot(ScatterplotResult),
+    MatrixPlot(MatrixPlotResult),
+    BubblePlot(BubblePlotResult),
+    BarChart(BarChartResult),
+    PieChart(PieChartResult),
+}
+
+fn read<T: for<'de> Deserialize<'de>>(value: &Value) -> Result<T, String> {
+    T::deserialize(value).map_err(|error| error.to_string())
+}
+
+impl AnalysisResult {
+    /// The result in `value`, by its `kind`.
+    pub fn from_value(value: &Value) -> Result<AnalysisResult, String> {
+        let kind = value.get("kind").and_then(Value::as_str).ok_or("missing field `kind`")?;
+        Ok(match kind {
+            "descriptive" => AnalysisResult::Descriptive(read(value)?),
+            "graphical-summary" => AnalysisResult::GraphicalSummary(read(value)?),
+            "normality" => AnalysisResult::Normality(read(value)?),
+            "histogram" => AnalysisResult::Histogram(read(value)?),
+            "boxplot" => AnalysisResult::Boxplot(read(value)?),
+            "individual-value" => AnalysisResult::IndividualValue(read(value)?),
+            "time-series" => AnalysisResult::TimeSeries(read(value)?),
+            "control-chart" => AnalysisResult::ControlChart(read(value)?),
+            "capability" => AnalysisResult::Capability(Box::new(read(value)?)),
+            "run-chart" => AnalysisResult::RunChart(read(value)?),
+            "pareto" => AnalysisResult::Pareto(read(value)?),
+            "cause-effect" => AnalysisResult::CauseEffect(read(value)?),
+            "chunky" => AnalysisResult::Chunky(read(value)?),
+            "probability-plot" => AnalysisResult::ProbabilityPlot(read(value)?),
+            "distribution-plot" => AnalysisResult::DistributionPlot(read(value)?),
+            "dotplot" => AnalysisResult::Dotplot(read(value)?),
+            "interval-plot" => AnalysisResult::IntervalPlot(read(value)?),
+            "scatterplot" => AnalysisResult::Scatterplot(read(value)?),
+            "matrix-plot" => AnalysisResult::MatrixPlot(read(value)?),
+            "bubble-plot" => AnalysisResult::BubblePlot(read(value)?),
+            "bar-chart" => AnalysisResult::BarChart(read(value)?),
+            "pie-chart" => AnalysisResult::PieChart(read(value)?),
+            other => return Err(format!("unknown variant `{other}`")),
+        })
+    }
+}
+
+impl<'de> Deserialize<'de> for AnalysisResult {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        AnalysisResult::from_value(&Value::deserialize(deserializer)?).map_err(D::Error::custom)
+    }
+}
+
+// ---- Descriptive statistics, graphical summary, normality test ----
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct DescriptiveRow {
+    pub name: String,
+    pub decimals: f64,
+    pub stats: Stats,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct DescriptiveResult {
+    pub rows: Vec<DescriptiveRow>,
+}
+
+/// A p-value, or its bound: `<` 0.005, `>` 0.100 (`PValue`, and capability's `PBound`).
+#[derive(Clone, Debug, Deserialize)]
+pub struct PValue {
+    pub value: f64,
+    pub bound: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct Bins {
+    pub edges: Vec<f64>,
+    pub counts: Vec<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct SummaryRow {
+    pub name: String,
+    pub decimals: f64,
+    pub stats: Stats,
+    pub p: Option<PValue>,
+    pub outliers: Vec<f64>,
+    pub bins: Bins,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct GraphicalSummaryResult {
+    pub confidence: f64,
+    pub rows: Vec<SummaryRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct NormalityResult {
+    pub test: String,
+    pub name: String,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub statistic: Option<f64>,
+    pub p: Option<PValue>,
+    pub sorted: Vec<f64>,
+    pub percent: Vec<f64>,
+}
+
+// ---- Histogram, boxplot, individual value plot, time series plot ----
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct HistogramRow {
+    pub name: String,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub skewness: Option<f64>,
+    pub bins: Bins,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct HistogramResult {
+    pub fit: bool,
+    pub rows: Vec<HistogramRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct GroupRow {
+    pub variable: String,
+    pub group: Option<String>,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub minimum: Option<f64>,
+    pub q1: Option<f64>,
+    pub median: Option<f64>,
+    pub q3: Option<f64>,
+    pub maximum: Option<f64>,
+    pub low: Option<f64>,
+    pub high: Option<f64>,
+    pub outliers: Vec<f64>,
+    pub values: Option<Vec<f64>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GroupedResult {
+    pub group_name: Option<String>,
+    pub show_mean: bool,
+    pub rows: Vec<GroupRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct SeriesRow {
+    pub name: String,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub minimum: Option<f64>,
+    pub maximum: Option<f64>,
+    pub values: Vec<Option<f64>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimeSeriesResult {
+    pub overlay: bool,
+    pub stamp_name: Option<String>,
+    pub stamps: Option<Vec<String>>,
+    pub rows: Vec<SeriesRow>,
+}
+
+// ---- Control charts ----
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct Historical {
+    pub mean: Vec<Option<f64>>,
+    pub sigma: Vec<Option<f64>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PanelTest {
+    pub test: f64,
+    pub points: Vec<usize>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ControlPanelResult {
+    pub statistic: String,
+    pub values: Vec<Option<f64>>,
+    pub center: Vec<Option<f64>>,
+    pub ucl: Vec<Option<f64>>,
+    pub lcl: Vec<Option<f64>>,
+    pub tests: Vec<PanelTest>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ControlStageResult {
+    pub start: usize,
+    pub name: Option<String>,
+    pub mean: Option<f64>,
+    pub sigma: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ControlChartRow {
+    pub name: String,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub labels: Option<Vec<String>>,
+    pub sizes: Option<Vec<Option<f64>>>,
+    pub rows: Vec<(f64, f64)>,
+    pub stages: Vec<ControlStageResult>,
+    pub panels: Vec<ControlPanelResult>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ControlChartResult {
+    pub chart: String,
+    pub tests: Vec<f64>,
+    pub sigma: Option<String>,
+    pub historical: Historical,
+    pub stage_name: Option<String>,
+    pub rows: Vec<ControlChartRow>,
+}
+
+// ---- Capability ----
+
+/// An interval's two ends.
+pub type Interval = (Option<f64>, Option<f64>);
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct Confidence {
+    pub level: f64,
+    pub sides: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct HistoricalValues {
+    pub mean: Option<f64>,
+    pub sigma: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct Sigmas {
+    pub within: Option<f64>,
+    pub overall: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct Ppm {
+    pub below: Option<f64>,
+    pub above: Option<f64>,
+    pub total: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PpmTable {
+    pub observed: Ppm,
+    pub within: Ppm,
+    pub overall: Ppm,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ZValues {
+    pub bench: Option<f64>,
+    pub lsl: Option<f64>,
+    pub usl: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ZTable {
+    pub within: ZValues,
+    pub overall: ZValues,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct Normality {
+    pub a2: Option<f64>,
+    pub p: Option<PValue>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct LastSubgroups {
+    pub start: f64,
+    pub subgroups: Vec<Vec<f64>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct CapabilitySummary {
+    pub chart: String,
+    pub tests: Vec<f64>,
+    pub row: ControlChartRow,
+    pub normality: Normality,
+    pub sorted: Vec<f64>,
+    pub percent: Vec<f64>,
+    pub last: LastSubgroups,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CapabilityResult {
+    pub analysis: String,
+    pub name: String,
+    pub decimals: f64,
+    pub lsl: Option<f64>,
+    pub usl: Option<f64>,
+    pub target: Option<f64>,
+    pub method: String,
+    pub unbiased: bool,
+    pub historical: HistoricalValues,
+    pub tolerance: f64,
+    pub confidence: Option<Confidence>,
+    pub z_values: bool,
+    pub n: f64,
+    pub missing: f64,
+    pub subgroups: f64,
+    pub individuals: bool,
+    pub mean: Option<f64>,
+    pub sigma: Sigmas,
+    pub indices: Stats,
+    /// By index name: the interval's two ends, or null.
+    pub intervals: Option<HashMap<String, Option<Interval>>>,
+    pub z: ZTable,
+    pub ppm: PpmTable,
+    pub bins: Bins,
+    pub summary: Option<CapabilitySummary>,
+}
+
+// ---- Run chart, Pareto chart, cause-and-effect diagram, chunky-data check ----
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RunsAbout {
+    pub runs: f64,
+    pub expected: f64,
+    pub on_median: f64,
+    pub longest: f64,
+    pub first: usize,
+    pub last: usize,
+    pub z: Option<f64>,
+    pub clustering: Option<f64>,
+    pub mixtures: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct RunsUpDown {
+    pub runs: f64,
+    pub expected: f64,
+    pub flat: f64,
+    pub longest: f64,
+    pub trends: Option<f64>,
+    pub oscillation: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct RunChartRow {
+    pub name: String,
+    pub decimals: f64,
+    pub missing: f64,
+    pub grouped: bool,
+    pub labels: Option<Vec<String>>,
+    pub rows: Vec<(f64, f64)>,
+    pub points: Vec<Option<f64>>,
+    pub observations: Option<Vec<Vec<Option<f64>>>>,
+    pub median: Option<f64>,
+    pub about: Option<RunsAbout>,
+    pub updown: Option<RunsUpDown>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct RunChartResult {
+    pub plot: String,
+    pub rows: Vec<RunChartRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ParetoBar {
+    pub label: Option<String>,
+    pub count: f64,
+    pub percent: Option<f64>,
+    pub cumulative: Option<f64>,
+    pub combined: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ParetoGroup {
+    pub name: Option<String>,
+    pub total: f64,
+    pub missing: f64,
+    pub bars: Vec<ParetoBar>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ParetoResult {
+    pub defects: String,
+    pub frequencies: Option<String>,
+    pub by: Option<String>,
+    pub combine: Option<f64>,
+    pub decimals: f64,
+    pub missing_by: f64,
+    pub groups: Vec<ParetoGroup>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct CauseEffectBranch {
+    pub label: String,
+    pub causes: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct CauseEffectResult {
+    pub effect: String,
+    pub branches: Vec<CauseEffectBranch>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ChunkyLimits {
+    pub n: f64,
+    pub ranges: f64,
+    pub zeros: f64,
+    pub ucl: Option<f64>,
+    pub lcl: Option<f64>,
+    pub values: f64,
+    pub verdict: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ChunkyRow {
+    pub name: String,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub individual: bool,
+    pub increment: Option<f64>,
+    pub given: bool,
+    pub distinct: f64,
+    pub sigma: Option<f64>,
+    pub labels: Option<Vec<String>>,
+    pub rows: Vec<(f64, f64)>,
+    pub ranges: Vec<Option<f64>>,
+    pub center: Vec<Option<f64>>,
+    pub ucl: Vec<Option<f64>>,
+    pub lcl: Vec<Option<f64>>,
+    pub limits: Vec<ChunkyLimits>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ChunkyResult {
+    pub rows: Vec<ChunkyRow>,
+}
+
+// ---- Probability plot, distribution plot ----
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct FittedPercentile {
+    pub percent: f64,
+    pub value: f64,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PlotLine {
+    pub percent: Vec<f64>,
+    pub fit: Vec<f64>,
+    pub lower: Vec<Option<f64>>,
+    pub upper: Vec<Option<f64>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ProbabilityPlotColumn {
+    pub name: String,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub problem: Option<String>,
+    pub params: Vec<f64>,
+    pub ad: Option<f64>,
+    pub p: Option<PValue>,
+    pub sorted: Vec<f64>,
+    pub percent: Vec<f64>,
+    pub line: Option<PlotLine>,
+    pub percentiles: Vec<FittedPercentile>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ProbabilityPlotResult {
+    pub distribution: String,
+    pub level: Option<f64>,
+    pub columns: Vec<ProbabilityPlotColumn>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct DistributionCurve {
+    pub id: String,
+    pub values: Vec<f64>,
+    pub discrete: bool,
+    pub x: Vec<f64>,
+    pub y: Vec<Option<f64>>,
+    pub mean: Option<f64>,
+    pub sd: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct DistributionShade {
+    pub by: String,
+    pub area: String,
+    pub values: Vec<f64>,
+    pub cuts: Vec<f64>,
+    pub probability: f64,
+    pub pieces: Vec<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct DistributionPlotResult {
+    pub curves: Vec<DistributionCurve>,
+    pub shade: Option<DistributionShade>,
+}
+
+// ---- Dotplot, interval plot ----
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct DotRow {
+    pub variable: String,
+    pub group: Option<String>,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub minimum: Option<f64>,
+    pub median: Option<f64>,
+    pub maximum: Option<f64>,
+    pub centers: Vec<f64>,
+    pub counts: Vec<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DotplotResult {
+    pub group_name: Option<String>,
+    pub width: f64,
+    pub rows: Vec<DotRow>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct IntervalRow {
+    pub variable: String,
+    pub group: Option<String>,
+    pub decimals: f64,
+    pub n: f64,
+    pub missing: f64,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub se: Option<f64>,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+    pub values: Option<Vec<f64>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PooledStdev {
+    pub variable: String,
+    pub stdev: Option<f64>,
+    pub df: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IntervalPlotResult {
+    pub group_name: Option<String>,
+    pub bars: String,
+    pub level: Option<f64>,
+    pub pooled: Option<Vec<PooledStdev>>,
+    pub show_data: bool,
+    pub rows: Vec<IntervalRow>,
+}
+
+// ---- Scatterplot, matrix plot, bubble plot ----
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct LineFit {
+    pub r: Option<f64>,
+    pub intercept: Option<f64>,
+    pub slope: Option<f64>,
+    pub s: Option<f64>,
+    pub rsq: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PlottedVariable {
+    pub name: String,
+    pub decimals: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ScatterGroup {
+    pub group: Option<String>,
+    pub x: Vec<f64>,
+    pub y: Vec<f64>,
+    pub fit: LineFit,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct ScatterPair {
+    pub y: PlottedVariable,
+    pub x: PlottedVariable,
+    pub missing: f64,
+    pub groups: Vec<ScatterGroup>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScatterplotResult {
+    pub group_name: Option<String>,
+    pub line: String,
+    pub pairs: Vec<ScatterPair>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct MatrixVariable {
+    pub name: String,
+    pub decimals: f64,
+    pub values: Vec<Option<f64>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MatrixPlotResult {
+    pub layout: String,
+    pub line: bool,
+    pub group_name: Option<String>,
+    pub group_names: Vec<String>,
+    pub groups: Option<Vec<usize>>,
+    pub variables: Vec<MatrixVariable>,
+    pub r: Vec<Vec<Option<f64>>>,
+    pub n: Vec<Vec<f64>>,
+    pub fits: Option<Vec<Vec<Option<Vec<LineFit>>>>>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct BubblePoint {
+    pub x: f64,
+    pub y: f64,
+    pub size: f64,
+    pub group: Option<usize>,
+    pub label: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct BubbleStats {
+    pub name: String,
+    pub decimals: f64,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub minimum: Option<f64>,
+    pub maximum: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BubblePlotResult {
+    pub y: BubbleStats,
+    pub x: BubbleStats,
+    pub size: BubbleStats,
+    pub group_name: Option<String>,
+    pub group_names: Vec<String>,
+    pub points: Vec<BubblePoint>,
+    pub missing: f64,
+    pub negative: f64,
+    pub r: Option<f64>,
+}
+
+// ---- Bar chart, pie chart ----
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BarChartResult {
+    pub bars: String,
+    pub stat: Option<String>,
+    pub y_names: Vec<String>,
+    pub category_names: Vec<String>,
+    pub layout: String,
+    pub percent: String,
+    pub labels: bool,
+    pub decimals: f64,
+    pub outer: Vec<String>,
+    pub inner: Option<Vec<String>>,
+    pub values: Vec<Vec<Option<f64>>>,
+    pub percents: Option<Vec<Vec<Option<f64>>>>,
+    pub n: Option<Vec<Vec<f64>>>,
+    pub missing: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PieCategory {
+    pub label: String,
+    pub count: f64,
+    pub percent: Option<f64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PieSlice {
+    pub label: Option<String>,
+    pub count: f64,
+    pub percent: Option<f64>,
+    pub combined: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct Pie {
+    pub variable: String,
+    pub group: Option<String>,
+    pub total: f64,
+    pub missing: f64,
+    pub categories: Vec<PieCategory>,
+    pub slices: Vec<PieSlice>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PieChartResult {
+    pub pies: String,
+    pub category_name: Option<String>,
+    pub by_name: Option<String>,
+    pub labels: String,
+    pub decimals: f64,
+    pub charts: Vec<Pie>,
+    pub missing_by: f64,
+}
