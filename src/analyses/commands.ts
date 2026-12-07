@@ -364,8 +364,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     }),
     fileName: 'bar_chart.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = barChartScript(worksheet, s, regional)
-      return { script, read: (value) => readBarChart(value, meta) }
+      const { script, meta, input } = barChartScript(worksheet, s, regional)
+      return { script, read: (value) => readBarChart(value, meta), rust: { command: 'graph.bar', input } }
     },
     valid: validBarChart,
   },
@@ -381,8 +381,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     }),
     fileName: 'pie_chart.py',
     build: (worksheet, s, regional) => {
-      const { script, meta } = pieChartScript(worksheet, s, regional)
-      return { script, read: (value) => readPieChart(value, meta) }
+      const { script, meta, input } = pieChartScript(worksheet, s, regional)
+      return { script, read: (value) => readPieChart(value, meta), rust: { command: 'graph.pie', input } }
     },
     valid: (s) => (s.pies === 'table') === (s.categories >= 0) && combineOk(s.combine),
   },

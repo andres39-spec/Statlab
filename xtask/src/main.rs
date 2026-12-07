@@ -25,9 +25,11 @@ use std::process::{Command, ExitCode};
 /// once built at opt-level "z" (Cargo's `wasm` profile), which saved 50 KB; at 234 KB with the
 /// Dotplot and Interval plot, most of it serde's code for their inputs and results; at 260 KB with
 /// the Scatterplot, Matrix plot and Bubble plot, again mostly serde's, after reading group numbers
-/// as floats saved the 7 KB of integer sorting and parsing; raise it as commands move to Rust, a
-/// little above each measurement).
-const ENGINE_BUDGET: u64 = 262 * 1024;
+/// as floats saved the 7 KB of integer sorting and parsing; at 294 KB with the Bar chart and Pie
+/// chart, after writing their comprehensions as loops saved 13 KB (each iterator chain with its own
+/// closure is its own copy of the iterator's code), the rest their logic and serde's code for their
+/// inputs; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 296 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

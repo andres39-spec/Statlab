@@ -14,6 +14,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 pub mod calc;
+pub mod category_graphs;
 pub mod descriptive;
 pub mod graphical_summary;
 pub mod graphs;
@@ -45,6 +46,7 @@ impl std::error::Error for EngineError {}
 pub const COMMANDS: &[&str] = &[
     "calc.random",
     "calc.distributions",
+    "graph.bar",
     "graph.boxplot",
     "graph.bubble",
     "graph.dotplot",
@@ -52,6 +54,7 @@ pub const COMMANDS: &[&str] = &[
     "graph.individual-value",
     "graph.interval",
     "graph.matrix",
+    "graph.pie",
     "graph.scatterplot",
     "graph.time-series",
     "stat.basic.descriptive",
@@ -65,6 +68,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
     match command {
         "calc.random" => run_with(input, |input| calc::random_columns(&input)),
         "calc.distributions" => run_with(input, |input| calc::probabilities(&input)),
+        "graph.bar" => run_with(input, |input| category_graphs::bar_chart(&input)),
+        "graph.pie" => run_with(input, |input| category_graphs::pie_chart(&input)),
         "graph.histogram" => run_with(input, |input| Ok(graphs::histogram_graph(&input))),
         "graph.boxplot" | "graph.individual-value" => run_with(input, |input| Ok(graphs::grouped_graph(&input))),
         "graph.dotplot" => run_with(input, |input| Ok(spread_graphs::dotplot(&input))),

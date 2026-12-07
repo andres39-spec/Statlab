@@ -39,7 +39,8 @@ async function open(path: string[], dialogName: string) {
     return worker
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
-  const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
+  // Both charts run in Rust: the request carries the script's variables as plain data.
+  const lastRun = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
   const store: WorksheetStore = { load: async () => scrap, save: async () => {} }
   render(
     <I18nProvider>
@@ -55,7 +56,6 @@ async function open(path: string[], dialogName: string) {
 const entry = () => within(screen.getByRole('log', { name: 'Output' })).getByRole('article')
 const rowsOf = (table: HTMLElement) => within(table).getAllByRole('row').map((row) => row.textContent)
 /** The script with its line breaks and indents as single spaces. */
-const flat = (code: string) => code.replace(/\s+/g, ' ')
 
 describe('Graph › Bar chart', () => {
   it('counts the cursor’s column of categories, stacked by a second one as percents', async () => {
@@ -74,12 +74,11 @@ describe('Graph › Bar chart', () => {
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
     const run = lastRun()
-    expect(run.script.packages).toEqual([])
-    expect(run.script.code).toContain('bars = "counts"')
-    expect(run.script.code).toContain('layout = "stack"')
-    expect(run.script.code).toContain('percent = "category"')
-    expect(run.script.code).toContain('order = "decreasing"')
-    expect(flat(run.script.code)).toContain('("Defect", [ "Flash", "Short shot", "Flash", "Sink mark", "Flash", "Short shot", None, ], [ "Flash", "Short shot", "Sink mark", ])')
+    expect(run.call.command).toBe('graph.bar')
+    expect(run.call.input).toMatchObject({ bars: 'counts', layout: 'stack', percent: 'category', order: 'decreasing' })
+    expect(run.call.input).toMatchObject({
+      categories: [{ name: 'Defect', labels: ['Flash', 'Short shot', 'Flash', 'Sink mark', 'Flash', 'Short shot', null], levels: ['Flash', 'Short shot', 'Sink mark'] }, {}],
+    })
     reply({
       type: 'done',
       id: run.id,
@@ -122,9 +121,7 @@ describe('Graph › Bar chart', () => {
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
     const run = lastRun()
-    expect(run.script.code).toContain('bars = "function"')
-    expect(run.script.code).toContain('stat = "sum"')
-    expect(flat(run.script.code)).toContain('ys = [ ("Cost", [ 120, 340, 95, 60, 130, 310, 75, ]), ]')
+    expect(run.call.input).toMatchObject({ bars: 'function', stat: 'sum', ys: [{ name: 'Cost', values: [120, 340, 95, 60, 130, 310, 75] }] })
     reply({ type: 'done', id: run.id, outcome: { value: { outer: ['Flash', 'Short shot', 'Sink mark'], inner: null, values: [[345], [650], [60]], percents: null, n: [[3], [2], [1]], missing: 1 }, stdout: '' } })
     await within(entry()).findByRole('img', { name: /^Bar chart of Sum of Cost by Defect\. Flash 345; Short shot 650; Sink mark 60\.$/ })
     expect(entry().textContent).toContain('The tallest bar is Short shot, at 650; the shortest is Sink mark, at 60.')
@@ -151,10 +148,13 @@ describe('Graph › Pie chart', () => {
     await user.click(within(dialog).getByRole('button', { name: 'OK' }))
 
     const run = lastRun()
-    expect(run.script.code).toContain('pies = "table"')
-    expect(run.script.code).toContain('combine = 10')
-    expect(flat(run.script.code)).toContain('columns = [ ("Cost", [ 120, 340, 95, 60, 130, 310, 75, ]), ]')
-    expect(flat(run.script.code)).toContain('by = ("Shift", [ "Day", "Day", "Night", "Night", "Day", "Night", "Day", ], [ "Day", "Night", ])')
+    expect(run.call.command).toBe('graph.pie')
+    expect(run.call.input).toMatchObject({
+      pies: 'table',
+      combine: 10,
+      columns: [{ name: 'Cost', values: [120, 340, 95, 60, 130, 310, 75] }],
+      by: { name: 'Shift', labels: ['Day', 'Day', 'Night', 'Night', 'Day', 'Night', 'Day'], levels: ['Day', 'Night'] },
+    })
     const pie = (group: string, categories: [string, number][], slices: [string | null, number, number][]) => {
       const total = categories.reduce((sum, [, count]) => sum + count, 0)
       return {
