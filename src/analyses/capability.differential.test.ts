@@ -72,7 +72,20 @@ async function compare(analysis: Analysis, worksheet: Worksheet, settings: Setti
   if ('error' in python && 'error' in fromRust) return 'both refused'
   if ('error' in python) return [{ path: 'error', python: String(python.error).split('\n').slice(-2).join(' '), rust: 'a result' }]
   if ('error' in fromRust) return [{ path: 'error', python: 'a result', rust: String(fromRust.error) }]
-  return differences(python.value, fromRust.value)
+  return conditioned(differences(python.value, fromRust.value))
+}
+
+/**
+ * Z.bench is −Φ⁻¹(p) of the total fraction out of spec, p, a sum whose last bit the two engines
+ * may round differently; that moves Z.bench by up to ε/φ(Z.bench), 10⁻¹¹ at Z.bench = −4.6, where
+ * p is 1 − 2·10⁻⁶. Within 8 such units the two agree as far as p lets them.
+ */
+function conditioned(found: Difference[]): Difference[] {
+  return found.filter(({ path, python: a, rust: b }) => {
+    if (!path.endsWith('.bench') || typeof a !== 'number' || typeof b !== 'number') return true
+    const density = Math.exp(-(a * a) / 2) / Math.sqrt(2 * Math.PI)
+    return Math.abs(a - b) > (8 * Number.EPSILON) / density
+  })
 }
 
 type Case = (typeof references.cases)[number]
@@ -116,7 +129,7 @@ describe('Capability: Rust against Python', () => {
   }, 120_000)
 
   it('agrees on 100 seeded random worksheets, with every estimate of σ and setting', async () => {
-    const random = createRandom(20261209)
+    const random = createRandom(Number(process.env.SEED ?? 20261209))
     const pick = <T>(items: readonly T[]): T => items[Math.floor(random.next() * items.length)]
     let refused = 0
     for (let k = 0; k < 100; k++) {

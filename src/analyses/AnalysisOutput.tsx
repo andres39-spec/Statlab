@@ -141,7 +141,9 @@ export function AnalysisOutput({
             ? t(ui.analysisStartFailed, { message: status.message })
             : status.reason === 'python'
               ? t(ui.analysisPythonFailed, { message: status.message })
-              : t(ui.analysisBadResult)}
+              : status.reason === 'interrupted'
+                ? t(ui.analysisInterrupted)
+                : t(ui.analysisBadResult)}
         </p>
       )}
       {status.state === 'done' && (

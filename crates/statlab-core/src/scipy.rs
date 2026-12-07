@@ -119,7 +119,7 @@ pub fn binomial_half_cdfs(n: u64) -> impl Iterator<Item = f64> {
 /// The Stirling series' error, ln Γ(n + 1) − (n + ½) ln n + n − ln √(2π), for Loader's binomial
 /// density: from mpmath at the half-integers up to 15, and from the series above.
 #[allow(clippy::excessive_precision, reason = "mpmath's values, to 25 digits")]
-fn stirling_error(n: f64) -> f64 {
+pub(crate) fn stirling_error(n: f64) -> f64 {
     const HALVES: [f64; 31] = [
         0.0,
         0.1534264097200273452913839,
@@ -180,7 +180,7 @@ fn stirling_error(n: f64) -> f64 {
 
 /// x ln(x/m) + m − x, the deviance term of Loader's binomial density, by its series where x is
 /// close to m and the closed form would cancel.
-fn deviance(x: f64, m: f64) -> f64 {
+pub(crate) fn deviance(x: f64, m: f64) -> f64 {
     if (x - m).abs() < 0.1 * (x + m) {
         let mut v = (x - m) / (x + m);
         let mut s = (x - m) * v;

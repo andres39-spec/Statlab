@@ -64,7 +64,9 @@ def frozen(name, p):
     if name == "poisson":  # mean
         return stats.poisson(p[0])
     if name == "integer":  # minimum, maximum: every whole number between equally likely
-        return stats.randint(int(p[0]), int(p[1]) + 1)
+        # As int64: NumPy keeps ends that fit in 32 bits as int32 on Pyodide, and its variance
+        # squares high − low, which would wrap past 46,340.
+        return stats.randint(np.int64(int(p[0])), np.int64(int(p[1]) + 1))
     raise ValueError(name)
 
 

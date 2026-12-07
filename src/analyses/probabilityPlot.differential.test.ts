@@ -82,7 +82,7 @@ describe('Probability plot: Rust against Python', () => {
   }, 120_000)
 
   it('agrees on 100 seeded random worksheets, with every distribution', async () => {
-    const random = createRandom(20261210)
+    const random = createRandom(Number(process.env.SEED ?? 20261210))
     const pick = <T>(items: readonly T[]): T => items[Math.floor(random.next() * items.length)]
     let refused = 0
     for (let k = 0; k < 100; k++) {

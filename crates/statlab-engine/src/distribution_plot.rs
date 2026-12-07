@@ -10,7 +10,8 @@
 use std::f64::consts::{LN_2, PI};
 
 use serde::{Deserialize, Serialize};
-use statlab_core::distributions::{beta_inv, beta_pdf, binomial_cdf, f_inv, regularized_beta, regularized_gamma, regularized_gamma_inv};
+use statlab_core::distributions::beta_pdf;
+use statlab_core::incomplete::{beta_inc, beta_inc_inv, gamma_inc, gamma_inc_inv};
 use statlab_core::pymath::{lgamma, normal_inv_cdf};
 use statlab_core::scipy::{binomial_pmf, ln_gamma_half_ratio, ndtr, t_quantile, t_upper_tail};
 use statlab_core::sum::sort_floats;
@@ -156,8 +157,8 @@ impl Standard {
             Standard::Lognormal(s) => ndtr(x.ln() / s),
             Standard::Exponential => -(-x).exp_m1(),
             Standard::Weibull(c) => -(-x.powf(c)).exp_m1(),
-            Standard::Gamma(a) => regularized_gamma(a, x, false),
-            Standard::Beta(a, b) => regularized_beta(a, b, x, 1.0 - x, false),
+            Standard::Gamma(a) => gamma_inc(a, x, false),
+            Standard::Beta(a, b) => beta_inc(a, b, x, 1.0 - x, false),
             Standard::Uniform => x,
             Standard::T(df) => {
                 if x >= 0.0 {
@@ -166,7 +167,7 @@ impl Standard {
                     t_upper_tail(-x, df)
                 }
             }
-            Standard::ChiSquare(df) => regularized_gamma(df / 2.0, x / 2.0, false),
+            Standard::ChiSquare(df) => gamma_inc(df / 2.0, x / 2.0, false),
             Standard::F(n, m) => f_tail(x, n, m, false),
         }
     }
@@ -178,8 +179,8 @@ impl Standard {
             Standard::Lognormal(s) => ndtr(-(x.ln() / s)),
             Standard::Exponential => (-x).exp(),
             Standard::Weibull(c) => (-x.powf(c)).exp(),
-            Standard::Gamma(a) => regularized_gamma(a, x, true),
-            Standard::Beta(a, b) => regularized_beta(a, b, x, 1.0 - x, true),
+            Standard::Gamma(a) => gamma_inc(a, x, true),
+            Standard::Beta(a, b) => beta_inc(a, b, x, 1.0 - x, true),
             Standard::Uniform => 1.0 - x,
             Standard::T(df) => {
                 if x >= 0.0 {
@@ -188,7 +189,7 @@ impl Standard {
                     1.0 - t_upper_tail(-x, df)
                 }
             }
-            Standard::ChiSquare(df) => regularized_gamma(df / 2.0, x / 2.0, true),
+            Standard::ChiSquare(df) => gamma_inc(df / 2.0, x / 2.0, true),
             Standard::F(n, m) => f_tail(x, n, m, true),
         }
     }
@@ -200,12 +201,16 @@ impl Standard {
             Standard::Lognormal(s) => (s * normal_inv_cdf(q)).exp(),
             Standard::Exponential => -(-q).ln_1p(),
             Standard::Weibull(c) => (-(-q).ln_1p()).powf(1.0 / c),
-            Standard::Gamma(a) => regularized_gamma_inv(q, a, false),
-            Standard::Beta(a, b) => beta_inv(q, a, b).unwrap_or(f64::NAN),
+            Standard::Gamma(a) => gamma_inc_inv(q, a, false),
+            Standard::Beta(a, b) => beta_inc_inv(q, a, b, false).0,
             Standard::Uniform => q,
             Standard::T(df) => t_quantile(q, df),
-            Standard::ChiSquare(df) => 2.0 * regularized_gamma_inv(q, df / 2.0, false),
-            Standard::F(n, m) => f_inv(q, n, m).unwrap_or(f64::NAN),
+            Standard::ChiSquare(df) => 2.0 * gamma_inc_inv(q, df / 2.0, false),
+            // `fdtri`: x = m·w/(n·(1 − w)) for I_w(n/2, m/2) = q, with 1 − w kept to its own digits.
+            Standard::F(n, m) => {
+                let (w, y) = beta_inc_inv(q, n / 2.0, m / 2.0, false);
+                m * w / (n * y)
+            }
         }
     }
 
@@ -216,17 +221,10 @@ impl Standard {
             Standard::Lognormal(s) => (s * -normal_inv_cdf(q)).exp(),
             Standard::Exponential => -q.ln(),
             Standard::Weibull(c) => (-q.ln()).powf(1.0 / c),
-            Standard::Gamma(a) => regularized_gamma_inv(q, a, true),
-            // `betainccinv`: from the lower tail where 1 − q is exact, else as 1 − x of the mirror.
-            Standard::Beta(a, b) => {
-                if q >= 0.5 {
-                    beta_inv(1.0 - q, a, b).unwrap_or(f64::NAN)
-                } else {
-                    1.0 - beta_inv(q, b, a).unwrap_or(f64::NAN)
-                }
-            }
+            Standard::Gamma(a) => gamma_inc_inv(q, a, true),
+            Standard::Beta(a, b) => beta_inc_inv(q, a, b, true).0,
             Standard::T(df) => -t_quantile(q, df),
-            Standard::ChiSquare(df) => 2.0 * regularized_gamma_inv(q, df / 2.0, true),
+            Standard::ChiSquare(df) => 2.0 * gamma_inc_inv(q, df / 2.0, true),
             Standard::Uniform | Standard::F(..) => self.ppf(1.0 - q),
         }
     }
@@ -275,7 +273,7 @@ impl Standard {
 /// complement, with 1 − w = m/(m + n·x) passed as it is.
 fn f_tail(x: f64, n: f64, m: f64, upper: bool) -> f64 {
     let denominator = n * x + m;
-    regularized_beta(n / 2.0, m / 2.0, n * x / denominator, m / denominator, upper)
+    beta_inc(n / 2.0, m / 2.0, n * x / denominator, m / denominator, upper)
 }
 
 /// A discrete distribution, located at 0.
@@ -317,8 +315,9 @@ impl Counts {
     fn cdf(self, k: f64) -> f64 {
         let j = k.floor();
         match self {
-            Counts::Binomial(n, p) => binomial_cdf(j, n, p).unwrap_or(f64::NAN),
-            Counts::Poisson(mu) => regularized_gamma(j + 1.0, mu, true),
+            // `bdtr`: I_(1−p)(n − k, k + 1).
+            Counts::Binomial(n, p) => beta_inc(n - j, j + 1.0, 1.0 - p, p, false),
+            Counts::Poisson(mu) => gamma_inc(j + 1.0, mu, true),
             Counts::Integer(low, high) => (j - low + 1.0) / (high - low),
         }
     }
@@ -327,8 +326,8 @@ impl Counts {
     fn sf(self, k: f64) -> f64 {
         let j = k.floor();
         match self {
-            Counts::Binomial(n, p) => regularized_beta(n - j, j + 1.0, 1.0 - p, p, true),
-            Counts::Poisson(mu) => regularized_gamma(j + 1.0, mu, false),
+            Counts::Binomial(n, p) => beta_inc(n - j, j + 1.0, 1.0 - p, p, true),
+            Counts::Poisson(mu) => gamma_inc(j + 1.0, mu, false),
             Counts::Integer(..) => 1.0 - self.cdf(k),
         }
     }
@@ -342,23 +341,58 @@ enum Frozen {
 }
 
 /// The smallest whole k from `low` to `high` at which `test` holds, `test` being false below some k
-/// and true from it on, searched from a guess; NaN if it cannot be found.
+/// and true from it on: from a guess, by steps that double until they pass it, then by halves; NaN
+/// if `test` fails at `high`. About 2·log₂ of the distance from the guess in tests, so a Poisson of
+/// mean 10⁹ or a binomial of 10⁹ trials takes no longer than a small one.
 fn smallest(test: impl Fn(f64) -> bool, guess: f64, low: f64, high: f64) -> f64 {
-    let mut k = if guess.is_finite() { guess.floor().max(low).min(high) } else { low };
-    for _ in 0..1_000_000 {
-        if test(k) {
-            if k <= low || !test(k - 1.0) {
-                return k;
+    let start = if guess.is_finite() { guess.floor().max(low).min(high) } else { low };
+    // test(above) holds; below is under `low` or a k where test fails.
+    let (mut below, mut above);
+    let mut step = 1.0;
+    if test(start) {
+        above = start;
+        loop {
+            let k = above - step;
+            if k < low {
+                below = low - 1.0;
+                break;
             }
-            k -= 1.0;
-        } else {
-            if k >= high {
+            if test(k) {
+                above = k;
+                step *= 2.0;
+            } else {
+                below = k;
+                break;
+            }
+        }
+    } else {
+        below = start;
+        loop {
+            if below >= high {
                 return f64::NAN;
             }
-            k += 1.0;
+            let k = (below + step).min(high);
+            if test(k) {
+                above = k;
+                break;
+            }
+            below = k;
+            step *= 2.0;
         }
     }
-    f64::NAN
+    while above - below > 1.0 {
+        let middle = (below + (above - below) / 2.0).floor();
+        // Past 2^53 the whole numbers between them may not be doubles.
+        if middle <= below || middle >= above {
+            break;
+        }
+        if test(middle) {
+            above = middle;
+        } else {
+            below = middle;
+        }
+    }
+    above
 }
 
 impl Frozen {
@@ -615,7 +649,8 @@ impl Frozen {
             }
             Frozen::Discrete(Counts::Poisson(mu)) => (mu, mu),
             Frozen::Discrete(Counts::Integer(low, high)) => {
-                // NumPy's int64: high − low and its square wrap around past 2^63.
+                // The script's ends are int64 (NumPy would keep ends within 32 bits as int32 on Pyodide):
+                // high − low and its square wrap around past 2^63.
                 if !(low.abs() <= 9.2e18 && high.abs() <= 9.2e18) {
                     return Err(EngineError::new("The integer distribution's ends are too large."));
                 }
@@ -689,25 +724,28 @@ fn area(f: Frozen, is_discrete: bool, shade: &ShadeInput) -> Result<Shaded, Engi
         let (left_cut, right_cut): (Cut, Cut) = if is_discrete {
             let (lowest, highest) = f.support();
             let start = py_max([lowest, floor(f.ppf(1e-12))? - 1.0]);
-            let stop = py_min([highest, ceil(f.isf(1e-12))? + 1.0]) + 1.0;
-            // np.arange(start, stop): the whole numbers from start up to below stop.
-            let mut ks = Vec::new();
-            let mut k = start;
-            while k < stop {
-                ks.push(k);
-                k += 1.0;
-            }
-            let cdf: Vec<f64> = ks.iter().map(|&k| f.cdf(k)).collect();
-            let sf: Vec<f64> = ks.iter().map(|&k| f.sf(k - 1.0)).collect();
-            let (ks_left, ks_right) = (ks.clone(), ks);
+            let last = py_min([highest, ceil(f.isf(1e-12))? + 1.0]);
+            // np.arange(start, last + 1) holds the candidates; P(X ≤ k) rises and P(X ≥ k) falls
+            // along them, so each cut is found by halving rather than by computing them all.
+            let has_candidates = start <= last;
             (
+                // The last k with P(X ≤ k) within its share, else the first − 1.
                 Box::new(move |q: f64| {
-                    let inside = ks_left.iter().zip(&cdf).rev().find(|(_, c)| **c <= q * (1.0 + 1e-12)).map(|(k, _)| *k);
-                    inside.unwrap_or_else(|| ks_left.first().copied().unwrap_or(f64::NAN) - 1.0)
+                    if !has_candidates {
+                        return f64::NAN;
+                    }
+                    // NaN counts as past the share, as Python's comparison found it.
+                    let within = |k: f64| f.cdf(k) <= q * (1.0 + 1e-12);
+                    let over = smallest(|k| !within(k), start, start, last);
+                    if over.is_nan() { last } else { over - 1.0 }
                 }),
+                // The first k with P(X ≥ k) within its share, else the last + 1.
                 Box::new(move |q: f64| {
-                    let inside = ks_right.iter().zip(&sf).find(|(_, s)| **s <= q * (1.0 + 1e-12)).map(|(k, _)| *k);
-                    inside.unwrap_or_else(|| ks_right.last().copied().unwrap_or(f64::NAN) + 1.0)
+                    if !has_candidates {
+                        return f64::NAN;
+                    }
+                    let within = smallest(|k| f.sf(k - 1.0) <= q * (1.0 + 1e-12), last, start, last);
+                    if within.is_nan() { last + 1.0 } else { within }
                 }),
             )
         } else {

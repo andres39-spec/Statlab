@@ -71,6 +71,16 @@ describe('distribution plot curves', () => {
     else close(curve.sd, sd, 12)
   })
 
+  it('gives the standard deviation of a wide integer range, past 32-bit squares', async () => {
+    // Pyodide's NumPy holds ends that fit in 32 bits as int32, and squared 50,001 to a negative
+    // variance; the script passes them as int64.
+    for (const high of [50_000, 2 ** 31 - 2]) {
+      const { curves } = await run({ distributions: [{ id: 'integer', values: [0, high] }], shade: null })
+      close(curves[0].mean, high / 2, 12)
+      close(curves[0].sd, Math.sqrt(((high + 1) ** 2 - 1) / 12), 12)
+    }
+  })
+
   it('overlays several distributions on their own grids', async () => {
     const { curves } = await run({
       distributions: [

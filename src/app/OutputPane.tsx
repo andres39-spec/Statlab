@@ -12,7 +12,6 @@ export type { NewOutputEntry, OutputEntry } from '../output/entries'
 interface OutputPaneProps {
   entries: readonly OutputEntry[]
   regional: Regional
-  /** Whether Python is ready, to say what a running analysis waits for. */
   /** How many entries the last removal took out, while Undo can put them back. */
   removedCount: number
   onClear: () => void

@@ -152,3 +152,55 @@ fn refuses_what_python_refuses() {
     assert!(refused(vec![one("beta", &[0.5, 2.0]), one("normal", &[0.0, 1.0])]));
     assert!(!refused(vec![one("beta", &[1.5, 2.0]), one("normal", &[0.0, 1.0])]));
 }
+
+fn relative(actual: f64, expected: f64, tolerance: f64, what: &str) {
+    let error = ((actual - expected) / expected).abs();
+    assert!(error <= tolerance, "{what}: {actual:e} vs {expected:e}, relative error {error:e}");
+}
+
+#[test]
+#[allow(clippy::excessive_precision, reason = "mpmath's values, to 17 digits")]
+fn keeps_its_digits_for_large_and_small_shapes() {
+    // mpmath at 40 digits: Q(10⁷, 10,003,000), and the quantiles P⁻¹(0.5) of a gamma of shape 0.01
+    // and I⁻¹(0.3) of a beta(0.01, 0.01), far below 1 but found in ln x.
+    relative(
+        shade("gamma", &[1e7, 1.0, 0.0], "x", "right", &[10_003_000.0]).probability,
+        0.17138817066812952,
+        1e-12,
+        "gamma 10⁷ right tail",
+    );
+    relative(shade("gamma", &[0.01, 1.0, 0.0], "probability", "left", &[0.5]).cuts[0], 4.4655350189103551e-31, 1e-12, "gamma 0.01 median");
+    relative(shade("beta", &[0.01, 0.01], "probability", "left", &[0.3]).cuts[0], 6.4281199357186124e-23, 1e-12, "beta 0.01 30%");
+    relative(shade("beta", &[0.01, 0.01], "probability", "right", &[0.3]).cuts[0], 1.0 - 6.4281199357186124e-23, 1e-15, "beta 0.01 70%");
+    relative(shade("chisquare", &[2e7], "x", "left", &[2e7 + 6000.0]).probability, 0.82861182933187048, 1e-12, "chi-square 2·10⁷");
+    // The curves of large shapes are drawn, not refused.
+    for (name, parameters) in
+        [("gamma", &[1e7, 1.0, 0.0][..]), ("chisquare", &[1e9][..]), ("beta", &[1e6, 3e6][..]), ("f", &[1e6, 1e7][..])]
+    {
+        let curve = &run(&[(name, parameters)], None).curves[0];
+        assert!(curve.x.iter().chain(&curve.y).all(|v| v.is_finite()), "{name} {parameters:?} has a gap");
+    }
+}
+
+#[test]
+fn finds_the_cuts_of_large_counts_by_halving() {
+    // mpmath: P(X ≥ 10,009,775) = 0.00099903962675941243 for a Poisson of mean 10⁷, and
+    // P(X ≥ 10,009,774) = 0.0010001036288659921 is past the share.
+    let poisson = shade("poisson", &[1e7], "probability", "right", &[0.001]);
+    assert_eq!(poisson.cuts, vec![10_009_775.0]);
+    relative(poisson.probability, 0.000999039626759412, 1e-12, "Poisson 10⁷ right tail");
+    // 10⁹ trials: symmetric cuts, each tail within 2.5% and the next count past it.
+    let binomial = shade("binomial", &[1e9, 0.5], "probability", "both", &[0.05]);
+    let (low, high) = (binomial.cuts[0], binomial.cuts[1]);
+    assert_eq!(low + high, 1e9, "{low} and {high}");
+    assert!(binomial.pieces.iter().all(|&p| p <= 0.025 && p > 0.0249), "{:?}", binomial.pieces);
+    let wider = shade("binomial", &[1e9, 0.5], "x", "left", &[low + 1.0]).probability;
+    assert!(wider > 0.025 * (1.0 + 1e-12), "{wider}");
+    // A range past 46,340, whose square a 32-bit integer would wrap.
+    let wide = &run(&[("integer", &[0.0, 50_000.0][..])], None).curves[0];
+    assert_eq!((wide.mean, wide.sd), (25_000.0, ((50_001f64 * 50_001.0 - 1.0) / 12.0).sqrt()));
+    // Every whole number from 0 to 10⁹: the left 10% ends at 99,999,999, without listing them all.
+    let integer = shade("integer", &[0.0, 1e9], "probability", "left", &[0.1]);
+    assert_eq!(integer.cuts, vec![99_999_999.0]);
+    relative(integer.probability, 1e8 / (1e9 + 1.0), 1e-15, "integer left 10%");
+}

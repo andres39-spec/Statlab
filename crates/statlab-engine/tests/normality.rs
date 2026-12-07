@@ -86,6 +86,15 @@ fn p_values_match_simulated_critical_values() {
 }
 
 #[test]
+fn anderson_darling_stays_below_its_bound_for_every_large_statistic() {
+    // exp(1.2937 − 5.709a + 0.0186a²) is smallest at a ≈ 153 and passes 1 past a ≈ 307, where Python's
+    // math.exp also overflows from about 401.7.
+    for a2 in [1.5, 10.0, 153.0, 344.1, 391.2, 921.0, 1e6, f64::INFINITY] {
+        assert_eq!(anderson_darling_p(a2, 5000), (0.005, Some("<")), "A² {a2}");
+    }
+}
+
+#[test]
 fn writes_the_result_the_script_returns() {
     let output = statlab_engine::run("stat.basic.normality", r#"{"values": [1, 2, null, 4], "test": "ks"}"#).unwrap();
     let value: Value = serde_json::from_str(&output).unwrap();

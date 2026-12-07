@@ -74,6 +74,9 @@ export const MOMENTS_CODE = `def mean_sd(data):
 export const ANDERSON_DARLING_P_CODE = `def anderson_darling_p(a2, n):
     """The p-value of A², from A*² = A²(1 + 0.75/n + 2.25/n²) (D'Agostino and Stephens, 1986, table 4.9)."""
     a = a2 * (1 + 0.75 / n + 2.25 / n**2)
+    # The fitted curve for a >= 0.6 is far below 0.005 by a = 10 but turns up again past a ≈ 153.
+    if a >= 10:
+        return (0.005, "<")
     if a >= 0.6:
         p = math.exp(1.2937 - 5.709 * a + 0.0186 * a**2)
     elif a > 0.34:

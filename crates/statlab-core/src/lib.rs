@@ -7,6 +7,7 @@
 pub mod constants;
 pub mod distribution_catalog;
 pub mod distributions;
+pub mod incomplete;
 pub mod moments;
 pub mod pymath;
 pub mod quadrature;

@@ -97,6 +97,12 @@ describe('p-values match simulated critical values', () => {
     }
   })
 
+  it('Anderson-Darling stays below 0.005 for every large A², where the fitted curve would turn up again', async () => {
+    // exp(1.2937 − 5.709a + 0.0186a²) is smallest at a ≈ 153 and passes 1 past a ≈ 307.
+    const ps = await pValues('[anderson_darling_p(a, 5000) for a in [1.5, 10, 153, 344.1, 391.2, 921, 1e6, float("inf")]]')
+    for (const p of ps) expect(p).toEqual([0.005, '<'])
+  })
+
   it('Ryan-Joiner', async () => {
     for (const sim of sims) {
       const ps = await pValues(`[ryan_joiner_p(r, ${sim.n}) for r in ${JSON.stringify(sim.r)}]`)
