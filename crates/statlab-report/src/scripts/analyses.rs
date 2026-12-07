@@ -4,7 +4,7 @@
 //! again (`source`). The settings' shapes and the dialogs' rules are `statlab_data::settings`'s.
 
 use serde_json::{Value, json};
-use statlab_data::json::{from_serde, to_serde};
+use statlab_data::json::{Js, from_serde, to_serde};
 use statlab_data::regional::Regional;
 use statlab_data::settings::{Reading, read_settings, write_settings};
 use statlab_data::source::data_fingerprint;
@@ -23,10 +23,11 @@ use super::graphs::{grouped_script, histogram_script, time_series_script};
 use super::normality::normality_script;
 use super::pareto::{ParetoSettings, pareto_script};
 use super::probability_plot::probability_plot_script;
+use super::readers::{finished_status, read};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
-use super::{Built, Natural};
+use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
 pub const ANALYSES: &[(&str, &str)] = &[
@@ -318,33 +319,84 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
     Ok((built, id.to_owned()))
 }
 
+/// v1's `AnalysisRun`: the Python (Show code), the Rust engine's command and input, the file name
+/// for "Download .py", what the run needs to run again (`source`, its fields in v1's order, since it
+/// goes into project files as it is), and what its result is read with (`meta`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct AnalysisRun {
+    pub id: String,
+    pub script: PythonScript,
+    /// The Rust engine's command and its input.
+    pub command: String,
+    pub input: Value,
+    pub file_name: &'static str,
+    pub source: Js,
+    pub meta: Value,
+}
+
+impl AnalysisRun {
+    /// `run.read(value)`: the result from the engine's output, or `None` if it is not what the
+    /// script returns.
+    pub fn read(&self, value: Option<&Js>) -> Option<Js> {
+        read(&self.id, &from_serde(&self.meta), value)
+    }
+
+    /// `finishedStatus(run, value)`.
+    pub fn finished_status(&self, value: Option<&Js>) -> Js {
+        finished_status(&self.id, &from_serde(&self.meta), value)
+    }
+
+    /// The run as JSON: `{script, rust, fileName, source}`, and the builder's `meta`.
+    pub fn to_json(&self) -> Value {
+        json!({
+            "script": self.script,
+            "rust": { "command": self.command, "input": self.input },
+            "fileName": self.file_name,
+            "source": to_serde(&self.source),
+            "meta": self.meta,
+        })
+    }
+}
+
 /// `analysisRun`: the run of an analysis with these settings on this worksheet, with what it needs
-/// to run again, as JSON: `{script, rust, fileName, source}`, and the builder's `meta`.
-pub fn analysis_run(id: &str, worksheet: &Worksheet, settings: &Value, regional: Regional, natural: Natural) -> Result<Value, String> {
+/// to run again.
+pub fn analysis_run(
+    id: &str,
+    worksheet: &Worksheet,
+    settings: &Value,
+    regional: Regional,
+    natural: Natural,
+) -> Result<AnalysisRun, String> {
     let file_name =
         ANALYSES.iter().find(|(known, _)| *known == id).map(|(_, file)| *file).ok_or_else(|| format!("Unknown analysis: {id}"))?;
     let (json, refs) = write_settings(id, &from_serde(settings), worksheet).ok_or_else(|| format!("Unknown analysis: {id}"))?;
     let data = data_fingerprint(worksheet, &refs).unwrap_or_default();
     let (built, command) = build(id, worksheet, settings, regional, natural)?;
-    Ok(json!({
-        "script": built.script,
-        "rust": { "command": command, "input": built.input },
-        "fileName": file_name,
-        "source": { "settings": to_serde(&json), "columns": refs, "data": data },
-        "meta": built.meta,
-    }))
+    let source = Js::Object(vec![
+        ("settings".to_owned(), json),
+        ("columns".to_owned(), Js::Array(refs.into_iter().map(Js::String).collect())),
+        ("data".to_owned(), Js::String(data)),
+    ]);
+    Ok(AnalysisRun { id: id.to_owned(), script: built.script, command, input: built.input, file_name, source, meta: built.meta })
+}
+
+/// v1's `Rerun`.
+pub enum Rerun {
+    Run(Box<AnalysisRun>),
+    Missing(Vec<String>),
+    Invalid,
 }
 
 /// `rerun`: the run of a result's saved settings on the worksheet as it is now, its columns found by
-/// name: `{run}`, or `{missing}` naming the columns the worksheet lacks, or `{invalid: true}` for
-/// settings that are not of the command's shape or break its rules.
-pub fn rerun(id: &str, saved: &Value, worksheet: &Worksheet, regional: Regional, natural: Natural) -> Result<Value, String> {
+/// name; or the columns the worksheet lacks; or invalid, for settings that are not of the command's
+/// shape or break its rules.
+pub fn rerun(id: &str, saved: &Js, worksheet: &Worksheet, regional: Regional, natural: Natural) -> Result<Rerun, String> {
     if !ANALYSES.iter().any(|(known, _)| *known == id) {
         return Err(format!("Unknown analysis: {id}"));
     }
-    match read_settings(id, &from_serde(saved), worksheet) {
-        Reading::Settings(settings) => Ok(json!({ "run": analysis_run(id, worksheet, &to_serde(&settings), regional, natural)? })),
-        Reading::Wrong { missing, .. } if !missing.is_empty() => Ok(json!({ "missing": missing })),
-        Reading::Wrong { .. } => Ok(json!({ "invalid": true })),
-    }
+    Ok(match read_settings(id, saved, worksheet) {
+        Reading::Settings(settings) => Rerun::Run(Box::new(analysis_run(id, worksheet, &to_serde(&settings), regional, natural)?)),
+        Reading::Wrong { missing, .. } if !missing.is_empty() => Rerun::Missing(missing),
+        Reading::Wrong { .. } => Rerun::Invalid,
+    })
 }

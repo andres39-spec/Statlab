@@ -1,7 +1,8 @@
 //! The analyses' builders (`scripts`): every command builds its Show-code Python with every
 //! placeholder filled in, its engine input and its saved settings; a saved result runs again, or
-//! names its missing columns, or is refused. src/analyses/builders.differential.test.ts holds them
-//! to v1's TypeScript byte for byte.
+//! names its missing columns, or is refused; the engine's output is read, and made into the entries
+//! `runAnalysisEntry` and `runSteps` make. src/analyses/builders.differential.test.ts and
+//! readers.differential.test.ts hold them to v1's TypeScript byte for byte.
 
 use serde_json::{Value, json};
 use statlab_report::run;
@@ -180,4 +181,58 @@ fn names_missing_columns_and_refuses_settings_out_of_shape() {
         call("build.run", &json!({ "id": "graph.histogram", "settings": { "columns": [0] }, "worksheet": sheet })),
         Err("The settings lack fit.".to_owned())
     );
+}
+
+#[test]
+fn reads_the_engines_output_as_v1_does() {
+    let input = |value: &str| json!({ "id": "stat.quality.cause-effect", "settings": settings("stat.quality.cause-effect"), "worksheet": worksheet(), "value": value });
+    let value = r#"{"branches":[{"label":"Machine","causes":["Lot 10","Lot 9"]}],"effect":"Wide parts","extra":1}"#;
+    assert_eq!(
+        call("build.read", &input(value)).unwrap(),
+        json!({ "result": r#"{"kind":"cause-effect","effect":"Wide parts","branches":[{"label":"Machine","causes":["Lot 10","Lot 9"]}]}"# })
+    );
+    // A result that does not read: a cause that is not text, a missing effect, nothing at all.
+    for broken in [r#"{"effect":"Wide","branches":[{"label":"M","causes":[1]}]}"#, r#"{"branches":[]}"#, "null", "[]"] {
+        assert_eq!(call("build.read", &input(broken)).unwrap(), json!({ "result": null }), "{broken}");
+    }
+}
+
+#[test]
+fn makes_the_entries_runsteps_makes() {
+    let sheet = worksheet();
+    let entry = |output: Value, author: Value| {
+        let input = json!({ "id": "stat.quality.cause-effect", "settings": settings("stat.quality.cause-effect"), "worksheet": sheet, "output": output, "entryId": "e-1", "now": 0, "author": author });
+        let text = call("build.entry", &input).unwrap()["entry"].as_str().unwrap().to_owned();
+        serde_json::from_str::<Value>(&text).unwrap()
+    };
+    let done = entry(json!({ "value": r#"{"effect":"Wide","branches":[]}"# }), json!("Ana"));
+    assert_eq!(done["id"], "e-1");
+    assert_eq!(done["createdAt"], "1970-01-01T00:00:00.000Z");
+    assert_eq!(done["author"], "Ana");
+    assert_eq!(done["kind"], "analysis");
+    assert_eq!(done["analysis"], "stat.quality.cause-effect");
+    assert_eq!(done["status"], json!({ "state": "done", "result": { "kind": "cause-effect", "effect": "Wide", "branches": [] } }));
+    assert_eq!(done["source"]["columns"], json!(["Machine"]));
+    let unread = entry(json!({ "value": "[]" }), json!(""));
+    assert_eq!(unread["status"], json!({ "state": "failed", "reason": "result", "message": "" }));
+    assert!(unread.get("author").is_none());
+    let failed = entry(json!({ "error": "Traceback\n  File 1\nValueError: no data\n" }), Value::Null);
+    assert_eq!(failed["status"], json!({ "state": "failed", "reason": "python", "message": "ValueError: no data" }));
+
+    // Steps: notes trimmed, steps that do not check skipped, each analysis given the next output.
+    let steps = json!([
+        { "note": "  First " },
+        { "command": "graph.nothing" },
+        { "command": "stat.quality.cause-effect", "settings": { "effect": "Wide", "branches": [{ "label": "", "column": "Machine" }] } },
+        { "note": "" },
+    ]);
+    let input = json!({ "steps": steps, "worksheet": sheet, "outputs": [{ "error": "no" }], "ids": ["a", "b"], "now": 0 });
+    let text = call("build.steps", &input).unwrap()["entries"].as_str().unwrap().to_owned();
+    let entries: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(entries[0], json!({ "id": "a", "createdAt": "1970-01-01T00:00:00.000Z", "kind": "note", "text": "First" }));
+    assert_eq!(entries[1]["id"], "b");
+    assert_eq!(entries[1]["status"], json!({ "state": "failed", "reason": "python", "message": "no" }));
+    assert_eq!(entries.as_array().unwrap().len(), 2);
+    let short = json!({ "steps": steps, "worksheet": sheet, "outputs": [], "now": 0 });
+    assert_eq!(call("build.steps", &short), Err("Too few engine outputs for the steps".to_owned()));
 }

@@ -3,7 +3,9 @@
 //! `src/recipes/aiFile.differential.test.ts`). Commands are named `example.…` and `aiFile.…`.
 //!
 //! `example.project` builds an example with the analyses' entries given in order, as v1 made them,
-//! in place of running each analysis (the engine is not part of this crate).
+//! in place of running each analysis; `example.build` runs each analysis itself
+//! (`crate::scripts::steps`), with the engine's outputs given in order, since the engine is not part
+//! of this crate.
 
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -24,12 +26,17 @@ use super::number_format::format_number;
 use super::recipe_strings::RECIPES;
 use super::{examples, examples_date};
 use crate::i18n::{Lang, Localized};
+use crate::scripts::analyses::AnalysisRun;
+use crate::scripts::commands::{EngineOutput, natural_order};
+use crate::scripts::steps::{StepRunOptions, run_analysis_entry};
+use std::collections::HashMap;
 
 /// The commands, by name.
 pub const COMMANDS: &[&str] = &[
     "example.list",
     "example.worksheet",
     "example.project",
+    "example.build",
     "aiFile.write",
     "aiFile.fillTemplate",
     "aiFile.example",
@@ -45,6 +52,7 @@ pub fn run(command: &str, input: &Value) -> Option<Result<Value, String>> {
         "example.list" => Ok(list()),
         "example.worksheet" => parse::<ExampleIn>(input).and_then(|input| worksheet(&input)),
         "example.project" => parse::<ProjectIn>(input).and_then(|input| project(&input)),
+        "example.build" => parse::<BuildIn>(input).and_then(|input| build(&input)),
         "aiFile.write" => parse::<AiFileIn>(input).and_then(|input| write(&input)),
         "aiFile.fillTemplate" => parse::<TemplateIn>(input).and_then(|input| template(&input)),
         "aiFile.example" => parse::<LangIn>(input).map(|input| json!(recipe_text(&ai_example(input.lang)))),
@@ -177,8 +185,63 @@ fn project(input: &ProjectIn) -> Result<Value, String> {
     // Each step's entry is the next one given, whatever it was asked: the step's check and the
     // order are this crate's, the result is the engine's.
     let mut run_step = |_: StepRun| given.next().ok_or_else(|| "Too few entries for the example's steps".to_owned());
-    let BuiltExample { content, report } = build_example(&example, input.lang, &mut run_step, now)?;
-    let file = match &input.app {
+    let built = build_example(&example, input.lang, &mut run_step, now)?;
+    project_json(built, input.lang, now, input.app.as_deref())
+}
+
+#[derive(Deserialize)]
+struct BuildIn {
+    example: String,
+    lang: Lang,
+    /// What the engine gave for each analysis, in the order of the example's steps.
+    outputs: Vec<EngineOutput>,
+    /// The browser's text order (see `crate::scripts::commands`).
+    #[serde(default)]
+    ranks: HashMap<String, f64>,
+    now: Option<f64>,
+    app: Option<String>,
+}
+
+/// `buildExample` with v1's `runAnalysisEntry` as each step's runner, the engine's outputs given.
+fn build(input: &BuildIn) -> Result<Value, String> {
+    let example = find_example(&input.example)?;
+    let now = input.now.unwrap_or_else(examples_date);
+    let natural = natural_order(&input.ranks);
+    let mut given = input.outputs.iter();
+    let mut failure = None;
+    let mut engine = |_: &AnalysisRun| match given.next().map(EngineOutput::outcome) {
+        Some(Ok(outcome)) => outcome,
+        Some(Err(error)) => {
+            failure = Some(error.clone());
+            Err(error)
+        }
+        None => {
+            failure = Some("Too few engine outputs for the example's steps".to_owned());
+            Err(String::new())
+        }
+    };
+    let mut run_step = |step: StepRun| {
+        let options = StepRunOptions {
+            worksheet: step.worksheet,
+            regional: step.regional,
+            natural: &natural,
+            now: step.now,
+            author: Some(step.author),
+        };
+        // The example gives each entry an id of its own afterwards.
+        run_analysis_entry(step.id, step.settings, &options, &mut engine, "")
+    };
+    let built = build_example(&example, input.lang, &mut run_step, now);
+    if let Some(failure) = failure {
+        return Err(failure);
+    }
+    project_json(built?, input.lang, now, input.app.as_deref())
+}
+
+/// A built example as JSON: the project, the report's input, the paper and the project file.
+fn project_json(built: BuiltExample, lang: Lang, now: f64, app: Option<&str>) -> Result<Value, String> {
+    let BuiltExample { content, report } = built;
+    let file = match app {
         Some(app) => Value::String(project_to_json(&content, now, EXAMPLE_AUTHOR, app)?),
         None => Value::Null,
     };
@@ -199,7 +262,7 @@ fn project(input: &ProjectIn) -> Result<Value, String> {
             "lang": lang_code(report.lang),
             "now": js::to_iso_string(report.now),
         },
-        "paper": example_paper(input.lang),
+        "paper": example_paper(lang),
         "file": file,
     }))
 }
