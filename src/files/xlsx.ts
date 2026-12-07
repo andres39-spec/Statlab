@@ -1,6 +1,7 @@
 import { columnLabel, formatDate } from '../data/format'
 import type { Regional } from '../data/regional'
 import { rowCount, usedColumnCount, type Worksheet } from '../data/worksheet'
+import { largest } from '../data/extent'
 
 /**
  * Formats of the text readWorkbook produces: decimal points and ISO dates,
@@ -31,7 +32,7 @@ export async function readWorkbook(input: Blob | ArrayBuffer): Promise<WorkbookS
   const { default: readXlsxFile } = await import('read-excel-file/universal')
   const sheets = await readXlsxFile(input, { trim: false })
   return sheets.map(({ sheet, data }) => {
-    const width = Math.max(0, ...data.map((row) => row.length))
+    const width = largest(data.map((row) => row.length), 0)
     const rows = data.map((row) => Array.from({ length: width }, (_, c) => cellText(row[c])))
     const textColumns: number[] = []
     for (let c = 0; c < width; c++) {

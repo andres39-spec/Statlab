@@ -2,6 +2,7 @@ import { DISTRIBUTION_FUNCTIONS, type DistributionFunction } from './distributio
 import { formatDate, formatNumber } from './format'
 import { parseNumber } from './parse'
 import type { CellValue, ColumnType, Worksheet } from './worksheet'
+import { largest, smallest } from './extent'
 
 /**
  * The Calc › Calculator formula language, in the conventional column-formula style, with Excel spellings
@@ -361,10 +362,6 @@ function variance(values: readonly number[]): number | null {
   const d = sum(deviations)
   return (sum(deviations.map((x) => x * x)) - (d * d) / n) / (n - 1)
 }
-
-// Folds, since spreading a long column into Math.min(...values) overflows the call stack.
-const smallest = (values: readonly number[]) => values.reduce((m, x) => Math.min(m, x), Infinity)
-const largest = (values: readonly number[]) => values.reduce((m, x) => Math.max(m, x), -Infinity)
 
 function median(values: readonly number[]): number | null {
   if (values.length === 0) return null

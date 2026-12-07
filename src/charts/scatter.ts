@@ -4,6 +4,7 @@
 import { frame, niceTicks, textWidth, type Decimal } from './axes'
 import { clipLine } from './geometry'
 import { SERIES, type ColorRole, type Drawing, type Shape } from './shapes'
+import { largest as largestOf, smallest } from '../data/extent'
 
 export const SYMBOLS = ['circle', 'square', 'triangle', 'diamond'] as const
 export type MarkerSymbol = (typeof SYMBOLS)[number]
@@ -104,7 +105,7 @@ export function scatterDrawing(input: ScatterInput): Drawing {
   const xs = input.series.flatMap((s) => [...s.x])
   const ys = input.series.flatMap((s) => [...s.y])
   const bubble = input.bubbles !== undefined
-  const largest = bubble ? Math.max(0, ...input.series.flatMap((s) => [...(s.sizes ?? [])])) : 0
+  const largest = bubble ? largestOf(input.series.flatMap((s) => [...(s.sizes ?? [])]), 0) : 0
   const sizes = keySizes(largest)
   const keyWidth = bubble ? Math.max(80, textWidth(input.bubbles!.name, FONT * 0.92) + 16, ...sizes.map((s) => 2 * BUBBLE * Math.sqrt(s / largest) + 14 + textWidth(input.bubbles!.format(s), FONT * 0.92))) : 0
   const f = frame({
@@ -113,8 +114,8 @@ export function scatterDrawing(input: ScatterInput): Drawing {
     fontSize: FONT,
     title: input.title,
     subtitle: input.subtitle,
-    x: { kind: 'linear', lo: Math.min(...xs), hi: Math.max(...xs), pad: bubble ? 0.1 : 0.05 },
-    y: { kind: 'linear', lo: Math.min(...ys), hi: Math.max(...ys), pad: bubble ? 0.1 : 0.06 },
+    x: { kind: 'linear', lo: smallest(xs), hi: largestOf(xs), pad: bubble ? 0.1 : 0.05 },
+    y: { kind: 'linear', lo: smallest(ys), hi: largestOf(ys), pad: bubble ? 0.1 : 0.06 },
     xTitle: input.xTitle,
     yTitle: input.yTitle,
     decimal: input.decimal,
@@ -131,8 +132,8 @@ export function scatterDrawing(input: ScatterInput): Drawing {
       shapes.push({ kind: 'path', part: 'connect', points: order.map((i): [number, number] => [f.x(series.x[i]), f.y(series.y[i])]), color: grouped ? color : 'box', width: 1.5 })
     }
     if (series.line && series.x.length > 1) {
-      const lo = Math.min(...series.x)
-      const hi = Math.max(...series.x)
+      const lo = smallest(series.x)
+      const hi = largestOf(series.x)
       const segment = clipLine([f.x(lo), f.y(series.line.intercept + series.line.slope * lo)], [f.x(hi), f.y(series.line.intercept + series.line.slope * hi)], box)
       if (segment) {
         const [[x1, y1], [x2, y2]] = segment

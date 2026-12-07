@@ -5,6 +5,8 @@
  * line break is wrapped in quotes, with quotes doubled.
  */
 
+import { largest } from './extent'
+
 export type Delimiter = ',' | ';' | '\t' | '|'
 
 /** Parse delimited text into rows of cells. Ragged rows are padded with blanks unless `pad` is false. */
@@ -64,7 +66,7 @@ export function parseDelimited(text: string, delimiter: string, { pad = true } =
   }
 
   if (!pad) return rows
-  const width = Math.max(...rows.map((r) => r.length))
+  const width = largest(rows.map((r) => r.length))
   return rows.map((r) => (r.length < width ? [...r, ...Array<string>(width - r.length).fill('')] : r))
 }
 

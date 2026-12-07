@@ -10,6 +10,7 @@ import { ui } from '../i18n/strings'
 import { familyOf, type ChartFamily, type ControlChartKind, type ControlChartResult, type ControlChartRow, type ControlPanelResult, type ControlStatistic } from './controlChartResult'
 import { formatStatistic } from './descriptive'
 import { say, type ResultView, type TableData, type ViewTable } from './view'
+import { largest, smallest } from '../data/extent'
 
 const CHART_NAME: Record<ControlChartKind, Localized> = {
   'xbar-r': results.ccChartXbarR,
@@ -77,8 +78,8 @@ function decimalsFor(statistic: ControlStatistic, row: ControlChartRow): number 
 function spanOf(values: readonly (number | null)[], from: number, to: number, write: (value: number | null) => string, t: ReturnType<typeof say>) {
   const present = values.slice(from, to).filter((value): value is number => value !== null)
   if (present.length === 0) return { shown: '*', value: null as number | null }
-  const low = Math.min(...present)
-  const high = Math.max(...present)
+  const low = smallest(present)
+  const high = largest(present)
   if (write(low) === write(high)) return { shown: write(low), value: low }
   return { shown: t(results.ccRange, { low: write(low), high: write(high) }), value: null }
 }
