@@ -58,8 +58,10 @@ const EXCEL_BUDGET: u64 = 250 * 1024;
 /// Budget for the outputs' WebAssembly (statlab-report: the charts as shapes and SVG, and from R6 on
 /// the result views and reports), which the page does not load until R10; measured at 1090.1 KB
 /// with Help › Examples and the file for AI assistants, which bring statlab-data's formulas,
-/// recipes and project files and the guide's two templates.
-const REPORT_BUDGET: u64 = 1100 * 1024;
+/// recipes and project files and the guide's two templates; 1376.9 KB with the analyses' builders
+/// and their Show-code Python; provisional until R6's four parts are all in, then set a little
+/// above the measurement.
+const REPORT_BUDGET: u64 = 2048 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
