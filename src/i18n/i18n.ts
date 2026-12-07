@@ -40,7 +40,8 @@ export function translate(text: Localized, lang: Lang, vars?: Record<string, str
   let out = text[lang]
   if (vars) {
     for (const [name, value] of Object.entries(vars)) {
-      out = out.replaceAll(`{${name}}`, value)
+      // A function, so that `$&` and the like in a value are written as they are, not as patterns.
+      out = out.replaceAll(`{${name}}`, () => value)
     }
   }
   return out
