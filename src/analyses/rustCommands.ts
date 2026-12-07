@@ -16,6 +16,7 @@ export const RUST_COMMANDS: ReadonlySet<AnalysisId> = new Set<AnalysisId>([
   'graph.interval',
   'graph.matrix',
   'graph.pie',
+  'graph.probability',
   'graph.scatterplot',
   'graph.time-series',
   'stat.basic.descriptive',

@@ -23,6 +23,7 @@ pub mod graphs;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
+pub mod probability_plot;
 pub mod quality_tools;
 pub mod relation_graphs;
 pub mod spread_graphs;
@@ -58,6 +59,7 @@ pub const COMMANDS: &[&str] = &[
     "graph.interval",
     "graph.matrix",
     "graph.pie",
+    "graph.probability",
     "graph.scatterplot",
     "graph.time-series",
     "stat.basic.descriptive",
@@ -90,6 +92,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "calc.distributions" => run_with(input, |input| calc::probabilities(&input)),
         "graph.bar" => run_with(input, |input| category_graphs::bar_chart(&input)),
         "graph.pie" => run_with(input, |input| category_graphs::pie_chart(&input)),
+        "graph.probability" => run_with(input, |input| probability_plot::probability_plot(&input)),
         "graph.histogram" => run_with(input, |input| graphs::histogram_graph(&input)),
         "graph.boxplot" | "graph.individual-value" => run_with(input, |input| Ok(graphs::grouped_graph(&input))),
         "graph.dotplot" => run_with(input, |input| spread_graphs::dotplot(&input)),

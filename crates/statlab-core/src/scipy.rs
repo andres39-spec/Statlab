@@ -1,4 +1,5 @@
-//! What v1's Python takes from SciPy's special functions and Rust lacks: `log_ndtr`, the log of the
+//! What v1's Python takes from SciPy's special functions and Rust lacks: `ndtr`, the standard
+//! normal's cumulative probability behind `stats.norm.cdf` and `sf`, `log_ndtr`, the log of the
 //! standard normal's cumulative probability behind `stats.norm.logcdf` and `logsf`, and the
 //! adjusted skewness and kurtosis of `stats.skew` and `stats.kurtosis`. SciPy's `t.ppf`, `chi2.ppf` and `binom.cdf`
 //! are `distributions::t_inv`, `chi_square_inv` and `binomial_cdf`.
@@ -8,6 +9,21 @@ use std::f64::consts::{FRAC_1_SQRT_2, PI};
 use crate::distributions::{log_gamma, t_inv, t_pdf};
 use crate::pymath::normal_inv_cdf;
 use crate::sum::np_mean;
+
+/// `scipy.special.ndtr`, behind `stats.norm.cdf` and (as ndtr(−x)) `stats.norm.sf`: P(Z <= x) for a
+/// standard normal Z, as Cephes computes it, with t = x/√2: ½ + ½·erf(t) for |t| < 1/√2, else
+/// ½·erfc(|t|), taken from 1 for t > 0. Near 1 this rounds as SciPy does, where ½·erfc(−t) can
+/// part from it by an ulp, which an inverse would multiply by 1/φ(x) (1e5 at x = 4.5). Its erf and
+/// erfc are the libm crate's, not Cephes', so the two can part in the last bit.
+pub fn ndtr(x: f64) -> f64 {
+    let t = x * FRAC_1_SQRT_2;
+    let z = t.abs();
+    if z < FRAC_1_SQRT_2 {
+        return 0.5 + 0.5 * libm::erf(t);
+    }
+    let y = 0.5 * libm::erfc(z);
+    if t > 0.0 { 1.0 - y } else { y }
+}
 
 /// `scipy.special.log_ndtr`: ln P(Z <= x) for a standard normal Z, accurate in both tails, with
 /// t = x/√2: ln(1 − erfc(t)/2) from x = −1 up, ln(erfc(−t)/2) below, and past −20, where erfc would

@@ -33,6 +33,7 @@ async function open(path: string[], dialogName: string) {
   })
   const reply = (message: EngineMessage) => worker?.onmessage?.({ data: message } as MessageEvent<EngineMessage>)
   const lastRun = () => requests.filter((request) => request.type === 'run').at(-1) as Extract<EngineRequest, { type: 'run' }>
+  const lastRust = () => requests.filter((request) => request.type === 'rust').at(-1) as Extract<EngineRequest, { type: 'rust' }>
   const store: WorksheetStore = { load: async () => start, save: async () => {} }
   render(
     <I18nProvider>
@@ -42,14 +43,14 @@ async function open(path: string[], dialogName: string) {
   await waitFor(() => expect(screen.getByRole('grid', { name: 'Worksheet' }).querySelector('[data-row="0"][data-col="0"]')?.textContent).toBe('120'))
   for (const name of path) await user.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
   const dialog = await screen.findByRole('dialog', { name: dialogName })
-  return { user, dialog, reply, lastRun }
+  return { user, dialog, reply, lastRun, lastRust, requests }
 }
 
 const entry = () => within(screen.getByRole('log', { name: 'Output' })).getByRole('article')
 
 describe('Graph › Probability plot', () => {
   it('fits a Weibull without intervals and shows the fit', async () => {
-    const { user, dialog, reply, lastRun } = await open(['Graph', 'Probability plot'], 'Probability plot')
+    const { user, dialog, reply, lastRust, requests } = await open(['Graph', 'Probability plot'], 'Probability plot')
     const ok = within(dialog).getByRole('button', { name: 'OK' })
     await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Distribution' }), 'weibull')
     expect(dialog.textContent).toContain('Fits only values above 0, and plots them on a log scale.')
@@ -61,10 +62,9 @@ describe('Graph › Probability plot', () => {
     expect(within(dialog).queryByRole('textbox', { name: 'Confidence level (%)' })).toBeNull()
     await user.click(ok)
 
-    const run = lastRun()
-    expect(run.script.packages).toEqual(['numpy', 'scipy'])
-    expect(run.script.code).toContain('distribution = "weibull"')
-    expect(run.script.code).toContain('"Hours": [\n        120, 85, 240, 160, 60, nan,\n    ],')
+    const run = lastRust()
+    expect(requests.map((request) => request.type)).toEqual(['rust']) // Python is not loaded for it.
+    expect(run.call).toEqual({ command: 'graph.probability', input: { columns: [{ name: 'Hours', values: [120, 85, 240, 160, 60, null] }], distribution: 'weibull', level: 0.95 } })
     const percent = [12.96, 31.48, 50, 68.52, 87.04]
     const line = { percent: [1, 50, 99], fit: [20, 140, 330], lower: [10, 120, 250], upper: [40, 165, 440] }
     const percentiles = [1, 5, 10, 50, 90, 95, 99].map((p) => [p, p * 3, p * 2, p * 4])

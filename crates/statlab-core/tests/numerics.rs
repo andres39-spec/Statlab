@@ -18,7 +18,7 @@ use statlab_core::moments::{LineFit, line_fit, mean_sd, np_corrcoef};
 use statlab_core::pymath::{erfc, lgamma, normal_inv_cdf};
 use statlab_core::quadrature::{arange, leggauss};
 use statlab_core::roots::{RootError, brentq};
-use statlab_core::scipy::{binomial_half_cdfs, kurtosis_unbiased, log_ndtr, skew_unbiased, t_quantile, t_upper_tail};
+use statlab_core::scipy::{binomial_half_cdfs, kurtosis_unbiased, log_ndtr, ndtr, skew_unbiased, t_quantile, t_upper_tail};
 use statlab_core::sum::{np_mean, np_median, np_quantile_weibull, np_sum, sort_floats};
 use std::sync::LazyLock;
 
@@ -424,4 +424,33 @@ fn takes_the_t_distribution_as_scipy() {
     eprintln!("t.ppf at worst {:.1e} from exact, {:.1e} from SciPy; t.sf {:.1e} and {:.1e}", worst[0], worst[1], worst[2], worst[3]);
     assert!(t_quantile(0.0, 5.0).is_nan() && t_quantile(0.95, 0.0).is_nan());
     assert_eq!(t_quantile(0.5, 7.0), 0.0);
+}
+
+#[test]
+fn ndtr_is_scipys_normal_cumulative_probability() {
+    // scipy.special.ndtr (SciPy 1.18.1), each side of 1/√2 and far into both tails. Its erf and erfc
+    // are Cephes', ours the libm crate's: they part by a few ulps in the lower tail (30 at most out
+    // to −10 over 20,000 points, R4b's probe), well inside 1e-13.
+    let cases = [
+        (-37.5, 4.605353009581954e-308),
+        (-20.0, 2.7536241186061556e-89),
+        (-8.0, 6.22096057427174e-16),
+        (-4.5, 3.3976731247300535e-06),
+        (-1.0, 0.15865525393145707),
+        (-0.5, 0.3085375387259869),
+        (0.0, 0.5),
+        (0.3, 0.6179114221889526),
+        (0.70710678, 0.760249938537867),
+        (1.0, 0.8413447460685429),
+        (2.5, 0.9937903346742238),
+        (4.5, 0.9999966023268753),
+        (8.0, 0.9999999999999993),
+        (9.0, 1.0),
+    ];
+    for (x, expected) in cases {
+        let found = ndtr(x);
+        assert!((found - expected).abs() <= 1e-13 * expected, "ndtr({x}) = {found}, SciPy {expected}");
+    }
+    // Near 1 it rounds as SciPy does, 1 − ½·erfc(x/√2), exactly.
+    assert_eq!(ndtr(4.5), 0.9999966023268753);
 }

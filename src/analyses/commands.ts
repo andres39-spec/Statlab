@@ -294,8 +294,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ columns: columns(), distribution: choice(PLOT_DISTRIBUTIONS), level: nullable(num({ min: 50, max: 99.9 })) }),
     fileName: 'probability_plot.py',
     build: (worksheet, s) => {
-      const { script, meta } = probabilityPlotScript(worksheet, s)
-      return { script, read: (value) => readProbabilityPlot(value, meta) }
+      const { script, meta, input } = probabilityPlotScript(worksheet, s)
+      return { script, read: (value) => readProbabilityPlot(value, meta), rust: { command: 'graph.probability', input } }
     },
   },
   'graph.distribution': {

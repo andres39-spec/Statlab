@@ -189,12 +189,20 @@ if plt is not None:
 `
 
 /** The Python behind a probability plot, with the data written in. */
-export function probabilityPlotScript(worksheet: Worksheet, settings: ProbabilityPlotSettings): { script: PythonScript; meta: ProbabilityPlotMeta } {
+export function probabilityPlotScript(worksheet: Worksheet, settings: ProbabilityPlotSettings): { script: PythonScript; meta: ProbabilityPlotMeta; input: unknown } {
   const columns = settings.columns.map((index) => ({ name: variableName(worksheet, index), values: worksheet.columns[index]?.values ?? [] }))
   const data = columns.map(({ name, values }) => `    ${JSON.stringify(name)}: [\n${pythonValues(values)}\n    ],`).join('\n')
+  const level = (settings.level ?? 95) / 100
+  // The same variables for the Rust engine (crates/statlab-engine/src/probability_plot.rs).
+  const input = {
+    columns: columns.map(({ name, values }) => ({ name, values: values.map((value) => (typeof value === 'number' && Number.isFinite(value) ? value : null)) })),
+    distribution: settings.distribution,
+    level,
+  }
   return {
-    script: { code: CODE(data, settings.distribution, (settings.level ?? 95) / 100), packages: ['numpy', 'scipy'] },
+    script: { code: CODE(data, settings.distribution, level), packages: ['numpy', 'scipy'] },
     meta: { distribution: settings.distribution, level: settings.level, columns: columns.map(({ name, values }) => ({ name, decimals: dataDecimals(values) })) },
+    input,
   }
 }
 
