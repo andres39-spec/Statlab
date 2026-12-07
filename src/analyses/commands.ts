@@ -268,8 +268,8 @@ export const COMMANDS: { [I in AnalysisId]: Command<SettingsOf[I]> } = {
     shape: obj({ column, test: choice(NORMALITY_TESTS) }),
     fileName: 'normality_test.py',
     build: (worksheet, s) => {
-      const { script, meta } = normalityScript(worksheet, s.column, s.test)
-      return { script, read: (value) => readNormality(value, meta) }
+      const { script, meta, input } = normalityScript(worksheet, s.column, s.test)
+      return { script, read: (value) => readNormality(value, meta), rust: { command: 'stat.basic.normality', input } }
     },
   },
   'graph.histogram': {

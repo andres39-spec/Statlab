@@ -12,7 +12,9 @@ SciPy and CPython that v1's Python engine leans on, so the Rust translations can
   evaluate identically (arithmetic only);
 - numpy.polynomial.legendre.leggauss, the Gauss-Legendre nodes and weights;
 - np.quantile with method="weibull" (rank (n + 1)p), value for value, and statistics.NormalDist.inv_cdf
-  (Wichura's AS241), which the descriptive statistics and the normality test use;
+  (Wichura's AS241), which the descriptive statistics and the normality test use, and np.corrcoef
+  (the Ryan-Joiner test's R), to within a few units in the last place, since this NumPy's dot is
+  BLAS's and Pyodide's is a plain loop;
 - v1's own Python, run as the app runs it, taken from the TypeScript that holds it:
   range_constants (d2 and d3) and c4 from src/analyses/controlPython.ts, mean_sd from
   src/analyses/pythonParts.ts and line_fit from src/analyses/relationGraphs.ts. Its d2 and d3 are
@@ -156,5 +158,23 @@ probabilities = [1e-300, 1e-100, 1e-20, 1e-10, 1e-5, 0.001, 0.01, 0.024, 0.025, 
                  0.5, 0.5749, 0.575, 0.58, 0.9, 0.975, 0.976, 0.999, 1 - 1e-10, 1 - 2 ** -53]
 probabilities += [rng.random() for _ in range(300)] + [10 ** -rng.uniform(1, 300) for _ in range(100)]
 out["normal_inv_cdf"] = [[p, NormalDist().inv_cdf(p)] for p in probabilities]
+
+# ——— np.corrcoef(x, y)[0, 1], with an offset, nearly collinear and on many magnitudes ———
+correlations = []
+for n in [2, 3, 5, 10, 31, 100]:
+    for kind in ("noisy", "line", "offset", "wide"):
+        x = [rng.uniform(-1, 1) for _ in range(n)]
+        if kind == "noisy":
+            y = [v + rng.gauss(0, 1) for v in x]
+        elif kind == "line":
+            y = [3 * v - 2 for v in x]
+        elif kind == "offset":
+            x = [1e6 + v for v in x]
+            y = [v * v + rng.gauss(0, 0.1) for v in x]
+        else:
+            x = [v * 10 ** rng.randint(-8, 8) for v in x]
+            y = [-v + rng.gauss(0, 1e-3) for v in x]
+        correlations.append({"x": x, "y": y, "r": float(np.corrcoef(x, y)[0, 1])})
+out["corrcoef"] = correlations
 
 print(json.dumps(out, indent=1))

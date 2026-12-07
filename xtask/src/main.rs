@@ -18,9 +18,10 @@ use std::process::{Command, ExitCode};
 /// float_roundtrip feature; at 209 KB, 89 KB gzipped, in R1 with the 13 distributions, their
 /// special functions, the seeded generator and its samplers, and the math library WebAssembly has
 /// to carry; at 218 KB in R2 with Descriptive statistics, which sorts with statlab-core's own
-/// merge sort rather than the standard library's, 6 KB smaller; raise it as commands move to Rust,
-/// a little above each measurement).
-const ENGINE_BUDGET: u64 = 224 * 1024;
+/// merge sort rather than the standard library's, 6 KB smaller; at 231 KB with the Normality test,
+/// which brings `erfc`, the normal inverse and `corrcoef` that later commands share; raise it as
+/// commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 236 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

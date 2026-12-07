@@ -14,7 +14,7 @@
 
 use serde_json::Value;
 use statlab_core::constants::{c4, range_constants};
-use statlab_core::moments::{LineFit, line_fit, mean_sd};
+use statlab_core::moments::{LineFit, line_fit, mean_sd, np_corrcoef};
 use statlab_core::pymath::{erfc, lgamma, normal_inv_cdf};
 use statlab_core::quadrature::{arange, leggauss};
 use statlab_core::roots::{RootError, brentq};
@@ -319,5 +319,19 @@ fn inverts_the_normal_as_python_statistics() {
     // Python raises an error outside (0, 1); here that is NaN.
     for p in [0.0, 1.0, -0.5, 2.0, f64::NAN] {
         assert!(normal_inv_cdf(p).is_nan(), "{p}");
+    }
+}
+
+#[test]
+fn correlates_as_numpy_corrcoef() {
+    let cases = REFERENCES["corrcoef"].as_array().unwrap();
+    assert_eq!(cases.len(), 24);
+    let floats = |v: &Value| v.as_array().unwrap().iter().map(|x| x.as_f64().unwrap()).collect::<Vec<_>>();
+    for case in cases {
+        let (x, y, r) = (floats(&case["x"]), floats(&case["y"]), case["r"].as_f64().unwrap());
+        // NumPy here sums its products with BLAS; Pyodide's, like this one, in a plain loop.
+        let found = np_corrcoef(&x, &y);
+        assert!((found - r).abs() <= 8.0 * f64::EPSILON, "corrcoef: {found} against {r} for {x:?}");
+        assert!((-1.0..=1.0).contains(&found));
     }
 }

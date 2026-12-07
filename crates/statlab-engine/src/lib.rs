@@ -15,6 +15,7 @@ use serde::de::DeserializeOwned;
 
 pub mod calc;
 pub mod descriptive;
+pub mod normality;
 pub mod pareto;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
@@ -36,7 +37,8 @@ impl fmt::Display for EngineError {
 impl std::error::Error for EngineError {}
 
 /// The commands this engine runs, by their menu id.
-pub const COMMANDS: &[&str] = &["calc.random", "calc.distributions", "stat.basic.descriptive", "stat.quality.pareto"];
+pub const COMMANDS: &[&str] =
+    &["calc.random", "calc.distributions", "stat.basic.descriptive", "stat.basic.normality", "stat.quality.pareto"];
 
 /// Run a command on its JSON input and give back its result as JSON.
 pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
@@ -44,6 +46,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "calc.random" => run_with(input, |input| calc::random_columns(&input)),
         "calc.distributions" => run_with(input, |input| calc::probabilities(&input)),
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
+        "stat.basic.normality" => run_with(input, |input| Ok(normality::normality_test(&input))),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
