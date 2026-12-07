@@ -7,6 +7,10 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value as Json, json};
 use std::cmp::Ordering;
 
+use crate::delimited::{parse_delimited, to_delimited};
+use crate::files::csv::{CsvOptions, csv_options_for, worksheet_to_csv};
+use crate::files::detect::{decode_text, detect_date_order, detect_decimal, detect_delimiter, detect_regional};
+use crate::files::import_data::{ImportOptions, count_data, import_rows, suggest_header};
 use crate::format::{column_label, display_number, display_value, format_date, format_number, format_value};
 use crate::formula::{FormulaValue, calculate, evaluate_formula, formula_functions, is_reserved_name};
 use crate::operations::{
@@ -15,6 +19,7 @@ use crate::operations::{
 };
 use crate::parse::{ParsedCell, decimal_hint, parse_date, parse_input, parse_number};
 use crate::regional::{DateOrder, Decimal, Regional};
+use crate::storage::{deserialize, read_autosave, serialize};
 use crate::worksheet::{CellValue, Column, ColumnType, Fill, Range, Worksheet, clear_range, paste_block, rename_column, write_block};
 
 /// How text is ordered: `compare` as JavaScript's `localeCompare`, `natural` as an
@@ -58,6 +63,21 @@ pub const COMMANDS: &[&str] = &[
     "operations.changeColumnType",
     "operations.extractDatePart",
     "operations.patternedValues",
+    "delimited.parse",
+    "delimited.join",
+    "files.csvOptionsFor",
+    "files.worksheetToCsv",
+    "files.importRows",
+    "files.suggestHeader",
+    "files.countData",
+    "files.detectDelimiter",
+    "files.detectDecimal",
+    "files.detectDateOrder",
+    "files.detectRegional",
+    "files.decodeText",
+    "storage.serialize",
+    "storage.deserialize",
+    "storage.readAutosave",
 ];
 
 fn field<T: DeserializeOwned>(input: &Json, name: &str) -> Result<T, String> {
@@ -84,6 +104,14 @@ fn decimal_json(decimal: Option<Decimal>) -> Json {
     serde_json::to_value(decimal).unwrap_or(Json::Null)
 }
 
+/// A delimiter: one ASCII character.
+fn ascii(text: &str) -> Result<u8, String> {
+    match text.as_bytes() {
+        [byte] => Ok(*byte),
+        _ => Err(format!("delimiter: {text:?} is not one ASCII character")),
+    }
+}
+
 /// Variables as `[name, value]` pairs, in the order they were made.
 #[derive(Deserialize)]
 struct Variable(String, FormulaValue);
@@ -94,6 +122,7 @@ pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, Stri
     let regional = || field::<Regional>(&input, "regional");
     let worksheet = || field::<Worksheet>(&input, "worksheet");
     let text = || field::<String>(&input, "text");
+    let rows = || field::<Vec<Vec<String>>>(&input, "rows");
     let output = match command {
         "parse.input" => parsed_json(parse_input(&text()?, regional()?)),
         "parse.number" => json!(parse_number(&text()?, field(&input, "preferred")?)),
@@ -182,6 +211,35 @@ pub fn run(command: &str, input: &str, order: &TextOrder) -> Result<String, Stri
             json!(extract_date_part(&worksheet()?, field(&input, "index")?, field::<DatePart>(&input, "part")?, field(&input, "target")?))
         }
         "operations.patternedValues" => json!(patterned_values(field::<Pattern>(&input, "pattern")?)),
+        "delimited.parse" => {
+            let delimiter = ascii(&field::<String>(&input, "delimiter")?)?;
+            json!(parse_delimited(&text()?, delimiter, optional::<bool>(&input, "pad")?.unwrap_or(true)))
+        }
+        "delimited.join" => {
+            let delimiter = char::from(ascii(&field::<String>(&input, "delimiter")?)?);
+            json!(to_delimited(&field::<Vec<Vec<String>>>(&input, "rows")?, delimiter))
+        }
+        "files.csvOptionsFor" => json!(csv_options_for(regional()?)),
+        "files.worksheetToCsv" => json!(worksheet_to_csv(&worksheet()?, field::<CsvOptions>(&input, "options")?)),
+        "files.importRows" => {
+            json!(import_rows(&worksheet()?, &rows()?, &field::<ImportOptions>(&input, "options")?))
+        }
+        "files.suggestHeader" => json!(suggest_header(&rows()?, regional()?)),
+        "files.countData" => {
+            let (rows, columns) = count_data(&rows()?, field(&input, "header")?);
+            json!({ "rows": rows, "columns": columns })
+        }
+        "files.detectDelimiter" => json!(String::from(char::from(detect_delimiter(&text()?, field(&input, "decimal")?)))),
+        "files.detectDecimal" => json!(detect_decimal(&rows()?, field(&input, "fallback")?)),
+        "files.detectDateOrder" => json!(detect_date_order(&rows()?, field(&input, "fallback")?)),
+        "files.detectRegional" => json!(detect_regional(&rows()?, regional()?)),
+        "files.decodeText" => {
+            let (text, encoding) = decode_text(&field::<Vec<u8>>(&input, "bytes")?);
+            json!({ "text": text, "encoding": encoding })
+        }
+        "storage.serialize" => json!(serialize(&worksheet()?)),
+        "storage.deserialize" => json!(deserialize(input.get("data").unwrap_or(&Json::Null))),
+        "storage.readAutosave" => json!(read_autosave(input.get("data").unwrap_or(&Json::Null))),
         _ => return Err(format!("Unknown command: {command}")),
     };
     Ok(output.to_string())

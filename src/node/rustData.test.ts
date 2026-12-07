@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { dataCommands, runData } from './rustData'
 
-const source = new URL('../data/', import.meta.url)
-const differentialTests = readdirSync(source)
+const source = new URL('../', import.meta.url)
+const differentialTests = readdirSync(source, { recursive: true, encoding: 'utf8' })
   .filter((name) => name.endsWith('.differential.test.ts'))
   .map((name) => readFileSync(new URL(name, source), 'utf8'))
 

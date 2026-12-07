@@ -41,9 +41,11 @@ use std::process::{Command, ExitCode};
 /// and beta functions that keep their digits from shapes of 0.001 to 10⁹, beside v1's, which Calc
 /// keeps until R10; raise it as commands move to Rust, a little above each measurement).
 const ENGINE_BUDGET: u64 = 440 * 1024;
-/// The worksheet's WebAssembly (formats, the formula language and the Data and Calc operations,
-/// from statlab-data, for the page), measured at 375.6 KB in R5.
-const DATA_BUDGET: u64 = 400 * 1024;
+/// The worksheet's WebAssembly (formats, the formula language, the Data and Calc operations and
+/// the text files, from statlab-data, for the page), measured at 375.6 KB in R5a and 405.3 KB
+/// with the text files, most of that serde's code for each command's JSON, a couple of KB each;
+/// raise it a little above each measurement as R5 adds to it.
+const DATA_BUDGET: u64 = 420 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
