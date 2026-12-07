@@ -1,5 +1,101 @@
 //! The analyses' builders, translated from v1's script builders in `src/analyses/` (with `pythonParts.ts`,
 //! `controlPython.ts`, `capabilityPython.ts` and `controlData.ts`): settings and a worksheet in, the
-//! Show-code Python and the engine's input out.
+//! Show-code Python and the engine's input out. Each module is a translation of its TypeScript file,
+//! its Python kept as v1 writes it (`${name}` marks where a builder fills something in), and
+//! `analyses.rs` is `commands.ts`, from a command's id and settings to its run.
 
+pub mod analyses;
+pub mod capability;
+pub mod capability_python;
+pub mod category_graphs;
+pub mod cause_effect;
+pub mod chunky;
 pub mod commands;
+pub mod control_charts;
+pub mod control_data;
+pub mod control_python;
+pub mod descriptive;
+pub mod distribution_plot;
+pub mod graphical_summary;
+pub mod graphs;
+pub mod normality;
+pub mod pareto;
+pub mod probability_plot;
+pub mod python_parts;
+pub mod relation_graphs;
+pub mod run_chart;
+pub mod spread_graphs;
+
+use serde::Serialize;
+use serde_json::Value;
+use statlab_data::json::write_string;
+use statlab_data::worksheet::{CellValue, Worksheet};
+use std::cmp::Ordering;
+
+/// v1's `PythonScript`: the code, and the Pyodide packages it loads first.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PythonScript {
+    pub code: String,
+    pub packages: Vec<&'static str>,
+}
+
+/// What a builder gives back: the Python (Show code), what the result is read with (`meta`), and
+/// the variables the Python starts with, as plain data for the Rust engine (`input`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Built {
+    pub script: PythonScript,
+    pub meta: Value,
+    pub input: Value,
+}
+
+/// How text is put in order where v1 uses `Intl.Collator(undefined, { numeric: true, sensitivity:
+/// 'base' })`: the browser's collation, which the caller supplies.
+pub type Natural<'a> = &'a dyn Fn(&str, &str) -> Ordering;
+
+/// A template with its `${name}` placeholders filled in, in one pass, so text filled in is never
+/// read for placeholders itself.
+pub(crate) fn fill(template: &str, values: &[(&str, &str)]) -> String {
+    let mut out = String::with_capacity(template.len() + values.iter().map(|(_, value)| value.len()).sum::<usize>());
+    let mut rest = template;
+    while let Some(start) = rest.find("${") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        let end = after.find('}').expect("a placeholder ends with }");
+        let name = &after[..end];
+        let (_, value) = values.iter().find(|(key, _)| *key == name).unwrap_or_else(|| panic!("no value for ${{{name}}}"));
+        out.push_str(value);
+        rest = &after[end + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// `JSON.stringify` of a string.
+pub(crate) fn json_text(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    write_string(&mut out, text);
+    out
+}
+
+/// `JSON.stringify` of a list of strings.
+pub(crate) fn json_texts<S: AsRef<str>>(texts: &[S]) -> String {
+    format!("[{}]", texts.iter().map(|text| json_text(text.as_ref())).collect::<Vec<_>>().join(","))
+}
+
+/// A Python boolean.
+pub(crate) fn py_bool(value: bool) -> &'static str {
+    if value { "True" } else { "False" }
+}
+
+/// `worksheet.columns[index]?.values ?? []`.
+pub(crate) fn values_of(worksheet: &Worksheet, index: usize) -> &[CellValue] {
+    worksheet.columns.get(index).map_or(&[], |column| &column.values)
+}
+
+/// A finite number, or `None` for anything else (text, a missing value, NaN or ±∞).
+pub(crate) fn finite(value: &CellValue) -> Option<f64> {
+    match value {
+        Some(statlab_data::worksheet::Value::Number(x)) if x.is_finite() => Some(*x),
+        _ => None,
+    }
+}

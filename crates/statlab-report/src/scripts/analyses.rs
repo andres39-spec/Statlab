@@ -1,0 +1,350 @@
+//! v1's `commands.ts`, its build half: every Stat and Graph analysis as a command, from its id and
+//! settings (columns by index, as a dialog fills them in) to its run: the Python script (Show code),
+//! the Rust engine's command and input, the file name for "Download .py", and what it needs to run
+//! again (`source`). The settings' shapes and the dialogs' rules are `statlab_data::settings`'s.
+
+use serde_json::{Value, json};
+use statlab_data::json::{from_serde, to_serde};
+use statlab_data::regional::Regional;
+use statlab_data::settings::{Reading, read_settings, write_settings};
+use statlab_data::source::data_fingerprint;
+use statlab_data::worksheet::Worksheet;
+
+use super::capability::{CapabilitySettings, Confidence, capability_script};
+use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
+use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
+use super::chunky::{ChunkySettings, chunky_script};
+use super::control_charts::{ControlChartSettings, Historical, control_chart_script, family_of};
+use super::control_data::SubgroupSpec;
+use super::descriptive::descriptive_script;
+use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
+use super::graphical_summary::graphical_summary_script;
+use super::graphs::{grouped_script, histogram_script, time_series_script};
+use super::normality::normality_script;
+use super::pareto::{ParetoSettings, pareto_script};
+use super::probability_plot::probability_plot_script;
+use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
+use super::run_chart::{RunChartSettings, run_chart_script};
+use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
+use super::{Built, Natural};
+
+/// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
+pub const ANALYSES: &[(&str, &str)] = &[
+    ("stat.basic.descriptive", "descriptive_statistics.py"),
+    ("stat.basic.graphical-summary", "graphical_summary.py"),
+    ("stat.basic.normality", "normality_test.py"),
+    ("graph.histogram", "histogram.py"),
+    ("graph.boxplot", "boxplot.py"),
+    ("graph.individual-value", "individual_value_plot.py"),
+    ("graph.time-series", "time_series_plot.py"),
+    ("graph.probability", "probability_plot.py"),
+    ("graph.distribution", "distribution_plot.py"),
+    ("graph.dotplot", "dotplot.py"),
+    ("graph.interval", "interval_plot.py"),
+    ("graph.scatterplot", "scatterplot.py"),
+    ("graph.matrix", "matrix_plot.py"),
+    ("graph.bubble", "bubble_plot.py"),
+    ("graph.bar", "bar_chart.py"),
+    ("graph.pie", "pie_chart.py"),
+    ("stat.control-charts.subgroups.xbar-r", "xbar_r_chart.py"),
+    ("stat.control-charts.subgroups.xbar-s", "xbar_s_chart.py"),
+    ("stat.control-charts.subgroups.xbar", "xbar_chart.py"),
+    ("stat.control-charts.subgroups.r", "r_chart.py"),
+    ("stat.control-charts.subgroups.s", "s_chart.py"),
+    ("stat.control-charts.individuals.i-mr", "i_mr_chart.py"),
+    ("stat.control-charts.individuals.i", "individuals_chart.py"),
+    ("stat.control-charts.individuals.mr", "moving_range_chart.py"),
+    ("stat.control-charts.attributes.p", "p_chart.py"),
+    ("stat.control-charts.attributes.np", "np_chart.py"),
+    ("stat.control-charts.attributes.c", "c_chart.py"),
+    ("stat.control-charts.attributes.u", "u_chart.py"),
+    ("stat.quality.run-chart", "run_chart.py"),
+    ("stat.quality.pareto", "pareto_chart.py"),
+    ("stat.quality.cause-effect", "cause_and_effect.py"),
+    ("stat.quality.chunky-data", "chunky_data_check.py"),
+    ("stat.quality.capability.normal", "capability_analysis.py"),
+    ("stat.quality.capability.summary", "capability_summary.py"),
+];
+
+// ---- Settings as the builders take them ----
+
+fn field<'a>(s: &'a Value, key: &str) -> Result<&'a Value, String> {
+    s.get(key).ok_or_else(|| format!("The settings lack {key}."))
+}
+
+fn number(s: &Value, key: &str) -> Result<f64, String> {
+    field(s, key)?.as_f64().ok_or_else(|| format!("The settings' {key} is not a number."))
+}
+
+fn nullable(s: &Value, key: &str) -> Result<Option<f64>, String> {
+    match field(s, key)? {
+        Value::Null => Ok(None),
+        value => value.as_f64().map(Some).ok_or_else(|| format!("The settings' {key} is not a number.")),
+    }
+}
+
+fn flag(s: &Value, key: &str) -> Result<bool, String> {
+    field(s, key)?.as_bool().ok_or_else(|| format!("The settings' {key} is not true or false."))
+}
+
+fn text(s: &Value, key: &str) -> Result<String, String> {
+    field(s, key)?.as_str().map(str::to_owned).ok_or_else(|| format!("The settings' {key} is not text."))
+}
+
+fn as_index(value: &Value, key: &str) -> Result<usize, String> {
+    match value.as_f64() {
+        Some(x) if x >= 0.0 && x.fract() == 0.0 && x < 1e15 => Ok(x as usize),
+        _ => Err(format!("The settings' {key} is not a column.")),
+    }
+}
+
+/// A column, by its index.
+fn column(s: &Value, key: &str) -> Result<usize, String> {
+    as_index(field(s, key)?, key)
+}
+
+/// A column or none (-1).
+fn optional_column(s: &Value, key: &str) -> Result<Option<usize>, String> {
+    let value = field(s, key)?;
+    if value.as_f64().is_some_and(|x| x < 0.0) { Ok(None) } else { as_index(value, key).map(Some) }
+}
+
+fn columns(s: &Value, key: &str) -> Result<Vec<usize>, String> {
+    field(s, key)?
+        .as_array()
+        .ok_or_else(|| format!("The settings' {key} is not a list."))?
+        .iter()
+        .map(|value| as_index(value, key))
+        .collect()
+}
+
+fn numbers(s: &Value, key: &str) -> Result<Vec<f64>, String> {
+    field(s, key)?
+        .as_array()
+        .ok_or_else(|| format!("The settings' {key} is not a list."))?
+        .iter()
+        .map(|value| value.as_f64().ok_or_else(|| format!("The settings' {key} holds something other than numbers.")))
+        .collect()
+}
+
+fn nullable_numbers(s: &Value, key: &str) -> Result<Vec<Option<f64>>, String> {
+    field(s, key)?
+        .as_array()
+        .ok_or_else(|| format!("The settings' {key} is not a list."))?
+        .iter()
+        .map(|value| {
+            if value.is_null() {
+                Ok(None)
+            } else {
+                value.as_f64().map(Some).ok_or_else(|| format!("The settings' {key} holds something other than numbers."))
+            }
+        })
+        .collect()
+}
+
+fn subgroup(s: &Value) -> Result<SubgroupSpec, String> {
+    let spec = field(s, "subgroup")?;
+    match spec.get("kind").and_then(Value::as_str) {
+        Some("number") => Ok(SubgroupSpec::Number(number(spec, "value")?)),
+        Some("column") => Ok(SubgroupSpec::Column(column(spec, "column")?)),
+        _ => Err("The settings' subgroup is neither a size nor a column.".to_owned()),
+    }
+}
+
+fn chart_settings(kind: &str, s: &Value) -> Result<ControlChartSettings, String> {
+    let historical = field(s, "historical")?;
+    Ok(ControlChartSettings {
+        kind: kind.to_owned(),
+        columns: columns(s, "columns")?,
+        layout: text(s, "layout")?,
+        subgroup: subgroup(s)?,
+        stage: optional_column(s, "stage")?,
+        tests: numbers(s, "tests")?,
+        sigma: text(s, "sigma")?,
+        historical: Historical { mean: nullable_numbers(historical, "mean")?, sigma: nullable_numbers(historical, "sigma")? },
+    })
+}
+
+fn capability_settings(analysis: &str, s: &Value) -> Result<CapabilitySettings, String> {
+    let historical = field(s, "historical")?;
+    let confidence = match field(s, "confidence")? {
+        Value::Null => None,
+        confidence => Some(Confidence { level: number(confidence, "level")?, sides: text(confidence, "sides")? }),
+    };
+    Ok(CapabilitySettings {
+        analysis: analysis.to_owned(),
+        layout: text(s, "layout")?,
+        columns: columns(s, "columns")?,
+        subgroup: subgroup(s)?,
+        lsl: nullable(s, "lsl")?,
+        usl: nullable(s, "usl")?,
+        target: nullable(s, "target")?,
+        subgroup_method: text(s, "subgroupMethod")?,
+        individual_method: text(s, "individualMethod")?,
+        unbiased: flag(s, "unbiased")?,
+        historical_mean: nullable(historical, "mean")?,
+        historical_sigma: nullable(historical, "sigma")?,
+        tolerance: number(s, "tolerance")?,
+        confidence,
+        z_values: flag(s, "zValues")?,
+        tests: numbers(s, "tests")?,
+    })
+}
+
+/// `COMMANDS[id].build`: the script, its meta and input, and the Rust engine's command.
+pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, natural: Natural) -> Result<(Built, String), String> {
+    let ws = worksheet;
+    let built = match id {
+        "stat.basic.descriptive" => descriptive_script(ws, &columns(s, "columns")?),
+        "stat.basic.graphical-summary" => graphical_summary_script(ws, &columns(s, "columns")?, number(s, "confidence")?),
+        "stat.basic.normality" => normality_script(ws, column(s, "column")?, &text(s, "test")?),
+        "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
+        "graph.boxplot" | "graph.individual-value" => {
+            let kind = &id["graph.".len()..];
+            let built =
+                grouped_script(kind, ws, &columns(s, "columns")?, optional_column(s, "group")?, flag(s, "showMean")?, regional, natural);
+            return Ok((built, format!("graph.{kind}")));
+        }
+        "graph.time-series" => time_series_script(ws, &columns(s, "columns")?, optional_column(s, "stamp")?, flag(s, "overlay")?, regional),
+        "graph.probability" => probability_plot_script(ws, &columns(s, "columns")?, &text(s, "distribution")?, nullable(s, "level")?),
+        "graph.distribution" => {
+            let settings: DistributionPlotSettings = serde_json::from_value(s.clone()).map_err(|error| error.to_string())?;
+            distribution_plot_script(&settings)
+        }
+        "graph.dotplot" => dotplot_script(ws, &columns(s, "columns")?, optional_column(s, "group")?, regional, natural),
+        "graph.interval" => {
+            let bars = text(s, "bars")?;
+            let settings =
+                IntervalSettings { bars: &bars, level: number(s, "level")?, pooled: flag(s, "pooled")?, show_data: flag(s, "showData")? };
+            interval_script(ws, &columns(s, "columns")?, optional_column(s, "group")?, &settings, regional, natural)
+        }
+        "graph.scatterplot" => {
+            let settings =
+                ScatterSettings { ys: columns(s, "ys")?, x: column(s, "x")?, group: optional_column(s, "group")?, line: text(s, "line")? };
+            scatter_script(ws, &settings, regional, natural)
+        }
+        "graph.matrix" => {
+            let settings = MatrixSettings {
+                columns: columns(s, "columns")?,
+                group: optional_column(s, "group")?,
+                layout: text(s, "layout")?,
+                line: flag(s, "line")?,
+            };
+            matrix_script(ws, &settings, regional, natural)
+        }
+        "graph.bubble" => {
+            let settings = BubbleSettings {
+                y: column(s, "y")?,
+                x: column(s, "x")?,
+                size: column(s, "size")?,
+                group: optional_column(s, "group")?,
+                label: optional_column(s, "label")?,
+            };
+            bubble_script(ws, &settings, regional, natural)
+        }
+        "graph.bar" => {
+            let settings = BarChartSettings {
+                bars: text(s, "bars")?,
+                ys: columns(s, "ys")?,
+                stat: text(s, "stat")?,
+                categories: columns(s, "categories")?,
+                layout: text(s, "layout")?,
+                percent: text(s, "percent")?,
+                order: text(s, "order")?,
+                labels: flag(s, "labels")?,
+            };
+            bar_chart_script(ws, &settings, regional, natural)
+        }
+        "graph.pie" => {
+            let settings = PieChartSettings {
+                pies: text(s, "pies")?,
+                columns: columns(s, "columns")?,
+                categories: optional_column(s, "categories")?,
+                by: optional_column(s, "by")?,
+                order: text(s, "order")?,
+                combine: nullable(s, "combine")?,
+                labels: text(s, "labels")?,
+            };
+            pie_chart_script(ws, &settings, regional, natural)
+        }
+        "stat.quality.run-chart" => {
+            let settings = RunChartSettings {
+                layout: text(s, "layout")?,
+                columns: columns(s, "columns")?,
+                subgroup: subgroup(s)?,
+                plot: text(s, "plot")?,
+            };
+            run_chart_script(ws, &settings, regional)
+        }
+        "stat.quality.pareto" => {
+            let settings = ParetoSettings {
+                defects: column(s, "defects")?,
+                frequencies: optional_column(s, "frequencies")?,
+                by: optional_column(s, "by")?,
+                combine: nullable(s, "combine")?,
+            };
+            pareto_script(ws, &settings, regional)
+        }
+        "stat.quality.cause-effect" => {
+            let branches = field(s, "branches")?
+                .as_array()
+                .ok_or("The settings' branches is not a list.")?
+                .iter()
+                .map(|branch| Ok(CauseEffectBranchSetting { label: text(branch, "label")?, column: optional_column(branch, "column")? }))
+                .collect::<Result<Vec<_>, String>>()?;
+            let settings = CauseEffectSettings { effect: text(s, "effect")?, branches, drop_empty: flag(s, "dropEmpty")? };
+            cause_effect_script(ws, &settings, regional)
+        }
+        "stat.quality.chunky-data" => {
+            let settings = ChunkySettings {
+                layout: text(s, "layout")?,
+                columns: columns(s, "columns")?,
+                subgroup: subgroup(s)?,
+                increment: nullable(s, "increment")?,
+            };
+            chunky_script(ws, &settings, regional)
+        }
+        "stat.quality.capability.normal" | "stat.quality.capability.summary" => {
+            let analysis = &id["stat.quality.capability.".len()..];
+            capability_script(ws, &capability_settings(analysis, s)?, regional)
+        }
+        _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
+            let kind = id.rsplit('.').next().unwrap_or_default();
+            let built = control_chart_script(ws, &chart_settings(kind, s)?, regional);
+            return Ok((built, format!("stat.control-charts.{}.{kind}", family_of(kind))));
+        }
+        _ => return Err(format!("Unknown analysis: {id}")),
+    };
+    Ok((built, id.to_owned()))
+}
+
+/// `analysisRun`: the run of an analysis with these settings on this worksheet, with what it needs
+/// to run again, as JSON: `{script, rust, fileName, source}`, and the builder's `meta`.
+pub fn analysis_run(id: &str, worksheet: &Worksheet, settings: &Value, regional: Regional, natural: Natural) -> Result<Value, String> {
+    let file_name =
+        ANALYSES.iter().find(|(known, _)| *known == id).map(|(_, file)| *file).ok_or_else(|| format!("Unknown analysis: {id}"))?;
+    let (json, refs) = write_settings(id, &from_serde(settings), worksheet).ok_or_else(|| format!("Unknown analysis: {id}"))?;
+    let data = data_fingerprint(worksheet, &refs).unwrap_or_default();
+    let (built, command) = build(id, worksheet, settings, regional, natural)?;
+    Ok(json!({
+        "script": built.script,
+        "rust": { "command": command, "input": built.input },
+        "fileName": file_name,
+        "source": { "settings": to_serde(&json), "columns": refs, "data": data },
+        "meta": built.meta,
+    }))
+}
+
+/// `rerun`: the run of a result's saved settings on the worksheet as it is now, its columns found by
+/// name: `{run}`, or `{missing}` naming the columns the worksheet lacks, or `{invalid: true}` for
+/// settings that are not of the command's shape or break its rules.
+pub fn rerun(id: &str, saved: &Value, worksheet: &Worksheet, regional: Regional, natural: Natural) -> Result<Value, String> {
+    if !ANALYSES.iter().any(|(known, _)| *known == id) {
+        return Err(format!("Unknown analysis: {id}"));
+    }
+    match read_settings(id, &from_serde(saved), worksheet) {
+        Reading::Settings(settings) => Ok(json!({ "run": analysis_run(id, worksheet, &to_serde(&settings), regional, natural)? })),
+        Reading::Wrong { missing, .. } if !missing.is_empty() => Ok(json!({ "missing": missing })),
+        Reading::Wrong { .. } => Ok(json!({ "invalid": true })),
+    }
+}
