@@ -145,7 +145,7 @@ fn pools_by_variable_and_keeps_a_single_value_interval_with_a_pooled_sigma() {
 #[test]
 fn stacks_the_cycle_times_one_column_per_second() {
     let reference = &references()["dotplot"]["cycle"];
-    let result = dotplot(&DotplotInput { rows: vec![row("Cycle time", None, &numbers(&reference["values"]))], decimals: 0 });
+    let result = dotplot(&DotplotInput { rows: vec![row("Cycle time", None, &numbers(&reference["values"]))], decimals: 0 }).unwrap();
     assert_eq!(result.width, 1.0);
     let row = &result.rows[0];
     assert_eq!(row.centers, numbers(&reference["centers"]));
@@ -158,7 +158,7 @@ fn stacks_the_cycle_times_one_column_per_second() {
 #[test]
 fn widens_the_intervals_when_the_range_spans_more_than_sixty_steps() {
     let reference = &references()["dotplot"]["wide"];
-    let result = dotplot(&DotplotInput { rows: vec![row("Gap", None, &numbers(&reference["values"]))], decimals: 2 });
+    let result = dotplot(&DotplotInput { rows: vec![row("Gap", None, &numbers(&reference["values"]))], decimals: 2 }).unwrap();
     assert_eq!(result.width, reference["width"].as_f64().unwrap());
     assert_eq!(result.rows[0].centers, numbers(&reference["centers"]));
     assert_eq!(result.rows[0].counts.iter().map(|c| *c as f64).collect::<Vec<_>>(), numbers(&reference["counts"]));
@@ -170,7 +170,7 @@ fn shares_one_width_among_rows_and_counts_missing_values() {
         row("X", Some("1"), &[1.5, 2.0]),
         GroupedBox { variable: "X".into(), group: Some("2".into()), values: vec![Some(2.0), Some(3.5), None] },
     ];
-    let result = dotplot(&DotplotInput { rows, decimals: 1 });
+    let result = dotplot(&DotplotInput { rows, decimals: 1 }).unwrap();
     assert_eq!(result.width, 0.1);
     let found: Vec<_> = result.rows.iter().map(|row| (row.n, row.missing, row.centers.clone(), row.counts.clone())).collect();
     assert_eq!(found, [(2, 0, vec![1.5, 2.0], vec![1, 1]), (2, 1, vec![2.0, 3.5], vec![1, 1])]);

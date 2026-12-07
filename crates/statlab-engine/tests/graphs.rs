@@ -28,7 +28,7 @@ fn some(values: &[f64]) -> Vec<Option<f64>> {
 
 fn histogram_of(columns: Vec<(&str, Vec<Option<f64>>, u32)>) -> Vec<HistogramRow> {
     let columns = columns.into_iter().map(|(name, values, decimals)| SummaryColumn { name: name.into(), values, decimals }).collect();
-    histogram_graph(&HistogramInput { columns }).0.into_iter().map(|(_, row)| row).collect()
+    histogram_graph(&HistogramInput { columns }).unwrap().0.into_iter().map(|(_, row)| row).collect()
 }
 
 fn boxes_of(values: Vec<Vec<Option<f64>>>, individual: bool) -> Vec<GroupedRow> {
@@ -92,7 +92,8 @@ fn keeps_the_last_column_of_a_repeated_name_in_the_first_place() {
             SummaryColumn { name: "B".into(), values: some(&[2.0]), decimals: 0 },
             SummaryColumn { name: "A".into(), values: some(&[3.0, 4.0]), decimals: 1 },
         ],
-    });
+    })
+    .unwrap();
     assert_eq!(rows.0.iter().map(|(name, row)| (name.as_str(), row.n)).collect::<Vec<_>>(), [("A", 2), ("B", 1)]);
 }
 

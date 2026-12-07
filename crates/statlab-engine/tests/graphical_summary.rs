@@ -16,7 +16,7 @@ fn relative(actual: f64, expected: f64) -> f64 {
 
 fn summarize(values: Vec<Option<f64>>, decimals: u32, confidence: f64) -> SummaryOutput {
     let input = GraphicalSummaryInput { columns: vec![SummaryColumn { name: "X1".into(), values, decimals }], confidence };
-    graphical_summary(&input).0.remove(0).1
+    graphical_summary(&input).unwrap().0.remove(0).1
 }
 
 fn numbers(value: &Value) -> Vec<f64> {

@@ -12,9 +12,10 @@ use statlab_core::moments::mean_sd;
 use statlab_core::scipy::{binomial_half_cdfs, kurtosis_unbiased, log_ndtr, skew_unbiased, t_quantile};
 use statlab_core::sum::{np_sum, sort_floats};
 
+use crate::EngineError;
 use crate::descriptive::present;
 use crate::normality::anderson_darling_p;
-use crate::parts::{Bins, histogram, quartiles, tukey_box};
+use crate::parts::{Bins, histogram, quartiles, ten_to, tukey_box};
 
 /// A column the script names, with its values (None for a missing value, nan in the script) and
 /// the decimals it is recorded to, which set the narrowest histogram bar.
@@ -147,7 +148,7 @@ fn median_interval(data: &[f64], level: f64) -> (f64, f64) {
     (data[d - 1] + lam * (data[d] - data[d - 1]), data[n - d] - lam * (data[n - d] - data[n - d - 1]))
 }
 
-fn summarize(values: &[Option<f64>], resolution: f64, confidence: f64) -> SummaryOutput {
+fn summarize(values: &[Option<f64>], resolution: f64, confidence: f64) -> Result<SummaryOutput, EngineError> {
     let mut data = present(values);
     sort_floats(&mut data);
     let n = data.len();
@@ -176,9 +177,9 @@ fn summarize(values: &[Option<f64>], resolution: f64, confidence: f64) -> Summar
         whisker_low: nan,
         whisker_high: nan,
     };
-    let bins = histogram(&data, resolution);
+    let bins = histogram(&data, resolution)?;
     if n == 0 {
-        return SummaryOutput { stats: s, bound: None, outliers: Vec::new(), bins };
+        return Ok(SummaryOutput { stats: s, bound: None, outliers: Vec::new(), bins });
     }
     let (mean, sd) = mean_sd(&data);
     let (q1, median, q3) = quartiles(&data);
@@ -203,19 +204,19 @@ fn summarize(values: &[Option<f64>], resolution: f64, confidence: f64) -> Summar
         s.a2 = anderson_darling(&data, mean, sd);
         (s.p, bound) = anderson_darling_p(s.a2, n);
     }
-    SummaryOutput { stats: s, bound, outliers: whiskers.outliers, bins }
+    Ok(SummaryOutput { stats: s, bound, outliers: whiskers.outliers, bins })
 }
 
-pub fn graphical_summary(input: &GraphicalSummaryInput) -> GraphicalSummaryOutput {
+pub fn graphical_summary(input: &GraphicalSummaryInput) -> Result<GraphicalSummaryOutput, EngineError> {
     let mut result: Vec<(String, SummaryOutput)> = Vec::new();
     for (i, column) in input.columns.iter().enumerate() {
         // Both dicts keep the last of a repeated name, values and decimals alike.
         let column = input.columns[i..].iter().rev().find(|later| later.name == column.name).unwrap_or(column);
-        let summary = summarize(&column.values, 10f64.powf(-(column.decimals as f64)), input.confidence);
+        let summary = summarize(&column.values, ten_to(-f64::from(column.decimals)), input.confidence)?;
         match result.iter_mut().find(|(name, _)| *name == column.name) {
             Some(entry) => entry.1 = summary,
             None => result.push((column.name.clone(), summary)),
         }
     }
-    GraphicalSummaryOutput(result)
+    Ok(GraphicalSummaryOutput(result))
 }

@@ -6,6 +6,8 @@ use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 use statlab_core::sum::np_quantile_weibull;
 
+use crate::EngineError;
+
 /// A Python dict with string keys, in the order they were first set: setting a key again replaces
 /// its value in place, as `{"a": 1, "b": 2, "a": 3}` is `{"a": 3, "b": 2}`.
 #[derive(Debug, Clone, PartialEq)]
@@ -51,9 +53,23 @@ pub struct Bins {
 const POW10: [f64; 23] =
     [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22];
 
-/// Python's `10 ** k` for an integer k: exact (an int) from 0 up, `pow(10.0, k)` below.
+/// Python's `10 ** k` for an integer k: exact (an int) from 0 up, `pow(10.0, k)` below, which
+/// Pyodide rounds correctly; so does 1 / 10^−k down to 10^−22, where the libm crate's `powf` in
+/// WebAssembly can be an ulp off (at k = −11, −17, −20 and −21).
 pub(crate) fn ten_to(k: f64) -> f64 {
-    if (0.0..=22.0).contains(&k) { POW10[k as usize] } else { 10f64.powf(k) }
+    if (0.0..=22.0).contains(&k) {
+        POW10[k as usize]
+    } else if (-22.0..0.0).contains(&k) {
+        1.0 / POW10[(-k) as usize]
+    } else {
+        10f64.powf(k)
+    }
+}
+
+/// The error where v1's Python raises dividing the data into equal widths: `math.log10` of a width
+/// that underflowed to 0, or `math.floor` of one that overflowed to infinity.
+pub(crate) fn no_equal_widths() -> EngineError {
+    EngineError::new("These values are too close to 0 or too far apart to divide into intervals of equal width.")
 }
 
 /// |x|·10^d rounded half to even to a whole number, worked out exactly from x's binary digits
@@ -93,7 +109,9 @@ fn round_to(x: f64, digits: usize) -> f64 {
     }
 }
 
-/// `float(f"{x:.12g}")`: x to 12 significant digits.
+/// `float(f"{x:.12g}")`: x to 12 significant digits. Below about 1e-11 that takes more than the 22
+/// decimals `round_to` rounds, so x comes back as it is; widths never get there, since data carry at
+/// most 10 decimals.
 pub(crate) fn significant_12(x: f64) -> f64 {
     if x == 0.0 || !x.is_finite() {
         return x;
@@ -119,31 +137,35 @@ pub(crate) fn py_max(a: f64, b: f64) -> f64 {
     if b > a { b } else { a }
 }
 
-/// 1, 2 or 5 times a power of ten, at least raw.
-fn nice(raw: f64) -> f64 {
+/// 1, 2 or 5 times a power of ten, at least raw; an error where the Python raises (raw 0 or
+/// infinite) or finds none (raw so small its power of ten underflows to 0).
+fn nice(raw: f64) -> Result<f64, EngineError> {
+    if !(raw > 0.0 && raw.is_finite()) {
+        return Err(no_equal_widths());
+    }
     let power = ten_to(raw.log10().floor());
     for unit in [1.0, 2.0, 5.0, 10.0] {
         if raw <= unit * power * (1.0 + 1e-9) {
-            return unit * power;
+            return Ok(unit * power);
         }
     }
-    f64::NAN
+    Err(no_equal_widths())
 }
 
 /// Bars of equal width centred on round numbers: about √n of them (5 to 25), never narrower than
 /// the data's own resolution, so data recorded to 0.01 never leave every other bar empty. A value on
 /// the edge between two bars counts in the right one; one on the outer edge of the last bar, in it.
 /// `data` is sorted.
-pub fn histogram(data: &[f64], resolution: f64) -> Bins {
+pub fn histogram(data: &[f64], resolution: f64) -> Result<Bins, EngineError> {
     let n = data.len();
     if n == 0 {
-        return Bins { edges: Vec::new(), counts: Vec::new() };
+        return Ok(Bins { edges: Vec::new(), counts: Vec::new() });
     }
     let (lo, hi) = (data[0], data[n - 1]);
     let mut width;
     if hi > lo {
         let bars = ((n as f64).sqrt().ceil()).clamp(5.0, 25.0);
-        width = py_max(nice((hi - lo) / bars), resolution);
+        width = py_max(nice((hi - lo) / bars)?, resolution);
         // Rounding the width up can leave fewer than 5 bars (0.03 becomes 0.05); then take the next
         // smaller round width (5 → 2, 2 → 1, 1 → 0.5), if the data's resolution allows it.
         let lead = (width / ten_to((width.log10() + 1e-9).floor())).round_ties_even();
@@ -152,7 +174,7 @@ pub fn histogram(data: &[f64], resolution: f64) -> Bins {
             width = smaller;
         }
     } else {
-        width = py_max(resolution, if lo != 0.0 { nice(lo.abs() * 0.1) } else { 1.0 });
+        width = py_max(resolution, if lo != 0.0 { nice(lo.abs() * 0.1)? } else { 1.0 });
     }
     let first = (lo / width).round_ties_even() * width - width / 2.0;
     let bars = (((hi / width).round_ties_even() * width + width / 2.0 - first) / width).round_ties_even() as usize;
@@ -168,7 +190,7 @@ pub fn histogram(data: &[f64], resolution: f64) -> Bins {
         counts[index.min(top)] += 1;
     }
     counts.truncate(bars);
-    Bins { edges, counts }
+    Ok(Bins { edges, counts })
 }
 
 /// Q1, median and Q3 at rank (n + 1)p of the sorted data, interpolating between neighbours

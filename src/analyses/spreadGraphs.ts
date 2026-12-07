@@ -95,7 +95,8 @@ def interval_width(values, resolution):
 
 def stacks(data, width):
     """Each value goes to the interval centred on the nearest multiple of the width (halves upward)."""
-    k = np.floor(data / width + 0.5 + 1e-9).astype(int)
+    # int64, not int: Pyodide's int is 32 bits, which would stack every value past 2**31 widths together.
+    k = np.floor(data / width + 0.5 + 1e-9).astype(np.int64)
     keys, counts = np.unique(k, return_counts=True)
     digits = max(0, 1 - math.floor(math.log10(width) + 1e-9))
     return {"centers": np.round(keys * width, digits), "counts": counts}

@@ -9,10 +9,12 @@ use crate::distributions::{log_gamma, t_inv, t_pdf};
 use crate::pymath::normal_inv_cdf;
 use crate::sum::np_mean;
 
-/// `scipy.special.log_ndtr`: ln P(Z <= x) for a standard normal Z, accurate in both tails. SciPy
-/// computes it from Faddeeva's erfcx: ln(erfcx(−t)/2) − t² below x = −1 and ln(1 − erfc(t)/2) from
-/// there up, with t = x/√2. Below −1 this takes ln(erfc(−t)/2), and past −20, where erfc would
-/// lose its digits to underflow, Cephes' asymptotic series; each agrees with SciPy to an ulp or two.
+/// `scipy.special.log_ndtr`: ln P(Z <= x) for a standard normal Z, accurate in both tails, with
+/// t = x/√2: ln(1 − erfc(t)/2) from x = −1 up, ln(erfc(−t)/2) below, and past −20, where erfc would
+/// lose its digits to underflow, Cephes' asymptotic series. Its erfc is the libm crate's, not
+/// SciPy's, so the two part a little (measured against SciPy 1.18 by the R2 gate review): within 3
+/// ulps below 0, 10 ulps from 0 to 5, and 6e-14 of the value from 5 to 37, where it is below 3e-7
+/// and each erfc rounds exp(−t²) its own way; past 37.5 SciPy gives −0 and this a subnormal.
 pub fn log_ndtr(x: f64) -> f64 {
     let t = x * FRAC_1_SQRT_2;
     if x >= -1.0 || x.is_nan() {

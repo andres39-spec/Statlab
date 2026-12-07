@@ -6,9 +6,10 @@ use serde::{Deserialize, Serialize};
 use statlab_core::moments::mean_sd;
 use statlab_core::sum::{np_sum, sort_floats};
 
+use crate::EngineError;
 use crate::descriptive::{NamedColumn, present};
 use crate::graphical_summary::SummaryColumn;
-use crate::parts::{Bins, PyDict, histogram, quartiles, tukey_box};
+use crate::parts::{Bins, PyDict, histogram, quartiles, ten_to, tukey_box};
 
 // ——— Histogram ———
 
@@ -48,29 +49,29 @@ fn skewness(data: &[f64], mean: f64, sd: f64) -> f64 {
     n / ((n - 1.0) * (n - 2.0)) * np_sum(&cubes)
 }
 
-fn describe_histogram(values: &[Option<f64>], resolution: f64) -> HistogramRow {
+fn describe_histogram(values: &[Option<f64>], resolution: f64) -> Result<HistogramRow, EngineError> {
     let mut data = present(values);
     sort_floats(&mut data);
     let (mean, sd) = mean_sd(&data);
-    HistogramRow {
+    Ok(HistogramRow {
         n: data.len(),
         missing: values.len() - data.len(),
         mean,
         stdev: sd,
         skewness: skewness(&data, mean, sd),
-        bins: histogram(&data, resolution),
-    }
+        bins: histogram(&data, resolution)?,
+    })
 }
 
 /// Graph › Histogram: each column's summary and bars, by name.
-pub fn histogram_graph(input: &HistogramInput) -> PyDict<HistogramRow> {
+pub fn histogram_graph(input: &HistogramInput) -> Result<PyDict<HistogramRow>, EngineError> {
     let mut result = PyDict::new();
     for (i, column) in input.columns.iter().enumerate() {
         // Both dicts keep the last of a repeated name, values and decimals alike.
         let last = input.columns[i..].iter().rev().find(|later| later.name == column.name).unwrap_or(column);
-        result.insert(&column.name, describe_histogram(&last.values, 10f64.powf(-f64::from(last.decimals))));
+        result.insert(&column.name, describe_histogram(&last.values, ten_to(-f64::from(last.decimals)))?);
     }
-    result
+    Ok(result)
 }
 
 // ——— Boxplot and individual value plot ———

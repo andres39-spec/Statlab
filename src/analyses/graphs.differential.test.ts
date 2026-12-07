@@ -7,7 +7,7 @@ import { loadPyodide, type PyodideAPI } from 'pyodide'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createRandom, type Random } from '../data/random'
 import type { Column, Worksheet } from '../data/worksheet'
-import { differences } from '../engine/differential'
+import { differences, shapeAgree, SYMMETRIC } from '../engine/differential'
 import config from '../engine/pyodide.json'
 import { runScript } from '../engine/run'
 import { runRust } from '../node/rustEngine'
@@ -42,7 +42,7 @@ async function compare(graph: Graph, worksheet: Worksheet, columns: number[], ex
   const { script, rust } = command.build(worksheet, settings(graph, columns, extra, flag), REGIONAL)
   expect(rust, graph).toBeDefined()
   const python = (await runScript(pyodide, script)).value
-  return differences(python, runRust(rust!).value)
+  return shapeAgree(differences(python, runRust(rust!).value))
 }
 
 /** A group column of a few labels, numbers or text, with some rows left without one. */
@@ -56,6 +56,11 @@ function groupColumn(random: Random, rows: number): Column {
 describe('Core graphs: Rust against Python', () => {
   it.each(GRAPHS)('%s agrees on the reference datasets', async (graph) => {
     const columns = Object.entries(references.cases).map(([name, ref]) => numeric(name, ref.values))
+    expect(await compare(graph, { columns }, columns.map((_, i) => i))).toEqual([])
+  })
+
+  it.each(GRAPHS)('%s agrees on symmetric data, whose skewness is about 0', async (graph) => {
+    const columns = SYMMETRIC.map((values, i) => numeric(`S${i}`, values))
     expect(await compare(graph, { columns }, columns.map((_, i) => i))).toEqual([])
   })
 

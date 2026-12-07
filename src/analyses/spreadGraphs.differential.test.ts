@@ -84,6 +84,13 @@ describe('Dotplot: Rust against Python', () => {
     for (const [i] of EDGES.entries()) expect(await dotplot({ columns: EDGES }, [i]), EDGES[i].name).toEqual([])
     expect(await dotplot({ columns: EDGES }, EDGES.map((_, i) => i))).toEqual([])
   })
+
+  // Values more than 2^31 widths from 0, which v1's Python once stacked as int32 (Pyodide's default
+  // int): every one of them landed in a single stack.
+  it('agrees on values far from 0: millisecond timestamps and 1e15', async () => {
+    const columns = [numeric('Stamp', [1700000000123, 1700000000456, 1700000000789, 1700000001500, 1700000002999]), numeric('Big', [1e15 + 1, 1e15 + 2, 1e15 + 3, 1e15 + 5])]
+    for (const i of [0, 1]) expect(await dotplot({ columns }, [i]), columns[i].name).toEqual([])
+  })
 })
 
 describe('Interval plot: Rust against Python', () => {

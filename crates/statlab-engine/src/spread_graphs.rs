@@ -8,9 +8,10 @@ use statlab_core::moments::mean_sd;
 use statlab_core::scipy::t_quantile;
 use statlab_core::sum::{np_median, sort_floats};
 
+use crate::EngineError;
 use crate::descriptive::present;
 use crate::graphs::GroupedBox;
-use crate::parts::{PyDict, py_max, significant_12, ten_to};
+use crate::parts::{PyDict, no_equal_widths, py_max, significant_12, ten_to};
 
 /// The values of a row, as the script's `clean` gives them: how many there were, and those present,
 /// in order.
@@ -62,23 +63,27 @@ pub struct DotplotOutput {
 /// The width of the intervals in which dots stack, the same for every row: the data's resolution
 /// when the range spans at most 60 of them, so each possible value gets its own column; otherwise
 /// the smallest of 1, 2 or 5 times a power of ten that is at least the range / 60.
-fn interval_width(values: &[f64], resolution: f64) -> f64 {
+fn interval_width(values: &[f64], resolution: f64) -> Result<f64, EngineError> {
     if values.is_empty() {
-        return resolution;
+        return Ok(resolution);
     }
     let (low, high) = values.iter().fold((values[0], values[0]), |(lo, hi), &v| (lo.min(v), hi.max(v)));
     let spread = high - low;
     if spread / resolution <= 60.0 + 1e-9 {
-        return resolution;
+        return Ok(resolution);
     }
     let raw = spread / 60.0;
+    // Python raises here on a range that overflows: math.floor(math.log10(inf)).
+    if !raw.is_finite() {
+        return Err(no_equal_widths());
+    }
     let power = ten_to(raw.log10().floor());
     for unit in [1.0, 2.0, 5.0, 10.0] {
         if unit * power >= raw * (1.0 - 1e-9) {
-            return py_max(significant_12(unit * power), resolution);
+            return Ok(py_max(significant_12(unit * power), resolution));
         }
     }
-    f64::NAN
+    Err(no_equal_widths())
 }
 
 /// NumPy's `np.round(x, digits)`: x·10^digits rounded half to even, then divided back.
@@ -110,11 +115,11 @@ fn stacks(data: &[f64], width: f64) -> (Vec<f64>, Vec<u64>) {
 }
 
 /// Graph › Dotplot: the shared width and each row's summary and stacks.
-pub fn dotplot(input: &DotplotInput) -> DotplotOutput {
+pub fn dotplot(input: &DotplotInput) -> Result<DotplotOutput, EngineError> {
     let resolution = if input.decimals == 0 { 1.0 } else { 1.0 / ten_to(f64::from(input.decimals)) };
     let data: Vec<(usize, Vec<f64>)> = input.rows.iter().map(|row| clean(&row.values)).collect();
     let all: Vec<f64> = data.iter().flat_map(|(_, d)| d.iter().copied()).collect();
-    let width = interval_width(&all, resolution);
+    let width = interval_width(&all, resolution)?;
     let rows = data
         .iter()
         .map(|(size, d)| {
@@ -127,7 +132,7 @@ pub fn dotplot(input: &DotplotInput) -> DotplotOutput {
             DotRow { n: d.len(), missing: size - d.len(), mean, stdev: sd, minimum, median, maximum, centers, counts }
         })
         .collect();
-    DotplotOutput { width, rows }
+    Ok(DotplotOutput { width, rows })
 }
 
 // ——— Interval plot ———

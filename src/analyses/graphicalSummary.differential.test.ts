@@ -7,7 +7,7 @@ import { loadPyodide, type PyodideAPI } from 'pyodide'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createRandom } from '../data/random'
 import type { CellValue, Column, Worksheet } from '../data/worksheet'
-import { agree, differences, type Difference } from '../engine/differential'
+import { agree, differences, shapeAgree, SYMMETRIC, type Difference } from '../engine/differential'
 import config from '../engine/pyodide.json'
 import { runScript } from '../engine/run'
 import { runRust } from '../node/rustEngine'
@@ -29,8 +29,8 @@ const numeric = (name: string, values: CellValue[]): Column => ({ name, type: 'n
 /**
  * The Anderson-Darling A² of n values, and its p-value, from 1,000 values up agree to 10 significant
  * digits rather than 12. A² = −n − S/n, where S/n is within A² of −n: at n = 3,000, S/n is −3,000.7
- * for an A² of 0.7, so the differences of an ulp or two between SciPy's log_ndtr (from Faddeeva's
- * erfc) and Rust's (from the libm crate's) in each of the n terms of S come out n/A² times larger in
+ * for an A² of 0.7, so the differences of a few ulps between SciPy's log_ndtr and Rust's (whose erfc
+ * is the libm crate's) in each of the n terms of S come out n/A² times larger in
  * A², and the p-value, exp(1.2937 − 5.709 A*² + …), multiplies them by up to 6 again.
  */
 function conditioned(found: Difference[], python: unknown): Difference[] {
@@ -46,7 +46,7 @@ async function compare(worksheet: Worksheet, confidence = 0.95) {
   const { script, rust } = COMMANDS['stat.basic.graphical-summary'].build(worksheet, { columns: worksheet.columns.map((_, i) => i), confidence }, REGIONAL)
   expect(rust).toBeDefined()
   const python = (await runScript(pyodide, script)).value
-  return { python, found: conditioned(differences(python, runRust(rust!).value), python) }
+  return { python, found: shapeAgree(conditioned(differences(python, runRust(rust!).value), python)) }
 }
 
 describe('Graphical summary: Rust against Python', () => {
@@ -81,6 +81,11 @@ describe('Graphical summary: Rust against Python', () => {
       }
     }
   }, 120_000)
+
+  it('agrees on symmetric data, whose skewness is about 0', async () => {
+    const { found } = await compare({ columns: SYMMETRIC.map((values, i) => numeric(`S${i}`, values)) })
+    expect(found).toEqual([])
+  })
 
   it('agrees on empty, single, constant and coarsely recorded columns', async () => {
     const columns = [

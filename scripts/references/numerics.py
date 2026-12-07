@@ -15,8 +15,9 @@ SciPy and CPython that v1's Python engine leans on, so the Rust translations can
   (Wichura's AS241), which the descriptive statistics and the normality test use, and np.corrcoef
   (the Ryan-Joiner test's R), to within a few units in the last place, since this NumPy's dot is
   BLAS's and Pyodide's is a plain loop;
-- scipy.special.log_ndtr (the graphical summary's Anderson-Darling test), to a few units in the last
-  place, since SciPy's erfc is Faddeeva's and Rust's the libm crate's; and scipy.stats.skew and
+- scipy.special.log_ndtr (the graphical summary's Anderson-Darling test), to 16 units in the last
+  place up to x = 8 and 1e-13 of the value past it, since SciPy's erfc and Rust's (the libm
+  crate's) round differently; and scipy.stats.skew and
   kurtosis with bias=False; stats.binom.cdf(k, n, 0.5), to about 1e-13; and stats.t.ppf and t.sf,
   with their exact values from mpmath;
 - v1's own Python, run as the app runs it, taken from the TypeScript that holds it:

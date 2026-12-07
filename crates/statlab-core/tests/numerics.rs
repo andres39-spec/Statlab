@@ -346,7 +346,7 @@ fn takes_the_log_of_the_normal_probability_as_scipy() {
     let mut worst = 0.0_f64;
     for case in cases {
         let (x, expected) = (case[0].as_f64().unwrap(), case[1].as_f64().unwrap());
-        // SciPy's erfc is Faddeeva's, this the libm crate's: they part by a few ulps. Past x = 8, where
+        // SciPy's erfc and the libm crate's part by up to 10 ulps here. Past x = 8, where
         // the value is −erfc(x/√2)/2 and below 1e-15, both carry the rounding of exp(−x²/2): at x = 30,
         // SciPy is 5.7e-14 from mpmath's 40 digits, glibc's erfc 1.8e-14, the libm crate's 3e-14.
         let found = log_ndtr(x);
