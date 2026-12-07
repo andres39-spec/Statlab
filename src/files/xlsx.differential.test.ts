@@ -201,9 +201,14 @@ async function sameReading(bytes: Uint8Array, label: string) {
   }
   if (typescript && typeof typescript === 'object' && 'error' in typescript) {
     expect(rust, label).toHaveProperty('error')
-    // read-excel-file's own messages must be the same; JavaScript's TypeErrors need only both fail.
+    // read-excel-file's own messages must be the same. Where a limit of the JavaScript engine stops
+    // either side, both need only refuse: v1's TypeErrors; running out of memory for an entry that
+    // declares gigabytes (fflate allocates its declared size up front, which Node may manage and a
+    // tab or the Rust's 4 GB of WebAssembly memory may not); and V8's longest string, about 2^29
+    // characters, which Rust's strings do not have, so the Rust reads on to a later refusal.
     const message = (typescript as { error: string }).error
-    if (!message.startsWith('Cannot read')) expect((rust as { error: string }).error, label).toBe(message)
+    const engine = (text: string) => /^(Cannot read|Array buffer allocation failed|Cannot create a string longer than)/.test(text)
+    if (!engine(message) && !engine((rust as { error: string }).error)) expect((rust as { error: string }).error, label).toBe(message)
     return 'refused'
   }
   // A lone surrogate (from a broken pair of character references) is U+FFFD in Rust's strings.
@@ -247,6 +252,37 @@ describe('Excel workbooks in Rust and in v1', () => {
       if (bytes.length && random.next() < 0.5) bytes[int(random, 0, bytes.length - 1)] ^= 1 << int(random, 0, 7)
       cases.push(bytes)
     }
+    for (let i = 0; i < 300; i++) {
+      // The gate review's damage: several bytes changed, or a run of them overwritten.
+      const bytes = good.slice()
+      if (random.next() < 0.5) {
+        for (let k = int(random, 2, 8); k > 0; k--) bytes[int(random, 0, bytes.length - 1)] = int(random, 0, 255)
+      } else {
+        const at = int(random, 0, bytes.length - 1)
+        bytes.fill(int(random, 0, 255), at, Math.min(bytes.length, at + int(random, 2, 64)))
+      }
+      cases.push(bytes)
+    }
+    for (const count of [1, 1000, 100_000]) cases.push(zip64Directory(count))
     for (const [i, bytes] of cases.entries()) await sameReading(bytes, `case ${i}`)
-  }, 60_000)
+  }, 120_000)
 })
+
+/**
+ * 102 bytes the gate review found: a ZIP64 end of directory claiming `count` entries, its
+ * locator, and an ordinary end record claiming 1. Every entry past the data reads as an empty file
+ * with no name, so both refuse the workbook for want of its relationships; at 0xFFFFFFFF entries the
+ * Rust once ran out of memory (crates/statlab-data/tests/xlsx.rs checks it no longer does).
+ */
+function zip64Directory(count: number): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(102)
+  const view = new DataView(bytes.buffer)
+  bytes.set([0x50, 0x4b, 0x03, 0x04])
+  view.setUint32(4, 0x06064b50, true)
+  view.setUint32(4 + 32, count, true)
+  view.setUint32(60, 0x07064b50, true)
+  view.setUint32(60 + 8, 4, true)
+  view.setUint32(80, 0x06054b50, true)
+  view.setUint16(80 + 8, 1, true)
+  return bytes
+}

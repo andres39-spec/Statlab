@@ -364,7 +364,8 @@ function variance(values: readonly number[]): number | null {
 }
 
 function median(values: readonly number[]): number | null {
-  if (values.length === 0) return null
+  // A NaN (such as MOD(1e400, 2)) has no place in the order, so the median is missing.
+  if (values.length === 0 || values.some(Number.isNaN)) return null
   const sorted = [...values].sort((a, b) => a - b)
   const mid = sorted.length >> 1
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2

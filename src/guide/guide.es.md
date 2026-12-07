@@ -569,7 +569,7 @@ Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la c
 
 > **¿Vienes de Excel?** Las funciones nuevas de Excel (INV.T, INV.CHICUAD e INV.F) coinciden con StatLab. Las antiguas no: DISTR.T.INV (`TINV`) es bilateral, y DISTR.F.INV (`FINV`) y PRUEBA.CHI.INV (`CHIINV`) usan la cola superior. Por eso `TINV(0.05, 10)` del Excel antiguo es `TINV(0.975, 10)` aquí, y `FINV(0.05, 3, 10)` es `FINV(0.95, 3, 10)`.
 
-**Columnas completas.** Estas reducen una columna a un solo valor, que luego aplica a todas las filas. Los valores faltantes se omiten.
+**Columnas completas.** Estas reducen una columna a un solo valor, que luego aplica a todas las filas. Los valores faltantes se omiten. Un resultado que no es un número, como `MOD` de un valor demasiado grande para guardarse, no tiene lugar en el orden, así que `MEDIAN` sobre él da un valor faltante.
 
 | Función | Da |
 | --- | --- |

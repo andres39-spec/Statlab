@@ -567,7 +567,7 @@ The `…CDF` functions give the probability of a value at or below x (the lower 
 
 > **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
-**Whole columns.** These reduce a column to one value, which then applies to every row. Missing values are skipped.
+**Whole columns.** These reduce a column to one value, which then applies to every row. Missing values are skipped. A result that is not a number, such as `MOD` of a value too large to hold, has no place in the order, so `MEDIAN` over it gives a missing value.
 
 | Function | Gives |
 | --- | --- |

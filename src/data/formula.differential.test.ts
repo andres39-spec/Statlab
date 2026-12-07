@@ -75,7 +75,7 @@ function literal(random: Random): string {
   const kind = random.next()
   if (kind < 0.5) {
     const x = Math.abs(anyNumber(random))
-    return pick(random, [String(x), String(int(random, 0, 20)), String(int(random, 0, 3)), '0.5', '.5', '1e3', '2E-2', '1.', '7'])
+    return pick(random, [String(x), String(int(random, 0, 20)), String(int(random, 0, 3)), '0.5', '.5', '1e3', '2E-2', '1.', '7', '1e400', 'MOD(1e400, 2)'])
   }
   if (kind < 0.8) return `"${pick(random, ['A', 'B', 'a', 'Line 2', 'Line 10', '', 'x1', ' x1 ', '2026-12-01', '12/1/2026', '3.5', 'ß', 'É', 'Ab😀', 'say ""hi""'])}"`
   return pick(random, WORDS)
@@ -137,6 +137,25 @@ describe('formulas', () => {
       }
     }
   }, 120_000)
+
+  // The gate review's case: a NaN (MOD of an infinity) among many values given to a function that
+  // sorts, which crashed the Rust's sort and left v1's answer to where its sort put the NaN.
+  it('agrees on MEDIAN with NaN among the values, at many lengths', () => {
+    const random = createRandom(SEED + 13)
+    for (let k = 0; k < 300; k++) {
+      const n = int(random, 2, 4000)
+      const worksheet: Worksheet = {
+        columns: [
+          { name: 'A', type: 'numeric', values: Array.from({ length: n }, () => anyNumber(random)) },
+          { name: 'B', type: 'numeric', values: Array.from({ length: n }, () => random.next()) },
+        ],
+      }
+      const p = pick(random, [0, 0.5, 0.99, 0.999, 1])
+      for (const text of [`MEDIAN(IF(B > ${p}, A, MOD(1e400, 2)))`, `MEDIAN(A) + MEDIAN(IF(B < ${p}, -A, 0/0))`, `MEDIAN(B * 1e400 - B * 1e400)`]) {
+        same(`evaluate ${text} on ${n} rows`, evaluateFormula(text, worksheet), runData('formula.evaluate', { text, worksheet }))
+      }
+    }
+  }, 300_000)
 
   it('agrees on 50,000 seeded random formulas, broken ones among them', () => {
     const random = createRandom(SEED + 11)

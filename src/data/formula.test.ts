@@ -155,6 +155,11 @@ describe('column functions', () => {
     expect(values(`${name}(C1)`, sheet)).toEqual([expected])
   })
 
+  it('gives no median when a value is NaN, which has no place in the order', () => {
+    const sheet: Worksheet = { columns: [{ name: '', type: 'numeric', values: [4, 1, 3, 2] }] }
+    expect(values('MEDIAN(IF(C1 > 2, C1, MOD(1e400, 2)))', sheet)).toEqual([null])
+  })
+
   it('takes the median of an even count as the mean of the middle two', () => {
     const sheet: Worksheet = { columns: [{ name: '', type: 'numeric', values: [4, 1, 3, 2] }] }
     expect(values('MEDIAN(C1)', sheet)).toEqual([2.5])

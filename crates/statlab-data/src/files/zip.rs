@@ -405,6 +405,12 @@ pub fn unzip(data: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
                 error.get_or_insert(message);
             }
         }
+        // Past the end of the data every entry reads as this one did, an empty file with no name,
+        // which fflate's object of files keeps once; so stop, rather than run through a count of
+        // up to 2^64 (a 102-byte ZIP64 directory claiming 0xFFFFFFFF entries ran out of memory).
+        if b >= data.len() {
+            break;
+        }
     }
     if let Some(error) = small_error.or(large_error) {
         return Err(error);

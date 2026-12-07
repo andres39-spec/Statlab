@@ -137,3 +137,22 @@ fn xml_text_and_entities_are_saxens() {
     assert_eq!(events, vec![r#"<r [("a", "1"), ("b", "2")]>"#, "<t []>", "1", "2", "4", "</t>", "<u []>", "</u>", "</r>"]);
     assert!(parse("<a><b></a>", &mut |_| Ok(())).is_err());
 }
+
+/// The gate review's 102 bytes: a ZIP64 end of directory claiming 0xFFFFFFFF entries. Every entry
+/// past the data is the same empty file with no name, so the reader stops at the first of them and
+/// refuses the workbook as v1 does, rather than running out of memory.
+#[test]
+fn a_zip64_directory_claiming_billions_of_entries_is_refused_at_once() {
+    let mut bytes = vec![0u8; 102];
+    bytes[..4].copy_from_slice(b"PK\x03\x04");
+    bytes[4..8].copy_from_slice(&0x0606_4B50u32.to_le_bytes());
+    bytes[36..40].copy_from_slice(&0xFFFF_FFFFu32.to_le_bytes());
+    bytes[60..64].copy_from_slice(&0x0706_4B50u32.to_le_bytes());
+    bytes[68..72].copy_from_slice(&4u32.to_le_bytes());
+    bytes[80..84].copy_from_slice(&0x0605_4B50u32.to_le_bytes());
+    bytes[88..90].copy_from_slice(&1u16.to_le_bytes());
+    let entries = unzip(&bytes).expect("the entries read");
+    assert!(entries.len() < 10, "{} entries", entries.len());
+    let error = read_workbook(&bytes).expect_err("no workbook");
+    assert!(error.contains("xl/_rels/workbook.xml.rels"), "{error}");
+}

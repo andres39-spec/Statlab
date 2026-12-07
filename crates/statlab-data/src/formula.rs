@@ -588,12 +588,14 @@ fn variance(values: &[f64]) -> Option<f64> {
 }
 
 fn median(values: &[f64]) -> Option<f64> {
-    if values.is_empty() {
+    // A NaN (such as MOD(1e400, 2)) has no place in the order, so the median is missing.
+    if values.is_empty() || values.iter().any(|x| x.is_nan()) {
         return None;
     }
     let mut sorted = values.to_vec();
-    // JavaScript's sort with (a, b) => a - b is stable, and so is this.
-    sorted.sort_by(|a, b| (a - b).partial_cmp(&0.0).unwrap_or(Ordering::Equal));
+    // With no NaN, JavaScript's stable sort by a - b orders as total_cmp does, but for -0 and 0,
+    // which a - b keeps in place and total_cmp would not; a stable sort by partial_cmp keeps them.
+    sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
     let mid = sorted.len() >> 1;
     Some(if sorted.len() % 2 == 1 { sorted[mid] } else { (sorted[mid - 1] + sorted[mid]) / 2.0 })
 }
