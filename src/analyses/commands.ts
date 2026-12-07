@@ -209,8 +209,8 @@ const chart = (kind: ControlChartKind, fileName: string): Command<ChartSettings>
   shape: chartShape,
   fileName,
   build: (worksheet, s, regional) => {
-    const { script, meta } = controlChartScript(worksheet, { kind, ...s }, regional)
-    return { script, read: (value) => readControlChart(value, meta) }
+    const { script, meta, input } = controlChartScript(worksheet, { kind, ...s }, regional)
+    return { script, read: (value) => readControlChart(value, meta), rust: { command: `stat.control-charts.${familyOf(kind)}.${kind}`, input } }
   },
   valid: chartValid(kind),
 })

@@ -36,13 +36,38 @@ interface PreparedChart {
   stages: Stage[]
   /** The data as written into the script. */
   literal: string
+  /** The same data as plain values, for the Rust engine. */
+  data: ControlChartData
   points: number
 }
+
+/** One chart's data as the script's `charts` holds it, as plain data (null for nan). */
+export interface ControlChartData {
+  name: string
+  subgroups?: (number | null)[][]
+  values?: (number | null)[]
+  counts?: (number | null)[]
+  sizes?: (number | null)[]
+  stages: number[]
+}
+
+/** The control chart script's variables, as plain data: the Rust engine's input. */
+export interface ControlChartInput {
+  chart: ControlChartKind
+  charts: ControlChartData[]
+  /** [test, K] in order. */
+  tests: [number, number][]
+  sigma: ControlChartSettings['sigma']
+  /** At least one value each (null to estimate), as the script's lists. */
+  historical: { mean: (number | null)[]; sigma: (number | null)[] }
+}
+
+const finite = (value: CellValue | undefined): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
 export interface ControlChartMeta {
   settings: ControlChartSettings
   stageName: string | null
-  charts: Omit<PreparedChart, 'literal'>[]
+  charts: Omit<PreparedChart, 'literal' | 'data'>[]
 }
 
 const pyList = (values: readonly CellValue[]) => `[\n${pythonValues(values)}\n        ]`
@@ -52,7 +77,8 @@ const pyNumbers = (values: readonly (number | null)[]) => `[${(values.length ? v
 function prepare(worksheet: Worksheet, settings: ControlChartSettings, regional: Regional): PreparedChart[] {
   const family = familyOf(settings.kind)
   const stageFor = (rows: [number, number][]) => stagesOf(worksheet, settings.stage, rows.map(([first]) => first), regional)
-  const starts = (stages: Stage[]) => `[${(stages.length ? stages.map((s) => s.start) : [0]).join(', ')}]`
+  const startList = (stages: Stage[]) => (stages.length ? stages.map((s) => s.start) : [0])
+  const starts = (stages: Stage[]) => `[${startList(stages).join(', ')}]`
   if (family === 'subgroups') {
     const sets =
       settings.layout === 'rows'
@@ -68,6 +94,7 @@ function prepare(worksheet: Worksheet, settings: ControlChartSettings, regional:
         rows: data.rows,
         stages,
         points: data.subgroups.length,
+        data: { name, subgroups: data.subgroups.map((group) => group.map(finite)), stages: startList(stages) },
         literal: `    ${JSON.stringify(name)}: {\n        "subgroups": [\n${groups}\n        ],\n        "stages": ${starts(stages)},\n    },`,
       }
     })
@@ -78,7 +105,8 @@ function prepare(worksheet: Worksheet, settings: ControlChartSettings, regional:
     const rows = values.map((_, row): [number, number] => [row + 1, row + 1])
     const stages = stageFor(rows)
     const needsSizes = family === 'attributes' && settings.kind !== 'c'
-    const sizes = needsSizes ? `\n        "sizes": ${pyList(attributeSizes(worksheet, values.length, settings.subgroup))},` : ''
+    const sizeValues = needsSizes ? attributeSizes(worksheet, values.length, settings.subgroup) : null
+    const sizes = sizeValues ? `\n        "sizes": ${pyList(sizeValues)},` : ''
     const key = family === 'individuals' ? 'values' : 'counts'
     return {
       name,
@@ -87,6 +115,7 @@ function prepare(worksheet: Worksheet, settings: ControlChartSettings, regional:
       rows,
       stages,
       points: values.length,
+      data: { name, [key]: values.map(finite), ...(sizeValues ? { sizes: sizeValues.map(finite) } : {}), stages: startList(stages) },
       literal: `    ${JSON.stringify(name)}: {\n        "${key}": ${pyList(values)},${sizes}\n        "stages": ${starts(stages)},\n    },`,
     }
   })
@@ -108,7 +137,11 @@ const TITLES: Record<ControlChartKind, string> = {
 }
 
 /** The Python behind a control chart. */
-export function controlChartScript(worksheet: Worksheet, settings: ControlChartSettings, regional: Regional): { script: PythonScript; meta: ControlChartMeta } {
+export function controlChartScript(
+  worksheet: Worksheet,
+  settings: ControlChartSettings,
+  regional: Regional,
+): { script: PythonScript; meta: ControlChartMeta; input: ControlChartInput } {
   const charts = prepare(worksheet, settings, regional)
   const family = familyOf(settings.kind)
   const tests = [...new Set(settings.tests)].filter((test) => test in TEST_K).sort((a, b) => a - b)
@@ -123,8 +156,16 @@ export function controlChartScript(worksheet: Worksheet, settings: ControlChartS
     mean: pyNumbers(settings.historical.mean),
     sd: pyNumbers(settings.historical.sigma),
   })
+  const orNone = (values: readonly (number | null)[]) => (values.length ? [...values] : [null])
   return {
     script: { code, packages: ['numpy'] },
+    input: {
+      chart: settings.kind,
+      charts: charts.map((chart) => chart.data),
+      tests: tests.map((test): [number, number] => [test, TEST_K[test]]),
+      sigma: settings.sigma,
+      historical: { mean: orNone(settings.historical.mean), sigma: orNone(settings.historical.sigma) },
+    },
     meta: {
       settings: { ...settings, tests },
       stageName: settings.stage >= 0 ? variableName(worksheet, settings.stage) : null,
