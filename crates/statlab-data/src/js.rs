@@ -26,9 +26,44 @@ pub fn number_to_string(x: f64) -> String {
     text
 }
 
-/// The shortest decimal digits of a positive finite `x`, and the power of ten of the first.
+/// The shortest decimal digits of a positive finite `x`, and the power of ten of the first. When
+/// two such digit strings are equally near `x`, the even one, as ECMAScript recommends and V8
+/// does (`String(1000000000000000.2)`, whose double is …000.25); Rust's own pick may be the odd.
 fn shortest(x: f64) -> (Vec<u8>, i32) {
-    split_exponential(&format!("{x:e}"))
+    let (digits, exponent) = split_exponential(&format!("{x:e}"));
+    let k = digits.len();
+    // A tie needs `x` to be exactly the k digits and a 5. One more digit, rounded, shows whether
+    // it may be; the exact digits settle it.
+    let (near, near_exponent) = split_exponential(&format!("{x:.k$e}"));
+    if near.last() != Some(&5) || near_exponent != exponent {
+        return (digits, exponent);
+    }
+    let (exact, _) = split_exponential(&format!("{x:.1100e}"));
+    let significant = exact.iter().rposition(|&d| d != 0).map_or(0, |last| last + 1);
+    if significant != k + 1 || exact[k] != 5 {
+        return (digits, exponent);
+    }
+    let below = exact[..k].to_vec();
+    let mut above = below.clone();
+    let mut i = k;
+    while i > 0 && above[i - 1] == 9 {
+        above[i - 1] = 0;
+        i -= 1;
+    }
+    if i == 0 {
+        return (digits, exponent);
+    }
+    above[i - 1] += 1;
+    let even = if below[k - 1] % 2 == 0 { below } else { above };
+    let text: String = even.iter().map(|d| char::from(b'0' + d)).collect();
+    let reads_back = format!("{}.{}e{exponent}", &text[..1], &text[1..]).parse::<f64>().is_ok_and(|y| y == x);
+    if reads_back {
+        // Trailing zeros (from a carry) are not digits Number::toString writes.
+        let last = even.iter().rposition(|&d| d != 0).map_or(1, |p| p + 1);
+        (even[..last].to_vec(), exponent)
+    } else {
+        (digits, exponent)
+    }
 }
 
 /// Digits and exponent of Rust's `d.ddde±x` text.
@@ -214,11 +249,52 @@ pub fn number(text: &str) -> f64 {
     if s.is_empty() {
         return 0.0;
     }
+    // 0x1F, 0o17 and 0b11, unsigned only.
+    let radix = match s.get(..2) {
+        Some("0x" | "0X") => 16,
+        Some("0o" | "0O") => 8,
+        Some("0b" | "0B") => 2,
+        _ => 0,
+    };
+    if radix != 0 {
+        return non_decimal(&s[2..], radix);
+    }
     let unsigned = s.strip_prefix(['+', '-']).unwrap_or(s);
     if unsigned == "Infinity" {
         return if s.starts_with('-') { f64::NEG_INFINITY } else { f64::INFINITY };
     }
     if is_decimal(unsigned) { s.parse().unwrap_or(f64::NAN) } else { f64::NAN }
+}
+
+/// The digits of a hexadecimal, octal or binary literal, rounded to the nearest double (ties to
+/// even), as `Number` reads them; NaN without digits or with a digit outside the radix.
+pub(crate) fn non_decimal(digits: &str, radix: u32) -> f64 {
+    if digits.is_empty() {
+        return f64::NAN;
+    }
+    let width = radix.trailing_zeros();
+    let mut bits: Vec<bool> = Vec::with_capacity(digits.len() * width as usize);
+    for c in digits.chars() {
+        let Some(digit) = c.to_digit(radix) else { return f64::NAN };
+        bits.extend((0..width).rev().map(|k| digit >> k & 1 == 1));
+    }
+    let Some(first) = bits.iter().position(|&bit| bit) else { return 0.0 };
+    let bits = &bits[first..];
+    let exponent = bits.len() as i32 - 1;
+    // The leading 53 bits, then round half to even on the rest.
+    let mut mantissa: u64 = 0;
+    for &bit in bits.iter().take(53) {
+        mantissa = mantissa << 1 | u64::from(bit);
+    }
+    let kept = bits.len().min(53);
+    if bits.len() > 53 {
+        let half = bits[53];
+        let rest = bits[54..].iter().any(|&bit| bit);
+        if half && (rest || mantissa & 1 == 1) {
+            mantissa += 1;
+        }
+    }
+    mantissa as f64 * 2f64.powi(exponent + 1 - kept as i32)
 }
 
 /// Digits with an optional point (`1`, `1.`, `.5`, `1.5`) and an optional exponent.

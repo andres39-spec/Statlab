@@ -1,12 +1,17 @@
-//! StatLab in the browser, built by `cargo xtask wasm` into two WebAssembly files: with the
+//! StatLab in the browser, built by `cargo xtask wasm` into three WebAssembly files: with the
 //! `engine` feature, the Rust engine's entry point for the app's web worker
-//! (src/engine/engine.worker.ts); with `data`, the worksheet's (formats, the formula language and
-//! the Data and Calc operations) for the page. R8 adds the interface.
+//! (src/engine/engine.worker.ts); with `data`, the worksheet's (formats, the formula language,
+//! the Data and Calc operations, and text files) for the page; and with `excel`, Excel workbooks,
+//! loaded only when one is opened or saved. R8 adds the interface.
 
 use wasm_bindgen::prelude::*;
 
-#[cfg(all(feature = "engine", feature = "data"))]
-compile_error!("Build statlab-web with either the engine (the default) or `--no-default-features --features data`, not both.");
+#[cfg(any(
+    all(feature = "engine", feature = "data"),
+    all(feature = "engine", feature = "excel"),
+    all(feature = "data", feature = "excel")
+))]
+compile_error!("Build statlab-web with one of the engine (the default), `--no-default-features --features data` or `--features excel`.");
 
 /// Run a command on its JSON input and give back its result as JSON, or throw why it could not.
 #[cfg(feature = "engine")]
@@ -46,6 +51,23 @@ pub fn run(command: &str, input: &str) -> Result<String, JsError> {
 #[wasm_bindgen]
 pub fn commands() -> Vec<String> {
     statlab_data::COMMANDS.iter().map(|command| (*command).to_owned()).collect()
+}
+
+/// Every sheet of an .xlsx workbook, as JSON: `[{ name, rows, textColumns }]`, every cell as
+/// text with decimal points and ISO dates. Throws why the file could not be read.
+#[cfg(feature = "excel")]
+#[wasm_bindgen(js_name = readWorkbook)]
+pub fn read_workbook(bytes: &[u8]) -> Result<String, JsError> {
+    let sheets = statlab_data::files::xlsx::read_workbook(bytes).map_err(|error| JsError::new(&error))?;
+    serde_json::to_string(&sheets).map_err(|error| JsError::new(&error.to_string()))
+}
+
+/// The worksheet (as JSON) as an .xlsx workbook with one sheet, "Data".
+#[cfg(feature = "excel")]
+#[wasm_bindgen(js_name = worksheetToXlsx)]
+pub fn worksheet_to_xlsx(worksheet: &str) -> Result<Vec<u8>, JsError> {
+    let worksheet = serde_json::from_str(worksheet).map_err(|error| JsError::new(&error.to_string()))?;
+    Ok(statlab_data::files::xlsx::worksheet_to_xlsx(&worksheet))
 }
 
 /// This build's version, as in Cargo.toml.

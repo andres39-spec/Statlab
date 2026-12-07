@@ -86,6 +86,19 @@ fn reads_and_rounds_as_javascript_does() {
     assert_eq!(js::number(".5"), 0.5);
     assert_eq!(js::number(""), 0.0);
     assert_eq!(js::number("-Infinity"), f64::NEG_INFINITY);
+    // At a tie between two shortest digit strings, the even one, as V8 writes it.
+    assert_eq!(js::number_to_string(1_000_000_000_000_000.2), "1000000000000000.2");
+    assert_eq!(js::number_to_string(1_000_000_000_000_000.4), "1000000000000000.4");
+    assert_eq!(js::number_to_string(0.3), "0.3");
+    // Number("0x1F") and its octal and binary kin, unsigned only, rounded half to even.
+    assert_eq!(js::number(" 0x1F "), 31.0);
+    assert_eq!(js::number("0O17"), 15.0);
+    assert_eq!(js::number("0b101"), 5.0);
+    assert!(js::number("-0x10").is_nan() && js::number("0x").is_nan() && js::number("0b2").is_nan());
+    assert_eq!(js::number("0x20000000000001"), 9_007_199_254_740_992.0);
+    assert_eq!(js::number("0x20000000000003"), 9_007_199_254_740_996.0);
+    assert_eq!(js::number("0x200000000000011"), 144_115_188_075_855_904.0);
+    assert_eq!(js::number(&format!("0x1{}", "0".repeat(256))), f64::INFINITY);
     assert!(js::number("inf").is_nan() && js::number("1e").is_nan() && js::number("1.5e1e+21").is_nan());
     assert_eq!(js::number("1e400"), f64::INFINITY);
     assert_eq!(js::round(2.5), 3.0);

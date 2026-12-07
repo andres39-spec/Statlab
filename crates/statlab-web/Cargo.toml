@@ -15,15 +15,19 @@ crate-type = ["cdylib", "rlib"]
 js-sys = { version = "0.3.107", optional = true, default-features = false }
 statlab-data = { workspace = true, optional = true }
 statlab-engine = { workspace = true, optional = true }
+# The workbook as JSON (`excel` only).
+serde_json = { workspace = true, optional = true }
 wasm-bindgen.workspace = true
 
 [lints]
 workspace = true
 
-# Two WebAssembly files from one crate, each with only its own code: the engine for the web
-# worker (`cargo xtask wasm` builds it with the default features), and the worksheet for the page
-# (built with `--no-default-features --features data`).
+# Three WebAssembly files from one crate, each with only its own code: the engine for the web
+# worker (`cargo xtask wasm` builds it with the default features), the worksheet for the page
+# (built with `--no-default-features --features data`), and Excel workbooks, loaded when one is
+# opened or saved (`--no-default-features --features excel`).
 [features]
 default = ["engine"]
 engine = ["dep:statlab-engine"]
 data = ["dep:statlab-data", "dep:js-sys"]
+excel = ["dep:statlab-data", "dep:serde_json"]

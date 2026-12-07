@@ -3,3 +3,6 @@
 pub mod csv;
 pub mod detect;
 pub mod import_data;
+pub mod xlsx;
+pub mod xml;
+pub mod zip;

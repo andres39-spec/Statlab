@@ -306,7 +306,7 @@ Give the app and its tools original names: the statistical methods are free to i
 | faer | Linear algebra | MIT |
 | wasm-bindgen, web-sys | WebAssembly in the browser | MIT or Apache-2.0 |
 | Leptos 0.8 | The interface | MIT |
-| calamine, rust_xlsxwriter | Excel import and export | MIT, MIT or Apache-2.0 |
+| miniz_oxide | Deflate, inside Excel's ZIP archives (the Excel reader and writer themselves are translations of v1's read-excel-file and write-excel-file, so files read and write as before) | MIT, Zlib or Apache-2.0 |
 | pulldown-cmark | Markdown for the guide and lessons | MIT |
 | serde, serde_json | Files and results | MIT or Apache-2.0 |
 | Sora (via Fontsource) | Wordmark font, bundled | OFL-1.1 |

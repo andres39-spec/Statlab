@@ -1,10 +1,11 @@
 //! StatLab's build tasks, run with `cargo xtask <task>`.
 //!
-//! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/, and the
-//!   worksheet's for the page into src/data/rust/ (`npm run engine:rust`, which `dev`,
+//! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/, the
+//!   worksheet's for the page into src/data/rust/, and Excel's into src/files/rust/
+//!   (`npm run engine:rust`, which `dev`,
 //!   `typecheck`, `test` and `build` run first). It compiles statlab-web for wasm32-unknown-unknown
 //!   with each one's features, runs wasm-bindgen (whose version must be exactly the crate's),
-//!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if either is over its
+//!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if any is over its
 //!   size budget.
 //! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into those
 //!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
@@ -46,6 +47,10 @@ const ENGINE_BUDGET: u64 = 440 * 1024;
 /// with the text files, most of that serde's code for each command's JSON, a couple of KB each;
 /// raise it a little above each measurement as R5 adds to it.
 const DATA_BUDGET: u64 = 420 * 1024;
+/// Budget for the Excel WebAssembly (statlab-data's workbook reader and writer, with deflate), loaded
+/// only when a workbook is opened or saved, as v1 loads read-excel-file and write-excel-file;
+/// measured at 239.7 KB in R5.
+const EXCEL_BUDGET: u64 = 250 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -106,7 +111,7 @@ struct Build {
     budget: u64,
 }
 
-const BUILDS: [Build; 2] = [
+const BUILDS: [Build; 3] = [
     Build { what: "The engine's WebAssembly", features: &[], name: "statlab_engine", folder: "src/engine/rust", budget: ENGINE_BUDGET },
     Build {
         what: "The worksheet's WebAssembly",
@@ -114,6 +119,13 @@ const BUILDS: [Build; 2] = [
         name: "statlab_data",
         folder: "src/data/rust",
         budget: DATA_BUDGET,
+    },
+    Build {
+        what: "The Excel WebAssembly",
+        features: &["--no-default-features", "--features", "excel"],
+        name: "statlab_excel",
+        folder: "src/files/rust",
+        budget: EXCEL_BUDGET,
     },
 ];
 

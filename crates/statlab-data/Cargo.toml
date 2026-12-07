@@ -13,5 +13,7 @@ workspace = true
 [dependencies]
 statlab-core.workspace = true
 libm.workspace = true
+# Deflate, inside .xlsx workbooks (Excel files are ZIP archives).
+miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"] }
 serde.workspace = true
 serde_json.workspace = true
