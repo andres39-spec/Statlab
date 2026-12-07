@@ -153,6 +153,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "statlab-report"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+ "statlab-core",
+ "statlab-data",
+]
+
+[[package]]
 name = "statlab-web"
 version = "0.1.0"
 dependencies = [
@@ -160,6 +171,7 @@ dependencies = [
  "serde_json",
  "statlab-data",
  "statlab-engine",
+ "statlab-report",
  "wasm-bindgen",
 ]
 

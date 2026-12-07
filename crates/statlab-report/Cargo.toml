@@ -1,0 +1,18 @@
+[package]
+name = "statlab-report"
+description = "StatLab's outputs: charts as shapes and SVG, the result views, reports (HTML, Markdown, PDF), notebooks with the Show-code Python, ZIP, the examples and the file for AI assistants."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+statlab-core.workspace = true
+statlab-data.workspace = true
+libm.workspace = true
+serde.workspace = true
+serde_json.workspace = true

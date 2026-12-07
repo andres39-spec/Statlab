@@ -55,6 +55,9 @@ const DATA_BUDGET: u64 = 560 * 1024;
 /// only when a workbook is opened or saved, as v1 loads read-excel-file and write-excel-file;
 /// measured at 239.7 KB in R5.
 const EXCEL_BUDGET: u64 = 250 * 1024;
+/// Budget for the outputs' WebAssembly (statlab-report: the charts as shapes and SVG, and from R6 on
+/// the result views and reports), which the page does not load until R10.
+const REPORT_BUDGET: u64 = 1024 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -115,7 +118,7 @@ struct Build {
     budget: u64,
 }
 
-const BUILDS: [Build; 3] = [
+const BUILDS: [Build; 4] = [
     Build { what: "The engine's WebAssembly", features: &[], name: "statlab_engine", folder: "src/engine/rust", budget: ENGINE_BUDGET },
     Build {
         what: "The worksheet's WebAssembly",
@@ -130,6 +133,13 @@ const BUILDS: [Build; 3] = [
         name: "statlab_excel",
         folder: "src/files/rust",
         budget: EXCEL_BUDGET,
+    },
+    Build {
+        what: "The outputs' WebAssembly",
+        features: &["--no-default-features", "--features", "report"],
+        name: "statlab_report",
+        folder: "src/report/rust",
+        budget: REPORT_BUDGET,
     },
 ];
 

@@ -1,0 +1,20 @@
+//! Charts as shapes (`src/charts/`), each module a translation of its TypeScript.
+
+pub mod axes;
+pub mod bar_chart;
+pub mod capability;
+pub mod control_chart;
+pub mod distribution_plot;
+pub mod dotplot;
+pub mod fishbone;
+pub mod geometry;
+pub mod groups;
+pub mod histogram;
+pub mod matrix_plot;
+pub mod pareto;
+pub mod pie_chart;
+pub mod probability_plot;
+pub mod scatter;
+pub mod shapes;
+pub mod summary_plot;
+pub mod time_series;
