@@ -6,6 +6,7 @@ import { clip, formatTick, niceTicks, textWidth, type Decimal } from './axes'
 import { clipLine } from './geometry'
 import { groupStyle, legendShapes, marker } from './scatter'
 import type { ColorRole, Drawing, Shape } from './shapes'
+import { largest, smallest } from '../data/extent'
 
 export interface MatrixInput {
   title: string
@@ -30,8 +31,8 @@ const SMALL = FONT * 0.85
 /** A variable's scale: round ticks covering its values, and the range drawn. */
 function scale(values: readonly (number | null)[]): { lo: number; hi: number; ticks: number[]; decimals: number } {
   const present = values.filter((v): v is number => v !== null)
-  let lo = present.length ? Math.min(...present) : 0
-  let hi = present.length ? Math.max(...present) : 1
+  let lo = present.length ? smallest(present) : 0
+  let hi = present.length ? largest(present) : 1
   if (hi === lo) [lo, hi] = lo === 0 ? [-1, 1] : [lo - Math.abs(lo) * 0.1, hi + Math.abs(hi) * 0.1]
   const pad = (hi - lo) * 0.07
   const { ticks, decimals } = niceTicks(lo, hi, 3)
@@ -80,8 +81,8 @@ export function matrixDrawing(input: MatrixInput): Drawing {
           // Over the group's own x values in this panel.
           const xs = input.values[j].filter((x, row) => x !== null && input.values[i][row] !== null && (!grouped || input.groups![row] === g)) as number[]
           if (xs.length < 2) return
-          const a = Math.min(...xs)
-          const b = Math.max(...xs)
+          const a = smallest(xs)
+          const b = largest(xs)
           const segment = clipLine([px(j, a), py(i, fit.intercept + fit.slope * a)], [px(j, b), py(i, fit.intercept + fit.slope * b)], box)
           if (!segment) return
           const color: ColorRole = grouped ? groupStyle(g).color : 'curve'

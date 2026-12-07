@@ -30,8 +30,14 @@ const en = make({ lang: 'en' })
 const es = make({ lang: 'es' })
 
 const HEADINGS = {
-  en: { data: 'The person’s data', file: 'The project file', goals: 'Which analyses answer which question', commands: 'Commands' },
-  es: { data: 'Los datos de la persona', file: 'El archivo del proyecto', goals: 'Qué análisis responden qué pregunta', commands: 'Comandos' },
+  en: { data: 'The person’s data', file: 'The project file', problems: 'Start from the person’s problem', goals: 'Which analyses answer which question', commands: 'Commands' },
+  es: {
+    data: 'Los datos de la persona',
+    file: 'El archivo del proyecto',
+    problems: 'Empezar por el problema de la persona',
+    goals: 'Qué análisis responden qué pregunta',
+    commands: 'Comandos',
+  },
 }
 
 /** The text under a level-2 heading, up to the next one. */
@@ -133,6 +139,33 @@ describe('the file for AI assistants', () => {
       expect([...named].sort()).toEqual([...ANALYSIS_IDS].sort())
     })
   }
+
+  /** The situations of “Start from the person’s problem”: each bullet that opens with a bold title. */
+  const situations = (text: string, lang: Lang) => section(text, HEADINGS[lang].problems).split('\n').filter((line) => line.startsWith('- **'))
+  const commandIds = (text: string) => [...text.matchAll(/`([a-z]+(?:\.[a-z-]+)+)`/g)].map((match) => match[1])
+
+  it('starts from the person’s problem: many shop-floor situations, each with questions and working commands', () => {
+    const settings = new Set(ANALYSIS_IDS.flatMap((id) => Object.keys(COMMANDS[id].shape.fields as object)))
+    for (const [lang, text, ask, use] of [
+      ['en', en, 'Ask: ', 'Use '],
+      ['es', es, 'Pregunta: ', 'Usa '],
+    ] as const) {
+      const listed = situations(text, lang)
+      expect(listed.length, lang).toBeGreaterThanOrEqual(35)
+      for (const line of listed) {
+        expect(line, line).toContain(ask)
+        expect(line, line).toContain(use)
+        const ids = commandIds(line)
+        expect(ids.length, line).toBeGreaterThan(0)
+        for (const id of ids) expect(isAnalysisId(id), `${id} in ${line}`).toBe(true)
+        for (const [, key] of line.matchAll(/`"(\w+)"/g)) expect(settings.has(key), `${key} in ${line}`).toBe(true)
+      }
+      expect(section(text, lang === 'en' ? 'The interview' : 'La entrevista')).toContain(`“${HEADINGS[lang].problems}”`)
+    }
+    // The two languages give the same situations, in the same order, with the same commands.
+    expect(situations(es, 'es').map(commandIds)).toEqual(situations(en, 'en').map(commandIds))
+    expect(section(en, HEADINGS.en.problems)).toContain('### What StatLab can do for them')
+  })
 
   it('documents every command with every setting, its type and default', () => {
     const commands = section(en, 'Commands')

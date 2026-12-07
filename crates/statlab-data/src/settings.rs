@@ -1,0 +1,450 @@
+//! The settings half of v1's `src/analyses/commands.ts`: each Stat and Graph command's shape of
+//! settings and the checks its dialog makes that the shape alone cannot (`valid`), so a result's
+//! saved settings and a recipe's steps are read as v1 reads them: columns found by name, every
+//! problem named by its path, and whatever a dialog would refuse refused. Building each command's
+//! run stays in the TypeScript with its dialogs until R10.
+
+use statlab_core::distribution_catalog::{DistributionId, valid_parameters};
+
+use crate::json::Js;
+use crate::results::distribution::{DISTRIBUTION_IDS, PLOT_DISTRIBUTIONS, SHADE_AREAS};
+use crate::shape::{Problem, Shape, choice, columns, list, literal, nullable, num, num_from, whole};
+use crate::source::{column_ref, find_column};
+use crate::worksheet::Worksheet;
+
+/// The most variables a bar chart summarizes or plots at once, one color each.
+pub const MAX_BAR_VARIABLES: usize = 7;
+/// The most columns a pie chart draws a pie for.
+pub const MAX_PIES: usize = 10;
+/// The most columns in a matrix plot.
+pub const MAX_MATRIX: usize = 10;
+/// Lists this long count as having no limit.
+const MANY: usize = 1000;
+
+pub const NORMALITY_TESTS: &[&str] = &["ad", "rj", "ks"];
+pub const SIGMA_METHODS: &[&str] = &["rbar", "sbar", "pooled"];
+pub const SUBGROUP_METHODS: &[&str] = &["pooled", "rbar", "sbar"];
+pub const INDIVIDUAL_METHODS: &[&str] = &["average-mr", "median-mr", "mssd"];
+pub const BAR_SOURCES: &[&str] = &["counts", "function", "table"];
+pub const BAR_STATS: &[&str] = &["sum", "mean", "median", "minimum", "maximum", "stdev", "count", "missing"];
+pub const ADDITIVE_STATS: &[&str] = &["sum", "count", "missing"];
+pub const BAR_LAYOUTS: &[&str] = &["cluster", "stack"];
+pub const BAR_PERCENTS: &[&str] = &["none", "total", "category"];
+pub const CATEGORY_ORDERS: &[&str] = &["alphabetical", "worksheet", "increasing", "decreasing"];
+pub const PIE_SOURCES: &[&str] = &["counts", "table"];
+pub const PIE_LABELS: &[&str] = &["percent", "count", "both"];
+
+// ---- Reading settings, as the TypeScript holds them --------------------------------------
+
+fn field<'a>(s: &'a Js, key: &str) -> &'a Js {
+    s.get(key).unwrap_or(&Js::Null)
+}
+
+fn n(s: &Js, key: &str) -> f64 {
+    match field(s, key) {
+        Js::Number(x) => *x,
+        _ => f64::NAN,
+    }
+}
+
+fn word<'a>(s: &'a Js, key: &str) -> &'a str {
+    match field(s, key) {
+        Js::String(text) => text,
+        _ => "",
+    }
+}
+
+fn items<'a>(s: &'a Js, key: &str) -> &'a [Js] {
+    match field(s, key) {
+        Js::Array(items) => items,
+        _ => &[],
+    }
+}
+
+/// A number that may be null.
+fn maybe(value: &Js) -> Option<f64> {
+    match value {
+        Js::Number(x) => Some(*x),
+        _ => None,
+    }
+}
+
+// ---- Shared pieces -------------------------------------------------------------------------
+
+fn layout() -> Shape {
+    choice(&["column", "rows"])
+}
+
+fn subgroup() -> Shape {
+    Shape::Tagged {
+        key: "kind",
+        variants: vec![
+            ("number", Shape::Obj(vec![("kind", literal("number")), ("value", num_from(0.0, 1e9))])),
+            ("column", Shape::Obj(vec![("kind", literal("column")), ("column", Shape::Column)])),
+        ],
+    }
+}
+
+fn tests() -> Shape {
+    list(whole(1.0, 8.0), 0, 8)
+}
+
+fn level() -> Shape {
+    num_from(1.0, 99.99)
+}
+
+fn obj(fields: Vec<(&'static str, Shape)>) -> Shape {
+    Shape::Obj(fields)
+}
+
+/// A confidence level as the dialogs take it, in percent.
+fn dialog_level(value: f64) -> bool {
+    (50.0..=99.9).contains(&value)
+}
+
+fn whole_at_least(value: f64, min: f64) -> bool {
+    value.is_finite() && value.fract() == 0.0 && value >= min
+}
+
+/// A percent for Other, strictly between 0 and 100, or none.
+fn combine_ok(value: &Js) -> bool {
+    match maybe(value) {
+        None => true,
+        Some(value) => value > 0.0 && value < 100.0,
+    }
+}
+
+/// Columns and subgroups as the run chart, chunky-data check and capability dialogs take them:
+/// one subgroup per row across 2 columns or more, or whole subgroup sizes.
+fn subgroups_ok(s: &Js, one_column: bool) -> bool {
+    if word(s, "layout") == "rows" {
+        return items(s, "columns").len() >= 2;
+    }
+    if one_column && items(s, "columns").len() != 1 {
+        return false;
+    }
+    let subgroup = field(s, "subgroup");
+    word(subgroup, "kind") == "column" || whole_at_least(n(subgroup, "value"), 1.0)
+}
+
+fn family_of(kind: &str) -> &'static str {
+    match kind {
+        "i-mr" | "i" | "mr" => "individuals",
+        "p" | "np" | "c" | "u" => "attributes",
+        _ => "subgroups",
+    }
+}
+
+/// What the control chart dialog lets through for a chart of this kind.
+fn chart_valid(kind: &str, s: &Js) -> bool {
+    let family = family_of(kind);
+    let layout = word(s, "layout");
+    if family != "subgroups" && layout != "column" {
+        return false;
+    }
+    if family == "subgroups" && layout == "rows" && items(s, "columns").len() < 2 {
+        return false;
+    }
+    let subgroup = field(s, "subgroup");
+    if word(subgroup, "kind") == "number" {
+        let size = n(subgroup, "value");
+        if family == "subgroups" && layout == "column" && !whole_at_least(size, 2.0) {
+            return false;
+        }
+        if (kind == "p" || kind == "np") && !whole_at_least(size, 1.0) {
+            return false;
+        }
+        if kind == "u" && size <= 0.0 {
+            return false;
+        }
+    }
+    let mean_ok = |value: f64| {
+        if kind == "p" || kind == "np" {
+            value > 0.0 && value < 1.0
+        } else if family == "attributes" {
+            value > 0.0
+        } else {
+            true
+        }
+    };
+    let historical = field(s, "historical");
+    items(historical, "mean").iter().all(|value| maybe(value).is_none_or(mean_ok))
+        && items(historical, "sigma").iter().all(|value| maybe(value).is_none_or(|value| value > 0.0))
+}
+
+/// What a bar chart's settings must hold together: the columns each kind of bar needs, and
+/// percents only of values that add up.
+fn valid_bar_chart(s: &Js) -> bool {
+    let bars = word(s, "bars");
+    let (ys, categories) = (items(s, "ys").len(), items(s, "categories").len());
+    if if bars == "counts" { ys > 0 || categories == 0 } else { ys == 0 } {
+        return false;
+    }
+    if ys > 1 && categories > 1 {
+        return false;
+    }
+    let adds = bars != "function" || ADDITIVE_STATS.contains(&word(s, "stat"));
+    let two_levels = categories == 2 || (ys > 1 && (categories == 1 || bars == "table"));
+    let percent = word(s, "percent");
+    if percent != "none" && !adds {
+        return false;
+    }
+    percent != "category" || two_levels
+}
+
+/// v1's `validPlot`: the distributions' parameters, and a shaded area that one distribution can show.
+fn valid_plot(s: &Js) -> bool {
+    let distributions = items(s, "distributions");
+    if distributions.is_empty() || distributions.len() > 4 {
+        return false;
+    }
+    let parameters_ok = distributions.iter().all(|distribution| {
+        let values: Vec<f64> = items(distribution, "values").iter().map(|value| maybe(value).unwrap_or(f64::NAN)).collect();
+        DistributionId::parse(word(distribution, "id")).is_some_and(|id| valid_parameters(id.spec(), &values))
+    });
+    if !parameters_ok {
+        return false;
+    }
+    let shade = field(s, "shade");
+    if matches!(shade, Js::Null) {
+        return true;
+    }
+    if distributions.len() != 1 {
+        return false;
+    }
+    let by_x = word(shade, "by") == "x";
+    let area = word(shade, "area");
+    let two = by_x && (area == "both" || area == "middle");
+    let values: Vec<f64> = items(shade, "values").iter().map(|value| maybe(value).unwrap_or(f64::NAN)).collect();
+    if values.len() != if two { 2 } else { 1 } || !values.iter().all(|value| value.is_finite()) {
+        return false;
+    }
+    if two {
+        return values[0] < values[1];
+    }
+    by_x || (values[0] > 0.0 && values[0] < 1.0)
+}
+
+fn chart_shape() -> Shape {
+    obj(vec![
+        ("columns", columns(1, MANY)),
+        ("layout", layout()),
+        ("subgroup", subgroup()),
+        ("stage", Shape::OptionalColumn),
+        ("tests", tests()),
+        ("sigma", choice(SIGMA_METHODS)),
+        (
+            "historical",
+            obj(vec![("mean", list(nullable(num()), 0, 10_000)), ("sigma", list(nullable(num_from(0.0, f64::INFINITY)), 0, 10_000))]),
+        ),
+    ])
+}
+
+fn capability_shape() -> Shape {
+    obj(vec![
+        ("layout", layout()),
+        ("columns", columns(1, MANY)),
+        ("subgroup", subgroup()),
+        ("lsl", nullable(num())),
+        ("usl", nullable(num())),
+        ("target", nullable(num())),
+        ("subgroupMethod", choice(SUBGROUP_METHODS)),
+        ("individualMethod", choice(INDIVIDUAL_METHODS)),
+        ("unbiased", Shape::Bool),
+        ("historical", obj(vec![("mean", nullable(num())), ("sigma", nullable(num_from(0.0, f64::INFINITY)))])),
+        ("tolerance", num_from(0.01, 100.0)),
+        ("confidence", nullable(obj(vec![("level", Shape::Percent { min: 50.0, max: 99.9 }), ("sides", choice(&["two", "lower"]))]))),
+        ("zValues", Shape::Bool),
+        ("tests", tests()),
+    ])
+}
+
+fn grouped_shape() -> Shape {
+    obj(vec![("columns", columns(1, MANY)), ("group", Shape::OptionalColumn), ("showMean", Shape::Bool)])
+}
+
+/// The kind of control chart a command draws, if it draws one.
+fn chart_kind(id: &str) -> Option<&str> {
+    id.strip_prefix("stat.control-charts.").and_then(|rest| rest.split_once('.')).map(|(_, kind)| kind)
+}
+
+/// The shape of a command's settings, by its menu id; none for an id that is not a command.
+pub fn shape_of(id: &str) -> Option<Shape> {
+    if chart_kind(id).is_some() {
+        return Some(chart_shape());
+    }
+    Some(match id {
+        "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
+        "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
+        "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
+        "graph.histogram" => obj(vec![("columns", columns(1, MANY)), ("fit", Shape::Bool)]),
+        "graph.boxplot" | "graph.individual-value" => grouped_shape(),
+        "graph.time-series" => obj(vec![("columns", columns(1, MANY)), ("stamp", Shape::OptionalColumn), ("overlay", Shape::Bool)]),
+        "graph.probability" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("distribution", choice(PLOT_DISTRIBUTIONS)),
+            ("level", nullable(num_from(50.0, 99.9))),
+        ]),
+        "graph.distribution" => obj(vec![
+            ("distributions", list(obj(vec![("id", choice(DISTRIBUTION_IDS)), ("values", list(num(), 0, 3))]), 1, 4)),
+            (
+                "shade",
+                nullable(obj(vec![("by", choice(&["x", "probability"])), ("area", choice(SHADE_AREAS)), ("values", list(num(), 1, 2))])),
+            ),
+        ]),
+        "graph.dotplot" => obj(vec![("columns", columns(1, MANY)), ("group", Shape::OptionalColumn)]),
+        "graph.interval" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("group", Shape::OptionalColumn),
+            ("bars", choice(&["ci", "se"])),
+            ("level", level()),
+            ("pooled", Shape::Bool),
+            ("showData", Shape::Bool),
+        ]),
+        "graph.scatterplot" => obj(vec![
+            ("ys", columns(1, MANY)),
+            ("x", Shape::Column),
+            ("group", Shape::OptionalColumn),
+            ("line", choice(&["none", "linear", "connect"])),
+        ]),
+        "graph.matrix" => obj(vec![
+            ("columns", columns(2, MAX_MATRIX)),
+            ("group", Shape::OptionalColumn),
+            ("layout", choice(&["full", "lower"])),
+            ("line", Shape::Bool),
+        ]),
+        "graph.bubble" => obj(vec![
+            ("y", Shape::Column),
+            ("x", Shape::Column),
+            ("size", Shape::Column),
+            ("group", Shape::OptionalColumn),
+            ("label", Shape::OptionalColumn),
+        ]),
+        "graph.bar" => obj(vec![
+            ("bars", choice(BAR_SOURCES)),
+            ("ys", list(Shape::Column, 0, MAX_BAR_VARIABLES)),
+            ("stat", choice(BAR_STATS)),
+            ("categories", list(Shape::Column, 0, 2)),
+            ("layout", choice(BAR_LAYOUTS)),
+            ("percent", choice(BAR_PERCENTS)),
+            ("order", choice(CATEGORY_ORDERS)),
+            ("labels", Shape::Bool),
+        ]),
+        "graph.pie" => obj(vec![
+            ("pies", choice(PIE_SOURCES)),
+            ("columns", columns(1, MAX_PIES)),
+            ("categories", Shape::OptionalColumn),
+            ("by", Shape::OptionalColumn),
+            ("order", choice(CATEGORY_ORDERS)),
+            ("combine", nullable(num_from(0.01, 100.0))),
+            ("labels", choice(PIE_LABELS)),
+        ]),
+        "stat.quality.run-chart" => {
+            obj(vec![("layout", layout()), ("columns", columns(1, MANY)), ("subgroup", subgroup()), ("plot", choice(&["mean", "median"]))])
+        }
+        "stat.quality.pareto" => obj(vec![
+            ("defects", Shape::Column),
+            ("frequencies", Shape::OptionalColumn),
+            ("by", Shape::OptionalColumn),
+            ("combine", nullable(num_from(0.0, 100.0))),
+        ]),
+        "stat.quality.cause-effect" => obj(vec![
+            ("effect", Shape::Text(500)),
+            ("branches", list(obj(vec![("label", Shape::Text(200)), ("column", Shape::OptionalColumn)]), 0, 20)),
+            ("dropEmpty", Shape::Bool),
+        ]),
+        "stat.quality.chunky-data" => obj(vec![
+            ("layout", layout()),
+            ("columns", columns(1, MANY)),
+            ("subgroup", subgroup()),
+            ("increment", nullable(num_from(1e-12, f64::INFINITY))),
+        ]),
+        "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability_shape(),
+        _ => return None,
+    })
+}
+
+/// The checks a command's dialog makes that its shape cannot, such as a distribution's parameters
+/// or a subgroup size of at least 2: whatever the dialog would not let through.
+pub fn valid(id: &str, s: &Js) -> bool {
+    if let Some(kind) = chart_kind(id) {
+        return chart_valid(kind, s);
+    }
+    match id {
+        "graph.distribution" => valid_plot(s),
+        "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
+        "graph.bar" => valid_bar_chart(s),
+        "graph.pie" => (word(s, "pies") == "table") == (n(s, "categories") >= 0.0) && combine_ok(field(s, "combine")),
+        "stat.quality.run-chart" | "stat.quality.chunky-data" => subgroups_ok(s, false),
+        "stat.quality.pareto" => combine_ok(field(s, "combine")),
+        "stat.quality.cause-effect" => {
+            let filled = |text: &str| !crate::js::trim(text).is_empty();
+            filled(word(s, "effect"))
+                || items(s, "branches").iter().any(|branch| filled(word(branch, "label")) || n(branch, "column") >= 0.0)
+        }
+        "stat.quality.capability.normal" | "stat.quality.capability.summary" => {
+            let (lsl, usl) = (maybe(field(s, "lsl")), maybe(field(s, "usl")));
+            subgroups_ok(s, true)
+                && (lsl.is_some() || usl.is_some())
+                && match (lsl, usl) {
+                    (Some(lsl), Some(usl)) => lsl < usl,
+                    _ => true,
+                }
+                && maybe(field(field(s, "historical"), "sigma")).is_none_or(|sigma| sigma > 0.0)
+        }
+        _ => true,
+    }
+}
+
+/// Settings read from JSON against the worksheet as it is now, columns found by name; or all that
+/// is wrong with them: the columns the worksheet lacks, where the JSON is not of the command's
+/// shape, and whether, though of its shape, they break the command's other rules (`invalid`).
+#[derive(Debug, PartialEq)]
+pub enum Reading {
+    Settings(Js),
+    Wrong { missing: Vec<String>, problems: Vec<Problem>, invalid: bool },
+}
+
+/// `readSettings`: a command's settings from JSON. `id` must be a command's.
+pub fn read_settings(id: &str, json: &Js, worksheet: &Worksheet) -> Reading {
+    let Some(shape) = shape_of(id) else {
+        return Reading::Wrong { missing: Vec::new(), problems: Vec::new(), invalid: true };
+    };
+    let mut missing: Vec<String> = Vec::new();
+    let mut problems = Vec::new();
+    let mut find = |reference: &str| match find_column(worksheet, reference) {
+        Some(index) => index as f64,
+        None => {
+            if !missing.iter().any(|name| name == reference) {
+                missing.push(reference.to_owned());
+            }
+            -1.0
+        }
+    };
+    let settings = shape.read(json, &mut find, &mut problems, "");
+    match settings {
+        Some(settings) if missing.is_empty() => {
+            if valid(id, &settings) {
+                Reading::Settings(settings)
+            } else {
+                Reading::Wrong { missing, problems, invalid: true }
+            }
+        }
+        _ => Reading::Wrong { missing, problems, invalid: false },
+    }
+}
+
+/// The settings as JSON, each column by name, and the names of the columns they read, each once,
+/// in the order they come.
+pub fn write_settings(id: &str, settings: &Js, worksheet: &Worksheet) -> Option<(Js, Vec<String>)> {
+    let shape = shape_of(id)?;
+    let mut refs: Vec<String> = Vec::new();
+    let json = shape.write(settings, &mut |index| {
+        let reference = column_ref(worksheet, index);
+        if !refs.contains(&reference) {
+            refs.push(reference.clone());
+        }
+        reference
+    });
+    Some((json, refs))
+}

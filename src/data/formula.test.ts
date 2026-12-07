@@ -127,6 +127,11 @@ describe('dates', () => {
 })
 
 describe('column functions', () => {
+  it('take the minimum and maximum of long columns (spreading them into Math.min overflowed until R5)', () => {
+    const long: Worksheet = { columns: [{ name: '', type: 'numeric', values: Array.from({ length: 200_000 }, (_, i) => i) }] }
+    expect(values('MAX(C1) - MIN(C1)', long)).toEqual([199_999])
+  })
+
   it('reduce a column to one value, which then applies to every row', () => {
     expect(values('MEAN(C1)')).toEqual([2])
     expect(values('C1 - MEAN(C1)')).toEqual([-1, 0, 1])
@@ -148,6 +153,11 @@ describe('column functions', () => {
   ])('%s', (name, expected) => {
     const sheet: Worksheet = { columns: [{ name: '', type: 'numeric', values: [5, 1, 3, 2, 4] }] }
     expect(values(`${name}(C1)`, sheet)).toEqual([expected])
+  })
+
+  it('gives no median when a value is NaN, which has no place in the order', () => {
+    const sheet: Worksheet = { columns: [{ name: '', type: 'numeric', values: [4, 1, 3, 2] }] }
+    expect(values('MEDIAN(IF(C1 > 2, C1, MOD(1e400, 2)))', sheet)).toEqual([null])
   })
 
   it('takes the median of an even count as the mean of the middle two', () => {

@@ -7,6 +7,7 @@ import { normalInv } from '../data/distributions'
 import { frame, formatTick, type Decimal, type Tick } from './axes'
 import { clipLine, clipPath } from './geometry'
 import type { Drawing, Shape } from './shapes'
+import { largest, smallest } from '../data/extent'
 
 export type ProbabilityScale = 'normal' | 'weibull'
 
@@ -98,8 +99,8 @@ export function probabilityPlotDrawing(input: ProbabilityPlotInput): Drawing {
   }
   const toX = input.logX ? (value: number) => Math.log10(value) : (value: number) => value
   const shown = seen.filter((value) => Number.isFinite(value) && (!input.logX || value > 0)).map(toX)
-  let first = Math.min(...shown)
-  let last = Math.max(...shown)
+  let first = smallest(shown)
+  let last = largest(shown)
   if (input.logX) {
     const pad = Math.max((last - first) * 0.04, 0.02)
     first -= pad

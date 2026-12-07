@@ -3,6 +3,7 @@
 // several values, and the drawing says how many.
 import { clip, frame, textWidth, type Decimal } from './axes'
 import type { Drawing, Shape } from './shapes'
+import { largest, smallest } from '../data/extent'
 
 export interface DotStacks {
   /** The row's name, shown left of it when there are several rows. */
@@ -29,8 +30,8 @@ const WIDTH = 640
 export function dotplotDrawing(input: DotplotInput): { drawing: Drawing; perDot: number } {
   const several = input.rows.length > 1
   const centers = input.rows.flatMap((row) => [...row.centers])
-  const lo = Math.min(...centers) - input.width / 2
-  const hi = Math.max(...centers) + input.width / 2
+  const lo = smallest(centers) - input.width / 2
+  const hi = largest(centers) + input.width / 2
   const labelRoom = several ? Math.min(150, Math.max(...input.rows.map((row) => textWidth(row.name, FONT * 0.92))) + 14) : 0
   const layout = (height: number) =>
     frame({
@@ -51,7 +52,7 @@ export function dotplotDrawing(input: DotplotInput): { drawing: Drawing; perDot:
   const step = Math.abs(probe.x(input.width) - probe.x(0))
   const d = Math.max(3, Math.min(10, step * 0.92))
   // Rows as tall as the tallest stack needs, within limits; past the limit each dot stands for several values.
-  const tallest = Math.max(1, ...input.rows.flatMap((row) => [...row.counts]))
+  const tallest = largest(input.rows.flatMap((row) => [...row.counts]), 1)
   const most = several ? Math.max(44, Math.min(150, 460 / input.rows.length)) : 240
   const perDot = Math.ceil(tallest / Math.max(1, Math.floor((most - 6) / d)))
   const wanted = Math.max(several ? 36 : 90, Math.min(most, Math.ceil(tallest / perDot) * d + 16))

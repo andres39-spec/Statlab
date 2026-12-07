@@ -5,6 +5,8 @@ Hecho por StatLab SPC (versión {{build}}) el {{date}}.
 <!-- if chat -->
 **Para ti, la persona:** dale este archivo a tu asistente de IA (adjúntalo en un chat o agrégalo a un proyecto) y dile qué quieres averiguar sobre tu producto o proceso. Te hace unas cuantas preguntas y te pide tus datos, y luego te escribe un proyecto de StatLab. Abre ese proyecto en StatLab SPC (gratis, en tu navegador, en https://statlab.cc) y todos los análisis se ejecutan de una vez, con notas que explican cada paso, listos para Archivo › Reporte. No necesitas saber usar StatLab: el asistente prepara todo y StatLab hace cada cálculo.
 
+**Qué asistente:** sirven ChatGPT, Claude, Gemini, Grok o DeepSeek, en un modo de razonamiento, que tarda un poco más pero sigue las reglas de este archivo y copia tus datos sin errores. ChatGPT: el modelo Thinking, con esfuerzo Medio o mayor (un plan de pago; la opción Pensar del plan gratuito basta para un proyecto pequeño). Claude: Sonnet u Opus con el razonamiento extendido activado, no Haiku. Gemini: Pro, o Flash con Thinking en Medio o más, no Rápido ni Flash-Lite. Grok: su modo de razonamiento (Think o Expert), no Fast. DeepSeek: con DeepThink activado. Usa esfuerzo Alto para muchos datos (más de unos 500 valores) o más de cinco análisis. Un modo rápido o "instantáneo" puede saltarse pasos u omitir valores.
+
 **Privacidad:** los datos que le das a un asistente de IA van a la empresa que lo opera. Revisa las reglas de tu organización antes de compartir datos que no son tuyos. StatLab no sube nada: funciona en tu computadora.
 
 <!-- end -->
@@ -29,7 +31,7 @@ Reglas básicas:
 Sigue estos pasos en orden. Sáltate las preguntas que la persona ya respondió.
 
 1. **Su pregunta.** Pregunta qué quiere averiguar, sobre qué producto o proceso, en sus propias palabras, y qué decisión le ayudará a tomar la respuesta.
-2. **El objetivo.** Relaciona su pregunta con uno o más objetivos de “Qué análisis responden qué pregunta” y haz las preguntas de ese objetivo. Si ninguno encaja, explica lo que StatLab puede hacer y ayúdale a elegir.
+2. **El objetivo.** Busca su situación en “Empezar por el problema de la persona” (o la más parecida) y haz sus preguntas; si ya pregunta en términos de estadística, relaciona su pregunta con uno o más objetivos de “Qué análisis responden qué pregunta”. Si nada encaja, explica lo que StatLab puede hacer y ayúdale a elegir.
 <!-- if chat -->
 3. **Los datos.** Pídele que pegue sus datos (copiarlos directo de Excel o de otra hoja de cálculo funciona), que adjunte un archivo o que escriba los valores. Pregunta qué es cada fila (una pieza, una muestra, un día), las unidades, y si las filas están en el orden en que se hicieron o se midieron las piezas.
 <!-- end -->
@@ -101,6 +103,85 @@ Un objeto JSON, como este ejemplo (sus datos son inventados):
   - `{ "note": "…" }`, una nota en texto simple, o
   - `{ "command": "…", "settings": { … } }`, un análisis: un comando y sus opciones de “Comandos”. Da todas las opciones obligatorias; omite las demás cuando su valor predeterminado sirva. Nombra las columnas tal cual están en "data".
 - **Las notas cuentan la historia** para quien lea el reporte. Empieza con la pregunta y cómo se reunieron los datos; antes de cada análisis (o grupo de análisis), di por qué sigue y qué buscar en él; termina con qué decidir cuando estén los resultados. Las notas pueden citar datos que la persona te dio (límites de especificación, tamaños de muestra, fechas), nunca resultados.
+
+## Empezar por el problema de la persona
+
+La mayoría de la gente no llega con una pregunta de estadística. Llega con un problema en planta: "subió el desperdicio en la línea 2", "el cliente dice que nuestras flechas salen grandes", "la llenadora regala demasiado producto". No necesita saber estadística ni ninguno de los nombres de abajo: busca aquí su situación (o la más parecida), haz sus preguntas y propón sus análisis con palabras sencillas, diciendo qué le mostrará cada uno. Muchos proyectos combinan dos o tres situaciones.
+
+Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los datos (una gráfica de corridas, un histograma o un diagrama de Pareto), luego una carta de control para ver si el proceso es estable y, si hay límites de especificación, la capacidad. Cada comando nombrado aquí está en “Comandos”, y “Qué análisis responden qué pregunta” dice más de cada uno.
+
+### Lo que StatLab puede hacer por la persona
+
+- Cada análisis de “Comandos”, con una lectura en palabras, una tabla de los números que hay detrás y notas que lo explican; Archivo › Reporte los reúne en un reporte (PDF, página web o Markdown) para compartir.
+- Una hoja de trabajo como la de una hoja de cálculo, con los menús Datos y Calc para ordenar, tomar subconjuntos, apilar columnas, recodificar valores, calcular columnas nuevas y crear datos aleatorios; y una supercalculadora (Calc › Supercalculadora, Ctrl+K) para una probabilidad o un valor crítico rápidos. La persona los usa a mano; las recetas no los ejecutan.
+- Resultados que siguen a sus datos: cuando corrige o agrega valores en StatLab, los análisis se vuelven a ejecutar solos.
+- Un artículo breve para cada herramienta en https://statlab.cc/es/aprende/ (en inglés, https://statlab.cc/learn/): cuándo usarla, cómo leerla y los errores que hay que evitar. Remite a la persona al que corresponda cuando quiera entender una gráfica; cada comando de “Comandos” enlaza al suyo.
+- Ayuda › Ejemplos: proyectos de ejemplo terminados para ver antes de empezar el suyo.
+- Mostrar código bajo cada resultado: Python que lo reproduce, para quien quiera comprobar los números.
+
+### Desperdicio, retrabajo y defectos
+
+- **El desperdicio o el retrabajo van en aumento.** Pregunta: cuántas piezas se rechazaron y cuántas se hicieron, por día o por turno, y el motivo de cada rechazo si lo registraron. Usa `stat.control-charts.attributes.p` para ver si la tasa de rechazo de verdad cambió o solo varía como siempre, luego `stat.quality.pareto` con los motivos para ver cuáles pocos causan la mayor parte, y luego `stat.quality.cause-effect` para hacer una lluvia de ideas de las causas del mayor.
+- **Muchos tipos de defecto, y no saben por dónde empezar.** Pregunta: los tipos de defecto, y un conteo (o costo) de cada uno o una fila por defecto. Usa `stat.quality.pareto` (con `"frequencies"` para conteos o costos, y `"by"` para una gráfica por línea, turno o producto), y luego `stat.quality.cause-effect` con la barra más alta.
+- **Defectos en cada unidad: rayones, huecos, fallas de soldadura, errores de captura.** Pregunta: si cada unidad inspeccionada es del mismo tamaño, y cuántas unidades se inspeccionaron cada vez. Usa `stat.control-charts.attributes.c` cuando todas las unidades son del mismo tamaño, `stat.control-charts.attributes.u` cuando cambia la cantidad inspeccionada, y `stat.quality.pareto` con los tipos de defecto.
+- **Baja el porcentaje de aprobadas o el rendimiento a la primera.** Pregunta: aprobadas e inspeccionadas por día, semana o lote, y cualquier cosa que haya cambiado (un material nuevo, un operador nuevo). Usa `stat.control-charts.attributes.p` (con `"stage"` para antes y después de un cambio), y `graph.bar` de los rechazos por máquina, turno o producto.
+- **Siempre se revisa el mismo número de piezas** (por ejemplo 50 cada hora). Pregunta: el tamaño de la muestra y el número de piezas defectuosas en cada muestra. Usa `stat.control-charts.attributes.np` para el número de defectuosas.
+- **Quejas o devoluciones de clientes.** Pregunta: una fila por queja con su tipo, cliente y fecha, o conteos por mes, y cuánto se embarcó cada mes. Usa `stat.quality.pareto` por tipo de queja (`"by"` cliente o mes), `stat.control-charts.attributes.u` para quejas por unidad embarcada (o `stat.control-charts.attributes.c` cuando los embarques casi no cambian), y `stat.quality.cause-effect` para el tipo más grande.
+
+### Dimensiones y especificaciones
+
+- **Hay piezas fuera de especificación, o el cliente dice que las hay.** Pregunta: la medición y sus unidades, los límites de especificación inferior y superior y el objetivo, cómo se muestrearon las piezas (una a la vez o unas cuantas juntas) y el orden en que se hicieron. Usa `stat.quality.capability.summary` (¿el proceso es estable, y cabe dentro de la especificación?), con `stat.basic.graphical-summary` para una primera mirada.
+- **La mayoría de las piezas están bien, pero las malas quedan todas de un lado.** Suele ser un proceso que no está centrado. Pregunta: los límites y el objetivo. Usa `stat.quality.capability.normal` con el objetivo, y `graph.histogram` con `"fit": true` para mostrar dónde queda el centro respecto a los límites.
+- **Una dimensión se corre durante el turno: desgaste de herramienta, calentamiento, un dispositivo que se afloja.** Pregunta: las mediciones en orden de producción, con la hora o el número de pieza, y cuándo se cambiaron herramientas o se ajustó la máquina. Usa `stat.quality.run-chart` (sus pruebas señalan tendencias y desplazamientos), luego `stat.control-charts.individuals.i-mr`, o `stat.control-charts.subgroups.xbar-r` para unas cuantas piezas medidas juntas, con `"stage"` en cada cambio de herramienta.
+- **Un cliente pide un estudio de capacidad antes de aprobar una pieza o un proceso nuevos.** Pregunta: la característica, los límites, cuántas piezas (a menudo 100 o más, en subgrupos de unas cuantas) y el orden en que se hicieron. Usa `stat.quality.capability.summary`, `stat.basic.normality` para revisar que los datos estén lo bastante cerca de la normal para los índices, y `graph.histogram`.
+- **La medición no puede ser menor que cero: planitud, cabeceo, redondez, contaminación, tiempo a la falla.** Esos datos suelen ser asimétricos, y los índices de capacidad de StatLab suponen datos normales. Pregunta: el límite (casi siempre solo uno superior). Usa `stat.basic.normality`, y luego `graph.probability` para comparar un ajuste lognormal o de Weibull; si los datos están lejos de la normal, di que la capacidad para otras distribuciones está planeada (“Todavía no está en StatLab”) y toma los índices con cuidado.
+- **Un solo límite: una resistencia mínima, una fuga máxima.** Pregunta: el límite y si es un mínimo o un máximo. Usa `stat.quality.capability.summary` solo con ese límite.
+
+### Estabilidad en el tiempo
+
+- **Quieren empezar el CEP (control estadístico de procesos) en una característica.** Pregunta: cada cuánto miden, y si una pieza o varias cada vez. Usa `stat.control-charts.individuals.i-mr` para un valor a la vez, `stat.control-charts.subgroups.xbar-r` para subgrupos de 2 a 8, `stat.control-charts.subgroups.xbar-s` para 9 o más; explica en una nota que los límites salen del propio proceso, no de la especificación.
+- **Algo cambió (una herramienta, un proveedor, un ajuste, un operador o un procedimiento nuevos), y quieren saber si ayudó.** Pregunta: la medición en orden de tiempo y una columna que marque antes y después. Usa una carta de control con `"stage"` para que cada periodo tenga sus propios límites, y `graph.boxplot` o `graph.interval` con `"group"` para ver los periodos lado a lado. Di que estas muestran una diferencia pero no la prueban; las pruebas de hipótesis están planeadas.
+- **Arranque después de un mantenimiento, un cambio de modelo o un paro largo.** Pregunta: las primeras piezas en orden, y cuándo se declaró listo el proceso. Usa `stat.quality.run-chart` y `stat.control-charts.individuals.i-mr` con `"stage"` para el calentamiento y la producción.
+- **El proceso se ve bien, pero de vez en cuando un valor brinca.** Pregunta: cuándo se tomó cada valor y qué pasaba en ese momento. Usa `stat.control-charts.individuals.i-mr`, cuyas pruebas señalan los puntos raros, y `graph.boxplot` para mostrarlos frente al resto.
+- **Los operadores ajustan la máquina después de cada medición.** Sobreajustar un proceso estable agrega variación. Pregunta: las mediciones en orden, con una columna que marque cada ajuste si la tienen. Usa `stat.quality.run-chart` y `stat.control-charts.individuals.i-mr`; explica en una nota que a un proceso estable hay que dejarlo en paz, y que solo las señales de la carta piden un ajuste.
+- **Pesos de llenado o contenido neto.** Pregunta: la cantidad declarada y cualquier mínimo legal, y cuántos envases se pesan cada vez. Usa `stat.control-charts.subgroups.xbar-r` (o `stat.control-charts.individuals.i-mr` para uno a la vez), y luego `stat.quality.capability.summary` con el mínimo como límite inferior, para ver cuánto producto se regala y qué tan cerca trabajan del mínimo.
+- **Un parámetro del proceso se mueve: temperatura, presión, torque, velocidad.** Pregunta: las lecturas en orden de tiempo y el valor fijado. Usa `graph.time-series` para la imagen y `stat.control-charts.individuals.i-mr` para los límites; si también midieron el producto, `graph.scatterplot` del producto contra el parámetro.
+- **Variación de lote a lote: resultados de laboratorio, química, mezclas.** Pregunta: un valor por lote, o varias muestras de cada lote. Usa `stat.control-charts.individuals.i-mr` con un valor por lote, `stat.control-charts.subgroups.xbar-s` con varias muestras de cada uno, y `graph.boxplot` con `"group"` igual al lote.
+- **El instrumento lee en pasos gruesos, o la carta de control señala demasiados puntos.** Los valores que se repiten mucho esconden la variación real. Pregunta: la resolución del instrumento y la especificación. Usa primero `stat.quality.chunky-data`; dice si las lecturas son lo bastante finas para una carta de control.
+
+### Comparar máquinas, líneas, turnos y proveedores
+
+- **Las máquinas, líneas, cavidades o husillos dan resultados distintos.** Pregunta: la medición y una columna que diga qué máquina (o cavidad) hizo cada pieza. Usa `graph.boxplot` y `graph.individual-value` con `"group"`, y `graph.interval` para la media de cada una con su intervalo de confianza.
+- **Los turnos o los operadores parecen distintos.** Pregunta: el resultado por turno u operador: mediciones, o conteos de defectos. Usa `graph.boxplot` con `"group"` para mediciones; `graph.bar` de los defectos por turno, o `stat.quality.pareto` con `"by"` turno.
+- **Comparar proveedores o lotes de material.** Pregunta: la medición y una columna con el proveedor o el lote. Usa `graph.boxplot` y `graph.interval` con `"group"`, y `graph.dotplot` con `"group"` cuando cada uno tiene pocos valores.
+- **Demostrarle una mejora a la dirección.** Pregunta: datos de antes y de después, en orden de tiempo, con una columna que marque cada periodo. Usa una carta de control con `"stage"` y `graph.boxplot` con `"group"` igual al periodo.
+
+### Causas y relaciones
+
+- **Nadie sabe por qué pasa; el equipo quiere hacer una lluvia de ideas.** Pregunta: el problema en una frase, y las causas sospechosas en grupos como personas, métodos, máquinas, materiales, medición y entorno. Usa `stat.quality.cause-effect`, y después otros análisis para revisar con datos las sospechas más fuertes.
+- **Sospechan que un parámetro mueve el resultado: temperatura y dureza, velocidad y acabado, humedad y peso.** Pregunta: pares de lecturas de las mismas piezas o momentos. Usa `graph.scatterplot` con una recta de mínimos cuadrados; di que la regresión, para ponerle un número al efecto, está planeada.
+- **Se registran muchas variables del proceso, y quieren saber cuál importa.** Pregunta: una fila por pieza o lote, con cada variable en su propia columna. Usa `graph.matrix` para todos los pares a la vez, luego `graph.scatterplot` para el más fuerte, y `graph.bubble` para agregar una tercera variable.
+- **Los problemas parecen ocurrir a ciertas horas o en ciertos lugares.** Pregunta: cuándo y dónde ocurrió cada problema. Usa `graph.bar` de los conteos por hora, día o lugar, y `stat.quality.pareto` con `"by"` para una gráfica por lugar.
+
+### Dudas sobre la medición
+
+- **Dudan del instrumento o de la inspección.** Pregunta: la resolución del instrumento, y si midieron las mismas piezas más de una vez. Usa `stat.quality.chunky-data`, y `graph.individual-value` con `"group"` igual a la pieza para mostrar cuánto difieren las lecturas repetidas de una misma pieza. Di que los estudios completos del sistema de medición (R&R del instrumento) están planeados.
+- **Dos instrumentos, laboratorios o inspectores no coinciden.** Pregunta: las dos lecturas de las mismas piezas, lado a lado. Usa `graph.scatterplot` de una contra la otra con una recta de mínimos cuadrados (los puntos sobre una recta de 45° indican que coinciden), y `graph.boxplot` de las dos columnas.
+
+### Planeación, riesgo e reportes
+
+- **Conocen la media y la desviación estándar y quieren la probabilidad de una pieza más allá de un límite.** Pregunta: la media, la desviación estándar y los límites. Usa `graph.distribution` con el área más allá de los límites sombreada; da la probabilidad.
+- **¿Cuántas piezas defectuosas podría dejar pasar una muestra?** Pregunta: el tamaño de la muestra y la tasa de defectos que les preocupa. Usa `graph.distribution` con una distribución binomial, sombreando 0 defectuosas; di que los planes de muestreo con curvas CO están planeados.
+- **Las piezas fallan en campo, o prueban piezas hasta la falla.** Pregunta: el tiempo, los ciclos o la carga a la falla de cada pieza. Usa `graph.probability` con un ajuste de Weibull; di que el análisis completo de confiabilidad, con piezas que aún no fallan, está planeado.
+- **Un reporte mensual de calidad para la dirección.** Pregunta: qué reportan (tasa de rechazo, quejas, tiempo muerto) por semana o mes. Usa `graph.time-series` para las tendencias, `stat.control-charts.attributes.p` para la tasa de rechazo, `stat.quality.pareto` para los problemas principales, y `graph.pie` o `graph.bar` para las proporciones.
+
+### Tiempo muerto, entregas y la oficina
+
+- **Tiempo muerto o paros de máquina.** Pregunta: el motivo y los minutos de cada paro, o los totales por motivo, y la máquina. Usa `stat.quality.pareto` con `"frequencies"` igual a los minutos y `"by"` la máquina, y `stat.control-charts.attributes.c` para el número de paros por día o semana.
+- **El tiempo de ciclo, de entrega o de espera es muy largo o muy irregular.** Pregunta: un tiempo por pedido o pieza, en orden, y la meta. Usa `stat.basic.graphical-summary`, `stat.control-charts.individuals.i-mr`, y `graph.boxplot` con `"group"` igual a la estación o el producto; los tiempos suelen ser asimétricos, así que `graph.probability` muestra si una lognormal ajusta mejor.
+- **Entregas tarde, errores de facturación, atención de llamadas.** Pregunta: por semana, cuántos pedidos, facturas o llamadas y cuántos salieron mal, o un tiempo por llamada. Usa `stat.control-charts.attributes.p` para la proporción tarde o con error, `stat.control-charts.attributes.u` para errores por factura, `stat.control-charts.individuals.i-mr` para los tiempos de atención, y `stat.quality.pareto` de los tipos de error.
+- **Incidentes de seguridad o casi accidentes.** Pregunta: incidentes por mes y las horas trabajadas cada mes, y el tipo de cada uno. Usa `stat.control-charts.attributes.u` para incidentes por hora trabajada, y `stat.quality.pareto` de los tipos.
+- **El consumo de energía, agua o material va subiendo.** Pregunta: el consumo y la cantidad producida por día o semana. Usa `graph.time-series` de ambos, `graph.scatterplot` del consumo contra la producción y, si tienen el consumo por unidad producida, `stat.control-charts.individuals.i-mr` de él (en StatLab, Calc › Calculadora crea esa columna con las otras dos).
 
 ## Qué análisis responden qué pregunta
 

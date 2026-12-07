@@ -26,6 +26,7 @@ import { RECIPE_DEFAULTS } from './defaults'
 import { NOTES, RULES } from './docs'
 import { jsonInline, MAX_STEPS, recipeText } from './recipe'
 import { MAX_DATA_COLUMNS, MAX_DATA_VALUES } from './recipeData'
+import { largest, smallest } from '../data/extent'
 
 export interface AiFileOptions {
   worksheet: Worksheet
@@ -74,8 +75,8 @@ function columnLine(worksheet: Worksheet, index: number, column: Column, lang: L
       parts.push(t(words.aiTextStatistics, { count: String(new Set(present).size) }))
     } else {
       const numbers = present.filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
-      const min = Math.min(...numbers)
-      const max = Math.max(...numbers)
+      const min = smallest(numbers)
+      const max = largest(numbers)
       if (column.type === 'date') {
         parts.push(t(words.aiDateStatistics, { first: formatDate(min, ISO), last: formatDate(max, ISO) }))
       } else {

@@ -1,0 +1,85 @@
+//! The checks that a result read back from a project file has the shape its views expect, from
+//! v1's `src/analyses/*Result.ts`, `descriptive.ts`, `graphicalSummary.ts` and `normality.ts`. A
+//! file may come from anyone, so every field is checked; the result itself is kept as it was read.
+
+pub mod capability;
+pub mod category_graphs;
+pub mod control_chart;
+pub mod descriptive;
+pub mod distribution;
+pub mod graphical_summary;
+pub mod graphs;
+pub mod normality;
+pub mod quality;
+pub mod relation_graphs;
+pub mod spread_graphs;
+
+use crate::json::Js;
+
+/// `ANALYSIS_IDS`: the Stat and Graph commands that run an analysis.
+pub const ANALYSIS_IDS: &[&str] = &[
+    "stat.basic.descriptive",
+    "stat.basic.graphical-summary",
+    "stat.basic.normality",
+    "graph.histogram",
+    "graph.boxplot",
+    "graph.individual-value",
+    "graph.time-series",
+    "graph.probability",
+    "graph.distribution",
+    "graph.dotplot",
+    "graph.interval",
+    "graph.scatterplot",
+    "graph.matrix",
+    "graph.bubble",
+    "graph.bar",
+    "graph.pie",
+    "stat.control-charts.subgroups.xbar-r",
+    "stat.control-charts.subgroups.xbar-s",
+    "stat.control-charts.subgroups.xbar",
+    "stat.control-charts.subgroups.r",
+    "stat.control-charts.subgroups.s",
+    "stat.control-charts.individuals.i-mr",
+    "stat.control-charts.individuals.i",
+    "stat.control-charts.individuals.mr",
+    "stat.control-charts.attributes.p",
+    "stat.control-charts.attributes.np",
+    "stat.control-charts.attributes.c",
+    "stat.control-charts.attributes.u",
+    "stat.quality.run-chart",
+    "stat.quality.pareto",
+    "stat.quality.cause-effect",
+    "stat.quality.chunky-data",
+    "stat.quality.capability.normal",
+    "stat.quality.capability.summary",
+];
+
+/// `isAnalysisId`.
+pub fn is_analysis_id(value: Option<&Js>) -> bool {
+    crate::json::is_one_of(value, ANALYSIS_IDS)
+}
+
+/// `isAnalysisResult`: whether a value read from a project file is a complete result of any analysis.
+pub fn is_analysis_result(value: Option<&Js>) -> bool {
+    descriptive::is_descriptive_result(value)
+        || graphical_summary::is_graphical_summary_result(value)
+        || normality::is_normality_result(value)
+        || graphs::is_histogram_result(value)
+        || graphs::is_grouped_result(value)
+        || graphs::is_time_series_result(value)
+        || control_chart::is_control_chart_result(value)
+        || capability::is_capability_result(value)
+        || quality::is_run_chart_result(value)
+        || quality::is_pareto_result(value)
+        || quality::is_cause_effect_result(value)
+        || quality::is_chunky_result(value)
+        || distribution::is_probability_plot_result(value)
+        || distribution::is_distribution_plot_result(value)
+        || spread_graphs::is_dotplot_result(value)
+        || spread_graphs::is_interval_plot_result(value)
+        || relation_graphs::is_scatterplot_result(value)
+        || relation_graphs::is_matrix_plot_result(value)
+        || relation_graphs::is_bubble_plot_result(value)
+        || category_graphs::is_bar_chart_result(value)
+        || category_graphs::is_pie_chart_result(value)
+}

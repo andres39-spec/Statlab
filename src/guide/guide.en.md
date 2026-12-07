@@ -327,6 +327,20 @@ With an AI assistant, you don't need to know StatLab to get a finished project. 
 3. It writes one project: your data, a title and description, notes that tell the story, and the analyses in order. It gives it to you as a `.json` file or as a block of text.
 4. Open the file with **File › Open project…** (or drop it on StatLab), or paste the answer into **File › Run recipe…**. Check the list and click **Start the project**: every analysis runs, and the project is ready for **File › Report…**. If StatLab names a problem, send its message back to the assistant.
 
+**Which assistant to use.** Five assistants can do this well, each in its reasoning mode: it takes a moment longer, but follows the file's rules and copies your data without mistakes. A fast or "instant" mode may skip steps or drop values.
+
+| Assistant | At least | Effort |
+| --- | --- | --- |
+| ChatGPT | The Thinking model, on a paid plan (the free plan's Think option is enough for a small project) | Medium; High for large data |
+| Claude | Sonnet or Opus (not Haiku), with extended thinking on | On; more for large data |
+| Gemini | Pro, or Flash with Thinking (not Fast or Flash-Lite) | Medium; High for large data |
+| Grok | Its thinking mode, Think or Expert (not Fast) | Think; Expert for large data |
+| DeepSeek | DeepThink on | On |
+
+"Large data" means more than about 500 values or more than five analyses. Model names change often; pick the newest model at the level in the table. With more data than an assistant can copy reliably, it asks you to import the file into StatLab yourself and writes the analyses for it.
+
+You don't need to know any statistics: describe what's going wrong in your own words ("scrap went up on line 2", "the customer says our parts are oversized"). The file starts from about 40 common problems on the shop floor and in the office, from scrap and complaints to drifting dimensions, downtime and late deliveries, with the questions to ask about each and the analyses that answer it, so the assistant can pick the right ones for you and explain each in plain words.
+
 The file holds every command StatLab can run, with each setting, its values and default and the rules between settings, which question each command answers, the project format with a worked example, and the commands that aren't built yet, so the assistant never invents one. It tells the assistant never to state results: every number comes from StatLab's tested code. If you paste results back, it helps you read them and can write a closing note with the findings.
 
 Made from the app, the file also lists your worksheet's column names, types and counts, so the assistant can write a recipe for data you already have. Tick **Add each column's summary statistics** to include each column's mean, standard deviation, minimum and maximum (distinct values for text, first and last date for dates); otherwise the file holds no values from your data.
@@ -338,7 +352,7 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-1.1.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-1.1.1.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
@@ -368,11 +382,11 @@ Plugins from this repository don't update by themselves unless you turn that on 
 In other apps, add the server yourself:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.0.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.0.tgz mcp
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-1.1.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-1.1.1.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
 
 Then ask the app to use StatLab with your question. It gets four tools:
 
@@ -553,7 +567,7 @@ The `…CDF` functions give the probability of a value at or below x (the lower 
 
 > **Coming from Excel?** Excel's newer T.INV, CHISQ.INV and F.INV match StatLab. Its older `TINV` is two-sided and its older `FINV` and `CHIINV` use the upper tail, so for those, `TINV(0.05, 10)` in old Excel is `TINV(0.975, 10)` here, and `FINV(0.05, 3, 10)` is `FINV(0.95, 3, 10)`.
 
-**Whole columns.** These reduce a column to one value, which then applies to every row. Missing values are skipped.
+**Whole columns.** These reduce a column to one value, which then applies to every row. Missing values are skipped. A result that is not a number, such as `MOD` of a value too large to hold, has no place in the order, so `MEDIAN` over it gives a missing value.
 
 | Function | Gives |
 | --- | --- |

@@ -94,14 +94,14 @@ El archivo lista cada comando que StatLab puede ejecutar con cada opción, sus v
 La línea de comandos de StatLab ejecuta una receta sobre un archivo de datos sin abrir la app, lo que conviene para un archivo que llega cada turno o un banco de pruebas que escribe uno por lote. Con [Node.js](https://nodejs.org/) 22 o posterior instalado:
 
 ```
-npx -y https://statlab.cc/cli/statlab-1.1.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf -o lote-12.statlab
+npx -y https://statlab.cc/cli/statlab-1.1.1.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf -o lote-12.statlab
 ```
 
 Lee archivos CSV, de texto y de Excel y proyectos `.statlab`, revisa cada paso como lo hace **Archivo › Ejecutar receta…**, los ejecuta con los mismos cálculos que la app y escribe el reporte como PDF, página web, Markdown o ZIP, además del proyecto y un cuaderno con el código si los pides. Una receta que trae sus propios datos no necesita archivo de datos. `statlab check` solo revisa los pasos y `statlab ai-file` escribe el archivo para asistentes de IA. El estado de salida dice si todos los pasos se ejecutaron, para que un script dé una alarma cuando no. Los datos se quedan en la computadora; la primera ejecución descarga NumPy y SciPy para Python. `statlab help --lang es` lista todas las opciones, y la guía de la app (**Ayuda › Cómo usar StatLab**) las explica.
 
 ### Apps de IA en tu computadora (MCP)
 
-Las apps de IA compatibles con el Model Context Protocol, como Claude y Codex, pueden ejecutar StatLab por su cuenta con `statlab mcp`. Agrégalo una vez, por ejemplo con `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.0.tgz mcp`, y la app obtiene cuatro herramientas: la guía, una descripción de un archivo de datos (columnas, tipos y estadísticas de resumen, nunca los valores), una revisión y una ejecución que escribe el reporte y el proyecto `.statlab`. La app te entrevista como dice el archivo para asistentes de IA, ejecuta el proyecto en tu computadora y te explica el reporte con los números de StatLab.
+Las apps de IA compatibles con el Model Context Protocol, como Claude y Codex, pueden ejecutar StatLab por su cuenta con `statlab mcp`. Agrégalo una vez, por ejemplo con `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp`, y la app obtiene cuatro herramientas: la guía, una descripción de un archivo de datos (columnas, tipos y estadísticas de resumen, nunca los valores), una revisión y una ejecución que escribe el reporte y el proyecto `.statlab`. La app te entrevista como dice el archivo para asistentes de IA, ejecuta el proyecto en tu computadora y te explica el reporte con los números de StatLab.
 
 En Claude Code, el plugin de StatLab lo configura por ti: ejecuta `claude plugin marketplace add andres39-spec/Statlab` y luego `claude plugin install statlab@statlab`. La sección de la guía de uso sobre conectar una app de IA tiene los comandos para otras apps y cómo actualizar.
 

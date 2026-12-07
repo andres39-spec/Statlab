@@ -1,6 +1,7 @@
 import { formatValue } from './format'
 import { inferType, parseInput, type ParsedCell } from './parse'
 import type { Regional } from './regional'
+import { largest } from './extent'
 
 export type ColumnType = 'numeric' | 'text' | 'date'
 
@@ -105,7 +106,7 @@ export function writeBlock(
   /** Block columns (0 = the block's first column) to keep as text, such as Excel cells stored as text ('0012'). */
   textColumns: readonly number[] = [],
 ): EditResult {
-  const width = Math.max(0, ...block.map((row) => row.length))
+  const width = largest(block.map((row) => row.length), 0)
   if (block.length === 0 || width === 0) return unchanged(worksheet)
   const columns = columnsUpTo(worksheet, left + width)
   const conversions: Conversion[] = []
@@ -166,7 +167,7 @@ function writeNames(worksheet: Worksheet, left: number, names: readonly string[]
 /** A first row of text sitting above at least one column of numbers or dates. */
 function looksLikeHeader(block: readonly (readonly string[])[], regional: Regional): boolean {
   if (block.length < 2) return false
-  const width = Math.max(...block.map((row) => row.length))
+  const width = largest(block.map((row) => row.length))
   const first = block[0]
   for (let c = 0; c < width; c++) {
     if (parseInput(first[c] ?? '', regional).kind !== 'text') return false
@@ -198,7 +199,7 @@ export function pasteBlock(
   if (fill && top >= 0 && block.length === 1 && block[0].length === 1 && (fill.rows > 1 || fill.cols > 1)) {
     data = Array.from({ length: fill.rows }, () => Array<string>(fill.cols).fill(block[0][0]))
   }
-  const width = Math.max(...data.map((row) => row.length))
+  const width = largest(data.map((row) => row.length))
   const targetsEmpty = () => worksheet.columns.slice(left, left + width).every((column) => !hasData(column))
 
   let names: readonly string[] | null = null

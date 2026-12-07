@@ -1,6 +1,7 @@
 import { parseInput } from '../data/parse'
 import type { DateOrder, Regional } from '../data/regional'
 import { emptyWorksheet, pasteBlock, usedColumnCount, writeBlock, type EditResult, type Worksheet } from '../data/worksheet'
+import { largest } from '../data/extent'
 
 export interface ImportOptions {
   /** The first row holds column names. */
@@ -43,6 +44,6 @@ export function countData(rows: readonly (readonly string[])[], header: boolean)
   while (end > 0 && isBlankRow(rows[end - 1])) end--
   return {
     rows: Math.max(0, end - (header ? 1 : 0)),
-    columns: Math.max(0, ...rows.slice(0, end).map((row) => row.length)),
+    columns: largest(rows.slice(0, end).map((row) => row.length), 0),
   }
 }

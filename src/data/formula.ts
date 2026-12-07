@@ -2,6 +2,7 @@ import { DISTRIBUTION_FUNCTIONS, type DistributionFunction } from './distributio
 import { formatDate, formatNumber } from './format'
 import { parseNumber } from './parse'
 import type { CellValue, ColumnType, Worksheet } from './worksheet'
+import { largest, smallest } from './extent'
 
 /**
  * The Calc › Calculator formula language, in the conventional column-formula style, with Excel spellings
@@ -363,7 +364,8 @@ function variance(values: readonly number[]): number | null {
 }
 
 function median(values: readonly number[]): number | null {
-  if (values.length === 0) return null
+  // A NaN (such as MOD(1e400, 2)) has no place in the order, so the median is missing.
+  if (values.length === 0 || values.some(Number.isNaN)) return null
   const sorted = [...values].sort((a, b) => a - b)
   const mid = sorted.length >> 1
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
@@ -511,13 +513,13 @@ const FUNCTIONS: Record<string, FunctionSpec> = {
     return v === null ? null : Math.sqrt(Math.max(v, 0))
   }),
   SUM: aggregate(sum),
-  MIN: aggregate((values) => Math.min(...values), true, true),
-  MAX: aggregate((values) => Math.max(...values), true, true),
+  MIN: aggregate(smallest, true, true),
+  MAX: aggregate(largest, true, true),
   RANGE: {
     min: 1,
     max: Infinity,
     run: (ctx, args, position, name) => {
-      const result = aggregate((values) => Math.max(...values) - Math.min(...values), true).run(ctx, args, position, name)
+      const result = aggregate((values) => largest(values) - smallest(values), true).run(ctx, args, position, name)
       // A range of dates is a number of days.
       const days = args.some((a) => a.kind === 'date')
       const value = result.values[0] as number | null

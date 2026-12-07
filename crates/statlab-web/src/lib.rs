@@ -1,18 +1,74 @@
-//! StatLab in the browser. In R0 to R4 this is the Rust engine's entry point for the app's web
-//! worker (src/engine/engine.worker.ts), built by `cargo xtask wasm`; R8 adds the interface.
+//! StatLab in the browser, built by `cargo xtask wasm` into three WebAssembly files: with the
+//! `engine` feature, the Rust engine's entry point for the app's web worker
+//! (src/engine/engine.worker.ts); with `data`, the worksheet's (formats, the formula language,
+//! the Data and Calc operations, text and project files, and recipes) for the page; and with
+//! `excel`, Excel workbooks,
+//! loaded only when one is opened or saved. R8 adds the interface.
 
 use wasm_bindgen::prelude::*;
 
+#[cfg(any(
+    all(feature = "engine", feature = "data"),
+    all(feature = "engine", feature = "excel"),
+    all(feature = "data", feature = "excel")
+))]
+compile_error!("Build statlab-web with one of the engine (the default), `--no-default-features --features data` or `--features excel`.");
+
 /// Run a command on its JSON input and give back its result as JSON, or throw why it could not.
+#[cfg(feature = "engine")]
 #[wasm_bindgen]
 pub fn run(command: &str, input: &str) -> Result<String, JsError> {
     statlab_engine::run(command, input).map_err(|error| JsError::new(&error.to_string()))
 }
 
 /// The commands the Rust engine runs, by their menu id.
+#[cfg(feature = "engine")]
 #[wasm_bindgen]
 pub fn commands() -> Vec<String> {
     statlab_engine::COMMANDS.iter().map(|command| (*command).to_owned()).collect()
+}
+
+/// Run a worksheet command (`statlab_data::COMMANDS`) on its JSON input. Text is ordered as v1
+/// orders it, by the browser's `localeCompare` and its `Intl.Collator` with numeric order.
+#[cfg(feature = "data")]
+#[wasm_bindgen]
+pub fn run(command: &str, input: &str) -> Result<String, JsError> {
+    use js_sys::{Array, Intl, JsString, Object};
+    use std::cmp::Ordering;
+    let sign = |c: f64| c.partial_cmp(&0.0).unwrap_or(Ordering::Equal);
+    let compare = |a: &str, b: &str| sign(f64::from(JsString::from(a).locale_compare(b, &Array::new(), &Object::new())));
+    let options = Object::new();
+    js_sys::Reflect::set(&options, &"numeric".into(), &true.into()).map_err(|_| JsError::new("Intl.Collator"))?;
+    let collator = Intl::Collator::new(&Array::new(), &options);
+    let compare_naturally = collator.compare();
+    let natural =
+        |a: &str, b: &str| sign(compare_naturally.call2(&JsValue::NULL, &a.into(), &b.into()).ok().and_then(|c| c.as_f64()).unwrap_or(0.0));
+    let order = statlab_data::TextOrder { compare: &compare, natural: &natural };
+    statlab_data::run(command, input, &order).map_err(|error| JsError::new(&error))
+}
+
+/// The worksheet commands, by name.
+#[cfg(feature = "data")]
+#[wasm_bindgen]
+pub fn commands() -> Vec<String> {
+    statlab_data::COMMANDS.iter().map(|command| (*command).to_owned()).collect()
+}
+
+/// Every sheet of an .xlsx workbook, as JSON: `[{ name, rows, textColumns }]`, every cell as
+/// text with decimal points and ISO dates. Throws why the file could not be read.
+#[cfg(feature = "excel")]
+#[wasm_bindgen(js_name = readWorkbook)]
+pub fn read_workbook(bytes: &[u8]) -> Result<String, JsError> {
+    let sheets = statlab_data::files::xlsx::read_workbook(bytes).map_err(|error| JsError::new(&error))?;
+    serde_json::to_string(&sheets).map_err(|error| JsError::new(&error.to_string()))
+}
+
+/// The worksheet (as JSON) as an .xlsx workbook with one sheet, "Data".
+#[cfg(feature = "excel")]
+#[wasm_bindgen(js_name = worksheetToXlsx)]
+pub fn worksheet_to_xlsx(worksheet: &str) -> Result<Vec<u8>, JsError> {
+    let worksheet = serde_json::from_str(worksheet).map_err(|error| JsError::new(&error.to_string()))?;
+    Ok(statlab_data::files::xlsx::worksheet_to_xlsx(&worksheet))
 }
 
 /// This build's version, as in Cargo.toml.

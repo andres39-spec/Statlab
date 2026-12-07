@@ -327,6 +327,20 @@ Con un asistente de IA no necesitas saber usar StatLab para tener un proyecto te
 3. Escribe un proyecto: tus datos, un título y una descripción, notas que cuentan la historia y los análisis en orden. Te lo da como un archivo `.json` o como un bloque de texto.
 4. Abre el archivo con **Archivo › Abrir proyecto…** (o suéltalo sobre StatLab), o pega la respuesta en **Archivo › Ejecutar receta…**. Revisa la lista y haz clic en **Empezar el proyecto**: se ejecuta cada análisis y el proyecto queda listo para **Archivo › Reporte…**. Si StatLab señala un problema, devuélvele el mensaje al asistente.
 
+**Qué asistente usar.** Cinco asistentes lo hacen bien, cada uno en su modo de razonamiento: tarda un poco más, pero sigue las reglas del archivo y copia tus datos sin errores. Un modo rápido o "instantáneo" puede saltarse pasos u omitir valores.
+
+| Asistente | Como mínimo | Esfuerzo |
+| --- | --- | --- |
+| ChatGPT | El modelo Thinking, en un plan de pago (la opción Pensar del plan gratuito basta para un proyecto pequeño) | Medio; Alto para muchos datos |
+| Claude | Sonnet u Opus (no Haiku), con el razonamiento extendido activado | Activado; más para muchos datos |
+| Gemini | Pro, o Flash con Thinking (no Rápido ni Flash-Lite) | Medio; Alto para muchos datos |
+| Grok | Su modo de razonamiento, Think o Expert (no Fast) | Think; Expert para muchos datos |
+| DeepSeek | Con DeepThink activado | Activado |
+
+"Muchos datos" quiere decir más de unos 500 valores o más de cinco análisis. Los nombres de los modelos cambian seguido; elige el modelo más nuevo del nivel de la tabla. Con más datos de los que un asistente puede copiar sin errores, te pide importar el archivo a StatLab tú mismo y escribe los análisis para él.
+
+No necesitas saber estadística: describe con tus palabras lo que está fallando ("subió el desperdicio en la línea 2", "el cliente dice que nuestras piezas salen grandes"). El archivo parte de unos 40 problemas comunes en planta y en la oficina, del desperdicio y las quejas a las dimensiones que se corren, el tiempo muerto y las entregas tarde, con las preguntas que hay que hacer sobre cada uno y los análisis que lo responden, para que el asistente elija los adecuados por ti y te explique cada uno con palabras sencillas.
+
 El archivo tiene cada comando que StatLab puede ejecutar, con cada opción, sus valores y su valor predeterminado y las reglas entre opciones, qué pregunta responde cada comando, el formato del proyecto con un ejemplo completo y los comandos que todavía no existen, para que el asistente nunca invente uno. Le indica al asistente que nunca dé resultados: todos los números salen del código probado de StatLab. Si le pegas los resultados, te ayuda a interpretarlos y puede escribir una nota final con las conclusiones.
 
 Hecho desde la app, el archivo también lista los nombres, tipos y conteos de las columnas de tu hoja, para que el asistente pueda escribir una receta para datos que ya tienes. Marca **Agregar las estadísticas de resumen de cada columna** para incluir la media, la desviación estándar, el mínimo y el máximo de cada columna (valores distintos para texto, primera y última fecha para fechas); si no, el archivo no lleva valores de tus datos.
@@ -338,7 +352,7 @@ Los datos que le das a un asistente de IA van a la empresa que lo opera, así qu
 Para ejecutar una receta sin abrir la app, por ejemplo con cada archivo nuevo que escribe un banco de pruebas, usa la línea de comandos de StatLab. Necesita [Node.js](https://nodejs.org/) 22 o posterior; npm, que viene con Node.js, la obtiene de statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-1.1.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
+npx -y https://statlab.cc/cli/statlab-1.1.1.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
 ```
 
 O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y escribe `statlab` (vuelve a instalarla para actualizarla).
@@ -368,11 +382,11 @@ Los plugins de este repositorio no se actualizan solos a menos que lo actives en
 En otras apps, agrega el servidor tú mismo:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.0.tgz mcp --lang es
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.0.tgz mcp --lang es
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp --lang es
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp --lang es
 ```
 
-Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-1.1.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
+Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-1.1.1.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
 
 Luego pide a la app que use StatLab con tu pregunta. Recibe cuatro herramientas:
 
@@ -555,7 +569,7 @@ Las funciones `…CDF` dan la probabilidad de un valor menor o igual que x (la c
 
 > **¿Vienes de Excel?** Las funciones nuevas de Excel (INV.T, INV.CHICUAD e INV.F) coinciden con StatLab. Las antiguas no: DISTR.T.INV (`TINV`) es bilateral, y DISTR.F.INV (`FINV`) y PRUEBA.CHI.INV (`CHIINV`) usan la cola superior. Por eso `TINV(0.05, 10)` del Excel antiguo es `TINV(0.975, 10)` aquí, y `FINV(0.05, 3, 10)` es `FINV(0.95, 3, 10)`.
 
-**Columnas completas.** Estas reducen una columna a un solo valor, que luego aplica a todas las filas. Los valores faltantes se omiten.
+**Columnas completas.** Estas reducen una columna a un solo valor, que luego aplica a todas las filas. Los valores faltantes se omiten. Un resultado que no es un número, como `MOD` de un valor demasiado grande para guardarse, no tiene lugar en el orden, así que `MEDIAN` sobre él da un valor faltante.
 
 | Función | Da |
 | --- | --- |
