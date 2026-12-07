@@ -22,9 +22,11 @@ pub mod normality;
 pub mod pareto;
 pub mod probability_plot;
 pub mod python_parts;
+pub mod readers;
 pub mod relation_graphs;
 pub mod run_chart;
 pub mod spread_graphs;
+pub mod steps;
 
 use serde::Serialize;
 use serde_json::Value;
