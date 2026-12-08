@@ -77,9 +77,11 @@ const CLI_BUDGET: u64 = 2330 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
-/// (about 136 KB gzipped) with autosave and the dialog frame. Raise it a little above each
-/// measurement as R9 and R10 bring the rest of the interface.
-const INTERFACE_BUDGET: u64 = 340 * 1024;
+/// (about 136 KB gzipped) with autosave and the dialog frame, and 474.6 KB with the worksheet grid
+/// (R9): about 35 KB of it reading and writing numbers and dates exactly as v1 does, and the cells
+/// drawn by a small painter, since reactive views for each cell came to 519 KB. Raise it a little
+/// above each measurement as R10 brings the rest of the interface.
+const INTERFACE_BUDGET: u64 = 480 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

@@ -1,12 +1,14 @@
-import { useCallback, useId, useState, type DragEvent } from 'react'
+import { useCallback, useId, useLayoutEffect, useRef, useState, type DragEvent } from 'react'
+import type { Grid } from '../app/shell'
 import { undoKeys } from '../app/shortcuts'
+import { useMounted } from '../app/useMounted'
 import { columnLabel } from '../data/format'
 import type { Regional } from '../data/regional'
 import type { EditResult, Range, Worksheet } from '../data/worksheet'
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
+import { applyGridEdit, type GridEdit } from './gridEdit'
 import type { WorksheetState } from './useWorksheet'
-import { WorksheetGrid } from './WorksheetGrid'
 
 interface WorksheetPaneProps {
   sheet: WorksheetState
@@ -21,7 +23,7 @@ interface WorksheetPaneProps {
 const carriesFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files')
 
 export function WorksheetPane({ sheet, regional, onDropFile, onSelectionChange }: WorksheetPaneProps) {
-  const { t } = useI18n()
+  const { t, shell } = useI18n()
   const titleId = useId()
   const [notice, setNotice] = useState('')
   const [dropping, setDropping] = useState(false)
@@ -37,6 +39,32 @@ export function WorksheetPane({ sheet, regional, onDropFile, onSelectionChange }
     },
     [edit, t],
   )
+
+  // The grid is the Rust shell's; it reaches the latest worksheet, conventions and callbacks
+  // through refs, and is told when the worksheet or the conventions change.
+  const latest = useRef({ sheet, regional, handleEdit, onSelectionChange, t })
+  useLayoutEffect(() => {
+    latest.current = { sheet, regional, handleEdit, onSelectionChange, t }
+  })
+  const grid = useRef<Grid | null>(null)
+  const host = useMounted((parent) => {
+    const mounted = shell.mountGrid(parent, titleId, latest.current.sheet.worksheet, latest.current.regional, {
+      edit: (edit: GridEdit) => latest.current.handleEdit((ws) => applyGridEdit(ws, edit, latest.current.regional)),
+      undo: () => latest.current.sheet.undo(),
+      redo: () => latest.current.sheet.redo(),
+      duplicateName: (name: string) => setNotice(latest.current.t(ui.duplicateName, { name })),
+      selectionChange: (range: Range) => latest.current.onSelectionChange?.(range),
+    })
+    grid.current = mounted
+    return {
+      unmount: () => {
+        grid.current = null
+        mounted.free()
+      },
+    }
+  })
+  useLayoutEffect(() => grid.current?.setWorksheet(sheet.worksheet), [sheet.worksheet])
+  useLayoutEffect(() => grid.current?.setRegional(regional), [regional])
 
   const dropHandlers = onDropFile && {
     onDragOver: (event: DragEvent) => {
@@ -69,16 +97,7 @@ export function WorksheetPane({ sheet, regional, onDropFile, onSelectionChange }
         </p>
       </header>
       <div className="pane__body pane__body--grid">
-        <WorksheetGrid
-          worksheet={sheet.worksheet}
-          regional={regional}
-          labelledBy={titleId}
-          onEdit={handleEdit}
-          onUndo={sheet.undo}
-          onRedo={sheet.redo}
-          onDuplicateName={(name) => setNotice(t(ui.duplicateName, { name }))}
-          onSelectionChange={onSelectionChange}
-        />
+        <div className="shell-part" ref={host} />
         {dropping && (
           <div className="pane__drop" aria-hidden="true">
             {t(ui.dropHint)}

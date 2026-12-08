@@ -40,13 +40,13 @@ function Harness({ store, regional }: { store: WorksheetStore; regional: Regiona
 
 function setup({ store = memoryStore().store, regional = MX } = {}) {
   const user = userEvent.setup()
-  render(
+  const view = render(
     <I18nProvider>
       <Harness store={store} regional={regional} />
       <button type="button">After</button>
     </I18nProvider>,
   )
-  return { user }
+  return { user, view }
 }
 
 const grid = () => screen.getByRole('grid', { name: 'Worksheet' })
@@ -247,4 +247,67 @@ describe('WorksheetPane', () => {
     await user.keyboard('4.4{Enter}')
     await waitFor(() => expect(saves.at(-1)?.columns[0].values).toEqual([4.2, 4.4]))
   })
+
+  // ---- The Rust grid (R9): what v1's tests above did not cover ----
+
+  it('types with AltGr (Ctrl+Alt), as a Spanish keyboard on Windows types @', async () => {
+    const { user } = setup()
+    await user.click(at(0, 0))
+    await user.keyboard('{Control>}{Alt>}@{/Alt}{/Control}x{Enter}')
+    expect(text(0, 0)).toBe('@x')
+  })
+
+  it('lets an input method finish composing before Enter commits', async () => {
+    const { user } = setup()
+    await user.click(at(0, 0))
+    await user.keyboard('a')
+    const editor = screen.getByRole('textbox')
+    const composing = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, isComposing: true })
+    act(() => {
+      editor.dispatchEvent(composing)
+    })
+    expect(composing.defaultPrevented).toBe(false)
+    expect(screen.getByRole('textbox')).toBe(editor)
+    await user.keyboard('{Enter}')
+    expect(text(0, 0)).toBe('a')
+  })
+
+  it('draws only the rows and columns in view of a large worksheet', async () => {
+    const values = Array.from({ length: 100_000 }, (_, index) => index)
+    const saved: Worksheet = { columns: Array.from({ length: 30 }, (_, index) => ({ name: `X${index}`, type: 'numeric', values })) }
+    const { user } = setup({ store: memoryStore(saved).store })
+    await waitFor(() => expect(text(0, 0)).toBe('0'))
+    expect(grid().getAttribute('aria-rowcount')).toBe('100102')
+    expect(grid().getAttribute('aria-colcount')).toBe('41')
+    // 400 pixels tall and 900 wide: 15 rows and 9 columns in view, with 8 rows and 3 columns more.
+    expect(grid().querySelectorAll('[role="gridcell"]')).toHaveLength(23 * 12)
+    await user.click(at(0, 0))
+    await user.keyboard('{Control>}{ArrowDown}{/Control}')
+    expect(activeCell()).toEqual([99_999, 0])
+    expect(text(99_999, 0)).toBe('99999')
+    expect(grid().querySelector('[data-row="0"][data-col="0"]')).toBeNull()
+  })
+
+  it('shows numbers again in the conventions chosen', async () => {
+    const saved: Worksheet = { columns: [{ name: 'Width', type: 'numeric', values: [4.25] }] }
+    const { view } = setup({ store: memoryStore(saved).store })
+    await waitFor(() => expect(text(0, 0)).toBe('4.25'))
+    view.rerender(
+      <I18nProvider>
+        <Harness store={memoryStore(saved).store} regional={ES} />
+        <button type="button">After</button>
+      </I18nProvider>,
+    )
+    expect(text(0, 0)).toBe('4,25')
+  })
+
+  it('stops listening for the clipboard once it leaves the page', async () => {
+    const { user, view } = setup()
+    await user.click(at(0, 0))
+    view.unmount()
+    expect(document.querySelector('[role="grid"]')).toBeNull()
+    expect(clipboard('copy').handled).toBe(false)
+    expect(clipboard('paste', '9').handled).toBe(false)
+  })
 })
+

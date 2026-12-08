@@ -5,8 +5,8 @@
 //! `excel`, Excel workbooks, loaded only when one is opened or saved; and with `report`, the
 //! outputs (charts as shapes and SVG); and with `cli`, the command line for the npx package, which
 //! Node runs; and with `ui`, the interface (Leptos), which the page loads before it starts: the
-//! menus, the app bar, the status bar, the language and the keyboard shortcuts so far, the rest
-//! as R8 to R10 bring it.
+//! menus, the app bar, the status bar, the language, the keyboard shortcuts and the worksheet grid
+//! so far, the rest as R10 brings it.
 
 use wasm_bindgen::prelude::*;
 
@@ -23,6 +23,9 @@ compile_error!(
 
 #[cfg(feature = "cli")]
 mod node;
+
+#[cfg(any(feature = "ui", test))]
+mod grid;
 
 #[cfg(any(feature = "ui", test))]
 mod shell;
