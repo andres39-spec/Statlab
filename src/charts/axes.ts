@@ -69,11 +69,23 @@ export function niceStep(raw: number): number {
  * decimals they need. `integer` keeps the step at 1 or more, for counts.
  */
 export function niceTicks(lo: number, hi: number, count = 5, integer = false): { ticks: number[]; step: number; decimals: number } {
+  if (Number.isNaN(lo) || Number.isNaN(hi)) return { ticks: [], step: NaN, decimals: 0 }
+  // A range given the wrong way round is the same range: widening it, as below, would never right it.
+  if (lo > hi) return niceTicks(hi, lo, count, integer)
+  // Between 1 and 100 steps, so the ticks are always few.
+  count = Math.min(Math.max(count, 1), 100)
   if (!(hi > lo)) {
-    const half = lo === 0 ? 1 : Math.abs(lo) * 0.2
-    return niceTicks(lo - half, hi + half, count, integer)
+    // At least the smallest double: a fifth of the two smallest subnormals rounds to 0.
+    const half = lo === 0 ? 1 : Math.max(Math.abs(lo) * 0.2, Number.MIN_VALUE)
+    // Within the doubles, so the largest one still gets ticks.
+    return niceTicks(Math.max(lo - half, -Number.MAX_VALUE), Math.min(hi + half, Number.MAX_VALUE), count, integer)
   }
-  const step = Math.max(niceStep((hi - lo) / count), integer ? 1 : 0)
+  // No finer than 2⁻⁵⁰ of the values, where counting the ticks past 2⁵³ would never end (values
+  // a unit in the last place apart), nor than 1e-100, the most decimals toFixed takes.
+  const finest = Math.max(niceStep(Math.max(Math.abs(lo), Math.abs(hi)) * 2 ** -50), 1e-100)
+  // hi − lo overflows to ∞ from one end of the doubles to the other, where each end over count does not.
+  const span = Number.isFinite(hi - lo) ? (hi - lo) / count : hi / count - lo / count
+  const step = Math.max(niceStep(span), integer ? 1 : 0, finest)
   const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9))
   const first = Math.floor(lo / step + 1e-9)
   const last = Math.ceil(hi / step - 1e-9)

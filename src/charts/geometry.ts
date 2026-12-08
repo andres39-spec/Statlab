@@ -31,10 +31,9 @@ export function clipLine(a: Point, b: Point, box: Box): [Point, Point] | null {
     else t1 = Math.min(t1, t)
     if (t0 > t1) return null
   }
-  return [
-    [a[0] + t0 * dx, a[1] + t0 * dy],
-    [a[0] + t1 * dx, a[1] + t1 * dy],
-  ]
+  // An end inside the box stays exactly where it was: a + 1·(b − a) need not be b, and the next
+  // segment must start where this one ends for clipPath to join them.
+  return [t0 === 0 ? [a[0], a[1]] : [a[0] + t0 * dx, a[1] + t0 * dy], t1 === 1 ? [b[0], b[1]] : [a[0] + t1 * dx, a[1] + t1 * dy]]
 }
 
 /** The parts of a line through the points that lie inside the box, each as its own line. */

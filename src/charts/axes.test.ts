@@ -10,6 +10,20 @@ describe('chart axes', () => {
     expect(niceTicks(0, 2, 5, true)).toMatchObject({ ticks: [0, 1, 2], step: 1, decimals: 0 })
     expect(niceTicks(9.81, 10.23, 5)).toMatchObject({ ticks: [9.8, 9.9, 10, 10.1, 10.2, 10.3], decimals: 1 })
     expect(niceTicks(4, 4, 5).ticks[0]).toBeLessThan(4)
+    // Values a unit in the last place apart once counted ticks past 2⁵³ for ever; tiny ranges wanted
+    // more than toFixed's 100 decimals; the smallest subnormals and NaN recursed for ever.
+    expect(niceTicks(999999999999.9998, 1e12, 7).ticks.length).toBeLessThan(10)
+    expect(niceTicks(1e-150, 3e-150, 5)).toMatchObject({ ticks: [0], decimals: 100 })
+    expect(niceTicks(5e-324, 5e-324, 5).ticks.length).toBeGreaterThan(0)
+    expect(niceTicks(NaN, 1, 5).ticks).toEqual([])
+    // A range the wrong way round recursed until the stack ran out; a huge count ran out of memory.
+    expect(niceTicks(5, -1e20, 5)).toEqual(niceTicks(-1e20, 5, 5))
+    expect(niceTicks(1.7e308, -1.7e308, 5).ticks.length).toBeGreaterThan(0)
+    expect(niceTicks(0, 1, 1e300).ticks.length).toBe(101)
+    expect(niceTicks(0, 7, -1)).toMatchObject({ ticks: [0, 10], decimals: 0 })
+    // Widening the largest double, or spanning all of them, overflowed to ∞ and left no ticks at all.
+    expect(niceTicks(Number.MAX_VALUE, Number.MAX_VALUE, 5).ticks.length).toBeGreaterThan(0)
+    expect(niceTicks(-Number.MAX_VALUE, Number.MAX_VALUE, 5).ticks.length).toBeGreaterThan(0)
     expect(formatTick(0.1 + 0.2, 1, ',')).toBe('0,3')
     expect(formatTick(-0, 0, '.')).toBe('0')
   })

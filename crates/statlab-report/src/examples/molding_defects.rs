@@ -1,0 +1,228 @@
+//! Example 2 (v1's `src/examples/moldingDefects.ts`): where do an injection-molding cell's defects
+//! come from? Attributes control charts, Pareto charts by count and by cost, bar and pie charts, a
+//! cause-and-effect diagram, and Xbar-S charts and a dotplot of cap weights by mold cavity.
+
+use statlab_data::js;
+use statlab_data::worksheet::ColumnType;
+
+use super::data::{MOLD_AUDIT, MOLD_BLEMISHES, MOLD_CAPS_EXAMINED, MOLD_DEFECTIVE, MOLD_INSPECTED, MOLD_SURFACE, MOLD_WEIGHT, numbers};
+use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
+use super::notes::molding as N;
+use crate::i18n::{Lang, Localized};
+
+const DAY: f64 = 86_400_000.0;
+
+/// Monday 2 November 2026: the first of 25 production days.
+fn start() -> f64 {
+    js::date_utc(2026.0, 10.0, 2.0).unwrap_or(f64::NAN)
+}
+
+struct Defect {
+    en: &'static str,
+    es: &'static str,
+    shifts: [f64; 3],
+    unit_cost: f64,
+}
+
+/// The defects found in the 25 days, most frequent first, with the scrap or rework cost of each.
+const DEFECTS: [Defect; 7] = [
+    Defect { en: "Short shot", es: "Pieza incompleta", shifts: [40.0, 49.0, 76.0], unit_cost: 0.42 },
+    Defect { en: "Flash", es: "Rebaba", shifts: [27.0, 44.0, 30.0], unit_cost: 1.1 },
+    Defect { en: "Sink mark", es: "Rechupe", shifts: [25.0, 24.0, 20.0], unit_cost: 0.42 },
+    Defect { en: "Black specks", es: "Puntos negros", shifts: [15.0, 10.0, 21.0], unit_cost: 0.42 },
+    Defect { en: "Warp", es: "Deformación", shifts: [14.0, 7.0, 11.0], unit_cost: 0.42 },
+    Defect { en: "Color streaks", es: "Vetas de color", shifts: [8.0, 10.0, 9.0], unit_cost: 0.42 },
+    Defect { en: "Bubbles", es: "Burbujas", shifts: [7.0, 8.0, 3.0], unit_cost: 0.42 },
+];
+
+fn total(shifts: &[f64]) -> f64 {
+    shifts.iter().fold(0.0, |sum, count| sum + count)
+}
+
+const fn cause(en: &'static str, es: &'static str) -> Localized {
+    Localized { en, es }
+}
+
+/// The possible causes of short shots the team brainstormed, by branch.
+const CAUSES: [(&str, &[Localized]); 6] = [
+    (
+        "machine",
+        &[
+            cause("Worn check ring", "Anillo de retención gastado"),
+            cause("Partly blocked vents", "Venteos parcialmente tapados"),
+            cause("Heater band failing", "Resistencia de calefacción fallando"),
+        ],
+    ),
+    ("material", &[cause("Resin not dried", "Resina sin secar"), cause("Regrind above 20%", "Molido arriba de 20%")]),
+    (
+        "method",
+        &[
+            cause("Injection pressure set low", "Presión de inyección baja"),
+            cause("Hold time shortened", "Tiempo de sostenimiento recortado"),
+        ],
+    ),
+    (
+        "people",
+        &[
+            cause("Night shift new to the press", "Turno de noche nuevo en la prensa"),
+            cause("Purge skipped at start-up", "Purga omitida al arrancar"),
+        ],
+    ),
+    ("measurement", &[cause("Visual check only, no gauge", "Solo revisión visual, sin calibrador")]),
+    ("environment", &[cause("Cold plant at night", "Planta fría de noche"), cause("Humid days", "Días húmedos")]),
+];
+
+fn causes_of(branch: &str) -> &'static [Localized] {
+    CAUSES.iter().find(|(known, _)| *known == branch).map_or(&[], |(_, causes)| causes)
+}
+
+fn causes(branch: &'static str) -> Box<dyn Fn(Lang) -> Vec<statlab_data::worksheet::CellValue>> {
+    Box::new(move |lang| text_cells(causes_of(branch).iter().map(|cause| cause.get(lang))))
+}
+
+const BRANCHES: [(&str, &str, &str); 6] = [
+    ("machine", "Machine", "Máquina"),
+    ("material", "Material", "Material"),
+    ("method", "Method", "Método"),
+    ("people", "People", "Personal"),
+    ("measurement", "Measurement", "Medición"),
+    ("environment", "Environment", "Entorno"),
+];
+
+/// The shift columns: `shift${shift}`, named `Shift ${shift}` and `Turno ${shift}`.
+const SHIFTS: [(&str, Localized); 3] = [
+    ("shiftA", Localized { en: "Shift A", es: "Turno A" }),
+    ("shiftB", Localized { en: "Shift B", es: "Turno B" }),
+    ("shiftC", Localized { en: "Shift C", es: "Turno C" }),
+];
+
+fn named(en: &'static str, es: &'static str) -> Localized {
+    Localized { en, es }
+}
+
+fn numeric(key: &'static str, name: Localized, values: Vec<f64>) -> ExampleColumn {
+    ExampleColumn { key, name, kind: ColumnType::Numeric, values: Some(ColumnValues::Same(number_cells(values))), formula: None }
+}
+
+fn sizes(c: &super::example::ColumnName, key: &str) -> statlab_data::json::Js {
+    object([("kind", text("column")), ("column", text(c(key)))])
+}
+
+fn fixed_size(value: f64) -> statlab_data::json::Js {
+    object([("kind", text("number")), ("value", number(value))])
+}
+
+pub fn molding_defects() -> Example {
+    let inspected = numbers(MOLD_INSPECTED);
+    let weight = numbers(MOLD_WEIGHT);
+    let mut columns = vec![
+        ExampleColumn {
+            key: "day",
+            name: named("Day", "Día"),
+            kind: ColumnType::Date,
+            values: Some(ColumnValues::Same(number_cells((0..inspected.len()).map(|i| start() + i as f64 * DAY)))),
+            formula: None,
+        },
+        numeric("inspected", named("Inspected", "Inspeccionadas"), inspected),
+        numeric("defective", named("Defective", "Defectuosas"), numbers(MOLD_DEFECTIVE)),
+        numeric("audit", named("Audit defective", "Defectuosas auditoría"), numbers(MOLD_AUDIT)),
+        numeric("blemishes", named("Tray blemishes", "Manchas charola"), numbers(MOLD_BLEMISHES)),
+        numeric("examined", named("Caps examined", "Tapas revisadas"), numbers(MOLD_CAPS_EXAMINED)),
+        numeric("surface", named("Surface defects", "Defectos superficie"), numbers(MOLD_SURFACE)),
+        ExampleColumn {
+            key: "defect",
+            name: named("Defect", "Defecto"),
+            kind: ColumnType::Text,
+            values: Some(ColumnValues::ByLang(Box::new(|lang| {
+                text_cells(DEFECTS.iter().map(|defect| if lang == Lang::En { defect.en } else { defect.es }))
+            }))),
+            formula: None,
+        },
+        numeric("count", named("Count", "Cantidad"), DEFECTS.iter().map(|defect| total(&defect.shifts)).collect()),
+        numeric(
+            "cost",
+            named("Cost", "Costo"),
+            DEFECTS.iter().map(|defect| js::round(total(&defect.shifts) * defect.unit_cost * 100.0) / 100.0).collect(),
+        ),
+    ];
+    for (i, (key, name)) in SHIFTS.into_iter().enumerate() {
+        columns.push(numeric(key, name, DEFECTS.iter().map(|defect| defect.shifts[i]).collect()));
+    }
+    for (key, en, es) in BRANCHES {
+        columns.push(ExampleColumn {
+            key,
+            name: named(en, es),
+            kind: ColumnType::Text,
+            values: Some(ColumnValues::ByLang(causes(key))),
+            formula: None,
+        });
+    }
+    let cavity = (0..weight.len()).map(|i| (i % 4 + 1) as f64).collect();
+    columns.push(numeric("weight", named("Weight", "Peso"), weight));
+    columns.push(numeric("cavity", named("Cavity", "Cavidad"), cavity));
+
+    Example {
+        id: "molding-defects",
+        file: named("molding-defects", "defectos-de-moldeo"),
+        title: named("Defects in an injection-molding cell", "Defectos en una celda de moldeo por inyección"),
+        summary: named(
+            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, a cause-and-effect diagram, and cap weights by mold cavity.",
+            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, un diagrama de causa y efecto y el peso de las tapas por cavidad.",
+        ),
+        columns,
+        givens: &["4.2", "500", "610", "200", "1.10", "0.42"],
+        items: vec![
+            N::intro,
+            step("stat.control-charts.attributes.p", |c, _| {
+                object([("columns", names(c, ["defective"])), ("subgroup", sizes(c, "inspected"))])
+            }),
+            N::pChart,
+            step("stat.control-charts.attributes.np", |c, _| object([("columns", names(c, ["audit"])), ("subgroup", fixed_size(200.0))])),
+            N::npChart,
+            step("stat.control-charts.attributes.c", |c, _| object([("columns", names(c, ["blemishes"]))])),
+            N::cChart,
+            step("stat.control-charts.attributes.u", |c, _| {
+                object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
+            }),
+            N::uChart,
+            step("stat.quality.pareto", |c, _| object([("defects", text(c("defect"))), ("frequencies", text(c("count")))])),
+            N::paretoCount,
+            step("stat.quality.pareto", |c, _| object([("defects", text(c("defect"))), ("frequencies", text(c("cost")))])),
+            N::paretoCost,
+            step("graph.bar", |c, _| {
+                object([
+                    ("bars", text("table")),
+                    ("ys", names(c, ["shiftA", "shiftB", "shiftC"])),
+                    ("categories", names(c, ["defect"])),
+                    ("layout", text("cluster")),
+                    ("order", text("worksheet")),
+                ])
+            }),
+            N::barChart,
+            step("graph.pie", |c, _| {
+                object([
+                    ("pies", text("table")),
+                    ("columns", names(c, ["shiftA", "shiftB", "shiftC"])),
+                    ("categories", text(c("defect"))),
+                    ("order", text("worksheet")),
+                ])
+            }),
+            N::pieChart,
+            step("stat.quality.cause-effect", |c, lang| {
+                object([
+                    ("effect", text(N::effect.get(lang))),
+                    ("branches", list(BRANCHES.map(|(key, _, _)| object([("label", text(c(key))), ("column", text(c(key)))])))),
+                ])
+            }),
+            N::causeEffect,
+            step("stat.control-charts.subgroups.xbar-s", |c, _| {
+                object([("columns", names(c, ["weight"])), ("subgroup", fixed_size(10.0))])
+            }),
+            step("stat.control-charts.subgroups.s", |c, _| object([("columns", names(c, ["weight"])), ("subgroup", fixed_size(10.0))])),
+            N::weightCharts,
+            step("graph.dotplot", |c, _| object([("columns", names(c, ["weight"])), ("group", text(c("cavity")))])),
+            N::dotplot,
+            N::conclusion,
+        ],
+    }
+}

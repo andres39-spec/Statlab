@@ -1,18 +1,23 @@
 //! StatLab in the browser, built by `cargo xtask wasm` into three WebAssembly files: with the
 //! `engine` feature, the Rust engine's entry point for the app's web worker
 //! (src/engine/engine.worker.ts); with `data`, the worksheet's (formats, the formula language,
-//! the Data and Calc operations, text and project files, and recipes) for the page; and with
-//! `excel`, Excel workbooks,
-//! loaded only when one is opened or saved. R8 adds the interface.
+//! the Data and Calc operations, text and project files, and recipes) for the page; with
+//! `excel`, Excel workbooks, loaded only when one is opened or saved; and with `report`, the
+//! outputs (charts as shapes and SVG). R8 adds the interface.
 
 use wasm_bindgen::prelude::*;
 
 #[cfg(any(
     all(feature = "engine", feature = "data"),
     all(feature = "engine", feature = "excel"),
-    all(feature = "data", feature = "excel")
+    all(feature = "engine", feature = "report"),
+    all(feature = "data", feature = "excel"),
+    all(feature = "data", feature = "report"),
+    all(feature = "excel", feature = "report")
 ))]
-compile_error!("Build statlab-web with one of the engine (the default), `--no-default-features --features data` or `--features excel`.");
+compile_error!(
+    "Build statlab-web with one of the engine (the default), `--no-default-features --features data`, `--features excel` or `--features report`."
+);
 
 /// Run a command on its JSON input and give back its result as JSON, or throw why it could not.
 #[cfg(feature = "engine")]
@@ -69,6 +74,20 @@ pub fn read_workbook(bytes: &[u8]) -> Result<String, JsError> {
 pub fn worksheet_to_xlsx(worksheet: &str) -> Result<Vec<u8>, JsError> {
     let worksheet = serde_json::from_str(worksheet).map_err(|error| JsError::new(&error.to_string()))?;
     Ok(statlab_data::files::xlsx::worksheet_to_xlsx(&worksheet))
+}
+
+/// Run an output command (`statlab_report::commands()`) on its JSON input.
+#[cfg(feature = "report")]
+#[wasm_bindgen]
+pub fn run(command: &str, input: &str) -> Result<String, JsError> {
+    statlab_report::run(command, input).map_err(|error| JsError::new(&error))
+}
+
+/// The output commands, by name.
+#[cfg(feature = "report")]
+#[wasm_bindgen]
+pub fn commands() -> Vec<String> {
+    statlab_report::commands().into_iter().map(str::to_owned).collect()
 }
 
 /// This build's version, as in Cargo.toml.

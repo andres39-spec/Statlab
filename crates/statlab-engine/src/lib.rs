@@ -136,8 +136,9 @@ where
     I: DeserializeOwned,
     O: Serialize,
 {
-    let input: I =
-        serde_json::from_str(input).map_err(|error| EngineError::new(format!("The input is not what this command takes: {error}.")))?;
+    // A lone surrogate in a name, which JavaScript's text can hold, becomes U+FFFD rather than refusing the input.
+    let input: I = serde_json::from_str(&statlab_core::json_text::without_lone_surrogates(input))
+        .map_err(|error| EngineError::new(format!("The input is not what this command takes: {error}.")))?;
     let output = command(input)?;
     // Non-finite numbers become null, as v1's engine writes them (src/engine/run.ts).
     serde_json::to_string(&output).map_err(|error| EngineError::new(error.to_string()))

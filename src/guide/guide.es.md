@@ -1027,7 +1027,7 @@ Por ejemplo, la normal con ambas colas a una probabilidad de 0.05 marca ±1.96, 
 
 ## Menús y teclado {#menus}
 
-Usa los menús con el ratón o con el teclado:
+Usa los menús con el ratón o con el teclado. Con el ratón (o con el dedo), haz clic en un menú o un submenú para abrirlo, y otra vez para cerrarlo; un clic en cualquier otro lugar cierra todos los menús. Con el teclado:
 
 1. Presiona <kbd>Tab</kbd> hasta seleccionar la barra de menús (está al principio de la página).
 2. Usa <kbd>←</kbd> y <kbd>→</kbd> para elegir un menú, y <kbd>↓</kbd>, <kbd>Enter</kbd> o la barra espaciadora para abrirlo.

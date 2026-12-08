@@ -1,0 +1,203 @@
+//! Graphs of several groups side by side on one value axis: boxplots and individual value plots
+//! (`src/charts/groups.ts`).
+
+use super::axes::{AxisSpec, Decimal, Frame, FrameOptions, frame};
+use super::shapes::{ColorRole, Drawing, Shape};
+use statlab_data::js;
+
+pub struct GroupFrameInput {
+    pub title: String,
+    pub subtitle: Option<String>,
+    /// The name of the group column under the axis, when the groups come from one.
+    pub x_title: Option<String>,
+    pub y_title: Option<String>,
+    pub label: String,
+    /// Under each box or column of points.
+    pub labels: Vec<String>,
+    /// The values the axis must show.
+    pub lo: f64,
+    pub hi: f64,
+    pub decimal: Decimal,
+}
+
+/// Wide enough for every group to get some room: 560 wide, more for many groups.
+fn width_for(groups: usize) -> f64 {
+    js::min(1100.0, js::max(560.0, 90.0 + groups as f64 * 56.0))
+}
+
+fn group_frame(input: &GroupFrameInput) -> (Frame, f64, f64) {
+    let width = width_for(input.labels.len());
+    let height = 380.0;
+    let mut options = FrameOptions::new(
+        width,
+        height,
+        12.0,
+        AxisSpec::Band { labels: input.labels.clone() },
+        AxisSpec::linear(input.lo, input.hi, 0.06),
+        input.decimal,
+    );
+    options.title = Some(input.title.clone());
+    options.subtitle = input.subtitle.clone();
+    options.x_title = input.x_title.clone();
+    options.y_title = input.y_title.clone();
+    (frame(&options), width, height)
+}
+
+/// A diamond at the mean, as the summary plot draws it.
+pub fn mean_mark(cx: f64, cy: f64, tip: &str) -> Shape {
+    let r = 5.0;
+    Shape::polygon(vec![[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]], ColorRole::Mean, ColorRole::Paper, 1.0)
+        .part("mean")
+        .tip(tip)
+}
+
+pub struct VerticalBox<'a> {
+    pub q1: f64,
+    pub median: f64,
+    pub q3: f64,
+    pub low: f64,
+    pub high: f64,
+    pub mean: Option<f64>,
+    pub outliers: Vec<f64>,
+    /// For the box: its quartiles and count.
+    pub tip: String,
+    pub outlier_tip: &'a dyn Fn(f64) -> String,
+    pub mean_tip: String,
+}
+
+/// Boxes side by side; a group with no values gets an empty slot.
+pub fn boxplot_drawing(input: &GroupFrameInput, boxes: &[Option<VerticalBox>]) -> Drawing {
+    let (f, width, height) = group_frame(input);
+    let mut shapes = f.shapes.clone();
+    let half = js::min(f.x_band * 0.3, 34.0);
+    for (i, b) in boxes.iter().enumerate() {
+        let Some(b) = b else { continue };
+        let cx = f.x(i as f64);
+        let cap = half / 2.0;
+        shapes.push(Shape::line(cx, f.y(b.low), cx, f.y(b.q1), ColorRole::Box, 1.5).part("whisker"));
+        shapes.push(Shape::line(cx, f.y(b.q3), cx, f.y(b.high), ColorRole::Box, 1.5).part("whisker"));
+        shapes.push(Shape::line(cx - cap, f.y(b.low), cx + cap, f.y(b.low), ColorRole::Box, 1.5));
+        shapes.push(Shape::line(cx - cap, f.y(b.high), cx + cap, f.y(b.high), ColorRole::Box, 1.5));
+        shapes.push(
+            Shape::rect(
+                cx - half,
+                f.y(b.q3),
+                2.0 * half,
+                js::max(1.0, f.y(b.q1) - f.y(b.q3)),
+                Some(ColorRole::BoxFill),
+                ColorRole::Box,
+                1.5,
+            )
+            .part("box")
+            .tip(b.tip.clone()),
+        );
+        shapes.push(Shape::line(cx - half, f.y(b.median), cx + half, f.y(b.median), ColorRole::Box, 2.5).part("median"));
+        for value in &b.outliers {
+            shapes.push(Shape::circle(cx, f.y(*value), 3.5, None, ColorRole::Mean, 1.5).part("outlier").tip((b.outlier_tip)(*value)));
+        }
+        if let Some(mean) = b.mean {
+            shapes.push(mean_mark(cx, f.y(mean), &b.mean_tip));
+        }
+    }
+    Drawing { width, height, label: input.label.clone(), font_size: 12.0, shapes }
+}
+
+/// Horizontal offsets, in drawing units, that keep points with the same or nearly the same height
+/// from hiding each other: points closer than `size` vertically are set side by side, centred on
+/// the group, no wider than `room`. `heights` must be sorted.
+pub fn side_by_side(heights: &[f64], size: f64, room: f64) -> Vec<f64> {
+    let mut offsets = vec![0.0; heights.len()];
+    let mut start = 0;
+    while start < heights.len() {
+        let mut end = start + 1;
+        while end < heights.len() && (heights[end] - heights[start]).abs() < size {
+            end += 1;
+        }
+        let count = end - start;
+        let step = if count > 1 { js::min(size, room / (count - 1) as f64) } else { 0.0 };
+        for j in 0..count {
+            offsets[start + j] = (j as f64 - (count - 1) as f64 / 2.0) * step;
+        }
+        start = end;
+    }
+    offsets
+}
+
+pub struct PointGroup<'a> {
+    /// Sorted.
+    pub values: Vec<f64>,
+    pub mean: Option<f64>,
+    pub tip: &'a dyn Fn(f64) -> String,
+    pub mean_tip: String,
+}
+
+/// Every value as a point over its group; equal values side by side.
+pub fn individual_value_drawing(input: &GroupFrameInput, groups: &[PointGroup]) -> Drawing {
+    let (f, width, height) = group_frame(input);
+    let mut shapes = f.shapes.clone();
+    let r = 3.2;
+    let room = js::max(0.0, f.x_band * 0.8 - 2.0 * r);
+    for (i, group) in groups.iter().enumerate() {
+        let cx = f.x(i as f64);
+        let heights: Vec<f64> = group.values.iter().map(|value| f.y(*value)).collect();
+        // Sorted values give heights in reverse order; offsets only need them in order either way.
+        let offsets = side_by_side(&heights, 2.0 * r + 0.6, room);
+        for (j, value) in group.values.iter().enumerate() {
+            shapes.push(
+                Shape::circle(cx + offsets[j], heights[j], r, Some(ColorRole::Point), ColorRole::Paper, 0.6)
+                    .part("point")
+                    .tip((group.tip)(*value)),
+            );
+        }
+        if let Some(mean) = group.mean {
+            shapes.push(mean_mark(cx, f.y(mean), &group.mean_tip));
+        }
+    }
+    Drawing { width, height, label: input.label.clone(), font_size: 12.0, shapes }
+}
+
+pub struct IntervalMark<'a> {
+    pub mean: f64,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+    /// The values behind the interval, sorted, drawn faintly beside it.
+    pub values: Option<Vec<f64>>,
+    /// For the mean and interval: their values.
+    pub tip: String,
+    pub value_tip: Option<&'a dyn Fn(f64) -> String>,
+}
+
+/// Each group's mean as a dot with its interval as a bar with caps; optionally the data beside it.
+pub fn interval_drawing(input: &GroupFrameInput, marks: &[Option<IntervalMark>]) -> Drawing {
+    let (f, width, height) = group_frame(input);
+    let mut shapes = f.shapes.clone();
+    let cap = js::min(f.x_band * 0.18, 14.0);
+    let r = 2.6;
+    for (i, mark) in marks.iter().enumerate() {
+        let Some(mark) = mark else { continue };
+        let values = mark.values.as_deref().filter(|values| !values.is_empty());
+        // With the data shown, the points sit left of center and the interval right of it.
+        let cx = f.x(i as f64) + if values.is_some() { js::min(f.x_band * 0.14, 16.0) } else { 0.0 };
+        if let Some(values) = values {
+            let px = f.x(i as f64) - js::min(f.x_band * 0.14, 16.0);
+            let heights: Vec<f64> = values.iter().map(|value| f.y(*value)).collect();
+            let offsets = side_by_side(&heights, 2.0 * r + 0.4, js::max(0.0, f.x_band * 0.22));
+            for (j, value) in values.iter().enumerate() {
+                shapes.push(
+                    Shape::circle(px + offsets[j], heights[j], r, Some(ColorRole::BoxFill), ColorRole::Muted, 0.8)
+                        .part("value")
+                        .maybe_tip(mark.value_tip.map(|tip| tip(*value))),
+                );
+            }
+        }
+        if let (Some(lower), Some(upper)) = (mark.lower, mark.upper) {
+            let top = f.y(upper);
+            let bottom = f.y(lower);
+            shapes.push(Shape::line(cx, top, cx, bottom, ColorRole::Box, 2.0).part("interval").tip(mark.tip.clone()));
+            shapes.push(Shape::line(cx - cap, top, cx + cap, top, ColorRole::Box, 2.0).part("cap"));
+            shapes.push(Shape::line(cx - cap, bottom, cx + cap, bottom, ColorRole::Box, 2.0).part("cap"));
+        }
+        shapes.push(Shape::circle(cx, f.y(mark.mean), 4.5, Some(ColorRole::Box), ColorRole::Paper, 1.2).part("mean").tip(mark.tip.clone()));
+    }
+    Drawing { width, height, label: input.label.clone(), font_size: 12.0, shapes }
+}

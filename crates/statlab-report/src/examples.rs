@@ -1,0 +1,34 @@
+//! Help › Examples and the file for AI assistants, translated from v1's `src/examples/` and
+//! `src/recipes/aiFile.ts` with `aiExample.ts`, `docs.ts` and the `aiGuide` templates.
+//!
+//! This module is v1's `src/examples/examples.ts`: the examples under Help › Examples, in the
+//! order the dialog lists them. Together they use every working Stat and Graph command, so each
+//! new phase extends them.
+
+pub mod ai_example;
+pub mod ai_file;
+pub mod build;
+pub mod commands;
+pub mod data;
+pub mod docs;
+pub mod example;
+pub mod menus;
+pub mod molding_defects;
+pub mod notes;
+pub mod number_format;
+pub mod recipe_strings;
+pub mod resin_strength;
+pub mod shaft_diameters;
+
+use example::Example;
+
+/// `EXAMPLES`, in the order the dialog lists them.
+pub fn examples() -> Vec<Example> {
+    vec![shaft_diameters::shaft_diameters(), molding_defects::molding_defects(), resin_strength::resin_strength()]
+}
+
+/// `EXAMPLES_DATE`: when the examples' notes and results were last brought up to date, the date
+/// their projects and reports carry (3 December 2026, 12:00 UTC), in milliseconds.
+pub fn examples_date() -> f64 {
+    statlab_data::js::date_utc(2026.0, 11.0, 3.0).unwrap_or(f64::NAN) + 12.0 * 3_600_000.0
+}

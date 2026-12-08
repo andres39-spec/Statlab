@@ -40,8 +40,9 @@ use std::process::{Command, ExitCode};
 /// 400 KB with the Probability plot; 429 KB with the Distribution plot, SciPy's 13 frozen
 /// distributions with their tails and inverses; 437 KB once the gate review gave it incomplete gamma
 /// and beta functions that keep their digits from shapes of 0.001 to 10⁹, beside v1's, which Calc
-/// keeps until R10; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 440 * 1024;
+/// keeps until R10; 440 KB once R6's gate review had it read a lone surrogate in its input as
+/// U+FFFD rather than refuse it; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 445 * 1024;
 /// The worksheet's WebAssembly (formats, the formula language, the Data and Calc operations and
 /// the text files, from statlab-data, for the page), measured at 375.6 KB in R5a and 405.3 KB
 /// with the text files, most of that serde's code for each command's JSON, a couple of KB each;
@@ -55,6 +56,17 @@ const DATA_BUDGET: u64 = 560 * 1024;
 /// only when a workbook is opened or saved, as v1 loads read-excel-file and write-excel-file;
 /// measured at 239.7 KB in R5.
 const EXCEL_BUDGET: u64 = 250 * 1024;
+/// Budget for the outputs' WebAssembly (statlab-report: the charts as shapes and SVG, and from R6 on
+/// the result views and reports), which the page does not load until R10. Measured at 604.5 KB
+/// with the charts; R6's four parts each added to it on their own: the result views to 1253.2 KB
+/// (about 120 KB of it the words of `resultStrings.ts` in both languages, much of the rest serde's
+/// code for the 70 kinds of result and row the views read), Help › Examples and the file for AI
+/// assistants to 1090.1 KB (statlab-data's formulas, recipes and project files and the guide's
+/// two templates), the analyses' builders with their Show-code Python, and the report writers to
+/// 901.5 KB (57 KB of it Unicode's normalization tables); 2249.5 KB with all four together, and
+/// 2314.8 KB (869 KB gzipped) once the reports use the views and the examples run their steps
+/// through the analyses' readers. R10, which loads it, can split it or load parts on first use.
+const REPORT_BUDGET: u64 = 2330 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -115,7 +127,7 @@ struct Build {
     budget: u64,
 }
 
-const BUILDS: [Build; 3] = [
+const BUILDS: [Build; 4] = [
     Build { what: "The engine's WebAssembly", features: &[], name: "statlab_engine", folder: "src/engine/rust", budget: ENGINE_BUDGET },
     Build {
         what: "The worksheet's WebAssembly",
@@ -130,6 +142,13 @@ const BUILDS: [Build; 3] = [
         name: "statlab_excel",
         folder: "src/files/rust",
         budget: EXCEL_BUDGET,
+    },
+    Build {
+        what: "The outputs' WebAssembly",
+        features: &["--no-default-features", "--features", "report"],
+        name: "statlab_report",
+        folder: "src/report/rust",
+        budget: REPORT_BUDGET,
     },
 ];
 

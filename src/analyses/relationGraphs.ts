@@ -382,11 +382,11 @@ export interface BubbleMeta {
   labels: (string | null)[] | null
 }
 
-const BUBBLE_CODE = (data: string, groupName: string | null) => `${HEADER('Bubble plot')}
+const BUBBLE_CODE = (data: string, groupName: string | null, groups: string) => `${HEADER('Bubble plot')}
 # The bubbles, row by row: their position (x, y) and size; nan marks a missing value (*).
 ${data}
 # Each row's group (${groupName === null ? 'none' : groupName}), numbered from 0; None for a row with no group.
-groups = GROUPS
+groups = ${groups}
 
 
 ${MOMENTS_CODE}
@@ -451,7 +451,7 @@ export function bubbleScript(worksheet: Worksheet, settings: BubbleSettings, reg
     const value = labelColumn.values[row] ?? null
     return value === null ? null : displayValue(value, labelColumn.type, regional)
   }) : null
-  const code = BUBBLE_CODE(data, groups?.name ?? null).replace('GROUPS', ids ? `[${ids.map((id) => (id === null ? 'None' : String(id))).join(', ')}]` : 'None')
+  const code = BUBBLE_CODE(data, groups?.name ?? null, ids ? `[${ids.map((id) => (id === null ? 'None' : String(id))).join(', ')}]` : 'None')
   return {
     script: { code, packages: ['numpy'] },
     meta: {

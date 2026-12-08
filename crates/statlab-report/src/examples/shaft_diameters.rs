@@ -1,0 +1,165 @@
+//! Example 1 (v1's `src/examples/shaftDiameters.ts`): is a CNC lathe stable and capable?
+//! Descriptive statistics, normality, graphs over time, variables control charts, a run chart, the
+//! chunky-data check and capability analysis.
+
+use statlab_data::json::Js;
+use statlab_data::worksheet::ColumnType;
+
+use super::data::{SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, numbers};
+use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
+use super::notes::shaft as N;
+use crate::i18n::Localized;
+use statlab_data::js;
+
+const SUBGROUPS: usize = 25;
+const SIZE: usize = 5;
+const HOUR: f64 = 3_600_000.0;
+
+/// 30 November 2026, 06:00, when the first shift starts.
+fn start() -> f64 {
+    js::date_utc(2026.0, 10.0, 30.0).unwrap_or(f64::NAN) + 6.0 * HOUR
+}
+
+fn shift_of(subgroup: usize) -> &'static str {
+    if subgroup <= 8 {
+        "A"
+    } else if subgroup <= 16 {
+        "B"
+    } else {
+        "C"
+    }
+}
+
+/// `{ lsl: 24.95, usl: 25.05, target: 25 }`.
+const LIMITS: [(&str, f64); 3] = [("lsl", 24.95), ("usl", 25.05), ("target", 25.0)];
+
+fn subgroups() -> Js {
+    object([("kind", text("number")), ("value", number(SIZE as f64))])
+}
+
+fn named(en: &'static str, es: &'static str) -> Localized {
+    Localized { en, es }
+}
+
+pub fn shaft_diameters() -> Example {
+    Example {
+        id: "shaft-diameters",
+        file: named("shaft-diameters", "diametros-de-ejes"),
+        title: named("Shaft diameters on a CNC lathe", "Diámetros de ejes en un torno CNC"),
+        summary: named(
+            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, control charts that catch a chipped insert, a caliper too coarse for the job, and Cp and Cpk against 25.000 ± 0.050 mm.",
+            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, gráficas de control que detectan un inserto despostillado, un calibrador demasiado burdo para el trabajo y Cp y Cpk contra 25.000 ± 0.050 mm.",
+        ),
+        columns: vec![
+            ExampleColumn {
+                key: "subgroup",
+                name: named("Subgroup", "Subgrupo"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells((0..SUBGROUPS * SIZE).map(|i| (i / SIZE + 1) as f64)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "shift",
+                name: named("Shift", "Turno"),
+                kind: ColumnType::Text,
+                values: Some(ColumnValues::Same(text_cells((0..SUBGROUPS * SIZE).map(|i| shift_of(i / SIZE + 1))))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "diameter",
+                name: named("Diameter", "Diámetro"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_DIAMETER)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "caliper",
+                name: named("Caliper", "Calibrador"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_CALIPER)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "hour",
+                name: named("Hour", "Hora"),
+                kind: ColumnType::Date,
+                values: Some(ColumnValues::Same(number_cells((0..SUBGROUPS).map(|i| start() + i as f64 * HOUR)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "coolant",
+                name: named("Coolant", "Refrigerante"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_COOLANT)))),
+                formula: None,
+            },
+        ],
+        givens: &["25.000", "0.050", "0.003"],
+        items: vec![
+            N::intro,
+            step("stat.basic.descriptive", |c, _| object([("columns", names(c, ["diameter"]))])),
+            N::descriptive,
+            step("graph.histogram", |c, _| object([("columns", names(c, ["diameter"])), ("fit", Js::Bool(true))])),
+            N::histogram,
+            step("stat.basic.normality", |c, _| object([("column", text(c("diameter"))), ("test", text("ad"))])),
+            N::normality,
+            step("stat.basic.graphical-summary", |c, _| object([("columns", names(c, ["diameter"]))])),
+            N::graphicalSummary,
+            step("graph.probability", |c, _| object([("columns", names(c, ["diameter"])), ("distribution", text("normal"))])),
+            N::probability,
+            step("graph.time-series", |c, _| object([("columns", names(c, ["coolant"])), ("stamp", text(c("hour")))])),
+            N::timeSeries,
+            step("stat.control-charts.individuals.i-mr", |c, _| object([("columns", names(c, ["coolant"]))])),
+            N::coolantChart,
+            step("stat.control-charts.subgroups.xbar-r", |c, _| {
+                object([
+                    ("columns", names(c, ["diameter"])),
+                    ("subgroup", object([("kind", text("column")), ("column", text(c("subgroup")))])),
+                ])
+            }),
+            N::xbarR,
+            step("stat.control-charts.subgroups.xbar", |c, _| {
+                object([
+                    ("columns", names(c, ["diameter"])),
+                    ("subgroup", subgroups()),
+                    ("sigma", text("pooled")),
+                    ("tests", list((1..=8).map(|test| number(f64::from(test))))),
+                ])
+            }),
+            step("stat.control-charts.subgroups.r", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
+            N::xbarAndR,
+            step("stat.quality.run-chart", |c, _| {
+                object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), ("plot", text("mean"))])
+            }),
+            N::runChart,
+            step("graph.boxplot", |c, _| {
+                object([("columns", names(c, ["diameter"])), ("group", text(c("shift"))), ("showMean", Js::Bool(true))])
+            }),
+            step("graph.individual-value", |c, _| {
+                object([("columns", names(c, ["diameter"])), ("group", text(c("shift"))), ("showMean", Js::Bool(true))])
+            }),
+            N::shifts,
+            step("stat.quality.chunky-data", |c, _| object([("columns", names(c, ["caliper"])), ("subgroup", subgroups())])),
+            step("stat.quality.chunky-data", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
+            N::chunky,
+            step("stat.quality.capability.normal", |c, _| {
+                let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
+                object([
+                    ("columns", names(c, ["diameter"])),
+                    ("subgroup", subgroups()),
+                    lsl,
+                    usl,
+                    target,
+                    ("confidence", object([("level", number(95.0)), ("sides", text("two"))])),
+                ])
+            }),
+            N::capability,
+            step("stat.quality.capability.summary", |c, _| {
+                let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
+                object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), lsl, usl, target])
+            }),
+            N::capabilitySummary,
+            N::conclusion,
+        ],
+    }
+}
