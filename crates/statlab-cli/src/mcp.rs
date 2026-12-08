@@ -316,11 +316,7 @@ impl Server {
                 let status = run_file_command(&file_command, &mut call_io, lang, &mut hooks);
                 let mut text = call_io.lines.join("\n");
                 if let Some(full) = hooks.report_text {
-                    let shown = if js::length(&full) > MAX_REPORT {
-                        format!("{}\n\n{}", js::slice(&full, 0.0, Some(MAX_REPORT as f64)), t(&words::mcpCut, &[]))
-                    } else {
-                        full
-                    };
+                    let shown = shown_report(full, &t(&words::mcpCut, &[]));
                     text = format!("{text}\n\n{}\n\n{shown}", t(&words::mcpReport, &[]));
                 }
                 // A check that finds problems did its work; a run that did not finish did not.
@@ -392,14 +388,33 @@ impl Server {
                     Some(token @ (Js::String(_) | Js::Number(_))) => Some(token.clone()),
                     _ => None,
                 };
-                match self.call(io, name, args, token) {
-                    Ok(result) => reply(io, id, result),
-                    Err(UnknownTool(tool)) => fail(io, id, -32602, &format!("Unknown tool: {tool}")),
+                // A tool that stops on an internal error answers with it, and the server goes on, as
+                // v1's caught exceptions did (natively: WebAssembly can't catch a panic).
+                let called = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.call(io, name, args, token)));
+                match called {
+                    Ok(Ok(result)) => reply(io, id, result),
+                    Ok(Err(UnknownTool(tool))) => fail(io, id, -32602, &format!("Unknown tool: {tool}")),
+                    Err(panic) => reply(io, id, text_content(panic_message(panic.as_ref()), true)),
                 }
             }
             other => fail(io, id, -32601, &format!("Method not found: {other}")),
         }
     }
+}
+
+/// The report as a tool returns it: whole up to `MAX_REPORT` UTF-16 units, else cut there, with a
+/// note that the files hold the rest.
+fn shown_report(full: String, cut_note: &str) -> String {
+    if js::length(&full) > MAX_REPORT { format!("{}\n\n{cut_note}", js::slice(&full, 0.0, Some(MAX_REPORT as f64))) } else { full }
+}
+
+/// What a panic said, as an exception's message.
+pub fn panic_message(panic: &(dyn std::any::Any + Send)) -> String {
+    panic
+        .downcast_ref::<&str>()
+        .map(|text| (*text).to_owned())
+        .or_else(|| panic.downcast_ref::<String>().cloned())
+        .unwrap_or_else(|| "StatLab stopped on an internal error.".to_owned())
 }
 
 fn send(io: &mut dyn Io, message: Js) {
@@ -441,4 +456,20 @@ pub fn serve_mcp(options: &FileOptions, io: &mut dyn Io, lang: Lang) -> i32 {
         }
     }
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MAX_REPORT, shown_report};
+
+    #[test]
+    fn cuts_a_long_report_at_60000_utf16_units() {
+        let whole = "a".repeat(MAX_REPORT);
+        assert_eq!(shown_report(whole.clone(), "(cut)"), whole);
+        // 30,000 emoji are 60,000 UTF-16 units, as JavaScript counts them.
+        let emoji = "😀".repeat(MAX_REPORT / 2);
+        assert_eq!(shown_report(emoji.clone(), "(cut)"), emoji);
+        let long = format!("{whole}bcd");
+        assert_eq!(shown_report(long, "(cut)"), format!("{whole}\n\n(cut)"));
+    }
 }

@@ -57,4 +57,8 @@ jobs:
             The StatLab command line as native programs: download the one for your computer, check
             it against its .sha256 file, and run it (on macOS and Linux, make it executable first
             with chmod +x). `statlab --help` says how to use it, and `statlab mcp` serves AI apps on
-            the same computer. The data never leaves your computer.
+            the same computer. The data never leaves your computer. The programs aren't signed, so
+            macOS asks you to allow one in System Settings › Privacy & Security the first time. The
+            Linux programs need glibc 2.34 or later (Ubuntu 22.04, Debian 12, RHEL 9 and later);
+            elsewhere, run the same command line with Node.js and npx, as
+            https://statlab.cc/learn/recipes/ shows.

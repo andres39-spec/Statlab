@@ -199,17 +199,38 @@ fn run_runs_every_step_and_writes_every_kind_of_output() {
     }
     assert!(io.text("report.pdf").starts_with("%PDF-"));
     assert!(io.text("report.html").contains("<h2") && io.text("report.html").contains("I-MR chart"));
+    assert!(io.text("report.html").contains("Cpk"));
     assert!(io.text("report.md").starts_with("# Lot 12 capability"));
     // Every result's tables, read back from the entries the run made.
     for heading in ["### Control limits", "### Tests for special causes", "### Potential (within) capability", "### Overall capability"] {
         assert!(io.text("report.md").contains(heading), "{heading}");
     }
-    assert_eq!(&io.files["/work/report.zip"][..2], b"PK");
+    let zip = &io.files["/work/report.zip"];
+    assert_eq!(&zip[..2], b"PK");
+    assert!(zip.windows(25).any(|name| name == b"lot-12-capability.statlab"), "the ZIP holds the project");
     assert!(io.text("code.ipynb").contains("\"nbformat\": 4"));
+    // One code cell per analysis, each importing NumPy.
+    let notebook: serde_json::Value = serde_json::from_str(&io.text("code.ipynb")).expect("a notebook");
+    let numpy_cells = notebook["cells"]
+        .as_array()
+        .expect("cells")
+        .iter()
+        .filter(|cell| {
+            cell["cell_type"] == "code"
+                && cell["source"]
+                    .as_array()
+                    .is_some_and(|lines| lines.iter().filter_map(|line| line.as_str()).collect::<String>().contains("import numpy"))
+        })
+        .count();
+    assert_eq!(numpy_cells, 3);
 
     // Again, on the project it wrote: its results stay, and the new ones follow.
     let mut again = FakeIo::new(&[("weekly.json", &recipe(DESCRIPTIVE, "Lot 12 again"))]);
     again.files.insert("/work/lot.statlab".into(), io.files["/work/out/lot.statlab"].clone());
+    // Without --out, the PDF is named after the project, and -q keeps the terminal quiet.
+    assert_eq!(again.run(&["run", "weekly.json", "lot.statlab", "-q"]), 0);
+    assert!(again.stdout.is_empty() && again.stderr.is_empty(), "{:?} {:?}", again.stdout, again.stderr);
+    assert!(again.text("lot.pdf").starts_with("%PDF-"));
     assert_eq!(again.run(&["run", "weekly.json", "lot.statlab", "-o", "more.statlab", "-q"]), 0);
     let more = project(&again, "more.statlab");
     assert_eq!(text_of(more.content.info.get("title")), "Lot 12 capability");
@@ -329,4 +350,31 @@ fn ai_file_works_without_data_in_spanish_and_only_writes_markdown() {
     let mut txt = FakeIo::new(&[]);
     assert_eq!(txt.run(&["ai-file", "-o", "ai.txt"]), 2);
     assert_eq!(txt.stderr[0], "The file for AI assistants is Markdown, so “ai.txt” should end in .md.");
+}
+
+#[test]
+fn run_names_files_as_nodes_path_does() {
+    // `path.extname("..pdf")` is ".pdf", so it is a PDF to write; a data file named "..csv" names
+    // the report "..pdf", as v1 did.
+    let mut io = FakeIo::new(&[("r.json", &recipe(DESCRIPTIVE, "Dots")), ("..csv", CSV)]);
+    assert_eq!(io.run(&["run", "r.json", "..csv", "-o", "..pdf", "-q"]), 0);
+    assert!(io.text("..pdf").starts_with("%PDF-"));
+    let mut io = FakeIo::new(&[("r.json", &recipe(DESCRIPTIVE, "Dots")), ("..csv", CSV)]);
+    assert_eq!(io.run(&["run", "r.json", "..csv", "-q"]), 0);
+    assert!(io.has("..pdf"), "{:?}", io.files.keys().collect::<Vec<_>>());
+}
+
+#[test]
+fn run_reports_a_saved_result_nested_deeper_than_serde_allows() {
+    // A project whose saved result carries an extra field 200 levels deep, which v1 keeps and shows.
+    let mut io = FakeIo::new(&[("r.json", &recipe(DESCRIPTIVE, "Deep")), ("lot.csv", CSV)]);
+    assert_eq!(io.run(&["run", "r.json", "lot.csv", "-o", "lot.statlab", "-q"]), 0);
+    let mut saved: serde_json::Value = serde_json::from_str(&io.text("lot.statlab")).expect("a project");
+    let deep = (0..200).fold(serde_json::Value::from(1), |inner, _| serde_json::Value::Array(vec![inner]));
+    let entry = saved["output"].as_array_mut().expect("output").iter_mut().find(|entry| entry["kind"] == "analysis").expect("an analysis");
+    entry["status"]["result"]["extra"] = deep;
+    let text = serde_json::to_string(&saved).expect("text");
+    io.files.insert("/work/deep.statlab".into(), text.into_bytes());
+    assert_eq!(io.run(&["run", "r.json", "deep.statlab", "-o", "deep.md", "-q"]), 0, "{:?}", io.stderr);
+    assert!(io.text("deep.md").contains("Descriptive statistics"));
 }

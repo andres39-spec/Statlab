@@ -29,6 +29,10 @@ extern "C" {
     #[wasm_bindgen(js_name = resolve)]
     fn path_resolve(from: &str, to: &str) -> String;
     fn dirname(path: &str) -> String;
+    #[wasm_bindgen(js_name = basename)]
+    fn path_basename(path: &str) -> String;
+    #[wasm_bindgen(js_name = extname)]
+    fn path_extname(path: &str) -> String;
 }
 
 #[wasm_bindgen]
@@ -106,6 +110,12 @@ impl Io for NodeIo {
     }
     fn time_zone_offset(&self, time: f64) -> f64 {
         -js_sys::Date::new(&time.into()).get_timezone_offset()
+    }
+    fn basename(&self, file: &str) -> String {
+        path_basename(file)
+    }
+    fn extname(&self, file: &str) -> String {
+        path_extname(file)
     }
     fn resolve(&self, file: &str) -> String {
         path_resolve(&self.cwd, file)

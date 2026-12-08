@@ -18,6 +18,7 @@ mod locale_data;
 pub mod mcp;
 #[cfg(not(target_family = "wasm"))]
 pub mod native;
+mod paths;
 pub mod texts;
 pub mod words;
 
@@ -74,6 +75,14 @@ pub trait Io {
     fn natural_order(&self) -> NaturalOrder;
     /// A new output entry's id (v1's `newEntryId`: random).
     fn new_entry_id(&mut self) -> String;
+    /// `path.basename(file)`, by the platform's rules (Windows takes `\` and `C:` too).
+    fn basename(&self, file: &str) -> String {
+        paths::basename(file, cfg!(windows)).to_owned()
+    }
+    /// `path.extname(file)`, by the platform's rules.
+    fn extname(&self, file: &str) -> String {
+        paths::extname(file, cfg!(windows)).to_owned()
+    }
 }
 
 /// `learnLink(tool, lang)`: the Learn article about a menu tool, in the language, or else in English.

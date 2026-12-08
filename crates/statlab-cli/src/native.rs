@@ -20,9 +20,30 @@ pub struct NativeIo {
 impl NativeIo {
     pub fn new() -> Self {
         let cwd = std::env::current_dir().unwrap_or_default();
-        let locale = locale::system_locale(&sys_locale::get_locale().unwrap_or_default());
+        let locale = locale::system_locale(&system_locale_name());
         NativeIo { cwd, locale, ids: 0 }
     }
+}
+
+/// The system's locale as Node's ICU finds it. On Unix, macOS included: `LC_ALL`, else
+/// `LC_MESSAGES`, else `LANG`, never `LANGUAGE` (ICU's `uprv_getPOSIXIDForDefaultLocale`). On
+/// Windows, ICU asks for the Regional format (`GetUserDefaultLocaleName`), which takes `unsafe` to
+/// call; this asks for the display language instead, which is the same unless they were set apart.
+fn system_locale_name() -> String {
+    #[cfg(unix)]
+    {
+        posix_locale(|name| std::env::var(name).ok())
+    }
+    #[cfg(not(unix))]
+    {
+        sys_locale::get_locale().unwrap_or_default()
+    }
+}
+
+/// The first of `LC_ALL`, `LC_MESSAGES` and `LANG` that is set and not empty, or nothing.
+#[cfg_attr(not(unix), allow(dead_code))]
+fn posix_locale(get: impl Fn(&str) -> Option<String>) -> String {
+    ["LC_ALL", "LC_MESSAGES", "LANG"].into_iter().find_map(|name| get(name).filter(|value| !value.is_empty())).unwrap_or_default()
 }
 
 impl Default for NativeIo {
@@ -149,5 +170,24 @@ mod tests {
         assert_eq!(&a[..2], "e-");
         assert_eq!(&a[16..17], "4");
         assert!(matches!(&a[21..22], "8" | "9" | "a" | "b"), "{a}");
+    }
+}
+
+#[cfg(test)]
+mod locale_tests {
+    use super::posix_locale;
+    use crate::locale::system_locale;
+
+    #[test]
+    fn finds_the_locale_as_nodes_icu_does_on_unix() {
+        let env = |pairs: &'static [(&'static str, &'static str)]| {
+            move |name: &str| pairs.iter().find(|(key, _)| *key == name).map(|(_, value)| (*value).to_owned())
+        };
+        // LANGUAGE is the messages' language list, which ICU never reads.
+        assert_eq!(system_locale(&posix_locale(env(&[("LANGUAGE", "en_US:en"), ("LANG", "es_MX.UTF-8")]))), "es-MX");
+        assert_eq!(system_locale(&posix_locale(env(&[("LC_ALL", "de_DE.UTF-8"), ("LC_MESSAGES", "fr_FR"), ("LANG", "es_MX")]))), "de-DE");
+        assert_eq!(system_locale(&posix_locale(env(&[("LC_ALL", ""), ("LC_MESSAGES", "fr_FR"), ("LANG", "es_MX")]))), "fr-FR");
+        assert_eq!(system_locale(&posix_locale(env(&[("LANG", "C.UTF-8")]))), "en-US");
+        assert_eq!(system_locale(&posix_locale(env(&[]))), "en-US");
     }
 }

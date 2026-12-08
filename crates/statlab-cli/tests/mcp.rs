@@ -197,3 +197,15 @@ fn serves_the_lines_on_standard_input_answering_on_standard_output_and_talking_o
         ["StatLab’s MCP server is running: an AI app talks to it on this terminal’s input and output. Stop it with Ctrl+C."]
     );
 }
+
+#[test]
+fn answers_an_internal_error_as_the_tools_error_and_keeps_serving() {
+    // v1 caught a tool's exception and answered with its message; a panic does the same here.
+    let mut io = FakeIo::new(&[("lot.csv", CSV)]);
+    let (text, is_error) = call(&mut io, "describe_data", json!({ "data_file": "panic.csv" }));
+    assert!(is_error);
+    assert!(text.contains("an internal error while reading /work/panic.csv"), "{text}");
+    let (text, is_error) = call(&mut io, "describe_data", json!({ "data_file": "lot.csv" }));
+    assert!(!is_error, "{text}");
+    assert!(text.contains("Diameter"), "{text}");
+}

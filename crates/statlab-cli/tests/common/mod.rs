@@ -81,6 +81,8 @@ impl Io for FakeIo {
         format!("/{}", parts.join("/"))
     }
     fn read_file(&mut self, path: &str) -> Result<Vec<u8>, String> {
+        // A file that makes StatLab stop on an internal error, for the MCP server's tests.
+        assert!(!path.ends_with("/panic.csv"), "an internal error while reading {path}");
         self.files.get(path).cloned().ok_or_else(|| format!("ENOENT: no such file or directory, open '{path}'"))
     }
     fn write_file(&mut self, path: &str, data: &[u8]) -> Result<(), String> {

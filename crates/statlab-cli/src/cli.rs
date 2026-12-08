@@ -45,33 +45,14 @@ pub const TROUBLE: i32 = 2;
 /// What `--out` can write, by extension.
 pub const OUTPUTS: [&str; 6] = [".pdf", ".html", ".md", ".zip", ".statlab", ".ipynb"];
 
-fn is_separator(c: char) -> bool {
-    c == '/' || c == '\\'
-}
-
-/// `path.basename(file)`.
-pub fn basename(file: &str) -> &str {
-    let trimmed = file.trim_end_matches(is_separator);
-    trimmed.rfind(is_separator).map_or(trimmed, |at| &trimmed[at + 1..])
-}
-
-/// `path.extname(file)`: from the last dot of the last part, unless that part starts with it.
-pub fn extname(file: &str) -> &str {
-    let base = basename(file);
-    match base.rfind('.') {
-        Some(at) if base[..at].chars().any(|c| c != '.') => &base[at..],
-        _ => "",
-    }
-}
-
-fn output_kind(file: &str) -> Option<&'static str> {
-    let extension = extname(file).to_lowercase();
+/// What an output file is, by its extension (`path.extname`).
+fn output_kind(extension: &str) -> Option<&'static str> {
+    let extension = extension.to_lowercase();
     OUTPUTS.iter().copied().find(|kind| *kind == extension)
 }
 
 /// A recipe file's name without its extensions, such as “shafts” for shafts.recipe.json.
-fn recipe_base(file: &str) -> String {
-    let base = basename(file);
+fn recipe_base(base: &str) -> String {
     let lower = base.to_ascii_lowercase();
     let mut cut = base.len();
     for extension in [".json", ".txt", ".md"] {
@@ -195,9 +176,14 @@ pub fn resolve_paper(paper: &str, locale: &str) -> Paper {
 }
 
 /// A value as the type that reads it, through its JSON text, as `JSON.stringify` writes it: whole
-/// numbers then read as integers, which the result views' counts need.
+/// numbers then read as integers, which the result views' counts need. Without serde_json's limit
+/// of 128 levels: `json::parse` has already refused anything deeper than `json::MAX_DEPTH`, and a
+/// saved result may keep an extra field nested deeper than 128, which v1 reports as it stands.
 fn from_js<T: DeserializeOwned>(value: &Js, what: &str) -> Result<T, String> {
-    serde_json::from_str(&json::stringify(value)).map_err(|error| format!("The {what}: {error}"))
+    let text = json::stringify(value);
+    let mut reader = serde_json::Deserializer::from_str(&text);
+    reader.disable_recursion_limit();
+    T::deserialize(&mut reader).and_then(|value| reader.end().map(|()| value)).map_err(|error| format!("The {what}: {error}"))
 }
 
 fn s(text: &str) -> Js {
@@ -259,7 +245,8 @@ impl<'a> Session<'a> {
         let mut outputs: Vec<String> =
             if ai && args.options.out.is_empty() { vec![self.t(&recipes::aiFileName, &[])] } else { args.options.out.clone() };
         for file in &outputs {
-            let bad = if ai { extname(file).to_lowercase() != ".md" } else { output_kind(file).is_none() };
+            let extension = self.io.extname(file);
+            let bad = if ai { extension.to_lowercase() != ".md" } else { output_kind(&extension).is_none() };
             if bad {
                 return self.fail(if ai { &words::cliAiOutput } else { &words::cliBadOutput }, &[("file", file)]);
             }
@@ -281,10 +268,10 @@ impl<'a> Session<'a> {
         }
         // The report is named after the data, or after the recipe when it brings its own.
         let base = match &args.data {
-            None => recipe_base(&args.recipe),
+            None => recipe_base(&self.io.basename(&args.recipe)),
             Some(data) => {
-                let name = basename(data);
-                let name = name.strip_suffix(extname(data)).filter(|name| !name.is_empty()).unwrap_or(name);
+                let (name, extension) = (self.io.basename(data), self.io.extname(data));
+                let name = name.strip_suffix(extension.as_str()).filter(|name| !name.is_empty()).unwrap_or(&name);
                 if name.is_empty() { "report".to_owned() } else { name.to_owned() }
             }
         };
@@ -554,7 +541,7 @@ impl<'a> Session<'a> {
         let content = ProjectContent { worksheet: data.worksheet, info, output: Js::Array(output), report: report_settings };
 
         let file_name = match (project, &args.data) {
-            (Some(_), Some(file)) => Some(basename(file).to_owned()),
+            (Some(_), Some(file)) => Some(self.io.basename(file)),
             _ => None,
         };
         if let Err(status) = self.write_outputs(&content, file_name, outputs) {
@@ -618,7 +605,8 @@ impl<'a> Session<'a> {
             None => resolve_paper(&settings.paper, &self.locale),
         };
         for file in outputs {
-            let made = self.output(output_kind(file).unwrap_or_default(), content, &input, &settings, paper);
+            let kind = output_kind(&self.io.extname(file)).unwrap_or_default();
+            let made = self.output(kind, content, &input, &settings, paper);
             let written = made.and_then(|data| self.io.write_file(&self.path(file), &data));
             if let Err(detail) = written {
                 return Err(fail(self.io, file, &detail));
