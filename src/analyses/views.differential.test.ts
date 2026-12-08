@@ -249,6 +249,24 @@ describe('The result views in Rust against v1', () => {
     }
   }, 300_000)
 
+  it('shows a saved result with names it does not know, which a project file may hold, as v1 does', () => {
+    // v1's checks let through extra names in a result's maps; its views look up only the ones they
+    // know, so the Rust must not refuse the others' values. A lone surrogate is U+FFFD in the Rust.
+    const odd = (map: Record<string, unknown>) => ({ ...map, Medianx: 'probability-plot', PPL1: [1], extra: { a: 1 }, ['\uD83D']: true })
+    let changed = 0
+    for (const result of RESULTS) {
+      const value = JSON.parse(JSON.stringify(result)) as Record<string, unknown> & { rows?: { stats: Record<string, unknown> }[] }
+      if (result.kind === 'descriptive' || result.kind === 'graphical-summary') for (const row of value.rows ?? []) row.stats = odd(row.stats)
+      else if (result.kind === 'capability') {
+        value.indices = odd(value.indices as Record<string, unknown>)
+        value.intervals = { ...(value.intervals as Record<string, unknown>), x: 2.5, Cpk2: [1] }
+      } else continue
+      changed++
+      for (const lang of LANGS) expect(viewDifferences(value as unknown as AnalysisResult, REGIONALS[0], lang), `${result.kind} ${lang}`).toEqual([])
+    }
+    expect(changed).toBeGreaterThan(2)
+  })
+
   it(`shows ${CASES} seeded random variations of the examples' steps as v1 does`, () => {
     const random = createRandom(SEED)
     const shown = new Map<AnalysisId, number>()

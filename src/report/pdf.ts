@@ -3,6 +3,7 @@
 // graphs as vector shapes, links, bookmarks and numbered pages. The text uses WinAnsiEncoding
 // (Windows-1252), which covers English, Spanish and the other Western European languages.
 import { PRINT_PALETTE, type ColorRole, type Drawing, type Shape } from '../charts/shapes'
+import { largest } from '../data/extent'
 import { translate } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
 import type { Block, ReportDoc, TableData } from './document'
@@ -256,7 +257,11 @@ export function reportPdf(doc: ReportDoc, paper: 'letter' | 'a4', now: Date): Ui
     const cells = (row: number, column: number) => (row < 0 ? data.head[column] : data.rows[row][column]) ?? ''
     const codes = [data.head, ...data.rows].map((row) => row.map((text) => winAnsi(text)))
     const natural = Array.from({ length: columns }, (_, column) =>
-      Math.max(unitWidth(codes[0][column], 'F2'), ...codes.slice(1).map((row) => unitWidth(row[column] ?? [], 'F1'))),
+      // A fold rather than Math.max(...rows), whose arguments overflow the stack past about 100,000 rows.
+      largest(
+        codes.slice(1).map((row) => unitWidth(row[column] ?? [], 'F1')),
+        unitWidth(codes[0][column], 'F2'),
+      ),
     )
     const maxCell = width * 0.42
     const columnWidth = (column: number, size: number) => Math.min(natural[column] * size, maxCell) + size * 1.2

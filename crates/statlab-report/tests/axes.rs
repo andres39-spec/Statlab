@@ -20,6 +20,16 @@ fn ends_on_values_a_unit_apart_tiny_ranges_subnormals_and_nan() {
     assert_eq!((tiny.ticks, tiny.decimals), (vec![0.0], 100));
     assert!(!nice_ticks(5e-324, 5e-324, 5.0, false).ticks.is_empty());
     assert!(nice_ticks(f64::NAN, 1.0, 5.0, false).ticks.is_empty());
+    // A range the wrong way round recursed until the stack ran out; a huge count ran out of memory.
+    let (turned, right) = (nice_ticks(5.0, -1e20, 5.0, false), nice_ticks(-1e20, 5.0, 5.0, false));
+    assert_eq!((turned.ticks, turned.decimals), (right.ticks, right.decimals));
+    assert!(!nice_ticks(1.7e308, -1.7e308, 5.0, false).ticks.is_empty());
+    assert_eq!(nice_ticks(0.0, 1.0, 1e300, false).ticks.len(), 101);
+    let few = nice_ticks(0.0, 7.0, -1.0, false);
+    assert_eq!((few.ticks, few.decimals), (vec![0.0, 10.0], 0));
+    // Widening the largest double, or spanning all of them, overflowed to ∞ and left no ticks at all.
+    assert!(!nice_ticks(f64::MAX, f64::MAX, 5.0, false).ticks.is_empty());
+    assert!(!nice_ticks(-f64::MAX, f64::MAX, 5.0, false).ticks.is_empty());
 }
 
 #[test]

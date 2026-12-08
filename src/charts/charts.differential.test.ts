@@ -34,6 +34,8 @@ import { timeSeriesDrawing } from './timeSeries'
 
 const SEED = Number(process.env.SEED ?? 20261207)
 const CASES = 400
+/** A number within the doubles: an infinite one is not a result the engine gives, and JSON would make it null. */
+const bounded = (x: number) => Math.min(Math.max(x, -1.7e308), 1.7e308)
 
 /** The tooltip both sides use: the arguments as `String` writes them, joined by spaces. */
 const tip = (...values: number[]) => values.map(String).join(' ')
@@ -338,7 +340,8 @@ describe("the charts' Rust", { timeout: 120_000 }, () => {
       const typescript = dotplotDrawing({ ...input, rows: input.rows.map((row) => ({ ...row, tip })) })
       const rust = runReport('chart.dotplot', input) as Output & { perDot: number }
       same(`dotplot ${k}`, typescript.drawing, rust)
-      expect(rust.perDot, `dotplot ${k}`).toBe(typescript.perDot)
+      // NaN, as in the drawings, is the Rust's null.
+      expect(rust.perDot, `dotplot ${k}`).toBe(Number.isFinite(typescript.perDot) ? typescript.perDot : null)
 
       const five = sorted(values(random, s, 6))
       const stats = json({
@@ -396,7 +399,7 @@ describe("the charts' Rust", { timeout: 120_000 }, () => {
             y: values(random, sy, n),
             sizes: bubble ? Array.from({ length: n }, () => pick(random, [0, 1, 2.5, 10, 1e6, random.next() * 100])) : undefined,
             labels: bubble ? maybe(random, () => Array.from({ length: n }, () => (random.next() < 0.3 ? null : text(random)))) : undefined,
-            line: orNull(random, () => ({ intercept: value(random, sy), slope: pick(random, [0, 1, -2.5, sy.spread / sx.spread]), tip: text(random) }), 0.4),
+            line: orNull(random, () => ({ intercept: value(random, sy), slope: pick(random, [0, 1, -2.5, bounded(sy.spread / sx.spread)]), tip: text(random) }), 0.4),
             connect: random.next() < 0.2,
           }
         }),
@@ -619,11 +622,11 @@ describe("the charts' Rust", { timeout: 120_000 }, () => {
       const s = logX ? { center: 10 ** int(random, -3, 6), spread: 0 } : scale(random)
       const n = int(random, 1, 60)
       const data = sorted(
-        Array.from({ length: n }, () => (logX ? (random.next() < 0.03 ? pick(random, [0, -1]) : s.center * 10 ** ((random.next() - 0.5) * pick(random, [0.5, 2, 8, 14]))) : value(random, s))),
+        Array.from({ length: n }, () => (logX ? (random.next() < 0.03 ? pick(random, [0, -1]) : bounded(s.center * 10 ** ((random.next() - 0.5) * pick(random, [0.5, 2, 8, 14])))) : value(random, s))),
       )
       const percent = data.map((_, i) => (100 * (i + 1 - 0.3)) / (n + 0.4))
       const linePercents = [0.1, 1, 5, 10, 30, 50, 70, 90, 95, 99, 99.9]
-      const fitAt = (p: number) => (logX ? s.center * 10 ** ((p - 50) / 30) : s.center + (s.spread * (p - 50)) / 25)
+      const fitAt = (p: number) => bounded(logX ? s.center * 10 ** ((p - 50) / 30) : s.center + (s.spread * (p - 50)) / 25)
       const input = json({
         title: text(random),
         subtitle: text(random),
@@ -639,8 +642,8 @@ describe("the charts' Rust", { timeout: 120_000 }, () => {
         line: orNull(random, () => ({
           percent: linePercents,
           fit: linePercents.map(fitAt),
-          lower: linePercents.map((p) => (random.next() < 0.1 ? null : fitAt(p) * 0.9)),
-          upper: linePercents.map((p) => (random.next() < 0.1 ? null : fitAt(p) * 1.1)),
+          lower: linePercents.map((p) => (random.next() < 0.1 ? null : bounded(fitAt(p) * 0.9))),
+          upper: linePercents.map((p) => (random.next() < 0.1 ? null : bounded(fitAt(p) * 1.1))),
         })),
         band: random.next() < 0.5,
         decimal: decimal(random),

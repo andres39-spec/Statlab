@@ -32,7 +32,8 @@ pub fn commands() -> Vec<&'static str> {
 
 /// Run a command on its JSON input, and give back its JSON output.
 pub fn run(command: &str, input: &str) -> Result<String, String> {
-    let input: Value = serde_json::from_str(input).map_err(|error| error.to_string())?;
+    // A lone surrogate, which JavaScript's text can hold, becomes U+FFFD rather than refusing the input.
+    let input: Value = serde_json::from_str(&statlab_core::json_text::without_lone_surrogates(input)).map_err(|error| error.to_string())?;
     let output = PARTS.iter().find_map(|(_, run)| run(command, &input)).unwrap_or_else(|| Err(format!("Unknown command: {command}")))?;
     serde_json::to_string(&output).map_err(|error| error.to_string())
 }

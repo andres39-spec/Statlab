@@ -26,4 +26,9 @@ describe('the Rust engine in Node', () => {
     })
     expect(() => runRust({ command: 'stat.nothing', input: null })).toThrow('The Rust engine has no command named stat.nothing.')
   })
+
+  it('reads a lone surrogate, half of an emoji cut in two, as the replacement character', () => {
+    const run = runRust({ command: 'stat.quality.pareto', input: { defects: ['\uD83D', '\uD83D'], frequencies: null, groups: null, combine: null } })
+    expect(run.value).toMatchObject({ groups: [{ bars: [{ label: '\uFFFD', count: 2 }] }] })
+  })
 })

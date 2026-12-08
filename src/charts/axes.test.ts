@@ -16,6 +16,14 @@ describe('chart axes', () => {
     expect(niceTicks(1e-150, 3e-150, 5)).toMatchObject({ ticks: [0], decimals: 100 })
     expect(niceTicks(5e-324, 5e-324, 5).ticks.length).toBeGreaterThan(0)
     expect(niceTicks(NaN, 1, 5).ticks).toEqual([])
+    // A range the wrong way round recursed until the stack ran out; a huge count ran out of memory.
+    expect(niceTicks(5, -1e20, 5)).toEqual(niceTicks(-1e20, 5, 5))
+    expect(niceTicks(1.7e308, -1.7e308, 5).ticks.length).toBeGreaterThan(0)
+    expect(niceTicks(0, 1, 1e300).ticks.length).toBe(101)
+    expect(niceTicks(0, 7, -1)).toMatchObject({ ticks: [0, 10], decimals: 0 })
+    // Widening the largest double, or spanning all of them, overflowed to ∞ and left no ticks at all.
+    expect(niceTicks(Number.MAX_VALUE, Number.MAX_VALUE, 5).ticks.length).toBeGreaterThan(0)
+    expect(niceTicks(-Number.MAX_VALUE, Number.MAX_VALUE, 5).ticks.length).toBeGreaterThan(0)
     expect(formatTick(0.1 + 0.2, 1, ',')).toBe('0,3')
     expect(formatTick(-0, 0, '.')).toBe('0')
   })

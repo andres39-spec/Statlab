@@ -35,6 +35,9 @@ describe('distribution plot view', () => {
     expect(isDistributionPlotResult({ ...both, shade: { ...both.shade, cuts: [] } })).toBe(false)
     expect(isDistributionPlotResult({ ...both, curves: [{ ...both.curves[0], id: 'cauchy' }] })).toBe(false)
     expect(isDistributionPlotResult({ ...both, curves: [] })).toBe(false)
+    // A normal curve saved with its mean alone once drew "standard deviation = NaN" or threw.
+    expect(isDistributionPlotResult({ ...both, curves: [{ ...both.curves[0], values: [0] }] })).toBe(false)
+    expect(isDistributionPlotResult({ ...both, curves: [{ ...both.curves[0], values: [0, 1, 2] }] })).toBe(false)
   })
 
   it('shades both tails, labels the cuts and gives each tail’s probability', () => {

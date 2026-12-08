@@ -206,15 +206,24 @@ pub fn nice_ticks(lo: f64, hi: f64, count: f64, integer: bool) -> NiceTicks {
     if lo.is_nan() || hi.is_nan() {
         return NiceTicks { ticks: Vec::new(), step: f64::NAN, decimals: 0 };
     }
+    // A range given the wrong way round is the same range: widening it, as below, would never right it.
+    if lo > hi {
+        return nice_ticks(hi, lo, count, integer);
+    }
+    // Between 1 and 100 steps, so the ticks are always few.
+    let count = js::min(js::max(count, 1.0), 100.0);
     if hi.partial_cmp(&lo) != Some(std::cmp::Ordering::Greater) {
         // At least the smallest double: a fifth of the two smallest subnormals rounds to 0.
         let half = if lo == 0.0 { 1.0 } else { js::max(lo.abs() * 0.2, 5e-324) };
-        return nice_ticks(lo - half, hi + half, count, integer);
+        // Within the doubles, so the largest one still gets ticks.
+        return nice_ticks(js::max(lo - half, -f64::MAX), js::min(hi + half, f64::MAX), count, integer);
     }
     // No finer than 2⁻⁵⁰ of the values, where counting the ticks past 2⁵³ would never end (values
     // a unit in the last place apart), nor than 1e-100, the most decimals toFixed takes.
     let finest = js::max(nice_step(js::max(lo.abs(), hi.abs()) * js::pow(2.0, -50.0)), 1e-100);
-    let step = js::max(js::max(nice_step((hi - lo) / count), if integer { 1.0 } else { 0.0 }), finest);
+    // hi − lo overflows to ∞ from one end of the doubles to the other, where each end over count does not.
+    let span = if (hi - lo).is_finite() { (hi - lo) / count } else { hi / count - lo / count };
+    let step = js::max(js::max(nice_step(span), if integer { 1.0 } else { 0.0 }), finest);
     let decimals = decimals_for(step);
     let first = (lo / step + 1e-9).floor();
     let last = (hi / step - 1e-9).ceil();

@@ -2,6 +2,7 @@
 
 use super::control_chart::{is_decimals, is_numbers, is_stats};
 use crate::json::{Js, array, every, get, is_bool, is_count, is_null, is_number, is_one_of, is_record, is_stat, is_text, number, text};
+use statlab_core::distribution_catalog::DistributionId;
 
 pub const PLOT_DISTRIBUTIONS: &[&str] = &["normal", "lognormal", "exponential", "weibull"];
 pub const SHADE_AREAS: &[&str] = &["right", "left", "both", "middle"];
@@ -88,6 +89,11 @@ fn is_curve(value: Option<&Js>) -> bool {
         || !is_numbers(get(value, "values"))
         || !is_bool(get(value, "discrete"))
     {
+        return false;
+    }
+    // As many values as the distribution has parameters: the view writes each one out.
+    let parameters = text(get(value, "id")).and_then(DistributionId::parse).map(|id| id.spec().params.len());
+    if parameters != Some(len(get(value, "values"))) {
         return false;
     }
     let (x, y) = (get(value, "x"), get(value, "y"));

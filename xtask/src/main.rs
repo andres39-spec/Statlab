@@ -40,8 +40,9 @@ use std::process::{Command, ExitCode};
 /// 400 KB with the Probability plot; 429 KB with the Distribution plot, SciPy's 13 frozen
 /// distributions with their tails and inverses; 437 KB once the gate review gave it incomplete gamma
 /// and beta functions that keep their digits from shapes of 0.001 to 10⁹, beside v1's, which Calc
-/// keeps until R10; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 440 * 1024;
+/// keeps until R10; 440 KB once R6's gate review had it read a lone surrogate in its input as
+/// U+FFFD rather than refuse it; raise it as commands move to Rust, a little above each measurement).
+const ENGINE_BUDGET: u64 = 445 * 1024;
 /// The worksheet's WebAssembly (formats, the formula language, the Data and Calc operations and
 /// the text files, from statlab-data, for the page), measured at 375.6 KB in R5a and 405.3 KB
 /// with the text files, most of that serde's code for each command's JSON, a couple of KB each;

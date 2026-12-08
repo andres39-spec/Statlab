@@ -35,7 +35,11 @@ pub fn clip_line(a: Point, b: Point, area: &Box) -> Option<(Point, Point)> {
             return None;
         }
     }
-    Some(([a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy]))
+    // An end inside the box stays exactly where it was: a + 1·(b − a) need not be b, and the next
+    // segment must start where this one ends for clip_path to join them.
+    let start = if t0 == 0.0 { [a[0], a[1]] } else { [a[0] + t0 * dx, a[1] + t0 * dy] };
+    let end = if t1 == 1.0 { [b[0], b[1]] } else { [a[0] + t1 * dx, a[1] + t1 * dy] };
+    Some((start, end))
 }
 
 /// The parts of a line through the points that lie inside the box, each as its own line.

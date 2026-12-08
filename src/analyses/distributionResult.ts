@@ -1,7 +1,7 @@
 // The results of Graph › Probability plot and Graph › Distribution plot, and the checks that a
 // result read from a project file is whole. Kept apart from the scripts (./probabilityPlot.ts,
 // ./distributionPlot.ts), so the app loads these checks without the Python.
-import { isDistributionId, type DistributionId } from '../data/distributionIds'
+import { isDistributionId, PARAMETER_COUNTS, type DistributionId } from '../data/distributionIds'
 import { isCount, isNumber, isRecord, isStat } from './controlChartResult'
 import type { PValue } from './normality'
 
@@ -129,6 +129,8 @@ export interface DistributionPlotResult {
 
 function isCurve(value: unknown): value is DistributionCurve {
   if (!isRecord(value) || !isDistributionId(value.id) || !isNumbers(value.values) || typeof value.discrete !== 'boolean') return false
+  // As many values as the distribution has parameters: the view writes each one out.
+  if (value.values.length !== PARAMETER_COUNTS[value.id]) return false
   const { x, y, mean, sd } = value
   return isNumbers(x) && Array.isArray(y) && y.length === x.length && y.every(isStat) && isStat(mean) && isStat(sd) && x.length > 0
 }

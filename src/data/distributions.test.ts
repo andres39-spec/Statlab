@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { DISTRIBUTIONS } from './distributionCatalog'
+import { DISTRIBUTION_IDS, PARAMETER_COUNTS } from './distributionIds'
 import {
   betaCdf,
   betaInv,
@@ -307,5 +309,11 @@ describe('parameters too large to compute', () => {
     expect(combinations(1030, 515)).toBeNull()
     expect(combinations(2000, 150)).toBe(8.09386119817196e229)
     expect(combinations(1e15, 60)).toBeNull()
+  })
+})
+
+describe('PARAMETER_COUNTS', () => {
+  it("is each distribution's number of parameters", () => {
+    for (const id of DISTRIBUTION_IDS) expect(PARAMETER_COUNTS[id]).toBe(DISTRIBUTIONS[id].params.length)
   })
 })

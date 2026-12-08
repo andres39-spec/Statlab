@@ -12,6 +12,32 @@ use std::collections::HashMap;
 /// A statistic by name, as v1's `Record<Statistic, number | null>`.
 pub type Stats = HashMap<String, Option<f64>>;
 
+/// A `Stats` read as v1's views read one: by name, so a value that is neither a number nor null
+/// (under a name v1's checks let through, which no view asks for) is left out rather than refused.
+fn lenient_stats<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Stats, D::Error> {
+    let map = serde_json::Map::<String, Value>::deserialize(deserializer)?;
+    Ok(map
+        .into_iter()
+        .filter_map(|(name, value)| match value {
+            Value::Null => Some((name, None)),
+            Value::Number(number) => number.as_f64().map(|x| (name, Some(x))),
+            _ => None,
+        })
+        .collect())
+}
+
+/// The capability indices' intervals, read leniently as `lenient_stats`: an entry that is not two
+/// ends or null is left out, and so is the whole when it is not an object, as v1's
+/// `intervals?.[name]` finds nothing in it.
+fn lenient_intervals<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<HashMap<String, Option<Interval>>>, D::Error> {
+    Ok(match Option::<Value>::deserialize(deserializer)? {
+        Some(Value::Object(map)) => {
+            Some(map.into_iter().filter_map(|(name, value)| Option::<Interval>::deserialize(value).ok().map(|ends| (name, ends))).collect())
+        }
+        _ => None,
+    })
+}
+
 /// `stats[name]`: null, or missing, is `None`.
 pub fn stat(stats: &Stats, name: &str) -> Option<f64> {
     stats.get(name).copied().flatten()
@@ -94,6 +120,7 @@ impl<'de> Deserialize<'de> for AnalysisResult {
 pub struct DescriptiveRow {
     pub name: String,
     pub decimals: f64,
+    #[serde(deserialize_with = "lenient_stats")]
     pub stats: Stats,
 }
 
@@ -119,6 +146,7 @@ pub struct Bins {
 pub struct SummaryRow {
     pub name: String,
     pub decimals: f64,
+    #[serde(deserialize_with = "lenient_stats")]
     pub stats: Stats,
     pub p: Option<PValue>,
     pub outliers: Vec<f64>,
@@ -366,8 +394,10 @@ pub struct CapabilityResult {
     pub individuals: bool,
     pub mean: Option<f64>,
     pub sigma: Sigmas,
+    #[serde(deserialize_with = "lenient_stats")]
     pub indices: Stats,
     /// By index name: the interval's two ends, or null.
+    #[serde(default, deserialize_with = "lenient_intervals")]
     pub intervals: Option<HashMap<String, Option<Interval>>>,
     pub z: ZTable,
     pub ppm: PpmTable,

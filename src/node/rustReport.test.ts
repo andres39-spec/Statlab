@@ -17,4 +17,8 @@ describe("the outputs' Rust in Node", () => {
     expect(runReport('chart.niceTicks', { lo: 0, hi: 7, count: 5, integer: false })).toEqual({ ticks: [0, 2, 4, 6, 8], step: 2, decimals: 0 })
     expect(() => runReport('chart.nothing', {})).toThrow('Unknown command: chart.nothing')
   })
+
+  it('reads a lone surrogate, half of an emoji cut in two, as the replacement character', () => {
+    expect(runReport('report.fileSlug', { texts: ['Shafts \uD83D'] })).toEqual(runReport('report.fileSlug', { texts: ['Shafts \uFFFD'] }))
+  })
 })
