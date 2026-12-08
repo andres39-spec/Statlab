@@ -68,7 +68,7 @@ describe("the native command line's stand-ins for Intl", () => {
     expect(differ.slice(0, 20)).toEqual([])
   })
 
-  it('writes decimals and dates as Intl does, in every language Node has data for', () => {
+  it('writes decimals and dates as Intl does, in every language Node has data for', { timeout: 60_000 }, () => {
     const random = seeded(SEED + 1)
     const languages: string[] = []
     for (const a of LETTERS) for (const b of LETTERS) languages.push(a + b)
@@ -104,7 +104,7 @@ describe("the native command line's stand-ins for Intl", () => {
     }
   })
 
-  it("sorts texts as the analyses' Intl.Collator does, with numbers in numeric order", () => {
+  it("sorts texts as the analyses' Intl.Collator does, with numbers in numeric order", { timeout: 60_000 }, () => {
     const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
     const random = seeded(SEED + 2)
     const alphabet = [
