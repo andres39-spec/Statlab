@@ -80,7 +80,7 @@ Las filas están numeradas a la izquierda. La hoja crece hasta donde lleguen tus
 ### Capturar datos {#entering}
 
 1. Haz clic en una celda (o llega a ella con las flechas).
-2. Escribe el valor. Lo que escribes reemplaza lo que había en la celda.
+2. Escribe el valor. Lo que escribes reemplaza lo que había en la celda. También sirven los caracteres que se escriben con <kbd>AltGr</kbd>, como la @ en un teclado español.
 3. Presiona <kbd>Enter</kbd> para confirmar y bajar, o <kbd>Tab</kbd> para confirmar e ir a la **derecha**. <kbd>Shift</kbd>+<kbd>Enter</kbd> y <kbd>Shift</kbd>+<kbd>Tab</kbd> suben y van a la izquierda.
 
 Mientras escribes sobre una celda, una flecha también confirma el valor y se mueve en esa dirección, como en Excel.
