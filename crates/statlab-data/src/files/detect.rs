@@ -12,7 +12,7 @@ const DELIMITERS: [u8; 4] = *b",;\t|";
 /// Enough text to judge a file's layout without parsing all of it, in UTF-16 code units.
 const SAMPLE_CHARS: usize = 64 * 1024;
 /// Enough rows to judge number and date conventions.
-const SAMPLE_ROWS: usize = 5000;
+pub const SAMPLE_ROWS: usize = 5000;
 
 /// The most frequent value; the first to reach the highest count when several share it.
 fn mode(values: &[usize]) -> usize {

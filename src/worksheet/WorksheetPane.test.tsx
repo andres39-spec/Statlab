@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Regional } from '../data/regional'
 import type { WorksheetStore } from '../data/storage'
 import type { Worksheet } from '../data/worksheet'
@@ -40,13 +40,13 @@ function Harness({ store, regional }: { store: WorksheetStore; regional: Regiona
 
 function setup({ store = memoryStore().store, regional = MX } = {}) {
   const user = userEvent.setup()
-  render(
+  const view = render(
     <I18nProvider>
       <Harness store={store} regional={regional} />
       <button type="button">After</button>
     </I18nProvider>,
   )
-  return { user }
+  return { user, view }
 }
 
 const grid = () => screen.getByRole('grid', { name: 'Worksheet' })
@@ -247,4 +247,182 @@ describe('WorksheetPane', () => {
     await user.keyboard('4.4{Enter}')
     await waitFor(() => expect(saves.at(-1)?.columns[0].values).toEqual([4.2, 4.4]))
   })
+
+  // ---- The Rust grid (R9): what v1's tests above did not cover ----
+
+  it('types with AltGr (Ctrl+Alt), as a Spanish keyboard on Windows types @', async () => {
+    const { user } = setup()
+    await user.click(at(0, 0))
+    await user.keyboard('{Control>}{Alt>}{AltGraph>}@{/AltGraph}{/Alt}{/Control}x{Enter}')
+    expect(text(0, 0)).toBe('@x')
+  })
+
+  it('does not type on Ctrl+Alt without AltGr', async () => {
+    const { user } = setup()
+    await user.click(at(0, 0))
+    await user.keyboard('{Control>}{Alt>}z{/Alt}{/Control}')
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(text(0, 0)).toBe('')
+  })
+
+  it('lets an input method finish composing before Enter commits', async () => {
+    const { user } = setup()
+    await user.click(at(0, 0))
+    await user.keyboard('a')
+    const editor = screen.getByRole('textbox')
+    const composing = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, isComposing: true })
+    act(() => {
+      editor.dispatchEvent(composing)
+    })
+    expect(composing.defaultPrevented).toBe(false)
+    expect(screen.getByRole('textbox')).toBe(editor)
+    await user.keyboard('{Enter}')
+    expect(text(0, 0)).toBe('a')
+  })
+
+  it('draws only the rows and columns in view of a large worksheet', async () => {
+    const values = Array.from({ length: 100_000 }, (_, index) => index)
+    const saved: Worksheet = { columns: Array.from({ length: 30 }, (_, index) => ({ name: `X${index}`, type: 'numeric', values })) }
+    const { user } = setup({ store: memoryStore(saved).store })
+    await waitFor(() => expect(text(0, 0)).toBe('0'))
+    expect(grid().getAttribute('aria-rowcount')).toBe('100102')
+    expect(grid().getAttribute('aria-colcount')).toBe('41')
+    // 400 pixels tall and 900 wide: 15 rows and 9 columns in view, with 8 rows and 3 columns more.
+    expect(grid().querySelectorAll('[role="gridcell"]')).toHaveLength(23 * 12)
+    await user.click(at(0, 0))
+    await user.keyboard('{Control>}{ArrowDown}{/Control}')
+    expect(activeCell()).toEqual([99_999, 0])
+    expect(text(99_999, 0)).toBe('99999')
+    expect(grid().querySelector('[data-row="0"][data-col="0"]')).toBeNull()
+  })
+
+  it('shows numbers again in the conventions chosen', async () => {
+    const saved: Worksheet = { columns: [{ name: 'Width', type: 'numeric', values: [4.25] }] }
+    const { view } = setup({ store: memoryStore(saved).store })
+    await waitFor(() => expect(text(0, 0)).toBe('4.25'))
+    view.rerender(
+      <I18nProvider>
+        <Harness store={memoryStore(saved).store} regional={ES} />
+        <button type="button">After</button>
+      </I18nProvider>,
+    )
+    expect(text(0, 0)).toBe('4,25')
+  })
+
+  it('pages, jumps to the ends and extends a selection by page from the keyboard', async () => {
+    const values = Array.from({ length: 100 }, (_, index) => index)
+    const saved: Worksheet = { columns: ['A', 'B', 'C'].map((name) => ({ name, type: 'numeric', values })) }
+    const { user } = setup({ store: memoryStore(saved).store })
+    await waitFor(() => expect(text(0, 0)).toBe('0'))
+    await user.click(at(5, 1))
+    // 400 pixels tall: 16 rows of 24 pixels, less 3, make a page.
+    await user.keyboard('{PageDown}')
+    expect(activeCell()).toEqual([18, 1])
+    await user.keyboard('{PageUp}')
+    expect(activeCell()).toEqual([5, 1])
+    await user.keyboard('{End}')
+    expect(activeCell()).toEqual([5, 2])
+    await user.keyboard('{Home}')
+    expect(activeCell()).toEqual([5, 0])
+    await user.keyboard('{Control>}{End}{/Control}')
+    expect(activeCell()).toEqual([99, 2])
+    await user.keyboard('{Control>}{Home}{/Control}')
+    expect(activeCell()).toEqual([0, 0])
+    await user.keyboard('{Shift>}{PageDown}{/Shift}')
+    expect(activeCell()).toEqual([13, 0])
+    expect([at(13, 0), at(14, 0)].map((cell) => cell.getAttribute('aria-selected'))).toEqual(['true', 'false'])
+  })
+
+  it('selects rows from their numbers, extends with Shift, and collapses with Escape', async () => {
+    const { user } = setup()
+    await user.click(at(0, 0))
+    await user.paste('1\t2\r\n3\t4\r\n5\t6\r\n7\t8')
+    await user.click(at(1, -1))
+    expect([at(1, 0), at(1, 1), at(0, 0)].map((cell) => cell.getAttribute('aria-selected'))).toEqual(['true', 'true', 'false'])
+    await user.keyboard('{Shift>}')
+    await user.click(at(2, -1))
+    await user.keyboard('{/Shift}')
+    expect([1, 2].map((row) => at(row, 1).getAttribute('aria-selected'))).toEqual(['true', 'true'])
+    expect(at(3, 0).getAttribute('aria-selected')).toBe('false')
+    await user.keyboard('{Escape}')
+    expect(grid().querySelectorAll('[role="gridcell"][aria-selected="true"]')).toHaveLength(1)
+  })
+
+  it('edits a cell on a double click, and keeps what was typed on a double click inside the editor', async () => {
+    const { user } = setup()
+    await user.click(at(0, 0))
+    await user.keyboard('abc{Enter}')
+    await user.dblClick(at(0, 0))
+    const editor = screen.getByRole<HTMLInputElement>('textbox')
+    expect(editor.value).toBe('abc')
+    await user.keyboard(' def')
+    await user.dblClick(editor)
+    expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('abc def')
+    await user.keyboard('{Enter}')
+    expect(text(0, 0)).toBe('abc def')
+  })
+
+  it('keeps an open editor and its text when the conventions change', async () => {
+    const { user, view } = setup()
+    await user.click(at(0, 0))
+    await user.keyboard('1,5')
+    view.rerender(
+      <I18nProvider>
+        <Harness store={memoryStore().store} regional={ES} />
+        <button type="button">After</button>
+      </I18nProvider>,
+    )
+    const editor = screen.getByRole<HTMLInputElement>('textbox')
+    expect(editor.value).toBe('1,5')
+    expect(document.activeElement).toBe(editor)
+    await user.keyboard('{Enter}')
+    expect(text(0, 0)).toBe('1,5')
+  })
+
+  it('pastes quoted cells, ragged rows and unpaired surrogates as written', async () => {
+    const { store, saves } = memoryStore()
+    const { user } = setup({ store })
+    await user.click(at(0, 0))
+    clipboard('paste', '"a\tb"\t"say ""hi"""\r\nx\r\ny\ud800z\t1')
+    // A first row of text names the columns, as in v1; the short row is filled with a blank.
+    expect([text(-1, 0), text(-1, 1)]).toEqual(['a\tb', 'say "hi"'])
+    expect([text(0, 0), text(0, 1), text(1, 0), text(1, 1)]).toEqual(['x', '*', 'y\ufffdz', '1'])
+    // The page keeps the unpaired surrogate the clipboard gave, as v1 did.
+    await waitFor(() => expect(saves.at(-1)?.columns[0]).toMatchObject({ name: 'a\tb', values: ['x', 'y\ud800z'] }))
+    await user.keyboard('{Shift>}{ArrowUp}{ArrowRight}{/Shift}')
+    expect(clipboard('copy').text).toBe('"a\tb"\t"say ""hi"""\r\nx\t')
+  })
+
+  it('stops observing its size and the pointer once it leaves the page', async () => {
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect = disconnect
+      },
+    )
+    const removed = vi.spyOn(window, 'removeEventListener')
+    try {
+      const { view } = setup()
+      await act(async () => {}) // Leptos starts observing on the next tick.
+      view.unmount()
+      expect(disconnect).toHaveBeenCalled()
+      expect(removed.mock.calls.some(([type]) => type === 'pointerup')).toBe(true)
+    } finally {
+      removed.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('stops listening for the clipboard once it leaves the page', async () => {
+    const { user, view } = setup()
+    await user.click(at(0, 0))
+    view.unmount()
+    expect(document.querySelector('[role="grid"]')).toBeNull()
+    expect(clipboard('copy').handled).toBe(false)
+    expect(clipboard('paste', '9').handled).toBe(false)
+  })
 })
+

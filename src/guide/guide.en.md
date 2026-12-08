@@ -80,7 +80,7 @@ Rows are numbered on the left. The worksheet scrolls as far as your data goes; h
 ### Entering data {#entering}
 
 1. Click a cell (or move to it with the arrow keys).
-2. Type the value. Typing replaces what was in the cell.
+2. Type the value. Typing replaces what was in the cell. Characters typed with <kbd>AltGr</kbd>, such as @ on a Spanish keyboard, work too.
 3. Press <kbd>Enter</kbd> to confirm and move **down**, or <kbd>Tab</kbd> to confirm and move **right**. <kbd>Shift</kbd>+<kbd>Enter</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move up and left.
 
 While you type over a cell, an arrow key also confirms the value and moves in that direction, as in Excel.

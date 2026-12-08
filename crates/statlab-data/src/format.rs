@@ -5,7 +5,7 @@ use crate::regional::{DateOrder, Decimal, Regional};
 use crate::worksheet::{CellValue, Column, ColumnType};
 
 fn number_text(value: f64, regional: Regional, digits: usize) -> String {
-    let text = js::number_to_string(js::number(&js::to_precision(value, digits)));
+    let text = js::to_precision_number(value, digits);
     if regional.decimal == Decimal::Comma { text.replacen('.', ",", 1) } else { text }
 }
 

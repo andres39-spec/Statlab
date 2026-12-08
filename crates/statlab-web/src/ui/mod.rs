@@ -1,13 +1,14 @@
 //! The interface shell in Rust (R8): the app bar with the menus, the project's name and the
-//! language picker, the status bar, the keyboard shortcuts, the page's language and title. The
-//! page is still v1's React until R9 and R10 bring the worksheet, the dialogs and the Output
-//! pane; React mounts these parts where v1's `App.tsx` drew them, through one `Shell`
+//! language picker, the status bar, the keyboard shortcuts, the page's language and title, and
+//! the worksheet grid (R9, `grid.rs`). The page is still v1's React until R10 brings the dialogs and
+//! the Output pane; React mounts these parts where v1's `App.tsx` drew them, through one `Shell`
 //! (src/app/shell.tsx), and gets the commands chosen and the language back. Translated from v1's
 //! `src/app/App.tsx` (the header, footer, shortcuts and title), `src/i18n/I18nProvider.tsx` and
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
 mod autosave;
 mod dialog;
+mod grid;
 mod menubar;
 mod updates;
 
@@ -187,6 +188,20 @@ impl Shell {
         let (lang, update) = (self.lang, self.update);
         let handle = leptos::mount::mount_to(parent, move || status_bar(lang, update, commit, check, apply));
         Mounted(Some(Box::new((handle, self.owner.clone()))))
+    }
+
+    /// Draw the worksheet grid in `parent`, named by the element `labelled_by`, showing `worksheet`
+    /// (v1's `Worksheet`) in the `regional` conventions; see `grid::mount` for the `handlers`.
+    #[wasm_bindgen(js_name = mountGrid)]
+    pub fn mount_grid(
+        &mut self,
+        parent: web_sys::HtmlElement,
+        labelled_by: String,
+        worksheet: JsValue,
+        regional: JsValue,
+        handlers: JsValue,
+    ) -> grid::Grid {
+        grid::mount(self, parent, labelled_by, &worksheet, &regional, &handlers)
     }
 
     /// Open a modal dialog titled `title`, with these extra classes, at the end of the page;
