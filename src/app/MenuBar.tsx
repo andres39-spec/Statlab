@@ -106,6 +106,9 @@ export function MenuBar({ menus, label, onSelect }: MenuBarProps) {
   /** Open-path key a running hover timer will apply, so pointer moves within one item don't restart it. */
   const pendingHover = useRef<string | null>(null)
 
+  /** A submenu closed by clicking it again, which resting on it must not reopen until the pointer moves on. */
+  const closedByClick = useRef<string | null>(null)
+
   const cancelHover = () => {
     window.clearTimeout(hoverTimer.current)
     pendingHover.current = null
@@ -240,7 +243,12 @@ export function MenuBar({ menus, label, onSelect }: MenuBarProps) {
       activate(path)
     } else if (event.detail === 0) {
       openMenu(path, 'first')
+    } else if (startsWith(openPath, path)) {
+      // A second click closes the submenu again, as a second click on the menu bar does.
+      closedByClick.current = pathKey(path)
+      setOpenPath(path.slice(0, -1))
     } else {
+      closedByClick.current = null
       setOpenPath(path)
     }
   }
@@ -297,6 +305,8 @@ export function MenuBar({ menus, label, onSelect }: MenuBarProps) {
   const onItemPointerMove = (event: PointerEvent<HTMLButtonElement>, path: Path) => {
     if (event.pointerType === 'touch') return
     if (document.activeElement !== event.currentTarget) event.currentTarget.focus()
+    if (closedByClick.current === pathKey(path)) return
+    closedByClick.current = null
     // Resting on a submenu opens it; resting on a command closes its open siblings.
     const target = nodeAt(menus, path)?.kind === 'submenu' ? path : path.slice(0, -1)
     const key = pathKey(target)

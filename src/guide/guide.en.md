@@ -1025,7 +1025,7 @@ For example, the normal with both tails at a probability of 0.05 marks ±1.96, a
 
 ## Menus and keyboard {#menus}
 
-Use the menus with the mouse or the keyboard:
+Use the menus with the mouse or the keyboard. With the mouse (or a finger), click a menu or a submenu to open it, and click it again to close it; clicking anywhere else closes every menu. With the keyboard:
 
 1. Press <kbd>Tab</kbd> until the menu bar is selected (it is near the start of the page).
 2. Use <kbd>←</kbd> and <kbd>→</kbd> to choose a menu, and <kbd>↓</kbd>, <kbd>Enter</kbd> or <kbd>Space</kbd> to open it.

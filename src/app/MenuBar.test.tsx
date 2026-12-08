@@ -190,6 +190,22 @@ describe('MenuBar', () => {
     expect(item('Stat').getAttribute('aria-expanded')).toBe('false')
   })
 
+  it('clicking an open submenu closes it, and resting on it does not reopen it until the pointer moves on', async () => {
+    const { user } = setup()
+    await user.click(item('Stat'))
+    await user.click(item('Group'))
+    expect(item('Group').getAttribute('aria-expanded')).toBe('true')
+    await user.click(item('Group'))
+    expect(item('Group').getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('menuitem', { name: /^Beta/ })).toBeNull()
+    expect(item('Stat').getAttribute('aria-expanded')).toBe('true')
+    await user.pointer({ target: item('Group'), coords: { x: 5, y: 5 } })
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    expect(item('Group').getAttribute('aria-expanded')).toBe('false')
+    await user.click(item('Group'))
+    expect(item('Group').getAttribute('aria-expanded')).toBe('true')
+  })
+
   it('shows the shortcut of a working command, and no phase', async () => {
     const { user, onSelect } = setup()
     await user.click(item('Graph'))
