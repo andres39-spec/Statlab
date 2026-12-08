@@ -1,8 +1,9 @@
 //! StatLab's build tasks, run with `cargo xtask <task>`.
 //!
 //! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/, the
-//!   worksheet's for the page into src/data/rust/, and Excel's into src/files/rust/
-//!   (`npm run engine:rust`, which `dev`,
+//!   worksheet's for the page into src/data/rust/, Excel's into src/files/rust/, the outputs'
+//!   into src/report/rust/, the command line's for Node into src/node/rust/ and the interface's
+//!   into src/app/rust/ (`npm run engine:rust`, which `dev`,
 //!   `typecheck`, `test` and `build` run first). It compiles statlab-web for wasm32-unknown-unknown
 //!   with each one's features, runs wasm-bindgen (whose version must be exactly the crate's),
 //!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if any is over its
@@ -72,6 +73,11 @@ const REPORT_BUDGET: u64 = 2330 * 1024;
 /// 2320.7 KB, 59 KB of it the native program's locale tables, there for the tests that hold them to
 /// Node's `Intl` (src/node/cliLocale.differential.test.ts).
 const CLI_BUDGET: u64 = 2330 * 1024;
+/// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
+/// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
+/// with the menus, app bar, status bar and shortcuts. Raise it a little above each measurement as
+/// R8 to R10 bring the rest of the interface.
+const INTERFACE_BUDGET: u64 = 300 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -237,7 +243,7 @@ struct Build {
     budget: u64,
 }
 
-const BUILDS: [Build; 5] = [
+const BUILDS: [Build; 6] = [
     Build {
         what: "The engine's WebAssembly",
         features: &[],
@@ -269,6 +275,14 @@ const BUILDS: [Build; 5] = [
         name: "statlab_report",
         folder: "src/report/rust",
         budget: REPORT_BUDGET,
+    },
+    Build {
+        what: "The interface's WebAssembly",
+        features: &["--no-default-features", "--features", "ui"],
+        target: "web",
+        name: "statlab_interface",
+        folder: "src/app/rust",
+        budget: INTERFACE_BUDGET,
     },
     Build {
         what: "The command line's WebAssembly",
@@ -368,6 +382,27 @@ fn wasm(args: &[String]) -> Result<()> {
 /// For a crate offered under a choice of licenses, MIT's text; for one under several at once
 /// (such as Unicode-3.0 as well), each text.
 fn rust_licenses() -> Result<String> {
+    /// License files of repositories whose crates are published without them, by repository.
+    const STORED_LICENSES: [(&str, &str); 2] =
+        [("https://github.com/leptos-rs/leptos", "leptos.txt"), ("https://github.com/rustwasm/gloo", "gloo.txt")];
+    /// The MIT license's text after its copyright line.
+    const MIT_TEXT: &str = "Permission is hereby granted, free of charge, to any person obtaining a copy\n\
+of this software and associated documentation files (the \"Software\"), to deal\n\
+in the Software without restriction, including without limitation the rights\n\
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n\
+copies of the Software, and to permit persons to whom the Software is\n\
+furnished to do so, subject to the following conditions:\n\
+\n\
+The above copyright notice and this permission notice shall be included in all\n\
+copies or substantial portions of the Software.\n\
+\n\
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n\
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n\
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n\
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n\
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n\
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n\
+SOFTWARE.";
     let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let json = run(Command::new(&cargo).current_dir(root()).args([
         "metadata",
@@ -425,19 +460,33 @@ fn rust_licenses() -> Result<String> {
         let folder =
             Path::new(package["manifest_path"].as_str().unwrap_or_default()).parent().ok_or("a manifest without a folder")?.to_path_buf();
         text.push_str(&format!("\n{}\n{name} {version} ({license})\n{}\n", "=".repeat(78), "=".repeat(78)));
-        let mut files: Vec<&str> = Vec::new();
+        let mut files: Vec<PathBuf> = Vec::new();
         // The MIT text where a crate offers a choice, else its one license file, whatever its name.
-        files.push(
-            ["LICENSE-MIT", "LICENSE", "LICENSE.txt", "LICENSE.md"]
-                .into_iter()
-                .find(|file| folder.join(file).exists())
-                .unwrap_or("LICENSE"),
-        );
+        let own = ["LICENSE-MIT", "LICENSE-MIT.txt", "LICENSE", "LICENSE.txt", "LICENSE.md", "LICENSE-ZLIB.md"]
+            .into_iter()
+            .map(|file| folder.join(file))
+            .find(|path| path.exists());
+        let repository = package["repository"].as_str().unwrap_or_default();
+        match own {
+            Some(path) => files.push(path),
+            // Some crates are published without their repository's license file: that file, kept in
+            // xtask/licenses/, or else the MIT license's standard text with the crate's authors.
+            None => match STORED_LICENSES.iter().find(|(prefix, _)| repository.starts_with(prefix)) {
+                Some((_, file)) => files.push(root().join("xtask/licenses").join(file)),
+                None if license.split(" OR ").any(|choice| choice.trim() == "MIT") => {
+                    let authors: Vec<&str> =
+                        package["authors"].as_array().into_iter().flatten().filter_map(|author| author.as_str()).collect();
+                    let holders = if authors.is_empty() { format!("the {name} authors") } else { authors.join(", ") };
+                    text.push_str(&format!("\nMIT License\n\nCopyright (c) {holders}\n\n{MIT_TEXT}\n"));
+                }
+                None => return Err(format!("{name} {version}: no license file, and none kept in xtask/licenses/")),
+            },
+        }
         if license.contains("AND") && folder.join("LICENSE-UNICODE").exists() {
-            files.push("LICENSE-UNICODE");
+            files.push(folder.join("LICENSE-UNICODE"));
         }
         for file in files {
-            let body = fs::read_to_string(folder.join(file)).map_err(|error| format!("{name} {version}, {file}: {error}"))?;
+            let body = fs::read_to_string(&file).map_err(|error| format!("{name} {version}, {}: {error}", file.display()))?;
             text.push('\n');
             text.push_str(body.trim_end());
             text.push('\n');

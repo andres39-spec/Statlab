@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { initialLang, LANG_STORAGE_KEY, LANGS, plural, saveLang, translate } from './i18n'
+import { describe, expect, it } from 'vitest'
+import { LANGS, plural, translate } from './i18n'
 import { dialogs } from './dialogStrings'
 import { recipes } from './recipeStrings'
 import { results } from './resultStrings'
@@ -41,37 +41,6 @@ describe('interface strings', () => {
         expect(placeholders(text[lang]), `${key} (${lang}) placeholders`).toEqual(placeholders(text.en))
       }
     }
-  })
-})
-
-describe('initialLang', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  it('prefers the saved choice', () => {
-    saveLang('es')
-    expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('es')
-    expect(initialLang()).toBe('es')
-  })
-
-  it('ignores an unknown saved value and falls back to the browser language', () => {
-    localStorage.setItem(LANG_STORAGE_KEY, 'fr')
-    vi.spyOn(navigator, 'language', 'get').mockReturnValue('es-MX')
-    expect(initialLang()).toBe('es')
-  })
-
-  it('uses English for browsers in other languages', () => {
-    vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE')
-    expect(initialLang()).toBe('en')
-  })
-
-  it('still works when storage is blocked', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new DOMException('blocked', 'SecurityError')
-    })
-    vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US')
-    expect(initialLang()).toBe('en')
   })
 })
 

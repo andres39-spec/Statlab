@@ -24,6 +24,7 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  // The service worker (tsconfig.sw.json) and the code that runs in Node (tsconfig.cli.json) have their own configs.
-  "exclude": ["src/sw/sw.ts", "src/node", "src/**/*.differential.test.ts"]
+  // The service worker (tsconfig.sw.json) and the code that runs in Node (tsconfig.cli.json, with the
+  // tests' setup, which reads the shell's WebAssembly from disk) have their own configs.
+  "exclude": ["src/sw/sw.ts", "src/node", "src/**/*.differential.test.ts", "src/test/setup.ts"]
 }

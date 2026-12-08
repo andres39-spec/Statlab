@@ -1,25 +1,34 @@
-//! StatLab in the browser, built by `cargo xtask wasm` into three WebAssembly files: with the
+//! StatLab in the browser, built by `cargo xtask wasm` into six WebAssembly files: with the
 //! `engine` feature, the Rust engine's entry point for the app's web worker
 //! (src/engine/engine.worker.ts); with `data`, the worksheet's (formats, the formula language,
 //! the Data and Calc operations, text and project files, and recipes) for the page; with
 //! `excel`, Excel workbooks, loaded only when one is opened or saved; and with `report`, the
 //! outputs (charts as shapes and SVG); and with `cli`, the command line for the npx package, which
-//! Node runs. R8 adds the interface.
+//! Node runs; and with `ui`, the interface (Leptos), which the page loads before it starts: the
+//! menus, the app bar, the status bar, the language and the keyboard shortcuts so far, the rest
+//! as R8 to R10 bring it.
 
 use wasm_bindgen::prelude::*;
 
 #[cfg(any(
-    all(feature = "engine", any(feature = "data", feature = "excel", feature = "report", feature = "cli")),
-    all(feature = "data", any(feature = "excel", feature = "report", feature = "cli")),
-    all(feature = "excel", any(feature = "report", feature = "cli")),
-    all(feature = "report", feature = "cli")
+    all(feature = "engine", any(feature = "data", feature = "excel", feature = "report", feature = "cli", feature = "ui")),
+    all(feature = "data", any(feature = "excel", feature = "report", feature = "cli", feature = "ui")),
+    all(feature = "excel", any(feature = "report", feature = "cli", feature = "ui")),
+    all(feature = "report", any(feature = "cli", feature = "ui")),
+    all(feature = "cli", feature = "ui")
 ))]
 compile_error!(
-    "Build statlab-web with one of the engine (the default), `--no-default-features --features data`, `--features excel`, `--features report` or `--features cli`."
+    "Build statlab-web with one of the engine (the default), `--no-default-features --features data`, `--features excel`, `--features report`, `--features cli` or `--features ui`."
 );
 
 #[cfg(feature = "cli")]
 mod node;
+
+#[cfg(any(feature = "ui", test))]
+mod shell;
+
+#[cfg(feature = "ui")]
+mod ui;
 
 /// `statlab` with these arguments, in Node: its exit status.
 #[cfg(feature = "cli")]

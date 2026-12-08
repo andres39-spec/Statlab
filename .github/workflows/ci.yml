@@ -31,6 +31,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The interface (Leptos) builds only for the browser, so its lint runs on that target.
+      - run: cargo clippy -p statlab-web --no-default-features --features ui --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo test --workspace --locked
       # From here on, npm runs `cargo xtask wasm` first: the WebAssembly of the engine and of the worksheet, each within its size budget.
       - run: npm run typecheck

@@ -492,3 +492,16 @@ export function* allLeaves(entries: readonly MenuEntry[] = MENUS, prefix = ''): 
     else yield* allLeaves(entry.children, id)
   }
 }
+
+/** The menus that lead to the leaf with this dotted id, top menu first, ending with the leaf; null if none has it. */
+export function menuTrail(id: string, entries: readonly MenuEntry[] = MENUS): MenuNode[] | null {
+  const [head, ...rest] = id.split('.')
+  for (const entry of entries) {
+    if (entry.kind === 'separator' || entry.id !== head) continue
+    if (rest.length === 0) return entry.kind === 'leaf' ? [entry] : null
+    if (entry.kind !== 'submenu') return null
+    const below = menuTrail(rest.join('.'), entry.children)
+    if (below) return [entry, ...below]
+  }
+  return null
+}

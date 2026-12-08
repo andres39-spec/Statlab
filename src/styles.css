@@ -2351,3 +2351,8 @@ select {
   background: var(--surface-hover);
   font-size: 12px;
 }
+
+/* The Rust shell's parts (src/app/shell.ts) are drawn inside these; the app's grid lays out what they hold. */
+.shell-part {
+  display: contents;
+}
