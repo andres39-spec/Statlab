@@ -7,10 +7,16 @@
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
 mod autosave;
+mod calc_tools;
+mod data_tools;
 mod dialog;
 mod grid;
+mod guide;
 mod menubar;
 mod output;
+mod sheet;
+mod super_calc;
+mod tools;
 mod updates;
 
 use std::any::Any;
@@ -261,6 +267,44 @@ impl Shell {
 
     /// Draw the Output pane in `parent`, in the `regional` conventions; see `output::mount` for the
     /// `handlers`.
+    /// Opens a Data or Calc command's dialog (`ToolHost`) on the page's worksheet, with the
+    /// selection it started from; `handlers` holds the page's `apply(change, log)`, `report(log)`,
+    /// `close()`, `learnLink(tool, lang)` and `formulaLink(tool, lang)`. Nothing opens for a command
+    /// without one.
+    #[wasm_bindgen(js_name = openTool)]
+    pub fn open_tool(
+        &mut self,
+        id: &str,
+        title: String,
+        worksheet: JsValue,
+        regional: JsValue,
+        selection: JsValue,
+        handlers: JsValue,
+    ) -> Mounted {
+        Mounted(tools::open(self, id, title, &worksheet, regional_of(&regional), &selection, &handlers))
+    }
+
+    /// Open Help › How to use StatLab at `section` (such as "shortcuts"), if any; `guides` holds the
+    /// guide's JSON in each language (`en`, `es`), and `on_close` is called when the user closes it.
+    #[wasm_bindgen(js_name = openGuide)]
+    pub fn open_guide(&mut self, section: Option<String>, guides: JsValue, on_close: js_sys::Function) -> Mounted {
+        Mounted(Some(guide::open(self, section, &guides, on_close)))
+    }
+
+    /// Draw Calc › Super calculator in `parent`; `handlers` holds the page's `close()` and
+    /// `openGuide(section)`.
+    #[wasm_bindgen(js_name = mountCalculator)]
+    pub fn mount_calculator(
+        &mut self,
+        parent: web_sys::HtmlElement,
+        worksheet: JsValue,
+        regional: JsValue,
+        handlers: JsValue,
+    ) -> super_calc::CalcPad {
+        self.next_id += 1;
+        super_calc::mount(self, format!("calcpad{}", self.next_id), parent, &worksheet, &regional, &handlers)
+    }
+
     #[wasm_bindgen(js_name = mountOutput)]
     pub fn mount_output(&self, parent: web_sys::HtmlElement, regional: JsValue, handlers: JsValue) -> output::OutputPane {
         output::mount(self, parent, &regional, &handlers)

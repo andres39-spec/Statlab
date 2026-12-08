@@ -7,51 +7,12 @@ import type { Regional } from '../data/regional'
 import type { WorksheetStore } from '../data/storage'
 import type { Worksheet } from '../data/worksheet'
 import { I18nProvider } from '../i18n/I18nProvider'
-import { addCalculation, copyText, EMPTY_PAD, MAX_ENTRIES, PAD_STORAGE_KEY, parsePad } from './calcPad'
 
 const MX: Regional = { decimal: '.', dateOrder: 'dmy' }
-const DE: Regional = { decimal: ',', dateOrder: 'dmy' }
 const number = (x: number): FormulaValue => ({ type: 'numeric', values: [x], scalar: true })
 
-describe('the calculator pad’s memory', () => {
-  it('keeps each line, sets ans, and stores named results', () => {
-    let pad = addCalculation(EMPTY_PAD, ' 1 + 1 ', { name: null, value: number(2) })
-    pad = addCalculation(pad, 'x = ans * 3', { name: 'x', value: number(6) })
-    expect(pad.entries.map((e) => [e.id, e.input, e.name])).toEqual([
-      [1, '1 + 1', null],
-      [2, 'x = ans * 3', 'x'],
-    ])
-    expect(pad.variables).toEqual({ x: number(6), ans: number(6) })
-  })
-
-  it('replaces a variable whose name differs only in case', () => {
-    const pad = addCalculation({ entries: [], variables: { Rate: number(1) } }, 'RATE = 2', { name: 'RATE', value: number(2) })
-    expect(Object.keys(pad.variables).sort()).toEqual(['RATE', 'ans'])
-  })
-
-  it('forgets the oldest lines past the limit', () => {
-    let pad = EMPTY_PAD
-    for (let i = 0; i < MAX_ENTRIES + 5; i++) pad = addCalculation(pad, String(i), { name: null, value: number(i) })
-    expect(pad.entries).toHaveLength(MAX_ENTRIES)
-    expect(pad.entries[0].input).toBe('5')
-    expect(pad.entries[MAX_ENTRIES - 1].id).toBe(MAX_ENTRIES + 5)
-  })
-
-  it('copies every value in full, one per line, in the regional format', () => {
-    expect(copyText(number(1 / 3), DE)).toBe('0,333333333333333')
-    expect(copyText({ type: 'numeric', values: [1.5, null, 2], scalar: false }, MX)).toBe('1.5\n*\n2')
-  })
-
-  it('reads back what it saved, and ignores anything malformed', () => {
-    const pad = addCalculation(EMPTY_PAD, 'x = 2', { name: 'x', value: number(2) })
-    expect(parsePad(JSON.stringify(pad))).toEqual(pad)
-    expect(parsePad('{not json')).toEqual(EMPTY_PAD)
-    expect(parsePad(null)).toEqual(EMPTY_PAD)
-    expect(
-      parsePad(JSON.stringify({ entries: [{ id: 1, input: '1', name: null, value: { type: 'numeric', values: ['NaN'] } }], variables: { y: 5 } })),
-    ).toEqual(EMPTY_PAD)
-  })
-})
+// The pad's memory (each line, ans, the limit, copying and reading back what it saved) is held by
+// calc_pad.rs's native tests.
 
 // jsdom has no layout; give the grid a viewport so the virtualizer renders cells.
 beforeAll(() => {
@@ -174,7 +135,7 @@ describe('Calc › Super calculator', () => {
     const input = within(pad).getByRole('textbox', { name: 'Expression' })
     expect(document.activeElement).toBe(input)
     await user.type(input, 'k = 7{Enter}')
-    expect(JSON.parse(localStorage.getItem(PAD_STORAGE_KEY)!).variables.k).toEqual(number(7))
+    expect(JSON.parse(localStorage.getItem('statlab.calculator')!).variables.k).toEqual(number(7))
 
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('complementary', { name: 'Super calculator' })).toBeNull()
@@ -184,6 +145,6 @@ describe('Calc › Super calculator', () => {
     expect(answers(again.pad)).toEqual(['= 7'])
     await user.click(within(again.pad).getByRole('button', { name: 'Clear calculations and variables' }))
     expect(answers(again.pad)).toEqual([])
-    expect(localStorage.getItem(PAD_STORAGE_KEY)).toBeNull()
+    expect(localStorage.getItem('statlab.calculator')).toBeNull()
   })
 })

@@ -14,6 +14,8 @@ crate-type = ["cdylib", "rlib"]
 # The browser's Intl text order, which v1's worksheet uses (`data`), and Node's Intl (`cli`).
 js-sys = { version = "0.3.107", optional = true, default-features = false }
 statlab-cli = { workspace = true, optional = true }
+# The distributions and seeded random numbers of Calc › Random data and Probability distributions (`ui`).
+statlab-core = { workspace = true, optional = true }
 statlab-data = { workspace = true, optional = true }
 statlab-engine = { workspace = true, optional = true }
 statlab-report = { workspace = true, optional = true }
@@ -24,10 +26,12 @@ wasm-bindgen.workspace = true
 leptos = { version = "0.8.23", optional = true, default-features = false, features = ["csr"] }
 # Promises for the autosave's IndexedDB (`ui`); Leptos already builds it in.
 wasm-bindgen-futures = { version = "0.4.80", optional = true, default-features = false }
-web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Blob", "BlobPropertyBag", "Clipboard", "console", "CssStyleDeclaration", "Document", "Element", "EventTarget", "HtmlAnchorElement", "HtmlDetailsElement", "HtmlDialogElement", "HtmlElement", "HtmlInputElement", "HtmlTextAreaElement", "KeyboardEvent", "MouseEvent", "Navigator", "Node", "PointerEvent", "ResizeObserver", "Storage", "Url", "Window"] }
+web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Blob", "BlobPropertyBag", "Clipboard", "console", "CssStyleDeclaration", "Document", "Element", "EventTarget", "HtmlAnchorElement", "HtmlDetailsElement", "HtmlDialogElement", "HtmlCollection", "HtmlElement", "HtmlFormElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement", "HtmlTextAreaElement", "KeyboardEvent", "MouseEvent", "Navigator", "Node", "PointerEvent", "ResizeObserver", "Storage", "Url", "Window"] }
 
 [dev-dependencies]
-# The shell's menu logic (`shell.rs`) is tested natively, with the menus it walks.
+# The shell's menu logic (`shell.rs`) is tested natively, with the menus it walks, and the super
+# calculator's memory (`calc_pad.rs`) with the formula values it keeps.
+statlab-data.workspace = true
 statlab-report.workspace = true
 
 [lints]
@@ -46,4 +50,4 @@ data = ["dep:statlab-data", "dep:js-sys"]
 excel = ["dep:statlab-data", "dep:serde_json"]
 report = ["dep:statlab-report"]
 cli = ["dep:statlab-cli", "dep:statlab-data", "dep:js-sys"]
-ui = ["dep:leptos", "dep:wasm-bindgen-futures", "dep:web-sys", "dep:js-sys", "dep:statlab-report", "dep:statlab-data", "dep:serde_json"]
+ui = ["dep:leptos", "dep:wasm-bindgen-futures", "dep:web-sys", "dep:js-sys", "dep:statlab-core", "dep:statlab-report", "dep:statlab-data", "dep:serde_json"]

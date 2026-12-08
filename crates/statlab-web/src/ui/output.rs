@@ -24,6 +24,7 @@ use statlab_report::views::{ResultView, ViewGraph, ViewTable, result_view};
 use statlab_report::writers::notebook::{NotebookResult, notebook, notebook_name};
 use wasm_bindgen::prelude::*;
 
+use super::tools::shows;
 use super::{download, get, regional_of, t};
 
 /// Text an entry keeps in both languages.
@@ -795,7 +796,7 @@ fn NoteEditor(pane: Pane, initial: String, on_save: Callback<String>, on_cancel:
                 aria-label=t(ui::noteLabel, lang)
                 aria-describedby=hint_id.clone()
                 placeholder=t(ui::notePlaceholder, lang)
-                prop:value=move || text.get()
+                use:shows=move || text.get()
                 rows="3"
                 maxlength="20000"
                 on:input=move |event| text.set(event_target_value(&event))

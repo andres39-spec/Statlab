@@ -81,8 +81,11 @@ const CLI_BUDGET: u64 = 2330 * 1024;
 /// (R9): about 35 KB of it reading and writing numbers and dates exactly as v1 does, and the cells
 /// drawn by a small painter, since reactive views for each cell came to 519 KB. Raise it a little
 /// above each measurement as R10 brings the rest of the interface: the Output pane brings the
-/// result views and charts of statlab-report, which v1 loaded with the first result.
-const INTERFACE_BUDGET: u64 = 1600 * 1024;
+/// result views and charts of statlab-report, which v1 loaded with the first result (1,521 KB),
+/// and the Data and Calc dialogs statlab-data's formula language and operations and
+/// statlab-core's distributions and seeded generator, which v1 ran in TypeScript (1,965 KB), and
+/// the super calculator, with its memory kept as v1's JSON, and the guide's dialog (2,072 KB).
+const INTERFACE_BUDGET: u64 = 2100 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
