@@ -6,7 +6,10 @@
 //! `src/app/App.tsx` (the header, footer, shortcuts and title), `src/i18n/I18nProvider.tsx` and
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
+mod autosave;
+mod dialog;
 mod menubar;
+mod updates;
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -183,6 +186,14 @@ impl Shell {
         let (lang, update) = (self.lang, self.update);
         let handle = self.owner.with(|| leptos::mount::mount_to(parent, move || status_bar(lang, update, commit, check, apply)));
         Mounted(Some(Box::new(handle)))
+    }
+
+    /// Open a modal dialog titled `title`, with these extra classes, at the end of the page;
+    /// `on_close` is called when the user closes it, and the caller then calls its `close`.
+    #[wasm_bindgen(js_name = openDialog)]
+    pub fn open_dialog(&mut self, title: String, class_name: String, on_close: js_sys::Function) -> dialog::DialogFrame {
+        self.next_id += 1;
+        dialog::open(&self.owner, self.lang, format!("shell-dialog{}", self.next_id), title, class_name, on_close)
     }
 
     /// Listen for the keyboard shortcuts on the whole page: each command's (`on_command` gets its

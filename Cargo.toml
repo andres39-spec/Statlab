@@ -1,7 +1,7 @@
 # StatLab's Rust code (see "Architecture" in CLAUDE.md). Crates land in the phase that needs them.
 [workspace]
 resolver = "3"
-members = ["crates/statlab-cli", "crates/statlab-core", "crates/statlab-data", "crates/statlab-engine", "crates/statlab-report", "crates/statlab-web", "xtask"]
+members = ["crates/statlab-cli", "crates/statlab-core", "crates/statlab-data", "crates/statlab-engine", "crates/statlab-report", "crates/statlab-site", "crates/statlab-web", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
@@ -16,6 +16,7 @@ statlab-core = { path = "crates/statlab-core" }
 statlab-data = { path = "crates/statlab-data" }
 statlab-engine = { path = "crates/statlab-engine" }
 statlab-report = { path = "crates/statlab-report" }
+statlab-site = { path = "crates/statlab-site" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 # erfc, which Rust's standard library lacks (CPython takes it from the C library).

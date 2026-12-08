@@ -226,6 +226,19 @@ describe('registerServiceWorker', () => {
     expect(update.status).toBe('latest')
   })
 
+  it('works with its methods taken off the object, as React takes subscribe', async () => {
+    const container = new FakeContainer(true)
+    const { update } = start(container)
+    const { subscribe, check } = update
+    const listener = vi.fn()
+    const stop = subscribe(listener)
+    await settle()
+    expect(listener).toHaveBeenCalled()
+    check()
+    expect(update.status).toBe('checking')
+    stop()
+  })
+
   it('keeps the app working when registration fails, with nothing to check', async () => {
     const container = new FakeContainer(false)
     container.register.mockImplementation(() => Promise.reject(new Error('blocked')))

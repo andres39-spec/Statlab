@@ -11,16 +11,16 @@ import './styles.css'
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element in index.html')
 
-// The service worker that keeps StatLab working offline exists only in the production build.
-const updates = import.meta.env.PROD && 'serviceWorker' in navigator ? registerServiceWorker(navigator.serviceWorker) : NO_UPDATE
-
-// The interface shell (menus, app bar, status bar, shortcuts) is Rust; its WebAssembly comes first.
-void loadShell().then(() =>
+// The interface shell (menus, app bar, status bar, shortcuts, updates) is Rust; its WebAssembly
+// comes first.
+void loadShell().then(() => {
+  // The service worker that keeps StatLab working offline exists only in the production build.
+  const updates = import.meta.env.PROD && 'serviceWorker' in navigator ? registerServiceWorker(navigator.serviceWorker) : NO_UPDATE
   createRoot(root).render(
     <StrictMode>
       <I18nProvider>
         <App updates={updates} />
       </I18nProvider>
     </StrictMode>,
-  ),
-)
+  )
+})

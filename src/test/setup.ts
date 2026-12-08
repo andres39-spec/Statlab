@@ -23,6 +23,8 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
 if (typeof document !== 'undefined') {
   const hasInstance = Window[Symbol.hasInstance].bind(Window)
   Object.defineProperty(Window, Symbol.hasInstance, { value: (value: unknown) => value === globalThis || hasInstance(value) })
+}
+{
   const { initSync } = await import('../app/rust/statlab_interface')
   const { readFileSync } = await import('node:fs')
   initSync({ module: readFileSync('src/app/rust/statlab_interface_bg.wasm') })

@@ -8,6 +8,7 @@
 //!   with each one's features, runs wasm-bindgen (whose version must be exactly the crate's),
 //!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if any is over its
 //!   size budget.
+//!   It also renders the how-to-use guide (src/guide/) into src/app/rust/ for the guide dialog.
 //! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into those
 //!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
 
@@ -75,9 +76,9 @@ const REPORT_BUDGET: u64 = 2330 * 1024;
 const CLI_BUDGET: u64 = 2330 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
-/// with the menus, app bar, status bar and shortcuts. Raise it a little above each measurement as
-/// R8 to R10 bring the rest of the interface.
-const INTERFACE_BUDGET: u64 = 300 * 1024;
+/// with the menus, app bar, status bar and shortcuts, and 300.4 KB with the update checks. Raise it
+/// a little above each measurement as R8 to R10 bring the rest of the interface.
+const INTERFACE_BUDGET: u64 = 340 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -294,12 +295,34 @@ const BUILDS: [Build; 6] = [
     },
 ];
 
+/// The how-to-use guide in each language, rendered from src/guide/guide.<lang>.md as JSON
+/// (`{ html, sections: [{ id, title }] }`) into src/app/rust/, where the guide dialog loads it.
+fn write_guides(root: &Path) -> Result<()> {
+    let folder = root.join("src/app/rust");
+    fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
+    for lang in ["en", "es"] {
+        let source = root.join(format!("src/guide/guide.{lang}.md"));
+        let markdown = fs::read_to_string(&source).map_err(|error| format!("{}: {error}", source.display()))?;
+        let guide = statlab_site::guide::render_guide(&markdown);
+        let sections: Vec<serde_json::Value> =
+            guide.sections.iter().map(|section| serde_json::json!({ "id": section.id, "title": section.title })).collect();
+        let json = serde_json::json!({ "html": guide.html, "sections": sections }).to_string();
+        let path = folder.join(format!("guide.{lang}.json"));
+        // Rewritten only when it changes, so the dev server does not reload for nothing.
+        if fs::read_to_string(&path).ok().as_deref() != Some(json.as_str()) {
+            fs::write(&path, json).map_err(|error| format!("{}: {error}", path.display()))?;
+        }
+    }
+    Ok(())
+}
+
 fn wasm(args: &[String]) -> Result<()> {
     if !args.is_empty() {
         return Err("Usage: cargo xtask wasm".to_owned());
     }
     let root = root();
     let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    write_guides(&root)?;
 
     // The CLI writes glue for its own version of the crate's ABI, so the two must match.
     let lock = fs::read_to_string(root.join("Cargo.lock")).map_err(|error| format!("Cargo.lock: {error}"))?;

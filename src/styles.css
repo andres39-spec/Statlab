@@ -967,6 +967,11 @@ select {
   border-top: 1px solid var(--border);
 }
 
+/* A dialog without buttons (the frame always has a footer, hidden until there is something in it). */
+.dialog__footer[hidden] {
+  display: none;
+}
+
 /* The links to the tool's Learn article and formulas, on the left of Cancel and OK. */
 .dialog__help {
   display: flex;

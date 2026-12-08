@@ -22,7 +22,9 @@ serde_json = { workspace = true, optional = true }
 wasm-bindgen.workspace = true
 # The interface (`ui`): Leptos, client-side rendering only, and the browser's DOM.
 leptos = { version = "0.8.23", optional = true, default-features = false, features = ["csr"] }
-web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Document", "Element", "EventTarget", "HtmlElement", "KeyboardEvent", "MouseEvent", "Navigator", "Node", "PointerEvent", "Storage", "Window"] }
+# Promises for the autosave's IndexedDB (`ui`); Leptos already builds it in.
+wasm-bindgen-futures = { version = "0.4.80", optional = true, default-features = false }
+web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Document", "Element", "EventTarget", "HtmlDialogElement", "HtmlElement", "KeyboardEvent", "MouseEvent", "Navigator", "Node", "PointerEvent", "Storage", "Window"] }
 
 [dev-dependencies]
 # The shell's menu logic (`shell.rs`) is tested natively, with the menus it walks.
@@ -44,4 +46,4 @@ data = ["dep:statlab-data", "dep:js-sys"]
 excel = ["dep:statlab-data", "dep:serde_json"]
 report = ["dep:statlab-report"]
 cli = ["dep:statlab-cli", "dep:statlab-data", "dep:js-sys"]
-ui = ["dep:leptos", "dep:web-sys", "dep:js-sys", "dep:statlab-report"]
+ui = ["dep:leptos", "dep:wasm-bindgen-futures", "dep:web-sys", "dep:js-sys", "dep:statlab-report"]
