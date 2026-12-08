@@ -1,11 +1,10 @@
-// The Python engine in Node, for the command line and the examples built with the site: the same
-// Pyodide and packages the browser runs (src/engine/pyodide.json), and the same runScript. Pyodide's
-// core comes with its npm package; NumPy and SciPy are downloaded once from Pyodide's own release
-// on jsDelivr, checked against the SHA-256 in Pyodide's lock file, and kept in a folder of their own.
+// The Python engine in Node, for the tests and the examples built with the site: the same Pyodide
+// and packages v1 ran (src/engine/pyodide.json), and the same runScript. Pyodide's core comes with
+// its npm package; NumPy and SciPy are in the folder `npm run engine` prepares, checked against the
+// SHA-256 in Pyodide's lock file. Since R7 the command line is Rust and downloads nothing.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { loadPyodide } from 'pyodide'
 import config from '../engine/pyodide.json'
@@ -58,42 +57,6 @@ export function missingPackages(dir: string): EnginePackage[] {
     const path = join(dir, entry.file_name)
     return !existsSync(path) || sha256(readFileSync(path)) !== entry.sha256
   })
-}
-
-export const packageUrl = (entry: EnginePackage) => `https://cdn.jsdelivr.net/pyodide/v${config.version}/full/${entry.file_name}`
-
-/** Download packages into `dir`, refusing any whose SHA-256 differs from Pyodide's lock file. */
-export async function downloadPackages(
-  dir: string,
-  entries: readonly EnginePackage[],
-  options: { fetch?: typeof fetch; onFile?: (entry: EnginePackage, bytes: number) => void } = {},
-): Promise<void> {
-  const get = options.fetch ?? fetch
-  mkdirSync(dir, { recursive: true })
-  for (const entry of entries) {
-    const url = packageUrl(entry)
-    const response = await get(url)
-    if (!response.ok) throw new Error(`Could not download ${url}: ${response.status} ${response.statusText}`)
-    const data = new Uint8Array(await response.arrayBuffer())
-    if (sha256(data) !== entry.sha256) throw new Error(`${entry.file_name} does not match Pyodide's lock file, so it was not kept.`)
-    // Write beside it, then rename, so an interrupted download never leaves half a file.
-    const path = join(dir, entry.file_name)
-    writeFileSync(`${path}.part`, data)
-    renameSync(`${path}.part`, path)
-    options.onFile?.(entry, data.length)
-  }
-}
-
-/** Where the command line keeps the engine's packages: STATLAB_CACHE, or the system's cache folder. */
-export function defaultPackageDir(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform, home = homedir()): string {
-  const base = env.STATLAB_CACHE
-    ? env.STATLAB_CACHE
-    : platform === 'win32'
-      ? join(env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'StatLab', 'Cache')
-      : platform === 'darwin'
-        ? join(home, 'Library', 'Caches', 'StatLab')
-        : join(env.XDG_CACHE_HOME || join(home, '.cache'), 'statlab')
-  return join(base, 'pyodide', config.version)
 }
 
 export interface NodeEngine {
