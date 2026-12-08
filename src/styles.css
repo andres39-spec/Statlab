@@ -948,8 +948,10 @@ select {
   background: var(--surface-hover);
 }
 
+/* An automatic basis, not flex: 1's 0%: a dialog with only a maximum height has no height for 0% to
+   take, and Safari then shrank the body to its padding, one line of text in a scrolling strip. */
 .dialog__body {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   padding: 16px;
   overflow: auto;
