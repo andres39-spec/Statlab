@@ -967,6 +967,11 @@ select {
   border-top: 1px solid var(--border);
 }
 
+/* A dialog without buttons (the frame always has a footer, hidden until there is something in it). */
+.dialog__footer[hidden] {
+  display: none;
+}
+
 /* The links to the tool's Learn article and formulas, on the left of Cancel and OK. */
 .dialog__help {
   display: flex;
@@ -2350,4 +2355,18 @@ select {
   border-left: 3px solid var(--accent);
   background: var(--surface-hover);
   font-size: 12px;
+}
+
+/* The Rust shell's parts (src/app/shell.ts) are drawn inside these; the app's grid lays out what they hold. */
+.shell-part {
+  display: contents;
+}
+
+/* The page's message when the interface's WebAssembly could not load (src/main.tsx). */
+.start-failure {
+  max-width: 40rem;
+  margin: 3rem auto;
+  padding: 0 16px;
+  font-size: 1rem;
+  line-height: 1.5;
 }

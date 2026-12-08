@@ -7,8 +7,10 @@ license.workspace = true
 publish = false
 
 [dependencies]
-# Reads `cargo metadata` for the licenses task.
+# Reads `cargo metadata` for the licenses task, and writes the guide's JSON.
 serde_json.workspace = true
+# Renders the how-to-use guide as the app is built.
+statlab-site.workspace = true
 
 [lints]
 workspace = true

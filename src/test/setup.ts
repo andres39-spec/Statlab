@@ -17,6 +17,19 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
   }
 }
 
+// The interface shell's WebAssembly (src/app/shell.ts), as the page loads it before React starts.
+// Its DOM bindings ask whether the global object is a Window, which in jsdom it is not, so it is
+// taken for one.
+if (typeof document !== 'undefined') {
+  const hasInstance = Window[Symbol.hasInstance].bind(Window)
+  Object.defineProperty(Window, Symbol.hasInstance, { value: (value: unknown) => value === globalThis || hasInstance(value) })
+}
+{
+  const { initSync } = await import('../app/rust/statlab_interface')
+  const { readFileSync } = await import('node:fs')
+  initSync({ module: readFileSync('src/app/rust/statlab_interface_bg.wasm') })
+}
+
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 // Tests that run in Node (// @vitest-environment node) have no document.
 afterEach(() => {

@@ -1,3 +1,5 @@
+import { registerUpdates } from './rust/statlab_interface'
+
 // Registers the service worker that keeps StatLab working offline (src/sw/sw.ts), looks for new
 // versions, and tells the app how that stands.
 //
@@ -54,105 +56,20 @@ interface Options {
 /** Nothing to offer: the app runs without a service worker (development, or no support). */
 export const NO_UPDATE: AppUpdate = { subscribe: () => () => {}, status: 'off', check: () => {}, apply: () => {} }
 
+/**
+ * Registers /sw.js with `container` and starts looking for new versions; Rust since R8
+ * (crates/statlab-web/src/ui/updates.rs), so the interface's WebAssembly must be loaded first. Its
+ * methods are wrapped, since callers pass them on detached from the object (React's
+ * useSyncExternalStore takes `subscribe` on its own).
+ */
 export function registerServiceWorker(container: WorkerContainer, options: Options = {}): AppUpdate {
-  const {
-    reload = () => window.location.reload(),
-    checkEvery = 60 * 60 * 1000,
-    quietGap = 60 * 1000,
-    announceWithin = 1000,
-    page = document,
-  } = options
-  const listeners = new Set<() => void>()
-  let status: UpdateStatus = 'off'
-  let registration: ServiceWorkerRegistration | null = null
-  let waiting: ServiceWorker | null = null
-  let lastCheck = Number.NEGATIVE_INFINITY
-
-  const show = (next: UpdateStatus) => {
-    if (next === status) return
-    status = next
-    for (const listener of listeners) listener()
-  }
-
-  // On the first visit the worker takes control of the page without a reload. After that, a
-  // change of controller means a new version took over (from this page or another tab).
-  let controlled = container.controller !== null
-  let reloading = false
-  container.addEventListener('controllerchange', () => {
-    if (controlled && !reloading) {
-      reloading = true
-      reload()
-    }
-    controlled = true
-  })
-
-  const look = (asked: boolean) => {
-    if (!registration) return
-    lastCheck = Date.now()
-    if (asked) show('checking')
-    registration.update().then(
-      // A new version announces itself with `updatefound`, which may come just after this.
-      () =>
-        setTimeout(() => {
-          if (status === 'checking' || status === 'failed') show('latest')
-        }, announceWithin),
-      () => {
-        if (status === 'checking') show('failed')
-      },
-    )
-  }
-  const lookQuietly = () => {
-    if (Date.now() - lastCheck >= quietGap) look(false)
-  }
-
-  page.addEventListener('visibilitychange', () => {
-    if (page.visibilityState === 'visible') lookQuietly()
-  })
-
-  container
-    .register('/sw.js', { updateViaCache: 'none' })
-    .then((found) => {
-      registration = found
-      found.addEventListener('updatefound', () => {
-        const worker = found.installing
-        // Without a controller this is the first install, not an update.
-        if (!worker || !container.controller) return
-        // A downloaded version stays on offer while a newer one downloads.
-        if (status !== 'ready') show('downloading')
-        worker.addEventListener('statechange', () => {
-          if (worker.state === 'installed') {
-            waiting = worker
-            show('ready')
-          } else if (worker.state === 'redundant' && waiting === null && status === 'downloading') show('failed')
-        })
-      })
-      if (found.waiting && container.controller) {
-        // This page opened on an older version while a newer one waited, as happens when a phone
-        // keeps the app alive in the background. The newer one takes over at once, reloading this
-        // page, unless another StatLab window is open (src/sw/sw.ts); Reload is on offer meanwhile.
-        waiting = found.waiting
-        show('ready')
-        found.waiting.postMessage({ type: 'take-over-if-alone' })
-      } else show('idle')
-      if (container.controller) look(false)
-      setInterval(lookQuietly, checkEvery)
-    })
-    // Without the worker StatLab still runs; it only needs the internet to open.
-    .catch(() => {})
-
+  const updates = registerUpdates(container, options)
   return {
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    subscribe: (listener) => updates.subscribe(listener) as () => void,
     get status() {
-      return status
+      return updates.status as UpdateStatus
     },
-    check() {
-      if (status === 'idle' || status === 'latest' || status === 'failed') look(true)
-    },
-    apply() {
-      waiting?.postMessage({ type: 'skip-waiting' })
-    },
+    check: () => updates.check(),
+    apply: () => updates.apply(),
   }
 }

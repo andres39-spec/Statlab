@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from '../i18n/context'
-import { ui } from '../i18n/strings'
+import type { DialogFrame } from './shell'
 
 interface DialogProps {
   title: string
@@ -13,56 +14,48 @@ interface DialogProps {
 }
 
 /**
- * A modal dialog on the native <dialog> element: the browser keeps focus inside,
- * makes the page behind it inert, closes it with Escape, and returns focus to
- * where it was. Mount it to open it; unmount it to close it.
+ * A modal dialog on the native <dialog> element: the browser keeps focus inside, makes the page
+ * behind it inert, closes it with Escape, and returns focus to where it was. Mount it to open it;
+ * unmount it to close it. The frame (title, Close button, focus) is Rust's since R8
+ * (crates/statlab-web/src/ui/dialog.rs); React draws the body and the footer into it.
  */
 export function Dialog({ title, onClose, children, footer, className = '', focusField = false }: DialogProps) {
-  const { t } = useI18n()
-  const ref = useRef<HTMLDialogElement>(null)
-  const titleId = useId()
+  const { shell } = useI18n()
+  const [frame, setFrame] = useState<DialogFrame | null>(null)
+  const closeRef = useRef(onClose)
+  useLayoutEffect(() => {
+    closeRef.current = onClose
+  })
 
-  useEffect(() => {
-    const dialog = ref.current
-    // The browser would return focus here itself, but React removes the dialog
-    // before closing it, so focus would fall to the page body instead.
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    if (dialog && !dialog.open) dialog.showModal()
-    if (dialog && focusField) {
-      const body = dialog.querySelector('.dialog__body')
-      const field =
-        body?.querySelector<HTMLElement>('[data-autofocus]') ?? body?.querySelector<HTMLElement>('input, select, textarea, button')
-      field?.focus()
-    }
+  useLayoutEffect(() => {
+    const opened = shell.openDialog(title, className, () => closeRef.current())
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the frame exists only once it opens.
+    setFrame(opened)
     return () => {
-      dialog?.close()
-      if (previous?.isConnected) previous.focus()
+      opened.close()
+      opened.free()
     }
     // Runs once, on opening: rerunning would close and reopen the dialog.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const hasFooter = Boolean(footer)
+  useLayoutEffect(() => {
+    frame?.setTitle(title)
+    frame?.showFooter(hasFooter)
+  }, [frame, title, hasFooter])
+
+  useEffect(() => {
+    if (frame && focusField) frame.focusField()
+    // Once the body is drawn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frame])
+
+  if (!frame) return null
   return (
-    <dialog
-      ref={ref}
-      className={`dialog ${className}`}
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        // Escape: let the owner unmount the dialog instead of the browser closing it underneath React.
-        event.preventDefault()
-        onClose()
-      }}
-    >
-      <header className="dialog__header">
-        <h2 id={titleId} className="dialog__title">
-          {title}
-        </h2>
-        <button type="button" className="dialog__close" aria-label={t(ui.close)} onClick={onClose}>
-          ×
-        </button>
-      </header>
-      <div className="dialog__body">{children}</div>
-      {footer && <footer className="dialog__footer">{footer}</footer>}
-    </dialog>
+    <>
+      {createPortal(children, frame.body)}
+      {hasFooter && createPortal(footer, frame.footer)}
+    </>
   )
 }

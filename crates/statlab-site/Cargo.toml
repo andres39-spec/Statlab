@@ -1,0 +1,16 @@
+[package]
+name = "statlab-site"
+description = "StatLab's pages built at build time: the in-app guide so far, and the Learn pages and sitemap from R11."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+# Markdown to HTML (CommonMark with GitHub's tables), for the guide and, from R11, the lessons.
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }

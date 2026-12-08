@@ -1,18 +1,26 @@
 //! The menus with their labels, from v1's `src/app/menus.ts`, for the file for AI assistants (each
 //! command under its menus, and what is planned by phase) and `commandTitle`
-//! (`src/app/commandTitle.ts`). The interface's menus, with their shortcuts, come to Rust in R8;
-//! until then `statlab_data::menu_leaves` lists the same leaves (a test checks) and
-//! `src/recipes/aiFile.differential.test.ts` holds this tree to v1's.
+//! (`src/app/commandTitle.ts`). Since R8 the interface's menu bar
+//! (statlab-web's `ui`) shows this tree, with its shortcuts; `statlab_data::menu_leaves` lists the
+//! same leaves (a test checks) and `src/recipes/aiFile.differential.test.ts` holds it to v1's.
 
 use crate::i18n::{Localized, strings as ui};
 
+/// A Ctrl shortcut (Cmd on a Mac), such as Ctrl+S or Ctrl+Shift+S (v1's `src/app/shortcuts.ts`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Shortcut {
+    pub key: &'static str,
+    pub shift: bool,
+}
+
 /// A menu command: one analysis, graph or tool. `phase` is the build phase that delivers it,
-/// absent once the command works.
+/// absent once the command works; `shortcut` is a working command's keyboard shortcut.
 #[derive(Clone, Copy, Debug)]
 pub struct MenuLeaf {
     pub id: &'static str,
     pub label: Localized,
     pub phase: Option<&'static str>,
+    pub shortcut: Option<Shortcut>,
 }
 
 /// An entry that opens a further menu. Top-level menus are submenus too.
@@ -54,12 +62,17 @@ impl MenuNode {
 }
 
 const fn leaf(id: &'static str, en: &'static str, es: &'static str, phase: &'static str) -> MenuEntry {
-    MenuEntry::Leaf(MenuLeaf { id, label: Localized { en, es }, phase: Some(phase) })
+    MenuEntry::Leaf(MenuLeaf { id, label: Localized { en, es }, phase: Some(phase), shortcut: None })
 }
 
 /// A working command.
 const fn command(id: &'static str, en: &'static str, es: &'static str) -> MenuEntry {
-    MenuEntry::Leaf(MenuLeaf { id, label: Localized { en, es }, phase: None })
+    MenuEntry::Leaf(MenuLeaf { id, label: Localized { en, es }, phase: None, shortcut: None })
+}
+
+/// A working command with a keyboard shortcut.
+const fn command_with(id: &'static str, en: &'static str, es: &'static str, key: &'static str, shift: bool) -> MenuEntry {
+    MenuEntry::Leaf(MenuLeaf { id, label: Localized { en, es }, phase: None, shortcut: Some(Shortcut { key, shift }) })
 }
 
 const fn submenu(id: &'static str, en: &'static str, es: &'static str, children: &'static [MenuEntry]) -> MenuEntry {
@@ -75,9 +88,9 @@ const FILE: MenuEntry = submenu(
     &[
         command("new", "New project", "Proyecto nuevo"),
         SEP,
-        command("open", "Open project…", "Abrir proyecto…"),
-        command("save", "Save project", "Guardar proyecto"),
-        command("save-as", "Save project as…", "Guardar proyecto como…"),
+        command_with("open", "Open project…", "Abrir proyecto…", "o", false),
+        command_with("save", "Save project", "Guardar proyecto", "s", false),
+        command_with("save-as", "Save project as…", "Guardar proyecto como…", "s", true),
         command("share", "Download a copy to share", "Descargar una copia para compartir"),
         command("details", "Project details…", "Datos del proyecto…"),
         command("report", "Report…", "Reporte…"),
@@ -123,7 +136,7 @@ const CALC: MenuEntry = submenu(
     "Calc",
     &[
         command("calculator", "Calculator…", "Calculadora…"),
-        command("super", "Super calculator", "Supercalculadora"),
+        command_with("super", "Super calculator", "Supercalculadora", "k", false),
         command("patterned", "Make patterned data…", "Crear datos con patrón…"),
         SEP,
         command("random", "Random data…", "Datos aleatorios…"),
@@ -618,4 +631,29 @@ pub fn command_title(id: &str) -> Title {
     };
     let (en, es) = label.map_or((id, id), |label| (label.en, label.es));
     Title { en: without_ellipsis(en), es: without_ellipsis(es) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The shortcuts the shell shows and listens for: v1's, each on one working command.
+    #[test]
+    fn gives_each_shortcut_to_one_working_command() {
+        let shortcuts: Vec<(String, &str, bool)> = all_leaves()
+            .into_iter()
+            .filter_map(|(id, leaf)| {
+                leaf.shortcut.map(|shortcut| {
+                    assert!(leaf.phase.is_none(), "{id} has a shortcut but is not built");
+                    (id, shortcut.key, shortcut.shift)
+                })
+            })
+            .collect();
+        let expected = [("file.open", "o", false), ("file.save", "s", false), ("file.save-as", "s", true), ("calc.super", "k", false)];
+        assert_eq!(shortcuts, expected.map(|(id, key, shift)| (id.to_owned(), key, shift)));
+        let mut keys: Vec<_> = shortcuts.iter().map(|(_, key, shift)| (*key, *shift)).collect();
+        keys.sort_unstable();
+        keys.dedup();
+        assert_eq!(keys.len(), shortcuts.len());
+    }
 }

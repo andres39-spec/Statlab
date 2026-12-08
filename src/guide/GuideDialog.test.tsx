@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { App } from '../app/App'
 import type { WorksheetStore } from '../data/storage'
 import { I18nProvider } from '../i18n/I18nProvider'
@@ -50,6 +50,22 @@ describe('Help', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Cómo usar StatLab' })
     expect(within(dialog).getByRole('heading', { level: 2, name: 'Atajos de teclado' }).id).toBe('guide-shortcuts')
     expect(within(dialog).getByRole('cell', { name: 'Guardar proyecto' })).toBeTruthy()
+  })
+
+  it('scrolls to the section the Help menu asked for', async () => {
+    // jsdom has no scrolling: record what the guide asks to bring into view.
+    const scrolled: Element[] = []
+    const scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this)
+    })
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scrollIntoView, configurable: true })
+    try {
+      const { user } = setup()
+      const dialog = await openHelp(user, 'Keyboard shortcuts')
+      expect(scrolled).toContain(within(dialog).getByRole('heading', { level: 2, name: 'Keyboard shortcuts' }))
+    } finally {
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
+    }
   })
 
   it('closes with the close button', async () => {

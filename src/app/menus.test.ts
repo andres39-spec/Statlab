@@ -49,14 +49,8 @@ describe('menu data', () => {
       if (node.kind !== 'leaf') continue
       if (node.phase === undefined) working.push(id)
       else expect(PHASES, id).toContain(node.phase)
-      if (node.shortcut) expect(node.phase, `${id} has a shortcut but is not built`).toBeUndefined()
     }
     expect(working.sort()).toEqual([...COMMANDS].sort())
-  })
-
-  it('gives each shortcut to one command', () => {
-    const keys = allNodes.flatMap(([, n]) => (n.kind === 'leaf' && n.shortcut ? [`${n.shortcut.shift}-${n.shortcut.key}`] : []))
-    expect(new Set(keys).size).toBe(keys.length)
   })
 
   it('gives every submenu items, with separators only between items', () => {

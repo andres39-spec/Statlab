@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { finishedStatus, runIn, type AnalysisId, type AnalysisRun, type AnalysisStatus } from '../analyses/types'
 import { columnLabel } from '../data/format'
 import { deleteColumns, deleteRows, insertColumns, insertRows } from '../data/operations'
@@ -11,7 +11,7 @@ import { ImportDialog } from '../files/ImportDialog'
 import { ProjectDetailsDialog, UnsavedDialog } from '../files/ProjectDialogs'
 import { useProject } from '../files/useProject'
 import { useI18n } from '../i18n/context'
-import { isLang, LANG_NAMES, LANGS, plural, type Localized } from '../i18n/i18n'
+import { plural } from '../i18n/i18n'
 import { ui } from '../i18n/strings'
 import { useAuthor } from '../output/author'
 import { browserSessionStore, type SessionStore } from '../output/session'
@@ -22,12 +22,11 @@ import type { RecipeItem, RecipeKind } from '../recipes/RecipeDialogs'
 import { useWorksheet } from '../worksheet/useWorksheet'
 import { WorksheetPane } from '../worksheet/WorksheetPane'
 import { commandTitle } from './commandTitle'
-import { MenuBar } from './MenuBar'
-import { allLeaves, isCommandId, MENUS, type CommandId, type MenuLeaf, type MenuNode } from './menus'
+import { isCommandId, menuTrail, type CommandId } from './menus'
 import { OutputPane } from './OutputPane'
 import { useFollowData, useLiveResults } from './useLiveResults'
-import { NO_UPDATE, type AppUpdate, type UpdateStatus } from './serviceWorker'
-import { matchesShortcut } from './shortcuts'
+import { NO_UPDATE, type AppUpdate } from './serviceWorker'
+import { useMounted } from './useMounted'
 
 interface AppProps {
   /** Where the worksheet is kept between visits. Default: the browser's IndexedDB. */
@@ -62,24 +61,8 @@ const ExamplesDialog = lazy(() => import('../examples/ExamplesDialog').then((mod
 /** File › Run recipe and Save recipe and Help › StatLab for AI assistants load together, with the recipe code, when one first opens. */
 const RecipeHost = lazy(() => import('../recipes/RecipeDialogs').then((module) => ({ default: module.RecipeHost })))
 
-/** What the status bar says about updates; `ready` comes with its Reload button. */
-const UPDATE_MESSAGES: Partial<Record<UpdateStatus, Localized>> = {
-  checking: ui.updateChecking,
-  downloading: ui.updateDownloading,
-  latest: ui.updateLatest,
-  failed: ui.updateFailed,
-}
-
-/** Commands that have a keyboard shortcut, from the menu data. */
-const SHORTCUTS = [...allLeaves()].flatMap(([id, leaf]) => (leaf.shortcut && isCommandId(id) ? [{ id, shortcut: leaf.shortcut }] : []))
-
-/** Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z (⌘ on a Mac). */
-const isUndoRedo = (event: KeyboardEvent) =>
-  (event.ctrlKey || event.metaKey) && !event.altKey && ['z', 'y'].includes(event.key.toLowerCase())
-
 export function App({ store, session, author: initialAuthor, regional, engine = appEngine, updates = NO_UPDATE, follow: initialFollow }: AppProps) {
-  const { t, lang, setLang } = useI18n()
-  const langId = useId()
+  const { t, lang, shell } = useI18n()
   const activeStore = useMemo(() => store ?? browserStore(), [store])
   const sessionStore = useMemo(() => session ?? browserSessionStore(), [session])
   const formats = useMemo(() => regional ?? regionalFor(navigator.language), [regional])
@@ -310,83 +293,53 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
     historyRef.current = { undo: sheet.undo, redo: sheet.redo }
   })
 
-  const handleSelect = useCallback(
-    (leaf: MenuLeaf, trail: readonly MenuNode[]) => {
-      const id = trail.map((node) => node.id).join('.')
-      if (isCommandId(id)) void handlersRef.current[id]()
-      else log({ kind: 'planned', leaf, trail })
+  /** A menu command, chosen from the menus or by its shortcut; a command not built yet says when it comes. */
+  const handleCommand = useCallback(
+    (id: string) => {
+      if (isCommandId(id)) {
+        void handlersRef.current[id]()
+        return
+      }
+      const trail = menuTrail(id)
+      const leaf = trail?.[trail.length - 1]
+      if (trail && leaf?.kind === 'leaf') log({ kind: 'planned', leaf, trail })
     },
     [log],
   )
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || document.querySelector('dialog[open]')) return
-      if (isUndoRedo(event)) {
-        // The grid handles these itself; elsewhere (the menu bar after a command, say) they still undo
-        // the worksheet, unless focus is in a text field, which has its own undo.
-        const target = event.target instanceof HTMLElement ? event.target : null
-        if (target?.isContentEditable || target?.closest('input, textarea, select')) return
-        event.preventDefault()
-        if (event.key.toLowerCase() === 'y' || event.shiftKey) historyRef.current.redo()
-        else historyRef.current.undo()
-        return
-      }
-      const match = SHORTCUTS.find(({ shortcut }) => matchesShortcut(event, shortcut))
-      if (!match) return
-      event.preventDefault() // Keep the browser's own Save page / Open file dialogs away.
-      void handlersRef.current[match.id]()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  // The app bar (menus, project name, language) and the status bar are the Rust shell's; their
+  // callbacks reach the latest handlers through refs.
+  const commandRef = useRef(handleCommand)
+  const updatesRef = useRef(updates)
+  useLayoutEffect(() => {
+    commandRef.current = handleCommand
+    updatesRef.current = updates
+  })
+  const appBar = useMounted((parent) => shell.mountAppBar(parent, (id: string) => commandRef.current(id)))
+  const statusBar = useMounted((parent) =>
+    shell.mountStatusBar(
+      parent,
+      __APP_COMMIT__,
+      () => updatesRef.current.check(),
+      () => updatesRef.current.apply(),
+    ),
+  )
+  useEffect(() => shell.setUpdateStatus(updateStatus), [shell, updateStatus])
+  useEffect(() => shell.setProject(project.name || undefined, project.dirty), [shell, project.name, project.dirty])
 
+  // Keyboard shortcuts call the latest handlers; undo and redo reach the worksheet from anywhere but a text field.
   useEffect(() => {
-    document.title = project.name ? `${project.dirty ? '• ' : ''}${project.name} — StatLab SPC` : 'StatLab SPC'
-  }, [project.name, project.dirty])
+    const listening = shell.listenKeys(
+      handleCommand,
+      () => historyRef.current.undo(),
+      () => historyRef.current.redo(),
+    )
+    return () => listening.unmount()
+  }, [shell, handleCommand])
 
   return (
     <div className="app">
-      <header className="appbar">
-        <h1 className="brand">
-          <img className="brand__logo" src="/favicon.svg" alt="" width="24" height="24" />
-          <span className="brand__name">{t(ui.appName)}</span>
-          <span className="brand__edition">{t(ui.appEdition)}</span>
-        </h1>
-        <MenuBar menus={MENUS} label={t(ui.mainMenu)} onSelect={handleSelect} />
-        <div className="appbar__tools">
-          {project.name && (
-            <span className="appbar__project" title={project.name}>
-              {project.name}
-              {project.dirty && (
-                <>
-                  <span className="appbar__dirty" aria-hidden="true">
-                    •
-                  </span>
-                  <span className="sr-only">, {t(ui.unsavedChanges)}</span>
-                </>
-              )}
-            </span>
-          )}
-          <label htmlFor={langId} className="sr-only">
-            {t(ui.language)}
-          </label>
-          <select
-            id={langId}
-            className="lang-select"
-            value={lang}
-            onChange={(event) => {
-              if (isLang(event.target.value)) setLang(event.target.value)
-            }}
-          >
-            {LANGS.map((code) => (
-              <option key={code} value={code} lang={code}>
-                {LANG_NAMES[code]}
-              </option>
-            ))}
-          </select>
-        </div>
-      </header>
+      <div className="shell-part" ref={appBar} />
 
       <main className={`workspace${pad.open ? ' workspace--with-pad' : ''}`}>
         <OutputPane
@@ -428,36 +381,7 @@ export function App({ store, session, author: initialAuthor, regional, engine = 
         )}
       </main>
 
-      <footer className="statusbar">
-        <span>{t(ui.dataStaysLocal)}</span>
-        <span className="statusbar__end">
-          <span role="status" className="statusbar__update">
-            {updateStatus === 'ready' ? (
-              <>
-                {t(ui.updateReady)}{' '}
-                <button type="button" className="statusbar__reload" title={t(ui.updateReloadTitle)} onClick={() => updates.apply()}>
-                  {t(ui.updateReload)}
-                </button>
-              </>
-            ) : (
-              UPDATE_MESSAGES[updateStatus] && t(UPDATE_MESSAGES[updateStatus])
-            )}
-          </span>
-          <span className="statusbar__build">{t(ui.build, { commit: __APP_COMMIT__ })}</span>
-          {updateStatus !== 'off' && updateStatus !== 'ready' && (
-            // Stays put while a check runs, so keyboard focus is not lost; the status says what is happening.
-            <button
-              type="button"
-              className="statusbar__check"
-              title={t(ui.updateCheckTitle)}
-              aria-disabled={updateStatus === 'checking' || updateStatus === 'downloading'}
-              onClick={() => updates.check()}
-            >
-              {t(ui.updateCheck)}
-            </button>
-          )}
-        </span>
-      </footer>
+      <div className="shell-part" ref={statusBar} />
 
       {guide !== null && (
         <Suspense fallback={null}>

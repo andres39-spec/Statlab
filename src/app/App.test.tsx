@@ -86,6 +86,9 @@ describe('App updates', () => {
     return updates
   }
 
+  /** The Rust status bar draws a change a moment after it. */
+  const drawn = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+
   function renderWith(updates: AppUpdate) {
     render(
       <I18nProvider>
@@ -101,6 +104,7 @@ describe('App updates', () => {
     const status = renderWith(updates)
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull()
     act(() => updates.become('ready'))
+    await drawn()
     expect(status.getAttribute('role')).toBe('status')
     expect(status.textContent).toContain('A new version of StatLab is ready.')
     expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull()
@@ -112,20 +116,24 @@ describe('App updates', () => {
     const user = userEvent.setup()
     const updates = fakeUpdates()
     const status = renderWith(updates)
-    const button = screen.getByRole('button', { name: 'Check for updates' })
+    const button = await screen.findByRole('button', { name: 'Check for updates' })
     expect(button.getAttribute('title')).toBe('Ask statlab.cc whether a newer version of StatLab is out')
     await user.click(button)
     expect(updates.checked).toBe(1)
 
     act(() => updates.become('checking'))
+    await drawn()
     expect(status.textContent).toBe('Checking for updates…')
     expect(button.getAttribute('aria-disabled')).toBe('true')
     act(() => updates.become('downloading'))
+    await drawn()
     expect(status.textContent).toBe('Downloading the new version…')
     act(() => updates.become('latest'))
+    await drawn()
     expect(status.textContent).toBe('StatLab is up to date.')
     expect(button.getAttribute('aria-disabled')).toBe('false')
     act(() => updates.become('failed'))
+    await drawn()
     expect(status.textContent).toBe('Couldn’t reach statlab.cc. Try again when you’re online.')
   })
 

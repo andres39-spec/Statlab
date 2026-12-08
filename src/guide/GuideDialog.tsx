@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { Dialog } from '../app/Dialog'
 import { useI18n } from '../i18n/context'
 import { ui } from '../i18n/strings'
-import guideEn from './guide.en.md?raw'
-import guideEs from './guide.es.md?raw'
-import { renderGuide } from './render'
+// The guide in each language, rendered from guide.<lang>.md by Rust as the app is built
+// (crates/statlab-site/src/guide.rs, written by `cargo xtask wasm`).
+import guideEn from '../app/rust/guide.en.json'
+import guideEs from '../app/rust/guide.es.json'
 
 const findHeading = (root: HTMLElement | null, id: string) => root?.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
 
@@ -17,20 +18,21 @@ interface GuideDialogProps {
 /** The how-to-use guide, in the interface language, with a table of contents. */
 export function GuideDialog({ section, onClose }: GuideDialogProps) {
   const { t, lang } = useI18n()
-  const contentRef = useRef<HTMLElement>(null)
-  const { html, sections } = useMemo(() => renderGuide(lang === 'es' ? guideEs : guideEn), [lang])
+  // A state rather than a ref: the content appears only once the dialog's frame has opened.
+  const [content, setContent] = useState<HTMLElement | null>(null)
+  const { html, sections } = lang === 'es' ? guideEs : guideEn
 
   /** Scroll a section into view and move focus to its heading, for keyboard and screen-reader users. */
   const goTo = (id: string) => {
-    const heading = findHeading(contentRef.current, id)
+    const heading = findHeading(content, id)
     heading?.scrollIntoView?.({ block: 'start' })
     heading?.focus({ preventScroll: true })
   }
 
   // Open at the requested section (and again after a language switch re-renders the text).
   useEffect(() => {
-    if (section) findHeading(contentRef.current, `guide-${section}`)?.scrollIntoView?.({ block: 'start' })
-  }, [section, html])
+    if (section) findHeading(content, `guide-${section}`)?.scrollIntoView?.({ block: 'start' })
+  }, [section, html, content])
 
   // Links inside the guide jump within it instead of changing the page address.
   const onLinkClick = (event: MouseEvent) => {
@@ -54,7 +56,7 @@ export function GuideDialog({ section, onClose }: GuideDialogProps) {
           </ol>
         </nav>
         <article
-          ref={contentRef}
+          ref={setContent}
           className="guide__content"
           tabIndex={0}
           aria-label={t(ui.guideTitle)}
