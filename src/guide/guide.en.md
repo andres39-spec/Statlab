@@ -357,6 +357,8 @@ npx -y https://statlab.cc/cli/statlab-2.0.0.tgz run weekly.recipe.json lot-12.cs
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
 
+Without Node.js, download the program for Windows, macOS (Apple silicon or Intel) or Linux from [StatLab's releases on GitHub](https://github.com/andres39-spec/Statlab/releases/latest), each with a `.sha256` file to check it, rename it `statlab` (`statlab.exe` on Windows) and run it the same way, `statlab mcp` included. On macOS and Linux, make it executable first with `chmod +x statlab`; the programs aren't signed, so macOS asks you to allow it in **System Settings › Privacy & Security** the first time.
+
 - `statlab run <recipe> [data]` checks every step as **File › Run recipe…** does and, when all are ready, runs them and writes the files you name with `-o`: the report (`.pdf`, `.html` or `.md`), the report with its graphs, tables, code and data in a ZIP (`.zip`), the project (`.statlab`) or the code as a notebook (`.ipynb`). Without `-o` it writes a PDF named after the data file. A recipe that brings its own data, such as a project an AI assistant wrote, runs without a data file; its name and description become the report's title and description.
 - `statlab check <recipe> [data]` lists the steps with ✓ or ✕ and the reasons, and runs nothing.
 - `statlab ai-file [data]` writes the file for AI assistants with the data's column names; `--statistics` adds each column's summary statistics.
@@ -368,7 +370,7 @@ The data stays on your computer, and nothing else is downloaded: the package hol
 
 ### Connect an AI app (MCP) {#mcp}
 
-AI apps that support the Model Context Protocol (MCP), such as Claude, Codex and others, can run StatLab on your computer themselves: they check and run the project, write the report and the `.statlab` file, and read the report back to explain it. `statlab mcp` is that connection; the app starts it when it needs it, and it needs Node.js 22 or later, like the command line.
+AI apps that support the Model Context Protocol (MCP), such as Claude, Codex and others, can run StatLab on your computer themselves: they check and run the project, write the report and the `.statlab` file, and read the report back to explain it. `statlab mcp` is that connection; the app starts it when it needs it, and it needs Node.js 22 or later, like the command line, or the program from GitHub in its place.
 
 In Claude Code, the easiest way is StatLab's plugin. Type these two commands in a terminal (or, inside Claude Code, the same with `/plugin` in place of `claude plugin`):
 
