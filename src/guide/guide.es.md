@@ -1117,7 +1117,7 @@ Si algo no te funciona, avísanos (consulta [Ayuda y comentarios](#feedback)).
 
 ## Lo que viene {#coming}
 
-StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11). Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. Al final, StatLab es una aplicación totalmente en Rust. Todos los comandos de Estadísticas y Gráfica ya pasaron, así que los análisis empiezan al instante, también en teléfonos, y la aplicación ya no descarga Python (consulta [El motor de análisis](#engine)); las funciones de probabilidad y los números aleatorios también ya se reescribieron en Rust, listos para el cambio. La hoja de trabajo, los archivos, las recetas y los reportes también ya se reescribieron en Rust, y la [línea de comandos](#command-line) ya funciona con ellos, sin Python; después sigue la interfaz, que los lleva a la aplicación.
+StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11). Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. Al final, StatLab es una aplicación totalmente en Rust. Todos los comandos de Estadísticas y Gráfica ya pasaron, así que los análisis empiezan al instante, también en teléfonos, y la aplicación ya no descarga Python (consulta [El motor de análisis](#engine)); las funciones de probabilidad y los números aleatorios también ya se reescribieron en Rust, listos para el cambio. La hoja de trabajo, los archivos, las recetas y los reportes también ya se reescribieron en Rust, y la [línea de comandos](#command-line) ya funciona con ellos, sin Python. La interfaz ya empezó a pasar: los menús, la barra de la aplicación, la barra de estado, los atajos de teclado, la búsqueda de actualizaciones, el guardado automático y el marco de cada cuadro de diálogo funcionan en Rust, y Rust prepara esta guía al construir la aplicación. Después siguen la hoja de trabajo y los cuadros de diálogo, que traen el resto a la aplicación.
 
 Después llegan las funciones nuevas, en este orden. Las etiquetas de fase de los menús se refieren a ellas:
 
@@ -1180,7 +1180,7 @@ StatLab es un proyecto independiente de código abierto, sin afiliación, patroc
 
 ### Licencias de código abierto {#licenses}
 
-StatLab está hecho con software de código abierto de otras personas, como React y marked y, en su motor de Rust, serde y wasm-bindgen; los ejemplos se hacen con Pyodide, Python, NumPy y SciPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
+StatLab está hecho con software de código abierto de otras personas, como React y marked y, en su código de Rust, Leptos, serde y wasm-bindgen; los ejemplos se hacen con Pyodide, Python, NumPy y SciPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
 
 ### Aprende estadística {#learn}
 

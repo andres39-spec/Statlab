@@ -1115,7 +1115,7 @@ If something does not work for you, please tell us (see [Help and feedback](#fee
 
 ## What's coming {#coming}
 
-StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11). Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. At the end, StatLab is a fully Rust app. Every Stat and Graph command has already moved, so analyses start at once, on phones too, and the app no longer downloads Python (see [The analysis engine](#engine)); the probability functions and random numbers have been rewritten in Rust as well, ready to switch over. The worksheet, files, recipes and reports have been rewritten in Rust too, and the [command line](#command-line) already runs on them, with no Python; next comes the interface, which brings them into the app.
+StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11). Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. At the end, StatLab is a fully Rust app. Every Stat and Graph command has already moved, so analyses start at once, on phones too, and the app no longer downloads Python (see [The analysis engine](#engine)); the probability functions and random numbers have been rewritten in Rust as well, ready to switch over. The worksheet, files, recipes and reports have been rewritten in Rust too, and the [command line](#command-line) already runs on them, with no Python. The interface has started to move: the menus, the app bar, the status bar, the keyboard shortcuts, the checks for updates, autosave and the frame of every dialog run in Rust, and this guide is prepared by Rust as the app is built. Next come the worksheet and the dialogs, which bring the rest into the app.
 
 Then the new features come, in this order. The phase badges in the menus refer to them:
 
@@ -1178,7 +1178,7 @@ StatLab is an independent open-source project, not affiliated with, sponsored or
 
 ### Open-source licenses {#licenses}
 
-StatLab is built with open-source software by other people, including React and marked and, in its Rust engine, serde and wasm-bindgen; the examples are made with Pyodide, Python, NumPy and SciPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
+StatLab is built with open-source software by other people, including React and marked and, in its Rust code, Leptos, serde and wasm-bindgen; the examples are made with Pyodide, Python, NumPy and SciPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
 
 ### Learn statistics {#learn}
 
