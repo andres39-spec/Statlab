@@ -67,8 +67,9 @@ const EXCEL_BUDGET: u64 = 250 * 1024;
 /// two templates), the analyses' builders with their Show-code Python, and the report writers to
 /// 901.5 KB (57 KB of it Unicode's normalization tables); 2249.5 KB with all four together, and
 /// 2314.8 KB (869 KB gzipped) once the reports use the views and the examples run their steps
-/// through the analyses' readers. R10, which loads it, can split it or load parts on first use.
-const REPORT_BUDGET: u64 = 2330 * 1024;
+/// through the analyses' readers. R10, which loads it, can split it or load parts on first use. The
+/// Stat and Graph dialogs' words (`i18n.dialogs`, for their differential test) took it to 2341.8 KB.
+const REPORT_BUDGET: u64 = 2350 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native program's locale tables, there for the tests that hold them to
@@ -84,8 +85,10 @@ const CLI_BUDGET: u64 = 2330 * 1024;
 /// result views and charts of statlab-report, which v1 loaded with the first result (1,521 KB),
 /// and the Data and Calc dialogs statlab-data's formula language and operations and
 /// statlab-core's distributions and seeded generator, which v1 ran in TypeScript (1,965 KB), and
-/// the super calculator, with its memory kept as v1's JSON, and the guide's dialog (2,072 KB).
-const INTERFACE_BUDGET: u64 = 2100 * 1024;
+/// the super calculator, with its memory kept as v1's JSON, and the guide's dialog (2,072 KB), and
+/// the Stat and Graph dialogs (2,382.1 KB): their form helpers box their closures, since a copy
+/// of each field's view for every dialog took them to 2,677 KB.
+const INTERFACE_BUDGET: u64 = 2400 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 

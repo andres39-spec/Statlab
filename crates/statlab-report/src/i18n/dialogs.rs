@@ -1,0 +1,608 @@
+//! The words of the Stat and Graph dialogs: v1's `dialogs` (`src/i18n/dialogStrings.ts`), key for
+//! key, with its names, so the two read side by side; `src/i18n/dialogStrings.differential.test.ts`
+//! holds it to the TypeScript.
+#![allow(non_upper_case_globals)]
+
+use super::Localized;
+
+pub const analysisVariables: Localized = Localized { en: "Variables", es: "Variables" };
+pub const analysisNoNumeric: Localized = Localized {
+    en: "There are no numeric columns to analyze. Type, paste or import some numbers first.",
+    es: "No hay columnas numéricas para analizar. Primero escribe, pega o importa algunos números.",
+};
+pub const normalityTest: Localized = Localized { en: "Test", es: "Prueba" };
+pub const confidenceLevel: Localized = Localized { en: "Confidence level", es: "Nivel de confianza" };
+pub const graphFitNormal: Localized = Localized { en: "Fit a normal distribution", es: "Ajustar una distribución normal" };
+pub const graphGroups: Localized = Localized { en: "Groups (optional)", es: "Grupos (opcional)" };
+pub const graphGroupsHint: Localized = Localized {
+    en: "Splits each variable by the values of this column, with one graph per variable.",
+    es: "Divide cada variable según los valores de esta columna, con una gráfica por variable.",
+};
+pub const graphTooManyGroups: Localized = Localized {
+    en: "{name} has {count} different values; a graph shows at most {max} groups.",
+    es: "{name} tiene {count} valores distintos; una gráfica muestra como máximo {max} grupos.",
+};
+pub const graphShowMean: Localized = Localized { en: "Mark the means", es: "Marcar las medias" };
+pub const graphStamp: Localized = Localized { en: "Time stamp (optional)", es: "Marca de tiempo (opcional)" };
+pub const graphStampHint: Localized = Localized {
+    en: "Labels the time axis with this column, such as dates; without one, points are numbered 1, 2, 3…",
+    es: "Rotula el eje del tiempo con esta columna, como fechas; sin ella, los puntos se numeran 1, 2, 3…",
+};
+pub const graphOverlay: Localized = Localized { en: "All series on one graph", es: "Todas las series en una gráfica" };
+pub const graphBars: Localized = Localized { en: "Bars show", es: "Las barras muestran" };
+pub const graphBarsCi: Localized = Localized { en: "A confidence interval for the mean", es: "Un intervalo de confianza para la media" };
+pub const graphBarsSe: Localized = Localized { en: "The mean ± 1 standard error", es: "La media ± 1 error estándar" };
+pub const graphPooled: Localized =
+    Localized { en: "Use the groups’ pooled standard deviation", es: "Usar la desviación estándar combinada de los grupos" };
+pub const graphPooledHint: Localized = Localized {
+    en: "As one-way ANOVA does; it assumes the groups spread alike.",
+    es: "Como lo hace el ANOVA de un factor; supone que los grupos se dispersan igual.",
+};
+pub const graphShowData: Localized = Localized { en: "Show the data", es: "Mostrar los datos" };
+pub const graphNeedColumns: Localized = Localized {
+    en: "This graph needs at least {n} numeric columns with data.",
+    es: "Esta gráfica necesita al menos {n} columnas numéricas con datos.",
+};
+pub const graphYVariables: Localized = Localized { en: "Y variables", es: "Variables Y" };
+pub const graphYVariable: Localized = Localized { en: "Y variable", es: "Variable Y" };
+pub const graphXVariable: Localized = Localized { en: "X variable", es: "Variable X" };
+pub const graphYHint: Localized = Localized {
+    en: "Each one gets its own graph against X. Hold Ctrl (⌘ on a Mac) or Shift to choose several.",
+    es: "Cada una tiene su propia gráfica contra X. Mantén Ctrl (⌘ en Mac) o Shift para elegir varias.",
+};
+pub const graphColorGroupsHint: Localized = Localized {
+    en: "Marks the groups of this column with colors and symbols, each with its own line.",
+    es: "Marca los grupos de esta columna con colores y símbolos, cada uno con su propia línea.",
+};
+pub const graphLine: Localized = Localized { en: "Line", es: "Línea" };
+pub const graphLineNone: Localized = Localized { en: "None", es: "Ninguna" };
+pub const graphLineLinear: Localized = Localized { en: "Least-squares line", es: "Recta de mínimos cuadrados" };
+pub const graphLineConnect: Localized = Localized {
+    en: "Connect the points, from the smallest x to the largest",
+    es: "Unir los puntos, de la x más pequeña a la más grande",
+};
+pub const graphMatrixHint: Localized = Localized {
+    en: "Choose 2 to {max} columns. Hold Ctrl (⌘ on a Mac) or Shift to choose several.",
+    es: "Elige de 2 a {max} columnas. Mantén Ctrl (⌘ en Mac) o Shift para elegir varias.",
+};
+pub const graphMatrixTooMany: Localized = Localized { en: "Choose at most {max} columns.", es: "Elige como máximo {max} columnas." };
+pub const graphMatrixLayout: Localized = Localized { en: "Panels", es: "Paneles" };
+pub const graphMatrixFull: Localized = Localized { en: "Every pair, both ways", es: "Cada par, en ambos sentidos" };
+pub const graphMatrixLower: Localized = Localized { en: "Each pair once (lower left)", es: "Cada par una vez (abajo a la izquierda)" };
+pub const graphMatrixLines: Localized = Localized { en: "Add least-squares lines", es: "Agregar rectas de mínimos cuadrados" };
+pub const graphBubbleSize: Localized = Localized { en: "Bubble size", es: "Tamaño de burbuja" };
+pub const graphBubbleSizeHint: Localized = Localized {
+    en: "Each bubble’s area is proportional to this column; rows with a negative size are left out.",
+    es: "El área de cada burbuja es proporcional a esta columna; se omiten las filas con tamaño negativo.",
+};
+pub const graphBubbleGroupsHint: Localized = Localized {
+    en: "Colors the bubbles by the groups of this column, up to {max} groups.",
+    es: "Colorea las burbujas según los grupos de esta columna, hasta {max} grupos.",
+};
+pub const graphBubbleLabel: Localized = Localized { en: "Bubble labels (optional)", es: "Etiquetas de burbuja (opcional)" };
+pub const graphBubbleLabelHint: Localized =
+    Localized { en: "Writes this column’s value beside each bubble.", es: "Escribe el valor de esta columna junto a cada burbuja." };
+pub const ppPositiveHint: Localized = Localized {
+    en: "Fits only values above 0, and plots them on a log scale.",
+    es: "Ajusta solo valores mayores que 0 y los grafica en escala logarítmica.",
+};
+pub const ppIntervals: Localized =
+    Localized { en: "Confidence intervals for the percentiles", es: "Intervalos de confianza para los percentiles" };
+pub const dpDistributionN: Localized = Localized { en: "Distribution {n}", es: "Distribución {n}" };
+pub const dpRemove: Localized = Localized { en: "Remove distribution {n}", es: "Quitar la distribución {n}" };
+pub const dpAdd: Localized = Localized { en: "Add a distribution to compare", es: "Agregar una distribución para comparar" };
+pub const dpShade: Localized = Localized { en: "Shade an area", es: "Sombrear un área" };
+pub const dpAreaNone: Localized = Localized { en: "None", es: "Ninguna" };
+pub const dpAreaRight: Localized = Localized { en: "Right tail", es: "Cola derecha" };
+pub const dpAreaLeft: Localized = Localized { en: "Left tail", es: "Cola izquierda" };
+pub const dpAreaBoth: Localized = Localized { en: "Both tails", es: "Ambas colas" };
+pub const dpAreaMiddle: Localized = Localized { en: "Middle", es: "Centro" };
+pub const dpShadeBy: Localized = Localized { en: "Define the area by", es: "Definir el área por" };
+pub const dpByProbability: Localized = Localized { en: "Its probability", es: "Su probabilidad" };
+pub const dpByX: Localized = Localized { en: "Values of x", es: "Valores de x" };
+pub const dpProbabilityField: Localized = Localized { en: "Probability", es: "Probabilidad" };
+pub const dpProbabilityTailHint: Localized = Localized {
+    en: "The tail’s area; the plot finds where the tail starts.",
+    es: "El área de la cola; la gráfica encuentra dónde empieza la cola.",
+};
+pub const dpProbabilityBothHint: Localized = Localized {
+    en: "The two tails’ area together, split evenly between them.",
+    es: "El área de las dos colas juntas, repartida por igual entre ellas.",
+};
+pub const dpProbabilityMiddleHint: Localized = Localized {
+    en: "The middle area, centered so the two tails left out are equal.",
+    es: "El área central, centrada para que las dos colas que quedan fuera sean iguales.",
+};
+pub const dpX: Localized = Localized { en: "x value", es: "Valor de x" };
+pub const dpXLow: Localized = Localized { en: "Lower x value", es: "Valor de x inferior" };
+pub const dpXHigh: Localized = Localized { en: "Upper x value", es: "Valor de x superior" };
+pub const dpDiscreteXHint: Localized = Localized {
+    en: "For counts, the area includes the values typed: P(X ≥ x), P(X ≤ x), or from the lower value to the upper one.",
+    es: "En conteos, el área incluye los valores escritos: P(X ≥ x), P(X ≤ x), o del valor inferior al superior.",
+};
+pub const dpDiscreteProbabilityHint: Localized = Localized {
+    en: "Counts go in whole steps, so each tail is the largest one that does not exceed its share.",
+    es: "Los conteos van en pasos enteros, así que cada cola es la más grande que no pasa de su parte.",
+};
+pub const dpShadeOne: Localized =
+    Localized { en: "To shade an area, plot a single distribution.", es: "Para sombrear un área, grafica una sola distribución." };
+pub const dpProbabilityInvalid: Localized =
+    Localized { en: "Enter a probability between 0 and 1.", es: "Escribe una probabilidad entre 0 y 1." };
+pub const dpXInvalid: Localized = Localized { en: "Enter a number for each x value.", es: "Escribe un número para cada valor de x." };
+pub const dpXOrder: Localized =
+    Localized { en: "The lower x value must be below the upper one.", es: "El valor de x inferior debe ser menor que el superior." };
+pub const ccTestsLegend: Localized = Localized { en: "Tests for special causes", es: "Pruebas de causas especiales" };
+pub const ccTestsSubgroupHint: Localized = Localized {
+    en: "Tests 5 to 8 run on the Xbar chart; the R and S charts take tests 1 to 4.",
+    es: "Las pruebas 5 a 8 se aplican a la gráfica Xbarra; las gráficas R y S usan las pruebas 1 a 4.",
+};
+pub const ccTestsIndividualsHint: Localized = Localized {
+    en: "Tests 5 to 8 run on the I chart; the moving range chart takes tests 1 to 4.",
+    es: "Las pruebas 5 a 8 se aplican a la gráfica I; la de rango móvil usa las pruebas 1 a 4.",
+};
+pub const ccLayout: Localized = Localized { en: "How the data are arranged", es: "Cómo están los datos" };
+pub const ccLayoutColumn: Localized = Localized { en: "All observations in one column", es: "Todas las observaciones en una columna" };
+pub const ccLayoutRows: Localized =
+    Localized { en: "One subgroup per row, across columns", es: "Un subgrupo por fila, en varias columnas" };
+pub const ccRowColumns: Localized = Localized { en: "Columns of the subgroups", es: "Columnas de los subgrupos" };
+pub const ccSubgroups: Localized = Localized { en: "Subgroups", es: "Subgrupos" };
+pub const ccSubgroupSize: Localized = Localized { en: "Subgroup size", es: "Tamaño del subgrupo" };
+pub const ccSubgroupSizeHint: Localized = Localized {
+    en: "Consecutive rows of this size form each subgroup; a shorter last one is kept.",
+    es: "Cada subgrupo son filas consecutivas de este tamaño; si el último queda más corto, se conserva.",
+};
+pub const ccSubgroupIds: Localized = Localized { en: "Subgroup IDs in a column", es: "Identificadores de subgrupo en una columna" };
+pub const ccIdColumn: Localized = Localized { en: "ID column", es: "Columna de identificadores" };
+pub const ccIdColumnHint: Localized =
+    Localized { en: "A new subgroup starts wherever the value changes.", es: "Un subgrupo nuevo empieza donde cambia el valor." };
+pub const ccSizes: Localized = Localized { en: "Subgroup sizes", es: "Tamaños de subgrupo" };
+pub const ccSizesSame: Localized = Localized { en: "The same for every row", es: "El mismo para todas las filas" };
+pub const ccSizesColumn: Localized = Localized { en: "In a column", es: "En una columna" };
+pub const ccSizesUHint: Localized = Localized {
+    en: "The number of units inspected in each subgroup; it can have decimals, such as square meters.",
+    es: "El número de unidades inspeccionadas en cada subgrupo; puede tener decimales, como metros cuadrados.",
+};
+pub const ccDefectives: Localized = Localized { en: "Number defective", es: "Número de defectuosos" };
+pub const ccDefects: Localized = Localized { en: "Number of defects", es: "Número de defectos" };
+pub const ccSigmaMethod: Localized = Localized { en: "Estimate σ within subgroups with", es: "Estimar σ dentro de los subgrupos con" };
+pub const ccSigmaRbar: Localized = Localized { en: "Rbar (average range)", es: "Rbarra (rango promedio)" };
+pub const ccSigmaSbar: Localized = Localized { en: "Sbar (average standard deviation)", es: "Sbarra (desviación estándar promedio)" };
+pub const ccSigmaPooled: Localized = Localized { en: "Pooled standard deviation", es: "Desviación estándar combinada" };
+pub const ccStages: Localized = Localized { en: "Stages (optional)", es: "Etapas (opcional)" };
+pub const ccStagesHint: Localized = Localized {
+    en: "A new stage, with its own center line and limits, starts wherever the value changes.",
+    es: "Una etapa nueva, con su propia línea central y sus límites, empieza donde cambia el valor.",
+};
+pub const ccKnown: Localized = Localized { en: "Known values (optional)", es: "Valores conocidos (opcional)" };
+pub const ccKnownMean: Localized = Localized { en: "Mean", es: "Media" };
+pub const ccKnownSigma: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const ccKnownProportion: Localized = Localized { en: "Proportion defective", es: "Proporción defectuosa" };
+pub const ccKnownCount: Localized = Localized { en: "Mean count", es: "Conteo medio" };
+pub const ccKnownCountU: Localized = Localized { en: "Mean count per unit", es: "Conteo medio por unidad" };
+pub const ccKnownHint: Localized = Localized {
+    en: "Empty: estimated from the data. Or one value, or one per stage separated by spaces (* to estimate that stage).",
+    es: "Vacío: se estima con los datos. O un valor, o uno por etapa separados por espacios (* para estimar esa etapa).",
+};
+pub const ccKnownInvalid: Localized = Localized {
+    en: "Write numbers separated by spaces, with * for a stage to estimate.",
+    es: "Escribe números separados por espacios, con * para una etapa a estimar.",
+};
+pub const ccKnownStages: Localized = Localized {
+    en: "Give one value, or one for each of the {count} stages.",
+    es: "Da un valor, o uno para cada una de las {count} etapas.",
+};
+pub const ccKnownRange: Localized = Localized { en: "A proportion is between 0 and 1.", es: "Una proporción está entre 0 y 1." };
+pub const ccKnownPositive: Localized = Localized { en: "It must be greater than 0.", es: "Debe ser mayor que 0." };
+pub const ccSizeInvalid: Localized = Localized { en: "Enter a whole number from {min} up.", es: "Escribe un número entero desde {min}." };
+pub const capVariable: Localized = Localized { en: "Variable", es: "Variable" };
+pub const capSubgroupSizeHint: Localized = Localized {
+    en: "Consecutive rows of this size form each subgroup; 1 for single values in time order.",
+    es: "Cada subgrupo son filas consecutivas de este tamaño; 1 para valores individuales en orden de tiempo.",
+};
+pub const capSpecsField: Localized = Localized { en: "Specification", es: "Especificación" };
+pub const capLslField: Localized = Localized { en: "Lower specification limit", es: "Límite inferior de especificación" };
+pub const capUslField: Localized = Localized { en: "Upper specification limit", es: "Límite superior de especificación" };
+pub const capTargetField: Localized = Localized { en: "Target (optional)", es: "Objetivo (opcional)" };
+pub const capSpecHint: Localized = Localized {
+    en: "Leave one limit empty for a one-sided specification.",
+    es: "Deja un límite vacío para una especificación de un solo lado.",
+};
+pub const capTargetHint: Localized = Localized {
+    en: "Adds Cpm, which also drops when the mean is off target.",
+    es: "Agrega Cpm, que también baja cuando la media se aleja del objetivo.",
+};
+pub const capNumberInvalid: Localized = Localized { en: "Enter a number.", es: "Escribe un número." };
+pub const capSpecMissing: Localized =
+    Localized { en: "Enter at least one specification limit.", es: "Escribe al menos un límite de especificación." };
+pub const capSpecOrder: Localized =
+    Localized { en: "The lower limit must be below the upper limit.", es: "El límite inferior debe ser menor que el superior." };
+pub const capMethods: Localized = Localized { en: "Estimate σ within with", es: "Estimar σ dentro con" };
+pub const capSubgroupMethod: Localized = Localized { en: "Subgroups of 2 or more values", es: "Subgrupos de 2 o más valores" };
+pub const capIndividualMethod: Localized =
+    Localized { en: "Single values (moving ranges of 2)", es: "Valores individuales (rangos móviles de 2)" };
+pub const capAverageMr: Localized = Localized { en: "Average moving range", es: "Rango móvil promedio" };
+pub const capMedianMr: Localized = Localized { en: "Median moving range", es: "Rango móvil mediano" };
+pub const capMssd: Localized = Localized { en: "Square root of MSSD", es: "Raíz cuadrada de la MSSD" };
+pub const capUnbiased: Localized = Localized { en: "Use unbiasing constants (c4)", es: "Usar constantes de insesgamiento (c4)" };
+pub const capHistoricalField: Localized = Localized { en: "Historical values (optional)", es: "Valores históricos (opcional)" };
+pub const capHistoricalHint: Localized = Localized {
+    en: "Empty: estimated from the data. A mean replaces the sample mean in every index; a standard deviation replaces σ within.",
+    es: "Vacío: se estima con los datos. Una media reemplaza la media de la muestra en todos los índices; una desviación estándar reemplaza σ dentro.",
+};
+pub const capTolerance: Localized =
+    Localized { en: "Process spread, in standard deviations", es: "Dispersión del proceso, en desviaciones estándar" };
+pub const capToleranceHint: Localized =
+    Localized { en: "Usually 6: Cp compares the tolerance with 6σ.", es: "Normalmente 6: Cp compara la tolerancia con 6σ." };
+pub const capAlsoShow: Localized = Localized { en: "Also show", es: "Mostrar también" };
+pub const capConfidence: Localized =
+    Localized { en: "Confidence intervals for the indices", es: "Intervalos de confianza de los índices" };
+pub const capLevel: Localized = Localized { en: "Confidence level (%)", es: "Nivel de confianza (%)" };
+pub const capLevelInvalid: Localized = Localized { en: "Enter a level between 50 and 99.9.", es: "Escribe un nivel entre 50 y 99,9." };
+pub const capSides: Localized = Localized { en: "Intervals", es: "Intervalos" };
+pub const capTwoSided: Localized = Localized { en: "Two-sided", es: "Bilaterales" };
+pub const capLowerBoundField: Localized = Localized { en: "Lower bound", es: "Cota inferior" };
+pub const capZValues: Localized = Localized { en: "Benchmark Z values (sigma level)", es: "Valores Z de referencia (nivel sigma)" };
+pub const capTestsHint: Localized = Localized {
+    en: "On the summary’s control charts: tests 5 to 8 on the means or individual values; the range charts take tests 1 to 4.",
+    es: "En las gráficas de control del resumen: las pruebas 5 a 8 en las medias o valores individuales; las de rangos usan las pruebas 1 a 4.",
+};
+pub const qtPlot: Localized = Localized { en: "Each subgroup’s point", es: "Punto de cada subgrupo" };
+pub const qtPlotMean: Localized = Localized { en: "Its mean", es: "Su media" };
+pub const qtPlotMedian: Localized = Localized { en: "Its median", es: "Su mediana" };
+pub const qtNoColumns: Localized = Localized {
+    en: "There are no columns to chart. Type, paste or import the categories first.",
+    es: "No hay columnas que graficar. Escribe, pega o importa primero las categorías.",
+};
+pub const qtDefects: Localized = Localized { en: "Defects or categories", es: "Defectos o categorías" };
+pub const qtDefectsHint: Localized = Localized {
+    en: "One row per defect, or one row per category with its count in another column.",
+    es: "Una fila por defecto, o una fila por categoría con su conteo en otra columna.",
+};
+pub const qtFrequencies: Localized = Localized { en: "Frequencies (optional)", es: "Frecuencias (opcional)" };
+pub const qtFrequenciesHint: Localized = Localized {
+    en: "How much each row counts, such as a count or a cost; (none) counts each row once.",
+    es: "Cuánto cuenta cada fila, como un conteo o un costo; (ninguna) cuenta cada fila una vez.",
+};
+pub const qtBy: Localized = Localized { en: "By variable (optional)", es: "Variable de agrupación (opcional)" };
+pub const qtByHint: Localized = Localized {
+    en: "One chart for each of its values, such as each shift or line.",
+    es: "Una gráfica por cada uno de sus valores, como cada turno o línea.",
+};
+pub const qtCombine: Localized =
+    Localized { en: "Combine the smallest categories into Other", es: "Juntar las categorías más pequeñas en Otros" };
+pub const qtCombineAfter: Localized = Localized { en: "After this cumulative percent", es: "Después de este porcentaje acumulado" };
+pub const qtCombineHint: Localized = Localized {
+    en: "Usually 95: the categories after the bars reach it share one bar.",
+    es: "Normalmente 95: las categorías después de que las barras lo alcanzan comparten una barra.",
+};
+pub const qtCombineInvalid: Localized =
+    Localized { en: "Enter a percent above 0 and below 100.", es: "Escribe un porcentaje mayor que 0 y menor que 100." };
+pub const qtEffect: Localized = Localized { en: "Effect (the problem)", es: "Efecto (el problema)" };
+pub const qtEffectHint: Localized =
+    Localized { en: "Such as “Shaft diameter too large”.", es: "Como “Diámetro del eje demasiado grande”." };
+pub const qtBranches: Localized = Localized { en: "Branches", es: "Ramas" };
+pub const qtBranchesHint: Localized = Localized {
+    en: "Each branch takes its causes from a column, one cause per row. A branch without a name takes its column’s name; one with neither is left out.",
+    es: "Cada rama toma sus causas de una columna, una causa por fila. Una rama sin nombre toma el de su columna; una sin nombre ni columna se omite.",
+};
+pub const qtBranchName: Localized = Localized { en: "Branch {n}", es: "Rama {n}" };
+pub const qtBranchColumn: Localized = Localized { en: "Causes of branch {n}", es: "Causas de la rama {n}" };
+pub const qtAddBranch: Localized = Localized { en: "Add a branch", es: "Agregar una rama" };
+pub const qtDropEmpty: Localized = Localized { en: "Leave out branches without causes", es: "Omitir las ramas sin causas" };
+pub const qtIncrement: Localized = Localized { en: "Measurement increment (optional)", es: "Incremento de medición (opcional)" };
+pub const qtIncrementHint: Localized = Localized {
+    en: "Empty: found in the data, as the smallest step between values. Or type the gage’s resolution, such as 0.01.",
+    es: "Vacío: se encuentra en los datos, como el paso más pequeño entre valores. O escribe la resolución del instrumento, como 0,01.",
+};
+pub const qtIncrementInvalid: Localized = Localized { en: "Enter a number greater than 0.", es: "Escribe un número mayor que 0." };
+pub const barShows: Localized = Localized { en: "Bars show", es: "Las barras muestran" };
+pub const barCounts: Localized = Localized { en: "Counts of each category", es: "Conteos de cada categoría" };
+pub const barFunction: Localized = Localized { en: "A function of a variable", es: "Una función de una variable" };
+pub const barTable: Localized = Localized { en: "Values from a table", es: "Valores de una tabla" };
+pub const barVariablesHint: Localized = Localized {
+    en: "Up to {max}; with several, they form the bars within each category.",
+    es: "Hasta {max}; con varias, forman las barras dentro de cada categoría.",
+};
+pub const barTooManyVariables: Localized = Localized { en: "Choose at most {max} variables.", es: "Elige a lo más {max} variables." };
+pub const barValues: Localized = Localized { en: "Values", es: "Valores" };
+pub const barValuesHint: Localized =
+    Localized { en: "Each row’s value as it is; up to {max} columns.", es: "El valor de cada fila tal cual; hasta {max} columnas." };
+pub const barStat: Localized = Localized { en: "Function", es: "Función" };
+pub const barStatSum: Localized = Localized { en: "Sum", es: "Suma" };
+pub const barStatMean: Localized = Localized { en: "Mean", es: "Media" };
+pub const barStatMedian: Localized = Localized { en: "Median", es: "Mediana" };
+pub const barStatMinimum: Localized = Localized { en: "Minimum", es: "Mínimo" };
+pub const barStatMaximum: Localized = Localized { en: "Maximum", es: "Máximo" };
+pub const barStatStdev: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const barStatCount: Localized = Localized { en: "Count of values (N)", es: "Conteo de valores (N)" };
+pub const barStatMissing: Localized = Localized { en: "Count of missing values (N*)", es: "Conteo de valores faltantes (N*)" };
+pub const barCategory: Localized = Localized { en: "Categories along the axis", es: "Categorías a lo largo del eje" };
+pub const barCategoryHint: Localized = Localized {
+    en: "A column of categories, such as line, shift or defect type.",
+    es: "Una columna de categorías, como línea, turno o tipo de defecto.",
+};
+pub const barCategoryOptional: Localized =
+    Localized { en: "Optional: with none, one bar per variable.", es: "Opcional: sin ella, una barra por variable." };
+pub const barCategoryRows: Localized =
+    Localized { en: "Optional: with none, one bar per row, numbered.", es: "Opcional: sin ella, una barra por fila, numerada." };
+pub const barGroups: Localized =
+    Localized { en: "Groups within each category (optional)", es: "Grupos dentro de cada categoría (opcional)" };
+pub const barGroupsHint: Localized = Localized {
+    en: "A second category variable, drawn as clustered or stacked bars.",
+    es: "Una segunda variable de categoría, como barras agrupadas o apiladas.",
+};
+pub const barGroupsYs: Localized =
+    Localized { en: "With several variables, the variables are the groups.", es: "Con varias variables, las variables son los grupos." };
+pub const barTooManyGroups: Localized = Localized {
+    en: "{name} has {count} values; a chart tells at most {max} groups apart by color. Use it as the categories along the axis.",
+    es: "{name} tiene {count} valores; una gráfica distingue por color a lo más {max} grupos. Úsala como las categorías a lo largo del eje.",
+};
+pub const barLayout: Localized = Localized { en: "Groups within a category", es: "Grupos dentro de una categoría" };
+pub const barCluster: Localized = Localized { en: "Side by side", es: "Lado a lado" };
+pub const barStack: Localized = Localized { en: "Stacked", es: "Apilados" };
+pub const barPercent: Localized = Localized { en: "Show", es: "Mostrar" };
+pub const barPercentNone: Localized = Localized { en: "The values", es: "Los valores" };
+pub const barPercentTotal: Localized = Localized { en: "Percent of all bars", es: "Porcentaje de todas las barras" };
+pub const barPercentCategory: Localized = Localized { en: "Percent within each category", es: "Porcentaje dentro de cada categoría" };
+pub const barPercentHint: Localized = Localized {
+    en: "Percents need values that add up: counts, sums or a table.",
+    es: "Los porcentajes necesitan valores que se sumen: conteos, sumas o una tabla.",
+};
+pub const categoryOrder: Localized = Localized { en: "Order of the categories", es: "Orden de las categorías" };
+pub const categoryOrderAlphabetical: Localized =
+    Localized { en: "Alphabetical (numbers and dates ascending)", es: "Alfabético (números y fechas de menor a mayor)" };
+pub const categoryOrderWorksheet: Localized =
+    Localized { en: "As they first appear in the worksheet", es: "Como aparecen primero en la hoja" };
+pub const categoryOrderIncreasing: Localized = Localized { en: "Increasing size", es: "De menor a mayor tamaño" };
+pub const categoryOrderDecreasing: Localized = Localized { en: "Decreasing size", es: "De mayor a menor tamaño" };
+pub const barLabels: Localized = Localized { en: "Write each bar’s value on it", es: "Escribir el valor de cada barra sobre ella" };
+pub const pieShows: Localized = Localized { en: "Slices show", es: "Las rebanadas muestran" };
+pub const pieColumns: Localized = Localized { en: "Categorical variables", es: "Variables de categoría" };
+pub const pieColumnsHint: Localized = Localized {
+    en: "A pie for each column, counting its rows; up to {max}.",
+    es: "Una gráfica por columna, contando sus filas; hasta {max}.",
+};
+pub const pieValuesHint: Localized = Localized {
+    en: "A pie for each column, adding up the values of each category; up to {max}.",
+    es: "Una gráfica por columna, sumando los valores de cada categoría; hasta {max}.",
+};
+pub const pieTooManyColumns: Localized = Localized { en: "Choose at most {max} columns.", es: "Elige a lo más {max} columnas." };
+pub const pieLabelColumn: Localized = Localized { en: "Categories", es: "Categorías" };
+pub const pieLabelColumnHint: Localized =
+    Localized { en: "The column that names each row’s slice.", es: "La columna que nombra la rebanada de cada fila." };
+pub const pieByHint: Localized = Localized {
+    en: "A pie for each of its values, such as each shift or line.",
+    es: "Una gráfica por cada uno de sus valores, como cada turno o línea.",
+};
+pub const pieTooManyGroups: Localized = Localized {
+    en: "{name} has {count} values; choose a column with at most {max}.",
+    es: "{name} tiene {count} valores; elige una columna con a lo más {max}.",
+};
+pub const pieCombine: Localized = Localized { en: "Combine small slices into Other", es: "Juntar las rebanadas pequeñas en Otros" };
+pub const pieCombineUnder: Localized = Localized { en: "Slices under this percent", es: "Rebanadas por debajo de este porcentaje" };
+pub const pieCombineHint: Localized = Localized {
+    en: "They share one slice, Other. Whatever you choose, at most 7 slices keep their own name and color.",
+    es: "Comparten una rebanada, Otros. Elijas lo que elijas, a lo más 7 rebanadas conservan su nombre y color.",
+};
+pub const pieLabels: Localized = Localized { en: "Slice labels", es: "Etiquetas de las rebanadas" };
+pub const pieLabelsPercent: Localized = Localized { en: "Name and percent", es: "Nombre y porcentaje" };
+pub const pieLabelsCount: Localized = Localized { en: "Name and value", es: "Nombre y valor" };
+pub const pieLabelsBoth: Localized = Localized { en: "Name, value and percent", es: "Nombre, valor y porcentaje" };
+
+/// Every string, in v1's order.
+pub const DIALOGS: &[(&str, Localized)] = &[
+    ("analysisVariables", analysisVariables),
+    ("analysisNoNumeric", analysisNoNumeric),
+    ("normalityTest", normalityTest),
+    ("confidenceLevel", confidenceLevel),
+    ("graphFitNormal", graphFitNormal),
+    ("graphGroups", graphGroups),
+    ("graphGroupsHint", graphGroupsHint),
+    ("graphTooManyGroups", graphTooManyGroups),
+    ("graphShowMean", graphShowMean),
+    ("graphStamp", graphStamp),
+    ("graphStampHint", graphStampHint),
+    ("graphOverlay", graphOverlay),
+    ("graphBars", graphBars),
+    ("graphBarsCi", graphBarsCi),
+    ("graphBarsSe", graphBarsSe),
+    ("graphPooled", graphPooled),
+    ("graphPooledHint", graphPooledHint),
+    ("graphShowData", graphShowData),
+    ("graphNeedColumns", graphNeedColumns),
+    ("graphYVariables", graphYVariables),
+    ("graphYVariable", graphYVariable),
+    ("graphXVariable", graphXVariable),
+    ("graphYHint", graphYHint),
+    ("graphColorGroupsHint", graphColorGroupsHint),
+    ("graphLine", graphLine),
+    ("graphLineNone", graphLineNone),
+    ("graphLineLinear", graphLineLinear),
+    ("graphLineConnect", graphLineConnect),
+    ("graphMatrixHint", graphMatrixHint),
+    ("graphMatrixTooMany", graphMatrixTooMany),
+    ("graphMatrixLayout", graphMatrixLayout),
+    ("graphMatrixFull", graphMatrixFull),
+    ("graphMatrixLower", graphMatrixLower),
+    ("graphMatrixLines", graphMatrixLines),
+    ("graphBubbleSize", graphBubbleSize),
+    ("graphBubbleSizeHint", graphBubbleSizeHint),
+    ("graphBubbleGroupsHint", graphBubbleGroupsHint),
+    ("graphBubbleLabel", graphBubbleLabel),
+    ("graphBubbleLabelHint", graphBubbleLabelHint),
+    ("ppPositiveHint", ppPositiveHint),
+    ("ppIntervals", ppIntervals),
+    ("dpDistributionN", dpDistributionN),
+    ("dpRemove", dpRemove),
+    ("dpAdd", dpAdd),
+    ("dpShade", dpShade),
+    ("dpAreaNone", dpAreaNone),
+    ("dpAreaRight", dpAreaRight),
+    ("dpAreaLeft", dpAreaLeft),
+    ("dpAreaBoth", dpAreaBoth),
+    ("dpAreaMiddle", dpAreaMiddle),
+    ("dpShadeBy", dpShadeBy),
+    ("dpByProbability", dpByProbability),
+    ("dpByX", dpByX),
+    ("dpProbabilityField", dpProbabilityField),
+    ("dpProbabilityTailHint", dpProbabilityTailHint),
+    ("dpProbabilityBothHint", dpProbabilityBothHint),
+    ("dpProbabilityMiddleHint", dpProbabilityMiddleHint),
+    ("dpX", dpX),
+    ("dpXLow", dpXLow),
+    ("dpXHigh", dpXHigh),
+    ("dpDiscreteXHint", dpDiscreteXHint),
+    ("dpDiscreteProbabilityHint", dpDiscreteProbabilityHint),
+    ("dpShadeOne", dpShadeOne),
+    ("dpProbabilityInvalid", dpProbabilityInvalid),
+    ("dpXInvalid", dpXInvalid),
+    ("dpXOrder", dpXOrder),
+    ("ccTestsLegend", ccTestsLegend),
+    ("ccTestsSubgroupHint", ccTestsSubgroupHint),
+    ("ccTestsIndividualsHint", ccTestsIndividualsHint),
+    ("ccLayout", ccLayout),
+    ("ccLayoutColumn", ccLayoutColumn),
+    ("ccLayoutRows", ccLayoutRows),
+    ("ccRowColumns", ccRowColumns),
+    ("ccSubgroups", ccSubgroups),
+    ("ccSubgroupSize", ccSubgroupSize),
+    ("ccSubgroupSizeHint", ccSubgroupSizeHint),
+    ("ccSubgroupIds", ccSubgroupIds),
+    ("ccIdColumn", ccIdColumn),
+    ("ccIdColumnHint", ccIdColumnHint),
+    ("ccSizes", ccSizes),
+    ("ccSizesSame", ccSizesSame),
+    ("ccSizesColumn", ccSizesColumn),
+    ("ccSizesUHint", ccSizesUHint),
+    ("ccDefectives", ccDefectives),
+    ("ccDefects", ccDefects),
+    ("ccSigmaMethod", ccSigmaMethod),
+    ("ccSigmaRbar", ccSigmaRbar),
+    ("ccSigmaSbar", ccSigmaSbar),
+    ("ccSigmaPooled", ccSigmaPooled),
+    ("ccStages", ccStages),
+    ("ccStagesHint", ccStagesHint),
+    ("ccKnown", ccKnown),
+    ("ccKnownMean", ccKnownMean),
+    ("ccKnownSigma", ccKnownSigma),
+    ("ccKnownProportion", ccKnownProportion),
+    ("ccKnownCount", ccKnownCount),
+    ("ccKnownCountU", ccKnownCountU),
+    ("ccKnownHint", ccKnownHint),
+    ("ccKnownInvalid", ccKnownInvalid),
+    ("ccKnownStages", ccKnownStages),
+    ("ccKnownRange", ccKnownRange),
+    ("ccKnownPositive", ccKnownPositive),
+    ("ccSizeInvalid", ccSizeInvalid),
+    ("capVariable", capVariable),
+    ("capSubgroupSizeHint", capSubgroupSizeHint),
+    ("capSpecsField", capSpecsField),
+    ("capLslField", capLslField),
+    ("capUslField", capUslField),
+    ("capTargetField", capTargetField),
+    ("capSpecHint", capSpecHint),
+    ("capTargetHint", capTargetHint),
+    ("capNumberInvalid", capNumberInvalid),
+    ("capSpecMissing", capSpecMissing),
+    ("capSpecOrder", capSpecOrder),
+    ("capMethods", capMethods),
+    ("capSubgroupMethod", capSubgroupMethod),
+    ("capIndividualMethod", capIndividualMethod),
+    ("capAverageMr", capAverageMr),
+    ("capMedianMr", capMedianMr),
+    ("capMssd", capMssd),
+    ("capUnbiased", capUnbiased),
+    ("capHistoricalField", capHistoricalField),
+    ("capHistoricalHint", capHistoricalHint),
+    ("capTolerance", capTolerance),
+    ("capToleranceHint", capToleranceHint),
+    ("capAlsoShow", capAlsoShow),
+    ("capConfidence", capConfidence),
+    ("capLevel", capLevel),
+    ("capLevelInvalid", capLevelInvalid),
+    ("capSides", capSides),
+    ("capTwoSided", capTwoSided),
+    ("capLowerBoundField", capLowerBoundField),
+    ("capZValues", capZValues),
+    ("capTestsHint", capTestsHint),
+    ("qtPlot", qtPlot),
+    ("qtPlotMean", qtPlotMean),
+    ("qtPlotMedian", qtPlotMedian),
+    ("qtNoColumns", qtNoColumns),
+    ("qtDefects", qtDefects),
+    ("qtDefectsHint", qtDefectsHint),
+    ("qtFrequencies", qtFrequencies),
+    ("qtFrequenciesHint", qtFrequenciesHint),
+    ("qtBy", qtBy),
+    ("qtByHint", qtByHint),
+    ("qtCombine", qtCombine),
+    ("qtCombineAfter", qtCombineAfter),
+    ("qtCombineHint", qtCombineHint),
+    ("qtCombineInvalid", qtCombineInvalid),
+    ("qtEffect", qtEffect),
+    ("qtEffectHint", qtEffectHint),
+    ("qtBranches", qtBranches),
+    ("qtBranchesHint", qtBranchesHint),
+    ("qtBranchName", qtBranchName),
+    ("qtBranchColumn", qtBranchColumn),
+    ("qtAddBranch", qtAddBranch),
+    ("qtDropEmpty", qtDropEmpty),
+    ("qtIncrement", qtIncrement),
+    ("qtIncrementHint", qtIncrementHint),
+    ("qtIncrementInvalid", qtIncrementInvalid),
+    ("barShows", barShows),
+    ("barCounts", barCounts),
+    ("barFunction", barFunction),
+    ("barTable", barTable),
+    ("barVariablesHint", barVariablesHint),
+    ("barTooManyVariables", barTooManyVariables),
+    ("barValues", barValues),
+    ("barValuesHint", barValuesHint),
+    ("barStat", barStat),
+    ("barStatSum", barStatSum),
+    ("barStatMean", barStatMean),
+    ("barStatMedian", barStatMedian),
+    ("barStatMinimum", barStatMinimum),
+    ("barStatMaximum", barStatMaximum),
+    ("barStatStdev", barStatStdev),
+    ("barStatCount", barStatCount),
+    ("barStatMissing", barStatMissing),
+    ("barCategory", barCategory),
+    ("barCategoryHint", barCategoryHint),
+    ("barCategoryOptional", barCategoryOptional),
+    ("barCategoryRows", barCategoryRows),
+    ("barGroups", barGroups),
+    ("barGroupsHint", barGroupsHint),
+    ("barGroupsYs", barGroupsYs),
+    ("barTooManyGroups", barTooManyGroups),
+    ("barLayout", barLayout),
+    ("barCluster", barCluster),
+    ("barStack", barStack),
+    ("barPercent", barPercent),
+    ("barPercentNone", barPercentNone),
+    ("barPercentTotal", barPercentTotal),
+    ("barPercentCategory", barPercentCategory),
+    ("barPercentHint", barPercentHint),
+    ("categoryOrder", categoryOrder),
+    ("categoryOrderAlphabetical", categoryOrderAlphabetical),
+    ("categoryOrderWorksheet", categoryOrderWorksheet),
+    ("categoryOrderIncreasing", categoryOrderIncreasing),
+    ("categoryOrderDecreasing", categoryOrderDecreasing),
+    ("barLabels", barLabels),
+    ("pieShows", pieShows),
+    ("pieColumns", pieColumns),
+    ("pieColumnsHint", pieColumnsHint),
+    ("pieValuesHint", pieValuesHint),
+    ("pieTooManyColumns", pieTooManyColumns),
+    ("pieLabelColumn", pieLabelColumn),
+    ("pieLabelColumnHint", pieLabelColumnHint),
+    ("pieByHint", pieByHint),
+    ("pieTooManyGroups", pieTooManyGroups),
+    ("pieCombine", pieCombine),
+    ("pieCombineUnder", pieCombineUnder),
+    ("pieCombineHint", pieCombineHint),
+    ("pieLabels", pieLabels),
+    ("pieLabelsPercent", pieLabelsPercent),
+    ("pieLabelsCount", pieLabelsCount),
+    ("pieLabelsBoth", pieLabelsBoth),
+];

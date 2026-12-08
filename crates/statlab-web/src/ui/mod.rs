@@ -6,14 +6,22 @@
 //! `src/app/App.tsx` (the header, footer, shortcuts and title), `src/i18n/I18nProvider.tsx` and
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
+mod analyses;
 mod autosave;
 mod calc_tools;
+mod capability_dialogs;
+mod category_dialogs;
+mod control_dialogs;
 mod data_tools;
 mod dialog;
+mod distribution_dialogs;
+mod graph_dialogs;
 mod grid;
 mod guide;
 mod menubar;
 mod output;
+mod quality_dialogs;
+mod relation_dialogs;
 mod sheet;
 mod super_calc;
 mod tools;

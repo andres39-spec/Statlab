@@ -1,7 +1,9 @@
 //! English and Spanish, translated from v1's `src/i18n/i18n.ts`: every visible string is an
 //! `{ en, es }` pair. `strings.rs` is v1's `ui` (`src/i18n/strings.ts`), key for key, with v1's
-//! names; `src/i18n/strings.differential.test.ts` holds it to the TypeScript.
+//! names; `src/i18n/strings.differential.test.ts` holds it to the TypeScript. `dialogs.rs` is v1's
+//! `dialogs` (`src/i18n/dialogStrings.ts`), the words of the Stat and Graph dialogs, likewise.
 
+pub mod dialogs;
 pub mod strings;
 
 use serde::Deserialize;
@@ -45,10 +47,15 @@ pub fn plural(count: f64, one: Localized, other: Localized) -> Localized {
     if count == 1.0 { one } else { other }
 }
 
-/// The commands: `i18n.ui`, every string of `ui` as `[key, { en, es }]` in its order, for the
-/// differential test.
-pub const COMMANDS: &[&str] = &["i18n.ui"];
+/// The commands: `i18n.ui` and `i18n.dialogs`, every string of `ui` or `dialogs` as
+/// `[key, { en, es }]` in its order, for the differential tests.
+pub const COMMANDS: &[&str] = &["i18n.ui", "i18n.dialogs"];
 
 pub fn run(command: &str, _input: &Value) -> Option<Result<Value, String>> {
-    (command == "i18n.ui").then(|| Ok(strings::UI.iter().map(|(key, text)| json!([key, { "en": text.en, "es": text.es }])).collect()))
+    let list = match command {
+        "i18n.ui" => strings::UI,
+        "i18n.dialogs" => dialogs::DIALOGS,
+        _ => return None,
+    };
+    Some(Ok(list.iter().map(|(key, text)| json!([key, { "en": text.en, "es": text.es }])).collect()))
 }

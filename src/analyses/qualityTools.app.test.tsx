@@ -141,6 +141,19 @@ describe('Stat › Quality Tools', () => {
     expect(entry().textContent).toContain('The diagram lists 3 possible causes of Late orders on 1 branch.')
   })
 
+  it('keeps the branches added once there are twelve and the add button goes', async () => {
+    const { user, dialog, lastRust } = await open(['Stat', 'Quality Tools', 'Cause-and-effect'], 'Cause-and-effect diagram')
+    const add = within(dialog).getByRole('button', { name: 'Add a branch' })
+    for (let n = 7; n <= 12; n++) await user.click(add)
+    expect(within(dialog).queryByRole('button', { name: 'Add a branch' })).toBeNull()
+    await user.type(within(dialog).getByRole('textbox', { name: 'Branch 12' }), 'Last')
+    await user.type(within(dialog).getByRole('textbox', { name: 'Effect (the problem)' }), 'Late orders')
+    await user.click(within(dialog).getByRole('button', { name: 'OK' }))
+    const branches = (lastRust().call.input as { branches: { label: string }[] }).branches
+    // The six empty branches added are left out of the engine's input, as v1's builder leaves them.
+    expect(branches.map((branch) => branch.label)).toEqual(['Personnel', 'Machines', 'Materials', 'Methods', 'Measurements', 'Environment', 'Last'])
+  })
+
   it('checks the data with a typed increment, refusing one that is not above zero', async () => {
     const { user, dialog, reply, lastRust } = await open(['Stat', 'Quality Tools', 'Chunky-data'], 'Chunky-data check')
     const ok = within(dialog).getByRole('button', { name: 'OK' })

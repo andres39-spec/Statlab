@@ -1,68 +1,43 @@
-import { useMemo, type ComponentType } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { formulaLink } from '../app/formulaLinks'
 import { learnLink } from '../app/learnLinks'
+import type { CommandId } from '../app/menus'
 import { useI18n } from '../i18n/context'
-import { DialogHelpContext } from '../tools/dialogHelp'
-import { CapabilityNormalDialog, CapabilitySummaryDialog } from './CapabilityDialogs'
-import { BarChartDialog, PieChartDialog } from './CategoryGraphDialogs'
-import { CDialog, IDialog, IMRDialog, MRDialog, NPDialog, PDialog, RDialog, SDialog, UDialog, XbarDialog, XbarRDialog, XbarSDialog } from './ControlChartDialogs'
-import { DescriptiveDialog } from './DescriptiveDialog'
-import { DistributionPlotDialog, ProbabilityPlotDialog } from './DistributionGraphDialogs'
-import { BoxplotDialog, DotplotDialog, HistogramDialog, IndividualValueDialog, IntervalPlotDialog, TimeSeriesDialog } from './GraphDialogs'
-import { GraphicalSummaryDialog } from './GraphicalSummaryDialog'
-import { NormalityDialog } from './NormalityDialog'
-import { BubblePlotDialog, MatrixPlotDialog, ScatterplotDialog } from './RelationGraphDialogs'
-import { CauseEffectDialog, ChunkyDialog, ParetoDialog, RunChartDialog } from './QualityToolDialogs'
+import type { Lang } from '../i18n/i18n'
+import { analysisRun } from './commands'
 import type { AnalysisId, AnalysisProps } from './types'
-
-/** The dialog each analysis opens. */
-const ANALYSES: Record<AnalysisId, ComponentType<AnalysisProps>> = {
-  'stat.basic.descriptive': DescriptiveDialog,
-  'stat.basic.graphical-summary': GraphicalSummaryDialog,
-  'stat.basic.normality': NormalityDialog,
-  'graph.histogram': HistogramDialog,
-  'graph.boxplot': BoxplotDialog,
-  'graph.individual-value': IndividualValueDialog,
-  'graph.time-series': TimeSeriesDialog,
-  'graph.probability': ProbabilityPlotDialog,
-  'graph.distribution': DistributionPlotDialog,
-  'graph.dotplot': DotplotDialog,
-  'graph.interval': IntervalPlotDialog,
-  'graph.scatterplot': ScatterplotDialog,
-  'graph.matrix': MatrixPlotDialog,
-  'graph.bubble': BubblePlotDialog,
-  'graph.bar': BarChartDialog,
-  'graph.pie': PieChartDialog,
-  'stat.control-charts.subgroups.xbar-r': XbarRDialog,
-  'stat.control-charts.subgroups.xbar-s': XbarSDialog,
-  'stat.control-charts.subgroups.xbar': XbarDialog,
-  'stat.control-charts.subgroups.r': RDialog,
-  'stat.control-charts.subgroups.s': SDialog,
-  'stat.control-charts.individuals.i-mr': IMRDialog,
-  'stat.control-charts.individuals.i': IDialog,
-  'stat.control-charts.individuals.mr': MRDialog,
-  'stat.control-charts.attributes.p': PDialog,
-  'stat.control-charts.attributes.np': NPDialog,
-  'stat.control-charts.attributes.c': CDialog,
-  'stat.control-charts.attributes.u': UDialog,
-  'stat.quality.run-chart': RunChartDialog,
-  'stat.quality.pareto': ParetoDialog,
-  'stat.quality.cause-effect': CauseEffectDialog,
-  'stat.quality.chunky-data': ChunkyDialog,
-  'stat.quality.capability.normal': CapabilityNormalDialog,
-  'stat.quality.capability.summary': CapabilitySummaryDialog,
-}
 
 export type { AnalysisId }
 
-/** Shows one analysis dialog, with links to learn about it. The app loads this module, and the dialogs with it, on first use. */
-export function AnalysisHost({ id, ...props }: AnalysisProps & { id: AnalysisId }) {
-  const { lang } = useI18n()
-  const Analysis: ComponentType<AnalysisProps> = ANALYSES[id]
-  const help = useMemo(() => ({ learn: learnLink(id, lang), formulas: formulaLink(id, lang) }), [id, lang])
-  return (
-    <DialogHelpContext.Provider value={help}>
-      <Analysis {...props} />
-    </DialogHelpContext.Provider>
-  )
+/**
+ * Shows one analysis dialog, with links to learn about it. The dialogs are Rust's since R10
+ * (crates/statlab-web/src/ui/analyses.rs and the *_dialogs.rs beside it); until the worksheet's
+ * state moves into Rust, the page keeps it, and the dialog hands back its settings as JSON, in v1's
+ * shapes, from which the page builds the run. It opens on the worksheet as it was when the command
+ * was chosen, as a modal dialog keeps it.
+ */
+export function AnalysisHost({ id, title, worksheet, regional, selection, onRun, onClose }: AnalysisProps & { id: AnalysisId }) {
+  const { shell } = useI18n()
+  const latest = useRef({ onRun, onClose })
+  useLayoutEffect(() => {
+    latest.current = { onRun, onClose }
+  })
+
+  useLayoutEffect(() => {
+    const mounted = shell.openTool(id, title, worksheet, regional, selection, {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- the settings of `id`'s shape, as the Rust dialog wrote them
+      run: (settings: string) => latest.current.onRun(analysisRun(id, worksheet, JSON.parse(settings), regional)),
+      close: () => latest.current.onClose(),
+      learnLink: (tool: CommandId, lang: Lang) => learnLink(tool, lang),
+      formulaLink: (tool: CommandId, lang: Lang) => formulaLink(tool, lang),
+    })
+    return () => {
+      mounted?.unmount()
+      mounted?.free()
+    }
+    // Opens once: the dialog keeps what it was opened with, as v1's did while it was open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return null
 }
