@@ -133,3 +133,35 @@ fn counts_days_as_javascript_dates_do() {
     assert_eq!(js::make_day(2026.0, 13.0, 0.0), Some(js::days_from_civil(2027, 1, 31) as f64));
     assert_eq!(js::pad(-5.0, 4), "00-5");
 }
+
+/// The shortcut in `to_precision_number` gives what rounding the exact digits gives, on doubles
+/// of every shape: random bits, short decimals, values beside powers of ten and the smallest normal.
+#[test]
+fn to_precision_number_matches_the_exact_rounding() {
+    let mut state = 0x9E37_79B9_7F4A_7C15_u64;
+    let mut next = move || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state
+    };
+    let mut xs: Vec<f64> = XS.to_vec();
+    xs.extend([f64::MIN_POSITIVE, -f64::MIN_POSITIVE, f64::MIN_POSITIVE * 1.5, 1e-308, 0.0, -0.0, f64::NAN, f64::INFINITY]);
+    for _ in 0..5_000 {
+        let bits = next();
+        xs.push(f64::from_bits(bits));
+        let digits = (next() % 18) as i32;
+        let whole = (next() % 10_u64.pow(9)) as f64;
+        xs.push(whole / 10f64.powi(digits));
+        let power = 10f64.powi((next() % 600) as i32 - 300);
+        let near = f64::from_bits(power.to_bits().wrapping_add(next() % 5).wrapping_sub(2));
+        xs.push(if bits & 1 == 0 { near } else { -near });
+        xs.push((next() % 2_000_001) as f64 * 0.001 - 1000.0);
+    }
+    for x in xs {
+        for p in 1..=15 {
+            let exact = js::number_to_string(js::number(&js::to_precision(x, p)));
+            assert_eq!(js::to_precision_number(x, p), exact, "{x:e} at {p} digits");
+        }
+    }
+}

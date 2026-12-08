@@ -668,7 +668,7 @@ select {
   overflow: hidden;
 }
 
-/* Sizes match ROW_HEIGHT, COL_WIDTH and ROW_HEADER_WIDTH in WorksheetGrid.tsx. */
+/* Sizes match ROW_HEIGHT, COL_WIDTH and ROW_HEADER_WIDTH in crates/statlab-web/src/grid.rs. */
 .ws {
   --row-h: 24px;
   --col-w: 104px;

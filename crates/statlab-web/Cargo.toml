@@ -24,7 +24,7 @@ wasm-bindgen.workspace = true
 leptos = { version = "0.8.23", optional = true, default-features = false, features = ["csr"] }
 # Promises for the autosave's IndexedDB (`ui`); Leptos already builds it in.
 wasm-bindgen-futures = { version = "0.4.80", optional = true, default-features = false }
-web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Document", "Element", "EventTarget", "HtmlDialogElement", "HtmlElement", "HtmlInputElement", "KeyboardEvent", "MouseEvent", "Navigator", "Node", "PointerEvent", "ResizeObserver", "Storage", "Window"] }
+web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["console", "CssStyleDeclaration", "Document", "Element", "EventTarget", "HtmlDialogElement", "HtmlElement", "HtmlInputElement", "KeyboardEvent", "MouseEvent", "Navigator", "Node", "PointerEvent", "ResizeObserver", "Storage", "Window"] }
 
 [dev-dependencies]
 # The shell's menu logic (`shell.rs`) is tested natively, with the menus it walks.

@@ -14,8 +14,8 @@ use js_sys::{Array, Function, Reflect};
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
-use statlab_data::delimited::{parse_tsv, to_tsv};
-use statlab_data::files::detect::detect_regional;
+use statlab_data::delimited::{delimited_fields, push_delimited_cell};
+use statlab_data::files::detect::{SAMPLE_ROWS, detect_regional};
 use statlab_data::format::{column_label, display_value, format_value};
 use statlab_data::js::trim;
 use statlab_data::regional::{DateOrder, Decimal, Regional};
@@ -39,6 +39,65 @@ fn object(pairs: &[(&str, JsValue)]) -> JsValue {
         _ = Reflect::set(&object, &JsValue::from_str(key), value);
     }
     object.into()
+}
+
+/// A key event's key and modifiers.
+fn keys_of<'a>(event: &web_sys::KeyboardEvent, key: &'a str) -> Keys<'a> {
+    Keys {
+        key,
+        ctrl: event.ctrl_key(),
+        meta: event.meta_key(),
+        alt: event.alt_key(),
+        alt_graph: event.get_modifier_state("AltGraph"),
+        shift: event.shift_key(),
+    }
+}
+
+/// Pasted text as the page's rows of cells (ragged rows padded with blanks, as `parse_tsv` pads
+/// them), and its first rows, those `detect_regional` reads, as Rust's. Each cell is a slice of
+/// the clipboard's own string, so 100,000 rows are neither copied in WebAssembly's memory nor
+/// decoded one cell at a time, and a lone surrogate stays as v1 kept it: the Rust text holds
+/// U+FFFD in its place, one UTF-16 unit as well, so the offsets agree.
+fn tsv_block(text: &str, raw: &js_sys::JsString) -> (Array, Vec<Vec<String>>) {
+    let rows = Array::new();
+    let mut row = Array::new();
+    let mut sample: Vec<Vec<String>> = Vec::new();
+    let mut sample_row: Vec<String> = Vec::new();
+    let mut width = 0;
+    let (mut byte, mut unit) = (0, 0_u32);
+    let mut unit_at = |to: usize| {
+        unit += text[byte..to].encode_utf16().count() as u32;
+        byte = to;
+        unit
+    };
+    delimited_fields(text, b'\t', |field| {
+        let (start, end) = (unit_at(field.start), unit_at(field.end));
+        let cell = raw.slice(start, end);
+        row.push(&if field.doubled_quotes { cell.replace_all("\"\"", "\"") } else { cell }.into());
+        if sample.len() < SAMPLE_ROWS {
+            sample_row.push(field.text(text).into_owned());
+        }
+        if field.ends_row {
+            width = width.max(row.length());
+            rows.push(&std::mem::replace(&mut row, Array::new()).into());
+            if sample.len() < SAMPLE_ROWS {
+                sample.push(std::mem::take(&mut sample_row));
+            }
+        }
+    });
+    for row in rows.iter() {
+        let row: Array = row.unchecked_into();
+        for _ in row.length()..width {
+            row.push(&JsValue::from_str(""));
+        }
+    }
+    (rows, sample)
+}
+
+/// An error the page's handler threw, shown in the console as the browser shows an uncaught one.
+fn report(error: &JsValue) -> JsValue {
+    web_sys::console::error_1(error);
+    JsValue::UNDEFINED
 }
 
 /// `target[name](...args)`, for objects that only look like the browser's (the tests' clipboard).
@@ -240,16 +299,19 @@ impl State {
     /// Send an edit to the page; its error, if it gave one.
     fn edit(self, request: JsValue) -> Option<String> {
         let edit = self.handlers.with_value(|handlers| handlers.edit.clone());
-        let result = edit.call1(&JsValue::NULL, &request).unwrap_or(JsValue::UNDEFINED);
+        let result = edit.call1(&JsValue::NULL, &request).unwrap_or_else(|error| report(&error));
         get(&result, "error").as_string()
     }
 
     fn call(self, pick: fn(&Handlers) -> &Function, argument: Option<JsValue>) {
         let function = self.handlers.with_value(|handlers| pick(handlers).clone());
-        _ = match argument {
+        let result = match argument {
             Some(argument) => function.call1(&JsValue::NULL, &argument),
             None => function.call0(&JsValue::NULL),
         };
+        if let Err(error) = result {
+            report(&error);
+        }
     }
 
     // ---- Editing ----------------------------------------------------------------
@@ -314,7 +376,7 @@ impl State {
             return; // Let an input method finish composing first.
         }
         let key = event.key();
-        let keys = Keys { key: &key, ctrl: event.ctrl_key(), meta: event.meta_key(), alt: event.alt_key(), shift: event.shift_key() };
+        let keys = keys_of(event, &key);
         match editor_key(keys, current.mode) {
             EditorKey::Commit { rows, cols } => self.commit(Some((rows, cols))),
             EditorKey::Cancel => self.cancel_edit(),
@@ -340,7 +402,7 @@ impl State {
             page,
         });
         let key = event.key();
-        let keys = Keys { key: &key, ctrl: event.ctrl_key(), meta: event.meta_key(), alt: event.alt_key(), shift: event.shift_key() };
+        let keys = keys_of(event, &key);
         match grid_key(keys, place) {
             KeyAction::Pass => return,
             KeyAction::Select { cell, extend } => self.select(cell, extend),
@@ -412,9 +474,13 @@ impl State {
     }
 
     fn on_double_click(self, event: &web_sys::MouseEvent) {
+        // Double-clicking a word in the open editor selects it; v1 began the edit again, which
+        // threw away what was typed.
+        let editing = self.editing.with_untracked(|editing| editing.as_ref().map(|editing| editing.cell));
         if let Some(hit) = self.hit_cell(event.target())
             && hit.row >= -1
             && hit.col >= 0
+            && editing != Some(hit)
         {
             self.start_edit(hit, EditMode::Edit, None);
         }
@@ -422,31 +488,39 @@ impl State {
 
     // ---- Clipboard ------------------------------------------------------------------
 
+    /// The selected cells as tab-separated text, written straight into one string: a copy of
+    /// 100,000 rows would otherwise hold every cell at once in WebAssembly's memory, which never
+    /// shrinks.
     fn selection_text(self) -> String {
         let range = self.selection_untracked();
         let regional = self.regional.get_untracked();
-        let lines: Vec<Vec<String>> = self.sheet.with_untracked(|sheet| {
-            (range.top..=range.bottom)
-                .map(|row| {
-                    (range.left..=range.right)
-                        .map(|col| {
-                            let column = sheet.column(col);
-                            if row == -1 {
-                                return column.map(|column| column.name.clone()).unwrap_or_default();
-                            }
-                            match (column, usize::try_from(row)) {
-                                (Some(column), Ok(row)) => match column.value(row) {
-                                    None => String::new(),
-                                    value => format_value(&value, column.kind, regional),
-                                },
-                                _ => String::new(),
-                            }
-                        })
-                        .collect()
-                })
-                .collect()
-        });
-        to_tsv(&lines)
+        self.sheet.with_untracked(|sheet| {
+            let mut text = String::new();
+            for row in range.top..=range.bottom {
+                if row > range.top {
+                    text.push_str("\r\n");
+                }
+                for col in range.left..=range.right {
+                    if col > range.left {
+                        text.push('\t');
+                    }
+                    let column = sheet.column(col);
+                    let cell = if row == -1 {
+                        column.map(|column| column.name.clone()).unwrap_or_default()
+                    } else {
+                        match (column, usize::try_from(row)) {
+                            (Some(column), Ok(row)) => match column.value(row) {
+                                None => String::new(),
+                                value => format_value(&value, column.kind, regional),
+                            },
+                            _ => String::new(),
+                        }
+                    };
+                    push_delimited_cell(&mut text, &cell, '\t');
+                }
+            }
+            text
+        })
     }
 
     fn on_copy(self, event: &web_sys::Event) {
@@ -472,15 +546,14 @@ impl State {
             return;
         }
         let data = get(event, "clipboardData");
-        let text =
-            if data.is_null() || data.is_undefined() { None } else { call_method(&data, "getData", &["text/plain".into()]).as_string() };
-        let Some(text) = text.filter(|text| !text.is_empty()) else { return };
+        let raw =
+            if data.is_null() || data.is_undefined() { JsValue::UNDEFINED } else { call_method(&data, "getData", &["text/plain".into()]) };
+        let Some(text) = raw.as_string().filter(|text| !text.is_empty()) else { return };
         event.prevent_default();
         let range = self.selection_untracked();
-        let block = parse_tsv(&text);
+        let (rows, sample) = tsv_block(&text, raw.unchecked_ref());
         // Read numbers and dates the way the pasted block itself writes them (1,5 from a Spanish Excel).
-        let formats = detect_regional(&block, self.regional.get_untracked());
-        let rows: Array = block.iter().map(|line| line.iter().map(|cell| JsValue::from_str(cell)).collect::<Array>()).collect();
+        let formats = detect_regional(&sample, self.regional.get_untracked());
         let fill =
             object(&[("rows", ((range.bottom - range.top + 1) as f64).into()), ("cols", ((range.right - range.left + 1) as f64).into())]);
         self.edit(object(&[
@@ -523,12 +596,18 @@ impl State {
     fn paint(self) {
         let (Some(labels), Some(names), Some(body)) = (self.labels.get(), self.names.get(), self.body.get()) else { return };
         let frame = self.frame();
-        self.painted.update_value(|painted| {
+        let focus = self.painted.try_update_value(|painted| {
             if painted.frame.as_ref().is_none_or(|last| !last.same(&frame)) {
                 painted.paint(self, &frame, [&labels, &names, &body]);
                 painted.frame = Some(frame);
             }
+            painted.focus.take()
         });
+        // Focus a new editor once the drawing is done: focusing blurs what had focus at once, and
+        // its handlers may draw again.
+        if let Some(Some(input)) = focus {
+            focus_at_end(&input);
+        }
     }
 
     // ---- Scrolling --------------------------------------------------------------------
@@ -650,6 +729,8 @@ fn view(state: State, labelled_by: String) -> impl IntoView {
     let rows_shown = Memo::new(move |_| rows_shown(state.sheet.with(|sheet| sheet.rows), state.active.get().row));
     let cols_shown = Memo::new(move |_| cols_shown(state.sheet.with(|sheet| sheet.columns.len()), state.active.get().col));
     let content_width = move || ROW_HEADER_WIDTH as i64 + cols_shown.get() as i64 * COL_WIDTH as i64;
+    let content_height = move || HEADER_HEIGHT as i64 + rows_shown.get() as i64 * ROW_HEIGHT as i64;
+    let content = NodeRef::<html::Div>::new();
     let selection = Memo::new(move |_| state.selection());
     // Where the editor is, and which edit it is.
     let edit_at = Memo::new(move |_| state.editing.with(|editing| editing.as_ref().map(|editing| (editing.cell, editing.session))));
@@ -664,6 +745,13 @@ fn view(state: State, labelled_by: String) -> impl IntoView {
     Effect::new(move |_| {
         let active = state.active.get();
         let Some(grid) = state.grid.get() else { return };
+        // The sheet grows to hold a current cell past its end: size it before scrolling there, as
+        // v1 scrolled after React had drawn, whatever order Leptos updates the style in.
+        if let Some(content) = content.get_untracked() {
+            let style = web_sys::HtmlElement::style(&content);
+            _ = style.set_property("width", &format!("{}px", untrack(content_width)));
+            _ = style.set_property("height", &format!("{}px", untrack(content_height)));
+        }
         let (top, left) = scroll_into_view(
             active,
             f64::from(grid.scroll_top()),
@@ -751,9 +839,10 @@ fn view(state: State, labelled_by: String) -> impl IntoView {
             on:scroll=move |_| state.read_scroll()
         >
             <div
+                node_ref=content
                 class="ws__content"
                 style:width=move || format!("{}px", content_width())
-                style:height=move || format!("{}px", HEADER_HEIGHT as i64 + rows_shown.get() as i64 * ROW_HEIGHT as i64)
+                style:height=move || format!("{}px", content_height())
             >
                 <div role="rowgroup" class="ws__head" style:width=move || format!("{}px", content_width())>
                     <div node_ref=state.labels role="row" aria-rowindex="1" class="ws__row">
@@ -889,15 +978,15 @@ impl Editor {
         }
         Editor { session: editing.session, input, listeners }
     }
+}
 
-    /// Focus it, with the caret at the end, unless it has focus already.
-    fn focus(&self) {
-        let active = document().active_element().map(JsValue::from);
-        if active != Some(JsValue::from(self.input.clone())) {
-            _ = self.input.focus();
-            let end = self.input.value().encode_utf16().count() as u32;
-            _ = self.input.set_selection_range(end, end);
-        }
+/// Focus an editor, with the caret at the end, unless it has focus already.
+fn focus_at_end(input: &web_sys::HtmlInputElement) {
+    let active = document().active_element().map(JsValue::from);
+    if active != Some(JsValue::from(input.clone())) {
+        _ = input.focus();
+        let end = input.value().encode_utf16().count() as u32;
+        _ = input.set_selection_range(end, end);
     }
 }
 
@@ -938,19 +1027,31 @@ impl Node {
         }
     }
 
-    /// Show the editor for this edit, or the text when the cell is not being edited.
-    fn set_content(&mut self, state: State, frame: &Frame, row: i64, col: i64, text: impl FnOnce() -> String) {
-        let Some(editing) = frame.editing_at(row, col) else { return self.set_text(text()) };
+    /// Show the editor for this edit, or the text when the cell is not being edited; a new
+    /// editor, to be focused once the drawing is done.
+    fn set_content(
+        &mut self,
+        state: State,
+        frame: &Frame,
+        row: i64,
+        col: i64,
+        text: impl FnOnce() -> String,
+    ) -> Option<web_sys::HtmlInputElement> {
+        let Some(editing) = frame.editing_at(row, col) else {
+            self.set_text(text());
+            return None;
+        };
         if self.editor.as_ref().is_some_and(|editor| editor.session == editing.session) {
-            return;
+            return None;
         }
         let editor = Editor::new(state, editing, &frame.editor_label(row, col));
         self.editor = None;
         self.element.set_text_content(None);
         _ = self.element.append_child(&editor.input);
-        editor.focus();
+        let input = editor.input.clone();
         self.text = None;
         self.editor = Some(editor);
+        Some(input)
     }
 }
 
@@ -1015,6 +1116,8 @@ struct Painted {
     labels: Vec<(i64, Node)>,
     names: Vec<(i64, Node)>,
     rows: Vec<(i64, RowNode)>,
+    /// A new editor, to focus after drawing.
+    focus: Option<web_sys::HtmlInputElement>,
 }
 
 impl Painted {
@@ -1061,7 +1164,11 @@ impl Painted {
         for &mut (col, ref mut node) in &mut self.names {
             node.set_selected(frame.selection.contains(-1, col));
             node.set_class(frame.cell_class("ws__name", -1, col));
-            node.set_content(state, frame, -1, col, || frame.sheet.column(col).map(|column| column.name.clone()).unwrap_or_default());
+            if let Some(input) =
+                node.set_content(state, frame, -1, col, || frame.sheet.column(col).map(|column| column.name.clone()).unwrap_or_default())
+            {
+                self.focus = Some(input);
+            }
         }
 
         keep(
@@ -1112,7 +1219,9 @@ impl Painted {
                 };
                 cell.set_selected(frame.selection.contains(row, col));
                 cell.set_class(frame.cell_class(&format!("ws__cell ws__cell--{kind}"), row, col));
-                cell.set_content(state, frame, row, col, || text);
+                if let Some(input) = cell.set_content(state, frame, row, col, || text) {
+                    self.focus = Some(input);
+                }
             }
         }
     }

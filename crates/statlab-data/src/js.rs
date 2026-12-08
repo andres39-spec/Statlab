@@ -142,6 +142,30 @@ fn round_half_up(digits: &[u8], keep: usize, full: impl FnOnce() -> Vec<u8>) -> 
     (kept, carried)
 }
 
+/// `Number(x.toPrecision(p)).toString()`, for p from 1 to 15: the number rounded to `p`
+/// significant digits, written as JavaScript writes it back.
+///
+/// When the shortest digits of a normal `x` number `p` or fewer, they are the answer without
+/// rounding anything: they lie within half a unit in the last place of `x` (at most 2⁻⁵³·x), and
+/// the `p`-digit values nearest `x` are more than 5·10⁻¹⁶·x away on either side, so those digits
+/// are the one `p`-digit value `toPrecision` can give, and it reads back as `x`. This skips the
+/// exact digits `to_precision` writes out, which made copying 100,000 rows take seconds.
+pub fn to_precision_number(x: f64, p: usize) -> String {
+    debug_assert!((1..=15).contains(&p));
+    if x.is_finite() && x.abs() >= f64::MIN_POSITIVE {
+        let (digits, exponent) = shortest(x.abs());
+        if digits.len() <= p {
+            let mut text = String::with_capacity(digits.len() + 8);
+            if x < 0.0 {
+                text.push('-');
+            }
+            lay_out(&mut text, &digits, exponent + 1);
+            return text;
+        }
+    }
+    number_to_string(number(&to_precision(x, p)))
+}
+
 /// `x.toPrecision(p)`, for p from 1 to 100.
 pub fn to_precision(x: f64, p: usize) -> String {
     if !x.is_finite() {

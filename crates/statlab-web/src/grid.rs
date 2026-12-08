@@ -109,13 +109,15 @@ pub struct Keys<'a> {
     pub ctrl: bool,
     pub meta: bool,
     pub alt: bool,
+    /// `getModifierState("AltGraph")`: AltGr, which Windows also reports as Ctrl+Alt.
+    pub alt_graph: bool,
     pub shift: bool,
 }
 
-/// A key that types a character: plain, Shift, Option (Mac) and AltGr (Ctrl+Alt) count; Ctrl or
-/// Cmd shortcuts do not.
+/// A key that types a character: plain, Shift, Option (Mac) and AltGr count; Ctrl or Cmd
+/// shortcuts do not, nor Ctrl+Alt without AltGr (VoiceOver's keys on a Mac).
 pub fn is_printable(keys: Keys) -> bool {
-    keys.key.chars().count() == 1 && keys.key.encode_utf16().count() == 1 && !keys.meta && !(keys.ctrl && !keys.alt)
+    keys.key.encode_utf16().count() == 1 && !keys.meta && (!keys.ctrl || keys.alt_graph)
 }
 
 /// What the grid knows about the worksheet when a key comes.
@@ -254,7 +256,7 @@ mod tests {
     use super::*;
 
     fn keys(key: &str) -> Keys<'_> {
-        Keys { key, ctrl: false, meta: false, alt: false, shift: false }
+        Keys { key, ctrl: false, meta: false, alt: false, alt_graph: false, shift: false }
     }
 
     const PLACE: Place = Place { active: Cell { row: 5, col: 2 }, last_row: 40, last_col: 6, column_end: 12, page: 10 };
@@ -303,7 +305,11 @@ mod tests {
         assert_eq!(grid_key(Keys { shift: true, ..keys("A") }, PLACE), KeyAction::Type("A".to_owned()));
         assert_eq!(grid_key(keys("é"), PLACE), KeyAction::Type("é".to_owned()));
         // AltGr is Ctrl+Alt on Windows: it types (a Spanish keyboard's @).
-        assert_eq!(grid_key(Keys { ctrl: true, alt: true, ..keys("@") }, PLACE), KeyAction::Type("@".to_owned()));
+        assert_eq!(grid_key(Keys { ctrl: true, alt: true, alt_graph: true, ..keys("@") }, PLACE), KeyAction::Type("@".to_owned()));
+        // Ctrl+Alt without AltGr is a shortcut (VoiceOver's, on a Mac), not typing.
+        assert_eq!(grid_key(Keys { ctrl: true, alt: true, ..keys("z") }, PLACE), KeyAction::Pass);
+        // Option on a Mac types (Option+2 is ™).
+        assert_eq!(grid_key(Keys { alt: true, ..keys("™") }, PLACE), KeyAction::Type("™".to_owned()));
         assert_eq!(grid_key(Keys { meta: true, ..keys("x") }, PLACE), KeyAction::Pass);
         assert_eq!(grid_key(keys("F2"), PLACE), KeyAction::Edit);
         assert_eq!(grid_key(keys("Delete"), PLACE), KeyAction::Clear);
