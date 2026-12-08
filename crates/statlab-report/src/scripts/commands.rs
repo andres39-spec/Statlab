@@ -107,7 +107,7 @@ fn run_command(command: &str, input: &Value) -> Result<Value, String> {
         };
         let mut ids = ids.into_iter();
         let mut new_id = || ids.next().unwrap_or_default();
-        let entries = run_steps(&checks, &options, &mut engine, &mut new_id)?;
+        let entries = run_steps(&checks, &options, &mut engine, &mut new_id, &mut |_| {})?;
         if let Some(failure) = failure {
             return Err(failure);
         }

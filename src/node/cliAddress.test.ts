@@ -5,10 +5,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { cli as words } from '../i18n/cliStrings'
 import { CLI_LATEST, CLI_TARBALL, CLI_VERSION } from './cliVersion'
 
 const root = decodeURIComponent(new URL('../../', import.meta.url).pathname)
+/** The command line's own source, in Rust (crates/statlab-cli): its version and its words. */
+const rustLib = readFileSync(join(root, 'crates/statlab-cli/src/lib.rs'), 'utf8')
+const rustWords = readFileSync(join(root, 'crates/statlab-cli/src/words.rs'), 'utf8')
 
 function filesUnder(dir: string): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) =>
@@ -29,6 +31,10 @@ const sources = [
 ].map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') }))
 
 describe('the command line’s address', () => {
+  it('carries the Rust command line’s own version', () => {
+    expect(rustLib).toContain(`pub const CLI_VERSION: &str = "${CLI_VERSION}";`)
+  })
+
   it('carries the version, and the newest one has its own', () => {
     expect(CLI_TARBALL).toBe(`https://statlab.cc/cli/statlab-${CLI_VERSION}.tgz`)
     expect(CLI_LATEST).toBe('https://statlab.cc/cli/statlab.tgz')
@@ -54,7 +60,9 @@ describe('the command line’s address', () => {
     expect(npxLatest.test(`npx --yes ${CLI_LATEST}`)).toBe(true)
     expect(npxLatest.test(`npx -y ${CLI_TARBALL} mcp`)).toBe(false)
     expect(unversioned).toEqual([])
-    for (const lang of ['en', 'es'] as const) expect(words.cliHelp[lang]).toContain('npx -y {tarball} mcp')
+    // The help, in English and Spanish, names this version's address through {tarball}.
+    const help = rustWords.slice(rustWords.indexOf('pub const cliHelp'), rustWords.indexOf('pub const', rustWords.indexOf('pub const cliHelp') + 1))
+    expect(help.match(/npx -y \{tarball\} mcp/g)?.length).toBe(4)
   })
 
   it('appears in the guide in both languages', () => {

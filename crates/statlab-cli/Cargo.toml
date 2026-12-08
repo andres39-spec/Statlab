@@ -1,0 +1,34 @@
+[package]
+name = "statlab-cli"
+description = "StatLab's command line: `statlab run`, `check`, `ai-file` and `mcp`, native for Windows, macOS and Linux, and as WebAssembly for npx (statlab-web's `cli` feature)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "statlab"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+statlab-data.workspace = true
+statlab-engine.workspace = true
+statlab-report.workspace = true
+serde.workspace = true
+# unbounded_depth: a saved result may nest as deep as statlab-data's JSON reader allows (1,000
+# levels, as v1 kept them), past serde_json's own limit of 128.
+serde_json = { workspace = true, features = ["unbounded_depth"] }
+
+# What the native program asks its computer, which Node's Intl answers for the npx package: the
+# local time's offset from UTC (the time zone database, as Node's Date uses it) and, on Windows,
+# the user's language (on Unix the locale comes from LC_ALL, LC_MESSAGES or LANG, as ICU reads it).
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+jiff = "0.2.38"
+
+[target.'cfg(windows)'.dependencies]
+sys-locale = "0.3.2"

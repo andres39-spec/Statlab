@@ -352,10 +352,12 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-1.1.1.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.0.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
+
+Without Node.js, download the program for Windows, macOS (Apple silicon or Intel) or Linux from [StatLab's releases on GitHub](https://github.com/andres39-spec/Statlab/releases/latest), each with a `.sha256` file to check it, rename it `statlab` (`statlab.exe` on Windows) and run it the same way, `statlab mcp` included. On macOS and Linux, make it executable first with `chmod +x statlab`; the programs aren't signed, so macOS asks you to allow it in **System Settings › Privacy & Security** the first time. The Linux programs need glibc 2.34 or later (Ubuntu 22.04, Debian 12, RHEL 9 and later); on older systems use npx.
 
 - `statlab run <recipe> [data]` checks every step as **File › Run recipe…** does and, when all are ready, runs them and writes the files you name with `-o`: the report (`.pdf`, `.html` or `.md`), the report with its graphs, tables, code and data in a ZIP (`.zip`), the project (`.statlab`) or the code as a notebook (`.ipynb`). Without `-o` it writes a PDF named after the data file. A recipe that brings its own data, such as a project an AI assistant wrote, runs without a data file; its name and description become the report's title and description.
 - `statlab check <recipe> [data]` lists the steps with ✓ or ✕ and the reasons, and runs nothing.
@@ -364,11 +366,11 @@ Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and 
 
 The data can be a CSV or text file (the delimiter, decimal mark, dates and column names are detected as in **File › Import data…**), an Excel workbook (`--sheet` picks the sheet) or a `.statlab` project, whose results the run adds to. `--lang es` and `--locale es-MX` set the language and the number formats, which otherwise follow the computer's; `--title` names the report. The exit status is 0 when every step ran, 1 when a step wasn't ready or an analysis failed, and 2 for any other problem, so a script can tell. `statlab help` lists every option.
 
-The data stays on your computer. The first run downloads the Python packages StatLab uses (NumPy and SciPy, about 17 MB, from Pyodide's release on the jsDelivr network, each checked against the fingerprint Pyodide publishes for it) into a cache folder, which `statlab help` names; set `STATLAB_CACHE` to keep them elsewhere, such as a folder copied to a computer without internet.
+The data stays on your computer, and nothing else is downloaded: the package holds StatLab's own Rust code, the same analyses, reports and recipe checks as the app, compiled to WebAssembly, so it doesn't need Python or an internet connection to run.
 
 ### Connect an AI app (MCP) {#mcp}
 
-AI apps that support the Model Context Protocol (MCP), such as Claude, Codex and others, can run StatLab on your computer themselves: they check and run the project, write the report and the `.statlab` file, and read the report back to explain it. `statlab mcp` is that connection; the app starts it when it needs it, and it needs Node.js 22 or later, like the command line.
+AI apps that support the Model Context Protocol (MCP), such as Claude, Codex and others, can run StatLab on your computer themselves: they check and run the project, write the report and the `.statlab` file, and read the report back to explain it. `statlab mcp` is that connection; the app starts it when it needs it, and it needs Node.js 22 or later, like the command line, or the program from GitHub in its place.
 
 In Claude Code, the easiest way is StatLab's plugin. Type these two commands in a terminal (or, inside Claude Code, the same with `/plugin` in place of `claude plugin`):
 
@@ -382,11 +384,11 @@ Plugins from this repository don't update by themselves unless you turn that on 
 In other apps, add the server yourself:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-1.1.1.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.0.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
 
 Then ask the app to use StatLab with your question. It gets four tools:
 
@@ -1113,7 +1115,7 @@ If something does not work for you, please tell us (see [Help and feedback](#fee
 
 ## What's coming {#coming}
 
-StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11). Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. At the end, StatLab is a fully Rust app. Every Stat and Graph command has already moved, so analyses start at once, on phones too, and the app no longer downloads Python (see [The analysis engine](#engine)); the probability functions and random numbers have been rewritten in Rust as well, ready to switch over. Next come the worksheet, files and recipes, then the reports, the command line and the interface.
+StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11). Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. At the end, StatLab is a fully Rust app. Every Stat and Graph command has already moved, so analyses start at once, on phones too, and the app no longer downloads Python (see [The analysis engine](#engine)); the probability functions and random numbers have been rewritten in Rust as well, ready to switch over. The worksheet, files, recipes and reports have been rewritten in Rust too, and the [command line](#command-line) already runs on them, with no Python; next comes the interface, which brings them into the app.
 
 Then the new features come, in this order. The phase badges in the menus refer to them:
 
@@ -1176,7 +1178,7 @@ StatLab is an independent open-source project, not affiliated with, sponsored or
 
 ### Open-source licenses {#licenses}
 
-StatLab is built with open-source software by other people, including React and marked and, in its Rust engine, serde and wasm-bindgen; the command line also uses Pyodide, Python, NumPy and SciPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
+StatLab is built with open-source software by other people, including React and marked and, in its Rust engine, serde and wasm-bindgen; the examples are made with Pyodide, Python, NumPy and SciPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
 
 ### Learn statistics {#learn}
 

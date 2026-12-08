@@ -33,8 +33,8 @@ describe('the Claude Code plugin', () => {
 
   it('has the app’s icon and names the hosts it reaches', () => {
     expect(readFileSync(join(root, PLUGIN, '.claude-plugin/icon.png')).equals(readFileSync(join(root, 'public/icon-512.png')))).toBe(true)
-    // npx fetches the command line from statlab.cc and Pyodide from npm; the engine fetches NumPy and SciPy from jsDelivr.
-    expect(manifest.network).toEqual({ hosts: ['statlab.cc', 'registry.npmjs.org', 'cdn.jsdelivr.net'] })
+    // npx fetches the command line from statlab.cc; it has no dependencies and downloads nothing else.
+    expect(manifest.network).toEqual({ hosts: ['statlab.cc'] })
   })
 
   it('starts statlab mcp from this version’s address', () => {
