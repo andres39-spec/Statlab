@@ -1160,6 +1160,8 @@ Cada análisis muestra el código en Python detrás de su resultado, y cada herr
 
 **"El motor de análisis no pudo iniciar".** El motor llega con la aplicación la primera vez que abres StatLab. Si esa visita se interrumpió, revisa tu conexión a internet y vuelve a cargar la página.
 
+**"StatLab no pudo iniciar".** La página no pudo cargar la parte de StatLab que dibuja sus menús y ventanas. Vuelve a cargar la página; si el mensaje sigue, actualiza tu navegador o prueba con una versión reciente de Chrome, Edge, Firefox o Safari.
+
 **Mi hoja de trabajo desapareció.** La copia automática vive en un navegador de una computadora y se borra al limpiar los datos de navegación o al cerrar una ventana privada. Abre tu archivo `.statlab` más reciente con **Archivo › Abrir proyecto…**.
 
 **Un archivo no se importa.** Revisa que sea CSV, de texto o `.xlsx` (no `.xls`), y que no esté abierto y bloqueado en otro programa.
