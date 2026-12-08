@@ -3,21 +3,77 @@
 //! (src/engine/engine.worker.ts); with `data`, the worksheet's (formats, the formula language,
 //! the Data and Calc operations, text and project files, and recipes) for the page; with
 //! `excel`, Excel workbooks, loaded only when one is opened or saved; and with `report`, the
-//! outputs (charts as shapes and SVG). R8 adds the interface.
+//! outputs (charts as shapes and SVG); and with `cli`, the command line for the npx package, which
+//! Node runs. R8 adds the interface.
 
 use wasm_bindgen::prelude::*;
 
 #[cfg(any(
-    all(feature = "engine", feature = "data"),
-    all(feature = "engine", feature = "excel"),
-    all(feature = "engine", feature = "report"),
-    all(feature = "data", feature = "excel"),
-    all(feature = "data", feature = "report"),
-    all(feature = "excel", feature = "report")
+    all(feature = "engine", any(feature = "data", feature = "excel", feature = "report", feature = "cli")),
+    all(feature = "data", any(feature = "excel", feature = "report", feature = "cli")),
+    all(feature = "excel", any(feature = "report", feature = "cli")),
+    all(feature = "report", feature = "cli")
 ))]
 compile_error!(
-    "Build statlab-web with one of the engine (the default), `--no-default-features --features data`, `--features excel` or `--features report`."
+    "Build statlab-web with one of the engine (the default), `--no-default-features --features data`, `--features excel`, `--features report` or `--features cli`."
 );
+
+#[cfg(feature = "cli")]
+mod node;
+
+/// `statlab` with these arguments, in Node: its exit status.
+#[cfg(feature = "cli")]
+#[wasm_bindgen(js_name = runCli)]
+pub fn run_cli(argv: Vec<String>) -> i32 {
+    statlab_cli::run_cli(&argv, &mut node::NodeIo::new())
+}
+
+/// The native program's stand-ins for `Intl` (`statlab_cli::locale`), for the tests that hold them
+/// to Node's: `valid` takes a tag, `regional` a locale, and `compare` two texts as JSON `[a, b]`.
+#[cfg(feature = "cli")]
+#[wasm_bindgen]
+pub fn run(command: &str, input: &str) -> Result<String, JsError> {
+    use statlab_cli::locale;
+    Ok(match command {
+        "locale.valid" => locale::valid_locale(input).to_string(),
+        "locale.regional" => {
+            let regional = locale::regional_for(input);
+            let decimal = if regional.decimal == statlab_data::regional::Decimal::Comma { "," } else { "." };
+            let order = match regional.date_order {
+                statlab_data::regional::DateOrder::Dmy => "dmy",
+                statlab_data::regional::DateOrder::Mdy => "mdy",
+                statlab_data::regional::DateOrder::Ymd => "ymd",
+            };
+            format!("{decimal}{order}")
+        }
+        "locale.compare" => {
+            let pairs = statlab_data::json::parse(input).map_err(|error| JsError::new(&error))?;
+            let statlab_data::json::Js::Array(pairs) = pairs else { return Err(JsError::new("Give an array of [a, b] pairs.")) };
+            let signs: Vec<String> = pairs
+                .iter()
+                .map(|pair| {
+                    let text = |index: usize| match pair {
+                        statlab_data::json::Js::Array(items) => match items.get(index) {
+                            Some(statlab_data::json::Js::String(text)) => text.as_str(),
+                            _ => "",
+                        },
+                        _ => "",
+                    };
+                    (locale::natural_compare(text(0), text(1)) as i8).to_string()
+                })
+                .collect();
+            format!("[{}]", signs.join(","))
+        }
+        _ => return Err(JsError::new(&format!("There is no command {command}."))),
+    })
+}
+
+/// The commands `run` takes.
+#[cfg(feature = "cli")]
+#[wasm_bindgen]
+pub fn commands() -> Vec<String> {
+    ["locale.valid", "locale.regional", "locale.compare"].into_iter().map(str::to_owned).collect()
+}
 
 /// Run a command on its JSON input and give back its result as JSON, or throw why it could not.
 #[cfg(feature = "engine")]

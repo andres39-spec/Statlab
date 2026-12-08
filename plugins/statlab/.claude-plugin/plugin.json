@@ -1,6 +1,6 @@
 {
   "name": "statlab",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "description": "Statistics for quality work, run on your computer: control charts, capability, graphs, Pareto charts and reports from StatLab SPC. Claude interviews you, runs the analyses and explains the report, quoting StatLab's numbers.",
   "author": {
     "name": "StatLab SPC",
@@ -19,9 +19,7 @@
   ],
   "network": {
     "hosts": [
-      "statlab.cc",
-      "registry.npmjs.org",
-      "cdn.jsdelivr.net"
+      "statlab.cc"
     ]
   }
 }

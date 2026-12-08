@@ -2,7 +2,7 @@
   "mcpServers": {
     "statlab": {
       "command": "npx",
-      "args": ["-y", "https://statlab.cc/cli/statlab-1.1.1.tgz", "mcp"]
+      "args": ["-y", "https://statlab.cc/cli/statlab-2.0.0.tgz", "mcp"]
     }
   }
 }

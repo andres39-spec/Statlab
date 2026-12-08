@@ -352,7 +352,7 @@ Los datos que le das a un asistente de IA van a la empresa que lo opera, así qu
 Para ejecutar una receta sin abrir la app, por ejemplo con cada archivo nuevo que escribe un banco de pruebas, usa la línea de comandos de StatLab. Necesita [Node.js](https://nodejs.org/) 22 o posterior; npm, que viene con Node.js, la obtiene de statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-1.1.1.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.0.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
 ```
 
 O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y escribe `statlab` (vuelve a instalarla para actualizarla).
@@ -364,7 +364,7 @@ O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y e
 
 Los datos pueden ser un archivo CSV o de texto (el delimitador, el separador decimal, las fechas y los nombres de columna se detectan como en **Archivo › Importar datos…**), un libro de Excel (`--sheet` elige la hoja) o un proyecto `.statlab`, a cuyos resultados se agrega la ejecución. `--lang es` y `--locale es-MX` fijan el idioma y los formatos de número, que si no siguen los de la computadora; `--title` le da nombre al reporte. El estado de salida es 0 cuando todos los pasos se ejecutaron, 1 cuando un paso no estaba listo o un análisis falló, y 2 para cualquier otro problema, para que un script lo distinga. `statlab help --lang es` lista todas las opciones.
 
-Los datos se quedan en tu computadora. La primera ejecución descarga los paquetes de Python que usa StatLab (NumPy y SciPy, unos 17 MB, de la versión de Pyodide en la red jsDelivr, cada uno verificado contra la huella que Pyodide publica para él) en una carpeta de caché, que `statlab help` indica; define `STATLAB_CACHE` para guardarlos en otro lugar, como una carpeta copiada a una computadora sin internet.
+Los datos se quedan en tu computadora y no se descarga nada más: el paquete trae el código propio de StatLab en Rust, los mismos análisis, reportes y revisiones de recetas que la aplicación, compilado a WebAssembly, así que no necesita Python ni conexión a internet para funcionar.
 
 ### Conectar una app de IA (MCP) {#mcp}
 
@@ -382,11 +382,11 @@ Los plugins de este repositorio no se actualizan solos a menos que lo actives en
 En otras apps, agrega el servidor tú mismo:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp --lang es
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-1.1.1.tgz mcp --lang es
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp --lang es
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp --lang es
 ```
 
-Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-1.1.1.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
+Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.0.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
 
 Luego pide a la app que use StatLab con tu pregunta. Recibe cuatro herramientas:
 
@@ -1115,7 +1115,7 @@ Si algo no te funciona, avísanos (consulta [Ayuda y comentarios](#feedback)).
 
 ## Lo que viene {#coming}
 
-StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11). Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. Al final, StatLab es una aplicación totalmente en Rust. Todos los comandos de Estadísticas y Gráfica ya pasaron, así que los análisis empiezan al instante, también en teléfonos, y la aplicación ya no descarga Python (consulta [El motor de análisis](#engine)); las funciones de probabilidad y los números aleatorios también ya se reescribieron en Rust, listos para el cambio. Después siguen la hoja de trabajo, los archivos y las recetas, luego los reportes, la línea de comandos y la interfaz.
+StatLab sigue un plan de construcción público. Primero, todo lo que ya funciona pasa, comando por comando, al motor propio de StatLab escrito en Rust, y después también la interfaz (fases R0 a R11). Mientras tanto no se agrega nada nuevo, y nada de lo que usas deja de funcionar: un comando pasa solo cuando da los mismos resultados que antes. Al final, StatLab es una aplicación totalmente en Rust. Todos los comandos de Estadísticas y Gráfica ya pasaron, así que los análisis empiezan al instante, también en teléfonos, y la aplicación ya no descarga Python (consulta [El motor de análisis](#engine)); las funciones de probabilidad y los números aleatorios también ya se reescribieron en Rust, listos para el cambio. La hoja de trabajo, los archivos, las recetas y los reportes también ya se reescribieron en Rust, y la [línea de comandos](#command-line) ya funciona con ellos, sin Python; después sigue la interfaz, que los lleva a la aplicación.
 
 Después llegan las funciones nuevas, en este orden. Las etiquetas de fase de los menús se refieren a ellas:
 
@@ -1178,7 +1178,7 @@ StatLab es un proyecto independiente de código abierto, sin afiliación, patroc
 
 ### Licencias de código abierto {#licenses}
 
-StatLab está hecho con software de código abierto de otras personas, como React y marked y, en su motor de Rust, serde y wasm-bindgen; la línea de comandos también usa Pyodide, Python, NumPy y SciPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
+StatLab está hecho con software de código abierto de otras personas, como React y marked y, en su motor de Rust, serde y wasm-bindgen; los ejemplos se hacen con Pyodide, Python, NumPy y SciPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
 
 ### Aprende estadística {#learn}
 

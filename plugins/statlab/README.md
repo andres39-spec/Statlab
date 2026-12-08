@@ -15,8 +15,8 @@ claude plugin install statlab@statlab
 
 Inside Claude Code, the same is `/plugin marketplace add andres39-spec/Statlab`, then
 `/plugin install statlab@statlab`. The plugin needs [Node.js](https://nodejs.org/) 22 or later. The
-first time Claude uses it, it downloads StatLab's command line from statlab.cc, and the Python
-packages StatLab computes with (NumPy and SciPy, checked against their published hashes).
+first time Claude uses it, it downloads StatLab's command line from statlab.cc, which holds
+everything it computes with: nothing else is downloaded, and Python isn't needed.
 
 ## Use
 

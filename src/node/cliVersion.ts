@@ -3,7 +3,7 @@
 // npx keeps the copy it first downloaded from an address, so the address of each version carries
 // its number, and the commands in the guide, the Learn article and the Claude Code plugin point at
 // the current one (cliAddress.test.ts keeps them in step).
-export const CLI_VERSION = '1.1.1'
+export const CLI_VERSION = '2.0.0'
 
 /** This version's package, which `npx -y <address>` runs; the site keeps only the current one. */
 export const CLI_TARBALL = `https://statlab.cc/cli/statlab-${CLI_VERSION}.tgz`

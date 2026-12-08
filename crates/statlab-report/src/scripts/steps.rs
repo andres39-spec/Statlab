@@ -79,12 +79,14 @@ pub fn run_analysis_entry(id: &str, settings: &Js, options: &StepRunOptions, eng
 }
 
 /// `runSteps`: the steps that passed their check, in recipe order: each analysis run to the end,
-/// each note as it was written. `new_id` gives each entry its id, in the order they are made.
+/// each note as it was written. `new_id` gives each entry its id, in the order they are made, and
+/// `on_entry` hears of each entry as it is made, to say how the run is going.
 pub fn run_steps(
     checks: &[StepCheck],
     options: &StepRunOptions,
     engine: &mut Engine,
     new_id: &mut dyn FnMut() -> String,
+    on_entry: &mut dyn FnMut(&Js),
 ) -> Result<Vec<Js>, String> {
     let mut entries = Vec::new();
     for check in checks {
@@ -97,6 +99,7 @@ pub fn run_steps(
             }
             StepCheck::Analysis { id, settings, .. } => run_analysis_entry(id, settings, options, engine, &new_id())?,
         };
+        on_entry(&entry);
         entries.push(entry);
     }
     Ok(entries)

@@ -11,8 +11,9 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# The browser's Intl text order, which v1's worksheet uses (`data` only).
+# The browser's Intl text order, which v1's worksheet uses (`data`), and Node's Intl (`cli`).
 js-sys = { version = "0.3.107", optional = true, default-features = false }
+statlab-cli = { workspace = true, optional = true }
 statlab-data = { workspace = true, optional = true }
 statlab-engine = { workspace = true, optional = true }
 statlab-report = { workspace = true, optional = true }
@@ -23,14 +24,16 @@ wasm-bindgen.workspace = true
 [lints]
 workspace = true
 
-# Four WebAssembly files from one crate, each with only its own code: the engine for the web
+# Five WebAssembly files from one crate, each with only its own code: the engine for the web
 # worker (`cargo xtask wasm` builds it with the default features), the worksheet for the page
 # (built with `--no-default-features --features data`), Excel workbooks, loaded when one is
-# opened or saved (`--no-default-features --features excel`), and the outputs: charts, result
-# views and reports (`--no-default-features --features report`).
+# opened or saved (`--no-default-features --features excel`), the outputs: charts, result
+# views and reports (`--no-default-features --features report`), and the command line for the
+# npx package, run by Node (`--no-default-features --features cli`).
 [features]
 default = ["engine"]
 engine = ["dep:statlab-engine"]
 data = ["dep:statlab-data", "dep:js-sys"]
 excel = ["dep:statlab-data", "dep:serde_json"]
 report = ["dep:statlab-report"]
+cli = ["dep:statlab-cli", "dep:statlab-data", "dep:js-sys"]

@@ -1,8 +1,8 @@
 // Installs the command line from the tarball the build wrote (dist/cli/statlab-<version>.tgz, the
 // same bytes as dist/cli/statlab.tgz) into a new folder, as npm does from statlab.cc, and runs it: --version, check and run on a small CSV file,
 // run on a project that brings its own data (as an AI assistant writes one), and `statlab mcp`
-// driven by the official MCP client over standard input and output, with the Python packages from
-// node_modules/.statlab/pyodide/ as its cache. CI runs it after `npm run build`.
+// driven by the official MCP client over standard input and output. The package is the Rust command
+// line compiled to WebAssembly, with no Python and nothing to download. CI runs it after `npm run build`.
 //
 //   node scripts/cli/smoke.mjs
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -29,7 +29,7 @@ const fail = (message) => {
 try {
   execFileSync('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', '--prefix', dir, tarball], { stdio: 'inherit' })
   const bin = join(dir, 'node_modules/.bin/statlab')
-  const env = { ...process.env, STATLAB_CACHE: join(root, 'node_modules/.statlab'), LANG: 'en_US.UTF-8' }
+  const env = { ...process.env, LANG: 'en_US.UTF-8' }
   const statlab = (...args) => spawnSync(bin, args, { cwd: dir, env, encoding: 'utf8' })
 
   const version = statlab('--version')

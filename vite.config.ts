@@ -12,7 +12,7 @@ import { serviceWorker } from './scripts/vite/serviceWorker.ts'
 // the status bar makes it obvious which commit a deployment or preview is running.
 const commit = process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? 'dev'
 
-/** The Pyodide version of the command line and the examples (scripts/pyodide/prepare.mjs puts its files in node_modules/.statlab/). */
+/** The Pyodide version of the examples (scripts/pyodide/prepare.mjs puts its files in node_modules/.statlab/). */
 const pyodide = JSON.parse(readFileSync(new URL('./src/engine/pyodide.json', import.meta.url), 'utf8')) as { version: string }
 
 // https://vite.dev/config/
@@ -24,7 +24,7 @@ export default defineConfig({
     // Help › Examples: finished projects and their reports, made with the Python engine in Node.
     examples({ content: 'content/learn', packageDir: `node_modules/.statlab/pyodide/${pyodide.version}`, app: commit }),
     // The command line, bundled for Node and packed for npm at /cli/statlab.tgz.
-    cli({ content: 'content/learn', pyodideVersion: pyodide.version }),
+    cli(),
     serviceWorker({ entry: 'src/sw/sw.ts' }),
     // Fails the build when the site outgrows Cloudflare's free plan (files, size of a file).
     assetLimits(),

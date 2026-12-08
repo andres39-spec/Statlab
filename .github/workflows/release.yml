@@ -1,0 +1,60 @@
+# Builds the native command line (`statlab` and `statlab mcp`) for Windows, macOS and Linux and,
+# for a tag named cli-v<version>, attaches the programs and their SHA-256 sums to a GitHub release.
+# Run by hand, it builds them and keeps them as the run's artifacts. It deploys nothing: the site,
+# with the npx package, comes from Cloudflare Workers Builds. `cargo xtask cli-release` does the
+# work (xtask/src/main.rs); the tag must name CLI_VERSION in crates/statlab-cli/src/lib.rs.
+name: Release
+
+on:
+  push:
+    tags: ['cli-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+    env:
+      STATLAB_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo xtask cli-release ${{ matrix.target }} ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: statlab-${{ matrix.target }}
+          path: target/cli-release/
+          if-no-files-found: error
+
+  release:
+    name: Attach to the release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: programs
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: programs/*
+          body: >-
+            The StatLab command line as native programs: download the one for your computer, check
+            it against its .sha256 file, and run it (on macOS and Linux, make it executable first
+            with chmod +x). `statlab --help` says how to use it, and `statlab mcp` serves AI apps on
+            the same computer. The data never leaves your computer.

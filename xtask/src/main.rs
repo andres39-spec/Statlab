@@ -67,6 +67,11 @@ const EXCEL_BUDGET: u64 = 250 * 1024;
 /// 2314.8 KB (869 KB gzipped) once the reports use the views and the examples run their steps
 /// through the analyses' readers. R10, which loads it, can split it or load parts on first use.
 const REPORT_BUDGET: u64 = 2330 * 1024;
+/// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
+/// MCP server in one file, which Node loads from the package, so its size costs only the download:
+/// 2320.7 KB, 59 KB of it the native program's locale tables, there for the tests that hold them to
+/// Node's `Intl` (src/node/cliLocale.differential.test.ts).
+const CLI_BUDGET: u64 = 2330 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -81,7 +86,8 @@ fn main() -> ExitCode {
     let outcome = match args.first().map(String::as_str) {
         Some("wasm") => wasm(&args[1..]),
         Some("licenses") => rust_licenses().and_then(|text| fs::write(root().join(LICENSES), text).map_err(|error| error.to_string())),
-        _ => Err("Usage: cargo xtask wasm | cargo xtask licenses".to_owned()),
+        Some("cli-release") => cli_release(&args[1..]),
+        _ => Err("Usage: cargo xtask wasm | cargo xtask licenses | cargo xtask cli-release <target> [<tag>]".to_owned()),
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
@@ -90,6 +96,108 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Where `cli-release` puts the programs it builds.
+const CLI_RELEASE: &str = "target/cli-release";
+
+/// The native command line for one target, for a GitHub release (.github/workflows/release.yml):
+/// built with the target added to the toolchain, copied to `target/cli-release/` as
+/// `statlab-<version>-<target>` (`.exe` on Windows) with its SHA-256 beside it, and run once with
+/// `--version` when it is built for this machine. With a tag (not empty), it must name the version.
+fn cli_release(args: &[String]) -> Result<()> {
+    let target = args.first().ok_or("Name the target, such as x86_64-unknown-linux-gnu.")?;
+    let version = cli_version(&fs::read_to_string(root().join("crates/statlab-cli/src/lib.rs")).map_err(|error| error.to_string())?)
+        .ok_or("crates/statlab-cli/src/lib.rs has no CLI_VERSION")?;
+    if let Some(tag) = args.get(1).filter(|tag| !tag.is_empty())
+        && tag != &format!("cli-v{version}")
+    {
+        return Err(format!("The tag {tag} does not name the command line's version, {version}: tag cli-v{version}."));
+    }
+    let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    // rustup is how the runners install Rust; elsewhere the target must be there already.
+    let _ = Command::new("rustup").current_dir(root()).args(["target", "add", target]).status();
+    let status = Command::new(&cargo)
+        .current_dir(root())
+        .args(["build", "--release", "--locked", "--package", "statlab-cli", "--target", target])
+        .status()
+        .map_err(|error| error.to_string())?;
+    if !status.success() {
+        return Err(format!("cargo build for {target} failed"));
+    }
+    let exe = if target.contains("windows") { ".exe" } else { "" };
+    let built = root().join(format!("target/{target}/release/statlab{exe}"));
+    let out = root().join(CLI_RELEASE);
+    fs::create_dir_all(&out).map_err(|error| error.to_string())?;
+    let name = format!("statlab-{version}-{target}{exe}");
+    // A copy keeps the program's permissions, so it can run.
+    fs::copy(&built, out.join(&name)).map_err(|error| format!("{}: {error}", built.display()))?;
+    let bytes = fs::read(&built).map_err(|error| format!("{}: {error}", built.display()))?;
+    let sum = sha256(&bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    fs::write(out.join(format!("{name}.sha256")), format!("{sum}  {name}\n")).map_err(|error| error.to_string())?;
+    let host = run(Command::new(env::var("RUSTC").unwrap_or_else(|_| "rustc".to_owned())).current_dir(root()).arg("-vV"))?;
+    if host.lines().any(|line| line == format!("host: {target}")) {
+        let said = run(Command::new(out.join(&name)).arg("--version"))?;
+        if !said.starts_with(&format!("StatLab command line {version} ")) {
+            return Err(format!("{name} --version said: {said}"));
+        }
+    }
+    println!("{CLI_RELEASE}/{name}, {:.1} MB, SHA-256 {sum}", bytes.len() as f64 / 1_048_576.0);
+    Ok(())
+}
+
+/// `CLI_VERSION` in the command line's source.
+fn cli_version(source: &str) -> Option<String> {
+    let line = source.lines().find(|line| line.starts_with("pub const CLI_VERSION: &str = \""))?;
+    Some(line.split('"').nth(1)?.to_owned())
+}
+
+/// SHA-256 (FIPS 180-4), for the checksums published beside the programs.
+fn sha256(data: &[u8]) -> [u8; 32] {
+    const K: [u32; 64] = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be,
+        0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa,
+        0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85,
+        0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
+        0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f,
+        0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+    ];
+    let mut h: [u32; 8] = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    let mut message = data.to_vec();
+    message.push(0x80);
+    while message.len() % 64 != 56 {
+        message.push(0);
+    }
+    message.extend_from_slice(&((data.len() as u64) * 8).to_be_bytes());
+    for block in message.chunks(64) {
+        let mut w = [0u32; 64];
+        for (i, word) in block.chunks(4).enumerate() {
+            w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
+        for i in 0..64 {
+            let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
+            let ch = (e & f) ^ (!e & g);
+            let t1 = hh.wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
+            let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
+            let maj = (a & b) ^ (a & c) ^ (b & c);
+            let t2 = s0.wrapping_add(maj);
+            (hh, g, f, e, d, c, b, a) = (g, f, e, d.wrapping_add(t1), c, b, a, t1.wrapping_add(t2));
+        }
+        for (state, add) in h.iter_mut().zip([a, b, c, d, e, f, g, hh]) {
+            *state = state.wrapping_add(add);
+        }
+    }
+    let mut out = [0u8; 32];
+    for (i, word) in h.iter().enumerate() {
+        out[i * 4..i * 4 + 4].copy_from_slice(&word.to_be_bytes());
+    }
+    out
 }
 
 /// The repository's root: xtask's parent folder.
@@ -122,16 +230,26 @@ fn locked_version(lock: &str, package: &str) -> Option<String> {
 struct Build {
     what: &'static str,
     features: &'static [&'static str],
+    /// wasm-bindgen's target: `web` for the browser, `nodejs` for the npx package.
+    target: &'static str,
     name: &'static str,
     folder: &'static str,
     budget: u64,
 }
 
-const BUILDS: [Build; 4] = [
-    Build { what: "The engine's WebAssembly", features: &[], name: "statlab_engine", folder: "src/engine/rust", budget: ENGINE_BUDGET },
+const BUILDS: [Build; 5] = [
+    Build {
+        what: "The engine's WebAssembly",
+        features: &[],
+        target: "web",
+        name: "statlab_engine",
+        folder: "src/engine/rust",
+        budget: ENGINE_BUDGET,
+    },
     Build {
         what: "The worksheet's WebAssembly",
         features: &["--no-default-features", "--features", "data"],
+        target: "web",
         name: "statlab_data",
         folder: "src/data/rust",
         budget: DATA_BUDGET,
@@ -139,6 +257,7 @@ const BUILDS: [Build; 4] = [
     Build {
         what: "The Excel WebAssembly",
         features: &["--no-default-features", "--features", "excel"],
+        target: "web",
         name: "statlab_excel",
         folder: "src/files/rust",
         budget: EXCEL_BUDGET,
@@ -146,9 +265,18 @@ const BUILDS: [Build; 4] = [
     Build {
         what: "The outputs' WebAssembly",
         features: &["--no-default-features", "--features", "report"],
+        target: "web",
         name: "statlab_report",
         folder: "src/report/rust",
         budget: REPORT_BUDGET,
+    },
+    Build {
+        what: "The command line's WebAssembly",
+        features: &["--no-default-features", "--features", "cli"],
+        target: "nodejs",
+        name: "statlab_cli",
+        folder: "src/node/rust",
+        budget: CLI_BUDGET,
     },
 ];
 
@@ -189,7 +317,7 @@ fn wasm(args: &[String]) -> Result<()> {
         }
         run(Command::new("wasm-bindgen")
             .arg("--target")
-            .arg("web")
+            .arg(build.target)
             .arg("--out-name")
             .arg(build.name)
             .arg("--out-dir")
@@ -217,6 +345,15 @@ fn wasm(args: &[String]) -> Result<()> {
             let from = staging.join(&file);
             let to = out.join(&file);
             let bytes = fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
+            if fs::read(&to).ok().as_deref() != Some(bytes.as_slice()) {
+                fs::write(&to, bytes).map_err(|error| format!("{}: {error}", to.display()))?;
+            }
+        }
+        // wasm-bindgen writes CommonJS for Node, and the repo's package.json says its .js files are
+        // modules, so this folder says otherwise for the tests that load it.
+        if build.target == "nodejs" {
+            let to = out.join("package.json");
+            let bytes = b"{ \"type\": \"commonjs\" }\n";
             if fs::read(&to).ok().as_deref() != Some(bytes.as_slice()) {
                 fs::write(&to, bytes).map_err(|error| format!("{}: {error}", to.display()))?;
             }
@@ -311,7 +448,25 @@ fn rust_licenses() -> Result<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::locked_version;
+    #[test]
+    fn hashes_as_sha256_does() {
+        let hex = |data: &[u8]| sha256(data).iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+        assert_eq!(hex(b""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+        assert_eq!(hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        let two_blocks = b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
+        assert_eq!(hex(two_blocks), "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
+        assert_eq!(hex(&[b'a'; 1_000_000]), "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
+    }
+
+    #[test]
+    fn reads_the_command_line_version() {
+        let source = fs::read_to_string(root().join("crates/statlab-cli/src/lib.rs")).unwrap();
+        let version = cli_version(&source).unwrap();
+        assert!(version.split('.').count() == 3 && version.split('.').all(|part| part.parse::<u32>().is_ok()), "{version}");
+        assert_eq!(cli_version("pub const CLI_VERSION: &str = \"3.1.4\";"), Some("3.1.4".to_owned()));
+    }
+
+    use super::{cli_version, fs, locked_version, root, sha256};
 
     /// The site's list of the engine's licenses matches Cargo.lock: run `cargo xtask licenses`.
     #[test]
