@@ -18,28 +18,16 @@ use statlab_data::delimited::{delimited_fields, push_delimited_cell};
 use statlab_data::files::detect::{SAMPLE_ROWS, detect_regional};
 use statlab_data::format::{column_label, display_value, format_value};
 use statlab_data::js::trim;
-use statlab_data::regional::{DateOrder, Decimal, Regional};
+use statlab_data::regional::Regional;
 use statlab_data::worksheet::{CellValue, Column, ColumnType, Value};
 use statlab_report::i18n::{Lang, strings as ui, translate};
 use wasm_bindgen::prelude::*;
 
-use super::t;
+use super::{get, object, regional_object, regional_of, t};
 use crate::grid::{
     COL_OVERSCAN, COL_WIDTH, Cell, EditMode, EditorKey, HEADER_HEIGHT, KeyAction, Keys, Place, ROW_HEADER_WIDTH, ROW_HEIGHT, ROW_OVERSCAN,
     Range, clamp, cols_shown, editor_key, grid_key, header_click, page_rows, rows_shown, scroll_into_view, visible_range,
 };
-
-fn get(target: &JsValue, key: &str) -> JsValue {
-    Reflect::get(target, &JsValue::from_str(key)).unwrap_or(JsValue::UNDEFINED)
-}
-
-fn object(pairs: &[(&str, JsValue)]) -> JsValue {
-    let object = js_sys::Object::new();
-    for (key, value) in pairs {
-        _ = Reflect::set(&object, &JsValue::from_str(key), value);
-    }
-    object.into()
-}
 
 /// A key event's key and modifiers.
 fn keys_of<'a>(event: &web_sys::KeyboardEvent, key: &'a str) -> Keys<'a> {
@@ -185,27 +173,6 @@ impl Sheet {
     fn last_col(&self) -> i64 {
         self.columns.len().saturating_sub(1) as i64
     }
-}
-
-fn regional_of(value: &JsValue) -> Regional {
-    Regional {
-        decimal: if get(value, "decimal").as_string().as_deref() == Some(",") { Decimal::Comma } else { Decimal::Point },
-        date_order: match get(value, "dateOrder").as_string().as_deref() {
-            Some("dmy") => DateOrder::Dmy,
-            Some("ymd") => DateOrder::Ymd,
-            _ => DateOrder::Mdy,
-        },
-    }
-}
-
-fn regional_object(regional: Regional) -> JsValue {
-    let decimal = if regional.decimal == Decimal::Comma { "," } else { "." };
-    let order = match regional.date_order {
-        DateOrder::Dmy => "dmy",
-        DateOrder::Mdy => "mdy",
-        DateOrder::Ymd => "ymd",
-    };
-    object(&[("decimal", decimal.into()), ("dateOrder", order.into())])
 }
 
 fn range_object(range: Range) -> JsValue {

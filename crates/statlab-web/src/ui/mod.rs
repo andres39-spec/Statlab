@@ -10,6 +10,7 @@ mod autosave;
 mod dialog;
 mod grid;
 mod menubar;
+mod output;
 mod updates;
 
 use std::any::Any;
@@ -19,6 +20,7 @@ use std::sync::OnceLock;
 
 use leptos::ev;
 use leptos::prelude::*;
+use statlab_data::regional::{DateOrder, Decimal, Regional};
 use statlab_report::examples::menus::{MENUS, MenuEntry, Submenu};
 use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
 use wasm_bindgen::prelude::*;
@@ -67,6 +69,59 @@ fn top_menus() -> &'static [Submenu] {
 
 fn call(function: &js_sys::Function, value: &str) {
     _ = function.call1(&JsValue::NULL, &JsValue::from_str(value));
+}
+
+pub(crate) fn get(target: &JsValue, key: &str) -> JsValue {
+    js_sys::Reflect::get(target, &JsValue::from_str(key)).unwrap_or(JsValue::UNDEFINED)
+}
+
+pub(crate) fn object(pairs: &[(&str, JsValue)]) -> JsValue {
+    let object = js_sys::Object::new();
+    for (key, value) in pairs {
+        _ = js_sys::Reflect::set(&object, &JsValue::from_str(key), value);
+    }
+    object.into()
+}
+
+pub(crate) fn regional_of(value: &JsValue) -> Regional {
+    Regional {
+        decimal: if get(value, "decimal").as_string().as_deref() == Some(",") { Decimal::Comma } else { Decimal::Point },
+        date_order: match get(value, "dateOrder").as_string().as_deref() {
+            Some("dmy") => DateOrder::Dmy,
+            Some("ymd") => DateOrder::Ymd,
+            _ => DateOrder::Mdy,
+        },
+    }
+}
+
+pub(crate) fn regional_object(regional: Regional) -> JsValue {
+    let decimal = if regional.decimal == Decimal::Comma { "," } else { "." };
+    let order = match regional.date_order {
+        DateOrder::Dmy => "dmy",
+        DateOrder::Mdy => "mdy",
+        DateOrder::Ymd => "ymd",
+    };
+    object(&[("decimal", decimal.into()), ("dateOrder", order.into())])
+}
+
+/// Download a file the browser saves where it keeps downloads: v1's `download`.
+pub(crate) fn download(text: &str, mime: &str, name: &str) {
+    let parts = js_sys::Array::of1(&JsValue::from_str(text));
+    let options = web_sys::BlobPropertyBag::new();
+    options.set_type(mime);
+    let Ok(blob) = web_sys::Blob::new_with_str_sequence_and_options(&parts, &options) else { return };
+    let Ok(url) = web_sys::Url::create_object_url_with_blob(&blob) else { return };
+    let Ok(link) = document().create_element("a") else { return };
+    let link: web_sys::HtmlAnchorElement = link.unchecked_into();
+    link.set_href(&url);
+    link.set_download(name);
+    link.set_hidden(true);
+    if let Some(body) = document().body() {
+        _ = body.append_child(&link);
+    }
+    link.click();
+    link.remove();
+    set_timeout(move || _ = web_sys::Url::revoke_object_url(&url), std::time::Duration::from_secs(10));
 }
 
 /// Something mounted or listened for, until `unmount`. A part mounted in the page keeps the shell's
@@ -202,6 +257,13 @@ impl Shell {
         handlers: JsValue,
     ) -> grid::Grid {
         grid::mount(self, parent, labelled_by, &worksheet, &regional, &handlers)
+    }
+
+    /// Draw the Output pane in `parent`, in the `regional` conventions; see `output::mount` for the
+    /// `handlers`.
+    #[wasm_bindgen(js_name = mountOutput)]
+    pub fn mount_output(&self, parent: web_sys::HtmlElement, regional: JsValue, handlers: JsValue) -> output::OutputPane {
+        output::mount(self, parent, &regional, &handlers)
     }
 
     /// Open a modal dialog titled `title`, with these extra classes, at the end of the page;

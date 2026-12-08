@@ -3,9 +3,9 @@
 // page's language and title. React mounts its parts where v1 drew them, until R10 brings the rest
 // of the page into Rust. `loadShell` must finish before the first Shell is made.
 import { LANG_STORAGE_KEY } from '../i18n/i18n'
-import init, { Shell, type DialogFrame, type Grid, type Mounted } from './rust/statlab_interface'
+import init, { Shell, type DialogFrame, type Grid, type Mounted, type OutputPane } from './rust/statlab_interface'
 
-export { Shell, type DialogFrame, type Grid, type Mounted }
+export { Shell, type DialogFrame, type Grid, type Mounted, type OutputPane }
 
 /** Load the shell's WebAssembly, once. */
 export const loadShell = (() => {
