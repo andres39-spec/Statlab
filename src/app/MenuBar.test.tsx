@@ -6,10 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Shell, type Mounted } from './shell'
 
 let mounted: Mounted | null = null
+let shell: Shell | null = null
 
 afterEach(() => {
   mounted?.unmount()
   mounted = null
+  shell?.free()
+  shell = null
   document.body.replaceChildren()
 })
 
@@ -21,7 +24,8 @@ function setup() {
   elsewhere.type = 'button'
   elsewhere.textContent = 'Elsewhere'
   document.body.append(host, elsewhere)
-  mounted = new Shell().mountAppBar(host, onCommand)
+  shell = new Shell()
+  mounted = shell.mountAppBar(host, onCommand)
   return { user, onCommand }
 }
 
@@ -31,6 +35,16 @@ const focused = () => document.activeElement
 const drawn = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('MenuBar', () => {
+  it('keeps working once the shell that mounted it is freed', async () => {
+    const { user } = setup()
+    shell?.free()
+    shell = null
+    await user.click(item('File'))
+    await drawn()
+    expect(item('File').getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByRole('menu', { name: 'File' })).toBeTruthy()
+  })
+
   it('is a single tab stop, on the first menu', async () => {
     const { user } = setup()
     expect(screen.getByRole('menubar', { name: 'Main menu' })).toBeTruthy()

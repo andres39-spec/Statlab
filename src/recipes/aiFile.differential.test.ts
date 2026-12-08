@@ -150,7 +150,8 @@ describe('the file for AI assistants in Rust', () => {
     )
   })
 
-  it('has the same menus, without their shortcuts', () => {
+  // The Rust tree's shortcuts, which only the shell uses, are checked in its menus.rs.
+  it('has the same menus', () => {
     const plain = (entry: MenuEntry): unknown => {
       if (entry.kind === 'separator') return { kind: 'separator' }
       if (entry.kind === 'submenu') return { kind: 'submenu', id: entry.id, label: entry.label, children: entry.children.map(plain) }

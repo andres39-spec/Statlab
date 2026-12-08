@@ -92,7 +92,7 @@ pub fn open(owner: &Owner, lang: RwSignal<Lang>, id: String, title: String, clas
     let body_ref = NodeRef::<html::Div>::new();
     let footer_ref = NodeRef::<html::Footer>::new();
     let closing = on_close.clone();
-    let handle = owner.with(|| {
+    let handle = {
         leptos::mount::mount_to(document().body().expect("the page has a body"), move || {
             let title_id = id.clone();
             view! {
@@ -117,7 +117,7 @@ pub fn open(owner: &Owner, lang: RwSignal<Lang>, id: String, title: String, clas
                 </dialog>
             }
         })
-    });
+    };
     let dialog: web_sys::HtmlDialogElement = dialog_ref.get_untracked().expect("the dialog is drawn");
     // Escape: the owner closes the dialog rather than the browser closing it underneath.
     let cancel = Closure::<dyn FnMut(web_sys::Event)>::new(move |event: web_sys::Event| {
@@ -134,7 +134,8 @@ pub fn open(owner: &Owner, lang: RwSignal<Lang>, id: String, title: String, clas
         heading: heading_ref.get_untracked().expect("the title is drawn").into(),
         dialog,
         previous,
-        mounted: Some(Box::new(handle)),
+        // The shell's signals (the language) stay while the dialog is open, whatever the page keeps.
+        mounted: Some(Box::new((handle, owner.clone()))),
         _cancel: Some(cancel),
     }
 }

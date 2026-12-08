@@ -632,3 +632,28 @@ pub fn command_title(id: &str) -> Title {
     let (en, es) = label.map_or((id, id), |label| (label.en, label.es));
     Title { en: without_ellipsis(en), es: without_ellipsis(es) }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The shortcuts the shell shows and listens for: v1's, each on one working command.
+    #[test]
+    fn gives_each_shortcut_to_one_working_command() {
+        let shortcuts: Vec<(String, &str, bool)> = all_leaves()
+            .into_iter()
+            .filter_map(|(id, leaf)| {
+                leaf.shortcut.map(|shortcut| {
+                    assert!(leaf.phase.is_none(), "{id} has a shortcut but is not built");
+                    (id, shortcut.key, shortcut.shift)
+                })
+            })
+            .collect();
+        let expected = [("file.open", "o", false), ("file.save", "s", false), ("file.save-as", "s", true), ("calc.super", "k", false)];
+        assert_eq!(shortcuts, expected.map(|(id, key, shift)| (id.to_owned(), key, shift)));
+        let mut keys: Vec<_> = shortcuts.iter().map(|(_, key, shift)| (*key, *shift)).collect();
+        keys.sort_unstable();
+        keys.dedup();
+        assert_eq!(keys.len(), shortcuts.len());
+    }
+}

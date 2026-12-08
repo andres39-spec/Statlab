@@ -1,5 +1,4 @@
 import type { Localized } from '../i18n/i18n'
-import type { Shortcut } from './shortcuts'
 
 /**
  * The new-feature phases from "Roadmap and effort" in CLAUDE.md (P2 to P11; R0 to R11 bring what
@@ -17,8 +16,6 @@ export interface MenuLeaf {
   label: Localized
   /** The build phase that delivers it. Absent once the command works (see COMMANDS). */
   phase?: Phase
-  /** Keyboard shortcut of a working command. */
-  shortcut?: Shortcut
 }
 
 /** An entry that opens a further menu. Top-level menus are submenus too. */
@@ -44,11 +41,10 @@ export const leaf = (id: string, en: string, es: string, phase: Phase): MenuLeaf
 })
 
 /** A working command. Its dotted id must be listed in COMMANDS, where the app finds its handler. */
-export const command = (id: string, en: string, es: string, shortcut?: Shortcut): MenuLeaf => ({
+export const command = (id: string, en: string, es: string): MenuLeaf => ({
   kind: 'leaf',
   id,
   label: { en, es },
-  ...(shortcut ? { shortcut } : {}),
 })
 
 export const submenu = (id: string, en: string, es: string, children: readonly MenuEntry[]): Submenu => ({
@@ -137,9 +133,9 @@ export const isCommandId = (id: string): id is CommandId => (COMMANDS as readonl
 const FILE = submenu('file', 'File', 'Archivo', [
   command('new', 'New project', 'Proyecto nuevo'),
   SEP,
-  command('open', 'Open project…', 'Abrir proyecto…', { key: 'o' }),
-  command('save', 'Save project', 'Guardar proyecto', { key: 's' }),
-  command('save-as', 'Save project as…', 'Guardar proyecto como…', { key: 's', shift: true }),
+  command('open', 'Open project…', 'Abrir proyecto…'),
+  command('save', 'Save project', 'Guardar proyecto'),
+  command('save-as', 'Save project as…', 'Guardar proyecto como…'),
   command('share', 'Download a copy to share', 'Descargar una copia para compartir'),
   command('details', 'Project details…', 'Datos del proyecto…'),
   command('report', 'Report…', 'Reporte…'),
@@ -173,7 +169,7 @@ const DATA = submenu('data', 'Data', 'Datos', [
 
 const CALC = submenu('calc', 'Calc', 'Calc', [
   command('calculator', 'Calculator…', 'Calculadora…'),
-  command('super', 'Super calculator', 'Supercalculadora', { key: 'k' }),
+  command('super', 'Super calculator', 'Supercalculadora'),
   command('patterned', 'Make patterned data…', 'Crear datos con patrón…'),
   SEP,
   command('random', 'Random data…', 'Datos aleatorios…'),

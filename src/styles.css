@@ -2361,3 +2361,12 @@ select {
 .shell-part {
   display: contents;
 }
+
+/* The page's message when the interface's WebAssembly could not load (src/main.tsx). */
+.start-failure {
+  max-width: 40rem;
+  margin: 3rem auto;
+  padding: 0 16px;
+  font-size: 1rem;
+  line-height: 1.5;
+}

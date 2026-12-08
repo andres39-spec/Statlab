@@ -68,7 +68,10 @@ fn call(function: &js_sys::Function, value: &str) {
     _ = function.call1(&JsValue::NULL, &JsValue::from_str(value));
 }
 
-/// Something mounted or listened for, until `unmount`.
+/// Something mounted or listened for, until `unmount`. A part mounted in the page keeps the shell's
+/// signals with it, so it goes on working if the page lets go of the shell first. Each part is
+/// mounted under an owner of its own, not the shell's, which would keep a note of every part for
+/// as long as the page lives.
 #[wasm_bindgen]
 pub struct Mounted(Option<Box<dyn Any>>);
 
@@ -164,13 +167,11 @@ impl Shell {
         self.next_id += 1;
         let id_base: &'static str = Box::leak(format!("shell{}", self.next_id).into_boxed_str());
         let (lang, project, mac, listeners) = (self.lang, self.project, self.mac, self.listeners.clone());
-        let handle = self.owner.with(|| {
-            leptos::mount::mount_to(parent, move || {
-                let on_select = UnsyncCallback::new(move |id: String| call(&on_command, &id));
-                app_bar(lang, project, mac, id_base, on_select, listeners)
-            })
+        let handle = leptos::mount::mount_to(parent, move || {
+            let on_select = UnsyncCallback::new(move |id: String| call(&on_command, &id));
+            app_bar(lang, project, mac, id_base, on_select, listeners)
         });
-        Mounted(Some(Box::new(handle)))
+        Mounted(Some(Box::new((handle, self.owner.clone()))))
     }
 
     /// Draw the status bar in `parent`, for build `commit`; `check` looks for updates and `apply`
@@ -184,8 +185,8 @@ impl Shell {
         apply: js_sys::Function,
     ) -> Mounted {
         let (lang, update) = (self.lang, self.update);
-        let handle = self.owner.with(|| leptos::mount::mount_to(parent, move || status_bar(lang, update, commit, check, apply)));
-        Mounted(Some(Box::new(handle)))
+        let handle = leptos::mount::mount_to(parent, move || status_bar(lang, update, commit, check, apply));
+        Mounted(Some(Box::new((handle, self.owner.clone()))))
     }
 
     /// Open a modal dialog titled `title`, with these extra classes, at the end of the page;
