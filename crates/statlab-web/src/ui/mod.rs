@@ -2,7 +2,8 @@
 //! language picker, the status bar, the keyboard shortcuts, the page's language and title), the
 //! worksheet grid (R9, `grid.rs`), and since R10 the whole app (`app.rs` and `layout.rs`) with the
 //! Output pane, every dialog, the super calculator, live results, reports, recipes and examples,
-//! started by `startApp` (src/main.ts through src/app/shell.ts). Translated from v1's
+//! started on the page by `start_page`, with the settings `cargo xtask build` writes into it (a
+//! translation of v1's `src/main.ts`), and in the tests by `startApp` (src/app/shell.ts). Translated from v1's
 //! `src/app/App.tsx` (the header, footer, shortcuts and title), `src/i18n/I18nProvider.tsx` and
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
@@ -279,6 +280,51 @@ impl Shell {
         );
         Mounted(Some(Box::new(listener)))
     }
+}
+
+thread_local! {
+    /// The app the page started, kept for the page's life: were it dropped, the app would leave
+    /// the page.
+    static PAGE: RefCell<Option<Mounted>> = const { RefCell::new(None) };
+}
+
+/// The page's start, a translation of v1's `src/main.ts`: when the page holds the build's settings
+/// (`<script type="application/json" id="statlab-start">`, which `cargo xtask build` writes), start
+/// the app in `#root` with them: `commit`, `worker` (the engine's worker script), `serviceWorker`
+/// (whether to register /sw.js, as only the production build has one), `guides`, `learnLinks`,
+/// `formulaLinks` and `learnSummaries`. Without them (the tests) it does nothing.
+#[wasm_bindgen(start)]
+pub fn start_page() {
+    // In Node (the tests) there is no window or document, and outside StatLab's page no settings.
+    let Some(page) = web_sys::window().and_then(|window| window.document()) else { return };
+    let Some(settings) = page.get_element_by_id("statlab-start") else { return };
+    let Some(root) = page.get_element_by_id("root").and_then(|root| root.dyn_into::<web_sys::HtmlElement>().ok()) else { return };
+    let settings = js_sys::JSON::parse(&settings.text_content().unwrap_or_default()).unwrap_or(JsValue::NULL);
+    // The service worker that keeps StatLab working offline exists only in the production build.
+    let container = get(&window().navigator(), "serviceWorker");
+    let updates = if get(&settings, "serviceWorker").is_truthy() && !container.is_undefined() {
+        JsValue::from(updates::register_updates(container, JsValue::UNDEFINED))
+    } else {
+        object(&[("status", "off".into())])
+    };
+    let worker = get(&settings, "worker").as_string().unwrap_or_default();
+    let make_worker = Closure::<dyn Fn() -> JsValue>::new(move || {
+        let options = web_sys::WorkerOptions::new();
+        options.set_type(web_sys::WorkerType::Module);
+        options.set_name("StatLab engine");
+        web_sys::Worker::new_with_options(&worker, &options).map(JsValue::from).unwrap_or(JsValue::NULL)
+    });
+    let options = object(&[
+        ("updates", updates),
+        ("makeWorker", make_worker.into_js_value()),
+        ("guides", get(&settings, "guides")),
+        ("learnLinks", get(&settings, "learnLinks")),
+        ("formulaLinks", get(&settings, "formulaLinks")),
+        ("learnSummaries", get(&settings, "learnSummaries")),
+        ("commit", get(&settings, "commit")),
+    ]);
+    let mounted = start_app(root, options);
+    PAGE.with(|page| *page.borrow_mut() = Some(mounted));
 }
 
 /// Start the app in `parent`. `options` may hold `store` and `session` (where the worksheet and the

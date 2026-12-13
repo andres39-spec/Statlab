@@ -174,4 +174,5 @@ vite.config.ts.timestamp-*
 /src/files/rust/
 /src/node/rust/
 /src/app/rust/
+/src/sw/rust/
 /src/site/rust/

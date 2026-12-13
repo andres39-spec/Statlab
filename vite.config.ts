@@ -1,43 +1,12 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs'
+// The tests' configuration (Vitest) until R11e. The site is built by `cargo xtask build`
+// (xtask/src/build.rs) and served by `cargo xtask serve`.
 import { defineConfig } from 'vite'
-import { cli } from './scripts/vite/cli.ts'
-import { examples } from './scripts/vite/examples.ts'
-import { learnSite } from './scripts/vite/learn.ts'
-import { assetLimits } from './scripts/vite/limits.ts'
-import { serviceWorker } from './scripts/vite/serviceWorker.ts'
+import { learnModules } from './scripts/vite/learn.ts'
 
-// Cloudflare Workers Builds sets WORKERS_CI_COMMIT_SHA. Showing the short hash in
-// the status bar makes it obvious which commit a deployment or preview is running.
-const commit = process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? 'dev'
-
-/** The Pyodide version of the examples (scripts/pyodide/prepare.mjs puts its files in node_modules/.statlab/). */
-const pyodide = JSON.parse(readFileSync(new URL('./src/engine/pyodide.json', import.meta.url), 'utf8')) as { version: string }
-
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    // The Learn articles (content/learn/) as static pages, with the sitemap and 404 page.
-    learnSite({ content: 'content/learn', css: 'src/site/learn.css', demos: 'src/site/demoClient.ts' }),
-    // Help › Examples: finished projects and their reports, made with the Python engine in Node.
-    examples({ content: 'content/learn', packageDir: `node_modules/.statlab/pyodide/${pyodide.version}`, app: commit }),
-    // The command line, bundled for Node and packed for npm at /cli/statlab.tgz.
-    cli(),
-    serviceWorker({ entry: 'src/sw/sw.ts' }),
-    // Fails the build when the site outgrows Cloudflare's free plan (files, size of a file).
-    assetLimits(),
-  ],
-  define: {
-    __APP_COMMIT__: JSON.stringify(commit),
-  },
-  build: {
-    // The licenses of the npm packages in the bundle, linked from public/licenses/index.html.
-    license: { fileName: 'licenses/third-party.txt' },
-  },
-  // The engine's worker imports the Rust engine's glue, an ES module.
-  worker: {
-    format: 'es',
-  },
+  // virtual:learn-links, virtual:learn-formulas and virtual:learn-summaries, which v1's code imports.
+  plugins: [learnModules({ content: 'content/learn' })],
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

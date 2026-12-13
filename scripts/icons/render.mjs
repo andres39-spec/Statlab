@@ -43,7 +43,7 @@ const SHAPES = {
 
 const svg = (shape) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${SHAPES[shape]}</svg>`
 
-const sora = readFileSync(join(root, 'node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2')).toString('base64')
+const sora = readFileSync(join(root, 'src/fonts/sora-latin-wght-normal.woff2')).toString('base64')
 
 /** The share image shown when a link to statlab.cc is posted in a chat or social network. */
 const SHARE = `<!doctype html>

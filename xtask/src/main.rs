@@ -9,8 +9,15 @@
 //!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if any is over its
 //!   size budget.
 //!   It also renders the how-to-use guide (src/guide/) into src/app/rust/ for the guide dialog.
+//! - `build`: the whole site into dist/ (see build.rs), in place of v1's Vite build.
+//! - `serve`: serve dist/ at http://localhost:5173 as Cloudflare does (see serve.rs).
 //! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into those
 //!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
+
+mod build;
+mod limits;
+mod serve;
+mod tarball;
 
 use std::env;
 use std::fs;
@@ -43,8 +50,10 @@ use std::process::{Command, ExitCode};
 /// distributions with their tails and inverses; 437 KB once the gate review gave it incomplete gamma
 /// and beta functions that keep their digits from shapes of 0.001 to 10⁹, beside v1's, which Calc
 /// keeps until R10; 440 KB once R6's gate review had it read a lone surrogate in its input as
-/// U+FFFD rather than refuse it; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 445 * 1024;
+/// U+FFFD rather than refuse it; 448 KB once R11 moved the worker itself into it (`worker.rs`, which
+/// reads each request and answers it, in place of v1's worker script); raise it a little above each
+/// measurement).
+const ENGINE_BUDGET: u64 = 455 * 1024;
 /// The worksheet's WebAssembly (formats, the formula language, the Data and Calc operations and
 /// the text files, from statlab-data, for the page), measured at 375.6 KB in R5a and 405.3 KB
 /// with the text files, most of that serde's code for each command's JSON, a couple of KB each;
@@ -96,6 +105,9 @@ const INTERFACE_BUDGET: u64 = 3630 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;
+/// The service worker (R11), which the build writes into sw.js as base64 so it starts at once:
+/// measured at 43.9 KB, most of it web-sys's and wasm-bindgen-futures's code for the Cache API.
+const SW_BUDGET: u64 = 50 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -111,7 +123,9 @@ fn main() -> ExitCode {
         Some("wasm") => wasm(&args[1..]),
         Some("licenses") => rust_licenses().and_then(|text| fs::write(root().join(LICENSES), text).map_err(|error| error.to_string())),
         Some("cli-release") => cli_release(&args[1..]),
-        _ => Err("Usage: cargo xtask wasm | cargo xtask licenses | cargo xtask cli-release <target> [<tag>]".to_owned()),
+        Some("build") => build::build(&args[1..]),
+        Some("serve") => serve::serve(&args[1..]),
+        _ => Err("Usage: cargo xtask wasm | build | serve | licenses | cli-release <target> [<tag>]".to_owned()),
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
@@ -254,14 +268,15 @@ fn locked_version(lock: &str, package: &str) -> Option<String> {
 struct Build {
     what: &'static str,
     features: &'static [&'static str],
-    /// wasm-bindgen's target: `web` for the browser, `nodejs` for the npx package.
+    /// wasm-bindgen's target: `web` for the browser, `no-modules` for the service worker (which a
+    /// browser may not start as a module), `nodejs` for the npx package.
     target: &'static str,
     name: &'static str,
     folder: &'static str,
     budget: u64,
 }
 
-const BUILDS: [Build; 7] = [
+const BUILDS: [Build; 8] = [
     Build {
         what: "The engine's WebAssembly",
         features: &[],
@@ -309,6 +324,14 @@ const BUILDS: [Build; 7] = [
         name: "statlab_learn",
         folder: "src/site/rust",
         budget: LEARN_BUDGET,
+    },
+    Build {
+        what: "The service worker's WebAssembly",
+        features: &["--no-default-features", "--features", "sw"],
+        target: "no-modules",
+        name: "statlab_sw",
+        folder: "src/sw/rust",
+        budget: SW_BUDGET,
     },
     Build {
         what: "The command line's WebAssembly",

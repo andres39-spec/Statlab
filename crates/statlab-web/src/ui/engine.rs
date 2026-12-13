@@ -1,6 +1,6 @@
 //! The analyses' engine, a translation of v1's `src/engine/engine.ts`: the Rust engine runs in a web
 //! worker that the page makes when it is first needed (`make_worker`), so long analyses leave the
-//! interface responsive. The worker (src/engine/engine.worker.ts until R11) answers each request
+//! interface responsive. The worker (`crate::worker`, in the engine's WebAssembly) answers each request
 //! with its id: `done` with the outcome, or `error`, which may ask for a new worker.
 //!
 //! The worker is any object with `postMessage`, `terminate`, `onmessage` and `onerror`, so the
