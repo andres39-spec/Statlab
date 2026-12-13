@@ -126,6 +126,13 @@ pub fn tick(value: f64, decimals: f64, regional: Regional) -> String {
     crate::charts::axes::format_tick(value, decimals as usize, chart_decimal(regional))
 }
 
+/// How many significant digits a reading gives a p-value beside α: 4, or more where 4 would print
+/// it as α itself (0.049996 next to α = 0.05), up to 9, the most a saved "sig" format takes.
+pub fn p_digits(p: f64, alpha: f64) -> usize {
+    let alpha = statlab_data::js::number(&statlab_data::js::to_precision(alpha, 12));
+    (4..=9).find(|&digits| statlab_data::js::number(&statlab_data::js::to_precision(p, digits)) != alpha).unwrap_or(9)
+}
+
 /// `regional.decimal === ','`.
 pub fn comma(regional: Regional) -> bool {
     regional.decimal == Decimal::Comma

@@ -134,3 +134,41 @@ fn welch_degrees_of_freedom_do_not_depend_on_the_scale() {
         assert!((df(scale) - expected).abs() <= 1e-13 * expected, "{scale}: {} against {expected}", df(scale));
     }
 }
+
+#[test]
+fn a_mean_near_the_hypothesized_value_keeps_its_digits() {
+    // 10⁶ and 10⁶ + 10⁶ and 2·10⁶ + 1 units in the last place: the mean, 10⁶ + 1000000⅓ units, is
+    // not a double, and the mean minus 10⁶ would lose the third. Exact: t = 1.7320505188938147.
+    let output = run(
+        "stat.basic.one-t",
+        json!({
+            "samples": [{ "values": [1000000.0, 1000000.0001164153, 1000000.0002328308] }],
+            "hypothesized": 1000000.0, "alternative": "not-equal", "level": 0.95,
+        }),
+    );
+    let t = output["samples"][0]["statistic"].as_f64().unwrap();
+    assert!((t - 1.7320505188938147).abs() <= 1e-12 * t, "{t}");
+}
+
+#[test]
+fn paired_differences_equal_in_decimal_have_no_spread_and_no_test() {
+    // 1.1 − 1.0, 2.2 − 2.1 and 3.3 − 3.2 are each 0.1 in decimal, but not in binary.
+    let output = run(
+        "stat.basic.paired-t",
+        json!({
+            "first": [1.1, 2.2, 3.3], "second": [1.0, 2.1, 3.2],
+            "hypothesized": 0, "alternative": "not-equal", "level": 0.95,
+        }),
+    );
+    assert_eq!(output["difference"]["StDev"], json!(0.0), "{output}");
+    assert!(output["statistic"].is_null() && output["p"].is_null(), "{output}");
+    // A real spread of a thousandth is kept.
+    let output = run(
+        "stat.basic.paired-t",
+        json!({
+            "first": [1.1, 2.201, 3.3], "second": [1.0, 2.1, 3.2],
+            "hypothesized": 0, "alternative": "not-equal", "level": 0.95,
+        }),
+    );
+    assert!(output["difference"]["StDev"].as_f64().unwrap() > 1e-4, "{output}");
+}

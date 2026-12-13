@@ -1012,7 +1012,7 @@ impl Reading<'_> {
             if below { "testMethodEvidence" } else { "testMethodNoEvidence" },
             &[
                 ("method", method),
-                ("p", num("sig4", value)),
+                ("p", num(&format!("sig{}", crate::views::p_digits(pv, 1.0 - self.level)), value)),
                 ("alpha", num("number", &self.alpha())),
                 ("symbol", json!(symbol)),
                 ("op", json!(self.op())),

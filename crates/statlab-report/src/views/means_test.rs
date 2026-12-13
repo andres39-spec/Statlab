@@ -15,6 +15,7 @@ use statlab_data::worksheet::Worksheet;
 pub const meansDescriptive: Localized = Localized { en: "Descriptive statistics", es: "Estadísticas descriptivas" };
 pub const meansTest: Localized = Localized { en: "Estimate and test", es: "Estimación y prueba" };
 pub const meansSample: Localized = Localized { en: "Sample", es: "Muestra" };
+pub const meansSampleNumber: Localized = Localized { en: "Sample {k}", es: "Muestra {k}" };
 pub const meansDifference: Localized = Localized { en: "Difference", es: "Diferencia" };
 pub const meansDifferenceSymbol: Localized = Localized { en: "μ (difference)", es: "μ (diferencia)" };
 pub const meansEstimate: Localized = Localized { en: "Estimate", es: "Estimación" };
@@ -45,12 +46,16 @@ pub const meansAtLeast: Localized = Localized {
     es: "{name}: con una confianza de {level}, {symbol} es como mínimo {lower}.",
 };
 pub const meansEvidence: Localized = Localized {
-    en: "The p-value, {p}, is below {alpha}, so the data give evidence that {symbol} {op} {h}.",
-    es: "El valor p, {p}, es menor que {alpha}, así que los datos dan evidencia de que {symbol} {op} {h}.",
+    en: "The p-value, {p}, is below α = {alpha}, so the data give evidence that {symbol} {op} {h}.",
+    es: "El valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que {symbol} {op} {h}.",
 };
 pub const meansNoEvidence: Localized = Localized {
-    en: "The p-value, {p}, is not below {alpha}, so the data give no evidence that {symbol} {op} {h}. That does not show that {symbol} = {h}: the interval holds every value the data allow.",
-    es: "El valor p, {p}, no es menor que {alpha}, así que los datos no dan evidencia de que {symbol} {op} {h}. Eso no demuestra que {symbol} = {h}: el intervalo contiene todos los valores que los datos permiten.",
+    en: "The p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level that {symbol} {op} {h}.",
+    es: "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel de que {symbol} {op} {h}.",
+};
+pub const meansNotEqualShown: Localized = Localized {
+    en: "That does not show that {symbol} = {h}: the interval holds every value the data allow.",
+    es: "Eso no demuestra que {symbol} = {h}: el intervalo contiene todos los valores que los datos permiten.",
 };
 pub const meansTooFew: Localized = Localized {
     en: "{name}: too few values, or values all the same, to work out an interval or a test.",
@@ -115,6 +120,8 @@ pub const ALL: &[(&str, Localized)] = &[
     ("meansAtLeast", meansAtLeast),
     ("meansEvidence", meansEvidence),
     ("meansNoEvidence", meansNoEvidence),
+    ("meansSampleNumber", meansSampleNumber),
+    ("meansNotEqualShown", meansNotEqualShown),
     ("meansTooFew", meansTooFew),
     ("meansWelch", meansWelch),
     ("meansPooled", meansPooled),
@@ -159,9 +166,16 @@ fn typed(value: f64, regional: Regional) -> String {
     if super::comma(regional) { value.replace('.', ",") } else { value }
 }
 
-/// A row's name, or "Difference" for the paired differences.
+/// A row's name, or "Difference" for the paired differences. Summarized samples are saved as
+/// "Sample", "Sample 1" and "Sample 2", which read in the view's language.
 fn row_name(name: &Option<String>, lang: Lang) -> String {
-    name.clone().unwrap_or_else(|| Say(lang).t(meansDifference))
+    let t = Say(lang);
+    match name.as_deref() {
+        None => t.t(meansDifference),
+        Some("Sample") => t.t(meansSample),
+        Some(numbered @ ("Sample 1" | "Sample 2")) => t.v(meansSampleNumber, &[("k", &numbered[7..])]),
+        Some(name) => name.to_owned(),
+    }
 }
 
 /// The p-value to three decimals, or * where there is none.
@@ -169,9 +183,11 @@ fn format_p(p: Option<f64>, regional: Regional) -> String {
     p.map_or("*".to_owned(), |p| tick(p, 3.0, regional))
 }
 
-/// Degrees of freedom: a whole number as it is, else to two decimals.
+/// Degrees of freedom: a whole number as it is, else to two decimals; * for none.
 fn format_df(df: Option<f64>, regional: Regional) -> String {
     match df {
+        // An empty sample's n − 1 is −1: no degrees of freedom.
+        Some(df) if df.is_nan() || df < 0.0 => "*".to_owned(),
         None => "*".to_owned(),
         Some(df) if df.fract() == 0.0 => js::number_to_string(df),
         Some(df) => tick(df, 2.0, regional),
@@ -254,9 +270,10 @@ pub fn means_test_view(result: &MeansTestResult, regional: Regional, lang: Lang)
         .estimates
         .iter()
         .map(|estimate| match (&estimate.name, result.test.as_str()) {
-            (Some(name), _) => name.clone(),
+            (Some(_), _) => row_name(&estimate.name, lang),
             (None, "two-t") => {
-                format!("{} − {}", result.names.first().cloned().unwrap_or_default(), result.names.get(1).cloned().unwrap_or_default())
+                let name = |i: usize| result.names.get(i).map_or_else(String::new, |name| row_name(&Some(name.clone()), lang));
+                format!("{} − {}", name(0), name(1))
             }
             (None, _) => t.t(meansDifference),
         })
@@ -310,7 +327,9 @@ pub fn means_test_view(result: &MeansTestResult, regional: Regional, lang: Lang)
     };
 
     // The reading.
-    let alpha = tick(1.0 - result.level, if (100.0 * (1.0 - result.level)).fract() == 0.0 { 2.0 } else { 3.0 }, regional);
+    // α as the level gives it (0.05, 0.0001), and the p-value to 4 significant digits, or more
+    // where 4 would print it as α.
+    let alpha = typed(js::number(&js::to_precision(1.0 - result.level, 12)), regional);
     let h = result.hypothesized.map(|h| typed(h, regional)).unwrap_or_default();
     let mut sentences = Vec::new();
     if tested {
@@ -334,9 +353,13 @@ pub fn means_test_view(result: &MeansTestResult, regional: Regional, lang: Lang)
             _ => t.v(meansInterval, &vars),
         });
         if let (true, Some(p)) = (tested, estimate.p) {
-            let shown = format_p(Some(p), regional);
+            let shown = typed(js::number(&js::to_precision(p, super::p_digits(p, 1.0 - result.level))), regional);
             let vars = [("p", shown.as_str()), ("alpha", &alpha), ("symbol", &symbol), ("op", op), ("h", &h)];
-            sentences.push(t.v(if p < 1.0 - result.level { meansEvidence } else { meansNoEvidence }, &vars));
+            let below = p < 1.0 - result.level;
+            sentences.push(t.v(if below { meansEvidence } else { meansNoEvidence }, &vars));
+            if !below && result.alternative == "not-equal" {
+                sentences.push(t.v(meansNotEqualShown, &vars));
+            }
         }
     }
     if let Some(sigma) = result.sigma {
@@ -381,6 +404,99 @@ mod tests {
         found.sort_unstable();
         found.dedup();
         found
+    }
+
+    use super::super::results::MeansTestEstimate;
+    use statlab_data::regional::{DateOrder, Decimal as Mark};
+
+    const POINT: Regional = Regional { decimal: Mark::Point, date_order: DateOrder::Mdy };
+    const COMMA: Regional = Regional { decimal: Mark::Comma, date_order: DateOrder::Dmy };
+
+    fn reading(alternative: &str, level: f64, p: f64, regional: Regional, lang: Lang) -> String {
+        means_test_view(&result_of(alternative, level, p), regional, lang).explain.join(" ")
+    }
+
+    fn result_of(alternative: &str, level: f64, p: f64) -> MeansTestResult {
+        let (lower, upper) = match alternative {
+            "less" => (None, Some(10.4)),
+            "greater" => (Some(9.6), None),
+            _ => (Some(9.6), Some(10.4)),
+        };
+        MeansTestResult {
+            test: "one-t".to_owned(),
+            names: vec!["Width".to_owned()],
+            summarized: false,
+            decimals: 1.0,
+            hypothesized: Some(10.0),
+            alternative: alternative.to_owned(),
+            level,
+            sigma: None,
+            pooled: false,
+            rows: vec![MeansTestRow {
+                name: Some("Width".to_owned()),
+                n: 10.0,
+                missing: None,
+                mean: Some(10.0),
+                stdev: Some(0.5),
+                se: Some(0.158),
+            }],
+            estimates: vec![MeansTestEstimate {
+                name: None,
+                estimate: Some(10.0),
+                se: Some(0.158),
+                lower,
+                upper,
+                statistic: Some(0.1),
+                df: Some(9.0),
+                p: Some(p),
+            }],
+            pooled_stdev: None,
+            missing_pairs: None,
+        }
+    }
+
+    #[test]
+    fn names_summarized_samples_in_the_views_language() {
+        let mut result = result_of("not-equal", 0.95, 0.4);
+        result.summarized = true;
+        result.names = vec!["Sample".to_owned()];
+        result.rows[0].name = Some("Sample".to_owned());
+        result.estimates[0].name = Some("Sample".to_owned());
+        let view = means_test_view(&result, POINT, Lang::Es);
+        assert_eq!(view.tables[0].table.rows[0][0], "Muestra");
+        assert!(view.explain[0].contains("Muestra: con una confianza de 95%"), "{}", view.explain[0]);
+        result.test = "two-t".to_owned();
+        result.names = vec!["Sample 1".to_owned(), "Sample 2".to_owned()];
+        result.estimates[0].name = None;
+        let view = means_test_view(&result, POINT, Lang::Es);
+        assert_eq!(view.tables[1].table.rows[0][0], "Muestra 1 − Muestra 2");
+        // A column's name stays as it is.
+        result.names = vec!["Sample 1 (old)".to_owned(), "B".to_owned()];
+        let view = means_test_view(&result, POINT, Lang::En);
+        assert_eq!(view.tables[1].table.rows[0][0], "Sample 1 (old) − B");
+    }
+
+    #[test]
+    fn reads_alpha_as_the_level_gives_it_and_the_p_value_to_four_digits() {
+        let text = reading("not-equal", 0.9999, 0.00004996, POINT, Lang::En);
+        assert!(text.contains("The p-value, 0.00004996, is below α = 0.0001, so the data give evidence that μ ≠ 10."), "{text}");
+        // A p-value just under α is not shown as α itself.
+        let text = reading("not-equal", 0.95, 0.049996, POINT, Lang::En);
+        assert!(text.contains("The p-value, 0.049996, is below α = 0.05"), "{text}");
+        let text = reading("not-equal", 0.95, 0.04996, COMMA, Lang::Es);
+        assert!(text.contains("El valor p, 0,04996, es menor que α = 0,05"), "{text}");
+    }
+
+    #[test]
+    fn says_the_interval_holds_every_value_only_for_a_two_sided_test() {
+        for (alternative, op) in [("not-equal", "≠"), ("less", "<"), ("greater", ">")] {
+            let text = reading(alternative, 0.95, 0.4, POINT, Lang::En);
+            let expected =
+                format!("The p-value, 0.4, is not below α = 0.05, so the data do not give enough evidence at that level that μ {op} 10.");
+            assert!(text.contains(&expected), "{text}");
+            assert_eq!(text.contains("the interval holds every value"), alternative == "not-equal", "{text}");
+            assert!(!text.contains("no evidence"), "{text}");
+        }
     }
 
     #[test]

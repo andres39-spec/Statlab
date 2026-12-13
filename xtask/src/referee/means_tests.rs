@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use statlab_core::random::{Random, create_random};
 
 use super::descriptive::random_values;
-use super::{Referee, Test, numeric, reference, sheet, values_of};
+use super::{Difference, Referee, Test, none, numeric, reference, sheet, values_of, within};
 use crate::Result;
 
 pub const TESTS: &[Test] = &[
@@ -17,6 +17,33 @@ pub const TESTS: &[Test] = &[
 ];
 
 const ALTERNATIVES: [&str; 3] = ["not-equal", "less", "greater"];
+
+/// An interval's end, estimate ∓ t·se, agrees within 1e-12 of the terms it adds rather than of
+/// what is left: where they cancel (an end near 0), a last-bit difference between SciPy's `t.ppf`
+/// and statlab-core's leaves the two a few ulps of the terms apart, as large a share of the end as
+/// you like.
+fn cancelled(found: Vec<Difference>, python: &Value) -> Vec<Difference> {
+    found
+        .into_iter()
+        .filter(|d| {
+            let (Some(a), Some(b)) = (d.python.as_f64(), d.rust.as_f64()) else { return true };
+            let Some(owner) = d.path.strip_suffix(".lower").or_else(|| d.path.strip_suffix(".upper")) else { return true };
+            let estimate = match owner.strip_prefix("result.samples[").and_then(|rest| rest.strip_suffix(']')) {
+                Some(index) => index.parse::<usize>().ok().and_then(|i| python["samples"][i]["Mean"].as_f64()),
+                None if owner == "result" => python["difference"].as_f64().or_else(|| python["difference"]["Mean"].as_f64()),
+                None => None,
+            };
+            let Some(estimate) = estimate else { return true };
+            !within(a, b, 1e-12 * (estimate.abs() + (a - estimate).abs()))
+        })
+        .collect()
+}
+
+/// The two engines agree, interval ends by `cancelled`.
+fn agree(referee: &mut Referee, id: &str, worksheet: &statlab_data::worksheet::Worksheet, settings: &Value, label: &str) -> Result<()> {
+    let (python, found) = referee.compare(id, worksheet, settings).map_err(|error| format!("{label}: {error}"))?;
+    none(&cancelled(found, &python), label)
+}
 
 /// The settings of a test of means from columns, by test, with these options.
 fn settings(test: &str, columns: &[usize], options: &Value) -> Value {
@@ -65,7 +92,7 @@ fn references(referee: &mut Referee) -> Result<()> {
                 settings["second"] = json!(-1);
             }
         }
-        referee.agree(&id, &sheet(columns), &settings, label)?;
+        agree(referee, &id, &sheet(columns), &settings, label)?;
     }
     Ok(())
 }
@@ -76,18 +103,18 @@ fn random_columns(referee: &mut Referee) -> Result<()> {
         let (a, b) = (random_values(&mut random), random_values(&mut random));
         let worksheet = sheet(vec![numeric("A", a), numeric("B", b)]);
         let alternative = ALTERNATIVES[k % 3];
-        let level = [0.9, 0.95, 0.99, 0.5][k % 4];
+        let level = [0.9, 0.95, 0.99, 0.5, 0.01, 0.9999][k % 6];
         let h = (random.next() - 0.5) * 10.0;
         let options = json!({ "hypothesized": h, "alternative": alternative, "level": level });
         let label = format!("case {k}, {alternative}, {level}");
-        referee.agree("stat.basic.one-t", &worksheet, &settings("one-t", &[0, 1], &options), &label)?;
+        agree(referee, "stat.basic.one-t", &worksheet, &settings("one-t", &[0, 1], &options), &label)?;
         let sigma = json!({ "hypothesized": h, "alternative": alternative, "level": level, "sigma": 0.1 + random.next() * 5.0 });
-        referee.agree("stat.basic.one-z", &worksheet, &settings("one-z", &[0, 1], &sigma), &label)?;
+        agree(referee, "stat.basic.one-z", &worksheet, &settings("one-z", &[0, 1], &sigma), &label)?;
         for pooled in [false, true] {
             let options = json!({ "hypothesized": h, "alternative": alternative, "level": level, "pooled": pooled });
-            referee.agree("stat.basic.two-t", &worksheet, &settings("two-t", &[0, 1], &options), &format!("{label}, pooled {pooled}"))?;
+            agree(referee, "stat.basic.two-t", &worksheet, &settings("two-t", &[0, 1], &options), &format!("{label}, pooled {pooled}"))?;
         }
-        referee.agree("stat.basic.paired-t", &worksheet, &settings("paired-t", &[0, 1], &options), &label)?;
+        agree(referee, "stat.basic.paired-t", &worksheet, &settings("paired-t", &[0, 1], &options), &label)?;
     }
     Ok(())
 }
@@ -108,26 +135,27 @@ fn random_summaries(referee: &mut Referee) -> Result<()> {
     for k in 0..40 {
         let alternative = ALTERNATIVES[k % 3];
         let h = (random.next() - 0.5) * 2.0;
-        let label = format!("summary {k}, {alternative}");
-        let base = json!({ "hypothesized": h, "alternative": alternative, "level": 0.95 });
+        let label = format!("summary {k}, {alternative}, {}", [0.95, 0.01, 0.9999, 0.8][k % 4]);
+        let level = [0.95, 0.01, 0.9999, 0.8][k % 4];
+        let base = json!({ "hypothesized": h, "alternative": alternative, "level": level });
         let mut one = settings("one-t", &[], &base);
         one["summary"] = random_summary(&mut random, true);
-        referee.agree("stat.basic.one-t", &worksheet, &one, &label)?;
+        agree(referee, "stat.basic.one-t", &worksheet, &one, &label)?;
         let mut z = settings("one-z", &[], &base);
         z["summary"] = random_summary(&mut random, false);
         z["sigma"] = json!(0.5 + random.next() * 3.0);
-        referee.agree("stat.basic.one-z", &worksheet, &z, &label)?;
+        agree(referee, "stat.basic.one-z", &worksheet, &z, &label)?;
         let mut two = settings("two-t", &[0, 0], &base);
         two["first"] = json!(-1);
         two["second"] = json!(-1);
         two["pooled"] = json!(k % 2 == 0);
         two["summary"] = json!({ "first": random_summary(&mut random, true), "second": random_summary(&mut random, true) });
-        referee.agree("stat.basic.two-t", &worksheet, &two, &label)?;
+        agree(referee, "stat.basic.two-t", &worksheet, &two, &label)?;
         let mut paired = settings("paired-t", &[0, 0], &base);
         paired["first"] = json!(-1);
         paired["second"] = json!(-1);
         paired["summary"] = random_summary(&mut random, true);
-        referee.agree("stat.basic.paired-t", &worksheet, &paired, &label)?;
+        agree(referee, "stat.basic.paired-t", &worksheet, &paired, &label)?;
     }
     Ok(())
 }
@@ -136,13 +164,17 @@ fn random_summaries(referee: &mut Referee) -> Result<()> {
 type Values<'a> = &'a [Option<f64>];
 
 fn edges(referee: &mut Referee) -> Result<()> {
-    let columns: [(Values, Values); 6] = [
+    let columns: [(Values, Values); 8] = [
         (&[], &[]),
         (&[None, None], &[Some(1.0)]),
         (&[Some(3.0)], &[Some(4.0), Some(5.0)]),
         (&[Some(4.0); 4], &[Some(4.0); 4]),
         (&[Some(1.0), None, Some(3.0), Some(4.0)], &[Some(2.0), Some(2.0), None, Some(1.0), Some(9.0)]),
         (&[Some(1e300), Some(-1e300), Some(1.0)], &[Some(0.0), Some(1e-300), Some(2e-300)]),
+        // Means a fraction of a unit in the last place from the hypothesized value, and paired
+        // differences equal in decimal but not in binary.
+        (&[Some(1.0), Some(1.0000000000000002), Some(1.0000000000000004)], &[Some(1.0), Some(1.0), Some(1.0000000000000002)]),
+        (&[Some(1.1), Some(2.2), Some(3.3)], &[Some(1.0), Some(2.1), Some(3.2)]),
     ];
     for (a, b) in columns {
         let worksheet = sheet(vec![numeric("A", a.to_vec()), numeric("B", b.to_vec())]);
@@ -150,11 +182,11 @@ fn edges(referee: &mut Referee) -> Result<()> {
         for alternative in ALTERNATIVES {
             let options = json!({ "hypothesized": 1, "alternative": alternative });
             for test in ["one-t", "one-z", "paired-t"] {
-                referee.agree(&format!("stat.basic.{test}"), &worksheet, &settings(test, &[0, 1], &options), &label)?;
+                agree(referee, &format!("stat.basic.{test}"), &worksheet, &settings(test, &[0, 1], &options), &label)?;
             }
             for pooled in [false, true] {
                 let options = json!({ "hypothesized": 1, "alternative": alternative, "pooled": pooled });
-                referee.agree("stat.basic.two-t", &worksheet, &settings("two-t", &[0, 1], &options), &label)?;
+                agree(referee, "stat.basic.two-t", &worksheet, &settings("two-t", &[0, 1], &options), &label)?;
             }
         }
     }

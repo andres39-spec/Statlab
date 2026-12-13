@@ -52,11 +52,18 @@ const PARTS: &str = r#"
 ${MOMENTS_CODE}
 
 def described(values):
-    """N, N*, the mean and the standard deviation of a column's values (nan marks a missing value)."""
+    """N, N*, the mean and the standard deviation of a column's values (nan marks a missing value),
+    and the values."""
     x = np.array(values, dtype=float)
     data = x[~np.isnan(x)]
     mean, sd = mean_sd(data)
-    return np.float64(data.size), x.size - data.size, mean, sd
+    return np.float64(data.size), x.size - data.size, mean, sd, data
+
+
+def centered(data, mean):
+    """The mean minus the hypothesized value: from the values, the mean of x − h, which is exact for
+    x near h, so a mean a few units in the last place from h keeps its digits."""
+    return mean - hypothesized if data is None else mean_sd(data - hypothesized)[0]
 
 
 def p_value(dist, statistic, alternative):
@@ -87,7 +94,7 @@ def interval(dist, estimate, se, enough):
 const ONE_SAMPLE: &str = r#"
 rows = []
 with np.errstate(divide="ignore", invalid="ignore"):
-    for n, missing, mean, sd in samples:
+    for n, missing, mean, sd, data in samples:
         if sigma is None:
             se, dist, df = sd / np.sqrt(n), stats.t(n - 1), n - 1
             enough = n >= 2 and se > 0 and math.isfinite(se)
@@ -95,7 +102,7 @@ with np.errstate(divide="ignore", invalid="ignore"):
             se, dist, df = sigma / np.sqrt(n), stats.norm, None
             enough = n >= 1 and se > 0 and math.isfinite(se)
         lower, upper = interval(dist, mean, se, enough)
-        statistic = (mean - hypothesized) / se if enough and hypothesized is not None else nan
+        statistic = centered(data, mean) / se if enough and hypothesized is not None else nan
         rows.append({
             "N": n, "N*": missing, "Mean": mean, "StDev": sd, "SE Mean": se,
             "lower": lower, "upper": upper, "statistic": statistic, "df": df,
@@ -105,12 +112,12 @@ result = {"samples": rows}
 
 for name, row in zip(names, rows):
     shown = lambda v: "*" if v is None or math.isnan(v) else f"{v:.6g}"
-    print(f"{name}: N {row['N']:.0f}, mean {shown(row['Mean'])}, {level:.0%} bounds ({shown(row['lower'])}, {shown(row['upper'])}), "
+    print(f"{name}: N {row['N']:.0f}, mean {shown(row['Mean'])}, {level * 100:.12g}% bounds ({shown(row['lower'])}, {shown(row['upper'])}), "
           f"{'Z' if sigma is not None else 'T'} {shown(row['statistic'])}, P-value {shown(row['p'])}")
 "#;
 
 const TWO_SAMPLE: &str = r#"
-(n1, missing1, mean1, sd1), (n2, missing2, mean2, sd2) = first, second
+(n1, missing1, mean1, sd1, _), (n2, missing2, mean2, sd2, _) = first, second
 with np.errstate(divide="ignore", invalid="ignore"):
     difference = mean1 - mean2
     v1, v2 = sd1 * sd1 / n1, sd2 * sd2 / n2
@@ -159,12 +166,20 @@ with np.errstate(divide="ignore", invalid="ignore"):
     x, y, missing = pairs(first, second)
     first_statistics, second_statistics = statistics_of(x), statistics_of(y)
     differences = statistics_of(x - y)
+    # Differences the same in decimal (1.1 − 1.0 and 2.2 − 2.1) part in binary by a few units in
+    # the last place of the values; a standard deviation no larger than that is rounding, not
+    # variation, so it is 0, and there is no test.
+    scale = max(np.abs(x).max(initial=0.0), np.abs(y).max(initial=0.0))
+    if differences["StDev"] <= 4 * np.finfo(float).eps * scale:
+        differences["StDev"] = differences["SE Mean"] = 0.0
+    shift = mean_sd((x - y) - hypothesized)[0]
 "#;
 
 const PAIRED_SUMMARY: &str = r#"
 with np.errstate(divide="ignore", invalid="ignore"):
     first_statistics = second_statistics = missing = None
     differences = {"N": n, "Mean": mean, "StDev": sd, "SE Mean": sd / np.sqrt(n)}
+    shift = mean - hypothesized
 "#;
 
 const PAIRED: &str = r#"
@@ -174,7 +189,7 @@ with np.errstate(divide="ignore", invalid="ignore"):
     dist = stats.t(df)
     enough = n >= 2 and se > 0 and math.isfinite(se)
     lower, upper = interval(dist, mean, se, enough)
-    statistic = (mean - hypothesized) / se if enough else nan
+    statistic = shift / se if enough else nan
     result = {
         "first": first_statistics, "second": second_statistics, "difference": differences, "missing": missing,
         "lower": lower, "upper": upper, "statistic": statistic, "df": df, "p": p_value(dist, statistic, alternative),
@@ -193,12 +208,13 @@ fn field(summary: &Value, key: &str) -> f64 {
     summary.get(key).and_then(Value::as_f64).unwrap_or(f64::NAN)
 }
 
-/// A summary as the Python's tuple `(N, N*, mean, standard deviation)`, and as the engine's sample.
+/// A summary as the Python's tuple `(N, N*, mean, standard deviation, values)` (no values), and as
+/// the engine's sample.
 fn summary_sample(summary: &Value, with_stdev: bool) -> (String, Value) {
     let (n, mean) = (field(summary, "n"), field(summary, "mean"));
     let stdev = with_stdev.then(|| field(summary, "stdev"));
     let python = format!(
-        "(np.float64({}), None, {}, {})",
+        "(np.float64({}), None, {}, {}, None)",
         js::number_to_string(n),
         js::number_to_string(mean),
         stdev.map_or("nan".to_owned(), js::number_to_string)
@@ -256,7 +272,7 @@ pub fn means_test_script(worksheet: &Worksheet, settings: &MeansSettings) -> Bui
                 None => settings.columns.iter().map(|&column| (variable_name(worksheet, column), column_sample(worksheet, column))).unzip(),
             };
             code.push_str(&format!(
-                "\n# Each sample's N, N*, mean and standard deviation{}.\nnames = {}\nsamples = [\n{}\n]\n",
+                "\n# Each sample's N, N*, mean, standard deviation and values{}.\nnames = {}\nsamples = [\n{}\n]\n",
                 if summary.is_some() { ", as summarized" } else { ", from its values" },
                 json_texts(&names),
                 samples.iter().map(|(python, _)| format!("    {python},")).collect::<Vec<_>>().join("\n")
@@ -292,7 +308,7 @@ pub fn means_test_script(worksheet: &Worksheet, settings: &MeansSettings) -> Bui
                 }
             };
             code.push_str(&format!(
-                "\n# Each sample's N, N*, mean and standard deviation; the test is of the first mean minus the second.\nnames = {}\nfirst = {}\nsecond = {}\n# Whether the variances are assumed equal (the pooled standard deviation).\npooled = {}\n",
+                "\n# Each sample's N, N*, mean, standard deviation and values; the test is of the first mean minus the second.\nnames = {}\nfirst = {}\nsecond = {}\n# Whether the variances are assumed equal (the pooled standard deviation).\npooled = {}\n",
                 json_texts(&names),
                 first.0,
                 second.0,

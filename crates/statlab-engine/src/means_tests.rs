@@ -261,6 +261,16 @@ fn check_level(level: f64) -> Result<(), EngineError> {
     if level > 0.0 && level < 1.0 { Ok(()) } else { Err(EngineError::new("The confidence level is not between 0 and 1.")) }
 }
 
+/// The mean minus the hypothesized value, from a column's values as the mean of x − h: x − h is
+/// exact for x near h, so a mean a few units in the last place from h keeps its digits, where the
+/// mean, rounded, minus h would keep only that rounding.
+fn centered(sample: &Sample, mean: f64, hypothesized: f64) -> f64 {
+    match &sample.values {
+        Some(values) => mean_sd(&present(values).iter().map(|x| x - hypothesized).collect::<Vec<_>>()).0,
+        None => mean - hypothesized,
+    }
+}
+
 /// 1-sample Z (`sigma` given) or 1-sample t.
 pub fn one_sample(input: &OneSampleInput, z: bool) -> Result<OneSampleOutput, EngineError> {
     check_level(input.level)?;
@@ -287,7 +297,7 @@ pub fn one_sample(input: &OneSampleInput, z: bool) -> Result<OneSampleOutput, En
                 unknown_interval(input.alternative)
             };
             let statistic = match input.hypothesized {
-                Some(hypothesized) if enough => (statistics.mean - hypothesized) / se,
+                Some(hypothesized) if enough => centered(sample, statistics.mean, hypothesized) / se,
                 _ => f64::NAN,
             };
             let p = reference.p_value(statistic, input.alternative);
@@ -338,7 +348,7 @@ fn pair_statistics(data: &[f64]) -> PairStatistics {
 /// Paired t.
 pub fn paired(input: &PairedInput) -> Result<PairedOutput, EngineError> {
     check_level(input.level)?;
-    let (first, second, difference, missing) = match (&input.first, &input.second, &input.summary) {
+    let (first, second, difference, missing, centered) = match (&input.first, &input.second, &input.summary) {
         (Some(first), Some(second), None) => {
             let rows = first.len().max(second.len());
             let mut pairs: (Vec<f64>, Vec<f64>, Vec<f64>) = (Vec::new(), Vec::new(), Vec::new());
@@ -351,12 +361,23 @@ pub fn paired(input: &PairedInput) -> Result<PairedOutput, EngineError> {
                 }
             }
             let missing = (rows - pairs.0.len()) as f64;
-            (Some(pair_statistics(&pairs.0)), Some(pair_statistics(&pairs.1)), pair_statistics(&pairs.2), Some(missing))
+            let mut difference = pair_statistics(&pairs.2);
+            // Differences the same in decimal (1.1 − 1.0 and 2.2 − 2.1) part in binary by a few
+            // units in the last place of the values; a standard deviation no larger than that is
+            // rounding, not variation, so it is 0, and there is no test.
+            let scale = pairs.0.iter().chain(&pairs.1).fold(0.0_f64, |most, v| most.max(v.abs()));
+            if difference.stdev <= 4.0 * f64::EPSILON * scale {
+                difference.stdev = 0.0;
+                difference.se = 0.0;
+            }
+            let centered = mean_sd(&pairs.2.iter().map(|d| d - input.hypothesized).collect::<Vec<_>>()).0;
+            (Some(pair_statistics(&pairs.0)), Some(pair_statistics(&pairs.1)), difference, Some(missing), centered)
         }
         (None, None, Some(summary)) => {
             let difference =
                 PairStatistics { n: summary.n, mean: summary.mean, stdev: summary.stdev, se: summary.stdev / summary.n.sqrt() };
-            (None, None, difference, None)
+            let centered = difference.mean - input.hypothesized;
+            (None, None, difference, None, centered)
         }
         _ => return Err(EngineError::new("A paired t takes either two columns or the differences' summary.")),
     };
@@ -368,7 +389,7 @@ pub fn paired(input: &PairedInput) -> Result<PairedOutput, EngineError> {
     } else {
         unknown_interval(input.alternative)
     };
-    let statistic = if enough { (difference.mean - input.hypothesized) / difference.se } else { f64::NAN };
+    let statistic = if enough { centered / difference.se } else { f64::NAN };
     let p = reference.p_value(statistic, input.alternative);
     Ok(PairedOutput { first, second, difference, missing, lower, upper, statistic, df, p })
 }
