@@ -238,14 +238,12 @@ function collationTable() {
 }
 
 function localeData(): string {
-  const hex = (point: number) => `0x${point.toString(16).toUpperCase()}`
   const rows = (items: string[], per: number) => {
     const out: string[] = []
     for (let i = 0; i < items.length; i += per) out.push(`    ${items.slice(i, i + per).join(', ')},`)
     return out
   }
   const regional = regionalTable()
-  const collation = collationTable()
   const regions: (readonly [string, string])[] = []
   const languages: string[] = []
   const scripts: string[] = []
@@ -282,6 +280,23 @@ function localeData(): string {
     ...rows(regions.map(([region, value]) => `(${JSON.stringify(region)}, ${JSON.stringify(value)})`), 8),
     '];',
     '',
+  ].join('\n')
+}
+
+/** The collation tables, for crates/statlab-data/src/collate_data.rs. */
+function collateData(): string {
+  const hex = (point: number) => `0x${point.toString(16).toUpperCase()}`
+  const rows = (items: string[], per: number) => {
+    const out: string[] = []
+    for (let i = 0; i < items.length; i += per) out.push(`    ${items.slice(i, i + per).join(', ')},`)
+    return out
+  }
+  const collation = collationTable()
+  return [
+    `//! Tables for \`crate::collate\`, made from Node ${process.versions.node.split('.')[0]}'s \`Intl\` (ICU ${process.versions.icu}) and held to it by`,
+    '//! `src/node/cliLocale.differential.test.ts`, which writes them again with STATLAB_LOCALE_TABLES=1.',
+    '//! Generated: change them by regenerating, not by hand.',
+    '',
     '/// Characters `Intl.Collator` ignores at base sensitivity, by code point.',
     'pub static IGNORABLE: &[u32] = &[',
     ...rows(collation.ignorable.map(hex), 16),
@@ -306,5 +321,6 @@ function localeData(): string {
 describe.runIf(process.env.STATLAB_LOCALE_TABLES)('the tables', () => {
   it('are written again from this Node', { timeout: 600_000 }, () => {
     writeFileSync(new URL('../../crates/statlab-cli/src/locale_data.rs', import.meta.url), localeData())
+    writeFileSync(new URL('../../crates/statlab-data/src/collate_data.rs', import.meta.url), collateData())
   })
 })

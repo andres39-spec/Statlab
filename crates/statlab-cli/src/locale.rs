@@ -1,21 +1,21 @@
 //! What v1's command line takes from JavaScript's `Intl`, for the native program, which has none:
 //! whether a locale tag is valid (`Intl.getCanonicalLocales`), how a locale writes decimals and
 //! dates (`regionalFor`, from `Intl.NumberFormat` and `Intl.DateTimeFormat`), and the text order
-//! the analyses sort groups in (`Intl.Collator` with numeric order and base sensitivity). The tables
-//! in `locale_data.rs` were made from Node 22's ICU 78.3, and differential tests in TypeScript hold
-//! these functions to Node's `Intl` (`src/node/cliLocale.differential.test.ts`). The npx package
-//! runs in Node, so it asks `Intl` itself (statlab-web's `cli` feature).
+//! the analyses sort groups in (`Intl.Collator` with numeric order and base sensitivity, which
+//! statlab-data's `collate` gives). The tables in `locale_data.rs` were made from Node 22's ICU
+//! 78.3, and differential tests in TypeScript hold these functions to Node's `Intl`
+//! (`src/node/cliLocale.differential.test.ts`). The npx package runs in Node, so it asks `Intl`
+//! itself (statlab-web's `cli` feature).
 //!
-//! Where they part from `Intl`: the text order knows the primary weights of Latin, Greek and
-//! Cyrillic letters, digits, punctuation and common symbols, and orders other scripts' letters by
-//! their code points after them and other symbols before the digits; `regional_for` reads the
-//! language, script and region of a tag and ignores its variants and extensions (`-u-nu-arab`).
-
-use std::cmp::Ordering;
+//! Where they part from `Intl`: `regional_for` reads the language, script and region of a tag and
+//! ignores its variants and extensions (`-u-nu-arab`); the text order's own differences are in
+//! `statlab_data::collate`.
 
 use statlab_data::regional::{DEFAULT_REGIONAL, DateOrder, Decimal, Regional};
 
-use crate::locale_data::{EXPANSIONS, FALLBACK, IGNORABLE, LANGUAGES, RANK_COUNT, RANKS, REGIONS, SCRIPTS};
+pub use statlab_data::collate::natural_compare;
+
+use crate::locale_data::{FALLBACK, LANGUAGES, REGIONS, SCRIPTS};
 
 fn is_alpha(text: &str) -> bool {
     text.bytes().all(|b| b.is_ascii_alphabetic())
@@ -203,92 +203,6 @@ pub fn regional_for(locale: &str) -> Regional {
     regional_of(code)
 }
 
-/// One step of a text's primary weights: a run of digits, by its value, or a character's weight.
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
-enum Weight {
-    Rank(u64),
-    Number(u64),
-}
-
-const SHIFT: u32 = 21;
-
-fn rank_of(c: char) -> Option<u64> {
-    let code = c as u32;
-    RANKS.binary_search_by(|(at, _)| at.cmp(&code)).ok().map(|index| u64::from(RANKS[index].1) << SHIFT)
-}
-
-/// A character's weight outside the table: other scripts' letters after every letter in it, by code
-/// point, and other symbols just before the digits.
-fn other_rank(c: char) -> u64 {
-    if c.is_alphabetic() {
-        (u64::from(RANK_COUNT) << SHIFT) + u64::from(c as u32)
-    } else {
-        (digit_rank() - (1 << SHIFT)) + u64::from(c as u32)
-    }
-}
-
-fn digit_rank() -> u64 {
-    rank_of('0').unwrap_or(0)
-}
-
-/// The primary weights of a text, with each run of ASCII digits as one number.
-fn weights(text: &str) -> Vec<(Weight, String)> {
-    let mut out = Vec::new();
-    let mut chars = text.chars().peekable();
-    while let Some(c) = chars.next() {
-        if c.is_ascii_digit() {
-            let mut digits = String::from(c);
-            while let Some(&next) = chars.peek().filter(|next| next.is_ascii_digit()) {
-                digits.push(next);
-                chars.next();
-            }
-            let value = digits.trim_start_matches('0').to_owned();
-            out.push((Weight::Number(digit_rank()), value));
-            continue;
-        }
-        let code = c as u32;
-        if IGNORABLE.binary_search(&code).is_ok() || (rank_of(c).is_none() && is_mark(c)) {
-            continue;
-        }
-        if let Ok(index) = EXPANSIONS.binary_search_by(|(at, _)| at.cmp(&code)) {
-            for letter in EXPANSIONS[index].1.chars() {
-                out.push((Weight::Rank(rank_of(letter).unwrap_or(0)), String::new()));
-            }
-            continue;
-        }
-        out.push((Weight::Rank(rank_of(c).unwrap_or_else(|| other_rank(c))), String::new()));
-    }
-    out
-}
-
-/// Combining marks outside the table, which `Intl` ignores at base sensitivity.
-fn is_mark(c: char) -> bool {
-    matches!(c as u32, 0x0300..=0x036F | 0x0483..=0x0489 | 0x0591..=0x05BD | 0x0610..=0x061A | 0x064B..=0x065F | 0x0900..=0x0903 | 0x093A..=0x094F | 0x1AB0..=0x1AFF | 0x1DC0..=0x1DFF | 0x20D0..=0x20FF | 0xFE00..=0xFE0F | 0xFE20..=0xFE2F)
-}
-
-/// Two numbers written as digits without their leading zeros.
-fn compare_numbers(a: &str, b: &str) -> Ordering {
-    a.len().cmp(&b.len()).then_with(|| a.cmp(b))
-}
-
-/// `new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare(a, b)`: case and
-/// accents aside, digits by their value.
-pub fn natural_compare(a: &str, b: &str) -> Ordering {
-    let (a, b) = (weights(a), weights(b));
-    for ((x, xs), (y, ys)) in a.iter().zip(&b) {
-        let order = match (x, y) {
-            (Weight::Number(_), Weight::Number(_)) => compare_numbers(xs, ys),
-            (Weight::Number(rank), Weight::Rank(other)) => rank.cmp(other).then(Ordering::Less),
-            (Weight::Rank(other), Weight::Number(rank)) => other.cmp(rank).then(Ordering::Greater),
-            (Weight::Rank(x), Weight::Rank(y)) => x.cmp(y),
-        };
-        if order != Ordering::Equal {
-            return order;
-        }
-    }
-    a.len().cmp(&b.len())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -352,15 +266,5 @@ mod tests {
         assert_eq!(of("de"), (Decimal::Comma, DateOrder::Dmy));
         assert_eq!(of("ja-JP"), (Decimal::Point, DateOrder::Ymd));
         assert_eq!(of("en_US"), (Decimal::Point, DateOrder::Mdy));
-    }
-
-    #[test]
-    fn orders_text_naturally() {
-        let mut words = vec!["Line 10", "line 2", "Line 1", "árbol", "Zeta", "arbol", "beta", "a-1", "a1"];
-        words.sort_by(|a, b| natural_compare(a, b));
-        assert_eq!(words, ["a-1", "a1", "árbol", "arbol", "beta", "Line 1", "line 2", "Line 10", "Zeta"]);
-        assert_eq!(natural_compare("A", "a"), Ordering::Equal);
-        assert_eq!(natural_compare("007", "7"), Ordering::Equal);
-        assert_eq!(natural_compare("Straße", "STRASSE"), Ordering::Equal);
     }
 }
