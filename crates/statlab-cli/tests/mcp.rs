@@ -1,5 +1,5 @@
 //! v1's `src/node/mcp.test.ts`: the server as a client sees it, one JSON-RPC line at a time. The
-//! official MCP client drives the npx package in `npm run cli:smoke`.
+//! npx package is driven the same way by `cargo xtask cli-smoke`.
 
 mod common;
 

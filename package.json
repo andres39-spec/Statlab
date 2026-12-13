@@ -18,7 +18,7 @@
     "lint": "oxlint --deny-warnings",
     "test": "npm run engine && vitest run",
     "test:watch": "npm run engine && vitest",
-    "cli:smoke": "node scripts/cli/smoke.mjs"
+    "cli:smoke": "sh scripts/rust/cargo.sh xtask cli-smoke"
   },
   "dependencies": {
     "marked": "^18.4.0",

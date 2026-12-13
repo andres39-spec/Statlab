@@ -15,9 +15,11 @@
 //!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
 
 mod build;
+mod cli_smoke;
 mod e2e;
 #[cfg(test)]
 mod example_notes;
+mod icons;
 mod limits;
 mod referee;
 mod serve;
@@ -131,8 +133,10 @@ fn main() -> ExitCode {
         Some("serve") => serve::serve(&args[1..]),
         Some("e2e") => e2e::e2e(&args[1..]),
         Some("referee") => referee::referee(&args[1..]),
+        Some("cli-smoke") => cli_smoke::cli_smoke(&args[1..]),
+        Some("icons") => icons::icons(&args[1..]),
         _ => {
-            Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | referee [<filter>…] | licenses | cli-release <target> [<tag>]"
+            Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | referee [<filter>…] | cli-smoke | icons [<folder>] | licenses | cli-release <target> [<tag>]"
                 .to_owned())
         }
     };

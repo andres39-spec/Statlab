@@ -47,7 +47,7 @@ jobs:
       # The app in Chromium (the runner's Google Chrome), as a person uses it: cargo xtask e2e.
       - run: cargo xtask e2e
       # Install the command line from the tarball the build wrote, as npm would from statlab.cc, and run it.
-      - run: npm run cli:smoke
+      - run: cargo xtask cli-smoke
 
   referee:
     # Python as the referee (cargo xtask referee): every command's Show-code Python, run in CPython with

@@ -3,7 +3,7 @@
 //! of its own, as a fresh visitor, several at a time. A filter runs only the tests whose names
 //! contain it.
 
-mod cdp;
+pub(crate) mod cdp;
 mod page;
 
 mod analyses;
