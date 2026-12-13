@@ -1,6 +1,6 @@
 //! The analyses' engine, a translation of v1's `src/engine/engine.ts`: the Rust engine runs in a web
 //! worker that the page makes when it is first needed (`make_worker`), so long analyses leave the
-//! interface responsive. The worker (src/engine/engine.worker.ts until R11) answers each request
+//! interface responsive. The worker (`crate::worker`, in the engine's WebAssembly) answers each request
 //! with its id: `done` with the outcome, or `error`, which may ask for a new worker.
 //!
 //! The worker is any object with `postMessage`, `terminate`, `onmessage` and `onerror`, so the
@@ -69,6 +69,15 @@ fn to_js(value: &JsValue) -> Js {
     js_sys::JSON::stringify(value).ok().and_then(|text| text.as_string()).and_then(|text| parse(&text).ok()).unwrap_or(Js::Null)
 }
 
+/// Stop a worker being replaced, and stop listening to it: its listeners are dropped with it, so
+/// an answer it still sends must not reach them (the generation check in `answer` is v1's guard;
+/// a dropped closure would throw before reaching it).
+fn retire(worker: &JsValue) {
+    _ = js_sys::Reflect::set(worker, &"onmessage".into(), &JsValue::NULL);
+    _ = js_sys::Reflect::set(worker, &"onerror".into(), &JsValue::NULL);
+    call(worker, "terminate", &[]);
+}
+
 impl Engine {
     pub fn new(make_worker: Function) -> Engine {
         Engine { make_worker: Rc::new(make_worker), state: Rc::default() }
@@ -80,7 +89,7 @@ impl Engine {
         let pending = {
             let mut state = self.state.borrow_mut();
             if let Some(running) = state.worker.take() {
-                call(&running.worker, "terminate", &[]);
+                retire(&running.worker);
             }
             std::mem::take(&mut state.pending)
         };
@@ -94,7 +103,7 @@ impl Engine {
         {
             let mut state = self.state.borrow_mut();
             if let Some(running) = state.worker.take() {
-                call(&running.worker, "terminate", &[]);
+                retire(&running.worker);
             }
             if state.pending.is_empty() {
                 return;

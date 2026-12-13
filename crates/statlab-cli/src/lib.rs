@@ -34,8 +34,8 @@ mod site {
 pub const BUILD: &str = site::BUILD;
 
 /// The command line's version: in `statlab --version`, the MCP server's `serverInfo` and the
-/// package the site publishes (`CLI_VERSION` in `src/node/cliVersion.ts`, which a test holds to
-/// this). Raise it whenever the command line changes: npx keeps the copy it first downloaded from
+/// package the site publishes (`cargo xtask build` names the package by it, and xtask's repo
+/// checks hold the guide, the Learn article and the plugin to it). Raise it whenever the command line changes: npx keeps the copy it first downloaded from
 /// an address, so each version's address carries its number.
 pub const CLI_VERSION: &str = "2.0.0";
 

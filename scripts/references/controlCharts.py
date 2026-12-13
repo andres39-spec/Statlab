@@ -1,5 +1,5 @@
 """
-Reference values for StatLab's control charts (src/analyses/controlCharts.ts).
+Reference values for StatLab's control charts (crates/statlab-engine/src/control_charts.rs).
 
 It works every chart out again, plainly and point by point, separately from the engine's script:
 
@@ -18,7 +18,7 @@ It works every chart out again, plainly and point by point, separately from the 
 The output is src/analyses/references/control-charts.json. The constants take about half an hour.
 Run from the repository root:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install mpmath numpy scipy
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/controlCharts.py > src/analyses/references/control-charts.json
 """
 import json, math, re, sys

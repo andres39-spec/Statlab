@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs cargo for the npm scripts (npm run engine:rust runs `cargo xtask wasm` through it). On a
+# Runs cargo for the npm scripts (npm run build runs `cargo xtask build` through it). On a
 # build machine (CI or WORKERS_CI set) it first installs what is missing, since Workers Builds'
 # image has no Rust (see "Deployment" in CLAUDE.md): rustup with the toolchain rust-toolchain.toml
 # names, and the wasm-bindgen CLI at the crate's version from its GitHub release (quicker than

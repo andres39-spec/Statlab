@@ -1,5 +1,5 @@
 {
-  "source": "mpmath 1.4.1 at 40 digits, checked against SciPy 1.18.1 to 1e-12",
+  "source": "mpmath 1.4.1 at 40 digits, checked against SciPy 1.18.0 to 1e-12",
   "generator": "scripts/references/distributions.py",
   "cases": [
     ["NORMCDF", [-6], 9.86587645037698e-10],

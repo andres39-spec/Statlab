@@ -1,5 +1,5 @@
 """
-Reference values for Graph › Probability plot (src/analyses/probabilityPlot.ts).
+Reference values for Graph › Probability plot (crates/statlab-engine/src/probability_plot.rs).
 
 Independent of the app's script: fits come from NumPy and SciPy (expon.fit with the location fixed
 at 0; the Weibull from its likelihood equation solved with mpmath, checked against

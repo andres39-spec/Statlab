@@ -1,5 +1,5 @@
 """
-Reference values for StatLab's capability analyses (src/analyses/capability.ts): Stat › Quality
+Reference values for StatLab's capability analyses (crates/statlab-engine/src/capability.rs): Stat › Quality
 Tools › Capability analysis › Normal and the capability summary.
 
 Every number is worked out again here, plainly and value by value, separately from the engine's
@@ -30,7 +30,7 @@ e-Handbook section 6.1.6 gives Cp, Cpk, CPU and CPL for USL 20, LSL 8, mean 16 a
 
 The output is src/analyses/references/capability.json. Run from the repository root:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install mpmath numpy scipy
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/capability.py > src/analyses/references/capability.json
 """
 import json, math, sys

@@ -1,6 +1,6 @@
 """
 Reference values for StatLab's normality tests and graphical summary
-(src/analyses/normality.ts and graphicalSummary.ts).
+(crates/statlab-engine/src/normality.rs and graphical_summary.rs).
 
 For each dataset it writes the statistics computed from their definitions with
 mpmath at 30 significant digits, after checking them against SciPy and
@@ -25,7 +25,7 @@ says. The output is src/analyses/references/normality.json.
 
 Run from the repository root:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install mpmath numpy scipy statsmodels
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/normality.py > src/analyses/references/normality.json
 """
 import json, re, sys

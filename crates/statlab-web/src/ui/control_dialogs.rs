@@ -5,14 +5,13 @@ use std::rc::Rc;
 
 use leptos::prelude::*;
 use serde_json::{Value as Json, json};
-use statlab_data::js::is_space;
-use statlab_data::parse::parse_number;
-use statlab_data::regional::{Decimal, Regional};
 use statlab_data::settings::SIGMA_METHODS;
-use statlab_data::worksheet::{ColumnType, Worksheet};
+use statlab_data::worksheet::ColumnType;
 use statlab_report::i18n::{Localized, dialogs as dl, strings as ui};
 use statlab_report::scripts::control_charts::{family_of, panels};
-use statlab_report::scripts::control_data::{SubgroupSpec, column_subgroups, row_subgroups, stages_of};
+use statlab_report::scripts::control_data::SubgroupSpec;
+
+use crate::control_fields::{default_sigma, parse_known, stage_count, tests_for};
 
 use super::analyses::{as_i64, initial_columns, number, numeric_columns, other_columns, whole_number, words};
 use super::tools::{Form, Tool, choice, column_choice, column_list, empty, marked, radio, text_box};
@@ -32,62 +31,8 @@ pub(crate) fn sigma_words(method: &str) -> Localized {
     }
 }
 
-/// The usual estimate for each subgroup chart: ranges for range charts, standard deviations for S
-/// charts, pooled for the Xbar chart alone (`defaultSigma`).
-fn default_sigma(kind: &str) -> &'static str {
-    match kind {
-        "xbar-r" | "r" => "rbar",
-        "xbar-s" | "s" => "sbar",
-        _ => "pooled",
-    }
-}
-
-/// The tests each statistic can run (`testsFor`).
-fn tests_for(statistic: &str) -> &'static [u8] {
-    if statistic == "xbar" || statistic == "i" { &[1, 2, 3, 4, 5, 6, 7, 8] } else { &[1, 2, 3, 4] }
-}
-
 /// Tests chosen when a dialog opens (`DEFAULT_TESTS`).
 pub(crate) const DEFAULT_TESTS: [u8; 1] = [1];
-
-/// Known values typed into a field: numbers, or `*` to estimate, apart by spaces or semicolons
-/// (and commas where the decimal mark is a point); none when one cannot be read (`parseKnown`).
-fn parse_known(text: &str, regional: Regional) -> Option<Vec<Option<f64>>> {
-    let comma = regional.decimal == Decimal::Comma;
-    let apart = |c: char| is_space(c) || c == ';' || (!comma && c == ',');
-    let mut values = Vec::new();
-    for token in text.split(apart).filter(|token| !token.is_empty()) {
-        if token == "*" {
-            values.push(None);
-            continue;
-        }
-        values.push(Some(parse_number(token, regional.decimal)?));
-    }
-    Some(values)
-}
-
-/// How many stages the chart has, as the known values must match (`stageCount`).
-fn stage_count(
-    worksheet: &Worksheet,
-    kind: &str,
-    columns: &[usize],
-    layout: &str,
-    subgroup: SubgroupSpec,
-    stage: i64,
-    regional: Regional,
-) -> usize {
-    if stage < 0 || columns.is_empty() {
-        return 1;
-    }
-    let first_rows: Vec<usize> = if family_of(kind) != "subgroups" {
-        (1..=worksheet.columns.get(columns[0]).map_or(0, |column| column.values.len())).collect()
-    } else {
-        let data =
-            if layout == "rows" { row_subgroups(worksheet, columns) } else { column_subgroups(worksheet, columns[0], subgroup, regional) };
-        data.rows.iter().map(|[first, _]| *first).collect()
-    };
-    stages_of(worksheet, Some(stage as usize), &first_rows, regional).len().max(1)
-}
 
 /// The tests for special causes as check boxes, `Test 1: 1 point more than 3 standard deviations
 /// from the center line`.

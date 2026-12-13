@@ -1,6 +1,6 @@
 //! Graph › Dotplot and Graph › Interval plot against NIST StRD's certified one-way ANOVA results,
 //! Montgomery's etch-rate interval and the reference values of scripts/references/graphStatistics.py
-//! (mpmath), as src/analyses/spreadGraphs.python.test.ts holds v1's Python to them.
+//! (mpmath), as src/analyses/spreadGraphs.python.test.ts held v1's Python to them.
 
 use serde_json::Value;
 use statlab_engine::graphs::GroupedBox;

@@ -1,5 +1,5 @@
-//! The charts on JSON, for the differential tests that hold them to v1's TypeScript
-//! (`src/charts/charts.differential.test.ts`). Each command takes a chart's input as the
+//! The charts on JSON, for the differential tests that held them to v1's TypeScript
+//! (`src/charts/charts.differential.test.ts`, in git history until R11) and for the Rust tests. Each command takes a chart's input as the
 //! TypeScript takes it, without its functions: every tooltip and label function is the same fixed
 //! one on both sides, which writes its arguments with JavaScript's `String` and joins them with
 //! spaces. It gives back the drawing (or drawings) as the TypeScript builds them, each with its SVG

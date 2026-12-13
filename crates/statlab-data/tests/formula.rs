@@ -140,6 +140,8 @@ fn reduces_columns() {
         assert_eq!(number(&format!("{name}(C1)"), &five), want, "{name}");
     }
     assert_eq!(number("MEDIAN(C1)", &one_column(&[4.0, 1.0, 3.0, 2.0])), 2.5);
+    // NaN has no place in the order, so there is no median (the R5 gate review: the sort panicked).
+    assert_eq!(result("MEDIAN(IF(C1 > 2, C1, MOD(1e400, 2)))", &one_column(&[4.0, 1.0, 3.0, 2.0]))["values"], json!([null]));
     let s = number("STDEV(C1)", &one_column(&[2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]));
     assert!((s - (32.0_f64 / 7.0).sqrt()).abs() < 1e-12);
     // A column past the number of values JavaScript can spread into Math.min (v1 failed there
@@ -210,6 +212,15 @@ fn reaches_the_probability_functions() {
     assert_eq!(values("ROUND(FINV(0.95, 3, 10), 3)"), json!([3.708]));
     assert_eq!(values("NORMSDIST(0)"), json!([0.5]));
     assert_eq!(values("NORMSINV(0.5)"), json!([0.0]));
+    // Row by row over a column, and a missing value carried through.
+    let cdf = values("NORMCDF(Diameter, 2, 1)");
+    assert!((cdf[0].as_f64().unwrap() - 0.15865525393145707).abs() < 1e-15, "{cdf}");
+    assert_eq!(cdf[1], json!(0.5));
+    assert!((cdf[2].as_f64().unwrap() - 0.8413447460685429).abs() < 1e-15, "{cdf}");
+    let gaps = values("NORMCDF(Gaps, 6, 1)");
+    assert!((gaps[0].as_f64().unwrap() - 0.15865525393145707).abs() < 1e-15, "{gaps}");
+    assert_eq!(gaps[1], json!(null));
+    assert!((gaps[2].as_f64().unwrap() - 0.8413447460685429).abs() < 1e-15, "{gaps}");
     assert_eq!(values("NORMINV(1.5)"), json!([null]));
     assert_eq!(values("TCDF(1, -1)"), json!([null]));
     assert_eq!(values("FACT(5)"), json!([120.0]));
@@ -244,6 +255,11 @@ fn calculates_with_variables() {
     assert_eq!(calc("1 + 2", &[]), json!({ "name": null, "value": one(3.0) }));
     assert_eq!(calc("MEAN(Diameter)", &[]), json!({ "name": null, "value": one(2.0) }));
     assert_eq!(calc("Diameter * 2", &[])["value"], json!({ "type": "numeric", "values": [2.0, 4.0, 6.0], "scalar": false }));
+    assert_eq!(calc("UPPER(Line)", &[])["value"], json!({ "type": "text", "values": ["A", "B", "A"], "scalar": false }));
+    // A variable can hold a column, which column functions then read.
+    let d: FormulaValue = serde_json::from_value(calc("Diameter - 1", &[])["value"].clone()).unwrap();
+    assert_eq!(calc("MEAN(d)", &[("d".to_owned(), d.clone())])["value"], one(1.0));
+    assert_eq!(calc("d * 2", &[("d".to_owned(), d)])["value"], json!({ "type": "numeric", "values": [0.0, 2.0, 4.0], "scalar": false }));
     assert_eq!(calc("x = 2 + 3", &[]), json!({ "name": "x", "value": one(5.0) }));
     assert_eq!(calc("Total := SUM(Diameter)", &[]), json!({ "name": "Total", "value": one(6.0) }));
     assert_eq!(calc("let k1 = 4", &[]), json!({ "name": "k1", "value": one(4.0) }));

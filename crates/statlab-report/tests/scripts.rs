@@ -1,8 +1,8 @@
 //! The analyses' builders (`scripts`): every command builds its Show-code Python with every
 //! placeholder filled in, its engine input and its saved settings; a saved result runs again, or
 //! names its missing columns, or is refused; the engine's output is read, and made into the entries
-//! `runAnalysisEntry` and `runSteps` make. src/analyses/builders.differential.test.ts and
-//! readers.differential.test.ts hold them to v1's TypeScript byte for byte.
+//! `runAnalysisEntry` and `runSteps` make. Until R11, src/analyses/builders.differential.test.ts
+//! and readers.differential.test.ts held them to v1's TypeScript byte for byte.
 
 use serde_json::{Value, json};
 use statlab_report::run;
@@ -235,4 +235,18 @@ fn makes_the_entries_runsteps_makes() {
     assert_eq!(entries.as_array().unwrap().len(), 2);
     let short = json!({ "steps": steps, "worksheet": sheet, "outputs": [], "now": 0 });
     assert_eq!(call("build.steps", &short), Err("Too few engine outputs for the steps".to_owned()));
+}
+
+#[test]
+fn keeps_a_group_columns_name_out_of_the_bubble_plots_placeholders() {
+    // A group column named with "GROUPS" broke v1's Show code (fixed in R6); a name that looks like a
+    // placeholder stays as it is too.
+    let mut sheet = worksheet();
+    sheet["columns"][1]["name"] = json!("Lot GROUPS ${groups}");
+    let bubble = call("build.run", &json!({ "id": "graph.bubble", "settings": settings("graph.bubble"), "worksheet": sheet })).unwrap();
+    let code = bubble["script"]["code"].as_str().unwrap();
+    assert!(code.contains("# Each row's group (Lot GROUPS ${groups}), numbered from 0; None for a row with no group.\n"), "{code}");
+    assert!(code.contains("groups = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n"), "{code}");
+    assert_eq!(bubble["meta"]["groupName"], json!("Lot GROUPS ${groups}"));
+    assert_eq!(bubble["meta"]["groupNames"], json!(["Lot 10", "Lot 9"]));
 }

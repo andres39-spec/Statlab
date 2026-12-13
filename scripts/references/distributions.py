@@ -1,5 +1,5 @@
 """
-Reference values for StatLab's distribution functions (src/data/distributions.ts).
+Reference values for StatLab's distribution functions (crates/statlab-core/src/distributions.rs).
 
 Each value is computed with mpmath at 40 significant digits, from the
 definitions (incomplete gamma and beta functions, exact sums for the discrete
@@ -8,7 +8,7 @@ The output is src/data/references/distributions.json, which the tests read.
 
 Run from the repository root, outside the app's own dependencies:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install mpmath scipy
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/distributions.py > src/data/references/distributions.json
 """
 import json, sys

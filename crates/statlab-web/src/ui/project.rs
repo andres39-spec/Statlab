@@ -13,6 +13,7 @@ use statlab_data::files::import_data::{ImportOptions, count_data, import_rows};
 use statlab_data::files::project::{PROJECT_EXTENSION, ProjectContent, ProjectError, parse_project, project_to_json};
 use statlab_data::files::xlsx::{read_workbook, worksheet_to_xlsx};
 use statlab_data::json::{self, Js};
+use statlab_data::recipe::looks_like_recipe_text;
 use statlab_data::report_settings::read_report_settings;
 use statlab_data::worksheet::{Worksheet, row_count, used_column_count};
 use statlab_report::i18n::{Localized, strings as ui};
@@ -34,30 +35,6 @@ fn extension_of(name: &str) -> String {
 fn looks_binary(bytes: &[u8]) -> bool {
     let utf16 = matches!(bytes, [0xff, 0xfe, ..] | [0xfe, 0xff, ..]);
     !utf16 && bytes.iter().take(8192).any(|byte| *byte == 0)
-}
-
-/// `looksLikeRecipeText`: whether a file's text is a recipe rather than a project file or data. A
-/// light look only: Run recipe reads it properly.
-fn looks_like_recipe_text(text: &str) -> bool {
-    let Ok(value) = json::parse(text) else {
-        // An assistant's answer saved as a file: the recipe is in it somewhere.
-        return has_recipe_format(text);
-    };
-    let Js::Object(pairs) = &value else { return false };
-    match value.get("format") {
-        Some(Js::String(format)) if format == "statlab-recipe" => true,
-        None => pairs.iter().any(|(key, _)| key == "steps" || key == "data"),
-        _ => false,
-    }
-}
-
-/// `/"format"\s*:\s*"statlab-recipe"/`.
-fn has_recipe_format(text: &str) -> bool {
-    let is_space = |c: char| c.is_whitespace() || c == '\u{feff}';
-    text.match_indices("\"format\"").any(|(at, key)| {
-        let rest = text[at + key.len()..].trim_start_matches(is_space);
-        rest.strip_prefix(':').is_some_and(|rest| rest.trim_start_matches(is_space).starts_with("\"statlab-recipe\""))
-    })
 }
 
 fn project_error(error: ProjectError) -> Localized {
@@ -382,19 +359,4 @@ pub(crate) fn export(app: App, xlsx: bool) {
         let result = save_file(&bytes, &name, &kind(app, if xlsx { "xlsx" } else { "csv" }), &JsValue::NULL).await;
         report_save(app, &result, ui::logExportTitle, ui::logExported, ui::logExportedDownload, &name);
     });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn tells_recipes_from_projects() {
-        assert!(looks_like_recipe_text(r#"{"format":"statlab-recipe","steps":[]}"#));
-        assert!(looks_like_recipe_text(r#"{"steps":[]}"#));
-        assert!(!looks_like_recipe_text(r#"{"format":"statlab-project"}"#));
-        assert!(!looks_like_recipe_text("[1]"));
-        assert!(looks_like_recipe_text("Here it is:\n```json\n{ \"format\" :\n \"statlab-recipe\", \"steps\": [ ] }\n```"));
-        assert!(!looks_like_recipe_text("plain words"));
-    }
 }

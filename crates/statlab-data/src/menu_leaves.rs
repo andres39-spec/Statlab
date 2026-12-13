@@ -1,6 +1,6 @@
 //! The menus' commands, from v1's `src/app/menus.ts` (`allLeaves`): each leaf's id and, for one not
 //! built yet, the phase that delivers it, so a recipe step can say why a command does not run.
-//! The menus move to Rust in R8; until then a differential test holds this list to them.
+//! statlab-report's menu tests check that this list has the menus' own leaves.
 
 /// Every menu leaf, in menu order, with its phase if it is not built yet.
 pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[

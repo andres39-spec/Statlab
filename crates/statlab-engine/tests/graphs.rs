@@ -1,6 +1,6 @@
 //! Graph › Histogram, Boxplot, Individual value plot and Time series plot against the reference
 //! values of scripts/references/normality.py (mpmath) and values worked by hand, as
-//! src/analyses/graphs.python.test.ts holds v1's Python to them.
+//! src/analyses/graphs.python.test.ts held v1's Python to them.
 
 use serde_json::Value;
 use statlab_engine::descriptive::NamedColumn;

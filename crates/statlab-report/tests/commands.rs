@@ -1,0 +1,423 @@
+//! The command layer, as v1's `src/analyses/commands.test.ts` checked it: every analysis keeps its
+//! settings with columns by name and runs them again on the worksheet as it is now, finding its
+//! columns wherever they moved; settings out of shape or against a dialog's rules are refused; and
+//! a result's data fingerprint changes with its data alone.
+
+use serde_json::{Value as Json, json};
+use statlab_data::json::{self as js, Js, from_serde, to_serde};
+use statlab_data::regional::DEFAULT_REGIONAL;
+use statlab_data::settings::{Reading, read_settings};
+use statlab_data::shape::{Problem, ProblemKind, Shape, columns, list, literal, nullable, num, num_from};
+use statlab_data::source::{data_fingerprint, find_column, read_source};
+use statlab_data::worksheet::{Column, ColumnType, Value, Worksheet};
+use statlab_report::scripts::analyses::{ANALYSES, AnalysisRun, Rerun, analysis_run, rerun};
+
+fn natural(a: &str, b: &str) -> std::cmp::Ordering {
+    a.cmp(b)
+}
+
+fn numbers(values: &[f64]) -> Vec<Option<Value>> {
+    values.iter().map(|&x| Some(Value::Number(x))).collect()
+}
+
+fn words(values: &[&str]) -> Vec<Option<Value>> {
+    values.iter().map(|&x| Some(Value::Text(x.into()))).collect()
+}
+
+fn column(name: &str, kind: ColumnType, values: Vec<Option<Value>>) -> Column {
+    Column { name: name.into(), kind, values }
+}
+
+fn sheet() -> Worksheet {
+    const JANUARY: f64 = 1_767_225_600_000.0; // 1 January 2026, UTC
+    let days = (0..10).map(|d| Some(Value::Number(JANUARY + f64::from(d) * 86_400_000.0))).collect();
+    Worksheet {
+        columns: vec![
+            column("Strength", ColumnType::Numeric, numbers(&[10.2, 10.8, 9.9, 11.1, 10.5, 10.0, 10.9, 11.3, 10.4, 10.6])),
+            column("Temp", ColumnType::Numeric, numbers(&[180.0, 182.0, 179.0, 185.0, 181.0, 178.0, 184.0, 186.0, 180.0, 183.0])),
+            column("Mold", ColumnType::Text, words(&["A", "B", "A", "B", "A", "B", "A", "B", "A", "B"])),
+            column("Size", ColumnType::Numeric, numbers(&[5.0; 10])),
+            column("Day", ColumnType::Date, days),
+            column(
+                "Defect",
+                ColumnType::Text,
+                words(&["Scratch", "Dent", "Scratch", "Crack", "Scratch", "Dent", "Chip", "Scratch", "Dent", "Crack"]),
+            ),
+            column("Count", ColumnType::Numeric, numbers(&[1.0, 2.0, 0.0, 1.0, 3.0, 1.0, 0.0, 2.0, 1.0, 1.0])),
+        ],
+    }
+}
+
+/// The sheet with a new column in front and its columns in another order.
+fn moved() -> Worksheet {
+    let mut columns = vec![column("Notes", ColumnType::Text, words(&["x"]))];
+    columns.extend(sheet().columns.into_iter().rev());
+    Worksheet { columns }
+}
+
+fn chart(columns: Json, subgroup: Json) -> Json {
+    json!({ "columns": columns, "layout": "column", "subgroup": subgroup, "stage": -1, "tests": [1, 2], "sigma": "rbar", "historical": { "mean": [], "sigma": [] } })
+}
+
+fn number(value: f64) -> Json {
+    json!({ "kind": "number", "value": value })
+}
+
+fn capability() -> Json {
+    json!({
+        "layout": "column", "columns": [0], "subgroup": number(2.0), "lsl": 9, "usl": 12, "target": null,
+        "subgroupMethod": "pooled", "individualMethod": "average-mr", "unbiased": true, "historical": { "mean": null, "sigma": null },
+        "tolerance": 6, "confidence": { "level": 0.95, "sides": "two" }, "zValues": false, "tests": [1],
+    })
+}
+
+fn merged(mut base: Json, change: Json) -> Json {
+    for (key, value) in change.as_object().unwrap() {
+        base[key] = value.clone();
+    }
+    base
+}
+
+/// Settings for every command, as its dialog could fill them in on the sheet above.
+fn sample(id: &str) -> Json {
+    let by_column = json!({ "kind": "column", "column": 2 });
+    let sizes = json!({ "kind": "column", "column": 3 });
+    match id {
+        "stat.basic.descriptive" => json!({ "columns": [0, 1] }),
+        "stat.basic.graphical-summary" => json!({ "columns": [0], "confidence": 0.95 }),
+        "stat.basic.normality" => json!({ "column": 0, "test": "ad" }),
+        "graph.histogram" => json!({ "columns": [0], "fit": true }),
+        "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
+        "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
+        "graph.time-series" => json!({ "columns": [0, 1], "stamp": 4, "overlay": false }),
+        "graph.probability" => json!({ "columns": [0], "distribution": "weibull", "level": 95 }),
+        "graph.distribution" => {
+            json!({ "distributions": [{ "id": "normal", "values": [0, 1] }], "shade": { "by": "x", "area": "right", "values": [1.5] } })
+        }
+        "graph.dotplot" => json!({ "columns": [0], "group": 2 }),
+        "graph.interval" => json!({ "columns": [0], "group": 2, "bars": "ci", "level": 95, "pooled": true, "showData": true }),
+        "graph.scatterplot" => json!({ "ys": [0], "x": 1, "group": 2, "line": "linear" }),
+        "graph.matrix" => json!({ "columns": [0, 1, 6], "group": -1, "layout": "lower", "line": true }),
+        "graph.bubble" => json!({ "y": 0, "x": 1, "size": 6, "group": 2, "label": 5 }),
+        "graph.bar" => {
+            json!({ "bars": "function", "ys": [0], "stat": "mean", "categories": [2, 5], "layout": "cluster", "percent": "none", "order": "alphabetical", "labels": true })
+        }
+        "graph.pie" => {
+            json!({ "pies": "table", "columns": [6], "categories": 5, "by": 2, "order": "decreasing", "combine": 5, "labels": "both" })
+        }
+        "stat.control-charts.subgroups.xbar-r" => chart(json!([0]), number(2.0)),
+        "stat.control-charts.subgroups.xbar-s" => chart(json!([0]), number(5.0)),
+        "stat.control-charts.subgroups.xbar" => chart(json!([0]), by_column),
+        "stat.control-charts.subgroups.r" | "stat.control-charts.subgroups.s" => chart(json!([0]), number(2.0)),
+        "stat.control-charts.individuals.i-mr" => merged(chart(json!([0, 1]), number(1.0)), json!({ "stage": 2 })),
+        "stat.control-charts.individuals.i" | "stat.control-charts.individuals.mr" => chart(json!([0]), number(1.0)),
+        "stat.control-charts.attributes.p" => merged(chart(json!([6]), sizes), json!({ "historical": { "mean": [0.2], "sigma": [] } })),
+        "stat.control-charts.attributes.np" => chart(json!([6]), number(5.0)),
+        "stat.control-charts.attributes.c" => chart(json!([6]), number(1.0)),
+        "stat.control-charts.attributes.u" => chart(json!([6]), sizes),
+        "stat.quality.run-chart" => json!({ "layout": "column", "columns": [0], "subgroup": number(1.0), "plot": "mean" }),
+        "stat.quality.pareto" => json!({ "defects": 5, "frequencies": 6, "by": -1, "combine": 95 }),
+        "stat.quality.cause-effect" => {
+            json!({ "effect": "Cracks", "branches": [{ "label": "", "column": 5 }, { "label": "Machine", "column": -1 }], "dropEmpty": false })
+        }
+        "stat.quality.chunky-data" => json!({ "layout": "rows", "columns": [0, 1], "subgroup": number(1.0), "increment": null }),
+        "stat.quality.capability.normal" => capability(),
+        "stat.quality.capability.summary" => merged(capability(), json!({ "confidence": null, "tests": [1, 2, 5] })),
+        _ => panic!("no sample for {id}"),
+    }
+}
+
+fn first_run(id: &str, worksheet: &Worksheet) -> AnalysisRun {
+    analysis_run(id, worksheet, &sample(id), DEFAULT_REGIONAL, &natural).unwrap()
+}
+
+fn saved_settings(run: &AnalysisRun) -> Json {
+    to_serde(run.source.get("settings").unwrap())
+}
+
+fn rerun_with(id: &str, settings: &Json, worksheet: &Worksheet) -> Rerun {
+    rerun(id, &from_serde(settings), worksheet, DEFAULT_REGIONAL, &natural).unwrap()
+}
+
+/// What a rerun gives, as v1's tests compared it.
+#[derive(Debug, PartialEq)]
+enum Outcome {
+    Run,
+    Missing(Vec<String>),
+    Invalid,
+}
+
+fn outcome(rerun: Rerun) -> Outcome {
+    match rerun {
+        Rerun::Run(_) => Outcome::Run,
+        Rerun::Missing(missing) => Outcome::Missing(missing),
+        Rerun::Invalid => Outcome::Invalid,
+    }
+}
+
+/// The sample's saved settings with these fields changed, run again on the sheet.
+fn changed(id: &str, change: Json) -> Outcome {
+    let sheet = sheet();
+    let settings = merged(saved_settings(&first_run(id, &sheet)), change);
+    outcome(rerun_with(id, &settings, &sheet))
+}
+
+#[test]
+fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
+    assert_eq!(ANALYSES.len(), 34);
+    let (sheet, moved) = (sheet(), moved());
+    for (id, _) in ANALYSES {
+        let first = first_run(id, &sheet);
+        assert!(
+            first.file_name.ends_with(".py")
+                && first.file_name[..first.file_name.len() - 3].bytes().all(|b| b.is_ascii_lowercase() || b == b'_'),
+            "{id}"
+        );
+        // The settings name their columns; none is written as a position.
+        let written = js::stringify(first.source.get("settings").unwrap());
+        for reference in js::array(first.source.get("columns")).unwrap() {
+            assert!(written.contains(&js::stringify(reference)), "{id}: {written}");
+        }
+        assert_eq!(read_source(Some(&js::parse(&js::stringify(&first.source)).unwrap())).as_ref(), Some(&first.source), "{id}");
+        // Unchanged data: the same script. Columns moved: still the same script, found by name.
+        let settings = saved_settings(&first);
+        let Rerun::Run(same) = rerun_with(id, &settings, &sheet) else { panic!("{id} did not run again") };
+        assert_eq!(same.script.code, first.script.code, "{id}");
+        let Rerun::Run(there) = rerun_with(id, &settings, &moved) else { panic!("{id} did not run on the moved columns") };
+        assert_eq!(there.script.code, first.script.code, "{id}");
+        assert_eq!(there.source, first.source, "{id}");
+    }
+}
+
+#[test]
+fn names_the_columns_a_result_needs_that_the_worksheet_no_longer_has() {
+    let sheet = sheet();
+    let run = first_run("graph.scatterplot", &sheet);
+    assert_eq!(to_serde(run.source.get("columns").unwrap()), json!(["Strength", "Temp", "Mold"]));
+    let mut renamed = sheet.clone();
+    renamed.columns[1].name = "Temperature".into();
+    renamed.columns[2].name = String::new();
+    assert_eq!(
+        outcome(rerun_with("graph.scatterplot", &saved_settings(&run), &renamed)),
+        Outcome::Missing(vec!["Temp".into(), "Mold".into()])
+    );
+}
+
+#[test]
+fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() {
+    let sheet = sheet();
+    let histogram = |settings: Json| outcome(rerun_with("graph.histogram", &settings, &sheet));
+    assert_eq!(histogram(json!({ "columns": ["Strength"], "fit": "yes" })), Outcome::Invalid);
+    assert_eq!(histogram(json!({ "columns": [], "fit": true })), Outcome::Invalid);
+    assert_eq!(histogram(json!({ "columns": ["Strength"], "fit": true, "extra": 1 })), Outcome::Invalid);
+    assert_eq!(histogram(json!({ "columns": ["Strength"] })), Outcome::Invalid);
+    assert_eq!(histogram(json!({ "columns": ["Strength"], "fit": true })), Outcome::Run);
+    // A number field cannot smuggle text into the Python.
+    assert_eq!(changed("graph.interval", json!({ "level": "95); import os #" })), Outcome::Invalid);
+    // Checks beyond the shape: a normal distribution needs σ > 0.
+    assert_eq!(
+        outcome(rerun_with(
+            "graph.distribution",
+            &json!({ "distributions": [{ "id": "normal", "values": [0, -1] }], "shade": null }),
+            &sheet
+        )),
+        Outcome::Invalid
+    );
+    // A bar chart: percents only of values that add up, and counts need a category.
+    assert_eq!(changed("graph.bar", json!({ "percent": "total" })), Outcome::Invalid);
+    assert_eq!(changed("graph.bar", json!({ "percent": "total", "stat": "sum" })), Outcome::Run);
+    assert_eq!(changed("graph.bar", json!({ "bars": "counts" })), Outcome::Invalid);
+    assert_eq!(changed("graph.bar", json!({ "bars": "counts", "ys": [] })), Outcome::Run);
+    assert_eq!(changed("graph.bar", json!({ "ys": ["Strength", "Temp"] })), Outcome::Invalid);
+    assert_eq!(changed("graph.bar", json!({ "percent": "category", "stat": "count", "categories": ["Mold"] })), Outcome::Invalid);
+    // A pie of a table needs its column of labels.
+    assert_eq!(changed("graph.pie", json!({ "categories": null })), Outcome::Invalid);
+}
+
+#[test]
+fn refuses_what_the_dialogs_would_not_let_through_since_a_recipe_can_say_anything() {
+    use Outcome::{Invalid, Run};
+    let cases = [
+        // Subgroup charts: subgroups of at least 2 values, and one subgroup per row needs 2 columns or more.
+        ("stat.control-charts.subgroups.xbar-r", json!({ "subgroup": number(1.0) }), Invalid),
+        ("stat.control-charts.subgroups.xbar-r", json!({ "subgroup": number(2.5) }), Invalid),
+        ("stat.control-charts.subgroups.xbar-r", json!({ "layout": "rows" }), Invalid),
+        ("stat.control-charts.subgroups.xbar-r", json!({ "layout": "rows", "columns": ["Strength", "Temp"] }), Run),
+        // Other charts take their values one per row.
+        ("stat.control-charts.individuals.i-mr", json!({ "layout": "rows" }), Invalid),
+        // P and NP charts count whole items; a U chart's sizes may be any positive amount.
+        ("stat.control-charts.attributes.np", json!({ "subgroup": number(0.0) }), Invalid),
+        ("stat.control-charts.attributes.np", json!({ "subgroup": number(4.5) }), Invalid),
+        ("stat.control-charts.attributes.u", json!({ "subgroup": number(4.5) }), Run),
+        ("stat.control-charts.attributes.u", json!({ "subgroup": number(0.0) }), Invalid),
+        // Known values: a proportion between 0 and 1, positive counts and standard deviations.
+        ("stat.control-charts.attributes.p", json!({ "historical": { "mean": [1.2], "sigma": [] } }), Invalid),
+        ("stat.control-charts.attributes.c", json!({ "historical": { "mean": [0], "sigma": [] } }), Invalid),
+        ("stat.control-charts.subgroups.xbar-r", json!({ "historical": { "mean": [-3], "sigma": [0] } }), Invalid),
+        ("stat.control-charts.subgroups.xbar-r", json!({ "historical": { "mean": [-3, null], "sigma": [null] } }), Run),
+        // Capability: a specification limit or two in order, one column (or 2 or more as rows), whole subgroup sizes.
+        ("stat.quality.capability.normal", json!({ "lsl": null, "usl": null }), Invalid),
+        ("stat.quality.capability.normal", json!({ "lsl": 12, "usl": 9 }), Invalid),
+        ("stat.quality.capability.normal", json!({ "lsl": null }), Run),
+        ("stat.quality.capability.normal", json!({ "columns": ["Strength", "Temp"] }), Invalid),
+        ("stat.quality.capability.normal", json!({ "layout": "rows", "columns": ["Strength", "Temp"] }), Run),
+        ("stat.quality.capability.normal", json!({ "subgroup": number(1.5) }), Invalid),
+        ("stat.quality.capability.normal", json!({ "historical": { "mean": null, "sigma": 0 } }), Invalid),
+        ("stat.quality.capability.normal", json!({ "confidence": { "level": 30, "sides": "two" } }), Invalid),
+        // Run chart and chunky-data check: whole subgroup sizes; rows need 2 columns or more.
+        ("stat.quality.run-chart", json!({ "subgroup": number(0.5) }), Invalid),
+        ("stat.quality.chunky-data", json!({ "columns": ["Strength"] }), Invalid),
+        // Percents strictly between 0 and 100 for Other.
+        ("stat.quality.pareto", json!({ "combine": 100 }), Invalid),
+        ("stat.quality.pareto", json!({ "combine": null }), Run),
+        ("graph.pie", json!({ "combine": 100 }), Invalid),
+        // Confidence levels from 50% to 99.9%, as the dialogs take them.
+        ("graph.interval", json!({ "level": 30 }), Invalid),
+        ("graph.interval", json!({ "level": 30, "bars": "se" }), Run),
+        ("graph.probability", json!({ "level": 30 }), Invalid),
+        // A cause-and-effect diagram needs something to draw.
+        ("stat.quality.cause-effect", json!({ "effect": " ", "branches": [{ "label": " ", "column": null }] }), Invalid),
+    ];
+    for (id, change, expected) in cases {
+        assert_eq!(changed(id, change.clone()), expected, "{id} with {change}");
+    }
+}
+
+#[test]
+fn says_everything_that_is_wrong_with_settings_for_a_recipe_to_show() {
+    let sheet = sheet();
+    let read = |id: &str, settings: Json| read_settings(id, &from_serde(&settings), &sheet);
+    assert_eq!(
+        read("graph.histogram", json!({ "columns": ["Strenght", "Temp", "Gone"], "fit": "yes", "colour": 1 })),
+        Reading::Wrong {
+            missing: vec!["Strenght".into(), "Gone".into()],
+            problems: vec![
+                Problem { path: "colour".into(), kind: ProblemKind::Unknown, expected: None },
+                Problem { path: "fit".into(), kind: ProblemKind::Expected, expected: Some("true | false".into()) },
+            ],
+            invalid: false,
+        }
+    );
+    assert_eq!(
+        read("stat.quality.pareto", json!({ "defects": "Defect", "frequencies": null, "by": null, "combine": 100 })),
+        Reading::Wrong { missing: vec![], problems: vec![], invalid: true }
+    );
+    let Reading::Settings(settings) = read("graph.histogram", json!({ "columns": ["strength"], "fit": true })) else { panic!() };
+    assert_eq!(to_serde(&settings), json!({ "columns": [0], "fit": true }));
+}
+
+#[test]
+fn writes_columns_without_a_name_as_c1_c2_as_results_show_them() {
+    let unnamed = Worksheet {
+        columns: vec![
+            column("", ColumnType::Numeric, numbers(&[1.0, 2.0, 3.0])),
+            column("C1", ColumnType::Numeric, numbers(&[4.0, 5.0, 6.0])),
+        ],
+    };
+    let run = analysis_run("stat.basic.descriptive", &unnamed, &json!({ "columns": [0, 1] }), DEFAULT_REGIONAL, &natural).unwrap();
+    let refs: Vec<String> = js::array(run.source.get("columns")).unwrap().iter().map(|r| js::text(Some(r)).unwrap().to_owned()).collect();
+    // The unnamed C1 cannot take the name another column has.
+    assert_eq!(refs[1], "C1");
+    assert_ne!(refs[0], "C1");
+    assert_eq!(find_column(&unnamed, &refs[0]), Some(0));
+    assert_eq!(find_column(&unnamed, "c1"), Some(1));
+    let lone = Worksheet { columns: vec![column("", ColumnType::Numeric, numbers(&[1.0]))] };
+    assert_eq!(find_column(&lone, "C1"), Some(0));
+}
+
+fn refs() -> Vec<String> {
+    vec!["Strength".into(), "Mold".into()]
+}
+
+fn with_column(index: usize, update: impl FnOnce(&mut Column)) -> Worksheet {
+    let mut sheet = sheet();
+    update(&mut sheet.columns[index]);
+    sheet
+}
+
+#[test]
+fn data_fingerprints_change_with_any_value_type_or_trailing_missing_value_of_the_columns_used() {
+    let base = data_fingerprint(&sheet(), &refs()).unwrap();
+    assert!(base.len() == 16 && base.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()), "{base}");
+    let changes: [Worksheet; 4] = [
+        with_column(0, |c| c.values[3] = Some(Value::Number(11.10000001))),
+        with_column(0, |c| c.values.push(None)),
+        with_column(2, |c| {
+            c.kind = ColumnType::Numeric;
+            c.values.iter_mut().for_each(|v| *v = None);
+        }),
+        with_column(2, |c| {
+            for v in &mut c.values {
+                *v = Some(Value::Text(if *v == Some(Value::Text("A".into())) { "B" } else { "A" }.into()));
+            }
+        }),
+    ];
+    for (i, sheet) in changes.iter().enumerate() {
+        assert_ne!(data_fingerprint(sheet, &refs()).unwrap(), base, "change {i}");
+    }
+}
+
+#[test]
+fn data_fingerprints_stay_put_when_other_columns_change_or_the_columns_move() {
+    let base = data_fingerprint(&sheet(), &refs());
+    assert_eq!(data_fingerprint(&with_column(1, |c| c.values.clear()), &refs()), base);
+    assert_eq!(data_fingerprint(&moved(), &refs()), base);
+    assert_eq!(data_fingerprint(&sheet(), &["Strength".into(), "Gone".into()]), Err(vec!["Gone".to_owned()]));
+}
+
+#[test]
+fn data_fingerprints_are_checked_when_read_back_from_a_file() {
+    let source = json!({ "settings": { "columns": ["Strength"] }, "columns": ["Strength"], "data": "0123456789abcdef" });
+    let read = |value: &Json| read_source(Some(&from_serde(value))).map(|source| to_serde(&source));
+    assert_eq!(read(&source), Some(source.clone()));
+    assert_eq!(read(&merged(source.clone(), json!({ "data": "xyz" }))), None);
+    assert_eq!(read(&merged(source.clone(), json!({ "columns": [3] }))), None);
+    // JSON has no Infinity; a project file's reader makes 1e999 one.
+    let infinite = Js::Object(vec![("level".into(), Js::Number(f64::INFINITY))]);
+    let mut with_infinity = from_serde(&source);
+    if let Js::Object(entries) = &mut with_infinity {
+        entries[0].1 = infinite;
+    }
+    assert_eq!(read_source(Some(&with_infinity)), None);
+    let mut deep = json!(1);
+    for _ in 0..20 {
+        deep = json!([deep]);
+    }
+    assert_eq!(read(&merged(source, json!({ "settings": deep }))), None);
+}
+
+#[test]
+fn shapes_read_back_what_they_write() {
+    let names = ["A", "B"];
+    let shape = Shape::Obj(vec![
+        ("x", Shape::Column),
+        ("ys", columns(1, 1000)),
+        ("g", Shape::OptionalColumn),
+        ("level", Shape::Percent { min: 50.0, max: 99.9 }),
+        (
+            "k",
+            Shape::Tagged {
+                key: "kind",
+                variants: vec![
+                    ("n", Shape::Obj(vec![("kind", literal("n")), ("n", num())])),
+                    ("c", Shape::Obj(vec![("kind", literal("c")), ("c", Shape::Column)])),
+                ],
+            },
+        ),
+        ("m", nullable(num_from(0.0, f64::INFINITY))),
+    ]);
+    let value = from_serde(&json!({ "x": 1, "ys": [0, 1], "g": -1, "level": 0.95, "k": { "kind": "c", "c": 0 }, "m": null }));
+    let written = shape.write(&value, &mut |index| names[index].to_owned());
+    assert_eq!(
+        to_serde(&written),
+        json!({ "x": "B", "ys": ["A", "B"], "g": null, "level": 95, "k": { "kind": "c", "c": "A" }, "m": null })
+    );
+    let read = |shape: &Shape, json: &Json| {
+        let mut find = |name: &str| names.iter().position(|n| *n == name).map_or(-1.0, |i| i as f64);
+        shape.read(&from_serde(json), &mut find, &mut Vec::new(), "")
+    };
+    assert_eq!(read(&shape, &to_serde(&written)).map(|v| to_serde(&v)), Some(to_serde(&value)));
+    assert_eq!(read(&shape, &merged(to_serde(&written), json!({ "m": -1 }))), None);
+    assert_eq!(read(&shape, &merged(to_serde(&written), json!({ "k": { "kind": "z" } }))), None);
+    assert_eq!(read(&list(num(), 0, 2), &json!([1, 2, 3])), None);
+}

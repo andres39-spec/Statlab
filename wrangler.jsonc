@@ -12,7 +12,7 @@
   "previews": {},
   "assets": {
     "directory": "./dist",
-    // Unknown paths get 404.html (built from src/site/pages.ts) with a 404 status, so search
+    // Unknown paths get 404.html (built by crates/statlab-site/src/pages.rs) with a 404 status, so search
     // engines don't index them. The app has no client-side routes; the Learn pages are static.
     "not_found_handling": "404-page"
   }

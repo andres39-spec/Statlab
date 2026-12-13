@@ -1,0 +1,73 @@
+//! The reference files are the scripts' own output: each script in `scripts/references/`, run with
+//! the pinned Python packages, must write its JSON file byte for byte as it is in the repository.
+//! The control charts' script takes about ten minutes (its d3 by double quadrature), so it is first
+//! in the list and runs while the other tests do.
+
+use std::process::{Command, Stdio};
+
+use super::{Referee, Test};
+use crate::Result;
+
+/// Each script and the file it writes, the slowest first. capability.py, numerics.py and
+/// qualityTools.py read control-charts.json as it is in the repository, so the order does not matter.
+const SCRIPTS: &[(&str, &str)] = &[
+    ("controlCharts.py", "src/analyses/references/control-charts.json"),
+    ("normality.py", "src/analyses/references/normality.json"),
+    ("capability.py", "src/analyses/references/capability.json"),
+    ("numerics.py", "src/data/references/numerics.json"),
+    ("graphStatistics.py", "src/analyses/references/graph-statistics.json"),
+    ("probabilityPlot.py", "src/analyses/references/probability-plot.json"),
+    ("distributions.py", "src/data/references/distributions.json"),
+    ("categoryGraphs.py", "src/analyses/references/category-graphs.json"),
+    ("qualityTools.py", "src/analyses/references/quality-tools.json"),
+];
+
+fn script(name: &str) -> Result<()> {
+    let (script, target) = SCRIPTS.iter().find(|(script, _)| *script == name).ok_or_else(|| format!("No script {name}"))?;
+    let root = crate::root();
+    let program = std::env::var("STATLAB_PYTHON").unwrap_or_else(|_| "python3".to_owned());
+    let output = Command::new(&program)
+        .args(["-I", "-W", "ignore"])
+        .arg(root.join("scripts/references").join(script))
+        .current_dir(&root)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|error| format!("{program}: {error}"))?;
+    if !output.status.success() {
+        let errors = String::from_utf8_lossy(&output.stderr);
+        let last: Vec<&str> = errors.lines().rev().take(5).collect();
+        return Err(format!("{script} stopped ({}): {}", output.status, last.into_iter().rev().collect::<Vec<_>>().join(" / ")));
+    }
+    let committed = std::fs::read(root.join(target)).map_err(|error| format!("{target}: {error}"))?;
+    if output.stdout == committed {
+        return Ok(());
+    }
+    let made = String::from_utf8_lossy(&output.stdout);
+    let kept = String::from_utf8_lossy(&committed);
+    let line = made.lines().zip(kept.lines()).position(|(a, b)| a != b).unwrap_or_else(|| made.lines().count().min(kept.lines().count()));
+    let shorten = |text: Option<&str>| text.unwrap_or("(end of file)").chars().take(160).collect::<String>();
+    Err(format!(
+        "{script} no longer writes {target}: line {} is {:?} where the file has {:?} (run it with the pinned packages and commit its output, or find what changed)",
+        line + 1,
+        shorten(made.lines().nth(line)),
+        shorten(kept.lines().nth(line)),
+    ))
+}
+
+macro_rules! scripts {
+    ($($name:literal),*) => {
+        pub const TESTS: &[Test] = &[$((concat!("references: ", $name), |_: &mut Referee| script($name))),*];
+    };
+}
+
+scripts!(
+    "controlCharts.py",
+    "normality.py",
+    "capability.py",
+    "numerics.py",
+    "graphStatistics.py",
+    "probabilityPlot.py",
+    "distributions.py",
+    "categoryGraphs.py",
+    "qualityTools.py"
+);

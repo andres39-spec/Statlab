@@ -1,0 +1,279 @@
+//! `cargo xtask e2e [filter…]`: the end-to-end tests. They serve the built site (`cargo xtask
+//! build` first) as Cloudflare does, start Chromium headless, and run each test in a browser context
+//! of its own, as a fresh visitor, several at a time. A filter runs only the tests whose names
+//! contain it.
+
+pub(crate) mod cdp;
+mod page;
+
+mod analyses;
+mod app;
+mod autosave;
+mod calc;
+mod demos;
+mod dialogs;
+mod engine;
+mod files;
+mod graphs;
+mod grid;
+mod live;
+mod menubar;
+mod projects;
+mod quality;
+mod recipes;
+mod shell;
+mod tools;
+mod updates;
+
+use std::net::TcpListener;
+use std::panic::AssertUnwindSafe;
+use std::sync::Mutex;
+use std::time::Instant;
+
+pub use page::{El, Name, Page, Setup};
+
+use crate::Result;
+use crate::build::DIST;
+
+/// What a test gets: the browser's address and the site's.
+pub struct Site {
+    address: String,
+    base: String,
+}
+
+impl Site {
+    /// A new page of the site, as a fresh visitor opens it.
+    pub fn open(&self, setup: Setup) -> Result<Page> {
+        Page::open(&self.address, &self.base, setup)
+    }
+}
+
+/// The text of a worksheet cell (rows and columns from 0), once the grid draws it.
+pub fn cell(page: &mut Page, row: usize, col: usize) -> Result<String> {
+    let grid = page.find(None, "grid", Name::Is("Worksheet"))?;
+    match page.css_one(Some(grid), &format!("[data-row=\"{row}\"][data-col=\"{col}\"]"))? {
+        Some(cell) => page.text(cell),
+        None => Err(format!("no cell at row {row}, column {col}")),
+    }
+}
+
+/// A column's first `rows` cells.
+pub fn column(page: &mut Page, col: usize, rows: usize) -> Result<Vec<String>> {
+    (0..rows).map(|row| cell(page, row, col)).collect()
+}
+
+/// Wait until a column's first cells read as given.
+pub fn wait_column(page: &mut Page, col: usize, expected: &[&str]) -> Result<()> {
+    let expected: Vec<String> = expected.iter().map(|text| (*text).to_owned()).collect();
+    let rows = expected.len();
+    page.wait_eq(expected, |page| column(page, col, rows))
+}
+
+/// The worksheet's cell element.
+pub fn cell_el(page: &mut Page, row: usize, col: usize) -> Result<El> {
+    let grid = page.find(None, "grid", Name::Is("Worksheet"))?;
+    page.css_one(Some(grid), &format!("[data-row=\"{row}\"][data-col=\"{col}\"]"))?
+        .ok_or_else(|| format!("no cell at row {row}, column {col}"))
+}
+
+/// The Output pane, in either language.
+pub fn output(page: &mut Page) -> Result<El> {
+    let logs = page.all_named(None, "log", Name::Any)?;
+    logs.into_iter()
+        .find(|(_, name)| name == "Output" || name == "Resultados")
+        .map(|(log, _)| log)
+        .ok_or_else(|| "no Output pane".to_owned())
+}
+
+/// The Output pane's entries.
+pub fn entries(page: &mut Page) -> Result<Vec<El>> {
+    let log = output(page)?;
+    page.all(Some(log), "article", Name::Any)
+}
+
+/// The text of the Output pane's last entry.
+pub fn last_entry(page: &mut Page) -> Result<String> {
+    let entries = entries(page)?;
+    match entries.last() {
+        Some(entry) => page.text(*entry),
+        None => Ok(String::new()),
+    }
+}
+
+/// The engine requests the page has sent (`{ type: "rust", id, call: { command, input } }`).
+pub fn requests(page: &mut Page) -> Result<Vec<serde_json::Value>> {
+    Ok(page.eval("e2e.requests")?.as_array().cloned().unwrap_or_default())
+}
+
+/// The last engine request's call.
+pub fn last_call(page: &mut Page) -> Result<serde_json::Value> {
+    requests(page)?.last().map(|request| request["call"].clone()).ok_or_else(|| "no engine request".to_owned())
+}
+
+/// Open a Stat or Graph command's dialog from the menus, each item by the start of its name.
+pub fn open_dialog(page: &mut Page, path: &[&str], title: &str) -> Result<El> {
+    page.menu(path)?;
+    page.find(None, "dialog", Name::Is(title))
+}
+
+/// Click a button in an element by its name.
+pub fn press_button(page: &mut Page, root: Option<El>, name: &str) -> Result<()> {
+    let button = page.find(root, "button", Name::Is(name))?;
+    page.click(button)
+}
+
+/// Type into a text field found by its name.
+pub fn type_into(page: &mut Page, root: El, name: &str, text: &str) -> Result<El> {
+    let field = page.find(Some(root), "textbox", Name::Is(name))?;
+    page.fill(field, text)?;
+    Ok(field)
+}
+
+/// The Output pane's only entry once the engine has answered (no longer busy).
+pub fn finished_entry(page: &mut Page) -> Result<El> {
+    let mut found = None;
+    page.wait_for("the analysis to finish", |page| {
+        let entries = entries(page)?;
+        let Some(last) = entries.last() else { return Ok(false) };
+        found = Some(*last);
+        Ok(page.attr(*last, "aria-busy")?.as_deref() != Some("true"))
+    })?;
+    found.ok_or_else(|| "no entry".to_owned())
+}
+
+/// A record autosave last stored in IndexedDB (`worksheet` or `session`), as JSON text
+/// (localStorage keeps a backup only until that write ends).
+pub fn stored(page: &mut Page, key: &str) -> Result<String> {
+    let saved = page.eval(&format!(
+        "new Promise((done) => {{ const open = indexedDB.open('statlab'); \
+         open.onerror = () => done(''); \
+         open.onsuccess = () => {{ try {{ const read = open.result.transaction('autosave').objectStore('autosave').get('{key}'); \
+         read.onsuccess = () => {{ open.result.close(); const value = read.result ?? ''; done(typeof value === 'string' ? value : JSON.stringify(value)) }}; \
+         read.onerror = () => done('') }} catch {{ done('') }} }} }})"
+    ))?;
+    Ok(saved.as_str().unwrap_or_default().to_owned())
+}
+
+/// The project's session as autosave last stored it.
+pub fn stored_session(page: &mut Page) -> Result<String> {
+    stored(page, "session")
+}
+
+/// The text of a table's rows, each row's cells joined.
+pub fn rows(page: &mut Page, table: El) -> Result<Vec<String>> {
+    let rows = page.all(Some(table), "row", Name::Any)?;
+    page.texts(&rows)
+}
+
+/// Whether `actual` has everything `expected` has, as Vitest's `toMatchObject`: objects may have
+/// more keys, arrays match element by element.
+pub fn matches(actual: &serde_json::Value, expected: &serde_json::Value) -> bool {
+    use serde_json::Value;
+    match (actual, expected) {
+        (Value::Object(actual), Value::Object(expected)) => {
+            expected.iter().all(|(key, value)| actual.get(key).is_some_and(|found| matches(found, value)))
+        }
+        (Value::Array(actual), Value::Array(expected)) => {
+            actual.len() == expected.len() && actual.iter().zip(expected).all(|(a, e)| matches(a, e))
+        }
+        (Value::Number(a), Value::Number(e)) => a.as_f64() == e.as_f64(),
+        _ => actual == expected,
+    }
+}
+
+/// Fail unless `actual` matches `expected` as `matches` does.
+pub fn assert_matches(actual: &serde_json::Value, expected: &serde_json::Value) -> Result<()> {
+    if matches(actual, expected) { Ok(()) } else { Err(format!("{actual}\ndoes not match\n{expected}")) }
+}
+
+/// A first visit in the United States: decimal points and dates month first.
+pub fn us() -> Setup {
+    Setup::default()
+}
+
+/// A first visit in Mexico with the interface in English: decimal points and dates day first.
+pub fn mx() -> Setup {
+    Setup::default().locale("es-MX").store("statlab.lang", "en")
+}
+
+/// A first visit in Spain with the interface in English: decimal commas and dates day first.
+pub fn es() -> Setup {
+    Setup::default().locale("es-ES").store("statlab.lang", "en")
+}
+
+pub type Test = (&'static str, fn(&Site) -> Result<()>);
+
+fn tests() -> Vec<Test> {
+    let mut tests = Vec::new();
+    tests.extend_from_slice(app::TESTS);
+    tests.extend_from_slice(menubar::TESTS);
+    tests.extend_from_slice(dialogs::TESTS);
+    tests.extend_from_slice(calc::TESTS);
+    tests.extend_from_slice(grid::TESTS);
+    tests.extend_from_slice(analyses::TESTS);
+    tests.extend_from_slice(graphs::TESTS);
+    tests.extend_from_slice(quality::TESTS);
+    tests.extend_from_slice(live::TESTS);
+    tests.extend_from_slice(recipes::TESTS);
+    tests.extend_from_slice(files::TESTS);
+    tests.extend_from_slice(projects::TESTS);
+    tests.extend_from_slice(tools::TESTS);
+    tests.extend_from_slice(autosave::TESTS);
+    tests.extend_from_slice(demos::TESTS);
+    tests.extend_from_slice(engine::TESTS);
+    tests.extend_from_slice(shell::TESTS);
+    tests.extend_from_slice(updates::TESTS);
+    tests
+}
+
+pub fn e2e(args: &[String]) -> Result<()> {
+    let dist = crate::root().join(DIST);
+    if !dist.join("index.html").is_file() {
+        return Err("dist/ has no site: run cargo xtask build first.".to_owned());
+    }
+    let listener = TcpListener::bind("127.0.0.1:0").map_err(|error| error.to_string())?;
+    let base = format!("http://127.0.0.1:{}", listener.local_addr().map_err(|error| error.to_string())?.port());
+    std::thread::spawn(move || crate::serve::listen(&listener, &dist));
+    let browser = cdp::Browser::launch()?;
+    let site = Site { address: browser.address.clone(), base };
+
+    let chosen: Vec<Test> =
+        tests().into_iter().filter(|(name, _)| args.is_empty() || args.iter().any(|arg| name.contains(arg.as_str()))).collect();
+    if chosen.is_empty() {
+        return Err("No end-to-end test matches.".to_owned());
+    }
+    let threads = std::env::var("STATLAB_E2E_THREADS").ok().and_then(|value| value.parse().ok()).unwrap_or(4usize).max(1);
+    let queue = Mutex::new(chosen.iter().collect::<Vec<_>>());
+    let failures = Mutex::new(Vec::new());
+    let start = Instant::now();
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| {
+                while let Some((name, test)) = queue.lock().map(|mut queue| queue.pop()).ok().flatten() {
+                    let began = Instant::now();
+                    let outcome = std::panic::catch_unwind(AssertUnwindSafe(|| test(&site))).unwrap_or_else(|panic| {
+                        Err(panic
+                            .downcast_ref::<String>()
+                            .cloned()
+                            .or(panic.downcast_ref::<&str>().map(|text| (*text).to_owned()))
+                            .unwrap_or_default())
+                    });
+                    let took = began.elapsed().as_millis();
+                    match outcome {
+                        Ok(()) => println!("ok {name} ({took} ms)"),
+                        Err(error) => {
+                            println!("FAILED {name} ({took} ms): {error}");
+                            if let Ok(mut failures) = failures.lock() {
+                                failures.push(*name);
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+    let failures = failures.into_inner().unwrap_or_default();
+    println!("{} end-to-end tests, {} failed, in {:.1} s.", chosen.len(), failures.len(), start.elapsed().as_secs_f64());
+    drop(browser);
+    if failures.is_empty() { Ok(()) } else { Err(format!("Failed: {}", failures.join(", "))) }
+}

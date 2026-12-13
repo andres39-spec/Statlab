@@ -65,7 +65,7 @@ pub fn range_constants(n: u32) -> (f64, f64) {
 /// with Python's lgamma, for n of 2 or more. The two log-gammas, about (n/2)·ln(n/2) each, cancel,
 /// so a unit in their last place is ε·(n/2)·ln(n/2) of c4: 12 digits up to n ≈ 2,000, then about
 /// 1e-11 at 10⁴ and 1e-8 at 10⁷, as v1's. That is also how far the app's WebAssembly and Pyodide
-/// part there, their ln differing in the last bit; the differential tests of R3 and R4 write it down.
+/// part there, their ln differing in the last bit; the differential tests of R3 and R4 wrote it down.
 pub fn c4(n: f64) -> f64 {
     (2.0 / (n - 1.0)).sqrt() * (lgamma(n / 2.0) - lgamma((n - 1.0) / 2.0)).exp()
 }

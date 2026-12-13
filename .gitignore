@@ -169,8 +169,10 @@ vite.config.ts.timestamp-*
 # Rust: the build folder, and the engine's WebAssembly, built by `cargo xtask wasm`
 /target/
 /src/engine/rust/
-/src/data/rust/
-/src/report/rust/
-/src/files/rust/
 /src/node/rust/
 /src/app/rust/
+/src/sw/rust/
+/src/site/rust/
+
+# The Python for cargo xtask referee (scripts/references/requirements.txt).
+.venv/

@@ -1,5 +1,5 @@
 {
- "source": "SciPy 1.18.1 fits and distribution functions, the Weibull fit to 30 digits and 1.4.1 for the Weibull covariance (n\u00b7Cov/b\u00b2 = 1.10866, -0.25702, 0.60793); published checks from Lawless (2003) and the Learn article",
+ "source": "SciPy 1.18.0 fits and distribution functions, the Weibull fit to 30 digits and 1.4.1 for the Weibull covariance (n\u00b7Cov/b\u00b2 = 1.10866, -0.25702, 0.60793); published checks from Lawless (2003) and the Learn article",
  "generator": "scripts/references/probabilityPlot.py",
  "covariance": [
   1.108664898859527,

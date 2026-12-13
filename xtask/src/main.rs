@@ -1,16 +1,30 @@
 //! StatLab's build tasks, run with `cargo xtask <task>`.
 //!
 //! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/, the
-//!   worksheet's for the page into src/data/rust/, Excel's into src/files/rust/, the outputs'
-//!   into src/report/rust/, the command line's for Node into src/node/rust/ and the interface's
-//!   into src/app/rust/ (`npm run engine:rust`, which `dev`,
-//!   `typecheck`, `test` and `build` run first). It compiles statlab-web for wasm32-unknown-unknown
+//!   interface's into src/app/rust/, the Learn demos' into src/site/rust/, the service worker's
+//!   into src/sw/rust/ and the command line's for Node into src/node/rust/ (`build` runs it
+//!   first). It compiles statlab-web for wasm32-unknown-unknown
 //!   with each one's features, runs wasm-bindgen (whose version must be exactly the crate's),
 //!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if any is over its
 //!   size budget.
 //!   It also renders the how-to-use guide (src/guide/) into src/app/rust/ for the guide dialog.
+//! - `build`: the whole site into dist/ (see build.rs), in place of v1's Vite build.
+//! - `serve`: serve dist/ at http://localhost:5173 as Cloudflare does (see serve.rs).
 //! - `licenses`: write public/licenses/rust.txt, the licenses of the crates compiled into those
 //!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
+
+mod build;
+mod cli_smoke;
+mod e2e;
+#[cfg(test)]
+mod example_notes;
+mod icons;
+mod limits;
+mod referee;
+#[cfg(test)]
+mod repo_checks;
+mod serve;
+mod tarball;
 
 use std::env;
 use std::fs;
@@ -43,37 +57,15 @@ use std::process::{Command, ExitCode};
 /// distributions with their tails and inverses; 437 KB once the gate review gave it incomplete gamma
 /// and beta functions that keep their digits from shapes of 0.001 to 10⁹, beside v1's, which Calc
 /// keeps until R10; 440 KB once R6's gate review had it read a lone surrogate in its input as
-/// U+FFFD rather than refuse it; raise it as commands move to Rust, a little above each measurement).
-const ENGINE_BUDGET: u64 = 445 * 1024;
-/// The worksheet's WebAssembly (formats, the formula language, the Data and Calc operations and
-/// the text files, from statlab-data, for the page), measured at 375.6 KB in R5a and 405.3 KB
-/// with the text files, most of that serde's code for each command's JSON, a couple of KB each;
-/// 481.3 KB with project files, which bring a JSON reader and writer that behave as JavaScript's,
-/// the checks of the 21 kinds of saved result, the output log and the report settings; 552.2 KB
-/// with recipes and every command's shape of settings, much of it the JSON each command takes and
-/// gives through `commands.rs`, which the page does not load yet and the Rust interface (R8 to
-/// R10) will call without; raise it a little above each measurement as R5 adds to it.
-const DATA_BUDGET: u64 = 560 * 1024;
-/// Budget for the Excel WebAssembly (statlab-data's workbook reader and writer, with deflate), loaded
-/// only when a workbook is opened or saved, as v1 loads read-excel-file and write-excel-file;
-/// measured at 239.7 KB in R5.
-const EXCEL_BUDGET: u64 = 250 * 1024;
-/// Budget for the outputs' WebAssembly (statlab-report: the charts as shapes and SVG, and from R6 on
-/// the result views and reports), which the page does not load until R10. Measured at 604.5 KB
-/// with the charts; R6's four parts each added to it on their own: the result views to 1253.2 KB
-/// (about 120 KB of it the words of `resultStrings.ts` in both languages, much of the rest serde's
-/// code for the 70 kinds of result and row the views read), Help › Examples and the file for AI
-/// assistants to 1090.1 KB (statlab-data's formulas, recipes and project files and the guide's
-/// two templates), the analyses' builders with their Show-code Python, and the report writers to
-/// 901.5 KB (57 KB of it Unicode's normalization tables); 2249.5 KB with all four together, and
-/// 2314.8 KB (869 KB gzipped) once the reports use the views and the examples run their steps
-/// through the analyses' readers. R10, which loads it, can split it or load parts on first use. The
-/// Stat and Graph dialogs' words (`i18n.dialogs`, for their differential test) took it to 2341.8 KB.
-const REPORT_BUDGET: u64 = 2350 * 1024;
+/// U+FFFD rather than refuse it; 448 KB once R11 moved the worker itself into it (`worker.rs`, which
+/// reads each request and answers it, in place of v1's worker script); raise it a little above each
+/// measurement).
+const ENGINE_BUDGET: u64 = 455 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
-/// 2320.7 KB, 59 KB of it the native program's locale tables, there for the tests that hold them to
-/// Node's `Intl` (src/node/cliLocale.differential.test.ts).
+/// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
+/// asks Node's `Intl`) but kept for the `locale.*` commands that v1's differential tests called;
+/// after M3 they can leave this file.
 const CLI_BUDGET: u64 = 2330 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
@@ -93,6 +85,12 @@ const CLI_BUDGET: u64 = 2330 * 1024;
 /// the page's only WebAssembly besides the engine's worker: 3,615 KB (about 1,404 KB gzipped),
 /// where the page loaded this file, the worksheet's and Excel's (about 3,190 KB) and React before.
 const INTERFACE_BUDGET: u64 = 3630 * 1024;
+/// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
+/// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
+const LEARN_BUDGET: u64 = 260 * 1024;
+/// The service worker (R11), which the build writes into sw.js as base64 so it starts at once:
+/// measured at 43.9 KB, most of it web-sys's and wasm-bindgen-futures's code for the Cache API.
+const SW_BUDGET: u64 = 50 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -108,7 +106,16 @@ fn main() -> ExitCode {
         Some("wasm") => wasm(&args[1..]),
         Some("licenses") => rust_licenses().and_then(|text| fs::write(root().join(LICENSES), text).map_err(|error| error.to_string())),
         Some("cli-release") => cli_release(&args[1..]),
-        _ => Err("Usage: cargo xtask wasm | cargo xtask licenses | cargo xtask cli-release <target> [<tag>]".to_owned()),
+        Some("build") => build::build(&args[1..]),
+        Some("serve") => serve::serve(&args[1..]),
+        Some("e2e") => e2e::e2e(&args[1..]),
+        Some("referee") => referee::referee(&args[1..]),
+        Some("cli-smoke") => cli_smoke::cli_smoke(&args[1..]),
+        Some("icons") => icons::icons(&args[1..]),
+        _ => {
+            Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | referee [<filter>…] | cli-smoke | icons [<folder>] | licenses | cli-release <target> [<tag>]"
+                .to_owned())
+        }
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
@@ -251,14 +258,15 @@ fn locked_version(lock: &str, package: &str) -> Option<String> {
 struct Build {
     what: &'static str,
     features: &'static [&'static str],
-    /// wasm-bindgen's target: `web` for the browser, `nodejs` for the npx package.
+    /// wasm-bindgen's target: `web` for the browser, `no-modules` for the service worker (which a
+    /// browser may not start as a module), `nodejs` for the npx package.
     target: &'static str,
     name: &'static str,
     folder: &'static str,
     budget: u64,
 }
 
-const BUILDS: [Build; 6] = [
+const BUILDS: [Build; 5] = [
     Build {
         what: "The engine's WebAssembly",
         features: &[],
@@ -268,36 +276,28 @@ const BUILDS: [Build; 6] = [
         budget: ENGINE_BUDGET,
     },
     Build {
-        what: "The worksheet's WebAssembly",
-        features: &["--no-default-features", "--features", "data"],
-        target: "web",
-        name: "statlab_data",
-        folder: "src/data/rust",
-        budget: DATA_BUDGET,
-    },
-    Build {
-        what: "The Excel WebAssembly",
-        features: &["--no-default-features", "--features", "excel"],
-        target: "web",
-        name: "statlab_excel",
-        folder: "src/files/rust",
-        budget: EXCEL_BUDGET,
-    },
-    Build {
-        what: "The outputs' WebAssembly",
-        features: &["--no-default-features", "--features", "report"],
-        target: "web",
-        name: "statlab_report",
-        folder: "src/report/rust",
-        budget: REPORT_BUDGET,
-    },
-    Build {
         what: "The interface's WebAssembly",
         features: &["--no-default-features", "--features", "ui"],
         target: "web",
         name: "statlab_interface",
         folder: "src/app/rust",
         budget: INTERFACE_BUDGET,
+    },
+    Build {
+        what: "The Learn demos' WebAssembly",
+        features: &["--no-default-features", "--features", "learn"],
+        target: "web",
+        name: "statlab_learn",
+        folder: "src/site/rust",
+        budget: LEARN_BUDGET,
+    },
+    Build {
+        what: "The service worker's WebAssembly",
+        features: &["--no-default-features", "--features", "sw"],
+        target: "no-modules",
+        name: "statlab_sw",
+        folder: "src/sw/rust",
+        budget: SW_BUDGET,
     },
     Build {
         what: "The command line's WebAssembly",
@@ -480,8 +480,36 @@ SOFTWARE.";
         seen.push(id);
     }
 
+    // `cargo metadata` unifies features across the whole workspace, so an optional dependency that
+    // only another member turns on (xtask's tungstenite turns on getrandom's rand_core) can look
+    // built in; `cargo tree` resolves statlab-web on its own, as its WebAssembly is built.
+    let tree = run(Command::new(&cargo).current_dir(root()).args([
+        "tree",
+        "--locked",
+        "-p",
+        "statlab-web",
+        "--all-features",
+        "--target",
+        TARGET,
+        "-e",
+        "normal",
+        "--prefix",
+        "none",
+        "--format",
+        "{p}",
+    ]))?;
+    let built: Vec<(String, String)> = tree
+        .lines()
+        .filter_map(|line| {
+            let mut words = line.split_whitespace();
+            Some((words.next()?.to_owned(), words.next()?.strip_prefix('v')?.to_owned()))
+        })
+        .collect();
+    let in_tree = |package: &serde_json::Value| {
+        built.iter().any(|(name, version)| package["name"] == name.as_str() && package["version"] == version.as_str())
+    };
     let mut crates: Vec<&serde_json::Value> =
-        seen.iter().filter_map(|id| package(id)).filter(|package| !package["source"].is_null()).collect();
+        seen.iter().filter_map(|id| package(id)).filter(|package| !package["source"].is_null() && in_tree(package)).collect();
     crates.sort_by_key(|package| {
         (package["name"].as_str().unwrap_or_default().to_owned(), package["version"].as_str().unwrap_or_default().to_owned())
     });
@@ -562,6 +590,33 @@ mod tests {
         for name in ["serde_json", "wasm-bindgen", "Unicode"] {
             assert!(written.contains(name), "{name}");
         }
+    }
+
+    /// The licenses page links every license file the site serves and gives StatLab's own (v1's
+    /// `src/engine/licenses.test.ts`).
+    #[test]
+    fn links_every_license_from_the_licenses_page_with_statlabs_own() {
+        let root = super::root();
+        let page = std::fs::read_to_string(root.join("public/licenses/index.html")).unwrap();
+        let mut files: Vec<String> = std::fs::read_dir(root.join("public/licenses"))
+            .unwrap()
+            .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
+            .filter(|name| name.ends_with(".txt"))
+            .collect();
+        // `cargo xtask build` writes the fonts' licenses beside the page.
+        files.push("third-party.txt".to_owned());
+        for file in &files {
+            assert!(page.contains(&format!("href=\"{file}\"")), "{file}");
+        }
+        for (at, _) in page.match_indices("href=\"") {
+            let target = &page[at + 6..at + 6 + page[at + 6..].find('"').unwrap()];
+            if !target.contains('/') {
+                assert!(files.iter().any(|file| file == target), "the page links {target}, which the site does not serve");
+            }
+        }
+        let license = std::fs::read_to_string(root.join("LICENSE")).unwrap();
+        let mit = license.trim().replace('"', "&quot;").replace('\'', "&#x27;");
+        assert!(page.contains(&mit), "the page gives LICENSE as it is");
     }
 
     #[test]

@@ -1,5 +1,5 @@
-//! The result views on small results made by hand; the differential tests in
-//! `src/analyses/views.differential.test.ts` hold every view to v1 in Node, on the reference
+//! The result views on small results made by hand; until R11 the differential tests
+//! in `src/analyses/views.differential.test.ts` held every view to v1 in Node, on the reference
 //! datasets and seeded random worksheets.
 
 use serde_json::{Value, json};

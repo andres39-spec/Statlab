@@ -1,6 +1,6 @@
 //! English and Spanish, translated from v1's `src/i18n/i18n.ts`: every visible string is an
 //! `{ en, es }` pair. `strings.rs` is v1's `ui` (`src/i18n/strings.ts`), key for key, with v1's
-//! names; `src/i18n/strings.differential.test.ts` holds it to the TypeScript. `dialogs.rs` is v1's
+//! names; `src/i18n/strings.differential.test.ts` held it to the TypeScript. `dialogs.rs` is v1's
 //! `dialogs` (`src/i18n/dialogStrings.ts`), the words of the Stat and Graph dialogs, likewise.
 
 pub mod dialogs;
@@ -48,7 +48,7 @@ pub fn plural(count: f64, one: Localized, other: Localized) -> Localized {
 }
 
 /// The commands: `i18n.ui` and `i18n.dialogs`, every string of `ui` or `dialogs` as
-/// `[key, { en, es }]` in its order, for the differential tests.
+/// `[key, { en, es }]` in its order, as v1's differential tests read them.
 pub const COMMANDS: &[&str] = &["i18n.ui", "i18n.dialogs"];
 
 pub fn run(command: &str, _input: &Value) -> Option<Result<Value, String>> {

@@ -12,5 +12,19 @@ serde_json.workspace = true
 # Renders the how-to-use guide as the app is built.
 statlab-site.workspace = true
 
+# `cargo xtask build` writes Help › Examples and the files for AI assistants with the app's own
+# worksheet, outputs and engine, and the Learn site.
+statlab-data.workspace = true
+# `cargo xtask referee` makes v1's seeded random worksheets with the same generator.
+statlab-core.workspace = true
+statlab-engine.workspace = true
+statlab-report.workspace = true
+# Reads the examples' entries as the report's types.
+serde.workspace = true
+# Gzips the command line's npm package, as statlab-data deflates Excel's ZIP archives.
+miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"] }
+# `cargo xtask e2e` drives Chromium through the DevTools protocol, which speaks over a WebSocket.
+tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
+
 [lints]
 workspace = true

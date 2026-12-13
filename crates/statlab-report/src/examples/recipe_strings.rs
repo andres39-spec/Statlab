@@ -1,5 +1,5 @@
 //! The words of recipes and of Help › Examples: v1's `recipes` (`src/i18n/recipeStrings.ts`), key
-//! for key, with its names; `src/recipes/aiFile.differential.test.ts` holds it to the TypeScript.
+//! for key, with its names; `src/recipes/aiFile.differential.test.ts` held it to the TypeScript.
 #![allow(non_upper_case_globals)]
 
 use crate::i18n::Localized;
@@ -263,7 +263,7 @@ pub const examplesFailed: Localized = Localized {
     es: "StatLab no pudo descargar este ejemplo ({detail}). Los ejemplos necesitan conexión a internet.",
 };
 
-/// Every string, in v1's order, for the differential test.
+/// Every string, in v1's order.
 pub const RECIPES: &[(&str, Localized)] = &[
     ("recipeEmpty", recipeEmpty),
     ("recipeJson", recipeJson),
