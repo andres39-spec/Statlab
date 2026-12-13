@@ -11,8 +11,8 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# The browser's Intl text order, which v1's worksheet uses (`data`), Node's Intl (`cli`), and the
-# engine's worker (`engine`) and the service worker (`sw`), which reach their scopes through it.
+# Node's Intl (`cli`), and the engine's worker (`engine`), the interface (`ui`), the Learn demos
+# (`learn`) and the service worker (`sw`), which reach their scopes through it.
 js-sys = { version = "0.3.107", optional = true, default-features = false }
 statlab-cli = { workspace = true, optional = true }
 # The distributions and seeded random numbers of Calc › Random data and Probability distributions (`ui`).
@@ -22,7 +22,7 @@ statlab-engine = { workspace = true, optional = true }
 statlab-report = { workspace = true, optional = true }
 # The Learn pages' demos (`learn`): the same demos the build drew, run again as the sliders move.
 statlab-site = { workspace = true, optional = true }
-# The workbook as JSON (`excel` only).
+# The interface's JSON (`ui`).
 serde_json = { workspace = true, optional = true }
 wasm-bindgen.workspace = true
 # The interface (`ui`): Leptos, client-side rendering only, and the browser's DOM.
@@ -42,17 +42,13 @@ statlab-report.workspace = true
 workspace = true
 
 # Five WebAssembly files from one crate, each with only its own code: the engine for the web
-# worker (`cargo xtask wasm` builds it with the default features), the worksheet for the page
-# (built with `--no-default-features --features data`), Excel workbooks, loaded when one is
-# opened or saved (`--no-default-features --features excel`), the outputs: charts, result
-# views and reports (`--no-default-features --features report`), and the command line for the
-# npx package, run by Node (`--no-default-features --features cli`).
+# worker (`cargo xtask wasm` builds it with the default features), the interface
+# (`--no-default-features --features ui`), the Learn pages' demos (`--features learn`), the
+# service worker (`--features sw`) and the command line for the npx package, run by Node
+# (`--features cli`).
 [features]
 default = ["engine"]
 engine = ["dep:statlab-engine", "dep:js-sys"]
-data = ["dep:statlab-data", "dep:js-sys"]
-excel = ["dep:statlab-data", "dep:serde_json"]
-report = ["dep:statlab-report"]
 cli = ["dep:statlab-cli", "dep:statlab-data", "dep:js-sys"]
 sw = ["dep:web-sys", "dep:js-sys", "dep:wasm-bindgen-futures"]
 learn = ["dep:statlab-site", "dep:statlab-data", "dep:web-sys", "dep:js-sys"]

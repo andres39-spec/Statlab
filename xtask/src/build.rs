@@ -45,8 +45,8 @@ use crate::{Result, cli_version, root, sha256};
 
 /// Where the site is built, from the repository's root.
 pub const DIST: &str = "dist";
-/// The line of index.html that v1's Vite replaced with the page's script.
-const PAGE_SCRIPT: &str = r#"<script type="module" src="/src/main.ts"></script>"#;
+/// The comment of index.html that the build replaces with the lines that start the interface.
+const PAGE_SCRIPT: &str = "<!-- statlab:start: cargo xtask build writes the interface's settings and the lines that load it here. -->";
 /// Root files the app uses on every visit: its icons and web app manifest (v1's `ROOT_FILES`).
 fn is_root_file(name: &str) -> bool {
     let icon = name.strip_prefix("icon-").and_then(|rest| rest.strip_suffix(".png"));
@@ -740,7 +740,7 @@ mod tests {
         assert!(page.contains(r#"<script type="application/json" id="statlab-start">{"commit":"dev"}</script>"#));
         assert!(page.contains(r#"import init from "/assets/i-1.js"; init({ module_or_path: "/assets/i_bg-2.wasm" })"#));
         assert!(page.contains("<div id=\"root\"></div>\n    <p id=\"start-failure\""));
-        assert!(!page.contains("/src/main.ts"));
+        assert!(!page.contains("statlab:start"));
         assert!(page_html("<head></head>", "a", &json!({}), ("b", "c")).is_err());
     }
 }

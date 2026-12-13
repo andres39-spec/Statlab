@@ -10,7 +10,7 @@
 //! (glibc's). In the app, the WebAssembly's exp, ln and pow (Rust's own) and Pyodide's differ in
 //! the last bit at a few percent of arguments, so the app agrees to about 1e-14 instead, except
 //! where a formula magnifies that bit (c4 at large n, below); each command's differential test
-//! holds the WebAssembly to Pyodide itself.
+//! held the WebAssembly to Pyodide until R11, and `cargo xtask referee` holds the engine to CPython.
 
 use serde_json::Value;
 use statlab_core::constants::{c4, range_constants};

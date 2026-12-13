@@ -1,6 +1,6 @@
 //! The words of the Stat and Graph dialogs: v1's `dialogs` (`src/i18n/dialogStrings.ts`), key for
 //! key, with its names, so the two read side by side; `src/i18n/dialogStrings.differential.test.ts`
-//! holds it to the TypeScript.
+//! held it to the TypeScript (in git history until R11).
 #![allow(non_upper_case_globals)]
 
 use super::Localized;

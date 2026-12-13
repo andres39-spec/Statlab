@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   check:
-    name: Typecheck, lint, test, build
+    name: Lint, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -38,11 +38,8 @@ jobs:
       - run: cargo clippy -p statlab-web --no-default-features --features sw --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo clippy -p statlab-web --no-default-features --features learn --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo test --workspace --locked
-      # From here on, npm runs `cargo xtask wasm` first: the WebAssembly of the engine and of the worksheet, each within its size budget.
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      # The whole site into dist/ (cargo xtask build), then the check against Cloudflare's free plan.
+      # The whole site into dist/ (cargo xtask build): first each WebAssembly file within its size budget
+      # (cargo xtask wasm), then the site, then the check against Cloudflare's free plan.
       - run: npm run build
       # The app in Chromium (the runner's Google Chrome), as a person uses it: cargo xtask e2e.
       - run: cargo xtask e2e

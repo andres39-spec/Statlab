@@ -1,6 +1,6 @@
 """
 Reference values for the Graph menu's dotplot, interval plot, scatterplot, matrix plot and bubble
-plot (src/analyses/spreadGraphs.ts and relationGraphs.ts).
+plot (crates/statlab-engine/src/spread_graphs.rs and relation_graphs.rs).
 
 Every number is worked out again here with mpmath at 40 digits, plainly and separately from the
 engine's scripts, and checked against published values before it is written:

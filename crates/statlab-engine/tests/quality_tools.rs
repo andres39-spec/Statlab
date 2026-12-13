@@ -19,7 +19,7 @@ fn options(value: &Value) -> Vec<Option<f64>> {
     value.as_array().map(|items| items.iter().map(Value::as_f64).collect()).unwrap_or_default()
 }
 
-/// Equal to within 1e-10 of the larger of 1 and the reference, as the Python tests hold v1 (the
+/// Equal to within 1e-10 of the larger of 1 and the reference, as v1's Python tests held v1 (the
 /// reference p-values come from mpmath), or both missing (NaN or None).
 fn near(got: Option<f64>, want: &Value, what: &str) {
     let got = got.filter(|v| !v.is_nan());

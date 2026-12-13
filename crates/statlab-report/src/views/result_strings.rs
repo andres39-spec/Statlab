@@ -1,6 +1,6 @@
 //! The words of analysis results: readings, glossaries, graph titles, keys and tooltips. v1's
 //! `results` (`src/i18n/resultStrings.ts`), key for key, with its names;
-//! `src/i18n/resultStrings.differential.test.ts` holds it to the TypeScript.
+//! `src/i18n/resultStrings.differential.test.ts` held it to the TypeScript (in git history until R11).
 #![allow(non_upper_case_globals)]
 
 use crate::i18n::Localized;

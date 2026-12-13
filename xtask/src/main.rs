@@ -1,10 +1,9 @@
 //! StatLab's build tasks, run with `cargo xtask <task>`.
 //!
 //! - `wasm`: build the engine's WebAssembly for the app's web worker into src/engine/rust/, the
-//!   worksheet's for the page into src/data/rust/, Excel's into src/files/rust/, the outputs'
-//!   into src/report/rust/, the command line's for Node into src/node/rust/ and the interface's
-//!   into src/app/rust/ (`npm run engine:rust`, which `dev`,
-//!   `typecheck`, `test` and `build` run first). It compiles statlab-web for wasm32-unknown-unknown
+//!   interface's into src/app/rust/, the Learn demos' into src/site/rust/, the service worker's
+//!   into src/sw/rust/ and the command line's for Node into src/node/rust/ (`build` runs it
+//!   first). It compiles statlab-web for wasm32-unknown-unknown
 //!   with each one's features, runs wasm-bindgen (whose version must be exactly the crate's),
 //!   shrinks the result with wasm-opt -Oz (from npm's binaryen) and fails if any is over its
 //!   size budget.
@@ -62,35 +61,11 @@ use std::process::{Command, ExitCode};
 /// reads each request and answers it, in place of v1's worker script); raise it a little above each
 /// measurement).
 const ENGINE_BUDGET: u64 = 455 * 1024;
-/// The worksheet's WebAssembly (formats, the formula language, the Data and Calc operations and
-/// the text files, from statlab-data, for the page), measured at 375.6 KB in R5a and 405.3 KB
-/// with the text files, most of that serde's code for each command's JSON, a couple of KB each;
-/// 481.3 KB with project files, which bring a JSON reader and writer that behave as JavaScript's,
-/// the checks of the 21 kinds of saved result, the output log and the report settings; 552.2 KB
-/// with recipes and every command's shape of settings, much of it the JSON each command takes and
-/// gives through `commands.rs`, which the page does not load yet and the Rust interface (R8 to
-/// R10) will call without; raise it a little above each measurement as R5 adds to it.
-const DATA_BUDGET: u64 = 560 * 1024;
-/// Budget for the Excel WebAssembly (statlab-data's workbook reader and writer, with deflate), loaded
-/// only when a workbook is opened or saved, as v1 loads read-excel-file and write-excel-file;
-/// measured at 239.7 KB in R5.
-const EXCEL_BUDGET: u64 = 250 * 1024;
-/// Budget for the outputs' WebAssembly (statlab-report: the charts as shapes and SVG, and from R6 on
-/// the result views and reports), which the page does not load until R10. Measured at 604.5 KB
-/// with the charts; R6's four parts each added to it on their own: the result views to 1253.2 KB
-/// (about 120 KB of it the words of `resultStrings.ts` in both languages, much of the rest serde's
-/// code for the 70 kinds of result and row the views read), Help › Examples and the file for AI
-/// assistants to 1090.1 KB (statlab-data's formulas, recipes and project files and the guide's
-/// two templates), the analyses' builders with their Show-code Python, and the report writers to
-/// 901.5 KB (57 KB of it Unicode's normalization tables); 2249.5 KB with all four together, and
-/// 2314.8 KB (869 KB gzipped) once the reports use the views and the examples run their steps
-/// through the analyses' readers. R10, which loads it, can split it or load parts on first use. The
-/// Stat and Graph dialogs' words (`i18n.dialogs`, for their differential test) took it to 2341.8 KB.
-const REPORT_BUDGET: u64 = 2350 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
-/// 2320.7 KB, 59 KB of it the native program's locale tables, there for the tests that hold them to
-/// Node's `Intl` (src/node/cliLocale.differential.test.ts).
+/// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
+/// asks Node's `Intl`) but kept for the `locale.*` commands that v1's differential tests called;
+/// after M3 they can leave this file.
 const CLI_BUDGET: u64 = 2330 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
@@ -291,7 +266,7 @@ struct Build {
     budget: u64,
 }
 
-const BUILDS: [Build; 8] = [
+const BUILDS: [Build; 5] = [
     Build {
         what: "The engine's WebAssembly",
         features: &[],
@@ -299,30 +274,6 @@ const BUILDS: [Build; 8] = [
         name: "statlab_engine",
         folder: "src/engine/rust",
         budget: ENGINE_BUDGET,
-    },
-    Build {
-        what: "The worksheet's WebAssembly",
-        features: &["--no-default-features", "--features", "data"],
-        target: "web",
-        name: "statlab_data",
-        folder: "src/data/rust",
-        budget: DATA_BUDGET,
-    },
-    Build {
-        what: "The Excel WebAssembly",
-        features: &["--no-default-features", "--features", "excel"],
-        target: "web",
-        name: "statlab_excel",
-        folder: "src/files/rust",
-        budget: EXCEL_BUDGET,
-    },
-    Build {
-        what: "The outputs' WebAssembly",
-        features: &["--no-default-features", "--features", "report"],
-        target: "web",
-        name: "statlab_report",
-        folder: "src/report/rust",
-        budget: REPORT_BUDGET,
     },
     Build {
         what: "The interface's WebAssembly",

@@ -1,6 +1,6 @@
 """
 Reference values for StatLab's normality tests and graphical summary
-(src/analyses/normality.ts and graphicalSummary.ts).
+(crates/statlab-engine/src/normality.rs and graphical_summary.rs).
 
 For each dataset it writes the statistics computed from their definitions with
 mpmath at 30 significant digits, after checking them against SciPy and

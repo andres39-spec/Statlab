@@ -1,5 +1,5 @@
 //! Excel workbooks: reading as read-excel-file reads, and writing what write-excel-file writes
-//! for v1's sheet. src/files/xlsx.differential.test.ts holds both to v1 on generated workbooks.
+//! for v1's sheet. v1's src/files/xlsx.differential.test.ts held both to v1 on generated workbooks.
 
 use statlab_data::files::xlsx::{
     is_date_format_template, parse_excel_timestamp, parse_iso_date, read_workbook, worksheet_to_xlsx, xlsx_files,

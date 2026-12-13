@@ -3,8 +3,8 @@
 //! dates (`regionalFor`, from `Intl.NumberFormat` and `Intl.DateTimeFormat`), and the text order
 //! the analyses sort groups in (`Intl.Collator` with numeric order and base sensitivity, which
 //! statlab-data's `collate` gives). The tables in `locale_data.rs` were made from Node 22's ICU
-//! 78.3, and differential tests in TypeScript hold these functions to Node's `Intl`
-//! (`src/node/cliLocale.differential.test.ts`). The npx package runs in Node, so it asks `Intl`
+//! 78.3, and v1's differential tests held these functions to Node's `Intl`
+//! (`src/node/cliLocale.differential.test.ts`, in git history until R11). The npx package runs in Node, so it asks `Intl`
 //! itself (statlab-web's `cli` feature).
 //!
 //! Where they part from `Intl`: `regional_for` reads the language, script and region of a tag and

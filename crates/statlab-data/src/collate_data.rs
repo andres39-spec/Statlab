@@ -1,5 +1,6 @@
 //! Tables for `crate::collate`, made from Node 22's `Intl` (ICU 78.3) and held to it by
-//! `src/node/cliLocale.differential.test.ts`, which writes them again with STATLAB_LOCALE_TABLES=1.
+//! v1's `src/node/cliLocale.differential.test.ts`, which wrote them with STATLAB_LOCALE_TABLES=1
+//! (in git history until R11 removed the TypeScript).
 //! Generated: change them by regenerating, not by hand.
 
 /// Characters `Intl.Collator` ignores at base sensitivity, by code point.

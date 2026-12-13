@@ -1,5 +1,5 @@
 //! The examples' notes, in English and Spanish (v1's `src/examples/notes.ts`): the story, why each
-//! analysis comes next and what its result shows. `src/node/examples.python.test.ts` checks that the
+//! analysis comes next and what its result shows. xtask's `example_notes.rs` checks that the
 //! results still show the numbers quoted here.
 #![allow(non_upper_case_globals)]
 

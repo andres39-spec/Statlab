@@ -1,5 +1,5 @@
-//! A few fixed cases of File › Report's writers; the differential tests in
-//! `src/report/report.differential.test.ts` hold every writer to v1 in Node, byte for byte.
+//! A few fixed cases of File › Report's writers; until R11 the differential tests in
+//! `src/report/report.differential.test.ts` held every writer to v1 in Node, byte for byte.
 
 use statlab_report::i18n::Lang;
 use statlab_report::writers::document::file_slug;

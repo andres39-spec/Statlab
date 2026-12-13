@@ -1,6 +1,6 @@
 //! Dates as `Intl.DateTimeFormat(lang, …).format(date)` writes them in Node 22 (ICU 78), for the
-//! three styles v1's reports and notebooks use, in English and Spanish. `src/report/report.differential.test.ts`
-//! holds them to Node's Intl over many dates.
+//! three styles v1's reports and notebooks use, in English and Spanish. v1's
+//! `src/report/report.differential.test.ts` held them to Node's Intl over many dates.
 //!
 //! The browser writes local time by its time zone's rules; here local time is UTC moved by a fixed
 //! offset, which the caller gives (minutes east of UTC, `-date.getTimezoneOffset()`), so a date on

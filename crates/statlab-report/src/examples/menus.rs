@@ -2,7 +2,7 @@
 //! command under its menus, and what is planned by phase) and `commandTitle`
 //! (`src/app/commandTitle.ts`). Since R8 the interface's menu bar
 //! (statlab-web's `ui`) shows this tree, with its shortcuts; `statlab_data::menu_leaves` lists the
-//! same leaves (a test checks) and `src/recipes/aiFile.differential.test.ts` holds it to v1's.
+//! same leaves (a test checks), and `src/recipes/aiFile.differential.test.ts` held it to v1's until R11.
 
 use crate::i18n::{Localized, strings as ui};
 

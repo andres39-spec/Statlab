@@ -1,6 +1,6 @@
-//! Help › Examples and the file for AI assistants on JSON, for the differential tests that hold
-//! them to v1's TypeScript (`src/examples/examples.differential.test.ts` and
-//! `src/recipes/aiFile.differential.test.ts`). Commands are named `example.…` and `aiFile.…`.
+//! Help › Examples and the file for AI assistants on JSON, as the differential tests that held
+//! them to v1's TypeScript called them (`src/examples/examples.differential.test.ts` and
+//! `src/recipes/aiFile.differential.test.ts`, in git history until R11). Commands are named `example.…` and `aiFile.…`.
 //!
 //! `example.project` builds an example with the analyses' entries given in order, as v1 made them,
 //! in place of running each analysis; `example.build` runs each analysis itself

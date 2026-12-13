@@ -1,5 +1,5 @@
-//! The builders, readers and step runner as commands on JSON, for the differential tests and,
-//! until R10 brings the dialogs into Rust, the page.
+//! The builders, readers and step runner as commands on JSON, as v1's differential tests and, until
+//! R10 brought the dialogs into Rust, the page called them.
 //!
 //! - `build.run`: `{id, settings, worksheet, regional, ranks}` → v1's `analysisRun`, `{script, rust,
 //!   fileName, source}`, with the builder's `meta`.

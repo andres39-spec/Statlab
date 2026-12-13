@@ -1,8 +1,8 @@
 //! Unicode's canonical decompositions, combining classes and compositions, as Node 22's ICU gives them
 //! (`String.prototype.normalize`), for the NFC and NFD that v1's PDF text and file names use; JavaScript
 //! has them built in and Rust's standard library does not. The combining classes are ranks that keep
-//! Unicode's order. `report.normalize` holds them to Node's `normalize` over every code point in
-//! src/report/report.differential.test.ts. Hangul syllables are worked out, not listed.
+//! Unicode's order. `report.normalize` was held to Node's `normalize` over every code point by
+//! v1's src/report/report.differential.test.ts. Hangul syllables are worked out, not listed.
 
 /// Each character's full canonical decomposition, by code point (Hangul syllables aside).
 pub static DECOMPOSITIONS: &[(char, &str)] = &[

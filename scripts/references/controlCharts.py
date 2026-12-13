@@ -1,5 +1,5 @@
 """
-Reference values for StatLab's control charts (src/analyses/controlCharts.ts).
+Reference values for StatLab's control charts (crates/statlab-engine/src/control_charts.rs).
 
 It works every chart out again, plainly and point by point, separately from the engine's script:
 

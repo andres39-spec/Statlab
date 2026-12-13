@@ -2,7 +2,7 @@
 //! its limits: the shortest digits that read back as the value (as ICU takes a double), rounded
 //! half away from zero to at most three decimals, thousands grouped by three. US English and
 //! Mexican Spanish write numbers alike: a comma between groups of three, from 1,000 on, and a
-//! point before the decimals; the infinities are ∞ with their sign. The differential test holds
+//! point before the decimals; the infinities are ∞ with their sign. v1's differential test held
 //! this to Node's `Intl`.
 
 use statlab_data::js;

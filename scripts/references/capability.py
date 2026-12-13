@@ -1,5 +1,5 @@
 """
-Reference values for StatLab's capability analyses (src/analyses/capability.ts): Stat › Quality
+Reference values for StatLab's capability analyses (crates/statlab-engine/src/capability.rs): Stat › Quality
 Tools › Capability analysis › Normal and the capability summary.
 
 Every number is worked out again here, plainly and value by value, separately from the engine's

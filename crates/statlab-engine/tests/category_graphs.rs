@@ -1,7 +1,7 @@
 //! Graph › Bar chart and Graph › Pie chart against the reference values of
 //! scripts/references/categoryGraphs.py: Freedman, Pisani and Purves's Berkeley admissions table,
 //! Montgomery's etch rates (Table 3.1) and the Learn articles' examples, worked out with exact
-//! fractions, as src/analyses/categoryGraphs.python.test.ts holds v1's Python to them.
+//! fractions, as src/analyses/categoryGraphs.python.test.ts held v1's Python to them.
 
 use serde_json::Value;
 use statlab_engine::category_graphs::{BarInput, Column, PieInput, bar_chart, pie_chart};

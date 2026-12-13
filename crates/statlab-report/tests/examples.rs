@@ -1,6 +1,7 @@
 //! Help › Examples and the file for AI assistants: what the TypeScript's own types and tests
-//! guaranteed, checked here; `src/examples/examples.differential.test.ts` and
-//! `src/recipes/aiFile.differential.test.ts` hold the rest to v1.
+//! guaranteed, checked here; until R11 `src/examples/examples.differential.test.ts`
+//! and `src/recipes/aiFile.differential.test.ts` held the rest to v1, and `cargo xtask referee`
+//! runs the examples step by step in CPython.
 
 use statlab_data::json::Js;
 use statlab_data::menu_leaves::MENU_LEAVES;

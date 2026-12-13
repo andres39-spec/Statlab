@@ -1,6 +1,6 @@
 //! Graph › Scatterplot, Matrix plot and Bubble plot against NIST StRD's certified Norris fit and the
 //! reference values of scripts/references/graphStatistics.py (mpmath), as
-//! src/analyses/relationGraphs.python.test.ts holds v1's Python to them.
+//! src/analyses/relationGraphs.python.test.ts held v1's Python to them.
 
 use serde_json::Value;
 use statlab_engine::descriptive::NamedColumn;

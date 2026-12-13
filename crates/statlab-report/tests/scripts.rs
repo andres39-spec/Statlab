@@ -1,8 +1,8 @@
 //! The analyses' builders (`scripts`): every command builds its Show-code Python with every
 //! placeholder filled in, its engine input and its saved settings; a saved result runs again, or
 //! names its missing columns, or is refused; the engine's output is read, and made into the entries
-//! `runAnalysisEntry` and `runSteps` make. src/analyses/builders.differential.test.ts and
-//! readers.differential.test.ts hold them to v1's TypeScript byte for byte.
+//! `runAnalysisEntry` and `runSteps` make. Until R11, src/analyses/builders.differential.test.ts
+//! and readers.differential.test.ts held them to v1's TypeScript byte for byte.
 
 use serde_json::{Value, json};
 use statlab_report::run;

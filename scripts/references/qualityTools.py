@@ -1,6 +1,6 @@
 """
-Reference values for StatLab's quality tools (Stat › Quality Tools): the run chart
-(src/analyses/runChart.ts), the Pareto chart (pareto.ts) and the chunky-data check (chunky.ts).
+Reference values for StatLab's quality tools (Stat › Quality Tools): the run chart,
+the Pareto chart and the chunky-data check (crates/statlab-engine/src/quality_tools.rs and pareto.rs).
 The cause-and-effect diagram computes nothing and has no reference values.
 
 Every number is worked out again here, plainly and separately from the engine's scripts:

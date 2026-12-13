@@ -1,5 +1,5 @@
 """
-Reference values for Graph › Bar chart and Graph › Pie chart (src/analyses/categoryGraphs.ts).
+Reference values for Graph › Bar chart and Graph › Pie chart (crates/statlab-engine/src/category_graphs.rs).
 
 Every number is worked out again here with exact fractions, plainly and separately from the
 engine's scripts, and checked against published values before it is written.

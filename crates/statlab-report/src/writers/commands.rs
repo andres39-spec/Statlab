@@ -1,5 +1,5 @@
-//! The report writers on JSON, for the differential tests that hold them to v1's TypeScript
-//! (`src/report/report.differential.test.ts`). Commands are named `report.…`. Each takes its input as
+//! The report writers on JSON, for the differential tests that held them to v1's TypeScript
+//! (`src/report/report.differential.test.ts`, in git history until R11) and for the Rust tests. Commands are named `report.…`. Each takes its input as
 //! the TypeScript function takes it, with dates as milliseconds since 1970, bytes as base64, and
 //! these in place of what the TypeScript computes or looks up itself:
 //!

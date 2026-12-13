@@ -1,6 +1,6 @@
 //! An example made real (v1's `src/examples/build.ts`): its worksheet, every analysis run, the notes
 //! between them, and the report a user would download, in one language. The site's build does this
-//! in Node (`src/node/examples.ts`) and the tests do it too, so an example that stops working fails
+//! (`cargo xtask build`, with the Rust engine) and the tests do it too, so an example that stops working fails
 //! CI.
 //!
 //! Running an analysis is a parameter here (`run_step`), since the analyses' builders and the
@@ -34,7 +34,7 @@ pub fn example_locale(lang: Lang) -> &'static str {
 }
 
 /// `exampleRegional`: `regionalFor` the example's locale, as the browser's `Intl` reads it: both
-/// write 1.5, en-US dates as 11/30/2026 and es-MX as 30/11/2026. The differential test holds this
+/// write 1.5, en-US dates as 11/30/2026 and es-MX as 30/11/2026. v1's differential test held this
 /// to v1, which asks `Intl`.
 pub fn example_regional(lang: Lang) -> Regional {
     match example_locale(lang) {

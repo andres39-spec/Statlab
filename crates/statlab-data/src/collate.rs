@@ -2,9 +2,9 @@
 //! command line (which sorts groups as `new Intl.Collator(undefined, { numeric: true, sensitivity:
 //! 'base' })` does) and the Learn site, built ahead of time (its hubs by `localeCompare` and its
 //! glossary by a base-sensitivity collator, in English and Spanish). The tables in
-//! `collate_data.rs` were made from Node 22's ICU 78.3, and `src/node/cliLocale.differential.test.ts`
-//! holds `natural_compare` to Node's `Intl`; `src/site/site.differential.test.ts` holds the Learn
-//! site's order to v1's.
+//! `collate_data.rs` were made from Node 22's ICU 78.3 by v1's `src/node/cliLocale.differential.test.ts`, which
+//! held `natural_compare` to Node's `Intl`, as `src/site/site.differential.test.ts` held the Learn
+//! site's order to v1's (both in git history until R11 removed the TypeScript).
 //!
 //! Where it parts from `Intl`: it knows the primary weights of Latin, Greek and Cyrillic letters,
 //! digits, punctuation and common symbols, and orders other scripts' letters by their code points

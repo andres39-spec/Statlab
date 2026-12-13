@@ -1,6 +1,6 @@
 //! Every worksheet operation by name, with its JSON input and output in the shapes v1's
-//! TypeScript uses, so the TypeScript and the Rust can be run side by side (the differential
-//! tests in `src/data/*.differential.test.ts`), and the browser can call the Rust.
+//! TypeScript used, so the two could be run side by side (v1's differential tests, until R11
+//! removed the TypeScript); the Rust tests call them too.
 
 use serde::Deserialize;
 use serde::de::DeserializeOwned;

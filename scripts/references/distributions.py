@@ -1,5 +1,5 @@
 """
-Reference values for StatLab's distribution functions (src/data/distributions.ts).
+Reference values for StatLab's distribution functions (crates/statlab-core/src/distributions.rs).
 
 Each value is computed with mpmath at 40 significant digits, from the
 definitions (incomplete gamma and beta functions, exact sums for the discrete
