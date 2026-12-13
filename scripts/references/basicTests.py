@@ -13,12 +13,13 @@ mpmath at 30 significant digits:
   one-sided one; and the Wilson score, Agresti-Coull and Wald (normal
   approximation) intervals with the score test (Agresti-Coull's p-value by
   inverting its interval). Blaker's acceptability counts the other tail's
-  outcomes whose probability is below the observed tail's, not equal to it, as
-  Klaschka and Reiczigel's algorithm does.
+  outcomes whose tail is no more than the observed tail, ties included, as
+  Blaker's P(γ(X) ≤ γ(x)) counts them.
 - 2 Proportions: the normal approximation's interval and test, with separate
   or pooled estimates, and Fisher's exact test as Minitab describes it, from
   the mode of the hypergeometric distribution (the other tail starts at the
-  first count less probable than the observed one).
+  first count no more probable than the observed one, ties included, as R,
+  SAS and SciPy count them).
 - 1-Sample Poisson Rate: the exact test (the likelihood ratio's two tails for
   a two-sided alternative) and Garwood's chi-square interval, or the normal
   approximation.
@@ -85,6 +86,10 @@ COUNTS_1 = [3, 5, 2, 4, None, 6, 3, 4, 2, 5]
 COUNTS_2 = [7, 4, 6, 8, 5, 9, 6, 7]
 SHORT_1 = [10.2, 9.8, None, 10.5, 10.1, 9.7, 10.4, 11.3, 9.1]
 SHORT_2 = [9.6, 9.9, 9.4, 9.8, 10.0, 9.7, 9.95]
+WIDE = [1000, 2000, 3000, 4000, 5000.5]
+NARROW = [1, 2, 3, 4, 5.1]
+PAIR = [1.0, 3.0]
+TRIPLE = [2.0, 5.0, 9.0]
 
 
 def num(value):
@@ -188,25 +193,51 @@ def beta_quantile(q, a, b):
     return root(lambda x: mp.betainc(a, b, 0, x, regularized=True) - q, mp.mpf(0), mp.mpf(1))
 
 
+# mpmath's series for the incomplete gamma function stop converging at shapes near 1e12; past 1e8 the
+# regularized integrals are taken by quadrature over 60 standard deviations about the density's peak.
+LARGE_SHAPE = 10 ** 8
+
+
+def gamma_window(a, lo, hi):
+    """∫ t^(a−1) e^(−t) dt / Γ(a) from lo to hi."""
+    log_gamma = mp.loggamma(a)
+    return mp.quad(lambda t: mp.exp((a - 1) * mp.log(t) - t - log_gamma), mp.linspace(lo, hi, 61))
+
+
+def gamma_lower(a, x):
+    """P(a, x), the regularized lower incomplete gamma function."""
+    if a < LARGE_SHAPE:
+        return mp.gammainc(a, 0, x, regularized=True)
+    lo = max(mp.mpf(0), min(x, a - 1) - 60 * mp.sqrt(a))
+    return gamma_window(a, lo, x) if x > lo else mp.mpf(0)
+
+
+def gamma_upper(a, x):
+    """Q(a, x), the regularized upper incomplete gamma function, taken directly."""
+    if a < LARGE_SHAPE:
+        return mp.gammainc(a, x, mp.inf, regularized=True)
+    return gamma_window(a, x, max(x, a - 1) + 60 * mp.sqrt(a))
+
+
 def poisson_le(k, mean):
     if k < 0:
         return mp.mpf(0)
-    return mp.gammainc(k + 1, mean, mp.inf, regularized=True)
+    return gamma_upper(k + 1, mean)
 
 
 def poisson_ge(k, mean):
     """P(X >= k), taken directly."""
     if k <= 0:
         return mp.mpf(1)
-    return mp.gammainc(k, 0, mean, regularized=True)
+    return gamma_lower(k, mean)
 
 
 def chi2_le(x, df):
-    return mp.gammainc(mp.mpf(df) / 2, 0, x / 2, regularized=True)
+    return gamma_lower(mp.mpf(df) / 2, x / 2)
 
 
 def chi2_ge(x, df):
-    return mp.gammainc(mp.mpf(df) / 2, x / 2, mp.inf, regularized=True)
+    return gamma_upper(mp.mpf(df) / 2, x / 2)
 
 
 def f_ge(x, d1, d2):
@@ -239,9 +270,9 @@ def t_quantile(q, nu):
 
 # ---- 1 Proportion ------------------------------------------------------------------------------
 
-def less_than(a, b):
-    """a < b, counting values within 1e-20 of each other as equal (a tie)."""
-    return a < b * (1 - mp.mpf(10) ** -20)
+def at_most(a, b):
+    """a <= b, counting values within 1e-20 of each other as equal (a tie)."""
+    return a <= b * (1 + mp.mpf(10) ** -20)
 
 
 def blaker_acceptability(x, n, p):
@@ -249,9 +280,9 @@ def blaker_acceptability(x, n, p):
     if p > mp.mpf(x) / n:
         x, p = n - x, 1 - p
     p1 = binom_ge(x, n, p)
-    # q1: the largest count whose lower tail is below the observed upper tail.
+    # q1: the largest count whose lower tail is no more than the observed upper tail.
     q1 = -1
-    while q1 + 1 < x and less_than(binom_le(q1 + 1, n, p), p1):
+    while q1 + 1 < x and at_most(binom_le(q1 + 1, n, p), p1):
         q1 += 1
     acceptability = min(p1 + binom_le(q1, n, p), 1)
     if q1 >= 0 and p > 0:
@@ -347,12 +378,12 @@ def fisher(x1, n1, x2, n2, alternative):
     if alternative == 'greater':
         return G(x1)
     mode = max(range(low, high + 1), key=lambda k: f[k])
-    if x1 == mode:
+    if at_most(f[mode], f[x1]):
         return mp.mpf(1)
     if x1 < mode:
-        y = next((k for k in range(mode + 1, high + 1) if less_than(f[k], f[x1])), None)
+        y = next((k for k in range(mode + 1, high + 1) if at_most(f[k], f[x1])), None)
         return min(1, F(x1) + (G(y) if y is not None else 0))
-    y = next((k for k in range(mode - 1, low - 1, -1) if less_than(f[k], f[x1])), None)
+    y = next((k for k in range(mode - 1, low - 1, -1) if at_most(f[k], f[x1])), None)
     return min(1, G(x1) + (F(y) if y is not None else 0))
 
 
@@ -408,7 +439,8 @@ def one_poisson(total, n, length, hypothesized, alternative, level, method):
             elif s > mp.e * mean:
                 p = poisson_ge(s, mean)
             else:
-                log_g = lambda y: (y * mp.log(y / (mp.e * mean)) if y > 0 else 0) + mean
+                # ln G(y) = y ln(y/(e·mean)) + mean, written so that it keeps its digits near the mean.
+                log_g = lambda y: mean * ((y / mean) * mp.log1p((y - mean) / mean) - (y - mean) / mean) if y > 0 else mean
                 target = log_g(s)
                 if s < mean:
                     y = root(lambda y: log_g(y) - target, mean, mp.e * mean)
@@ -593,16 +625,22 @@ def two_variances(first, second, hypothesized, alternative, level, normal):
         return mp.mpf(n1) / (n1 - z) * (n2 - z) / n2
 
     z = z_quantile(1 - gamma)
-    centre = mp.log(equalizer(z) * v1 / v2)
-    lower_eq = lambda log_rho: centre - 2 * log_rho - z * se(mp.exp(log_rho))
-    upper_eq = lambda log_rho: centre - 2 * log_rho + z * se(mp.exp(log_rho))
-    middle = centre / 2
-    lower = mp.exp(root(lower_eq, middle - 50, middle))
-    upper = mp.exp(root(upper_eq, middle, middle + 50))
+    lower = upper = None
+    # The small-sample factor needs more values than z in each sample.
+    if n1 > z and n2 > z:
+        centre = mp.log(equalizer(z) * v1 / v2)
+        lower_eq = lambda log_rho: centre - 2 * log_rho - z * se(mp.exp(log_rho))
+        upper_eq = lambda log_rho: centre - 2 * log_rho + z * se(mp.exp(log_rho))
+        middle = centre / 2
+        lower = mp.exp(root(lower_eq, middle - 50, middle))
+        upper = mp.exp(root(upper_eq, middle, middle + 50))
     se0 = se(rho0)
 
     def tail(na, nb, va, vb, rho):
-        """α_L for the ratio of a to b: P(Z > z_L), z_L the smallest root of L."""
+        """α_L for the ratio of a to b: P(Z > z_L), z_L the smallest root of L, which with equal
+        sizes is a line whose root is Bonett's Z, however far out."""
+        if na == nb:
+            return z_upper((mp.log(va / vb) - mp.log(rho ** 2)) / se0)
         L = lambda z: mp.log(mp.mpf(na) / nb) + mp.log((nb - z) / (na - z)) - z * se0 + mp.log(va / vb) - mp.log(rho ** 2)
         top = min(na, nb)
         if na < nb:
@@ -650,9 +688,12 @@ def two_variances(first, second, hypothesized, alternative, level, normal):
     share = (mp.mpf(1) / n1 + mp.mpf(1) / n2) / (n1 + n2 - 2)
     V1, V2 = (n1 - 1) * share * variance_of(z1), (n2 - 1) * share * variance_of(z2)
     tq = t_quantile(1 - gamma, df2)
-    root_term = mp.sqrt(V2 * M1 ** 2 + V1 * M2 ** 2 - tq * tq * V1 * V2) if V2 * M1 ** 2 + V1 * M2 ** 2 - tq * tq * V1 * V2 >= 0 else None
-    low_end = (M1 * M2 - tq * root_term) / (M2 ** 2 - tq * tq * V2) if tq < M1 / mp.sqrt(V1) and root_term is not None else None
-    high_end = (M1 * M2 + tq * root_term) / (M2 ** 2 - tq * tq * V2) if tq < M2 / mp.sqrt(V2) and root_term is not None else None
+    inner = V2 * M1 ** 2 + V1 * M2 ** 2 - tq * tq * V1 * V2
+    # With no spread in either sample's deviations (two values each) there is no interval.
+    root_term = mp.sqrt(inner) if inner >= 0 and (V1 > 0 or V2 > 0) else None
+    above = lambda M, V: V == 0 and M > 0 or V > 0 and tq < M / mp.sqrt(V)
+    low_end = (M1 * M2 - tq * root_term) / (M2 ** 2 - tq * tq * V2) if root_term is not None and above(M1, V1) else None
+    high_end = (M1 * M2 + tq * root_term) / (M2 ** 2 - tq * tq * V2) if root_term is not None and above(M2, V2) else None
     levene['lower'] = num(None if alternative == 'less' else low_end)
     levene['upper'] = num(None if alternative == 'greater' else high_end)
     out['levene'] = levene
@@ -700,6 +741,12 @@ for x, n, p0 in [(3, 25, 0.02), (3, 25, 0.03), (11, 40, 0.15), (11, 40, 0.45), (
     result = case(f'{x} of {n} against {p0}, exact', 'one-proportion', proportion_input([{'events': x, 'trials': n}], p0, 'not-equal', 0.95, 'exact'),
                   [one_proportion(x, n, p0, 'not-equal', 0.95, 'exact')])[0]
     assert (result['lower'] < p0 < result['upper']) == (result['p'] > 0.05), result
+# Ties: at p0 = 0.5 the binomial is symmetric, so the other tail's mirror count ties with the observed
+# one and the adjusted Blaker p-value is twice the tail, as SciPy's two-sided test.
+for x, n, published in [(7, 10, 0.34375), (60, 100, 0.0569), (480, 1000, 0.2174), (1, 1, 1)]:
+    result = case(f'{x} of {n} against 0.5, exact', 'one-proportion', proportion_input([{'events': x, 'trials': n}], 0.5, 'not-equal', 0.95, 'exact'),
+                  [one_proportion(x, n, 0.5, 'not-equal', 0.95, 'exact')])[0]
+    assert close(result['p'], stats.binomtest(x, n, 0.5).pvalue, 1e-10) and printed(result['p'], published, 3), result
 case('From a column, no test', 'one-proportion', proportion_input([{'values': DEFECTS, 'event': 'bad'}], None, 'not-equal', 0.95, 'exact'),
      [one_proportion(3, 11, None, 'not-equal', 0.95, 'exact')])
 
@@ -716,9 +763,16 @@ for (a, b) in [((3, 12), (9, 14)), ((10, 10), (4, 8)), ((5, 10), (5, 10)), ((2, 
                           {'first': {'events': a[0], 'trials': a[1]}, 'second': {'events': b[0], 'trials': b[1]}, 'hypothesized': 0,
                            'alternative': alternative, 'level': 0.95, 'pooled': pooled},
                           two_proportions(a, b, 0, alternative, 0.95, pooled))
-            if alternative != 'not-equal':
-                scipy = stats.fisher_exact([[a[0], a[1] - a[0]], [b[0], b[1] - b[0]]], alternative=alternative)
-                assert close(result['fisher'], scipy.pvalue, 1e-10), (result, scipy)
+            scipy = stats.fisher_exact([[a[0], a[1] - a[0]], [b[0], b[1] - b[0]]], alternative=alternative.replace('not-equal', 'two-sided'))
+            assert close(result['fisher'], scipy.pvalue, 1e-10), (result, scipy)
+# Two-sided Fisher tests with ties (a symmetric table), and counts large enough that the p-value is 1e-156.
+for a, b, published in [((3, 4), (1, 4), 0.4857), ((40, 100), (60, 100), 0.00706), ((2, 300), (290, 300), 1.149e-156)]:
+    result = case(f'{a} against {b}, Fisher, not-equal', 'two-proportions',
+                  {'first': {'events': a[0], 'trials': a[1]}, 'second': {'events': b[0], 'trials': b[1]}, 'hypothesized': 0,
+                   'alternative': 'not-equal', 'level': 0.95, 'pooled': False},
+                  two_proportions(a, b, 0, 'not-equal', 0.95, False))
+    scipy = stats.fisher_exact([[a[0], a[1] - a[0]], [b[0], b[1] - b[0]]])
+    assert close(result['fisher'] / scipy.pvalue, 1, 1e-8) and printed(result['fisher'], published, 3), (result, scipy)
 case('Against a difference of 0.1', 'two-proportions',
      {'first': {'values': DEFECTS, 'event': 'ok'}, 'second': {'events': 30, 'trials': 50}, 'hypothesized': 0.1, 'alternative': 'greater', 'level': 0.9, 'pooled': False},
      two_proportions((8, 11), (30, 50), 0.1, 'greater', 0.9, False))
@@ -737,6 +791,11 @@ for total, n, length, hyp in [(0, 5, 1, 0.4), (3, 10, 1, 0.5), (12, 4, 2, 1), (4
             if method == 'exact' and alternative != 'not-equal':
                 expected = stats.poisson.sf(total - 1, n * length * hyp) if alternative == 'greater' else stats.poisson.cdf(total, n * length * hyp)
                 assert close(result['p'], expected, 1e-10), (result, expected)
+# A mean of 1e12: the likelihood ratio's two tails, 3 standard deviations out.
+big = case('3,000,000 above a mean of 1e12', 'one-poisson',
+           {'samples': [{'total': 1000003000000, 'n': 1}], 'length': 1, 'hypothesized': 1e12, 'alternative': 'not-equal', 'level': 0.95, 'method': 'exact'},
+           [one_poisson(1000003000000, 1, 1, 1e12, 'not-equal', 0.95, 'exact')])[0]
+assert printed(big['p'], 2 * stats.norm.sf(3), 3), big
 case('From a column, no test', 'one-poisson', {'samples': [{'values': COUNTS_1}], 'length': 1, 'hypothesized': None, 'alternative': 'not-equal', 'level': 0.99, 'method': 'exact'},
      [one_poisson(34, 9, 1, None, 'not-equal', 0.99, 'exact')])
 
@@ -799,13 +858,27 @@ for alternative in ['not-equal', 'greater']:
     case(f'Unbalanced short samples, other way, {alternative}', 'two-variances',
          {'first': {'values': 'short2'}, 'second': {'values': 'short1'}, 'hypothesized': 1, 'alternative': alternative, 'level': 0.9, 'normal': False},
          two_variances(SHORT_2, SHORT_1, 1, alternative, 0.9, False))
+# Equal sizes and spreads a thousand times apart: Bonett's Z is far out, and its p-value is still taken.
+for alternative in ['not-equal', 'less', 'greater']:
+    result = case(f'Equal sizes, spreads far apart, {alternative}', 'two-variances',
+                  {'first': {'values': 'wide'}, 'second': {'values': 'narrow'}, 'hypothesized': 1, 'alternative': alternative, 'level': 0.95, 'normal': False},
+                  two_variances(WIDE, NARROW, 1, alternative, 0.95, False))
+    assert (0 < result['bonett']['p'] < 1e-20) == (alternative != 'less'), result
+# Two values against three: Levene's deviations of the pair have no spread, and at 99% Bonett's factor
+# has fewer values than z, so there is no interval.
+for level in [0.9, 0.99]:
+    result = case(f'Two values against three, {level}', 'two-variances',
+                  {'first': {'values': 'pair'}, 'second': {'values': 'triple'}, 'hypothesized': 1, 'alternative': 'not-equal', 'level': level, 'normal': False},
+                  two_variances(PAIR, TRIPLE, 1, 'not-equal', level, False))
+    assert (result['bonett']['lower'] is None) == (level == 0.99), result
 case('Summarized', 'two-variances', {'first': {'n': 15, 'stdev': 3.1}, 'second': {'n': 20, 'stdev': 2.2}, 'hypothesized': 1, 'alternative': 'greater', 'level': 0.95, 'normal': False},
      two_variances({'n': 15, 'stdev': '3.1'}, {'n': 20, 'stdev': '2.2'}, 1, 'greater', 0.95, False))
 scipy = stats.f.sf(3.1 ** 2 / 2.2 ** 2, 14, 19)
 assert close(CASES[-1]['expected']['f']['p'], scipy, 1e-10), (CASES[-1], scipy)
 
 json.dump({
-    'datasets': {'gear': GEAR, 'ceramic1': CERAMIC_1, 'ceramic2': CERAMIC_2, 'short1': SHORT_1, 'short2': SHORT_2},
+    'datasets': {'gear': GEAR, 'ceramic1': CERAMIC_1, 'ceramic2': CERAMIC_2, 'short1': SHORT_1, 'short2': SHORT_2,
+                 'wide': WIDE, 'narrow': NARROW, 'pair': PAIR, 'triple': TRIPLE},
     'cases': CASES,
 }, sys.stdout, indent=1, ensure_ascii=False)
 sys.stdout.write('\n')

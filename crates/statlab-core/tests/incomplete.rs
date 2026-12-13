@@ -11,10 +11,11 @@ fn close(actual: f64, expected: f64, tolerance: f64, what: &str) {
     assert!(error <= tolerance, "{what}: {actual:e} against {expected:e}, relative error {error:e}");
 }
 
-/// 13 digits below shapes of a million; beyond, the series and continued fractions take about
-/// 9·√a terms (300,000 at 10⁹), each rounded, and near the mean the beta's fraction starts from
-/// 1 − (a + b)x/(a + 1), close to 0: 5·10⁻¹³ of the gamma and 4·10⁻¹² of the beta at 10⁹. SciPy
-/// and Boost turn to Temme's and DiDonato and Morris's asymptotic expansions there, not ported.
+/// The beta function's: 13 digits below shapes of a million; beyond, its continued fraction takes
+/// about 9·√(a + b) terms, each rounded, and near the mean starts from 1 − (a + b)x/(a + 1), close
+/// to 0: 4·10⁻¹² at 10⁹. Boost turns to DiDonato and Morris's asymptotic expansion there, not
+/// ported. The gamma function takes Temme's expansion near the mean at large shapes (temme.rs), as
+/// SciPy does, and keeps 14 digits everywhere these cases go.
 fn shape_tolerance(size: f64) -> f64 {
     if size < 1e6 {
         1e-13
@@ -36,6 +37,9 @@ fn gamma_tails_keep_their_digits_from_tiny_to_huge_shapes() {
         (1e7, 10003000.0, 0.82861182933187048, 0.17138817066812952),
         (1e9, 999950000.0, 0.056921341719160557, 0.94307865828083944),
         (1e9, 1000190000.0, 0.99999999906062528, 9.3937471896372776e-10),
+        // Three standard deviations from a mean of 10¹², by quadrature at 30 digits.
+        (1000003000000.0, 1e12, 0.001349906156697704, 0.99865009384330229),
+        (999997000001.0, 1e12, 0.99865010566157802, 0.0013498943384219766),
         (0.001, 1.0, 0.99978039164241444, 0.0002196083575855564),
         (0.5, 0.1, 0.34527915398142298, 0.65472084601857702),
         (0.01, 1e-5, 0.8963367982671972, 0.1036632017328028),
@@ -45,7 +49,7 @@ fn gamma_tails_keep_their_digits_from_tiny_to_huge_shapes() {
         (0.2, 0.7, 0.91521960195630549, 0.084780398043694508),
     ];
     for (a, x, p, q) in cases {
-        let tolerance = shape_tolerance(a);
+        let tolerance = 1e-14;
         close(gamma_inc(a, x, false), p, tolerance, &format!("P({a}, {x})"));
         close(gamma_inc(a, x, true), q, tolerance, &format!("Q({a}, {x})"));
     }

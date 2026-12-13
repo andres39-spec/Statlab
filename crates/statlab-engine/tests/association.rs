@@ -133,3 +133,19 @@ fn a_line_with_a_trace_of_noise_keeps_its_interval_below_1() {
     assert!(upper <= 1.0 && upper >= lower, "{upper}");
     assert!(pair["p"].as_f64().unwrap() < 1e-100);
 }
+
+#[test]
+fn a_count_where_the_poisson_expects_none_has_an_infinite_statistic() {
+    // At a mean of 5,000,000 the probability of 0 is e^−5,000,000, which no double holds: the
+    // category of 0 expects no counts and has 5, so its contribution and the statistic are
+    // infinite (null in JSON), and with no degrees of freedom left there is no p-value.
+    let out = run("stat.basic.poisson-fit", json!({ "values": [0, 10_000_000], "frequencies": [5, 5], "historical": null })).unwrap();
+    let first = &out["categories"][0];
+    assert_eq!((first["expected"].as_f64(), first["observed"].as_f64()), (Some(0.0), Some(5.0)), "{out}");
+    assert!(first["contribution"].is_null() && out["statistic"].is_null() && out["p"].is_null(), "{out}");
+    // With a historical mean the test has degrees of freedom, and its p-value is 0.
+    let out =
+        run("stat.basic.poisson-fit", json!({ "values": [0, 1, 2, 3, 4], "frequencies": [3, 3, 3, 3, 3], "historical": 1e7 })).unwrap();
+    assert!(out["df"].as_i64().unwrap() > 0 && out["statistic"].is_null(), "{out}");
+    assert_eq!(out["p"].as_f64(), Some(0.0), "{out}");
+}

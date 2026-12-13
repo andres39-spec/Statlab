@@ -21,12 +21,14 @@ pub const TESTS: &[Test] = &[
 /// 1e-16·k·ln λ of itself: 5e-9 for counts near 5,000,000, where the engine's saddle-point pmf gives
 /// mpmath's 0.22229042512499805 and SciPy 0.22229042628434553. And a contribution (O − E)²/E with O
 /// close to E loses the digits O − E cancels, so contributions are compared to 1e-12 of the
-/// statistic's scale, 1, rather than of themselves.
+/// statistic's scale, 1, rather than of themselves. Only what the pmf feeds takes the slack: N,
+/// the mean, λ, the degrees of freedom and the categories' counts stay exact.
 fn scipy_slack(found: Vec<Difference>, slack: f64) -> Vec<Difference> {
+    const FED: [&str; 5] = [".probability", ".expected", ".contribution", ".statistic", ".p"];
     found
         .into_iter()
         .filter(|difference| match (difference.python.as_f64(), difference.rust.as_f64()) {
-            (Some(a), Some(b)) => {
+            (Some(a), Some(b)) if FED.iter().any(|field| difference.path.ends_with(field)) => {
                 let off = (a - b).abs();
                 !(off <= slack * a.abs().max(b.abs()) || (difference.path.ends_with(".contribution") && off <= 1e-12 + slack * a.abs()))
             }

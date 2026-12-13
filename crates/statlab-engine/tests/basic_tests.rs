@@ -101,3 +101,16 @@ fn adjusted_blaker_intervals_are_nested_and_agree_with_their_test() {
         }
     }
 }
+
+#[test]
+fn fishers_test_of_tens_of_millions_of_trials_is_quick() {
+    // The tails are summed outward until their terms stop mattering, a few hundred thousand terms
+    // here rather than 40 million; the p-value is near the pooled normal test's.
+    let started = std::time::Instant::now();
+    let input = json!({ "first": { "events": 20_000_000, "trials": 40_000_000 }, "second": { "events": 20_010_000, "trials": 40_000_000 },
+        "hypothesized": 0, "alternative": "not-equal", "level": 0.95, "pooled": true });
+    let out = run("stat.basic.two-proportions", input).unwrap();
+    assert!(started.elapsed().as_secs() < 30, "{:?}", started.elapsed());
+    let (fisher, normal) = (out["fisher"].as_f64().unwrap(), out["p"].as_f64().unwrap());
+    assert!(fisher > 0.0 && (fisher / normal - 1.0).abs() < 0.01, "{fisher} {normal}");
+}

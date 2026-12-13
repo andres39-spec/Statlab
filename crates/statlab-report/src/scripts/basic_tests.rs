@@ -52,6 +52,7 @@ fn title(test: &str) -> &'static str {
 const HEADER: &str = r#"# ${title}, as computed by StatLab (https://statlab.cc).
 # Runs as is with Python 3, NumPy and SciPy.
 import math
+import sys
 from statistics import NormalDist
 
 import numpy as np
@@ -150,17 +151,19 @@ def acceptability(x, n, p):
     if p > x / n:
         x, p = n - x, 1 - p
     p1 = binom_ge(x, n, p)
-    # q1: the largest count below x whose lower tail is less than the observed upper tail.
+    # q1: the largest count below x whose lower tail is no more than the observed upper tail.
     low, high = -1.0, x
     while high - low > 1:
         mid = math.floor((low + high) / 2)
-        if binom_le(mid, n, p) < p1 * (1 - TIE):
+        if binom_le(mid, n, p) <= p1 * (1 + TIE):
             low = mid
         else:
             high = mid
     q1 = low
-    a = min(p1 + binom_le(q1, n, p), 1.0)
-    if q1 >= 0 and p > 0:
+    lower_tail = binom_le(q1, n, p)
+    a = min(p1 + lower_tail, 1.0)
+    # At a tie the two tails are equal at p itself, and the value there is already counted.
+    if q1 >= 0 and p > 0 and lower_tail < p1:
         star = solve(lambda t: binom_ge(x, n, t) - binom_le(q1, n, t), 0.0, p)
         a = max(a, min(2 * binom_ge(x, n, star), 1.0))
     return a
@@ -241,42 +244,53 @@ const TWO_PROPORTIONS: &str = r#"
 
 def fisher(x1, n1, x2, n2):
     """Fisher's exact test: the hypergeometric distribution of x1 given the events' total, whose
-    two-sided p-value adds the other side of the mode from the first count less probable than x1."""
+    two-sided p-value adds the other side of the mode from the first count no more probable than
+    x1 (ties counted). Each tail is summed outward until its terms stop mattering."""
     total, events = n1 + n2, x1 + x2
     low, high = max(events - n2, 0.0), min(n1, events)
     q = events / total
     whole = stats.binom.pmf(events, total, q)
     f = lambda k: stats.binom.pmf(k, n1, q) * stats.binom.pmf(events - k, n2, q) / whole
+    mode = min(max(math.floor((events + 1) * (n1 + 1) / (total + 2)), low), high)
+    if mode > low and f(mode - 1) >= f(mode):
+        mode -= 1
 
-    def added(start, stop):
-        s, k = 0.0, start
-        while k <= stop:
-            s += f(k)
-            k += 1
+    def outward(k, step):
+        s = 0.0
+        while low <= k <= high:
+            term = f(k)
+            s += term
+            if term <= s * 1e-18:
+                break
+            k += step
         return s
 
-    cdf = lambda k: added(low, min(k, high))
-    sf = lambda k: added(max(k, low), high)
+    def cdf(k):
+        if k < low:
+            return 0.0
+        return outward(k, -1) if k < mode else max(1.0 - outward(k + 1, 1), 0.0)
+
+    def sf(k):
+        if k > high:
+            return 0.0
+        return outward(k, 1) if k > mode else max(1.0 - outward(k - 1, -1), 0.0)
+
     if alternative == "less":
         return min(cdf(x1), 1.0)
     if alternative == "greater":
         return min(sf(x1), 1.0)
-    mode = min(max(math.floor((events + 1) * (n1 + 1) / (total + 2)), low), high)
-    if mode > low and f(mode - 1) >= f(mode):
-        mode -= 1
-    observed = f(x1)
-    less = lambda k: f(k) < observed * (1 - TIE)
-    if abs(f(x1) - f(mode)) <= TIE * f(mode) and abs(x1 - mode) <= 1:
+    bound = f(x1) * (1 + TIE)
+    if f(mode) <= bound:
         return 1.0
-    if x1 < mode:
-        y = mode + 1
-        while y <= high and not less(y):
-            y += 1
-        return min(cdf(x1) + (sf(y) if y <= high else 0.0), 1.0)
-    y = mode - 1
-    while y >= low and not less(y):
-        y -= 1
-    return min(sf(x1) + (cdf(y) if y >= low else 0.0), 1.0)
+    inside, outside = mode, (high + 1 if x1 < mode else low - 1)
+    while abs(outside - inside) > 1:
+        middle = math.floor((inside + outside) / 2)
+        if f(middle) <= bound:
+            outside = middle
+        else:
+            inside = middle
+    other = sf(outside) if x1 < mode else cdf(outside)
+    return min((cdf(x1) if x1 < mode else sf(x1)) + other, 1.0)
 
 
 (x1, n1), (x2, n2) = first, second
@@ -335,14 +349,38 @@ def two_sided(s, mean):
         return 1.0
     if s > e * mean:
         return poisson_ge(s, mean)
-    log_g = lambda y: (y * math.log(y / (e * mean)) if y > 0 else 0.0) + mean
+    def log_g(y):
+        # mean·((1 + d) ln(1 + d) − d), d = y/mean − 1, by its series near d = 0, where
+        # y ln(y/(e mean)) + mean would cancel.
+        d = (y - mean) / mean
+        if d <= -1:
+            return mean
+        if abs(d) < 0.1:
+            total, power, k = 0.0, d, 1
+            while True:
+                power *= -d
+                k += 1
+                term = -power / (k * (k - 1))
+                total += term
+                if abs(term) <= sys.float_info.epsilon * abs(total) * 0.25:
+                    return mean * total
+        return mean * ((1 + d) * math.log1p(d) - d)
     target = log_g(s)
+    # The other side's first count at most as probable as s, settled on whole counts.
     if s < mean:
-        y = solve(lambda y: log_g(y) - target, mean, e * mean)
-        p = poisson_le(s, mean) + poisson_ge(math.ceil(y), mean)
+        y = math.ceil(solve(lambda y: log_g(y) - target, mean, e * mean))
+        if log_g(y - 1) >= target and y - 1 > mean:
+            y -= 1
+        elif log_g(y) < target:
+            y += 1
+        p = poisson_le(s, mean) + poisson_ge(y, mean)
     else:
-        y = solve(lambda y: target - log_g(y), 0.0, mean)
-        p = poisson_le(math.floor(y), mean) + poisson_ge(s, mean)
+        y = math.floor(solve(lambda y: target - log_g(y), 0.0, mean))
+        if log_g(y + 1) >= target and y + 1 < mean:
+            y += 1
+        elif y >= 0 and log_g(y) < target:
+            y -= 1
+        p = poisson_le(y, mean) + poisson_ge(s, mean)
     return min(p, 1.0)
 
 
@@ -526,16 +564,20 @@ def bonett_two(x1, x2):
         return np.sqrt((kurtosis - r1) / (n1 - 1) + (kurtosis - r2) / (n2 - 1))
 
     z = z_upper(tail_level())
-    equalizer = n1 / (n1 - z) * (n2 - z) / n2
-    centre = np.log(equalizer * v1 / v2)
-    middle = centre / 2
-    lower = np.exp(solve(lambda r: centre - 2 * r - z * se(np.exp(r)), middle - 50, middle))
-    upper = np.exp(solve(lambda r: centre - 2 * r + z * se(np.exp(r)), middle, middle + 50))
+    lower = upper = None
+    if n1 > z and n2 > z:  # Bonett's factor needs more values than z in each sample
+        equalizer = n1 / (n1 - z) * (n2 - z) / n2
+        centre = np.log(equalizer * v1 / v2)
+        middle = centre / 2
+        lower = np.exp(solve(lambda r: centre - 2 * r - z * se(np.exp(r)), middle - 50, middle))
+        upper = np.exp(solve(lambda r: centre - 2 * r + z * se(np.exp(r)), middle, middle + 50))
     se0 = se(rho0)
 
     def tail(na, nb, va, vb, rho):
         """The one-sided level at which the interval's end reaches rho: P(Z > z), z the smallest
-        root of L."""
+        root of L (with equal sizes a line, whose root is Bonett's Z)."""
+        if na == nb:
+            return special.ndtr(-(np.log(va / vb) - np.log(rho * rho)) / se0)
         L = lambda z: np.log(na / nb) + np.log((nb - z) / (na - z)) - z * se0 + np.log(va / vb) - np.log(rho * rho)
         if na < nb:
             zm = (na + nb - np.sqrt((na - nb) * (na - nb - 4 / se0))) / 2
@@ -582,7 +624,7 @@ def levene(x1, x2):
     w1, w2 = (n1 - 1) * share * variance_of(z1), (n2 - 1) * share * variance_of(z2)
     tq = stats.t.ppf(1 - tail_level(), df2)
     inner = w2 * m1 * m1 + w1 * m2 * m2 - tq * tq * w1 * w2
-    root = np.sqrt(inner) if inner >= 0 else None
+    root = np.sqrt(inner) if inner >= 0 and (w1 > 0 or w2 > 0) else None
     denominator = m2 * m2 - tq * tq * w2
     lower = (m1 * m2 - tq * root) / denominator if root is not None and tq < m1 / np.sqrt(w1) else None
     upper = (m1 * m2 + tq * root) / denominator if root is not None and tq < m2 / np.sqrt(w2) else None

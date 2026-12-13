@@ -16,5 +16,6 @@ pub mod random;
 pub mod roots;
 pub mod scipy;
 pub mod sum;
+pub mod temme;
 
 pub use sum::fsum;

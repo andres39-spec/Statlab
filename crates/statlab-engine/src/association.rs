@@ -63,11 +63,23 @@ fn ranks(data: &[f64]) -> Vec<f64> {
     out
 }
 
+/// The deviations times a power of two that brings the largest near 1, exactly, so that values
+/// near 1e200 or 1e-170, whose squares would overflow or underflow, keep their r.
+fn scaled(deviations: Vec<f64>) -> Vec<f64> {
+    let top = deviations.iter().fold(0.0f64, |top, v| top.max(v.abs()));
+    if !(top > 0.0 && top.is_finite()) {
+        return deviations;
+    }
+    let k = top.log2().floor() as i32;
+    let (half, rest) = (2f64.powi(-k / 2), 2f64.powi(-k - (-k / 2)));
+    deviations.into_iter().map(|v| v * half * rest).collect()
+}
+
 /// Pearson's r and 1 − r², or None when a column has no spread.
 fn pearson(x: &[f64], y: &[f64]) -> Option<(f64, f64)> {
     let (mx, my) = (mean_of(x), mean_of(y));
-    let dx: Vec<f64> = x.iter().map(|v| v - mx).collect();
-    let dy: Vec<f64> = y.iter().map(|v| v - my).collect();
+    let dx = scaled(x.iter().map(|v| v - mx).collect());
+    let dy = scaled(y.iter().map(|v| v - my).collect());
     let sxx = fsum(dx.iter().map(|d| d * d));
     let syy = fsum(dy.iter().map(|d| d * d));
     let sxy = fsum(dx.iter().zip(&dy).map(|(a, b)| a * b));

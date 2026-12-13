@@ -165,6 +165,11 @@ pub fn gamma_inc(a: f64, x: f64, upper: bool) -> f64 {
     if x.is_infinite() {
         return if upper { 0.0 } else { 1.0 };
     }
+    // Large shapes near the peak: Temme's expansion, where the series below would take millions
+    // of terms and keep about 11 digits at a = 10¹².
+    if crate::temme::applies(a, x) {
+        return crate::temme::asymptotic(a, x, upper);
+    }
     if x < a + 1.0 {
         if upper && a < 1.0 {
             return upper_series(a, x);

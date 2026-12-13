@@ -605,6 +605,29 @@
    10.0,
    9.7,
    9.95
+  ],
+  "wide": [
+   1000,
+   2000,
+   3000,
+   4000,
+   5000.5
+  ],
+  "narrow": [
+   1,
+   2,
+   3,
+   4,
+   5.1
+  ],
+  "pair": [
+   1.0,
+   3.0
+  ],
+  "triple": [
+   2.0,
+   5.0,
+   9.0
   ]
  },
  "cases": [
@@ -2391,6 +2414,114 @@
    ]
   },
   {
+   "name": "7 of 10 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 10
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "events": 7,
+     "proportion": 0.7,
+     "lower": 0.38058934108671355,
+     "upper": 0.9127355660858497,
+     "statistic": null,
+     "p": 0.34375
+    }
+   ]
+  },
+  {
+   "name": "60 of 100 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 60,
+      "trials": 100
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 100,
+     "events": 60,
+     "proportion": 0.6,
+     "lower": 0.5,
+     "upper": 0.6944886448171407,
+     "statistic": null,
+     "p": 0.05688793364098079
+    }
+   ]
+  },
+  {
+   "name": "480 of 1000 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 480,
+      "trials": 1000
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 1000,
+     "events": 480,
+     "proportion": 0.48,
+     "lower": 0.4489529733298503,
+     "upper": 0.5110100052354212,
+     "statistic": null,
+     "p": 0.21744829320414094
+    }
+   ]
+  },
+  {
+   "name": "1 of 1 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 1
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 1,
+     "events": 1,
+     "proportion": 1.0,
+     "lower": 0.050000000000000044,
+     "upper": 1.0,
+     "statistic": null,
+     "p": 1.0
+    }
+   ]
+  },
+  {
    "name": "From a column, no test",
    "command": "one-proportion",
    "input": {
@@ -3147,7 +3278,7 @@
     "upper": -0.2493909837693674,
     "statistic": -3.3541019662496847,
     "p": 0.0007962301575908116,
-    "fisher": 0.012053735737946264
+    "fisher": 0.023014137565221155
    }
   },
   {
@@ -3183,7 +3314,7 @@
     "upper": -0.2493909837693674,
     "statistic": -2.6832815729997477,
     "p": 0.007290358091535641,
-    "fisher": 0.012053735737946264
+    "fisher": 0.023014137565221155
    }
   },
   {
@@ -3328,6 +3459,114 @@
     "statistic": -2.6832815729997477,
     "p": 0.9963548209542322,
     "fisher": 0.9994533330446643
+   }
+  },
+  {
+   "name": "(3, 4) against (1, 4), Fisher, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 3,
+     "trials": 4
+    },
+    "second": {
+     "events": 1,
+     "trials": 4
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 4,
+     "events": 3,
+     "proportion": 0.75
+    },
+    "second": {
+     "N": 4,
+     "events": 1,
+     "proportion": 0.25
+    },
+    "difference": 0.5,
+    "lower": -0.10011395954441367,
+    "upper": 1.1001139595444136,
+    "statistic": 1.632993161855452,
+    "p": 0.10247043485974942,
+    "fisher": 0.4857142857142857
+   }
+  },
+  {
+   "name": "(40, 100) against (60, 100), Fisher, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 40,
+     "trials": 100
+    },
+    "second": {
+     "events": 60,
+     "trials": 100
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 100,
+     "events": 40,
+     "proportion": 0.4
+    },
+    "second": {
+     "N": 100,
+     "events": 60,
+     "proportion": 0.6
+    },
+    "difference": -0.2,
+    "lower": -0.3357902880891406,
+    "upper": -0.0642097119108594,
+    "statistic": -2.8867513459481287,
+    "p": 0.0038924171227786293,
+    "fisher": 0.0070595154950162465
+   }
+  },
+  {
+   "name": "(2, 300) against (290, 300), Fisher, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 2,
+     "trials": 300
+    },
+    "second": {
+     "events": 290,
+     "trials": 300
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 300,
+     "events": 2,
+     "proportion": 0.006666666666666667
+    },
+    "second": {
+     "N": 300,
+     "events": 290,
+     "proportion": 0.9666666666666667
+    },
+    "difference": -0.96,
+    "lower": -0.9823024164420266,
+    "upper": -0.9376975835579734,
+    "statistic": -84.36598922136675,
+    "p": 0.0,
+    "fisher": 1.1490110534447207e-156
    }
   },
   {
@@ -4275,6 +4514,35 @@
      "upper": null,
      "statistic": 0.0,
      "p": 0.5
+    }
+   ]
+  },
+  {
+   "name": "3,000,000 above a mean of 1e12",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 1000003000000,
+      "n": 1
+     }
+    ],
+    "length": 1,
+    "hypothesized": 1000000000000.0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 1,
+     "total": 1000003000000,
+     "rate": 1000003000000.0,
+     "mean": 1000003000000.0,
+     "lower": 1000001040034.0227,
+     "upper": 1000004959968.8716,
+     "statistic": null,
+     "p": 0.0026998093588298
     }
    ]
   },
@@ -5439,6 +5707,256 @@
      "df2": 13,
      "p": 0.9529978733784694,
      "lower": 0.19756569477945976,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Equal sizes, spreads far apart, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "wide"
+    },
+    "second": {
+     "values": "narrow"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 5,
+     "StDev": 1581.2969518721018,
+     "Variance": 2500500.05,
+     "lower": 809.0647044074572,
+     "upper": 5083.172965737896
+    },
+    "second": {
+     "N": 5,
+     "StDev": 1.6130716041143367,
+     "Variance": 2.6019999999999994,
+     "lower": 0.8181370829985194,
+     "upper": 5.230852691304202
+    },
+    "ratio": 980.3017719974799,
+    "bonett": {
+     "lower": 338.6170142286674,
+     "upper": 2870.622576581018,
+     "statistic": 126.5038336252329,
+     "df1": 1,
+     "df2": null,
+     "p": 2.385404649051752e-29
+    },
+    "levene": {
+     "statistic": 10.263579182012693,
+     "df1": 1,
+     "df2": 8,
+     "p": 0.012542761592410917,
+     "lower": 252.79365083611623,
+     "upper": 3934.839064974137
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Equal sizes, spreads far apart, less",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "wide"
+    },
+    "second": {
+     "values": "narrow"
+    },
+    "hypothesized": 1,
+    "alternative": "less",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 5,
+     "StDev": 1581.2969518721018,
+     "Variance": 2500500.05,
+     "lower": null,
+     "upper": 3882.424023228946
+    },
+    "second": {
+     "N": 5,
+     "StDev": 1.6130716041143367,
+     "Variance": 2.6019999999999994,
+     "lower": null,
+     "upper": 3.9868577622871952
+    },
+    "ratio": 980.3017719974799,
+    "bonett": {
+     "lower": null,
+     "upper": 2300.383486867944,
+     "statistic": 11.247392303340046,
+     "df1": null,
+     "df2": null,
+     "p": 1.0
+    },
+    "levene": {
+     "statistic": 3.2036821287407236,
+     "df1": null,
+     "df2": 8,
+     "p": 0.9937286192037945,
+     "lower": null,
+     "upper": 2629.8263407658865
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Equal sizes, spreads far apart, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "wide"
+    },
+    "second": {
+     "values": "narrow"
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 5,
+     "StDev": 1581.2969518721018,
+     "Variance": 2500500.05,
+     "lower": 959.8037329059811,
+     "upper": null
+    },
+    "second": {
+     "N": 5,
+     "StDev": 1.6130716041143367,
+     "Variance": 2.6019999999999994,
+     "lower": 0.9726018317429016,
+     "upper": null
+    },
+    "ratio": 980.3017719974799,
+    "bonett": {
+     "lower": 421.5631988073074,
+     "upper": null,
+     "statistic": 11.247392303340046,
+     "df1": null,
+     "df2": null,
+     "p": 1.192702324525876e-29
+    },
+    "levene": {
+     "statistic": 3.2036821287407236,
+     "df1": null,
+     "df2": 8,
+     "p": 0.006271380796205458,
+     "lower": 372.74685513365824,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Two values against three, 0.9",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "pair"
+    },
+    "second": {
+     "values": "triple"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.9,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 2,
+     "StDev": 1.4142135623730951,
+     "Variance": 2.0,
+     "lower": 0.011543617251888691,
+     "upper": 975.6873830068673
+    },
+    "second": {
+     "N": 3,
+     "StDev": 3.511884584284246,
+     "Variance": 12.333333333333334,
+     "lower": 1.0797762609542276,
+     "upper": 25.286093633619462
+    },
+    "ratio": 0.4026936331284146,
+    "bonett": {
+     "lower": 0.1584489305249878,
+     "upper": 3.4650776029541186,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 0.405574031497402
+    },
+    "levene": {
+     "statistic": 0.7384615384615385,
+     "df1": 1,
+     "df2": 3,
+     "p": 0.453340855122456,
+     "lower": 0.1670907928740867,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Two values against three, 0.99",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "pair"
+    },
+    "second": {
+     "values": "triple"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.99,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 2,
+     "StDev": 1.4142135623730951,
+     "Variance": 2.0,
+     "lower": null,
+     "upper": null
+    },
+    "second": {
+     "N": 3,
+     "StDev": 3.511884584284246,
+     "Variance": 12.333333333333334,
+     "lower": 0.0035024175239618083,
+     "upper": 24905.37840262839
+    },
+    "ratio": 0.4026936331284146,
+    "bonett": {
+     "lower": null,
+     "upper": null,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 0.405574031497402
+    },
+    "levene": {
+     "statistic": 0.7384615384615385,
+     "df1": 1,
+     "df2": 3,
+     "p": 0.453340855122456,
+     "lower": 0.0877502078072988,
      "upper": null
     },
     "f": null

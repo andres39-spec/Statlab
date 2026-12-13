@@ -259,16 +259,19 @@ pub struct OneProportionOutput {
 fn blaker_acceptability(x: f64, n: f64, p: f64) -> f64 {
     let (x, p) = if p > x / n { (n - x, 1.0 - p) } else { (x, p) };
     let p1 = binom_ge(x, n, p);
-    // q1: the largest count below x whose lower tail is less than the observed upper tail.
-    let below = |k: f64| binom_le(k, n, p) < p1 * (1.0 - TIE);
+    // q1: the largest count below x whose lower tail is no more than the observed upper tail
+    // (ties counted, as Blaker's acceptability P(γ(X) ≤ γ(x)) counts them).
+    let below = |k: f64| binom_le(k, n, p) <= p1 * (1.0 + TIE);
     let (mut low, mut high) = (-1.0_f64, x);
     while high - low > 1.0 {
         let mid = ((low + high) / 2.0).floor();
         if below(mid) { low = mid } else { high = mid }
     }
     let q1 = low;
-    let mut acceptability = (p1 + binom_le(q1, n, p)).min(1.0);
-    if q1 >= 0.0 && p > 0.0 {
+    let lower_tail = binom_le(q1, n, p);
+    let mut acceptability = (p1 + lower_tail).min(1.0);
+    // At a tie the two tails are equal at p itself, and the value there is already counted.
+    if q1 >= 0.0 && p > 0.0 && lower_tail < p1 {
         // Left of p the lower tail keeps q1 down to where the two tails are equal, p*; the
         // acceptability's largest value to the left of p is the larger of its values at p and p*.
         let star = solve(|t| binom_ge(x, n, t) - binom_le(q1, n, t), 0.0, p);
@@ -400,7 +403,9 @@ pub struct TwoProportionsOutput {
 
 /// Fisher's exact test of x1 events in n1 trials against x2 in n2, as Minitab's help describes
 /// it: the hypergeometric distribution of x1 given the events' total, whose two-sided p-value adds
-/// the other side of the mode from the first count less probable than x1.
+/// the other side of the mode from the first count no more probable than x1 (ties counted, as R,
+/// SAS and SciPy count them). Each tail is summed outward from its first count until the terms
+/// stop mattering, so the time grows with the distribution's spread rather than the counts.
 fn fisher(x1: f64, n1: f64, x2: f64, n2: f64, alternative: Alternative) -> f64 {
     let (total, events) = (n1 + n2, x1 + x2);
     let (low, high) = ((events - n2).max(0.0), n1.min(events));
@@ -408,43 +413,57 @@ fn fisher(x1: f64, n1: f64, x2: f64, n2: f64, alternative: Alternative) -> f64 {
     let p = events / total;
     let whole_total = binomial_pmf(events, total, p);
     let f = |k: f64| binomial_pmf(k, n1, p) * binomial_pmf(events - k, n2, p) / whole_total;
-    let sum = |from: f64, to: f64| {
-        let mut total = 0.0;
-        let mut k = from;
-        while k <= to {
-            total += f(k);
-            k += 1.0;
+    // The mode: the first count of the largest probability.
+    let mode = ((events + 1.0) * (n1 + 1.0) / (total + 2.0)).floor().clamp(low, high);
+    let mode = if mode > low && f(mode - 1.0) >= f(mode) { mode - 1.0 } else { mode };
+    // f summed from `from` away from the mode (step −1 or 1) to the end, the terms falling.
+    let outward = |from: f64, step: f64| {
+        let (mut sum, mut k) = (0.0, from);
+        while (low..=high).contains(&k) {
+            let term = f(k);
+            sum += term;
+            if term <= sum * 1e-18 {
+                break;
+            }
+            k += step;
         }
-        total
+        sum
     };
-    let cdf = |k: f64| sum(low, k.min(high));
-    let sf = |k: f64| sum(k.max(low), high);
+    let cdf = |k: f64| {
+        if k < low {
+            0.0
+        } else if k < mode {
+            outward(k, -1.0)
+        } else {
+            (1.0 - outward(k + 1.0, 1.0)).max(0.0)
+        }
+    };
+    let sf = |k: f64| {
+        if k > high {
+            0.0
+        } else if k > mode {
+            outward(k, 1.0)
+        } else {
+            (1.0 - outward(k - 1.0, -1.0)).max(0.0)
+        }
+    };
     match alternative {
         Alternative::Less => cdf(x1).min(1.0),
         Alternative::Greater => sf(x1).min(1.0),
         Alternative::NotEqual => {
-            // The mode of the hypergeometric distribution: the first count of its largest
-            // probability.
-            let mode = ((events + 1.0) * (n1 + 1.0) / (total + 2.0)).floor().clamp(low, high);
-            let mode = if mode > low && f(mode - 1.0) >= f(mode) { mode - 1.0 } else { mode };
-            let observed = f(x1);
-            let less = |k: f64| f(k) < observed * (1.0 - TIE);
-            if (f(x1) - f(mode)).abs() <= TIE * f(mode) && (x1 - mode).abs() <= 1.0 {
+            let bound = f(x1) * (1.0 + TIE);
+            if f(mode) <= bound {
                 return 1.0;
             }
-            if x1 < mode {
-                let mut y = mode + 1.0;
-                while y <= high && !less(y) {
-                    y += 1.0;
-                }
-                (cdf(x1) + if y <= high { sf(y) } else { 0.0 }).min(1.0)
-            } else {
-                let mut y = mode - 1.0;
-                while y >= low && !less(y) {
-                    y -= 1.0;
-                }
-                (sf(x1) + if y >= low { cdf(y) } else { 0.0 }).min(1.0)
+            // The first count past the mode, on the other side, no more probable than x1: the
+            // probabilities fall away from the mode, so by halving.
+            let (mut inside, mut outside) = (mode, if x1 < mode { high + 1.0 } else { low - 1.0 });
+            while (outside - inside).abs() > 1.0 {
+                let middle = ((inside + outside) / 2.0).floor();
+                if f(middle) <= bound { outside = middle } else { inside = middle }
             }
+            let other = if x1 < mode { sf(outside) } else { cdf(outside) };
+            ((if x1 < mode { cdf(x1) } else { sf(x1) }) + other).min(1.0)
         }
     }
 }
@@ -557,14 +576,49 @@ fn poisson_two_sided(s: f64, mean: f64) -> f64 {
     if s > e * mean {
         return poisson_ge(s, mean);
     }
-    let log_g = |y: f64| (if y > 0.0 { y * (y / (e * mean)).ln() } else { 0.0 }) + mean;
+    // ln G(y) = y ln(y/(e·mean)) + mean = mean·((1 + d) ln(1 + d) − d) with d = y/mean − 1,
+    // by its series near d = 0, where the closed form would cancel to mean·ε (whole counts at a
+    // mean of 1e12).
+    let log_g = |y: f64| {
+        let d = (y - mean) / mean;
+        if d <= -1.0 {
+            return mean;
+        }
+        let shape = if d.abs() < 0.1 {
+            let (mut sum, mut power, mut k) = (0.0, d, 1.0);
+            loop {
+                power *= -d;
+                k += 1.0;
+                let term = -power / (k * (k - 1.0));
+                sum += term;
+                if term.abs() <= f64::EPSILON * sum.abs() * 0.25 {
+                    break sum;
+                }
+            }
+        } else {
+            (1.0 + d) * d.ln_1p() - d
+        };
+        mean * shape
+    };
     let target = log_g(s);
+    // The other side's first count at most as probable as s is settled on whole counts, not by
+    // rounding the root: at a mean of 1e12 the root can fall a millionth of a count from one.
     let p = if s < mean {
-        let y = solve(|y| log_g(y) - target, mean, e * mean);
-        poisson_le(s, mean) + poisson_ge(y.ceil(), mean)
+        let mut y = solve(|y| log_g(y) - target, mean, e * mean).ceil();
+        if log_g(y - 1.0) >= target && y - 1.0 > mean {
+            y -= 1.0;
+        } else if log_g(y) < target {
+            y += 1.0;
+        }
+        poisson_le(s, mean) + poisson_ge(y, mean)
     } else {
-        let y = solve(|y| target - log_g(y), 0.0, mean);
-        poisson_le(y.floor(), mean) + poisson_ge(s, mean)
+        let mut y = solve(|y| target - log_g(y), 0.0, mean).floor();
+        if log_g(y + 1.0) >= target && y + 1.0 < mean {
+            y += 1.0;
+        } else if y >= 0.0 && log_g(y) < target {
+            y -= 1.0;
+        }
+        poisson_le(y, mean) + poisson_ge(s, mean)
     };
     p.min(1.0)
 }
@@ -942,14 +996,25 @@ fn bonett_two(x1: &[f64], x2: &[f64], rho0: f64, level: f64, alternative: Altern
         ((kurtosis - r1) / (n1 - 1.0) + (kurtosis - r2) / (n2 - 1.0)).sqrt()
     };
     let z = z_upper_quantile(tail_level(level, alternative));
-    let equalizer = n1 / (n1 - z) * (n2 - z) / n2;
-    let centre = (equalizer * v1 / v2).ln();
-    let middle = centre / 2.0;
-    let lower = solve(|log_rho| centre - 2.0 * log_rho - z * se(log_rho.exp()), middle - 50.0, middle).exp();
-    let upper = solve(|log_rho| centre - 2.0 * log_rho + z * se(log_rho.exp()), middle, middle + 50.0).exp();
+    // Bonett's small-sample factor needs more values than z in each sample: with fewer there is
+    // no interval at this level.
+    let (lower, upper) = if n1 > z && n2 > z {
+        let equalizer = n1 / (n1 - z) * (n2 - z) / n2;
+        let centre = (equalizer * v1 / v2).ln();
+        let middle = centre / 2.0;
+        let lower = solve(|log_rho| centre - 2.0 * log_rho - z * se(log_rho.exp()), middle - 50.0, middle).exp();
+        let upper = solve(|log_rho| centre - 2.0 * log_rho + z * se(log_rho.exp()), middle, middle + 50.0).exp();
+        (lower, upper)
+    } else {
+        (f64::NAN, f64::NAN)
+    };
     let se0 = se(rho0);
-    // α_L for the ratio of a to b: P(Z > z_L), z_L the smallest root of Minitab's L.
+    // α_L for the ratio of a to b: P(Z > z_L), z_L the smallest root of Minitab's L. With equal
+    // sizes L is a line, whose root is Bonett's Z itself, however far out.
     let tail = |na: f64, nb: f64, va: f64, vb: f64, rho: f64| {
+        if na == nb {
+            return ndtr(-((va / vb).ln() - (rho * rho).ln()) / se0);
+        }
         let l = |z: f64| (na / nb).ln() + ((nb - z) / (na - z)).ln() - z * se0 + (va / vb).ln() - (rho * rho).ln();
         let high = if na < nb {
             let zm = (na + nb - ((na - nb) * (na - nb - 4.0 / se0)).sqrt()) / 2.0;
@@ -1008,6 +1073,8 @@ fn levene_two(x1: &[f64], x2: &[f64], rho0: f64, level: f64, alternative: Altern
     let inner = w2 * m1 * m1 + w1 * m2 * m2 - tq * tq * w1 * w2;
     let root = (inner >= 0.0).then(|| inner.sqrt());
     let denominator = m2 * m2 - tq * tq * w2;
+    // With no spread in either sample's deviations (two values each) there is no interval.
+    let root = root.filter(|_| w1 > 0.0 || w2 > 0.0);
     let lower = root.filter(|_| tq < m1 / w1.sqrt()).map(|r| (m1 * m2 - tq * r) / denominator);
     let upper = root.filter(|_| tq < m2 / w2.sqrt()).map(|r| (m1 * m2 + tq * r) / denominator);
     let lower = lower.filter(|_| alternative != Alternative::Less);

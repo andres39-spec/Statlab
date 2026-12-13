@@ -292,8 +292,13 @@ def printed(value, shown, digits):
     return float(f'{value:.{digits}g}') == shown
 
 
+# The ties worksheets at magnitudes whose squares overflow or underflow a double.
+HUGE_A, HUGE_C = [v * 1e200 for v in TIES_A], [v * 1e200 for v in TIES_C]
+TINY_A, TINY_C = [v * 1e-170 for v in TIES_A], [v * 1e-170 for v in TIES_C]
+# Every value but one equal: G takes its largest possible value, (n − 1)/√n.
+LONE = [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 9.0]
 DATASETS = {'zarr13': ZARR13, 'norrisX': NORRIS_X, 'norrisY': NORRIS_Y, 'tiesA': TIES_A, 'tiesB': TIES_B, 'tiesC': TIES_C,
-            'constant': CONSTANT, 'small': SMALL}
+            'constant': CONSTANT, 'small': SMALL, 'hugeA': HUGE_A, 'hugeC': HUGE_C, 'tinyA': TINY_A, 'tinyC': TINY_C, 'lone': LONE}
 
 
 def columns(names):
@@ -323,6 +328,11 @@ for method in ['pearson', 'spearman']:
                 assert close(pair['lower'], ci.low, 1e-12) and close(pair['upper'], ci.high, 1e-12), (pair, ci)
 case('A constant column has no correlation', 'correlation', {'columns': ['tiesA', 'constant'], 'method': 'pearson', 'level': 0.95},
      correlation(columns(['tiesA', 'constant']), 'pearson', 0.95))
+ties = correlation(columns(['tiesA', 'tiesC']), 'pearson', 0.95)[0]
+for scale in ['huge', 'tiny']:
+    result = case(f'Ties at {scale} magnitudes', 'correlation', {'columns': [scale + 'A', scale + 'C'], 'method': 'pearson', 'level': 0.95},
+                  correlation(columns([scale + 'A', scale + 'C']), 'pearson', 0.95))
+    assert close(result[0]['r'], ties['r'], 1e-14) and close(result[0]['p'], ties['p'], 1e-12), (result, ties)
 case('A column with itself', 'correlation', {'columns': ['tiesA', 'tiesA'], 'method': 'spearman', 'level': 0.95},
      correlation(columns(['tiesA', 'tiesA']), 'spearman', 0.95))
 
@@ -340,6 +350,9 @@ zarr = case("NIST ZARR13, Grubbs' test of either end", 'outlier', {'columns': ['
 # value 3.597898 at α = 0.05, holds.
 assert zarr['N'] == 195 and printed(zarr['mean'], 9.26146, 6) and printed(zarr['stdev'], 0.022789, 5), zarr
 assert printed(zarr['G'], 2.918638, 7) and abs(zarr['G'] - 2.918673) < 5e-5 and zarr['G'] < 3.597898 and zarr['p'] > 0.05, zarr
+lone = case("Every value but one equal, Grubbs' test of the largest", 'outlier', {'columns': ['lone'], 'method': 'grubbs', 'alternative': 'largest'},
+            [grubbs(LONE, 'largest')])[0]
+assert close(lone['G'], 6 / math.sqrt(7), 1e-15) and lone['p'] < 1e-20, lone
 for alternative in ['either', 'smallest', 'largest']:
     case(f"A high value and a constant column, Grubbs' test of {alternative}", 'outlier',
          {'columns': ['small', 'constant'], 'method': 'grubbs', 'alternative': alternative},
@@ -361,6 +374,8 @@ assert printed(helped['statistic'], 1.91622, 6) and printed(helped['p'], 0.590, 
 spread = [0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 7, 9, 12]
 case('Counts with a long tail', 'poisson-fit', {'values': spread, 'frequencies': None, 'historical': None}, poisson_fit(spread, None, None))
 case('Few counts', 'poisson-fit', {'values': [0, 0, 1, 2], 'frequencies': None, 'historical': None}, poisson_fit([0, 0, 1, 2], None, None))
+one = case('One count, no test', 'poisson-fit', {'values': [3, 3, 3, 3], 'frequencies': None, 'historical': None}, poisson_fit([3, 3, 3, 3], None, None))
+assert one['df'] <= 0 and one['p'] is None, one
 
 json.dump({'datasets': DATASETS, 'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)
 sys.stdout.write('\n')

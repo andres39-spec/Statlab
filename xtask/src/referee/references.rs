@@ -23,6 +23,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("qualityTools.py", "src/analyses/references/quality-tools.json"),
     ("meansTests.py", "src/analyses/references/means-tests.json"),
     ("associationTests.py", "src/analyses/references/association-tests.json"),
+    ("gammaAsymptotic.py", "src/data/references/gamma-asymptotic.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -75,5 +76,6 @@ scripts!(
     "categoryGraphs.py",
     "qualityTools.py",
     "meansTests.py",
-    "associationTests.py"
+    "associationTests.py",
+    "gammaAsymptotic.py"
 );

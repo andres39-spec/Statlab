@@ -72,11 +72,21 @@ def both(x, y):
     return [a for a, _ in rows], [b for _, b in rows]
 
 
+def scaled(deviations):
+    """The deviations times a power of two that brings the largest near 1, exactly, so that values
+    near 1e200 or 1e-170, whose squares would overflow or underflow, keep their r."""
+    top = max((abs(v) for v in deviations), default=0.0)
+    if not 0 < top < math.inf:
+        return deviations
+    k = math.frexp(top)[1]
+    return [math.ldexp(v, -k) for v in deviations]
+
+
 def pearson(x, y):
     """Pearson's r and 1 - r^2, or None when a column has no spread. Near |r| = 1, 1 - r^2 is the
     residual sum of squares of y on x over the sum of squares of y, which keeps its digits."""
     mx, my = mean_of(x), mean_of(y)
-    dx, dy = [v - mx for v in x], [v - my for v in y]
+    dx, dy = scaled([v - mx for v in x]), scaled([v - my for v in y])
     sxx = math.fsum(d * d for d in dx)
     syy = math.fsum(d * d for d in dy)
     sxy = math.fsum(a * b for a, b in zip(dx, dy))
@@ -587,6 +597,12 @@ fn read_poisson_fit(
     }
     readings.push(p("testPoissonGrouping"));
     readings.push(p("testPoissonHypotheses"));
+    if categories
+        .iter()
+        .any(|category| category["expected"].as_f64() == Some(0.0) && category["observed"].as_f64().is_some_and(|o| o > 0.0))
+    {
+        readings.push(p("testPoissonImpossible"));
+    }
     match value["p"].as_f64() {
         Some(pv) => {
             let values =
@@ -629,4 +645,28 @@ pub fn read_association(meta: &statlab_data::json::Js, value: Option<&statlab_da
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_count_where_the_poisson_expects_none_is_read_as_impossible() {
+        let category = |kind: &str, low: u64, observed: f64, expected: f64| {
+            json!({ "kind": kind, "low": low, "high": low, "observed": observed, "probability": expected / 10.0, "expected": expected,
+                    "contribution": if expected == 0.0 { Value::Null } else { json!((observed - expected).powi(2) / expected) } })
+        };
+        let value = |first: f64| {
+            json!({ "N": 10, "mean": 5e6, "lambda": 5e6, "statistic": null, "df": 0, "p": null,
+                    "categories": [category("le", 0, 5.0, first), category("ge", 1, 5.0, 10.0 - first)] })
+        };
+        let said = |value: &Value| {
+            let (mut tables, mut readings) = (Vec::new(), Vec::new());
+            read_poisson_fit(&json!({ "columns": ["Defects"] }), value, &mut tables, &mut readings).unwrap();
+            serde_json::to_string(&readings).unwrap()
+        };
+        assert!(said(&value(0.0)).contains("testPoissonImpossible"));
+        assert!(!said(&value(2.5)).contains("testPoissonImpossible"));
+    }
 }

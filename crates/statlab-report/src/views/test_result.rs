@@ -110,14 +110,14 @@ words! {
     testExact: "Exact", "Exacto";
     testNormal: "Normal approximation", "Aproximación normal";
     testFisher: "Fisher's exact", "Exacta de Fisher";
-    testExactBlaker: "The interval and the test are exact, from the binomial distribution: the adjusted Blaker interval, which is never wider than Clopper-Pearson's, and the test that agrees with it.",
-        "El intervalo y la prueba son exactos, de la distribución binomial: el intervalo de Blaker ajustado, que nunca es más ancho que el de Clopper-Pearson, y la prueba que concuerda con él.";
+    testExactBlaker: "The interval and the test are exact, from the binomial distribution: the adjusted Blaker interval, which is never wider than Clopper-Pearson's, and Blaker's test, whose p-value is below α only for values outside the interval.",
+        "El intervalo y la prueba son exactos, de la distribución binomial: el intervalo de Blaker ajustado, que nunca es más ancho que el de Clopper-Pearson, y la prueba de Blaker, cuyo valor p es menor que α solo para valores fuera del intervalo.";
     testExactClopper: "The bound and the test are exact, from the binomial distribution (Clopper-Pearson's bound).",
         "El límite y la prueba son exactos, de la distribución binomial (el límite de Clopper-Pearson).";
     testWilsonMethod: "The interval is Wilson's score interval, and the test the score test on the normal approximation.",
         "El intervalo es el intervalo de puntuación de Wilson, y la prueba la prueba de puntuación con la aproximación normal.";
-    testAgrestiMethod: "The interval is Agresti and Coull's, the normal approximation with two events and two non-events added; the p-value is the level at which the interval reaches the hypothesized value.",
-        "El intervalo es el de Agresti y Coull, la aproximación normal con dos eventos y dos no eventos añadidos; el valor p es el nivel en que el intervalo alcanza el valor hipotético.";
+    testAgrestiMethod: "The interval is Agresti and Coull's, the normal approximation with z²/2 events and z²/2 non-events added (about two of each at 95%); the p-value is the level at which the interval reaches the hypothesized value.",
+        "El intervalo es el de Agresti y Coull, la aproximación normal con z²/2 eventos y z²/2 no eventos añadidos (unos dos de cada uno al 95%); el valor p es el nivel en que el intervalo alcanza el valor hipotético.";
     testEventIs: "The event is {event}; every other value is a non-event.", "El evento es {event}; cualquier otro valor es un no evento.";
     testNormalMethod: "The interval and the test use the normal approximation to the binomial.",
         "El intervalo y la prueba usan la aproximación normal a la binomial.";
@@ -214,8 +214,8 @@ words! {
     testLargestWord: "largest", "mayor";
     testOutlierHypotheses: "Null hypothesis H₀: all the values come from the same normal distribution; alternative hypothesis H₁: {side} is an outlier.",
         "Hipótesis nula H₀: todos los valores vienen de la misma distribución normal; hipótesis alternativa H₁: {side} es un valor atípico.";
-    testOutlierFound: "{name}: the p-value, {p}, is below α = {alpha}, so {value}, the {side} value (row {row}), is an outlier.",
-        "{name}: el valor p, {p}, es menor que α = {alpha}, así que {value}, el valor {side} (fila {row}), es un valor atípico.";
+    testOutlierFound: "{name}: the p-value, {p}, is below α = {alpha}, so the data give evidence that {value}, the {side} value (row {row}), is an outlier. Look for its cause before setting it aside.",
+        "{name}: el valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que {value}, el valor {side} (fila {row}), es un valor atípico. Busca su causa antes de dejarlo fuera.";
     testOutlierNotFound: "{name}: the p-value, {p}, is not below α = {alpha}, so the data do not show {value}, the {side} value (row {row}), to be an outlier.",
         "{name}: el valor p, {p}, no es menor que α = {alpha}, así que los datos no muestran que {value}, el valor {side} (fila {row}), sea un valor atípico.";
     testOutlierNoTest: "{name}: the test needs at least three values that are not all the same.",
@@ -249,6 +249,8 @@ words! {
         "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia en contra de una distribución de Poisson con esta media. Eso no demuestra que la sigan: una muestra pequeña puede no detectar una diferencia.";
     testPoissonNoTest: "There are too few categories for a test: the counts need more spread or more data.",
         "Hay muy pocas categorías para una prueba: los conteos necesitan más dispersión o más datos.";
+    testPoissonImpossible: "A category has counts where this Poisson distribution expects none (its probability is below the smallest number the computer holds), so the chi-square statistic is infinite: the counts cannot come from a Poisson distribution with this mean.",
+        "Una categoría tiene conteos donde esta distribución de Poisson no espera ninguno (su probabilidad es menor que el número más pequeño que la computadora guarda), así que el estadístico de chi-cuadrada es infinito: los conteos no pueden venir de una distribución de Poisson con esta media.";
     testPoissonSmall: "{k} of the {n} categories expect fewer than 5 counts; the chi-square test may not be valid when more than 20% of them do.",
         "{k} de las {n} categorías esperan menos de 5 conteos; la prueba de chi-cuadrada puede no ser válida cuando más del 20% de ellas lo hacen.";
     glossaryTestExpected: "N times the category's Poisson probability: the counts the category would hold, on average, if the data followed the Poisson distribution.",
