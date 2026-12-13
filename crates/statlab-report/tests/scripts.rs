@@ -69,6 +69,10 @@ fn settings(id: &str) -> Value {
         "stat.basic.two-variances" => {
             json!({ "first": 0, "second": 2, "summary": null, "hypothesized": 1, "alternative": "less", "level": 0.95, "normal": true })
         }
+        "stat.basic.correlation" => json!({ "columns": [0, 2, 3], "method": "pearson", "level": 0.95 }),
+        "stat.basic.covariance" => json!({ "columns": [0, 2] }),
+        "stat.basic.outlier" => json!({ "columns": [0, 2], "method": "grubbs", "alternative": "either", "level": 0.95 }),
+        "stat.basic.poisson-fit" => json!({ "column": 2, "frequencies": 3, "historical": 2.5 }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -115,7 +119,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 44);
+    assert_eq!(ANALYSES.len(), 48);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

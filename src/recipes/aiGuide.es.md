@@ -166,8 +166,10 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 ### Causas y relaciones
 
 - **Nadie sabe por qué pasa; el equipo quiere hacer una lluvia de ideas.** Pregunta: el problema en una frase, y las causas sospechosas en grupos como personas, métodos, máquinas, materiales, medición y entorno. Usa `stat.quality.cause-effect`, y después otros análisis para revisar con datos las sospechas más fuertes.
-- **Sospechan que un parámetro mueve el resultado: temperatura y dureza, velocidad y acabado, humedad y peso.** Pregunta: pares de lecturas de las mismas piezas o momentos. Usa `graph.scatterplot` con una recta de mínimos cuadrados; di que la regresión, para ponerle un número al efecto, está planeada.
-- **Se registran muchas variables del proceso, y quieren saber cuál importa.** Pregunta: una fila por pieza o lote, con cada variable en su propia columna. Usa `graph.matrix` para todos los pares a la vez, luego `graph.scatterplot` para el más fuerte, y `graph.bubble` para agregar una tercera variable.
+- **Sospechan que un parámetro mueve el resultado: temperatura y dureza, velocidad y acabado, humedad y peso.** Pregunta: pares de lecturas de las mismas piezas o momentos. Usa `graph.scatterplot` con una recta de mínimos cuadrados y `stat.basic.correlation` para poner un número de −1 a 1 a qué tan juntas se mueven, con su valor p (`"method": "spearman"` cuando la relación se curva o hay valores atípicos); di que la regresión, para dar el tamaño del efecto, está planeada.
+- **Se registran muchas variables del proceso, y quieren saber cuál importa.** Pregunta: una fila por pieza o lote, con cada variable en su propia columna. Usa `graph.matrix` para todos los pares a la vez y `stat.basic.correlation` de todas las columnas para ordenar los pares, luego `graph.scatterplot` para el más fuerte, y `graph.bubble` para agregar una tercera variable.
+- **Una lectura parece mal: un error al teclear, una pieza mala, un desliz del instrumento.** Pregunta: las mediciones, y de qué valor dudan. Usa `stat.basic.outlier` (la prueba de Grubbs; los datos sin ese valor deben verse normales) y `graph.individual-value` para ver dónde queda; di que averigüen por qué es distinto antes de quitarlo.
+- **Cuentan defectos, llamadas o paros por unidad y quieren saber si los conteos son aleatorios (de Poisson) antes de usar una gráfica C o U.** Pregunta: los conteos, uno por unidad, o cada conteo con cuántas unidades lo tuvieron. Usa `stat.basic.poisson-fit` (con `"frequencies"` para conteos ya tabulados); si el ajuste falla, los eventos se agrupan, y los límites de una gráfica C quedarán demasiado estrechos.
 - **Los problemas parecen ocurrir a ciertas horas o en ciertos lugares.** Pregunta: cuándo y dónde ocurrió cada problema. Usa `graph.bar` de los conteos por hora, día o lugar, y `stat.quality.pareto` con `"by"` para una gráfica por lugar.
 
 ### Dudas sobre la medición
@@ -273,6 +275,14 @@ Pregunta: qué cuenta como evento (una unidad defectuosa, un paro), cuántas uni
 Pregunta: qué variable es el resultado (Y) y cuál podría influir en él (X), y si una tercera debe dar los colores o el tamaño de las burbujas.
 
 - `graph.scatterplot` para Y contra X, con recta de mínimos cuadrados si se quiere; `graph.matrix` para cada par de varias variables; `graph.bubble` agrega una tercera variable como el tamaño de cada punto.
+- `stat.basic.correlation` da para cada par de sus columnas la correlación con su intervalo de confianza y su valor p: la de Pearson para relaciones en línea recta, o `"method": "spearman"` para cualquiera que suba o baje y datos con valores atípicos. `stat.basic.covariance` da su matriz de covarianzas.
+
+### Revisar valores sueltos y la forma de los conteos
+
+Pregunta: las mediciones y el valor en duda, o los conteos por unidad.
+
+- `stat.basic.outlier` aplica la prueba de Grubbs a cada columna: `"alternative"` es `"either"` (el valor menor o el mayor, el que esté más lejos de la media), `"smallest"` o `"largest"`.
+- `stat.basic.poisson-fit` prueba si los conteos siguen una distribución de Poisson: `"frequencies"` nombra una columna con cuántas unidades tuvieron cada conteo, e `"historical"` una media conocida contra la cual probar.
 
 ### Mostrar conteos o proporciones por categoría
 

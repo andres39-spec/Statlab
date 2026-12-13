@@ -40,6 +40,13 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized {
+            en: "Correlation, covariance, outliers and Poisson fit",
+            es: "Correlación, covarianza, valores atípicos y ajuste de Poisson",
+        },
+        tools: &["stat.basic.correlation", "stat.basic.covariance", "stat.basic.outlier", "stat.basic.poisson-fit"],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

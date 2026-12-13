@@ -480,6 +480,9 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             fields.push(if id == "stat.basic.two-variances" { ("normal", Js::Bool(false)) } else { ("pooled", Js::Bool(false)) });
             fields
         }
+        "stat.basic.correlation" => vec![("method", s("pearson")), ("level", Js::Number(95.0))],
+        "stat.basic.outlier" => vec![("method", s("grubbs")), ("alternative", s("either")), ("level", Js::Number(95.0))],
+        "stat.basic.poisson-fit" => vec![("frequencies", Js::Null), ("historical", Js::Null)],
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

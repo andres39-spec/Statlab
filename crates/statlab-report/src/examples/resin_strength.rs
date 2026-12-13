@@ -93,6 +93,10 @@ pub fn resin_strength() -> Example {
                 ])
             }),
             N::matrix,
+            step("stat.basic.correlation", |c, _| object([("columns", names(c, ["strength", "elongation", "temperature", "moisture"]))])),
+            N::correlation,
+            step("stat.basic.covariance", |c, _| object([("columns", names(c, ["strength", "moisture"]))])),
+            N::covariance,
             step("graph.bubble", |c, _| {
                 object([
                     ("y", text(c("strength"))),

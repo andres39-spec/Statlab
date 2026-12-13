@@ -166,8 +166,10 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 ### Causes and relationships
 
 - **Nobody knows why it happens; the team wants to brainstorm.** Ask: the problem in one sentence, and the suspected causes in groups such as people, methods, machines, materials, measurement and environment. Use `stat.quality.cause-effect`, and later analyses to check the strongest suspects with data.
-- **They suspect a setting drives the result: temperature and hardness, speed and finish, humidity and weight.** Ask: pairs of readings from the same parts or times. Use `graph.scatterplot` with a least-squares line; say that regression, to put a number on the effect, is planned.
-- **Many process variables are recorded, and they want to know which one matters.** Ask: one row per part or batch, with each variable in its own column. Use `graph.matrix` for every pair at once, then `graph.scatterplot` for the strongest, and `graph.bubble` to add a third variable.
+- **They suspect a setting drives the result: temperature and hardness, speed and finish, humidity and weight.** Ask: pairs of readings from the same parts or times. Use `graph.scatterplot` with a least-squares line and `stat.basic.correlation` to put a number from −1 to 1 on how closely they move together, with its p-value (`"method": "spearman"` when the relationship curves or has outliers); say that regression, to give the size of the effect, is planned.
+- **Many process variables are recorded, and they want to know which one matters.** Ask: one row per part or batch, with each variable in its own column. Use `graph.matrix` for every pair at once and `stat.basic.correlation` of all the columns to rank the pairs, then `graph.scatterplot` for the strongest, and `graph.bubble` to add a third variable.
+- **One reading looks wrong: a typo, a bad part, a gauge slip.** Ask: the measurements, and which value they doubt. Use `stat.basic.outlier` (Grubbs’ test; the data apart from that value should look normal) and `graph.individual-value` to see where it sits; say to find out why it differs before removing it.
+- **They count defects, calls or breakdowns per unit and want to know whether the counts are random (Poisson) before using a C or U chart.** Ask: the counts, one per unit, or each count with how many units had it. Use `stat.basic.poisson-fit` (with `"frequencies"` for tallied counts); if the fit fails, the events cluster, and a C chart’s limits will be too narrow.
 - **Problems seem to happen at certain times or places.** Ask: when and where each problem happened. Use `graph.bar` of counts by hour, day or location, and `stat.quality.pareto` with `"by"` for one chart per location.
 
 ### Measurement doubts
@@ -273,6 +275,14 @@ Ask: what counts as an event (a defective unit, a breakdown), how many units or 
 Ask: which variable is the result (Y) and which may drive it (X), and whether a third one should set colors or bubble sizes.
 
 - `graph.scatterplot` for Y against X, with a least-squares line if wanted; `graph.matrix` for every pair of several variables; `graph.bubble` adds a third variable as the size of each point.
+- `stat.basic.correlation` gives every pair of its columns’ correlation with its confidence interval and p-value: Pearson’s for straight-line relationships, or `"method": "spearman"` for any rising or falling one and data with outliers. `stat.basic.covariance` gives their covariance matrix.
+
+### Check single values and the shape of counts
+
+Ask: the measurements and the value in doubt, or the counts per unit.
+
+- `stat.basic.outlier` runs Grubbs’ test on each column: `"alternative"` is `"either"` (the smallest or the largest value, whichever is farther from the mean), `"smallest"` or `"largest"`.
+- `stat.basic.poisson-fit` tests whether counts follow a Poisson distribution: `"frequencies"` names a column of how many units had each count, and `"historical"` a known mean to test against.
 
 ### Show counts or shares by category
 

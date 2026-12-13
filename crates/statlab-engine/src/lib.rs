@@ -13,6 +13,7 @@ use std::fmt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+pub mod association;
 pub mod basic_tests;
 pub mod calc;
 pub mod capability;
@@ -79,6 +80,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.basic.two-poisson",
     "stat.basic.one-variance",
     "stat.basic.two-variances",
+    "stat.basic.correlation",
+    "stat.basic.covariance",
+    "stat.basic.outlier",
+    "stat.basic.poisson-fit",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -129,6 +134,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.basic.two-poisson" => run_with(input, |input| basic_tests::two_poisson(&input)),
         "stat.basic.one-variance" => run_with(input, |input| basic_tests::one_variance(&input)),
         "stat.basic.two-variances" => run_with(input, |input| basic_tests::two_variances(&input)),
+        "stat.basic.correlation" => run_with(input, |input| association::correlation(&input)),
+        "stat.basic.covariance" => run_with(input, |input| association::covariance(&input)),
+        "stat.basic.outlier" => run_with(input, |input| association::outlier(&input)),
+        "stat.basic.poisson-fit" => run_with(input, |input| association::poisson_fit(&input)),
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.

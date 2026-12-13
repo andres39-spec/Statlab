@@ -34,6 +34,9 @@ pub const BAR_PERCENTS: &[&str] = &["none", "total", "category"];
 pub const CATEGORY_ORDERS: &[&str] = &["alphabetical", "worksheet", "increasing", "decreasing"];
 pub const PIE_SOURCES: &[&str] = &["counts", "table"];
 pub const PIE_LABELS: &[&str] = &["percent", "count", "both"];
+pub const CORRELATION_METHODS: &[&str] = &["pearson", "spearman"];
+pub const OUTLIER_METHODS: &[&str] = &["grubbs"];
+pub const OUTLIER_SIDES: &[&str] = &["either", "smallest", "largest"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -406,6 +409,21 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("pooled", Shape::Bool),
         ]),
         id if basic_shape(id).is_some() => basic_shape(id)?,
+        "stat.basic.correlation" => {
+            obj(vec![("columns", columns(2, MANY)), ("method", choice(CORRELATION_METHODS)), ("level", means_level())])
+        }
+        "stat.basic.covariance" => obj(vec![("columns", columns(1, MANY))]),
+        "stat.basic.outlier" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("method", choice(OUTLIER_METHODS)),
+            ("alternative", choice(OUTLIER_SIDES)),
+            ("level", means_level()),
+        ]),
+        "stat.basic.poisson-fit" => obj(vec![
+            ("column", Shape::Column),
+            ("frequencies", Shape::OptionalColumn),
+            ("historical", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -510,6 +528,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
     match id {
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
+        "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

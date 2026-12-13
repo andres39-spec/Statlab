@@ -9,6 +9,7 @@
 
 mod analyses;
 mod app;
+mod association_dialogs;
 mod autosave;
 mod basic_dialogs;
 mod calc_tools;

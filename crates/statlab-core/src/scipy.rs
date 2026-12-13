@@ -232,6 +232,22 @@ pub fn binomial_pmf(k: f64, n: f64, p: f64) -> f64 {
     (lc - 0.5 * lf).exp()
 }
 
+/// P(X = k) for a Poisson X with mean m > 0 and whole k >= 0: SciPy's `poisson.pmf` to about 15
+/// digits for any mean, by Loader's saddle-point method (R's `dpois_raw`), where k ln m − m −
+/// ln k! would cancel digits away.
+pub fn poisson_pmf(k: f64, m: f64) -> f64 {
+    if k < 0.0 || k.is_nan() || m.is_nan() {
+        return 0.0;
+    }
+    if m == 0.0 {
+        return if k == 0.0 { 1.0 } else { 0.0 };
+    }
+    if k == 0.0 {
+        return (-m).exp();
+    }
+    (-stirling_error(k) - deviance(k, m)).exp() / (2.0 * PI * k).sqrt()
+}
+
 /// ln Γ(a + ½) − ln Γ(a), SciPy's `log(poch(a, ½))` in `stats.t.pdf`. From a = 10 up, its asymptotic series (the Bernoulli polynomials'
 /// B_k(½) − B_k(0)), within 1.1e-15 of it there and closer beyond, where the difference of the two
 /// log-gammas, each near a ln a, would lose digits to cancellation (8e-12 at a = 5,000).

@@ -30,9 +30,9 @@ To see all of it at work, open [Help › Examples](#examples).
 **Help › Examples** offers four finished projects that together use every tool StatLab has today:
 
 - **Shaft diameters on a CNC lathe:** descriptive statistics, normality, a 1-sample t test, graphs over time, variables control charts, a run chart, the chunky-data check, a paired t test and capability analysis.
-- **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts and a dotplot.
-- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot and charts for individuals.
-- **Fill weights on a two-head filler:** descriptive statistics, a boxplot, a 1-sample Z test and a 2-sample t test.
+- **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts, a dotplot, 1 and 2 proportions tests, 1- and 2-sample Poisson rate tests and a goodness-of-fit test for Poisson.
+- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot, charts for individuals, correlation and covariance.
+- **Fill weights on a two-head filler:** descriptive statistics, a boxplot, an outlier test, a 1-sample Z test, a 2-sample t test and 1 and 2 variances tests.
 
 Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
 
@@ -708,6 +708,17 @@ Six more commands under **Stat › Basic Statistics** test a proportion, a rate 
 - **2 variances…**: do two samples spread alike? Bonett's and Levene's tests (Levene's on the distances from each sample's median), or, ticked, the F test for normal data. The hypothesis is a ratio of standard deviations, σ₁/σ₂.
 
 From **Summarized data** they take counts (events and trials; a total and the number of counts) or each sample's size and standard deviation. The alternative hypothesis and confidence level work as in the [tests of means](#means-tests), and a two-sample test's difference or ratio is the first sample against the second. The results show each sample's statistics, the estimate with its interval or bound by each method, and each test's statistic and p-value, with a reading in words. They are checked against published worked examples, NIST's e-Handbook (the GEAR and JAHANMI2 datasets) and SciPy, with every case worked out by mpmath at 30 digits.
+
+### Correlation, covariance, outliers and Poisson fit {#association-tests}
+
+Four more commands under **Stat › Basic Statistics** look at how columns relate and at single values:
+
+- **Correlation…**: how closely each pair of the columns chosen follows a straight line, from −1 to 1. **Pearson** measures a straight line; **Spearman** works on ranks, so it measures any steady rise or fall and resists outliers. Each pair gets its correlation, a confidence interval (Fisher's z) and the p-value of a test that the correlation is 0. A correlation does not show that one variable causes the other; look at a [scatterplot](#scatterplot) too.
+- **Covariance…**: the covariance of each pair of columns, in the product of their units, with each column's variance on the diagonal.
+- **Outlier test…**: Grubbs' test of each column's smallest value, its largest, or whichever is farther from the mean (**Value to test**). It assumes the other values are normal and tests one value at a time; the result names the value and its row when it is an outlier at the level chosen. A flagged value is a question to look into, not a reason to delete it.
+- **Goodness-of-fit test for Poisson…**: whether a column of counts (defects per unit, calls per hour) follows a Poisson distribution, as C and U charts assume. **Frequencies**, optional, says how many times each row's count was seen. The mean is the data's, or a **Historical mean** you type. The counts are grouped into categories that each expect about 2 or more, and the chi-square test compares what was seen with what a Poisson distribution expects; the result warns when more than 20% of the categories expect fewer than 5.
+
+Each pair, or each column, uses the rows that have a value. The results are checked against NIST's e-Handbook (the ZARR13 dataset for Grubbs' test), Bortkiewicz's horse kicks with SciPy and published worked examples, with every case worked out by mpmath at 30 digits.
 
 ### Control charts {#control-charts}
 

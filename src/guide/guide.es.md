@@ -30,9 +30,9 @@ Para verlo todo en acción, abre [Ayuda › Ejemplos](#examples).
 **Ayuda › Ejemplos** ofrece cuatro proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
 
 - **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, una prueba t de 1 muestra, gráficas en el tiempo, gráficas de control de variables, una gráfica de corridas, la revisión de resolución de datos, una prueba t pareada y el análisis de capacidad.
-- **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares, un diagrama de causa y efecto, gráficas Xbarra-S y una gráfica de puntos.
-- **Elegir proveedor de resina en el laboratorio:** una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, una gráfica de distribución, una gráfica de probabilidad de Weibull y gráficas para individuos.
-- **Pesos de llenado en una llenadora de dos cabezales:** estadística descriptiva, una gráfica de caja, una prueba Z de 1 muestra y una prueba t de 2 muestras.
+- **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares, un diagrama de causa y efecto, gráficas Xbarra-S, una gráfica de puntos, pruebas de 1 y 2 proporciones, pruebas de tasa de Poisson de 1 y 2 muestras y una prueba de bondad de ajuste para Poisson.
+- **Elegir proveedor de resina en el laboratorio:** una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, una gráfica de distribución, una gráfica de probabilidad de Weibull, gráficas para individuos, correlación y covarianza.
+- **Pesos de llenado en una llenadora de dos cabezales:** estadística descriptiva, una gráfica de caja, una prueba de valores atípicos, una prueba Z de 1 muestra, una prueba t de 2 muestras y pruebas de 1 y 2 varianzas.
 
 Cada uno cuenta una historia de planta. Entre los resultados, unas notas explican por qué sigue cada análisis, qué muestra su resultado y qué decide el equipo, y la última nota resume los hallazgos y las acciones.
 
@@ -710,6 +710,17 @@ Otros seis comandos en **Estadísticas › Estadística básica** prueban una pr
 - **2 varianzas…**: ¿dos muestras tienen la misma dispersión? Las pruebas de Bonett y de Levene (la de Levene sobre las distancias a la mediana de cada muestra) o, marcada, la prueba F para datos normales. La hipótesis es una razón de desviaciones estándar, σ₁/σ₂.
 
 Con **Datos resumidos** toman conteos (eventos y ensayos; un total y el número de conteos) o el tamaño y la desviación estándar de cada muestra. La hipótesis alternativa y el nivel de confianza funcionan como en las [pruebas de medias](#means-tests), y la diferencia o razón de una prueba de dos muestras es la primera muestra frente a la segunda. Los resultados muestran las estadísticas de cada muestra, la estimación con su intervalo o cota por cada método, y el estadístico y el valor p de cada prueba, con una lectura en palabras. Se comparan con ejemplos resueltos publicados, el e-Handbook de NIST (los conjuntos GEAR y JAHANMI2) y SciPy, con cada caso calculado por mpmath a 30 dígitos.
+
+### Correlación, covarianza, valores atípicos y ajuste de Poisson {#association-tests}
+
+Otros cuatro comandos en **Estadísticas › Estadística básica** revisan cómo se relacionan las columnas y los valores sueltos:
+
+- **Correlación…**: qué tan cerca sigue una línea recta cada par de las columnas elegidas, de −1 a 1. **Pearson** mide una línea recta; **Spearman** trabaja con rangos, así que mide cualquier subida o bajada constante y resiste los valores atípicos. Cada par tiene su correlación, un intervalo de confianza (z de Fisher) y el valor p de una prueba de que la correlación es 0. Una correlación no demuestra que una variable cause la otra; mira también una [gráfica de dispersión](#scatterplot).
+- **Covarianza…**: la covarianza de cada par de columnas, en el producto de sus unidades, con la varianza de cada columna en la diagonal.
+- **Prueba de valores atípicos…**: la prueba de Grubbs del valor menor de cada columna, del mayor, o del que esté más lejos de la media (**Valor a probar**). Supone que los demás valores son normales y prueba un valor a la vez; el resultado nombra el valor y su fila cuando es atípico al nivel elegido. Un valor señalado es una pregunta que investigar, no una razón para borrarlo.
+- **Prueba de bondad de ajuste para Poisson…**: si una columna de conteos (defectos por unidad, llamadas por hora) sigue una distribución de Poisson, como suponen las gráficas C y U. **Frecuencias**, opcional, dice cuántas veces se vio el conteo de cada fila. La media es la de los datos, o una **Media histórica** que escribes. Los conteos se agrupan en categorías que esperan cada una unos 2 o más, y la prueba de chi-cuadrada compara lo observado con lo que espera una distribución de Poisson; el resultado avisa cuando más de 20% de las categorías esperan menos de 5.
+
+Cada par, o cada columna, usa las filas que tienen un valor. Los resultados se comparan con el e-Handbook de NIST (el conjunto ZARR13 para la prueba de Grubbs), las patadas de caballo de Bortkiewicz con SciPy y ejemplos resueltos publicados, con cada caso calculado por mpmath a 30 dígitos.
 
 ### Gráficas de control {#control-charts}
 

@@ -8,6 +8,7 @@ mod page;
 
 mod analyses;
 mod app;
+mod association;
 mod autosave;
 mod basic;
 mod calc;
@@ -215,6 +216,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(analyses::TESTS);
     tests.extend_from_slice(means::TESTS);
     tests.extend_from_slice(basic::TESTS);
+    tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);

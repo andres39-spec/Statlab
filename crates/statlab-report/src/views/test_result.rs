@@ -174,6 +174,87 @@ words! {
     testLeveneNote: "Levene's test compares the samples' spread around their medians, and does not assume normal distributions.",
         "La prueba de Levene compara la dispersión de las muestras alrededor de sus medianas, y no supone distribuciones normales.";
     glossaryTestVariance: "the square of the standard deviation.", "el cuadrado de la desviación estándar.";
+
+    // Correlation and covariance.
+    testText: "{text}", "{text}";
+    testPairwisePearson: "Pairwise Pearson correlations", "Correlaciones de Pearson por pares";
+    testPairwiseSpearman: "Pairwise Spearman correlations", "Correlaciones de Spearman por pares";
+    testCorrelation: "Correlation", "Correlación";
+    testPairName: "{first} and {second}", "{first} y {second}";
+    testCorrelationValue: "{name}: the correlation is {r}.", "{name}: la correlación es {r}.";
+    testNoCorrelation: "{name}: the data give no correlation, since a column has fewer than two values in common with the other or no spread.",
+        "{name}: los datos no dan una correlación, ya que una columna tiene menos de dos valores en común con la otra o no tiene dispersión.";
+    testPearsonNote: "Pearson's correlation measures how closely the points follow a straight line, from −1 to 1. It does not show that one variable causes the other, and a curve or an outlier can hide or create it: look at a scatterplot too.",
+        "La correlación de Pearson mide qué tan cerca siguen los puntos una línea recta, de −1 a 1. No demuestra que una variable cause la otra, y una curva o un valor atípico pueden ocultarla o crearla: vea también una gráfica de dispersión.";
+    testSpearmanNote: "Spearman's correlation is Pearson's on the ranks of the values: it measures how closely one variable rises or falls with the other, along a straight line or not, from −1 to 1, and resists outliers. It does not show that one causes the other.",
+        "La correlación de Spearman es la de Pearson sobre los rangos de los valores: mide qué tan de cerca sube o baja una variable con la otra, en línea recta o no, de −1 a 1, y resiste los valores atípicos. No demuestra que una cause la otra.";
+    testFisherZ: "Each pair uses the rows where both columns have a value. The intervals use Fisher's z transformation, which assumes the pairs come from a bivariate normal distribution; the p-value tests ρ = 0 with Student's t.",
+        "Cada par usa las filas donde ambas columnas tienen un valor. Los intervalos usan la transformación z de Fisher, que supone que los pares vienen de una distribución normal bivariada; el valor p prueba ρ = 0 con la t de Student.";
+    testFisherZSpearman: "Each pair uses the rows where both columns have a value; tied values share their average rank. The intervals use Fisher's z transformation with Bonett and Wright's standard error for Spearman's correlation; the p-value tests ρ = 0 with Student's t.",
+        "Cada par usa las filas donde ambas columnas tienen un valor; los valores empatados comparten su rango promedio. Los intervalos usan la transformación z de Fisher con el error estándar de Bonett y Wright para la correlación de Spearman; el valor p prueba ρ = 0 con la t de Student.";
+    testCovariances: "Covariances", "Covarianzas";
+    testCovariance: "Covariance", "Covarianza";
+    testCovarianceNote: "Each cell is the covariance of its row's and its column's variables over the rows where both have a value, Σ(x − x̄)(y − ȳ)/(n − 1); the diagonal holds each variable's variance. A covariance carries the units of both variables, so its size alone says little: a correlation puts the same relationship on a scale from −1 to 1.",
+        "Cada celda es la covarianza de las variables de su fila y su columna en las filas donde ambas tienen un valor, Σ(x − x̄)(y − ȳ)/(n − 1); la diagonal tiene la varianza de cada variable. Una covarianza lleva las unidades de ambas variables, así que su tamaño solo dice poco: una correlación pone la misma relación en una escala de −1 a 1.";
+    glossaryTestCorrelation: "a number from −1 to 1 for how closely two variables move together: near 1, one rises with the other; near −1, one falls as the other rises; near 0, they show no such relationship.",
+        "un número de −1 a 1 que dice qué tan juntas se mueven dos variables: cerca de 1, una sube con la otra; cerca de −1, una baja cuando la otra sube; cerca de 0, no muestran esa relación.";
+    glossaryTestCovariance: "how two variables vary together, in the product of their units: positive when they tend to rise together, negative when one tends to fall as the other rises.",
+        "cómo varían juntas dos variables, en el producto de sus unidades: positiva cuando tienden a subir juntas, negativa cuando una tiende a bajar cuando la otra sube.";
+
+    // Outlier test.
+    testGrubbsTable: "Grubbs' test", "Prueba de Grubbs";
+    testOutliers: "Outliers", "Valores atípicos";
+    testRow: "Row", "Fila";
+    testOutlier: "Outlier", "Valor atípico";
+    testG: "G", "G";
+    testSideEither: "the smallest or the largest value", "el valor menor o el mayor";
+    testSideSmallest: "the smallest value", "el valor menor";
+    testSideLargest: "the largest value", "el valor mayor";
+    testSmallestWord: "smallest", "menor";
+    testLargestWord: "largest", "mayor";
+    testOutlierHypotheses: "Null hypothesis H₀: all the values come from the same normal distribution; alternative hypothesis H₁: {side} is an outlier.",
+        "Hipótesis nula H₀: todos los valores vienen de la misma distribución normal; hipótesis alternativa H₁: {side} es un valor atípico.";
+    testOutlierFound: "{name}: the p-value, {p}, is below α = {alpha}, so {value}, the {side} value (row {row}), is an outlier.",
+        "{name}: el valor p, {p}, es menor que α = {alpha}, así que {value}, el valor {side} (fila {row}), es un valor atípico.";
+    testOutlierNotFound: "{name}: the p-value, {p}, is not below α = {alpha}, so the data do not show {value}, the {side} value (row {row}), to be an outlier.",
+        "{name}: el valor p, {p}, no es menor que α = {alpha}, así que los datos no muestran que {value}, el valor {side} (fila {row}), sea un valor atípico.";
+    testOutlierNoTest: "{name}: the test needs at least three values that are not all the same.",
+        "{name}: la prueba necesita al menos tres valores que no sean todos iguales.";
+    testGrubbsNote: "Grubbs' test assumes the values other than the one tested come from a normal distribution, and it tests one value at a time: an outlier can hide another, so look into the one found, then test again without it. Never drop a value only because a test flags it; find out why it differs.",
+        "La prueba de Grubbs supone que los valores distintos del probado vienen de una distribución normal, y prueba un valor a la vez: un valor atípico puede ocultar otro, así que investigue el encontrado y pruebe de nuevo sin él. Nunca quite un valor solo porque una prueba lo señala; averigüe por qué es distinto.";
+    glossaryTestG: "Grubbs' statistic: how many standard deviations the tested value is from the mean.",
+        "el estadístico de Grubbs: a cuántas desviaciones estándar está de la media el valor probado.";
+
+    // Goodness-of-fit test for Poisson.
+    testPoissonCounts: "Observed and expected counts", "Conteos observados y esperados";
+    testCategory: "Category", "Categoría";
+    testAtMostK: "≤ {k}", "≤ {k}";
+    testAtLeastK: "≥ {k}", "≥ {k}";
+    testRangeK: "{low} to {high}", "{low} a {high}";
+    testPoissonProbability: "Poisson probability", "Probabilidad de Poisson";
+    testObserved: "Observed", "Observados";
+    testExpected: "Expected", "Esperados";
+    testContribution: "Contribution to chi-square", "Contribución a chi-cuadrada";
+    testChiSquareTest: "Chi-square test", "Prueba de chi-cuadrada";
+    testPoissonMean: "The Poisson mean is {lambda}, the mean of the data.", "La media de Poisson es {lambda}, la media de los datos.";
+    testPoissonHistorical: "The Poisson mean is {lambda}, the historical value given; the data's own mean is {mean}.",
+        "La media de Poisson es {lambda}, el valor histórico dado; la media de los propios datos es {mean}.";
+    testPoissonGrouping: "The counts are grouped into categories that each expect about 2 or more, as the chi-square approximation needs: the first holds every count up to its value, the last every count from its value on.",
+        "Los conteos se agrupan en categorías que esperan cada una unos 2 o más, como necesita la aproximación de chi-cuadrada: la primera contiene todos los conteos hasta su valor, la última todos desde su valor en adelante.";
+    testPoissonHypotheses: "Null hypothesis H₀: the data follow a Poisson distribution; alternative hypothesis H₁: they do not.",
+        "Hipótesis nula H₀: los datos siguen una distribución de Poisson; hipótesis alternativa H₁: no la siguen.";
+    testPoissonEvidence: "The p-value, {p}, is below α = {alpha}, so the data give evidence that they do not follow a Poisson distribution with this mean.",
+        "El valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que no siguen una distribución de Poisson con esta media.";
+    testPoissonNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data give no evidence against a Poisson distribution with this mean. That does not show they follow one: a small sample can miss a difference.",
+        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia en contra de una distribución de Poisson con esta media. Eso no demuestra que la sigan: una muestra pequeña puede no detectar una diferencia.";
+    testPoissonNoTest: "There are too few categories for a test: the counts need more spread or more data.",
+        "Hay muy pocas categorías para una prueba: los conteos necesitan más dispersión o más datos.";
+    testPoissonSmall: "{k} of the {n} categories expect fewer than 5 counts; the chi-square test may not be valid when more than 20% of them do.",
+        "{k} de las {n} categorías esperan menos de 5 conteos; la prueba de chi-cuadrada puede no ser válida cuando más del 20% de ellas lo hacen.";
+    glossaryTestExpected: "N times the category's Poisson probability: the counts the category would hold, on average, if the data followed the Poisson distribution.",
+        "N por la probabilidad de Poisson de la categoría: los conteos que la categoría tendría, en promedio, si los datos siguieran la distribución de Poisson.";
+    glossaryTestContribution: "(Observed − Expected)²/Expected: how much the category adds to the chi-square statistic, so the largest show where the data and the distribution differ most.",
+        "(Observados − Esperados)²/Esperados: cuánto añade la categoría al estadístico de chi-cuadrada, así que las mayores muestran dónde difieren más los datos y la distribución.";
 }
 
 /// A text by its key, from this view's, the means tests' or the results' texts.

@@ -496,6 +496,36 @@ pub const basicPooledRate: Localized = Localized { en: "Use the pooled rate for 
 pub const basicNormalData: Localized =
     Localized { en: "Use the F test and intervals for normal data", es: "Usar la prueba F y los intervalos para datos normales" };
 
+pub const assocColumnsHint: Localized = Localized { en: "Every pair of the columns chosen.", es: "Cada par de las columnas elegidas." };
+pub const assocTwoColumns: Localized = Localized { en: "Choose at least two columns.", es: "Elija al menos dos columnas." };
+pub const assocPearson: Localized = Localized { en: "Pearson (a straight line)", es: "Pearson (una línea recta)" };
+pub const assocSpearman: Localized =
+    Localized { en: "Spearman (ranks: any steady rise or fall)", es: "Spearman (rangos: cualquier subida o bajada constante)" };
+pub const assocCovarianceHint: Localized = Localized {
+    en: "Each column against every other; the diagonal holds each one’s variance.",
+    es: "Cada columna contra cada otra; la diagonal tiene la varianza de cada una.",
+};
+pub const outlierColumnsHint: Localized = Localized {
+    en: "One test for each column. Grubbs’ test assumes the other values are normal.",
+    es: "Una prueba por columna. La prueba de Grubbs supone que los demás valores son normales.",
+};
+pub const outlierSide: Localized = Localized { en: "Value to test", es: "Valor a probar" };
+pub const outlierEither: Localized = Localized { en: "The smallest or the largest", es: "El menor o el mayor" };
+pub const outlierSmallest: Localized = Localized { en: "The smallest", es: "El menor" };
+pub const outlierLargest: Localized = Localized { en: "The largest", es: "El mayor" };
+pub const poissonCounts: Localized = Localized { en: "Counts", es: "Conteos" };
+pub const poissonCountsHint: Localized =
+    Localized { en: "Whole numbers from 0, such as defects per unit.", es: "Números enteros desde 0, como defectos por unidad." };
+pub const poissonFrequencies: Localized = Localized { en: "Frequencies (optional)", es: "Frecuencias (opcional)" };
+pub const poissonFrequenciesHint: Localized = Localized {
+    en: "How many times each row’s count was seen; empty if each row is one observation.",
+    es: "Cuántas veces se vio el conteo de cada fila; vacío si cada fila es una observación.",
+};
+pub const poissonSameColumns: Localized =
+    Localized { en: "Choose a different column for the frequencies.", es: "Elija otra columna para las frecuencias." };
+pub const poissonHistorical: Localized = Localized { en: "Historical mean (optional)", es: "Media histórica (opcional)" };
+pub const poissonHistoricalHint: Localized = Localized { en: "Empty: the mean of the data.", es: "Vacío: la media de los datos." };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -769,4 +799,21 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("basicPooledProportion", basicPooledProportion),
     ("basicPooledRate", basicPooledRate),
     ("basicNormalData", basicNormalData),
+    ("assocColumnsHint", assocColumnsHint),
+    ("assocTwoColumns", assocTwoColumns),
+    ("assocPearson", assocPearson),
+    ("assocSpearman", assocSpearman),
+    ("assocCovarianceHint", assocCovarianceHint),
+    ("outlierColumnsHint", outlierColumnsHint),
+    ("outlierSide", outlierSide),
+    ("outlierEither", outlierEither),
+    ("outlierSmallest", outlierSmallest),
+    ("outlierLargest", outlierLargest),
+    ("poissonCounts", poissonCounts),
+    ("poissonCountsHint", poissonCountsHint),
+    ("poissonFrequencies", poissonFrequencies),
+    ("poissonFrequenciesHint", poissonFrequenciesHint),
+    ("poissonSameColumns", poissonSameColumns),
+    ("poissonHistorical", poissonHistorical),
+    ("poissonHistoricalHint", poissonHistoricalHint),
 ];

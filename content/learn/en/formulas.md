@@ -109,6 +109,32 @@ F test:  F = (s₁² / s₂²) / ρ₀²  with N₁ − 1 and N₂ − 1 degrees
 
 See the [1 proportion test](learn:one-proportion-test), the [2 proportions test](learn:two-proportions-test), the [1-sample Poisson rate test](learn:one-sample-poisson-rate-test), the [2-sample Poisson rate test](learn:two-sample-poisson-rate-test), the [1 variance test](learn:one-variance-test) and the [2 variances test](learn:two-variances-test).
 
+## Correlation, covariance, outliers and Poisson fit
+
+Each pair of columns uses the rows where both have a value.
+
+- **Correlation**: Pearson's r of the pairs, or Spearman's ρ, Pearson's r of their ranks (ties take their average rank). The p-value tests ρ = 0 with Student's t on n − 2 degrees of freedom; the interval comes from Fisher's z, with Bonett and Wright's standard error for Spearman's ρ. Near r = ±1, 1 − r² is worked out from the residuals of the line, so it keeps its digits.
+
+```formula
+r = Σ(x − x̄)(y − ȳ) / √( Σ(x − x̄)² Σ(y − ȳ)² ),  t = r √( (n − 2) / (1 − r²) )
+z = artanh r,  interval tanh( z ± z(1 − α/2) · SE ),  SE = 1/√(n − 3)  (Spearman: √( (1 + r²/2) / (n − 3) ))
+```
+
+- **Covariance**: s_xy = Σ(x − x̄)(y − ȳ)/(n − 1), with each column's variance on the diagonal.
+- **Outlier test** (Grubbs'): G is the largest distance of the smallest or the largest value from the mean, in standard deviations; its p-value is exact for normal data, from the t distribution, and doubled when either end is tested.
+
+```formula
+G = max |xᵢ − x̄| / s,   w = N G² / (N − 1)²,   p = min( k · N · I(1 − w; (N − 2)/2, 1/2) / 2, 1 )   (k = 2 for either end)
+```
+
+- **Goodness-of-fit test for Poisson**: λ is the mean of the counts, or a historical mean. The first category holds every count up to the first value that expects at least 2; the last, every count from the largest value that expects more than 2; the integers between are grouped until each group expects at least 2. The chi-square statistic has k − 2 degrees of freedom with λ from the data, k − 1 with a historical mean, and the result warns when more than 20% of the categories expect fewer than 5.
+
+```formula
+Eⱼ = N · P(category j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
+```
+
+See [correlation](learn:correlation), [covariance](learn:covariance), the [outlier test](learn:outlier-test) and the [goodness-of-fit test for Poisson](learn:poisson-goodness-of-fit-test).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

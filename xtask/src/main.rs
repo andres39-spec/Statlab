@@ -63,16 +63,20 @@ use std::process::{Command, ExitCode};
 /// cost 7 KB more); 544.2 KB with P2b's tests of proportions, rates and variances (the adjusted
 /// Blaker interval, Fisher's and the exact Poisson tests, Bonett's and Levene's methods, each
 /// interval inverted by brentq, which they call through `dyn` so it is compiled once, 7 KB less);
+/// 581.8 KB with P2c's correlation, covariance, outlier test and goodness-of-fit test for Poisson
+/// (Pearson's and Spearman's r with 1 − r² from the residuals, Fisher's z, Grubbs' exact p-value,
+/// the Poisson categories with Loader's pmf, and their serde types);
 /// raise it a little above each measurement, and as far as accuracy needs).
-const ENGINE_BUDGET: u64 = 555 * 1024;
+const ENGINE_BUDGET: u64 = 595 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
 /// asks Node's `Intl`) but kept for the `locale.*` commands that v1's differential tests called;
 /// after M3 they can leave this file. 2,410 KB with P2a's tests of means (2.1.0), and 2,632 KB with
 /// P2b's tests of proportions, rates and variances (their engine, Show-code Python, view, words and
-/// AI guide situations); raise it a little above each measurement as P2 adds commands.
-const CLI_BUDGET: u64 = 2645 * 1024;
+/// AI guide situations), and 2,718 KB with P2c's correlation, covariance, outlier test and Poisson
+/// fit; raise it a little above each measurement as P2 adds commands.
+const CLI_BUDGET: u64 = 2730 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -93,9 +97,11 @@ const CLI_BUDGET: u64 = 2645 * 1024;
 /// 3,716 KB with P2a's tests of means (their dialogs, view, Show-code Python, words and the fill
 /// weights example); 3,908 KB with P2b's tests of proportions, rates and variances (about 92 KB
 /// of code for their Show-code Python, reader, view and dialogs, and the rest their Python helpers,
-/// words, example notes and the AI guide's situations). Raise it a little above each measurement
-/// as P2 adds commands; a later phase can load parts of it on first use.
-const INTERFACE_BUDGET: u64 = 3920 * 1024;
+/// words, example notes and the AI guide's situations); 3,974 KB with P2c's correlation,
+/// covariance, outlier test and Poisson fit (their dialogs, reader, Show-code Python, words and
+/// example notes). Raise it a little above each measurement as P2 adds commands; a later phase can
+/// load parts of it on first use.
+const INTERFACE_BUDGET: u64 = 3990 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

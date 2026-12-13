@@ -43,6 +43,8 @@ pub fn fill_weights() -> Example {
             N::descriptive,
             step("graph.boxplot", |c, _| object([("columns", names(c, ["head1", "head2"]))])),
             N::boxplot,
+            step("stat.basic.outlier", |c, _| object([("columns", names(c, ["head1", "head2"]))])),
+            N::outlier,
             step("stat.basic.one-z", |c, _| {
                 object([("columns", names(c, ["head1", "head2"])), ("sigma", number(SIGMA)), ("hypothesized", number(TARGET))])
             }),

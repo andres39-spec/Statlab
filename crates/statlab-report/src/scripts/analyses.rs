@@ -10,6 +10,7 @@ use statlab_data::settings::{Reading, read_settings, write_settings};
 use statlab_data::source::data_fingerprint;
 use statlab_data::worksheet::Worksheet;
 
+use super::association::{AssociationSettings, association_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
@@ -46,6 +47,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.basic.two-poisson", "two_sample_poisson_rate.py"),
     ("stat.basic.one-variance", "one_variance.py"),
     ("stat.basic.two-variances", "two_variances.py"),
+    ("stat.basic.correlation", "correlation.py"),
+    ("stat.basic.covariance", "covariance.py"),
+    ("stat.basic.outlier", "outlier_test.py"),
+    ("stat.basic.poisson-fit", "poisson_goodness_of_fit.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -242,6 +247,20 @@ fn basic_settings(test: &str, s: &Value) -> Result<BasicSettings, String> {
     })
 }
 
+fn association_settings(test: &str, s: &Value) -> Result<AssociationSettings, String> {
+    let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+    Ok(AssociationSettings {
+        test: test.to_owned(),
+        columns: if test == "poisson-fit" { Vec::new() } else { columns(s, "columns")? },
+        column: if test == "poisson-fit" { Some(column(s, "column")?) } else { None },
+        frequencies: if test == "poisson-fit" { optional_column(s, "frequencies")? } else { None },
+        historical: if test == "poisson-fit" { nullable(s, "historical")? } else { None },
+        method: if has("method") { text(s, "method")? } else { String::new() },
+        alternative: if has("alternative") { text(s, "alternative")? } else { String::new() },
+        level: if has("level") { number(s, "level")? } else { 0.95 },
+    })
+}
+
 /// `COMMANDS[id].build`: the script, its meta and input, and the Rust engine's command.
 pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, natural: Natural) -> Result<(Built, String), String> {
     let ws = worksheet;
@@ -258,6 +277,9 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         | "stat.basic.two-poisson"
         | "stat.basic.one-variance"
         | "stat.basic.two-variances" => basic_test_script(ws, &basic_settings(&id["stat.basic.".len()..], s)?),
+        "stat.basic.correlation" | "stat.basic.covariance" | "stat.basic.outlier" | "stat.basic.poisson-fit" => {
+            association_script(ws, &association_settings(&id["stat.basic.".len()..], s)?)
+        }
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

@@ -591,6 +591,61 @@ pub fn notes(id: &str) -> Notes {
         | "stat.basic.two-poisson"
         | "stat.basic.one-variance"
         | "stat.basic.two-variances" => basic_notes(id),
+        "stat.basic.correlation" => vec![
+            ("columns", numeric_columns("two or more; every pair is correlated", "dos o más; se correlaciona cada par")),
+            (
+                "method",
+                n(
+                    "\"pearson\" for a straight-line relationship, or \"spearman\" (on the ranks) for any rising or falling one, and for data with outliers.",
+                    "\"pearson\" para una relación en línea recta, o \"spearman\" (sobre los rangos) para cualquiera que suba o baje, y para datos con valores atípicos.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of each correlation’s interval, in percent.",
+                    "El nivel de confianza del intervalo de cada correlación, en porcentaje.",
+                ),
+            ),
+        ],
+        "stat.basic.covariance" => {
+            vec![("columns", numeric_columns("one or more; every pair’s covariance", "una o más; la covarianza de cada par"))]
+        }
+        "stat.basic.outlier" => vec![
+            ("columns", numeric_columns("one test each", "una prueba por columna")),
+            ("method", n("\"grubbs\": Grubbs’ test.", "\"grubbs\": la prueba de Grubbs.")),
+            (
+                "alternative",
+                n(
+                    "\"either\" tests the smallest or the largest value, whichever is farther from the mean; \"smallest\" or \"largest\" tests that one.",
+                    "\"either\" prueba el valor menor o el mayor, el que esté más lejos de la media; \"smallest\" o \"largest\" prueba ese.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level, in percent: a value is an outlier when the p-value is below 1 minus it (95 for α = 0.05).",
+                    "El nivel de confianza, en porcentaje: un valor es atípico cuando el valor p es menor que 1 menos él (95 para α = 0.05).",
+                ),
+            ),
+        ],
+        "stat.basic.poisson-fit" => vec![
+            ("column", n("The column of counts: whole numbers 0 or more.", "La columna de conteos: números enteros 0 o mayores.")),
+            (
+                "frequencies",
+                n(
+                    "A column of how many units had each count, row by row; null when each row is one unit.",
+                    "Una columna con cuántas unidades tuvieron cada conteo, fila por fila; null cuando cada fila es una unidad.",
+                ),
+            ),
+            (
+                "historical",
+                n(
+                    "A known Poisson mean to test against, above 0; null to use the data’s own mean.",
+                    "Una media de Poisson conocida contra la cual probar, mayor que 0; null para usar la media de los datos.",
+                ),
+            ),
+        ],
         "graph.histogram" => vec![
             ("columns", numeric_columns("one histogram each", "un histograma por columna")),
             (
@@ -970,6 +1025,10 @@ pub fn rules(id: &str) -> Option<Text> {
         | "stat.basic.two-poisson"
         | "stat.basic.one-variance"
         | "stat.basic.two-variances" => basic_rules(),
+        "stat.basic.poisson-fit" => n(
+            "The frequency column is not the column of counts, and a historical mean is above 0.",
+            "La columna de frecuencias no es la de conteos, y una media histórica es mayor que 0.",
+        ),
         "graph.interval" => n("With \"ci\" bars, the level is from 50 to 99.9.", "Con barras \"ci\", el nivel va de 50 a 99.9."),
         "graph.bar" => n(
             "\"counts\" takes one or two category columns and no variables; \"function\" and \"table\" take variables, and several variables go with one category column at most. Percents only of values that add up (counts, tables, or the \"sum\", \"count\" or \"missing\" statistic); \"category\" percents need two levels: two category columns, or several variables.",

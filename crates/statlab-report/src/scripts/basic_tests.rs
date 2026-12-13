@@ -664,7 +664,7 @@ fn python_labels(labels: &[Option<String>]) -> String {
 }
 
 /// A column's values for the engine: finite numbers or null.
-fn engine_values(values: &[CellValue]) -> Vec<Value> {
+pub(super) fn engine_values(values: &[CellValue]) -> Vec<Value> {
     values.iter().map(finite_or_null).collect()
 }
 
@@ -913,23 +913,23 @@ pub fn basic_test_script(worksheet: &Worksheet, settings: &BasicSettings) -> Bui
 // ---- Reading the engine's result ----------------------------------------------------------------
 
 /// A message: a text by its key with its values.
-fn m(key: &str, values: &[(&str, Value)]) -> Value {
+pub(super) fn m(key: &str, values: &[(&str, Value)]) -> Value {
     let values: serde_json::Map<String, Value> = values.iter().map(|(name, value)| ((*name).to_owned(), value.clone())).collect();
     json!({ "key": key, "values": values })
 }
 
 /// A message with no values.
-fn p(key: &str) -> Value {
+pub(super) fn p(key: &str) -> Value {
     m(key, &[])
 }
 
 /// A number with its format.
-fn num(format: &str, value: &Value) -> Value {
+pub(super) fn num(format: &str, value: &Value) -> Value {
     json!({ "f": format, "v": value })
 }
 
 /// A table from its caption, its columns (heading and format) and its rows.
-fn table(caption: Value, columns: &[(Value, &str)], rows: Vec<Vec<Value>>) -> Value {
+pub(super) fn table(caption: Value, columns: &[(Value, &str)], rows: Vec<Vec<Value>>) -> Value {
     json!({
         "caption": caption,
         "head": columns.iter().map(|(head, _)| head.clone()).collect::<Vec<_>>(),
@@ -940,15 +940,15 @@ fn table(caption: Value, columns: &[(Value, &str)], rows: Vec<Vec<Value>>) -> Va
 }
 
 /// What every reading of a test needs from the meta.
-struct Reading<'a> {
-    meta: &'a Value,
-    alternative: &'a str,
-    level: f64,
+pub(super) struct Reading<'a> {
+    pub(super) meta: &'a Value,
+    pub(super) alternative: &'a str,
+    pub(super) level: f64,
 }
 
 impl Reading<'_> {
     /// The heading of an interval's column: its level and parameter, and the method if given.
-    fn interval_head(&self, symbol: &str, method: Option<Value>) -> Value {
+    pub(super) fn interval_head(&self, symbol: &str, method: Option<Value>) -> Value {
         let key = match (self.alternative, method.is_some()) {
             ("less", false) => "testUpperBound",
             ("greater", false) => "testLowerBound",
@@ -965,7 +965,7 @@ impl Reading<'_> {
     }
 
     /// The name of sample `index` of `count`: its column's, or Sample (1, 2) for summarized data.
-    fn name(&self, index: usize, count: usize) -> Value {
+    pub(super) fn name(&self, index: usize, count: usize) -> Value {
         match self.meta["names"].get(index) {
             Some(Value::String(name)) => json!(name),
             _ if count == 1 => p("testSample"),
@@ -981,7 +981,7 @@ impl Reading<'_> {
         }
     }
 
-    fn alpha(&self) -> Value {
+    pub(super) fn alpha(&self) -> Value {
         json!(js::number(&js::to_precision(1.0 - self.level, 12)))
     }
 
@@ -990,7 +990,7 @@ impl Reading<'_> {
     }
 
     /// The interval's reading for a sample or a difference.
-    fn interval(&self, name: Value, symbol: &str, lower: &Value, upper: &Value, format: &str) -> Value {
+    pub(super) fn interval(&self, name: Value, symbol: &str, lower: &Value, upper: &Value, format: &str) -> Value {
         let level = num("percent", &json!(self.level));
         let (symbol, lower_value, upper_value) = (json!(symbol), num(format, lower), num(format, upper));
         match (lower.is_null(), upper.is_null()) {
@@ -1004,7 +1004,7 @@ impl Reading<'_> {
     }
 
     /// The p-value's reading, by method or sample; `doubt` notes a p-value at or above α.
-    fn evidence(&self, method: Value, value: &Value, symbol: &str, h: f64, doubt: &mut bool) -> Value {
+    pub(super) fn evidence(&self, method: Value, value: &Value, symbol: &str, h: f64, doubt: &mut bool) -> Value {
         let Some(pv) = value.as_f64() else { return p("testNoP") };
         let below = pv < 1.0 - self.level;
         *doubt |= !below;
@@ -1028,7 +1028,7 @@ impl Reading<'_> {
     }
 }
 
-fn glossary(pairs: &[(&str, &str)]) -> Vec<Value> {
+pub(super) fn glossary(pairs: &[(&str, &str)]) -> Vec<Value> {
     pairs.iter().map(|(term, text)| json!([p(term), p(text)])).collect()
 }
 

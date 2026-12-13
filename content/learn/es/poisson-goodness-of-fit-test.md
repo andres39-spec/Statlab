@@ -88,7 +88,7 @@ El total es de 160 fallas en 100 rollos, así que λ̂ = 1.60. Los números espe
 
 ### ¿Por qué se combinan categorías?
 
-La aproximación chi-cuadrada a la distribución del estadístico es mala cuando los conteos esperados son pequeños. Combinar las categorías escasas de la cola la mantiene confiable. La regla práctica que se usa aquí es un conteo esperado de al menos 5 en cada categoría.
+La aproximación chi-cuadrada a la distribución del estadístico es mala cuando los conteos esperados son pequeños. Combinar las categorías escasas de la cola la mantiene confiable. La regla práctica que se usa aquí es un conteo esperado de al menos 5 en cada categoría. StatLab agrupa más fino, como describe la página de fórmulas: cada categoría espera al menos 2, y el resultado avisa cuando más de 20% de ellas esperan menos de 5, así que sus categorías pueden diferir de un cálculo a mano con esta regla.
 
 ### ¿Qué significa sobredispersión?
 

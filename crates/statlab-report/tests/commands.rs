@@ -114,6 +114,10 @@ fn sample(id: &str) -> Json {
         "stat.basic.two-variances" => {
             json!({ "first": 0, "second": 1, "summary": null, "hypothesized": 1, "alternative": "not-equal", "level": 0.95, "normal": false })
         }
+        "stat.basic.correlation" => json!({ "columns": [0, 1, 6], "method": "spearman", "level": 0.9 }),
+        "stat.basic.covariance" => json!({ "columns": [0, 1] }),
+        "stat.basic.outlier" => json!({ "columns": [0, 1], "method": "grubbs", "alternative": "largest", "level": 0.95 }),
+        "stat.basic.poisson-fit" => json!({ "column": 6, "frequencies": -1, "historical": null }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -192,7 +196,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 44);
+    assert_eq!(ANALYSES.len(), 48);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

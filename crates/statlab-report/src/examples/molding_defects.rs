@@ -205,6 +205,8 @@ pub fn molding_defects() -> Example {
                 object([("columns", names(c, ["blemishes"])), ("hypothesized", number(5.0)), ("alternative", text("less"))])
             }),
             N::onePoisson,
+            step("stat.basic.poisson-fit", |c, _| object([("column", text(c("blemishes")))])),
+            N::poissonFit,
             step("stat.control-charts.attributes.u", |c, _| {
                 object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
             }),

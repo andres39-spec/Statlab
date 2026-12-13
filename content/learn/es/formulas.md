@@ -109,6 +109,32 @@ Prueba F:  F = (s₁² / s₂²) / ρ₀²  con N₁ − 1 y N₂ − 1 grados d
 
 Consulta la [prueba de 1 proporción](learn:one-proportion-test), la [prueba de 2 proporciones](learn:two-proportions-test), la [prueba de tasa de Poisson de 1 muestra](learn:one-sample-poisson-rate-test), la [prueba de tasa de Poisson de 2 muestras](learn:two-sample-poisson-rate-test), la [prueba de 1 varianza](learn:one-variance-test) y la [prueba de 2 varianzas](learn:two-variances-test).
 
+## Correlación, covarianza, valores atípicos y ajuste de Poisson
+
+Cada par de columnas usa las filas donde ambas tienen un valor.
+
+- **Correlación**: la r de Pearson de los pares, o la ρ de Spearman, la r de Pearson de sus rangos (los empates toman su rango promedio). El valor p prueba ρ = 0 con la t de Student con n − 2 grados de libertad; el intervalo viene de la z de Fisher, con el error estándar de Bonett y Wright para la ρ de Spearman. Cerca de r = ±1, 1 − r² se calcula con los residuos de la recta, así que conserva sus dígitos.
+
+```formula
+r = Σ(x − x̄)(y − ȳ) / √( Σ(x − x̄)² Σ(y − ȳ)² ),  t = r √( (n − 2) / (1 − r²) )
+z = artanh r,  intervalo tanh( z ± z(1 − α/2) · EE ),  EE = 1/√(n − 3)  (Spearman: √( (1 + r²/2) / (n − 3) ))
+```
+
+- **Covarianza**: s_xy = Σ(x − x̄)(y − ȳ)/(n − 1), con la varianza de cada columna en la diagonal.
+- **Prueba de valores atípicos** (de Grubbs): G es la mayor distancia del valor menor o del mayor a la media, en desviaciones estándar; su valor p es exacto para datos normales, de la distribución t, y se duplica cuando se prueba cualquiera de los dos extremos.
+
+```formula
+G = máx |xᵢ − x̄| / s,   w = N G² / (N − 1)²,   p = mín( k · N · I(1 − w; (N − 2)/2, 1/2) / 2, 1 )   (k = 2 para cualquier extremo)
+```
+
+- **Prueba de bondad de ajuste para Poisson**: λ es la media de los conteos, o una media histórica. La primera categoría contiene todos los conteos hasta el primer valor que espera al menos 2; la última, todos desde el mayor valor que espera más de 2; los enteros de en medio se agrupan hasta que cada grupo espera al menos 2. El estadístico chi-cuadrada tiene k − 2 grados de libertad con λ de los datos, k − 1 con una media histórica, y el resultado avisa cuando más de 20% de las categorías esperan menos de 5.
+
+```formula
+Eⱼ = N · P(categoría j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
+```
+
+Consulta la [correlación](learn:correlation), la [covarianza](learn:covariance), la [prueba de valores atípicos](learn:outlier-test) y la [prueba de bondad de ajuste para Poisson](learn:poisson-goodness-of-fit-test).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.
