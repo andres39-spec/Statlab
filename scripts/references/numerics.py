@@ -20,14 +20,14 @@ SciPy and CPython that v1's Python engine leans on, so the Rust translations can
   crate's) round differently; and scipy.stats.skew and
   kurtosis with bias=False; stats.binom.cdf(k, n, 0.5), to about 1e-13; and stats.t.ppf and t.sf,
   with their exact values from mpmath;
-- v1's own Python, run as the app runs it, taken from the TypeScript that holds it:
-  range_constants (d2 and d3) and c4 from src/analyses/controlPython.ts, mean_sd from
-  src/analyses/pythonParts.ts and line_fit from src/analyses/relationGraphs.ts. Its d2 and d3 are
+- v1's own Python, run as the app runs it, taken from statlab-report's Show code, which keeps it:
+  range_constants (d2 and d3) and c4 from scripts/control_python.rs, mean_sd from
+  scripts/python_parts.rs and line_fit from scripts/relation_graphs.rs. Its d2 and d3 are
   also compared here with the exact ones in src/analyses/references/control-charts.json.
 
 The output is src/data/references/numerics.json. Run from the repository root:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install numpy==2.5.3 scipy==1.18.1 mpmath==1.4.1
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/numerics.py > src/data/references/numerics.json
 """
 import json, math, random, re, sys
@@ -41,21 +41,20 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def v1_python(path, name):
-    """The Python that v1 keeps in a TypeScript template literal named `name`."""
+    """v1's Python, as statlab-report's Show code keeps it in a raw string named `name`."""
     text = (ROOT / path).read_text()
-    match = re.search(r"const %s = `(.*?)`" % name, text, re.S)
-    code = match.group(1)
-    assert "${" not in code, name
-    return code
+    match = re.search(r'pub const %s: &str = r#"(.*?)"#;' % name, text, re.S)
+    return match.group(1)
 
 
 namespace = {"np": np, "math": math, "nan": float("nan")}
-for path, name in [("src/analyses/controlPython.ts", "RANGE_CONSTANTS"), ("src/analyses/controlPython.ts", "C4"),
-                   ("src/analyses/pythonParts.ts", "MOMENTS_CODE"), ("src/analyses/relationGraphs.ts", "LINE_CODE")]:
+SCRIPTS = "crates/statlab-report/src/scripts"
+for path, name in [(f"{SCRIPTS}/control_python.rs", "RANGE_CONSTANTS"), (f"{SCRIPTS}/control_python.rs", "C4"),
+                   (f"{SCRIPTS}/python_parts.rs", "MOMENTS_CODE"), (f"{SCRIPTS}/relation_graphs.rs", "LINE_CODE")]:
     exec(v1_python(path, name), namespace)
 
 rng = random.Random(20261205)
-out = {"versions": {"numpy": np.__version__, "scipy": scipy.__version__, "python": sys.version.split()[0]},
+out = {"versions": {"numpy": np.__version__, "scipy": scipy.__version__, "python": "%d.%d" % sys.version_info[:2]},
        "generator": "scripts/references/numerics.py"}
 
 # ——— Pairwise sums ———

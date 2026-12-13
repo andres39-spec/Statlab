@@ -198,4 +198,125 @@ mod tests {
         assert!(render_constants("{", Lang::En).is_err());
         assert!(render_constants(r#"{"from": 2, "to": 3}"#, Lang::Es).unwrap().contains("<td>1.8800</td>"));
     }
+
+    // v1's src/site/reference.test.ts.
+
+    /// Montgomery, Introduction to Statistical Quality Control, Appendix VI, and the NIST/SEMATECH
+    /// e-Handbook, section 6.3.2: A2, A3, c4, B3, B4, d2, d3, D3, D4 for n = 2 to 10, 15, 20 and 25.
+    const PUBLISHED: [(usize, [f64; 9]); 12] = [
+        (2, [1.88, 2.659, 0.7979, 0.0, 3.267, 1.128, 0.853, 0.0, 3.267]),
+        (3, [1.023, 1.954, 0.8862, 0.0, 2.568, 1.693, 0.888, 0.0, 2.574]),
+        (4, [0.729, 1.628, 0.9213, 0.0, 2.266, 2.059, 0.88, 0.0, 2.282]),
+        (5, [0.577, 1.427, 0.94, 0.0, 2.089, 2.326, 0.864, 0.0, 2.114]),
+        (6, [0.483, 1.287, 0.9515, 0.03, 1.97, 2.534, 0.848, 0.0, 2.004]),
+        (7, [0.419, 1.182, 0.9594, 0.118, 1.882, 2.704, 0.833, 0.076, 1.924]),
+        (8, [0.373, 1.099, 0.965, 0.185, 1.815, 2.847, 0.82, 0.136, 1.864]),
+        (9, [0.337, 1.032, 0.9693, 0.239, 1.761, 2.97, 0.808, 0.184, 1.816]),
+        (10, [0.308, 0.975, 0.9727, 0.284, 1.716, 3.078, 0.797, 0.223, 1.777]),
+        (15, [0.223, 0.789, 0.9823, 0.428, 1.572, 3.472, 0.756, 0.347, 1.653]),
+        (20, [0.18, 0.68, 0.9869, 0.51, 1.49, 3.735, 0.729, 0.415, 1.585]),
+        (25, [0.153, 0.606, 0.9896, 0.565, 1.435, 3.931, 0.708, 0.459, 1.541]),
+    ];
+    const KEYS: [&str; 9] = ["A2", "A3", "c4", "B3", "B4", "d2", "d3", "D3", "D4"];
+
+    fn values(c: &ControlConstants) -> [f64; 9] {
+        [c.a2, c.a3, c.c4, c.b3, c.b4, c.d2, c.d3, c.cap_d3, c.cap_d4]
+    }
+
+    #[test]
+    fn match_the_published_table() {
+        for (n, published) in PUBLISHED {
+            let row = control_constants(n).unwrap();
+            for ((key, value), published) in KEYS.iter().zip(values(&row)).zip(published) {
+                let decimals = if *key == "c4" { 4 } else { 3 };
+                // Published tables round each constant, and a few derive D4 from d2 and d3 already
+                // rounded: n = 3 prints 1 + 3(0.888)/1.693 = 2.574, where the exact value is 2.5746.
+                // One unit in the last place covers both.
+                let units = if *key == "D4" && n == 3 { 1.0 } else { 0.5 };
+                assert!((value - published).abs() <= 10f64.powi(-decimals) * units + 1e-12, "{key}({n}) = {value}");
+            }
+            assert!((row.e2 - 3.0 / row.d2).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn derives_every_constant_from_d2_d3_and_c4_by_its_definition() {
+        let ControlConstants { n, d2, d3, c4, a2, a3, b3, b4, cap_d3, cap_d4, e2 } = control_constants(12).unwrap();
+        let root = (n as f64).sqrt();
+        let close = |a: f64, b: f64| assert!((a - b).abs() < 5e-15, "{a} {b}");
+        close(a2, 3.0 / (d2 * root));
+        close(a3, 3.0 / (c4 * root));
+        close(b4, 1.0 + (3.0 * (1.0 - c4 * c4).sqrt()) / c4);
+        close(b3, 1.0 - (3.0 * (1.0 - c4 * c4).sqrt()) / c4);
+        close(cap_d4, 1.0 + (3.0 * d3) / d2);
+        close(cap_d3, 1.0 - (3.0 * d3) / d2);
+        close(e2, 3.0 / d2);
+        // Lower factors that would come out negative are 0: a range or standard deviation has no lower limit.
+        assert_eq!(control_constants(5).unwrap().b3, 0.0);
+        assert_eq!(control_constants(6).unwrap().cap_d3, 0.0);
+    }
+
+    #[test]
+    fn renders_a_table_for_the_sizes_asked_for_and_refuses_others() {
+        let html = render_constants(r#"{"from": 2, "to": 4}"#, Lang::En).unwrap();
+        assert!(html.contains("<th scope=\"col\">A₂</th>"), "{html}");
+        assert_eq!(html.matches("<tr>").count(), 4);
+        assert!(html.contains("<th scope=\"row\">2</th><td>1.8800</td><td>2.6587</td><td>0.7979</td><td>0</td><td>3.2665</td>"), "{html}");
+        assert!(render_constants(r#"{"from": 2, "to": 3}"#, Lang::Es).unwrap().contains("Constantes de las gráficas de control"));
+        assert!(render_constants(r#"{"from": 1, "to": 3}"#, Lang::En).is_err());
+        assert!(render_constants(r#"{"from": 2, "to": 200}"#, Lang::En).unwrap_err().0.contains("2 to 50"));
+        assert!(render_constants(r#"{"to": 5}"#, Lang::En).is_err());
+    }
+
+    #[test]
+    fn the_glossary_defines_every_term_in_both_languages_once_per_language() {
+        for lang in [Lang::En, Lang::Es] {
+            let mut terms: Vec<String> = GLOSSARY.iter().map(|entry| entry.term.get(lang.into()).to_lowercase()).collect();
+            terms.sort();
+            let repeated: Vec<&[String]> = terms.windows(2).filter(|pair| pair[0] == pair[1]).collect();
+            assert!(repeated.is_empty(), "{}: {repeated:?}", lang.code());
+            for entry in GLOSSARY {
+                assert!(!entry.term.get(lang.into()).trim().is_empty());
+                assert!(entry.text.get(lang.into()).encode_utf16().count() > 20, "{}", entry.term.en);
+            }
+        }
+    }
+
+    fn resolve(id: &str) -> Option<String> {
+        Some(format!("/learn/{id}/"))
+    }
+
+    #[test]
+    fn the_glossary_lists_the_terms_alphabetically_each_with_its_other_language_name_and_a_link_to_learn_more() {
+        let html = render_glossary(Lang::Es, &resolve, &|_| None).unwrap();
+        let terms: Vec<&str> = html
+            .match_indices("<dt id=\"")
+            .map(|(at, _)| {
+                let rest = &html[at + 8..];
+                let rest = &rest[rest.find("\">").unwrap() + 2..];
+                &rest[..rest.find('<').unwrap()]
+            })
+            .collect();
+        assert_eq!(terms.len(), GLOSSARY.len());
+        let options = Options { numeric: false, spanish: true };
+        assert!(terms.is_sorted_by(|a, b| statlab_data::collate::locale_compare(a, b, options).is_le()), "{terms:?}");
+        assert!(html.contains(
+            "<dt id=\"principio-de-pareto\">Principio de Pareto <span class=\"glossary__other\" lang=\"en\">Pareto principle</span></dt>"
+        ));
+        assert!(html.contains(
+            "<dt id=\"media\">Media <span class=\"glossary__other\" lang=\"en\">Mean</span></dt>\n<dd><p>El promedio: la suma de los valores dividida entre N."
+        ));
+        assert!(html.contains("<a href=\"/learn/descriptive-statistics/\">"));
+        // Placeholders are filled in.
+        let placeholder = html.match_indices('{').any(|(at, _)| {
+            let name: String = html[at + 1..].chars().take_while(char::is_ascii_lowercase).collect();
+            !name.is_empty() && html[at + 1 + name.len()..].starts_with('}')
+        });
+        assert!(!placeholder);
+    }
+
+    #[test]
+    fn the_glossary_reports_a_link_to_an_article_that_does_not_exist() {
+        assert!(render_glossary(Lang::En, &|_| None, &|_| None).is_err());
+    }
 }

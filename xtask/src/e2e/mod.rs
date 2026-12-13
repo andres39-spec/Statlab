@@ -8,16 +8,22 @@ mod page;
 
 mod analyses;
 mod app;
+mod autosave;
 mod calc;
+mod demos;
 mod dialogs;
+mod engine;
 mod files;
 mod graphs;
 mod grid;
 mod live;
+mod menubar;
 mod projects;
 mod quality;
 mod recipes;
+mod shell;
 mod tools;
+mod updates;
 
 use std::net::TcpListener;
 use std::panic::AssertUnwindSafe;
@@ -200,6 +206,7 @@ pub type Test = (&'static str, fn(&Site) -> Result<()>);
 fn tests() -> Vec<Test> {
     let mut tests = Vec::new();
     tests.extend_from_slice(app::TESTS);
+    tests.extend_from_slice(menubar::TESTS);
     tests.extend_from_slice(dialogs::TESTS);
     tests.extend_from_slice(calc::TESTS);
     tests.extend_from_slice(grid::TESTS);
@@ -211,6 +218,11 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(files::TESTS);
     tests.extend_from_slice(projects::TESTS);
     tests.extend_from_slice(tools::TESTS);
+    tests.extend_from_slice(autosave::TESTS);
+    tests.extend_from_slice(demos::TESTS);
+    tests.extend_from_slice(engine::TESTS);
+    tests.extend_from_slice(shell::TESTS);
+    tests.extend_from_slice(updates::TESTS);
     tests
 }
 

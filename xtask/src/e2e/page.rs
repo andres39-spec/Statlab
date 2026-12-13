@@ -19,10 +19,19 @@ static CLIPBOARD: Mutex<()> = Mutex::new(());
 
 /// What the page asks the engine's worker, kept for the test (`e2e.requests`); while `e2e.hold` is
 /// true requests wait until `e2e.release()`, and with `e2e.fail` set the engine answers each with
-/// that error, as the app's own error path expects.
+/// that error, as the app's own error path expects. `e2e.workers` holds each worker the page made
+/// (with `terminated`), `e2e.reply(i, data)` answers as worker i would and `e2e.crash(i, message)`
+/// makes it fail as a crashed worker does.
 const ENGINE_PROBE: &str = "(() => {
   const post = Worker.prototype.postMessage;
-  const e2e = (window.e2e = { requests: [], hold: false, held: [], fail: null });
+  const e2e = (window.e2e = { requests: [], hold: false, held: [], fail: null, workers: [] });
+  const Made = window.Worker;
+  window.Worker = class extends Made {
+    constructor(...args) { super(...args); this.terminated = false; e2e.workers.push(this) }
+    terminate() { this.terminated = true; return super.terminate() }
+  };
+  e2e.reply = (worker, data) => e2e.workers[worker].dispatchEvent(new MessageEvent('message', { data }));
+  e2e.crash = (worker, message) => e2e.workers[worker].dispatchEvent(new ErrorEvent('error', { message, cancelable: true }));
   e2e.release = () => { e2e.hold = false; for (const [worker, message] of e2e.held.splice(0)) post.call(worker, message) };
   Worker.prototype.postMessage = function (message, ...rest) {
     if (message && message.type === 'rust') {
@@ -520,6 +529,16 @@ impl Page {
         self.mouse("mouseMoved", at, 0, modifiers)?;
         self.mouse("mousePressed", at, 1, modifiers)?;
         self.mouse("mouseReleased", at, 1, modifiers)
+    }
+
+    /// Move the mouse onto the middle of the element, `(dx, dy)` from it, without pressing.
+    pub fn hover_at(&mut self, el: El, (dx, dy): (f64, f64)) -> Result<()> {
+        let (x, y) = self.center(el)?;
+        self.mouse("mouseMoved", (x + dx, y + dy), 0, 0)
+    }
+
+    pub fn hover(&mut self, el: El) -> Result<()> {
+        self.hover_at(el, (0.0, 0.0))
     }
 
     pub fn double_click(&mut self, el: El) -> Result<()> {

@@ -154,11 +154,72 @@ mod tests {
         assert!(html.contains("<h2 id=\"guide-save-open-files\" tabindex=\"-1\">Save &amp; <em>open</em> files</h2>"), "{html}");
     }
 
+    fn guides() -> [(&'static str, String); 2] {
+        ["guide.en.md", "guide.es.md"]
+            .map(|file| (file, std::fs::read_to_string(format!("{}/../../src/guide/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap()))
+    }
+
+    /// A `##` or `###` heading's level and its explicit `{#id}` (lowercase letters, digits and hyphens), if it has one.
+    fn explicit_id(line: &str) -> Option<(usize, &str)> {
+        let level = line.bytes().take_while(|&b| b == b'#').count();
+        if !(2..=3).contains(&level) || line.as_bytes().get(level) != Some(&b' ') {
+            return None;
+        }
+        let rest = line.trim_end().strip_suffix('}')?;
+        let id = &rest[rest.rfind("{#")? + 2..];
+        (!id.is_empty() && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')).then_some((level, id))
+    }
+
+    /// v1's `outline`: the heading ids, in order, with their level.
+    fn outline(markdown: &str) -> Vec<String> {
+        markdown.lines().filter_map(explicit_id).map(|(level, id)| format!("{level}:{id}")).collect()
+    }
+
+    // v1's src/guide/guide.test.ts.
+    #[test]
+    fn has_the_same_sections_in_the_same_order_in_english_and_spanish() {
+        let [(_, en), (_, es)] = guides();
+        assert_eq!(outline(&es), outline(&en));
+        assert!(outline(&en).len() > 10);
+    }
+
+    #[test]
+    fn gives_every_section_heading_an_explicit_id_so_links_work_in_both_languages() {
+        for (file, guide) in guides() {
+            for line in guide.lines() {
+                let level = line.bytes().take_while(|&b| b == b'#').count();
+                if (2..=3).contains(&level) && line.as_bytes().get(level) == Some(&b' ') {
+                    assert!(explicit_id(line).is_some(), "{file}: {line}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn has_the_sections_the_help_menu_opens() {
+        let [(_, en), _] = guides();
+        for id in ["shortcuts", "about"] {
+            assert!(outline(&en).contains(&format!("2:{id}")), "{id}");
+        }
+    }
+
+    #[test]
+    fn only_links_to_sections_that_exist() {
+        for (file, guide) in guides() {
+            let ids: Vec<String> = outline(&guide).into_iter().map(|entry| entry[2..].to_owned()).collect();
+            for (at, _) in guide.match_indices("](#") {
+                let target: String =
+                    guide[at + 3..].chars().take_while(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '-').collect();
+                if guide[at + 3 + target.len()..].starts_with(')') && !target.is_empty() {
+                    assert!(ids.contains(&target), "{file}: #{target}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn renders_both_guides_with_every_heading_and_link_resolved() {
-        for file in ["guide.en.md", "guide.es.md"] {
-            let path = format!("{}/../../src/guide/{file}", env!("CARGO_MANIFEST_DIR"));
-            let markdown = std::fs::read_to_string(path).unwrap();
+        for (file, markdown) in guides() {
             let Guide { html, sections } = render_guide(&markdown);
             assert!(sections.len() > 10, "{file}");
             assert!(!html.contains("{#"), "{file}");

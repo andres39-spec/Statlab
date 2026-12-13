@@ -37,7 +37,7 @@ are checked too.
 
 The output is src/analyses/references/quality-tools.json. Run from the repository root:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install mpmath numpy scipy
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/qualityTools.py > src/analyses/references/quality-tools.json
 """
 import json, math, sys

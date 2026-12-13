@@ -100,16 +100,229 @@ pub fn read_sources(root: &std::path::Path) -> std::io::Result<Vec<ArticleSource
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::formula_sections::FORMULA_SECTIONS;
+    use statlab_report::examples::menus::all_leaves;
+
+    fn sources() -> Vec<ArticleSource> {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/learn");
+        read_sources(&root).unwrap()
+    }
+
+    /// The tools in the menus, the Help menu's aside.
+    fn tools() -> Vec<String> {
+        all_leaves().into_iter().map(|(id, _)| id).filter(|id| !id.starts_with("help.")).collect()
+    }
 
     #[test]
     fn builds_the_learn_site_without_problems() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/learn");
-        let sources = read_sources(&root).unwrap();
+        let sources = sources();
         assert!(sources.len() > 400);
         let site = build_site(&sources, "/assets/learn.css", "2026-12-13", Some("/assets/demos.js"));
         assert_eq!(site.problems, Vec::<String>::new());
         assert_eq!(site.files.len(), sources.len() + 5);
         let demos = site.files.iter().filter(|f| f.source.contains("<figure class=\"demo ")).count();
         assert!(demos >= 8, "{demos} pages with demos");
+    }
+
+    // v1's src/site/content.test.ts: the real articles in content/learn/ cover every tool in the
+    // menus in both languages and keep to the format in content/learn/README.md.
+
+    fn articles() -> Vec<Article> {
+        parsed_articles(&sources())
+    }
+
+    fn utf16_len(text: &str) -> usize {
+        text.encode_utf16().count()
+    }
+
+    /// Whether `text` holds `word` with a word boundary at both ends, as `\b` reads them.
+    fn has_word(text: &str, word: &str) -> bool {
+        let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        text.match_indices(word).any(|(at, _)| {
+            !text[..at].chars().next_back().is_some_and(is_word) && !text[at + word.len()..].chars().next().is_some_and(is_word)
+        })
+    }
+
+    /// v1's `TRADEMARKS`: the trademark in `text`, if any (CLAUDE.md, "Naming and legal").
+    fn trademark(text: &str) -> Option<String> {
+        let lower = text.to_lowercase();
+        for name in [
+            "minitab",
+            "shainin",
+            "isoplot",
+            "sixpack",
+            "rolling top 5",
+            "gemba kaizen",
+            "gembakaizen",
+            "blitz qfd",
+            "global 8d",
+            "treenet",
+        ] {
+            if lower.contains(name) {
+                return Some(name.to_owned());
+            }
+        }
+        for name in ["redx", "red x", "red-x", "greeny", "green y", "green-y"] {
+            if has_word(&lower, name) {
+                return Some(name.to_owned());
+            }
+        }
+        for name in ["CART", "MARS"] {
+            if has_word(text, name) {
+                return Some(name.to_owned());
+            }
+        }
+        ["Random Forests", "®", "™"].into_iter().find(|name| text.contains(name)).map(str::to_owned)
+    }
+
+    #[test]
+    fn finds_the_trademarks_v1_found() {
+        for text in ["Minitab", "Red-X", "red x", "GREEN Y", "a CART model", "MARS", "Random Forests", "StatLab®", "Sixpack™"] {
+            assert!(trademark(text).is_some(), "{text}");
+        }
+        for text in ["shredx", "Cartesian", "Mars bar", "random forests of trees", "green yellow"] {
+            assert!(trademark(text).is_none(), "{text}");
+        }
+    }
+
+    #[test]
+    fn articles_cover_every_tool_in_the_menus_in_english_and_spanish() {
+        let articles = articles();
+        for lang in [Lang::En, Lang::Es] {
+            let covered: Vec<&String> = articles.iter().filter(|a| a.lang == lang).flat_map(|a| &a.tools).collect();
+            let missing: Vec<String> = tools().into_iter().filter(|id| !covered.contains(&id)).collect();
+            assert_eq!(missing, Vec::<String>::new(), "tools without a {} article", lang.code());
+        }
+    }
+
+    #[test]
+    fn the_app_links_every_tool_to_its_article_in_the_interface_language() {
+        // v1's src/app/learnLinks.test.ts, on the links `cargo xtask build` gives the app.
+        let links = read_tool_links(&sources());
+        let link = |tool: &str, lang: Lang| {
+            links.iter().find(|(id, _)| id == tool).and_then(|(_, by_lang)| by_lang.iter().find(|(l, _)| *l == lang)).map(|(_, link)| link)
+        };
+        assert_eq!(link("stat.basic.descriptive", Lang::En).unwrap().path, "/learn/descriptive-statistics/");
+        let es = &link("stat.basic.descriptive", Lang::Es).unwrap().path;
+        assert!(es.starts_with("/es/aprende/") && es.ends_with('/') && es.len() > 13, "{es}");
+        let missing: Vec<String> = tools().into_iter().filter(|id| link(id, Lang::En).is_none() || link(id, Lang::Es).is_none()).collect();
+        assert_eq!(missing, Vec::<String>::new());
+    }
+
+    #[test]
+    fn articles_include_the_topic_guides_that_lead_into_the_tools() {
+        let library = Library::new(articles());
+        for id in ["what-is-spc", "control-charts-explained", "how-spc-improves-manufacturing"] {
+            assert!(library.get(id, Lang::En).is_some() && library.get(id, Lang::Es).is_some(), "{id}");
+        }
+    }
+
+    #[test]
+    fn articles_have_titles_and_descriptions_that_fit_search_results() {
+        let articles = articles();
+        let long: Vec<String> = articles
+            .iter()
+            .filter(|a| utf16_len(&a.title) > 70)
+            .map(|a| format!("{}/{} ({})", a.lang.code(), a.id, utf16_len(&a.title)))
+            .collect();
+        assert_eq!(long, Vec::<String>::new(), "titles over 70 characters");
+        let off: Vec<String> = articles
+            .iter()
+            .filter(|a| !(70..=200).contains(&utf16_len(&a.description)))
+            .map(|a| format!("{}/{} ({})", a.lang.code(), a.id, utf16_len(&a.description)))
+            .collect();
+        assert_eq!(off, Vec::<String>::new(), "descriptions outside 70 to 200 characters");
+    }
+
+    #[test]
+    fn tool_articles_answer_common_questions() {
+        let missing: Vec<String> = articles()
+            .iter()
+            .filter(|a| {
+                !a.tools.is_empty()
+                    && !a.body.lines().any(|line| matches!(line.trim_end(), "## Frequently asked questions" | "## Preguntas frecuentes"))
+            })
+            .map(|a| format!("{}/{}", a.lang.code(), a.id))
+            .collect();
+        assert_eq!(missing, Vec::<String>::new());
+    }
+
+    #[test]
+    fn articles_write_kaizen_only_as_a_lowercase_description_never_as_a_name() {
+        let found: Vec<String> = articles()
+            .iter()
+            .filter(|a| has_word(&format!("{}\n{}\n{}", a.title, a.description, a.body), "Kaizen"))
+            .map(|a| format!("{}/{}", a.lang.code(), a.id))
+            .collect();
+        assert_eq!(found, Vec::<String>::new());
+    }
+
+    #[test]
+    fn articles_keep_trademarks_out() {
+        let found: Vec<String> = articles()
+            .iter()
+            .filter_map(|a| {
+                trademark(&format!("{}\n{}\n{}", a.title, a.description, a.body)).map(|name| format!("{}/{}: {name}", a.lang.code(), a.id))
+            })
+            .collect();
+        assert_eq!(found, Vec::<String>::new());
+    }
+
+    fn formula_link(links: &FormulaLinks, tool: &str) -> Vec<(Lang, String)> {
+        links.iter().find(|(id, _)| id == tool).map(|(_, by_lang)| by_lang.clone()).unwrap_or_default()
+    }
+
+    #[test]
+    fn the_app_sends_each_tool_to_its_section_of_the_formulas_page_in_both_languages() {
+        let (links, problems) = formula_links(&articles());
+        assert_eq!(problems, Vec::<String>::new());
+        let both = |en: &str, es: &str| vec![(Lang::En, en.to_owned()), (Lang::Es, es.to_owned())];
+        assert_eq!(
+            formula_link(&links, "stat.control-charts.subgroups.xbar-r"),
+            both("/learn/formulas/#charts-for-subgroups", "/es/aprende/formulas/#graficas-de-subgrupos")
+        );
+        assert_eq!(
+            formula_link(&links, "stat.quality.capability.summary"),
+            both("/learn/formulas/#process-capability", "/es/aprende/formulas/#capacidad-de-proceso")
+        );
+        assert_eq!(
+            formula_link(&links, "stat.quality.chunky-data"),
+            both("/learn/formulas/#chunky-data-check", "/es/aprende/formulas/#revision-de-resolucion-de-los-datos")
+        );
+        // Tools without formulas of their own get no link.
+        assert_eq!(formula_link(&links, "data.sort"), vec![]);
+    }
+
+    #[test]
+    fn the_formulas_page_names_only_working_tools_each_once() {
+        let working: Vec<String> = all_leaves().into_iter().filter(|(_, leaf)| leaf.phase.is_none()).map(|(id, _)| id).collect();
+        let tools: Vec<&str> = FORMULA_SECTIONS.iter().flat_map(|section| section.tools.iter().copied()).collect();
+        assert_eq!(tools.iter().filter(|id| !working.iter().any(|w| w == *id)).collect::<Vec<_>>(), Vec::<&&str>::new());
+        let mut unique = tools.clone();
+        unique.sort_unstable();
+        unique.dedup();
+        assert_eq!(unique.len(), tools.len());
+    }
+
+    #[test]
+    fn reports_a_section_the_formulas_page_does_not_have() {
+        let renamed: Vec<Article> = articles()
+            .into_iter()
+            .map(|mut a| {
+                if a.id == "formulas" && a.lang == Lang::Es {
+                    a.body = a.body.replacen("### Gráficas de subgrupos", "### Subgrupos", 1);
+                }
+                a
+            })
+            .collect();
+        let (links, problems) = formula_links(&renamed);
+        assert_eq!(
+            problems,
+            ["es/formulas: no heading \"Gráficas de subgrupos\", the section for stat.control-charts.subgroups.xbar-r and 4 more"]
+        );
+        assert_eq!(
+            formula_link(&links, "stat.control-charts.subgroups.xbar-r"),
+            vec![(Lang::En, "/learn/formulas/#charts-for-subgroups".to_owned())]
+        );
     }
 }

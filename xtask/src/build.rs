@@ -653,6 +653,23 @@ pub fn build(args: &[String]) -> Result<()> {
 mod tests {
     use super::*;
 
+    /// v1's `src/node/aiFiles.test.ts`: the site publishes the file for AI assistants, so someone
+    /// who has never opened StatLab can give it to their assistant.
+    #[test]
+    fn publishes_the_file_for_ai_assistants_at_ai_in_each_language_made_with_an_empty_worksheet() {
+        let sources = read_sources(&super::super::root().join("content/learn")).unwrap();
+        let dist = std::env::temp_dir().join(format!("statlab-ai-files-{}", std::process::id()));
+        let mut site = Site { dist: dist.clone(), files: Vec::new() };
+        write_ai_files(&mut site, &read_tool_links(&sources), "abc1234", "2026-12-03").unwrap();
+        _ = fs::remove_dir_all(&dist);
+        let paths: Vec<&str> = site.files.iter().map(|(path, _)| path.as_str()).collect();
+        assert_eq!(paths, ["ai/statlab-for-ai-assistants.md", "ai/statlab-para-asistentes-de-ia.md"]);
+        let [en, es] = [0, 1].map(|i| String::from_utf8(site.files[i].1.clone()).unwrap());
+        assert!(en.starts_with("# StatLab for AI assistants\n\nMade by StatLab SPC (build abc1234) on 2026-12-03."), "{}", &en[..200]);
+        assert!(en.contains("StatLab hasn’t seen any data yet"));
+        assert!(es.starts_with("# StatLab para asistentes de IA\n"));
+    }
+
     #[test]
     fn strips_comments_and_indentation_from_css() {
         let css = "/* the app */\n.a {\n  color: red; /* why */\n  content: '/* kept */';\n}\n\n\n.b{x:\"a\\\"/*\"}\n";

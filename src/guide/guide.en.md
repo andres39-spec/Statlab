@@ -1180,7 +1180,7 @@ StatLab is an independent open-source project, not affiliated with, sponsored or
 
 ### Open-source licenses {#licenses}
 
-StatLab is built with open-source software by other people, including Leptos, serde and wasm-bindgen in its Rust code, and marked for the Learn site; the examples are made with Pyodide, Python, NumPy and SciPy. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
+StatLab is built with open-source software by other people, including Leptos, serde and wasm-bindgen in its Rust code, and the Sora font of its wordmark. Their licenses and copyright notices are at [statlab.cc/licenses](/licenses/).
 
 ### Learn statistics {#learn}
 

@@ -22,6 +22,8 @@ mod example_notes;
 mod icons;
 mod limits;
 mod referee;
+#[cfg(test)]
+mod repo_checks;
 mod serve;
 mod tarball;
 
@@ -637,6 +639,33 @@ mod tests {
         for name in ["serde_json", "wasm-bindgen", "Unicode"] {
             assert!(written.contains(name), "{name}");
         }
+    }
+
+    /// The licenses page links every license file the site serves and gives StatLab's own (v1's
+    /// `src/engine/licenses.test.ts`).
+    #[test]
+    fn links_every_license_from_the_licenses_page_with_statlabs_own() {
+        let root = super::root();
+        let page = std::fs::read_to_string(root.join("public/licenses/index.html")).unwrap();
+        let mut files: Vec<String> = std::fs::read_dir(root.join("public/licenses"))
+            .unwrap()
+            .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
+            .filter(|name| name.ends_with(".txt"))
+            .collect();
+        // `cargo xtask build` writes the fonts' licenses beside the page.
+        files.push("third-party.txt".to_owned());
+        for file in &files {
+            assert!(page.contains(&format!("href=\"{file}\"")), "{file}");
+        }
+        for (at, _) in page.match_indices("href=\"") {
+            let target = &page[at + 6..at + 6 + page[at + 6..].find('"').unwrap()];
+            if !target.contains('/') {
+                assert!(files.iter().any(|file| file == target), "the page links {target}, which the site does not serve");
+            }
+        }
+        let license = std::fs::read_to_string(root.join("LICENSE")).unwrap();
+        let mit = license.trim().replace('"', "&quot;").replace('\'', "&#x27;");
+        assert!(page.contains(&mit), "the page gives LICENSE as it is");
     }
 
     #[test]

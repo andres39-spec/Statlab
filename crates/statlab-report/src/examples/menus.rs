@@ -637,6 +637,137 @@ pub fn command_title(id: &str) -> Title {
 mod tests {
     use super::*;
 
+    /// v1's `PHASES`: the phases of the roadmap that deliver a command still to build.
+    const PHASES: [&str; 11] = ["P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "Later"];
+
+    /// Every menu node with its dotted id, depth first (v1's `walk` in `menus.test.ts`).
+    fn all_nodes() -> Vec<(String, MenuNode)> {
+        fn walk(entries: &[MenuEntry], prefix: &str, out: &mut Vec<(String, MenuNode)>) {
+            for entry in entries {
+                match entry {
+                    MenuEntry::Separator => {}
+                    MenuEntry::Leaf(leaf) => out.push((dotted(prefix, leaf.id), MenuNode::Leaf(*leaf))),
+                    MenuEntry::Submenu(submenu) => {
+                        let id = dotted(prefix, submenu.id);
+                        out.push((id.clone(), MenuNode::Submenu(*submenu)));
+                        walk(submenu.children, &id, out);
+                    }
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(MENUS, "", &mut out);
+        out
+    }
+
+    /// The menu bar and every submenu, with their entries.
+    fn all_menus() -> Vec<(String, &'static [MenuEntry])> {
+        let mut menus = vec![("menu bar".to_owned(), MENUS)];
+        for (id, node) in all_nodes() {
+            if let MenuNode::Submenu(submenu) = node {
+                menus.push((id, submenu.children));
+            }
+        }
+        menus
+    }
+
+    // v1's src/app/menus.test.ts.
+    #[test]
+    fn has_file_data_calc_stat_graph_and_help_in_the_menu_bar() {
+        let ids: Vec<&str> = MENUS.iter().map(|menu| if let MenuEntry::Submenu(menu) = menu { menu.id } else { "" }).collect();
+        assert_eq!(ids, ["file", "data", "calc", "stat", "graph", "help"]);
+    }
+
+    #[test]
+    fn labels_every_entry_in_every_language() {
+        for (id, node) in all_nodes() {
+            let label = node.label();
+            for (lang, text) in [("en", label.en), ("es", label.es)] {
+                assert!(!text.trim().is_empty(), "{id} ({lang})");
+                assert_eq!(text, text.trim(), "{id} ({lang}) has stray spaces");
+            }
+        }
+    }
+
+    #[test]
+    fn uses_unique_kebab_case_ids_so_dotted_ids_identify_each_tool() {
+        let nodes = all_nodes();
+        let mut ids: Vec<&str> = nodes.iter().map(|(id, _)| id.as_str()).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), nodes.len());
+        for (id, node) in &nodes {
+            let ok =
+                node.id().split('-').all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()));
+            assert!(ok, "{id}");
+        }
+    }
+
+    #[test]
+    fn gives_every_entry_either_a_phase_from_the_roadmap_or_a_working_command() {
+        let mut working = Vec::new();
+        for (id, leaf) in all_leaves() {
+            match leaf.phase {
+                Some(phase) => assert!(PHASES.contains(&phase), "{id}: {phase}"),
+                None => working.push(id),
+            }
+        }
+        // The working commands are those the interface runs (statlab-web's `ui`) and the recipes know.
+        assert!(working.len() > 50, "{working:?}");
+    }
+
+    #[test]
+    fn gives_every_submenu_items_with_separators_only_between_items() {
+        for (name, entries) in all_menus() {
+            assert!(!entries.is_empty(), "{name}");
+            assert!(!matches!(entries[0], MenuEntry::Separator), "{name} starts with a separator");
+            assert!(!matches!(entries[entries.len() - 1], MenuEntry::Separator), "{name} ends with a separator");
+            for pair in entries.windows(2) {
+                assert!(!matches!(pair, [MenuEntry::Separator, MenuEntry::Separator]), "{name} has two separators in a row");
+            }
+        }
+    }
+
+    #[test]
+    fn keeps_menus_to_at_most_three_levels_so_they_fit_on_screen() {
+        for (id, _) in all_nodes() {
+            assert!(id.split('.').count() <= 4, "{id}");
+        }
+    }
+
+    /// Whether `text` names a trademark (CLAUDE.md, "Naming and legal"); v1's regular expression
+    /// `/minitab|sixpack|red ?x|green ?y|shainin|isoplot|positrol|rolling top 5|gemba ?kaizen|blitz qfd|global 8d|\bcart\b|treenet|\bmars\b|random forests/i`.
+    pub(crate) fn names_a_trademark(text: &str) -> bool {
+        let text = text.to_lowercase();
+        let plain = ["minitab", "sixpack", "redx", "red x", "greeny", "green y", "shainin", "isoplot", "positrol", "rolling top 5"];
+        let more = ["gemba kaizen", "gembakaizen", "blitz qfd", "global 8d", "treenet", "random forests"];
+        let word = |name: &str| {
+            text.match_indices(name).any(|(at, _)| {
+                let before = text[..at].chars().next_back();
+                let after = text[at + name.len()..].chars().next();
+                let boundary = |c: Option<char>| c.is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
+                boundary(before) && boundary(after)
+            })
+        };
+        plain.iter().chain(&more).any(|name| text.contains(name)) || word("cart") || word("mars")
+    }
+
+    #[test]
+    fn keeps_trademarked_names_out_of_labels() {
+        for (id, node) in all_nodes() {
+            let label = node.label();
+            for (lang, text) in [("en", label.en), ("es", label.es)] {
+                assert!(!names_a_trademark(text), "{id} ({lang}): {text}");
+            }
+        }
+        for name in ["Minitab", "Process Capability Sixpack", "Red X", "RedX", "Green Y", "CART", "MARS model", "Random Forests"] {
+            assert!(names_a_trademark(name), "{name}");
+        }
+        for name in ["Cartesian", "marshal", "Capability summary", "Random forest"] {
+            assert!(!names_a_trademark(name), "{name}");
+        }
+    }
+
     /// The shortcuts the shell shows and listens for: v1's, each on one working command.
     #[test]
     fn gives_each_shortcut_to_one_working_command() {

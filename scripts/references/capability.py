@@ -30,7 +30,7 @@ e-Handbook section 6.1.6 gives Cp, Cpk, CPU and CPL for USL 20, LSL 8, mean 16 a
 
 The output is src/analyses/references/capability.json. Run from the repository root:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install mpmath numpy scipy
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/capability.py > src/analyses/references/capability.json
 """
 import json, math, sys

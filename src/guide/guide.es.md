@@ -1182,7 +1182,7 @@ StatLab es un proyecto independiente de código abierto, sin afiliación, patroc
 
 ### Licencias de código abierto {#licenses}
 
-StatLab está hecho con software de código abierto de otras personas, como Leptos, serde y wasm-bindgen en su código de Rust, y marked para el sitio Aprende; los ejemplos se hacen con Pyodide, Python, NumPy y SciPy. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
+StatLab está hecho con software de código abierto de otras personas, como Leptos, serde y wasm-bindgen en su código de Rust, y la fuente Sora de su logotipo. Sus licencias y avisos de copyright están en [statlab.cc/licenses](/licenses/).
 
 ### Aprende estadística {#learn}
 

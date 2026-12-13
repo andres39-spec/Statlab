@@ -25,7 +25,7 @@ says. The output is src/analyses/references/normality.json.
 
 Run from the repository root:
 
-    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install mpmath numpy scipy statsmodels
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/normality.py > src/analyses/references/normality.json
 """
 import json, re, sys
