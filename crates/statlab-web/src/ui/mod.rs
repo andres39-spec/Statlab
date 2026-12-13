@@ -1,12 +1,13 @@
-//! The interface shell in Rust (R8): the app bar with the menus, the project's name and the
-//! language picker, the status bar, the keyboard shortcuts, the page's language and title, and
-//! the worksheet grid (R9, `grid.rs`). The page is still v1's React until R10 brings the dialogs and
-//! the Output pane; React mounts these parts where v1's `App.tsx` drew them, through one `Shell`
-//! (src/app/shell.tsx), and gets the commands chosen and the language back. Translated from v1's
+//! The interface in Rust: the shell (R8: the app bar with the menus, the project's name and the
+//! language picker, the status bar, the keyboard shortcuts, the page's language and title), the
+//! worksheet grid (R9, `grid.rs`), and since R10 the whole app (`app.rs` and `layout.rs`) with the
+//! Output pane, every dialog, the super calculator, live results, reports, recipes and examples,
+//! started by `startApp` (src/main.ts through src/app/shell.ts). Translated from v1's
 //! `src/app/App.tsx` (the header, footer, shortcuts and title), `src/i18n/I18nProvider.tsx` and
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
 mod analyses;
+mod app;
 mod autosave;
 mod calc_tools;
 mod capability_dialogs;
@@ -15,13 +16,22 @@ mod control_dialogs;
 mod data_tools;
 mod dialog;
 mod distribution_dialogs;
+mod engine;
+mod examples;
+mod file_access;
+mod file_dialogs;
 mod graph_dialogs;
 mod grid;
 mod guide;
+mod layout;
+mod live;
 mod menubar;
 mod output;
+mod project;
 mod quality_dialogs;
+mod recipe_dialogs;
 mod relation_dialogs;
+mod report_dialog;
 mod sheet;
 mod super_calc;
 mod tools;
@@ -108,16 +118,6 @@ pub(crate) fn regional_of(value: &JsValue) -> Regional {
     }
 }
 
-pub(crate) fn regional_object(regional: Regional) -> JsValue {
-    let decimal = if regional.decimal == Decimal::Comma { "," } else { "." };
-    let order = match regional.date_order {
-        DateOrder::Dmy => "dmy",
-        DateOrder::Mdy => "mdy",
-        DateOrder::Ymd => "ymd",
-    };
-    object(&[("decimal", decimal.into()), ("dateOrder", order.into())])
-}
-
 /// Download a file the browser saves where it keeps downloads: v1's `download`.
 pub(crate) fn download(text: &str, mime: &str, name: &str) {
     let parts = js_sys::Array::of1(&JsValue::from_str(text));
@@ -153,7 +153,7 @@ impl Mounted {
     }
 }
 
-/// The shell: its state, which the parts it mounts share, and what React reads back.
+/// The shell: its state, which the parts it mounts share, and what JavaScript reads back.
 #[wasm_bindgen]
 pub struct Shell {
     owner: Owner,
@@ -259,65 +259,6 @@ impl Shell {
         Mounted(Some(Box::new((handle, self.owner.clone()))))
     }
 
-    /// Draw the worksheet grid in `parent`, named by the element `labelled_by`, showing `worksheet`
-    /// (v1's `Worksheet`) in the `regional` conventions; see `grid::mount` for the `handlers`.
-    #[wasm_bindgen(js_name = mountGrid)]
-    pub fn mount_grid(
-        &mut self,
-        parent: web_sys::HtmlElement,
-        labelled_by: String,
-        worksheet: JsValue,
-        regional: JsValue,
-        handlers: JsValue,
-    ) -> grid::Grid {
-        grid::mount(self, parent, labelled_by, &worksheet, &regional, &handlers)
-    }
-
-    /// Draw the Output pane in `parent`, in the `regional` conventions; see `output::mount` for the
-    /// `handlers`.
-    /// Opens a Data or Calc command's dialog (`ToolHost`) on the page's worksheet, with the
-    /// selection it started from; `handlers` holds the page's `apply(change, log)`, `report(log)`,
-    /// `close()`, `learnLink(tool, lang)` and `formulaLink(tool, lang)`. Nothing opens for a command
-    /// without one.
-    #[wasm_bindgen(js_name = openTool)]
-    pub fn open_tool(
-        &mut self,
-        id: &str,
-        title: String,
-        worksheet: JsValue,
-        regional: JsValue,
-        selection: JsValue,
-        handlers: JsValue,
-    ) -> Mounted {
-        Mounted(tools::open(self, id, title, &worksheet, regional_of(&regional), &selection, &handlers))
-    }
-
-    /// Open Help › How to use StatLab at `section` (such as "shortcuts"), if any; `guides` holds the
-    /// guide's JSON in each language (`en`, `es`), and `on_close` is called when the user closes it.
-    #[wasm_bindgen(js_name = openGuide)]
-    pub fn open_guide(&mut self, section: Option<String>, guides: JsValue, on_close: js_sys::Function) -> Mounted {
-        Mounted(Some(guide::open(self, section, &guides, on_close)))
-    }
-
-    /// Draw Calc › Super calculator in `parent`; `handlers` holds the page's `close()` and
-    /// `openGuide(section)`.
-    #[wasm_bindgen(js_name = mountCalculator)]
-    pub fn mount_calculator(
-        &mut self,
-        parent: web_sys::HtmlElement,
-        worksheet: JsValue,
-        regional: JsValue,
-        handlers: JsValue,
-    ) -> super_calc::CalcPad {
-        self.next_id += 1;
-        super_calc::mount(self, format!("calcpad{}", self.next_id), parent, &worksheet, &regional, &handlers)
-    }
-
-    #[wasm_bindgen(js_name = mountOutput)]
-    pub fn mount_output(&self, parent: web_sys::HtmlElement, regional: JsValue, handlers: JsValue) -> output::OutputPane {
-        output::mount(self, parent, &regional, &handlers)
-    }
-
     /// Open a modal dialog titled `title`, with these extra classes, at the end of the page;
     /// `on_close` is called when the user closes it, and the caller then calls its `close`.
     #[wasm_bindgen(js_name = openDialog)]
@@ -330,34 +271,76 @@ impl Shell {
     /// id), and undo and redo, which go to the worksheet unless focus is in a text field.
     #[wasm_bindgen(js_name = listenKeys)]
     pub fn listen_keys(&self, on_command: js_sys::Function, undo: js_sys::Function, redo: js_sys::Function) -> Mounted {
-        let mac = self.mac;
-        let commands = shortcuts(MENUS);
-        let handle = window_event_listener(ev::keydown, move |event| {
-            if event.default_prevented() || document().query_selector("dialog[open]").ok().flatten().is_some() {
-                return;
-            }
-            let key = event.key();
-            let keys = Keys { key: &key, ctrl: event.ctrl_key(), meta: event.meta_key(), alt: event.alt_key(), shift: event.shift_key() };
-            if is_undo_redo(keys) {
-                // The grid handles these itself; elsewhere (the menu bar after a command, say) they
-                // still undo the worksheet, unless focus is in a text field, which has its own undo.
-                let target = event.target().and_then(|target| target.dyn_into::<web_sys::HtmlElement>().ok());
-                if target.is_some_and(|target| {
-                    target.is_content_editable() || target.closest("input, textarea, select").ok().flatten().is_some()
-                }) {
-                    return;
-                }
-                event.prevent_default();
-                let _ =
-                    if key.to_lowercase() == "y" || event.shift_key() { redo.call0(&JsValue::NULL) } else { undo.call0(&JsValue::NULL) };
-                return;
-            }
-            let Some((id, _)) = commands.iter().find(|(_, shortcut)| matches_shortcut(keys, *shortcut, mac)) else { return };
-            event.prevent_default(); // Keep the browser's own Save page / Open file dialogs away.
-            call(&on_command, id);
-        });
-        Mounted(Some(Box::new(Listener(Some(handle)))))
+        let listener = listen_keys(
+            self.mac,
+            Rc::new(move |id: &str| call(&on_command, id)),
+            Rc::new(move || _ = undo.call0(&JsValue::NULL)),
+            Rc::new(move || _ = redo.call0(&JsValue::NULL)),
+        );
+        Mounted(Some(Box::new(listener)))
     }
+}
+
+/// Start the app in `parent`. `options` may hold `store` and `session` (where the worksheet and the
+/// rest of the project are kept between visits: objects with `load()`, `save(value)` and
+/// `flush(value)`; by default this browser's), `author`, `regional` (v1's `Regional`), `follow`,
+/// `makeWorker` (the engine's worker, made when first needed), `updates` (`subscribe`, `status`,
+/// `check` and `apply`), `guides` (the guide's JSON by language), `learnLinks`, `formulaLinks`,
+/// `learnSummaries` and `commit`.
+#[wasm_bindgen(js_name = startApp)]
+pub fn start_app(parent: web_sys::HtmlElement, options: JsValue) -> Mounted {
+    // A bug's message, in the console, before the WebAssembly stops.
+    std::panic::set_hook(Box::new(|info| web_sys::console::error_1(&info.to_string().into())));
+    let option = |key: &str| Some(get(&options, key)).filter(|value| !value.is_undefined() && !value.is_null());
+    let options = app::Options {
+        store: option("store"),
+        session: option("session"),
+        author: option("author").and_then(|value| value.as_string()),
+        regional: option("regional").map(|value| regional_of(&value)),
+        make_worker: get(&options, "makeWorker").dyn_into().unwrap_or_else(|_| js_sys::Function::new_no_args("")),
+        updates: option("updates").unwrap_or_else(|| object(&[("status", "off".into())])),
+        follow: option("follow").and_then(|value| value.as_bool()),
+        guides: get(&options, "guides"),
+        learn: get(&options, "learnLinks"),
+        formulas: get(&options, "formulaLinks"),
+        summaries: get(&options, "learnSummaries"),
+        commit: get(&options, "commit").as_string().unwrap_or_default(),
+    };
+    Mounted(Some(app::start(Shell::new(), parent, options)))
+}
+
+/// Listen for the keyboard shortcuts on the whole page: each command's (`on_command` gets its id),
+/// and undo and redo, which go to the worksheet unless focus is in a text field.
+pub(crate) fn listen_keys(mac: bool, on_command: Rc<dyn Fn(&str)>, undo: Rc<dyn Fn()>, redo: Rc<dyn Fn()>) -> impl Any {
+    let commands = shortcuts(MENUS);
+    let handle = window_event_listener(ev::keydown, move |event| {
+        if event.default_prevented() || document().query_selector("dialog[open]").ok().flatten().is_some() {
+            return;
+        }
+        let key = event.key();
+        let keys = Keys { key: &key, ctrl: event.ctrl_key(), meta: event.meta_key(), alt: event.alt_key(), shift: event.shift_key() };
+        if is_undo_redo(keys) {
+            // The grid handles these itself; elsewhere (the menu bar after a command, say) they
+            // still undo the worksheet, unless focus is in a text field, which has its own undo.
+            let target = event.target().and_then(|target| target.dyn_into::<web_sys::HtmlElement>().ok());
+            if target
+                .is_some_and(|target| target.is_content_editable() || target.closest("input, textarea, select").ok().flatten().is_some())
+            {
+                return;
+            }
+            event.prevent_default();
+            if key.to_lowercase() == "y" || event.shift_key() {
+                redo()
+            } else {
+                undo()
+            }
+            return;
+        }
+        let Some((id, _)) = commands.iter().find(|(_, shortcut)| matches_shortcut(keys, *shortcut, mac)) else { return };
+        event.prevent_default(); // Keep the browser's own Save page / Open file dialogs away.
+        on_command(id);
+    });
+    Listener(Some(handle))
 }
 
 /// A window listener, removed when dropped.

@@ -62,8 +62,8 @@ pub(crate) fn open(shell: &mut super::Shell, section: Option<String>, guides: &J
         "dialog--guide".to_owned(),
         on_close,
     );
-    let owner = Owner::new();
-    let content = NodeRef::<html::Article>::new();
+    let owner = shell.owner.with(Owner::new);
+    let content = owner.with(NodeRef::<html::Article>::new);
     let section = section.filter(|section| !section.is_empty()).map(|section| format!("guide-{section}"));
     let body = owner.with(|| {
         let guide = Memo::new(move |_| if lang.get() == Lang::Es { guides.1.clone() } else { guides.0.clone() });

@@ -2,7 +2,8 @@
 // its WebAssembly fails to load.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LANG_STORAGE_KEY } from '../i18n/i18n'
-import { Shell, showStartFailure, type Mounted } from './shell'
+import { Shell, type Mounted } from './rust/statlab_interface'
+import { showStartFailure } from './shell'
 
 describe("the shell's language", () => {
   afterEach(() => {

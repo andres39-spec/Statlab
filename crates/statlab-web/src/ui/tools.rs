@@ -1,52 +1,26 @@
 //! The Data and Calc dialogs' frame and fields, a translation of v1's `src/tools/ToolDialog.tsx`,
 //! `ToolHost.tsx` and `columns.ts`: a form in a dialog, where Enter submits and the footer has the
 //! links to learn about the tool, then Cancel and OK. The dialogs themselves are `data_tools.rs`
-//! and `calc_tools.rs`.
+//! and `calc_tools.rs`, and the Stat and Graph dialogs' are `analyses.rs` and the rest.
 //!
-//! Until R10e moves the worksheet's state into Rust, the page keeps it: a dialog reads the page's
-//! worksheet when it opens (`sheet.rs`), and hands the page its change as a function of the
-//! worksheet, with the line to log, through the page's `apply(change, log)`; `report(log)` logs a
-//! result that leaves the worksheet as it is.
+//! A dialog reads the worksheet as it was when it opened, and its change is one undo step.
 
-use std::any::Any;
 use std::rc::Rc;
+use std::sync::Arc;
 
-use js_sys::Function;
 use leptos::prelude::*;
 use statlab_data::format::column_label;
 use statlab_data::formula::{FormulaError, FormulaErrorCode};
 use statlab_data::regional::Regional;
 use statlab_data::worksheet::{ColumnType, Worksheet, used_column_count};
+use statlab_report::examples::menus::command_title;
 use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
-use wasm_bindgen::prelude::*;
+use statlab_report::scripts::analyses::analysis_run;
+use wasm_bindgen::JsValue;
 
-use super::sheet::JsSheet;
-use super::{code, dialog, get, object};
-
-/// The page's functions a dialog calls.
-struct Handlers {
-    apply: Function,
-    report: Function,
-    close: Function,
-    learn_link: Function,
-    formula_link: Function,
-    /// The Stat and Graph dialogs': runs the analysis with the settings given as JSON.
-    run: Function,
-}
-
-impl Handlers {
-    fn read(handlers: &JsValue) -> Handlers {
-        let function = |name: &str| get(handlers, name).dyn_into::<Function>().unwrap_or_else(|_| Function::new_no_args(""));
-        Handlers {
-            apply: function("apply"),
-            report: function("report"),
-            close: function("close"),
-            learn_link: function("learnLink"),
-            formula_link: function("formulaLink"),
-            run: function("run"),
-        }
-    }
-}
+use super::app::App;
+use super::code;
+use super::dialog::{Content, show};
 
 /// A line for the Output pane, kept in both languages (v1's `LogText`): a text with its
 /// placeholders' values, or one already filled in each language.
@@ -55,40 +29,27 @@ pub(crate) enum LogText {
     Filled(String, String),
 }
 
-impl LogText {
-    fn object(&self) -> JsValue {
-        match self {
-            LogText::Text(text, vars) => {
-                let vars: Vec<(&str, JsValue)> = vars.iter().map(|(name, value)| (*name, JsValue::from_str(value))).collect();
-                object(&[("text", object(&[("en", text.en.into()), ("es", text.es.into())])), ("vars", object(&vars))])
-            }
-            LogText::Filled(en, es) => object(&[("text", object(&[("en", en.as_str().into()), ("es", es.as_str().into())]))]),
-        }
-    }
+/// The worksheet a dialog works on: as it was when the dialog opened.
+pub(crate) struct Sheet {
+    pub worksheet: Arc<Worksheet>,
 }
 
 /// What every Data and Calc dialog works with (v1's `ToolProps`).
 #[derive(Clone, Copy)]
 pub(crate) struct Tool {
+    pub app: App,
     pub lang: RwSignal<Lang>,
     pub regional: Regional,
     /// The worksheet's columns the selection covered when the tool opened, to start from.
     pub left: usize,
     pub right: usize,
-    sheet: StoredValue<Rc<JsSheet>, LocalStorage>,
-    handlers: StoredValue<Handlers, LocalStorage>,
+    sheet: StoredValue<Rc<Sheet>, LocalStorage>,
     id: StoredValue<&'static str>,
     serial: StoredValue<(String, u32)>,
-    /// The changes handed to the page, kept until the dialog closes: the page may call one again
-    /// after `apply` returns (v1's tests do).
-    changes: StoredValue<Vec<Change>, LocalStorage>,
 }
 
-/// A change of the worksheet as the page calls it: v1's worksheet in, the changed one out.
-type Change = Closure<dyn Fn(JsValue) -> JsValue>;
-
 impl Tool {
-    pub fn worksheet(self) -> Rc<JsSheet> {
+    pub fn worksheet(self) -> Rc<Sheet> {
         self.sheet.get_value()
     }
 
@@ -128,53 +89,42 @@ impl Tool {
         column_title(&self.worksheet().worksheet, index)
     }
 
-    /// Apply the change as one undo step and log it. The page calls `change` with its worksheet
-    /// at once, before `apply` returns.
+    /// Apply the change to the worksheet as it is now, as one undo step, log it and close.
     pub fn apply(self, change: impl Fn(&Worksheet) -> Worksheet + 'static, log: LogText) {
-        let sheet = self.worksheet();
-        let change = Closure::<dyn Fn(JsValue) -> JsValue>::new(move |worksheet: JsValue| {
-            let input = if worksheet == sheet.object { sheet.clone() } else { Rc::new(JsSheet::read(&worksheet)) };
-            input.write(&change(&input.worksheet))
-        });
-        let function: JsValue = change.as_ref().clone();
-        self.changes.update_value(|changes| changes.push(change));
-        self.handlers.with_value(|handlers| _ = handlers.apply.call2(&JsValue::NULL, &function, &log.object()));
+        self.app.apply_change(self.id.get_value(), change, &log);
+        self.close();
     }
 
-    /// Log a result that leaves the worksheet as it is.
+    /// Log a result that leaves the worksheet as it is, and close.
     pub fn report(self, log: LogText) {
-        self.handlers.with_value(|handlers| _ = handlers.report.call1(&JsValue::NULL, &log.object()));
+        self.app.log_text(self.id.get_value(), &log);
+        self.close();
     }
 
-    /// Runs the analysis with these settings, in v1's shapes (`onRun(analysisRun(id, worksheet,
-    /// settings, regional))`): the page builds the run from them until R10e.
+    /// Run the analysis with these settings, in v1's shapes (`onRun(analysisRun(id, worksheet,
+    /// settings, regional))`), and close.
     pub fn run(self, settings: serde_json::Value) {
-        let text = JsValue::from_str(&settings.to_string());
-        self.handlers.with_value(|handlers| _ = handlers.run.call1(&JsValue::NULL, &text));
+        let id = self.id.get_value();
+        let natural = super::sheet::natural_order();
+        match analysis_run(id, &self.app.worksheet(), &settings, self.regional, &natural) {
+            Ok(run) => self.app.run_analysis(id, run),
+            Err(error) => web_sys::console::error_1(&error.into()),
+        }
+        self.close();
     }
 
-    fn close(self) {
-        self.handlers.with_value(|handlers| _ = handlers.close.call0(&JsValue::NULL));
+    pub fn close(self) {
+        self.app.close("tool");
     }
 
     /// The tool's Learn article (`learnLink`): its address and title.
     fn learn_link(self, lang: Lang) -> Option<(String, String)> {
-        self.handlers.with_value(|handlers| {
-            let link =
-                handlers.learn_link.call2(&JsValue::NULL, &JsValue::from_str(self.id.get_value()), &JsValue::from_str(code(lang))).ok()?;
-            Some((get(&link, "path").as_string()?, get(&link, "title").as_string().unwrap_or_default()))
-        })
+        self.app.learn_link(self.id.get_value(), lang)
     }
 
     /// The tool's formulas page (`formulaLink`).
     fn formula_link(self, lang: Lang) -> Option<String> {
-        self.handlers.with_value(|handlers| {
-            handlers
-                .formula_link
-                .call2(&JsValue::NULL, &JsValue::from_str(self.id.get_value()), &JsValue::from_str(code(lang)))
-                .ok()?
-                .as_string()
-        })
+        self.app.formula_link(self.id.get_value(), lang)
     }
 }
 
@@ -719,10 +669,10 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.capability.summary", super::capability_dialogs::capability_summary),
 ];
 
-/// An open dialog, until the page lets go of it.
+/// An open dialog, until the app lets go of it.
 pub(crate) struct Open {
-    pub frame: dialog::DialogFrame,
-    pub _mounted: Vec<Box<dyn Any>>,
+    pub frame: super::dialog::DialogFrame,
+    pub _mounted: Vec<Box<dyn std::any::Any>>,
 }
 
 impl Drop for Open {
@@ -733,87 +683,88 @@ impl Drop for Open {
     }
 }
 
-/// Opens tool `id`'s dialog, titled `title`, on the page's worksheet; `handlers` holds the page's
-/// `apply(change, log)`, `report(log)`, `close()`, `learnLink(tool, lang)` and
-/// `formulaLink(tool, lang)`.
-pub(crate) fn open(
-    shell: &mut super::Shell,
-    id: &str,
-    title: String,
-    worksheet: &JsValue,
-    regional: Regional,
-    selection: &JsValue,
-    handlers: &JsValue,
-) -> Option<Box<dyn Any>> {
-    let (id, build) = *TOOLS.iter().find(|(each, _)| *each == id)?;
-    shell.next_id += 1;
-    let base = format!("tool{}", shell.next_id);
-    let side = |key: &str| get(selection, key).as_f64().filter(|n| *n >= 0.0).unwrap_or(0.0) as usize;
-    let owner = Owner::new();
+/// Opens tool `id`'s dialog on the worksheet as it is; false if `id` has none.
+pub(crate) fn open(app: App, id: &str) -> bool {
+    let Some(&(id, build)) = TOOLS.iter().find(|(each, _)| *each == id) else { return false };
+    open_form(app, id, Box::new(build));
+    true
+}
+
+/// Opens a dialog built by `build` as tool `id`'s (its title and Learn links).
+pub(crate) fn open_form(app: App, id: &'static str, build: Box<dyn FnOnce(Tool) -> Form>) {
+    open_labelled(app, id, Box::new(move |tool| (build(tool), None)));
+}
+
+/// A tool's form, and the words its submit button says when they change with the form.
+pub(crate) type BuildLabelled = Box<dyn FnOnce(Tool) -> (Form, Option<Signal<String>>)>;
+
+/// `open_form` for a dialog whose submit button's words follow its choices, when `build` gives them.
+pub(crate) fn open_labelled(app: App, id: &'static str, build: BuildLabelled) {
+    let base = app.with_shell(|shell| {
+        shell.next_id += 1;
+        format!("tool{}", shell.next_id)
+    });
+    let selection = app.selection.get_value();
+    let owner = app.new_owner();
     let tool = owner.with(|| Tool {
-        lang: shell.lang,
-        regional,
-        left: side("left"),
-        right: side("right"),
-        sheet: StoredValue::new_local(Rc::new(JsSheet::read(worksheet))),
-        handlers: StoredValue::new_local(Handlers::read(handlers)),
+        app,
+        lang: app.lang,
+        regional: app.regional.get_untracked(),
+        left: selection.left,
+        right: selection.right,
+        sheet: StoredValue::new_local(Rc::new(Sheet { worksheet: app.worksheet() })),
         id: StoredValue::new(id),
         serial: StoredValue::new((base.clone(), 0)),
-        changes: StoredValue::new_local(Vec::new()),
     });
-    let form = owner.with(|| build(tool));
-    let on_close = Closure::<dyn Fn()>::new(move || tool.close());
-    let class = if form.wide { "dialog--wide" } else { "" };
-    let frame = dialog::open(
-        &shell.owner,
-        shell.lang,
-        format!("{base}-title"),
-        title,
-        class.to_owned(),
-        on_close.as_ref().clone().unchecked_into(),
-    );
+    let (form, words) = owner.with(|| build(tool));
     let form_id = format!("{base}-form");
     let (can_submit, submit) = (form.can_submit, form.submit);
-    let body = form.body;
+    let label = form.submit_label;
     let footer = {
         let form_id = form_id.clone();
-        let label = form.submit_label;
-        owner.with(|| {
-            leptos::mount::mount_to(frame.footer(), move || {
-                view! {
-                    {help_links(tool)}
-                    <button type="button" class="button" on:click=move |_| tool.close()>
-                        {tool.t(ui::cancel)}
-                    </button>
-                    <button type="submit" form=form_id class="button button--primary" disabled=move || !can_submit.get()>
-                        {tool.t(label.unwrap_or(ui::ok))}
-                    </button>
-                }
-            })
-        })
-    };
-    let body = owner.with(|| {
-        leptos::mount::mount_to(frame.body(), move || {
+        Box::new(move || {
             view! {
-                <form
-                    id=form_id
-                    class="tool"
-                    on:submit=move |event| {
-                        event.prevent_default();
-                        if can_submit.get_untracked() {
-                            submit();
-                        }
-                    }
-                >
-                    {body()}
-                </form>
+                {help_links(tool)}
+                <button type="button" class="button" on:click=move |_| tool.close()>
+                    {tool.t(ui::cancel)}
+                </button>
+                <button type="submit" form=form_id class="button button--primary" disabled=move || !can_submit.get()>
+                    {move || match words { Some(words) => words.get(), None => tool.t(label.unwrap_or(ui::ok))().to_owned() }}
+                </button>
             }
-        })
-    });
-    frame.show_footer(true);
-    frame.focus_field();
-    // Unused until the frame closes: kept so the language and the dialog's signals stay alive.
-    let keep: Vec<Box<dyn Any>> =
-        vec![Box::new(footer), Box::new(body), Box::new(owner), Box::new(shell.owner.clone()), Box::new(on_close)];
-    Some(Box::new(Open { frame, _mounted: keep }))
+            .into_any()
+        }) as Box<dyn FnOnce() -> AnyView>
+    };
+    let body = form.body;
+    let body = Box::new(move || {
+        view! {
+            <form
+                id=form_id
+                class="tool"
+                on:submit=move |event| {
+                    event.prevent_default();
+                    if can_submit.get_untracked() {
+                        submit();
+                    }
+                }
+            >
+                {body()}
+            </form>
+        }
+        .into_any()
+    }) as Box<dyn FnOnce() -> AnyView>;
+    let title = command_title(id);
+    show(
+        app,
+        "tool",
+        owner,
+        Content {
+            title: Box::new(move || if app.lang.get() == Lang::Es { title.es.clone() } else { title.en.clone() }),
+            class: if form.wide { "dialog--wide" } else { "" },
+            focus_field: true,
+            body,
+            footer: Some(footer),
+            on_close: Rc::new(move || tool.close()),
+        },
+    );
 }

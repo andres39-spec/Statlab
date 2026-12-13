@@ -3,18 +3,18 @@
 //! `LearnLink.tsx`. A finished result is drawn from statlab-report's views and charts, the same
 //! pieces File › Report lays out.
 //!
-//! Until R10 moves the log's state into Rust, the page keeps it (v1's `useOutput`): it hands the
-//! pane each entry as JSON, and the pane sends what the user does (remove, add or change a note,
-//! update a result) back through the page's handlers.
+//! The log itself is the app's (`app.rs`, v1's `useOutput`); the pane reads each entry from it as
+//! it changes and sends what the user does (remove, add or change a note, update a result) to it.
 
 use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use js_sys::{Function, Reflect};
+use js_sys::Reflect;
 use leptos::html;
 use leptos::prelude::*;
 use serde_json::Value;
+use statlab_data::json::{self, Js};
 use statlab_data::regional::Regional;
 use statlab_report::charts::shapes::{APP_PALETTE, drawing_to_svg};
 use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
@@ -24,8 +24,10 @@ use statlab_report::views::{ResultView, ViewGraph, ViewTable, result_view};
 use statlab_report::writers::notebook::{NotebookResult, notebook, notebook_name};
 use wasm_bindgen::prelude::*;
 
+use super::app::{App, now_iso, text as text_js, with_field};
+use super::live::Freshness;
 use super::tools::shows;
-use super::{download, get, regional_of, t};
+use super::{download, t};
 
 /// Text an entry keeps in both languages.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -181,67 +183,6 @@ impl PartialEq for Shared {
     }
 }
 
-/// Whether a result still matches its data: v1's `Freshness`.
-#[derive(Clone, Debug, PartialEq)]
-enum Freshness {
-    Changed,
-    Updating,
-    Missing(Vec<String>),
-    Invalid,
-}
-
-impl Freshness {
-    fn read(value: &Value) -> Option<Freshness> {
-        Some(match value.get("state")?.as_str()? {
-            "changed" => Freshness::Changed,
-            "updating" => Freshness::Updating,
-            "missing" => Freshness::Missing(
-                value
-                    .get("columns")
-                    .and_then(Value::as_array)
-                    .map(|columns| columns.iter().filter_map(Value::as_str).map(str::to_owned).collect())
-                    .unwrap_or_default(),
-            ),
-            "invalid" => Freshness::Invalid,
-            _ => return None,
-        })
-    }
-}
-
-/// What the page does when the user acts in the pane.
-struct Handlers {
-    clear: Function,
-    remove: Function,
-    undo_remove: Function,
-    dismiss_removed: Function,
-    add_note: Function,
-    edit_note: Function,
-    update: Function,
-    follow_change: Function,
-    /// `learnLink(tool, lang)`: the Learn article about a tool, `{ path, title }`, or undefined.
-    learn_link: Function,
-    /// `formulaLink(tool, lang)`: its section of the formulas page, or undefined.
-    formula_link: Function,
-}
-
-impl Handlers {
-    fn read(handlers: &JsValue) -> Handlers {
-        let function = |name: &str| get(handlers, name).dyn_into::<Function>().unwrap_or_else(|_| Function::new_no_args(""));
-        Handlers {
-            clear: function("clear"),
-            remove: function("remove"),
-            undo_remove: function("undoRemove"),
-            dismiss_removed: function("dismissRemoved"),
-            add_note: function("addNote"),
-            edit_note: function("editNote"),
-            update: function("update"),
-            follow_change: function("followChange"),
-            learn_link: function("learnLink"),
-            formula_link: function("formulaLink"),
-        }
-    }
-}
-
 fn lang_code(lang: Lang) -> &'static str {
     match lang {
         Lang::En => "en",
@@ -249,38 +190,36 @@ fn lang_code(lang: Lang) -> &'static str {
     }
 }
 
-/// The pane's state, shared by its parts.
+/// v1's `onEditNote`: a note's new text, and when it changed.
+fn edit_note(app: App, id: &str, text: String) {
+    app.update(id, |entry| {
+        if json::text(entry.get("kind")) == Some("note") {
+            with_field(&with_field(entry, "text", text_js(text)), "editedAt", text_js(now_iso()))
+        } else {
+            entry.clone()
+        }
+    });
+}
+
+/// The pane's state, shared by its parts: the app's, with the entries read for drawing.
 #[derive(Clone, Copy)]
 struct Pane {
+    app: App,
     lang: RwSignal<Lang>,
     regional: RwSignal<Regional>,
     /// The entries, in order.
-    entries: RwSignal<Vec<Shared>>,
+    entries: Memo<Vec<Shared>>,
     freshness: RwSignal<HashMap<String, Freshness>>,
-    removed: RwSignal<usize>,
+    /// How many entries the last removal took out, while Undo can put them back.
+    removed: Memo<usize>,
     follow: RwSignal<bool>,
     from_top: RwSignal<u32>,
     mac: bool,
-    handlers: StoredValue<Handlers, LocalStorage>,
     /// For ids unique to this pane.
     serial: StoredValue<u32>,
 }
 
 impl Pane {
-    fn call(self, pick: fn(&Handlers) -> &Function, args: &[JsValue]) {
-        self.handlers.with_value(|handlers| {
-            let function = pick(handlers);
-            let result = match args {
-                [] => function.call0(&JsValue::NULL),
-                [a] => function.call1(&JsValue::NULL, a),
-                [a, b, ..] => function.call2(&JsValue::NULL, a, b),
-            };
-            if let Err(error) = result {
-                web_sys::console::error_1(&error);
-            }
-        });
-    }
-
     fn id(self, name: &str) -> String {
         let serial = self.serial.get_value() + 1;
         self.serial.set_value(serial);
@@ -289,22 +228,17 @@ impl Pane {
 
     /// The Learn article about a tool, in the interface's language.
     fn learn_link(self, tool: &str, lang: Lang) -> Option<(String, String)> {
-        self.handlers.with_value(|handlers| {
-            let link = handlers.learn_link.call2(&JsValue::NULL, &JsValue::from_str(tool), &JsValue::from_str(lang_code(lang))).ok()?;
-            Some((get(&link, "path").as_string()?, get(&link, "title").as_string()?))
-        })
+        self.app.learn_link(tool, lang)
     }
 
     fn formula_link(self, tool: &str, lang: Lang) -> Option<String> {
-        self.handlers.with_value(|handlers| {
-            handlers.formula_link.call2(&JsValue::NULL, &JsValue::from_str(tool), &JsValue::from_str(lang_code(lang))).ok()?.as_string()
-        })
+        self.app.formula_link(tool, lang)
     }
 }
 
 /// `Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' })`, or nothing for a time
 /// that is not one.
-fn when(iso: &str, lang: Lang) -> String {
+pub(crate) fn when(iso: &str, lang: Lang) -> String {
     let date = js_sys::Date::new(&JsValue::from_str(iso));
     if date.get_time().is_nan() {
         return String::new();
@@ -317,94 +251,46 @@ fn when(iso: &str, lang: Lang) -> String {
     format.call1(&JsValue::NULL, &date).ok().and_then(|text| text.as_string()).unwrap_or_default()
 }
 
-/// The pane in the page, until `unmount`.
-#[wasm_bindgen]
-pub struct OutputPane {
-    pane: Pane,
-    mounted: Option<Box<dyn Any>>,
-}
-
-#[wasm_bindgen]
-impl OutputPane {
-    /// The log's entries, each v1's `OutputEntry` as JSON text.
-    #[wasm_bindgen(js_name = setEntries)]
-    pub fn set_entries(&self, entries: Vec<String>) {
-        let previous: HashMap<String, Shared> =
-            self.pane.entries.with_untracked(|entries| entries.iter().map(|entry| (entry.0.id.clone(), entry.clone())).collect());
-        let next: Vec<Shared> = entries
-            .iter()
-            .filter_map(|json| serde_json::from_str::<Value>(json).ok())
-            .filter_map(|value| Entry::read(&value))
-            .map(|entry| match previous.get(&entry.id) {
-                // An entry that has not changed keeps what it drew.
-                Some(old) if *old.0 == entry => old.clone(),
-                _ => Shared(Arc::new(entry)),
-            })
-            .collect();
-        if self.pane.entries.with_untracked(|entries| *entries != next) {
-            self.pane.entries.set(next);
-        }
-    }
-
-    /// Results that no longer match their data: v1's `Freshness` by entry id, as JSON pairs.
-    #[wasm_bindgen(js_name = setFreshness)]
-    pub fn set_freshness(&self, freshness: String) {
-        let pairs: Vec<(String, Value)> = serde_json::from_str(&freshness).unwrap_or_default();
-        let map = pairs.into_iter().filter_map(|(id, value)| Some((id, Freshness::read(&value)?))).collect();
-        self.pane.freshness.set(map);
-    }
-
-    /// How many entries the last removal took out, while Undo can put them back.
-    #[wasm_bindgen(js_name = setRemoved)]
-    pub fn set_removed(&self, count: usize) {
-        self.pane.removed.set(count);
-    }
-
-    /// Whether results run again by themselves when their data change.
-    #[wasm_bindgen(js_name = setFollow)]
-    pub fn set_follow(&self, follow: bool) {
-        self.pane.follow.set(follow);
-    }
-
-    /// Numbers and dates in these conventions (v1's `Regional`).
-    #[wasm_bindgen(js_name = setRegional)]
-    pub fn set_regional(&self, regional: JsValue) {
-        let regional = regional_of(&regional);
-        if self.pane.regional.get_untracked() != regional {
-            self.pane.regional.set(regional);
-        }
-    }
-
-    /// Show the log from its first entry, as after opening an example.
-    #[wasm_bindgen(js_name = showFromTop)]
-    pub fn show_from_top(&self) {
-        self.pane.from_top.update(|count| *count += 1);
-    }
-
-    pub fn unmount(&mut self) {
-        self.mounted = None;
-    }
-}
-
-/// Draw the pane in `parent`. `handlers` holds the page's `clear`, `remove(id)`, `undoRemove`,
-/// `dismissRemoved`, `addNote(text)`, `editNote(id, text)`, `update(id)`, `followChange(follow)`,
-/// `learnLink(tool, lang)` and `formulaLink(tool, lang)`.
-pub fn mount(shell: &super::Shell, parent: web_sys::HtmlElement, regional: &JsValue, handlers: &JsValue) -> OutputPane {
+/// Draw the pane in `parent`, for as long as what this returns is kept.
+pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
     let owner = Owner::new();
-    let pane = owner.with(|| Pane {
-        lang: shell.lang,
-        regional: RwSignal::new(regional_of(regional)),
-        entries: RwSignal::new(Vec::new()),
-        freshness: RwSignal::new(HashMap::new()),
-        removed: RwSignal::new(0),
-        follow: RwSignal::new(true),
-        from_top: RwSignal::new(0),
-        mac: shell.mac,
-        handlers: StoredValue::new_local(Handlers::read(handlers)),
-        serial: StoredValue::new(0),
+    let pane = owner.with(|| {
+        // Each log entry read once: an entry the log still holds keeps what it drew.
+        let read: StoredValue<Vec<(Arc<Js>, Shared)>> = StoredValue::new(Vec::new());
+        let entries = Memo::new(move |_| {
+            app.output.with(|output| {
+                let before = read.get_value();
+                let next: Vec<(Arc<Js>, Shared)> = output
+                    .entries
+                    .iter()
+                    .filter_map(|item| {
+                        if let Some((_, shared)) = before.iter().find(|(kept, _)| Arc::ptr_eq(kept, item)) {
+                            return Some((item.clone(), shared.clone()));
+                        }
+                        let entry = Entry::read(&json::to_serde(item))?;
+                        Some((item.clone(), Shared(Arc::new(entry))))
+                    })
+                    .collect();
+                let shown = next.iter().map(|(_, shared)| shared.clone()).collect();
+                read.set_value(next);
+                shown
+            })
+        });
+        Pane {
+            app,
+            lang: app.lang,
+            regional: app.regional,
+            entries,
+            freshness: app.freshness,
+            removed: Memo::new(move |_| app.output.with(|output| output.removed.len())),
+            follow: app.follow,
+            from_top: app.from_top,
+            mac: app.mac,
+            serial: StoredValue::new(0),
+        }
     });
     let handle = owner.with(|| leptos::mount::mount_to(parent, move || view(pane)));
-    OutputPane { pane, mounted: Some(Box::new((handle, owner, shell.owner.clone()))) }
+    Box::new((handle, owner))
 }
 
 fn view(pane: Pane) -> impl IntoView {
@@ -459,7 +345,7 @@ fn view(pane: Pane) -> impl IntoView {
                             prop:checked=move || pane.follow.get()
                             on:change=move |event| {
                                 let checked = event_target_checked(&event);
-                                pane.call(|handlers| &handlers.follow_change, &[JsValue::from_bool(checked)]);
+                                pane.app.set_follow(checked);
                             }
                         />
                         {t(ui::followData, lang)}
@@ -477,7 +363,7 @@ fn view(pane: Pane) -> impl IntoView {
                         type="button"
                         class="pane__action"
                         title=t(ui::clearOutputTitle, lang)
-                        on:click=move |_| pane.call(|handlers| &handlers.clear, &[])
+                        on:click=move |_| pane.app.clear()
                         disabled=move || pane.entries.with(Vec::is_empty)
                     >
                         {t(ui::clearOutput, lang)}
@@ -504,7 +390,7 @@ fn view(pane: Pane) -> impl IntoView {
                                     node_ref=undo_ref
                                     type="button"
                                     class="link-button"
-                                    on:click=move |_| pane.call(|handlers| &handlers.undo_remove, &[])
+                                    on:click=move |_| pane.app.undo_remove()
                                 >
                                     {t(ui::undoRemove, lang)}
                                 </button>
@@ -512,7 +398,7 @@ fn view(pane: Pane) -> impl IntoView {
                                     type="button"
                                     class="output__dismiss"
                                     aria-label=t(ui::dismiss, lang)
-                                    on:click=move |_| pane.call(|handlers| &handlers.dismiss_removed, &[])
+                                    on:click=move |_| pane.app.dismiss_removed()
                                 >
                                     "×"
                                 </button>
@@ -541,7 +427,7 @@ fn view(pane: Pane) -> impl IntoView {
                                         pane=pane
                                         initial=String::new()
                                         on_save=Callback::new(move |text: String| {
-                                            pane.call(|handlers| &handlers.add_note, &[JsValue::from_str(&text)]);
+                                            _ = pane.app.log(vec![("kind", text_js("note")), ("text", text_js(text))]);
                                             composing.set(false);
                                         })
                                         on_cancel=Callback::new(move |()| composing.set(false))
@@ -602,7 +488,7 @@ fn entry_view(pane: Pane, id: String, editing: RwSignal<Option<String>>) -> impl
                     class="output__remove"
                     aria-label=remove_label
                     title=remove_label
-                    on:click=move |_| pane.call(|handlers| &handlers.remove, &[JsValue::from_str(&id)])
+                    on:click=move |_| pane.app.remove(&id)
                 ></button>
             </header>
             {move || meta_view(pane, entry)}
@@ -696,7 +582,7 @@ fn body_view(pane: Pane, kind: u8, entry: EntryMemo, editing: RwSignal<Option<St
                             pane=pane
                             initial=text.get_untracked()
                             on_save=Callback::new(move |text: String| {
-                                pane.call(|handlers| &handlers.edit_note, &[JsValue::from_str(&id), JsValue::from_str(&text)]);
+                                edit_note(pane.app, &id, text);
                                 editing.set(None);
                             })
                             on_cancel=Callback::new(move |()| editing.set(None))
@@ -869,7 +755,7 @@ fn analysis_view(pane: Pane, entry: EntryMemo) -> impl IntoView {
                             type="button"
                             class="link-button"
                             title=translate(&ui::resultUpdateTitle, lang, &[("title", &title)])
-                            on:click=move |_| pane.call(|handlers| &handlers.update, &[JsValue::from_str(&id)])
+                            on:click=move |_| super::live::rerun_entry(pane.app, &id)
                         >
                             {ui::resultUpdate.get(lang)}
                         </button>

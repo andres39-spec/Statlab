@@ -461,11 +461,23 @@ pub fn from_serde(value: &Value) -> Js {
 }
 
 /// The value as JSON writes it: a number that is not finite becomes null, as in `JSON.stringify`.
+/// A number as serde_json reads it from `JSON.stringify`'s text: a whole number in range is an
+/// integer, so a count read into `usize` takes it as it does from a file.
+fn serde_number(x: f64) -> Value {
+    if x.fract() == 0.0 && (0.0..18_446_744_073_709_551_616.0).contains(&x) {
+        Value::from(x as u64)
+    } else if x.fract() == 0.0 && (-9_223_372_036_854_775_808.0..0.0).contains(&x) {
+        Value::from(x as i64)
+    } else {
+        Number::from_f64(x).map_or(Value::Null, Value::Number)
+    }
+}
+
 pub fn to_serde(value: &Js) -> Value {
     match value {
         Js::Null => Value::Null,
         Js::Bool(b) => Value::Bool(*b),
-        Js::Number(x) => Number::from_f64(*x).map_or(Value::Null, Value::Number),
+        Js::Number(x) => serde_number(*x),
         Js::String(text) => Value::String(text.clone()),
         Js::Array(items) => Value::Array(items.iter().map(to_serde).collect()),
         Js::Object(entries) => Value::Object(ordered(entries).into_iter().map(|(k, v)| (k.clone(), to_serde(v))).collect::<Map<_, _>>()),
@@ -484,6 +496,9 @@ mod tests {
         let value = parse(r#"{"a":1,"b":2,"a":3}"#).unwrap();
         assert_eq!(value, Js::Object(vec![("a".to_owned(), Js::Number(3.0)), ("b".to_owned(), Js::Number(2.0))]));
         assert_eq!(parse(r#""\ud800""#), Ok(Js::String("\u{fffd}".to_owned())));
+        // Whole numbers come out as integers, as serde_json reads them from the text.
+        let text = r#"[3,-2,0.5,1e20,-0]"#;
+        assert_eq!(to_serde(&parse(text).unwrap()), serde_json::from_str::<Value>(r#"[3,-2,0.5,100000000000000000000,0]"#).unwrap());
         assert_eq!(parse(r#""\ud83d\ude00""#), Ok(Js::String("😀".to_owned())));
         for bad in ["", "01", "1.", "[1,]", "{\"a\":1,}", "'a'", "NaN", "\"\t\"", "[1] x"] {
             assert!(parse(bad).is_err(), "{bad:?}");

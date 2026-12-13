@@ -3,27 +3,29 @@
 //! aria-activedescendant for the current cell, arrow keys to move, Shift to extend the selection.
 //! Its logic without the browser (sizes, keys, the cells in view) is `crate::grid`.
 //!
-//! Until R10 moves the worksheet's state into Rust, the page keeps it (v1's `useWorksheet`, with
-//! undo): the grid reads v1's worksheet object as it draws, and sends each edit back as a request
-//! (`write`, `rename`, `clear` or `paste`) that the page carries out with v1's own operations.
+//! The worksheet itself, with undo, is the app's (`app.rs`, v1's `useWorksheet`): the grid reads it
+//! as it draws and makes each edit with statlab-data's operations, as v1's `WorksheetPane` did.
 
 use std::any::Any;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use js_sys::{Array, Function, Reflect};
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
-use statlab_data::delimited::{delimited_fields, push_delimited_cell};
+use statlab_data::delimited::{parse_tsv, push_delimited_cell};
 use statlab_data::files::detect::{SAMPLE_ROWS, detect_regional};
 use statlab_data::format::{column_label, display_value, format_value};
 use statlab_data::js::trim;
 use statlab_data::regional::Regional;
-use statlab_data::worksheet::{CellValue, Column, ColumnType, Value};
+use statlab_data::worksheet::{
+    CellValue, Column, ColumnType, EditError, EditResult, Fill, Value, Worksheet, clear_range, paste_block, rename_column, write_block,
+};
 use statlab_report::i18n::{Lang, strings as ui, translate};
 use wasm_bindgen::prelude::*;
 
-use super::{get, object, regional_object, regional_of, t};
+use super::app::{App, undo_keys};
+use super::{get, t};
 use crate::grid::{
     COL_OVERSCAN, COL_WIDTH, Cell, EditMode, EditorKey, HEADER_HEIGHT, KeyAction, Keys, Place, ROW_HEADER_WIDTH, ROW_HEIGHT, ROW_OVERSCAN,
     Range, clamp, cols_shown, editor_key, grid_key, header_click, page_rows, rows_shown, scroll_into_view, visible_range,
@@ -41,126 +43,64 @@ fn keys_of<'a>(event: &web_sys::KeyboardEvent, key: &'a str) -> Keys<'a> {
     }
 }
 
-/// Pasted text as the page's rows of cells (ragged rows padded with blanks, as `parse_tsv` pads
-/// them), and its first rows, those `detect_regional` reads, as Rust's. Each cell is a slice of
-/// the clipboard's own string, so 100,000 rows are neither copied in WebAssembly's memory nor
-/// decoded one cell at a time, and a lone surrogate stays as v1 kept it: the Rust text holds
-/// U+FFFD in its place, one UTF-16 unit as well, so the offsets agree.
-fn tsv_block(text: &str, raw: &js_sys::JsString) -> (Array, Vec<Vec<String>>) {
-    let rows = Array::new();
-    let mut row = Array::new();
-    let mut sample: Vec<Vec<String>> = Vec::new();
-    let mut sample_row: Vec<String> = Vec::new();
-    let mut width = 0;
-    let (mut byte, mut unit) = (0, 0_u32);
-    let mut unit_at = |to: usize| {
-        unit += text[byte..to].encode_utf16().count() as u32;
-        byte = to;
-        unit
-    };
-    delimited_fields(text, b'\t', |field| {
-        let (start, end) = (unit_at(field.start), unit_at(field.end));
-        let cell = raw.slice(start, end);
-        row.push(&if field.doubled_quotes { cell.replace_all("\"\"", "\"") } else { cell }.into());
-        if sample.len() < SAMPLE_ROWS {
-            sample_row.push(field.text(text).into_owned());
-        }
-        if field.ends_row {
-            width = width.max(row.length());
-            rows.push(&std::mem::replace(&mut row, Array::new()).into());
-            if sample.len() < SAMPLE_ROWS {
-                sample.push(std::mem::take(&mut sample_row));
-            }
-        }
-    });
-    for row in rows.iter() {
-        let row: Array = row.unchecked_into();
-        for _ in row.length()..width {
-            row.push(&JsValue::from_str(""));
-        }
-    }
-    (rows, sample)
-}
-
-/// An error the page's handler threw, shown in the console as the browser shows an uncaught one.
-fn report(error: &JsValue) -> JsValue {
-    web_sys::console::error_1(error);
-    JsValue::UNDEFINED
-}
-
 /// `target[name](...args)`, for objects that only look like the browser's (the tests' clipboard).
 fn call_method(target: &JsValue, name: &str, args: &[JsValue]) -> JsValue {
     let Ok(method) = get(target, name).dyn_into::<Function>() else { return JsValue::UNDEFINED };
     Reflect::apply(&method, target, &args.iter().collect::<Array>()).unwrap_or(JsValue::UNDEFINED)
 }
 
-/// A column of the page's worksheet, as the grid reads it.
-#[derive(Clone)]
-struct SheetColumn {
-    /// v1's column object: an edit makes a new one, so an unchanged column is not read again.
-    object: JsValue,
-    name: String,
-    kind: ColumnType,
-    values: Array,
-    /// Whether it holds a value, which its label shows (C1-T, C1-D).
-    has_data: bool,
-}
-
-impl SheetColumn {
-    fn read(object: JsValue) -> SheetColumn {
-        let values: Array = get(&object, "values").dyn_into().unwrap_or_default();
-        let kind = match get(&object, "type").as_string().as_deref() {
-            Some("text") => ColumnType::Text,
-            Some("date") => ColumnType::Date,
-            _ => ColumnType::Numeric,
-        };
-        let has_data = values.iter().any(|value| !value.is_null() && !value.is_undefined());
-        SheetColumn { name: get(&object, "name").as_string().unwrap_or_default(), kind, values, has_data, object }
-    }
-
-    fn len(&self) -> usize {
-        self.values.length() as usize
-    }
-
+/// What the grid reads of a column.
+trait ColumnCells {
+    fn len(&self) -> usize;
     /// The value in `row`, missing past the end too.
+    fn value(&self, row: usize) -> CellValue;
+}
+
+impl ColumnCells for Column {
+    fn len(&self) -> usize {
+        self.values.len()
+    }
+
     fn value(&self, row: usize) -> CellValue {
-        let value = self.values.get(row as u32);
-        if let Some(number) = value.as_f64() { Some(Value::Number(number)) } else { value.as_string().map(Value::Text) }
+        self.values.get(row).cloned().flatten()
     }
 }
 
-/// The page's worksheet (v1's `Worksheet`), read as the grid needs it.
-#[derive(Default)]
-pub struct Sheet {
-    columns: Vec<SheetColumn>,
+/// The app's worksheet, read as the grid needs it.
+pub(crate) struct Sheet {
+    worksheet: Arc<Worksheet>,
+    /// Whether each column holds a value, which its label shows (C1-T, C1-D).
+    has_data: Vec<bool>,
     /// The longest column's length: v1's `rowCount`.
     rows: usize,
 }
 
+impl PartialEq for Sheet {
+    fn eq(&self, other: &Sheet) -> bool {
+        Arc::ptr_eq(&self.worksheet, &other.worksheet)
+    }
+}
+
 impl Sheet {
-    fn read(worksheet: &JsValue, previous: &Sheet) -> Sheet {
-        let objects: Array = get(worksheet, "columns").dyn_into().unwrap_or_default();
-        let columns: Vec<SheetColumn> = objects
-            .iter()
-            .enumerate()
-            .map(|(index, object)| match previous.columns.get(index) {
-                Some(column) if column.object == object => column.clone(),
-                _ => SheetColumn::read(object),
-            })
-            .collect();
-        let rows = columns.iter().map(SheetColumn::len).max().unwrap_or(0);
-        Sheet { columns, rows }
+    fn of(worksheet: Arc<Worksheet>) -> Sheet {
+        let has_data = worksheet.columns.iter().map(|column| column.values.iter().any(Option::is_some)).collect();
+        let rows = worksheet.columns.iter().map(ColumnCells::len).max().unwrap_or(0);
+        Sheet { worksheet, has_data, rows }
     }
 
-    fn column(&self, col: i64) -> Option<&SheetColumn> {
-        usize::try_from(col).ok().and_then(|col| self.columns.get(col))
+    fn column(&self, col: i64) -> Option<&Column> {
+        usize::try_from(col).ok().and_then(|col| self.worksheet.columns.get(col))
+    }
+
+    fn columns(&self) -> usize {
+        self.worksheet.columns.len()
     }
 
     fn label(&self, col: i64) -> String {
         let column = self.column(col).map(|column| Column {
             name: String::new(),
             kind: column.kind,
-            values: if column.has_data { vec![Some(Value::Number(0.0))] } else { Vec::new() },
+            values: if self.has_data.get(col as usize) == Some(&true) { vec![Some(Value::Number(0.0))] } else { Vec::new() },
         });
         column_label(col as usize, column.as_ref())
     }
@@ -171,27 +111,8 @@ impl Sheet {
     }
 
     fn last_col(&self) -> i64 {
-        self.columns.len().saturating_sub(1) as i64
+        self.columns().saturating_sub(1) as i64
     }
-}
-
-fn range_object(range: Range) -> JsValue {
-    object(&[
-        ("top", (range.top as f64).into()),
-        ("bottom", (range.bottom as f64).into()),
-        ("left", (range.left as f64).into()),
-        ("right", (range.right as f64).into()),
-    ])
-}
-
-/// What the page gave the grid to call: v1's `onEdit` (here with a request rather than a
-/// function), `onUndo`, `onRedo`, `onDuplicateName` and `onSelectionChange`.
-struct Handlers {
-    edit: Function,
-    undo: Function,
-    redo: Function,
-    duplicate_name: Function,
-    selection_change: Function,
 }
 
 /// The cell being edited. The text typed so far is kept apart (`State::value`), so typing does not
@@ -210,7 +131,8 @@ struct Editing {
 struct State {
     id_base: &'static str,
     lang: RwSignal<Lang>,
-    sheet: RwSignal<Rc<Sheet>, LocalStorage>,
+    app: App,
+    sheet: Memo<Arc<Sheet>>,
     regional: RwSignal<Regional>,
     active: RwSignal<Cell>,
     anchor: RwSignal<Cell>,
@@ -228,7 +150,6 @@ struct State {
     names: NodeRef<html::Div>,
     body: NodeRef<html::Div>,
     painted: StoredValue<Painted, LocalStorage>,
-    handlers: StoredValue<Handlers, LocalStorage>,
 }
 
 impl State {
@@ -263,22 +184,32 @@ impl State {
         grid.is_some_and(|grid| document().active_element().is_some_and(|active| JsValue::from(active) == JsValue::from(grid)))
     }
 
-    /// Send an edit to the page; its error, if it gave one.
-    fn edit(self, request: JsValue) -> Option<String> {
-        let edit = self.handlers.with_value(|handlers| handlers.edit.clone());
-        let result = edit.call1(&JsValue::NULL, &request).unwrap_or_else(|error| report(&error));
-        get(&result, "error").as_string()
+    /// Change the worksheet as one undo step, and say in the header what the change did (v1's
+    /// `handleEdit`); its error, if it gave one.
+    fn edit(self, change: impl FnOnce(&Worksheet) -> EditResult) -> Option<EditError> {
+        let result = self.app.edit(change);
+        if let Some(conversion) = result.conversions.first() {
+            let column = column_label(conversion.column, None);
+            self.app.notice.set(translate(
+                &ui::convertedToText,
+                self.lang.get_untracked(),
+                &[("column", &column), ("undo", undo_keys(self.app.mac))],
+            ));
+        } else if result.error.is_none() {
+            self.app.notice.set(String::new());
+        }
+        result.error
     }
 
-    fn call(self, pick: fn(&Handlers) -> &Function, argument: Option<JsValue>) {
-        let function = self.handlers.with_value(|handlers| pick(handlers).clone());
-        let result = match argument {
-            Some(argument) => function.call1(&JsValue::NULL, &argument),
-            None => function.call0(&JsValue::NULL),
+    fn clear(self) {
+        let range = self.selection_untracked();
+        let range = statlab_data::worksheet::Range {
+            top: range.top,
+            left: range.left.max(0) as usize,
+            bottom: range.bottom,
+            right: range.right.max(0) as usize,
         };
-        if let Err(error) = result {
-            report(&error);
-        }
+        self.edit(|worksheet| EditResult { worksheet: clear_range(worksheet, range), conversions: Vec::new(), error: None });
     }
 
     // ---- Editing ----------------------------------------------------------------
@@ -313,17 +244,12 @@ impl State {
         let Cell { row, col } = current.cell;
         if value != current.original {
             if row == -1 {
-                let request = object(&[("kind", "rename".into()), ("col", (col as f64).into()), ("name", value.as_str().into())]);
-                if self.edit(request).as_deref() == Some("duplicate-name") {
-                    self.call(|handlers| &handlers.duplicate_name, Some(trim(&value).into()));
+                if self.edit(|worksheet| rename_column(worksheet, col as usize, &value)) == Some(EditError::DuplicateName) {
+                    self.app.notice.set(translate(&ui::duplicateName, self.lang.get_untracked(), &[("name", trim(&value))]));
                 }
             } else {
-                self.edit(object(&[
-                    ("kind", "write".into()),
-                    ("row", (row as f64).into()),
-                    ("col", (col as f64).into()),
-                    ("value", value.as_str().into()),
-                ]));
+                let regional = self.regional.get_untracked();
+                self.edit(|worksheet| write_block(worksheet, row as usize, col as usize, &[vec![value.clone()]], regional, &[]));
             }
         }
         if let Some((rows, cols)) = step {
@@ -365,7 +291,7 @@ impl State {
             active,
             last_row: sheet.last_row(),
             last_col: sheet.last_col(),
-            column_end: sheet.column(active.col).map_or(1, SheetColumn::len).saturating_sub(1) as i64,
+            column_end: sheet.column(active.col).map_or(1, ColumnCells::len).saturating_sub(1) as i64,
             page,
         });
         let key = event.key();
@@ -377,13 +303,11 @@ impl State {
                 self.anchor.set(Cell { row: 0, col: 0 });
                 self.active.set(Cell { row: place.last_row, col: place.last_col });
             }
-            KeyAction::Undo => self.call(|handlers| &handlers.undo, None),
-            KeyAction::Redo => self.call(|handlers| &handlers.redo, None),
+            KeyAction::Undo => self.app.undo(),
+            KeyAction::Redo => self.app.redo(),
             KeyAction::Edit => self.start_edit(active, EditMode::Edit, None),
             KeyAction::Type(text) => self.start_edit(active, EditMode::Replace, Some(text)),
-            KeyAction::Clear => {
-                self.edit(object(&[("kind", "clear".into()), ("range", range_object(self.selection_untracked()))]));
-            }
+            KeyAction::Clear => self.clear(),
             KeyAction::Collapse => self.anchor.set(active),
         }
         event.prevent_default();
@@ -505,7 +429,7 @@ impl State {
             return;
         }
         self.on_copy(event);
-        self.edit(object(&[("kind", "clear".into()), ("range", range_object(self.selection_untracked()))]));
+        self.clear();
     }
 
     fn on_paste(self, event: &web_sys::Event) {
@@ -515,22 +439,20 @@ impl State {
         let data = get(event, "clipboardData");
         let raw =
             if data.is_null() || data.is_undefined() { JsValue::UNDEFINED } else { call_method(&data, "getData", &["text/plain".into()]) };
-        let Some(text) = raw.as_string().filter(|text| !text.is_empty()) else { return };
+        // A lone surrogate in the clipboard's text becomes U+FFFD, as statlab-data reads one; only then
+        // is the text read a unit at a time, which a large paste would find slow.
+        let text = raw
+            .as_string()
+            .or_else(|| raw.dyn_ref::<js_sys::JsString>().map(|text| String::from_utf16_lossy(&text.iter().collect::<Vec<u16>>())));
+        let Some(text) = text.filter(|text| !text.is_empty()) else { return };
         event.prevent_default();
         let range = self.selection_untracked();
-        let (rows, sample) = tsv_block(&text, raw.unchecked_ref());
+        let block = parse_tsv(&text);
+        drop(text);
         // Read numbers and dates the way the pasted block itself writes them (1,5 from a Spanish Excel).
-        let formats = detect_regional(&sample, self.regional.get_untracked());
-        let fill =
-            object(&[("rows", ((range.bottom - range.top + 1) as f64).into()), ("cols", ((range.right - range.left + 1) as f64).into())]);
-        self.edit(object(&[
-            ("kind", "paste".into()),
-            ("top", (range.top as f64).into()),
-            ("left", (range.left as f64).into()),
-            ("block", rows.into()),
-            ("formats", regional_object(formats)),
-            ("fill", fill),
-        ]));
+        let formats = detect_regional(&block[..block.len().min(SAMPLE_ROWS)], self.regional.get_untracked());
+        let fill = Fill { rows: (range.bottom - range.top + 1) as usize, cols: (range.right - range.left + 1) as usize };
+        self.edit(|worksheet| paste_block(worksheet, range.top, range.left as usize, &block, formats, Some(fill), &[]));
         let corner = Cell { row: range.top, col: range.left };
         self.active.set(corner);
         self.anchor.set(corner);
@@ -543,7 +465,7 @@ impl State {
         let sheet = self.sheet.get();
         let active = self.active.get();
         let rows_shown = rows_shown(sheet.rows, active.row);
-        let cols_shown = cols_shown(sheet.columns.len(), active.col);
+        let cols_shown = cols_shown(sheet.columns(), active.col);
         let (top, left) = self.scroll.get();
         let (height, width) = self.viewport.get();
         Frame {
@@ -592,69 +514,18 @@ impl State {
     }
 }
 
-/// The worksheet grid, drawn by `Shell::mountGrid`, until `unmount`.
-#[wasm_bindgen]
-pub struct Grid {
-    // Dropped first, so the grid leaves the page before its state goes.
-    mounted: Option<Box<dyn Any>>,
-    state: State,
-    _owner: Owner,
-}
-
-#[wasm_bindgen]
-impl Grid {
-    /// Show this worksheet (v1's `Worksheet`), after an edit, an undo or opening a file.
-    #[wasm_bindgen(js_name = setWorksheet)]
-    pub fn set_worksheet(&self, worksheet: JsValue) {
-        let Some(previous) = self.state.sheet.try_get_untracked() else { return };
-        self.state.sheet.set(Rc::new(Sheet::read(&worksheet, &previous)));
-        // At once, as v1's React drew it, so what reads the page after an edit finds it there.
-        untrack(|| self.state.paint());
-    }
-
-    /// Read and show numbers and dates in these conventions (v1's `Regional`).
-    #[wasm_bindgen(js_name = setRegional)]
-    pub fn set_regional(&self, regional: JsValue) {
-        let regional = regional_of(&regional);
-        if self.state.regional.try_get_untracked().is_some_and(|current| current != regional) {
-            self.state.regional.set(regional);
-            untrack(|| self.state.paint());
-        }
-    }
-
-    /// Take the grid out of the page.
-    pub fn unmount(&mut self) {
-        self.mounted = None;
-    }
-}
-
-/// Draw the grid in `parent`; `handlers` holds v1's callbacks: `edit(request)`, which returns v1's
-/// `EditResult`, `undo()`, `redo()`, `duplicateName(name)` and `selectionChange(range)`.
-pub fn mount(
-    shell: &mut super::Shell,
-    parent: web_sys::HtmlElement,
-    labelled_by: String,
-    worksheet: &JsValue,
-    regional: &JsValue,
-    handlers: &JsValue,
-) -> Grid {
-    let function = |name: &str| get(handlers, name).dyn_into::<Function>().unwrap_or_else(|_| Function::new_no_args(""));
-    let handlers = Handlers {
-        edit: function("edit"),
-        undo: function("undo"),
-        redo: function("redo"),
-        duplicate_name: function("duplicateName"),
-        selection_change: function("selectionChange"),
-    };
-    shell.next_id += 1;
-    let id_base: &'static str = Box::leak(format!("shell-grid{}", shell.next_id).into_boxed_str());
+/// Draw the grid in `parent`, labelled by the pane's title, for as long as what this returns is
+/// kept.
+pub(crate) fn mount(app: App, parent: web_sys::HtmlElement, labelled_by: String) -> Box<dyn Any> {
+    let id_base: &'static str = Box::leak(format!("{labelled_by}-grid").into_boxed_str());
     let owner = Owner::new();
     let start = Cell { row: 0, col: 0 };
     let state = owner.with(|| State {
         id_base,
-        lang: shell.lang,
-        sheet: RwSignal::new_local(Rc::new(Sheet::read(worksheet, &Sheet::default()))),
-        regional: RwSignal::new(regional_of(regional)),
+        lang: app.lang,
+        app,
+        sheet: Memo::new(move |_| Arc::new(Sheet::of(app.sheet.get()))),
+        regional: app.regional,
         active: RwSignal::new(start),
         anchor: RwSignal::new(start),
         editing: RwSignal::new(None),
@@ -668,15 +539,15 @@ pub fn mount(
         names: NodeRef::new(),
         body: NodeRef::new(),
         painted: StoredValue::new_local(Painted::default()),
-        handlers: StoredValue::new_local(handlers),
     });
-    let handle = leptos::mount::mount_to(parent, move || view(state, labelled_by));
+    let handle = owner.with(|| leptos::mount::mount_to(parent, move || view(state, labelled_by)));
     // Drawn at once, as v1's React drew it, rather than on the next tick as Leptos would.
     untrack(|| {
         state.read_scroll();
         state.paint();
     });
-    Grid { mounted: Some(Box::new((handle, shell.owner.clone()))), state, _owner: owner }
+    // Dropped in order, so the grid leaves the page before its state goes.
+    Box::new((handle, owner))
 }
 
 /// The grid's ResizeObserver and what it calls.
@@ -694,7 +565,7 @@ impl Drop for DocumentListener {
 fn view(state: State, labelled_by: String) -> impl IntoView {
     let lang = state.lang;
     let rows_shown = Memo::new(move |_| rows_shown(state.sheet.with(|sheet| sheet.rows), state.active.get().row));
-    let cols_shown = Memo::new(move |_| cols_shown(state.sheet.with(|sheet| sheet.columns.len()), state.active.get().col));
+    let cols_shown = Memo::new(move |_| cols_shown(state.sheet.with(|sheet| sheet.columns()), state.active.get().col));
     let content_width = move || ROW_HEADER_WIDTH as i64 + cols_shown.get() as i64 * COL_WIDTH as i64;
     let content_height = move || HEADER_HEIGHT as i64 + rows_shown.get() as i64 * ROW_HEIGHT as i64;
     let content = NodeRef::<html::Div>::new();
@@ -705,7 +576,8 @@ fn view(state: State, labelled_by: String) -> impl IntoView {
     // The selected cells, whenever they change.
     Effect::new(move |_| {
         let range = selection.get();
-        state.call(|handlers| &handlers.selection_change, Some(range_object(range)));
+        let (left, right) = (range.left.max(0) as usize, range.right.max(0) as usize);
+        state.app.selection.set_value(statlab_data::worksheet::Range { top: range.top, left, bottom: range.bottom, right });
     });
 
     // Keep the current cell in view, below the sticky headers and right of the row numbers.
@@ -838,7 +710,7 @@ fn view(state: State, labelled_by: String) -> impl IntoView {
 /// What the cells in view show, read once for each painting.
 #[derive(Clone)]
 struct Frame {
-    sheet: Rc<Sheet>,
+    sheet: Arc<Sheet>,
     regional: Regional,
     lang: Lang,
     active: Cell,
@@ -851,7 +723,7 @@ struct Frame {
 
 impl Frame {
     fn same(&self, other: &Frame) -> bool {
-        Rc::ptr_eq(&self.sheet, &other.sheet)
+        Arc::ptr_eq(&self.sheet, &other.sheet)
             && (self.regional, self.lang, self.active, self.selection, self.rows, self.cols, self.width)
                 == (other.regional, other.lang, other.active, other.selection, other.rows, other.cols, other.width)
             && self.editing == other.editing

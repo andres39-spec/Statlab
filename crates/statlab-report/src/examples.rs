@@ -17,6 +17,7 @@ pub mod molding_defects;
 pub mod notes;
 pub mod number_format;
 pub mod recipe_strings;
+pub mod recipe_texts;
 pub mod resin_strength;
 pub mod shaft_diameters;
 

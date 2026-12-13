@@ -4,9 +4,7 @@
 //! and keeps its history and variables in the browser (`calc_pad.rs`).
 
 use std::any::Any;
-use std::rc::Rc;
 
-use js_sys::Function;
 use leptos::html;
 use leptos::prelude::*;
 use statlab_data::format::display_value;
@@ -15,9 +13,9 @@ use statlab_data::regional::Regional;
 use statlab_report::i18n::{Lang, plural, strings as ui, translate};
 use wasm_bindgen::prelude::*;
 
-use super::sheet::{JsSheet, locale_compare};
+use super::sheet::locale_compare;
+use super::t;
 use super::tools::{count_in, formula_message, shows};
-use super::{get, regional_of, t};
 use crate::calc_pad::{PadEntry, PadState, add_calculation, copy_text, listed_variables, parse_pad, save_text};
 
 /// Where the pad keeps its history and variables in the browser (v1's key).
@@ -81,30 +79,14 @@ fn splice(text: &str, start: u32, end: u32, insert: &str) -> String {
 }
 
 /// The panel in the page, until `unmount`.
-#[wasm_bindgen]
-pub struct CalcPad {
-    sheet: RwSignal<Rc<JsSheet>, LocalStorage>,
-    regional: RwSignal<Regional>,
+pub(crate) struct CalcPad {
     field: NodeRef<html::Input>,
     mounted: Option<Box<dyn Any>>,
     /// Where focus was when it opened, to go back to when it closes.
     previous: Option<web_sys::HtmlElement>,
 }
 
-#[wasm_bindgen]
 impl CalcPad {
-    /// Work with this worksheet (v1's `Worksheet`) after an edit, an undo or opening a file.
-    #[wasm_bindgen(js_name = setWorksheet)]
-    pub fn set_worksheet(&self, worksheet: JsValue) {
-        let next = self.sheet.with_untracked(|sheet| sheet.reread(&worksheet));
-        self.sheet.set(Rc::new(next));
-    }
-
-    #[wasm_bindgen(js_name = setRegional)]
-    pub fn set_regional(&self, regional: JsValue) {
-        self.regional.set(regional_of(&regional));
-    }
-
     /// Bring focus to the input: on opening, and whenever the calculator is asked for again.
     pub fn focus(&self) {
         if let Some(field) = self.field.get_untracked() {
@@ -123,42 +105,29 @@ impl CalcPad {
     }
 }
 
-/// Draw the panel in `parent`; `handlers` holds the page's `close()` and `openGuide(section)`.
-pub fn mount(
-    shell: &super::Shell,
-    id_base: String,
-    parent: web_sys::HtmlElement,
-    worksheet: &JsValue,
-    regional: &JsValue,
-    handlers: &JsValue,
-) -> CalcPad {
+impl Drop for CalcPad {
+    fn drop(&mut self) {
+        self.unmount();
+    }
+}
+
+/// Draw the panel in `parent`, on the app's worksheet.
+pub(crate) fn mount(app: super::app::App, parent: web_sys::HtmlElement) -> CalcPad {
     let previous = document().active_element().and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok());
-    let function = |name: &str| get(handlers, name).dyn_into::<Function>().unwrap_or_else(|_| Function::new_no_args(""));
-    let (close, open_guide) = (function("close"), function("openGuide"));
-    let owner = Owner::new();
-    let (sheet, regional, handlers) = owner.with(|| {
-        (
-            RwSignal::new_local(Rc::new(JsSheet::read(worksheet))),
-            RwSignal::new(regional_of(regional)),
-            StoredValue::new_local((close, open_guide)),
-        )
+    let id_base = app.with_shell(|shell| {
+        shell.next_id += 1;
+        format!("calc{}", shell.next_id)
     });
+    let owner = app.new_owner();
     let field = NodeRef::<html::Input>::new();
-    let lang = shell.lang;
-    let handle = owner.with(|| leptos::mount::mount_to(parent, move || view(lang, sheet, regional, field, handlers, id_base)));
-    let pad = CalcPad { sheet, regional, field, mounted: Some(Box::new((handle, owner, shell.owner.clone()))), previous };
+    let handle = owner.with(|| leptos::mount::mount_to(parent, move || view(app, field, id_base)));
+    let pad = CalcPad { field, mounted: Some(Box::new((handle, owner))), previous };
     pad.focus();
     pad
 }
 
-fn view(
-    lang: RwSignal<Lang>,
-    sheet: RwSignal<Rc<JsSheet>, LocalStorage>,
-    regional: RwSignal<Regional>,
-    field: NodeRef<html::Input>,
-    handlers: StoredValue<(Function, Function), LocalStorage>,
-    id_base: String,
-) -> impl IntoView {
+fn view(app: super::app::App, field: NodeRef<html::Input>, id_base: String) -> impl IntoView {
+    let (lang, sheet, regional) = (app.lang, app.sheet, app.regional);
     let [title_id, input_id, preview_id, hint_id, variables_id] =
         ["title", "input", "preview", "hint", "variables"].map(|part| format!("{id_base}-{part}"));
     let pad = RwSignal::new(load_pad());
@@ -169,7 +138,7 @@ fn view(
     let recall = StoredValue::new(None::<(usize, String)>);
     let copied = RwSignal::new(None::<(f64, bool)>);
     let log_ref = NodeRef::<html::Div>::new();
-    let close = move || handlers.with_value(|(close, _)| _ = close.call0(&JsValue::NULL));
+    let close = move || app.pad.update(|(open, _)| *open = false);
 
     let outcome = Memo::new(move |_| {
         let text = input.get();
@@ -177,7 +146,7 @@ fn view(
             return None;
         }
         let sheet = sheet.get();
-        Some(pad.with(|pad| calculate(&text, &sheet.worksheet, &pad.variables, &locale_compare)))
+        Some(pad.with(|pad| calculate(&text, &sheet, &pad.variables, &locale_compare)))
     });
 
     Effect::new(move |_| pad.with(save_pad));
@@ -439,7 +408,7 @@ fn view(
                     <button
                         type="button"
                         class="link-button"
-                        on:click=move |_| handlers.with_value(|(_, open)| _ = open.call1(&JsValue::NULL, &JsValue::from_str("formulas")))
+                        on:click=move |_| app.open_guide(Some("formulas".to_owned()))
                     >
                         {t(ui::padReference, lang)}
                     </button>

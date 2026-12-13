@@ -26,7 +26,7 @@ wasm-bindgen.workspace = true
 leptos = { version = "0.8.23", optional = true, default-features = false, features = ["csr"] }
 # Promises for the autosave's IndexedDB (`ui`); Leptos already builds it in.
 wasm-bindgen-futures = { version = "0.4.80", optional = true, default-features = false }
-web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Blob", "BlobPropertyBag", "Clipboard", "console", "CssStyleDeclaration", "Document", "Element", "EventTarget", "HtmlAnchorElement", "HtmlDetailsElement", "HtmlDialogElement", "HtmlCollection", "HtmlElement", "HtmlFormElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement", "HtmlTextAreaElement", "KeyboardEvent", "MouseEvent", "Navigator", "Node", "PointerEvent", "ResizeObserver", "Storage", "Url", "Window"] }
+web-sys = { version = "0.3.107", optional = true, default-features = false, features = ["Blob", "BlobPropertyBag", "CanvasRenderingContext2d", "Clipboard", "console", "CssStyleDeclaration", "DataTransfer", "Document", "DragEvent", "Element", "EventTarget", "File", "FileList", "HtmlAnchorElement", "HtmlCanvasElement", "HtmlDetailsElement", "HtmlDialogElement", "HtmlCollection", "HtmlElement", "HtmlFormElement", "HtmlIFrameElement", "HtmlImageElement", "HtmlInputElement", "HtmlOptionElement", "HtmlSelectElement", "HtmlTextAreaElement", "KeyboardEvent", "MouseEvent", "Navigator", "Node", "PointerEvent", "ResizeObserver", "Response", "Storage", "Url", "VisibilityState", "Window"] }
 
 [dev-dependencies]
 # The shell's menu logic (`shell.rs`) is tested natively, with the menus it walks, and the super

@@ -1,6 +1,5 @@
 /// <reference types="vitest/config" />
 import { readFileSync } from 'node:fs'
-import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { cli } from './scripts/vite/cli.ts'
 import { examples } from './scripts/vite/examples.ts'
@@ -18,7 +17,6 @@ const pyodide = JSON.parse(readFileSync(new URL('./src/engine/pyodide.json', imp
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    react(),
     // The Learn articles (content/learn/) as static pages, with the sitemap and 404 page.
     learnSite({ content: 'content/learn', css: 'src/site/learn.css', demos: 'src/site/demoClient.ts' }),
     // Help › Examples: finished projects and their reports, made with the Python engine in Node.

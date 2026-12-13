@@ -87,8 +87,12 @@ const CLI_BUDGET: u64 = 2330 * 1024;
 /// statlab-core's distributions and seeded generator, which v1 ran in TypeScript (1,965 KB), and
 /// the super calculator, with its memory kept as v1's JSON, and the guide's dialog (2,072 KB), and
 /// the Stat and Graph dialogs (2,382.1 KB): their form helpers box their closures, since a copy
-/// of each field's view for every dialog took them to 2,677 KB.
-const INTERFACE_BUDGET: u64 = 2400 * 1024;
+/// of each field's view for every dialog took them to 2,677 KB. With the app's state and the rest
+/// of the page (project files and Excel workbooks, imports, recipes, File › Report with its PDF,
+/// HTML, Markdown, notebook and ZIP writers, Help › Examples and the file for AI assistants), it is
+/// the page's only WebAssembly besides the engine's worker: 3,615 KB (about 1,404 KB gzipped),
+/// where the page loaded this file, the worksheet's and Excel's (about 3,190 KB) and React before.
+const INTERFACE_BUDGET: u64 = 3630 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
