@@ -27,11 +27,12 @@ To see all of it at work, open [Help › Examples](#examples).
 
 ## Examples {#examples}
 
-**Help › Examples** offers three finished projects that together use every tool StatLab has today:
+**Help › Examples** offers four finished projects that together use every tool StatLab has today:
 
-- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, graphs over time, variables control charts, a run chart, the chunky-data check and capability analysis.
+- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, a 1-sample t test, graphs over time, variables control charts, a run chart, the chunky-data check, a paired t test and capability analysis.
 - **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts and a dotplot.
 - **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot and charts for individuals.
+- **Fill weights on a two-head filler:** descriptive statistics, a boxplot, a 1-sample Z test and a 2-sample t test.
 
 Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
 
@@ -352,7 +353,7 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.0.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.1.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
@@ -384,11 +385,11 @@ Plugins from this repository don't update by themselves unless you turn that on 
 In other apps, add the server yourself:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.0.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.1.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
 
 Then ask the app to use StatLab with your question. It gets four tools:
 
@@ -681,6 +682,19 @@ Files and reports get each interval as two rows, lower and upper, with every val
 The result is a **normal probability plot**: each value against the percent of the data at or below it ((i − 0.3)/(n + 0.4), Benard's approximation), on a scale where data from a normal distribution fall along a straight line. The line is the normal with the data's mean and standard deviation. The table gives N, N\*, the mean, the standard deviation, the test statistic and the p-value.
 
 A p-value below 0.05 says the data are unlikely to come from a normal distribution. A larger one says only that the test found no evidence against it, not that the data are normal. With fewer than 20 values a test rarely rejects; with hundreds it rejects departures too small to matter, so look at the plot as well. The test needs at least 3 values that are not all the same.
+
+### Tests of means {#means-tests}
+
+Four commands under **Stat › Basic Statistics** test a mean, or the difference between two, and give its confidence interval:
+
+- **1-sample t…**: is a process mean equal to a target? Choose one or more columns (one test each). Leave **Hypothesized mean** empty to get only the confidence interval.
+- **1-sample Z…**: the same, when the process's standard deviation is known from long experience rather than estimated from these data; type it as **Known standard deviation (σ)**.
+- **2-sample t…**: do two independent samples, such as two machines or two suppliers, have the same mean? Choose a column for each. By default it is Welch's test, which does not assume equal variances (its degrees of freedom need not be whole); tick **Assume equal variances** for the pooled test.
+- **Paired t…**: two measurements of the same items, before and after or by two gauges. Choose the two columns; the test is of their differences, row by row, and rows missing either value are left out.
+
+Each takes its data from columns or, with **Summarized data**, from a sample's size, mean and standard deviation (for the paired test, the differences'). **Alternative hypothesis** is two-sided (≠) or one-sided (< or >); a one-sided test gives a confidence bound instead of an interval. Type the **Confidence level** in percent (95 by default).
+
+The result has two tables: each sample's N, N\*, mean, standard deviation and standard error of the mean, then the estimate with its interval or bound, the Z or T value, the degrees of freedom and the p-value. The reading says in words whether the p-value is below α, 1 minus the confidence level. A p-value above α is not proof that the means are equal: the interval holds every value the data allow. The tests assume roughly normal data, or samples of about 30 or more. They are checked against NIST's worked examples (the ZARR13 and AUTO83B datasets of the e-Handbook), Student's 1908 sleep data and a textbook Z test, and against SciPy.
 
 ### Control charts {#control-charts}
 

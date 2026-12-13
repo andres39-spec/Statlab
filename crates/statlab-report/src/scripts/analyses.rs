@@ -20,6 +20,7 @@ use super::descriptive::descriptive_script;
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, histogram_script, time_series_script};
+use super::means_tests::{MeansSettings, means_test_script};
 use super::normality::normality_script;
 use super::pareto::{ParetoSettings, pareto_script};
 use super::probability_plot::probability_plot_script;
@@ -34,6 +35,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.basic.descriptive", "descriptive_statistics.py"),
     ("stat.basic.graphical-summary", "graphical_summary.py"),
     ("stat.basic.normality", "normality_test.py"),
+    ("stat.basic.one-z", "one_sample_z.py"),
+    ("stat.basic.one-t", "one_sample_t.py"),
+    ("stat.basic.two-t", "two_sample_t.py"),
+    ("stat.basic.paired-t", "paired_t.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -192,6 +197,23 @@ fn capability_settings(analysis: &str, s: &Value) -> Result<CapabilitySettings, 
     })
 }
 
+fn means_settings(test: &str, s: &Value) -> Result<MeansSettings, String> {
+    let one = test.starts_with("one-");
+    let summary = field(s, "summary")?;
+    Ok(MeansSettings {
+        test: test.to_owned(),
+        columns: if one { columns(s, "columns")? } else { Vec::new() },
+        first: if one { None } else { optional_column(s, "first")? },
+        second: if one { None } else { optional_column(s, "second")? },
+        summary: (!summary.is_null()).then(|| summary.clone()),
+        sigma: if test == "one-z" { Some(number(s, "sigma")?) } else { None },
+        hypothesized: nullable(s, "hypothesized")?,
+        alternative: text(s, "alternative")?,
+        level: number(s, "level")?,
+        pooled: test == "two-t" && flag(s, "pooled")?,
+    })
+}
+
 /// `COMMANDS[id].build`: the script, its meta and input, and the Rust engine's command.
 pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, natural: Natural) -> Result<(Built, String), String> {
     let ws = worksheet;
@@ -199,6 +221,9 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         "stat.basic.descriptive" => descriptive_script(ws, &columns(s, "columns")?),
         "stat.basic.graphical-summary" => graphical_summary_script(ws, &columns(s, "columns")?, number(s, "confidence")?),
         "stat.basic.normality" => normality_script(ws, column(s, "column")?, &text(s, "test")?),
+        "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => {
+            means_test_script(ws, &means_settings(&id["stat.basic.".len()..], s)?)
+        }
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

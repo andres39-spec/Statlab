@@ -436,7 +436,7 @@ fn lists_the_tests_for_special_causes_and_the_distributions_parameters() {
 #[test]
 fn names_the_commands_that_are_not_built_yet_so_the_assistant_does_not_make_them_up() {
     let en = en();
-    assert!(section(&en, "Not in StatLab yet").contains("Stat › Basic Statistics, phase P2: 1-sample Z, 1-sample t"));
+    assert!(section(&en, "Not in StatLab yet").contains("Stat › Basic Statistics, phase P2: 1 proportion, 2 proportions"));
     for (id, leaf) in all_leaves() {
         if leaf.phase.is_some() {
             assert!(!en.contains(&format!("`{id}`")), "{id}");

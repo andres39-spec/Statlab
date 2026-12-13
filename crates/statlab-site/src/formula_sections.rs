@@ -25,6 +25,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     },
     FormulaSection { heading: Localized { en: "Normality tests", es: "Pruebas de normalidad" }, tools: &["stat.basic.normality"] },
     FormulaSection {
+        heading: Localized { en: "Tests of means", es: "Pruebas de medias" },
+        tools: &["stat.basic.one-z", "stat.basic.one-t", "stat.basic.two-t", "stat.basic.paired-t"],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

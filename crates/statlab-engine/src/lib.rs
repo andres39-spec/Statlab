@@ -21,6 +21,7 @@ pub mod descriptive;
 pub mod distribution_plot;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod means_tests;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
@@ -67,6 +68,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
+    "stat.basic.one-z",
+    "stat.basic.one-t",
+    "stat.basic.two-t",
+    "stat.basic.paired-t",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -107,6 +112,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
         "stat.basic.normality" => run_with(input, |input| Ok(normality::normality_test(&input))),
+        "stat.basic.one-z" => run_with(input, |input| means_tests::one_sample(&input, true)),
+        "stat.basic.one-t" => run_with(input, |input| means_tests::one_sample(&input, false)),
+        "stat.basic.two-t" => run_with(input, |input| means_tests::two_sample(&input)),
+        "stat.basic.paired-t" => run_with(input, |input| means_tests::paired(&input)),
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.

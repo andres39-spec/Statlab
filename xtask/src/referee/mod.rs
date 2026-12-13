@@ -18,6 +18,7 @@ mod distribution_plot;
 mod examples;
 mod graphical_summary;
 mod graphs;
+mod means_tests;
 mod normality;
 mod pareto;
 mod probability_plot;
@@ -405,6 +406,7 @@ fn tests() -> Vec<Test> {
     let mut tests = references::TESTS.to_vec();
     tests.extend_from_slice(descriptive::TESTS);
     tests.extend_from_slice(normality::TESTS);
+    tests.extend_from_slice(means_tests::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

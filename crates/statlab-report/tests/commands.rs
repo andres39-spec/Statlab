@@ -86,6 +86,16 @@ fn sample(id: &str) -> Json {
         "stat.basic.descriptive" => json!({ "columns": [0, 1] }),
         "stat.basic.graphical-summary" => json!({ "columns": [0], "confidence": 0.95 }),
         "stat.basic.normality" => json!({ "column": 0, "test": "ad" }),
+        "stat.basic.one-z" => {
+            json!({ "columns": [0, 1], "summary": null, "sigma": 0.5, "hypothesized": 10, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.one-t" => json!({ "columns": [0], "summary": null, "hypothesized": null, "alternative": "greater", "level": 0.9 }),
+        "stat.basic.two-t" => {
+            json!({ "first": 0, "second": 1, "summary": null, "hypothesized": 0, "alternative": "less", "level": 0.95, "pooled": true })
+        }
+        "stat.basic.paired-t" => {
+            json!({ "first": 0, "second": 6, "summary": null, "hypothesized": 0, "alternative": "not-equal", "level": 0.95 })
+        }
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -164,7 +174,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 34);
+    assert_eq!(ANALYSES.len(), 38);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -277,6 +287,30 @@ fn refuses_what_the_dialogs_would_not_let_through_since_a_recipe_can_say_anythin
         ("graph.probability", json!({ "level": 30 }), Invalid),
         // A cause-and-effect diagram needs something to draw.
         ("stat.quality.cause-effect", json!({ "effect": " ", "branches": [{ "label": " ", "column": null }] }), Invalid),
+        // Tests of means: their data from columns or from a summary, never both or neither; a
+        // known σ and standard deviations above 0; two different columns.
+        ("stat.basic.one-z", json!({ "sigma": 0 }), Invalid),
+        ("stat.basic.one-z", json!({ "columns": [] }), Invalid),
+        ("stat.basic.one-z", json!({ "columns": [], "summary": { "n": 1, "mean": 3 } }), Run),
+        ("stat.basic.one-z", json!({ "summary": { "n": 1, "mean": 3 } }), Invalid),
+        ("stat.basic.one-t", json!({ "columns": [], "summary": { "n": 1, "mean": 3, "stdev": 1 } }), Invalid),
+        ("stat.basic.one-t", json!({ "columns": [], "summary": { "n": 5, "mean": 3, "stdev": 0 } }), Invalid),
+        ("stat.basic.one-t", json!({ "columns": [], "summary": { "n": 5, "mean": 3, "stdev": 1 } }), Run),
+        ("stat.basic.one-t", json!({ "level": 100 }), Invalid),
+        ("stat.basic.two-t", json!({ "second": "Strength" }), Invalid),
+        ("stat.basic.two-t", json!({ "second": null }), Invalid),
+        (
+            "stat.basic.two-t",
+            json!({ "first": null, "second": null, "summary": { "first": { "n": 5, "mean": 3, "stdev": 1 }, "second": { "n": 8, "mean": 4, "stdev": 2 } } }),
+            Run,
+        ),
+        (
+            "stat.basic.two-t",
+            json!({ "summary": { "first": { "n": 5, "mean": 3, "stdev": 1 }, "second": { "n": 8, "mean": 4, "stdev": 2 } } }),
+            Invalid,
+        ),
+        ("stat.basic.paired-t", json!({ "first": null, "second": null, "summary": { "n": 5, "mean": 0.3, "stdev": 1 } }), Run),
+        ("stat.basic.paired-t", json!({ "first": null, "second": null, "summary": { "n": 5, "mean": 0.3, "stdev": -1 } }), Invalid),
     ];
     for (id, change, expected) in cases {
         assert_eq!(changed(id, change.clone()), expected, "{id} with {change}");

@@ -5,7 +5,7 @@ slug: recipes
 category: data
 tools: file.run-recipe, file.save-recipe, help.ai-assistants
 related: project-files, project-reports, i-mr-chart, cp-cpk-pp-ppk
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 A **recipe** is a short list of StatLab commands, each with its settings, that names columns by their names. StatLab writes one from results you already have, and runs one on whatever data the worksheet holds now: next week's lot, another line, another shift. A recipe can also carry a whole project: the data, a title and description, and notes between the analyses. Because a recipe is plain text, an AI assistant can write one. You give the assistant a file that explains StatLab, it asks you what you need and for your data, and it hands you a project that StatLab opens and runs, doing every calculation itself.
@@ -94,14 +94,14 @@ The file lists every command StatLab can run with each setting, its values and d
 StatLab's command line runs a recipe on a data file without opening the app, which suits a file that arrives every shift or a test bench that writes one per lot. With [Node.js](https://nodejs.org/) 22 or later installed:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.0.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf -o lot-12.statlab
+npx -y https://statlab.cc/cli/statlab-2.1.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf -o lot-12.statlab
 ```
 
 It reads CSV, text and Excel files and `.statlab` projects, checks every step as **File › Run recipe…** does, runs them with the same calculations as the app and writes the report as a PDF, a web page, Markdown or a ZIP, plus the project and a notebook of the code if you ask. A recipe that brings its own data needs no data file. `statlab check` only checks the steps, and `statlab ai-file` writes the file for AI assistants. The exit status says whether every step ran, so a script can raise an alarm when one did not. The data stays on the computer, and nothing else is downloaded: the command line is StatLab's own Rust code, with no Python. Without Node.js, the same command line is a program for Windows, macOS and Linux on [StatLab's releases on GitHub](https://github.com/andres39-spec/Statlab/releases/latest). `statlab help` lists every option, and the app's guide (**Help › How to use StatLab**) explains them.
 
 ### AI apps on your computer (MCP)
 
-AI apps that support the Model Context Protocol, such as Claude and Codex, can run StatLab themselves through `statlab mcp`. Add it once, for example with `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp`, and the app gets four tools: the guide, a description of a data file (columns, types and summary statistics, never the values), a check and a run that writes the report and the `.statlab` project. The app interviews you as the file for AI assistants says, runs the project on your computer and explains the report, quoting StatLab's numbers.
+AI apps that support the Model Context Protocol, such as Claude and Codex, can run StatLab themselves through `statlab mcp`. Add it once, for example with `claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp`, and the app gets four tools: the guide, a description of a data file (columns, types and summary statistics, never the values), a check and a run that writes the report and the `.statlab` project. The app interviews you as the file for AI assistants says, runs the project on your computer and explains the report, quoting StatLab's numbers.
 
 In Claude Code, StatLab's plugin sets this up for you: run `claude plugin marketplace add andres39-spec/Statlab`, then `claude plugin install statlab@statlab`. The user guide's section on connecting an AI app has the commands for other apps and how to update.
 

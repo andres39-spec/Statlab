@@ -167,7 +167,15 @@ fn examples_listed(site: &Site) -> Result<()> {
         let heading = page.css_one(Some(*item), "h3")?.ok_or("no heading")?;
         titles.push(page.text(heading)?);
     }
-    assert_eq!(titles, ["Shaft diameters on a CNC lathe", "Defects in an injection-molding cell", "Choosing a resin supplier in the lab"]);
+    assert_eq!(
+        titles,
+        [
+            "Shaft diameters on a CNC lathe",
+            "Defects in an injection-molding cell",
+            "Choosing a resin supplier in the lab",
+            "Fill weights on a two-head filler"
+        ]
+    );
     let pdf = page.find(Some(items[0]), "link", Name::Is("Report (PDF)"))?;
     assert_eq!(page.attr(pdf, "href")?.as_deref(), Some("/examples/en/shaft-diameters.pdf"));
     assert_eq!(page.attr(pdf, "download")?.as_deref(), Some("shaft-diameters.pdf"));
@@ -225,7 +233,12 @@ fn examples_in_spanish(site: &Site) -> Result<()> {
     }
     assert_eq!(
         hrefs,
-        ["/examples/es/diametros-de-ejes.pdf", "/examples/es/defectos-de-moldeo.pdf", "/examples/es/resistencia-de-resina.pdf"]
+        [
+            "/examples/es/diametros-de-ejes.pdf",
+            "/examples/es/defectos-de-moldeo.pdf",
+            "/examples/es/resistencia-de-resina.pdf",
+            "/examples/es/pesos-de-llenado.pdf"
+        ]
     );
     page.no_errors()
 }

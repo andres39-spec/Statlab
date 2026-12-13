@@ -240,6 +240,99 @@ pub fn read_normality(value: Option<&Js>, meta: &Js) -> Option<Js> {
     )
 }
 
+// ---- Tests of means ----
+
+/// The engine's statistics of a sample as a row of the result.
+fn means_row(name: Js, stats: Option<&Js>) -> Option<Js> {
+    let f = |key| at(stats, key);
+    let ok = is_record(stats)
+        && is_count(f("N"))
+        && (is_count(f("N*")) || is_null(f("N*")) || f("N*").is_none())
+        && is_stat(f("Mean"))
+        && is_stat(f("StDev"))
+        && is_stat(f("SE Mean"));
+    ok.then(|| {
+        Obj::new()
+            .set("name", name)
+            .put("n", cloned(f("N")))
+            .set("missing", f("N*").cloned().unwrap_or(Js::Null))
+            .put("mean", cloned(f("Mean")))
+            .put("stdev", cloned(f("StDev")))
+            .put("se", cloned(f("SE Mean")))
+            .done()
+    })
+}
+
+/// An estimate with its interval and test, from the engine's fields.
+fn means_estimate(name: Js, estimate: Option<&Js>, se: Option<&Js>, test: Option<&Js>) -> Option<Js> {
+    let f = |key| at(test, key);
+    let fields = [estimate, se, f("lower"), f("upper"), f("statistic"), f("df"), f("p")];
+    // An end of a one-sided interval is null; so is anything that could not be worked out.
+    fields.iter().all(|field| is_stat(*field)).then(|| {
+        let value = |field: Option<&Js>| field.cloned().unwrap_or(Js::Null);
+        Obj::new()
+            .set("name", name)
+            .set("estimate", value(estimate))
+            .set("se", value(se))
+            .set("lower", value(f("lower")))
+            .set("upper", value(f("upper")))
+            .set("statistic", value(f("statistic")))
+            .set("df", value(f("df")))
+            .set("p", value(f("p")))
+            .done()
+    })
+}
+
+/// A 1-sample Z, 1-sample t, 2-sample t or paired t, from the engine's output and the builder's meta.
+pub fn read_means_test(value: Option<&Js>, meta: &Js) -> Option<Js> {
+    if !is_record(value) {
+        return None;
+    }
+    let names = items(meta.get("names"));
+    let name = |index: usize| names.get(index).cloned().unwrap_or(Js::Null);
+    let (mut rows, mut estimates) = (Vec::new(), Vec::new());
+    let (mut pooled, mut missing_pairs) = (Js::Null, Js::Null);
+    match text(meta.get("test")) {
+        Some("one-z" | "one-t") => {
+            let samples = items(at(value, "samples"));
+            if samples.len() != names.len() {
+                return None;
+            }
+            for (index, sample) in samples.iter().enumerate() {
+                rows.push(means_row(name(index), Some(sample))?);
+                estimates.push(means_estimate(name(index), at(Some(sample), "Mean"), at(Some(sample), "SE Mean"), Some(sample))?);
+            }
+        }
+        Some("two-t") => {
+            rows.push(means_row(name(0), at(value, "first"))?);
+            rows.push(means_row(name(1), at(value, "second"))?);
+            estimates.push(means_estimate(Js::Null, at(value, "difference"), at(value, "SE"), value)?);
+            pooled = at(value, "pooled").cloned().unwrap_or(Js::Null);
+        }
+        Some("paired-t") => {
+            for (index, key) in ["first", "second"].iter().enumerate() {
+                if !is_null(at(value, key)) {
+                    rows.push(means_row(name(index), at(value, key))?);
+                }
+            }
+            let difference = at(value, "difference");
+            rows.push(means_row(Js::Null, difference)?);
+            estimates.push(means_estimate(Js::Null, at(difference, "Mean"), at(difference, "SE Mean"), value)?);
+            missing_pairs = at(value, "missing").cloned().unwrap_or(Js::Null);
+        }
+        _ => return None,
+    }
+    let result = Obj::new()
+        .set("kind", s("means-test"))
+        .spread(Some(meta), &["test", "names", "summarized", "decimals", "hypothesized", "alternative", "level", "sigma", "pooled"])
+        .set("rows", list(rows))
+        .set("estimates", list(estimates))
+        .set("pooledStDev", pooled)
+        .set("missingPairs", missing_pairs)
+        .done();
+    statlab_data::results::means_test::is_means_test_result(Some(&result)).then_some(result)
+}
+
 // ---- graphs.ts ----
 
 /// `readHistogram`.
@@ -1300,6 +1393,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.basic.descriptive" => read_descriptive(value, Some(meta)),
         "stat.basic.graphical-summary" => read_graphical_summary(value, meta),
         "stat.basic.normality" => read_normality(value, meta),
+        "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => read_means_test(value, meta),
         "graph.histogram" => read_histogram(value, meta),
         "graph.boxplot" | "graph.individual-value" => read_grouped(value, meta),
         "graph.time-series" => read_time_series(value, meta),

@@ -26,6 +26,7 @@ mod grid;
 mod guide;
 mod layout;
 mod live;
+mod means_dialogs;
 mod menubar;
 mod output;
 mod project;

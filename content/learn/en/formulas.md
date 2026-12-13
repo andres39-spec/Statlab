@@ -1,11 +1,11 @@
 ---
 title: Statistics formulas for SPC, capability and graphs
-description: The formulas behind StatLab's results, from the mean and quartiles to control limits, Cp and Cpk, run chart tests, the chunky-data check and probability plots.
+description: The formulas behind StatLab's results, from the mean and quartiles to tests of means, control limits, Cp and Cpk, run chart tests, the chunky-data check and probability plots.
 slug: formulas
 category: reference
 tools:
 related: control-chart-constants, glossary, descriptive-statistics, control-charts-explained, cp-cpk-pp-ppk, run-chart
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 This page collects the formulas StatLab uses, one section per group of tools, so you can check a result by hand or see exactly what a number means. N is the number of values, x̄ their mean and s their sample standard deviation; x₍ᵢ₎ is the i-th smallest value; Φ is the standard normal cumulative distribution and Φ⁻¹ its inverse. **Show code** under any result gives the same calculation as runnable Python, with your data written in.
@@ -45,6 +45,28 @@ A*² = A² × (1 + 0.75/N + 2.25/N²)
 - **Kolmogorov-Smirnov** is the largest gap between the data's cumulative proportion and Φ(z), in Lilliefors' version, since the mean and standard deviation come from the data.
 
 The normal probability plot puts the i-th smallest value at (i − 0.3)/(N + 0.4), Benard's approximation of the median rank. See the [normality test](learn:normality-test).
+
+## Tests of means
+
+Each test divides an estimate's distance from the hypothesized value μ₀ by its standard error, then reads the p-value from the normal distribution (Z) or Student's t (T). A two-sided test doubles the tail beyond |Z| or |T|; a one-sided test takes the tail in the direction of the alternative.
+
+```formula
+1-sample Z:  Z = (x̄ − μ₀) / (σ / √N)
+1-sample t:  T = (x̄ − μ₀) / (s / √N),  DF = N − 1
+Paired t:    the same as the 1-sample t, on the differences dᵢ = xᵢ − yᵢ
+```
+
+- **2-sample t**, of the difference x̄₁ − x̄₂ against δ₀. Welch's test, the default, does not assume equal variances, and its degrees of freedom are not rounded; the pooled test does:
+
+```formula
+Welch:   SE = √(s₁²/N₁ + s₂²/N₂),  DF = (s₁²/N₁ + s₂²/N₂)² / ( (s₁²/N₁)²/(N₁ − 1) + (s₂²/N₂)²/(N₂ − 1) )
+Pooled:  sₚ = √( ((N₁ − 1)s₁² + (N₂ − 1)s₂²) / (N₁ + N₂ − 2) ),  SE = sₚ √(1/N₁ + 1/N₂),  DF = N₁ + N₂ − 2
+T = (x̄₁ − x̄₂ − δ₀) / SE
+```
+
+- **Confidence interval**: the estimate ± t₁₋α/₂ × SE (z for the Z test), with α = 1 − the confidence level. A one-sided test gives one bound: estimate + t₁₋α × SE for "less", estimate − t₁₋α × SE for "greater".
+
+See the [1-sample t-test](learn:one-sample-t-test), the [1-sample Z test](learn:one-sample-z-test), the [2-sample t-test](learn:two-sample-t-test) and the [paired t-test](learn:paired-t-test).
 
 ## Control charts
 

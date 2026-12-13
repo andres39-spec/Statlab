@@ -27,11 +27,12 @@ Para verlo todo en acción, abre [Ayuda › Ejemplos](#examples).
 
 ## Ejemplos {#examples}
 
-**Ayuda › Ejemplos** ofrece tres proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
+**Ayuda › Ejemplos** ofrece cuatro proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
 
-- **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, gráficas en el tiempo, gráficas de control de variables, una gráfica de corridas, la revisión de resolución de datos y el análisis de capacidad.
+- **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, una prueba t de 1 muestra, gráficas en el tiempo, gráficas de control de variables, una gráfica de corridas, la revisión de resolución de datos, una prueba t pareada y el análisis de capacidad.
 - **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares, un diagrama de causa y efecto, gráficas Xbarra-S y una gráfica de puntos.
 - **Elegir proveedor de resina en el laboratorio:** una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, una gráfica de distribución, una gráfica de probabilidad de Weibull y gráficas para individuos.
+- **Pesos de llenado en una llenadora de dos cabezales:** estadística descriptiva, una gráfica de caja, una prueba Z de 1 muestra y una prueba t de 2 muestras.
 
 Cada uno cuenta una historia de planta. Entre los resultados, unas notas explican por qué sigue cada análisis, qué muestra su resultado y qué decide el equipo, y la última nota resume los hallazgos y las acciones.
 
@@ -352,7 +353,7 @@ Los datos que le das a un asistente de IA van a la empresa que lo opera, así qu
 Para ejecutar una receta sin abrir la app, por ejemplo con cada archivo nuevo que escribe un banco de pruebas, usa la línea de comandos de StatLab. Necesita [Node.js](https://nodejs.org/) 22 o posterior; npm, que viene con Node.js, la obtiene de statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.0.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.1.0.tgz run semanal.recipe.json lote-12.csv -o lote-12.pdf
 ```
 
 O instálala una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` y escribe `statlab` (vuelve a instalarla para actualizarla).
@@ -384,11 +385,11 @@ Los plugins de este repositorio no se actualizan solos a menos que lo actives en
 En otras apps, agrega el servidor tú mismo:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp --lang es
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp --lang es
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp --lang es
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp --lang es
 ```
 
-Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.0.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
+Otras apps aceptan el mismo comando en su configuración: `npx` con los argumentos `-y`, `https://statlab.cc/cli/statlab-2.1.0.tgz`, `mcp`, `--lang` y `es` (sin `--lang es`, los reportes salen en el idioma de la computadora). `npx` conserva la copia que descarga la primera vez de una dirección, así que la dirección lleva la versión: cuando salga una nueva, esta guía mostrará su dirección y tendrás que agregar el servidor de nuevo con ella. Para estar al día sin eso, instala la línea de comandos una vez con `npm install -g https://statlab.cc/cli/statlab.tgz` (vuelve a ejecutarlo para actualizar) y agrega `statlab mcp` como servidor, por ejemplo `claude mcp add statlab -- statlab mcp --lang es`.
 
 Luego pide a la app que use StatLab con tu pregunta. Recibe cuatro herramientas:
 
@@ -683,6 +684,19 @@ Los archivos y los reportes reciben cada intervalo en dos filas, inferior y supe
 El resultado es una **gráfica de probabilidad normal**: cada valor contra el porcentaje de los datos que quedan en él o por debajo ((i − 0.3)/(n + 0.4), la aproximación de Benard), en una escala donde los datos de una distribución normal caen sobre una línea recta. La línea es la normal con la media y la desviación estándar de los datos. La tabla da N, N\*, la media, la desviación estándar, el estadístico de la prueba y el valor p.
 
 Un valor p menor que 0.05 dice que es poco probable que los datos vengan de una distribución normal. Uno mayor solo dice que la prueba no encontró evidencia en contra, no que los datos sean normales. Con menos de 20 valores una prueba casi nunca rechaza; con cientos rechaza diferencias demasiado pequeñas para importar, así que mira también la gráfica. La prueba necesita al menos 3 valores que no sean todos iguales.
+
+### Pruebas de medias {#means-tests}
+
+Cuatro comandos en **Estadísticas › Estadística básica** prueban una media, o la diferencia entre dos, y dan su intervalo de confianza:
+
+- **t de 1 muestra…**: ¿la media de un proceso es igual a un objetivo? Elige una o más columnas (una prueba por columna). Deja vacía la **Media hipotética** para obtener solo el intervalo de confianza.
+- **Z de 1 muestra…**: lo mismo, cuando la desviación estándar del proceso se conoce por larga experiencia en vez de estimarse con estos datos; escríbela en **Desviación estándar conocida (σ)**.
+- **t de 2 muestras…**: ¿dos muestras independientes, como dos máquinas o dos proveedores, tienen la misma media? Elige una columna para cada una. Por omisión es la prueba de Welch, que no supone varianzas iguales (sus grados de libertad no tienen que ser enteros); marca **Suponer varianzas iguales** para la prueba combinada.
+- **t pareada…**: dos mediciones de las mismas piezas, antes y después o con dos instrumentos. Elige las dos columnas; la prueba es de sus diferencias, fila por fila, y se dejan fuera las filas a las que les falte uno de los dos valores.
+
+Cada una toma sus datos de columnas o, con **Datos resumidos**, del tamaño, la media y la desviación estándar de una muestra (en la prueba pareada, los de las diferencias). La **Hipótesis alternativa** es bilateral (≠) o unilateral (< o >); una prueba unilateral da una cota de confianza en vez de un intervalo. Escribe el **Nivel de confianza** en porcentaje (95 por omisión).
+
+El resultado tiene dos tablas: la N, N\*, media, desviación estándar y error estándar de la media de cada muestra, y luego la estimación con su intervalo o cota, el valor Z o T, los grados de libertad y el valor p. La lectura dice en palabras si el valor p es menor que α, 1 menos el nivel de confianza. Un valor p mayor que α no prueba que las medias sean iguales: el intervalo contiene todos los valores que los datos permiten. Las pruebas suponen datos más o menos normales, o muestras de unos 30 valores o más. Se comparan con los ejemplos resueltos de NIST (los conjuntos ZARR13 y AUTO83B del e-Handbook), los datos de sueño de Student de 1908 y una prueba Z de libro de texto, y con SciPy.
 
 ### Gráficas de control {#control-charts}
 

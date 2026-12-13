@@ -52,7 +52,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
                 output[0].get("id"),
                 Some(&Js::String(format!("e-example-{}-{}-01", example.id, if lang == Lang::En { "en" } else { "es" })))
             );
-            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2026-12-03T12:00:00.000Z".to_owned())));
+            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2026-12-13T12:00:00.000Z".to_owned())));
             // The data, which would open the report of a small worksheet (the shafts' and the resin's,
             // not the molding cell's), stay in the project file; the resin example's message, which its
             // notes refer to, goes into the report.
@@ -60,6 +60,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
             let expected = match example.id {
                 "shaft-diameters" => vec!["data".to_owned()],
                 "molding-defects" => vec![],
+                "fill-weights" => vec!["data".to_owned()],
                 _ => vec!["data".to_owned(), format!("e-example-resin-strength-{}-02", if lang == Lang::En { "en" } else { "es" })],
             };
             assert_eq!(toggled, Some(Js::Array(expected.into_iter().map(Js::String).collect())), "{}", example.id);
@@ -401,7 +402,7 @@ fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet(
     assert!(section(&en, "Tests for special causes").contains("2. 9 points in a row on the same side of the center line"));
     assert!(section(&en, "Distributions").contains("- \"normal\": mean (any number), standard deviation (positive)"));
     assert!(section(&es, "Distribuciones").contains("- \"binomial\":"));
-    assert!(section(&en, "Not in StatLab yet").contains("Stat › Basic Statistics, phase P2: 1-sample Z, 1-sample t"));
+    assert!(section(&en, "Not in StatLab yet").contains("Stat › Basic Statistics, phase P2: 1 proportion, 2 proportions"));
     for (id, leaf) in all_leaves() {
         if leaf.phase.is_some() {
             assert!(!en.contains(&format!("`{id}`")), "{id}");

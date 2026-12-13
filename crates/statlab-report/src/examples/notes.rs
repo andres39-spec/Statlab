@@ -27,6 +27,10 @@ pub mod shaft {
         "The graphical summary (Stat › Basic Statistics › Graphical summary) puts the histogram, the boxplot, the normality test and confidence intervals on one page. Its 95% interval for the mean, 25.00676 to 25.01106 mm, leaves out 25.000: the lathe really runs above nominal, and it is not chance.",
         "El resumen gráfico (Estadísticas › Estadística básica › Resumen gráfico) junta el histograma, la gráfica de caja, la prueba de normalidad y los intervalos de confianza en una página. Su intervalo de 95% para la media, de 25.00676 a 25.01106 mm, deja fuera 25.000: el torno de verdad trabaja arriba del nominal, y no es casualidad.",
     );
+    pub const oneT: ExampleItem = note(
+        "Is that offset real? The 1-sample t test (Stat › Basic Statistics › 1-sample t) tests the mean against the nominal 25.000 mm. T is 8.19 with 124 degrees of freedom, and the p-value, 0.000, leaves no doubt: the lathe runs above nominal. Its 95% interval, 25.006759 to 25.011065 mm, is the graphical summary’s.",
+        "¿Ese desfase es real? La prueba t de 1 muestra (Estadísticas › Estadística básica › t de 1 muestra) prueba la media contra el nominal de 25.000 mm. T es 8.19 con 124 grados de libertad, y el valor p, 0.000, no deja duda: el torno trabaja arriba del nominal. Su intervalo de 95%, de 25.006759 a 25.011065 mm, es el del resumen gráfico.",
+    );
     pub const probability: ExampleItem = note(
         "The probability plot (Graph › Probability plot, normal) shows the same from another angle: the points follow the fitted line and stay between its confidence limits. The fit puts 1% of shafts below 24.98062 mm and 1% above 25.03720 mm, both well inside the tolerance.",
         "La gráfica de probabilidad (Gráfica › Gráfica de probabilidad, normal) muestra lo mismo desde otro ángulo: los puntos siguen la línea ajustada y quedan entre sus límites de confianza. El ajuste pone 1% de los ejes abajo de 24.98062 mm y 1% arriba de 25.03720 mm, ambos muy dentro de la tolerancia.",
@@ -52,12 +56,16 @@ pub mod shaft {
         "Una gráfica de corridas de las medias de los subgrupos (Estadísticas › Herramientas de calidad › Gráfica de corridas) busca patrones sin límites de control. Las corridas alrededor de la mediana, 12 contra 13.5 esperadas por azar (p = 0.272 para agrupamiento), no muestran nada. Las corridas hacia arriba o hacia abajo dan p = 0.050 para tendencias, justo en la línea habitual, por la misma bajada después del subgrupo 19.",
     );
     pub const shifts: ExampleItem = note(
-        "Do the shifts differ? A boxplot and an individual value plot by Shift, with the means, put the medians within 0.003 mm of each other: 25.00950 (A), 25.00700 (B) and 25.01000 mm (C). Shift C spreads more, with a standard deviation of 0.01459 mm against 0.01124 and 0.00990, and holds all three unusual values, one of them the chipped insert at subgroup 19. Whether the night shift itself runs differently would take a hypothesis test, which comes in a later phase of StatLab.",
-        "¿Los turnos son distintos? Una gráfica de caja y una de valores individuales por Turno, con las medias, ponen las medianas a menos de 0.003 mm entre sí: 25.00950 (A), 25.00700 (B) y 25.01000 mm (C). El turno C se dispersa más, con una desviación estándar de 0.01459 mm contra 0.01124 y 0.00990, y tiene los tres valores inusuales, uno de ellos el inserto despostillado del subgrupo 19. Saber si el turno de noche trabaja distinto pide una prueba de hipótesis, que llega en una fase posterior de StatLab.",
+        "Do the shifts differ? A boxplot and an individual value plot by Shift, with the means, put the medians within 0.003 mm of each other: 25.00950 (A), 25.00700 (B) and 25.01000 mm (C). Shift C spreads more, with a standard deviation of 0.01459 mm against 0.01124 and 0.00990, and holds all three unusual values, one of them the chipped insert at subgroup 19. Whether the three shifts really differ would take an analysis of variance, which comes in a later phase of StatLab.",
+        "¿Los turnos son distintos? Una gráfica de caja y una de valores individuales por Turno, con las medias, ponen las medianas a menos de 0.003 mm entre sí: 25.00950 (A), 25.00700 (B) y 25.01000 mm (C). El turno C se dispersa más, con una desviación estándar de 0.01459 mm contra 0.01124 y 0.00990, y tiene los tres valores inusuales, uno de ellos el inserto despostillado del subgrupo 19. Saber si los tres turnos de verdad difieren pide un análisis de varianza, que llega en una fase posterior de StatLab.",
     );
     pub const chunky: ExampleItem = note(
         "Could the cheaper caliper replace the micrometer for the hourly chart? The chunky-data check (Stat › Quality Tools › Chunky-data check) says no. Read to 0.02 mm, the 125 shafts take only 4 different values, and within the range chart’s limits a range can take only 3 values: severely chunky, so a chart would show the gauge’s steps rather than the process. The micrometer’s readings, in steps of 0.001 mm, allow 55 values: adequate.",
         "¿El calibrador, más barato, podría reemplazar al micrómetro en la gráfica de cada hora? La revisión de resolución de datos (Estadísticas › Herramientas de calidad › Revisión de resolución de datos) dice que no. Leídos a 0.02 mm, los 125 ejes toman solo 4 valores distintos, y dentro de los límites de la gráfica de rangos un rango solo puede tomar 3 valores: datos con resolución muy insuficiente, así que una gráfica mostraría los escalones del instrumento y no el proceso. Las lecturas del micrómetro, en pasos de 0.001 mm, permiten 55 valores: adecuadas.",
+    );
+    pub const paired: ExampleItem = note(
+        "Is the caliper also biased, or only coarse? The same 125 shafts were measured with both instruments, so the paired t test (Stat › Basic Statistics › Paired t) compares them shaft by shaft. The caliper reads 0.000752 mm lower on average, with a 95% interval from −0.001810 to 0.000306 mm, and the p-value, 0.162, gives no evidence of a bias. Its trouble is resolution, not accuracy.",
+        "¿El calibrador también está sesgado, o solo es burdo? Los mismos 125 ejes se midieron con ambos instrumentos, así que la prueba t pareada (Estadísticas › Estadística básica › t pareada) los compara eje por eje. El calibrador lee en promedio 0.000752 mm menos, con un intervalo de 95% de −0.001810 a 0.000306 mm, y el valor p, 0.162, no da evidencia de un sesgo. Su problema es la resolución, no la exactitud.",
     );
     pub const capability: ExampleItem = note(
         "With the one special cause explained and normal data, a capability analysis is meaningful (Stat › Quality Tools › Capability analysis › Normal). Cp is 1.48: the spread would fit the tolerance comfortably. Cpk is only 1.21 because the mean sits 0.009 mm above the middle, nearer the upper limit, and Ppk, with the overall spread, is 1.13 (95% interval 0.97 to 1.28). None of the 125 shafts was out of tolerance, but the normal curve expects about 364 per million outside it, nearly all above 25.050 mm.",
@@ -180,5 +188,40 @@ pub mod resin {
     pub const conclusion: ExampleItem = note(
         "Findings and decision:\n\n1. B is out: its mean strength, 48.33 MPa, is clearly the lowest, and about 1% of its bars would fall below 45 MPa.\n2. A and C are equally strong, so the lab approves C, the lower price.\n3. Moisture lowers strength. Action: dry the pellets before molding and fix the mold temperature in production.\n4. C had one unusual lot in 30. Action: measure the viscosity of every incoming lot and add it to these charts.",
         "Hallazgos y decisión:\n\n1. B queda fuera: su resistencia media, 48.33 MPa, es claramente la más baja, y cerca de 1% de sus probetas quedaría abajo de 45 MPa.\n2. A y C son igual de resistentes, así que el laboratorio aprueba a C, el de menor precio.\n3. La humedad baja la resistencia. Acción: secar los pellets antes de moldear y fijar la temperatura del molde en producción.\n4. C tuvo un lote inusual de 30. Acción: medir la viscosidad de cada lote que llega y agregarla a estas gráficas.",
+    );
+}
+
+/// The fill-weight example's notes.
+pub mod filler {
+    use crate::examples::example::{ExampleItem, note};
+
+    pub const intro: ExampleItem = note(
+        "A two-head filler puts ground coffee into jars labelled 500 g. The line aims at 502 g so that almost no jar weighs less than its label, and the checkweigher’s long record puts the filler’s standard deviation at 1.5 g. Quality pulled 30 jars from each head (Head 1 and Head 2) and weighed them.\n\nThe questions: is each head on its 502 g target, and do the two heads fill alike? Every gram above the target is coffee given away. Each note says why the next analysis comes and what it shows.",
+        "Una llenadora de dos cabezales pone café molido en frascos etiquetados con 500 g. La línea apunta a 502 g para que casi ningún frasco pese menos que su etiqueta, y el largo registro de la báscula de control pone la desviación estándar de la llenadora en 1.5 g. Calidad tomó 30 frascos de cada cabezal (Cabezal 1 y Cabezal 2) y los pesó.\n\nLas preguntas: ¿cada cabezal está en su objetivo de 502 g, y los dos cabezales llenan igual? Cada gramo arriba del objetivo es café regalado. Cada nota dice por qué sigue el siguiente análisis y qué muestra.",
+    );
+
+    pub const descriptive: ExampleItem = note(
+        "The numbers first (Stat › Basic Statistics › Descriptive statistics). Head 1 averages 502.797 g and Head 2 501.757 g, with standard deviations of 1.262 and 1.378 g, in line with the filler’s 1.5 g. Head 1’s lightest jar, 498.8 g, is flagged as unusually low, though still above the label.",
+        "Primero, los números (Estadísticas › Estadística básica › Estadísticas descriptivas). El cabezal 1 promedia 502.797 g y el cabezal 2 501.757 g, con desviaciones estándar de 1.262 y 1.378 g, acordes con los 1.5 g de la llenadora. El frasco más ligero del cabezal 1, de 498.8 g, aparece como inusualmente bajo, aunque sigue arriba de la etiqueta.",
+    );
+
+    pub const boxplot: ExampleItem = note(
+        "A boxplot of both columns (Graph › Boxplot) puts Head 1’s median, 502.950 g, above Head 2’s, 501.750 g, with boxes of about the same height. A picture can’t tell whether a gap of about a gram is more than chance; the tests below can.",
+        "Una gráfica de caja de ambas columnas (Gráfica › Gráfica de caja) pone la mediana del cabezal 1, 502.950 g, arriba de la del cabezal 2, 501.750 g, con cajas de casi la misma altura. Una gráfica no puede decir si una diferencia de un gramo es más que azar; las pruebas de abajo sí.",
+    );
+
+    pub const oneZ: ExampleItem = note(
+        "Is each head on target? The 1-sample Z test (Stat › Basic Statistics › 1-sample Z) takes the filler’s known standard deviation, 1.5 g, rather than estimating it from 30 jars, and tests each head’s mean against 502 g. Head 1: Z = 2.91 and p = 0.004, with its mean between 502.2599 and 503.3334 g at 95% confidence, so it runs high. Head 2: Z = −0.89 and p = 0.374, no evidence that it is off target.",
+        "¿Cada cabezal está en su objetivo? La prueba Z de 1 muestra (Estadísticas › Estadística básica › Z de 1 muestra) toma la desviación estándar conocida de la llenadora, 1.5 g, en vez de estimarla con 30 frascos, y prueba la media de cada cabezal contra 502 g. Cabezal 1: Z = 2.91 y p = 0.004, con su media entre 502.2599 y 503.3334 g con 95% de confianza, así que llena de más. Cabezal 2: Z = −0.89 y p = 0.374, sin evidencia de que esté fuera del objetivo.",
+    );
+
+    pub const twoT: ExampleItem = note(
+        "Do the two heads differ? The 2-sample t test (Stat › Basic Statistics › 2-sample t), by Welch’s method since nothing says the heads vary alike, puts Head 1 1.04 g above Head 2, with a 95% interval from 0.357 to 1.723 g. T is 3.05 with 57.56 degrees of freedom and p = 0.003: the difference is real.",
+        "¿Los dos cabezales son distintos? La prueba t de 2 muestras (Estadísticas › Estadística básica › t de 2 muestras), por el método de Welch, ya que nada dice que los cabezales varíen igual, pone el cabezal 1 1.04 g arriba del cabezal 2, con un intervalo de 95% de 0.357 a 1.723 g. T es 3.05 con 57.56 grados de libertad y p = 0.003: la diferencia es real.",
+    );
+
+    pub const conclusion: ExampleItem = note(
+        "Findings and actions:\n\n1. Head 1 averages 502.797 g, above the 502 g target and about a gram above Head 2. Action: bring Head 1’s setting down to the target.\n2. Head 2 is on target. Action: none.\n\nNext: weigh 30 new jars from Head 1 and paste them over its column; every result in this project runs again on the new data.",
+        "Hallazgos y acciones:\n\n1. El cabezal 1 promedia 502.797 g, arriba del objetivo de 502 g y cerca de un gramo arriba del cabezal 2. Acción: bajar el ajuste del cabezal 1 al objetivo.\n2. El cabezal 2 está en su objetivo. Acción: ninguna.\n\nSiguiente paso: pesa 30 frascos nuevos del cabezal 1 y pégalos sobre su columna; todos los resultados de este proyecto vuelven a correr con los datos nuevos.",
     );
 }

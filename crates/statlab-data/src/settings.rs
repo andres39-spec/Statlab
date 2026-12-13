@@ -8,6 +8,7 @@ use statlab_core::distribution_catalog::{DistributionId, valid_parameters};
 
 use crate::json::Js;
 use crate::results::distribution::{DISTRIBUTION_IDS, PLOT_DISTRIBUTIONS, SHADE_AREAS};
+use crate::results::means_test::ALTERNATIVES;
 use crate::shape::{Problem, Shape, choice, columns, list, literal, nullable, num, num_from, whole};
 use crate::source::{column_ref, find_column};
 use crate::worksheet::Worksheet;
@@ -268,6 +269,34 @@ fn chart_kind(id: &str) -> Option<&str> {
     id.strip_prefix("stat.control-charts.").and_then(|rest| rest.split_once('.')).map(|(_, kind)| kind)
 }
 
+/// A test of means' confidence level, in percent in files and recipes.
+fn means_level() -> Shape {
+    Shape::Percent { min: 1.0, max: 99.99 }
+}
+
+/// A sample's summary for a t test: its size, mean and standard deviation.
+fn sample_summary() -> Shape {
+    obj(vec![("n", whole(2.0, 1e15)), ("mean", num()), ("stdev", num_from(0.0, f64::INFINITY))])
+}
+
+/// Whether a test of means has its data one way only: columns, or a summary whose standard
+/// deviations are above 0 (`first` and `second` two different columns where there are two).
+fn means_data_ok(id: &str, s: &Js) -> bool {
+    let summary = field(s, "summary");
+    let summarized = !matches!(summary, Js::Null);
+    let positive = |summary: &Js| !matches!(field(summary, "stdev"), Js::Number(x) if *x <= 0.0);
+    match id {
+        "stat.basic.one-z" | "stat.basic.one-t" => {
+            summarized == items(s, "columns").is_empty() && positive(summary) && (id == "stat.basic.one-t" || n(s, "sigma") > 0.0)
+        }
+        "stat.basic.two-t" if summarized => {
+            positive(field(summary, "first")) && positive(field(summary, "second")) && n(s, "first") < 0.0 && n(s, "second") < 0.0
+        }
+        _ if summarized => positive(summary) && n(s, "first") < 0.0 && n(s, "second") < 0.0,
+        _ => n(s, "first") >= 0.0 && n(s, "second") >= 0.0 && n(s, "first") != n(s, "second"),
+    }
+}
+
 /// The shape of a command's settings, by its menu id; none for an id that is not a command.
 pub fn shape_of(id: &str) -> Option<Shape> {
     if chart_kind(id).is_some() {
@@ -277,6 +306,36 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
+        "stat.basic.one-z" | "stat.basic.one-t" => {
+            let z = id == "stat.basic.one-z";
+            let mut summary = vec![("n", whole(if z { 1.0 } else { 2.0 }, 1e15)), ("mean", num())];
+            if !z {
+                summary.push(("stdev", num_from(0.0, f64::INFINITY)));
+            }
+            let mut fields = vec![("columns", columns(0, MANY)), ("summary", nullable(obj(summary)))];
+            if z {
+                fields.push(("sigma", num_from(0.0, f64::INFINITY)));
+            }
+            fields.extend([("hypothesized", nullable(num())), ("alternative", choice(ALTERNATIVES)), ("level", means_level())]);
+            obj(fields)
+        }
+        "stat.basic.two-t" => obj(vec![
+            ("first", Shape::OptionalColumn),
+            ("second", Shape::OptionalColumn),
+            ("summary", nullable(obj(vec![("first", sample_summary()), ("second", sample_summary())]))),
+            ("hypothesized", num()),
+            ("alternative", choice(ALTERNATIVES)),
+            ("level", means_level()),
+            ("pooled", Shape::Bool),
+        ]),
+        "stat.basic.paired-t" => obj(vec![
+            ("first", Shape::OptionalColumn),
+            ("second", Shape::OptionalColumn),
+            ("summary", nullable(sample_summary())),
+            ("hypothesized", num()),
+            ("alternative", choice(ALTERNATIVES)),
+            ("level", means_level()),
+        ]),
         "graph.histogram" => obj(vec![("columns", columns(1, MANY)), ("fit", Shape::Bool)]),
         "graph.boxplot" | "graph.individual-value" => grouped_shape(),
         "graph.time-series" => obj(vec![("columns", columns(1, MANY)), ("stamp", Shape::OptionalColumn), ("overlay", Shape::Bool)]),
@@ -371,6 +430,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         return chart_valid(kind, s);
     }
     match id {
+        "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

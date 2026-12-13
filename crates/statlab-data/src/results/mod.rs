@@ -9,6 +9,7 @@ pub mod descriptive;
 pub mod distribution;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod means_test;
 pub mod normality;
 pub mod quality;
 pub mod relation_graphs;
@@ -21,6 +22,10 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
+    "stat.basic.one-z",
+    "stat.basic.one-t",
+    "stat.basic.two-t",
+    "stat.basic.paired-t",
     "graph.histogram",
     "graph.boxplot",
     "graph.individual-value",
@@ -64,6 +69,7 @@ pub fn is_analysis_result(value: Option<&Js>) -> bool {
     descriptive::is_descriptive_result(value)
         || graphical_summary::is_graphical_summary_result(value)
         || normality::is_normality_result(value)
+        || means_test::is_means_test_result(value)
         || graphs::is_histogram_result(value)
         || graphs::is_grouped_result(value)
         || graphs::is_time_series_result(value)

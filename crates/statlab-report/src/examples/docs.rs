@@ -264,6 +264,34 @@ fn subgrouped_values() -> Notes {
     ]
 }
 
+fn alternative() -> Text {
+    n(
+        "\"not-equal\" for a two-sided test, \"less\" or \"greater\" for a one-sided one: what the mean (or difference) is suspected to be against the hypothesized value. A one-sided test gives a confidence bound rather than an interval.",
+        "\"not-equal\" para una prueba bilateral, \"less\" o \"greater\" para una unilateral: lo que se sospecha de la media (o la diferencia) frente al valor hipotético. Una prueba unilateral da una cota de confianza en vez de un intervalo.",
+    )
+}
+fn means_level() -> Text {
+    n("The confidence level of the interval or bound, in percent.", "El nivel de confianza del intervalo o la cota, en porcentaje.")
+}
+fn hypothesized_difference() -> Text {
+    n(
+        "The difference between the means the test assumes (0 for “no difference”).",
+        "La diferencia entre las medias que supone la prueba (0 para “sin diferencia”).",
+    )
+}
+fn paired_summary() -> Text {
+    n(
+        "The differences summarized, { \"n\": size, \"mean\": mean, \"stdev\": standard deviation }, in place of the columns (then null); null to use the columns.",
+        "Las diferencias resumidas, { \"n\": tamaño, \"mean\": media, \"stdev\": desviación estándar }, en lugar de las columnas (entonces null); null para usar las columnas.",
+    )
+}
+fn means_rules() -> Text {
+    n(
+        "The data come from columns or from \"summary\", not both. Standard deviations and a known sigma are positive; the two columns are different; the level is from 1 to 99.99.",
+        "Los datos vienen de columnas o de \"summary\", no de ambos. Las desviaciones estándar y una sigma conocida son positivas; las dos columnas son distintas; el nivel va de 1 a 99.99.",
+    )
+}
+
 fn with(mut notes: Notes, more: Notes) -> Notes {
     notes.extend(more);
     notes
@@ -292,6 +320,98 @@ pub fn notes(id: &str) -> Notes {
                     "\"ad\" Anderson-Darling, \"rj\" Ryan-Joiner (parecida a Shapiro-Wilk), \"ks\" Kolmogorov-Smirnov.",
                 ),
             ),
+        ],
+        "stat.basic.one-z" | "stat.basic.one-t" => {
+            let z = id == "stat.basic.one-z";
+            let mut notes = vec![
+                ("columns", numeric_columns("one test each; [] with \"summary\"", "una prueba por columna; [] con \"summary\"")),
+                (
+                    "summary",
+                    if z {
+                        n(
+                            "A sample summarized, { \"n\": size, \"mean\": mean }, in place of columns; null to use the columns.",
+                            "Una muestra resumida, { \"n\": tamaño, \"mean\": media }, en lugar de columnas; null para usar las columnas.",
+                        )
+                    } else {
+                        n(
+                            "A sample summarized, { \"n\": size, \"mean\": mean, \"stdev\": standard deviation }, in place of columns; null to use the columns.",
+                            "Una muestra resumida, { \"n\": tamaño, \"mean\": media, \"stdev\": desviación estándar }, en lugar de columnas; null para usar las columnas.",
+                        )
+                    },
+                ),
+                (
+                    "hypothesized",
+                    n(
+                        "The mean the test assumes; null for the confidence interval alone.",
+                        "La media que supone la prueba; null para solo el intervalo de confianza.",
+                    ),
+                ),
+                ("alternative", alternative()),
+                ("level", means_level()),
+            ];
+            if z {
+                notes.push((
+                    "sigma",
+                    n(
+                        "The process’s known standard deviation, from long experience rather than these data.",
+                        "La desviación estándar conocida del proceso, por larga experiencia y no por estos datos.",
+                    ),
+                ));
+            }
+            notes
+        }
+        "stat.basic.two-t" => vec![
+            (
+                "first",
+                n(
+                    "The first sample’s numeric column; null with \"summary\".",
+                    "La columna numérica de la primera muestra; null con \"summary\".",
+                ),
+            ),
+            (
+                "second",
+                n(
+                    "The second sample’s numeric column; null with \"summary\".",
+                    "La columna numérica de la segunda muestra; null con \"summary\".",
+                ),
+            ),
+            (
+                "summary",
+                n(
+                    "Both samples summarized, { \"first\": { \"n\", \"mean\", \"stdev\" }, \"second\": { … } }, in place of the columns; null to use the columns.",
+                    "Ambas muestras resumidas, { \"first\": { \"n\", \"mean\", \"stdev\" }, \"second\": { … } }, en lugar de las columnas; null para usar las columnas.",
+                ),
+            ),
+            ("hypothesized", hypothesized_difference()),
+            ("alternative", alternative()),
+            ("level", means_level()),
+            (
+                "pooled",
+                n(
+                    "Assume equal variances and pool them (true), or Welch’s test with its own degrees of freedom (false).",
+                    "Suponer varianzas iguales y combinarlas (true), o la prueba de Welch con sus propios grados de libertad (false).",
+                ),
+            ),
+        ],
+        "stat.basic.paired-t" => vec![
+            (
+                "first",
+                n(
+                    "The first measurement of each item, a numeric column; null with \"summary\".",
+                    "La primera medición de cada pieza, una columna numérica; null con \"summary\".",
+                ),
+            ),
+            (
+                "second",
+                n(
+                    "The second measurement of the same items, row by row; the differences are first minus second.",
+                    "La segunda medición de las mismas piezas, fila por fila; las diferencias son la primera menos la segunda.",
+                ),
+            ),
+            ("summary", paired_summary()),
+            ("hypothesized", hypothesized_difference()),
+            ("alternative", alternative()),
+            ("level", means_level()),
         ],
         "graph.histogram" => vec![
             ("columns", numeric_columns("one histogram each", "un histograma por columna")),
@@ -665,6 +785,7 @@ pub fn rules(id: &str) -> Option<Text> {
             "Each distribution’s parameters are within their ranges (see “Distributions”). A shaded area goes with a single distribution: by \"x\", one value, or two in increasing order for \"both\" and \"middle\"; by \"probability\", one value between 0 and 1.",
             "Los parámetros de cada distribución están dentro de sus rangos (ver “Distribuciones”). Un área sombreada va con una sola distribución: por \"x\", un valor, o dos en orden creciente para \"both\" y \"middle\"; por \"probability\", un valor entre 0 y 1.",
         ),
+        "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_rules(),
         "graph.interval" => n("With \"ci\" bars, the level is from 50 to 99.9.", "Con barras \"ci\", el nivel va de 50 a 99.9."),
         "graph.bar" => n(
             "\"counts\" takes one or two category columns and no variables; \"function\" and \"table\" take variables, and several variables go with one category column at most. Percents only of values that add up (counts, tables, or the \"sum\", \"count\" or \"missing\" statistic); \"category\" percents need two levels: two category columns, or several variables.",

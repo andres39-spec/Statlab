@@ -155,6 +155,9 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - **Los turnos o los operadores parecen distintos.** Pregunta: el resultado por turno u operador: mediciones, o conteos de defectos. Usa `graph.boxplot` con `"group"` para mediciones; `graph.bar` de los defectos por turno, o `stat.quality.pareto` con `"by"` turno.
 - **Comparar proveedores o lotes de material.** Pregunta: la medición y una columna con el proveedor o el lote. Usa `graph.boxplot` y `graph.interval` con `"group"`, y `graph.dotplot` con `"group"` cuando cada uno tiene pocos valores.
 - **Demostrarle una mejora a la dirección.** Pregunta: datos de antes y de después, en orden de tiempo, con una columna que marque cada periodo. Usa una carta de control con `"stage"` y `graph.boxplot` con `"group"` igual al periodo.
+- **¿El proceso trabaja en su objetivo, o se movió su promedio?** Pregunta: las mediciones, el objetivo y si la desviación estándar del proceso se conoce por larga experiencia. Usa `stat.basic.one-t` con `"hypothesized"` igual al objetivo (o `stat.basic.one-z` con `"sigma"` cuando se conoce) y `graph.histogram` para ver la forma.
+- **Dos máquinas, proveedores o métodos: ¿es real la diferencia entre sus promedios?** Pregunta: las mediciones de cada uno, en dos columnas, o solo el tamaño, la media y la desviación estándar de cada uno. Usa `graph.boxplot` de ambas columnas y luego `stat.basic.two-t` (con `"summary"` cuando solo se conocen los resúmenes).
+- **Las mismas piezas medidas dos veces: antes y después de un tratamiento, o con dos métodos.** Pregunta: las dos mediciones de cada pieza, en dos columnas, fila por fila. Usa `stat.basic.paired-t`, que prueba las diferencias pieza por pieza, y `graph.individual-value` de ambas columnas.
 
 ### Causas y relaciones
 
@@ -238,10 +241,19 @@ Pregunta: el problema en una frase (el efecto), y las causas posibles que sospec
 
 ### Comparar grupos: máquinas, turnos, proveedores, antes y después
 
-Pregunta: la medición, la columna que distingue los grupos y cuántos valores tiene cada grupo. StatLab todavía no tiene pruebas de hipótesis (ver “Todavía no está en StatLab”), así que explica que estas gráficas muestran diferencias pero no las prueban.
+Pregunta: la medición, la columna que distingue los grupos y cuántos valores tiene cada grupo. StatLab prueba dos medias (ver el siguiente objetivo), pero todavía no prueba más de dos grupos a la vez (análisis de varianza, ver “Todavía no está en StatLab”), así que con más grupos explica que estas gráficas muestran diferencias pero no las prueban.
 
 - `graph.boxplot` y `graph.individual-value` con `"group"`; la gráfica de valores individuales conviene para grupos pequeños. `graph.dotplot` con `"group"` muestra cada grupo en la misma escala.
 - `graph.interval` para la media de cada grupo con su intervalo de confianza.
+
+### Probar una media contra un objetivo, o comparar dos medias
+
+Pregunta: la medición, el objetivo o las dos muestras, y si se midieron dos veces las mismas piezas. Las pruebas de medias suponen datos más o menos normales, o muestras de unos 30 valores o más.
+
+- `stat.basic.one-t` prueba una media contra un objetivo (`"hypothesized"`) y da su intervalo de confianza; `stat.basic.one-z` hace lo mismo cuando la desviación estándar del proceso se conoce por larga experiencia (`"sigma"`).
+- `stat.basic.two-t` compara las medias de dos muestras independientes: la prueba de Welch, o con `"pooled": true` la prueba que supone varianzas iguales.
+- `stat.basic.paired-t` compara dos mediciones de las mismas piezas a través de sus diferencias.
+- Con solo un resumen (tamaños, medias y desviaciones estándar), da `"summary"` en lugar de las columnas.
 
 ### Ver cómo se relacionan dos o más variables
 

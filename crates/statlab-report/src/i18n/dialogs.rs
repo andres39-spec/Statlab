@@ -389,6 +389,45 @@ pub const pieLabelsPercent: Localized = Localized { en: "Name and percent", es: 
 pub const pieLabelsCount: Localized = Localized { en: "Name and value", es: "Nombre y valor" };
 pub const pieLabelsBoth: Localized = Localized { en: "Name, value and percent", es: "Nombre, valor y porcentaje" };
 
+pub const meansData: Localized = Localized { en: "Data", es: "Datos" };
+pub const meansColumns: Localized = Localized { en: "Samples in columns", es: "Muestras en columnas" };
+pub const meansSummarized: Localized = Localized { en: "Summarized data", es: "Datos resumidos" };
+pub const meansSamples: Localized = Localized { en: "Samples", es: "Muestras" };
+pub const meansSamplesHint: Localized = Localized { en: "One test for each column.", es: "Una prueba por columna." };
+pub const meansSample1: Localized = Localized { en: "Sample 1", es: "Muestra 1" };
+pub const meansSample2: Localized = Localized { en: "Sample 2", es: "Muestra 2" };
+pub const meansPairedHint: Localized = Localized {
+    en: "The differences are sample 1 minus sample 2, row by row.",
+    es: "Las diferencias son la muestra 1 menos la muestra 2, fila por fila.",
+};
+pub const meansSameColumns: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas distintas." };
+pub const meansDifferences: Localized = Localized { en: "Differences", es: "Diferencias" };
+pub const meansSize: Localized = Localized { en: "Sample size", es: "Tamaño de la muestra" };
+pub const meansMean: Localized = Localized { en: "Mean", es: "Media" };
+pub const meansStdev: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const meansSigmaField: Localized = Localized { en: "Known standard deviation (σ)", es: "Desviación estándar conocida (σ)" };
+pub const meansSigmaHint: Localized = Localized {
+    en: "The process’s standard deviation, known from long experience rather than from these data.",
+    es: "La desviación estándar del proceso, conocida por larga experiencia y no por estos datos.",
+};
+pub const meansHypothesizedMean: Localized = Localized { en: "Hypothesized mean", es: "Media hipotética" };
+pub const meansHypothesizedHint: Localized = Localized {
+    en: "Leave it empty to show only the confidence interval.",
+    es: "Déjala vacía para mostrar solo el intervalo de confianza.",
+};
+pub const meansHypothesizedDifference: Localized = Localized { en: "Hypothesized difference", es: "Diferencia hipotética" };
+pub const meansAlternative: Localized = Localized { en: "Alternative hypothesis", es: "Hipótesis alternativa" };
+pub const meansNotEqual: Localized =
+    Localized { en: "Not equal to the hypothesized value (≠)", es: "Distinta del valor hipotético (≠)" };
+pub const meansLess: Localized = Localized { en: "Less than the hypothesized value (<)", es: "Menor que el valor hipotético (<)" };
+pub const meansGreater: Localized = Localized { en: "Greater than the hypothesized value (>)", es: "Mayor que el valor hipotético (>)" };
+pub const meansLevelField: Localized = Localized { en: "Confidence level (%)", es: "Nivel de confianza (%)" };
+pub const meansLevelInvalid: Localized = Localized { en: "Enter a level between 1 and 99.99.", es: "Escribe un nivel entre 1 y 99,99." };
+pub const meansPooledField: Localized = Localized {
+    en: "Assume equal variances (pooled standard deviation)",
+    es: "Suponer varianzas iguales (desviación estándar combinada)",
+};
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -605,4 +644,29 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pieLabelsPercent", pieLabelsPercent),
     ("pieLabelsCount", pieLabelsCount),
     ("pieLabelsBoth", pieLabelsBoth),
+    ("meansData", meansData),
+    ("meansColumns", meansColumns),
+    ("meansSummarized", meansSummarized),
+    ("meansSamples", meansSamples),
+    ("meansSamplesHint", meansSamplesHint),
+    ("meansSample1", meansSample1),
+    ("meansSample2", meansSample2),
+    ("meansPairedHint", meansPairedHint),
+    ("meansSameColumns", meansSameColumns),
+    ("meansDifferences", meansDifferences),
+    ("meansSize", meansSize),
+    ("meansMean", meansMean),
+    ("meansStdev", meansStdev),
+    ("meansSigmaField", meansSigmaField),
+    ("meansSigmaHint", meansSigmaHint),
+    ("meansHypothesizedMean", meansHypothesizedMean),
+    ("meansHypothesizedHint", meansHypothesizedHint),
+    ("meansHypothesizedDifference", meansHypothesizedDifference),
+    ("meansAlternative", meansAlternative),
+    ("meansNotEqual", meansNotEqual),
+    ("meansLess", meansLess),
+    ("meansGreater", meansGreater),
+    ("meansLevelField", meansLevelField),
+    ("meansLevelInvalid", meansLevelInvalid),
+    ("meansPooledField", meansPooledField),
 ];

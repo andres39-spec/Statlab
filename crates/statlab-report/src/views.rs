@@ -17,6 +17,7 @@ pub mod distribution_text;
 pub mod explain;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod means_test;
 pub mod normality;
 pub mod pareto;
 pub mod probability_plot;
@@ -215,6 +216,7 @@ pub fn result_view(result: &AnalysisResult, regional: Regional, lang: Lang) -> R
         Descriptive(result) => descriptive::descriptive_view(result, regional, lang),
         GraphicalSummary(result) => graphical_summary::graphical_summary_view(result, regional, lang),
         Normality(result) => normality::normality_view(result, regional, lang),
+        MeansTest(result) => means_test::means_test_view(result, regional, lang),
         Histogram(result) => graphs::histogram_view(result, regional, lang),
         Boxplot(result) => graphs::grouped_view(result, true, regional, lang),
         IndividualValue(result) => graphs::grouped_view(result, false, regional, lang),

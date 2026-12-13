@@ -17,6 +17,7 @@ mod files;
 mod graphs;
 mod grid;
 mod live;
+mod means;
 mod menubar;
 mod projects;
 mod quality;
@@ -211,6 +212,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(calc::TESTS);
     tests.extend_from_slice(grid::TESTS);
     tests.extend_from_slice(analyses::TESTS);
+    tests.extend_from_slice(means::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);

@@ -39,6 +39,18 @@ fn settings(id: &str) -> Value {
         "stat.basic.descriptive" => json!({ "columns": [0, 2] }),
         "stat.basic.graphical-summary" => json!({ "columns": [0], "confidence": 0.95 }),
         "stat.basic.normality" => json!({ "column": 0, "test": "ad" }),
+        "stat.basic.one-z" => {
+            json!({ "columns": [0], "summary": null, "sigma": 0.2, "hypothesized": 10, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.one-t" => {
+            json!({ "columns": [0, 2], "summary": null, "hypothesized": null, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.two-t" => {
+            json!({ "first": 0, "second": 2, "summary": null, "hypothesized": 0, "alternative": "greater", "level": 0.9, "pooled": false })
+        }
+        "stat.basic.paired-t" => {
+            json!({ "first": 0, "second": 2, "summary": null, "hypothesized": 0, "alternative": "less", "level": 0.99 })
+        }
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -85,7 +97,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 34);
+    assert_eq!(ANALYSES.len(), 38);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

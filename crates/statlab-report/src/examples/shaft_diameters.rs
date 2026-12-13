@@ -105,6 +105,8 @@ pub fn shaft_diameters() -> Example {
             N::normality,
             step("stat.basic.graphical-summary", |c, _| object([("columns", names(c, ["diameter"]))])),
             N::graphicalSummary,
+            step("stat.basic.one-t", |c, _| object([("columns", names(c, ["diameter"])), ("hypothesized", number(25.0))])),
+            N::oneT,
             step("graph.probability", |c, _| object([("columns", names(c, ["diameter"])), ("distribution", text("normal"))])),
             N::probability,
             step("graph.time-series", |c, _| object([("columns", names(c, ["coolant"])), ("stamp", text(c("hour")))])),
@@ -142,6 +144,8 @@ pub fn shaft_diameters() -> Example {
             step("stat.quality.chunky-data", |c, _| object([("columns", names(c, ["caliper"])), ("subgroup", subgroups())])),
             step("stat.quality.chunky-data", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
             N::chunky,
+            step("stat.basic.paired-t", |c, _| object([("first", text(c("caliper"))), ("second", text(c("diameter")))])),
+            N::paired,
             step("stat.quality.capability.normal", |c, _| {
                 let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
                 object([

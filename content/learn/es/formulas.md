@@ -1,11 +1,11 @@
 ---
 title: Fórmulas estadísticas para CEP, capacidad y gráficas
-description: Las fórmulas detrás de los resultados de StatLab, desde la media y los cuartiles hasta los límites de control, Cp y Cpk, las corridas, la resolución de los datos y la gráfica de probabilidad.
+description: Las fórmulas de los resultados de StatLab, desde la media y los cuartiles hasta las pruebas de medias, los límites de control, Cp y Cpk, las corridas y la gráfica de probabilidad.
 slug: formulas
 category: reference
 tools:
 related: control-chart-constants, glossary, descriptive-statistics, control-charts-explained, cp-cpk-pp-ppk, run-chart
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 Esta página reúne las fórmulas que usa StatLab, una sección por grupo de herramientas, para que puedas comprobar un resultado a mano o ver exactamente qué significa un número. N es el número de valores, x̄ su media y s su desviación estándar muestral; x₍ᵢ₎ es el i-ésimo valor más pequeño; Φ es la distribución normal estándar acumulada y Φ⁻¹ su inversa. **Mostrar código**, debajo de cualquier resultado, da el mismo cálculo como Python ejecutable, con tus datos escritos.
@@ -45,6 +45,28 @@ A*² = A² × (1 + 0.75/N + 2.25/N²)
 - **Kolmogorov-Smirnov** es la mayor diferencia entre la proporción acumulada de los datos y Φ(z), en la versión de Lilliefors, porque la media y la desviación estándar salen de los datos.
 
 La gráfica de probabilidad normal coloca el i-ésimo valor más pequeño en (i − 0.3)/(N + 0.4), la aproximación de Benard al rango mediano. Consulta la [prueba de normalidad](learn:normality-test).
+
+## Pruebas de medias
+
+Cada prueba divide la distancia de una estimación al valor hipotético μ₀ entre su error estándar, y lee el valor p en la distribución normal (Z) o en la t de Student (T). Una prueba bilateral duplica la cola más allá de |Z| o |T|; una unilateral toma la cola en la dirección de la alternativa.
+
+```formula
+Z de 1 muestra:  Z = (x̄ − μ₀) / (σ / √N)
+t de 1 muestra:  T = (x̄ − μ₀) / (s / √N),  GL = N − 1
+t pareada:       la misma que la t de 1 muestra, sobre las diferencias dᵢ = xᵢ − yᵢ
+```
+
+- **t de 2 muestras**, de la diferencia x̄₁ − x̄₂ contra δ₀. La prueba de Welch, la opción por omisión, no supone varianzas iguales, y sus grados de libertad no se redondean; la prueba combinada sí las supone:
+
+```formula
+Welch:      EE = √(s₁²/N₁ + s₂²/N₂),  GL = (s₁²/N₁ + s₂²/N₂)² / ( (s₁²/N₁)²/(N₁ − 1) + (s₂²/N₂)²/(N₂ − 1) )
+Combinada:  sₚ = √( ((N₁ − 1)s₁² + (N₂ − 1)s₂²) / (N₁ + N₂ − 2) ),  EE = sₚ √(1/N₁ + 1/N₂),  GL = N₁ + N₂ − 2
+T = (x̄₁ − x̄₂ − δ₀) / EE
+```
+
+- **Intervalo de confianza**: la estimación ± t₁₋α/₂ × EE (z en la prueba Z), con α = 1 − el nivel de confianza. Una prueba unilateral da una sola cota: estimación + t₁₋α × EE para "less", estimación − t₁₋α × EE para "greater".
+
+Consulta la [prueba t de 1 muestra](learn:one-sample-t-test), la [prueba Z de 1 muestra](learn:one-sample-z-test), la [prueba t de 2 muestras](learn:two-sample-t-test) y la [prueba t pareada](learn:paired-t-test).
 
 ## Gráficas de control
 

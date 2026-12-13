@@ -51,6 +51,7 @@ pub enum AnalysisResult {
     Descriptive(DescriptiveResult),
     GraphicalSummary(GraphicalSummaryResult),
     Normality(NormalityResult),
+    MeansTest(MeansTestResult),
     Histogram(HistogramResult),
     Boxplot(GroupedResult),
     IndividualValue(GroupedResult),
@@ -84,6 +85,7 @@ impl AnalysisResult {
             "descriptive" => AnalysisResult::Descriptive(read(value)?),
             "graphical-summary" => AnalysisResult::GraphicalSummary(read(value)?),
             "normality" => AnalysisResult::Normality(read(value)?),
+            "means-test" => AnalysisResult::MeansTest(read(value)?),
             "histogram" => AnalysisResult::Histogram(read(value)?),
             "boxplot" => AnalysisResult::Boxplot(read(value)?),
             "individual-value" => AnalysisResult::IndividualValue(read(value)?),
@@ -172,6 +174,52 @@ pub struct NormalityResult {
     pub p: Option<PValue>,
     pub sorted: Vec<f64>,
     pub percent: Vec<f64>,
+}
+
+// ---- Tests of means ----
+
+/// A sample's statistics; a row named null is the paired differences.
+#[derive(Clone, Debug, Deserialize)]
+pub struct MeansTestRow {
+    pub name: Option<String>,
+    pub n: f64,
+    pub missing: Option<f64>,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub se: Option<f64>,
+}
+
+/// An estimate with its interval (an end null for a one-sided alternative) and its test.
+#[derive(Clone, Debug, Deserialize)]
+pub struct MeansTestEstimate {
+    pub name: Option<String>,
+    pub estimate: Option<f64>,
+    pub se: Option<f64>,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+    pub statistic: Option<f64>,
+    pub df: Option<f64>,
+    pub p: Option<f64>,
+}
+
+/// 1-sample Z, 1-sample t, 2-sample t or Paired t.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeansTestResult {
+    pub test: String,
+    pub names: Vec<String>,
+    pub summarized: bool,
+    pub decimals: f64,
+    pub hypothesized: Option<f64>,
+    pub alternative: String,
+    pub level: f64,
+    pub sigma: Option<f64>,
+    pub pooled: bool,
+    pub rows: Vec<MeansTestRow>,
+    pub estimates: Vec<MeansTestEstimate>,
+    #[serde(rename = "pooledStDev")]
+    pub pooled_stdev: Option<f64>,
+    pub missing_pairs: Option<f64>,
 }
 
 // ---- Histogram, boxplot, individual value plot, time series plot ----

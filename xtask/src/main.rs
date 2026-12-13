@@ -58,15 +58,17 @@ use std::process::{Command, ExitCode};
 /// and beta functions that keep their digits from shapes of 0.001 to 10⁹, beside v1's, which Calc
 /// keeps until R10; 440 KB once R6's gate review had it read a lone surrogate in its input as
 /// U+FFFD rather than refuse it; 448 KB once R11 moved the worker itself into it (`worker.rs`, which
-/// reads each request and answers it, in place of v1's worker script); raise it a little above each
-/// measurement).
-const ENGINE_BUDGET: u64 = 455 * 1024;
+/// reads each request and answers it, in place of v1's worker script); 471.5 KB with P2a's tests of
+/// means (their serde types written as plain structs, since an untagged enum and a flattened row
+/// cost 7 KB more); raise it a little above each measurement, and as far as accuracy needs).
+const ENGINE_BUDGET: u64 = 480 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
 /// asks Node's `Intl`) but kept for the `locale.*` commands that v1's differential tests called;
-/// after M3 they can leave this file.
-const CLI_BUDGET: u64 = 2330 * 1024;
+/// after M3 they can leave this file. 2,410 KB with P2a's tests of means (2.1.0); raise it a little
+/// above each measurement as P2 adds commands.
+const CLI_BUDGET: u64 = 2420 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -83,8 +85,10 @@ const CLI_BUDGET: u64 = 2330 * 1024;
 /// of the page (project files and Excel workbooks, imports, recipes, File › Report with its PDF,
 /// HTML, Markdown, notebook and ZIP writers, Help › Examples and the file for AI assistants), it is
 /// the page's only WebAssembly besides the engine's worker: 3,615 KB (about 1,404 KB gzipped),
-/// where the page loaded this file, the worksheet's and Excel's (about 3,190 KB) and React before.
-const INTERFACE_BUDGET: u64 = 3630 * 1024;
+/// where the page loaded this file, the worksheet's and Excel's (about 3,190 KB) and React before;
+/// 3,716 KB with P2a's tests of means (their dialogs, view, Show-code Python, words and the fill
+/// weights example). Raise it a little above each measurement as P2 adds commands.
+const INTERFACE_BUDGET: u64 = 3730 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

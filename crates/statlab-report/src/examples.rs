@@ -12,6 +12,7 @@ pub mod commands;
 pub mod data;
 pub mod docs;
 pub mod example;
+pub mod fill_weights;
 pub mod menus;
 pub mod molding_defects;
 pub mod notes;
@@ -25,11 +26,16 @@ use example::Example;
 
 /// `EXAMPLES`, in the order the dialog lists them.
 pub fn examples() -> Vec<Example> {
-    vec![shaft_diameters::shaft_diameters(), molding_defects::molding_defects(), resin_strength::resin_strength()]
+    vec![
+        shaft_diameters::shaft_diameters(),
+        molding_defects::molding_defects(),
+        resin_strength::resin_strength(),
+        fill_weights::fill_weights(),
+    ]
 }
 
 /// `EXAMPLES_DATE`: when the examples' notes and results were last brought up to date, the date
-/// their projects and reports carry (3 December 2026, 12:00 UTC), in milliseconds.
+/// their projects and reports carry (13 December 2026, 12:00 UTC), in milliseconds.
 pub fn examples_date() -> f64 {
-    statlab_data::js::date_utc(2026.0, 11.0, 3.0).unwrap_or(f64::NAN) + 12.0 * 3_600_000.0
+    statlab_data::js::date_utc(2026.0, 11.0, 13.0).unwrap_or(f64::NAN) + 12.0 * 3_600_000.0
 }

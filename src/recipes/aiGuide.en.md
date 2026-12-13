@@ -155,6 +155,9 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **Shifts or operators seem to differ.** Ask: the result per shift or operator: measurements, or counts of defects. Use `graph.boxplot` with `"group"` for measurements; `graph.bar` of defects by shift, or `stat.quality.pareto` with `"by"` shift.
 - **Comparing suppliers or material lots.** Ask: the measurement and a column naming the supplier or lot. Use `graph.boxplot` and `graph.interval` with `"group"`, and `graph.dotplot` with `"group"` when each has only a few values.
 - **Proving an improvement to management.** Ask: data from before and after, in time order, with a column marking each period. Use a control chart with `"stage"` and `graph.boxplot` with `"group"` set to the period.
+- **Is the process running on target, or did its average move?** Ask: the measurements, the target, and whether the process’s standard deviation is known from long experience. Use `stat.basic.one-t` with `"hypothesized"` set to the target (or `stat.basic.one-z` with `"sigma"` when it is known), and `graph.histogram` to see the shape.
+- **Two machines, suppliers or methods: is the difference in their averages real?** Ask: the measurements of each, in two columns, or just each one’s size, mean and standard deviation. Use `graph.boxplot` of both columns, then `stat.basic.two-t` (with `"summary"` when only the summaries are known).
+- **The same parts measured twice: before and after a treatment, or by two methods.** Ask: both measurements of each part, in two columns, row by row. Use `stat.basic.paired-t`, which tests the differences part by part, and `graph.individual-value` of both columns.
 
 ### Causes and relationships
 
@@ -238,10 +241,19 @@ Ask: the problem in one sentence (the effect), and the possible causes they and 
 
 ### Compare groups: machines, shifts, suppliers, before and after
 
-Ask: the measurement, the column that tells the groups apart, and how many values each group has. StatLab doesn’t have hypothesis tests yet (see “Not in StatLab yet”), so say that these graphs show differences but don’t test them.
+Ask: the measurement, the column that tells the groups apart, and how many values each group has. StatLab tests two means (see the next goal) but can’t yet test more than two groups at once (analysis of variance, see “Not in StatLab yet”), so with more groups say that these graphs show differences but don’t test them.
 
 - `graph.boxplot` and `graph.individual-value` with `"group"`; an individual value plot suits small groups. `graph.dotplot` with `"group"` shows each group on one scale.
 - `graph.interval` for each group’s mean with its confidence interval.
+
+### Test a mean against a target, or compare two means
+
+Ask: the measurement, the target or the two samples, and whether the same items were measured twice. Tests of means assume roughly normal data, or samples of about 30 or more.
+
+- `stat.basic.one-t` tests one mean against a target (`"hypothesized"`) and gives its confidence interval; `stat.basic.one-z` does the same when the process’s standard deviation is known from long experience (`"sigma"`).
+- `stat.basic.two-t` compares the means of two independent samples: Welch’s test, or with `"pooled": true` the test that assumes equal variances.
+- `stat.basic.paired-t` compares two measurements of the same items through their differences.
+- With only a summary (sizes, means and standard deviations), give `"summary"` in place of the columns.
 
 ### See how two or more variables relate
 
