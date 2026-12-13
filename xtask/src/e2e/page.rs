@@ -565,6 +565,11 @@ impl Page {
     pub fn menu(&mut self, path: &[&str]) -> Result<()> {
         for name in path {
             let item = self.find(None, "menuitem", Name::Starts(name))?;
+            // A submenu the pointer has opened already would close again on a click (seen on CI's
+            // slower machines, where the pointer rests on it while the menu bar draws).
+            if self.attr(item, "aria-expanded")?.as_deref() == Some("true") {
+                continue;
+            }
             self.click(item)?;
         }
         Ok(())

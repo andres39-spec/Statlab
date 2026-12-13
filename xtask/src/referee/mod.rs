@@ -10,6 +10,7 @@
 //! The tests named `references: …` run each script of `scripts/references/` and check that it still
 //! writes its reference file byte for byte (`references.rs`).
 
+mod basic_tests;
 mod capability;
 mod category_graphs;
 mod control_charts;
@@ -166,7 +167,7 @@ impl Referee {
 
     /// `compare`, and fail where they disagree.
     pub fn agree(&mut self, id: &str, worksheet: &Worksheet, settings: &Value, label: &str) -> Result<Value> {
-        let (python, found) = self.compare(id, worksheet, settings)?;
+        let (python, found) = self.compare(id, worksheet, settings).map_err(|error| format!("{label}: {error}"))?;
         none(&found, label)?;
         Ok(python)
     }
@@ -407,6 +408,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(descriptive::TESTS);
     tests.extend_from_slice(normality::TESTS);
     tests.extend_from_slice(means_tests::TESTS);
+    tests.extend_from_slice(basic_tests::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

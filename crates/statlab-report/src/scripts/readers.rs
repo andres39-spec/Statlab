@@ -1394,6 +1394,12 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.basic.graphical-summary" => read_graphical_summary(value, meta),
         "stat.basic.normality" => read_normality(value, meta),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => read_means_test(value, meta),
+        "stat.basic.one-proportion"
+        | "stat.basic.two-proportions"
+        | "stat.basic.one-poisson"
+        | "stat.basic.two-poisson"
+        | "stat.basic.one-variance"
+        | "stat.basic.two-variances" => super::basic_tests::read_basic_test(meta, value),
         "graph.histogram" => read_histogram(value, meta),
         "graph.boxplot" | "graph.individual-value" => read_grouped(value, meta),
         "graph.time-series" => read_time_series(value, meta),

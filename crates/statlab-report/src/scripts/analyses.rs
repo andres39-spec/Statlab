@@ -10,6 +10,7 @@ use statlab_data::settings::{Reading, read_settings, write_settings};
 use statlab_data::source::data_fingerprint;
 use statlab_data::worksheet::Worksheet;
 
+use super::basic_tests::{BasicSettings, basic_test_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
@@ -39,6 +40,12 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.basic.one-t", "one_sample_t.py"),
     ("stat.basic.two-t", "two_sample_t.py"),
     ("stat.basic.paired-t", "paired_t.py"),
+    ("stat.basic.one-proportion", "one_proportion.py"),
+    ("stat.basic.two-proportions", "two_proportions.py"),
+    ("stat.basic.one-poisson", "one_sample_poisson_rate.py"),
+    ("stat.basic.two-poisson", "two_sample_poisson_rate.py"),
+    ("stat.basic.one-variance", "one_variance.py"),
+    ("stat.basic.two-variances", "two_variances.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -214,6 +221,27 @@ fn means_settings(test: &str, s: &Value) -> Result<MeansSettings, String> {
     })
 }
 
+fn basic_settings(test: &str, s: &Value) -> Result<BasicSettings, String> {
+    let one = test.starts_with("one-");
+    let summary = field(s, "summary")?;
+    let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+    Ok(BasicSettings {
+        test: test.to_owned(),
+        columns: if one { columns(s, "columns")? } else { Vec::new() },
+        first: if one { None } else { optional_column(s, "first")? },
+        second: if one { None } else { optional_column(s, "second")? },
+        summary: (!summary.is_null()).then(|| summary.clone()),
+        event: if has("event") { Some(text(s, "event")?) } else { None },
+        hypothesized: nullable(s, "hypothesized")?,
+        alternative: text(s, "alternative")?,
+        level: number(s, "level")?,
+        method: if has("method") { text(s, "method")? } else { String::new() },
+        pooled: has("pooled") && flag(s, "pooled")?,
+        normal: has("normal") && flag(s, "normal")?,
+        length: if has("length") { number(s, "length")? } else { 1.0 },
+    })
+}
+
 /// `COMMANDS[id].build`: the script, its meta and input, and the Rust engine's command.
 pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, natural: Natural) -> Result<(Built, String), String> {
     let ws = worksheet;
@@ -224,6 +252,12 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => {
             means_test_script(ws, &means_settings(&id["stat.basic.".len()..], s)?)
         }
+        "stat.basic.one-proportion"
+        | "stat.basic.two-proportions"
+        | "stat.basic.one-poisson"
+        | "stat.basic.two-poisson"
+        | "stat.basic.one-variance"
+        | "stat.basic.two-variances" => basic_test_script(ws, &basic_settings(&id["stat.basic.".len()..], s)?),
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

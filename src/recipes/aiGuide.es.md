@@ -158,6 +158,10 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - **¿El proceso trabaja en su objetivo, o se movió su promedio?** Pregunta: las mediciones, el objetivo y si la desviación estándar del proceso se conoce por larga experiencia. Usa `stat.basic.one-t` con `"hypothesized"` igual al objetivo (o `stat.basic.one-z` con `"sigma"` cuando se conoce) y `graph.histogram` para ver la forma.
 - **Dos máquinas, proveedores o métodos: ¿es real la diferencia entre sus promedios?** Pregunta: las mediciones de cada uno, en dos columnas, o solo el tamaño, la media y la desviación estándar de cada uno. Usa `graph.boxplot` de ambas columnas y luego `stat.basic.two-t` (con `"summary"` cuando solo se conocen los resúmenes).
 - **Las mismas piezas medidas dos veces: antes y después de un tratamiento, o con dos métodos.** Pregunta: las dos mediciones de cada pieza, en dos columnas, fila por fila. Usa `stat.basic.paired-t`, que prueba las diferencias pieza por pieza, y `graph.individual-value` de ambas columnas.
+- **¿La tasa de defectos supera lo que el cliente permite?** Pregunta: cuántas unidades se inspeccionaron y cuántas salieron defectuosas, o una columna que marque cada unidad como buena o mala, y la tasa permitida. Usa `stat.basic.one-proportion` con `"hypothesized"` igual a esa tasa (su intervalo exacto sirve con conteos pequeños) y `stat.control-charts.attributes.p` cuando las unidades llegaron en lotes a lo largo del tiempo.
+- **Dos líneas, proveedores o periodos: ¿de verdad uno tiene menos defectos?** Pregunta: las unidades inspeccionadas y las defectuosas de cada uno, o una columna de bueno o malo para cada uno. Usa `stat.basic.two-proportions`; con conteos pequeños, lee su prueba exacta de Fisher.
+- **Conteos de eventos en el tiempo o en un área: paros por mes, fallas por metro cuadrado, llamadas por turno.** Pregunta: los conteos, cada uno sobre el mismo tiempo o la misma área, y la tasa con la que se comparan. Usa `stat.basic.one-poisson` (con `"length"` cuando cada conteo cubre más de una unidad de tiempo o área), o `stat.basic.two-poisson` para comparar dos periodos o lugares.
+- **¿La dispersión del proceso cabe en lo que pide la especificación, o cambió?** Pregunta: las mediciones y la mayor desviación estándar que permite la especificación, o dos muestras para comparar. Usa `stat.basic.one-variance` contra esa desviación estándar, o `stat.basic.two-variances` para dos máquinas, proveedores o periodos; las pruebas de Bonett y de Levene no necesitan datos normales.
 
 ### Causas y relaciones
 
@@ -254,6 +258,15 @@ Pregunta: la medición, el objetivo o las dos muestras, y si se midieron dos vec
 - `stat.basic.two-t` compara las medias de dos muestras independientes: la prueba de Welch, o con `"pooled": true` la prueba que supone varianzas iguales.
 - `stat.basic.paired-t` compara dos mediciones de las mismas piezas a través de sus diferencias.
 - Con solo un resumen (tamaños, medias y desviaciones estándar), da `"summary"` en lugar de las columnas.
+
+### Probar proporciones, tasas de eventos y dispersión
+
+Pregunta: qué cuenta como evento (una unidad defectuosa, un paro), cuántas unidades o cuánto tiempo cubre cada conteo, o las mediciones cuya dispersión importa.
+
+- `stat.basic.one-proportion` prueba una proporción de eventos contra un valor y da su intervalo exacto (o el de Wilson, el de Agresti-Coull o el normal con `"method"`); `stat.basic.two-proportions` compara dos proporciones, con la prueba exacta de Fisher junto a la normal. Desde una columna, cada valor es una unidad; `"event"` nombra el valor que cuenta (por omisión el número mayor, o el último texto en orden alfabético).
+- `stat.basic.one-poisson` prueba una tasa de eventos por unidad de tiempo o de área contra un valor; `stat.basic.two-poisson` compara dos tasas. Cada valor es un conteo sobre `"length"` unidades.
+- `stat.basic.one-variance` prueba una desviación estándar contra un valor con la prueba de chi-cuadrada (datos normales) y el método de Bonett (cualquier forma); `stat.basic.two-variances` compara dos, con las pruebas de Bonett y de Levene, o la prueba F con `"normal": true`.
+- Con solo conteos o resúmenes, da `"summary"` en lugar de las columnas: eventos y ensayos, un total y el número de conteos, o el tamaño y la desviación estándar.
 
 ### Ver cómo se relacionan dos o más variables
 

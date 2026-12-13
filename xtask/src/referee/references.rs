@@ -12,6 +12,7 @@ use crate::Result;
 /// qualityTools.py read control-charts.json as it is in the repository, so the order does not matter.
 const SCRIPTS: &[(&str, &str)] = &[
     ("controlCharts.py", "src/analyses/references/control-charts.json"),
+    ("basicTests.py", "src/analyses/references/basic-tests.json"),
     ("normality.py", "src/analyses/references/normality.json"),
     ("capability.py", "src/analyses/references/capability.json"),
     ("numerics.py", "src/data/references/numerics.json"),
@@ -63,6 +64,7 @@ macro_rules! scripts {
 
 scripts!(
     "controlCharts.py",
+    "basicTests.py",
     "normality.py",
     "capability.py",
     "numerics.py",

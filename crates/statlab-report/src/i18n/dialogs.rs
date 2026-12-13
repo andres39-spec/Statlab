@@ -428,6 +428,74 @@ pub const meansPooledField: Localized = Localized {
     es: "Suponer varianzas iguales (desviación estándar combinada)",
 };
 
+pub const basicEvent: Localized = Localized { en: "Event (optional)", es: "Evento (opcional)" };
+pub const basicEventHint: Localized = Localized {
+    en: "The value that counts as an event; every other value is a non-event. Empty: the largest number, or the last text in order.",
+    es: "El valor que cuenta como evento; cualquier otro valor es un no evento. Vacío: el número mayor, o el último texto en orden.",
+};
+pub const basicProportionColumns: Localized = Localized {
+    en: "Each column holds one trial per row, with at most two different values.",
+    es: "Cada columna tiene un ensayo por fila, con como máximo dos valores distintos.",
+};
+pub const basicEvents: Localized = Localized { en: "Number of events", es: "Número de eventos" };
+pub const basicTrials: Localized = Localized { en: "Number of trials", es: "Número de ensayos" };
+pub const basicEventsInvalid: Localized = Localized {
+    en: "Enter whole numbers: at least 1 trial, and no more events than trials.",
+    es: "Escribe números enteros: al menos 1 ensayo, y no más eventos que ensayos.",
+};
+pub const basicTotal: Localized = Localized { en: "Total occurrences", es: "Ocurrencias totales" };
+pub const basicCountsN: Localized = Localized { en: "Number of counts", es: "Número de conteos" };
+pub const basicCountsInvalid: Localized = Localized {
+    en: "Enter whole numbers: a total of 0 or more, and at least 1 count.",
+    es: "Escribe números enteros: un total de 0 o más, y al menos 1 conteo.",
+};
+pub const basicPoissonColumns: Localized = Localized {
+    en: "Each column holds counts of occurrences, whole numbers 0 or more.",
+    es: "Cada columna tiene conteos de ocurrencias, números enteros de 0 o más.",
+};
+pub const basicLength: Localized = Localized { en: "Length of observation of each count", es: "Longitud de observación de cada conteo" };
+pub const basicLengthHint: Localized = Localized {
+    en: "The time, area or number of items each count covers; rates are per unit of it.",
+    es: "El tiempo, área o número de piezas que cubre cada conteo; las tasas son por unidad de ella.",
+};
+pub const basicSigmaSize: Localized = Localized { en: "Sample size", es: "Tamaño de la muestra" };
+pub const basicSizeInvalid: Localized = Localized { en: "Enter a whole number from 2 up.", es: "Escribe un número entero desde 2." };
+pub const basicPositiveInvalid: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const basicHypProportion: Localized = Localized { en: "Hypothesized proportion (optional)", es: "Proporción hipotética (opcional)" };
+pub const basicHypProportionInvalid: Localized =
+    Localized { en: "Enter a proportion between 0 and 1, such as 0.05.", es: "Escribe una proporción entre 0 y 1, como 0,05." };
+pub const basicHypRate: Localized = Localized { en: "Hypothesized rate (optional)", es: "Tasa hipotética (opcional)" };
+pub const basicHypSigma: Localized =
+    Localized { en: "Hypothesized standard deviation (optional)", es: "Desviación estándar hipotética (opcional)" };
+pub const basicHypRatio: Localized = Localized {
+    en: "Hypothesized ratio of standard deviations (σ₁/σ₂)",
+    es: "Razón hipotética de desviaciones estándar (σ₁/σ₂)",
+};
+pub const basicHypDifference: Localized =
+    Localized { en: "Hypothesized difference (sample 1 − sample 2)", es: "Diferencia hipotética (muestra 1 − muestra 2)" };
+pub const basicDifferenceInvalid: Localized = Localized {
+    en: "Enter a difference between −1 and 1; with the pooled estimate, 0.",
+    es: "Escribe una diferencia entre −1 y 1; con la estimación combinada, 0.",
+};
+pub const basicOptionalHint: Localized =
+    Localized { en: "Leave it empty for the interval alone.", es: "Déjalo vacío para obtener solo el intervalo." };
+pub const basicMethod: Localized = Localized { en: "Method", es: "Método" };
+pub const basicExact: Localized = Localized {
+    en: "Exact (adjusted Blaker; Clopper-Pearson for a bound)",
+    es: "Exacto (Blaker ajustado; Clopper-Pearson para un límite)",
+};
+pub const basicExactRate: Localized = Localized { en: "Exact", es: "Exacto" };
+pub const basicWilson: Localized = Localized { en: "Wilson score", es: "Puntuación de Wilson" };
+pub const basicAgresti: Localized = Localized { en: "Agresti-Coull", es: "Agresti-Coull" };
+pub const basicNormal: Localized = Localized { en: "Normal approximation", es: "Aproximación normal" };
+pub const basicPooledProportion: Localized = Localized {
+    en: "Use the pooled estimate of the proportion for the test",
+    es: "Usar la estimación combinada de la proporción en la prueba",
+};
+pub const basicPooledRate: Localized = Localized { en: "Use the pooled rate for the test", es: "Usar la tasa combinada en la prueba" };
+pub const basicNormalData: Localized =
+    Localized { en: "Use the F test and intervals for normal data", es: "Usar la prueba F y los intervalos para datos normales" };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -669,4 +737,36 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("meansLevelField", meansLevelField),
     ("meansLevelInvalid", meansLevelInvalid),
     ("meansPooledField", meansPooledField),
+    ("basicEvent", basicEvent),
+    ("basicEventHint", basicEventHint),
+    ("basicProportionColumns", basicProportionColumns),
+    ("basicEvents", basicEvents),
+    ("basicTrials", basicTrials),
+    ("basicEventsInvalid", basicEventsInvalid),
+    ("basicTotal", basicTotal),
+    ("basicCountsN", basicCountsN),
+    ("basicCountsInvalid", basicCountsInvalid),
+    ("basicPoissonColumns", basicPoissonColumns),
+    ("basicLength", basicLength),
+    ("basicLengthHint", basicLengthHint),
+    ("basicSigmaSize", basicSigmaSize),
+    ("basicSizeInvalid", basicSizeInvalid),
+    ("basicPositiveInvalid", basicPositiveInvalid),
+    ("basicHypProportion", basicHypProportion),
+    ("basicHypProportionInvalid", basicHypProportionInvalid),
+    ("basicHypRate", basicHypRate),
+    ("basicHypSigma", basicHypSigma),
+    ("basicHypRatio", basicHypRatio),
+    ("basicHypDifference", basicHypDifference),
+    ("basicDifferenceInvalid", basicDifferenceInvalid),
+    ("basicOptionalHint", basicOptionalHint),
+    ("basicMethod", basicMethod),
+    ("basicExact", basicExact),
+    ("basicExactRate", basicExactRate),
+    ("basicWilson", basicWilson),
+    ("basicAgresti", basicAgresti),
+    ("basicNormal", basicNormal),
+    ("basicPooledProportion", basicPooledProportion),
+    ("basicPooledRate", basicPooledRate),
+    ("basicNormalData", basicNormalData),
 ];

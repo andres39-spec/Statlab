@@ -402,7 +402,7 @@ fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet(
     assert!(section(&en, "Tests for special causes").contains("2. 9 points in a row on the same side of the center line"));
     assert!(section(&en, "Distributions").contains("- \"normal\": mean (any number), standard deviation (positive)"));
     assert!(section(&es, "Distribuciones").contains("- \"binomial\":"));
-    assert!(section(&en, "Not in StatLab yet").contains("Stat › Basic Statistics, phase P2: 1 proportion, 2 proportions"));
+    assert!(section(&en, "Not in StatLab yet").contains("Stat › Basic Statistics, phase P2: Correlation, Covariance"));
     for (id, leaf) in all_leaves() {
         if leaf.phase.is_some() {
             assert!(!en.contains(&format!("`{id}`")), "{id}");

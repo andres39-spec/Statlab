@@ -1,0 +1,375 @@
+//! The view of P2's tests (`kind: "test"`): one view for every test whose result is tables of
+//! typed cells and readings in words, so each new test brings only its engine, its Show-code
+//! Python, its reader and its dialog. A saved result keeps numbers and message keys, never words,
+//! so it reads in either language; this view writes the words.
+//!
+//! A message is `{ key, values }`: `key` names a text in `WORDS` (or the means tests' and the
+//! results' texts), and each value is a plain text (a column's name), a nested message, or a
+//! number with its format, `{ f, v }`. A table's columns each have a format, which says how its
+//! cells are written:
+//!
+//! - `text`: a text, or a message;
+//! - `count`: a whole number as it is;
+//! - `number`: a number in its shortest form;
+//! - `typed`: a number as the person typed it, with the region's decimal mark;
+//! - `stat`: to one decimal more than the data have, as the descriptive statistics;
+//! - `data`: to the data's own decimals;
+//! - `fixed0` to `fixed9`: to that many decimals;
+//! - `sig1` to `sig9`: to that many significant digits;
+//! - `p`: a p-value, to three decimals;
+//! - `df`: degrees of freedom, whole as they are, else to two decimals;
+//! - `percent`: a level, 0.95, as 95%;
+//! - `interval:<format>`: two ends, `[lower, upper]`, each in `<format>`, written (lower, upper),
+//!   or the one end a one-sided alternative gives when the other is null.
+//!
+//! A missing number (null) is written `*`.
+#![allow(non_upper_case_globals)]
+
+use serde_json::{Map, Value};
+
+use super::descriptive::statistic as stat_text;
+use super::results::{TestMessage, TestResult, TestTable};
+use super::{GlossaryEntry, ResultView, Say, TableData, ViewTable, comma, entry, list_separator, numeric_column, text_column, tick};
+use crate::i18n::{Lang, Localized};
+use statlab_data::js;
+use statlab_data::regional::Regional;
+use statlab_data::worksheet::Worksheet;
+
+macro_rules! words {
+    ($($name:ident: $en:expr, $es:expr;)*) => {
+        $(pub const $name: Localized = Localized { en: $en, es: $es };)*
+        /// Every text of the tests' view, by its key.
+        pub const WORDS: &[(&str, Localized)] = &[$((stringify!($name), $name)),*];
+    };
+}
+
+words! {
+    // Shared by the tests.
+    testStatistics: "Descriptive statistics", "Estadísticas descriptivas";
+    testEstimation: "Estimation", "Estimación";
+    testTest: "Test", "Prueba";
+    testSample: "Sample", "Muestra";
+    testEstimate: "Estimate", "Estimación";
+    testDifference: "Difference", "Diferencia";
+    testRatio: "Ratio", "Razón";
+    testMethod: "Method", "Método";
+    testCi: "{level} CI for {symbol}", "IC de {level} para {symbol}";
+    testUpperBound: "{level} upper bound for {symbol}", "Límite superior de {level} para {symbol}";
+    testLowerBound: "{level} lower bound for {symbol}", "Límite inferior de {level} para {symbol}";
+    testPValue: "P-Value", "Valor p";
+    testZValue: "Z-Value", "Valor Z";
+    testChiSquare: "Chi-Square", "Chi-cuadrada";
+    testFValue: "F-Value", "Valor F";
+    testDf: "DF", "GL";
+    testDf1: "DF1", "GL1";
+    testDf2: "DF2", "GL2";
+    testDfTitle: "Degrees of freedom", "Grados de libertad";
+    testN: "N", "N";
+    testSampleNumber: "Sample {k}", "Muestra {k}";
+    testCiTerm: "CI", "IC";
+    testCiUsing: "{level} CI for {symbol}, {method}", "IC de {level} para {symbol}, {method}";
+    testUpperUsing: "{level} upper bound for {symbol}, {method}", "Límite superior de {level} para {symbol}, {method}";
+    testLowerUsing: "{level} lower bound for {symbol}, {method}", "Límite inferior de {level} para {symbol}, {method}";
+    testNameMethod: "{name}, {method}", "{name}, {method}";
+    testStatisticHead: "Test statistic", "Estadístico de prueba";
+    testHypotheses: "Null hypothesis H₀: {symbol} = {h}; alternative hypothesis H₁: {symbol} {op} {h}.",
+        "Hipótesis nula H₀: {symbol} = {h}; hipótesis alternativa H₁: {symbol} {op} {h}.";
+    testInterval: "{name}: with {level} confidence, {symbol} is between {lower} and {upper}.",
+        "{name}: con una confianza de {level}, {symbol} está entre {lower} y {upper}.";
+    testAtMost: "{name}: with {level} confidence, {symbol} is at most {upper}.",
+        "{name}: con una confianza de {level}, {symbol} es como máximo {upper}.";
+    testAtLeast: "{name}: with {level} confidence, {symbol} is at least {lower}.",
+        "{name}: con una confianza de {level}, {symbol} es como mínimo {lower}.";
+    testEvidence: "The p-value, {p}, is below {alpha}, so the data give evidence that {symbol} {op} {h}.",
+        "El valor p, {p}, es menor que {alpha}, así que los datos dan evidencia de que {symbol} {op} {h}.";
+    testNoEvidence: "The p-value, {p}, is not below {alpha}, so the data give no evidence that {symbol} {op} {h}. That does not show that {symbol} = {h}: the interval holds every value the data allow.",
+        "El valor p, {p}, no es menor que {alpha}, así que los datos no dan evidencia de que {symbol} {op} {h}. Eso no demuestra que {symbol} = {h}: el intervalo contiene todos los valores que los datos permiten.";
+    testMethodEvidence: "{method}: the p-value, {p}, is below α = {alpha}, so the data give evidence that {symbol} {op} {h}.",
+        "{method}: el valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que {symbol} {op} {h}.";
+    testMethodNoEvidence: "{method}: the p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level that {symbol} {op} {h}.",
+        "{method}: el valor p, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel de que {symbol} {op} {h}.";
+    testNotEqualShown: "That does not show that {symbol} = {h}: the interval holds every value the data allow.",
+        "Eso no demuestra que {symbol} = {h}: el intervalo contiene todos los valores que los datos permiten.";
+    testNoP: "No p-value can be worked out from these data.", "No se puede calcular un valor p con estos datos.";
+    testNoInterval: "{name}: the data give no interval.", "{name}: los datos no dan un intervalo.";
+    glossaryTestCi: "the confidence interval: the range of values the data allow for the population's value, at the confidence level chosen. A one-sided alternative gives one bound instead.",
+        "el intervalo de confianza: el rango de valores que los datos permiten para el valor de la población, al nivel de confianza elegido. Una alternativa de un solo lado da un límite en su lugar.";
+    glossaryTestP: "the chance of a result at least this far from the hypothesized value, in the direction of H₁, if H₀ were true. Below α, 1 minus the confidence level, is the usual sign against H₀.",
+        "la probabilidad de un resultado al menos tan lejos del valor hipotético, en la dirección de H₁, si H₀ fuera cierta. Menos de α, 1 menos el nivel de confianza, es la señal habitual en contra de H₀.";
+    glossaryTestZ: "how many standard errors the estimate is from the hypothesized value, on the normal approximation.",
+        "a cuántos errores estándar está la estimación del valor hipotético, con la aproximación normal.";
+    glossaryTestDf: "the degrees of freedom of the distribution the statistic is compared with.",
+        "los grados de libertad de la distribución con la que se compara el estadístico.";
+
+    // Proportions.
+    testEvents: "Events", "Eventos";
+    testTrials: "Trials", "Ensayos";
+    testSampleP: "Sample p", "p de la muestra";
+    testProportionSymbol: "p", "p";
+    testProportionsSymbol: "p₁ − p₂", "p₁ − p₂";
+    testExact: "Exact", "Exacto";
+    testNormal: "Normal approximation", "Aproximación normal";
+    testFisher: "Fisher's exact", "Exacta de Fisher";
+    testExactBlaker: "The interval and the test are exact, from the binomial distribution: the adjusted Blaker interval, which is never wider than Clopper-Pearson's, and the test that agrees with it.",
+        "El intervalo y la prueba son exactos, de la distribución binomial: el intervalo de Blaker ajustado, que nunca es más ancho que el de Clopper-Pearson, y la prueba que concuerda con él.";
+    testExactClopper: "The bound and the test are exact, from the binomial distribution (Clopper-Pearson's bound).",
+        "El límite y la prueba son exactos, de la distribución binomial (el límite de Clopper-Pearson).";
+    testWilsonMethod: "The interval is Wilson's score interval, and the test the score test on the normal approximation.",
+        "El intervalo es el intervalo de puntuación de Wilson, y la prueba la prueba de puntuación con la aproximación normal.";
+    testAgrestiMethod: "The interval is Agresti and Coull's, the normal approximation with two events and two non-events added; the p-value is the level at which the interval reaches the hypothesized value.",
+        "El intervalo es el de Agresti y Coull, la aproximación normal con dos eventos y dos no eventos añadidos; el valor p es el nivel en que el intervalo alcanza el valor hipotético.";
+    testEventIs: "The event is {event}; every other value is a non-event.", "El evento es {event}; cualquier otro valor es un no evento.";
+    testNormalMethod: "The interval and the test use the normal approximation to the binomial.",
+        "El intervalo y la prueba usan la aproximación normal a la binomial.";
+    testNormalSmall: "The normal approximation may be poor: it is usually trusted when both the events and the non-events are at least 5 in each sample.",
+        "La aproximación normal puede ser mala: se suele confiar en ella cuando tanto los eventos como los no eventos son al menos 5 en cada muestra.";
+    testPooledProportion: "The Z test uses the pooled estimate of the proportion, since H₀ says both proportions are equal.",
+        "La prueba Z usa la estimación combinada de la proporción, ya que H₀ dice que ambas proporciones son iguales.";
+    testFisherNote: "Fisher's exact test takes the total number of events as given and needs no approximation.",
+        "La prueba exacta de Fisher toma como dado el número total de eventos y no necesita aproximación.";
+    testSeparateProportions: "The Z test uses each sample's own proportion in the standard error.",
+        "La prueba Z usa la proporción de cada muestra en el error estándar.";
+    glossaryTestSampleP: "the share of trials that are events: Events/Trials.",
+        "la parte de los ensayos que son eventos: Eventos/Ensayos.";
+
+    // Poisson rates.
+    testTotal: "Total occurrences", "Ocurrencias totales";
+    testLength: "Sample length", "Longitud de la muestra";
+    testRate: "Rate of occurrence", "Tasa de ocurrencia";
+    testMeanOccurrences: "Mean occurrences", "Ocurrencias medias";
+    testRateSymbol: "λ", "λ";
+    testRatesSymbol: "λ₁ − λ₂", "λ₁ − λ₂";
+    testRateExactMethod: "The interval and the test are exact, from the Poisson distribution.",
+        "El intervalo y la prueba son exactos, de la distribución de Poisson.";
+    testRateNormalMethod: "The interval and the test use the normal approximation to the Poisson distribution.",
+        "El intervalo y la prueba usan la aproximación normal a la distribución de Poisson.";
+    testPerLength: "Rates are per unit of length; each count covers a length of {length}.",
+        "Las tasas son por unidad de longitud; cada conteo cubre una longitud de {length}.";
+    testPooledRate: "The Z test uses the pooled rate, since H₀ says both rates are equal.",
+        "La prueba Z usa la tasa combinada, ya que H₀ dice que ambas tasas son iguales.";
+    testSeparateRates: "The Z test uses each sample's own rate in the standard error.",
+        "La prueba Z usa la tasa de cada muestra en el error estándar.";
+    testRateExactTwo: "The exact test compares the first sample's occurrences with the binomial distribution their total would follow if the rates were as H₀ says.",
+        "La prueba exacta compara las ocurrencias de la primera muestra con la distribución binomial que seguiría su total si las tasas fueran como dice H₀.";
+    glossaryTestRate: "the occurrences per unit of length (time, area, items): Total occurrences/Sample length.",
+        "las ocurrencias por unidad de longitud (tiempo, área, piezas): Ocurrencias totales/Longitud de la muestra.";
+
+    // Variances.
+    testStDev: "StDev", "Desv.Est.";
+    testVariance: "Variance", "Varianza";
+    testSigmaSymbol: "σ", "σ";
+    testVarianceSymbol: "σ²", "σ²";
+    testSigmaRatioSymbol: "σ₁/σ₂", "σ₁/σ₂";
+    testVarianceRatioSymbol: "σ₁²/σ₂²", "σ₁²/σ₂²";
+    testChiSquareMethod: "Chi-square", "Chi-cuadrada";
+    testBonett: "Bonett", "Bonett";
+    testFTest: "F", "F";
+    testLevene: "Levene", "Levene";
+    testChiSquareNote: "The chi-square method assumes the data come from a normal distribution; it is sensitive to departures from it.",
+        "El método de chi-cuadrada supone que los datos vienen de una distribución normal; es sensible a las desviaciones de ella.";
+    testBonettNote: "Bonett's method does not assume a normal distribution, only one whose shape is not extreme.",
+        "El método de Bonett no supone una distribución normal, solo una cuya forma no sea extrema.";
+    testFNote: "The F test assumes both samples come from normal distributions; it is sensitive to departures from them.",
+        "La prueba F supone que ambas muestras vienen de distribuciones normales; es sensible a las desviaciones de ellas.";
+    testLeveneNote: "Levene's test compares the samples' spread around their medians, and does not assume normal distributions.",
+        "La prueba de Levene compara la dispersión de las muestras alrededor de sus medianas, y no supone distribuciones normales.";
+    glossaryTestVariance: "the square of the standard deviation.", "el cuadrado de la desviación estándar.";
+}
+
+/// A text by its key, from this view's, the means tests' or the results' texts.
+pub fn word(key: &str) -> Option<Localized> {
+    WORDS.iter().chain(super::means_test::ALL).chain(super::result_strings::RESULTS).find(|(name, _)| *name == key).map(|(_, text)| *text)
+}
+
+/// Whether every message of a result names a text there is, so the view can write it.
+pub fn known(result: &TestResult) -> bool {
+    fn message_known(message: &TestMessage) -> bool {
+        word(&message.key).is_some()
+            && message.values.values().all(|value| match value {
+                Value::Object(object) if object.contains_key("key") => {
+                    serde_json::from_value::<TestMessage>(value.clone()).is_ok_and(|nested| message_known(&nested))
+                }
+                _ => true,
+            })
+    }
+    let cells_known = |table: &TestTable| {
+        table.rows.iter().all(|row| {
+            row.iter().all(|cell| match cell {
+                Value::Object(_) => serde_json::from_value::<TestMessage>(cell.clone()).is_ok_and(|message| message_known(&message)),
+                _ => true,
+            })
+        })
+    };
+    result.tables.iter().all(|table| {
+        message_known(&table.caption)
+            && table.head.iter().all(message_known)
+            && table.titles.iter().flatten().all(message_known)
+            && cells_known(table)
+    }) && result.readings.iter().all(message_known)
+        && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
+}
+
+/// The writer of a result's cells and messages, in one language and region.
+struct Writer {
+    say: Say,
+    regional: Regional,
+    decimals: f64,
+}
+
+impl Writer {
+    /// A number in a format; `*` where there is none.
+    fn number(&self, format: &str, value: Option<f64>) -> String {
+        let Some(value) = value else { return "*".to_owned() };
+        let regional = self.regional;
+        let marked = |text: String| if comma(regional) { text.replace('.', ",") } else { text };
+        match format {
+            "count" | "number" | "typed" => marked(js::number_to_string(value)),
+            "stat" => stat_text(Some(value), self.decimals + 1.0, regional),
+            "data" => stat_text(Some(value), self.decimals, regional),
+            "p" => tick(value, 3.0, regional),
+            "df" if value.fract() == 0.0 => js::number_to_string(value),
+            "df" => tick(value, 2.0, regional),
+            "percent" => {
+                let shown = marked(js::number_to_string(js::number(&js::to_precision(value * 100.0, 12))));
+                format!("{shown}{}", if comma(regional) { " %" } else { "%" })
+            }
+            sig if sig.starts_with("sig") => {
+                marked(js::number_to_string(js::number(&js::to_precision(value, sig[3..].parse().unwrap_or(6)))))
+            }
+            fixed if fixed.starts_with("fixed") => tick(value, fixed["fixed".len()..].parse().unwrap_or(2.0), regional),
+            _ => marked(js::number_to_string(value)),
+        }
+    }
+
+    /// A cell in its column's format.
+    fn cell(&self, format: &str, cell: &Value) -> String {
+        if let Some(inner) = format.strip_prefix("interval:") {
+            let ends = cell.as_array().map(|ends| (ends.first().and_then(Value::as_f64), ends.get(1).and_then(Value::as_f64)));
+            let present = |index: usize| cell.as_array().and_then(|ends| ends.get(index)).is_some_and(|end| !end.is_null());
+            return match (ends, present(0), present(1)) {
+                (Some((lower, upper)), true, true) => {
+                    format!("({}{}{})", self.number(inner, lower), list_separator(self.regional), self.number(inner, upper))
+                }
+                (Some((lower, _)), true, false) => self.number(inner, lower),
+                (Some((_, upper)), false, true) => self.number(inner, upper),
+                _ => "*".to_owned(),
+            };
+        }
+        match cell {
+            Value::String(text) => text.clone(),
+            Value::Object(_) => {
+                serde_json::from_value::<TestMessage>(cell.clone()).map(|message| self.message(&message)).unwrap_or_default()
+            }
+            _ => self.number(format, cell.as_f64()),
+        }
+    }
+
+    /// A message with its values filled in.
+    fn message(&self, message: &TestMessage) -> String {
+        let Some(text) = word(&message.key) else { return String::new() };
+        let values: Vec<(String, String)> = message.values.iter().map(|(name, value)| (name.clone(), self.value(value))).collect();
+        let vars: Vec<(&str, &str)> = values.iter().map(|(name, value)| (name.as_str(), value.as_str())).collect();
+        self.say.v(text, &vars)
+    }
+
+    /// A message's value: a text, a nested message, or a number with its format.
+    fn value(&self, value: &Value) -> String {
+        match value {
+            Value::String(text) => text.clone(),
+            Value::Object(object) if object.contains_key("key") => {
+                serde_json::from_value::<TestMessage>(value.clone()).map(|message| self.message(&message)).unwrap_or_default()
+            }
+            Value::Object(object) => {
+                let format = object.get("f").and_then(Value::as_str).unwrap_or("number");
+                self.cell(format, object.get("v").unwrap_or(&Value::Null))
+            }
+            _ => self.number("number", value.as_f64()),
+        }
+    }
+}
+
+/// Whether a format writes numbers, right-aligned and kept as numbers in files.
+fn numeric(format: &str) -> bool {
+    format != "text" && !format.starts_with("interval:")
+}
+
+pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultView {
+    let writer = Writer { say: Say(lang), regional, decimals: result.decimals };
+    let tables = result
+        .tables
+        .iter()
+        .map(|table| {
+            let head: Vec<String> = table.head.iter().map(|message| writer.message(message)).collect();
+            let rows: Vec<Vec<String>> = table
+                .rows
+                .iter()
+                .map(|row| row.iter().zip(&table.formats).map(|(cell, format)| writer.cell(format, cell)).collect())
+                .collect();
+            let columns = table
+                .formats
+                .iter()
+                .enumerate()
+                .map(|(index, format)| {
+                    if numeric(format) {
+                        numeric_column(&head[index], table.rows.iter().map(|row| row.get(index).and_then(Value::as_f64)))
+                    } else {
+                        text_column(&head[index], rows.iter().map(|row| row[index].clone()))
+                    }
+                })
+                .collect();
+            ViewTable {
+                table: TableData {
+                    numeric: table.formats.iter().map(|format| numeric(format)).collect(),
+                    rows,
+                    sheet: Worksheet { columns },
+                    head,
+                },
+                titles: Some(table.titles.iter().map(|title| title.as_ref().map(|message| writer.message(message))).collect()),
+                caption: Some(writer.message(&table.caption)),
+            }
+        })
+        .collect();
+    let explain: Vec<String> = result.readings.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect();
+    let glossary: Vec<GlossaryEntry> =
+        result.glossary.iter().map(|(term, text)| entry(writer.message(term), writer.message(text))).collect();
+    ResultView { tables, graphs: Vec::new(), explain: if explain.is_empty() { Vec::new() } else { vec![explain.join(" ")] }, glossary }
+}
+
+/// A message with no values, for readers building a result.
+pub fn plain(key: &str) -> Value {
+    serde_json::json!({ "key": key, "values": {} })
+}
+
+/// A message with its values, for readers building a result.
+pub fn message(key: &str, values: Map<String, Value>) -> Value {
+    serde_json::json!({ "key": key, "values": values })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn placeholders(text: &str) -> Vec<&str> {
+        let mut found: Vec<&str> = text.split('{').skip(1).filter_map(|part| part.split_once('}').map(|(name, _)| name)).collect();
+        found.sort_unstable();
+        found.dedup();
+        found
+    }
+
+    #[test]
+    fn says_the_same_placeholders_in_both_languages() {
+        for (name, text) in WORDS {
+            assert_eq!(placeholders(text.en), placeholders(text.es), "{name}");
+        }
+    }
+
+    #[test]
+    fn has_no_key_twice() {
+        let mut keys: Vec<&str> =
+            WORDS.iter().chain(crate::views::means_test::ALL).chain(crate::views::result_strings::RESULTS).map(|(key, _)| *key).collect();
+        let count = keys.len();
+        keys.sort_unstable();
+        keys.dedup();
+        assert_eq!(keys.len(), count);
+    }
+}

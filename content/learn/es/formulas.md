@@ -68,6 +68,47 @@ T = (x̄₁ − x̄₂ − δ₀) / EE
 
 Consulta la [prueba t de 1 muestra](learn:one-sample-t-test), la [prueba Z de 1 muestra](learn:one-sample-z-test), la [prueba t de 2 muestras](learn:two-sample-t-test) y la [prueba t pareada](learn:paired-t-test).
 
+## Pruebas de proporciones, tasas y varianzas
+
+Con x eventos en n ensayos la estimación es p̂ = x/n; con un total de s ocurrencias en N unidades de longitud t es la tasa λ̂ = s/(N·t); y la desviación estándar s viene de N valores. Cada prueba da un valor p y un intervalo o una cota de confianza; una alternativa unilateral toma una cota con nivel 1 − α, una bilateral ambos extremos con α/2.
+
+- **1 proporción, exacta** (la opción por omisión). Una prueba unilateral suma la cola binomial, P(X ≤ x) para "less" y P(X ≥ x) para "greater", y su cota es la de Clopper y Pearson, de los cuantiles de la distribución beta. Una prueba bilateral usa la aceptabilidad de Blaker, ajustada por Klaschka y Reiczigel (2021) para que nunca baje hacia la estimación: la cola observada más los resultados de la otra cola que no son más probables que x. Su intervalo reúne cada p cuya aceptabilidad supera α, y queda dentro del de Clopper y Pearson.
+
+```formula
+Clopper-Pearson:  inferior = B(α; x, n − x + 1),  superior = B(1 − α; x + 1, n − x)   (B el cuantil beta)
+```
+
+- **1 proporción, métodos normales**: la prueba de puntuación Z = (p̂ − p₀)/√(p₀(1 − p₀)/n), con el intervalo de Wilson (los p cuya prueba de puntuación no se rechaza), el de Agresti y Coull (p̃ = (x + z²/2)/(n + z²) ± z √(p̃(1 − p̃)/(n + z²))) o el de Wald (p̂ ± z √(p̂(1 − p̂)/n)).
+- **2 proporciones**, de la diferencia p̂₁ − p̂₂ contra δ₀. El intervalo y, por omisión, la prueba usan estimaciones separadas; una estimación combinada, solo para δ₀ = 0, pone p̂ = (x₁ + x₂)/(n₁ + n₂) en ambos términos. La prueba exacta de Fisher de δ₀ = 0 lee x₁ en la distribución hipergeométrica dado x₁ + x₂; su valor p bilateral suma, al otro lado de la moda, los resultados que no son más probables que x₁.
+
+```formula
+Separadas:  EE = √( p̂₁(1 − p̂₁)/n₁ + p̂₂(1 − p̂₂)/n₂ ),  Z = (p̂₁ − p̂₂ − δ₀) / EE
+Combinada:  Z = (p̂₁ − p̂₂) / √( p̂(1 − p̂)(1/n₁ + 1/n₂) )
+```
+
+- **Tasa de Poisson de 1 muestra, exacta** (la opción por omisión). El total s es de Poisson con media μ₀ = N·t·λ₀. Una prueba unilateral suma su cola; una bilateral suma ambas colas más allá de los conteos tan poco probables, por la razón de verosimilitud, como s. El intervalo de Garwood viene de la distribución chi-cuadrada. El método normal usa Z = (λ̂ − λ₀)/√(λ₀/(N·t)) y λ̂ ± z √(λ̂/(N·t)).
+
+```formula
+Garwood:  inferior = χ²(α; 2s) / (2N·t),  superior = χ²(1 − α; 2s + 2) / (2N·t)
+```
+
+- **Tasa de Poisson de 2 muestras**, de λ̂₁ − λ̂₂, con EE = √(λ̂₁/(N₁t) + λ̂₂/(N₂t)), o la tasa combinada en ambos términos para δ₀ = 0. La prueba exacta de tasas iguales lee s₁ en la distribución binomial con s₁ + s₂ ensayos y p = N₁/(N₁ + N₂).
+- **1 varianza**, de σ contra σ₀. El método chi-cuadrada supone datos normales; el de Bonett (2006) no, y ensancha su intervalo con la curtosis de la muestra. Su valor p es el nivel con el que el intervalo alcanza σ₀. El método de Bonett necesita los datos, pues su curtosis usa la media recortada en N/(2√(N − 4)) valores en cada extremo, m.
+
+```formula
+Chi-cuadrada:  X² = (N − 1)s² / σ₀²,  intervalo de √( (N − 1)s² / χ²(1 − α; N − 1) ) a √( (N − 1)s² / χ²(α; N − 1) )
+Bonett:        γ̂ = N Σ(xᵢ − m)⁴ / ((N − 1)s²)²,  EE = √( (γ̂ − (N − 3)/N) / (N − 1) ),  c = N/(N − z)
+               σ² de c·s²·exp(−c·z·EE) a c·s²·exp(c·z·EE)
+```
+
+- **2 varianzas**, de la razón σ₁/σ₂ contra ρ₀. El método de Bonett (la opción por omisión) combina la curtosis de ambas muestras; la prueba de Levene compara las desviaciones absolutas medias respecto de la mediana de cada muestra, las de la segunda multiplicadas por ρ₀, con una t combinada de 2 muestras (su cuadrado, F con 1 y N₁ + N₂ − 2 grados de libertad, si es bilateral); la prueba F supone datos normales.
+
+```formula
+Prueba F:  F = (s₁² / s₂²) / ρ₀²  con N₁ − 1 y N₂ − 1 grados de libertad
+```
+
+Consulta la [prueba de 1 proporción](learn:one-proportion-test), la [prueba de 2 proporciones](learn:two-proportions-test), la [prueba de tasa de Poisson de 1 muestra](learn:one-sample-poisson-rate-test), la [prueba de tasa de Poisson de 2 muestras](learn:two-sample-poisson-rate-test), la [prueba de 1 varianza](learn:one-variance-test) y la [prueba de 2 varianzas](learn:two-variances-test).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

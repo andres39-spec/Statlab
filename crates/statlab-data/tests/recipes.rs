@@ -279,8 +279,8 @@ fn runs_only_analyses_that_exist_and_says_why_not() {
     let ws = sheet();
     let bad = |problem| StepCheck::Bad { id: None, problems: vec![problem] };
     assert_eq!(
-        check_step(&js(r#"{"command":"stat.basic.one-proportion","settings":{}}"#), &ws),
-        bad(StepProblem::Planned { command: "stat.basic.one-proportion".into(), phase: "P2".into() })
+        check_step(&js(r#"{"command":"stat.regression.nonlinear","settings":{}}"#), &ws),
+        bad(StepProblem::Planned { command: "stat.regression.nonlinear".into(), phase: "P11".into() })
     );
     assert_eq!(check_step(&js(r#"{"command":"data.sort","settings":{}}"#), &ws), bad(StepProblem::NotAnalysis("data.sort".into())));
     assert_eq!(check_step(&js(r#"{"command":"graph.histogramm"}"#), &ws), bad(StepProblem::UnknownCommand("graph.histogramm".into())));

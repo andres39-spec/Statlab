@@ -68,6 +68,47 @@ T = (x̄₁ − x̄₂ − δ₀) / SE
 
 See the [1-sample t-test](learn:one-sample-t-test), the [1-sample Z test](learn:one-sample-z-test), the [2-sample t-test](learn:two-sample-t-test) and the [paired t-test](learn:paired-t-test).
 
+## Tests of proportions, rates and variances
+
+With x events in n trials the estimate is p̂ = x/n; with a total of s occurrences in N units of length t it is the rate λ̂ = s/(N·t); and the standard deviation s comes from N values. Each test below gives a p-value and a confidence interval or bound; a one-sided alternative takes one bound at level 1 − α, a two-sided one both ends at α/2.
+
+- **1 proportion, exact** (the default). A one-sided test sums the binomial tail, P(X ≤ x) for "less" and P(X ≥ x) for "greater", and its bound is Clopper and Pearson's, from the beta distribution's quantiles. A two-sided test uses Blaker's acceptability, adjusted by Klaschka and Reiczigel (2021) so that it never falls towards the estimate: the observed tail plus the other tail's outcomes that are no more probable than x. Its interval holds every p whose acceptability is above α, and lies within Clopper and Pearson's.
+
+```formula
+Clopper-Pearson:  lower = B(α; x, n − x + 1),  upper = B(1 − α; x + 1, n − x)   (B the beta quantile)
+```
+
+- **1 proportion, normal methods**: the score test Z = (p̂ − p₀)/√(p₀(1 − p₀)/n), with Wilson's interval (the p whose score test is not rejected), Agresti and Coull's (p̃ = (x + z²/2)/(n + z²) ± z √(p̃(1 − p̃)/(n + z²))) or Wald's (p̂ ± z √(p̂(1 − p̂)/n)).
+- **2 proportions**, of the difference p̂₁ − p̂₂ against δ₀. The interval and, by default, the test use separate estimates; a pooled estimate, for δ₀ = 0 only, puts p̂ = (x₁ + x₂)/(n₁ + n₂) in both terms. Fisher's exact test of δ₀ = 0 reads x₁ from the hypergeometric distribution given x₁ + x₂; its two-sided p-value adds, on the other side of the mode, the outcomes no more probable than x₁.
+
+```formula
+Separate:  SE = √( p̂₁(1 − p̂₁)/n₁ + p̂₂(1 − p̂₂)/n₂ ),  Z = (p̂₁ − p̂₂ − δ₀) / SE
+Pooled:    Z = (p̂₁ − p̂₂) / √( p̂(1 − p̂)(1/n₁ + 1/n₂) )
+```
+
+- **1-sample Poisson rate, exact** (the default). The total s is Poisson with mean μ₀ = N·t·λ₀. A one-sided test sums its tail; a two-sided one adds both tails beyond the counts as unlikely, by the likelihood ratio, as s. Garwood's interval comes from the chi-square distribution. The normal method uses Z = (λ̂ − λ₀)/√(λ₀/(N·t)) and λ̂ ± z √(λ̂/(N·t)).
+
+```formula
+Garwood:  lower = χ²(α; 2s) / (2N·t),  upper = χ²(1 − α; 2s + 2) / (2N·t)
+```
+
+- **2-sample Poisson rate**, of λ̂₁ − λ̂₂, with SE = √(λ̂₁/(N₁t) + λ̂₂/(N₂t)), or the pooled rate in both terms for δ₀ = 0. The exact test of equal rates reads s₁ from the binomial distribution with s₁ + s₂ trials and p = N₁/(N₁ + N₂).
+- **1 variance**, of σ against σ₀. The chi-square method assumes normal data; Bonett's (2006) does not, and widens its interval with the sample's kurtosis. Its p-value is the level at which the interval reaches σ₀. Bonett's method needs the data, since its kurtosis uses the mean trimmed of N/(2√(N − 4)) values at each end, m.
+
+```formula
+Chi-square:  X² = (N − 1)s² / σ₀²,  interval √( (N − 1)s² / χ²(1 − α; N − 1) ) to √( (N − 1)s² / χ²(α; N − 1) )
+Bonett:      γ̂ = N Σ(xᵢ − m)⁴ / ((N − 1)s²)²,  SE = √( (γ̂ − (N − 3)/N) / (N − 1) ),  c = N/(N − z)
+             σ² from c·s²·exp(−c·z·SE) to c·s²·exp(c·z·SE)
+```
+
+- **2 variances**, of the ratio σ₁/σ₂ against ρ₀. Bonett's method (the default) pools the kurtosis of both samples; Levene's test compares the mean absolute deviations from each sample's median, the second's multiplied by ρ₀, with a 2-sample pooled t (its square, F with 1 and N₁ + N₂ − 2 degrees of freedom, when two-sided); the F test assumes normal data.
+
+```formula
+F test:  F = (s₁² / s₂²) / ρ₀²  with N₁ − 1 and N₂ − 1 degrees of freedom
+```
+
+See the [1 proportion test](learn:one-proportion-test), the [2 proportions test](learn:two-proportions-test), the [1-sample Poisson rate test](learn:one-sample-poisson-rate-test), the [2-sample Poisson rate test](learn:two-sample-poisson-rate-test), the [1 variance test](learn:one-variance-test) and the [2 variances test](learn:two-variances-test).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

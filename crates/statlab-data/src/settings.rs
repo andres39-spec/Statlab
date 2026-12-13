@@ -297,6 +297,83 @@ fn means_data_ok(id: &str, s: &Js) -> bool {
     }
 }
 
+/// The settings of 1 Proportion, 2 Proportions, the Poisson rates and the variances: columns or a
+/// summary of each sample.
+fn basic_shape(id: &str) -> Option<Shape> {
+    let one = id.contains(".one-");
+    let sample = match id {
+        "stat.basic.one-proportion" | "stat.basic.two-proportions" => obj(vec![("events", whole(0.0, 1e15)), ("trials", whole(1.0, 1e15))]),
+        "stat.basic.one-poisson" | "stat.basic.two-poisson" => obj(vec![("total", whole(0.0, 1e15)), ("n", whole(1.0, 1e15))]),
+        "stat.basic.one-variance" | "stat.basic.two-variances" => {
+            obj(vec![("n", whole(2.0, 1e15)), ("stdev", num_from(0.0, f64::INFINITY))])
+        }
+        _ => return None,
+    };
+    let mut fields = if one {
+        vec![("columns", columns(0, MANY)), ("summary", nullable(sample))]
+    } else {
+        vec![
+            ("first", Shape::OptionalColumn),
+            ("second", Shape::OptionalColumn),
+            ("summary", nullable(obj(vec![("first", sample.clone()), ("second", sample)]))),
+        ]
+    };
+    if id.contains("proportion") {
+        fields.push(("event", nullable(Shape::Text(200))));
+    }
+    if id.contains("poisson") {
+        fields.push(("length", num_from(0.0, f64::INFINITY)));
+    }
+    fields.push(("hypothesized", if one { nullable(num()) } else { num() }));
+    fields.extend([("alternative", choice(ALTERNATIVES)), ("level", means_level())]);
+    match id {
+        "stat.basic.one-proportion" => fields.push(("method", choice(&["exact", "wilson", "agresti-coull", "normal"]))),
+        "stat.basic.one-poisson" => fields.push(("method", choice(&["exact", "normal"]))),
+        "stat.basic.two-proportions" | "stat.basic.two-poisson" => fields.push(("pooled", Shape::Bool)),
+        "stat.basic.two-variances" => fields.push(("normal", Shape::Bool)),
+        _ => {}
+    }
+    Some(obj(fields))
+}
+
+/// Whether a basic test's data are one way only (columns, or a summary), with counts that fit and
+/// a hypothesized value the test can take.
+fn basic_ok(id: &str, s: &Js) -> bool {
+    let summary = field(s, "summary");
+    let summarized = !matches!(summary, Js::Null);
+    let one = id.contains(".one-");
+    let data_ok = if one {
+        summarized == items(s, "columns").is_empty()
+    } else if summarized {
+        n(s, "first") < 0.0 && n(s, "second") < 0.0
+    } else {
+        n(s, "first") >= 0.0 && n(s, "second") >= 0.0 && n(s, "first") != n(s, "second")
+    };
+    let samples: Vec<&Js> = if !summarized {
+        Vec::new()
+    } else if one {
+        vec![summary]
+    } else {
+        vec![field(summary, "first"), field(summary, "second")]
+    };
+    let h = field(s, "hypothesized");
+    let hv = n(s, "hypothesized");
+    let counts_ok = samples.iter().all(|sample| match id {
+        _ if id.contains("proportion") => n(sample, "events") <= n(sample, "trials"),
+        _ if id.contains("variance") => n(sample, "stdev") > 0.0,
+        _ => true,
+    });
+    let hypothesis_ok = match id {
+        "stat.basic.one-proportion" => matches!(h, Js::Null) || (hv > 0.0 && hv < 1.0),
+        "stat.basic.two-proportions" => hv > -1.0 && hv < 1.0 && (!matches!(field(s, "pooled"), Js::Bool(true)) || hv == 0.0),
+        "stat.basic.two-poisson" => !matches!(field(s, "pooled"), Js::Bool(true)) || hv == 0.0,
+        "stat.basic.one-poisson" | "stat.basic.one-variance" => matches!(h, Js::Null) || hv > 0.0,
+        _ => hv > 0.0,
+    };
+    let length_ok = !id.contains("poisson") || n(s, "length") > 0.0;
+    data_ok && counts_ok && hypothesis_ok && length_ok
+}
+
 /// The shape of a command's settings, by its menu id; none for an id that is not a command.
 pub fn shape_of(id: &str) -> Option<Shape> {
     if chart_kind(id).is_some() {
@@ -328,6 +405,7 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("level", means_level()),
             ("pooled", Shape::Bool),
         ]),
+        id if basic_shape(id).is_some() => basic_shape(id)?,
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -431,6 +509,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
     }
     match id {
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
+        id if basic_shape(id).is_some() => basic_ok(id, s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

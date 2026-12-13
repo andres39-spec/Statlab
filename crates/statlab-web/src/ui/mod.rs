@@ -10,6 +10,7 @@
 mod analyses;
 mod app;
 mod autosave;
+mod basic_dialogs;
 mod calc_tools;
 mod capability_dialogs;
 mod category_dialogs;

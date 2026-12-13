@@ -26,6 +26,7 @@ pub mod result_strings;
 pub mod results;
 pub mod run_chart;
 pub mod spread_graphs;
+pub mod test_result;
 
 use crate::charts::axes::Decimal as ChartDecimal;
 use crate::charts::shapes::Drawing;
@@ -217,6 +218,7 @@ pub fn result_view(result: &AnalysisResult, regional: Regional, lang: Lang) -> R
         GraphicalSummary(result) => graphical_summary::graphical_summary_view(result, regional, lang),
         Normality(result) => normality::normality_view(result, regional, lang),
         MeansTest(result) => means_test::means_test_view(result, regional, lang),
+        Test(result) => test_result::test_view(result, regional, lang),
         Histogram(result) => graphs::histogram_view(result, regional, lang),
         Boxplot(result) => graphs::grouped_view(result, true, regional, lang),
         IndividualValue(result) => graphs::grouped_view(result, false, regional, lang),

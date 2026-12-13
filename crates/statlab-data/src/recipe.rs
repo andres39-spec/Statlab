@@ -453,6 +453,33 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("alternative", s("not-equal")),
             ("level", Js::Number(95.0)),
         ],
+        "stat.basic.one-proportion" | "stat.basic.one-poisson" | "stat.basic.one-variance" => {
+            let mut fields = vec![("columns", Js::Array(Vec::new())), ("summary", Js::Null)];
+            match id {
+                "stat.basic.one-proportion" => fields.push(("event", Js::Null)),
+                "stat.basic.one-poisson" => fields.push(("length", Js::Number(1.0))),
+                _ => {}
+            }
+            fields.extend([("hypothesized", Js::Null), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]);
+            match id {
+                "stat.basic.one-proportion" => fields.push(("method", s("exact"))),
+                "stat.basic.one-poisson" => fields.push(("method", s("exact"))),
+                _ => {}
+            }
+            fields
+        }
+        "stat.basic.two-proportions" | "stat.basic.two-poisson" | "stat.basic.two-variances" => {
+            let mut fields = vec![("first", Js::Null), ("second", Js::Null), ("summary", Js::Null)];
+            match id {
+                "stat.basic.two-proportions" => fields.push(("event", Js::Null)),
+                "stat.basic.two-poisson" => fields.push(("length", Js::Number(1.0))),
+                _ => {}
+            }
+            let h = if id == "stat.basic.two-variances" { 1.0 } else { 0.0 };
+            fields.extend([("hypothesized", Js::Number(h)), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]);
+            fields.push(if id == "stat.basic.two-variances" { ("normal", Js::Bool(false)) } else { ("pooled", Js::Bool(false)) });
+            fields
+        }
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

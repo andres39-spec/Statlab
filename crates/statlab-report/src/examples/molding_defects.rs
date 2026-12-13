@@ -1,6 +1,8 @@
 //! Example 2 (v1's `src/examples/moldingDefects.ts`): where do an injection-molding cell's defects
 //! come from? Attributes control charts, Pareto charts by count and by cost, bar and pie charts, a
-//! cause-and-effect diagram, and Xbar-S charts and a dotplot of cap weights by mold cavity.
+//! cause-and-effect diagram, Xbar-S charts and a dotplot of cap weights by mold cavity, and the
+//! tests of a proportion defective, of two inspections' proportions, of a rate of blemishes and of
+//! two shifts' rates of short shots.
 
 use statlab_data::js;
 use statlab_data::worksheet::ColumnType;
@@ -166,8 +168,8 @@ pub fn molding_defects() -> Example {
         file: named("molding-defects", "defectos-de-moldeo"),
         title: named("Defects in an injection-molding cell", "Defectos en una celda de moldeo por inyección"),
         summary: named(
-            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, a cause-and-effect diagram, and cap weights by mold cavity.",
-            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, un diagrama de causa y efecto y el peso de las tapas por cavidad.",
+            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, a cause-and-effect diagram, and cap weights by mold cavity.",
+            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, un diagrama de causa y efecto y el peso de las tapas por cavidad.",
         ),
         columns,
         givens: &["4.2", "500", "610", "200", "1.10", "0.42"],
@@ -179,8 +181,30 @@ pub fn molding_defects() -> Example {
             N::pChart,
             step("stat.control-charts.attributes.np", |c, _| object([("columns", names(c, ["audit"])), ("subgroup", fixed_size(200.0))])),
             N::npChart,
+            step("stat.basic.one-proportion", |_, _| {
+                object([
+                    ("summary", object([("events", number(458.0)), ("trials", number(13909.0))])),
+                    ("hypothesized", number(0.04)),
+                    ("alternative", text("less")),
+                ])
+            }),
+            N::oneProportion,
+            step("stat.basic.two-proportions", |_, _| {
+                object([(
+                    "summary",
+                    object([
+                        ("first", object([("events", number(458.0)), ("trials", number(13909.0))])),
+                        ("second", object([("events", number(156.0)), ("trials", number(5000.0))])),
+                    ]),
+                )])
+            }),
+            N::twoProportions,
             step("stat.control-charts.attributes.c", |c, _| object([("columns", names(c, ["blemishes"]))])),
             N::cChart,
+            step("stat.basic.one-poisson", |c, _| {
+                object([("columns", names(c, ["blemishes"])), ("hypothesized", number(5.0)), ("alternative", text("less"))])
+            }),
+            N::onePoisson,
             step("stat.control-charts.attributes.u", |c, _| {
                 object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
             }),
@@ -199,6 +223,19 @@ pub fn molding_defects() -> Example {
                 ])
             }),
             N::barChart,
+            step("stat.basic.two-poisson", |_, _| {
+                object([
+                    (
+                        "summary",
+                        object([
+                            ("first", object([("total", number(40.0)), ("n", number(25.0))])),
+                            ("second", object([("total", number(76.0)), ("n", number(25.0))])),
+                        ]),
+                    ),
+                    ("alternative", text("less")),
+                ])
+            }),
+            N::twoPoisson,
             step("graph.pie", |c, _| {
                 object([
                     ("pies", text("table")),

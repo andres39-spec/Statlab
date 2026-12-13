@@ -52,6 +52,7 @@ pub enum AnalysisResult {
     GraphicalSummary(GraphicalSummaryResult),
     Normality(NormalityResult),
     MeansTest(MeansTestResult),
+    Test(TestResult),
     Histogram(HistogramResult),
     Boxplot(GroupedResult),
     IndividualValue(GroupedResult),
@@ -86,6 +87,13 @@ impl AnalysisResult {
             "graphical-summary" => AnalysisResult::GraphicalSummary(read(value)?),
             "normality" => AnalysisResult::Normality(read(value)?),
             "means-test" => AnalysisResult::MeansTest(read(value)?),
+            "test" => {
+                let result: TestResult = read(value)?;
+                if !super::test_result::known(&result) {
+                    return Err("a message names no known text".to_owned());
+                }
+                AnalysisResult::Test(result)
+            }
             "histogram" => AnalysisResult::Histogram(read(value)?),
             "boxplot" => AnalysisResult::Boxplot(read(value)?),
             "individual-value" => AnalysisResult::IndividualValue(read(value)?),
@@ -220,6 +228,36 @@ pub struct MeansTestResult {
     #[serde(rename = "pooledStDev")]
     pub pooled_stdev: Option<f64>,
     pub missing_pairs: Option<f64>,
+}
+
+// ---- P2's tests (`kind: "test"`, `views/test_result.rs`) ----
+
+/// A message: a text by its key, with its values (texts, nested messages, or `{ f, v }` numbers).
+#[derive(Clone, Debug, Deserialize)]
+pub struct TestMessage {
+    pub key: String,
+    #[serde(default)]
+    pub values: serde_json::Map<String, Value>,
+}
+
+/// A table: its caption, each column's heading, meaning and format, and its rows of cells.
+#[derive(Clone, Debug, Deserialize)]
+pub struct TestTable {
+    pub caption: TestMessage,
+    pub head: Vec<TestMessage>,
+    pub titles: Vec<Option<TestMessage>>,
+    pub formats: Vec<String>,
+    pub rows: Vec<Vec<Value>>,
+}
+
+/// A test's result: its tables, its reading and its glossary.
+#[derive(Clone, Debug, Deserialize)]
+pub struct TestResult {
+    pub command: String,
+    pub decimals: f64,
+    pub tables: Vec<TestTable>,
+    pub readings: Vec<TestMessage>,
+    pub glossary: Vec<(TestMessage, TestMessage)>,
 }
 
 // ---- Histogram, boxplot, individual value plot, time series plot ----

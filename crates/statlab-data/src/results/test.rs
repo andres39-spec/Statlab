@@ -1,0 +1,94 @@
+//! The check of a P2 test's result (`kind: "test"`): tables of typed cells and readings as
+//! messages, which statlab-report's `views/test_result.rs` writes in words. Every table's columns
+//! have a heading, a meaning (or null) and a format, and every row a cell for each column that its
+//! format can write. Whether a message's key names a text is the view's to check, since the texts
+//! are statlab-report's.
+
+use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
+
+/// The formats a column or a message's value may have (`views/test_result.rs` says what each does).
+fn is_format(format: &str) -> bool {
+    let plain = |format: &str| {
+        matches!(format, "count" | "number" | "typed" | "stat" | "data" | "p" | "df" | "percent")
+            || ["fixed", "sig"].iter().any(|prefix| {
+                format.strip_prefix(prefix).is_some_and(|digits| {
+                    digits.len() == 1 && digits.as_bytes()[0].is_ascii_digit() && (*prefix == "fixed" || digits != "0")
+                })
+            })
+    };
+    format == "text" || plain(format) || format.strip_prefix("interval:").is_some_and(plain)
+}
+
+/// A message: `{ key, values }`, each value a text, a nested message or a formatted number. Nesting
+/// stops at a few levels, which no result needs more of.
+fn is_message(value: Option<&Js>, depth: usize) -> bool {
+    let Some(Js::Object(_)) = value else { return false };
+    let values = get(value, "values");
+    is_text(get(value, "key"))
+        && (values.is_none() || is_object(values))
+        && match values {
+            Some(Js::Object(entries)) => entries.iter().all(|(_, value)| is_value(Some(value), depth)),
+            _ => true,
+        }
+}
+
+/// A message's value.
+fn is_value(value: Option<&Js>, depth: usize) -> bool {
+    if is_text(value) {
+        return true;
+    }
+    if is_object(value) && get(value, "key").is_some() {
+        return depth < 4 && is_message(value, depth + 1);
+    }
+    let format = text(get(value, "f"));
+    is_object(value) && format.is_some_and(is_format) && is_cell(format.unwrap_or_default(), get(value, "v"), depth)
+}
+
+/// A cell its format can write.
+fn is_cell(format: &str, cell: Option<&Js>, depth: usize) -> bool {
+    if format == "text" {
+        return is_text(cell) || is_message(cell, depth + 1);
+    }
+    if format.starts_with("interval:") {
+        return is_null(cell) || array(cell).is_some_and(|ends| ends.len() == 2 && ends.iter().all(|end| is_stat(Some(end))));
+    }
+    if format == "count" {
+        return is_null(cell) || is_count(cell);
+    }
+    is_stat(cell)
+}
+
+fn is_table(table: Option<&Js>) -> bool {
+    let formats: Vec<&str> = array(get(table, "formats")).unwrap_or_default().iter().filter_map(|format| text(Some(format))).collect();
+    let width = formats.len();
+    let sized = |key| array(get(table, key)).is_some_and(|items| items.len() == width);
+    is_object(table)
+        && width > 0
+        && sized("formats")
+        && formats.iter().all(|format| is_format(format))
+        && is_message(get(table, "caption"), 0)
+        && sized("head")
+        && every(get(table, "head"), |head| is_message(head, 0))
+        && sized("titles")
+        && every(get(table, "titles"), |title| is_null(title) || is_message(title, 0))
+        && every(get(table, "rows"), |row| {
+            array(row).is_some_and(|cells| {
+                cells.len() == width && cells.iter().zip(&formats).all(|(cell, format)| is_cell(format, Some(cell), 0))
+            })
+        })
+}
+
+/// Whether a value read from a project file is a complete result of a P2 test.
+pub fn is_test_result(value: Option<&Js>) -> bool {
+    if !is_object(value) || text(get(value, "kind")) != Some("test") {
+        return false;
+    }
+    let v = |key| get(value, key);
+    text(v("command")).is_some_and(|command| super::ANALYSIS_IDS.contains(&command))
+        && is_number(v("decimals"))
+        && number(v("decimals")).is_some_and(|decimals| (0.0..=20.0).contains(&decimals) && decimals.fract() == 0.0)
+        && array(v("tables")).is_some_and(|tables| !tables.is_empty())
+        && every(v("tables"), is_table)
+        && every(v("readings"), |reading| is_message(reading, 0))
+        && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
+}

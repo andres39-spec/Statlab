@@ -158,6 +158,10 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **Is the process running on target, or did its average move?** Ask: the measurements, the target, and whether the process’s standard deviation is known from long experience. Use `stat.basic.one-t` with `"hypothesized"` set to the target (or `stat.basic.one-z` with `"sigma"` when it is known), and `graph.histogram` to see the shape.
 - **Two machines, suppliers or methods: is the difference in their averages real?** Ask: the measurements of each, in two columns, or just each one’s size, mean and standard deviation. Use `graph.boxplot` of both columns, then `stat.basic.two-t` (with `"summary"` when only the summaries are known).
 - **The same parts measured twice: before and after a treatment, or by two methods.** Ask: both measurements of each part, in two columns, row by row. Use `stat.basic.paired-t`, which tests the differences part by part, and `graph.individual-value` of both columns.
+- **Is the defect rate above what the customer allows?** Ask: how many units were inspected and how many were defective, or a column marking each unit good or bad, and the allowed rate. Use `stat.basic.one-proportion` with `"hypothesized"` set to that rate (its exact interval suits small counts), and `stat.control-charts.attributes.p` when the units came in lots over time.
+- **Two lines, suppliers or periods: is one’s defect rate really lower?** Ask: units inspected and defectives for each, or a good-or-bad column for each. Use `stat.basic.two-proportions`; with small counts, read its Fisher’s exact test.
+- **Counts of events over time or area: breakdowns per month, flaws per square meter, calls per shift.** Ask: the counts, each over the same length of time or size of area, and the rate to compare with. Use `stat.basic.one-poisson` (with `"length"` when each count covers more than one unit of time or area), or `stat.basic.two-poisson` to compare two periods or places.
+- **Is the process’s spread within what the specification needs, or did it change?** Ask: the measurements, and the largest standard deviation the specification allows, or two samples to compare. Use `stat.basic.one-variance` against that standard deviation, or `stat.basic.two-variances` for two machines, suppliers or periods; Bonett’s and Levene’s tests don’t need normal data.
 
 ### Causes and relationships
 
@@ -254,6 +258,15 @@ Ask: the measurement, the target or the two samples, and whether the same items 
 - `stat.basic.two-t` compares the means of two independent samples: Welch’s test, or with `"pooled": true` the test that assumes equal variances.
 - `stat.basic.paired-t` compares two measurements of the same items through their differences.
 - With only a summary (sizes, means and standard deviations), give `"summary"` in place of the columns.
+
+### Test proportions, rates of events, and spread
+
+Ask: what counts as an event (a defective unit, a breakdown), how many units or how much time each count covers, or the measurements whose spread matters.
+
+- `stat.basic.one-proportion` tests a proportion of events against a value and gives its exact interval (or Wilson’s, Agresti-Coull’s or the normal one with `"method"`); `stat.basic.two-proportions` compares two proportions, with Fisher’s exact test beside the normal one. From a column, each value is one unit; `"event"` names the value that counts (by default the largest number, or the last text alphabetically).
+- `stat.basic.one-poisson` tests a rate of events per unit of time or area against a value; `stat.basic.two-poisson` compares two rates. Each value is a count over `"length"` units.
+- `stat.basic.one-variance` tests a standard deviation against a value with the chi-square test (normal data) and Bonett’s method (any shape); `stat.basic.two-variances` compares two, with Bonett’s and Levene’s tests, or the F test with `"normal": true`.
+- With only counts or summaries, give `"summary"` in place of the columns: events and trials, a total and the number of counts, or the size and standard deviation.
 
 ### See how two or more variables relate
 

@@ -696,6 +696,19 @@ Each takes its data from columns or, with **Summarized data**, from a sample's s
 
 The result has two tables: each sample's N, N\*, mean, standard deviation and standard error of the mean, then the estimate with its interval or bound, the Z or T value, the degrees of freedom and the p-value. The reading says in words whether the p-value is below α, 1 minus the confidence level. A p-value above α is not proof that the means are equal: the interval holds every value the data allow. The tests assume roughly normal data, or samples of about 30 or more. They are checked against NIST's worked examples (the ZARR13 and AUTO83B datasets of the e-Handbook), Student's 1908 sleep data and a textbook Z test, and against SciPy.
 
+### Tests of proportions, rates and variances {#basic-tests}
+
+Six more commands under **Stat › Basic Statistics** test a proportion, a rate of events or a standard deviation, or compare two of them:
+
+- **1 proportion…**: is the share of defective units (or of any event) equal to a value? From columns, each row is one unit, and a column holds at most two different values; **Event** names the one that counts (empty: the largest number, or the last text in order). The **Method** is exact by default: the adjusted Blaker interval for a two-sided test, Clopper-Pearson's bound for a one-sided one, with the exact binomial test. Wilson's score, Agresti-Coull's and the normal approximation are the others.
+- **2 proportions…**: do two samples have the same proportion? The test is the normal approximation, with each sample's own proportion or, ticked, the pooled one (only for a difference of 0); for a difference of 0, Fisher's exact test comes beside it.
+- **1-sample Poisson rate…**: is a rate of events (breakdowns per month, flaws per square meter) equal to a value? Each value is a count; **Length of observation of each count** says how much time or area each count covers, so the rate is per one unit of it. The exact method gives Garwood's interval and the exact test.
+- **2-sample Poisson rate…**: do two rates differ? The normal approximation, with the samples' own rates or the pooled one, and for a difference of 0 the exact test, which compares the first sample's events with the binomial distribution their total would follow.
+- **1 variance…**: is a standard deviation equal to a value? Bonett's interval and test, which do not assume a normal distribution, beside the chi-square ones, which do.
+- **2 variances…**: do two samples spread alike? Bonett's and Levene's tests (Levene's on the distances from each sample's median), or, ticked, the F test for normal data. The hypothesis is a ratio of standard deviations, σ₁/σ₂.
+
+From **Summarized data** they take counts (events and trials; a total and the number of counts) or each sample's size and standard deviation. The alternative hypothesis and confidence level work as in the [tests of means](#means-tests), and a two-sample test's difference or ratio is the first sample against the second. The results show each sample's statistics, the estimate with its interval or bound by each method, and each test's statistic and p-value, with a reading in words. They are checked against published worked examples, NIST's e-Handbook (the GEAR and JAHANMI2 datasets) and SciPy, with every case worked out by mpmath at 30 digits.
+
 ### Control charts {#control-charts}
 
 A control chart plots a process measure in time order, with a center line and control limits 3 standard deviations to either side. Points inside the limits, with no pattern, show only common-cause variation: the process is stable ("in statistical control"), so its output can be predicted. A point beyond a limit, or a pattern such as a long run on one side, signals a special cause worth finding. Control limits come from the process's own variation, not from the specification; whether the output meets the specification is a question for a [capability analysis](#capability).

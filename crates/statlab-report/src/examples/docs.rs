@@ -29,6 +29,12 @@ fn n(en: &str, es: &str) -> Text {
     Text { en: en.to_owned(), es: es.to_owned() }
 }
 
+impl Text {
+    fn owned(en: String, es: String) -> Text {
+        Text { en, es }
+    }
+}
+
 // ---- Notes shared by several commands ----
 
 fn group() -> Text {
@@ -292,6 +298,172 @@ fn means_rules() -> Text {
     )
 }
 
+fn basic_rules() -> Text {
+    n(
+        "The data come from columns or from \"summary\", not both; the two columns are different. Events are no more than trials, a standard deviation and a length are positive, and the level is from 1 to 99.99. A hypothesized proportion is between 0 and 1, a rate, standard deviation or ratio positive; the pooled estimates go with a difference of 0.",
+        "Los datos vienen de columnas o de \"summary\", no de ambos; las dos columnas son distintas. Los eventos no superan a los ensayos, una desviación estándar y una longitud son positivas, y el nivel va de 1 a 99.99. Una proporción hipotética está entre 0 y 1, y una tasa, desviación estándar o razón es positiva; las estimaciones combinadas van con una diferencia de 0.",
+    )
+}
+fn basic_summary(id: &str) -> Text {
+    let two = id.contains(".two-");
+    let (en, es) = if id.contains("proportion") {
+        (
+            "{ \"events\": number of events, \"trials\": number of trials }",
+            "{ \"events\": número de eventos, \"trials\": número de ensayos }",
+        )
+    } else if id.contains("poisson") {
+        ("{ \"total\": total of the counts, \"n\": number of counts }", "{ \"total\": total de los conteos, \"n\": número de conteos }")
+    } else {
+        ("{ \"n\": size, \"stdev\": standard deviation }", "{ \"n\": tamaño, \"stdev\": desviación estándar }")
+    };
+    if two {
+        Text::owned(
+            format!(
+                "Both samples summarized, {{ \"first\": {en}, \"second\": {{ … }} }}, in place of the columns (then null); null to use the columns."
+            ),
+            format!(
+                "Ambas muestras resumidas, {{ \"first\": {es}, \"second\": {{ … }} }}, en lugar de las columnas (entonces null); null para usar las columnas."
+            ),
+        )
+    } else {
+        Text::owned(
+            format!("A sample summarized, {en}, in place of columns (then []); null to use the columns."),
+            format!("Una muestra resumida, {es}, en lugar de columnas (entonces []); null para usar las columnas."),
+        )
+    }
+}
+fn basic_notes(id: &str) -> Notes {
+    let one = id.contains(".one-");
+    let proportion = id.contains("proportion");
+    let poisson = id.contains("poisson");
+    let mut notes = if one {
+        let what = if proportion {
+            n(
+                "Columns of units, each value one unit (an event or not); one test each; [] with \"summary\".",
+                "Columnas de unidades, cada valor una unidad (evento o no); una prueba por columna; [] con \"summary\".",
+            )
+        } else if poisson {
+            n(
+                "Numeric columns of counts (whole numbers, 0 or more); one test each; [] with \"summary\".",
+                "Columnas numéricas de conteos (enteros, 0 o más); una prueba por columna; [] con \"summary\".",
+            )
+        } else {
+            numeric_columns("one test each; [] with \"summary\"", "una prueba por columna; [] con \"summary\"")
+        };
+        vec![("columns", what)]
+    } else {
+        let what = if proportion {
+            ("units, each value an event or not", "unidades, cada valor un evento o no")
+        } else if poisson {
+            ("counts", "conteos")
+        } else {
+            ("measurements", "mediciones")
+        };
+        vec![
+            (
+                "first",
+                Text::owned(
+                    format!("The first sample’s column of {}; null with \"summary\".", what.0),
+                    format!("La columna de {} de la primera muestra; null con \"summary\".", what.1),
+                ),
+            ),
+            (
+                "second",
+                Text::owned(
+                    format!(
+                        "The second sample’s column of {}; null with \"summary\". The difference or ratio is first against second.",
+                        what.0
+                    ),
+                    format!(
+                        "La columna de {} de la segunda muestra; null con \"summary\". La diferencia o razón es la primera frente a la segunda.",
+                        what.1
+                    ),
+                ),
+            ),
+        ]
+    };
+    notes.push(("summary", basic_summary(id)));
+    if proportion {
+        notes.push((
+            "event",
+            n(
+                "The value that counts as an event, as the cells show it; null for the largest number, or else the last text in alphabetical order. A column holds at most two different values.",
+                "El valor que cuenta como evento, como lo muestran las celdas; null para el número mayor, o si no el último texto en orden alfabético. Una columna tiene como máximo dos valores distintos.",
+            ),
+        ));
+    }
+    if poisson {
+        notes.push((
+            "length",
+            n(
+                "The time or area each count covers, so the rate is per one unit of it (1 when each count is one month, one meter, one shift).",
+                "El tiempo o el área que cubre cada conteo, para que la tasa sea por una unidad (1 cuando cada conteo es un mes, un metro, un turno).",
+            ),
+        ));
+    }
+    notes.push((
+        "hypothesized",
+        match id {
+            "stat.basic.one-proportion" => n(
+                "The proportion the test assumes, between 0 and 1; null for the confidence interval alone.",
+                "La proporción que supone la prueba, entre 0 y 1; null para solo el intervalo de confianza.",
+            ),
+            "stat.basic.one-poisson" => n(
+                "The rate the test assumes, per unit of \"length\"; null for the confidence interval alone.",
+                "La tasa que supone la prueba, por unidad de \"length\"; null para solo el intervalo de confianza.",
+            ),
+            "stat.basic.one-variance" => n(
+                "The standard deviation the test assumes; null for the confidence intervals alone.",
+                "La desviación estándar que supone la prueba; null para solo los intervalos de confianza.",
+            ),
+            "stat.basic.two-variances" => n(
+                "The ratio of standard deviations (first over second) the test assumes (1 for “equal”).",
+                "La razón de desviaciones estándar (primera entre segunda) que supone la prueba (1 para “iguales”).",
+            ),
+            "stat.basic.two-proportions" => n(
+                "The difference between the proportions the test assumes (0 for “no difference”).",
+                "La diferencia entre las proporciones que supone la prueba (0 para “sin diferencia”).",
+            ),
+            _ => n(
+                "The difference between the rates the test assumes (0 for “no difference”).",
+                "La diferencia entre las tasas que supone la prueba (0 para “sin diferencia”).",
+            ),
+        },
+    ));
+    notes.push(("alternative", alternative()));
+    notes.push(("level", means_level()));
+    match id {
+        "stat.basic.one-proportion" => notes.push((
+            "method",
+            n(
+                "\"exact\" (Clopper-Pearson’s interval, and the adjusted Blaker interval when two-sided, with the exact binomial test), \"wilson\", \"agresti-coull\" or \"normal\" (the normal approximation’s interval, with the score test).",
+                "\"exact\" (el intervalo de Clopper-Pearson, y el de Blaker ajustado si es bilateral, con la prueba binomial exacta), \"wilson\", \"agresti-coull\" o \"normal\" (el intervalo de la aproximación normal, con la prueba de puntaje).",
+            ),
+        )),
+        "stat.basic.one-poisson" => notes.push((
+            "method",
+            n("\"exact\" (Garwood’s interval and the exact test) or \"normal\" (the normal approximation).", "\"exact\" (el intervalo de Garwood y la prueba exacta) o \"normal\" (la aproximación normal)."),
+        )),
+        "stat.basic.two-proportions" => notes.push((
+            "pooled",
+            n("Use the pooled proportion for the test (true, only for a difference of 0), or each sample’s own (false).", "Usar la proporción combinada en la prueba (true, solo con una diferencia de 0), o la de cada muestra (false)."),
+        )),
+        "stat.basic.two-poisson" => notes.push((
+            "pooled",
+            n("Use the pooled rate for the test (true, only for a difference of 0), or each sample’s own (false).", "Usar la tasa combinada en la prueba (true, solo con una diferencia de 0), o la de cada muestra (false)."),
+        )),
+        "stat.basic.two-variances" => notes.push((
+            "normal",
+            n(
+                "The data are normal: the F test (true); otherwise Bonett’s and Levene’s tests, which need no normality (false).",
+                "Los datos son normales: la prueba F (true); si no, las pruebas de Bonett y de Levene, que no necesitan normalidad (false).",
+            ),
+        )),
+        _ => {}
+    }
+    notes
+}
+
 fn with(mut notes: Notes, more: Notes) -> Notes {
     notes.extend(more);
     notes
@@ -413,6 +585,12 @@ pub fn notes(id: &str) -> Notes {
             ("alternative", alternative()),
             ("level", means_level()),
         ],
+        "stat.basic.one-proportion"
+        | "stat.basic.two-proportions"
+        | "stat.basic.one-poisson"
+        | "stat.basic.two-poisson"
+        | "stat.basic.one-variance"
+        | "stat.basic.two-variances" => basic_notes(id),
         "graph.histogram" => vec![
             ("columns", numeric_columns("one histogram each", "un histograma por columna")),
             (
@@ -786,6 +964,12 @@ pub fn rules(id: &str) -> Option<Text> {
             "Los parámetros de cada distribución están dentro de sus rangos (ver “Distribuciones”). Un área sombreada va con una sola distribución: por \"x\", un valor, o dos en orden creciente para \"both\" y \"middle\"; por \"probability\", un valor entre 0 y 1.",
         ),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_rules(),
+        "stat.basic.one-proportion"
+        | "stat.basic.two-proportions"
+        | "stat.basic.one-poisson"
+        | "stat.basic.two-poisson"
+        | "stat.basic.one-variance"
+        | "stat.basic.two-variances" => basic_rules(),
         "graph.interval" => n("With \"ci\" bars, the level is from 50 to 99.9.", "Con barras \"ci\", el nivel va de 50 a 99.9."),
         "graph.bar" => n(
             "\"counts\" takes one or two category columns and no variables; \"function\" and \"table\" take variables, and several variables go with one category column at most. Percents only of values that add up (counts, tables, or the \"sum\", \"count\" or \"missing\" statistic); \"category\" percents need two levels: two category columns, or several variables.",

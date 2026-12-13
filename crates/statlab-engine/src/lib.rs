@@ -13,6 +13,7 @@ use std::fmt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+pub mod basic_tests;
 pub mod calc;
 pub mod capability;
 pub mod category_graphs;
@@ -72,6 +73,12 @@ pub const COMMANDS: &[&str] = &[
     "stat.basic.one-t",
     "stat.basic.two-t",
     "stat.basic.paired-t",
+    "stat.basic.one-proportion",
+    "stat.basic.two-proportions",
+    "stat.basic.one-poisson",
+    "stat.basic.two-poisson",
+    "stat.basic.one-variance",
+    "stat.basic.two-variances",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -116,6 +123,12 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.basic.one-t" => run_with(input, |input| means_tests::one_sample(&input, false)),
         "stat.basic.two-t" => run_with(input, |input| means_tests::two_sample(&input)),
         "stat.basic.paired-t" => run_with(input, |input| means_tests::paired(&input)),
+        "stat.basic.one-proportion" => run_with(input, |input| basic_tests::one_proportion(&input)),
+        "stat.basic.two-proportions" => run_with(input, |input| basic_tests::two_proportions(&input)),
+        "stat.basic.one-poisson" => run_with(input, |input| basic_tests::one_poisson(&input)),
+        "stat.basic.two-poisson" => run_with(input, |input| basic_tests::two_poisson(&input)),
+        "stat.basic.one-variance" => run_with(input, |input| basic_tests::one_variance(&input)),
+        "stat.basic.two-variances" => run_with(input, |input| basic_tests::two_variances(&input)),
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.

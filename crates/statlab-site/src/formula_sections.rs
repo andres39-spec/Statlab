@@ -29,6 +29,17 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.basic.one-z", "stat.basic.one-t", "stat.basic.two-t", "stat.basic.paired-t"],
     },
     FormulaSection {
+        heading: Localized { en: "Tests of proportions, rates and variances", es: "Pruebas de proporciones, tasas y varianzas" },
+        tools: &[
+            "stat.basic.one-proportion",
+            "stat.basic.two-proportions",
+            "stat.basic.one-poisson",
+            "stat.basic.two-poisson",
+            "stat.basic.one-variance",
+            "stat.basic.two-variances",
+        ],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

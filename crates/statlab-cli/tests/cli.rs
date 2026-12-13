@@ -77,7 +77,7 @@ fn check_lists_every_step_as_ready_with_the_columns_it_reads() {
 #[test]
 fn check_says_what_is_wrong_with_each_step_that_isnt_ready_and_exits_with_1() {
     let steps = format!(
-        r#"{{"command":"stat.basic.descriptive","settings":{{"columns":["Diam"]}}}},{IMR},{{"command":"stat.basic.one-proportion"}}"#
+        r#"{{"command":"stat.basic.descriptive","settings":{{"columns":["Diam"]}}}},{IMR},{{"command":"stat.regression.nonlinear"}}"#
     );
     let mut io = FakeIo::new(&[("r.json", &recipe(&steps, "")), ("lot.csv", CSV)]);
     assert_eq!(io.run(&["check", "r.json", "lot.csv"]), 1);
@@ -85,8 +85,8 @@ fn check_says_what_is_wrong_with_each_step_that_isnt_ready_and_exits_with_1() {
     assert_eq!(io.stdout[2], "  ✕ 1. Descriptive statistics");
     assert!(io.stdout[3].starts_with("       ") && io.stdout[3].contains("“Diam”"), "{}", io.stdout[3]);
     assert_eq!(io.stdout[4], "  ✓ 2. I-MR chart: Diameter");
-    assert_eq!(io.stdout[5], "  ✕ 3. stat.basic.one-proportion");
-    assert!(io.stdout[6].contains("P2"), "{}", io.stdout[6]);
+    assert_eq!(io.stdout[5], "  ✕ 3. stat.regression.nonlinear");
+    assert!(io.stdout[6].contains("P11"), "{}", io.stdout[6]);
     assert_eq!(io.stdout.last().unwrap(), "1 of 3 steps are ready.");
 }
 

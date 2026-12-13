@@ -54,3 +54,18 @@ from https://www.itl.nist.gov/div898/handbook/datasets/ on 13 December 2026, unc
 
 `scripts/references/meansTests.py` checks its own results against these published values, and
 `crates/statlab-engine/tests/means_tests.rs` checks StatLab's against that script's.
+
+# NIST/SEMATECH e-Handbook tests of variances
+
+Two datasets of the NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5, downloaded
+from https://www.itl.nist.gov/div898/handbook/datasets/ on 13 December 2026, unchanged:
+
+| File | Example | Published values |
+| --- | --- | --- |
+| GEAR.DAT | Chi-square test of the standard deviation of 100 gear diameters against 0.1 ([1.3.5.8](https://www.itl.nist.gov/div898/handbook/eda/section3/eda358.htm)) | s = 0.006278908, T = 0.3903 with 99 degrees of freedom |
+| JAHANMI2.DAT | F test of the ceramic strength of two batches, 240 values each ([1.3.5.9](https://www.itl.nist.gov/div898/handbook/eda/section3/eda359.htm)) | standard deviations 65.54909 and 61.85425, F = 1.123037 |
+
+The e-Handbook's values come from Dataplot, whose seventh digit parts from the exact values
+(0.0062789049 and 1.12303752), so the script holds them to 6 digits. `scripts/references/basicTests.py`
+checks its own results against these published values, and
+`crates/statlab-engine/tests/basic_tests.rs` checks StatLab's against that script's.

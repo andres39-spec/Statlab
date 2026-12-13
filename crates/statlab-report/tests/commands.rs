@@ -96,6 +96,24 @@ fn sample(id: &str) -> Json {
         "stat.basic.paired-t" => {
             json!({ "first": 0, "second": 6, "summary": null, "hypothesized": 0, "alternative": "not-equal", "level": 0.95 })
         }
+        "stat.basic.one-proportion" => {
+            json!({ "columns": [2], "summary": null, "event": "B", "hypothesized": 0.5, "alternative": "not-equal", "level": 0.95, "method": "exact" })
+        }
+        "stat.basic.two-proportions" => {
+            json!({ "first": 2, "second": 5, "summary": null, "event": null, "hypothesized": 0, "alternative": "less", "level": 0.95, "pooled": true })
+        }
+        "stat.basic.one-poisson" => {
+            json!({ "columns": [6], "summary": null, "length": 1, "hypothesized": 1, "alternative": "greater", "level": 0.9, "method": "exact" })
+        }
+        "stat.basic.two-poisson" => {
+            json!({ "first": 6, "second": 3, "summary": null, "length": 2, "hypothesized": 0, "alternative": "not-equal", "level": 0.95, "pooled": false })
+        }
+        "stat.basic.one-variance" => {
+            json!({ "columns": [0, 1], "summary": null, "hypothesized": 1, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.two-variances" => {
+            json!({ "first": 0, "second": 1, "summary": null, "hypothesized": 1, "alternative": "not-equal", "level": 0.95, "normal": false })
+        }
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -174,7 +192,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 38);
+    assert_eq!(ANALYSES.len(), 44);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -311,6 +329,34 @@ fn refuses_what_the_dialogs_would_not_let_through_since_a_recipe_can_say_anythin
         ),
         ("stat.basic.paired-t", json!({ "first": null, "second": null, "summary": { "n": 5, "mean": 0.3, "stdev": 1 } }), Run),
         ("stat.basic.paired-t", json!({ "first": null, "second": null, "summary": { "n": 5, "mean": 0.3, "stdev": -1 } }), Invalid),
+        // Proportions, rates and variances: counts that fit, hypothesized values the test can
+        // take, and the pooled estimates only for a difference of 0.
+        ("stat.basic.one-proportion", json!({ "columns": [], "summary": { "events": 5, "trials": 4 } }), Invalid),
+        ("stat.basic.one-proportion", json!({ "columns": [], "summary": { "events": 4, "trials": 4 } }), Run),
+        ("stat.basic.one-proportion", json!({ "hypothesized": 1 }), Invalid),
+        ("stat.basic.one-proportion", json!({ "hypothesized": null }), Run),
+        ("stat.basic.one-proportion", json!({ "method": "blaker" }), Invalid),
+        ("stat.basic.two-proportions", json!({ "hypothesized": 0.1 }), Invalid),
+        ("stat.basic.two-proportions", json!({ "hypothesized": 0.1, "pooled": false }), Run),
+        ("stat.basic.two-proportions", json!({ "second": "Mold" }), Invalid),
+        ("stat.basic.one-poisson", json!({ "length": 0 }), Invalid),
+        ("stat.basic.one-poisson", json!({ "hypothesized": 0 }), Invalid),
+        ("stat.basic.one-poisson", json!({ "columns": [], "summary": { "total": 3, "n": 0 } }), Invalid),
+        ("stat.basic.two-poisson", json!({ "hypothesized": -1, "pooled": true }), Invalid),
+        (
+            "stat.basic.two-poisson",
+            json!({ "first": null, "second": null, "summary": { "first": { "total": 3, "n": 2 }, "second": { "total": 9, "n": 4 } } }),
+            Run,
+        ),
+        ("stat.basic.one-variance", json!({ "hypothesized": 0 }), Invalid),
+        ("stat.basic.one-variance", json!({ "columns": [], "summary": { "n": 1, "stdev": 2 } }), Invalid),
+        ("stat.basic.one-variance", json!({ "columns": [], "summary": { "n": 2, "stdev": 2 } }), Run),
+        ("stat.basic.two-variances", json!({ "hypothesized": -1 }), Invalid),
+        (
+            "stat.basic.two-variances",
+            json!({ "first": null, "second": null, "summary": { "first": { "n": 5, "stdev": 1 }, "second": { "n": 8, "stdev": 0 } } }),
+            Invalid,
+        ),
     ];
     for (id, change, expected) in cases {
         assert_eq!(changed(id, change.clone()), expected, "{id} with {change}");

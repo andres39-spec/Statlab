@@ -51,6 +51,24 @@ fn settings(id: &str) -> Value {
         "stat.basic.paired-t" => {
             json!({ "first": 0, "second": 2, "summary": null, "hypothesized": 0, "alternative": "less", "level": 0.99 })
         }
+        "stat.basic.one-proportion" => {
+            json!({ "columns": [1], "summary": null, "event": "Lot 9", "hypothesized": 0.4, "alternative": "not-equal", "level": 0.95, "method": "exact" })
+        }
+        "stat.basic.two-proportions" => {
+            json!({ "first": 1, "second": 2, "summary": null, "event": null, "hypothesized": 0, "alternative": "less", "level": 0.95, "pooled": true })
+        }
+        "stat.basic.one-poisson" => {
+            json!({ "columns": [2], "summary": null, "length": 2, "hypothesized": 1, "alternative": "greater", "level": 0.9, "method": "normal" })
+        }
+        "stat.basic.two-poisson" => {
+            json!({ "first": 2, "second": 3, "summary": null, "length": 1, "hypothesized": 0, "alternative": "not-equal", "level": 0.95, "pooled": false })
+        }
+        "stat.basic.one-variance" => {
+            json!({ "columns": [0, 2], "summary": null, "hypothesized": 1, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.two-variances" => {
+            json!({ "first": 0, "second": 2, "summary": null, "hypothesized": 1, "alternative": "less", "level": 0.95, "normal": true })
+        }
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -97,7 +115,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 38);
+    assert_eq!(ANALYSES.len(), 44);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

@@ -14,6 +14,7 @@ pub mod normality;
 pub mod quality;
 pub mod relation_graphs;
 pub mod spread_graphs;
+pub mod test;
 
 use crate::json::Js;
 
@@ -26,6 +27,12 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.basic.one-t",
     "stat.basic.two-t",
     "stat.basic.paired-t",
+    "stat.basic.one-proportion",
+    "stat.basic.two-proportions",
+    "stat.basic.one-poisson",
+    "stat.basic.two-poisson",
+    "stat.basic.one-variance",
+    "stat.basic.two-variances",
     "graph.histogram",
     "graph.boxplot",
     "graph.individual-value",
@@ -70,6 +77,7 @@ pub fn is_analysis_result(value: Option<&Js>) -> bool {
         || graphical_summary::is_graphical_summary_result(value)
         || normality::is_normality_result(value)
         || means_test::is_means_test_result(value)
+        || test::is_test_result(value)
         || graphs::is_histogram_result(value)
         || graphs::is_grouped_result(value)
         || graphs::is_time_series_result(value)
