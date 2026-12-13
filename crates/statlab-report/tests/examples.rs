@@ -171,3 +171,269 @@ fn the_file_for_ai_assistants_names_the_columns_and_every_command() {
     assert!(en.contains("- `Bore`: numeric; 2 values, 0 missing; mean 10, standard deviation 0.0282843, minimum 9.98, maximum 10.02"));
     assert!(en.contains("- `Shift`: text; 2 values, 1 missing; 2 distinct values"));
 }
+
+/// The file for AI assistants as v1's `src/recipes/aiFile.test.ts` made it.
+fn ai(lang: Lang, worksheet: &Worksheet, statistics: bool, via: Via) -> String {
+    let none: &LearnSummaries = &|_, _| None;
+    ai_file(&AiFileOptions { worksheet, lang, statistics, build: "abc1234", date: "2026-12-03", via, summaries: none }).unwrap()
+}
+
+fn empty() -> Worksheet {
+    Worksheet { columns: Vec::new() }
+}
+
+/// The text under a level-2 heading, up to the next one.
+fn section<'a>(text: &'a str, heading: &str) -> &'a str {
+    let start = text.find(&format!("\n## {heading}\n")).unwrap_or_else(|| panic!("no section {heading}"));
+    let end = text[start + 1..].find("\n## ").map_or(text.len(), |end| start + 1 + end);
+    &text[start..end]
+}
+
+/// The command ids in backticks: `graph.histogram`.
+fn command_ids(text: &str) -> Vec<String> {
+    text.split('`')
+        .skip(1)
+        .step_by(2)
+        .filter(|word| {
+            let mut parts = word.split('.');
+            parts.next().is_some_and(|first| !first.is_empty() && first.bytes().all(|b| b.is_ascii_lowercase()))
+                && word.contains('.')
+                && parts.all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b == b'-'))
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
+const PROBLEMS: [(Lang, &str); 2] = [(Lang::En, "Start from the person’s problem"), (Lang::Es, "Empezar por el problema de la persona")];
+
+fn ai_sheet() -> Worksheet {
+    const MARCH: f64 = 1_772_323_200_000.0; // 1 March 2026, UTC
+    let text = |v: &str| Some(Value::Text(v.to_owned()));
+    let number = |v: f64| Some(Value::Number(v));
+    Worksheet {
+        columns: vec![
+            Column { name: "Shift".to_owned(), kind: ColumnType::Text, values: vec![text("A"), text("B"), text("A"), text("C"), None] },
+            Column {
+                name: "Bore".to_owned(),
+                kind: ColumnType::Numeric,
+                values: vec![number(10.02), number(9.98), number(10.01), None, number(10.03)],
+            },
+            Column {
+                name: "Made".to_owned(),
+                kind: ColumnType::Date,
+                values: (0..5).map(|d| number(MARCH + f64::from(d) * 86_400_000.0)).collect(),
+            },
+            Column { name: String::new(), kind: ColumnType::Numeric, values: vec![number(4.0), number(5.0)] },
+        ],
+    }
+}
+
+#[test]
+fn the_ai_file_sets_the_assistant_to_interview_the_person_in_the_interface_language() {
+    let (en, es) = (ai(Lang::En, &empty(), false, Via::Chat), ai(Lang::Es, &empty(), false, Via::Chat));
+    assert!(en.starts_with("# StatLab for AI assistants\n\nMade by StatLab SPC (build abc1234) on 2026-12-03."));
+    assert!(section(&en, "Your job").contains("Never compute, estimate or state results"));
+    let interview = section(&en, "The interview");
+    for step in [
+        "Their question",
+        "The goal",
+        "The data",
+        "Check the data back",
+        "The project",
+        "The plan",
+        "Write the project",
+        "Deliver it",
+        "Afterwards",
+    ] {
+        assert!(interview.contains(&format!("**{step}.**")), "{step}");
+    }
+    assert!(en.contains("**Privacy:** data you give an AI assistant go to the company that runs it."));
+    assert!(es.starts_with("# StatLab para asistentes de IA\n\nHecho por StatLab SPC (versión abc1234) el 2026-12-03."));
+    assert!(section(&es, "Cómo entregar el proyecto").contains("Archivo › Abrir proyecto…"));
+    for text in [&en, &es] {
+        assert!(!text.contains("{{") && !text.contains("<!--") && !text.contains("\n\n\n"));
+    }
+}
+
+#[test]
+fn the_ai_file_tells_a_chat_how_to_deliver_the_project_and_an_mcp_client_how_to_run_it() {
+    let en = ai(Lang::En, &empty(), false, Via::Chat);
+    assert!(section(&en, "Delivering the project").contains("File › Open project…"));
+    assert!(!en.contains("## Using StatLab’s tools"));
+    let mcp = ai(Lang::En, &empty(), false, Via::Mcp);
+    let tools = section(&mcp, "Using StatLab’s tools");
+    for tool in ["describe_data", "check_recipe", "run_recipe"] {
+        assert!(tools.contains(&format!("`{tool}`")), "{tool}");
+    }
+    assert!(!mcp.contains("## Delivering the project"));
+    assert!(!mcp.contains("**For you, the person:**"));
+    assert!(section(&ai(Lang::Es, &empty(), false, Via::Mcp), "Cómo usar las herramientas de StatLab").contains("`run_recipe`"));
+}
+
+#[test]
+fn the_ai_file_lists_the_columns_by_name_and_type_with_statistics_only_when_asked() {
+    let data = "The person’s data";
+    assert!(section(&ai(Lang::En, &empty(), false, Via::Chat), data).contains("StatLab hasn’t seen any data yet"));
+    let plain = ai(Lang::En, &ai_sheet(), false, Via::Chat);
+    let columns = section(&plain, data);
+    for line in [
+        "data already in their worksheet (4 columns, 5 rows)",
+        "- `Shift`: text; 4 values, 1 missing",
+        "- `Bore`: numeric; 4 values, 1 missing",
+        "- `Made`: date/time; 5 values, 0 missing",
+        "- `C4` (no name): numeric; 2 values, 0 missing",
+        "chose not to include summary statistics",
+        "write a recipe **without \"data\"**",
+    ] {
+        assert!(columns.contains(line), "{line}");
+    }
+    assert!(!columns.contains("10.02"));
+    let with = ai(Lang::En, &ai_sheet(), true, Via::Chat);
+    let stats = section(&with, data);
+    assert!(
+        stats.contains("- `Bore`: numeric; 4 values, 1 missing; mean 10.01, standard deviation 0.0216025, minimum 9.98, maximum 10.03")
+    );
+    assert!(stats.contains("- `Shift`: text; 4 values, 1 missing; 3 distinct values"));
+    assert!(stats.contains("- `Made`: date/time; 5 values, 0 missing; from 2026-03-01 to 2026-03-05"));
+    assert!(!stats.contains("chose not to include"));
+    assert!(
+        section(&ai(Lang::Es, &ai_sheet(), true, Via::Chat), "Los datos de la persona")
+            .contains("- `Bore`: numérica; 4 valores, 1 faltantes; media 10.01, desviación estándar 0.0216025, mínimo 9.98, máximo 10.03")
+    );
+    assert!(section(&ai(Lang::En, &ai_sheet(), false, Via::Mcp), data).contains("pass the same file as `data_file`"));
+}
+
+#[test]
+fn the_ai_file_gives_a_worked_example_project_that_statlab_opens_and_runs_as_it_stands() {
+    use statlab_data::recipe::{StepCheck, parse_recipe};
+    use statlab_data::recipe_data::prepare_recipe;
+    use statlab_report::examples::ai_example::ai_example;
+    for (lang, heading) in [(Lang::En, "The project file"), (Lang::Es, "El archivo del proyecto")] {
+        let recipe = parse_recipe(section(&ai(lang, &empty(), false, Via::Chat), heading)).unwrap();
+        assert_eq!(recipe, ai_example(lang));
+        let prepared = prepare_recipe(&recipe, &empty());
+        assert!(prepared.data_problems.is_empty());
+        let kinds: Vec<(ColumnType, usize)> = prepared.data.unwrap().columns.iter().map(|c| (c.kind, c.values.len())).collect();
+        assert_eq!(kinds, [(ColumnType::Numeric, 20), (ColumnType::Text, 20), (ColumnType::Date, 20)]);
+        assert!(prepared.checks.iter().all(|check| !matches!(check, StepCheck::Bad { .. })));
+        assert_eq!(prepared.counts, (3, 3, 5));
+    }
+}
+
+#[test]
+fn the_ai_file_matches_every_working_command_to_a_question_and_names_no_other() {
+    for (lang, heading) in [(Lang::En, "Which analyses answer which question"), (Lang::Es, "Qué análisis responden qué pregunta")] {
+        let mut named = command_ids(section(&ai(lang, &empty(), false, Via::Chat), heading));
+        named.sort();
+        named.dedup();
+        let mut all: Vec<&str> = ANALYSIS_IDS.to_vec();
+        all.sort_unstable();
+        assert_eq!(named, all, "{lang:?}");
+    }
+}
+
+#[test]
+fn the_ai_file_starts_from_the_persons_problem_with_questions_and_working_commands() {
+    let settings: Vec<&str> =
+        ANALYSIS_IDS.iter().flat_map(|id| shape_of(id).unwrap().fields().iter().map(|(key, _)| *key).collect::<Vec<_>>()).collect();
+    let mut by_lang = Vec::new();
+    for ((lang, heading), (ask, use_)) in PROBLEMS.into_iter().zip([("Ask: ", "Use "), ("Pregunta: ", "Usa ")]) {
+        let text = ai(lang, &empty(), false, Via::Chat);
+        let listed: Vec<&str> = section(&text, heading).lines().filter(|line| line.starts_with("- **")).collect();
+        assert!(listed.len() >= 35, "{lang:?}: {}", listed.len());
+        for line in &listed {
+            assert!(line.contains(ask) && line.contains(use_), "{line}");
+            let ids = command_ids(line);
+            assert!(!ids.is_empty(), "{line}");
+            for id in &ids {
+                assert!(ANALYSIS_IDS.contains(&id.as_str()), "{id} in {line}");
+            }
+            for key in line.split("`\"").skip(1).map(|rest| rest.split(|c: char| !c.is_ascii_alphanumeric() && c != '_').next().unwrap()) {
+                assert!(settings.contains(&key), "{key} in {line}");
+            }
+        }
+        let interview = section(&text, if lang == Lang::En { "The interview" } else { "La entrevista" });
+        assert!(interview.contains(&format!("“{heading}”")), "{lang:?}");
+        by_lang.push(listed.iter().map(|line| command_ids(line)).collect::<Vec<_>>());
+    }
+    // The two languages give the same situations, in the same order, with the same commands.
+    assert_eq!(by_lang[0], by_lang[1]);
+    assert!(section(&ai(Lang::En, &empty(), false, Via::Chat), PROBLEMS[0].1).contains("### What StatLab can do for them"));
+}
+
+#[test]
+fn the_ai_file_documents_every_command_with_every_setting_its_type_and_default() {
+    use statlab_report::examples::ai_file::LearnSummary;
+    let summaries: &LearnSummaries = &|id, _| {
+        (id == "graph.histogram")
+            .then(|| LearnSummary { path: "/learn/histogram/".to_owned(), description: "Shape of a sample.".to_owned() })
+    };
+    let options = AiFileOptions {
+        worksheet: &empty(),
+        lang: Lang::En,
+        statistics: false,
+        build: "abc1234",
+        date: "2026-12-03",
+        via: Via::Chat,
+        summaries,
+    };
+    let en = ai_file(&options).unwrap();
+    let commands = section(&en, "Commands");
+    for id in ANALYSIS_IDS {
+        let start = commands.find(&format!("`{id}`")).unwrap_or_else(|| panic!("{id}"));
+        let block = &commands[start..commands[start..].find("\n### ").map_or(commands.len(), |end| start + end)];
+        for (key, shape) in shape_of(id).unwrap().fields() {
+            assert!(block.contains(&format!("- `{key}`: {}", shape.doc(true))), "{id}: {key}");
+        }
+    }
+    assert!(commands.contains("### Graph › Histogram\n\n`graph.histogram`"));
+    assert!(commands.contains("- `columns`: [column name, …] (1 or more); required. Numeric columns, one histogram each."));
+    assert!(commands.contains("- `fit`: true | false; default false. Draw the normal curve"));
+    assert!(commands.contains("`graph.histogram`. Shape of a sample. [Learn more](https://statlab.cc/learn/histogram/)"));
+    assert!(commands.contains("Rules: Subgroups have at least 2 values each"));
+    assert!(section(&ai(Lang::Es, &empty(), false, Via::Chat), "Comandos").contains("### Gráfica › Histograma"));
+}
+
+#[test]
+fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet() {
+    let (en, es) = (ai(Lang::En, &empty(), false, Via::Chat), ai(Lang::Es, &empty(), false, Via::Chat));
+    assert!(section(&en, "Tests for special causes").contains("2. 9 points in a row on the same side of the center line"));
+    assert!(section(&en, "Distributions").contains("- \"normal\": mean (any number), standard deviation (positive)"));
+    assert!(section(&es, "Distribuciones").contains("- \"binomial\":"));
+    assert!(section(&en, "Not in StatLab yet").contains("Stat › Basic Statistics, phase P2: 1-sample Z, 1-sample t"));
+    for (id, leaf) in all_leaves() {
+        if leaf.phase.is_some() {
+            assert!(!en.contains(&format!("`{id}`")), "{id}");
+        }
+    }
+}
+
+#[test]
+fn the_ai_guides_have_the_same_blocks_placeholders_and_headings_and_no_trademarks() {
+    const EN: &str = include_str!("../../../src/recipes/aiGuide.en.md");
+    const ES: &str = include_str!("../../../src/recipes/aiGuide.es.md");
+    // Each line that is a block's start or end, a heading's level, or ends in a placeholder.
+    let shape = |text: &str| -> Vec<String> {
+        text.lines()
+            .filter_map(|line| {
+                if line.starts_with("<!-- if ") || line == "<!-- end -->" {
+                    Some(line.to_owned())
+                } else if let Some(level) = ["### ", "## ", "# "].iter().find(|level| line.starts_with(**level)) {
+                    Some((*level).to_owned())
+                } else if line.ends_with("}}") {
+                    line.rfind("{{").map(|start| line[start..].to_owned())
+                } else {
+                    None
+                }
+            })
+            .collect()
+    };
+    assert_eq!(shape(ES), shape(EN));
+    let mcp = ai(Lang::En, &empty(), false, Via::Mcp);
+    for text in [ai(Lang::En, &empty(), false, Via::Chat), ai(Lang::Es, &empty(), false, Via::Chat), mcp, EN.to_owned(), ES.to_owned()] {
+        let lower = text.to_lowercase();
+        for mark in ["minitab", "red x", "shainin", "isoplot", "sixpack"] {
+            assert!(!lower.contains(mark), "{mark}");
+        }
+    }
+}
