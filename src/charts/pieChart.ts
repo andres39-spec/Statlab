@@ -63,7 +63,9 @@ export function pieChartDrawing(input: PieChartInput): Drawing {
   const placed: Placed[] = []
   let start = 0
   for (const slice of slices) {
-    const sweep = total > 0 ? (2 * Math.PI * slice.value) / total : 0
+    // 2π times a count past about 2.9e307 overflows, and an infinite sweep drew points for ever.
+    const turn = (2 * Math.PI * slice.value) / total
+    const sweep = total > 0 ? (Number.isFinite(turn) ? turn : 2 * Math.PI * (slice.value / total)) : 0
     if (slices.length === 1) {
       shapes.push({ kind: 'circle', part: 'slice', cx, cy, r: RADIUS, fill: slice.color, color: 'paper', width: 1.5, tip: slice.tip })
     } else {

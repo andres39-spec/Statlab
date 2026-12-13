@@ -288,7 +288,12 @@ impl App {
     // ---- The worksheet (useWorksheet) ------------------------------------------------
 
     fn set_history(self, history: History<Snapshot>) {
-        let present = Arc::new(history.present.worksheet());
+        // v1's undo gave back the very worksheet object it had saved, so undoing to the saved state left
+        // the project unchanged; here a step is rebuilt from its columns, so the saved worksheet is reused
+        // when the one restored equals it, and the project reads as saved again.
+        let worksheet = history.present.worksheet();
+        let saved = self.project.with_untracked(|project| project.as_ref().map(|project| project.saved.0.clone()));
+        let present = saved.filter(|saved| **saved == worksheet).unwrap_or_else(|| Arc::new(worksheet));
         self.history.set_value(history);
         self.sheet.set(present);
     }
@@ -316,6 +321,11 @@ impl App {
     }
 
     pub fn undo(self) {
+        // Nothing to undo changes nothing: saving here would write the empty worksheet over the stored one
+        // when Ctrl+Z comes before it has loaded.
+        if !self.history.with_value(History::can_undo) {
+            return;
+        }
         self.sheet_touched.set_value(true);
         let history = self.history.with_value(|history| history.clone().undo());
         self.set_history(history);
@@ -323,6 +333,11 @@ impl App {
     }
 
     pub fn redo(self) {
+        // Nothing to redo changes nothing: saving here would write the empty worksheet over the stored one
+        // when Ctrl+Y comes before it has loaded.
+        if !self.history.with_value(History::can_redo) {
+            return;
+        }
         self.sheet_touched.set_value(true);
         let history = self.history.with_value(|history| history.clone().redo());
         self.set_history(history);

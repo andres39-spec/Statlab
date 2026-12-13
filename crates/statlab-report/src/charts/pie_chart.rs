@@ -100,7 +100,8 @@ pub fn pie_chart_drawing(input: &PieChartInput) -> Drawing {
     let mut placed: Vec<Placed> = Vec::new();
     let mut start = 0.0;
     for slice in &slices {
-        let sweep = if total > 0.0 { (2.0 * PI * slice.value) / total } else { 0.0 };
+        // 2π times a count past about 2.9e307 overflows, and an infinite sweep drew points for ever.
+        let sweep = if total > 0.0 { finite_or((2.0 * PI * slice.value) / total, || 2.0 * PI * (slice.value / total)) } else { 0.0 };
         if slices.len() == 1 {
             shapes.push(Shape::circle(cx, cy, RADIUS, Some(slice.color), ColorRole::Paper, 1.5).part("slice").tip(slice.tip.clone()));
         } else {
@@ -147,4 +148,9 @@ pub fn pie_chart_drawing(input: &PieChartInput) -> Drawing {
     }
     let lowest = max_of(cy + RADIUS + LINE * 1.5, placed.iter().map(|p| p.y + LINE));
     Drawing { width: WIDTH, height: (lowest + 6.0).ceil(), label: input.label.clone(), font_size: FONT, shapes }
+}
+
+/// `value`, or where it overflowed, `instead`.
+fn finite_or(value: f64, instead: impl FnOnce() -> f64) -> f64 {
+    if value.is_finite() { value } else { instead() }
 }

@@ -236,7 +236,14 @@ pub(crate) fn open(app: App) {
         let name = format!("{}.zip", base());
         busy.set(true);
         status.set(app.say(&ui::reportBusy, &[("name", &name)]));
-        let (project_name, project) = super::project::project_file(app);
+        let (project_name, project) = match super::project::project_file(app) {
+            Ok(file) => file,
+            Err(message) => {
+                busy.set(false);
+                status.set(app.say(&ui::reportFailed, &[("name", &name), ("message", &message)]));
+                return;
+            }
+        };
         let (parts, settings, paper) = (parts.get_untracked(), settings.get_untracked(), paper.get_untracked());
         spawn_local(async move {
             let mut files = Err(String::new());

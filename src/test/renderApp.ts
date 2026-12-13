@@ -107,7 +107,8 @@ export function renderApp(options: AppOptions = {}) {
     },
     flush: (value: unknown) => {
       const worksheet = deserialize(value)
-      if (worksheet) sheet.flush?.(worksheet)
+      // A store without flush saves instead, so a test that flushes is not silently left unsaved.
+      if (worksheet) void (sheet.flush ? sheet.flush(worksheet) : sheet.save(worksheet))
     },
   }
   const root = document.createElement('div')

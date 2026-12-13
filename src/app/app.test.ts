@@ -1,9 +1,11 @@
 // The app as a whole: its menus, Output pane, language, updates and what it keeps across visits.
-import { screen, within } from '@testing-library/dom'
+import { screen, waitFor, within } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { LANG_STORAGE_KEY } from '../i18n/i18n'
 import { renderApp } from '../test/renderApp'
+import type { WorksheetStore } from '../data/storage'
+import type { Worksheet } from '../data/worksheet'
 import type { AppUpdate, UpdateStatus } from './serviceWorker'
 
 const setup = () => renderApp()
@@ -144,6 +146,27 @@ describe('App learn articles', () => {
 })
 
 describe('App output across visits', () => {
+  it('keeps the stored worksheet when Ctrl+Z or Ctrl+Y comes before it has loaded', async () => {
+    const stored: Worksheet = { columns: [{ name: 'C1', type: 'numeric', values: [5, 6] }] }
+    const saves: Worksheet[] = []
+    let release = () => {}
+    const loaded = new Promise<void>((resolve) => (release = resolve))
+    const store: WorksheetStore = {
+      load: async () => {
+        await loaded
+        return stored
+      },
+      save: async (worksheet) => void saves.push(worksheet),
+    }
+    const { user } = renderApp({ store })
+    await user.keyboard('{Control>}z{/Control}{Control>}y{/Control}')
+    release()
+    const grid = screen.getByRole('grid', { name: 'Worksheet' })
+    await waitFor(() => expect(grid.querySelector('[data-row="1"][data-col="0"]')?.textContent).toBe('6'))
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    expect(saves).toEqual([])
+  })
+
   it('brings back the last visit’s output and saves new notes', async () => {
     const user = userEvent.setup()
     const saved: unknown[] = []

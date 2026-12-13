@@ -121,6 +121,32 @@ describe('Calc › Super calculator', () => {
     expect(within(pad).getByRole('status').textContent).toBe('Copied')
   })
 
+  it('takes focus back when asked for again while open, and still closes', async () => {
+    const { user } = await setup()
+    const { input } = await openPad(user)
+    const cell = screen.getByRole('grid', { name: 'Worksheet' }).querySelector<HTMLElement>('[data-row="1"][data-col="0"]')!
+    for (let time = 0; time < 3; time++) {
+      await user.click(cell)
+      await user.keyboard('{Control>}k{/Control}')
+      await waitFor(() => expect(document.activeElement).toBe(input))
+    }
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('complementary', { name: 'Super calculator' })).toBeNull()
+    await openPad(user)
+  })
+
+  it('closes straight after copying an answer, when the note would have gone', async () => {
+    const { user } = await setup()
+    const { pad, input } = await openPad(user)
+    await user.type(input, '2+3{Enter}')
+    await user.click(within(pad).getByRole('button', { name: 'Copy the answer to 2+3' }))
+    await user.click(within(pad).getByRole('button', { name: 'Close the super calculator' }))
+    expect(screen.queryByRole('complementary', { name: 'Super calculator' })).toBeNull()
+    // The note's timer fires after the pad has gone.
+    await new Promise((resolve) => setTimeout(resolve, 2200))
+    expect((await openPad(user)).pad).toBeTruthy()
+  })
+
   it('opens with Ctrl+K, closes with Escape, and remembers its lines for next time', async () => {
     const { user } = await setup()
     const cell = screen.getByRole('grid', { name: 'Worksheet' }).querySelector<HTMLElement>('[data-row="1"][data-col="0"]')!

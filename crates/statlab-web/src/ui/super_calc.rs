@@ -89,7 +89,7 @@ pub(crate) struct CalcPad {
 impl CalcPad {
     /// Bring focus to the input: on opening, and whenever the calculator is asked for again.
     pub fn focus(&self) {
-        if let Some(field) = self.field.get_untracked() {
+        if let Some(field) = self.field.try_get_untracked().flatten() {
             _ = field.focus();
         }
     }
@@ -119,7 +119,9 @@ pub(crate) fn mount(app: super::app::App, parent: web_sys::HtmlElement) -> CalcP
         format!("calc{}", shell.next_id)
     });
     let owner = app.new_owner();
-    let field = NodeRef::<html::Input>::new();
+    // The input's NodeRef belongs to the pad's own owner: made under the Effect that mounts the pad, it
+    // was disposed when that Effect ran again, and asking for the calculator while open then panicked.
+    let field = owner.with(NodeRef::<html::Input>::new);
     let handle = owner.with(|| leptos::mount::mount_to(parent, move || view(app, field, id_base)));
     let pad = CalcPad { field, mounted: Some(Box::new((handle, owner))), previous };
     pad.focus();
@@ -164,8 +166,9 @@ fn view(app: super::app::App, field: NodeRef<html::Input>, id_base: String) -> i
         if copied.get().is_some() {
             let shown = copied.get_untracked();
             set_timeout(
+                // The pad may have closed meanwhile, disposing the signal.
                 move || {
-                    if copied.get_untracked() == shown {
+                    if copied.try_get_untracked() == Some(shown) {
                         copied.set(None);
                     }
                 },

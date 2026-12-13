@@ -8,6 +8,7 @@ import type { Worksheet } from '../data/worksheet'
 import type { SavedEntry } from '../output/entries'
 import type { SessionStore } from '../output/session'
 import { DEFAULT_REPORT } from '../report/settings'
+import { downloadName } from './fileAccess'
 import { parseProject, projectToJson } from './project'
 
 const MX: Regional = { decimal: '.', dateOrder: 'dmy' }
@@ -129,6 +130,19 @@ describe('File menu', () => {
     expect(document.title).toBe('Untitled.statlab — StatLab SPC')
   })
 
+  it('drops accents from a download’s name as v1 did, the spacing ones too', async () => {
+    const { user } = setup()
+    const name = 'Línea ^3`´·¸ \u02c6x \u0483線.statlab'
+    chooseFiles(new File([projectFile({ columns: [{ name: 'W', type: 'numeric', values: [1] }] })], name))
+    await choose(user, 'File', 'Open project…')
+    await waitFor(() => expect(lastLogEntry()).toContain('Opened'))
+    const downloads = captureDownloads()
+    await choose(user, 'File', 'Save project')
+    await waitFor(() => expect(downloads).toHaveLength(1))
+    expect(downloads[0].name).toBe(downloadName(name))
+    expect(downloads[0].name).toBe('Linea 3 x _.statlab')
+  })
+
   it('saves with Ctrl+S', async () => {
     const { user } = setup()
     const downloads = captureDownloads()
@@ -154,6 +168,21 @@ describe('File menu', () => {
     await user.keyboard('4.3{Enter}')
     expect(document.title).toBe('• line-3.statlab — StatLab SPC')
     expect(screen.getByText(/unsaved changes/)).toBeTruthy()
+
+    // Undoing back to what was opened is no longer a change, as in v1; redoing is again.
+    await user.keyboard('{Control>}z{/Control}')
+    await waitFor(() => expect(document.title).toBe('line-3.statlab — StatLab SPC'))
+    await user.keyboard('{Control>}y{/Control}')
+    await waitFor(() => expect(document.title).toBe('• line-3.statlab — StatLab SPC'))
+  })
+
+  it('stays saved after Ctrl+Z with nothing to undo', async () => {
+    const { user } = setup()
+    chooseFiles(new File([projectFile({ columns: [{ name: 'Width', type: 'numeric', values: [4.2] }] })], 'line-3.statlab'))
+    await choose(user, 'File', 'Open project…')
+    await waitFor(() => expect(document.title).toBe('line-3.statlab — StatLab SPC'))
+    await user.keyboard('{Control>}z{/Control}{Control>}y{/Control}')
+    expect(document.title).toBe('line-3.statlab — StatLab SPC')
   })
 
   it('reports a file that is not a project', async () => {

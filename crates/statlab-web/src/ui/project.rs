@@ -302,22 +302,29 @@ fn report_save(app: App, result: &SaveResult, title: Localized, done: Localized,
     }
 }
 
-/// The project file as it would be saved right now, and what it saved.
-pub(crate) fn project_bytes(app: App) -> (Vec<u8>, (Arc<Worksheet>, u64)) {
+/// What a save records as saved: the worksheet and the output's revision.
+type SavedState = (Arc<Worksheet>, u64);
+
+/// The project file as it would be saved right now, and what it saved; or why it can't be written,
+/// rather than an empty file over the user's project.
+pub(crate) fn project_bytes(app: App) -> Result<(Vec<u8>, SavedState), String> {
     commit_pending_edit();
     let worksheet = app.worksheet();
     let revision = app.revision();
     let (info, output, report) = app.session();
     let content = ProjectContent { worksheet: (*worksheet).clone(), info, output: Js::Array(output), report };
     let commit = app.env.with_value(|env| env.commit.clone());
-    let text = project_to_json(&content, js_sys::Date::now(), &app.author.get_untracked(), &commit).unwrap_or_default();
-    (text.into_bytes(), (worksheet, revision))
+    let text = project_to_json(&content, js_sys::Date::now(), &app.author.get_untracked(), &commit)?;
+    Ok((text.into_bytes(), (worksheet, revision)))
 }
 
 /// Save the project; whether it was saved.
 async fn save(app: App, save_as: bool) -> bool {
     let name = current_name(app);
-    let (bytes, saved) = project_bytes(app);
+    let Ok((bytes, saved)) = project_bytes(app) else {
+        report_save(app, &SaveResult::Failed, ui::logSaveTitle, ui::logSaved, ui::logSavedDownload, &name);
+        return false;
+    };
     let handle = if save_as {
         JsValue::NULL
     } else {
@@ -340,13 +347,17 @@ pub(crate) fn save_command(app: App, save_as: bool) {
 /// Download the project as a file to send to someone, without changing where Save writes.
 pub(crate) fn download_copy(app: App) {
     let name = download_name(&current_name(app));
-    download(&project_bytes(app).0, "application/json", &name);
+    let Ok((bytes, _)) = project_bytes(app) else {
+        message(app, ui::logCopyTitle, ui::errorSave, &[("name", name)], "error");
+        return;
+    };
+    download(&bytes, "application/json", &name);
     message(app, ui::logCopyTitle, ui::logCopied, &[("name", name)], "info");
 }
 
 /// The project file as it would be downloaded now, for the report's ZIP.
-pub(crate) fn project_file(app: App) -> (String, Vec<u8>) {
-    (download_name(&current_name(app)), project_bytes(app).0)
+pub(crate) fn project_file(app: App) -> Result<(String, Vec<u8>), String> {
+    Ok((download_name(&current_name(app)), project_bytes(app)?.0))
 }
 
 pub(crate) fn export(app: App, xlsx: bool) {

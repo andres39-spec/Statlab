@@ -807,11 +807,14 @@ fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>) -> impl IntoView {
     // The note that the code was copied goes after two seconds.
     let timer = StoredValue::new_local(None::<TimeoutHandle>);
     let set_copied = move |value: bool| {
-        copied.set(Some(value));
-        if let Some(previous) = timer.get_value() {
+        // The entry may have gone while the clipboard was busy, taking these with it.
+        if copied.try_set(Some(value)).is_some() {
+            return;
+        }
+        if let Some(previous) = timer.try_get_value().flatten() {
             previous.clear();
         }
-        timer.set_value(set_timeout_with_handle(move || copied.set(None), std::time::Duration::from_millis(2000)).ok());
+        _ = timer.try_set_value(set_timeout_with_handle(move || _ = copied.try_set(None), std::time::Duration::from_millis(2000)).ok());
     };
     on_cleanup(move || {
         if let Some(previous) = timer.get_value() {

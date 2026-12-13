@@ -3,6 +3,7 @@
 //! has a title, a Close button, a body and a footer, into which each dialog draws.
 
 use std::any::Any;
+use std::cell::RefCell;
 
 use leptos::html;
 use leptos::prelude::*;
@@ -20,6 +21,9 @@ pub struct DialogFrame {
     /// itself, but the dialog is taken out of the page before it closes, so focus would fall to the
     /// page's body instead.
     previous: Option<web_sys::HtmlElement>,
+    /// Where the dialog it was opened from returns focus: that dialog may close as this one opens
+    /// (Help › Examples asking to save first), taking `previous` out of the page with it.
+    fallback: Option<web_sys::HtmlElement>,
     mounted: Option<Box<dyn Any>>,
     _cancel: Option<Closure<dyn FnMut(web_sys::Event)>>,
 }
@@ -74,9 +78,9 @@ impl DialogFrame {
         }
         self.mounted = None;
         self._cancel = None;
-        if let Some(previous) = self.previous.take()
-            && previous.is_connected()
-        {
+        let dialog = self.dialog.clone();
+        RETURNS.with_borrow_mut(|returns| returns.retain(|(each, _)| *each != dialog));
+        if let Some(previous) = [self.previous.take(), self.fallback.take()].into_iter().flatten().find(|element| element.is_connected()) {
             let _ = previous.focus();
         }
     }
@@ -85,12 +89,20 @@ impl DialogFrame {
 /// Opens a dialog titled `title` at the end of the page, with these extra classes; `on_close` is
 /// called when the user closes it (Escape or the Close button), and the caller then calls `close`.
 pub fn open(owner: &Owner, lang: RwSignal<Lang>, id: String, title: String, class_name: String, on_close: js_sys::Function) -> DialogFrame {
-    // Under the shell's owner, not whichever happens to be current (a menu's, which goes first).
-    owner.with(|| open_under(owner, lang, id, title, class_name, on_close))
+    // Under an owner of its own below the shell's, not whichever happens to be current (a menu's,
+    // which goes first), so that what the frame makes goes when it closes.
+    let frame_owner = owner.with(Owner::new);
+    frame_owner.with(|| open_under(owner, &frame_owner, lang, id, title, class_name, on_close))
+}
+
+thread_local! {
+    /// Each open dialog and where it returns focus, for a dialog opened from one that is closing.
+    static RETURNS: RefCell<Vec<(web_sys::HtmlDialogElement, web_sys::HtmlElement)>> = const { RefCell::new(Vec::new()) };
 }
 
 fn open_under(
     owner: &Owner,
+    frame_owner: &Owner,
     lang: RwSignal<Lang>,
     id: String,
     title: String,
@@ -98,6 +110,15 @@ fn open_under(
     on_close: js_sys::Function,
 ) -> DialogFrame {
     let previous = document().active_element().and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok());
+    let opener = previous.as_ref().and_then(|element| element.closest("dialog").ok().flatten());
+    let fallback = opener.and_then(|opener| {
+        RETURNS.with_borrow(|returns| {
+            returns
+                .iter()
+                .find(|(each, _)| AsRef::<JsValue>::as_ref(each) == AsRef::<JsValue>::as_ref(&opener))
+                .map(|(_, element)| element.clone())
+        })
+    });
     let heading_ref = NodeRef::<html::H2>::new();
     let dialog_ref = NodeRef::<html::Dialog>::new();
     let body_ref = NodeRef::<html::Div>::new();
@@ -139,14 +160,18 @@ fn open_under(
     if !dialog.open() {
         let _ = dialog.show_modal();
     }
+    if let Some(returns_to) = previous.clone().or_else(|| fallback.clone()) {
+        RETURNS.with_borrow_mut(|returns| returns.push((dialog.clone(), returns_to)));
+    }
     DialogFrame {
         body: body_ref.get_untracked().expect("the body is drawn").into(),
         footer: footer_ref.get_untracked().expect("the footer is drawn"),
         heading: heading_ref.get_untracked().expect("the title is drawn").into(),
         dialog,
         previous,
+        fallback,
         // The shell's signals (the language) stay while the dialog is open, whatever the page keeps.
-        mounted: Some(Box::new((handle, owner.clone()))),
+        mounted: Some(Box::new((handle, frame_owner.clone(), owner.clone()))),
         _cancel: Some(cancel),
     }
 }
