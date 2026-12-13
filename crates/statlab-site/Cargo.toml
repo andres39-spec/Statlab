@@ -22,3 +22,7 @@ statlab-data.workspace = true
 statlab-report.workspace = true
 # fdlibm's log, sin and cos, as JavaScript engines use, for the demos' random data.
 libm.workspace = true
+
+[dev-dependencies]
+# The tests read the pages' JSON-LD and write chart descriptions as JSON.
+serde_json.workspace = true

@@ -1592,6 +1592,7 @@ version = "0.1.0"
 dependencies = [
  "libm",
  "pulldown-cmark",
+ "serde_json",
  "statlab-core",
  "statlab-data",
  "statlab-report",
