@@ -53,7 +53,7 @@ pub struct Example {
     pub items: Vec<ExampleItem>,
     /// Numbers the notes take from the story rather than from a result, such as a specification
     /// limit or a cost, written as the notes write them. Every other number a note quotes must be
-    /// one that a result shows (`src/node/examples.python.test.ts`), so the notes cannot drift from
+    /// one that a result shows (`xtask/src/example_notes.rs`), so the notes cannot drift from
     /// the results.
     pub givens: &'static [&'static str],
 }

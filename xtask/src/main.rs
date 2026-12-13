@@ -16,6 +16,8 @@
 
 mod build;
 mod e2e;
+#[cfg(test)]
+mod example_notes;
 mod limits;
 mod referee;
 mod serve;

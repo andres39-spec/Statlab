@@ -24,8 +24,8 @@ use statlab_data::files::project::project_to_json;
 use statlab_data::json::{self, Js};
 use statlab_data::worksheet::empty_worksheet;
 use statlab_report::examples::ai_file::{AiFileOptions, LearnSummary, Via, ai_file};
-use statlab_report::examples::build::{EXAMPLE_AUTHOR, StepRun, build_example, example_paper};
-use statlab_report::examples::example::example_path;
+use statlab_report::examples::build::{BuiltExample, EXAMPLE_AUTHOR, StepRun, build_example, example_paper};
+use statlab_report::examples::example::{Example, example_path};
 use statlab_report::examples::recipe_strings as recipes;
 use statlab_report::examples::{examples, examples_date};
 use statlab_report::i18n::{Lang, translate};
@@ -226,25 +226,30 @@ fn engine(run: &AnalysisRun) -> Result<Js> {
     json::parse(&output).map_err(|error| format!("The engine's output: {error}"))
 }
 
+/// An example built as Help › Examples opens it, each step run in the Rust engine.
+pub(crate) fn run_example(example: &Example, lang: Lang) -> Result<BuiltExample> {
+    let natural = |a: &str, b: &str| -> Ordering { statlab_data::collate::natural_compare(a, b) };
+    let mut engine = engine;
+    let mut run_step = |step: StepRun| {
+        let options = StepRunOptions {
+            worksheet: step.worksheet,
+            regional: step.regional,
+            natural: &natural,
+            now: step.now,
+            author: Some(step.author),
+        };
+        run_analysis_entry(step.id, step.settings, &options, &mut engine, "")
+    };
+    build_example(example, lang, &mut run_step, examples_date()).map_err(|error| format!("Example {}: {error}", example.id))
+}
+
 /// Help › Examples (v1's `exampleFiles`): for each example and language, the project file Help ›
 /// Examples opens, and its report as a web page and a PDF.
 fn write_examples(site: &mut Site, tools: &[(String, Vec<(statlab_site::Lang, ToolLink)>)], app: &str) -> Result<()> {
     let now = examples_date();
     for example in examples() {
         for lang in [Lang::En, Lang::Es] {
-            let natural = |a: &str, b: &str| -> Ordering { statlab_data::collate::natural_compare(a, b) };
-            let mut engine = engine;
-            let mut run_step = |step: StepRun| {
-                let options = StepRunOptions {
-                    worksheet: step.worksheet,
-                    regional: step.regional,
-                    natural: &natural,
-                    now: step.now,
-                    author: Some(step.author),
-                };
-                run_analysis_entry(step.id, step.settings, &options, &mut engine, "")
-            };
-            let built = build_example(&example, lang, &mut run_step, now).map_err(|error| format!("Example {}: {error}", example.id))?;
+            let built = run_example(&example, lang)?;
             let project = project_to_json(&built.content, now, EXAMPLE_AUTHOR, app)?;
 
             let report = &built.report;
