@@ -274,3 +274,34 @@ fn notebooks_give_each_of_several_results_its_own_heading_in_the_interface_langu
     assert!(markdown[2].starts_with("## Gráfica de caja\n\npor Luis · 3 de diciembre de 2026"));
     assert_eq!(cells.len(), 7);
 }
+
+#[test]
+fn keeps_dollar_signs_and_braces_in_titles_and_authors_as_typed() {
+    // v1 filled its messages with String.replace, so `$&` in a title or author came out as the
+    // placeholder it replaced (fixed in R6, in v1 too).
+    let title = "Cost $& $1 $$ {date}";
+    let info = ProjectInfo { title: title.into(), description: String::new() };
+    let doc = with(bore(), Lang::En, POINT, info, |input| build_report(input, &defaults()));
+    assert_eq!(doc.title, title);
+    assert_eq!(doc.footer, format!("{title} · December 3, 2026"));
+    assert_eq!(outline(&doc.blocks)[0], format!("title: {title}"));
+    let file: Value = serde_json::from_str(&notebook(
+        &[result("Histogram", Some("Ana $& {name}"), "2026-12-03T15:00:00Z", SCRIPT)],
+        Lang::En,
+        Some(title),
+        0.0,
+    ))
+    .unwrap();
+    let markdown: Vec<String> =
+        file["cells"].as_array().unwrap().iter().filter(|cell| cell["cell_type"] == "markdown").map(source).collect();
+    assert_eq!(markdown.len(), 1);
+    assert!(markdown[0].contains("by Ana $& {name} · December 3, 2026"), "{}", markdown[0]);
+    let two = [
+        result("Histogram", Some("Ana $& {name}"), "2026-12-03T15:00:00Z", SCRIPT),
+        result("Boxplot", None, "2026-12-03T16:00:00Z", SCRIPT),
+    ];
+    let file: Value = serde_json::from_str(&notebook(&two, Lang::En, Some(title), 0.0)).unwrap();
+    let markdown: Vec<String> =
+        file["cells"].as_array().unwrap().iter().filter(|cell| cell["cell_type"] == "markdown").map(source).collect();
+    assert!(markdown[0].starts_with(&format!("# {title}\n")), "{}", markdown[0]);
+}

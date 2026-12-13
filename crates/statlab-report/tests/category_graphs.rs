@@ -371,3 +371,32 @@ fn the_pie_chart_draws_one_category_as_a_whole_circle_and_nothing_for_an_empty_p
         ["There is nothing to draw: no row has a category and a value above zero. 3 rows without a category were left out."]
     );
 }
+
+#[test]
+fn the_pie_chart_draws_counts_past_where_2_pi_times_them_overflows() {
+    // 2π times 9e307 is past the largest double; the sweep once came out infinite and drew points for
+    // ever (the R10 gate review, in v1 too).
+    let slices = |values: &[(&str, f64)]| -> (Vec<Value>, Vec<Value>) {
+        let total: f64 = values.iter().map(|(_, count)| count).sum();
+        let categories: Vec<Value> =
+            values.iter().map(|(label, count)| json!({ "label": label, "count": count, "percent": count / total * 100.0 })).collect();
+        let slices = categories.iter().map(|category| with(category, json!({ "combined": 0 }))).collect();
+        (categories, slices)
+    };
+    let (categories, slices) = slices(&[("A", 9e307), ("B", 3e307)]);
+    let chart = json!({ "variable": "Major", "group": null, "total": 1.2e308, "missing": 0, "categories": categories, "slices": slices });
+    let shown = en(&with(&by_sex(), json!({ "byName": null, "missingBy": 0, "charts": [chart] })));
+    let polygons: Vec<&Vec<[f64; 2]>> = shown.graphs[0]
+        .shapes("slice")
+        .iter()
+        .map(|shape| match &shape.kind {
+            Kind::Polygon { points, .. } => points,
+            _ => panic!("{shape:?}"),
+        })
+        .collect();
+    assert_eq!(polygons.len(), 2);
+    let [cx, cy] = polygons[0][0];
+    let angle = |[x, y]: [f64; 2]| ((x - cx).atan2(cy - y) + 2.0 * PI) % (2.0 * PI);
+    assert!(close(angle(*polygons[0].last().unwrap()) / (2.0 * PI), 0.75));
+    assert!(polygons.iter().all(|points| points.len() < 200 && points.iter().flatten().all(|v| v.is_finite())));
+}

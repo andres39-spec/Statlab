@@ -712,8 +712,18 @@ mod tests {
                 None => working.push(id),
             }
         }
-        // The working commands are those the interface runs (statlab-web's `ui`) and the recipes know.
-        assert!(working.len() > 50, "{working:?}");
+        // The working commands are those the interface runs (statlab-web's `ui`) and the recipes know:
+        // every Stat and Graph command that works has its settings' shape, and no planned one does (but
+        // the control charts, whose shape statlab-data gives every chart under their menu).
+        for (id, leaf) in all_leaves() {
+            let shape = statlab_data::settings::shape_of(&id).is_some();
+            match leaf.phase {
+                None if id.starts_with("stat.") || id.starts_with("graph.") => assert!(shape, "{id}"),
+                Some(_) if !id.starts_with("stat.control-charts.") => assert!(!shape, "{id}"),
+                _ => {}
+            }
+        }
+        assert_eq!(working.len(), statlab_data::menu_leaves::MENU_LEAVES.iter().filter(|(_, phase)| phase.is_none()).count());
     }
 
     #[test]

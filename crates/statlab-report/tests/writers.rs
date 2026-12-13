@@ -346,3 +346,12 @@ fn the_pdf_report_fits_a4_and_letter() {
     assert_eq!(paper_size(Paper::Letter), (612.0, 792.0));
     assert_eq!(paper_size(Paper::A4), (595.28, 841.89));
 }
+
+#[test]
+fn the_pdf_report_writes_a_table_of_130000_rows() {
+    // About 130,000 rows overflowed v1's call stack (the R6 gate review); the page count is a fold here.
+    let long = doc(json!([{ "kind": "table", "table": table(2, 130_000) }]), "en");
+    let text = pdf(&long, Paper::Letter);
+    assert!(text.contains("(C130000) Tj"));
+    assert!(text.trim_end().ends_with("%%EOF"));
+}

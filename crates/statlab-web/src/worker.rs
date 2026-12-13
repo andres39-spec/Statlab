@@ -10,7 +10,9 @@
 //! Where it differs from v1: the requests run as they come rather than through a promise chain,
 //! which is the same order; and a bug in the engine (a panic, after which WebAssembly's memory can't
 //! be trusted) is reported from the panic hook, with `restart`, just before the WebAssembly stops,
-//! where v1 caught the trap.
+//! where v1 caught the trap. A trap that is not a panic (running out of memory aborts without the
+//! hook) reaches the worker's `error` event instead, which answers the request it stopped, with
+//! the browser's message and `restart`, as v1's catch did.
 
 use std::cell::Cell;
 
@@ -39,10 +41,15 @@ fn post(message: &JsValue) {
 }
 
 fn error(id: f64, message: &str, restart: bool) -> JsValue {
+    error_with(id, &message.into(), restart)
+}
+
+/// The reply `error`, with a message already in JavaScript (so a trap's needs no memory here).
+fn error_with(id: f64, message: &JsValue, restart: bool) -> JsValue {
     let reply: JsValue = Object::new().into();
     set(&reply, "type", &"error".into());
     set(&reply, "id", &id.into());
-    set(&reply, "message", &message.into());
+    set(&reply, "message", message);
     if restart {
         set(&reply, "restart", &true.into());
     }
@@ -82,13 +89,17 @@ fn answer(request: &JsValue) {
 #[wasm_bindgen]
 pub fn serve(waiting: Array) {
     std::panic::set_hook(Box::new(|info| {
-        if let Some(id) = CURRENT.with(Cell::get) {
+        if let Some(id) = CURRENT.with(Cell::take) {
             post(&error(id, &info.to_string(), true));
         }
     }));
     let scope = js_sys::global();
-    // The page hears of a bug from the message above; the error that follows stays here.
+    // The page hears of a bug from the message above, and of any other trap from this one, which
+    // answers the request it stopped (a panic has already answered it); the error stays here.
     let quiet = Closure::<dyn Fn(JsValue)>::new(|event: JsValue| {
+        if let Some(id) = CURRENT.with(Cell::take) {
+            post(&error_with(id, &get(&event, "message"), true));
+        }
         if let Ok(prevent) = get(&event, "preventDefault").dyn_into::<Function>() {
             _ = prevent.call0(&event);
         }
