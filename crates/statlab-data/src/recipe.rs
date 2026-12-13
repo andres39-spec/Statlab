@@ -167,6 +167,30 @@ fn looks_like_recipe(value: &Js) -> bool {
             && (has(value, "steps") || has(value, "data") || matches!(value.get("format"), Some(Js::String(_)))))
 }
 
+/// v1's `src/files/recipeFile.ts`, `looksLikeRecipeText`: whether a file's text is a recipe rather than a project file or data. A
+/// light look only: Run recipe reads it properly.
+pub fn looks_like_recipe_text(text: &str) -> bool {
+    let Ok(value) = json::parse(text) else {
+        // An assistant's answer saved as a file: the recipe is in it somewhere.
+        return has_recipe_format(text);
+    };
+    let Js::Object(pairs) = &value else { return false };
+    match value.get("format") {
+        Some(Js::String(format)) if format == "statlab-recipe" => true,
+        None => pairs.iter().any(|(key, _)| key == "steps" || key == "data"),
+        _ => false,
+    }
+}
+
+/// `/"format"\s*:\s*"statlab-recipe"/`.
+fn has_recipe_format(text: &str) -> bool {
+    let is_space = |c: char| c.is_whitespace() || c == '\u{feff}';
+    text.match_indices("\"format\"").any(|(at, key)| {
+        let rest = text[at + key.len()..].trim_start_matches(is_space);
+        rest.strip_prefix(':').is_some_and(|rest| rest.trim_start_matches(is_space).starts_with("\"statlab-recipe\""))
+    })
+}
+
 /// `parseRecipe`: the recipe in a text, or why there is none.
 pub fn parse_recipe(text: &str) -> Result<Recipe, RecipeError> {
     let trimmed = js::trim(text);

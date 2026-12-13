@@ -156,3 +156,78 @@ fn a_zip64_directory_claiming_billions_of_entries_is_refused_at_once() {
     let error = read_workbook(&bytes).expect_err("no workbook");
     assert!(error.contains("xl/_rels/workbook.xml.rels"), "{error}");
 }
+
+/// v1's round trip: a worksheet written as a workbook and imported back is the same worksheet, with
+/// text that looks like a number kept as text because its column holds text.
+#[test]
+fn a_worksheet_round_trips_through_a_workbook_and_the_import() {
+    use statlab_data::files::import_data::{ImportMode, ImportOptions, import_rows};
+    use statlab_data::files::xlsx::XLSX_FORMATS;
+    use statlab_data::js::date_utc;
+    use statlab_data::worksheet::empty_worksheet;
+    let n = |x: f64| Some(Value::Number(x));
+    let t = |x: &str| Some(Value::Text(x.into()));
+    let day = |y: f64, m: f64, d: f64, seconds: f64| n(date_utc(y, m, d).unwrap() + seconds * 1000.0);
+    let worksheet = Worksheet {
+        columns: vec![
+            column("Diameter", ColumnType::Numeric, vec![n(10.5), None, n(-0.000123), n(1234567.891)]),
+            column("Line", ColumnType::Text, vec![t("A"), t("Línea B"), None, t("42")]),
+            column(
+                "When",
+                ColumnType::Date,
+                vec![
+                    day(2026.0, 11.0, 2.0, 0.0),
+                    day(2026.0, 11.0, 2.0, 8.0 * 3600.0 + 5.0 * 60.0 + 9.0),
+                    None,
+                    day(1999.0, 0.0, 31.0, 0.0),
+                ],
+            ),
+            // Lot numbers stored as text keep their leading zeros.
+            column("Lot", ColumnType::Text, vec![t("0012"), t("0013"), None, t("0100")]),
+        ],
+    };
+    let sheets = read_workbook(&worksheet_to_xlsx(&worksheet)).unwrap();
+    assert_eq!(sheets.iter().map(|sheet| sheet.name.as_str()).collect::<Vec<_>>(), ["Data"]);
+    assert_eq!(sheets[0].rows[0], ["Diameter", "Line", "When", "Lot"]);
+    assert_eq!(sheets[0].text_columns, [1, 3]);
+    let options = ImportOptions {
+        header: true,
+        decimal: XLSX_FORMATS.decimal,
+        date_order: XLSX_FORMATS.date_order,
+        mode: ImportMode::Replace,
+        text_columns: sheets[0].text_columns.clone(),
+    };
+    let imported = import_rows(&empty_worksheet(), &sheets[0].rows, &options);
+    assert_eq!(imported.worksheet, worksheet);
+}
+
+/// A workbook as another program writes it: every sheet listed, numbers read as text, and true and
+/// false cells as TRUE and FALSE.
+#[test]
+fn lists_every_sheet_and_reads_true_false_cells_as_text() {
+    let rels = r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+</Relationships>"#;
+    let book = r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="Line 1" sheetId="1" r:id="rId1"/><sheet name="Line 2" sheetId="2" r:id="rId2"/></sheets></workbook>"#;
+    let sheet = |head: &str, cell: &str| {
+        format!(
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>
+<row r="1"><c r="A1" t="inlineStr"><is><t>{head}</t></is></c></row><row r="2">{cell}</row></sheetData></worksheet>"#
+        )
+    };
+    let one = sheet("x", r#"<c r="A2"><v>1</v></c>"#);
+    let two = sheet("Pass", r#"<c r="A2" t="b"><v>1</v></c>"#);
+    let archive = zip(&[
+        ("xl/_rels/workbook.xml.rels", rels.as_bytes()),
+        ("xl/workbook.xml", book.as_bytes()),
+        ("xl/worksheets/sheet1.xml", one.as_bytes()),
+        ("xl/worksheets/sheet2.xml", two.as_bytes()),
+    ]);
+    let sheets = read_workbook(&archive).unwrap();
+    assert_eq!(sheets.iter().map(|sheet| sheet.name.as_str()).collect::<Vec<_>>(), ["Line 1", "Line 2"]);
+    assert_eq!(sheets[0].rows, [vec!["x"], vec!["1"]]);
+    assert!(sheets[0].text_columns.is_empty());
+    assert_eq!(sheets[1].rows, [vec!["Pass"], vec!["TRUE"]]);
+}
