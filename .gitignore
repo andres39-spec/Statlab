@@ -176,3 +176,6 @@ vite.config.ts.timestamp-*
 /src/app/rust/
 /src/sw/rust/
 /src/site/rust/
+
+# The Python for cargo xtask referee (scripts/references/requirements.txt).
+.venv/

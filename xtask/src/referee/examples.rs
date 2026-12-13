@@ -1,0 +1,62 @@
+//! Help › Examples: every step of every example, in both languages, through the Show-code Python
+//! and the Rust engine, agreeing to 12 significant digits, so the notebooks the examples' Show code
+//! gives reproduce the numbers their reports print. The examples use every Stat and Graph
+//! command, so this runs every builder's Python at least once.
+
+use std::cmp::Ordering;
+
+use statlab_data::json::{Js, from_serde};
+use statlab_report::examples::build::{StepRun, build_example};
+use statlab_report::examples::{examples, examples_date};
+use statlab_report::i18n::Lang;
+use statlab_report::scripts::analyses::{ANALYSES, AnalysisRun};
+use statlab_report::scripts::steps::{StepRunOptions, run_analysis_entry};
+
+use super::{Referee, Test, check, differences, rust};
+use crate::Result;
+
+pub const TESTS: &[Test] = &[("examples: every step, in both languages", every_step)];
+
+fn every_step(referee: &mut Referee) -> Result<()> {
+    let mut failures: Vec<String> = Vec::new();
+    let mut seen: Vec<String> = Vec::new();
+    for example in examples() {
+        for lang in [Lang::En, Lang::Es] {
+            let label = format!("{} ({lang:?})", example.id);
+            let natural = |a: &str, b: &str| -> Ordering { statlab_data::collate::natural_compare(a, b) };
+            let mut engine = |run: &AnalysisRun| -> std::result::Result<Js, String> {
+                if !seen.contains(&run.id) {
+                    seen.push(run.id.clone());
+                }
+                let from_rust = rust(&run.command, &run.input);
+                match (referee.python(&run.script.code), &from_rust) {
+                    (Ok(Ok(python)), Ok(value)) => {
+                        let found = differences(&python, value, 12);
+                        if let Some(first) = found.first() {
+                            failures.push(format!("{label}, {}: {}: Python {} Rust {}", run.id, first.path, first.python, first.rust));
+                        }
+                    }
+                    (Ok(Err(error)), _) => failures.push(format!("{label}, {}: the Python stopped: {error}", run.id)),
+                    (Err(error), _) => failures.push(error),
+                    (_, Err(error)) => failures.push(format!("{label}, {}: the Rust stopped: {error}", run.id)),
+                }
+                from_rust.map(|value| from_serde(&value))
+            };
+            let mut run_step = |step: StepRun| {
+                let options = StepRunOptions {
+                    worksheet: step.worksheet,
+                    regional: step.regional,
+                    natural: &natural,
+                    now: step.now,
+                    author: Some(step.author),
+                };
+                run_analysis_entry(step.id, step.settings, &options, &mut engine, "")
+            };
+            build_example(&example, lang, &mut run_step, examples_date()).map_err(|error| format!("{label}: {error}"))?;
+        }
+    }
+    check(failures.is_empty(), || failures.join("; "))?;
+    // The examples use every command (as the build checks), so this covers every builder's Python.
+    let missing: Vec<&str> = ANALYSES.iter().map(|(id, _)| *id).filter(|id| !seen.iter().any(|seen| seen == id)).collect();
+    check(missing.is_empty(), || format!("no example runs {}", missing.join(", ")))
+}

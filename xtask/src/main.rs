@@ -17,6 +17,7 @@
 mod build;
 mod e2e;
 mod limits;
+mod referee;
 mod serve;
 mod tarball;
 
@@ -127,7 +128,11 @@ fn main() -> ExitCode {
         Some("build") => build::build(&args[1..]),
         Some("serve") => serve::serve(&args[1..]),
         Some("e2e") => e2e::e2e(&args[1..]),
-        _ => Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | licenses | cli-release <target> [<tag>]".to_owned()),
+        Some("referee") => referee::referee(&args[1..]),
+        _ => {
+            Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | referee [<filter>…] | licenses | cli-release <target> [<tag>]"
+                .to_owned())
+        }
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,

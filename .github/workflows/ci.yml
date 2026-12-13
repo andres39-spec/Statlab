@@ -48,3 +48,23 @@ jobs:
       - run: cargo xtask e2e
       # Install the command line from the tarball the build wrote, as npm would from statlab.cc, and run it.
       - run: npm run cli:smoke
+
+  referee:
+    # Python as the referee (cargo xtask referee): every command's Show-code Python, run in CPython with
+    # the pinned NumPy and SciPy, must give the Rust engine's numbers to 12 significant digits, and each
+    # script in scripts/references/ must still write its reference file byte for byte (the control
+    # charts' takes about ten minutes, so this runs beside the other job).
+    name: Python referee
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: sh scripts/rust/cargo.sh --version
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: scripts/references/requirements.txt
+      - run: pip install -r scripts/references/requirements.txt
+      - run: cargo xtask referee
