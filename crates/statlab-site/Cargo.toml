@@ -14,3 +14,11 @@ workspace = true
 [dependencies]
 # Markdown to HTML (CommonMark with GitHub's tables), for the guide and, from R11, the lessons.
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+# The demos' normal distribution and the control chart constants of the reference pages.
+statlab-core.workspace = true
+# JavaScript's number rules and JSON, the collation of titles and glossary terms, the menus' commands.
+statlab-data.workspace = true
+# The menus, the results' words of the glossary and long dates in both languages.
+statlab-report.workspace = true
+# fdlibm's log, sin and cos, as JavaScript engines use, for the demos' random data.
+libm.workspace = true

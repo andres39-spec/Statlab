@@ -1485,7 +1485,11 @@ dependencies = [
 name = "statlab-site"
 version = "0.1.0"
 dependencies = [
+ "libm",
  "pulldown-cmark",
+ "statlab-core",
+ "statlab-data",
+ "statlab-report",
 ]
 
 [[package]]
@@ -1500,6 +1504,7 @@ dependencies = [
  "statlab-data",
  "statlab-engine",
  "statlab-report",
+ "statlab-site",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

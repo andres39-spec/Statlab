@@ -1,4 +1,4 @@
-//! StatLab in the browser, built by `cargo xtask wasm` into six WebAssembly files: with the
+//! StatLab in the browser, built by `cargo xtask wasm` into seven WebAssembly files: with the
 //! `engine` feature, the Rust engine's entry point for the app's web worker
 //! (src/engine/engine.worker.ts); with `data`, the worksheet's (formats, the formula language,
 //! the Data and Calc operations, text and project files, and recipes) for the page; with
@@ -6,23 +6,31 @@
 //! outputs (charts as shapes and SVG); and with `cli`, the command line for the npx package, which
 //! Node runs; and with `ui`, the interface (Leptos), which the page loads before it starts: the
 //! menus, the app bar, the status bar, the language, the keyboard shortcuts and the worksheet grid
-//! so far, the rest as R10 brings it.
+//! so far, the rest as R10 brings it; and with `learn`, the interactive demos of the Learn pages,
+//! which load it only when they have one.
 
 use wasm_bindgen::prelude::*;
 
 #[cfg(any(
-    all(feature = "engine", any(feature = "data", feature = "excel", feature = "report", feature = "cli", feature = "ui")),
-    all(feature = "data", any(feature = "excel", feature = "report", feature = "cli", feature = "ui")),
-    all(feature = "excel", any(feature = "report", feature = "cli", feature = "ui")),
-    all(feature = "report", any(feature = "cli", feature = "ui")),
-    all(feature = "cli", feature = "ui")
+    all(
+        feature = "engine",
+        any(feature = "data", feature = "excel", feature = "report", feature = "cli", feature = "ui", feature = "learn")
+    ),
+    all(feature = "data", any(feature = "excel", feature = "report", feature = "cli", feature = "ui", feature = "learn")),
+    all(feature = "excel", any(feature = "report", feature = "cli", feature = "ui", feature = "learn")),
+    all(feature = "report", any(feature = "cli", feature = "ui", feature = "learn")),
+    all(feature = "cli", any(feature = "ui", feature = "learn")),
+    all(feature = "ui", feature = "learn")
 ))]
 compile_error!(
-    "Build statlab-web with one of the engine (the default), `--no-default-features --features data`, `--features excel`, `--features report`, `--features cli` or `--features ui`."
+    "Build statlab-web with one of the engine (the default), `--no-default-features --features data`, `--features excel`, `--features report`, `--features cli`, `--features ui` or `--features learn`."
 );
 
 #[cfg(feature = "cli")]
 mod node;
+
+#[cfg(feature = "learn")]
+mod learn;
 
 #[cfg(any(feature = "ui", test))]
 mod calc_pad;

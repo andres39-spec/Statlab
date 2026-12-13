@@ -1,6 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { startDemos } from './demoClient'
+import { readFileSync } from 'node:fs'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { startDemos as startDemosV1 } from './demoClient'
 import { renderDemo } from './demos'
+
+// The same tests hold the Rust client (crates/statlab-web/src/learn.rs, built by `cargo xtask
+// wasm` into src/site/rust/) to v1's.
+let startDemosRust: (root?: ParentNode) => void = () => {}
+beforeAll(async () => {
+  const { initSync, startDemos } = await import('./rust/statlab_learn')
+  initSync({ module: readFileSync('src/site/rust/statlab_learn_bg.wasm') })
+  startDemosRust = (root) => startDemos(root)
+})
 
 /** Puts the server's markup for a demo on the page, as an article would. */
 function page(spec: object, lang: 'en' | 'es' = 'en'): HTMLElement {
@@ -15,7 +25,10 @@ function move(figure: HTMLElement, name: string, value: string) {
   return input
 }
 
-describe('startDemos', () => {
+describe.each([
+  ['v1', (root?: ParentNode) => startDemosV1(root)],
+  ['Rust', (root?: ParentNode) => startDemosRust(root)],
+])('startDemos (%s)', (_, startDemos) => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

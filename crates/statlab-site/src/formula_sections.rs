@@ -1,0 +1,111 @@
+//! Which section of the Learn formulas page (content/learn/<lang>/formulas.md) gives the formulas
+//! behind each tool, so the app's dialogs and results can link straight to it. Sections are named by
+//! their heading in each language; the build checks that every heading exists and gives the app the
+//! addresses. A translation of v1's `src/site/formulaSections.ts`.
+
+use statlab_report::i18n::Localized;
+
+use crate::Lang;
+use crate::articles::{Article, article_path};
+use crate::markdown::anchor_for;
+
+/// The id of the formulas article.
+pub const FORMULAS_ARTICLE: &str = "formulas";
+
+pub struct FormulaSection {
+    pub heading: Localized,
+    /// The menu tools whose formulas the section gives, by dotted id.
+    pub tools: &'static [&'static str],
+}
+
+pub const FORMULA_SECTIONS: &[FormulaSection] = &[
+    FormulaSection {
+        heading: Localized { en: "Descriptive statistics", es: "Estadísticas descriptivas" },
+        tools: &["stat.basic.descriptive", "stat.basic.graphical-summary", "graph.boxplot"],
+    },
+    FormulaSection { heading: Localized { en: "Normality tests", es: "Pruebas de normalidad" }, tools: &["stat.basic.normality"] },
+    FormulaSection {
+        heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
+        tools: &[
+            "stat.control-charts.subgroups.xbar-r",
+            "stat.control-charts.subgroups.xbar-s",
+            "stat.control-charts.subgroups.xbar",
+            "stat.control-charts.subgroups.r",
+            "stat.control-charts.subgroups.s",
+        ],
+    },
+    FormulaSection {
+        heading: Localized { en: "Charts for individuals", es: "Gráficas de valores individuales" },
+        tools: &["stat.control-charts.individuals.i-mr", "stat.control-charts.individuals.i", "stat.control-charts.individuals.mr"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Attributes charts", es: "Gráficas de atributos" },
+        tools: &[
+            "stat.control-charts.attributes.p",
+            "stat.control-charts.attributes.np",
+            "stat.control-charts.attributes.c",
+            "stat.control-charts.attributes.u",
+        ],
+    },
+    FormulaSection {
+        heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
+        tools: &["stat.quality.capability.normal", "stat.quality.capability.summary"],
+    },
+    FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
+    FormulaSection {
+        heading: Localized { en: "Chunky-data check", es: "Revisión de resolución de los datos" },
+        tools: &["stat.quality.chunky-data"],
+    },
+    FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
+    FormulaSection {
+        heading: Localized { en: "Graphs", es: "Gráficas" },
+        tools: &["graph.histogram", "graph.interval", "graph.scatterplot", "graph.matrix", "graph.bar", "graph.pie"],
+    },
+];
+
+/// For each tool with a section, in the order first given, its address in each language.
+pub type FormulaLinks = Vec<(String, Vec<(Lang, String)>)>;
+
+/// The headings `/^#{2,3} +(.+?) *$/gm` finds in a body.
+fn headings(body: &str) -> Vec<&str> {
+    body.split('\n')
+        .filter_map(|line| {
+            let hashes = line.len() - line.trim_start_matches('#').len();
+            let rest = &line[hashes.min(3)..];
+            if !(2..=3).contains(&hashes) || !rest.starts_with(' ') {
+                return None;
+            }
+            let text = rest.trim_start_matches(' ').trim_end_matches(' ');
+            (!text.is_empty()).then_some(text)
+        })
+        .collect()
+}
+
+/// The address of each tool's section on the formulas page, and a problem for each heading the
+/// page lacks (its tools then get no link in that language).
+pub fn formula_links(articles: &[Article]) -> (FormulaLinks, Vec<String>) {
+    let mut links: FormulaLinks = Vec::new();
+    let mut problems = Vec::new();
+    for article in articles.iter().filter(|a| a.id == FORMULAS_ARTICLE) {
+        let found = headings(&article.body);
+        for FormulaSection { heading, tools } in FORMULA_SECTIONS {
+            let text = heading.get(article.lang.into());
+            if !found.contains(&text) {
+                let more = if tools.len() > 1 { format!(" and {} more", tools.len() - 1) } else { String::new() };
+                problems.push(format!("{}/{}: no heading \"{text}\", the section for {}{more}", article.lang.code(), article.id, tools[0]));
+                continue;
+            }
+            for tool in *tools {
+                let address = format!("{}#{}", article_path(article), anchor_for(text));
+                match links.iter_mut().find(|(t, _)| t == tool) {
+                    Some((_, by_lang)) => match by_lang.iter_mut().find(|(l, _)| *l == article.lang) {
+                        Some((_, a)) => *a = address,
+                        None => by_lang.push((article.lang, address)),
+                    },
+                    None => links.push(((*tool).to_owned(), vec![(article.lang, address)])),
+                }
+            }
+        }
+    }
+    (links, problems)
+}

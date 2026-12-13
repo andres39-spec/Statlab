@@ -93,6 +93,9 @@ const CLI_BUDGET: u64 = 2330 * 1024;
 /// the page's only WebAssembly besides the engine's worker: 3,615 KB (about 1,404 KB gzipped),
 /// where the page loaded this file, the worksheet's and Excel's (about 3,190 KB) and React before.
 const INTERFACE_BUDGET: u64 = 3630 * 1024;
+/// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
+/// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
+const LEARN_BUDGET: u64 = 260 * 1024;
 /// Above this share of the budget, the build says so.
 const WARN_SHARE: f64 = 0.8;
 
@@ -258,7 +261,7 @@ struct Build {
     budget: u64,
 }
 
-const BUILDS: [Build; 6] = [
+const BUILDS: [Build; 7] = [
     Build {
         what: "The engine's WebAssembly",
         features: &[],
@@ -298,6 +301,14 @@ const BUILDS: [Build; 6] = [
         name: "statlab_interface",
         folder: "src/app/rust",
         budget: INTERFACE_BUDGET,
+    },
+    Build {
+        what: "The Learn demos' WebAssembly",
+        features: &["--no-default-features", "--features", "learn"],
+        target: "web",
+        name: "statlab_learn",
+        folder: "src/site/rust",
+        budget: LEARN_BUDGET,
     },
     Build {
         what: "The command line's WebAssembly",
