@@ -309,7 +309,10 @@ pub fn two_sample(input: &TwoSampleInput) -> Result<TwoSampleOutput, EngineError
         let sp = (((a.n - 1.0) * a.stdev * a.stdev + (b.n - 1.0) * b.stdev * b.stdev) / df).sqrt();
         (Some(sp), sp * (1.0 / a.n + 1.0 / b.n).sqrt(), df)
     } else {
-        let df = (va + vb) * (va + vb) / (va * va / (a.n - 1.0) + vb * vb / (b.n - 1.0));
+        // From the first sample's share of the variance, so that no variance is squared: squares
+        // of variances past 1e154 overflow, and below 1e-162 underflow.
+        let r = va / (va + vb);
+        let df = 1.0 / (r * r / (a.n - 1.0) + (1.0 - r) * (1.0 - r) / (b.n - 1.0));
         (None, (va + vb).sqrt(), df)
     };
     let enough = a.n >= 2.0 && b.n >= 2.0 && usable(se);

@@ -119,8 +119,10 @@ with np.errstate(divide="ignore", invalid="ignore"):
         sp = np.sqrt(((n1 - 1) * sd1 * sd1 + (n2 - 1) * sd2 * sd2) / df)
         se = sp * np.sqrt(1 / n1 + 1 / n2)
     else:
-        # Welch-Satterthwaite's degrees of freedom, not truncated.
-        df = (v1 + v2) * (v1 + v2) / (v1 * v1 / (n1 - 1) + v2 * v2 / (n2 - 1))
+        # Welch-Satterthwaite's degrees of freedom, not truncated, from the first sample's share of
+        # the variance, so that no variance is squared.
+        r = v1 / (v1 + v2)
+        df = 1 / (r * r / (n1 - 1) + (1 - r) * (1 - r) / (n2 - 1))
         sp = None
         se = np.sqrt(v1 + v2)
     dist = stats.t(df)

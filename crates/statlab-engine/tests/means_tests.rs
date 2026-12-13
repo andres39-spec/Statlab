@@ -112,3 +112,25 @@ fn refuses_inputs_a_dialog_never_sends() {
     let both = json!({ "first": [1, 2], "second": [3, 4], "summary": { "n": 2, "mean": 1, "stdev": 1 }, "hypothesized": 0, "alternative": "less", "level": 0.95 });
     assert!(statlab_engine::run("stat.basic.paired-t", &both.to_string()).is_err(), "columns and a summary");
 }
+
+#[test]
+fn welch_degrees_of_freedom_do_not_depend_on_the_scale() {
+    // Welch's degrees of freedom depend only on the variances' ratio, so standard deviations of
+    // 1e100 or 1e-100, whose variances' squares overflow or underflow, give those of 1.
+    let df = |scale: f64| {
+        let sample = |n: f64, stdev: f64| json!({ "n": n, "mean": 0, "stdev": stdev * scale });
+        let output = run(
+            "stat.basic.two-t",
+            json!({
+                "first": sample(10.0, 1.0), "second": sample(15.0, 2.0),
+                "hypothesized": 0, "alternative": "not-equal", "level": 0.95, "pooled": false,
+            }),
+        );
+        output["df"].as_f64().unwrap()
+    };
+    let expected = df(1.0);
+    assert!((expected - 21.7179487179487).abs() < 1e-12, "{expected}");
+    for scale in [1e100, 1e-100] {
+        assert!((df(scale) - expected).abs() <= 1e-13 * expected, "{scale}: {} against {expected}", df(scale));
+    }
+}
