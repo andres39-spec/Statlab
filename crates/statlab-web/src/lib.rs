@@ -25,6 +25,9 @@ compile_error!(
 mod node;
 
 #[cfg(any(feature = "ui", test))]
+mod calc_pad;
+
+#[cfg(any(feature = "ui", test))]
 mod grid;
 
 #[cfg(any(feature = "ui", test))]

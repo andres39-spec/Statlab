@@ -1496,6 +1496,7 @@ dependencies = [
  "leptos",
  "serde_json",
  "statlab-cli",
+ "statlab-core",
  "statlab-data",
  "statlab-engine",
  "statlab-report",

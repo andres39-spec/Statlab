@@ -52,13 +52,13 @@ SOFTWARE.</pre>
 <p>Source code: <a href="https://github.com/andres39-spec/Statlab">github.com/andres39-spec/Statlab</a></p>
 
 <h2>Libraries in the app</h2>
-<p>React, TanStack Virtual, marked, read-excel-file, write-excel-file, fflate and the Sora font, among others: <a href="third-party.txt">third-party.txt</a> lists each one with its license and copyright notice.</p>
+<p>The Sora font, used for the wordmark: <a href="third-party.txt">third-party.txt</a> gives its license and copyright notice.</p>
 
-<h2>The Rust engine</h2>
-<p>Every analysis in the app runs in StatLab’s own engine, written in Rust and compiled to WebAssembly, which includes serde, serde_json and wasm-bindgen, among others: <a href="rust.txt">rust.txt</a> lists each one with its license and copyright notice.</p>
+<h2>StatLab’s Rust code</h2>
+<p>The whole app runs on StatLab’s own code, written in Rust and compiled to WebAssembly: the interface, the worksheet, files and reports, and the engine that does every analysis. It includes Leptos, serde, serde_json and wasm-bindgen, among others: <a href="rust.txt">rust.txt</a> lists each one with its license and copyright notice.</p>
 
-<h2>Python in the command line</h2>
-<p>Until it moves to Rust, the command line (<code>statlab</code>) runs the analyses in Python, using these, which it downloads unmodified from npm and from Pyodide’s release on jsDelivr:</p>
+<h2>Python, used to check StatLab</h2>
+<p>Neither the app nor the command line (<code>statlab</code>) runs Python any more. StatLab’s tests, Help › Examples among them, still check its numbers against Python, using these, unmodified from npm and Pyodide’s release:</p>
 <ul>
   <li><a href="pyodide.txt">Pyodide</a> (Mozilla Public License 2.0; source at <a href="https://github.com/pyodide/pyodide">github.com/pyodide/pyodide</a>)</li>
   <li><a href="python.txt">Python</a> (Python Software Foundation License, with the licenses of the software it incorporates)</li>
@@ -74,9 +74,9 @@ SOFTWARE.</pre>
 <p>StatLab es software libre con licencia MIT. Está hecho con software de código abierto de otras personas, y lo incluye. Sus licencias, en inglés como se publican, están arriba y en estos archivos:</p>
 <ul>
   <li><strong>StatLab:</strong> licencia MIT (arriba); código en <a href="https://github.com/andres39-spec/Statlab">github.com/andres39-spec/Statlab</a>.</li>
-  <li><strong>Bibliotecas de la aplicación:</strong> <a href="third-party.txt">third-party.txt</a>, cada una con su licencia y aviso de copyright.</li>
-  <li><strong>Motor de Rust</strong>, compilado a WebAssembly, que hace todos los análisis de la aplicación: <a href="rust.txt">rust.txt</a>, cada biblioteca con su licencia y aviso de copyright.</li>
-  <li><strong>Python en la línea de comandos</strong> (<code>statlab</code>), hasta que pase a Rust, descargado sin cambios de npm y de la versión de Pyodide en jsDelivr: <a href="pyodide.txt">Pyodide</a> (Mozilla Public License 2.0; código en <a href="https://github.com/pyodide/pyodide">github.com/pyodide/pyodide</a>), <a href="python.txt">Python</a>, <a href="numpy.txt">NumPy</a>, <a href="scipy.txt">SciPy</a> y <a href="emscripten.txt">Emscripten y musl</a>.</li>
+  <li><strong>Bibliotecas de la aplicación:</strong> la fuente Sora, la del logotipo: <a href="third-party.txt">third-party.txt</a> da su licencia y aviso de copyright.</li>
+  <li><strong>El código de Rust de StatLab</strong>, compilado a WebAssembly, con el que funciona toda la aplicación (la interfaz, la hoja de trabajo, los archivos y reportes, y el motor que hace todos los análisis): <a href="rust.txt">rust.txt</a>, cada biblioteca con su licencia y aviso de copyright.</li>
+  <li><strong>Python, para comprobar StatLab:</strong> ni la aplicación ni la línea de comandos (<code>statlab</code>) usan ya Python, pero las pruebas de StatLab, Ayuda › Ejemplos entre ellas, siguen comprobando sus números con Python, con estos, sin cambios de npm y de la versión de Pyodide: <a href="pyodide.txt">Pyodide</a> (Mozilla Public License 2.0; código en <a href="https://github.com/pyodide/pyodide">github.com/pyodide/pyodide</a>), <a href="python.txt">Python</a>, <a href="numpy.txt">NumPy</a>, <a href="scipy.txt">SciPy</a> y <a href="emscripten.txt">Emscripten y musl</a>.</li>
 </ul>
 </div>
 </main>

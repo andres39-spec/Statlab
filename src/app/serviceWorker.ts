@@ -59,8 +59,8 @@ export const NO_UPDATE: AppUpdate = { subscribe: () => () => {}, status: 'off', 
 /**
  * Registers /sw.js with `container` and starts looking for new versions; Rust since R8
  * (crates/statlab-web/src/ui/updates.rs), so the interface's WebAssembly must be loaded first. Its
- * methods are wrapped, since callers pass them on detached from the object (React's
- * useSyncExternalStore takes `subscribe` on its own).
+ * methods are wrapped, since callers may pass them on detached from the object (as v1's React
+ * took `subscribe` on its own).
  */
 export function registerServiceWorker(container: WorkerContainer, options: Options = {}): AppUpdate {
   const updates = registerUpdates(container, options)

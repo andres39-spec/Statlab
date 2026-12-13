@@ -467,7 +467,7 @@ describe("the charts' Rust", { timeout: 120_000 }, () => {
         label: text(random),
         slices: Array.from({ length: int(random, 1, 12) }, (_, i) => ({
           name: text(random),
-          value: pick(random, [0, -1, 1, 2, 5, 0.001, 100, random.next() * 50, 1e6]),
+          value: pick(random, [0, -1, 1, 2, 5, 0.001, 100, random.next() * 50, 1e6, 3e307, 1.7e308]),
           color: (CATEGORY_FILLS[i] ?? 'muted') as ColorRole,
           text: pick(random, ['43.5%', '1%', '0,2%', text(random)]),
           tip: text(random),
@@ -492,6 +492,21 @@ describe("the charts' Rust", { timeout: 120_000 }, () => {
         }),
       })
       same(`Pareto ${k}`, paretoDrawing(pareto), runReport('chart.pareto', pareto))
+    }
+  })
+
+  it('draws a pie of counts so large that 2π times one overflows, where it drew for ever', () => {
+    for (const values of [[1e308, 5, 7], [3e307, 3e307], [1.7e308, 1.7e308, 1]]) {
+      const pie = json({
+        title: 'Defects',
+        label: 'Defects',
+        slices: values.map((value, i) => ({ name: `s${i}`, value, color: CATEGORY_FILLS[i] as ColorRole, text: '1%', tip: '' })),
+      })
+      const drawing = pieChartDrawing(pie)
+      const slices = drawing.shapes.filter((shape) => shape.part === 'slice')
+      expect(slices.length).toBe(values.length)
+      for (const slice of slices) if (slice.kind === 'polygon') expect(slice.points.flat().every(Number.isFinite)).toBe(true)
+      same(`huge pie ${values}`, drawing, runReport('chart.pieChart', pie), true)
     }
   })
 

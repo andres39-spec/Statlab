@@ -19,7 +19,7 @@ pub mod mcp;
 #[cfg(not(target_family = "wasm"))]
 pub mod native;
 mod paths;
-pub mod texts;
+pub use statlab_report::examples::recipe_texts as texts;
 pub mod words;
 
 use std::cmp::Ordering;

@@ -1,4 +1,4 @@
-import { cleanup, configure } from '@testing-library/react'
+import { configure } from '@testing-library/dom'
 import { afterEach } from 'vitest'
 
 // Dialogs, result views and writers load on first use; on a busy CI runner the first such import in
@@ -17,7 +17,7 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
   }
 }
 
-// The interface shell's WebAssembly (src/app/shell.ts), as the page loads it before React starts.
+// The interface's WebAssembly (src/app/shell.ts), as the page loads it before the app starts.
 // Its DOM bindings ask whether the global object is a Window, which in jsdom it is not, so it is
 // taken for one.
 if (typeof document !== 'undefined') {
@@ -30,11 +30,12 @@ if (typeof document !== 'undefined') {
   initSync({ module: readFileSync('src/app/rust/statlab_interface_bg.wasm') })
 }
 
-// Vitest runs without globals, so Testing Library cannot register its own cleanup.
-// Tests that run in Node (// @vitest-environment node) have no document.
-afterEach(() => {
+// Each test's app leaves the page after it. Tests that run in Node (// @vitest-environment node)
+// have no document.
+afterEach(async () => {
   if (typeof document === 'undefined') return
-  cleanup()
+  const { unmountApps } = await import('./renderApp')
+  unmountApps()
   localStorage.clear()
   document.documentElement.lang = ''
 })

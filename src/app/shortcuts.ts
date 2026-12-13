@@ -1,7 +1,0 @@
-// Since R8 the menus' shortcuts are shown, announced and matched by the Rust shell
-// (crates/statlab-web/src/shell.rs); what is left here serves the help texts of v1's React parts.
-
-export const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
-
-/** Undo shortcut for help text. */
-export const undoKeys = (mac = isMac) => (mac ? '⌘Z' : 'Ctrl+Z')
