@@ -21,6 +21,8 @@ statlab-report.workspace = true
 serde.workspace = true
 # Gzips the command line's npm package, as statlab-data deflates Excel's ZIP archives.
 miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"] }
+# `cargo xtask e2e` drives Chromium through the DevTools protocol, which speaks over a WebSocket.
+tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
 
 [lints]
 workspace = true

@@ -1,0 +1,634 @@
+//! The Data and Calc dialogs, opened from the menus on a worksheet as a person opens them (v1's
+//! src/tools/tools.app.test.ts); each change is read back from the worksheet autosave stored.
+
+use serde_json::{Value, json};
+use statlab_engine::calc::{Mode, ProbabilityInput, RandomInput, probabilities, random_columns};
+
+use super::{El, Name, Page, Site, Test, cell_el, mx, stored};
+use crate::Result;
+
+pub const TESTS: &[Test] = &[
+    ("sort: sorts every column by the selected column, descending when asked", sort_descending),
+    ("sort: breaks ties with a second key", sort_ties),
+    ("subset: previews and keeps the rows a condition accepts", subset_condition),
+    ("subset: says what is wrong with a condition", subset_errors),
+    ("subset: keeps rows by number", subset_rows),
+    ("stack: stacks the chosen columns after the last one, with their sources", stack),
+    ("unstack: unstacks by a text column, one new column per group", unstack),
+    ("recode: recodes into a new column named after the original", recode_new),
+    ("recode: can replace the original column, and add rules", recode_replace),
+    ("change type: turns text into numbers and reports what could not be read", change_type),
+    ("extract date: offers date columns only and names the result after the part", extract_date),
+    ("extract date: explains when there are no dates", extract_no_dates),
+    ("patterned data: previews and stores the pattern in the next empty column", patterned),
+    ("patterned data: refuses a pattern that never ends", patterned_endless),
+    ("calculator: previews the result and stores it in a new named column", calculator_stores),
+    ("calculator: inserts columns and functions at the cursor", calculator_inserts),
+    ("calculator: shows errors in place of the preview, and Enter runs a valid formula", calculator_errors),
+    ("calculator: can overwrite an existing column, keeping its name", calculator_overwrites),
+    ("tools: close on Cancel without changing anything", cancel),
+    ("random data: fills a column from the standard normal, recording the seed", random_normal),
+    ("random data: makes several numbered columns from another distribution", random_weibull),
+    ("random data: refuses parameters, sizes and seeds out of range", random_ranges),
+    ("random data: says when parameters are too large to draw from", random_too_large),
+    ("distributions: reports cumulative probabilities without changing the worksheet", distributions_cdf),
+    ("distributions: gives the smallest count that reaches a probability", distributions_discrete),
+    ("distributions: refuses probabilities outside 0 to 1 for the inverse", distributions_range),
+    ("distributions: stores the density of every value in a column in a new column", distributions_density),
+    ("tools: each links to its Learn article, in a new tab", learn_links),
+];
+
+/// Midnight UTC of a day, in milliseconds.
+fn day(y: i64, m: i64, d: i64) -> f64 {
+    statlab_data::files::xlsx::parse_iso_date(&format!("{y:04}-{m:02}-{d:02}"))
+}
+
+fn sheet() -> Value {
+    json!([
+        { "name": "Diameter", "type": "numeric", "values": [10.2, 9.8, null, 10.0] },
+        { "name": "Line", "type": "text", "values": ["B", "A", "B", "A"] },
+        { "name": "When", "type": "date", "values": [day(2026, 12, 2), day(2026, 12, 3), day(2026, 12, 4), day(2027, 1, 4)] },
+    ])
+}
+
+/// Every number as a double, so 10 and 10.0 compare equal.
+fn norm(value: &Value) -> Value {
+    match value {
+        Value::Number(number) => json!(number.as_f64()),
+        Value::Array(items) => Value::Array(items.iter().map(norm).collect()),
+        Value::Object(fields) => Value::Object(fields.iter().map(|(key, value)| (key.clone(), norm(value))).collect()),
+        other => other.clone(),
+    }
+}
+
+/// A tool open on a worksheet, with the cells from `from` to `to` selected.
+struct Tool {
+    page: Page,
+    dialog: El,
+    start: Value,
+}
+
+fn open(site: &Site, menu: &[&str], worksheet: Value, from: (usize, usize), to: (usize, usize)) -> Result<Tool> {
+    let mut page = site.open(mx().worksheet(worksheet.clone()))?;
+    page.wait_for("the worksheet", |page| Ok(cell_el(page, from.0, from.1).is_ok()))?;
+    let first = cell_el(&mut page, from.0, from.1)?;
+    page.click(first)?;
+    if to != from {
+        let last = cell_el(&mut page, to.0, to.1)?;
+        page.click_with(last, "Shift")?;
+    }
+    page.menu(menu)?;
+    let dialog = page.find(None, "dialog", Name::Any)?;
+    Ok(Tool { page, dialog, start: norm(&worksheet) })
+}
+
+fn open_at(site: &Site, menu: &[&str]) -> Result<Tool> {
+    open(site, menu, sheet(), (0, 0), (0, 0))
+}
+
+impl Tool {
+    fn field(&mut self, name: &str) -> Result<El> {
+        self.page.find(Some(self.dialog), "textbox", Name::Is(name))
+    }
+
+    fn fill(&mut self, name: &str, text: &str) -> Result<()> {
+        let field = self.field(name)?;
+        self.page.fill(field, text)
+    }
+
+    fn value(&mut self, role: &str, name: &str) -> Result<Value> {
+        let el = self.page.find(Some(self.dialog), role, Name::Is(name))?;
+        self.page.prop(el, "value")
+    }
+
+    fn click(&mut self, role: &str, name: &str) -> Result<()> {
+        let el = self.page.find(Some(self.dialog), role, Name::Is(name))?;
+        self.page.click(el)
+    }
+
+    /// Choose an option of a drop-down list by its value or its text.
+    fn choose(&mut self, list: El, option: &str) -> Result<()> {
+        let value = self.page.call(
+            list,
+            "function(o){const found=[...this.options].find((x)=>x.value===o||x.textContent===o);return found?found.value:null}",
+            &[json!(option)],
+        )?;
+        self.page.select(list, value.as_str().ok_or_else(|| format!("no option {option:?}"))?)
+    }
+
+    fn choose_in(&mut self, name: &str, option: &str) -> Result<()> {
+        let list = self.page.find(Some(self.dialog), "combobox", Name::Is(name))?;
+        self.choose(list, option)
+    }
+
+    fn wait_status(&mut self, expected: &str) -> Result<()> {
+        let dialog = self.dialog;
+        self.page.wait_eq(expected.to_owned(), |page| {
+            let status = page.find(Some(dialog), "status", Name::Any)?;
+            page.text(status)
+        })
+    }
+
+    fn ok_disabled(&mut self) -> Result<bool> {
+        let ok = self.page.find(Some(self.dialog), "button", Name::Is("OK"))?;
+        Ok(self.page.prop(ok, "disabled")? == json!(true))
+    }
+
+    fn ok(&mut self) -> Result<()> {
+        self.click("button", "OK")
+    }
+
+    /// The worksheet autosave stored, as its columns.
+    fn stored(&mut self) -> Result<Value> {
+        stored_columns(&mut self.page)
+    }
+
+    /// Wait for the change the tool applied: the worksheet stored and the last Output line.
+    fn applied(&mut self) -> Result<(Value, String)> {
+        let start = self.start.clone();
+        let mut columns = Value::Null;
+        self.page.wait_for("the change to be saved", |page| {
+            columns = stored_columns(page)?;
+            Ok(!columns.is_null() && columns != start)
+        })?;
+        let log = last_log(&mut self.page)?;
+        Ok((columns, log))
+    }
+
+    /// The Output line of a result that left the worksheet alone, in a language.
+    fn reported(&mut self, lang: &str) -> Result<String> {
+        if lang == "es" {
+            let language = self.page.find(None, "combobox", Name::Is("Language"))?;
+            self.choose(language, "es")?;
+            self.page.wait_for("Spanish", |page| Ok(page.query(None, "log", Name::Is("Resultados"))?.is_some()))?;
+        }
+        let mut log = String::new();
+        self.page.wait_for("an Output line", |page| {
+            log = last_log(page)?;
+            Ok(!log.is_empty())
+        })?;
+        Ok(log)
+    }
+}
+
+/// The worksheet autosave last stored (`{ savedAt, worksheet: { version, columns } }`), as its
+/// columns, or null before the first save.
+fn stored_columns(page: &mut Page) -> Result<Value> {
+    let text = stored(page, "worksheet")?;
+    let record: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+    let worksheet = match &record["worksheet"] {
+        Value::String(text) => serde_json::from_str(text).unwrap_or(Value::Null),
+        worksheet => worksheet.clone(),
+    };
+    Ok(norm(&worksheet["columns"]))
+}
+
+/// The text of the last Output entry, without its title.
+fn last_log(page: &mut Page) -> Result<String> {
+    let log = super::output(page)?;
+    let entries = page.all(Some(log), "article", Name::Any)?;
+    let Some(entry) = entries.last() else { return Ok(String::new()) };
+    let text =
+        page.call(*entry, "function(){const h=this.querySelector('header');return this.textContent.slice(h?h.textContent.length:0)}", &[])?;
+    Ok(text.as_str().unwrap_or_default().to_owned())
+}
+
+fn values(columns: &Value, index: usize) -> Value {
+    columns[index]["values"].clone()
+}
+
+fn sort_descending(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Data", "Sort"])?;
+    let list = tool.page.find(Some(tool.dialog), "listbox", Name::Is("Columns to sort"))?;
+    tool.page.wait_eq(true, |page| page.focused(list))?;
+    assert_eq!(tool.value("combobox", "Sort by")?, "0");
+    let order = tool.page.all(Some(tool.dialog), "combobox", Name::Is("Order"))?[0];
+    tool.choose(order, "Descending")?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(values(&worksheet, 0), norm(&json!([10.2, 10.0, 9.8, null])));
+    assert_eq!(values(&worksheet, 1), json!(["B", "A", "A", "B"]));
+    assert_eq!(log, "Sorted 3 columns by C1 Diameter ↓.");
+    tool.page.no_errors()
+}
+
+fn sort_ties(site: &Site) -> Result<()> {
+    let mut tool = open(site, &["Data", "Sort"], sheet(), (0, 1), (0, 1))?;
+    assert_eq!(tool.value("combobox", "Sort by")?, "1");
+    let then = tool.page.all(Some(tool.dialog), "combobox", Name::Is("Then by"))?[0];
+    tool.choose(then, "C1 Diameter")?;
+    tool.ok()?;
+    assert_eq!(values(&tool.applied()?.0, 0), norm(&json!([9.8, 10.0, 10.2, null])));
+    tool.page.no_errors()
+}
+
+fn subset_condition(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Data", "Subset worksheet"])?;
+    let condition = tool.field("Condition")?;
+    tool.page.wait_eq(true, |page| page.focused(condition))?;
+    assert!(tool.ok_disabled()?);
+    tool.page.type_text(r#"Diameter >= 10 AND Line = "B""#)?;
+    tool.wait_status("Keeps 1 of 4 rows.")?;
+    tool.click("radio", "Delete these rows")?;
+    tool.wait_status("Keeps 3 of 4 rows.")?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(values(&worksheet, 0), norm(&json!([9.8, null, 10.0])));
+    assert_eq!(log, "Kept 3 of 4 rows.");
+    tool.page.no_errors()
+}
+
+fn subset_errors(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Data", "Subset worksheet"])?;
+    tool.fill("Condition", "Diametr > 10")?;
+    tool.wait_status("There is no column named “Diametr”. (at character 1)")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Condition", "Line")?;
+    let dialog = tool.dialog;
+    tool.page.wait_for("the error", |page| {
+        let status = page.find(Some(dialog), "status", Name::Any)?;
+        Ok(page.text(status)?.contains("must be true or false"))
+    })?;
+    tool.page.no_errors()
+}
+
+fn subset_rows(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Data", "Subset worksheet"])?;
+    tool.click("radio", "Row numbers")?;
+    tool.fill("Rows", "2:3")?;
+    tool.wait_status("Keeps 2 of 4 rows.")?;
+    tool.ok()?;
+    assert_eq!(values(&tool.applied()?.0, 1), json!(["A", "B"]));
+    tool.page.no_errors()
+}
+
+fn stack(site: &Site) -> Result<()> {
+    let wide = json!([
+        { "name": "Before", "type": "numeric", "values": [1, 2] },
+        { "name": "After", "type": "numeric", "values": [3, 4] },
+    ]);
+    let mut tool = open(site, &["Data", "Stack columns"], wide, (0, 0), (0, 0))?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        worksheet.as_array().map(|columns| columns[2..].to_vec()),
+        Some(vec![
+            norm(&json!({ "name": "Stacked", "type": "numeric", "values": [1, 2, 3, 4] })),
+            json!({ "name": "Source", "type": "text", "values": ["Before", "Before", "After", "After"] }),
+        ])
+    );
+    assert_eq!(log, "Stacked 2 columns into C3.");
+    tool.page.no_errors()
+}
+
+fn unstack(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Data", "Unstack column"])?;
+    let groups = tool.page.find(Some(tool.dialog), "combobox", Name::Has("Groups"))?;
+    assert_eq!(tool.page.prop(groups, "value")?, "1");
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    let added: Vec<Value> =
+        worksheet.as_array().into_iter().flatten().skip(3).map(|column| json!([column["name"], column["values"]])).collect();
+    assert_eq!(added, [norm(&json!(["Diameter_B", [10.2, null]])), norm(&json!(["Diameter_A", [9.8, 10.0]]))]);
+    assert_eq!(log, "Unstacked C1 Diameter into 2 columns.");
+    tool.page.no_errors()
+}
+
+fn recode_new(site: &Site) -> Result<()> {
+    let mut tool = open(site, &["Data", "Recode values"], sheet(), (0, 1), (0, 1))?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Rule 1: Current value", "A")?;
+    tool.fill("Rule 1: New value", "Line A")?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(worksheet[3], json!({ "name": "Line_coded", "type": "text", "values": ["B", "Line A", "B", "Line A"] }));
+    assert_eq!(log, "Recoded C2-T Line into C4.");
+    tool.page.no_errors()
+}
+
+fn recode_replace(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Data", "Recode values"])?;
+    tool.click("button", "Add a rule")?;
+    tool.fill("Rule 4: Current value", "*")?;
+    tool.fill("Rule 4: New value", "0")?;
+    tool.click("radio", "Replace the original column")?;
+    tool.ok()?;
+    assert_eq!(tool.applied()?.0[0], norm(&json!({ "name": "Diameter", "type": "numeric", "values": [10.2, 9.8, 0, 10.0] })));
+    tool.page.no_errors()
+}
+
+fn change_type(site: &Site) -> Result<()> {
+    let reading = json!([{ "name": "Reading", "type": "text", "values": ["1.5", "n/a", "2"] }]);
+    let mut tool = open(site, &["Data", "Change data type"], reading, (0, 0), (0, 0))?;
+    assert!(tool.page.text(tool.dialog)?.contains("Now holds: text"));
+    assert_eq!(tool.value("combobox", "Change to")?, "numeric");
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(worksheet[0], norm(&json!({ "name": "Reading", "type": "numeric", "values": [1.5, null, 2] })));
+    assert_eq!(log, "Changed C1-T Reading to numbers. 1 value could not be read and is now missing.");
+    tool.page.no_errors()
+}
+
+fn extract_date(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Data", "Extract from date/time"])?;
+    let column = tool.page.find(Some(tool.dialog), "combobox", Name::Is("Column"))?;
+    let options = tool.page.call(column, "function(){return [...this.options].map((o)=>o.textContent)}", &[])?;
+    assert_eq!(options, json!(["C3-D When"]));
+    tool.choose_in("Extract", "Week of the year (ISO)")?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(worksheet[3], norm(&json!({ "name": "When_week", "type": "numeric", "values": [49, 49, 49, 1] })));
+    assert_eq!(log, "Extracted week of the year (iso) from C3-D When into C4.");
+    tool.page.no_errors()
+}
+
+fn extract_no_dates(site: &Site) -> Result<()> {
+    let only = json!([sheet()[0]]);
+    let mut tool = open(site, &["Data", "Extract from date/time"], only, (0, 0), (0, 0))?;
+    assert!(tool.page.text(tool.dialog)?.contains("No column holds dates."));
+    assert!(tool.ok_disabled()?);
+    tool.page.no_errors()
+}
+
+fn patterned(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Make patterned data"])?;
+    tool.fill("To", "3")?;
+    tool.fill("Repeat each value (times)", "2")?;
+    tool.wait_status("6 values: 1, 1, 2, 2, 3, 3")?;
+    tool.fill("Name of the new column (optional)", "Part")?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(worksheet[3], norm(&json!({ "name": "Part", "type": "numeric", "values": [1, 1, 2, 2, 3, 3] })));
+    assert_eq!(log, "Stored 6 values in C4.");
+    tool.page.no_errors()
+}
+
+fn patterned_endless(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Make patterned data"])?;
+    tool.fill("In steps of", "0")?;
+    let dialog = tool.dialog;
+    tool.page.wait_for("the refusal", |page| {
+        let status = page.find(Some(dialog), "status", Name::Any)?;
+        Ok(page.text(status)?.contains("never reach the end"))
+    })?;
+    assert!(tool.ok_disabled()?);
+    tool.page.no_errors()
+}
+
+fn calculator_stores(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Calculator"])?;
+    let formula = tool.field("Formula")?;
+    tool.page.wait_eq(true, |page| page.focused(formula))?;
+    assert!(tool.ok_disabled()?);
+    tool.page.type_text("Diameter * 2")?;
+    tool.wait_status("Numbers, 4 values: 20.4, 19.6, *, 20")?;
+    tool.fill("Name of the new column (optional)", "Double")?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(worksheet[3], norm(&json!({ "name": "Double", "type": "numeric", "values": [20.4, 19.6, null, 20] })));
+    assert_eq!(log, "Stored Diameter * 2 in C4.");
+    tool.page.no_errors()
+}
+
+fn calculator_inserts(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Calculator"])?;
+    tool.choose_in("Insert a function", "STDEV")?;
+    tool.click("button", "Insert STDEV")?;
+    let formula = tool.field("Formula")?;
+    assert_eq!(tool.page.prop(formula, "value")?, "STDEV(");
+    tool.page.wait_eq(true, |page| page.focused(formula))?;
+    tool.click("button", "Insert C1 Diameter")?;
+    tool.page.type_text(")")?;
+    assert_eq!(tool.page.prop(formula, "value")?, "STDEV('Diameter')");
+    tool.wait_status("Numbers, a single value: 0.2")?;
+    tool.page.no_errors()
+}
+
+fn calculator_errors(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Calculator"])?;
+    let formula = tool.field("Formula")?;
+    tool.page.click(formula)?;
+    tool.page.type_text(r#"UPPER(Line) & "-" & ("#)?;
+    tool.wait_status("The formula ends too soon. (at character 22)")?;
+    assert!(tool.ok_disabled()?);
+    // & turns numbers into text.
+    tool.page.type_text("Diameter)")?;
+    tool.wait_status(r#"Text, 4 values: B-10.2, A-9.8, "", A-10"#)?;
+    tool.page.fill(formula, "UPPER(Diameter)")?;
+    tool.wait_status("UPPER works with text only. (at character 1)")?;
+    tool.page.fill(formula, "YEAR(When)")?;
+    tool.page.press("Enter")?;
+    assert_eq!(values(&tool.applied()?.0, 3), norm(&json!([2026, 2026, 2026, 2027])));
+    tool.page.no_errors()
+}
+
+fn calculator_overwrites(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Calculator"])?;
+    tool.choose_in("Store the result in", "C1 Diameter")?;
+    let dialog = tool.dialog;
+    tool.page.wait_for("the name to go", |page| {
+        Ok(page.query(Some(dialog), "textbox", Name::Is("Name of the new column (optional)"))?.is_none())
+    })?;
+    tool.fill("Formula", "ROUND(Diameter, 0)")?;
+    tool.page.press("Enter")?;
+    assert_eq!(tool.applied()?.0[0], norm(&json!({ "name": "Diameter", "type": "numeric", "values": [10, 10, null, 10] })));
+    tool.page.no_errors()
+}
+
+fn cancel(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Data", "Sort"])?;
+    tool.click("button", "Cancel")?;
+    tool.page.wait_for("the dialog to close", |page| Ok(page.query(None, "dialog", Name::Any)?.is_none()))?;
+    tool.page.eval("new Promise((done) => setTimeout(done, 400))")?;
+    let stored = tool.stored()?;
+    assert!(stored.is_null() || stored == tool.start, "{stored}");
+    assert_eq!(last_log(&mut tool.page)?, "");
+    tool.page.no_errors()
+}
+
+fn random(distribution: &str, parameters: Vec<f64>, seed: f64, rows: usize, columns: usize) -> Result<Vec<Vec<f64>>> {
+    let input = RandomInput { distribution: distribution.to_owned(), parameters, seed, rows, columns };
+    random_columns(&input).map_err(|error| format!("{error:?}"))?.ok_or_else(|| "no random values".to_owned())
+}
+
+/// Values drawn in the page against the same draws here: natively, exp, ln and pow are glibc's,
+/// and in WebAssembly the libm crate's, which can part in the last bit.
+fn assert_close(actual: &Value, expected: &[f64]) {
+    let actual: Vec<f64> = actual.as_array().into_iter().flatten().filter_map(Value::as_f64).collect();
+    assert_eq!(actual.len(), expected.len(), "{actual:?} {expected:?}");
+    for (a, b) in actual.iter().zip(expected) {
+        assert!((a - b).abs() <= 1e-14 * b.abs(), "{actual:?} {expected:?}");
+    }
+}
+
+fn random_normal(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Random data"])?;
+    assert_eq!(tool.value("textbox", "Rows")?, "4");
+    tool.fill("Seed", "2026")?;
+    let expected = random("normal", vec![0.0, 1.0], 2026.0, 4, 1)?.remove(0);
+    // The preview writes each value to 12 significant digits, as JavaScript does.
+    let shown = tool.page.eval(&format!("{}.map((x) => String(Number(x.toPrecision(12)))).join(', ')", json!(expected)))?;
+    tool.wait_status(&format!("First values: {}", shown.as_str().unwrap_or_default()))?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!([&worksheet[3]["name"], &worksheet[3]["type"]], [&json!(""), &json!("numeric")]);
+    assert_close(&worksheet[3]["values"], &expected);
+    assert_eq!(log, "Stored 4 random values in C4. Normal, mean = 0, standard deviation = 1; seed 2026.");
+    tool.page.no_errors()
+}
+
+fn random_weibull(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Random data"])?;
+    tool.choose_in("Distribution", "weibull")?;
+    assert!(tool.page.text(tool.dialog)?.contains("The scale is the life by which 63.2% have failed"));
+    tool.fill("Shape", "1.5")?;
+    tool.fill("Scale", "100")?;
+    tool.fill("Rows", "3")?;
+    tool.fill("Columns", "2")?;
+    tool.fill("Name of the new columns (optional)", "Life")?;
+    tool.fill("Seed", "7")?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    let expected = random("weibull", vec![1.5, 100.0, 0.0], 7.0, 3, 2)?;
+    assert_eq!(worksheet.as_array().map(Vec::len), Some(5));
+    for (index, name) in [(3, "Life 1"), (4, "Life 2")] {
+        assert_eq!([&worksheet[index]["name"], &worksheet[index]["type"]], [&json!(name), &json!("numeric")]);
+        assert_close(&worksheet[index]["values"], &expected[index - 3]);
+    }
+    assert_eq!(log, "Stored 2 columns of 3 random values in C4 to C5. Weibull, shape = 1.5, scale = 100; seed 7.");
+    tool.page.no_errors()
+}
+
+fn random_ranges(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Random data"])?;
+    tool.fill("Standard deviation", "0")?;
+    tool.wait_status("Standard deviation must be greater than 0.")?;
+    let sd = tool.field("Standard deviation")?;
+    assert_eq!(tool.page.attr(sd, "aria-invalid")?.as_deref(), Some("true"));
+    assert!(tool.ok_disabled()?);
+    tool.fill("Standard deviation", "2")?;
+    tool.fill("Rows", "2000000")?;
+    let dialog = tool.dialog;
+    tool.page.wait_for("the size refusal", |page| {
+        let status = page.find(Some(dialog), "status", Name::Any)?;
+        Ok(page.text(status)?.contains("up to 1,000,000 values"))
+    })?;
+    tool.fill("Rows", "10")?;
+    tool.fill("Seed", "0")?;
+    tool.wait_status("The seed is a whole number from 1 to 4294967295.")?;
+    assert!(tool.ok_disabled()?);
+    tool.page.no_errors()
+}
+
+fn random_too_large(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Random data"])?;
+    tool.choose_in("Distribution", "poisson")?;
+    tool.fill("Mean", "1000000000")?;
+    tool.wait_status("These parameters are too large to draw values from.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Mean", "1000000")?;
+    let ok = tool.page.find(Some(tool.dialog), "button", Name::Is("OK"))?;
+    tool.page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    tool.page.no_errors()
+}
+
+fn distributions_cdf(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Probability distributions"])?;
+    let cumulative = tool.page.find(Some(tool.dialog), "radio", Name::Is("Cumulative probability, P(X ≤ x)"))?;
+    assert_eq!(tool.page.prop(cumulative, "checked")?, true);
+    assert!(tool.ok_disabled()?);
+    tool.fill("Values of x", "1.96 3")?;
+    tool.wait_status("P(X ≤ 1.96) = 0.975002104852; P(X ≤ 3) = 0.998650101968")?;
+    tool.ok()?;
+    assert_eq!(tool.reported("en")?, "Normal, mean = 0, standard deviation = 1: P(X ≤ 1.96) = 0.975002104852; P(X ≤ 3) = 0.998650101968.");
+    let stored = tool.stored()?;
+    assert!(stored.is_null() || stored == tool.start, "{stored}");
+    assert_eq!(
+        tool.reported("es")?,
+        "Normal, media = 0, desviación estándar = 1: P(X ≤ 1.96) = 0.975002104852; P(X ≤ 3) = 0.998650101968."
+    );
+    tool.page.no_errors()
+}
+
+fn distributions_discrete(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Probability distributions"])?;
+    tool.choose_in("Distribution", "binomial")?;
+    tool.page.find(Some(tool.dialog), "radio", Name::Is("Probability, P(X = x)"))?;
+    tool.click("radio", "Inverse cumulative probability: x from P(X ≤ x)")?;
+    tool.fill("Event probability", "0.3")?;
+    tool.fill("Probabilities", "0.5")?;
+    tool.ok()?;
+    assert_eq!(
+        tool.reported("en")?,
+        "Binomial, number of trials = 10, event probability = 0.3: x = 3 is the smallest x with P(X ≤ x) ≥ 0.5; P(X ≤ 3) = 0.6496107184."
+    );
+    tool.page.no_errors()
+}
+
+fn distributions_range(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Probability distributions"])?;
+    tool.click("radio", "Inverse cumulative probability: x from P(X ≤ x)")?;
+    tool.fill("Probabilities", "0.5 1.5")?;
+    tool.wait_status("Probabilities go from 0 to 1.")?;
+    assert!(tool.ok_disabled()?);
+    tool.page.no_errors()
+}
+
+fn distributions_density(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &["Calc", "Probability distributions"])?;
+    tool.click("radio", "Probability density, f(x)")?;
+    tool.fill("Mean", "10")?;
+    tool.fill("Standard deviation", "0.2")?;
+    tool.click("radio", "A column, with the results in a new column")?;
+    assert_eq!(tool.value("combobox", "Input column")?, "0");
+    let name = tool.field("Name of the new column (optional)")?;
+    assert_eq!(tool.page.prop(name, "placeholder")?, "Density of Diameter");
+    let dialog = tool.dialog;
+    tool.page.wait_for("the preview", |page| {
+        let status = page.find(Some(dialog), "status", Name::Any)?;
+        Ok(page.text(status)?.starts_with("Numbers, 4 values: "))
+    })?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    let density = |x: f64| -> Result<Value> {
+        let input = ProbabilityInput { mode: Mode::Pdf, distribution: "normal".to_owned(), parameters: vec![10.0, 0.2], x: vec![x] };
+        Ok(json!(probabilities(&input).map_err(|error| format!("{error:?}"))?[0]))
+    };
+    let expected = json!({
+        "name": "Density of Diameter",
+        "type": "numeric",
+        "values": [density(10.2)?, density(9.8)?, null, density(10.0)?],
+    });
+    assert_eq!(worksheet[3], norm(&expected));
+    assert_eq!(log, "Stored the probability density of Diameter in C4. Normal, mean = 10, standard deviation = 0.2.");
+    tool.page.no_errors()
+}
+
+fn learn_links(site: &Site) -> Result<()> {
+    let menus: [&[&str]; 11] = [
+        &["Data", "Sort"],
+        &["Data", "Subset worksheet"],
+        &["Data", "Stack columns"],
+        &["Data", "Unstack column"],
+        &["Data", "Recode values"],
+        &["Data", "Change data type"],
+        &["Data", "Extract from date/time"],
+        &["Calc", "Calculator"],
+        &["Calc", "Make patterned data"],
+        &["Calc", "Random data"],
+        &["Calc", "Probability distributions"],
+    ];
+    for menu in menus {
+        let mut tool = open_at(site, menu)?;
+        // Data and Calc tools have no formulas page section, so the lesson is the only link.
+        let links = tool.page.all(Some(tool.dialog), "link", Name::Any)?;
+        assert_eq!(links.len(), 1, "{menu:?}");
+        assert_eq!(tool.page.text(links[0])?, "Learn about this tool (opens in a new tab)");
+        let href = tool.page.attr(links[0], "href")?.unwrap_or_default();
+        let slug = href.strip_prefix("/learn/").and_then(|rest| rest.strip_suffix('/')).unwrap_or_default();
+        assert!(!slug.is_empty() && slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'), "{href}");
+        assert_eq!(tool.page.attr(links[0], "target")?.as_deref(), Some("_blank"));
+        tool.page.no_errors()?;
+    }
+    Ok(())
+}

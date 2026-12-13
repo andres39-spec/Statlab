@@ -30,12 +30,11 @@ if (typeof document !== 'undefined') {
   initSync({ module: readFileSync('src/app/rust/statlab_interface_bg.wasm') })
 }
 
-// Each test's app leaves the page after it. Tests that run in Node (// @vitest-environment node)
-// have no document.
-afterEach(async () => {
+// Each test leaves the page's storage and language as it found them. Tests that run in Node
+// (// @vitest-environment node) have no document. The app itself is tested in Chromium
+// (`cargo xtask e2e`).
+afterEach(() => {
   if (typeof document === 'undefined') return
-  const { unmountApps } = await import('./renderApp')
-  unmountApps()
   localStorage.clear()
   document.documentElement.lang = ''
 })

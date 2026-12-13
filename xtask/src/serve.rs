@@ -107,16 +107,25 @@ pub fn serve(args: &[String]) -> Result<()> {
     }
     let listener = TcpListener::bind(ADDRESS).map_err(|error| format!("{ADDRESS}: {error}"))?;
     println!("Serving {DIST}/ at http://localhost:5173/ (Ctrl+C stops it).");
+    listen(&listener, &dist);
+    Ok(())
+}
+
+/// Answer each request to `listener` from `dist`, each on a thread of its own, for as long as it
+/// listens.
+pub fn listen(listener: &TcpListener, dist: &Path) {
     for stream in listener.incoming().flatten() {
-        let dist = dist.clone();
+        let dist = dist.to_path_buf();
         std::thread::spawn(move || {
             let mut stream = stream;
-            if let Err(error) = respond(&mut stream, &dist) {
+            // A browser may close a connection before the answer is written (a page left, say).
+            if let Err(error) = respond(&mut stream, &dist)
+                && !matches!(error.kind(), std::io::ErrorKind::BrokenPipe | std::io::ErrorKind::ConnectionReset)
+            {
                 eprintln!("xtask serve: {error}");
             }
         });
     }
-    Ok(())
 }
 
 #[cfg(test)]

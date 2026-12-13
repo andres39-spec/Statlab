@@ -15,6 +15,7 @@
 //!   WebAssembly files, which the site serves at /licenses/ (a test fails when it is out of date).
 
 mod build;
+mod e2e;
 mod limits;
 mod serve;
 mod tarball;
@@ -125,7 +126,8 @@ fn main() -> ExitCode {
         Some("cli-release") => cli_release(&args[1..]),
         Some("build") => build::build(&args[1..]),
         Some("serve") => serve::serve(&args[1..]),
-        _ => Err("Usage: cargo xtask wasm | build | serve | licenses | cli-release <target> [<tag>]".to_owned()),
+        Some("e2e") => e2e::e2e(&args[1..]),
+        _ => Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | licenses | cli-release <target> [<tag>]".to_owned()),
     };
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
@@ -514,8 +516,36 @@ SOFTWARE.";
         seen.push(id);
     }
 
+    // `cargo metadata` unifies features across the whole workspace, so an optional dependency that
+    // only another member turns on (xtask's tungstenite turns on getrandom's rand_core) can look
+    // built in; `cargo tree` resolves statlab-web on its own, as its WebAssembly is built.
+    let tree = run(Command::new(&cargo).current_dir(root()).args([
+        "tree",
+        "--locked",
+        "-p",
+        "statlab-web",
+        "--all-features",
+        "--target",
+        TARGET,
+        "-e",
+        "normal",
+        "--prefix",
+        "none",
+        "--format",
+        "{p}",
+    ]))?;
+    let built: Vec<(String, String)> = tree
+        .lines()
+        .filter_map(|line| {
+            let mut words = line.split_whitespace();
+            Some((words.next()?.to_owned(), words.next()?.strip_prefix('v')?.to_owned()))
+        })
+        .collect();
+    let in_tree = |package: &serde_json::Value| {
+        built.iter().any(|(name, version)| package["name"] == name.as_str() && package["version"] == version.as_str())
+    };
     let mut crates: Vec<&serde_json::Value> =
-        seen.iter().filter_map(|id| package(id)).filter(|package| !package["source"].is_null()).collect();
+        seen.iter().filter_map(|id| package(id)).filter(|package| !package["source"].is_null() && in_tree(package)).collect();
     crates.sort_by_key(|package| {
         (package["name"].as_str().unwrap_or_default().to_owned(), package["version"].as_str().unwrap_or_default().to_owned())
     });

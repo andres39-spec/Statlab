@@ -44,5 +44,7 @@ jobs:
       - run: npm test
       # The whole site into dist/ (cargo xtask build), then the check against Cloudflare's free plan.
       - run: npm run build
+      # The app in Chromium (the runner's Google Chrome), as a person uses it: cargo xtask e2e.
+      - run: cargo xtask e2e
       # Install the command line from the tarball the build wrote, as npm would from statlab.cc, and run it.
       - run: npm run cli:smoke
