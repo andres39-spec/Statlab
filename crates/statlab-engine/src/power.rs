@@ -341,8 +341,13 @@ impl Model {
         };
         let step = (POINTS - 1) as f64;
         (0..POINTS)
-            // The last point is the far end itself, which lo + (hi − lo)·1 can miss by a unit in the last place.
-            .map(|i| if i == POINTS - 1 { hi } else { lo + (hi - lo) * i as f64 / step })
+            // Each point weighs the two ends, so a span symmetric about 0 has 0 itself at its middle
+            // (lo + (hi − lo)·½ can miss it by a few units in the last place of the ends).
+            .map(|i| match i {
+                0 => lo,
+                _ if i == POINTS - 1 => hi,
+                _ => (lo * (step - i as f64) + hi * i as f64) / step,
+            })
             .filter(|&e| match self {
                 Model::OneP { .. } | Model::TwoP { .. } => e > 0.0 && e < 1.0,
                 Model::OneV { .. } | Model::TwoV { .. } => e > 0.0,

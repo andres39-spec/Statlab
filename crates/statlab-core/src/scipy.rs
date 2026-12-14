@@ -372,6 +372,13 @@ fn beta_fraction_in_y(a: f64, b: f64, y: f64) -> f64 {
 fn t_tails(t: f64, nu: f64) -> (f64, f64) {
     let a = nu / 2.0;
     let u = t * t / nu;
+    if u.is_infinite() {
+        // t²/ν past the largest double: x = ν/(ν + t²) is below 1e-308, so y = 1, the fraction is 1
+        // to the last place, and ln(1 + u) is 2 ln t − ln ν.
+        let front = (-a * (2.0 * t.ln() - nu.ln()) - 0.5 * PI.ln() + ln_gamma_half_ratio(a)).exp();
+        let lower = front / a;
+        return (0.5 * lower, 0.5 * (1.0 - lower));
+    }
     let y = u / (1.0 + u);
     let front = (-a * u.ln_1p() + 0.5 * y.ln() - 0.5 * PI.ln() + ln_gamma_half_ratio(a)).exp();
     let (lower, complement) = if t >= 1.0 {

@@ -449,7 +449,7 @@ else:
 # The power curves: for each sample size (the first ten), the power at 101 effects.
 widest = max((abs(row["effect"]) for row in rows if row["effect"] is not None), default=None)
 lo, hi = curve_span(widest)
-grid = [e for e in (hi if i == 100 else lo + (hi - lo) * i / 100 for i in range(101)) if keep(e)]
+grid = [e for e in (lo if i == 0 else hi if i == 100 else (lo * (100 - i) + hi * i) / 100 for i in range(101)) if keep(e)]
 curve_sizes = []
 for row in rows:
     if row["size"] is not None and row["size"] not in curve_sizes and len(curve_sizes) < 10:

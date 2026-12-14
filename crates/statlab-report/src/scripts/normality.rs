@@ -109,7 +109,12 @@ data = np.sort(x[~np.isnan(x)])
 n = data.size
 mean = data.mean() if n else nan
 mean += (data - mean).mean() if n else 0
-sd = math.sqrt(np.sum((data - mean) ** 2) / (n - 1)) if n > 1 else nan
+# Deviations past 2**128 or below 2**-128 in size are squared in units of a power of two (exact),
+# so values near 1e300 or 1e-300 keep a standard deviation whose squares would overflow or underflow.
+deviations = data - mean
+largest = max((abs(v) for v in deviations if math.isfinite(v)), default=0.0)
+k = -math.floor(math.log2(largest)) if largest and not 2.0 ** -128 <= largest <= 2.0 ** 128 else 0
+sd = math.ldexp(math.sqrt(np.sum(np.ldexp(deviations, k) ** 2) / (n - 1)), -k) if n > 1 else nan
 statistic, (p, bound) = nan, (nan, None)
 if n >= 3 and sd > 0:
     if test == "ad":
