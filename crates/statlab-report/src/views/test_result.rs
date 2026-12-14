@@ -28,12 +28,13 @@
 use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
-use super::results::{TestChart, TestMessage, TestResult, TestTable};
+use super::results::{MeansPlot, TestChart, TestMessage, TestResult, TestTable};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
 };
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
 use crate::charts::shapes::stack_drawings;
 use crate::i18n::{Lang, Localized};
 use statlab_data::js;
@@ -55,6 +56,41 @@ words! {
     anomLower: "LDL", "LID";
     anomKey: "Each point is a level's mean (or a sample's proportion or rate); the decision limits are where a point would be beyond chance at the level of significance. Red squares are outside them.", "Cada punto es la media de un nivel (o la proporción o la tasa de una muestra); los límites de decisión marcan dónde un punto ya no se explica por el azar al nivel de significancia. Los cuadrados rojos quedan fuera de ellos.";
     anomName: "{name}", "{name}";
+    // The main effects and interaction plots.
+    fpMainTitle: "Main effects plot for {response}", "Gráfica de efectos principales de {response}";
+    fpInteractionTitle: "Interaction plot for {response}", "Gráfica de interacción de {response}";
+    fpMeanAxis: "Mean of {response}", "Media de {response}";
+    fpPairPanel: "{first} × {second}: a line for each level of {second}", "{first} × {second}: una línea por cada nivel de {second}";
+    fpReference: "Overall mean", "Media general";
+    fpMeansCaption: "Means of {response} at each level", "Medias de {response} en cada nivel";
+    fpSpreadCaption: "How far each factor moves the mean of {response}", "Cuánto mueve cada factor la media de {response}";
+    fpCellsCaption: "Means of {response} by {first} (rows) and {second} (columns)", "Medias de {response} por {first} (filas) y {second} (columnas)";
+    fpMean: "Mean", "Media";
+    fpLevels: "Levels", "Niveles";
+    fpSmallest: "Smallest mean", "Media menor";
+    fpLargest: "Largest mean", "Media mayor";
+    fpSpread: "Spread", "Amplitud";
+    fpOverall: "{response}: the overall mean, the dashed line, is {mean}, from {n} rows.", "{response}: la media general, la línea punteada, es {mean}, de {n} filas.";
+    fpMissingOne: "1 row with a missing value is left out.", "Se deja fuera 1 fila con un valor faltante.";
+    fpMissing: "{count} rows with a missing value are left out.", "Se dejan fuera {count} filas con un valor faltante.";
+    fpNoRows: "{response}: no row has a value in the response and in every factor, so there are no means to plot.", "{response}: ninguna fila tiene un valor en la respuesta y en todos los factores, así que no hay medias que graficar.";
+    fpMoves: "{factor} moves {response} the most: its level means span {spread}.", "{factor} es el factor que más mueve {response}: sus medias por nivel abarcan {spread}.";
+    fpMovesOne: "The level means of {factor} span {spread}.", "Las medias por nivel de {factor} abarcan {spread}.";
+    fpEffect: "{first} × {second}: the interaction effect is {effect}, half the change in the effect of {first} between the two levels of {second}; parallel lines would give 0.", "{first} × {second}: el efecto de interacción es {effect}, la mitad del cambio en el efecto de {first} entre los dos niveles de {second}; con líneas paralelas sería 0.";
+    fpDeparture: "{first} × {second}: the cell means depart from parallel lines by up to {departure}.", "{first} × {second}: las medias de las celdas se apartan de líneas paralelas hasta en {departure}.";
+    fpEmptyOne: "{first} × {second}: 1 combination has no rows, so its lines break there.", "{first} × {second}: 1 combinación no tiene filas, así que sus líneas se cortan ahí.";
+    fpEmpty: "{first} × {second}: {count} combinations have no rows, so their lines break there.", "{first} × {second}: {count} combinaciones no tienen filas, así que sus líneas se cortan ahí.";
+    fpUnbalanced: "The rows are not balanced across the combinations of the factors' levels, so a level's mean also carries part of the other factors' effects; a general linear model's fitted means would separate them.", "Las filas no están balanceadas entre las combinaciones de niveles de los factores, así que la media de un nivel también lleva parte de los efectos de los otros factores; las medias ajustadas de un modelo lineal general los separarían.";
+    fpNoTest: "The plot has no test: an ANOVA tells whether a difference is larger than the noise.", "La gráfica no tiene prueba: un ANOVA dice si una diferencia es mayor que el ruido.";
+    fpMainTerm: "Main effect", "Efecto principal";
+    fpInteractionTerm: "Interaction", "Interacción";
+    fpDepartureTerm: "Departure from parallel lines", "Desviación de líneas paralelas";
+    fpOverallTerm: "Overall mean", "Media general";
+    glossaryFpMain: "how far the mean response moves between a factor's levels, averaged over the other factors.", "cuánto se mueve la respuesta media entre los niveles de un factor, promediando sobre los otros factores.";
+    glossaryFpSpread: "a factor's largest level mean less its smallest: the factors with the widest spread move the response the most.", "la media mayor de un factor menos la menor: los factores con mayor amplitud son los que más mueven la respuesta.";
+    glossaryFpInteraction: "the effect of one factor depends on the level of another; on the plot, lines that are not parallel.", "el efecto de un factor depende del nivel de otro; en la gráfica, líneas que no son paralelas.";
+    glossaryFpDeparture: "how far a cell's mean is from what the two factors' level means alone would give; 0 when the lines are parallel.", "qué tan lejos está la media de una celda de lo que darían solo las medias por nivel de los dos factores; 0 cuando las líneas son paralelas.";
+    glossaryFpOverall: "the mean of every row used, drawn as the dashed reference line.", "la media de todas las filas usadas, dibujada como la línea de referencia punteada.";
     anomChartLevels: "Analysis of means for {response}", "Análisis de medias de {response}";
     anomChartFactor: "Main effect of {factor} on {response}", "Efecto principal de {factor} en {response}";
     anomChartInteraction: "Interaction of {first} and {second} on {response}", "Interacción de {first} y {second} en {response}";
@@ -450,6 +486,11 @@ pub fn known(result: &TestResult) -> bool {
             && table.titles.iter().flatten().all(message_known)
             && cells_known(table)
     }) && result.charts.iter().all(|chart| message_known(&chart.title) && message_known(&chart.x_title) && message_known(&chart.y_title))
+        && result.plots.iter().all(|plot| {
+            message_known(&plot.title)
+                && message_known(&plot.y_title)
+                && plot.panels.iter().all(|panel| message_known(&panel.title) && message_known(&panel.x_title))
+        })
         && result.readings.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
 }
@@ -577,6 +618,38 @@ fn chart_view(writer: &Writer, chart: &TestChart) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(say(anomKey)) })
 }
 
+/// A plot of means: its panels stacked on one vertical axis, with the overall mean's line.
+fn plot_view(writer: &Writer, plot: &MeansPlot) -> Option<ViewGraph> {
+    let title = writer.message(&plot.title);
+    let titles: Vec<String> = plot.panels.iter().map(|panel| writer.message(&panel.title)).collect();
+    let tip = |_: usize, line: Option<&str>, level: &str, value: f64| match line {
+        Some(line) => format!("{level}, {line}: {}", writer.number("stat", Some(value))),
+        None => format!("{level}: {}", writer.number("stat", Some(value))),
+    };
+    let drawings = means_plot_panels(&MeansPlotInput {
+        title: title.clone(),
+        y_title: writer.message(&plot.y_title),
+        label: title.clone(),
+        reference: plot.reference.map(|at| (at, format!("{} = {}", writer.say.t(fpReference), writer.number("stat", Some(at))))),
+        panels: plot
+            .panels
+            .iter()
+            .zip(titles)
+            .map(|(panel, title)| MeansPanelInput {
+                title,
+                x_title: writer.message(&panel.x_title),
+                labels: panel.labels.clone(),
+                lines: panel.series.iter().map(|line| MeansLineInput { name: line.name.clone(), values: line.values.clone() }).collect(),
+            })
+            .collect(),
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    let drawing = stack_drawings(&drawings, &title)?;
+    let parts = if drawings.len() > 1 { drawings } else { Vec::new() };
+    Some(ViewGraph { title, drawing, parts, key: None })
+}
+
 /// Whether a format writes numbers, right-aligned and kept as numbers in files.
 fn numeric(format: &str) -> bool {
     format != "text" && !format.starts_with("interval:")
@@ -621,7 +694,12 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
     let explain: Vec<String> = result.readings.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect();
     let glossary: Vec<GlossaryEntry> =
         result.glossary.iter().map(|(term, text)| entry(writer.message(term), writer.message(text))).collect();
-    let graphs = result.charts.iter().filter_map(|chart| chart_view(&writer, chart)).collect();
+    let graphs = result
+        .charts
+        .iter()
+        .filter_map(|chart| chart_view(&writer, chart))
+        .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
+        .collect();
     ResultView { tables, graphs, explain: if explain.is_empty() { Vec::new() } else { vec![explain.join(" ")] }, glossary }
 }
 

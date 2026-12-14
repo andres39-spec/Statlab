@@ -53,6 +53,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.anova.equal-variances"],
     },
     FormulaSection {
+        heading: Localized { en: "Main effects and interaction plots", es: "Gráficas de efectos principales y de interacción" },
+        tools: &["stat.anova.main-effects", "stat.anova.interaction"],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

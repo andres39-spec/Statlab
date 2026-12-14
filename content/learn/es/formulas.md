@@ -208,6 +208,23 @@ Bartlett:                                   [(N − k) ln S²ₚ − Σ(nᵢ −
 
 Consulta la [prueba de varianzas iguales](learn:test-for-equal-variances).
 
+## Gráficas de efectos principales y de interacción
+
+Las gráficas dibujan medias; no tienen prueba. Una fila cuenta cuando su respuesta y cada factor tienen un valor.
+
+```formula
+Media de nivel:          ȳᵢ = Σ y / nᵢ sobre las filas en el nivel i del factor
+Rango:                   ȳᵢ más grande − ȳᵢ más pequeña
+Media de combinación:    ȳᵢⱼ sobre las filas en el nivel i del primer factor y el nivel j del segundo
+Efecto de interacción:   [(ȳ₂₂ − ȳ₁₂) − (ȳ₂₁ − ȳ₁₁)] / 2   (dos niveles cada uno)
+```
+
+- **Cada media se toma en dos pasadas**, la segunda suma la media de las desviaciones respecto a la primera, así que valores cerca de 10¹⁵ que difieren en sus últimos dígitos los conservan.
+- **El efecto de interacción** es la mitad del cambio del efecto de un factor entre los dos niveles del otro; las líneas paralelas dan 0. StatLab lo da cuando los dos factores tienen dos niveles, cada combinación tiene el mismo número de filas y eso se cumple en todos los factores (un experimento balanceado), como en un factorial de dos niveles.
+- **La línea punteada** es la media general de las filas usadas.
+
+Consulta la [gráfica de efectos principales](learn:main-effects-plot) y la [gráfica de interacción](learn:interaction-plot).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

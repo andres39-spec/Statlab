@@ -40,6 +40,8 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.anova.one-way",
     "stat.anova.means",
     "stat.anova.equal-variances",
+    "stat.anova.main-effects",
+    "stat.anova.interaction",
     "graph.histogram",
     "graph.boxplot",
     "graph.individual-value",

@@ -1,7 +1,7 @@
 //! The check of a P2 test's result (`kind: "test"`): tables of typed cells and readings as
 //! messages, which statlab-report's `views/test_result.rs` writes in words. Every table's columns
 //! have a heading, a meaning (or null) and a format, and every row a cell for each column that its
-//! format can write; a result may also carry decision charts (`is_chart`). Whether a message's key names a text is the view's to check, since the texts
+//! format can write; a result may also carry decision charts (`is_chart`) and plots of means (`is_plot`). Whether a message's key names a text is the view's to check, since the texts
 //! are statlab-report's.
 
 use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
@@ -93,6 +93,33 @@ fn is_chart(chart: Option<&Js>) -> bool {
         && ["points", "lower", "upper"].iter().all(|key| sized(key) && every(get(chart, key), is_stat))
 }
 
+/// A plot of means (the main effects and interaction plots): panels that share one vertical axis,
+/// each with its levels and a line or more of means across them (a mean may be missing), and a
+/// reference line at the overall mean, if there is one.
+fn is_plot(plot: Option<&Js>) -> bool {
+    let is_panel = |panel: &Js| {
+        let panel = Some(panel);
+        let width = array(get(panel, "labels")).map_or(0, <[Js]>::len);
+        is_object(panel)
+            && width > 0
+            && every(get(panel, "labels"), is_text)
+            && is_message(get(panel, "title"), 0)
+            && is_message(get(panel, "xTitle"), 0)
+            && array(get(panel, "series")).is_some_and(|series| !series.is_empty())
+            && every(get(panel, "series"), |line| {
+                is_object(line)
+                    && (is_null(get(line, "name")) || is_text(get(line, "name")))
+                    && array(get(line, "values")).is_some_and(|values| values.len() == width)
+                    && every(get(line, "values"), is_stat)
+            })
+    };
+    is_object(plot)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && (is_null(get(plot, "reference")) || is_number(get(plot, "reference")))
+        && array(get(plot, "panels")).is_some_and(|panels| !panels.is_empty() && panels.iter().all(is_panel))
+}
+
 /// Whether a value read from a project file is a complete result of a P2 test.
 pub fn is_test_result(value: Option<&Js>) -> bool {
     if !is_object(value) || text(get(value, "kind")) != Some("test") {
@@ -106,5 +133,6 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && every(v("tables"), is_table)
         && every(v("readings"), |reading| is_message(reading, 0))
         && (v("charts").is_none() || every(v("charts"), is_chart))
+        && (v("plots").is_none() || every(v("plots"), is_plot))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }

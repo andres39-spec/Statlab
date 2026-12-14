@@ -18,6 +18,7 @@ mod demos;
 mod dialogs;
 mod engine;
 mod equal_variances;
+mod factor_plots;
 mod files;
 mod graphs;
 mod grid;
@@ -222,6 +223,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
+    tests.extend_from_slice(factor_plots::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);

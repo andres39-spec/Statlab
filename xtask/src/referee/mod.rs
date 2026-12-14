@@ -21,6 +21,7 @@ mod descriptive;
 mod distribution_plot;
 mod equal_variances;
 mod examples;
+mod factor_plots;
 mod graphical_summary;
 mod graphs;
 mod means_tests;
@@ -430,6 +431,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
+    tests.extend_from_slice(factor_plots::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

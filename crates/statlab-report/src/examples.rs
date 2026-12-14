@@ -21,6 +21,7 @@ pub mod recipe_strings;
 pub mod recipe_texts;
 pub mod resin_strength;
 pub mod shaft_diameters;
+pub mod spot_welding;
 
 use example::Example;
 
@@ -31,6 +32,7 @@ pub fn examples() -> Vec<Example> {
         molding_defects::molding_defects(),
         resin_strength::resin_strength(),
         fill_weights::fill_weights(),
+        spot_welding::spot_welding(),
     ]
 }
 

@@ -208,6 +208,23 @@ Bartlett:                         [(N − k) ln S²ₚ − Σ(nᵢ − 1) ln S�
 
 See [test for equal variances](learn:test-for-equal-variances).
 
+## Main effects and interaction plots
+
+The plots draw means; they have no test. A row counts when its response and every factor have a value.
+
+```formula
+Level mean:          ȳᵢ = Σ y / nᵢ over the rows at level i of the factor
+Spread:              largest ȳᵢ − smallest ȳᵢ
+Combination mean:    ȳᵢⱼ over the rows at level i of the first factor and level j of the second
+Interaction effect:  [(ȳ₂₂ − ȳ₁₂) − (ȳ₂₁ − ȳ₁₁)] / 2   (two levels each)
+```
+
+- **Each mean is taken in two passes**, the second adding the mean of the departures from the first, so values near 10¹⁵ that differ in their last digits keep them.
+- **The interaction effect** is half the change in one factor's effect between the two levels of the other; parallel lines give 0. StatLab gives it when both factors have two levels, every combination has the same number of rows and that holds across all the factors (a balanced experiment), as in a two-level factorial.
+- **The dashed line** is the overall mean of the rows used.
+
+See [main effects plot](learn:main-effects-plot) and [interaction plot](learn:interaction-plot).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

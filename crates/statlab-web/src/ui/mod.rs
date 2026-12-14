@@ -24,6 +24,7 @@ mod distribution_dialogs;
 mod engine;
 mod equal_variances_dialogs;
 mod examples;
+mod factor_plots_dialogs;
 mod file_access;
 mod file_dialogs;
 mod graph_dialogs;

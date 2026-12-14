@@ -60,7 +60,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
             let expected = match example.id {
                 "shaft-diameters" => vec!["data".to_owned()],
                 "molding-defects" => vec![],
-                "fill-weights" => vec!["data".to_owned()],
+                "fill-weights" | "spot-welding" => vec!["data".to_owned()],
                 _ => vec!["data".to_owned(), format!("e-example-resin-strength-{}-02", if lang == Lang::En { "en" } else { "es" })],
             };
             assert_eq!(toggled, Some(Js::Array(expected.into_iter().map(Js::String).collect())), "{}", example.id);
@@ -402,7 +402,7 @@ fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet(
     assert!(section(&en, "Tests for special causes").contains("2. 9 points in a row on the same side of the center line"));
     assert!(section(&en, "Distributions").contains("- \"normal\": mean (any number), standard deviation (positive)"));
     assert!(section(&es, "Distribuciones").contains("- \"binomial\":"));
-    assert!(section(&en, "Not in StatLab yet").contains("Stat › ANOVA, phase P2: Main effects plot"));
+    assert!(section(&en, "Not in StatLab yet").contains("Stat › Tables, phase P2: Tally individual variables"));
     for (id, leaf) in all_leaves() {
         if leaf.phase.is_some() {
             assert!(!en.contains(&format!("`{id}`")), "{id}");

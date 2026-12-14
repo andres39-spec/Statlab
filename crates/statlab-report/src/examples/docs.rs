@@ -713,6 +713,36 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.anova.main-effects" | "stat.anova.interaction" => {
+            let pairs = id == "stat.anova.interaction";
+            let mut notes: Notes = vec![
+                ("columns", numeric_columns("the responses, one plot each", "las respuestas, una gráfica cada una")),
+                (
+                    "factors",
+                    if pairs {
+                        n(
+                            "2 to 9 columns of levels (numbers or text, up to 50 levels each), none of them a response; each pair gets a panel, a line for each level of the second.",
+                            "De 2 a 9 columnas de niveles (números o texto, hasta 50 niveles cada una), ninguna de ellas una respuesta; cada par tiene un panel, con una línea por cada nivel del segundo.",
+                        )
+                    } else {
+                        n(
+                            "1 to 9 columns of levels (numbers or text, up to 50 levels each), none of them a response; each gets a panel.",
+                            "De 1 a 9 columnas de niveles (números o texto, hasta 50 niveles cada una), ninguna de ellas una respuesta; cada una tiene un panel.",
+                        )
+                    },
+                ),
+            ];
+            if pairs {
+                notes.push((
+                    "full",
+                    n(
+                        "true to draw each pair both ways round, each factor's levels once along the axis and once as lines; false to draw each pair once.",
+                        "true para dibujar cada par en los dos sentidos, los niveles de cada factor una vez en el eje y otra como líneas; false para dibujar cada par una vez.",
+                    ),
+                ));
+            }
+            notes
+        }
         "stat.anova.means" => vec![
             (
                 "column",
@@ -1147,6 +1177,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.anova.equal-variances" => n(
             "With \"factor\", one response column that is not the factor; without it, two or more columns.",
             "Con \"factor\", una columna de respuesta que no sea el factor; sin él, dos o más columnas.",
+        ),
+        "stat.anova.main-effects" | "stat.anova.interaction" => n(
+            "The factors are different columns, and none of them is a response.",
+            "Los factores son columnas distintas, y ninguno es una respuesta.",
         ),
         "stat.anova.means" => n(
             "\"normal\" needs \"factor\", not the response, and \"factor2\", if given, is neither; \"binomial\" needs \"size\"; \"binomial\" and \"poisson\" take no factor.",

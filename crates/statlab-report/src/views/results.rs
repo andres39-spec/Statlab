@@ -264,6 +264,34 @@ pub struct TestChart {
     pub upper: Vec<Option<f64>>,
 }
 
+/// A line of means across a panel's levels (a level of the interaction plot's second factor).
+#[derive(Clone, Debug, Deserialize)]
+pub struct MeansLine {
+    pub name: Option<String>,
+    pub values: Vec<Option<f64>>,
+}
+
+/// A panel of a plot of means: a factor's levels along the bottom and a line or more of means.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeansPanel {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub labels: Vec<String>,
+    pub series: Vec<MeansLine>,
+}
+
+/// A plot of means (the main effects and interaction plots): panels on one vertical axis, with a
+/// reference line at the overall mean.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeansPlot {
+    pub title: TestMessage,
+    pub y_title: TestMessage,
+    pub reference: Option<f64>,
+    pub panels: Vec<MeansPanel>,
+}
+
 /// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
@@ -272,6 +300,8 @@ pub struct TestResult {
     pub tables: Vec<TestTable>,
     #[serde(default)]
     pub charts: Vec<TestChart>,
+    #[serde(default)]
+    pub plots: Vec<MeansPlot>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
 }

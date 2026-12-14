@@ -27,12 +27,13 @@ Para verlo todo en acción, abre [Ayuda › Ejemplos](#examples).
 
 ## Ejemplos {#examples}
 
-**Ayuda › Ejemplos** ofrece cuatro proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
+**Ayuda › Ejemplos** ofrece cinco proyectos terminados que juntos usan todas las herramientas que StatLab tiene hoy:
 
 - **Diámetros de ejes en un torno CNC:** estadística descriptiva, normalidad, una prueba t de 1 muestra, gráficas en el tiempo, gráficas de control de variables, una gráfica de corridas, la revisión de resolución de datos, una prueba t pareada y el análisis de capacidad.
 - **Defectos en una celda de moldeo por inyección:** gráficas de control de atributos, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares, un diagrama de causa y efecto, gráficas Xbarra-S, una gráfica de puntos, pruebas de 1 y 2 proporciones, pruebas de tasa de Poisson de 1 y 2 muestras y una prueba de bondad de ajuste para Poisson.
-- **Elegir proveedor de resina en el laboratorio:** una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, una gráfica de distribución, una gráfica de probabilidad de Weibull, gráficas para individuos, correlación y covarianza.
+- **Elegir proveedor de resina en el laboratorio:** una columna hecha con la calculadora, gráficas de intervalos, de dispersión, de matriz y de burbujas, una gráfica de distribución, una gráfica de probabilidad de Weibull, gráficas para individuos, correlación y covarianza, ANOVA de un factor con las comparaciones de Tukey, análisis de medias y una prueba de varianzas iguales.
 - **Pesos de llenado en una llenadora de dos cabezales:** estadística descriptiva, una gráfica de caja, una prueba de valores atípicos, una prueba Z de 1 muestra, una prueba t de 2 muestras y pruebas de 1 y 2 varianzas.
+- **Ajustes de una soldadura por puntos:** una gráfica de efectos principales y una gráfica de interacción de un experimento de dos niveles.
 
 Cada uno cuenta una historia de planta. Entre los resultados, unas notas explican por qué sigue cada análisis, qué muestra su resultado y qué decide el equipo, y la última nota resume los hallazgos y las acciones.
 
@@ -751,6 +752,15 @@ La desviación estándar de cada grupo viene con un **intervalo de Bonferroni**,
 - **Suponer datos normales** da en su lugar la **prueba de Bartlett** (la prueba F con dos grupos), con intervalos de chi-cuadrada, y la de Levene. La prueba de Bartlett es más potente con datos normales, pero engaña con colas pesadas o un valor atípico.
 
 El resultado dice qué pares difieren. Los intervalos y las pruebas reproducen el documento técnico de Banga y Fox (2013) con sus hornos y las pruebas de Bartlett y de Levene del e-Handbook con sus diámetros de engranes, y cada otro caso se calcula con mpmath a 40 dígitos. El [artículo de Aprende sobre la prueba de varianzas iguales](https://statlab.cc/es/aprende/prueba-de-varianzas-iguales/) desarrolla un ejemplo, y la [página de fórmulas](https://statlab.cc/es/aprende/formulas/) da las pruebas.
+
+### Gráficas de efectos principales y de interacción {#factor-plots}
+
+**Estadísticas › ANOVA › Gráfica de efectos principales…** y **Estadísticas › ANOVA › Gráfica de interacción…** muestran qué les hacen los ajustes de un experimento a un resultado, como la corriente, el tiempo de soldadura y la fuerza a la resistencia de una soldadura. Elige una o más **Respuestas** (una gráfica por cada una) y los **Factores**: columnas cuyos valores nombran el nivel de cada fila, números o texto, hasta 9 factores con 50 niveles como máximo cada uno. Una fila cuenta cuando su respuesta y cada factor tienen un valor.
+
+- **La gráfica de efectos principales** dibuja, para cada factor, la respuesta media en cada uno de sus niveles, todos en una misma escala con la media general punteada: entre más inclinada la línea, más mueve ese factor el resultado. Las tablas dan el conteo y la media de cada nivel, y el rango de cada factor (la media más grande menos la más pequeña), del más grande al más pequeño.
+- **La gráfica de interacción** dibuja, para cada par de factores, la media de cada combinación: el primer factor abajo y una línea por cada nivel del segundo. Las líneas paralelas indican que cada factor actúa por su cuenta; las líneas lejos de ser paralelas, o que se cruzan, indican que el efecto de uno depende del otro. **Dibujar cada par en ambos sentidos** agrega cada par con los factores intercambiados. Las tablas dan la media de cada combinación, y para factores de dos niveles en un experimento balanceado (cada combinación corrida las mismas veces) la lectura da el efecto de interacción de cada par.
+
+Ninguna de las dos gráficas tiene prueba, y con datos desbalanceados la media de un nivel mezcla los efectos de los otros factores; la lectura lo dice. Las medias se comprueban contra fracciones exactas, y contra el experimento de soldadura que resuelve el [artículo de Aprende sobre la gráfica de efectos principales](https://statlab.cc/es/aprende/grafica-de-efectos-principales/), que [Ayuda › Ejemplos](#examples) también abre.
 
 ### Gráficas de control {#control-charts}
 

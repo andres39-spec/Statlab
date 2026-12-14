@@ -27,12 +27,13 @@ To see all of it at work, open [Help › Examples](#examples).
 
 ## Examples {#examples}
 
-**Help › Examples** offers four finished projects that together use every tool StatLab has today:
+**Help › Examples** offers five finished projects that together use every tool StatLab has today:
 
 - **Shaft diameters on a CNC lathe:** descriptive statistics, normality, a 1-sample t test, graphs over time, variables control charts, a run chart, the chunky-data check, a paired t test and capability analysis.
 - **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts, a dotplot, 1 and 2 proportions tests, 1- and 2-sample Poisson rate tests and a goodness-of-fit test for Poisson.
-- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot, charts for individuals, correlation and covariance.
+- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot, charts for individuals, correlation and covariance, one-way ANOVA with Tukey's comparisons, analysis of means and a test for equal variances.
 - **Fill weights on a two-head filler:** descriptive statistics, a boxplot, an outlier test, a 1-sample Z test, a 2-sample t test and 1 and 2 variances tests.
+- **Settings for a spot weld:** a main effects plot and an interaction plot of a two-level experiment.
 
 Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
 
@@ -749,6 +750,15 @@ Each group's standard deviation comes with a **Bonferroni interval**, each at 1 
 - **Assume normal data** gives **Bartlett's test** instead (the F test for two groups), with chi-square intervals, and Levene's test. Bartlett's test is more powerful for normal data but misleads with heavy tails or an outlier.
 
 The result reads which pairs differ. The intervals and tests reproduce the white paper of Banga and Fox (2013) on its ovens and the e-Handbook's Bartlett and Levene tests on its gear diameters, with every other case worked out by mpmath at 40 digits. The [Learn article on the test for equal variances](https://statlab.cc/learn/test-for-equal-variances/) works an example through, and the [formulas page](https://statlab.cc/learn/formulas/) gives the tests.
+
+### Main effects and interaction plots {#factor-plots}
+
+**Stat › ANOVA › Main effects plot…** and **Stat › ANOVA › Interaction plot…** show what the settings of an experiment do to a result, such as current, weld time and force on a weld's strength. Choose one or more **Responses** (a plot for each) and the **Factors**: columns whose values name each row's level, numbers or text, up to 9 factors with at most 50 levels each. A row counts when its response and every factor have a value.
+
+- **The main effects plot** draws, for each factor, the mean response at each of its levels, all on one scale with the overall mean dashed: the steeper the line, the more that factor moves the result. Tables give each level's count and mean, and each factor's spread (largest mean less smallest), largest first.
+- **The interaction plot** draws, for each pair of factors, the mean of each combination: the first factor along the bottom and a line for each level of the second. Parallel lines mean each factor acts on its own; lines far from parallel, or crossing, mean the effect of one depends on the other. **Draw each pair both ways round** adds each pair with the factors swapped. Tables give each combination's mean, and for two-level factors in a balanced experiment (every combination run equally often) the reading gives each pair's interaction effect.
+
+Neither plot has a test, and with unbalanced data a level's mean mixes in the other factors' effects; the reading says so. The means are checked against exact fractions, and against the welding experiment the [Learn article on the main effects plot](https://statlab.cc/learn/main-effects-plot/) works through, which [Help › Examples](#examples) also opens.
 
 ### Control charts {#control-charts}
 

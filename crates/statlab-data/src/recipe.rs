@@ -497,6 +497,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("alpha", Js::Number(0.05)),
         ],
         "stat.anova.equal-variances" => vec![("factor", Js::Null), ("level", Js::Number(95.0)), ("normal", Js::Bool(false))],
+        "stat.anova.interaction" => vec![("full", Js::Bool(false))],
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

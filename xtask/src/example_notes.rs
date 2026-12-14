@@ -247,7 +247,7 @@ fn the_examples_tell_what_their_results_show() {
                 "stat.control-charts.subgroups.s: s: none",
             ],
             "resin-strength" => &["stat.control-charts.individuals.i: i: 22 (1)", "stat.control-charts.individuals.mr: mr: 22 (1), 23 (1)"],
-            "fill-weights" => &[],
+            "fill-weights" | "spot-welding" => &[],
             other => panic!("no expected special causes for {other}"),
         };
         for (lang, entries) in &built.output {

@@ -23,6 +23,7 @@ use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
+use super::factor_plots::{FactorPlotSettings, factor_plots_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, means_test_script};
@@ -57,6 +58,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.anova.one-way", "one_way_anova.py"),
     ("stat.anova.means", "analysis_of_means.py"),
     ("stat.anova.equal-variances", "test_for_equal_variances.py"),
+    ("stat.anova.main-effects", "main_effects_plot.py"),
+    ("stat.anova.interaction", "interaction_plot.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -294,6 +297,10 @@ fn equal_variances_settings(s: &Value) -> Result<EqualVariancesSettings, String>
     })
 }
 
+fn factor_plot_settings(s: &Value, pairs: bool) -> Result<FactorPlotSettings, String> {
+    Ok(FactorPlotSettings { columns: columns(s, "columns")?, factors: columns(s, "factors")?, full: pairs && flag(s, "full")? })
+}
+
 fn anom_settings(s: &Value) -> Result<AnomSettings, String> {
     Ok(AnomSettings {
         column: column(s, "column")?,
@@ -327,6 +334,8 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         "stat.anova.one-way" => anova_script(ws, &anova_settings(s)?, regional, natural)?,
         "stat.anova.means" => anom_script(ws, &anom_settings(s)?, regional, natural)?,
         "stat.anova.equal-variances" => equal_variances_script(ws, &equal_variances_settings(s)?, regional, natural)?,
+        "stat.anova.main-effects" => factor_plots_script(ws, &factor_plot_settings(s, false)?, false, regional, natural)?,
+        "stat.anova.interaction" => factor_plots_script(ws, &factor_plot_settings(s, true)?, true, regional, natural)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

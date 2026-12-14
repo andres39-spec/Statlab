@@ -11,6 +11,7 @@ pub mod geometry;
 pub mod groups;
 pub mod histogram;
 pub mod matrix_plot;
+pub mod means_plot;
 pub mod pareto;
 pub mod pie_chart;
 pub mod probability_plot;

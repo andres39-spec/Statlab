@@ -565,6 +565,30 @@ pub const evNormalHint: Localized = Localized {
     es: "Activado: la prueba de Bartlett (la prueba F con dos niveles) y los intervalos de chi-cuadrada. Desactivado: la prueba de comparaciones múltiples y los intervalos de Bonett, para cualquier forma.",
 };
 
+pub const fpResponses: Localized = Localized { en: "Responses", es: "Respuestas" };
+pub const fpResponsesHint: Localized =
+    Localized { en: "The measurements to average; a plot for each.", es: "Las mediciones a promediar; una gráfica por cada una." };
+pub const fpFactors: Localized = Localized { en: "Factors", es: "Factores" };
+pub const fpFactorsHintMain: Localized = Localized {
+    en: "1 to {max} columns, such as the settings of an experiment; each different value is a level.",
+    es: "De 1 a {max} columnas, como los ajustes de un experimento; cada valor distinto es un nivel.",
+};
+pub const fpFactorsHintPairs: Localized = Localized {
+    en: "2 to {max} columns, such as the settings of an experiment; a panel for each pair of them.",
+    es: "De 2 a {max} columnas, como los ajustes de un experimento; un panel por cada par de ellas.",
+};
+pub const fpTooManyFactors: Localized = Localized { en: "Choose at most {max} factors.", es: "Elige como máximo {max} factores." };
+pub const fpTwoFactors: Localized = Localized { en: "Choose at least 2 factors.", es: "Elige al menos 2 factores." };
+pub const fpTooManyLevels: Localized = Localized {
+    en: "{name} has {count} levels; a factor may have at most {max}.",
+    es: "{name} tiene {count} niveles; un factor puede tener como máximo {max}.",
+};
+pub const fpFull: Localized = Localized { en: "Draw each pair both ways round", es: "Dibujar cada par en ambos sentidos" };
+pub const fpFullHint: Localized = Localized {
+    en: "Also puts the second factor along the bottom, with a line for each level of the first.",
+    es: "También pone el segundo factor abajo, con una línea por cada nivel del primero.",
+};
+
 pub const anomDistribution: Localized = Localized { en: "Distribution of the data", es: "Distribución de los datos" };
 pub const anomNormal: Localized = Localized { en: "Normal (measurements)", es: "Normal (mediciones)" };
 pub const anomBinomial: Localized =
@@ -903,6 +927,16 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("evTooManyLevels", evTooManyLevels),
     ("evNormal", evNormal),
     ("evNormalHint", evNormalHint),
+    ("fpResponses", fpResponses),
+    ("fpResponsesHint", fpResponsesHint),
+    ("fpFactors", fpFactors),
+    ("fpFactorsHintMain", fpFactorsHintMain),
+    ("fpFactorsHintPairs", fpFactorsHintPairs),
+    ("fpTooManyFactors", fpTooManyFactors),
+    ("fpTwoFactors", fpTwoFactors),
+    ("fpTooManyLevels", fpTooManyLevels),
+    ("fpFull", fpFull),
+    ("fpFullHint", fpFullHint),
     ("anomDistribution", anomDistribution),
     ("anomNormal", anomNormal),
     ("anomBinomial", anomBinomial),

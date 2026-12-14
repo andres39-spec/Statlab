@@ -401,6 +401,14 @@ fn equal_variances_ok(s: &Js) -> bool {
     if factor >= 0.0 { columns.len() == 1 && maybe(&columns[0]) != Some(factor) } else { columns.len() >= 2 }
 }
 
+/// Whether the main effects and interaction plots' factors are each named once, none of them a
+/// response.
+fn factor_plots_ok(s: &Js) -> bool {
+    let factors: Vec<Option<f64>> = items(s, "factors").iter().map(maybe).collect();
+    let responses: Vec<Option<f64>> = items(s, "columns").iter().map(maybe).collect();
+    factors.iter().enumerate().all(|(i, factor)| !factors[..i].contains(factor) && !responses.contains(factor))
+}
+
 /// Whether the analysis of means' data fit its distribution: normal data with a factor (and
 /// perhaps a second), binomial data with a sample size, and neither for Poisson data.
 fn anom_ok(s: &Js) -> bool {
@@ -478,6 +486,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.anova.equal-variances" => {
             obj(vec![("columns", columns(1, MANY)), ("factor", Shape::OptionalColumn), ("level", means_level()), ("normal", Shape::Bool)])
         }
+        "stat.anova.main-effects" => obj(vec![("columns", columns(1, MANY)), ("factors", columns(1, 9))]),
+        "stat.anova.interaction" => obj(vec![("columns", columns(1, MANY)), ("factors", columns(2, 9)), ("full", Shape::Bool)]),
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -586,6 +596,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.anova.one-way" => anova_ok(s),
         "stat.anova.means" => anom_ok(s),
         "stat.anova.equal-variances" => equal_variances_ok(s),
+        "stat.anova.main-effects" | "stat.anova.interaction" => factor_plots_ok(s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

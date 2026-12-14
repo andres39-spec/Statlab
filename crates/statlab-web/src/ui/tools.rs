@@ -653,6 +653,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.anova.one-way", super::anova_dialogs::one_way),
     ("stat.anova.means", super::anom_dialogs::analysis_of_means),
     ("stat.anova.equal-variances", super::equal_variances_dialogs::equal_variances),
+    ("stat.anova.main-effects", super::factor_plots_dialogs::main_effects),
+    ("stat.anova.interaction", super::factor_plots_dialogs::interaction),
     ("graph.histogram", super::graph_dialogs::histogram),
     ("graph.boxplot", super::graph_dialogs::boxplot),
     ("graph.individual-value", super::graph_dialogs::individual_value),
