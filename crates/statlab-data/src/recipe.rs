@@ -544,6 +544,24 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("upper", Js::Null),
             ("level", Js::Number(95.0)),
         ],
+        id if id.starts_with("stat.power.") => {
+            let effects = match id {
+                "stat.power.one-proportion" | "stat.power.two-proportions" => "proportions",
+                "stat.power.one-variance" | "stat.power.two-variances" => "ratios",
+                _ => "differences",
+            };
+            let mut defaults = vec![("sizes", Js::Array(vec![])), (effects, Js::Array(vec![])), ("powers", Js::Array(vec![]))];
+            match id {
+                "stat.power.one-variance" => defaults.push(("scale", s("stdev"))),
+                "stat.power.two-variances" => defaults.extend([("scale", s("stdev")), ("method", s("f"))]),
+                _ => {}
+            }
+            if id != "stat.power.one-way" {
+                defaults.push(("alternative", s("not-equal")));
+            }
+            defaults.push(("alpha", Js::Number(0.05)));
+            defaults
+        }
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

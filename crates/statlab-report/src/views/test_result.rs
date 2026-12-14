@@ -28,13 +28,14 @@
 use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
-use super::results::{MeansPlot, TestChart, TestMessage, TestResult, TestTable};
+use super::results::{CurvePlot, MeansPlot, TestChart, TestMessage, TestResult, TestTable};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
 };
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
 use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
+use crate::charts::power_curve::{CurveLineInput, PowerCurveInput, power_curve_drawing};
 use crate::charts::shapes::stack_drawings;
 use crate::i18n::{Lang, Localized};
 use statlab_data::js;
@@ -721,6 +722,84 @@ words! {
     glossaryEqPeriod: "how much the second period's values differ from the first's, whatever the treatment.", "cuánto difieren los valores del segundo periodo de los del primero, sea cual sea el tratamiento.";
     glossaryEqCarryover: "an effect of the first period's treatment that lasts into the second; it is tested by comparing each subject's total between the sequences.",
         "un efecto del tratamiento del primer periodo que dura hasta el segundo; se prueba comparando el total de cada sujeto entre las secuencias.";
+    // Power and sample size.
+    pwCaption: "Power and sample size", "Potencia y tamaño de muestra";
+    pwSize: "Sample size", "Tamaño de muestra";
+    pwSizeEach: "Sample size (each sample)", "Tamaño de muestra (cada muestra)";
+    pwSizeLevel: "Sample size (each level)", "Tamaño de muestra (cada nivel)";
+    pwPower: "Power", "Potencia";
+    pwTarget: "Target power", "Potencia objetivo";
+    pwActual: "Actual power", "Potencia real";
+    pwDifference: "Difference", "Diferencia";
+    pwComparison: "Comparison p", "p de comparación";
+    pwComparison1: "Comparison p₁", "p₁ de comparación";
+    pwSdRatio: "Ratio of standard deviations", "Cociente de desviaciones estándar";
+    pwVarRatio: "Ratio of variances", "Cociente de varianzas";
+    pwLargest: "Largest difference", "Diferencia máxima";
+    pwCurveTitle: "Power curve", "Curva de potencia";
+    pwCurveName: "n = {n}", "n = {n}";
+    pwCurveKey: "Each line is the power across effects for one sample size; the dots are the table's rows.",
+        "Cada línea es la potencia según el efecto para un tamaño de muestra; los puntos son las filas de la tabla.";
+    pwOneZ: "1-sample Z test", "Prueba Z de 1 muestra";
+    pwOneT: "1-sample t test", "Prueba t de 1 muestra";
+    pwFTest: "F test of 2 variances", "Prueba F de 2 varianzas";
+    pwLevene: "Levene's test of 2 variances", "Prueba de Levene de 2 varianzas";
+    pwSdRatioOne: "σ/σ₀", "σ/σ₀";
+    pwVarRatioOne: "σ²/σ₀²", "σ²/σ₀²";
+    pwSdRatioTwo: "σ₁/σ₂", "σ₁/σ₂";
+    pwVarRatioTwo: "σ₁²/σ₂²", "σ₁²/σ₂²";
+    pwAboutMean: "{test}, α = {alpha}, assumed σ = {sigma}: H₀: μ = μ₀ against H₁: μ {op} μ₀; the difference is μ − μ₀.",
+        "{test}, α = {alpha}, σ supuesta = {sigma}: H₀: μ = μ₀ contra H₁: μ {op} μ₀; la diferencia es μ − μ₀.";
+    pwAboutPaired: "Paired t test, α = {alpha}, assumed σ of the differences = {sigma}: H₀: μ_d = 0 against H₁: μ_d {op} 0; the difference is μ_d, the mean of the paired differences.",
+        "Prueba t pareada, α = {alpha}, σ supuesta de las diferencias = {sigma}: H₀: μ_d = 0 contra H₁: μ_d {op} 0; la diferencia es μ_d, la media de las diferencias pareadas.";
+    pwAboutTwoT: "2-sample t test, α = {alpha}, assumed σ of both samples = {sigma}: H₀: μ₁ − μ₂ = 0 against H₁: μ₁ − μ₂ {op} 0; the difference is μ₁ − μ₂, and the sample size is each sample's.",
+        "Prueba t de 2 muestras, α = {alpha}, σ supuesta de ambas muestras = {sigma}: H₀: μ₁ − μ₂ = 0 contra H₁: μ₁ − μ₂ {op} 0; la diferencia es μ₁ − μ₂, y el tamaño de muestra es el de cada muestra.";
+    pwAboutOneP: "Test of 1 proportion, α = {alpha}: H₀: p = {p0} against H₁: p {op} {p0}; the comparison p is the true proportion the test should detect.",
+        "Prueba de 1 proporción, α = {alpha}: H₀: p = {p0} contra H₁: p {op} {p0}; la p de comparación es la proporción real que la prueba debe detectar.";
+    pwAboutTwoP: "Test of 2 proportions, α = {alpha}: H₀: p₁ = p₂ against H₁: p₁ {op} p₂, with the baseline p₂ = {p2}; the sample size is each sample's.",
+        "Prueba de 2 proporciones, α = {alpha}: H₀: p₁ = p₂ contra H₁: p₁ {op} p₂, con la proporción de referencia p₂ = {p2}; el tamaño de muestra es el de cada muestra.";
+    pwAboutOneV: "Test of 1 variance (chi-square), α = {alpha}: H₀: {ratio} = 1 against H₁: {ratio} {op} 1.",
+        "Prueba de 1 varianza (chi-cuadrada), α = {alpha}: H₀: {ratio} = 1 contra H₁: {ratio} {op} 1.";
+    pwAboutTwoV: "{test}, α = {alpha}: H₀: {ratio} = 1 against H₁: {ratio} {op} 1; the sample size is each sample's.",
+        "{test}, α = {alpha}: H₀: {ratio} = 1 contra H₁: {ratio} {op} 1; el tamaño de muestra es el de cada muestra.";
+    pwAboutAnova: "One-way ANOVA with {k} levels, α = {alpha}, assumed σ = {sigma}: H₀: the means are all equal; the largest difference is between the largest and the smallest mean, and the sample size is each level's.",
+        "ANOVA de un factor con {k} niveles, α = {alpha}, σ supuesta = {sigma}: H₀: todas las medias son iguales; la diferencia máxima es entre la media mayor y la menor, y el tamaño de muestra es el de cada nivel.";
+    pwSolvePower: "Each power is the chance that the test rejects H₀ at that sample size when the true effect is the one given; 1 − power is the chance of missing it.",
+        "Cada potencia es la probabilidad de que la prueba rechace H₀ con ese tamaño de muestra cuando el efecto real es el dado; 1 − potencia es la probabilidad de no detectarlo.";
+    pwSolveSize: "Each sample size is the smallest whose power reaches the target; its actual power is at or just above the target.",
+        "Cada tamaño de muestra es el menor cuya potencia alcanza el objetivo; su potencia real está en el objetivo o apenas arriba.";
+    pwSolveEffect: "Each effect is the one the test detects with exactly that power at that sample size; larger effects are detected more often.",
+        "Cada efecto es el que la prueba detecta con esa potencia exacta con ese tamaño de muestra; los efectos mayores se detectan más a menudo.";
+    pwSolveEffectBoth: "Each effect is one the test detects with exactly that power at that sample size, on either side of the null value; effects farther from it are detected more often.",
+        "Cada efecto es uno que la prueba detecta con esa potencia exacta con ese tamaño de muestra, a cada lado del valor nulo; los efectos más alejados de él se detectan más a menudo.";
+    pwMethodZ: "The power is from the normal distribution, with σ known.", "La potencia viene de la distribución normal, con σ conocida.";
+    pwMethodT: "The power is from the noncentral t distribution.", "La potencia viene de la distribución t no central.";
+    pwMethodP: "The power is from the normal approximation to the test; for small samples the exact test's own power can differ.",
+        "La potencia viene de la aproximación normal de la prueba; con muestras pequeñas la potencia de la prueba exacta puede diferir.";
+    pwMethodChi: "The power is from the chi-square distribution and assumes normal data.", "La potencia viene de la distribución chi-cuadrada y supone datos normales.";
+    pwMethodF: "The power is from the F distribution and assumes normal data.", "La potencia viene de la distribución F y supone datos normales.";
+    pwMethodLevene: "The power is a normal approximation to Levene's test, which suits any continuous distribution.",
+        "La potencia es una aproximación normal de la prueba de Levene, que sirve para cualquier distribución continua.";
+    pwMethodAnova: "The power is from the noncentral F distribution with λ = n·D²/(2σ²): two means D apart and the rest midway between them, the means least favourable to the test with that largest difference; any others give at least this power.",
+        "La potencia viene de la distribución F no central con λ = n·D²/(2σ²): dos medias separadas por D y las demás a la mitad entre ellas, las medias menos favorables para la prueba con esa diferencia máxima; cualquier otras dan al menos esta potencia.";
+    pwNoSize: "In the rows marked *, no sample size up to 1,000,000,000 reaches the target power: the effect is too small, or on the side the test does not look at.",
+        "En las filas marcadas con *, ningún tamaño de muestra hasta 1,000,000,000 alcanza la potencia objetivo: el efecto es demasiado pequeño, o está del lado que la prueba no examina.";
+    pwNoEffect: "In the rows marked *, no effect reaches the target power at that sample size.", "En las filas marcadas con *, ningún efecto alcanza la potencia objetivo con ese tamaño de muestra.";
+    pwPowerTerm: "Power", "Potencia";
+    pwAlphaTerm: "Significance level (α)", "Nivel de significancia (α)";
+    pwEffectTerm: "Effect", "Efecto";
+    pwNoncentralT: "Noncentral t distribution", "Distribución t no central";
+    pwNoncentralF: "Noncentral F distribution", "Distribución F no central";
+    glossaryPwPower: "the chance that the test rejects H₀ when the true effect is the one given; 1 − power (β) is the chance of missing it.",
+        "la probabilidad de que la prueba rechace H₀ cuando el efecto real es el dado; 1 − potencia (β) es la probabilidad de no detectarlo.";
+    glossaryPwAlpha: "the chance that the test rejects H₀ when H₀ is true: the power when there is no effect.",
+        "la probabilidad de que la prueba rechace H₀ cuando H₀ es cierta: la potencia cuando no hay efecto.";
+    glossaryPwEffect: "how far from H₀ the truth is (a difference, a proportion or a ratio); choose the smallest that matters in practice.",
+        "qué tan lejos de H₀ está la realidad (una diferencia, una proporción o un cociente); elige el menor que importe en la práctica.";
+    glossaryPwNoncentralT: "the distribution of the t statistic when the mean is not the hypothesized one; its noncentrality is the difference over its standard error.",
+        "la distribución del estadístico t cuando la media no es la hipotética; su parámetro de no centralidad es la diferencia entre su error estándar.";
+    glossaryPwNoncentralF: "the distribution of ANOVA's F statistic when the means differ; its noncentrality grows with the sample size and the spread of the means.",
+        "la distribución del estadístico F del ANOVA cuando las medias difieren; su parámetro de no centralidad crece con el tamaño de muestra y la dispersión de las medias.";
 }
 
 /// A text by its key, from this view's, the means tests' or the results' texts.
@@ -758,6 +837,7 @@ pub fn known(result: &TestResult) -> bool {
                 && message_known(&plot.y_title)
                 && plot.panels.iter().all(|panel| message_known(&panel.title) && message_known(&panel.x_title))
         })
+        && result.curves.iter().all(|curve| message_known(&curve.title) && message_known(&curve.x_title) && message_known(&curve.y_title))
         && result.readings.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
 }
@@ -917,6 +997,28 @@ fn plot_view(writer: &Writer, plot: &MeansPlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts, key: None })
 }
 
+/// A plot of power curves, with the table's points marked.
+fn curve_view(writer: &Writer, curve: &CurvePlot) -> Option<ViewGraph> {
+    let title = writer.message(&curve.title);
+    let (x_title, y_title) = (writer.message(&curve.x_title), writer.message(&curve.y_title));
+    let tip = |x: f64, y: f64| format!("{x_title} = {}, {y_title} = {}", writer.number("sig6", Some(x)), writer.number("fixed4", Some(y)));
+    let drawing = power_curve_drawing(&PowerCurveInput {
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: y_title.clone(),
+        label: title.clone(),
+        lines: curve
+            .series
+            .iter()
+            .map(|line| CurveLineInput { name: line.name.clone(), xs: line.xs.clone(), ys: line.ys.clone() })
+            .collect(),
+        marks: curve.marks.clone(),
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.say.t(pwCurveKey).to_owned()) })
+}
+
 /// Whether a format writes numbers, right-aligned and kept as numbers in files.
 fn numeric(format: &str) -> bool {
     format != "text" && !format.starts_with("interval:")
@@ -966,6 +1068,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .iter()
         .filter_map(|chart| chart_view(&writer, chart))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
+        .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .collect();
     ResultView { tables, graphs, explain: if explain.is_empty() { Vec::new() } else { vec![explain.join(" ")] }, glossary }
 }

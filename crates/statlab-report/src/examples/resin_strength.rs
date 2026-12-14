@@ -87,6 +87,16 @@ pub fn resin_strength() -> Example {
                 ])
             }),
             N::anova,
+            step("stat.power.one-way", |_, _| {
+                object([
+                    ("levels", number(3.0)),
+                    ("sizes", list([number(15.0)])),
+                    ("differences", list([number(1.0), number(2.0)])),
+                    ("powers", list([])),
+                    ("sigma", number(1.7)),
+                ])
+            }),
+            N::powerAnova,
             step("stat.anova.means", |c, _| {
                 object([
                     ("column", text(c("strength"))),

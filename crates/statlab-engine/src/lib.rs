@@ -33,6 +33,7 @@ pub mod nonparametrics;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
+pub mod power;
 pub mod probability_plot;
 pub mod quality_tools;
 pub mod relation_graphs;
@@ -110,6 +111,15 @@ pub const COMMANDS: &[&str] = &[
     "stat.equivalence.two-sample",
     "stat.equivalence.paired",
     "stat.equivalence.crossover",
+    "stat.power.one-z",
+    "stat.power.one-t",
+    "stat.power.two-t",
+    "stat.power.paired-t",
+    "stat.power.one-proportion",
+    "stat.power.two-proportions",
+    "stat.power.one-variance",
+    "stat.power.two-variances",
+    "stat.power.one-way",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -183,6 +193,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.equivalence.two-sample" => run_with(input, |input| equivalence::two_sample(&input)),
         "stat.equivalence.paired" => run_with(input, |input| equivalence::paired(&input)),
         "stat.equivalence.crossover" => run_with(input, |input| equivalence::crossover(&input)),
+        command if command.starts_with("stat.power.") && COMMANDS.contains(&command) => {
+            run_with(input, |input| power::power(&command["stat.power.".len()..], &input))
+        }
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.

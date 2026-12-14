@@ -1419,6 +1419,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.equivalence.one-sample" | "stat.equivalence.two-sample" | "stat.equivalence.paired" | "stat.equivalence.crossover" => {
             super::equivalence::read_equivalence(meta, value)
         }
+        id if id.starts_with("stat.power.") => super::power::read_power(meta, value),
         "graph.histogram" => read_histogram(value, meta),
         "graph.boxplot" | "graph.individual-value" => read_grouped(value, meta),
         "graph.time-series" => read_time_series(value, meta),

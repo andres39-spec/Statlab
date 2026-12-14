@@ -439,6 +439,72 @@ fn equivalence_shape(mut fields: Vec<(&'static str, Shape)>) -> Shape {
     obj(fields)
 }
 
+/// The most values each of a power calculation's lists takes.
+pub const POWER_VALUES: usize = 100;
+
+/// A power calculation's settings: the sample sizes, the effects and the power values (one list
+/// left empty, worked out), and what the test adds.
+fn power_shape(id: &str) -> Option<Shape> {
+    let test = id.strip_prefix("stat.power.")?;
+    let values = |item: Shape| list(item, 0, POWER_VALUES);
+    let mut fields = vec![("sizes", values(whole(1.0, 1e9)))];
+    match test {
+        "one-z" | "one-t" | "two-t" | "paired-t" | "one-way" => fields.push(("differences", values(num()))),
+        "one-proportion" | "two-proportions" => fields.push(("proportions", values(num_from(0.0, 1.0)))),
+        "one-variance" | "two-variances" => fields.push(("ratios", values(num_from(0.0, f64::INFINITY)))),
+        _ => return None,
+    }
+    fields.push(("powers", values(num_from(0.0, 1.0))));
+    match test {
+        "one-proportion" => fields.push(("hypothesized", num_from(0.0, 1.0))),
+        "two-proportions" => fields.push(("baseline", num_from(0.0, 1.0))),
+        "one-variance" => fields.push(("scale", choice(&["stdev", "variance"]))),
+        "two-variances" => fields.extend([("scale", choice(&["stdev", "variance"])), ("method", choice(&["f", "levene"]))]),
+        "one-way" => fields.extend([("levels", whole(2.0, 1000.0)), ("sigma", num_from(0.0, f64::INFINITY))]),
+        _ => fields.push(("sigma", num_from(0.0, f64::INFINITY))),
+    }
+    if test != "one-way" {
+        fields.push(("alternative", choice(ALTERNATIVES)));
+    }
+    fields.push(("alpha", num_from(0.0, 1.0)));
+    Some(obj(fields))
+}
+
+/// Whether a power calculation has values for exactly two of its lists, each within what its test
+/// takes: sizes from 2 for the t tests, the variances and one-way ANOVA, proportions, power values
+/// and α strictly between 0 and 1, ratios and σ above 0, and largest differences of 0 or more.
+fn power_ok(id: &str, s: &Js) -> bool {
+    let test = &id["stat.power.".len()..];
+    let effects = match test {
+        "one-proportion" | "two-proportions" => "proportions",
+        "one-variance" | "two-variances" => "ratios",
+        _ => "differences",
+    };
+    let numbers = |key: &str| items(s, key).iter().map(|item| maybe(item).unwrap_or(f64::NAN)).collect::<Vec<_>>();
+    let (sizes, values, powers) = (numbers("sizes"), numbers(effects), numbers("powers"));
+    let given = [!sizes.is_empty(), !values.is_empty(), !powers.is_empty()].iter().filter(|&&g| g).count();
+    let between = |x: f64| x > 0.0 && x < 1.0;
+    let least = if matches!(test, "one-z" | "one-proportion" | "two-proportions") { 1.0 } else { 2.0 };
+    let effects_ok = match test {
+        "one-proportion" | "two-proportions" => values.iter().all(|&p| between(p)),
+        "one-variance" | "two-variances" => values.iter().all(|&r| r > 0.0),
+        "one-way" => values.iter().all(|&d| d >= 0.0),
+        _ => true,
+    };
+    let extra = match test {
+        "one-proportion" => between(n(s, "hypothesized")),
+        "two-proportions" => between(n(s, "baseline")),
+        "one-variance" | "two-variances" => true,
+        _ => n(s, "sigma") > 0.0,
+    };
+    given == 2
+        && sizes.iter().all(|&size| size >= least)
+        && powers.iter().all(|&p| between(p))
+        && effects_ok
+        && extra
+        && between(n(s, "alpha"))
+}
+
 /// Whether an equivalence test's data are given one way only, and its limits fit its hypothesis:
 /// both, the lower below the upper, for "between", and above 0 for a ratio; multiples of the
 /// target need a target above 0.
@@ -591,6 +657,7 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         }
         "stat.nonparametrics.friedman" => obj(vec![("column", Shape::Column), ("treatment", Shape::Column), ("block", Shape::Column)]),
         "stat.nonparametrics.runs" => obj(vec![("columns", columns(1, MANY)), ("above", nullable(num()))]),
+        id if id.starts_with("stat.power.") => return power_shape(id),
         "stat.equivalence.one-sample" => equivalence_shape(vec![
             ("column", Shape::OptionalColumn),
             ("summary", nullable(sample_summary())),
@@ -745,6 +812,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
             column != treatment && column != block && treatment != block
         }
         id if id.starts_with("stat.equivalence.") => equivalence_ok(id, s),
+        id if id.starts_with("stat.power.") => power_ok(id, s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

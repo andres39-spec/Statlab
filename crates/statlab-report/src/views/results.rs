@@ -292,6 +292,25 @@ pub struct MeansPlot {
     pub panels: Vec<MeansPanel>,
 }
 
+/// A line of a power curve: its name (the sample size) and the power at each effect.
+#[derive(Clone, Debug, Deserialize)]
+pub struct CurveLine {
+    pub name: String,
+    pub xs: Vec<f64>,
+    pub ys: Vec<Option<f64>>,
+}
+
+/// A plot of curves on numeric axes (the power curves), with the table's points marked on them.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CurvePlot {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub series: Vec<CurveLine>,
+    pub marks: Vec<(f64, f64)>,
+}
+
 /// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
@@ -302,6 +321,8 @@ pub struct TestResult {
     pub charts: Vec<TestChart>,
     #[serde(default)]
     pub plots: Vec<MeansPlot>,
+    #[serde(default)]
+    pub curves: Vec<CurvePlot>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
 }

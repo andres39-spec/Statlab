@@ -186,6 +186,7 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 
 ### Planeación, riesgo e reportes
 
+- **¿Cuántas piezas hay que medir para una prueba o una comparación?** Pregunta: qué comparación, la diferencia más pequeña que importa, la desviación estándar de datos anteriores y la potencia que quieren (por lo general 0.9). Usa `stat.power.two-t` para comparar dos grupos (`stat.power.one-t` contra un objetivo, `stat.power.two-proportions` para tasas de rechazo, `stat.power.one-way` para varios grupos) con `"sizes"` vacío; da el tamaño de muestra y la potencia que alcanza.
 - **Conocen la media y la desviación estándar y quieren la probabilidad de una pieza más allá de un límite.** Pregunta: la media, la desviación estándar y los límites. Usa `graph.distribution` con el área más allá de los límites sombreada; da la probabilidad.
 - **¿Cuántas piezas defectuosas podría dejar pasar una muestra?** Pregunta: el tamaño de la muestra y la tasa de defectos que les preocupa. Usa `graph.distribution` con una distribución binomial, sombreando 0 defectuosas; di que los planes de muestreo con curvas CO están planeados.
 - **Las piezas fallan en campo, o prueban piezas hasta la falla.** Pregunta: el tiempo, los ciclos o la carga a la falla de cada pieza. Usa `graph.probability` con un ajuste de Weibull; di que el análisis completo de confiabilidad, con piezas que aún no fallan, está planeado.
@@ -290,6 +291,17 @@ Pregunta: los límites de equivalencia, qué tan lejos de la referencia aún cue
 - `stat.equivalence.paired` hace lo mismo con dos mediciones de las mismas piezas, fila por fila.
 - `stat.equivalence.crossover` toma un ensayo cruzado 2×2 en columnas apiladas: la respuesta en `"column"`, y columnas `"subject"`, `"period"` y `"treatment"`, con `"testLevel"` el valor del tratamiento de prueba; también prueba el efecto del periodo y el arrastre.
 - `"hypothesis"` es `"between"` (equivalencia: ambos límites), `"greater"` (no inferioridad: solo `"lower"`) o `"less"` (solo `"upper"`); `"level"` suele ser 95, cada prueba unilateral al 5%.
+
+### Planear cuántos datos tomar (potencia y tamaño de muestra)
+
+Pregunta: qué prueba harán con los datos, la diferencia más pequeña que vale la pena encontrar (en las unidades de la medición, o la proporción o el cociente de dispersiones que les importa), la desviación estándar que esperan (de datos anteriores) y qué tan seguros quieren estar de encontrarla (la potencia, por lo general 0.8 o 0.9). No hacen falta datos en la hoja.
+
+- Da dos de `"sizes"`, los efectos y `"powers"` (la potencia como fracción, como 0.9), y deja el tercero en `[]`: StatLab lo encuentra, para cada par de valores dados. Cada lista lleva hasta 100 valores.
+- `stat.power.one-z` (σ conocida), `stat.power.one-t`, `stat.power.two-t` (tamaños por grupo) y `stat.power.paired-t` toman `"differences"` (la media verdadera menos la hipotética, o entre los grupos) y `"sigma"`, la desviación estándar (de las diferencias, para datos pareados).
+- `stat.power.one-proportion` toma `"proportions"`, las proporciones verdaderas que se quieren detectar, contra `"hypothesized"`; `stat.power.two-proportions` toma las `"proportions"` del primer grupo contra la `"baseline"` del segundo. Las proporciones son fracciones, como 0.035.
+- `stat.power.one-variance` toma `"ratios"` de la desviación estándar verdadera entre la hipotética; `stat.power.two-variances`, la del primer grupo entre la del segundo, con `"method": "f"` (datos normales) o `"levene"`. `"scale": "variance"` los hace cocientes de varianzas.
+- `stat.power.one-way` toma `"levels"`, el número de grupos, `"differences"`, la mayor diferencia entre dos medias de grupo, y `"sigma"`; los tamaños son por grupo.
+- `"alternative"` es `"not-equal"`, `"less"` o `"greater"` (no en el ANOVA de un factor); `"alpha"` es el nivel de significancia como fracción, como 0.05.
 
 ### Probar proporciones, tasas de eventos y dispersión
 

@@ -108,6 +108,15 @@ pub fn shaft_diameters() -> Example {
             N::graphicalSummary,
             step("stat.basic.one-t", |c, _| object([("columns", names(c, ["diameter"])), ("hypothesized", number(25.0))])),
             N::oneT,
+            step("stat.power.one-t", |_, _| {
+                object([
+                    ("sizes", list([number(125.0)])),
+                    ("differences", list([number(0.002), number(0.004)])),
+                    ("powers", list([])),
+                    ("sigma", number(0.012)),
+                ])
+            }),
+            N::powerOneT,
             step("stat.nonparametrics.sign", |c, _| object([("columns", names(c, ["diameter"])), ("hypothesized", number(25.0))])),
             N::sign,
             step("graph.probability", |c, _| object([("columns", names(c, ["diameter"])), ("distribution", text("normal"))])),
@@ -151,6 +160,15 @@ pub fn shaft_diameters() -> Example {
             N::chunky,
             step("stat.basic.paired-t", |c, _| object([("first", text(c("caliper"))), ("second", text(c("diameter")))])),
             N::paired,
+            step("stat.power.paired-t", |_, _| {
+                object([
+                    ("sizes", list([])),
+                    ("differences", list([number(0.001), number(0.002)])),
+                    ("powers", list([number(0.9)])),
+                    ("sigma", number(0.006)),
+                ])
+            }),
+            N::powerPaired,
             step("stat.equivalence.paired", |c, _| {
                 object([
                     ("test", text(c("caliper"))),

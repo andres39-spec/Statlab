@@ -108,6 +108,25 @@ fn settings(id: &str) -> Value {
             "column": 0, "subject": 2, "period": 3, "treatment": 1, "testLevel": "Lot 9", "form": "difference", "hypothesis": "greater",
             "lower": -1, "upper": null, "level": 0.95,
         }),
+        "stat.power.one-z" | "stat.power.one-t" | "stat.power.paired-t" => {
+            json!({ "sizes": [10, 20], "differences": [0.5, 1], "powers": [], "sigma": 1.2, "alternative": "not-equal", "alpha": 0.05 })
+        }
+        "stat.power.two-t" => {
+            json!({ "sizes": [], "differences": [1], "powers": [0.8, 0.9], "sigma": 2, "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.one-proportion" => {
+            json!({ "sizes": [50], "proportions": [], "powers": [0.8], "hypothesized": 0.3, "alternative": "not-equal", "alpha": 0.05 })
+        }
+        "stat.power.two-proportions" => {
+            json!({ "sizes": [], "proportions": [0.15], "powers": [0.8], "baseline": 0.1, "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.one-variance" => {
+            json!({ "sizes": [20], "ratios": [1.5, 2], "powers": [], "scale": "stdev", "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.two-variances" => json!({
+            "sizes": [], "ratios": [2], "powers": [0.9], "scale": "variance", "method": "levene", "alternative": "not-equal", "alpha": 0.1,
+        }),
+        "stat.power.one-way" => json!({ "sizes": [5, 10], "differences": [2], "powers": [], "levels": 4, "sigma": 1.5, "alpha": 0.05 }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -154,7 +173,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 67);
+    assert_eq!(ANALYSES.len(), 76);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",
@@ -169,7 +188,7 @@ fn every_command_builds_its_python_and_engine_input() {
         assert!(output["rust"]["input"].is_object(), "{id}");
         // The saved settings name their columns, and the data's fingerprint is taken.
         assert!(output["source"]["settings"].is_object(), "{id}");
-        if *id != "graph.distribution" {
+        if *id != "graph.distribution" && !id.starts_with("stat.power.") {
             assert!(!output["source"]["columns"].as_array().unwrap().is_empty(), "{id}");
             assert!(!output["source"]["data"].as_str().unwrap().is_empty(), "{id}");
         }

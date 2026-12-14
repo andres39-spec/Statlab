@@ -529,8 +529,160 @@ fn with(mut notes: Notes, more: Notes) -> Notes {
 }
 
 /// `NOTES[id]`: a note for every setting of a command (none for an id that is not a command).
+/// The notes of a power and sample size calculation.
+fn power_notes(id: &str) -> Notes {
+    let test = &id["stat.power.".len()..];
+    let mut notes = vec![(
+        "sizes",
+        match test {
+            "two-t" | "two-proportions" | "two-variances" => n(
+                "Sample sizes of each group, whole numbers; [] to find them.",
+                "Tamaños de muestra de cada grupo, números enteros; [] para encontrarlos.",
+            ),
+            "one-way" => n(
+                "Sample sizes of each level, whole numbers from 2; [] to find them.",
+                "Tamaños de muestra de cada nivel, números enteros desde 2; [] para encontrarlos.",
+            ),
+            "one-z" | "one-proportion" => {
+                n("Sample sizes, whole numbers; [] to find them.", "Tamaños de muestra, números enteros; [] para encontrarlos.")
+            }
+            _ => n(
+                "Sample sizes, whole numbers from 2; [] to find them.",
+                "Tamaños de muestra, números enteros desde 2; [] para encontrarlos.",
+            ),
+        },
+    )];
+    notes.push(match test {
+        "one-proportion" => (
+            "proportions",
+            n(
+                "The true proportions to detect, between 0 and 1, such as 0.035; [] to find them.",
+                "Las proporciones verdaderas que se quieren detectar, entre 0 y 1, como 0.035; [] para encontrarlas.",
+            ),
+        ),
+        "two-proportions" => (
+            "proportions",
+            n(
+                "The first group's proportions to detect against the baseline, between 0 and 1; [] to find them.",
+                "Las proporciones del primer grupo que se quieren detectar frente a la base, entre 0 y 1; [] para encontrarlas.",
+            ),
+        ),
+        "one-variance" => (
+            "ratios",
+            n(
+                "Ratios of the true standard deviation to the hypothesized one (of variances with \"scale\": \"variance\"), above 0; [] to find them.",
+                "Cocientes de la desviación estándar verdadera entre la hipotética (de varianzas con \"scale\": \"variance\"), mayores que 0; [] para encontrarlos.",
+            ),
+        ),
+        "two-variances" => (
+            "ratios",
+            n(
+                "Ratios of the first group's standard deviation to the second's (of variances with \"scale\": \"variance\"), above 0; [] to find them.",
+                "Cocientes de la desviación estándar del primer grupo entre la del segundo (de varianzas con \"scale\": \"variance\"), mayores que 0; [] para encontrarlos.",
+            ),
+        ),
+        "one-way" => (
+            "differences",
+            n(
+                "The largest differences between two level means to detect, 0 or more; [] to find them.",
+                "Las mayores diferencias entre dos medias de nivel que se quieren detectar, 0 o más; [] para encontrarlas.",
+            ),
+        ),
+        "two-t" => (
+            "differences",
+            n(
+                "Differences between the two means to detect (first minus second); [] to find them.",
+                "Diferencias entre las dos medias que se quieren detectar (primera menos segunda); [] para encontrarlas.",
+            ),
+        ),
+        "paired-t" => (
+            "differences",
+            n(
+                "Mean differences to detect, against 0; [] to find them.",
+                "Diferencias medias que se quieren detectar, frente a 0; [] para encontrarlas.",
+            ),
+        ),
+        _ => (
+            "differences",
+            n(
+                "Differences between the true mean and the hypothesized one to detect; [] to find them.",
+                "Diferencias entre la media verdadera y la hipotética que se quieren detectar; [] para encontrarlas.",
+            ),
+        ),
+    });
+    notes.push((
+        "powers",
+        n(
+            "Power values, the chance of finding the effect, between 0 and 1, such as 0.9; [] to find them. Give two of the three lists.",
+            "Valores de potencia, la probabilidad de encontrar el efecto, entre 0 y 1, como 0.9; [] para encontrarlos. Da dos de las tres listas.",
+        ),
+    ));
+    match test {
+        "one-proportion" => notes.push((
+            "hypothesized",
+            n("The proportion the test assumes, between 0 and 1.", "La proporción que supone la prueba, entre 0 y 1."),
+        )),
+        "two-proportions" => {
+            notes.push(("baseline", n("The second group's proportion, between 0 and 1.", "La proporción del segundo grupo, entre 0 y 1.")))
+        }
+        "one-variance" | "two-variances" => {
+            notes.push((
+                "scale",
+                n(
+                    "\"stdev\" when the ratios are of standard deviations, \"variance\" when they are of variances.",
+                    "\"stdev\" cuando los cocientes son de desviaciones estándar, \"variance\" cuando son de varianzas.",
+                ),
+            ));
+            if test == "two-variances" {
+                notes.push((
+                    "method",
+                    n(
+                        "\"f\" for the F test (normal data), \"levene\" for Levene's test.",
+                        "\"f\" para la prueba F (datos normales), \"levene\" para la prueba de Levene.",
+                    ),
+                ));
+            }
+        }
+        "one-way" => {
+            notes.push(("levels", n("The number of levels (groups), from 2 to 1000.", "El número de niveles (grupos), de 2 a 1000.")))
+        }
+        _ => {}
+    }
+    if matches!(test, "one-z" | "one-t" | "two-t" | "paired-t" | "one-way") {
+        notes.push((
+            "sigma",
+            if test == "paired-t" {
+                n(
+                    "The standard deviation of the paired differences, above 0.",
+                    "La desviación estándar de las diferencias pareadas, mayor que 0.",
+                )
+            } else if test == "one-z" {
+                n("The known standard deviation, above 0.", "La desviación estándar conocida, mayor que 0.")
+            } else {
+                n(
+                    "The standard deviation expected within each group, above 0.",
+                    "La desviación estándar que se espera dentro de cada grupo, mayor que 0.",
+                )
+            },
+        ));
+    }
+    if test != "one-way" {
+        notes.push((
+            "alternative",
+            n(
+                "\"not-equal\" for a two-sided test, \"less\" or \"greater\" for a one-sided one; a one-sided test's effects lie on its side.",
+                "\"not-equal\" para una prueba bilateral, \"less\" o \"greater\" para una unilateral; los efectos de una prueba unilateral quedan de su lado.",
+            ),
+        ));
+    }
+    notes
+        .push(("alpha", n("The significance level, between 0 and 1, such as 0.05.", "El nivel de significancia, entre 0 y 1, como 0.05.")));
+    notes
+}
+
 pub fn notes(id: &str) -> Notes {
     match id {
+        id if id.starts_with("stat.power.") => power_notes(id),
         "stat.basic.descriptive" => vec![("columns", numeric_columns("each summarized on its own", "cada una resumida por separado"))],
         "stat.basic.graphical-summary" => vec![
             ("columns", numeric_columns("one summary each", "un resumen por columna")),
@@ -1519,6 +1671,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.equivalence.one-sample" | "stat.equivalence.two-sample" | "stat.equivalence.paired" | "stat.equivalence.crossover" => n(
             "The data come from columns or from \"summary\", not both, and the columns are different. \"between\" needs both limits, the lower below the upper; \"greater\" the lower and \"less\" the upper. A ratio's limits are above 0, and multiples of the target need a target above 0. A crossover's test level is one of the treatment column's values.",
             "Los datos vienen de columnas o de \"summary\", no de ambos, y las columnas son distintas. \"between\" necesita ambos límites, el inferior debajo del superior; \"greater\" el inferior y \"less\" el superior. Los límites de un cociente son mayores que 0, y los múltiplos del objetivo necesitan un objetivo mayor que 0. El nivel de prueba de un diseño cruzado es uno de los valores de la columna de tratamientos.",
+        ),
+        id if id.starts_with("stat.power.") => n(
+            "Exactly two of the sizes, the effects and the power values are given, and the third is []; StatLab finds it for each pair.",
+            "Se dan exactamente dos de los tamaños, los efectos y los valores de potencia, y el tercero es []; StatLab lo encuentra para cada par.",
         ),
         "stat.nonparametrics.mann-whitney" => n("The two samples are different columns.", "Las dos muestras son columnas distintas."),
         "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => {

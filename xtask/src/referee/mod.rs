@@ -29,6 +29,7 @@ mod means_tests;
 mod nonparametrics;
 mod normality;
 mod pareto;
+mod power;
 mod probability_plot;
 mod quality_tools;
 mod references;
@@ -438,6 +439,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(tables::TESTS);
     tests.extend_from_slice(nonparametrics::TESTS);
     tests.extend_from_slice(equivalence::TESTS);
+    tests.extend_from_slice(power::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

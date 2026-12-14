@@ -150,6 +150,25 @@ fn sample(id: &str) -> Json {
         "stat.equivalence.crossover" => json!({
             "column": 0, "subject": 5, "period": 6, "treatment": 2, "testLevel": "B", "form": "log", "hypothesis": "between", "lower": 0.8, "upper": 1.25, "level": 0.9,
         }),
+        "stat.power.one-z" | "stat.power.one-t" | "stat.power.paired-t" => {
+            json!({ "sizes": [10, 20], "differences": [0.5, 1], "powers": [], "sigma": 1.2, "alternative": "not-equal", "alpha": 0.05 })
+        }
+        "stat.power.two-t" => {
+            json!({ "sizes": [], "differences": [1], "powers": [0.8, 0.9], "sigma": 2, "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.one-proportion" => {
+            json!({ "sizes": [50], "proportions": [], "powers": [0.8], "hypothesized": 0.3, "alternative": "not-equal", "alpha": 0.05 })
+        }
+        "stat.power.two-proportions" => {
+            json!({ "sizes": [], "proportions": [0.15], "powers": [0.8], "baseline": 0.1, "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.one-variance" => {
+            json!({ "sizes": [20], "ratios": [1.5, 2], "powers": [], "scale": "stdev", "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.two-variances" => json!({
+            "sizes": [], "ratios": [2], "powers": [0.9], "scale": "variance", "method": "levene", "alternative": "not-equal", "alpha": 0.1,
+        }),
+        "stat.power.one-way" => json!({ "sizes": [5, 10], "differences": [2], "powers": [], "levels": 4, "sigma": 1.5, "alpha": 0.05 }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -228,7 +247,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 67);
+    assert_eq!(ANALYSES.len(), 76);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -287,6 +306,12 @@ fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() 
         )),
         Outcome::Invalid
     );
+    // A power calculation takes values for exactly two of its three lists, and proportions within (0, 1).
+    assert_eq!(changed("stat.power.one-t", json!({ "powers": [0.8] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.one-t", json!({ "sizes": [], "powers": [0.8] })), Outcome::Run);
+    assert_eq!(changed("stat.power.one-t", json!({ "sizes": [1] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.one-proportion", json!({ "hypothesized": 1 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.one-way", json!({ "differences": [-1] })), Outcome::Invalid);
     // A bar chart: percents only of values that add up, and counts need a category.
     assert_eq!(changed("graph.bar", json!({ "percent": "total" })), Outcome::Invalid);
     assert_eq!(changed("graph.bar", json!({ "percent": "total", "stat": "sum" })), Outcome::Run);

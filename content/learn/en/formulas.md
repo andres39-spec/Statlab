@@ -301,6 +301,33 @@ Interval:         [min(C, D_L), max(C, D_U)] at 100(1 − α)%,   D_L, D_U the 1
 
 See [1-sample equivalence test](learn:equivalence-test-one-sample), [2-sample equivalence test](learn:equivalence-test-two-sample), [paired equivalence test](learn:equivalence-test-paired) and [2×2 crossover equivalence test](learn:equivalence-test-crossover).
 
+## Power and sample size
+
+The power of a test is the chance it rejects the null hypothesis when the true effect is e: 1 − β at size n and level α. Given two of sample sizes, effects and power values, StatLab works out the third. A two-sided test adds the chance of rejecting on each side, each at α/2.
+
+```formula
+1-sample Z:       λ = e·√n/σ,   power = Φ(λ − z_α)  (greater),   Φ(−z_α − λ)  (less)
+1-sample t:       λ = e·√n/σ,   DF = n − 1,   power = P(T′ > t_α; DF, λ),   T′ noncentral t
+Paired t:         the 1-sample t on the differences, σ their standard deviation
+2-sample t:       λ = e·√(n/2)/σ,   DF = 2n − 2,   n in each group
+1 proportion:     power = Φ((p − p₀ − z_α·√(p₀(1 − p₀)/n)) / √(p(1 − p)/n))  (greater)
+2 proportions:    p̄ = (p₁ + p₂)/2,   power = Φ((p₁ − p₂ − z_α·√(2p̄(1 − p̄)/n)) / √((p₁(1 − p₁) + p₂(1 − p₂))/n))
+1 variance:       r = σ²/σ₀²,   power = P(χ²_{n−1} > χ²_{α, n−1}/r)  (greater)
+2 variances (F):  r = σ₁²/σ₂²,   power = P(F_{n−1, n−1} > F_α/r)  (greater)
+2 variances (Levene): ρ = σ₁/σ₂,   w = √(π/2 − 1)·√((ρ² + 1)/n),   power = Φ((ρ − 1)/w − t_{α, 2n−2})  (greater)
+One-way ANOVA:    k levels,   λ = n·D²/(2σ²),   power = P(F′ > F_α; k − 1, k(n − 1), λ),   F′ noncentral F
+Sample size:      the smallest whole n whose power reaches the target
+Effect:           the e where the power equals the target, by Brent's method
+```
+
+- **One-way ANOVA's** D is the largest difference between two level means; its power is the least it can be for that D, with the other means halfway between the two.
+- **Ratios** of standard deviations are squared for the variance's formulas; with "variances" they are taken as they are.
+- **The actual power** is shown beside the target when the size is worked out: the smallest whole size reaches the target or just passes it.
+- **A two-sided test** of a difference has the same power on either side, so its effect is given as positive; for proportions and variances both sides are given.
+- **The noncentral t and F** are computed by StatLab itself: the noncentral t as an integral over the scale's distribution, in logarithms, so far tails keep their digits, and the noncentral F as a Poisson mixture of incomplete beta functions.
+
+See [sample size for a 1-sample Z test](learn:sample-size-1-sample-z), [1-sample t](learn:sample-size-1-sample-t), [2-sample t](learn:sample-size-2-sample-t), [paired t](learn:sample-size-paired-t), [1 proportion](learn:sample-size-1-proportion), [2 proportions](learn:sample-size-2-proportions), [1 variance](learn:sample-size-1-variance), [2 variances](learn:sample-size-2-variances) and [one-way ANOVA](learn:sample-size-one-way-anova).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

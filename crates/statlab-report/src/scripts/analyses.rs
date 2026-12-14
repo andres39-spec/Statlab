@@ -31,6 +31,7 @@ use super::means_tests::{MeansSettings, means_test_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::pareto::{ParetoSettings, pareto_script};
+use super::power::{PowerSettings, power_script};
 use super::probability_plot::probability_plot_script;
 use super::readers::{finished_status, read};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
@@ -77,6 +78,15 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.equivalence.two-sample", "equivalence_two_sample.py"),
     ("stat.equivalence.paired", "equivalence_paired.py"),
     ("stat.equivalence.crossover", "equivalence_crossover.py"),
+    ("stat.power.one-z", "power_one_z.py"),
+    ("stat.power.one-t", "power_one_t.py"),
+    ("stat.power.two-t", "power_two_t.py"),
+    ("stat.power.paired-t", "power_paired_t.py"),
+    ("stat.power.one-proportion", "power_one_proportion.py"),
+    ("stat.power.two-proportions", "power_two_proportions.py"),
+    ("stat.power.one-variance", "power_one_variance.py"),
+    ("stat.power.two-variances", "power_two_variances.py"),
+    ("stat.power.one-way", "power_one_way.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -381,6 +391,38 @@ fn equivalence_settings(test: &str, s: &Value) -> Result<EquivalenceSettings, St
     })
 }
 
+/// A power calculation's settings: the three lists (one of them empty), and what each test adds.
+fn power_settings(test: &str, s: &Value) -> Result<PowerSettings, String> {
+    let (proportion, ratio) =
+        (test.ends_with("proportion") || test.ends_with("proportions"), test.ends_with("variance") || test.ends_with("variances"));
+    Ok(PowerSettings {
+        test: test.to_owned(),
+        sizes: numbers(s, "sizes")?,
+        effects: numbers(
+            s,
+            if proportion {
+                "proportions"
+            } else if ratio {
+                "ratios"
+            } else {
+                "differences"
+            },
+        )?,
+        powers: numbers(s, "powers")?,
+        alternative: if test == "one-way" { "greater".to_owned() } else { text(s, "alternative")? },
+        alpha: number(s, "alpha")?,
+        sigma: if proportion || ratio { None } else { nullable(s, "sigma")? },
+        hypothesized: match test {
+            "one-proportion" => nullable(s, "hypothesized")?,
+            "two-proportions" => nullable(s, "baseline")?,
+            _ => None,
+        },
+        scale: if ratio { text(s, "scale")? } else { String::new() },
+        method: if test == "two-variances" { text(s, "method")? } else { String::new() },
+        levels: if test == "one-way" { nullable(s, "levels")? } else { None },
+    })
+}
+
 fn anom_settings(s: &Value) -> Result<AnomSettings, String> {
     Ok(AnomSettings {
         column: column(s, "column")?,
@@ -449,6 +491,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         id if id.starts_with("stat.equivalence.") => {
             equivalence_script(ws, &equivalence_settings(&id["stat.equivalence.".len()..], s)?, regional, natural)?
         }
+        id if id.starts_with("stat.power.") => power_script(&power_settings(&id["stat.power.".len()..], s)?)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

@@ -779,6 +779,80 @@ pub const eqTestLevelInvalid: Localized =
     Localized { en: "The treatment column has no value {value}.", es: "La columna de tratamientos no tiene el valor {value}." };
 pub const eqDifferent: Localized = Localized { en: "Choose four different columns.", es: "Elige cuatro columnas distintas." };
 
+pub const pwSizes: Localized = Localized { en: "Sample sizes", es: "Tamaños de muestra" };
+pub const pwSizesEach: Localized = Localized { en: "Sample sizes (each group)", es: "Tamaños de muestra (de cada grupo)" };
+pub const pwDifferences: Localized = Localized { en: "Differences", es: "Diferencias" };
+pub const pwDifferencesHint: Localized = Localized {
+    en: "The true mean minus the hypothesized one, in the measurement’s units.",
+    es: "La media verdadera menos la hipotética, en las unidades de la medición.",
+};
+pub const pwDifferencesTwoHint: Localized = Localized {
+    en: "The first group’s mean minus the second’s, in the measurement’s units.",
+    es: "La media del primer grupo menos la del segundo, en las unidades de la medición.",
+};
+pub const pwDifferencesPairedHint: Localized = Localized {
+    en: "The mean of the paired differences, in the measurement’s units.",
+    es: "La media de las diferencias pareadas, en las unidades de la medición.",
+};
+pub const pwLargest: Localized = Localized { en: "Largest differences between means", es: "Mayores diferencias entre medias" };
+pub const pwLargestHint: Localized = Localized {
+    en: "The largest difference between two level means that matters.",
+    es: "La mayor diferencia entre dos medias de nivel que importa.",
+};
+pub const pwProportions: Localized = Localized { en: "Comparison proportions", es: "Proporciones de comparación" };
+pub const pwProportionsHint: Localized = Localized {
+    en: "The true proportions to detect, such as 0.035.",
+    es: "Las proporciones verdaderas que se quieren detectar, como 0.035.",
+};
+pub const pwProportions1: Localized = Localized { en: "First group’s proportions", es: "Proporciones del primer grupo" };
+pub const pwProportions1Hint: Localized = Localized {
+    en: "The first group’s proportions to detect against the second’s, such as 0.045.",
+    es: "Las proporciones del primer grupo que se quieren detectar frente a la del segundo, como 0.045.",
+};
+pub const pwRatiosSd: Localized = Localized { en: "Ratios of standard deviations", es: "Cocientes de desviaciones estándar" };
+pub const pwRatiosVar: Localized = Localized { en: "Ratios of variances", es: "Cocientes de varianzas" };
+pub const pwRatioOneHint: Localized =
+    Localized { en: "The true value over the hypothesized one, such as 1.5.", es: "El valor verdadero entre el hipotético, como 1.5." };
+pub const pwRatioTwoHint: Localized =
+    Localized { en: "The first group’s over the second’s, such as 1.5.", es: "El del primer grupo entre el del segundo, como 1.5." };
+pub const pwPowers: Localized = Localized { en: "Power values", es: "Valores de potencia" };
+pub const pwPowersHint: Localized =
+    Localized { en: "The chance of finding the effect, such as 0.9.", es: "La probabilidad de encontrar el efecto, como 0.9." };
+pub const pwTwoOfThree: Localized = Localized {
+    en: "Fill in two of sample sizes, effects and power values, separated by spaces; StatLab works out the third.",
+    es: "Llena dos de tamaños de muestra, efectos y valores de potencia, separados por espacios; StatLab calcula el tercero.",
+};
+pub const pwListInvalid: Localized = Localized { en: "Enter numbers separated by spaces.", es: "Escribe números separados por espacios." };
+pub const pwTooMany: Localized = Localized { en: "Enter at most 100 values.", es: "Escribe 100 valores como máximo." };
+pub const pwSizeInvalid1: Localized =
+    Localized { en: "Enter whole numbers from 1 to 1,000,000,000.", es: "Escribe números enteros de 1 a 1,000,000,000." };
+pub const pwSizeInvalid2: Localized =
+    Localized { en: "Enter whole numbers from 2 to 1,000,000,000.", es: "Escribe números enteros de 2 a 1,000,000,000." };
+pub const pwPowerInvalid: Localized =
+    Localized { en: "Enter power values between 0 and 1, such as 0.9.", es: "Escribe valores de potencia entre 0 y 1, como 0.9." };
+pub const pwProportionInvalid: Localized = Localized { en: "Enter proportions between 0 and 1.", es: "Escribe proporciones entre 0 y 1." };
+pub const pwRatioInvalid: Localized = Localized { en: "Enter ratios above 0.", es: "Escribe cocientes mayores que 0." };
+pub const pwDifferenceInvalid: Localized = Localized { en: "Enter differences of 0 or more.", es: "Escribe diferencias de 0 o más." };
+pub const pwSigmaPaired: Localized =
+    Localized { en: "Standard deviation of the differences", es: "Desviación estándar de las diferencias" };
+pub const pwSigmaHint: Localized = Localized { en: "From past data or a pilot study.", es: "De datos anteriores o de un estudio piloto." };
+pub const pwHypothesized: Localized = Localized { en: "Hypothesized proportion", es: "Proporción hipotética" };
+pub const pwBaseline: Localized = Localized { en: "Second group’s proportion", es: "Proporción del segundo grupo" };
+pub const pwOneProportionInvalid: Localized =
+    Localized { en: "Enter a proportion between 0 and 1.", es: "Escribe una proporción entre 0 y 1." };
+pub const pwLevels: Localized = Localized { en: "Number of levels", es: "Número de niveles" };
+pub const pwLevelsInvalid: Localized =
+    Localized { en: "Enter a whole number from 2 to 1000.", es: "Escribe un número entero de 2 a 1000." };
+pub const pwScale: Localized = Localized { en: "The ratios are of", es: "Los cocientes son de" };
+pub const pwScaleSd: Localized = Localized { en: "Standard deviations", es: "Desviaciones estándar" };
+pub const pwScaleVar: Localized = Localized { en: "Variances", es: "Varianzas" };
+pub const pwMethod: Localized = Localized { en: "Test", es: "Prueba" };
+pub const pwMethodF: Localized = Localized { en: "F test (normal data)", es: "Prueba F (datos normales)" };
+pub const pwMethodLevene: Localized = Localized { en: "Levene’s test (any shape)", es: "Prueba de Levene (cualquier forma)" };
+pub const pwAlpha: Localized = Localized { en: "Significance level", es: "Nivel de significancia" };
+pub const pwAlphaInvalid: Localized =
+    Localized { en: "Enter a level between 0 and 1, such as 0.05.", es: "Escribe un nivel entre 0 y 1, como 0.05." };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1193,4 +1267,46 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("eqTestLevelHint", eqTestLevelHint),
     ("eqTestLevelInvalid", eqTestLevelInvalid),
     ("eqDifferent", eqDifferent),
+    ("pwSizes", pwSizes),
+    ("pwSizesEach", pwSizesEach),
+    ("pwDifferences", pwDifferences),
+    ("pwDifferencesHint", pwDifferencesHint),
+    ("pwDifferencesTwoHint", pwDifferencesTwoHint),
+    ("pwDifferencesPairedHint", pwDifferencesPairedHint),
+    ("pwLargest", pwLargest),
+    ("pwLargestHint", pwLargestHint),
+    ("pwProportions", pwProportions),
+    ("pwProportionsHint", pwProportionsHint),
+    ("pwProportions1", pwProportions1),
+    ("pwProportions1Hint", pwProportions1Hint),
+    ("pwRatiosSd", pwRatiosSd),
+    ("pwRatiosVar", pwRatiosVar),
+    ("pwRatioOneHint", pwRatioOneHint),
+    ("pwRatioTwoHint", pwRatioTwoHint),
+    ("pwPowers", pwPowers),
+    ("pwPowersHint", pwPowersHint),
+    ("pwTwoOfThree", pwTwoOfThree),
+    ("pwListInvalid", pwListInvalid),
+    ("pwTooMany", pwTooMany),
+    ("pwSizeInvalid1", pwSizeInvalid1),
+    ("pwSizeInvalid2", pwSizeInvalid2),
+    ("pwPowerInvalid", pwPowerInvalid),
+    ("pwProportionInvalid", pwProportionInvalid),
+    ("pwRatioInvalid", pwRatioInvalid),
+    ("pwDifferenceInvalid", pwDifferenceInvalid),
+    ("pwSigmaPaired", pwSigmaPaired),
+    ("pwSigmaHint", pwSigmaHint),
+    ("pwHypothesized", pwHypothesized),
+    ("pwBaseline", pwBaseline),
+    ("pwOneProportionInvalid", pwOneProportionInvalid),
+    ("pwLevels", pwLevels),
+    ("pwLevelsInvalid", pwLevelsInvalid),
+    ("pwScale", pwScale),
+    ("pwScaleSd", pwScaleSd),
+    ("pwScaleVar", pwScaleVar),
+    ("pwMethod", pwMethod),
+    ("pwMethodF", pwMethodF),
+    ("pwMethodLevene", pwMethodLevene),
+    ("pwAlpha", pwAlpha),
+    ("pwAlphaInvalid", pwAlphaInvalid),
 ];

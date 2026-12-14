@@ -301,6 +301,33 @@ Intervalo:        [mín(C, D_I), máx(C, D_S)] al 100(1 − α)%,   D_I, D_S los
 
 Consulta [prueba de equivalencia de 1 muestra](learn:equivalence-test-one-sample), [prueba de equivalencia de 2 muestras](learn:equivalence-test-two-sample), [prueba de equivalencia pareada](learn:equivalence-test-paired) y [prueba de equivalencia de diseño cruzado 2×2](learn:equivalence-test-crossover).
 
+## Potencia y tamaño de muestra
+
+La potencia de una prueba es la probabilidad de que rechace la hipótesis nula cuando el efecto verdadero es e: 1 − β con tamaño n y nivel α. Dados dos de tamaños de muestra, efectos y valores de potencia, StatLab calcula el tercero. Una prueba bilateral suma la probabilidad de rechazar de cada lado, cada uno a α/2.
+
+```formula
+Z de 1 muestra:   λ = e·√n/σ,   potencia = Φ(λ − z_α)  (mayor),   Φ(−z_α − λ)  (menor)
+t de 1 muestra:   λ = e·√n/σ,   GL = n − 1,   potencia = P(T′ > t_α; GL, λ),   T′ t no central
+t pareada:        la t de 1 muestra sobre las diferencias, σ su desviación estándar
+t de 2 muestras:  λ = e·√(n/2)/σ,   GL = 2n − 2,   n en cada grupo
+1 proporción:     potencia = Φ((p − p₀ − z_α·√(p₀(1 − p₀)/n)) / √(p(1 − p)/n))  (mayor)
+2 proporciones:   p̄ = (p₁ + p₂)/2,   potencia = Φ((p₁ − p₂ − z_α·√(2p̄(1 − p̄)/n)) / √((p₁(1 − p₁) + p₂(1 − p₂))/n))
+1 varianza:       r = σ²/σ₀²,   potencia = P(χ²_{n−1} > χ²_{α, n−1}/r)  (mayor)
+2 varianzas (F):  r = σ₁²/σ₂²,   potencia = P(F_{n−1, n−1} > F_α/r)  (mayor)
+2 varianzas (Levene): ρ = σ₁/σ₂,   w = √(π/2 − 1)·√((ρ² + 1)/n),   potencia = Φ((ρ − 1)/w − t_{α, 2n−2})  (mayor)
+ANOVA de un factor: k niveles,   λ = n·D²/(2σ²),   potencia = P(F′ > F_α; k − 1, k(n − 1), λ),   F′ F no central
+Tamaño de muestra: el menor n entero cuya potencia alcanza el objetivo
+Efecto:           el e donde la potencia es igual al objetivo, por el método de Brent
+```
+
+- **En el ANOVA de un factor**, D es la mayor diferencia entre dos medias de nivel; su potencia es la menor posible para esa D, con las demás medias a la mitad entre las dos.
+- **Los cocientes** de desviaciones estándar se elevan al cuadrado para las fórmulas de la varianza; con "varianzas" se toman como están.
+- **La potencia real** se muestra junto al objetivo cuando se calcula el tamaño: el menor tamaño entero alcanza el objetivo o lo pasa apenas.
+- **Una prueba bilateral** de una diferencia tiene la misma potencia de cada lado, así que su efecto se da positivo; para proporciones y varianzas se dan ambos lados.
+- **La t y la F no centrales** las calcula StatLab mismo: la t no central como una integral sobre la distribución de la escala, en logaritmos, para que las colas lejanas conserven sus dígitos, y la F no central como una mezcla de Poisson de funciones beta incompletas.
+
+Consulta [tamaño de muestra para una prueba Z de 1 muestra](learn:sample-size-1-sample-z), [t de 1 muestra](learn:sample-size-1-sample-t), [t de 2 muestras](learn:sample-size-2-sample-t), [t pareada](learn:sample-size-paired-t), [1 proporción](learn:sample-size-1-proportion), [2 proporciones](learn:sample-size-2-proportions), [1 varianza](learn:sample-size-1-variance), [2 varianzas](learn:sample-size-2-variances) y [ANOVA de un factor](learn:sample-size-one-way-anova).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

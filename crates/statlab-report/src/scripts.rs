@@ -29,6 +29,7 @@ pub mod means_tests;
 pub mod nonparametrics;
 pub mod normality;
 pub mod pareto;
+pub mod power;
 pub mod probability_plot;
 pub mod python_parts;
 pub mod readers;

@@ -8,7 +8,7 @@
 use statlab_data::worksheet::ColumnType;
 
 use super::data::{FILL_HEAD_1, FILL_HEAD_2, numbers};
-use super::example::{ColumnValues, Example, ExampleColumn, names, number, number_cells, object, step, text};
+use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text};
 use super::notes::filler as N;
 use crate::i18n::Localized;
 
@@ -51,8 +51,26 @@ pub fn fill_weights() -> Example {
                 object([("columns", names(c, ["head1", "head2"])), ("sigma", number(SIGMA)), ("hypothesized", number(TARGET))])
             }),
             N::oneZ,
+            step("stat.power.one-z", |_, _| {
+                object([
+                    ("sizes", list([number(30.0)])),
+                    ("differences", list([number(0.5), number(1.0)])),
+                    ("powers", list([])),
+                    ("sigma", number(SIGMA)),
+                ])
+            }),
+            N::powerOneZ,
             step("stat.basic.two-t", |c, _| object([("first", text(c("head1"))), ("second", text(c("head2")))])),
             N::twoT,
+            step("stat.power.two-t", |_, _| {
+                object([
+                    ("sizes", list([])),
+                    ("differences", list([number(0.5), number(1.0)])),
+                    ("powers", list([number(0.9)])),
+                    ("sigma", number(SIGMA)),
+                ])
+            }),
+            N::powerTwoT,
             step("stat.equivalence.one-sample", |c, _| {
                 object([("column", text(c("head2"))), ("target", number(TARGET)), ("lower", number(-1.0)), ("upper", number(1.0))])
             }),
@@ -69,8 +87,21 @@ pub fn fill_weights() -> Example {
             N::mannWhitney,
             step("stat.basic.one-variance", |c, _| object([("columns", names(c, ["head1", "head2"])), ("hypothesized", number(SIGMA))])),
             N::oneVariance,
+            step("stat.power.one-variance", |_, _| {
+                object([
+                    ("sizes", list([number(30.0)])),
+                    ("ratios", list([number(1.25), number(1.5)])),
+                    ("powers", list([])),
+                    ("alternative", text("greater")),
+                ])
+            }),
+            N::powerOneVariance,
             step("stat.basic.two-variances", |c, _| object([("first", text(c("head1"))), ("second", text(c("head2")))])),
             N::twoVariances,
+            step("stat.power.two-variances", |_, _| {
+                object([("sizes", list([number(30.0)])), ("ratios", list([])), ("powers", list([number(0.8)])), ("method", text("levene"))])
+            }),
+            N::powerTwoVariances,
             N::conclusion,
         ],
     }

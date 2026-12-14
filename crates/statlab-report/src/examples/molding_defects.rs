@@ -227,6 +227,16 @@ pub fn molding_defects() -> Example {
                 ])
             }),
             N::oneProportion,
+            step("stat.power.one-proportion", |_, _| {
+                object([
+                    ("sizes", list([])),
+                    ("proportions", list([number(0.035), number(0.037)])),
+                    ("powers", list([number(0.9)])),
+                    ("hypothesized", number(0.04)),
+                    ("alternative", text("less")),
+                ])
+            }),
+            N::powerOneProportion,
             step("stat.basic.two-proportions", |_, _| {
                 object([(
                     "summary",
@@ -237,6 +247,15 @@ pub fn molding_defects() -> Example {
                 )])
             }),
             N::twoProportions,
+            step("stat.power.two-proportions", |_, _| {
+                object([
+                    ("sizes", list([number(5000.0)])),
+                    ("proportions", list([number(0.04), number(0.045)])),
+                    ("powers", list([])),
+                    ("baseline", number(0.033)),
+                ])
+            }),
+            N::powerTwoProportions,
             step("stat.control-charts.attributes.c", |c, _| object([("columns", names(c, ["blemishes"]))])),
             N::cChart,
             step("stat.basic.one-poisson", |c, _| {

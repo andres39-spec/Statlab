@@ -77,6 +77,20 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.equivalence.one-sample", "stat.equivalence.two-sample", "stat.equivalence.paired", "stat.equivalence.crossover"],
     },
     FormulaSection {
+        heading: Localized { en: "Power and sample size", es: "Potencia y tamaño de muestra" },
+        tools: &[
+            "stat.power.one-z",
+            "stat.power.one-t",
+            "stat.power.two-t",
+            "stat.power.paired-t",
+            "stat.power.one-proportion",
+            "stat.power.two-proportions",
+            "stat.power.one-variance",
+            "stat.power.two-variances",
+            "stat.power.one-way",
+        ],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

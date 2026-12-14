@@ -186,6 +186,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 ### Planning, risk and reporting
 
+- **How many parts must they measure for a trial or a comparison?** Ask: which comparison, the smallest difference that matters, the standard deviation from past data, and the power they want (usually 0.9). Use `stat.power.two-t` to compare two groups (`stat.power.one-t` against a target, `stat.power.two-proportions` for reject rates, `stat.power.one-way` for several groups) with `"sizes"` left empty; it gives the sample size and the power it reaches.
 - **They know the mean and standard deviation and want the chance of a part beyond a limit.** Ask: the mean, the standard deviation and the limits. Use `graph.distribution` with the area beyond the limits shaded; it gives the probability.
 - **How many defective parts could a sample miss?** Ask: the sample size and the defect rate they worry about. Use `graph.distribution` with a binomial distribution, shading 0 defectives; say that sampling plans with OC curves are planned.
 - **Parts fail in the field, or they test parts to failure.** Ask: the time, cycles or load at failure of each part. Use `graph.probability` with a Weibull fit; say that full reliability analysis, with parts that haven’t failed yet, is planned.
@@ -290,6 +291,17 @@ Ask: the equivalence limits, how far from the reference still counts as the same
 - `stat.equivalence.paired` does the same for two measurements of the same items, row by row.
 - `stat.equivalence.crossover` takes a 2×2 crossover trial in stacked columns: the response in `"column"`, and `"subject"`, `"period"` and `"treatment"` columns, with `"testLevel"` the test treatment's value; it also tests the period effect and the carryover.
 - `"hypothesis"` is `"between"` (equivalence: both limits), `"greater"` (noninferiority: `"lower"` only) or `"less"` (`"upper"` only); `"level"` is usually 95, each one-sided test at 5%.
+
+### Plan how much data to collect (power and sample size)
+
+Ask: which test they will run on the data, the smallest difference worth finding (in the measurement’s units, or the proportion or ratio of spreads they care about), the standard deviation they expect (from past data), and how sure they want to be of finding it (power, usually 0.8 or 0.9). No worksheet data are needed.
+
+- Give two of `"sizes"`, the effects and `"powers"` (power as a fraction, such as 0.9), and leave the third `[]`: StatLab finds it, for each pair of values given. Each list holds up to 100 values.
+- `stat.power.one-z` (σ known), `stat.power.one-t`, `stat.power.two-t` (sizes per group) and `stat.power.paired-t` take `"differences"` (the true mean minus the hypothesized one, or between the groups) and `"sigma"`, the standard deviation (of the differences for paired data).
+- `stat.power.one-proportion` takes `"proportions"`, the true proportions to detect, against `"hypothesized"`; `stat.power.two-proportions` takes the first group’s `"proportions"` against the second’s `"baseline"`. Proportions are fractions, such as 0.035.
+- `stat.power.one-variance` takes `"ratios"` of the true standard deviation to the hypothesized one; `stat.power.two-variances` the first group’s over the second’s, with `"method": "f"` (normal data) or `"levene"`. `"scale": "variance"` makes them ratios of variances.
+- `stat.power.one-way` takes `"levels"`, the number of groups, `"differences"`, the largest difference between two group means, and `"sigma"`; sizes are per group.
+- `"alternative"` is `"not-equal"`, `"less"` or `"greater"` (not for one-way ANOVA); `"alpha"` is the significance level as a fraction, such as 0.05.
 
 ### Test proportions, rates of events, and spread
 

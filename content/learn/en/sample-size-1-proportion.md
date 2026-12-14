@@ -55,6 +55,7 @@ From 286 parts on, the power never drops below 0.80 again.
 
 ## How to read the results
 
+- **What StatLab prints.** Stat › Power and Sample Size › 1 proportion uses the normal approximation, the smooth curve, as most statistics software does: for this plan it gives 253 parts with power 0.802 (0.796 at 250, 0.875 at 300). Use it to size the study, then check the exact power at the n you choose with the binomial distribution (Graph › Distribution plot), and pick an n just after a step.
 - **Pick n just after a step.** At 234 or 260 parts the exact test uses almost all of its 5% α and has more power than at 253.
 - **The smooth curve is an average, not a promise.** The normal approximation runs through the middle of the sawtooth; at any particular n, the exact power can be several points above or below it.
 - **State the decision rule with the sample size.** "Inspect 260 parts; conclude the rate is below 5% if 7 or fewer are nonconforming" is a complete plan anyone can audit.

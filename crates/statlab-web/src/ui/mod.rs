@@ -37,6 +37,7 @@ mod means_dialogs;
 mod menubar;
 mod nonparametrics_dialogs;
 mod output;
+mod power_dialogs;
 mod project;
 mod quality_dialogs;
 mod recipe_dialogs;
