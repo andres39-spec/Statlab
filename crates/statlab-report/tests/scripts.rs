@@ -127,6 +127,12 @@ fn settings(id: &str) -> Value {
             "sizes": [], "ratios": [2], "powers": [0.9], "scale": "variance", "method": "levene", "alternative": "not-equal", "alpha": 0.1,
         }),
         "stat.power.one-way" => json!({ "sizes": [5, 10], "differences": [2], "powers": [], "levels": 4, "sigma": 1.5, "alpha": 0.05 }),
+        "stat.power.estimation" => json!({
+            "parameter": "proportion", "planning": 0.1, "known": false, "length": 1, "margins": [0.03, 0.05], "sizes": [], "interval": "two-sided", "level": 95,
+        }),
+        "stat.power.tolerance-intervals" => json!({
+            "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
+        }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -173,7 +179,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 76);
+    assert_eq!(ANALYSES.len(), 78);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

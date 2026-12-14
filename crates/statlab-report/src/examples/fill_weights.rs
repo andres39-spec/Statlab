@@ -102,6 +102,10 @@ pub fn fill_weights() -> Example {
                 object([("sizes", list([number(30.0)])), ("ratios", list([])), ("powers", list([number(0.8)])), ("method", text("levene"))])
             }),
             N::powerTwoVariances,
+            step("stat.power.tolerance-intervals", |_, _| {
+                object([("coverage", number(95.0)), ("sizes", list([number(30.0), number(100.0)]))])
+            }),
+            N::toleranceIntervals,
             N::conclusion,
         ],
     }

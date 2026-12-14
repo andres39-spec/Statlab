@@ -682,6 +682,84 @@ fn power_notes(id: &str) -> Notes {
 
 pub fn notes(id: &str) -> Notes {
     match id {
+        "stat.power.estimation" => vec![
+            (
+                "parameter",
+                n(
+                    "What to estimate: \"mean\", \"proportion\", \"rate\" (Poisson), \"stdev\" or \"variance\".",
+                    "Qué estimar: \"mean\", \"proportion\", \"rate\" (Poisson), \"stdev\" o \"variance\".",
+                ),
+            ),
+            (
+                "planning",
+                n(
+                    "The planning value: the standard deviation for a mean, else the proportion (between 0 and 1), rate, standard deviation or variance expected.",
+                    "El valor de planeación: la desviación estándar para una media; si no, la proporción (entre 0 y 1), tasa, desviación estándar o varianza esperada.",
+                ),
+            ),
+            (
+                "known",
+                n(
+                    "For a mean, whether σ is known (z) or estimated from the data (t).",
+                    "Para una media, si σ es conocida (z) o se estima de los datos (t).",
+                ),
+            ),
+            (
+                "length",
+                n(
+                    "For a rate, the length (time, area or amount) each unit is observed for.",
+                    "Para una tasa, la longitud (tiempo, área o cantidad) que se observa cada unidad.",
+                ),
+            ),
+            ("margins", n("Margins of error, above 0; [] to find them.", "Márgenes de error, mayores que 0; [] para encontrarlos.")),
+            (
+                "sizes",
+                n(
+                    "Sample sizes, whole numbers (from 2 for a t interval, a standard deviation or a variance); [] to find them.",
+                    "Tamaños de muestra, números enteros (desde 2 para un intervalo t, una desviación estándar o una varianza); [] para encontrarlos.",
+                ),
+            ),
+            (
+                "interval",
+                n(
+                    "\"two-sided\", \"lower\" (a lower bound) or \"upper\" (an upper bound).",
+                    "\"two-sided\", \"lower\" (un límite inferior) o \"upper\" (un límite superior).",
+                ),
+            ),
+            ("level", n("Confidence level, in percent.", "Nivel de confianza, en porcentaje.")),
+        ],
+        "stat.power.tolerance-intervals" => vec![
+            (
+                "coverage",
+                n(
+                    "The minimum percentage of the population the interval covers, such as 95.",
+                    "El porcentaje mínimo de la población que cubre el intervalo, como 95.",
+                ),
+            ),
+            (
+                "targets",
+                n(
+                    "Maximum acceptable percentages, above the minimum and below 100; [] to find them.",
+                    "Porcentajes máximos aceptables, mayores que el mínimo y menores que 100; [] para encontrarlos.",
+                ),
+            ),
+            (
+                "sizes",
+                n(
+                    "Sample sizes, whole numbers from 2; [] to find them.",
+                    "Tamaños de muestra, números enteros desde 2; [] para encontrarlos.",
+                ),
+            ),
+            ("interval", n("\"two-sided\" or \"one-sided\" (a bound).", "\"two-sided\" o \"one-sided\" (un límite).")),
+            ("level", n("Confidence level, in percent.", "Nivel de confianza, en porcentaje.")),
+            (
+                "probability",
+                n(
+                    "The chance at most of covering more than the maximum percentage, such as 0.05.",
+                    "La probabilidad máxima de cubrir más que el porcentaje máximo, como 0.05.",
+                ),
+            ),
+        ],
         id if id.starts_with("stat.power.") => power_notes(id),
         "stat.basic.descriptive" => vec![("columns", numeric_columns("each summarized on its own", "cada una resumida por separado"))],
         "stat.basic.graphical-summary" => vec![
@@ -1671,6 +1749,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.equivalence.one-sample" | "stat.equivalence.two-sample" | "stat.equivalence.paired" | "stat.equivalence.crossover" => n(
             "The data come from columns or from \"summary\", not both, and the columns are different. \"between\" needs both limits, the lower below the upper; \"greater\" the lower and \"less\" the upper. A ratio's limits are above 0, and multiples of the target need a target above 0. A crossover's test level is one of the treatment column's values.",
             "Los datos vienen de columnas o de \"summary\", no de ambos, y las columnas son distintas. \"between\" necesita ambos límites, el inferior debajo del superior; \"greater\" el inferior y \"less\" el superior. Los límites de un cociente son mayores que 0, y los múltiplos del objetivo necesitan un objetivo mayor que 0. El nivel de prueba de un diseño cruzado es uno de los valores de la columna de tratamientos.",
+        ),
+        "stat.power.estimation" => n(
+            "Margins or sizes is given, and the other is []. A proportion's planning value is between 0 and 1; sizes start at 2 for a mean with σ estimated, a standard deviation or a variance.",
+            "Se dan márgenes o tamaños, y el otro es []. El valor de planeación de una proporción está entre 0 y 1; los tamaños empiezan en 2 para una media con σ estimada, una desviación estándar o una varianza.",
+        ),
+        "stat.power.tolerance-intervals" => n(
+            "Targets or sizes is given, and the other is []. The coverage is between 0 and 100, each target above it and below 100, and the probability above 0 and below the confidence level.",
+            "Se dan porcentajes máximos o tamaños, y el otro es []. La cobertura está entre 0 y 100, cada porcentaje máximo encima de ella y debajo de 100, y la probabilidad mayor que 0 y menor que el nivel de confianza.",
         ),
         id if id.starts_with("stat.power.") => n(
             "Exactly two of the sizes, the effects and the power values are given, and the third is []; StatLab finds it for each pair.",

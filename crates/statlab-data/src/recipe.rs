@@ -544,6 +544,21 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("upper", Js::Null),
             ("level", Js::Number(95.0)),
         ],
+        "stat.power.estimation" => vec![
+            ("known", Js::Bool(false)),
+            ("length", Js::Number(1.0)),
+            ("margins", Js::Array(vec![])),
+            ("sizes", Js::Array(vec![])),
+            ("interval", s("two-sided")),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.power.tolerance-intervals" => vec![
+            ("targets", Js::Array(vec![])),
+            ("sizes", Js::Array(vec![])),
+            ("interval", s("two-sided")),
+            ("level", Js::Number(95.0)),
+            ("probability", Js::Number(0.05)),
+        ],
         id if id.starts_with("stat.power.") => {
             let effects = match id {
                 "stat.power.one-proportion" | "stat.power.two-proportions" => "proportions",

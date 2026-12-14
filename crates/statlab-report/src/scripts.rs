@@ -35,6 +35,7 @@ pub mod python_parts;
 pub mod readers;
 pub mod relation_graphs;
 pub mod run_chart;
+pub mod sample_size;
 pub mod spread_graphs;
 pub mod steps;
 pub mod tables;

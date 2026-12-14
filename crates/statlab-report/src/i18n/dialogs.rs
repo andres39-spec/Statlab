@@ -853,6 +853,73 @@ pub const pwAlpha: Localized = Localized { en: "Significance level", es: "Nivel 
 pub const pwAlphaInvalid: Localized =
     Localized { en: "Enter a level between 0 and 1, such as 0.05.", es: "Escribe un nivel entre 0 y 1, como 0.05." };
 
+pub const ssParameter: Localized = Localized { en: "What to estimate", es: "Qué estimar" };
+pub const ssMean: Localized = Localized { en: "Mean (normal)", es: "Media (normal)" };
+pub const ssProportion: Localized = Localized { en: "Proportion (binomial)", es: "Proporción (binomial)" };
+pub const ssRate: Localized = Localized { en: "Rate (Poisson)", es: "Tasa (Poisson)" };
+pub const ssStdev: Localized = Localized { en: "Standard deviation (normal)", es: "Desviación estándar (normal)" };
+pub const ssVariance: Localized = Localized { en: "Variance (normal)", es: "Varianza (normal)" };
+pub const ssPlanningSigma: Localized = Localized { en: "Planning standard deviation", es: "Desviación estándar de planeación" };
+pub const ssPlanningProportion: Localized = Localized { en: "Planning proportion", es: "Proporción de planeación" };
+pub const ssPlanningRate: Localized = Localized { en: "Planning rate", es: "Tasa de planeación" };
+pub const ssPlanningVariance: Localized = Localized { en: "Planning variance", es: "Varianza de planeación" };
+pub const ssPlanningHint: Localized = Localized {
+    en: "Your best guess, from past data or a pilot study.",
+    es: "Tu mejor estimación, de datos anteriores o de un estudio piloto.",
+};
+pub const ssProportionInvalid: Localized =
+    Localized { en: "Enter a proportion between 0 and 1.", es: "Escribe una proporción entre 0 y 1." };
+pub const ssKnown: Localized = Localized { en: "The standard deviation is known", es: "La desviación estándar es conocida" };
+pub const ssLength: Localized = Localized { en: "Length of observation of each unit", es: "Longitud de observación de cada unidad" };
+pub const ssLengthHint: Localized = Localized {
+    en: "The time, area or amount each unit is watched for; the rate is per unit of this length.",
+    es: "El tiempo, área o cantidad que se observa cada unidad; la tasa es por unidad de esta longitud.",
+};
+pub const ssEitherList: Localized = Localized {
+    en: "Fill in margins of error or sample sizes, separated by spaces; StatLab works out the other.",
+    es: "Llena márgenes de error o tamaños de muestra, separados por espacios; StatLab calcula el otro.",
+};
+pub const ssMargins: Localized = Localized { en: "Margins of error", es: "Márgenes de error" };
+pub const ssMarginsHint: Localized = Localized {
+    en: "How far from the estimate the interval may reach, in the parameter’s units.",
+    es: "Qué tan lejos de la estimación puede llegar el intervalo, en las unidades del parámetro.",
+};
+pub const ssMarginInvalid: Localized = Localized { en: "Enter margins above 0.", es: "Escribe márgenes mayores que 0." };
+pub const ssUnitsField: Localized = Localized { en: "Numbers of units", es: "Números de unidades" };
+pub const ssInterval: Localized = Localized { en: "Interval", es: "Intervalo" };
+pub const ssTwoSided: Localized = Localized { en: "Two-sided", es: "Bilateral" };
+pub const ssLowerBound: Localized = Localized { en: "Lower bound", es: "Límite inferior" };
+pub const ssUpperBound: Localized = Localized { en: "Upper bound", es: "Límite superior" };
+pub const ssLevelInvalid: Localized = Localized { en: "Enter a level between 1 and 99.99.", es: "Escribe un nivel entre 1 y 99,99." };
+pub const tiCoverage: Localized =
+    Localized { en: "Minimum percentage of the population in the interval", es: "Porcentaje mínimo de la población en el intervalo" };
+pub const tiCoverageInvalid: Localized =
+    Localized { en: "Enter a percentage between 0 and 100.", es: "Escribe un porcentaje entre 0 y 100." };
+pub const tiEitherList: Localized = Localized {
+    en: "Fill in maximum percentages or sample sizes, separated by spaces; StatLab works out the other.",
+    es: "Llena porcentajes máximos o tamaños de muestra, separados por espacios; StatLab calcula el otro.",
+};
+pub const tiTargets: Localized = Localized { en: "Maximum acceptable percentages", es: "Porcentajes máximos aceptables" };
+pub const tiTargetsHint: Localized = Localized {
+    en: "How much more than the minimum the interval may cover, such as 97.",
+    es: "Cuánto más que el mínimo puede cubrir el intervalo, como 97.",
+};
+pub const tiTargetInvalid: Localized = Localized {
+    en: "Enter percentages above the minimum and below 100.",
+    es: "Escribe porcentajes mayores que el mínimo y menores que 100.",
+};
+pub const tiSizeInvalid: Localized =
+    Localized { en: "Enter whole numbers from 2 to 10,000,000.", es: "Escribe números enteros de 2 a 10,000,000." };
+pub const tiInterval: Localized = Localized { en: "Interval", es: "Intervalo" };
+pub const tiTwoSided: Localized = Localized { en: "Two-sided interval", es: "Intervalo bilateral" };
+pub const tiOneSided: Localized = Localized { en: "One-sided bound", es: "Límite unilateral" };
+pub const tiChance: Localized =
+    Localized { en: "Chance of covering more than the maximum", es: "Probabilidad de cubrir más que el máximo" };
+pub const tiChanceInvalid: Localized = Localized {
+    en: "Enter a chance above 0 and below the confidence level, such as 0.05.",
+    es: "Escribe una probabilidad mayor que 0 y menor que el nivel de confianza, como 0.05.",
+};
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1309,4 +1376,41 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pwMethodLevene", pwMethodLevene),
     ("pwAlpha", pwAlpha),
     ("pwAlphaInvalid", pwAlphaInvalid),
+    ("ssParameter", ssParameter),
+    ("ssMean", ssMean),
+    ("ssProportion", ssProportion),
+    ("ssRate", ssRate),
+    ("ssStdev", ssStdev),
+    ("ssVariance", ssVariance),
+    ("ssPlanningSigma", ssPlanningSigma),
+    ("ssPlanningProportion", ssPlanningProportion),
+    ("ssPlanningRate", ssPlanningRate),
+    ("ssPlanningVariance", ssPlanningVariance),
+    ("ssPlanningHint", ssPlanningHint),
+    ("ssProportionInvalid", ssProportionInvalid),
+    ("ssKnown", ssKnown),
+    ("ssLength", ssLength),
+    ("ssLengthHint", ssLengthHint),
+    ("ssEitherList", ssEitherList),
+    ("ssMargins", ssMargins),
+    ("ssMarginsHint", ssMarginsHint),
+    ("ssMarginInvalid", ssMarginInvalid),
+    ("ssUnitsField", ssUnitsField),
+    ("ssInterval", ssInterval),
+    ("ssTwoSided", ssTwoSided),
+    ("ssLowerBound", ssLowerBound),
+    ("ssUpperBound", ssUpperBound),
+    ("ssLevelInvalid", ssLevelInvalid),
+    ("tiCoverage", tiCoverage),
+    ("tiCoverageInvalid", tiCoverageInvalid),
+    ("tiEitherList", tiEitherList),
+    ("tiTargets", tiTargets),
+    ("tiTargetsHint", tiTargetsHint),
+    ("tiTargetInvalid", tiTargetInvalid),
+    ("tiSizeInvalid", tiSizeInvalid),
+    ("tiInterval", tiInterval),
+    ("tiTwoSided", tiTwoSided),
+    ("tiOneSided", tiOneSided),
+    ("tiChance", tiChance),
+    ("tiChanceInvalid", tiChanceInvalid),
 ];

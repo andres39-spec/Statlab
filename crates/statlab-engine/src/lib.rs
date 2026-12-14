@@ -37,6 +37,7 @@ pub mod power;
 pub mod probability_plot;
 pub mod quality_tools;
 pub mod relation_graphs;
+pub mod sample_size;
 pub mod spread_graphs;
 pub mod tables;
 
@@ -120,6 +121,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.power.one-variance",
     "stat.power.two-variances",
     "stat.power.one-way",
+    "stat.power.estimation",
+    "stat.power.tolerance-intervals",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -193,6 +196,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.equivalence.two-sample" => run_with(input, |input| equivalence::two_sample(&input)),
         "stat.equivalence.paired" => run_with(input, |input| equivalence::paired(&input)),
         "stat.equivalence.crossover" => run_with(input, |input| equivalence::crossover(&input)),
+        "stat.power.estimation" => run_with(input, |input| sample_size::estimation(&input)),
+        "stat.power.tolerance-intervals" => run_with(input, |input| sample_size::tolerance(&input)),
         command if command.starts_with("stat.power.") && COMMANDS.contains(&command) => {
             run_with(input, |input| power::power(&command["stat.power.".len()..], &input))
         }

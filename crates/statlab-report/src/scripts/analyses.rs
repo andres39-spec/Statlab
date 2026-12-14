@@ -36,6 +36,7 @@ use super::probability_plot::probability_plot_script;
 use super::readers::{finished_status, read};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
+use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::{Built, Natural, PythonScript};
@@ -87,6 +88,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.power.one-variance", "power_one_variance.py"),
     ("stat.power.two-variances", "power_two_variances.py"),
     ("stat.power.one-way", "power_one_way.py"),
+    ("stat.power.estimation", "sample_size_estimation.py"),
+    ("stat.power.tolerance-intervals", "sample_size_tolerance.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -491,6 +494,24 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         id if id.starts_with("stat.equivalence.") => {
             equivalence_script(ws, &equivalence_settings(&id["stat.equivalence.".len()..], s)?, regional, natural)?
         }
+        "stat.power.estimation" => estimation_script(&EstimationSettings {
+            parameter: text(s, "parameter")?,
+            planning: number(s, "planning")?,
+            known: flag(s, "known")?,
+            length: number(s, "length")?,
+            margins: numbers(s, "margins")?,
+            sizes: numbers(s, "sizes")?,
+            interval: text(s, "interval")?,
+            level: number(s, "level")?,
+        })?,
+        "stat.power.tolerance-intervals" => tolerance_script(&ToleranceSettings {
+            coverage: number(s, "coverage")?,
+            targets: numbers(s, "targets")?,
+            sizes: numbers(s, "sizes")?,
+            interval: text(s, "interval")?,
+            level: number(s, "level")?,
+            probability: number(s, "probability")?,
+        })?,
         id if id.starts_with("stat.power.") => power_script(&power_settings(&id["stat.power.".len()..], s)?)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {

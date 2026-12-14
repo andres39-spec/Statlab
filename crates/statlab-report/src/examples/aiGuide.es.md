@@ -186,6 +186,8 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 
 ### Planeación, riesgo e reportes
 
+- **¿Cuántas piezas hay que medir para conocer bien una media, una tasa de rechazo o una dispersión?** Pregunta: qué quieren estimar, su mejor estimación previa (o la de la desviación estándar, para una media) y qué tan cerca debe quedar la estimación. Usa `stat.power.estimation` con `"sizes"` vacío; da el tamaño de muestra y los márgenes del intervalo.
+- **¿Cuántas piezas hay que medir para fijar límites que contengan casi toda la producción?** Pregunta: la proporción de piezas que deben contener los límites (como 95%), la confianza y cuánto más que esa proporción es aceptable. Usa `stat.power.tolerance-intervals` con `"sizes"` vacío.
 - **¿Cuántas piezas hay que medir para una prueba o una comparación?** Pregunta: qué comparación, la diferencia más pequeña que importa, la desviación estándar de datos anteriores y la potencia que quieren (por lo general 0.9). Usa `stat.power.two-t` para comparar dos grupos (`stat.power.one-t` contra un objetivo, `stat.power.two-proportions` para tasas de rechazo, `stat.power.one-way` para varios grupos) con `"sizes"` vacío; da el tamaño de muestra y la potencia que alcanza.
 - **Conocen la media y la desviación estándar y quieren la probabilidad de una pieza más allá de un límite.** Pregunta: la media, la desviación estándar y los límites. Usa `graph.distribution` con el área más allá de los límites sombreada; da la probabilidad.
 - **¿Cuántas piezas defectuosas podría dejar pasar una muestra?** Pregunta: el tamaño de la muestra y la tasa de defectos que les preocupa. Usa `graph.distribution` con una distribución binomial, sombreando 0 defectuosas; di que los planes de muestreo con curvas CO están planeados.
@@ -302,6 +304,8 @@ Pregunta: qué prueba harán con los datos, la diferencia más pequeña que vale
 - `stat.power.one-variance` toma `"ratios"` de la desviación estándar verdadera entre la hipotética; `stat.power.two-variances`, la del primer grupo entre la del segundo, con `"method": "f"` (datos normales) o `"levene"`. `"scale": "variance"` los hace cocientes de varianzas.
 - `stat.power.one-way` toma `"levels"`, el número de grupos, `"differences"`, la mayor diferencia entre dos medias de grupo, y `"sigma"`; los tamaños son por grupo.
 - `"alternative"` es `"not-equal"`, `"less"` o `"greater"` (no en el ANOVA de un factor); `"alpha"` es el nivel de significancia como fracción, como 0.05.
+- `stat.power.estimation` encuentra cuántos valores estiman un parámetro dentro de un margen de error: `"parameter"` es `"mean"` (con `"planning"` la desviación estándar esperada, `"known": true` si σ es conocida), `"proportion"`, `"rate"` (eventos por unidad, cada unidad observada durante `"length"`), `"stdev"` o `"variance"`, con `"planning"` el valor esperado. Da `"margins"` o `"sizes"` y deja el otro `[]`; `"interval"` es `"two-sided"`, `"lower"` o `"upper"`, y `"level"` la confianza en porcentaje.
+- `stat.power.tolerance-intervals` encuentra cuántos valores necesita un intervalo de tolerancia: debe cubrir al menos el `"coverage"` por ciento de la población con `"level"` por ciento de confianza, y más que cada uno de `"targets"` (los porcentajes máximos aceptables) con probabilidad de a lo más `"probability"` (como 0.05). Da `"targets"` o `"sizes"` y deja el otro `[]`; `"interval"` es `"two-sided"` o `"one-sided"`. Da los tamaños para datos normales y para cualquier distribución (no paramétrico).
 
 ### Probar proporciones, tasas de eventos y dispersión
 

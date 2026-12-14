@@ -186,6 +186,8 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 ### Planning, risk and reporting
 
+- **How many parts must they measure to know a mean, a reject rate or a spread well enough?** Ask: what they want to estimate, their best guess of it (or of the standard deviation, for a mean), and how close the estimate must be. Use `stat.power.estimation` with `"sizes"` left empty; it gives the sample size and the interval's margins.
+- **How many parts must they measure to set limits that hold most of production?** Ask: the share of parts the limits must hold (such as 95%), the confidence, and how much more than that share is acceptable. Use `stat.power.tolerance-intervals` with `"sizes"` left empty.
 - **How many parts must they measure for a trial or a comparison?** Ask: which comparison, the smallest difference that matters, the standard deviation from past data, and the power they want (usually 0.9). Use `stat.power.two-t` to compare two groups (`stat.power.one-t` against a target, `stat.power.two-proportions` for reject rates, `stat.power.one-way` for several groups) with `"sizes"` left empty; it gives the sample size and the power it reaches.
 - **They know the mean and standard deviation and want the chance of a part beyond a limit.** Ask: the mean, the standard deviation and the limits. Use `graph.distribution` with the area beyond the limits shaded; it gives the probability.
 - **How many defective parts could a sample miss?** Ask: the sample size and the defect rate they worry about. Use `graph.distribution` with a binomial distribution, shading 0 defectives; say that sampling plans with OC curves are planned.
@@ -302,6 +304,8 @@ Ask: which test they will run on the data, the smallest difference worth finding
 - `stat.power.one-variance` takes `"ratios"` of the true standard deviation to the hypothesized one; `stat.power.two-variances` the first group’s over the second’s, with `"method": "f"` (normal data) or `"levene"`. `"scale": "variance"` makes them ratios of variances.
 - `stat.power.one-way` takes `"levels"`, the number of groups, `"differences"`, the largest difference between two group means, and `"sigma"`; sizes are per group.
 - `"alternative"` is `"not-equal"`, `"less"` or `"greater"` (not for one-way ANOVA); `"alpha"` is the significance level as a fraction, such as 0.05.
+- `stat.power.estimation` finds how many values estimate a parameter to within a margin of error: `"parameter"` is `"mean"` (with `"planning"` the expected standard deviation, `"known": true` if σ is known), `"proportion"`, `"rate"` (events per unit, each unit watched for `"length"`), `"stdev"` or `"variance"`, with `"planning"` the value expected. Give `"margins"` or `"sizes"` and leave the other `[]`; `"interval"` is `"two-sided"`, `"lower"` or `"upper"`, and `"level"` the confidence in percent.
+- `stat.power.tolerance-intervals` finds how many values a tolerance interval needs: it should cover at least `"coverage"` percent of the population with `"level"` percent confidence, and more than each of `"targets"` (the maximum acceptable percentages) with chance at most `"probability"` (such as 0.05). Give `"targets"` or `"sizes"` and leave the other `[]`; `"interval"` is `"two-sided"` or `"one-sided"`. It gives the sizes for normal data and for any distribution (nonparametric).
 
 ### Test proportions, rates of events, and spread
 

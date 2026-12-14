@@ -14,13 +14,18 @@ use super::analyses::{number, words};
 use super::tools::{Form, Tool, choice, marked, radios, text_box};
 
 /// A list as typed: its numbers (none when empty), or the reason it cannot be used.
-type List = (Option<Vec<f64>>, Option<String>);
+pub(crate) type List = (Option<Vec<f64>>, Option<String>);
 
 /// The most values a list takes, as the settings' shape allows.
 const MOST: usize = 100;
 
 /// Numbers separated by spaces or semicolons, each one `check` accepts.
-fn read_list(tool: Tool, text: RwSignal<String>, check: impl Fn(f64) -> bool + Send + Sync + 'static, problem: Localized) -> Memo<List> {
+pub(crate) fn read_list(
+    tool: Tool,
+    text: RwSignal<String>,
+    check: impl Fn(f64) -> bool + Send + Sync + 'static,
+    problem: Localized,
+) -> Memo<List> {
     Memo::new(move |_| -> List {
         text.with(|text| {
             let parts: Vec<&str> = text.split(|c: char| c == ';' || c.is_whitespace()).filter(|part| !part.is_empty()).collect();
@@ -43,7 +48,12 @@ fn read_list(tool: Tool, text: RwSignal<String>, check: impl Fn(f64) -> bool + S
 }
 
 /// One number, which must be given and that `check` accepts.
-fn read_one(tool: Tool, text: RwSignal<String>, check: fn(f64) -> bool, problem: Localized) -> Memo<(Option<f64>, Option<String>)> {
+pub(crate) fn read_one(
+    tool: Tool,
+    text: RwSignal<String>,
+    check: fn(f64) -> bool,
+    problem: Localized,
+) -> Memo<(Option<f64>, Option<String>)> {
     Memo::new(move |_| {
         text.with(|text| {
             let lang = tool.lang.get();
@@ -57,7 +67,13 @@ fn read_one(tool: Tool, text: RwSignal<String>, check: fn(f64) -> bool, problem:
 }
 
 /// A text box showing its problem, or else its hint, under it.
-fn field(tool: Tool, label: Localized, text: RwSignal<String>, problem: Signal<Option<String>>, note: Option<Localized>) -> AnyView {
+pub(crate) fn field(
+    tool: Tool,
+    label: Localized,
+    text: RwSignal<String>,
+    problem: Signal<Option<String>>,
+    note: Option<Localized>,
+) -> AnyView {
     let bad = Signal::derive(move || problem.with(Option::is_some));
     let hint = move || problem.get().or_else(|| note.map(|note| tool.t(note)().to_owned()));
     text_box(tool, words(tool, label), text, hint, bad, marked(false, bad), Some("decimal"))

@@ -20,6 +20,7 @@ pub mod roots;
 pub mod scipy;
 pub mod sum;
 pub mod temme;
+pub mod tolerance;
 
 pub use sum::fsum;
 

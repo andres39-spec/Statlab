@@ -470,6 +470,77 @@ fn power_shape(id: &str) -> Option<Shape> {
     Some(obj(fields))
 }
 
+/// What Sample size for estimation estimates, and which bounds its interval has.
+pub const ESTIMATION_PARAMETERS: &[&str] = &["mean", "proportion", "rate", "stdev", "variance"];
+pub const ESTIMATION_INTERVALS: &[&str] = &["two-sided", "lower", "upper"];
+/// The largest sample size Sample size for tolerance intervals looks for or takes.
+pub const MOST_TOLERANCE_SIZE: f64 = 1e7;
+
+/// Sample size for estimation: the parameter and its planning value, whether σ is known (a mean),
+/// the length of observation (a rate), margins of error or sample sizes (one list empty, worked
+/// out), the interval and its confidence level in percent.
+fn estimation_shape() -> Shape {
+    obj(vec![
+        ("parameter", choice(ESTIMATION_PARAMETERS)),
+        ("planning", num_from(0.0, f64::INFINITY)),
+        ("known", Shape::Bool),
+        ("length", num_from(0.0, f64::INFINITY)),
+        ("margins", list(num_from(0.0, f64::INFINITY), 0, POWER_VALUES)),
+        ("sizes", list(whole(1.0, 1e9), 0, POWER_VALUES)),
+        ("interval", choice(ESTIMATION_INTERVALS)),
+        ("level", level()),
+    ])
+}
+
+/// Sample size for tolerance intervals: the minimum percentage of the population covered, the
+/// maximum acceptable percentages or sample sizes (one list empty, worked out), two-sided or a
+/// bound, the confidence level in percent and the chance of covering more than the maximum.
+fn tolerance_shape() -> Shape {
+    obj(vec![
+        ("coverage", num_from(0.0, 100.0)),
+        ("targets", list(num_from(0.0, 100.0), 0, POWER_VALUES)),
+        ("sizes", list(whole(2.0, MOST_TOLERANCE_SIZE), 0, POWER_VALUES)),
+        ("interval", choice(&["two-sided", "one-sided"])),
+        ("level", level()),
+        ("probability", num_from(0.0, 1.0)),
+    ])
+}
+
+/// Whether Sample size for estimation has margins or sizes but not both, margins above 0, sizes
+/// from 2 where the interval needs a standard deviation from the data, a planning value above 0
+/// (a proportion below 1) and a length above 0.
+fn estimation_ok(s: &Js) -> bool {
+    let (margins, sizes) = (items(s, "margins"), items(s, "sizes"));
+    let parameter = word(s, "parameter");
+    let least = match parameter {
+        "mean" if !matches!(field(s, "known"), Js::Bool(true)) => 2.0,
+        "stdev" | "variance" => 2.0,
+        _ => 1.0,
+    };
+    let planning = n(s, "planning");
+    margins.is_empty() != sizes.is_empty()
+        && margins.iter().all(|m| maybe(m).is_some_and(|m| m > 0.0))
+        && sizes.iter().all(|size| maybe(size).is_some_and(|size| size >= least))
+        && planning > 0.0
+        && (parameter != "proportion" || planning < 1.0)
+        && n(s, "length") > 0.0
+}
+
+/// Whether Sample size for tolerance intervals has targets or sizes but not both, a minimum
+/// strictly between 0 and 100 with each target above it and below 100, and a chance above 0 and
+/// below the confidence.
+fn tolerance_ok(s: &Js) -> bool {
+    let (targets, sizes) = (items(s, "targets"), items(s, "sizes"));
+    let coverage = n(s, "coverage");
+    let chance = n(s, "probability");
+    targets.is_empty() != sizes.is_empty()
+        && coverage > 0.0
+        && coverage < 100.0
+        && targets.iter().all(|t| maybe(t).is_some_and(|t| t > coverage && t < 100.0))
+        && chance > 0.0
+        && chance < n(s, "level") / 100.0
+}
+
 /// Whether a power calculation has values for exactly two of its lists, each within what its test
 /// takes: sizes from 2 for the t tests, the variances and one-way ANOVA, proportions, power values
 /// and α strictly between 0 and 1, ratios and σ above 0, and largest differences of 0 or more.
@@ -657,6 +728,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         }
         "stat.nonparametrics.friedman" => obj(vec![("column", Shape::Column), ("treatment", Shape::Column), ("block", Shape::Column)]),
         "stat.nonparametrics.runs" => obj(vec![("columns", columns(1, MANY)), ("above", nullable(num()))]),
+        "stat.power.estimation" => estimation_shape(),
+        "stat.power.tolerance-intervals" => tolerance_shape(),
         id if id.starts_with("stat.power.") => return power_shape(id),
         "stat.equivalence.one-sample" => equivalence_shape(vec![
             ("column", Shape::OptionalColumn),
@@ -812,6 +885,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
             column != treatment && column != block && treatment != block
         }
         id if id.starts_with("stat.equivalence.") => equivalence_ok(id, s),
+        "stat.power.estimation" => estimation_ok(s),
+        "stat.power.tolerance-intervals" => tolerance_ok(s),
         id if id.starts_with("stat.power.") => power_ok(id, s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),

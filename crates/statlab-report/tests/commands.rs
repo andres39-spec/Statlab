@@ -169,6 +169,12 @@ fn sample(id: &str) -> Json {
             "sizes": [], "ratios": [2], "powers": [0.9], "scale": "variance", "method": "levene", "alternative": "not-equal", "alpha": 0.1,
         }),
         "stat.power.one-way" => json!({ "sizes": [5, 10], "differences": [2], "powers": [], "levels": 4, "sigma": 1.5, "alpha": 0.05 }),
+        "stat.power.estimation" => json!({
+            "parameter": "proportion", "planning": 0.1, "known": false, "length": 1, "margins": [0.03, 0.05], "sizes": [], "interval": "two-sided", "level": 95,
+        }),
+        "stat.power.tolerance-intervals" => json!({
+            "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
+        }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -247,7 +253,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 76);
+    assert_eq!(ANALYSES.len(), 78);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -312,6 +318,11 @@ fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() 
     assert_eq!(changed("stat.power.one-t", json!({ "sizes": [1] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.one-proportion", json!({ "hypothesized": 1 })), Outcome::Invalid);
     assert_eq!(changed("stat.power.one-way", json!({ "differences": [-1] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.estimation", json!({ "sizes": [10] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.estimation", json!({ "planning": 1.5 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.estimation", json!({ "parameter": "rate", "planning": 1.5 })), Outcome::Run);
+    assert_eq!(changed("stat.power.tolerance-intervals", json!({ "targets": [94], "sizes": [] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.tolerance-intervals", json!({ "probability": 0.96 })), Outcome::Invalid);
     // A bar chart: percents only of values that add up, and counts need a category.
     assert_eq!(changed("graph.bar", json!({ "percent": "total" })), Outcome::Invalid);
     assert_eq!(changed("graph.bar", json!({ "percent": "total", "stat": "sum" })), Outcome::Run);

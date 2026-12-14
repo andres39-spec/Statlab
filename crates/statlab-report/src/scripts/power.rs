@@ -124,7 +124,11 @@ const T: &str = r#"
 # each tail integrated on its own, with the integrand scaled by its peak, so that a tail of 1e-70
 # keeps its digits (SciPy's nct.sf and nct.cdf give NaN or 0 far out).
 least, null, both_sides = 2, 0.0, False
-SQRT_2PI = math.sqrt(2 * math.pi)
+"#;
+
+/// Noncentral t's tails, by quadrature in logarithms (shared with Sample size for tolerance
+/// intervals).
+pub(super) const NCT: &str = r#"SQRT_2PI = math.sqrt(2 * math.pi)
 
 
 def stirling_error(a):
@@ -167,7 +171,9 @@ def nct_tail(t, nu, lam, upper):
     top = logs[peak]
     value = integrate.quad(lambda u: math.exp(log_g(u) - top), lo, hi, points=[grid[peak]], epsabs=0, epsrel=1e-13, limit=1000)[0]
     return min(math.exp(top + math.log(value)), 1.0) if value > 0 else 0.0
+"#;
 
+const T_POWER: &str = r#"
 
 def power(n, e):
     nu, lam = ${nu_code}, ${lam_code}
@@ -547,7 +553,9 @@ pub fn power_script(settings: &PowerSettings) -> Result<Built, String> {
                 "paired-t" => ("The paired t test, σ the differences'", "n − 1", "δ√n/σ", "n - 1", "e * math.sqrt(n) / sigma"),
                 _ => ("The 1-sample t test", "n − 1", "δ√n/σ", "n - 1", "e * math.sqrt(n) / sigma"),
             };
-            code.push_str(&fill(T, &[("what", what), ("nu", nu), ("lam", lam), ("nu_code", nu_code), ("lam_code", lam_code)]));
+            code.push_str(&fill(T, &[("what", what), ("nu", nu), ("lam", lam)]));
+            code.push_str(NCT);
+            code.push_str(&fill(T_POWER, &[("nu_code", nu_code), ("lam_code", lam_code)]));
             code.push_str(MEAN_FAR);
         }
         "one-proportion" | "two-proportions" => {

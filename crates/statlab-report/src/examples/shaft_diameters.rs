@@ -117,6 +117,10 @@ pub fn shaft_diameters() -> Example {
                 ])
             }),
             N::powerOneT,
+            step("stat.power.estimation", |_, _| {
+                object([("parameter", text("mean")), ("planning", number(0.012)), ("margins", list([number(0.002), number(0.001)]))])
+            }),
+            N::estimation,
             step("stat.nonparametrics.sign", |c, _| object([("columns", names(c, ["diameter"])), ("hypothesized", number(25.0))])),
             N::sign,
             step("graph.probability", |c, _| object([("columns", names(c, ["diameter"])), ("distribution", text("normal"))])),

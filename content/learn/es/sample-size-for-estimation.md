@@ -68,6 +68,7 @@ Una planta arranca una celda de ensamble nueva y quiere tres cifras base, cada u
 
 ## Cómo interpretar los resultados
 
+- **Lo que imprime StatLab.** Estadísticas › Potencia y tamaño de muestra › Tamaño de muestra para estimación busca la n más chica cuyo intervalo, el que StatLab reporta para ese parámetro, queda dentro del margen: t para una media con σ estimada (64 ciclos, un margen de 0.999 s, como arriba), el intervalo exacto (Clopper-Pearson) para una proporción y el intervalo ji cuadrada para una desviación estándar (70 lecturas dan −0.143σ y +0.1999σ). El intervalo exacto es más ancho que el normal, así que para la tasa de retrabajo pide 1,098 ensambles con p = 0.5 y 492 con p = 0.10, donde la fórmula normal da 1,068 y 385; a cambio, el margen se cumple de los dos lados, incluso para eventos raros.
 - **La precisión mejora con √n.** Reducir el margen de error a la mitad cuesta cuatro veces la muestra: pasar de n = 25 a 100 baja el margen de una media de unos 0.41σ a 0.20σ.
 - **Las muestras chicas salen caras de otra manera.** Por debajo de unos 10 valores, el multiplicador t crece rápido; por eso las dos curvas se separan a la izquierda.
 - **Las desviaciones estándar necesitan muestras grandes.** Incluso 70 valores dejan una banda de ±15 a 20% sobre σ. Tenlo presente cuando se calcula un índice de capacidad con 30 piezas.

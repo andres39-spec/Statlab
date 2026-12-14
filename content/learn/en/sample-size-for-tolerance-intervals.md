@@ -73,6 +73,7 @@ With 18 shafts the study is close to a coin toss. If you want a 90% or better ch
 
 ## How to read the results
 
+- **What StatLab prints.** Stat › Power and Sample Size › Sample size for tolerance intervals sets the question as Faulkenberry and Weeks do: the interval must cover at least the coverage with the confidence you choose, and also not be needlessly wide, covering more than a maximum percentage only with a small chance (5% by default). Give that maximum and it finds the smallest n for both methods; give sample sizes and it shows the maximum each allows, and the confidence the nonparametric interval reaches: for 95% coverage, 95.00% with 93 values two-sided and 95.15% with 59 one-sided (94.79% and 94.90% with one value fewer); for 99% coverage, 95.02% with 473.
 - **k falls fast up to about 30 and slowly after.** Most of the gain from more samples comes early.
 - **"Smallest n that can work" is not "n that will work".** Size for the chance of success you need, by simulation, as in the table above.
 - **Normality is worth a lot.** The normal method needs tens of units where the nonparametric one needs hundreds. Check the distribution with a [normality test](learn:normality-test) and a probability plot, and do not assume it without evidence.

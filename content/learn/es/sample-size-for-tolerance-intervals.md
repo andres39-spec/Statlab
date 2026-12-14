@@ -73,6 +73,7 @@ Con 18 flechas el estudio es casi un volado. Si quieres 90% o más de probabilid
 
 ## Cómo interpretar los resultados
 
+- **Lo que imprime StatLab.** Estadísticas › Potencia y tamaño de muestra › Tamaño de muestra para intervalos de tolerancia plantea la pregunta como Faulkenberry y Weeks: el intervalo debe cubrir al menos la cobertura con la confianza que elijas y, además, no ser innecesariamente ancho, cubriendo más de un porcentaje máximo solo con una probabilidad pequeña (5% por omisión). Dale ese máximo y encuentra la n más chica para los dos métodos; dale tamaños de muestra y muestra el máximo que permite cada uno y la confianza que alcanza el intervalo no paramétrico: para 95% de cobertura, 95.00% con 93 valores bilateral y 95.15% con 59 unilateral (94.79% y 94.90% con un valor menos); para 99% de cobertura, 95.02% con 473.
 - **k baja rápido hasta unos 30 y despacio después.** La mayor parte de la ganancia por más muestras llega al principio.
 - **"La n más chica que puede funcionar" no es "la n que va a funcionar".** Dimensiona para la probabilidad de éxito que necesitas, por simulación, como en la tabla de arriba.
 - **La normalidad vale mucho.** El método normal necesita decenas de unidades donde el no paramétrico necesita cientos. Revisa la distribución con una [prueba de normalidad](learn:normality-test) y una gráfica de probabilidad, y no la supongas sin evidencia.

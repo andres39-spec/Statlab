@@ -43,6 +43,7 @@ mod quality_dialogs;
 mod recipe_dialogs;
 mod relation_dialogs;
 mod report_dialog;
+mod sample_size_dialogs;
 mod sheet;
 mod super_calc;
 mod tables_dialogs;

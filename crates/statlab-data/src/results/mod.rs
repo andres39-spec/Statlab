@@ -65,6 +65,8 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.power.one-variance",
     "stat.power.two-variances",
     "stat.power.one-way",
+    "stat.power.estimation",
+    "stat.power.tolerance-intervals",
     "graph.histogram",
     "graph.boxplot",
     "graph.individual-value",

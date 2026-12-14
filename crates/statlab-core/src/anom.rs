@@ -172,7 +172,7 @@ fn kronrod(f: &mut impl FnMut(f64) -> f64, a: f64, b: f64) -> (f64, f64) {
 
 /// ∫ f over [a, b], split first into `pieces`, then bisecting the piece with the largest error
 /// until the errors add to `relative` of the total (or 4,000 pieces).
-fn adaptive(f: &mut impl FnMut(f64) -> f64, a: f64, b: f64, pieces: usize, relative: f64) -> f64 {
+pub(crate) fn adaptive(f: &mut impl FnMut(f64) -> f64, a: f64, b: f64, pieces: usize, relative: f64) -> f64 {
     let step = (b - a) / pieces as f64;
     let mut parts: Vec<(f64, f64, f64, f64)> = (0..pieces)
         .map(|j| {

@@ -678,6 +678,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.power.one-variance", super::power_dialogs::one_variance),
     ("stat.power.two-variances", super::power_dialogs::two_variances),
     ("stat.power.one-way", super::power_dialogs::one_way),
+    ("stat.power.estimation", super::sample_size_dialogs::estimation),
+    ("stat.power.tolerance-intervals", super::sample_size_dialogs::tolerance_intervals),
     ("graph.histogram", super::graph_dialogs::histogram),
     ("graph.boxplot", super::graph_dialogs::boxplot),
     ("graph.individual-value", super::graph_dialogs::individual_value),

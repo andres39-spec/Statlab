@@ -800,6 +800,82 @@ words! {
         "la distribución del estadístico t cuando la media no es la hipotética; su parámetro de no centralidad es la diferencia entre su error estándar.";
     glossaryPwNoncentralF: "the distribution of ANOVA's F statistic when the means differ; its noncentrality grows with the sample size and the spread of the means.",
         "la distribución del estadístico F del ANOVA cuando las medias difieren; su parámetro de no centralidad crece con el tamaño de muestra y la dispersión de las medias.";
+    ssEstimationCaption: "Sample size for estimation", "Tamaño de muestra para estimación";
+    ssMargin: "Margin of error", "Margen de error";
+    ssUnits: "Units observed", "Unidades observadas";
+    ssBelow: "Margin below", "Margen inferior";
+    ssAbove: "Margin above", "Margen superior";
+    ssTwoSided: "a two-sided interval", "un intervalo bilateral";
+    ssLowerBound: "a lower bound", "un límite inferior";
+    ssUpperBound: "an upper bound", "un límite superior";
+    ssAboutMean: "Estimating a mean with {bounds} at {level}% confidence, with a planning standard deviation of {sigma}.",
+        "Estimación de una media con {bounds} al {level}% de confianza, con una desviación estándar de planeación de {sigma}.";
+    ssAboutProportion: "Estimating a proportion with {bounds} at {level}% confidence, with a planning proportion of {p}.",
+        "Estimación de una proporción con {bounds} al {level}% de confianza, con una proporción de planeación de {p}.";
+    ssAboutRate: "Estimating a Poisson rate with {bounds} at {level}% confidence, with a planning rate of {rate} per unit, each unit observed for a length of {length}; the sample size is the number of units.",
+        "Estimación de una tasa de Poisson con {bounds} al {level}% de confianza, con una tasa de planeación de {rate} por unidad, cada unidad observada durante una longitud de {length}; el tamaño de muestra es el número de unidades.";
+    ssAboutStdev: "Estimating a standard deviation with {bounds} at {level}% confidence, with a planning standard deviation of {sigma}.",
+        "Estimación de una desviación estándar con {bounds} al {level}% de confianza, con una desviación estándar de planeación de {sigma}.";
+    ssAboutVariance: "Estimating a variance with {bounds} at {level}% confidence, with a planning variance of {variance}.",
+        "Estimación de una varianza con {bounds} al {level}% de confianza, con una varianza de planeación de {variance}.";
+    ssMethodZ: "The interval is x̄ ± z·σ/√n, with σ known.", "El intervalo es x̄ ± z·σ/√n, con σ conocida.";
+    ssMethodT: "The interval is x̄ ± t·s/√n with n − 1 degrees of freedom, taking the planning σ as the sample's s; the data's own s makes the actual margin a little larger or smaller.",
+        "El intervalo es x̄ ± t·s/√n con n − 1 grados de libertad, tomando la σ de planeación como la s de la muestra; la s de los datos hace el margen real un poco mayor o menor.";
+    ssMethodProportion: "The interval is the exact (Clopper-Pearson) one, from the binomial distribution.",
+        "El intervalo es el exacto (Clopper-Pearson), de la distribución binomial.";
+    ssMethodRate: "The interval is the exact one, from the Poisson distribution's chi-square limits.",
+        "El intervalo es el exacto, de los límites chi-cuadrada de la distribución de Poisson.";
+    ssMethodChi: "The interval is from the chi-square distribution and assumes normal data.",
+        "El intervalo viene de la distribución chi-cuadrada y supone datos normales.";
+    ssSolveSize: "Each sample size is the smallest whose interval, at the planning value, reaches no farther than the margin of error; the margins it gives are shown.",
+        "Cada tamaño de muestra es el menor cuyo intervalo, en el valor de planeación, no llega más lejos que el margen de error; se muestran los márgenes que da.";
+    ssSolveMargin: "Each margin is how far from the planning value the interval from that sample size reaches.",
+        "Cada margen es qué tan lejos del valor de planeación llega el intervalo con ese tamaño de muestra.";
+    ssUnequal: "This interval is not symmetric, so its margins below and above differ; the sample size keeps both within the margin of error.",
+        "Este intervalo no es simétrico, así que sus márgenes inferior y superior difieren; el tamaño de muestra mantiene ambos dentro del margen de error.";
+    ssNoSize: "In the rows marked *, no sample size up to 1,000,000,000 reaches the margin of error.",
+        "En las filas marcadas con *, ningún tamaño de muestra hasta 1,000,000,000 alcanza el margen de error.";
+    ssMarginTerm: "Margin of error", "Margen de error";
+    ssPlanningTerm: "Planning value", "Valor de planeación";
+    ssConfidenceTerm: "Confidence level", "Nivel de confianza";
+    glossarySsMargin: "how far from the estimate the confidence interval reaches: half the width of a symmetric two-sided interval.",
+        "qué tan lejos de la estimación llega el intervalo de confianza: la mitad del ancho de un intervalo bilateral simétrico.";
+    glossarySsPlanning: "a guess of the parameter (of σ, for a mean) from past data or a pilot study; the sample size depends on it, so a cautious guess is safer.",
+        "una estimación previa del parámetro (de σ, para una media) a partir de datos anteriores o de un estudio piloto; el tamaño de muestra depende de ella, así que una estimación prudente es más segura.";
+    glossarySsConfidence: "the share of intervals, over many samples, that contain the true value.",
+        "la proporción de intervalos, en muchas muestras, que contienen el valor real.";
+    tiCaption: "Sample size for tolerance intervals", "Tamaño de muestra para intervalos de tolerancia";
+    tiTarget: "Maximum % (P*)", "% máximo (P*)";
+    tiNormalSize: "n, normal method", "n, método normal";
+    tiNonparametricSize: "n, nonparametric method", "n, método no paramétrico";
+    tiAchieved: "Nonparametric confidence (%)", "Confianza no paramétrica (%)";
+    tiError: "Nonparametric chance of covering more than P*", "Probabilidad no paramétrica de cubrir más que P*";
+    tiNormalTarget: "P* (%), normal method", "P* (%), método normal";
+    tiNonparametricTarget: "P* (%), nonparametric method", "P* (%), método no paramétrico";
+    tiAboutTwo: "A two-sided tolerance interval that covers at least {coverage}% of the population with {level}% confidence, and more than P* with a chance of at most {chance}.",
+        "Un intervalo de tolerancia bilateral que cubre al menos el {coverage}% de la población con {level}% de confianza, y más que P* con una probabilidad de a lo más {chance}.";
+    tiAboutOne: "A one-sided tolerance bound that covers at least {coverage}% of the population with {level}% confidence, and more than P* with a chance of at most {chance}.",
+        "Un límite de tolerancia unilateral que cubre al menos el {coverage}% de la población con {level}% de confianza, y más que P* con una probabilidad de a lo más {chance}.";
+    tiMethodNormalTwo: "The normal method's interval is x̄ ± k·s with the exact factor k (Odeh, Chou and Owen), and assumes normal data.",
+        "El intervalo del método normal es x̄ ± k·s con el factor exacto k (Odeh, Chou y Owen), y supone datos normales.";
+    tiMethodNormalOne: "The normal method's bound is x̄ + k·s (or x̄ − k·s) with k from the noncentral t distribution, and assumes normal data.",
+        "El límite del método normal es x̄ + k·s (o x̄ − k·s) con k de la distribución t no central, y supone datos normales.";
+    tiMethodNonparametric: "The nonparametric method's interval runs between values of the sorted sample and suits any continuous distribution; it needs more data, and its achieved confidence is at least the level.",
+        "El intervalo del método no paramétrico va entre valores de la muestra ordenada y sirve para cualquier distribución continua; necesita más datos, y su confianza lograda es al menos el nivel.";
+    tiSolveSize: "Each sample size is the smallest whose interval covers at least the minimum with that confidence, and more than P* with at most that chance.",
+        "Cada tamaño de muestra es el menor cuyo intervalo cubre al menos el mínimo con esa confianza, y más que P* con a lo más esa probabilidad.";
+    tiSolveTarget: "Each P* is the percentage the interval from that sample size covers more than with exactly that chance; the larger the sample, the closer P* comes to the minimum.",
+        "Cada P* es el porcentaje que el intervalo con ese tamaño de muestra supera con exactamente esa probabilidad; cuanto mayor la muestra, más se acerca P* al mínimo.";
+    tiNoSize: "In the cells marked *, no sample size up to 10,000,000 meets the conditions.",
+        "En las celdas marcadas con *, ningún tamaño de muestra hasta 10,000,000 cumple las condiciones.";
+    tiNoTarget: "In the cells marked *, no percentage meets the conditions at that sample size.",
+        "En las celdas marcadas con *, ningún porcentaje cumple las condiciones con ese tamaño de muestra.";
+    tiToleranceTerm: "Tolerance interval", "Intervalo de tolerancia";
+    tiNonparametricTerm: "Nonparametric tolerance interval", "Intervalo de tolerancia no paramétrico";
+    glossaryTiTolerance: "an interval that covers at least a given share of the population's values (not just its mean) with a given confidence.",
+        "un intervalo que cubre al menos una proporción dada de los valores de la población (no solo su media) con una confianza dada.";
+    glossaryTiNonparametric: "an interval between two values of the sorted sample; its coverage does not depend on the shape of the distribution.",
+        "un intervalo entre dos valores de la muestra ordenada; su cobertura no depende de la forma de la distribución.";
 }
 
 /// A text by its key, from this view's, the means tests' or the results' texts.
