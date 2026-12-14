@@ -502,9 +502,9 @@ const STAT: MenuEntry = submenu(
             "Resampling",
             "Remuestreo",
             &[
-                leaf("bootstrap-one", "1-sample bootstrap", "Bootstrap de 1 muestra", "P2"),
-                leaf("bootstrap-two", "2-sample bootstrap", "Bootstrap de 2 muestras", "P2"),
-                leaf("randomization", "Randomization test", "Prueba de aleatorización", "P2"),
+                command("bootstrap-one", "1-sample bootstrap…", "Bootstrap de 1 muestra…"),
+                command("bootstrap-two", "2-sample bootstrap…", "Bootstrap de 2 muestras…"),
+                command("randomization", "Randomization test…", "Prueba de aleatorización…"),
             ],
         ),
         SEP,

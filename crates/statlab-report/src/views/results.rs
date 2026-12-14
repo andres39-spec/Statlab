@@ -311,6 +311,26 @@ pub struct CurvePlot {
     pub marks: Vec<(f64, f64)>,
 }
 
+/// A vertical line on a histogram at a named value (the observed statistic, an interval's end).
+#[derive(Clone, Debug, Deserialize)]
+pub struct HistogramLine {
+    pub at: f64,
+    pub name: TestMessage,
+}
+
+/// A histogram of resampled statistics (bootstrapping and the randomization test).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestHistogram {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub edges: Vec<f64>,
+    pub counts: Vec<f64>,
+    #[serde(default)]
+    pub lines: Vec<HistogramLine>,
+}
+
 /// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
@@ -323,6 +343,8 @@ pub struct TestResult {
     pub plots: Vec<MeansPlot>,
     #[serde(default)]
     pub curves: Vec<CurvePlot>,
+    #[serde(default)]
+    pub histograms: Vec<TestHistogram>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
 }

@@ -93,6 +93,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized { en: "Resampling", es: "Remuestreo" },
+        tools: &["stat.resampling.bootstrap-one", "stat.resampling.bootstrap-two", "stat.resampling.randomization"],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

@@ -12,6 +12,7 @@ pub mod incomplete;
 pub mod json_text;
 pub mod moments;
 pub mod noncentral;
+pub mod numpy_random;
 pub mod pymath;
 pub mod quadrature;
 pub mod random;

@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use statlab_core::random::{Random, create_random};
 
 use super::descriptive::random_values;
-use super::{Difference, Referee, Test, none, numeric, reference, sheet, values_of, within};
+use super::{Difference, Referee, Test, none, numeric, reference, sheet, text, values_of, within};
 use crate::Result;
 
 pub const TESTS: &[Test] = &[
@@ -14,6 +14,7 @@ pub const TESTS: &[Test] = &[
     ("tests of means: 60 seeded random columns, every test and alternative", random_columns),
     ("tests of means: 40 seeded random summaries", random_summaries),
     ("tests of means: no values, one, all the same, missing pairs", edges),
+    ("tests of means: 20 seeded 2-sample t's stacked in one column with a column of groups", stacked),
 ];
 
 const ALTERNATIVES: [&str; 3] = ["not-equal", "less", "greater"];
@@ -189,6 +190,37 @@ fn edges(referee: &mut Referee) -> Result<()> {
                 agree(referee, "stat.basic.two-t", &worksheet, &settings("two-t", &[0, 1], &options), &label)?;
             }
         }
+    }
+    Ok(())
+}
+
+/// Both samples in one column, split by a column of two groups, text or numbers, with missing
+/// values in either.
+fn stacked(referee: &mut Referee) -> Result<()> {
+    let mut random = create_random(20261214);
+    for k in 0..20 {
+        let values = random_values(&mut random);
+        let rows = values.len().max(2);
+        // Each group gets a value at least once; then a group at random, or none, for each row.
+        let labels: Vec<Option<f64>> = (0..rows)
+            .map(|row| match row {
+                0 => Some(2.5),
+                1 => Some(-1.0),
+                _ if random.next() < 0.1 => None,
+                _ => Some(if random.next() < 0.5 { 2.5 } else { -1.0 }),
+            })
+            .collect();
+        let groups = if k % 2 == 0 {
+            numeric("Shift", labels)
+        } else {
+            text("Head", labels.iter().map(|x| x.map(|x| if x > 0.0 { "Head 2".to_owned() } else { "Head 1".to_owned() })).collect())
+        };
+        let worksheet = sheet(vec![numeric("Weight", values), groups]);
+        let options = json!({
+            "first": -1, "second": -1, "samples": 0, "groups": 1,
+            "hypothesized": (random.next() - 0.5) * 2.0, "alternative": ALTERNATIVES[k % 3], "pooled": k % 2 == 0,
+        });
+        agree(referee, "stat.basic.two-t", &worksheet, &settings("two-t", &[0, 1], &options), &format!("stacked {k}"))?;
     }
     Ok(())
 }

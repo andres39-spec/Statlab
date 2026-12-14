@@ -37,6 +37,7 @@ pub mod power;
 pub mod probability_plot;
 pub mod quality_tools;
 pub mod relation_graphs;
+pub mod resampling;
 pub mod sample_size;
 pub mod spread_graphs;
 pub mod tables;
@@ -123,6 +124,9 @@ pub const COMMANDS: &[&str] = &[
     "stat.power.one-way",
     "stat.power.estimation",
     "stat.power.tolerance-intervals",
+    "stat.resampling.bootstrap-one",
+    "stat.resampling.bootstrap-two",
+    "stat.resampling.randomization",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -198,6 +202,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.equivalence.crossover" => run_with(input, |input| equivalence::crossover(&input)),
         "stat.power.estimation" => run_with(input, |input| sample_size::estimation(&input)),
         "stat.power.tolerance-intervals" => run_with(input, |input| sample_size::tolerance(&input)),
+        "stat.resampling.bootstrap-one" => run_with(input, |input| resampling::bootstrap_one(&input)),
+        "stat.resampling.bootstrap-two" => run_with(input, |input| resampling::bootstrap_two(&input)),
+        "stat.resampling.randomization" => run_with(input, |input| resampling::randomization(&input)),
         command if command.starts_with("stat.power.") && COMMANDS.contains(&command) => {
             run_with(input, |input| power::power(&command["stat.power.".len()..], &input))
         }

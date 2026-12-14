@@ -328,6 +328,29 @@ Efecto:           el e donde la potencia es igual al objetivo, por el método de
 
 Consulta [tamaño de muestra para una prueba Z de 1 muestra](learn:sample-size-1-sample-z), [t de 1 muestra](learn:sample-size-1-sample-t), [t de 2 muestras](learn:sample-size-2-sample-t), [t pareada](learn:sample-size-paired-t), [1 proporción](learn:sample-size-1-proportion), [2 proporciones](learn:sample-size-2-proportions), [1 varianza](learn:sample-size-1-variance), [2 varianzas](learn:sample-size-2-variances) y [ANOVA de un factor](learn:sample-size-one-way-anova).
 
+## Remuestreo
+
+El bootstrap toma B remuestras, cada una del tamaño de su muestra, con reemplazo, y calcula en cada una el estadístico θ̂; la prueba de aleatorización divide los valores juntos en grupos de los tamaños originales. Los sorteos son los de NumPy: `default_rng(seed)`, PCG64 iniciado con SeedSequence, su `integers` para el bootstrap y `permutation` para las mezclas.
+
+```formula
+EE bootstrap:      EE* = √(Σ(θ̂*ᵦ − θ̄*)²/(B − 1))
+Percentil:         θ̂*₍ₖ₎ el k-ésimo menor de los B estadísticos remuestreados, interpolado entre vecinos
+Bilateral:         [θ̂*₍B·α/2₎, θ̂*₍B(1 − α/2)₎]
+Límite inferior:   θ̂*₍B·α₎;   límite superior: θ̂*₍B(1 − α)₎
+2 muestras:        θ̂ = θ̂₁ − θ̂₂, cada muestra remuestreada por su lado
+Aleatorización:    D = estadístico del primer grupo − estadístico del segundo
+Exacta:            cada una de las C(n₁ + n₂, n₁) divisiones,   p = #{divisiones tan extremas como D}/C
+Muestreada:        R mezclas,   p = #{mezclas tan extremas como D}/R,   EE(p) = √(p(1 − p)/R)
+Tan extrema:       |D*| ≥ |D| (diferente),   D* ≤ D (menor),   D* ≥ D (mayor)
+```
+
+- **El intervalo** no tiene extremo cuando su posición queda debajo de 1, lo que pasa cuando B·α/2 < 1: hacen falta más remuestras.
+- **Exacta o muestreada:** de forma predeterminada se prueban todas las divisiones cuando son a lo más un millón (y el trabajo no pasa de 20 millones de valores); si no, o si eliges mezclas, R mezclas al azar.
+- **Los empates** en "tan extrema" se toman dentro de 2⁻⁴⁶ del valor más grande, así que una división igual a D en aritmética exacta cuenta aunque el redondeo las separe.
+- **La semilla** fija los sorteos: los mismos datos, ajustes y semilla dan las mismas remuestras, en la app y en el NumPy de Mostrar código.
+
+Consulta [bootstrap de 1 muestra](learn:bootstrap-one-sample), [bootstrap de 2 muestras](learn:bootstrap-two-sample) y [prueba de aleatorización](learn:randomization-test).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

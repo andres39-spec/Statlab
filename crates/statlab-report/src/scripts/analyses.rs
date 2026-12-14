@@ -26,8 +26,8 @@ use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
 use super::graphical_summary::graphical_summary_script;
-use super::graphs::{grouped_script, histogram_script, time_series_script};
-use super::means_tests::{MeansSettings, means_test_script};
+use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
+use super::means_tests::{MeansSettings, Stacked, means_test_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::pareto::{ParetoSettings, pareto_script};
@@ -35,6 +35,7 @@ use super::power::{PowerSettings, power_script};
 use super::probability_plot::probability_plot_script;
 use super::readers::{finished_status, read};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
+use super::resampling::{ResamplingSettings, resampling_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
@@ -90,6 +91,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.power.one-way", "power_one_way.py"),
     ("stat.power.estimation", "sample_size_estimation.py"),
     ("stat.power.tolerance-intervals", "sample_size_tolerance.py"),
+    ("stat.resampling.bootstrap-one", "bootstrap_one_sample.py"),
+    ("stat.resampling.bootstrap-two", "bootstrap_two_samples.py"),
+    ("stat.resampling.randomization", "randomization_test.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -262,7 +266,23 @@ fn means_settings(test: &str, s: &Value) -> Result<MeansSettings, String> {
         alternative: text(s, "alternative")?,
         level: number(s, "level")?,
         pooled: test == "two-t" && flag(s, "pooled")?,
+        stacked: None,
     })
+}
+
+/// A 2-sample t's samples from one column split by a column of exactly two groups, in the order
+/// the groups sort in.
+fn stacked_samples(worksheet: &Worksheet, samples: usize, groups: usize, regional: Regional, natural: Natural) -> Result<Stacked, String> {
+    let (series, _) = grouped_series(worksheet, &[samples], Some(groups), regional, natural);
+    let found = series.len();
+    let mut series = series.into_iter().map(|series| (series.group.unwrap_or_default(), series.values));
+    match (series.next(), series.next(), found) {
+        (Some(first), Some(second), 2) => Ok(Stacked { samples, groups, first, second }),
+        _ => Err(format!(
+            "A 2-sample t with a column of groups needs exactly 2 groups; {} has {found}.",
+            statlab_data::source::column_ref(worksheet, groups)
+        )),
+    }
 }
 
 fn basic_settings(test: &str, s: &Value) -> Result<BasicSettings, String> {
@@ -445,7 +465,14 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         "stat.basic.graphical-summary" => graphical_summary_script(ws, &columns(s, "columns")?, number(s, "confidence")?),
         "stat.basic.normality" => normality_script(ws, column(s, "column")?, &text(s, "test")?),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => {
-            means_test_script(ws, &means_settings(&id["stat.basic.".len()..], s)?)
+            let mut settings = means_settings(&id["stat.basic.".len()..], s)?;
+            if settings.test == "two-t"
+                && let (Some(samples), Some(groups)) =
+                    (optional_column(s, "samples").ok().flatten(), optional_column(s, "groups").ok().flatten())
+            {
+                settings.stacked = Some(stacked_samples(ws, samples, groups, regional, natural)?);
+            }
+            means_test_script(ws, &settings)
         }
         "stat.basic.one-proportion"
         | "stat.basic.two-proportions"
@@ -512,6 +539,27 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             level: number(s, "level")?,
             probability: number(s, "probability")?,
         })?,
+        id if id.starts_with("stat.resampling.") => {
+            let command = &id["stat.resampling.".len()..];
+            let one = command == "bootstrap-one";
+            let shuffles = command == "randomization";
+            resampling_script(
+                ws,
+                &ResamplingSettings {
+                    command: command.to_owned(),
+                    columns: if one { columns(s, "columns")? } else { Vec::new() },
+                    first: if one { None } else { Some(column(s, "first")?) },
+                    second: if one { None } else { Some(column(s, "second")?) },
+                    statistic: text(s, "statistic")?,
+                    resamples: number(s, "resamples")?,
+                    seed: number(s, "seed")?,
+                    interval: if shuffles { "two-sided".to_owned() } else { text(s, "interval")? },
+                    level: if shuffles { 0.95 } else { number(s, "level")? },
+                    alternative: if shuffles { text(s, "alternative")? } else { "not-equal".to_owned() },
+                    method: if shuffles { text(s, "method")? } else { "auto".to_owned() },
+                },
+            )?
+        }
         id if id.starts_with("stat.power.") => power_script(&power_settings(&id["stat.power.".len()..], s)?)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {

@@ -50,8 +50,9 @@ NumPy
 
 https://github.com/numpy/numpy (version 2.4.6)
 
-statlab-core translates NumPy's pairwise sum, its quantile and median, and Gauss-Legendre nodes;
-statlab-engine NumPy's histogram bins.
+statlab-core translates NumPy's pairwise sum, its quantile and median, Gauss-Legendre nodes, and
+its default_rng (SeedSequence, PCG64, integers and permutation); statlab-engine NumPy's histogram
+bins. NumPy's PCG64 is Melissa O'Neill's PCG (https://www.pcg-random.org), under MIT or Apache-2.0.
 
 Copyright (c) 2005-2025, NumPy Developers.
 All rights reserved.

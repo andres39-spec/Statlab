@@ -140,6 +140,12 @@ fn means(tool: Tool, test: &'static str) -> Form {
     let chosen = RwSignal::new(initial.clone());
     let first = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
     let second = RwSignal::new(initial.get(1).map_or(-1, |&index| index as i64));
+    // A 2-sample t's samples stacked in one column, split by a column of groups.
+    let all_columns: Vec<usize> = (0..tool.worksheet().worksheet.columns.len()).collect();
+    let stacked_samples = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let stacked_groups =
+        RwSignal::new(all_columns.iter().find(|&&index| Some(&index) != initial.first()).map_or(-1, |&index| index as i64));
+    let stacked_same = Signal::derive(move || stacked_samples.get() >= 0 && stacked_samples.get() == stacked_groups.get());
     let samples = [Summary::new(tool, if z { 1.0 } else { 2.0 }, !z), Summary::new(tool, 2.0, true)];
     let sigma_text = RwSignal::new(String::new());
     let sigma = read(tool, sigma_text, positive);
@@ -154,6 +160,8 @@ fn means(tool: Tool, test: &'static str) -> Form {
     let data_ok = Signal::derive(move || {
         if source.get() == "summary" {
             samples[0].ok() && (test != "two-t" || samples[1].ok())
+        } else if source.get() == "stacked" {
+            stacked_samples.get() >= 0 && stacked_groups.get() >= 0 && !stacked_same.get()
         } else if one {
             chosen.with(|chosen| !chosen.is_empty())
         } else {
@@ -189,7 +197,8 @@ fn means(tool: Tool, test: &'static str) -> Form {
                 }
                 settings
             } else {
-                let (first, second) = if summarized { (-1, -1) } else { (first.get_untracked(), second.get_untracked()) };
+                let stacked = source.get_untracked() == "stacked";
+                let (first, second) = if summarized || stacked { (-1, -1) } else { (first.get_untracked(), second.get_untracked()) };
                 let mut settings = json!({
                     "first": first,
                     "second": second,
@@ -200,6 +209,10 @@ fn means(tool: Tool, test: &'static str) -> Form {
                 });
                 if test == "two-t" {
                     settings["pooled"] = json!(pooled.get_untracked());
+                    let (samples, groups) =
+                        if stacked { (stacked_samples.get_untracked(), stacked_groups.get_untracked()) } else { (-1, -1) };
+                    settings["samples"] = json!(samples);
+                    settings["groups"] = json!(groups);
                 }
                 settings
             };
@@ -207,6 +220,7 @@ fn means(tool: Tool, test: &'static str) -> Form {
         }),
         submit_label: None,
         body: Box::new(move || {
+            let numeric_empty = numeric.is_empty();
             let columns_part = {
                 let numeric = numeric.clone();
                 move || {
@@ -250,7 +264,45 @@ fn means(tool: Tool, test: &'static str) -> Form {
                 "paired-t" => samples[0].view(tool, Some(dl::meansDifferences)),
                 _ => samples[0].view(tool, None),
             };
-            let data = move || if source.get() == "summary" { summary_part() } else { columns_part() };
+            let stacked_part = {
+                let numeric = numeric.clone();
+                let all_columns = all_columns.clone();
+                move || {
+                    let groups_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                        if stacked_same.get() {
+                            tool.t(dl::meansStackedSame)().to_owned()
+                        } else {
+                            tool.t(dl::meansStackedHint)().to_owned()
+                        }
+                    }));
+                    view! {
+                        {column_choice(
+                            tool,
+                            words(tool, dl::meansStackedSamples),
+                            Signal::stored(numeric.clone()),
+                            stacked_samples.into(),
+                            move |column| stacked_samples.set(column),
+                            true,
+                            None,
+                        )}
+                        {column_choice(
+                            tool,
+                            words(tool, dl::meansStackedGroups),
+                            Signal::stored(all_columns.clone()),
+                            stacked_groups.into(),
+                            move |column| stacked_groups.set(column),
+                            true,
+                            groups_hint,
+                        )}
+                    }
+                    .into_any()
+                }
+            };
+            let data = move || match source.get() {
+                "summary" => summary_part(),
+                "stacked" => stacked_part(),
+                _ => columns_part(),
+            };
             let sigma_field = z.then(|| {
                 let error = Signal::derive(move || {
                     sigma
@@ -290,6 +342,7 @@ fn means(tool: Tool, test: &'static str) -> Form {
                 <fieldset class="field field--radios">
                     <legend class="field__label">{tool.t(dl::meansData)}</legend>
                     {radio(tool, "means-data", "columns", dl::meansColumns, source)}
+                    {(test == "two-t" && !numeric_empty).then(|| radio(tool, "means-data", "stacked", dl::meansStacked, source))}
                     {radio(tool, "means-data", "summary", dl::meansSummarized, source)}
                 </fieldset>
                 {data}

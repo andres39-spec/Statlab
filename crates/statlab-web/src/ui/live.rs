@@ -49,6 +49,33 @@ fn natural() -> impl Fn(&str, &str) -> std::cmp::Ordering {
     super::sheet::natural_order()
 }
 
+/// The engine's command and input that computed a result, worked out again from its settings on the
+/// worksheet as it is now: only while the result is up to date, so the input is the one it had.
+pub(crate) fn engine_input(app: App, id: &str) -> Option<(String, serde_json::Value)> {
+    if app.freshness.with_untracked(|freshness| freshness.contains_key(id)) {
+        return None;
+    }
+    let entry = app.output.with_untracked(|output| output.entries.iter().find(|entry| json::text(entry.get("id")) == Some(id)).cloned())?;
+    let source = entry.get("source")?;
+    let analysis = json::text(entry.get("analysis"))?.to_owned();
+    let settings = source.get("settings").cloned().unwrap_or(Js::Null);
+    let worksheet = app.worksheet();
+    // The data must be what the result was computed on, even before the next check marks it.
+    let columns: Vec<String> = json::array(source.get("columns"))
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|name| json::text(Some(name)))
+        .map(str::to_owned)
+        .collect();
+    if data_fingerprint(&worksheet, &columns).ok().as_deref() != json::text(source.get("data")) {
+        return None;
+    }
+    match rerun(&analysis, &settings, &worksheet, app.regional.get_untracked(), &natural()) {
+        Ok(Rerun::Run(run)) => Some((run.command, run.input)),
+        _ => None,
+    }
+}
+
 /// Run a result again on the worksheet as it is now.
 pub(crate) fn rerun_entry(app: App, id: &str) {
     let entry = app.output.with_untracked(|output| output.entries.iter().find(|entry| json::text(entry.get("id")) == Some(id)).cloned());

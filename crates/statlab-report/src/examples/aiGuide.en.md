@@ -168,6 +168,8 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **The data are skewed, have outliers, or are scores and ranks, so averages mislead.** Ask: the measurements, the target or the groups, and whether the same items were measured under several conditions. Compare medians instead. Use `stat.nonparametrics.wilcoxon` or `stat.nonparametrics.sign` against a target, `stat.nonparametrics.mann-whitney` for two samples, `stat.nonparametrics.kruskal-wallis` or `stat.nonparametrics.mood-median` for three or more groups, and `stat.nonparametrics.friedman` when each block (a day, an operator, a batch) tried every treatment.
 - **Show that a new supplier, method, site or gauge gives the same results as the current one, not just that no difference was found.** Ask: how big a difference still counts as the same (the equivalence limits, decided before the data), and the measurements of both, in two columns (or row by row for the same parts, or by subject and period for a crossover trial). Use `stat.equivalence.two-sample` (or `stat.equivalence.paired`, `stat.equivalence.crossover`; `stat.equivalence.one-sample` against a target), with `"hypothesis": "greater"` when only being no worse matters. Say that a t test that finds no difference does not show equivalence.
 - **Do the values come in streaks, or alternate too often?** Ask: the measurements in the order they were made. Use `stat.nonparametrics.runs`, which counts the runs above and below the mean (or a value given as `"above"`), beside a run chart.
+- **A statistic with no simple formula for its interval, or too few values to trust one: the median repair time, the spread of a small batch.** Ask: the measurements, and which statistic matters (mean, median, standard deviation and so on). Use `stat.resampling.bootstrap-one`, which resamples the data thousands of times and gives the statistic's percentile interval; `stat.resampling.bootstrap-two` for the difference between two samples' means or medians.
+- **Two small groups, perhaps with an outlier, and the question is whether they really differ.** Ask: the measurements of each, in two columns. Use `stat.resampling.randomization`, which shuffles the values between the groups to see how often chance alone gives a difference as large; with few values it tries every split, so the p-value is exact.
 
 ### Causes and relationships
 
@@ -283,6 +285,14 @@ Ask: the measurements, the target or the groups, and how the data were collected
 - `stat.nonparametrics.kruskal-wallis` and `stat.nonparametrics.mood-median` test whether the medians of the levels of `"factor"` differ, the response in `"column"`; Mood's test is less powerful, but not moved by outliers.
 - `stat.nonparametrics.friedman` tests the levels of `"treatment"` with the response in `"column"`, ranked within each level of `"block"`, so differences between blocks do not count; each block should hold one value of each treatment.
 - `stat.nonparametrics.runs` tests whether each column's values in `"columns"` fall above and below the mean, or the value `"above"`, in a random order.
+
+### Resample the data (bootstrap and randomization)
+
+Ask: the measurements, which statistic matters, and how the data were collected. Resampling assumes no distribution, only that the values are a fair sample; the same `"seed"` gives the same result every time.
+
+- `stat.resampling.bootstrap-one` resamples each column of `"columns"` with replacement `"resamples"` times (10000 by default, up to 1000000) and gives the `"statistic"` (`"mean"`, `"median"`, `"stdev"`, `"variance"`, `"sum"`, `"minimum"` or `"maximum"`), its bootstrap standard error and its percentile interval at `"level"` percent, `"interval"` `"two-sided"`, `"lower"` or `"upper"`.
+- `stat.resampling.bootstrap-two` does the same for the difference between `"first"` and `"second"` (the first minus the second), each resampled on its own; `"statistic"` is `"mean"` or `"median"`.
+- `stat.resampling.randomization` tests whether `"first"` and `"second"` differ in their `"statistic"` (`"mean"` or `"median"`), against `"alternative"`: with `"method": "auto"` it tries every split of the values into two groups of their sizes when there are few enough (an exact p-value), and otherwise `"resamples"` random shuffles; `"method": "sampled"` always shuffles.
 
 ### Show equivalence
 

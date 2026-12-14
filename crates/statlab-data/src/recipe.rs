@@ -439,6 +439,8 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.basic.two-t" => vec![
             ("first", Js::Null),
             ("second", Js::Null),
+            ("samples", Js::Null),
+            ("groups", Js::Null),
             ("summary", Js::Null),
             ("hypothesized", Js::Number(0.0)),
             ("alternative", s("not-equal")),
@@ -543,6 +545,20 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("lower", Js::Null),
             ("upper", Js::Null),
             ("level", Js::Number(95.0)),
+        ],
+        "stat.resampling.bootstrap-one" | "stat.resampling.bootstrap-two" => vec![
+            ("statistic", s("mean")),
+            ("resamples", Js::Number(10000.0)),
+            ("seed", Js::Number(2026.0)),
+            ("interval", s("two-sided")),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.resampling.randomization" => vec![
+            ("statistic", s("mean")),
+            ("alternative", s("not-equal")),
+            ("method", s("auto")),
+            ("resamples", Js::Number(10000.0)),
+            ("seed", Js::Number(2026.0)),
         ],
         "stat.power.estimation" => vec![
             ("known", Js::Bool(false)),

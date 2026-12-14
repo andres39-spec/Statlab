@@ -4,7 +4,7 @@
 
 use serde_json::{Value, json};
 use statlab_data::js;
-use statlab_data::worksheet::Worksheet;
+use statlab_data::worksheet::{CellValue, Worksheet};
 
 use super::descriptive::{data_decimals, finite_or_null, python_values, variable_name};
 use super::python_parts::MOMENTS_CODE;
@@ -26,6 +26,18 @@ pub struct MeansSettings {
     pub alternative: String,
     pub level: f64,
     pub pooled: bool,
+    /// A 2-sample t's samples stacked in one column (`samples`), told apart by a column of groups:
+    /// each group's name and values, in the groups' order, and the two columns.
+    pub stacked: Option<Stacked>,
+}
+
+/// Both samples of a 2-sample t in one column, split by a column of two groups.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Stacked {
+    pub samples: usize,
+    pub groups: usize,
+    pub first: (String, Vec<CellValue>),
+    pub second: (String, Vec<CellValue>),
 }
 
 /// The tests' names in the Python's first line.
@@ -228,7 +240,11 @@ fn summary_sample(summary: &Value, with_stdev: bool) -> (String, Value) {
 
 /// A column's values as a Python call of `described`, and as the engine's sample.
 fn column_sample(worksheet: &Worksheet, column: usize) -> (String, Value) {
-    let values = values_of(worksheet, column);
+    values_sample(values_of(worksheet, column))
+}
+
+/// A sample from its values (a column's, or a group's of a stacked column).
+fn values_sample(values: &[CellValue]) -> (String, Value) {
     let python = format!("described([\n{}\n    ])", python_values(values));
     (python, json!({ "values": values.iter().map(finite_or_null).collect::<Vec<_>>() }))
 }
@@ -297,16 +313,31 @@ pub fn means_test_script(worksheet: &Worksheet, settings: &MeansSettings) -> Bui
                     summary_sample(&summary["second"], true),
                     Vec::new(),
                 ),
-                None => {
-                    let (a, b) = (settings.first.unwrap_or_default(), settings.second.unwrap_or_default());
-                    (
-                        vec![variable_name(worksheet, a), variable_name(worksheet, b)],
-                        column_sample(worksheet, a),
-                        column_sample(worksheet, b),
-                        vec![a, b],
-                    )
-                }
+                None => match &settings.stacked {
+                    Some(stacked) => (
+                        vec![stacked.first.0.clone(), stacked.second.0.clone()],
+                        values_sample(&stacked.first.1),
+                        values_sample(&stacked.second.1),
+                        vec![stacked.samples],
+                    ),
+                    None => {
+                        let (a, b) = (settings.first.unwrap_or_default(), settings.second.unwrap_or_default());
+                        (
+                            vec![variable_name(worksheet, a), variable_name(worksheet, b)],
+                            column_sample(worksheet, a),
+                            column_sample(worksheet, b),
+                            vec![a, b],
+                        )
+                    }
+                },
             };
+            if let Some(stacked) = &settings.stacked {
+                code.push_str(&format!(
+                    "\n# {}, split by the groups in {}.",
+                    variable_name(worksheet, stacked.samples),
+                    variable_name(worksheet, stacked.groups)
+                ));
+            }
             code.push_str(&format!(
                 "\n# Each sample's N, N*, mean, standard deviation and values; the test is of the first mean minus the second.\nnames = {}\nfirst = {}\nsecond = {}\n# Whether the variances are assumed equal (the pooled standard deviation).\npooled = {}\n",
                 json_texts(&names),
@@ -374,5 +405,10 @@ pub fn means_test_script(worksheet: &Worksheet, settings: &MeansSettings) -> Bui
         "sigma": settings.sigma,
         "pooled": settings.pooled,
     });
+    let mut meta = meta;
+    if let Some(stacked) = &settings.stacked {
+        meta["response"] = json!(variable_name(worksheet, stacked.samples));
+        meta["groups"] = json!(variable_name(worksheet, stacked.groups));
+    }
     Built { script: PythonScript { code, packages: vec!["numpy", "scipy"] }, meta, input }
 }

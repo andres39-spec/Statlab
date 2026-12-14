@@ -68,6 +68,7 @@ Rerunning with seeds 7 and 99 gives the same median interval, 8.0 to 16.0 minute
 - **The interval is not symmetric.** For the mean it reaches 6.5 minutes above the estimate and 5.3 below, because a resample that picks up the 58-minute stop several times pulls the mean up. The t interval, 9.5 to 22.5 minutes, is symmetric by construction.
 - **The bootstrap agrees with the exact method.** The order-statistic interval for the median, from the 6th to the 15th sorted value, is 8 to 17 minutes with 95.9% confidence, close to the bootstrap result.
 - **The bar chart is lumpy** because a median of 20 values can only take a few distinct values. That is normal for medians of small samples.
+- **What StatLab prints.** Stat › Resampling › 1-sample bootstrap draws the same resamples as `numpy.random.default_rng(2026)`, so with seed 2026 it gives the intervals above: 8 to 16 minutes for the median (bootstrap SE 2.12) and 10.65 to 22.45 minutes for the mean. Its percentile interval takes the sorted resampled statistics at positions B·α/2 and B(1 − α/2), interpolating between neighbors, and its histogram marks the observed statistic and the interval's ends.
 
 ## Common mistakes
 

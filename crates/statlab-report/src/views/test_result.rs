@@ -28,15 +28,17 @@
 use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
-use super::results::{CurvePlot, MeansPlot, TestChart, TestMessage, TestResult, TestTable};
+use super::results::{CurvePlot, MeansPlot, TestChart, TestHistogram, TestMessage, TestResult, TestTable};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
 };
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
 use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
 use crate::charts::power_curve::{CurveLineInput, PowerCurveInput, power_curve_drawing};
 use crate::charts::shapes::stack_drawings;
+use crate::charts::shapes::{ColorRole, Drawing, Shape};
 use crate::i18n::{Lang, Localized};
 use statlab_data::js;
 use statlab_data::regional::Regional;
@@ -876,6 +878,97 @@ words! {
         "un intervalo que cubre al menos una proporción dada de los valores de la población (no solo su media) con una confianza dada.";
     glossaryTiNonparametric: "an interval between two values of the sorted sample; its coverage does not depend on the shape of the distribution.",
         "un intervalo entre dos valores de la muestra ordenada; su cobertura no depende de la forma de la distribución.";
+    // Resampling: the bootstraps and the randomization test.
+    rsMean: "mean", "media";
+    rsMedian: "median", "mediana";
+    rsStdev: "standard deviation", "desviación estándar";
+    rsVariance: "variance", "varianza";
+    rsSum: "sum", "suma";
+    rsMinimum: "minimum", "mínimo";
+    rsMaximum: "maximum", "máximo";
+    rsObservedCaption: "The samples as observed", "Las muestras observadas";
+    rsN: "N", "N";
+    rsMissing: "N*", "N*";
+    rsMeanHead: "Mean", "Media";
+    rsStdevHead: "StDev", "Desv.Est.";
+    rsVarianceHead: "Variance", "Varianza";
+    rsSumHead: "Sum", "Suma";
+    rsMinimumHead: "Minimum", "Mínimo";
+    rsMedianHead: "Median", "Mediana";
+    rsMaximumHead: "Maximum", "Máximo";
+    rsObservedHead: "Observed {statistic}", "Observado: {statistic}";
+    rsResamples: "Resamples", "Remuestras";
+    rsBootMean: "Mean of resamples", "Media de las remuestras";
+    rsBootSe: "Bootstrap SE", "EE bootstrap";
+    rsInterval: "{level} percentile CI", "IC percentil de {level}";
+    rsLowerBound: "{level} lower bound", "Límite inferior de {level}";
+    rsUpperBound: "{level} upper bound", "Límite superior de {level}";
+    rsBootstrapCaption: "Bootstrap distribution of the {statistic}", "Distribución bootstrap del estadístico: {statistic}";
+    rsBootstrapTwoCaption: "Bootstrap distribution of the difference in {statistic}s", "Distribución bootstrap de la diferencia de {statistic}s";
+    rsDifferenceName: "{first} − {second}", "{first} − {second}";
+    rsHistogramTitle: "Bootstrap {statistic}s of {name}", "Bootstrap de {name}: {statistic}";
+    rsHistogramAxis: "The {statistic} of each resample", "El estadístico de cada remuestra: {statistic}";
+    rsHistogramTwoTitle: "Bootstrap differences in {statistic}s, {first} − {second}", "Diferencias bootstrap de {statistic}s, {first} − {second}";
+    rsHistogramTwoAxis: "The difference in {statistic}s of each resample", "La diferencia de {statistic}s de cada remuestra";
+    rsSplitsTitle: "Differences in {statistic}s over every split", "Diferencias de {statistic}s en cada división";
+    rsShufflesTitle: "Differences in {statistic}s over the shuffles", "Diferencias de {statistic}s en las mezclas";
+    rsFrequency: "Frequency", "Frecuencia";
+    rsLineObserved: "Observed: {value}", "Observada: {value}";
+    rsLineMirror: "As far on the other side: {value}", "Igual de lejos del otro lado: {value}";
+    rsLineLower: "Lower end: {value}", "Extremo inferior: {value}";
+    rsLineUpper: "Upper end: {value}", "Extremo superior: {value}";
+    rsHistogramKey: "Each bar counts the resamples whose statistic falls in it.", "Cada barra cuenta las remuestras cuyo estadístico cae en ella.";
+    rsLinesKey: "Dashed lines: {lines}.", "Líneas punteadas: {lines}.";
+    rsBarTip: "{low} to {high}: {count}", "{low} a {high}: {count}";
+    rsReadInterval: "{name}: the sample's {statistic} is {value}. Across {resamples} resamples its bootstrap standard error is {se}, and the {level} percentile interval runs from {lower} to {upper}.",
+        "{name}: el estadístico de la muestra ({statistic}) es {value}. En {resamples} remuestras su error estándar bootstrap es {se}, y el intervalo percentil de {level} va de {lower} a {upper}.";
+    rsReadLower: "{name}: the sample's {statistic} is {value}. Across {resamples} resamples its bootstrap standard error is {se}, and the {level} lower bound is {bound}.",
+        "{name}: el estadístico de la muestra ({statistic}) es {value}. En {resamples} remuestras su error estándar bootstrap es {se}, y el límite inferior de {level} es {bound}.";
+    rsReadUpper: "{name}: the sample's {statistic} is {value}. Across {resamples} resamples its bootstrap standard error is {se}, and the {level} upper bound is {bound}.",
+        "{name}: el estadístico de la muestra ({statistic}) es {value}. En {resamples} remuestras su error estándar bootstrap es {se}, y el límite superior de {level} es {bound}.";
+    rsReadNoInterval: "{name}: the sample's {statistic} is {value}, with a bootstrap standard error of {se} across {resamples} resamples; that is too few for the interval, which needs at least {least}.",
+        "{name}: el estadístico de la muestra ({statistic}) es {value}, con un error estándar bootstrap de {se} en {resamples} remuestras; son muy pocas para el intervalo, que necesita al menos {least}.";
+    rsZeroOutside: "The interval leaves out 0, so the resamples show a difference between the samples.",
+        "El intervalo deja fuera el 0, así que las remuestras muestran una diferencia entre las muestras.";
+    rsZeroInside: "The interval includes 0, so the resamples do not rule out that the samples are alike.",
+        "El intervalo incluye el 0, así que las remuestras no descartan que las muestras sean iguales.";
+    rsMethodBootstrap: "Each resample draws as many values as the column has, with replacement, from NumPy's default generator with seed {seed}; the same seed always draws the same {resamples} resamples.",
+        "Cada remuestra toma tantos valores como tiene la columna, con reemplazo, del generador predeterminado de NumPy con semilla {seed}; la misma semilla siempre toma las mismas {resamples} remuestras.";
+    rsMethodBootstrapTwo: "Each resample draws as many values as each sample has, with replacement, from NumPy's default generator with seed {seed}: the first sample's {resamples} resamples, then the second's.",
+        "Cada remuestra toma tantos valores como tiene cada muestra, con reemplazo, del generador predeterminado de NumPy con semilla {seed}: primero las {resamples} remuestras de la primera muestra, luego las de la segunda.";
+    rsMethodPercentile: "The interval is the percentile interval: the resampled statistics in order, taken at the places that leave α/2 of them below and α/2 above (α for a bound), interpolated between neighbors.",
+        "El intervalo es el intervalo percentil: los estadísticos de las remuestras en orden, tomados en los lugares que dejan α/2 de ellos abajo y α/2 arriba (α para un límite), interpolando entre vecinos.";
+    rsExact: "Every split", "Cada división";
+    rsSampled: "Shuffles", "Mezclas";
+    rsSplits: "Splits", "Divisiones";
+    rsExtreme: "As extreme", "Igual de extremas";
+    rsPError: "SE of p", "EE de p";
+    rsRandomizationCaption: "Randomization test of the difference in {statistic}s", "Prueba de aleatorización de la diferencia de {statistic}s";
+    rsNotEqual: "as far from 0 as", "tan lejos de 0 como";
+    rsGreater: "as large as", "tan grande como";
+    rsLess: "as small as", "tan pequeña como";
+    rsReadExact: "The {n1} values of {first} and the {n2} of {second} can be split into groups of those sizes in {splits} ways; in {extreme} of them the difference in {statistic}s is {alternative} the observed {value}, so p = {p}.",
+        "Los {n1} valores de {first} y los {n2} de {second} se pueden dividir en grupos de esos tamaños de {splits} maneras; en {extreme} de ellas la diferencia de {statistic}s es {alternative} la observada, {value}, así que p = {p}.";
+    rsReadSampled: "The {n1} values of {first} and the {n2} of {second} were shuffled into groups of those sizes {splits} times; in {extreme} of them the difference in {statistic}s was {alternative} the observed {value}, so p = {p}.",
+        "Los {n1} valores de {first} y los {n2} de {second} se mezclaron en grupos de esos tamaños {splits} veces; en {extreme} de ellas la diferencia de {statistic}s fue {alternative} la observada, {value}, así que p = {p}.";
+    rsReadError: "Being drawn at random (seed {seed}), the p-value itself carries a standard error of about {error}; more shuffles make it smaller.",
+        "Al tomarse al azar (semilla {seed}), el valor p tiene su propio error estándar de alrededor de {error}; más mezclas lo reducen.";
+    rsReadNull: "If which group each value belongs to made no difference, every split would be as likely as the one observed; a small p-value says the observed split is unusual among them.",
+        "Si el grupo al que pertenece cada valor no importara, cada división sería tan probable como la observada; un valor p pequeño dice que la división observada es inusual entre ellas.";
+    rsBootstrapTerm: "Bootstrap", "Bootstrap";
+    rsPercentileTerm: "Percentile interval", "Intervalo percentil";
+    rsSeedTerm: "Seed", "Semilla";
+    rsRandomizationTerm: "Randomization test", "Prueba de aleatorización";
+    glossaryRsBootstrap: "resampling the data with replacement many times to see how much a statistic would vary from sample to sample, without assuming a distribution.",
+        "remuestrear los datos con reemplazo muchas veces para ver cuánto variaría un estadístico de una muestra a otra, sin suponer una distribución.";
+    glossaryRsPercentile: "an interval read straight off the sorted bootstrap statistics, between the values that leave α/2 of them on each side.",
+        "un intervalo que se lee directamente de los estadísticos bootstrap ordenados, entre los valores que dejan α/2 de ellos a cada lado.";
+    glossaryRsSeed: "the number the random generator starts from; the same seed gives the same resamples, so a result can be reproduced exactly.",
+        "el número del que parte el generador aleatorio; la misma semilla da las mismas remuestras, así que un resultado se puede reproducir con exactitud.";
+    glossaryRsRandomization: "a test that compares the observed difference between two groups with the differences of every other way (or many random ways) of splitting the same values into groups of the same sizes.",
+        "una prueba que compara la diferencia observada entre dos grupos con las diferencias de todas las demás maneras (o muchas maneras al azar) de dividir los mismos valores en grupos del mismo tamaño.";
+    glossaryRsP: "the share of splits whose difference is at least as extreme as the observed one.",
+        "la proporción de divisiones cuya diferencia es al menos tan extrema como la observada.";
 }
 
 /// A text by its key, from this view's, the means tests' or the results' texts.
@@ -914,6 +1007,12 @@ pub fn known(result: &TestResult) -> bool {
                 && plot.panels.iter().all(|panel| message_known(&panel.title) && message_known(&panel.x_title))
         })
         && result.curves.iter().all(|curve| message_known(&curve.title) && message_known(&curve.x_title) && message_known(&curve.y_title))
+        && result.histograms.iter().all(|histogram| {
+            message_known(&histogram.title)
+                && message_known(&histogram.x_title)
+                && message_known(&histogram.y_title)
+                && histogram.lines.iter().all(|line| message_known(&line.name))
+        })
         && result.readings.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
 }
@@ -1095,6 +1194,54 @@ fn curve_view(writer: &Writer, curve: &CurvePlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.say.t(pwCurveKey).to_owned()) })
 }
 
+/// A histogram of resampled statistics, with a dashed line at each named value.
+fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGraph> {
+    if histogram.edges.len() < 2 || histogram.counts.len() + 1 != histogram.edges.len() {
+        return None;
+    }
+    let title = writer.message(&histogram.title);
+    let tip = |low: f64, high: f64, count: f64| {
+        writer.say.v(
+            rsBarTip,
+            &[
+                ("low", &writer.number("sig6", Some(low))),
+                ("high", &writer.number("sig6", Some(high))),
+                ("count", &js::number_to_string(count)),
+            ],
+        )
+    };
+    let mut panel = histogram_panel(&HistogramInput {
+        title: title.clone(),
+        subtitle: None,
+        x_title: Some(writer.message(&histogram.x_title)),
+        y_title: writer.message(&histogram.y_title),
+        label: title.clone(),
+        bins: Bins { edges: &histogram.edges, counts: &histogram.counts },
+        fit: None,
+        tip: &tip,
+        decimal: chart_decimal(writer.regional),
+        width: None,
+        height: None,
+    });
+    let names: Vec<String> = histogram.lines.iter().map(|line| writer.message(&line.name)).collect();
+    let (low, high) = (histogram.edges[0], histogram.edges[histogram.edges.len() - 1]);
+    for (line, name) in histogram.lines.iter().zip(&names) {
+        // A line outside the bars (an observed difference no split reached) is drawn at the edge it passed.
+        let at = line.at.clamp(low, high);
+        let x = panel.frame.x(at);
+        panel
+            .shapes
+            .push(Shape::line(x, panel.frame.top, x, panel.frame.bottom, ColorRole::Limit, 1.5).dash(true).part("line").tip(name.clone()));
+    }
+    let drawing = Drawing { width: panel.width, height: panel.height, label: title.clone(), font_size: 12.0, shapes: panel.shapes };
+    let key = if names.is_empty() {
+        writer.say.t(rsHistogramKey)
+    } else {
+        format!("{} {}", writer.say.t(rsHistogramKey), writer.say.v(rsLinesKey, &[("lines", &names.join("; "))]))
+    };
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
+}
+
 /// Whether a format writes numbers, right-aligned and kept as numbers in files.
 fn numeric(format: &str) -> bool {
     format != "text" && !format.starts_with("interval:")
@@ -1145,6 +1292,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .filter_map(|chart| chart_view(&writer, chart))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
+        .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
         .collect();
     ResultView { tables, graphs, explain: if explain.is_empty() { Vec::new() } else { vec![explain.join(" ")] }, glossary }
 }

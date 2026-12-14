@@ -91,7 +91,7 @@ fn sample(id: &str) -> Json {
         }
         "stat.basic.one-t" => json!({ "columns": [0], "summary": null, "hypothesized": null, "alternative": "greater", "level": 0.9 }),
         "stat.basic.two-t" => {
-            json!({ "first": 0, "second": 1, "summary": null, "hypothesized": 0, "alternative": "less", "level": 0.95, "pooled": true })
+            json!({ "first": 0, "second": 1, "samples": -1, "groups": -1, "summary": null, "hypothesized": 0, "alternative": "less", "level": 0.95, "pooled": true })
         }
         "stat.basic.paired-t" => {
             json!({ "first": 0, "second": 6, "summary": null, "hypothesized": 0, "alternative": "not-equal", "level": 0.95 })
@@ -175,6 +175,15 @@ fn sample(id: &str) -> Json {
         "stat.power.tolerance-intervals" => json!({
             "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
         }),
+        "stat.resampling.bootstrap-one" => json!({
+            "columns": [0, 1], "statistic": "median", "resamples": 500, "seed": 7, "interval": "two-sided", "level": 0.9,
+        }),
+        "stat.resampling.bootstrap-two" => json!({
+            "first": 0, "second": 1, "statistic": "mean", "resamples": 500, "seed": 7, "interval": "lower", "level": 0.95,
+        }),
+        "stat.resampling.randomization" => json!({
+            "first": 0, "second": 1, "statistic": "median", "alternative": "greater", "method": "sampled", "resamples": 500, "seed": 7,
+        }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -253,7 +262,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 78);
+    assert_eq!(ANALYSES.len(), 81);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -293,6 +302,31 @@ fn names_the_columns_a_result_needs_that_the_worksheet_no_longer_has() {
 }
 
 #[test]
+fn splits_a_two_sample_t_stacked_in_one_column_by_its_two_groups() {
+    let sheet = sheet();
+    // Settings saved before the stacked layout, without its fields, still run.
+    let old = json!({ "first": "Strength", "second": "Temp", "summary": null, "hypothesized": 0, "alternative": "less", "level": 95, "pooled": true });
+    assert_eq!(outcome(rerun_with("stat.basic.two-t", &old, &sheet)), Outcome::Run);
+    let stacked = json!({
+        "first": null, "second": null, "samples": "Strength", "groups": "Mold", "summary": null,
+        "hypothesized": 0, "alternative": "not-equal", "level": 95, "pooled": false,
+    });
+    let Rerun::Run(run) = rerun_with("stat.basic.two-t", &stacked, &sheet) else { panic!("no run") };
+    assert_eq!(run.input["first"], json!({ "values": [10.2, 9.9, 10.5, 10.9, 10.4] }));
+    assert_eq!(run.input["second"], json!({ "values": [10.8, 11.1, 10.0, 11.3, 10.6] }));
+    assert_eq!(run.meta["names"], json!(["A", "B"]));
+    assert_eq!((run.meta["response"].clone(), run.meta["groups"].clone()), (json!("Strength"), json!("Mold")));
+    assert!(run.script.code.contains("# Strength, split by the groups in Mold."));
+    assert_eq!(to_serde(run.source.get("columns").unwrap()), json!(["Strength", "Mold"]));
+    // Three groups are one too many.
+    let mut three = sheet.clone();
+    three.columns[2].values[0] = Some(statlab_data::worksheet::Value::Text("C".into()));
+    let error = statlab_report::scripts::analyses::rerun("stat.basic.two-t", &from_serde(&stacked), &three, DEFAULT_REGIONAL, &natural);
+    let Err(message) = error else { panic!("three groups ran") };
+    assert!(message.contains("exactly 2 groups; Mold has 3"), "{message}");
+}
+
+#[test]
 fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() {
     let sheet = sheet();
     let histogram = |settings: Json| outcome(rerun_with("graph.histogram", &settings, &sheet));
@@ -323,6 +357,13 @@ fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() 
     assert_eq!(changed("stat.power.estimation", json!({ "parameter": "rate", "planning": 1.5 })), Outcome::Run);
     assert_eq!(changed("stat.power.tolerance-intervals", json!({ "targets": [94], "sizes": [] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.tolerance-intervals", json!({ "probability": 0.96 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-one", json!({ "statistic": "range" })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-one", json!({ "resamples": 0 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-one", json!({ "level": 0.4 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-two", json!({ "statistic": "stdev" })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-two", json!({ "second": 0 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.randomization", json!({ "seed": 1.5 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.randomization", json!({ "method": "auto" })), Outcome::Run);
     // A bar chart: percents only of values that add up, and counts need a category.
     assert_eq!(changed("graph.bar", json!({ "percent": "total" })), Outcome::Invalid);
     assert_eq!(changed("graph.bar", json!({ "percent": "total", "stat": "sum" })), Outcome::Run);
@@ -389,6 +430,11 @@ fn refuses_what_the_dialogs_would_not_let_through_since_a_recipe_can_say_anythin
         ("stat.basic.one-t", json!({ "level": 100 }), Invalid),
         ("stat.basic.two-t", json!({ "second": "Strength" }), Invalid),
         ("stat.basic.two-t", json!({ "second": null }), Invalid),
+        // Both samples in one column, split by a column of groups, in place of the two columns.
+        ("stat.basic.two-t", json!({ "first": null, "second": null, "samples": "Strength", "groups": "Mold" }), Run),
+        ("stat.basic.two-t", json!({ "samples": "Strength", "groups": "Mold" }), Invalid),
+        ("stat.basic.two-t", json!({ "first": null, "second": null, "samples": "Strength", "groups": "Strength" }), Invalid),
+        ("stat.basic.two-t", json!({ "first": null, "second": null, "samples": "Strength", "groups": null }), Invalid),
         (
             "stat.basic.two-t",
             json!({ "first": null, "second": null, "summary": { "first": { "n": 5, "mean": 3, "stdev": 1 }, "second": { "n": 8, "mean": 4, "stdev": 2 } } }),

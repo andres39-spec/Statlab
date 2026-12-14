@@ -1,0 +1,150 @@
+//! The engine's own Rust for Show code: for each of the engine's commands, the module that computes
+//! it and the modules of statlab-engine and statlab-core it calls on directly, which `cargo xtask
+//! build` publishes under /assets/ so the app shows them beside the Python, offline too.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+/// The module of statlab-engine that computes a command.
+pub fn module_of(command: &str) -> Option<&'static str> {
+    Some(match command {
+        "calc.random" | "calc.distributions" => "calc",
+        "graph.bar" | "graph.pie" => "category_graphs",
+        "graph.distribution" => "distribution_plot",
+        "graph.probability" => "probability_plot",
+        "graph.histogram" | "graph.boxplot" | "graph.individual-value" | "graph.time-series" => "graphs",
+        "graph.dotplot" | "graph.interval" => "spread_graphs",
+        "graph.bubble" | "graph.matrix" | "graph.scatterplot" => "relation_graphs",
+        "stat.basic.descriptive" => "descriptive",
+        "stat.basic.graphical-summary" => "graphical_summary",
+        "stat.basic.normality" => "normality",
+        "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => "means_tests",
+        "stat.basic.correlation" | "stat.basic.covariance" | "stat.basic.outlier" | "stat.basic.poisson-fit" => "association",
+        "stat.anova.one-way" => "anova",
+        "stat.anova.means" => "anom",
+        "stat.anova.equal-variances" => "equal_variances",
+        "stat.anova.main-effects" | "stat.anova.interaction" => "factor_plots",
+        "stat.power.estimation" | "stat.power.tolerance-intervals" => "sample_size",
+        "stat.quality.capability.normal" | "stat.quality.capability.summary" => "capability",
+        "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
+        "stat.quality.pareto" => "pareto",
+        _ if command.starts_with("stat.basic.") => "basic_tests",
+        _ if command.starts_with("stat.tables.") => "tables",
+        _ if command.starts_with("stat.nonparametrics.") => "nonparametrics",
+        _ if command.starts_with("stat.equivalence.") => "equivalence",
+        _ if command.starts_with("stat.power.") => "power",
+        _ if command.starts_with("stat.resampling.") => "resampling",
+        _ if command.starts_with("stat.control-charts.") => "control_charts",
+        _ => return None,
+    })
+}
+
+/// The modules a source names by path after `prefix` (`crate::` or `statlab_core::`), including
+/// those inside braces (`statlab_core::{sum::np_sum, pymath}`).
+fn named_after(source: &str, prefix: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let ident = |text: &str| text.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect::<String>();
+    let mut rest = source;
+    while let Some(at) = rest.find(prefix) {
+        // `statlab_core::` inside a longer name (`my_statlab_core::`) is not a path to the crate.
+        let before = rest[..at].chars().next_back();
+        rest = &rest[at + prefix.len()..];
+        if before.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_') {
+            continue;
+        }
+        if let Some(inner) = rest.strip_prefix('{') {
+            // Each item of the braces, at the top level, starts with a module (or an item of the
+            // crate's root, which has no file and is dropped later).
+            let mut depth = 0usize;
+            let mut item = String::new();
+            for c in inner.chars() {
+                match c {
+                    '{' => {
+                        depth += 1;
+                        item.push(c);
+                    }
+                    '}' if depth == 0 => break,
+                    '}' => {
+                        depth -= 1;
+                        item.push(c);
+                    }
+                    ',' if depth == 0 => {
+                        found.insert(ident(item.trim()));
+                        item.clear();
+                    }
+                    c => item.push(c),
+                }
+            }
+            found.insert(ident(item.trim()));
+        } else {
+            found.insert(ident(rest));
+        }
+    }
+    found.remove("");
+    found
+}
+
+/// Each command's files, from the workspace's root: its module first, then the engine's modules and
+/// statlab-core's that it names; and every file named.
+pub struct Sources {
+    pub commands: BTreeMap<String, Vec<String>>,
+    pub files: BTreeSet<String>,
+}
+
+pub fn sources(root: &Path) -> Result<Sources, String> {
+    let engine = |module: &str| format!("crates/statlab-engine/src/{module}.rs");
+    let core = |module: &str| format!("crates/statlab-core/src/{module}.rs");
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).map_err(|error| format!("{path}: {error}"));
+    let mut commands = BTreeMap::new();
+    let mut files = BTreeSet::new();
+    for command in statlab_engine::COMMANDS {
+        let module = module_of(command).ok_or_else(|| format!("No module for the engine's command {command}"))?;
+        let path = engine(module);
+        let source = read(&path)?;
+        let mut list = vec![path];
+        for named in named_after(&source, "crate::") {
+            let file = engine(&named);
+            if named != module && root.join(&file).is_file() {
+                list.push(file);
+            }
+        }
+        for named in named_after(&source, "statlab_core::") {
+            let file = core(&named);
+            if root.join(&file).is_file() {
+                list.push(file);
+            }
+        }
+        files.extend(list.iter().cloned());
+        commands.insert((*command).to_owned(), list);
+    }
+    Ok(Sources { commands, files })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_the_modules_a_source_names() {
+        let source = "use crate::descriptive::{mean, sd};\nuse statlab_core::{pymath::erfc, sum::{np_sum, fsum}, Thing};\n\
+                      let x = statlab_core::scipy::ndtr(1.0); my_statlab_core::no();";
+        assert_eq!(named_after(source, "crate::").into_iter().collect::<Vec<_>>(), ["descriptive"]);
+        assert_eq!(named_after(source, "statlab_core::").into_iter().collect::<Vec<_>>(), ["Thing", "pymath", "scipy", "sum"]);
+    }
+
+    #[test]
+    fn every_engine_command_has_its_module_and_files() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let sources = sources(root).unwrap();
+        assert_eq!(sources.commands.len(), statlab_engine::COMMANDS.len());
+        let resampling = &sources.commands["stat.resampling.bootstrap-one"];
+        assert_eq!(resampling[0], "crates/statlab-engine/src/resampling.rs");
+        assert!(resampling.contains(&"crates/statlab-core/src/numpy_random.rs".to_owned()));
+        assert!(resampling.contains(&"crates/statlab-engine/src/descriptive.rs".to_owned()));
+        assert_eq!(sources.commands["stat.control-charts.subgroups.xbar-r"][0], "crates/statlab-engine/src/control_charts.rs");
+        assert_eq!(sources.commands["stat.power.two-t"][0], "crates/statlab-engine/src/power.rs");
+        for file in &sources.files {
+            assert!(root.join(file).is_file(), "{file}");
+        }
+    }
+}

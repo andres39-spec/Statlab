@@ -392,6 +392,17 @@ pub const pieLabelsBoth: Localized = Localized { en: "Name, value and percent", 
 pub const meansData: Localized = Localized { en: "Data", es: "Datos" };
 pub const meansColumns: Localized = Localized { en: "Samples in columns", es: "Muestras en columnas" };
 pub const meansSummarized: Localized = Localized { en: "Summarized data", es: "Datos resumidos" };
+pub const meansStacked: Localized = Localized { en: "Both samples in one column", es: "Ambas muestras en una columna" };
+pub const meansStackedSamples: Localized = Localized { en: "Samples", es: "Muestras" };
+pub const meansStackedGroups: Localized = Localized { en: "Groups", es: "Grupos" };
+pub const meansStackedHint: Localized = Localized {
+    en: "The column that tells the two samples apart: it must hold exactly two groups. The test is of the first group (in sorted order) minus the second.",
+    es: "La columna que distingue las dos muestras: debe tener exactamente dos grupos. La prueba es del primer grupo (en orden) menos el segundo.",
+};
+pub const meansStackedSame: Localized = Localized {
+    en: "Choose a column of groups other than the samples' column.",
+    es: "Elige una columna de grupos distinta de la columna de muestras.",
+};
 pub const meansSamples: Localized = Localized { en: "Samples", es: "Muestras" };
 pub const meansSamplesHint: Localized = Localized { en: "One test for each column.", es: "Una prueba por columna." };
 pub const meansSample1: Localized = Localized { en: "Sample 1", es: "Muestra 1" };
@@ -920,6 +931,46 @@ pub const tiChanceInvalid: Localized = Localized {
     es: "Escribe una probabilidad mayor que 0 y menor que el nivel de confianza, como 0.05.",
 };
 
+pub const rsStatistic: Localized = Localized { en: "Statistic", es: "Estadístico" };
+pub const rsMean: Localized = Localized { en: "Mean", es: "Media" };
+pub const rsMedian: Localized = Localized { en: "Median", es: "Mediana" };
+pub const rsStdev: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const rsVariance: Localized = Localized { en: "Variance", es: "Varianza" };
+pub const rsSum: Localized = Localized { en: "Sum", es: "Suma" };
+pub const rsMinimum: Localized = Localized { en: "Minimum", es: "Mínimo" };
+pub const rsMaximum: Localized = Localized { en: "Maximum", es: "Máximo" };
+pub const rsSamplesHint: Localized = Localized {
+    en: "One bootstrap for each column, drawn with replacement from its own values.",
+    es: "Un bootstrap por cada columna, con reemplazo de sus propios valores.",
+};
+pub const rsDifferenceHint: Localized = Localized {
+    en: "The difference is the first sample's statistic minus the second's.",
+    es: "La diferencia es el estadístico de la primera muestra menos el de la segunda.",
+};
+pub const rsResamples: Localized = Localized { en: "Number of resamples", es: "Número de remuestras" };
+pub const rsResamplesHint: Localized = Localized {
+    en: "10,000 is usually enough; more resamples steady the interval's ends.",
+    es: "10,000 suele bastar; más remuestras estabilizan los extremos del intervalo.",
+};
+pub const rsResamplesInvalid: Localized =
+    Localized { en: "Enter a whole number from 1 to 1,000,000.", es: "Escribe un número entero de 1 a 1,000,000." };
+pub const rsSeed: Localized = Localized { en: "Seed", es: "Semilla" };
+pub const rsSeedHint: Localized = Localized {
+    en: "The same seed gives the same resamples, so the result can be repeated.",
+    es: "La misma semilla da las mismas remuestras, así que el resultado se puede repetir.",
+};
+pub const rsSeedInvalid: Localized = Localized {
+    en: "Enter a whole number from 0 to 9,007,199,254,740,991.",
+    es: "Escribe un número entero de 0 a 9,007,199,254,740,991.",
+};
+pub const rsLevelInvalid: Localized = Localized { en: "Enter a level between 50 and 99.99.", es: "Escribe un nivel entre 50 y 99,99." };
+pub const rsMethod: Localized = Localized { en: "Method", es: "Método" };
+pub const rsAuto: Localized = Localized {
+    en: "Every split, when there are few enough; otherwise shuffles",
+    es: "Todas las divisiones, si son pocas; si no, mezclas al azar",
+};
+pub const rsSampled: Localized = Localized { en: "Shuffles", es: "Mezclas al azar" };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1139,6 +1190,11 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("meansData", meansData),
     ("meansColumns", meansColumns),
     ("meansSummarized", meansSummarized),
+    ("meansStacked", meansStacked),
+    ("meansStackedSamples", meansStackedSamples),
+    ("meansStackedGroups", meansStackedGroups),
+    ("meansStackedHint", meansStackedHint),
+    ("meansStackedSame", meansStackedSame),
     ("meansSamples", meansSamples),
     ("meansSamplesHint", meansSamplesHint),
     ("meansSample1", meansSample1),
@@ -1413,4 +1469,24 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("tiOneSided", tiOneSided),
     ("tiChance", tiChance),
     ("tiChanceInvalid", tiChanceInvalid),
+    ("rsStatistic", rsStatistic),
+    ("rsMean", rsMean),
+    ("rsMedian", rsMedian),
+    ("rsStdev", rsStdev),
+    ("rsVariance", rsVariance),
+    ("rsSum", rsSum),
+    ("rsMinimum", rsMinimum),
+    ("rsMaximum", rsMaximum),
+    ("rsSamplesHint", rsSamplesHint),
+    ("rsDifferenceHint", rsDifferenceHint),
+    ("rsResamples", rsResamples),
+    ("rsResamplesHint", rsResamplesHint),
+    ("rsResamplesInvalid", rsResamplesInvalid),
+    ("rsSeed", rsSeed),
+    ("rsSeedHint", rsSeedHint),
+    ("rsSeedInvalid", rsSeedInvalid),
+    ("rsLevelInvalid", rsLevelInvalid),
+    ("rsMethod", rsMethod),
+    ("rsAuto", rsAuto),
+    ("rsSampled", rsSampled),
 ];

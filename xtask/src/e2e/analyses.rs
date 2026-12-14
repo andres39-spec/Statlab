@@ -100,6 +100,37 @@ fn descriptive_runs(site: &Site) -> Result<()> {
     assert!(code.contains("\"Diameter\": [\n        10.2, 9.8, nan, 10,\n    ],"), "{code}");
     press_button(&mut page, Some(entry), "Copy code")?;
     page.wait_eq(code, Page::clipboard)?;
+
+    // The Rust: a program that runs the engine on the same input, and the engine's own source.
+    let python = page.find(Some(entry), "button", Name::Is("Python"))?;
+    assert_eq!(page.attr(python, "aria-pressed")?.as_deref(), Some("true"));
+    press_button(&mut page, Some(entry), "Rust")?;
+    let rust = page.css_one(Some(entry), "[aria-label='Rust code']")?.ok_or("no Rust code")?;
+    let program = page.text(rust)?;
+    assert!(program.contains("const COMMAND: &str = \"stat.basic.descriptive\";"), "{program}");
+    assert!(program.contains(r##"const INPUT: &str = r#"{"columns":[{"name":"Diameter","values":[10.2,9.8,null,10.0]}]}"#;"##), "{program}");
+    assert!(program.contains("statlab_engine::run(COMMAND, INPUT)"), "{program}");
+    assert!(page.query(Some(entry), "button", Name::Is("Download notebook"))?.is_none());
+    press_button(&mut page, Some(entry), "Copy code")?;
+    page.wait_eq(program, Page::clipboard)?;
+    press_button(&mut page, Some(entry), "Download main.rs")?;
+    let (name, bytes) = page.download()?;
+    assert_eq!(name, "main.rs");
+    assert!(String::from_utf8_lossy(&bytes).contains("stat.basic.descriptive"));
+    let files = page.css(Some(entry), "details.code__source summary")?;
+    let names = page.texts(&files)?;
+    assert_eq!(names[0], "statlab-engine/src/descriptive.rs", "{names:?}");
+    assert!(names.contains(&"statlab-core/src/moments.rs".to_owned()), "{names:?}");
+    page.click(files[0])?;
+    page.wait_for("the engine's source", |page| {
+        let block = page.css_one(Some(entry), "details.code__source pre")?;
+        Ok(match block {
+            Some(block) => page.text(block)?.contains("pub fn descriptive_statistics"),
+            None => false,
+        })
+    })?;
+    press_button(&mut page, Some(entry), "Python")?;
+    assert!(page.css_one(Some(entry), "[aria-label='Python code']")?.is_some());
     page.no_errors()
 }
 

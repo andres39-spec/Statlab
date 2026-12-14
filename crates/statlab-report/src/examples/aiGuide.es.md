@@ -168,6 +168,8 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - **Los datos están sesgados, tienen valores atípicos, o son puntajes y rangos, así que los promedios engañan.** Pregunta: las mediciones, el objetivo o los grupos, y si las mismas piezas se midieron en varias condiciones. Compara medianas en su lugar. Usa `stat.nonparametrics.wilcoxon` o `stat.nonparametrics.sign` contra un objetivo, `stat.nonparametrics.mann-whitney` para dos muestras, `stat.nonparametrics.kruskal-wallis` o `stat.nonparametrics.mood-median` para tres o más grupos, y `stat.nonparametrics.friedman` cuando cada bloque (un día, un operador, un lote) probó todos los tratamientos.
 - **Mostrar que un proveedor, método, planta o calibrador nuevo da los mismos resultados que el actual, no solo que no se encontró diferencia.** Pregunta: qué tan grande puede ser una diferencia y aún contar como igual (los límites de equivalencia, decididos antes de ver los datos), y las mediciones de ambos, en dos columnas (o fila por fila para las mismas piezas, o por sujeto y periodo para un ensayo cruzado). Usa `stat.equivalence.two-sample` (o `stat.equivalence.paired`, `stat.equivalence.crossover`; `stat.equivalence.one-sample` contra un objetivo), con `"hypothesis": "greater"` cuando solo importa no ser peor. Explica que una prueba t que no encuentra diferencia no muestra equivalencia.
 - **¿Los valores llegan en rachas, o se alternan demasiado?** Pregunta: las mediciones en el orden en que se hicieron. Usa `stat.nonparametrics.runs`, que cuenta las corridas arriba y abajo de la media (o de un valor dado como `"above"`), junto a una gráfica de corridas.
+- **Un estadístico sin fórmula sencilla para su intervalo, o con muy pocos valores para confiar en una: la mediana del tiempo de reparación, la dispersión de un lote chico.** Pregunta: las mediciones y qué estadístico importa (media, mediana, desviación estándar, etc.). Usa `stat.resampling.bootstrap-one`, que remuestrea los datos miles de veces y da el intervalo percentil del estadístico; `stat.resampling.bootstrap-two` para la diferencia entre las medias o medianas de dos muestras.
+- **Dos grupos chicos, quizá con un valor atípico, y la pregunta es si de verdad difieren.** Pregunta: las mediciones de cada uno, en dos columnas. Usa `stat.resampling.randomization`, que reparte los valores al azar entre los grupos para ver qué tan seguido el puro azar da una diferencia igual de grande; con pocos valores prueba todas las divisiones, así que el valor p es exacto.
 
 ### Causas y relaciones
 
@@ -283,6 +285,14 @@ Pregunta: las mediciones, el objetivo o los grupos, y cómo se juntaron los dato
 - `stat.nonparametrics.kruskal-wallis` y `stat.nonparametrics.mood-median` prueban si las medianas de los niveles de `"factor"` difieren, con la respuesta en `"column"`; la prueba de Mood tiene menos potencia, pero los valores atípicos no la mueven.
 - `stat.nonparametrics.friedman` prueba los niveles de `"treatment"` con la respuesta en `"column"`, ordenada dentro de cada nivel de `"block"`, para que no cuenten las diferencias entre bloques; cada bloque debe tener un valor de cada tratamiento.
 - `stat.nonparametrics.runs` prueba si los valores de cada columna de `"columns"` caen arriba y abajo de la media, o del valor `"above"`, en un orden aleatorio.
+
+### Remuestrear los datos (bootstrap y aleatorización)
+
+Pregunta: las mediciones, qué estadístico importa y cómo se juntaron los datos. El remuestreo no supone ninguna distribución, solo que los valores son una muestra justa; la misma `"seed"` da el mismo resultado cada vez.
+
+- `stat.resampling.bootstrap-one` remuestrea con reemplazo cada columna de `"columns"` `"resamples"` veces (10000 de forma predeterminada, hasta 1000000) y da el `"statistic"` (`"mean"`, `"median"`, `"stdev"`, `"variance"`, `"sum"`, `"minimum"` o `"maximum"`), su error estándar bootstrap y su intervalo percentil al `"level"` por ciento, con `"interval"` `"two-sided"`, `"lower"` o `"upper"`.
+- `stat.resampling.bootstrap-two` hace lo mismo para la diferencia entre `"first"` y `"second"` (la primera menos la segunda), cada una remuestreada por su lado; `"statistic"` es `"mean"` o `"median"`.
+- `stat.resampling.randomization` prueba si `"first"` y `"second"` difieren en su `"statistic"` (`"mean"` o `"median"`), contra `"alternative"`: con `"method": "auto"` prueba todas las divisiones de los valores en dos grupos de sus tamaños cuando son pocas (un valor p exacto), y si no, `"resamples"` mezclas al azar; `"method": "sampled"` siempre mezcla.
 
 ### Mostrar equivalencia
 

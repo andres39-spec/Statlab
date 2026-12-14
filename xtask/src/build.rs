@@ -628,8 +628,18 @@ pub fn build(args: &[String]) -> Result<()> {
     let guide = |lang: &str| -> Result<Value> {
         serde_json::from_str(&read_text(&root.join(format!("src/app/rust/guide.{lang}.json")))?).map_err(|error| error.to_string())
     };
+    // The engine's own Rust for Show code, each file under assets/, so it is kept offline too.
+    let rust = crate::rust_source::sources(&root)?;
+    let mut rust_files = serde_json::Map::new();
+    for file in &rust.files {
+        let name = file.trim_start_matches("crates/").trim_end_matches(".rs").replace(['/', '_'], "-").replace("-src-", "-");
+        let path = site.asset(&format!("source-{name}"), "txt", read(&root.join(file))?)?;
+        rust_files.insert(file.clone(), json!(format!("/{path}")));
+    }
+    let revision = std::env::var("WORKERS_CI_COMMIT_SHA").ok().filter(|sha| !sha.is_empty());
     let start = json!({
         "commit": app,
+        "rustSource": { "revision": revision, "commands": rust.commands, "files": rust_files },
         "worker": format!("/{worker}"),
         "serviceWorker": true,
         "guides": { "en": guide("en")?, "es": guide("es")? },

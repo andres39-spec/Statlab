@@ -50,6 +50,11 @@ fn field<'a>(s: &'a Js, key: &str) -> &'a Js {
     s.get(key).unwrap_or(&Js::Null)
 }
 
+/// Whether an optional column is given.
+fn is_column(s: &Js, key: &str) -> bool {
+    n(s, key) >= 0.0
+}
+
 fn n(s: &Js, key: &str) -> f64 {
     match field(s, key) {
         Js::Number(x) => *x,
@@ -299,7 +304,20 @@ fn means_data_ok(id: &str, s: &Js) -> bool {
             summarized == items(s, "columns").is_empty() && positive(summary) && (id == "stat.basic.one-t" || n(s, "sigma") > 0.0)
         }
         "stat.basic.two-t" if summarized => {
-            positive(field(summary, "first")) && positive(field(summary, "second")) && n(s, "first") < 0.0 && n(s, "second") < 0.0
+            positive(field(summary, "first"))
+                && positive(field(summary, "second"))
+                && n(s, "first") < 0.0
+                && n(s, "second") < 0.0
+                && !is_column(s, "samples")
+                && !is_column(s, "groups")
+        }
+        // Stacked: the samples' column and the groups' column, two different ones, and no other.
+        "stat.basic.two-t" if is_column(s, "samples") || is_column(s, "groups") => {
+            is_column(s, "samples")
+                && is_column(s, "groups")
+                && n(s, "samples") != n(s, "groups")
+                && n(s, "first") < 0.0
+                && n(s, "second") < 0.0
         }
         _ if summarized => positive(summary) && n(s, "first") < 0.0 && n(s, "second") < 0.0,
         _ => n(s, "first") >= 0.0 && n(s, "second") >= 0.0 && n(s, "first") != n(s, "second"),
@@ -468,6 +486,34 @@ fn power_shape(id: &str) -> Option<Shape> {
     }
     fields.push(("alpha", num_from(0.0, 1.0)));
     Some(obj(fields))
+}
+
+/// The statistics the 1-sample bootstrap resamples; the 2-sample bootstrap and the randomization
+/// test compare means or medians.
+pub const BOOTSTRAP_STATISTICS: &[&str] = &["mean", "median", "stdev", "variance", "sum", "minimum", "maximum"];
+pub const COMPARED_STATISTICS: &[&str] = &["mean", "median"];
+/// The most resamples a resampling command takes, and the largest seed (2⁵³ − 1, the largest
+/// whole number a double holds exactly).
+pub const MOST_RESAMPLES: f64 = 1e6;
+pub const MOST_SEED: f64 = 9_007_199_254_740_991.0;
+
+/// A resampling command's settings: its samples, then the statistic, the resamples and the seed,
+/// and for a bootstrap the interval and its confidence level (a fraction, from 50%), for the
+/// randomization test the alternative and whether every split is counted when there are few
+/// enough (`auto`) or shuffles are always drawn (`sampled`).
+fn resampling_shape(id: &str) -> Shape {
+    let mut fields = match id {
+        "stat.resampling.bootstrap-one" => vec![("columns", columns(1, MANY)), ("statistic", choice(BOOTSTRAP_STATISTICS))],
+        _ => vec![("first", Shape::Column), ("second", Shape::Column), ("statistic", choice(COMPARED_STATISTICS))],
+    };
+    if id == "stat.resampling.randomization" {
+        fields.extend([("alternative", choice(ALTERNATIVES)), ("method", choice(&["auto", "sampled"]))]);
+    }
+    fields.extend([("resamples", whole(1.0, MOST_RESAMPLES)), ("seed", whole(0.0, MOST_SEED))]);
+    if id != "stat.resampling.randomization" {
+        fields.extend([("interval", choice(&["two-sided", "lower", "upper"])), ("level", Shape::Percent { min: 50.0, max: 99.99 })]);
+    }
+    obj(fields)
 }
 
 /// What Sample size for estimation estimates, and which bounds its interval has.
@@ -651,6 +697,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.basic.two-t" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
+            // Both samples in one column, told apart by a column of two groups.
+            ("samples", Shape::OptionalColumn),
+            ("groups", Shape::OptionalColumn),
             ("summary", nullable(obj(vec![("first", sample_summary()), ("second", sample_summary())]))),
             ("hypothesized", num()),
             ("alternative", choice(ALTERNATIVES)),
@@ -729,6 +778,7 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.nonparametrics.friedman" => obj(vec![("column", Shape::Column), ("treatment", Shape::Column), ("block", Shape::Column)]),
         "stat.nonparametrics.runs" => obj(vec![("columns", columns(1, MANY)), ("above", nullable(num()))]),
         "stat.power.estimation" => estimation_shape(),
+        id if id.starts_with("stat.resampling.") => resampling_shape(id),
         "stat.power.tolerance-intervals" => tolerance_shape(),
         id if id.starts_with("stat.power.") => return power_shape(id),
         "stat.equivalence.one-sample" => equivalence_shape(vec![
@@ -878,7 +928,9 @@ pub fn valid(id: &str, s: &Js) -> bool {
                     || (matches!(field(s, "summarized"), Js::Bool(true)) && names != column && names != proportions))
                 && proportions != column
         }
-        "stat.nonparametrics.mann-whitney" => n(s, "first") != n(s, "second"),
+        "stat.nonparametrics.mann-whitney" | "stat.resampling.bootstrap-two" | "stat.resampling.randomization" => {
+            n(s, "first") != n(s, "second")
+        }
         "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => n(s, "column") != n(s, "factor"),
         "stat.nonparametrics.friedman" => {
             let (column, treatment, block) = (n(s, "column"), n(s, "treatment"), n(s, "block"));

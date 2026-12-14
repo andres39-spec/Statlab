@@ -9,6 +9,7 @@ use crate::Result;
 pub const TESTS: &[Test] = &[
     ("tests of means: a 2-sample t from two columns, refusing the same column twice", two_sample_runs),
     ("tests of means: a 1-sample t from summarized data, refusing a level of 100", summarized_runs),
+    ("tests of means: a 2-sample t from one column split by a column of groups", stacked_runs),
 ];
 
 fn two_sample_runs(site: &Site) -> Result<()> {
@@ -51,6 +52,45 @@ fn two_sample_runs(site: &Site) -> Result<()> {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     assert!(text.contains("−2.00") || text.contains("-2.00"), "{text}");
+    page.no_errors()
+}
+
+fn stacked_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Before", "type": "numeric", "values": [1, 2, 3, 4, 5, 6] },
+        { "name": "Shift", "type": "text", "values": ["B", "A", "B", "A", "B", "A"] },
+    ])))?;
+    page.wait_eq("1".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "Basic Statistics", "2-sample t"], "2-sample t")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let stacked = page.find(Some(dialog), "radio", Name::Is("Both samples in one column"))?;
+    page.click(stacked)?;
+    let samples = page.find(Some(dialog), "combobox", Name::Is("Samples"))?;
+    let groups = page.find(Some(dialog), "combobox", Name::Is("Groups"))?;
+    assert_eq!(page.prop(samples, "value")?, "0");
+    assert_eq!(page.prop(groups, "value")?, "1");
+    page.select(groups, "0")?;
+    page.wait_eq(json!(true), |page| page.prop(ok, "disabled"))?;
+    page.select(groups, "1")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    // The groups in their natural order: A (2, 4, 6) first, then B (1, 3, 5).
+    assert_eq!(
+        last_call(&mut page)?,
+        json!({
+            "command": "stat.basic.two-t",
+            "input": {
+                "first": { "values": [2, 4, 6] }, "second": { "values": [1, 3, 5] },
+                "hypothesized": 0, "alternative": "not-equal", "level": 0.95, "pooled": false,
+            },
+        })
+    );
+    // Means 4 and 3, each standard deviation 2, so the standard error is √(8/3) = 1.633 and T = 0.61.
+    let text = page.text(entry)?;
+    for expected in ["A", "B", "0.61"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
     page.no_errors()
 }
 

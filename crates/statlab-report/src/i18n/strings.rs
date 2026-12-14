@@ -437,6 +437,23 @@ pub const codeNote: Localized = Localized {
     es: "El código de Python que produjo estos resultados, con tus datos incluidos. Funciona tal cual con Python 3 y NumPy.",
 };
 pub const codeLabel: Localized = Localized { en: "Python code", es: "Código de Python" };
+pub const codeLanguage: Localized = Localized { en: "Language of the code", es: "Lenguaje del código" };
+pub const rustNote: Localized = Localized {
+    en: "The Rust that computed these results: a program that runs StatLab's engine on your data again, then the engine's own source for this analysis.",
+    es: "El código de Rust que calculó estos resultados: un programa que vuelve a correr el motor de StatLab con tus datos y, después, el código fuente del motor para este análisis.",
+};
+pub const rustLabel: Localized = Localized { en: "Rust code", es: "Código de Rust" };
+pub const downloadRust: Localized = Localized { en: "Download main.rs", es: "Descargar main.rs" };
+pub const rustNoProgram: Localized = Localized {
+    en: "The worksheet no longer holds the data of this result as it was, so its program can't be written. Run the analysis again to see it.",
+    es: "La hoja ya no tiene los datos de este resultado tal como eran, así que no se puede escribir su programa. Vuelve a correr el análisis para verlo.",
+};
+pub const rustSources: Localized = Localized { en: "The engine's source", es: "El código fuente del motor" };
+pub const rustLoading: Localized = Localized { en: "Loading…", es: "Cargando…" };
+pub const rustLoadFailed: Localized = Localized {
+    en: "This file couldn't be loaded. Connect to the internet and open it again.",
+    es: "No se pudo cargar este archivo. Conéctate a internet y vuelve a abrirlo.",
+};
 pub const explainTitle: Localized = Localized { en: "What these results say", es: "Qué dicen estos resultados" };
 pub const learnMore: Localized = Localized { en: "Learn more:", es: "Aprende más:" };
 pub const learnAboutTool: Localized = Localized { en: "Read about this tool:", es: "Lee sobre esta herramienta:" };
@@ -977,6 +994,14 @@ pub const UI: &[(&str, Localized)] = &[
     ("downloadCode", downloadCode),
     ("codeNote", codeNote),
     ("codeLabel", codeLabel),
+    ("codeLanguage", codeLanguage),
+    ("rustNote", rustNote),
+    ("rustLabel", rustLabel),
+    ("downloadRust", downloadRust),
+    ("rustNoProgram", rustNoProgram),
+    ("rustSources", rustSources),
+    ("rustLoading", rustLoading),
+    ("rustLoadFailed", rustLoadFailed),
     ("explainTitle", explainTitle),
     ("learnMore", learnMore),
     ("learnAboutTool", learnAboutTool),

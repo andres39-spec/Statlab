@@ -2,7 +2,7 @@
 //! messages, which statlab-report's `views/test_result.rs` writes in words. Every table's columns
 //! have a heading, a meaning (or null) and a format, and every row a cell for each column that its
 //! format can write; a result may also carry decision charts (`is_chart`), plots of means (`is_plot`) and
-//! power curves (`is_curve`). Whether a message's key names a text is the view's to check, since the texts
+//! power curves (`is_curve`) and histograms of resampled statistics (`is_histogram`). Whether a message's key names a text is the view's to check, since the texts
 //! are statlab-report's.
 
 use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
@@ -142,6 +142,23 @@ fn is_curve(curve: Option<&Js>) -> bool {
         && every(get(curve, "marks"), |mark| array(mark).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|v| is_number(Some(v)))))
 }
 
+/// A histogram of resampled statistics (bootstrapping and the randomization test): bars over
+/// edges in rising order, one count fewer than edges, and vertical lines at named values (the
+/// observed statistic, an interval's ends).
+fn is_histogram(histogram: Option<&Js>) -> bool {
+    let edges = array(get(histogram, "edges")).unwrap_or_default();
+    is_object(histogram)
+        && is_message(get(histogram, "title"), 0)
+        && is_message(get(histogram, "xTitle"), 0)
+        && is_message(get(histogram, "yTitle"), 0)
+        && edges.len() >= 2
+        && edges.iter().all(|edge| is_number(Some(edge)))
+        && edges.windows(2).all(|pair| number(Some(&pair[0])) < number(Some(&pair[1])))
+        && array(get(histogram, "counts")).is_some_and(|counts| counts.len() + 1 == edges.len())
+        && every(get(histogram, "counts"), is_count)
+        && every(get(histogram, "lines"), |line| is_object(line) && is_number(get(line, "at")) && is_message(get(line, "name"), 0))
+}
+
 /// Whether a value read from a project file is a complete result of a P2 test.
 pub fn is_test_result(value: Option<&Js>) -> bool {
     if !is_object(value) || text(get(value, "kind")) != Some("test") {
@@ -157,5 +174,6 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("charts").is_none() || every(v("charts"), is_chart))
         && (v("plots").is_none() || every(v("plots"), is_plot))
         && (v("curves").is_none() || every(v("curves"), is_curve))
+        && (v("histograms").is_none() || every(v("histograms"), is_histogram))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }

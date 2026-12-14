@@ -352,8 +352,8 @@ fn paired_summary() -> Text {
 }
 fn means_rules() -> Text {
     n(
-        "The data come from columns or from \"summary\", not both. Standard deviations and a known sigma are positive; the two columns are different; the level is from 1 to 99.99.",
-        "Los datos vienen de columnas o de \"summary\", no de ambos. Las desviaciones estándar y una sigma conocida son positivas; las dos columnas son distintas; el nivel va de 1 a 99.99.",
+        "The data come from columns (for a 2-sample t, two columns or \"samples\" with \"groups\") or from \"summary\", not both. Standard deviations and a known sigma are positive; the two columns are different; the level is from 1 to 99.99.",
+        "Los datos vienen de columnas (en la t de 2 muestras, dos columnas o \"samples\" con \"groups\") o de \"summary\", no de ambos. Las desviaciones estándar y una sigma conocida son positivas; las dos columnas son distintas; el nivel va de 1 a 99.99.",
     )
 }
 
@@ -680,8 +680,93 @@ fn power_notes(id: &str) -> Notes {
     notes
 }
 
+/// The notes of a resampling command's settings.
+fn resampling_notes(id: &str) -> Notes {
+    let mut notes = if id == "stat.resampling.bootstrap-one" {
+        vec![
+            ("columns", n("Columns of numbers, each bootstrapped on its own.", "Columnas de números, cada una con su propio bootstrap.")),
+            (
+                "statistic",
+                n(
+                    "The statistic to bootstrap: \"mean\", \"median\", \"stdev\", \"variance\", \"sum\", \"minimum\" or \"maximum\".",
+                    "El estadístico del bootstrap: \"mean\", \"median\", \"stdev\", \"variance\", \"sum\", \"minimum\" o \"maximum\".",
+                ),
+            ),
+        ]
+    } else {
+        vec![
+            ("first", n("The first sample's column of numbers.", "La columna de números de la primera muestra.")),
+            (
+                "second",
+                n("The second sample's column of numbers, another column.", "La columna de números de la segunda muestra, otra columna."),
+            ),
+            (
+                "statistic",
+                n(
+                    "\"mean\" or \"median\": the difference compared is the first sample's minus the second's.",
+                    "\"mean\" o \"median\": la diferencia que se compara es la de la primera muestra menos la de la segunda.",
+                ),
+            ),
+        ]
+    };
+    if id == "stat.resampling.randomization" {
+        notes.extend([
+            (
+                "alternative",
+                n(
+                    "\"not-equal\", \"less\" (the first's statistic below the second's) or \"greater\".",
+                    "\"not-equal\", \"less\" (el estadístico de la primera debajo del de la segunda) o \"greater\".",
+                ),
+            ),
+            (
+                "method",
+                n(
+                    "\"auto\" tries every split of the values when there are few enough (an exact p-value), else shuffles; \"sampled\" always shuffles.",
+                    "\"auto\" prueba todas las divisiones de los valores cuando son pocas (un valor p exacto); si no, mezcla al azar; \"sampled\" siempre mezcla.",
+                ),
+            ),
+        ]);
+    }
+    notes.extend([
+        (
+            "resamples",
+            n(
+                "How many resamples or shuffles, a whole number from 1 to 1000000 (10000 by default).",
+                "Cuántas remuestras o mezclas, un número entero de 1 a 1000000 (10000 de forma predeterminada).",
+            ),
+        ),
+        (
+            "seed",
+            n(
+                "The random seed, a whole number from 0 (2026 by default); the same seed gives the same result.",
+                "La semilla aleatoria, un número entero desde 0 (2026 de forma predeterminada); la misma semilla da el mismo resultado.",
+            ),
+        ),
+    ]);
+    if id != "stat.resampling.randomization" {
+        notes.extend([
+            (
+                "interval",
+                n(
+                    "\"two-sided\", \"lower\" (a lower bound) or \"upper\" (an upper bound).",
+                    "\"two-sided\", \"lower\" (un límite inferior) o \"upper\" (un límite superior).",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the percentile interval, in percent, from 50 to 99.99 (95 by default).",
+                    "El nivel de confianza del intervalo percentil, en porcentaje, de 50 a 99.99 (95 de forma predeterminada).",
+                ),
+            ),
+        ]);
+    }
+    notes
+}
+
 pub fn notes(id: &str) -> Notes {
     match id {
+        id if id.starts_with("stat.resampling.") => resampling_notes(id),
         "stat.power.estimation" => vec![
             (
                 "parameter",
@@ -834,6 +919,20 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "The second sample’s numeric column; null with \"summary\".",
                     "La columna numérica de la segunda muestra; null con \"summary\".",
+                ),
+            ),
+            (
+                "samples",
+                n(
+                    "Both samples in one numeric column, told apart by \"groups\", in place of \"first\" and \"second\"; null otherwise.",
+                    "Ambas muestras en una columna numérica, distinguidas por \"groups\", en lugar de \"first\" y \"second\"; null si no.",
+                ),
+            ),
+            (
+                "groups",
+                n(
+                    "With \"samples\": the column of exactly two groups (text or numbers) that tells the samples apart; the test is of the first group, in sorted order, minus the second. null otherwise.",
+                    "Con \"samples\": la columna de exactamente dos grupos (texto o números) que distingue las muestras; la prueba es del primer grupo, en orden, menos el segundo. null si no.",
                 ),
             ),
             (
@@ -1763,6 +1862,9 @@ pub fn rules(id: &str) -> Option<Text> {
             "Se dan exactamente dos de los tamaños, los efectos y los valores de potencia, y el tercero es []; StatLab lo encuentra para cada par.",
         ),
         "stat.nonparametrics.mann-whitney" => n("The two samples are different columns.", "Las dos muestras son columnas distintas."),
+        "stat.resampling.bootstrap-two" | "stat.resampling.randomization" => {
+            n("The two samples are different columns.", "Las dos muestras son columnas distintas.")
+        }
         "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => {
             n("The response and the factor are different columns.", "La respuesta y el factor son columnas distintas.")
         }

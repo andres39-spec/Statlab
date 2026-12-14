@@ -328,6 +328,29 @@ Effect:           the e where the power equals the target, by Brent's method
 
 See [sample size for a 1-sample Z test](learn:sample-size-1-sample-z), [1-sample t](learn:sample-size-1-sample-t), [2-sample t](learn:sample-size-2-sample-t), [paired t](learn:sample-size-paired-t), [1 proportion](learn:sample-size-1-proportion), [2 proportions](learn:sample-size-2-proportions), [1 variance](learn:sample-size-1-variance), [2 variances](learn:sample-size-2-variances) and [one-way ANOVA](learn:sample-size-one-way-anova).
 
+## Resampling
+
+The bootstrap draws B resamples, each the size of its sample, with replacement, and works the statistic θ̂ out on each; the randomization test splits the pooled values into groups of the original sizes. The draws are NumPy's: `default_rng(seed)`, PCG64 seeded by SeedSequence, its `integers` for the bootstrap and `permutation` for shuffles.
+
+```formula
+Bootstrap SE:      SE* = √(Σ(θ̂*ᵦ − θ̄*)²/(B − 1))
+Percentile:        θ̂*₍ₖ₎ the k-th smallest of the B resampled statistics, interpolated between neighbors
+Two-sided:         [θ̂*₍B·α/2₎, θ̂*₍B(1 − α/2)₎]
+Lower bound:       θ̂*₍B·α₎;   upper bound: θ̂*₍B(1 − α)₎
+2-sample:          θ̂ = θ̂₁ − θ̂₂, each sample resampled on its own
+Randomization:     D = statistic of the first group − statistic of the second
+Exact:             every one of the C(n₁ + n₂, n₁) splits,   p = #{splits as extreme as D}/C
+Sampled:           R shuffles,   p = #{shuffles as extreme as D}/R,   SE(p) = √(p(1 − p)/R)
+As extreme:        |D*| ≥ |D| (not equal),   D* ≤ D (less),   D* ≥ D (greater)
+```
+
+- **The interval** has no end when its position is below 1, which happens when B·α/2 < 1: more resamples are needed.
+- **Exact or sampled:** by default every split is tried when there are at most a million of them (and the work stays within 20 million values); otherwise, or when shuffles are chosen, R random shuffles.
+- **Ties** in "as extreme" are taken within 2⁻⁴⁶ of the largest value, so a split that equals D in exact arithmetic counts even when rounding parts them.
+- **The seed** fixes the draws: the same data, settings and seed give the same resamples, in the app and in Show code's NumPy.
+
+See [1-sample bootstrap](learn:bootstrap-one-sample), [2-sample bootstrap](learn:bootstrap-two-sample) and [randomization test](learn:randomization-test).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.
