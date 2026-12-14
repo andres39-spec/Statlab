@@ -48,6 +48,20 @@ use crate::Result;
 /// What a script or the engine gave: its result as JSON, or the error it stopped with.
 pub type Outcome = std::result::Result<Value, String>;
 
+/// NumPy's SIMD code paths that a machine may or may not have. Its exp, log, sin and the like part from
+/// glibc's in the last bit on each (AVX2 and AVX-512 differently), and GitHub's runners come both with
+/// and without AVX-512, so the same commit passed on one and failed on the other (d3(3) of
+/// numerics.json moved by 10 units in the last place). Turned off, NumPy runs its baseline code, the
+/// same on every x86-64 machine, with glibc's libm, as the engine's native tests do.
+const NUMPY_SIMD_OFF: &str = "X86_V3 X86_V4 AVX512_ICL AVX512_SPR AVX512F AVX512_SKX AVX512_CLX AVX512_CNL AVX2 FMA3 F16C AVX";
+
+/// `program` with the flags and environment every referee run of Python takes.
+pub fn python(program: &str) -> Command {
+    let mut command = Command::new(program);
+    command.args(["-I", "-W", "ignore"]).env("NPY_DISABLE_CPU_FEATURES", NUMPY_SIMD_OFF);
+    command
+}
+
 /// A CPython process running `scripts/references/referee.py`.
 struct Python {
     child: Child,
@@ -59,8 +73,7 @@ impl Python {
     fn start() -> Result<Python> {
         let program = std::env::var("STATLAB_PYTHON").unwrap_or_else(|_| "python3".to_owned());
         let script = crate::root().join("scripts/references/referee.py");
-        let mut child = Command::new(&program)
-            .args(["-I", "-W", "ignore"])
+        let mut child = python(&program)
             .arg(&script)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

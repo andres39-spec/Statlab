@@ -3,7 +3,7 @@
 //! The control charts' script takes about ten minutes (its d3 by double quadrature), so it is first
 //! in the list and runs while the other tests do.
 
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use super::{Referee, Test};
 use crate::Result;
@@ -30,8 +30,7 @@ fn script(name: &str) -> Result<()> {
     let (script, target) = SCRIPTS.iter().find(|(script, _)| *script == name).ok_or_else(|| format!("No script {name}"))?;
     let root = crate::root();
     let program = std::env::var("STATLAB_PYTHON").unwrap_or_else(|_| "python3".to_owned());
-    let output = Command::new(&program)
-        .args(["-I", "-W", "ignore"])
+    let output = super::python(&program)
         .arg(root.join("scripts/references").join(script))
         .current_dir(&root)
         .stdin(Stdio::null())
