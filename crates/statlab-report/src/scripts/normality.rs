@@ -42,7 +42,19 @@ def ryan_joiner(x):
             rank[start:end] = (start + 1 + end) / 2
             start = end
     scores = np.array([normal.inv_cdf(p) for p in (rank - 0.375) / (n + 0.25)])
-    return np.corrcoef(x, scores)[0, 1]
+    return correlation(x, scores)
+
+
+def correlation(x, y):
+    """Pearson's r of the centered values, every sum by math.fsum, so r is correctly rounded and the
+    same on every machine (np.corrcoef's dot product sums in an order that depends on the processor,
+    and the p-value magnifies r's last digits several hundred times). No spread gives NaN."""
+    dx = x - math.fsum(x) / x.size
+    dy = y - math.fsum(y) / y.size
+    denominator = math.sqrt(math.fsum(dx * dx)) * math.sqrt(math.fsum(dy * dy))
+    if denominator == 0:
+        return math.nan
+    return min(1.0, max(-1.0, math.fsum(dx * dy) / denominator))
 
 
 def ryan_joiner_p(r, n):

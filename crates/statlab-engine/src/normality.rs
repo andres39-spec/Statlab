@@ -4,9 +4,9 @@
 //! and the shared `ANDERSON_DARLING_CODE` of src/analyses/pythonParts.ts, line by line.
 
 use serde::{Deserialize, Serialize};
-use statlab_core::moments::{mean_sd, np_corrcoef};
+use statlab_core::moments::mean_sd;
 use statlab_core::pymath::{erfc, normal_inv_cdf};
-use statlab_core::sum::{np_sum, sort_floats};
+use statlab_core::sum::{fsum, np_sum, sort_floats};
 
 use crate::descriptive::present;
 
@@ -107,7 +107,26 @@ pub fn ryan_joiner(x: &[f64]) -> f64 {
         }
     }
     let scores: Vec<f64> = rank.iter().map(|r| normal_inv_cdf((r - 0.375) / (n as f64 + 0.25))).collect();
-    np_corrcoef(x, &scores)
+    correlation(x, &scores)
+}
+
+/// Pearson's correlation of the centered values, every sum by `fsum`. R near 1 sits a few
+/// hundredths from the critical values, so the interpolated p-value magnifies its rounding several
+/// hundred times: NumPy's `corrcoef`, a BLAS dot product whose order depends on the processor, and a
+/// plain loop both lost 10 to 40 units in the last place of R (p 2e-13 off at n = 280), where these
+/// sums give R correctly rounded, the same on every machine. No spread gives NaN, as `corrcoef` did.
+fn correlation(x: &[f64], y: &[f64]) -> f64 {
+    let centred = |values: &[f64]| {
+        let mean = fsum(values.iter().copied()) / values.len() as f64;
+        values.iter().map(|v| v - mean).collect::<Vec<f64>>()
+    };
+    let (dx, dy) = (centred(x), centred(y));
+    let spread = |d: &[f64]| fsum(d.iter().map(|v| v * v)).sqrt();
+    let denominator = spread(&dx) * spread(&dy);
+    if denominator == 0.0 {
+        return f64::NAN;
+    }
+    (fsum(dx.iter().zip(&dy).map(|(a, b)| a * b)) / denominator).clamp(-1.0, 1.0)
 }
 
 /// The p-value of R, interpolated between its critical values for 10%, 5% and 1%.
