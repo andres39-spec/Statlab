@@ -5,7 +5,7 @@ slug: formulas
 category: reference
 tools:
 related: control-chart-constants, glossary, descriptive-statistics, control-charts-explained, cp-cpk-pp-ppk, run-chart
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 This page collects the formulas StatLab uses, one section per group of tools, so you can check a result by hand or see exactly what a number means. N is the number of values, x̄ their mean and s their sample standard deviation; x₍ᵢ₎ is the i-th smallest value; Φ is the standard normal cumulative distribution and Φ⁻¹ its inverse. **Show code** under any result gives the same calculation as runnable Python, with your data written in.
@@ -134,6 +134,35 @@ Eⱼ = N · P(category j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
 ```
 
 See [correlation](learn:correlation), [covariance](learn:covariance), the [outlier test](learn:outlier-test) and the [goodness-of-fit test for Poisson](learn:poisson-goodness-of-fit-test).
+
+## One-way ANOVA
+
+k levels with nᵢ values each, N in all; ȳᵢ and sᵢ are each level's mean and standard deviation, ȳ the mean of all.
+
+```formula
+SS_factor = Σ nᵢ(ȳᵢ − ȳ)²,   SS_error = Σ (y − ȳᵢ)²,   SS_total = Σ (y − ȳ)²
+F = (SS_factor/(k − 1)) / (SS_error/(N − k)),   S = √( SS_error/(N − k) )
+R² = SS_factor/SS_total,   R²(adj) = 1 − S² (N − 1)/SS_total,   R²(pred) = 1 − Σ (nᵢ/(nᵢ − 1))² (nᵢ − 1)sᵢ² / SS_total
+```
+
+- **Each level's interval**: ȳᵢ ± t·S/√nᵢ on N − k degrees of freedom; without equal variances, ȳᵢ ± t·sᵢ/√nᵢ on nᵢ − 1.
+- **Welch's test**, when the variances are not assumed equal, with wᵢ = nᵢ/sᵢ², W = Σwᵢ and ȳw = Σwᵢȳᵢ/W:
+
+```formula
+Λ = Σ (1 − wᵢ/W)² / (nᵢ − 1)
+F = Σ wᵢ(ȳᵢ − ȳw)² / (k − 1) / (1 + 2(k − 2)Λ/(k² − 1)),   on k − 1 and (k² − 1)/(3Λ) degrees of freedom
+```
+
+- **Tukey's method** compares every pair with SE = S√(1/nᵢ + 1/nⱼ) and T = (ȳⱼ − ȳᵢ)/SE. Its p-value is P(Q > |T|√2) for the studentized range Q of k means on N − k degrees of freedom, and its simultaneous interval (ȳⱼ − ȳᵢ) ± q·SE/√2, with q the range's upper α point.
+- **Fisher's method** gives each pair an ordinary t-test and interval on N − k degrees of freedom, and says how confident all of its intervals are together, P(Q ≤ √2·t).
+- **Games-Howell's method**, without equal variances, takes SE = √(sᵢ²/nᵢ + sⱼ²/nⱼ) and each pair's own Welch degrees of freedom, then reads Tukey's p-value and interval on them.
+- **Grouping**: the levels from the largest mean down; two levels share a letter exactly when their difference is not significant at α.
+
+```formula
+P(Q ≤ q) = ∫₀^∞ f_ν(s) · k ∫ φ(z) [Φ(z + qs) − Φ(z)]^(k−1) dz ds,   f_ν the density of √(χ²_ν/ν)
+```
+
+StatLab integrates the studentized range numerically, its upper tail on its own so that small p-values keep their digits. See [one-way ANOVA](learn:one-way-anova).
 
 ## Control charts
 

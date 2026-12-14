@@ -37,6 +37,7 @@ pub const PIE_LABELS: &[&str] = &["percent", "count", "both"];
 pub const CORRELATION_METHODS: &[&str] = &["pearson", "spearman"];
 pub const OUTLIER_METHODS: &[&str] = &["grubbs"];
 pub const OUTLIER_SIDES: &[&str] = &["either", "smallest", "largest"];
+pub const ANOVA_COMPARISONS: &[&str] = &["tukey", "fisher", "games-howell"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -377,6 +378,20 @@ fn basic_ok(id: &str, s: &Js) -> bool {
     data_ok && counts_ok && hypothesis_ok && length_ok
 }
 
+/// Whether One-way ANOVA's data are a response with a factor, or two columns or more, one per
+/// level, and whether its comparisons are each asked once and fit its assumption on the variances.
+fn anova_ok(s: &Js) -> bool {
+    let columns = items(s, "columns");
+    let factor = n(s, "factor");
+    let data_ok = if factor >= 0.0 { columns.len() == 1 && maybe(&columns[0]) != Some(factor) } else { columns.len() >= 2 };
+    let equal = matches!(field(s, "equalVariances"), Js::Bool(true));
+    let chosen: Vec<&str> =
+        items(s, "comparisons").iter().map(|item| if let Js::String(text) = item { text.as_str() } else { "" }).collect();
+    let fits = chosen.iter().all(|&method| (method == "games-howell") != equal);
+    let once = chosen.iter().enumerate().all(|(i, method)| !chosen[..i].contains(method));
+    data_ok && fits && once
+}
+
 /// The shape of a command's settings, by its menu id; none for an id that is not a command.
 pub fn shape_of(id: &str) -> Option<Shape> {
     if chart_kind(id).is_some() {
@@ -423,6 +438,13 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("column", Shape::Column),
             ("frequencies", Shape::OptionalColumn),
             ("historical", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
+        "stat.anova.one-way" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("factor", Shape::OptionalColumn),
+            ("equalVariances", Shape::Bool),
+            ("level", means_level()),
+            ("comparisons", list(choice(ANOVA_COMPARISONS), 0, 3)),
         ]),
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
@@ -529,6 +551,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),
+        "stat.anova.one-way" => anova_ok(s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

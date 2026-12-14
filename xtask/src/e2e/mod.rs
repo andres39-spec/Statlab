@@ -7,6 +7,7 @@ pub(crate) mod cdp;
 mod page;
 
 mod analyses;
+mod anova;
 mod app;
 mod association;
 mod autosave;
@@ -217,6 +218,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(means::TESTS);
     tests.extend_from_slice(basic::TESTS);
     tests.extend_from_slice(association::TESTS);
+    tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);

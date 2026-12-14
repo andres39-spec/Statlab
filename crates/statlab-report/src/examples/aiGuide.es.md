@@ -151,9 +151,9 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 
 ### Comparar máquinas, líneas, turnos y proveedores
 
-- **Las máquinas, líneas, cavidades o husillos dan resultados distintos.** Pregunta: la medición y una columna que diga qué máquina (o cavidad) hizo cada pieza. Usa `graph.boxplot` y `graph.individual-value` con `"group"`, y `graph.interval` para la media de cada una con su intervalo de confianza.
+- **Las máquinas, líneas, cavidades o husillos dan resultados distintos.** Pregunta: la medición y una columna que diga qué máquina (o cavidad) hizo cada pieza. Usa `graph.boxplot` y `graph.individual-value` con `"group"`, `graph.interval` para la media de cada una con su intervalo de confianza, y `stat.anova.one-way` con `"factor"` igual a esa columna para probar si las medias difieren y, con las comparaciones de Tukey, cuáles.
 - **Los turnos o los operadores parecen distintos.** Pregunta: el resultado por turno u operador: mediciones, o conteos de defectos. Usa `graph.boxplot` con `"group"` para mediciones; `graph.bar` de los defectos por turno, o `stat.quality.pareto` con `"by"` turno.
-- **Comparar proveedores o lotes de material.** Pregunta: la medición y una columna con el proveedor o el lote. Usa `graph.boxplot` y `graph.interval` con `"group"`, y `graph.dotplot` con `"group"` cuando cada uno tiene pocos valores.
+- **Comparar proveedores o lotes de material.** Pregunta: la medición y una columna con el proveedor o el lote. Usa `graph.boxplot` y `graph.interval` con `"group"`, `graph.dotplot` con `"group"` cuando cada uno tiene pocos valores, y `stat.anova.one-way` para probar las medias (con `"equalVariances": false` y las comparaciones de Games-Howell cuando sus dispersiones difieren claramente).
 - **Demostrarle una mejora a la dirección.** Pregunta: datos de antes y de después, en orden de tiempo, con una columna que marque cada periodo. Usa una carta de control con `"stage"` y `graph.boxplot` con `"group"` igual al periodo.
 - **¿El proceso trabaja en su objetivo, o se movió su promedio?** Pregunta: las mediciones, el objetivo y si la desviación estándar del proceso se conoce por larga experiencia. Usa `stat.basic.one-t` con `"hypothesized"` igual al objetivo (o `stat.basic.one-z` con `"sigma"` cuando se conoce) y `graph.histogram` para ver la forma.
 - **Dos máquinas, proveedores o métodos: ¿es real la diferencia entre sus promedios?** Pregunta: las mediciones de cada uno, en dos columnas, o solo el tamaño, la media y la desviación estándar de cada uno. Usa `graph.boxplot` de ambas columnas y luego `stat.basic.two-t` (con `"summary"` cuando solo se conocen los resúmenes).
@@ -247,10 +247,11 @@ Pregunta: el problema en una frase (el efecto), y las causas posibles que sospec
 
 ### Comparar grupos: máquinas, turnos, proveedores, antes y después
 
-Pregunta: la medición, la columna que distingue los grupos y cuántos valores tiene cada grupo. StatLab prueba dos medias (ver el siguiente objetivo), pero todavía no prueba más de dos grupos a la vez (análisis de varianza, ver “Todavía no está en StatLab”), así que con más grupos explica que estas gráficas muestran diferencias pero no las prueban.
+Pregunta: la medición, la columna que distingue los grupos y cuántos valores tiene cada grupo.
 
 - `graph.boxplot` y `graph.individual-value` con `"group"`; la gráfica de valores individuales conviene para grupos pequeños. `graph.dotplot` con `"group"` muestra cada grupo en la misma escala.
 - `graph.interval` para la media de cada grupo con su intervalo de confianza.
+- `stat.anova.one-way` prueba si las medias de dos o más grupos difieren: la respuesta en `"columns"` con `"factor"` nombrando la columna de grupos, o una columna por grupo con `"factor": null`. `"comparisons"` dice qué pares difieren: `"tukey"` (todos los pares a la vez, lo habitual) o `"fisher"` (un par a la vez) con varianzas iguales, `"games-howell"` con `"equalVariances": false`, que también da la prueba de Welch.
 
 ### Probar una media contra un objetivo, o comparar dos medias
 

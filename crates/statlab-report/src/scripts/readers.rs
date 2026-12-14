@@ -1403,6 +1403,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.basic.correlation" | "stat.basic.covariance" | "stat.basic.outlier" | "stat.basic.poisson-fit" => {
             super::association::read_association(meta, value)
         }
+        "stat.anova.one-way" => super::anova::read_anova(meta, value),
         "graph.histogram" => read_histogram(value, meta),
         "graph.boxplot" | "graph.individual-value" => read_grouped(value, meta),
         "graph.time-series" => read_time_series(value, meta),

@@ -720,6 +720,15 @@ Four more commands under **Stat › Basic Statistics** look at how columns relat
 
 Each pair, or each column, uses the rows that have a value. The results are checked against NIST's e-Handbook (the ZARR13 dataset for Grubbs' test), Bortkiewicz's horse kicks with SciPy and published worked examples, with every case worked out by mpmath at 30 digits.
 
+### One-way ANOVA {#one-way-anova}
+
+**Stat › ANOVA › One-way ANOVA…** tests whether the means of two or more groups differ, such as the strength of bars from three suppliers. Put the measurements in **Response** and the column naming each row's group in **Factor**; or leave **Factor** empty and choose two or more columns, one group each. It takes up to 30 groups.
+
+- **Assume equal variances**, on, gives the F test, with every group's interval from the pooled standard deviation S. Off, it gives Welch's test, which lets each group keep its own spread.
+- **Comparisons of the means** say which groups differ. **Tukey** compares every pair at once, so the chance of any false difference stays at 1 minus the confidence level; **Fisher** tests one pair at a time, finding more differences and more false ones. Without equal variances, **Games-Howell** compares every pair on each pair's own spread and degrees of freedom.
+
+The result gives the analysis of variance table (degrees of freedom, sums of squares, mean squares, F and its p-value), S, R², adjusted R² and predicted R², each group's mean with its confidence interval, and, for each comparison, every pair's difference with its interval and p-value, and letters that group the means: means that share no letter differ. The results reproduce NIST's certified values for its SiRstv, AtmWtAg and SmLs01 to SmLs09 data sets, and Montgomery's plasma etch example; the studentized range behind Tukey's and Games-Howell's p-values is worked out by StatLab's own integration, held to mpmath within about 1e-15.
+
 ### Control charts {#control-charts}
 
 A control chart plots a process measure in time order, with a center line and control limits 3 standard deviations to either side. Points inside the limits, with no pattern, show only common-cause variation: the process is stable ("in statistical control"), so its output can be predicted. A point beyond a limit, or a pattern such as a long run on one side, signals a special cause worth finding. Control limits come from the process's own variation, not from the specification; whether the output meets the specification is a question for a [capability analysis](#capability).
@@ -977,7 +986,7 @@ Graphs read columns of the worksheet and draw in the **Output** pane, like analy
 - Tick **Show the data** to draw the values as light points beside each bar.
 - The table gives each bar's N, N\*, mean, standard deviation, standard error of the mean and its two ends; with pooling, a second table gives each variable's pooled standard deviation and degrees of freedom.
 
-Bars show how precisely each mean is known, not how much single values vary. Confidence intervals that do not overlap point to a real difference, but overlapping ones do not prove the means equal; the hypothesis tests of phase P2 compare them properly. The pooled standard deviation reproduces NIST's certified values for its SiRstv and AtmWtAg one-way ANOVA data sets.
+Bars show how precisely each mean is known, not how much single values vary. Confidence intervals that do not overlap point to a real difference, but overlapping ones do not prove the means equal; [one-way ANOVA](#one-way-anova) compares them properly. The pooled standard deviation reproduces NIST's certified values for its SiRstv and AtmWtAg one-way ANOVA data sets.
 
 ### Scatterplot {#scatterplot}
 

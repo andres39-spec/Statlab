@@ -10,6 +10,7 @@ use statlab_data::settings::{Reading, read_settings, write_settings};
 use statlab_data::source::data_fingerprint;
 use statlab_data::worksheet::Worksheet;
 
+use super::anova::{AnovaSettings, anova_script};
 use super::association::{AssociationSettings, association_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
@@ -51,6 +52,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.basic.covariance", "covariance.py"),
     ("stat.basic.outlier", "outlier_test.py"),
     ("stat.basic.poisson-fit", "poisson_goodness_of_fit.py"),
+    ("stat.anova.one-way", "one_way_anova.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -261,6 +263,24 @@ fn association_settings(test: &str, s: &Value) -> Result<AssociationSettings, St
     })
 }
 
+fn anova_settings(s: &Value) -> Result<AnovaSettings, String> {
+    let comparisons = field(s, "comparisons")?
+        .as_array()
+        .ok_or("The settings' comparisons is not a list.")?
+        .iter()
+        .map(|value| {
+            value.as_str().map(str::to_owned).ok_or_else(|| "The settings' comparisons holds something other than text.".to_owned())
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(AnovaSettings {
+        columns: columns(s, "columns")?,
+        factor: optional_column(s, "factor")?,
+        equal_variances: flag(s, "equalVariances")?,
+        level: number(s, "level")?,
+        comparisons,
+    })
+}
+
 /// `COMMANDS[id].build`: the script, its meta and input, and the Rust engine's command.
 pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, natural: Natural) -> Result<(Built, String), String> {
     let ws = worksheet;
@@ -280,6 +300,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         "stat.basic.correlation" | "stat.basic.covariance" | "stat.basic.outlier" | "stat.basic.poisson-fit" => {
             association_script(ws, &association_settings(&id["stat.basic.".len()..], s)?)
         }
+        "stat.anova.one-way" => anova_script(ws, &anova_settings(s)?, regional, natural)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

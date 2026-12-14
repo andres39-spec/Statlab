@@ -13,6 +13,7 @@ use std::fmt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+pub mod anova;
 pub mod association;
 pub mod basic_tests;
 pub mod calc;
@@ -84,6 +85,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.basic.covariance",
     "stat.basic.outlier",
     "stat.basic.poisson-fit",
+    "stat.anova.one-way",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -138,6 +140,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.basic.covariance" => run_with(input, |input| association::covariance(&input)),
         "stat.basic.outlier" => run_with(input, |input| association::outlier(&input)),
         "stat.basic.poisson-fit" => run_with(input, |input| association::poisson_fit(&input)),
+        "stat.anova.one-way" => run_with(input, |input| anova::one_way(&input)),
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.

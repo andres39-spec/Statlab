@@ -5,7 +5,7 @@ slug: formulas
 category: reference
 tools:
 related: control-chart-constants, glossary, descriptive-statistics, control-charts-explained, cp-cpk-pp-ppk, run-chart
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 Esta página reúne las fórmulas que usa StatLab, una sección por grupo de herramientas, para que puedas comprobar un resultado a mano o ver exactamente qué significa un número. N es el número de valores, x̄ su media y s su desviación estándar muestral; x₍ᵢ₎ es el i-ésimo valor más pequeño; Φ es la distribución normal estándar acumulada y Φ⁻¹ su inversa. **Mostrar código**, debajo de cualquier resultado, da el mismo cálculo como Python ejecutable, con tus datos escritos.
@@ -134,6 +134,35 @@ Eⱼ = N · P(categoría j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
 ```
 
 Consulta la [correlación](learn:correlation), la [covarianza](learn:covariance), la [prueba de valores atípicos](learn:outlier-test) y la [prueba de bondad de ajuste para Poisson](learn:poisson-goodness-of-fit-test).
+
+## ANOVA de un factor
+
+k niveles con nᵢ valores cada uno, N en total; ȳᵢ y sᵢ son la media y la desviación estándar de cada nivel, ȳ la media de todos.
+
+```formula
+SC_factor = Σ nᵢ(ȳᵢ − ȳ)²,   SC_error = Σ (y − ȳᵢ)²,   SC_total = Σ (y − ȳ)²
+F = (SC_factor/(k − 1)) / (SC_error/(N − k)),   S = √( SC_error/(N − k) )
+R² = SC_factor/SC_total,   R²(ajust.) = 1 − S² (N − 1)/SC_total,   R²(pred.) = 1 − Σ (nᵢ/(nᵢ − 1))² (nᵢ − 1)sᵢ² / SC_total
+```
+
+- **Intervalo de cada nivel**: ȳᵢ ± t·S/√nᵢ con N − k grados de libertad; sin varianzas iguales, ȳᵢ ± t·sᵢ/√nᵢ con nᵢ − 1.
+- **Prueba de Welch**, cuando no se suponen varianzas iguales, con wᵢ = nᵢ/sᵢ², W = Σwᵢ y ȳw = Σwᵢȳᵢ/W:
+
+```formula
+Λ = Σ (1 − wᵢ/W)² / (nᵢ − 1)
+F = Σ wᵢ(ȳᵢ − ȳw)² / (k − 1) / (1 + 2(k − 2)Λ/(k² − 1)),   con k − 1 y (k² − 1)/(3Λ) grados de libertad
+```
+
+- **Método de Tukey**: compara cada par con EE = S√(1/nᵢ + 1/nⱼ) y T = (ȳⱼ − ȳᵢ)/EE. Su valor p es P(Q > |T|√2) para el rango studentizado Q de k medias con N − k grados de libertad, y su intervalo simultáneo (ȳⱼ − ȳᵢ) ± q·EE/√2, con q el punto α superior del rango.
+- **Método de Fisher**: da a cada par una prueba t y un intervalo comunes con N − k grados de libertad, e indica la confianza de todos sus intervalos juntos, P(Q ≤ √2·t).
+- **Método de Games-Howell**, sin varianzas iguales: toma EE = √(sᵢ²/nᵢ + sⱼ²/nⱼ) y los grados de libertad de Welch de cada par, y con ellos lee el valor p y el intervalo de Tukey.
+- **Agrupación**: los niveles de la media mayor a la menor; dos niveles comparten una letra exactamente cuando su diferencia no es significativa a α.
+
+```formula
+P(Q ≤ q) = ∫₀^∞ f_ν(s) · k ∫ φ(z) [Φ(z + qs) − Φ(z)]^(k−1) dz ds,   f_ν la densidad de √(χ²_ν/ν)
+```
+
+StatLab integra el rango studentizado numéricamente, su cola superior por separado para que los valores p pequeños conserven sus dígitos. Consulta el [ANOVA de un factor](learn:one-way-anova).
 
 ## Gráficas de control
 

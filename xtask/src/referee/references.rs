@@ -23,6 +23,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("qualityTools.py", "src/analyses/references/quality-tools.json"),
     ("meansTests.py", "src/analyses/references/means-tests.json"),
     ("associationTests.py", "src/analyses/references/association-tests.json"),
+    ("anovaTests.py", "src/analyses/references/anova-tests.json"),
     ("gammaAsymptotic.py", "src/data/references/gamma-asymptotic.json"),
 ];
 
@@ -76,5 +77,6 @@ scripts!(
     "qualityTools.py",
     "meansTests.py",
     "associationTests.py",
+    "anovaTests.py",
     "gammaAsymptotic.py"
 );

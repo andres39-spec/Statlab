@@ -722,6 +722,15 @@ Otros cuatro comandos en **Estadísticas › Estadística básica** revisan cóm
 
 Cada par, o cada columna, usa las filas que tienen un valor. Los resultados se comparan con el e-Handbook de NIST (el conjunto ZARR13 para la prueba de Grubbs), las patadas de caballo de Bortkiewicz con SciPy y ejemplos resueltos publicados, con cada caso calculado por mpmath a 30 dígitos.
 
+### ANOVA de un factor {#one-way-anova}
+
+**Estadísticas › ANOVA › ANOVA de un factor…** prueba si las medias de dos o más grupos difieren, como la resistencia de probetas de tres proveedores. Pon las mediciones en **Respuesta** y la columna que nombra el grupo de cada fila en **Factor**; o deja **Factor** vacío y elige dos o más columnas, un grupo cada una. Admite hasta 30 grupos.
+
+- **Suponer varianzas iguales**, activado, da la prueba F, con el intervalo de cada grupo a partir de la desviación estándar combinada S. Desactivado, da la prueba de Welch, que deja a cada grupo su propia dispersión.
+- **Comparaciones de las medias** dicen qué grupos difieren. **Tukey** compara todos los pares a la vez, así que la probabilidad de alguna diferencia falsa se queda en 1 menos el nivel de confianza; **Fisher** prueba un par a la vez, y encuentra más diferencias y más falsas. Sin varianzas iguales, **Games-Howell** compara todos los pares con la dispersión y los grados de libertad propios de cada par.
+
+El resultado da la tabla de análisis de varianza (grados de libertad, sumas de cuadrados, cuadrados medios, F y su valor p), S, R², R² ajustado y R² predicho, la media de cada grupo con su intervalo de confianza y, para cada comparación, la diferencia de cada par con su intervalo y su valor p, y letras que agrupan las medias: las medias que no comparten ninguna letra difieren. Los resultados reproducen los valores certificados de NIST para sus conjuntos SiRstv, AtmWtAg y SmLs01 a SmLs09, y el ejemplo del grabado por plasma de Montgomery; el rango estudentizado detrás de los valores p de Tukey y de Games-Howell lo calcula la integración propia de StatLab, ajustada a mpmath dentro de alrededor de 1e-15.
+
 ### Gráficas de control {#control-charts}
 
 Una gráfica de control dibuja una medida del proceso en orden de tiempo, con una línea central y límites de control a 3 desviaciones estándar de cada lado. Los puntos dentro de los límites, sin ningún patrón, muestran solo variación por causas comunes: el proceso es estable ("está bajo control estadístico"), así que se puede predecir lo que producirá. Un punto fuera de un límite, o un patrón como una racha larga de un lado, señala una causa especial que vale la pena encontrar. Los límites de control salen de la propia variación del proceso, no de la especificación; si lo producido cumple la especificación lo responde un [análisis de capacidad](#capability).
@@ -979,7 +988,7 @@ Las gráficas leen columnas de la hoja de trabajo y dibujan en el panel de **Res
 - Marca **Mostrar los datos** para dibujar los valores como puntos claros junto a cada barra.
 - La tabla da, para cada barra, N, N\*, la media, la desviación estándar, el error estándar de la media y sus dos extremos; con la combinada, una segunda tabla da la desviación estándar combinada de cada variable y sus grados de libertad.
 
-Las barras muestran con qué precisión se conoce cada media, no cuánto varían los valores individuales. Los intervalos de confianza que no se traslapan indican una diferencia real, pero los que se traslapan no prueban que las medias sean iguales; las pruebas de hipótesis de la fase P2 las comparan como se debe. La desviación estándar combinada reproduce los valores certificados por el NIST para sus conjuntos de datos de ANOVA de un factor SiRstv y AtmWtAg.
+Las barras muestran con qué precisión se conoce cada media, no cuánto varían los valores individuales. Los intervalos de confianza que no se traslapan indican una diferencia real, pero los que se traslapan no prueban que las medias sean iguales; el [ANOVA de un factor](#one-way-anova) las compara como se debe. La desviación estándar combinada reproduce los valores certificados por el NIST para sus conjuntos de datos de ANOVA de un factor SiRstv y AtmWtAg.
 
 ### Gráfica de dispersión {#scatterplot}
 

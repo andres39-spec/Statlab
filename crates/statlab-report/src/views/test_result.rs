@@ -257,6 +257,72 @@ words! {
         "N por la probabilidad de Poisson de la categoría: los conteos que la categoría tendría, en promedio, si los datos siguieran la distribución de Poisson.";
     glossaryTestContribution: "(Observed − Expected)²/Expected: how much the category adds to the chi-square statistic, so the largest show where the data and the distribution differ most.",
         "(Observados − Esperados)²/Esperados: cuánto añade la categoría al estadístico de chi-cuadrada, así que las mayores muestran dónde difieren más los datos y la distribución.";
+    // One-way ANOVA.
+    anovaTableCaption: "Analysis of variance", "Análisis de varianza";
+    anovaSource: "Source", "Fuente";
+    anovaFactor: "Factor", "Factor";
+    anovaError: "Error", "Error";
+    anovaTotal: "Total", "Total";
+    anovaSS: "Adj SS", "SC ajust.";
+    anovaMS: "Adj MS", "MC ajust.";
+    anovaModelSummary: "Model summary", "Resumen del modelo";
+    anovaS: "S", "S";
+    anovaR2: "R-sq (%)", "R-cuad. (%)";
+    anovaR2Adj: "R-sq(adj) (%)", "R-cuad.(ajust.) (%)";
+    anovaR2Pred: "R-sq(pred) (%)", "R-cuad.(pred.) (%)";
+    anovaWelchCaption: "Welch's test", "Prueba de Welch";
+    anovaMeans: "Means", "Medias";
+    anovaLevel: "Level", "Nivel";
+    anovaCiHead: "{level} CI", "IC de {level}";
+    anovaHypotheses: "Null hypothesis H₀: all the means are equal; alternative hypothesis H₁: at least one mean differs. Significance level α = {alpha}.",
+        "Hipótesis nula H₀: todas las medias son iguales; hipótesis alternativa H₁: al menos una media es diferente. Nivel de significancia α = {alpha}.";
+    anovaPooledNote: "The variances are assumed equal: the intervals of the means use the pooled standard deviation, S = {s}.",
+        "Se suponen varianzas iguales: los intervalos de las medias usan la desviación estándar combinada, S = {s}.";
+    anovaWelchNote: "The variances are not assumed equal: Welch's test replaces the F test, and each mean's interval uses its own level's standard deviation.",
+        "No se suponen varianzas iguales: la prueba de Welch reemplaza a la prueba F, y el intervalo de cada media usa la desviación estándar de su propio nivel.";
+    anovaEvidence: "The p-value, {p}, is below α = {alpha}, so the data give evidence that at least one mean differs from the others.",
+        "El valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que al menos una media difiere de las demás.";
+    anovaNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data give no evidence that the means differ at this level. That does not show they are equal: a small sample can miss a difference.",
+        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia de que las medias difieran a este nivel. Eso no demuestra que sean iguales: una muestra pequeña puede no detectar una diferencia.";
+    anovaNoTest: "There is no test: the levels need more values, or some spread within them.",
+        "No hay prueba: los niveles necesitan más valores, o alguna dispersión dentro de ellos.";
+    anovaTukey: "Tukey", "Tukey";
+    anovaFisher: "Fisher", "Fisher";
+    anovaGamesHowell: "Games-Howell", "Games-Howell";
+    anovaGroupingCaption: "Grouping information using the {method} method and {level} confidence", "Información de agrupación con el método de {method} y {level} de confianza";
+    anovaGrouping: "Grouping", "Agrupación";
+    anovaPairs: "Difference of levels", "Diferencia de niveles";
+    anovaPairName: "{first} − {second}", "{first} − {second}";
+    anovaDifference: "Difference of means", "Diferencia de medias";
+    anovaSeDifference: "SE of difference", "EE de la diferencia";
+    anovaTValue: "T-Value", "Valor T";
+    anovaAdjustedP: "Adjusted P-Value", "Valor p ajustado";
+    anovaSimultaneousCaption: "{method} simultaneous tests for differences of means", "Pruebas simultáneas de {method} para diferencias de medias";
+    anovaFisherCaption: "{method} individual tests for differences of means", "Pruebas individuales de {method} para diferencias de medias";
+    anovaTukeyNote: "Tukey's intervals hold all together with {level} confidence; each alone has {individual}.",
+        "Los intervalos de Tukey se cumplen todos juntos con {level} de confianza; cada uno por separado tiene {individual}.";
+    anovaFisherNote: "Fisher's intervals and p-values are each at α = {alpha}, one pair at a time; all together they hold with only {simultaneous} confidence.",
+        "Los intervalos y valores p de Fisher son cada uno con α = {alpha}, un par a la vez; todos juntos se cumplen solo con {simultaneous} de confianza.";
+    anovaGamesHowellNote: "The Games-Howell intervals hold all together with about {level} confidence, without assuming equal variances.",
+        "Los intervalos de Games-Howell se cumplen todos juntos con alrededor de {level} de confianza, sin suponer varianzas iguales.";
+    anovaNoComparison: "The {method} comparisons need at least two levels with a spread to compare.",
+        "Las comparaciones de {method} necesitan al menos dos niveles con dispersión para comparar.";
+    anovaNoPairsDiffer: "By the {method} method, no pair of means differs at α = {alpha}.",
+        "Según el método de {method}, ningún par de medias difiere con α = {alpha}.";
+    anovaPairsDiffer: "By the {method} method, {count} of the {pairs} pairs of means differ at α = {alpha}: their intervals leave out 0.",
+        "Según el método de {method}, {count} de los {pairs} pares de medias difieren con α = {alpha}: sus intervalos no incluyen el 0.";
+    anovaGroupingNote: "Means that do not share a letter differ significantly.",
+        "Las medias que no comparten una letra son significativamente diferentes.";
+    glossaryAnovaSS: "the sum of squared deviations: between the level means and the overall mean for the factor, within the levels for the error, and about the overall mean for the total, which is their sum.",
+        "la suma de las desviaciones al cuadrado: entre las medias de los niveles y la media general para el factor, dentro de los niveles para el error, y respecto a la media general para el total, que es su suma.";
+    glossaryAnovaF: "the factor's mean square over the error's: near 1 when the means are equal, larger the more they differ compared with the spread within the levels.",
+        "el cuadrado medio del factor entre el del error: cerca de 1 cuando las medias son iguales, mayor cuanto más difieren comparadas con la dispersión dentro de los niveles.";
+    glossaryAnovaS: "the pooled standard deviation, the square root of the error's mean square: the spread of the values about their own level's mean.",
+        "la desviación estándar combinada, la raíz cuadrada del cuadrado medio del error: la dispersión de los valores respecto a la media de su propio nivel.";
+    glossaryAnovaR2: "the share of the total variation the factor explains; adjusted for the number of levels, and predicted, as it would explain values left out one at a time.",
+        "la proporción de la variación total que explica el factor; ajustada por el número de niveles, y predicha, como explicaría valores dejados fuera uno a la vez.";
+    glossaryAnovaGrouping: "letters that sum up the comparisons: levels that share a letter do not differ significantly, and levels with no letter in common do.",
+        "letras que resumen las comparaciones: los niveles que comparten una letra no difieren significativamente, y los que no tienen ninguna letra en común sí.";
 }
 
 /// A text by its key, from this view's, the means tests' or the results' texts.

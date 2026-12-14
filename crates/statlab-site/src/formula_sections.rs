@@ -46,6 +46,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         },
         tools: &["stat.basic.correlation", "stat.basic.covariance", "stat.basic.outlier", "stat.basic.poisson-fit"],
     },
+    FormulaSection { heading: Localized { en: "One-way ANOVA", es: "ANOVA de un factor" }, tools: &["stat.anova.one-way"] },
     FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[

@@ -650,6 +650,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.basic.covariance", super::association_dialogs::covariance),
     ("stat.basic.outlier", super::association_dialogs::outlier),
     ("stat.basic.poisson-fit", super::association_dialogs::poisson_fit),
+    ("stat.anova.one-way", super::anova_dialogs::one_way),
     ("graph.histogram", super::graph_dialogs::histogram),
     ("graph.boxplot", super::graph_dialogs::boxplot),
     ("graph.individual-value", super::graph_dialogs::individual_value),

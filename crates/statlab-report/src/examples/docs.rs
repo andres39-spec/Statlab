@@ -646,6 +646,43 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.anova.one-way" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "with \"factor\", the one response column; without it, two or more, one level each (up to 30 levels)",
+                    "con \"factor\", la única columna de respuesta; sin él, dos o más, un nivel cada una (hasta 30 niveles)",
+                ),
+            ),
+            (
+                "factor",
+                n(
+                    "A column of level labels for the response's rows; null when each column is a level.",
+                    "Una columna con las etiquetas de nivel de las filas de la respuesta; null cuando cada columna es un nivel.",
+                ),
+            ),
+            (
+                "equalVariances",
+                n(
+                    "true for the F test with the pooled standard deviation; false for Welch's test, each level with its own spread.",
+                    "true para la prueba F con la desviación estándar agrupada; false para la prueba de Welch, cada nivel con su propia dispersión.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the means' intervals and the comparisons, in percent.",
+                    "El nivel de confianza de los intervalos de las medias y de las comparaciones, en porcentaje.",
+                ),
+            ),
+            (
+                "comparisons",
+                n(
+                    "The comparisons of the means, pair by pair: \"tukey\" and \"fisher\" with equal variances, \"games-howell\" without; [] for none.",
+                    "Las comparaciones de las medias, par por par: \"tukey\" y \"fisher\" con varianzas iguales, \"games-howell\" sin ellas; [] para ninguna.",
+                ),
+            ),
+        ],
         "graph.histogram" => vec![
             ("columns", numeric_columns("one histogram each", "un histograma por columna")),
             (
@@ -1028,6 +1065,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.basic.poisson-fit" => n(
             "The frequency column is not the column of counts, and a historical mean is above 0.",
             "La columna de frecuencias no es la de conteos, y una media histórica es mayor que 0.",
+        ),
+        "stat.anova.one-way" => n(
+            "With \"factor\", one response column that is not the factor; without it, two or more columns. Tukey and Fisher go with equal variances, Games-Howell without; each comparison at most once.",
+            "Con \"factor\", una columna de respuesta que no sea el factor; sin él, dos o más columnas. Tukey y Fisher van con varianzas iguales, Games-Howell sin ellas; cada comparación una vez como máximo.",
         ),
         "graph.interval" => n("With \"ci\" bars, the level is from 50 to 99.9.", "Con barras \"ci\", el nivel va de 50 a 99.9."),
         "graph.bar" => n(

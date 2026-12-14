@@ -483,6 +483,12 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.basic.correlation" => vec![("method", s("pearson")), ("level", Js::Number(95.0))],
         "stat.basic.outlier" => vec![("method", s("grubbs")), ("alternative", s("either")), ("level", Js::Number(95.0))],
         "stat.basic.poisson-fit" => vec![("frequencies", Js::Null), ("historical", Js::Null)],
+        "stat.anova.one-way" => vec![
+            ("factor", Js::Null),
+            ("equalVariances", Js::Bool(true)),
+            ("level", Js::Number(95.0)),
+            ("comparisons", Js::Array(vec![s("tukey")])),
+        ],
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

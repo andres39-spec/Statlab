@@ -1,5 +1,6 @@
 //! Help › Examples: every step of every example, in both languages, through the Show-code Python
-//! and the Rust engine, agreeing to 12 significant digits, so the notebooks the examples' Show code
+//! and the Rust engine, agreeing to 12 significant digits (one-way ANOVA within what SciPy's
+//! studentized range loses, as its own referee allows), so the notebooks the examples' Show code
 //! gives reproduce the numbers their reports print. The examples use every Stat and Graph
 //! command, so this runs every builder's Python at least once.
 
@@ -31,7 +32,10 @@ fn every_step(referee: &mut Referee) -> Result<()> {
                 let from_rust = rust(&run.command, &run.input);
                 match (referee.python(&run.script.code), &from_rust) {
                     (Ok(Ok(python)), Ok(value)) => {
-                        let found = differences(&python, value, 12);
+                        let mut found = differences(&python, value, 12);
+                        if run.command == "stat.anova.one-way" {
+                            found = super::anova::scipy_slack(&python, found);
+                        }
                         if let Some(first) = found.first() {
                             failures.push(format!("{label}, {}: {}: Python {} Rust {}", run.id, first.path, first.python, first.rust));
                         }

@@ -151,9 +151,9 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 ### Comparing machines, lines, shifts and suppliers
 
-- **Machines, lines, cavities or spindles give different results.** Ask: the measurement and a column saying which machine (or cavity) made each part. Use `graph.boxplot` and `graph.individual-value` with `"group"`, and `graph.interval` for each one’s mean with its confidence interval.
+- **Machines, lines, cavities or spindles give different results.** Ask: the measurement and a column saying which machine (or cavity) made each part. Use `graph.boxplot` and `graph.individual-value` with `"group"`, `graph.interval` for each one’s mean with its confidence interval, and `stat.anova.one-way` with `"factor"` set to that column to test whether the means differ and, with Tukey’s comparisons, which ones.
 - **Shifts or operators seem to differ.** Ask: the result per shift or operator: measurements, or counts of defects. Use `graph.boxplot` with `"group"` for measurements; `graph.bar` of defects by shift, or `stat.quality.pareto` with `"by"` shift.
-- **Comparing suppliers or material lots.** Ask: the measurement and a column naming the supplier or lot. Use `graph.boxplot` and `graph.interval` with `"group"`, and `graph.dotplot` with `"group"` when each has only a few values.
+- **Comparing suppliers or material lots.** Ask: the measurement and a column naming the supplier or lot. Use `graph.boxplot` and `graph.interval` with `"group"`, `graph.dotplot` with `"group"` when each has only a few values, and `stat.anova.one-way` to test the means (with `"equalVariances": false` and Games-Howell’s comparisons when their spreads clearly differ).
 - **Proving an improvement to management.** Ask: data from before and after, in time order, with a column marking each period. Use a control chart with `"stage"` and `graph.boxplot` with `"group"` set to the period.
 - **Is the process running on target, or did its average move?** Ask: the measurements, the target, and whether the process’s standard deviation is known from long experience. Use `stat.basic.one-t` with `"hypothesized"` set to the target (or `stat.basic.one-z` with `"sigma"` when it is known), and `graph.histogram` to see the shape.
 - **Two machines, suppliers or methods: is the difference in their averages real?** Ask: the measurements of each, in two columns, or just each one’s size, mean and standard deviation. Use `graph.boxplot` of both columns, then `stat.basic.two-t` (with `"summary"` when only the summaries are known).
@@ -247,10 +247,11 @@ Ask: the problem in one sentence (the effect), and the possible causes they and 
 
 ### Compare groups: machines, shifts, suppliers, before and after
 
-Ask: the measurement, the column that tells the groups apart, and how many values each group has. StatLab tests two means (see the next goal) but can’t yet test more than two groups at once (analysis of variance, see “Not in StatLab yet”), so with more groups say that these graphs show differences but don’t test them.
+Ask: the measurement, the column that tells the groups apart, and how many values each group has.
 
 - `graph.boxplot` and `graph.individual-value` with `"group"`; an individual value plot suits small groups. `graph.dotplot` with `"group"` shows each group on one scale.
 - `graph.interval` for each group’s mean with its confidence interval.
+- `stat.anova.one-way` tests whether two or more groups’ means differ: the response in `"columns"` with `"factor"` naming the group column, or one column per group with `"factor": null`. `"comparisons"` says which pairs differ: `"tukey"` (all pairs at once, the usual choice) or `"fisher"` (one pair at a time) with equal variances, `"games-howell"` with `"equalVariances": false`, which also gives Welch’s test.
 
 ### Test a mean against a target, or compare two means
 

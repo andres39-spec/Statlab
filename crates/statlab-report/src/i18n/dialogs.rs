@@ -526,6 +526,35 @@ pub const poissonSameColumns: Localized =
 pub const poissonHistorical: Localized = Localized { en: "Historical mean (optional)", es: "Media histórica (opcional)" };
 pub const poissonHistoricalHint: Localized = Localized { en: "Empty: the mean of the data.", es: "Vacío: la media de los datos." };
 
+pub const anovaResponses: Localized = Localized { en: "Response", es: "Respuesta" };
+pub const anovaResponsesHint: Localized = Localized {
+    en: "With a factor, one column of measurements; without one, two or more columns, one level each.",
+    es: "Con un factor, una columna de mediciones; sin él, dos o más columnas, un nivel cada una.",
+};
+pub const anovaOneResponse: Localized =
+    Localized { en: "With a factor, choose one response column.", es: "Con un factor, elige una sola columna de respuesta." };
+pub const anovaTwoColumns: Localized = Localized {
+    en: "Without a factor, choose two or more columns, one level each.",
+    es: "Sin un factor, elige dos o más columnas, un nivel cada una.",
+};
+pub const anovaFactor: Localized = Localized { en: "Factor (optional)", es: "Factor (opcional)" };
+pub const anovaFactorHint: Localized = Localized {
+    en: "A column naming each row’s level, such as the machine or supplier; empty when each column is a level.",
+    es: "Una columna con el nivel de cada fila, como la máquina o el proveedor; vacío cuando cada columna es un nivel.",
+};
+pub const anovaTooManyLevels: Localized =
+    Localized { en: "One-way ANOVA takes at most {max} levels.", es: "El ANOVA de un factor admite como máximo {max} niveles." };
+pub const anovaEqualVariances: Localized = Localized { en: "Assume equal variances", es: "Suponer varianzas iguales" };
+pub const anovaEqualVariancesHint: Localized = Localized {
+    en: "Off: Welch’s test and Games-Howell’s comparisons, for levels whose spreads differ.",
+    es: "Desactivado: la prueba de Welch y las comparaciones de Games-Howell, para niveles cuyas dispersiones difieren.",
+};
+pub const anovaComparisons: Localized = Localized { en: "Comparisons of the means", es: "Comparaciones de las medias" };
+pub const anovaTukey: Localized = Localized { en: "Tukey (all pairs at once)", es: "Tukey (todos los pares a la vez)" };
+pub const anovaFisher: Localized = Localized { en: "Fisher (one pair at a time)", es: "Fisher (un par a la vez)" };
+pub const anovaGamesHowell: Localized =
+    Localized { en: "Games-Howell (all pairs, unequal variances)", es: "Games-Howell (todos los pares, varianzas distintas)" };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -816,4 +845,17 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("poissonSameColumns", poissonSameColumns),
     ("poissonHistorical", poissonHistorical),
     ("poissonHistoricalHint", poissonHistoricalHint),
+    ("anovaResponses", anovaResponses),
+    ("anovaResponsesHint", anovaResponsesHint),
+    ("anovaOneResponse", anovaOneResponse),
+    ("anovaTwoColumns", anovaTwoColumns),
+    ("anovaFactor", anovaFactor),
+    ("anovaFactorHint", anovaFactorHint),
+    ("anovaTooManyLevels", anovaTooManyLevels),
+    ("anovaEqualVariances", anovaEqualVariances),
+    ("anovaEqualVariancesHint", anovaEqualVariancesHint),
+    ("anovaComparisons", anovaComparisons),
+    ("anovaTukey", anovaTukey),
+    ("anovaFisher", anovaFisher),
+    ("anovaGamesHowell", anovaGamesHowell),
 ];

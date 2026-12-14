@@ -1,0 +1,519 @@
+//! Stat › ANOVA › One-way ANOVA: the Show-code Python that computes it with NumPy and SciPy, step
+//! for step as the Rust engine does (statlab-engine's `anova.rs`), the same data for the engine,
+//! and the reader that turns the engine's output into a "test" result.
+
+use serde_json::{Value, json};
+use statlab_data::js;
+use statlab_data::regional::Regional;
+use statlab_data::worksheet::{CellValue, Worksheet};
+
+use super::basic_tests::{engine_values, glossary, m, num, p, table};
+use super::descriptive::{data_decimals, python_values, variable_name};
+use super::graphs::grouped_series;
+use super::{Built, Natural, PythonScript, json_texts, py_bool, values_of};
+
+/// The most levels an analysis takes: every pair of them is compared.
+pub const MOST_LEVELS: usize = 30;
+
+/// The settings as the builder takes them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AnovaSettings {
+    /// The response, when `factor` gives the levels; else one column per level.
+    pub columns: Vec<usize>,
+    pub factor: Option<usize>,
+    pub equal_variances: bool,
+    pub level: f64,
+    /// `tukey` and `fisher` with equal variances, `games-howell` without.
+    pub comparisons: Vec<String>,
+}
+
+const CODE: &str = r#"
+
+alpha = 1 - level
+root2 = math.sqrt(2)
+
+
+def centred(data):
+    """N, the mean (rounded, then corrected once by the mean of the deviations from it), what that
+    rounding leaves, and the sum of squares about the exact mean, which keeps its digits for values
+    such as 1e12 that differ in their 13th digit."""
+    n = len(data)
+    if n == 0:
+        return {"n": 0, "mean": nan, "correction": 0.0, "ss": nan}
+    rough = math.fsum(data) / n
+    mean = rough + math.fsum(v - rough for v in data) / n
+    deviations = [v - mean for v in data]
+    total = math.fsum(deviations)
+    ss = max(math.fsum(d * d for d in deviations) - total * total / n, 0.0)
+    return {"n": n, "mean": mean, "correction": total / n, "ss": ss}
+
+
+def t_isf(tail, df):
+    """The t with P(T > t) = tail on df degrees of freedom."""
+    return -stats.t.ppf(tail, df)
+
+
+def range_sf(q, k, df):
+    """P(Q > q) for the studentized range of k means; with 2 means Q is |T|·√2 exactly."""
+    if k == 2:
+        return 2 * stats.t.sf(q / root2, df)
+    return stats.studentized_range.sf(q, k, df)
+
+
+def range_cdf(q, k, df):
+    if k == 2:
+        return 1 - 2 * stats.t.sf(q / root2, df)
+    return stats.studentized_range.cdf(q, k, df)
+
+
+def range_isf(tail, k, df):
+    """Tukey's critical value: the q with P(Q > q) = tail."""
+    if k == 2:
+        return root2 * t_isf(tail / 2, df)
+    return stats.studentized_range.ppf(1 - tail, k, df)
+
+
+def letters(index):
+    """A, B, ..., Z, AA, AB, ... as a spreadsheet's columns."""
+    out = ""
+    index += 1
+    while index:
+        index, rest = divmod(index - 1, 26)
+        out = chr(65 + rest) + out
+    return out
+
+
+def grouping(means, pairs):
+    """Each level's letters: the levels from the largest mean to the smallest, and Piepho's (2004)
+    insert-and-absorb algorithm, so two levels share a letter exactly when their difference is not
+    significant at alpha. None past 200 columns of letters."""
+    order = sorted(range(len(means)), key=lambda i: (-means[i], i))
+    rank = {level: r for r, level in enumerate(order)}
+    significant = sorted((min(rank[i], rank[j]), max(rank[i], rank[j])) for i, j, p in pairs if p < alpha)
+    columns = [list(range(len(means)))]
+    for a, b in significant:
+        split = []
+        for column in columns:
+            if a in column and b in column:
+                split += [[x for x in column if x != b], [x for x in column if x != a]]
+            else:
+                split.append(column)
+        columns = [c for i, c in enumerate(split)
+                   if not any(set(c) <= set(o) and (len(c) < len(o) or j < i) for j, o in enumerate(split) if j != i)]
+        if len(columns) > 200:
+            return None
+    columns.sort()
+    return ["".join(letters(c) for c, column in enumerate(columns) if rank[level] in column) for level in range(len(means))]
+
+
+summaries = [centred([v for v in values if not math.isnan(v)]) for values in levels]
+used = [i for i, s in enumerate(summaries) if s["n"] > 0]
+k = len(used)
+if k < 2:
+    raise ValueError("One-way ANOVA needs at least two levels with values.")
+everything = [v for i in used for v in levels[i] if not math.isnan(v)]
+if any(math.isinf(v) for v in everything):
+    raise ValueError("A value is too large to analyze.")
+total = centred(everything)
+N = total["n"]
+
+
+def gap(s, base):
+    """A mean's distance from another, from their rounded means and corrections."""
+    return (s["mean"] - base["mean"]) + (s["correction"] - base["correction"])
+
+
+# The analysis of variance.
+ss_within = math.fsum(summaries[i]["ss"] for i in used)
+ss_between = math.fsum(summaries[i]["n"] * gap(summaries[i], total) * gap(summaries[i], total) for i in used)
+ss_total = total["ss"]
+df_between, df_within = k - 1, N - k
+ms_between = ss_between / df_between
+ms_within = ss_within / df_within if df_within > 0 else nan
+if math.isnan(ms_within):
+    F = p = nan
+elif ms_within == 0:
+    F, p = (math.inf, 0.0) if ms_between > 0 else (nan, nan)
+else:
+    F = ms_between / ms_within
+    p = stats.f.sf(F, df_between, df_within)
+S = math.sqrt(ms_within)
+r2 = ss_between / ss_total if ss_total > 0 else nan
+r2_adj = 1 - ms_within / (ss_total / (N - 1)) if ss_total > 0 else nan
+r2_pred = nan
+if ss_total > 0 and all(summaries[i]["n"] >= 2 for i in used):
+    # PRESS: a value's leverage in its own level is 1/n.
+    press = math.fsum((summaries[i]["n"] / (summaries[i]["n"] - 1)) * (summaries[i]["n"] / (summaries[i]["n"] - 1)) * summaries[i]["ss"]
+                      for i in used)
+    r2_pred = 1 - press / ss_total
+print(f"F {F:.6g} on {df_between} and {df_within} degrees of freedom, P-value {p:.6g}; S {S:.6g}, R-sq {r2:.4%}")
+
+# Each level's mean and confidence interval.
+within_t = t_isf(alpha / 2, df_within) if df_within > 0 else nan
+rows = []
+for name, s in zip(names, summaries):
+    n = s["n"]
+    sd = math.sqrt(s["ss"] / (n - 1)) if n >= 2 else nan
+    lower = upper = nan
+    if n > 0 and equal_variances and df_within > 0:
+        half = within_t * S / math.sqrt(n)
+        lower, upper = s["mean"] - half, s["mean"] + half
+    elif n >= 2 and not equal_variances:
+        half = t_isf(alpha / 2, n - 1) * sd / math.sqrt(n)
+        lower, upper = s["mean"] - half, s["mean"] + half
+    rows.append({"N": n, "mean": s["mean"], "stdev": sd, "lower": lower, "upper": upper})
+    print(f"{name}: N {n}, mean {s['mean']:.6g}, StDev {sd:.6g}, CI ({lower:.6g}, {upper:.6g})")
+
+# Welch's test, when the variances are not assumed equal.
+welch = None
+if not equal_variances:
+    welch = {"DF": [k - 1, nan], "F": nan, "p": nan}
+    chosen = [summaries[i] for i in used]
+    if all(s["n"] >= 2 and s["ss"] > 0 for s in chosen):
+        w = [s["n"] / (s["ss"] / (s["n"] - 1)) for s in chosen]
+        W = math.fsum(w)
+        base = chosen[0]
+        offsets = [(s["mean"] - base["mean"]) + s["correction"] - base["correction"] for s in chosen]
+        weighted = math.fsum(wi * o for wi, o in zip(w, offsets)) / W
+        A = math.fsum(wi * (o - weighted) * (o - weighted) for wi, o in zip(w, offsets)) / (k - 1)
+        lam = math.fsum((1 - wi / W) * (1 - wi / W) / (s["n"] - 1) for wi, s in zip(w, chosen))
+        Fw = A / (1 + 2 * (k - 2) * lam / (k * k - 1))
+        df2 = (k * k - 1) / (3 * lam)
+        welch = {"DF": [k - 1, df2], "F": Fw, "p": stats.f.sf(Fw, k - 1, df2)}
+        print(f"Welch's test: F {Fw:.6g} on {k - 1} and {df2:.6g} degrees of freedom, P-value {welch['p']:.6g}")
+
+# The multiple comparisons.
+results = []
+for method in comparisons:
+    pooled = method != "games-howell" and S > 0
+    critical = confidence = nan
+    if method == "tukey" and pooled:
+        critical = range_isf(alpha, k, df_within)
+        confidence = 1 - 2 * stats.t.sf(abs(critical / root2), df_within)
+    elif method == "fisher" and pooled:
+        critical = within_t
+        confidence = range_cdf(within_t * root2, k, df_within)
+    pairs = []
+    for a in range(k):
+        for b in range(a + 1, k):
+            i, j = used[a], used[b]
+            first, second = summaries[i], summaries[j]
+            diff = gap(second, first)
+            pair = {"i": i, "j": j, "diff": diff, "se": nan, "lower": nan, "upper": nan, "T": nan, "p": nan}
+            ni, nj = first["n"], second["n"]
+            if method in ("tukey", "fisher") and pooled:
+                se = S * math.sqrt(1 / ni + 1 / nj)
+                t = diff / se
+                if method == "tukey":
+                    half, pv = critical * se / root2, range_sf(abs(t) * root2, k, df_within)
+                else:
+                    half, pv = critical * se, 2 * stats.t.sf(abs(t), df_within)
+                pair.update({"se": se, "lower": diff - half, "upper": diff + half, "T": t, "p": pv})
+            elif method == "games-howell" and ni >= 2 and nj >= 2 and (first["ss"] > 0 or second["ss"] > 0):
+                vi, vj = first["ss"] / (ni - 1) / ni, second["ss"] / (nj - 1) / nj
+                se = math.sqrt(vi + vj)
+                df = (vi + vj) * (vi + vj) / (vi * vi / (ni - 1) + vj * vj / (nj - 1))
+                t = diff / se
+                half = range_isf(alpha, k, df) * se / root2
+                pair.update({"se": se, "lower": diff - half, "upper": diff + half, "T": t,
+                             "p": range_sf(abs(t) * root2, k, df), "DF": df})
+            pairs.append(pair)
+            print(f"{method}: {names[j]} - {names[i]} = {diff:.6g}, CI ({pair['lower']:.6g}, {pair['upper']:.6g}), P-value {pair['p']:.6g}")
+    groups = None
+    if all(not math.isnan(pair["p"]) for pair in pairs):
+        means = [summaries[i]["mean"] + summaries[i]["correction"] for i in used]
+        letters_of = grouping(means, [(used.index(pair["i"]), used.index(pair["j"]), pair["p"]) for pair in pairs])
+        if letters_of is not None:
+            groups = [None] * len(levels)
+            for a, i in enumerate(used):
+                groups[i] = letters_of[a]
+    results.append({"method": method, "critical": critical, "confidence": confidence, "pairs": pairs, "groups": groups})
+
+result = {
+    "levels": rows,
+    "anova": {"DF": [df_between, df_within, N - 1], "SS": [ss_between, ss_within, ss_total], "MS": [ms_between, ms_within], "F": F, "p": p},
+    "S": S, "R2": r2, "R2adj": r2_adj, "R2pred": r2_pred, "welch": welch, "comparisons": results,
+}
+"#;
+
+/// The levels' names and values: the response split by the factor's values (in their order), or
+/// one column per level.
+fn levels_of(worksheet: &Worksheet, settings: &AnovaSettings, regional: Regional, natural: Natural) -> (Vec<String>, Vec<Vec<CellValue>>) {
+    match settings.factor {
+        Some(_) => {
+            let (series, _) =
+                grouped_series(worksheet, &settings.columns[..1.min(settings.columns.len())], settings.factor, regional, natural);
+            series.into_iter().map(|s| (s.group.unwrap_or_default(), s.values)).unzip()
+        }
+        None => settings.columns.iter().map(|&column| (variable_name(worksheet, column), values_of(worksheet, column).to_vec())).unzip(),
+    }
+}
+
+/// The run of One-way ANOVA: its Python, its meta and the engine's input; an error past
+/// `MOST_LEVELS` levels.
+pub fn anova_script(worksheet: &Worksheet, settings: &AnovaSettings, regional: Regional, natural: Natural) -> Result<Built, String> {
+    let (names, levels) = levels_of(worksheet, settings, regional, natural);
+    if levels.len() > MOST_LEVELS {
+        return Err(format!("One-way ANOVA takes at most {MOST_LEVELS} levels; the factor has {}.", levels.len()));
+    }
+    let mut code = String::from(
+        "# One-way ANOVA, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\n\nfrom scipy import stats\n\nnan = float(\"nan\")\n",
+    );
+    code.push_str(&format!(
+        "\n# Whether the variances are assumed equal, the confidence level and the comparisons (\"tukey\"\n# and \"fisher\" with equal variances, \"games-howell\" without).\nequal_variances = {}\nlevel = {}\ncomparisons = {}\n",
+        py_bool(settings.equal_variances),
+        js::number_to_string(settings.level),
+        json_texts(&settings.comparisons)
+    ));
+    let lines: Vec<String> = levels.iter().map(|values| format!("    [\n{}\n    ],", python_values(values))).collect();
+    code.push_str(&format!(
+        "\n# Each level's name and values (nan marks a missing value).\nnames = {}\nlevels = [\n{}\n]\n",
+        json_texts(&names),
+        lines.join("\n")
+    ));
+    code.push_str(CODE);
+    let decimals = data_decimals(levels.iter().flatten());
+    let input = json!({
+        "levels": levels.iter().map(|values| engine_values(values)).collect::<Vec<_>>(),
+        "equalVariances": settings.equal_variances,
+        "level": settings.level,
+        "comparisons": settings.comparisons,
+    });
+    let meta = json!({
+        "names": names,
+        "response": settings.columns.first().filter(|_| settings.factor.is_some()).map(|&column| variable_name(worksheet, column)),
+        "factor": settings.factor.map(|column| variable_name(worksheet, column)),
+        "decimals": decimals,
+        "level": settings.level,
+        "equalVariances": settings.equal_variances,
+        "comparisons": settings.comparisons,
+    });
+    Ok(Built { script: PythonScript { code, packages: vec!["numpy", "scipy"] }, meta, input })
+}
+
+// ---- Reading the engine's result ----------------------------------------------------------------
+
+fn method_name(method: &str) -> Option<Value> {
+    Some(p(match method {
+        "tukey" => "anovaTukey",
+        "fisher" => "anovaFisher",
+        "games-howell" => "anovaGamesHowell",
+        _ => return None,
+    }))
+}
+
+/// One method's tables and readings.
+fn read_comparison(meta: &Value, value: &Value, comparison: &Value, tables: &mut Vec<Value>, readings: &mut Vec<Value>) -> Option<()> {
+    let names = meta["names"].as_array()?;
+    let level = meta["level"].as_f64()?;
+    let alpha = json!(js::number(&js::to_precision(1.0 - level, 12)));
+    let method = comparison["method"].as_str()?;
+    let name = method_name(method)?;
+    let pairs = comparison["pairs"].as_array()?;
+    let percent = num("percent", &json!(level));
+    let means = value["levels"].as_array()?;
+    let label = |index: &Value| -> Option<Value> { names.get(index.as_u64()? as usize).filter(|name| name.is_string()).cloned() };
+    if let Some(groups) = comparison["groups"].as_array() {
+        if groups.len() != names.len() {
+            return None;
+        }
+        let mut order: Vec<usize> = (0..names.len()).filter(|&i| groups[i].is_string()).collect();
+        let mean_of = |i: usize| means.get(i).and_then(|level| level["mean"].as_f64()).unwrap_or(f64::NAN);
+        order.sort_by(|&a, &b| mean_of(b).total_cmp(&mean_of(a)).then(a.cmp(&b)));
+        let rows =
+            order.iter().map(|&i| vec![names[i].clone(), means[i]["N"].clone(), means[i]["mean"].clone(), groups[i].clone()]).collect();
+        tables.push(table(
+            m("anovaGroupingCaption", &[("method", name.clone()), ("level", percent.clone())]),
+            &[(p("anovaLevel"), "text"), (p("testN"), "count"), (p("statMean"), "stat"), (p("anovaGrouping"), "text")],
+            rows,
+        ));
+    }
+    let games = method == "games-howell";
+    let mut rows = Vec::new();
+    let mut significant = 0;
+    let mut tested = 0;
+    for pair in pairs {
+        let (first, second) = (label(&pair["i"])?, label(&pair["j"])?);
+        let mut row = vec![
+            m("anovaPairName", &[("first", second), ("second", first)]),
+            pair["diff"].clone(),
+            pair["se"].clone(),
+            json!([pair["lower"], pair["upper"]]),
+            pair["T"].clone(),
+        ];
+        if games {
+            row.push(pair.get("DF").cloned().unwrap_or(Value::Null));
+        }
+        row.push(pair["p"].clone());
+        rows.push(row);
+        if let Some(pv) = pair["p"].as_f64() {
+            tested += 1;
+            significant += usize::from(pv < 1.0 - level);
+        }
+    }
+    let mut columns = vec![
+        (p("anovaPairs"), "text"),
+        (p("anovaDifference"), "stat"),
+        (p("anovaSeDifference"), "stat"),
+        (m("anovaCiHead", &[("level", percent.clone())]), "interval:stat"),
+        (p("anovaTValue"), "fixed2"),
+    ];
+    if games {
+        columns.push((p("testDf"), "df"));
+    }
+    columns.push((p(if method == "fisher" { "testPValue" } else { "anovaAdjustedP" }), "p"));
+    let caption = match method {
+        "fisher" => "anovaFisherCaption",
+        _ => "anovaSimultaneousCaption",
+    };
+    tables.push(table(m(caption, &[("method", name.clone())]), &columns, rows));
+    match method {
+        "tukey" => readings.push(m(
+            "anovaTukeyNote",
+            &[
+                ("level", percent.clone()),
+                (
+                    "individual",
+                    num("percent", &json!(js::number(&js::to_precision(comparison["confidence"].as_f64().unwrap_or(f64::NAN), 4)))),
+                ),
+            ],
+        )),
+        "fisher" => readings.push(m(
+            "anovaFisherNote",
+            &[
+                ("alpha", num("number", &alpha)),
+                (
+                    "simultaneous",
+                    num("percent", &json!(js::number(&js::to_precision(comparison["confidence"].as_f64().unwrap_or(f64::NAN), 4)))),
+                ),
+            ],
+        )),
+        _ => readings.push(m("anovaGamesHowellNote", &[("level", percent.clone())])),
+    }
+    if tested == 0 {
+        readings.push(m("anovaNoComparison", &[("method", name)]));
+        return Some(());
+    }
+    let count = |n: usize| json!(n.to_string());
+    readings.push(if significant == 0 {
+        m("anovaNoPairsDiffer", &[("method", name), ("alpha", num("number", &alpha))])
+    } else {
+        m(
+            "anovaPairsDiffer",
+            &[("method", name), ("count", count(significant)), ("pairs", count(pairs.len())), ("alpha", num("number", &alpha))],
+        )
+    });
+    if comparison["groups"].is_array() {
+        readings.push(p("anovaGroupingNote"));
+    }
+    Some(())
+}
+
+/// A One-way ANOVA result, from the engine's output and the builder's meta.
+pub fn read_anova(meta: &statlab_data::json::Js, value: Option<&statlab_data::json::Js>) -> Option<statlab_data::json::Js> {
+    let meta = statlab_data::json::to_serde(meta);
+    let value = statlab_data::json::to_serde(value?);
+    let names = meta["names"].as_array()?;
+    let levels = value["levels"].as_array()?;
+    if levels.len() != names.len() || names.iter().any(|name| !name.is_string()) {
+        return None;
+    }
+    let level = meta["level"].as_f64()?;
+    let equal = meta["equalVariances"].as_bool()?;
+    let alpha = json!(js::number(&js::to_precision(1.0 - level, 12)));
+    let anova = &value["anova"];
+    let (df, ss, ms) = (anova["DF"].as_array()?, anova["SS"].as_array()?, anova["MS"].as_array()?);
+    if df.len() != 3 || ss.len() != 3 || ms.len() != 2 {
+        return None;
+    }
+    let factor = meta["factor"].as_str().map_or_else(|| p("anovaFactor"), |name| json!(name));
+    let (mut tables, mut readings) = (Vec::new(), Vec::new());
+    readings.push(m("anovaHypotheses", &[("alpha", num("number", &alpha))]));
+    let rows = vec![
+        vec![factor.clone(), df[0].clone(), ss[0].clone(), ms[0].clone(), anova["F"].clone(), anova["p"].clone()],
+        vec![p("anovaError"), df[1].clone(), ss[1].clone(), ms[1].clone(), Value::Null, Value::Null],
+        vec![p("anovaTotal"), df[2].clone(), ss[2].clone(), Value::Null, Value::Null, Value::Null],
+    ];
+    tables.push(table(
+        p("anovaTableCaption"),
+        &[
+            (p("anovaSource"), "text"),
+            (p("testDf"), "count"),
+            (p("anovaSS"), "sig6"),
+            (p("anovaMS"), "sig6"),
+            (p("testFValue"), "fixed2"),
+            (p("testPValue"), "p"),
+        ],
+        rows,
+    ));
+    let percent = |key: &str| json!(value[key].as_f64().map(|share| share * 100.0));
+    tables.push(table(
+        p("anovaModelSummary"),
+        &[(p("anovaS"), "sig6"), (p("anovaR2"), "fixed2"), (p("anovaR2Adj"), "fixed2"), (p("anovaR2Pred"), "fixed2")],
+        vec![vec![value["S"].clone(), percent("R2"), percent("R2adj"), percent("R2pred")]],
+    ));
+    let welch = &value["welch"];
+    if !equal {
+        let wdf = welch["DF"].as_array()?;
+        tables.push(table(
+            p("anovaWelchCaption"),
+            &[(p("anovaSource"), "text"), (p("testDf1"), "df"), (p("testDf2"), "df"), (p("testFValue"), "fixed2"), (p("testPValue"), "p")],
+            vec![vec![factor, wdf.first()?.clone(), wdf.get(1)?.clone(), welch["F"].clone(), welch["p"].clone()]],
+        ));
+    }
+    let percent_level = num("percent", &json!(level));
+    let means: Vec<Value> = names
+        .iter()
+        .zip(levels)
+        .map(|(name, level)| {
+            vec![name.clone(), level["N"].clone(), level["mean"].clone(), level["stdev"].clone(), json!([level["lower"], level["upper"]])]
+        })
+        .map(Value::from)
+        .collect();
+    tables.push(table(
+        p("anovaMeans"),
+        &[
+            (p("anovaLevel"), "text"),
+            (p("testN"), "count"),
+            (p("statMean"), "stat"),
+            (p("statStDev"), "stat"),
+            (m("anovaCiHead", &[("level", percent_level)]), "interval:stat"),
+        ],
+        means.into_iter().map(|row| row.as_array().cloned().unwrap_or_default()).collect(),
+    ));
+    if equal {
+        readings.push(m("anovaPooledNote", &[("s", num("sig6", &value["S"]))]));
+    } else {
+        readings.push(p("anovaWelchNote"));
+    }
+    let tested = if equal { anova } else { welch };
+    match tested["p"].as_f64() {
+        Some(pv) => {
+            let values =
+                [("p", num(&format!("sig{}", crate::views::p_digits(pv, 1.0 - level)), &tested["p"])), ("alpha", num("number", &alpha))];
+            readings.push(m(if pv < 1.0 - level { "anovaEvidence" } else { "anovaNoEvidence" }, &values));
+        }
+        None => readings.push(p("anovaNoTest")),
+    }
+    for comparison in value["comparisons"].as_array()? {
+        read_comparison(&meta, &value, comparison, &mut tables, &mut readings)?;
+    }
+    let terms = [
+        ("anovaSS", "glossaryAnovaSS"),
+        ("testFValue", "glossaryAnovaF"),
+        ("testPValue", "glossaryTestP"),
+        ("anovaS", "glossaryAnovaS"),
+        ("anovaR2", "glossaryAnovaR2"),
+        ("anovaGrouping", "glossaryAnovaGrouping"),
+    ];
+    let result = json!({
+        "kind": "test",
+        "command": "stat.anova.one-way",
+        "decimals": meta["decimals"],
+        "tables": tables,
+        "readings": readings,
+        "glossary": glossary(&terms),
+    });
+    let result = statlab_data::json::from_serde(&result);
+    statlab_data::results::test::is_test_result(Some(&result)).then_some(result)
+}
