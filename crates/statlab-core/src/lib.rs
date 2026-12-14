@@ -13,6 +13,7 @@ pub mod moments;
 pub mod pymath;
 pub mod quadrature;
 pub mod random;
+pub mod range;
 pub mod roots;
 pub mod scipy;
 pub mod sum;
