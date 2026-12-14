@@ -3,9 +3,15 @@ name = "statlab-cli"
 description = "StatLab's command line: `statlab run`, `check`, `ai-file` and `mcp`, native for Windows, macOS and Linux, and as WebAssembly for npx (statlab-web's `cli` feature)."
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT AND Unicode-3.0"
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["statistics", "spc", "mcp", "cli", "quality"]
+categories = ["command-line-utilities", "science", "mathematics"]
 repository.workspace = true
 rust-version.workspace = true
+include = ["src/**", "build.rs", "Cargo.toml", "README.md", "LICENSE", "NOTICE"]
 build = "build.rs"
 
 [[bin]]

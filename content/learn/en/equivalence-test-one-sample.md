@@ -47,14 +47,14 @@ A bottling line for a 500 mL cleaning product moves to a new plant. The quality 
 | 500.0 | 501.2 | 500.0 | 498.6 | 499.6 |
 | 500.7 | 499.3 | 500.3 | 502.0 | 501.2 |
 
-Mean x̄ = 500.70 mL, standard deviation s = 1.188 mL, standard error 0.3068 mL, 14 degrees of freedom.
+Mean x̄ = 500.70 mL, standard deviation s = 1.188 mL, standard error 0.3067 mL, 14 degrees of freedom.
 
 | Test | Null hypothesis | t | P |
 | --- | --- | --- | --- |
 | Lower | μ − 500 ≤ −2 | 8.80 | < 0.001 |
 | Upper | μ − 500 ≥ +2 | −4.24 | < 0.001 (0.0004) |
 
-The 90% confidence interval for μ − 500 is 0.70 ± 1.761 × 0.3068, from **0.16 to 1.24 mL**, entirely inside −2 to +2 mL. The fill is equivalent to the target within the agreed margin (p = 0.0004).
+The 90% confidence interval for μ − 500 is 0.70 ± 1.761 × 0.3067, from **0.16 to 1.24 mL**, entirely inside −2 to +2 mL. The fill is equivalent to the target within the agreed margin (p = 0.0004).
 
 ## How to read the results
 

@@ -222,6 +222,8 @@ pub(crate) struct Env {
     formulas: JsValue,
     pub summaries: JsValue,
     pub commit: String,
+    /// The engine's own Rust for Show code (`revision`, `commands` and `files`).
+    pub rust_source: JsValue,
     pub updates: JsValue,
     /// The open dialogs by kind, and the timers and listeners that save.
     dialogs: Vec<(&'static str, Box<dyn Any>)>,
@@ -797,6 +799,7 @@ pub(crate) struct Options {
     pub formulas: JsValue,
     pub summaries: JsValue,
     pub commit: String,
+    pub rust_source: JsValue,
 }
 
 /// The default stores: autosave in this browser (`autosave.rs`).
@@ -902,6 +905,7 @@ pub(crate) fn start(shell: Shell, parent: web_sys::HtmlElement, options: Options
         formulas: options.formulas,
         summaries: options.summaries,
         commit: options.commit,
+        rust_source: options.rust_source,
         updates: options.updates,
         dialogs: Vec::new(),
         saving: Vec::new(),

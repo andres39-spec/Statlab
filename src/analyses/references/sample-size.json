@@ -1,0 +1,1256 @@
+{
+ "cases": [
+  {
+   "label": "Mean, the help's resistors",
+   "command": "estimation",
+   "input": {
+    "parameter": "mean",
+    "planning": 22.5,
+    "margins": [
+     5
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 5,
+      "size": 81,
+      "below": 4.975158553136115,
+      "above": 4.975158553136115
+     }
+    ]
+   }
+  },
+  {
+   "label": "Mean, σ known, sizes, two-sided",
+   "command": "estimation",
+   "input": {
+    "parameter": "mean",
+    "planning": 4,
+    "margins": [
+     1,
+     0.25
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95,
+    "known": true
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 1,
+      "size": 62,
+      "below": 0.9956626998095452,
+      "above": 0.9956626998095452
+     },
+     {
+      "margin": 0.25,
+      "size": 984,
+      "below": 0.2499254789971143,
+      "above": 0.2499254789971143
+     }
+    ]
+   }
+  },
+  {
+   "label": "Mean, σ estimated, margins, two-sided",
+   "command": "estimation",
+   "input": {
+    "parameter": "mean",
+    "planning": 4,
+    "margins": [],
+    "sizes": [
+     2,
+     3,
+     10,
+     64,
+     1000
+    ],
+    "interval": "two-sided",
+    "level": 90
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 2,
+      "below": 17.857986043014236,
+      "above": 17.857986043014236
+     },
+     {
+      "margin": null,
+      "size": 3,
+      "below": 6.743417843388197,
+      "above": 6.743417843388197
+     },
+     {
+      "margin": null,
+      "size": 10,
+      "below": 2.3187248302018246,
+      "above": 2.3187248302018246
+     },
+     {
+      "margin": null,
+      "size": 64,
+      "below": 0.8347011108534066,
+      "above": 0.8347011108534066
+     },
+     {
+      "margin": null,
+      "size": 1000,
+      "below": 0.20825247145943182,
+      "above": 0.20825247145943182
+     }
+    ]
+   }
+  },
+  {
+   "label": "Proportion, sizes, two-sided",
+   "command": "estimation",
+   "input": {
+    "parameter": "proportion",
+    "planning": 0.1,
+    "margins": [
+     0.03,
+     0.01
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.03,
+      "size": 492,
+      "below": 0.025052913903662936,
+      "above": 0.029978177514514544
+     },
+     {
+      "margin": 0.01,
+      "size": 3786,
+      "below": 0.009376647320149756,
+      "above": 0.009999120227658585
+     }
+    ]
+   }
+  },
+  {
+   "label": "Proportion, margins, two-sided",
+   "command": "estimation",
+   "input": {
+    "parameter": "proportion",
+    "planning": 0.5,
+    "margins": [],
+    "sizes": [
+     1,
+     10,
+     385,
+     100000
+    ],
+    "interval": "two-sided",
+    "level": 99
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 1,
+      "below": 0.49998457866385065,
+      "above": 0.49998457866385065
+     },
+     {
+      "margin": null,
+      "size": 10,
+      "below": 0.3716894460649167,
+      "above": 0.3716894460649167
+     },
+     {
+      "margin": null,
+      "size": 385,
+      "below": 0.06659684590144535,
+      "above": 0.06659684590144535
+     },
+     {
+      "margin": null,
+      "size": 100000,
+      "below": 0.0040776657574359805,
+      "above": 0.0040776657574359805
+     }
+    ]
+   }
+  },
+  {
+   "label": "Rate, sizes, two-sided",
+   "command": "estimation",
+   "input": {
+    "parameter": "rate",
+    "planning": 2.5,
+    "margins": [
+     0.5,
+     0.1
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95,
+    "length": 2
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.5,
+      "size": 24,
+      "below": 0.4272515494596104,
+      "above": 0.4893871951948388
+     },
+     {
+      "margin": 0.1,
+      "size": 500,
+      "below": 0.09704763456887641,
+      "above": 0.09996148434054256
+     }
+    ]
+   }
+  },
+  {
+   "label": "Rate, margins, two-sided",
+   "command": "estimation",
+   "input": {
+    "parameter": "rate",
+    "planning": 0.03,
+    "margins": [],
+    "sizes": [
+     1,
+     50,
+     2000
+    ],
+    "interval": "two-sided",
+    "level": 95
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 1,
+      "below": 0.03,
+      "above": 3.7216818533587968
+     },
+     {
+      "margin": null,
+      "size": 50,
+      "below": 0.02784204717376102,
+      "above": 0.09832501994030028
+     },
+     {
+      "margin": null,
+      "size": 2000,
+      "below": 0.007106839524996369,
+      "above": 0.008615946703321666
+     }
+    ]
+   }
+  },
+  {
+   "label": "Standard deviation, sizes, two-sided",
+   "command": "estimation",
+   "input": {
+    "parameter": "stdev",
+    "planning": 1.5,
+    "margins": [
+     0.3
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.3,
+      "size": 70,
+      "below": 0.21387347997013026,
+      "above": 0.29985922289125216
+     }
+    ]
+   }
+  },
+  {
+   "label": "Variance, margins, two-sided",
+   "command": "estimation",
+   "input": {
+    "parameter": "variance",
+    "planning": 2.25,
+    "margins": [],
+    "sizes": [
+     2,
+     30,
+     500
+    ],
+    "interval": "two-sided",
+    "level": 80
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 2,
+      "below": 1.4183741036965616,
+      "above": 140.23826477328768
+     },
+     {
+      "margin": null,
+      "size": 30,
+      "below": 0.5806670812209608,
+      "above": 1.0508319742556127
+     },
+     {
+      "margin": null,
+      "size": 500,
+      "below": 0.1704087018773138,
+      "above": 0.19625595542890367
+     }
+    ]
+   }
+  },
+  {
+   "label": "Mean, σ known, sizes, lower",
+   "command": "estimation",
+   "input": {
+    "parameter": "mean",
+    "planning": 4,
+    "margins": [
+     1,
+     0.25
+    ],
+    "sizes": [],
+    "interval": "lower",
+    "level": 95,
+    "known": true
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 1,
+      "size": 44,
+      "below": 0.9918840573914995,
+      "above": null
+     },
+     {
+      "margin": 0.25,
+      "size": 693,
+      "below": 0.24993129002548814,
+      "above": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "Mean, σ estimated, margins, lower",
+   "command": "estimation",
+   "input": {
+    "parameter": "mean",
+    "planning": 4,
+    "margins": [],
+    "sizes": [
+     2,
+     3,
+     10,
+     64,
+     1000
+    ],
+    "interval": "lower",
+    "level": 90
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 2,
+      "below": 8.705003597931286,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 3,
+      "below": 4.354648431614539,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 10,
+      "below": 1.7494083531210112,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 64,
+      "below": 0.6475671468914441,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 1000,
+      "below": 0.16221214046955185,
+      "above": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "Proportion, sizes, lower",
+   "command": "estimation",
+   "input": {
+    "parameter": "proportion",
+    "planning": 0.1,
+    "margins": [
+     0.03,
+     0.01
+    ],
+    "sizes": [],
+    "interval": "lower",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.03,
+      "size": 242,
+      "below": 0.02996823839932062,
+      "above": null
+     },
+     {
+      "margin": 0.01,
+      "size": 2359,
+      "below": 0.009999856975613997,
+      "above": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "Proportion, margins, lower",
+   "command": "estimation",
+   "input": {
+    "parameter": "proportion",
+    "planning": 0.5,
+    "margins": [],
+    "sizes": [
+     1,
+     10,
+     385,
+     100000
+    ],
+    "interval": "lower",
+    "level": 99
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 1,
+      "below": 0.49993831370408826,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 10,
+      "below": 0.349557178099299,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 385,
+      "below": 0.06032027433649299,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 100000,
+      "below": 0.003683219797750357,
+      "above": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "Rate, sizes, lower",
+   "command": "estimation",
+   "input": {
+    "parameter": "rate",
+    "planning": 2.5,
+    "margins": [
+     0.5,
+     0.1
+    ],
+    "sizes": [],
+    "interval": "lower",
+    "level": 95,
+    "length": 2
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.5,
+      "size": 13,
+      "below": 0.48726478427270775,
+      "above": null
+     },
+     {
+      "margin": 0.1,
+      "size": 333,
+      "below": 0.09991588558464254,
+      "above": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "Rate, margins, lower",
+   "command": "estimation",
+   "input": {
+    "parameter": "rate",
+    "planning": 0.03,
+    "margins": [],
+    "sizes": [
+     1,
+     50,
+     2000
+    ],
+    "interval": "lower",
+    "level": 95
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 1,
+      "below": 0.03,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 50,
+      "below": 0.026481536822507284,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 2000,
+      "below": 0.0060738407395789906,
+      "above": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "Standard deviation, sizes, lower",
+   "command": "estimation",
+   "input": {
+    "parameter": "stdev",
+    "planning": 1.5,
+    "margins": [
+     0.3
+    ],
+    "sizes": [],
+    "interval": "lower",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.3,
+      "size": 22,
+      "below": 0.29739632017529133,
+      "above": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "Variance, margins, lower",
+   "command": "estimation",
+   "input": {
+    "parameter": "variance",
+    "planning": 2.25,
+    "margins": [],
+    "sizes": [
+     2,
+     30,
+     500
+    ],
+    "interval": "lower",
+    "level": 80
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 2,
+      "below": 0.8800322391500744,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 30,
+      "below": 0.3931079947932502,
+      "above": null
+     },
+     {
+      "margin": null,
+      "size": 500,
+      "below": 0.11295418232566924,
+      "above": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "Mean, σ known, sizes, upper",
+   "command": "estimation",
+   "input": {
+    "parameter": "mean",
+    "planning": 4,
+    "margins": [
+     1,
+     0.25
+    ],
+    "sizes": [],
+    "interval": "upper",
+    "level": 95,
+    "known": true
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 1,
+      "size": 44,
+      "below": null,
+      "above": 0.9918840573914995
+     },
+     {
+      "margin": 0.25,
+      "size": 693,
+      "below": null,
+      "above": 0.24993129002548814
+     }
+    ]
+   }
+  },
+  {
+   "label": "Mean, σ estimated, margins, upper",
+   "command": "estimation",
+   "input": {
+    "parameter": "mean",
+    "planning": 4,
+    "margins": [],
+    "sizes": [
+     2,
+     3,
+     10,
+     64,
+     1000
+    ],
+    "interval": "upper",
+    "level": 90
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 2,
+      "below": null,
+      "above": 8.705003597931286
+     },
+     {
+      "margin": null,
+      "size": 3,
+      "below": null,
+      "above": 4.354648431614539
+     },
+     {
+      "margin": null,
+      "size": 10,
+      "below": null,
+      "above": 1.7494083531210112
+     },
+     {
+      "margin": null,
+      "size": 64,
+      "below": null,
+      "above": 0.6475671468914441
+     },
+     {
+      "margin": null,
+      "size": 1000,
+      "below": null,
+      "above": 0.16221214046955185
+     }
+    ]
+   }
+  },
+  {
+   "label": "Proportion, sizes, upper",
+   "command": "estimation",
+   "input": {
+    "parameter": "proportion",
+    "planning": 0.1,
+    "margins": [
+     0.03,
+     0.01
+    ],
+    "sizes": [],
+    "interval": "upper",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.03,
+      "size": 359,
+      "below": null,
+      "above": 0.029959112490906017
+     },
+     {
+      "margin": 0.01,
+      "size": 2704,
+      "below": null,
+      "above": 0.009998061514320047
+     }
+    ]
+   }
+  },
+  {
+   "label": "Proportion, margins, upper",
+   "command": "estimation",
+   "input": {
+    "parameter": "proportion",
+    "planning": 0.5,
+    "margins": [],
+    "sizes": [
+     1,
+     10,
+     385,
+     100000
+    ],
+    "interval": "upper",
+    "level": 99
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 1,
+      "below": null,
+      "above": 0.49993831370408826
+     },
+     {
+      "margin": null,
+      "size": 10,
+      "below": null,
+      "above": 0.349557178099299
+     },
+     {
+      "margin": null,
+      "size": 385,
+      "below": null,
+      "above": 0.06032027433649299
+     },
+     {
+      "margin": null,
+      "size": 100000,
+      "below": null,
+      "above": 0.003683219797750357
+     }
+    ]
+   }
+  },
+  {
+   "label": "Rate, sizes, upper",
+   "command": "estimation",
+   "input": {
+    "parameter": "rate",
+    "planning": 2.5,
+    "margins": [
+     0.5,
+     0.1
+    ],
+    "sizes": [],
+    "interval": "upper",
+    "level": 95,
+    "length": 2
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.5,
+      "size": 17,
+      "below": null,
+      "above": 0.49413998070379545
+     },
+     {
+      "margin": 0.1,
+      "size": 354,
+      "below": null,
+      "above": 0.0999782803813787
+     }
+    ]
+   }
+  },
+  {
+   "label": "Rate, margins, upper",
+   "command": "estimation",
+   "input": {
+    "parameter": "rate",
+    "planning": 0.03,
+    "margins": [],
+    "sizes": [
+     1,
+     50,
+     2000
+    ],
+    "interval": "upper",
+    "level": 95
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 1,
+      "below": null,
+      "above": 3.0235789059318066
+     },
+     {
+      "margin": null,
+      "size": 50,
+      "below": null,
+      "above": 0.08070497693516354
+     },
+     {
+      "margin": null,
+      "size": 2000,
+      "below": null,
+      "above": 0.007194815576101223
+     }
+    ]
+   }
+  },
+  {
+   "label": "Standard deviation, sizes, upper",
+   "command": "estimation",
+   "input": {
+    "parameter": "stdev",
+    "planning": 1.5,
+    "margins": [
+     0.3
+    ],
+    "sizes": [],
+    "interval": "upper",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.3,
+      "size": 51,
+      "below": null,
+      "above": 0.2989115843673144
+     }
+    ]
+   }
+  },
+  {
+   "label": "Variance, margins, upper",
+   "command": "estimation",
+   "input": {
+    "parameter": "variance",
+    "planning": 2.25,
+    "margins": [],
+    "sizes": [
+     2,
+     30,
+     500
+    ],
+    "interval": "upper",
+    "level": 80
+   },
+   "output": {
+    "solve": "margin",
+    "rows": [
+     {
+      "margin": null,
+      "size": 2,
+      "below": null,
+      "above": 32.805053363727275
+     },
+     {
+      "margin": null,
+      "size": 30,
+      "below": null,
+      "above": 0.6532190922312382
+     },
+     {
+      "margin": null,
+      "size": 500,
+      "below": null,
+      "above": 0.12751635228518793
+     }
+    ]
+   }
+  },
+  {
+   "label": "Proportion, a rare event",
+   "command": "estimation",
+   "input": {
+    "parameter": "proportion",
+    "planning": 0.002,
+    "margins": [
+     0.001
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.001,
+      "size": 11491,
+      "below": 0.0007320145358389908,
+      "above": 0.0009999481569939045
+     }
+    ]
+   }
+  },
+  {
+   "label": "Proportion, a large sample",
+   "command": "estimation",
+   "input": {
+    "parameter": "proportion",
+    "planning": 0.5,
+    "margins": [
+     0.001
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.001,
+      "size": 961363,
+      "below": 0.0009999994920735656,
+      "above": 0.0009999994920735656
+     }
+    ]
+   }
+  },
+  {
+   "label": "Standard deviation, a fine margin",
+   "command": "estimation",
+   "input": {
+    "parameter": "stdev",
+    "planning": 1,
+    "margins": [
+     0.05
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 99
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "margin": 0.05,
+      "size": 1455,
+      "below": 0.04571904413329519,
+      "above": 0.049986759529093476
+     }
+    ]
+   }
+  },
+  {
+   "label": "Two-sided, the help's washers",
+   "command": "tolerance-intervals",
+   "input": {
+    "coverage": 95,
+    "targets": [
+     96,
+     97
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95,
+    "probability": 0.05
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "target": 96,
+      "size": null,
+      "normal": 2480,
+      "nonparametric": 4654,
+      "confidence": 95.00463676059317,
+      "error": 0.049284213883611545
+     },
+     {
+      "target": 97,
+      "size": null,
+      "normal": 525,
+      "nonparametric": 1036,
+      "confidence": 95.05023565632034,
+      "error": 0.04765030183421116
+     }
+    ]
+   }
+  },
+  {
+   "label": "Two-sided, the help's sample sizes",
+   "command": "tolerance-intervals",
+   "input": {
+    "coverage": 95,
+    "targets": [],
+    "sizes": [
+     50,
+     100,
+     1000
+    ],
+    "interval": "two-sided",
+    "level": 95,
+    "probability": 0.05
+   },
+   "output": {
+    "solve": "target",
+    "rows": [
+     {
+      "target": null,
+      "size": 50,
+      "normal": 99.40151076606558,
+      "nonparametric": 99.28462804687062,
+      "confidence": 72.05682476793042,
+      "error": 0.05
+     },
+     {
+      "target": null,
+      "size": 100,
+      "normal": 98.69136635865209,
+      "nonparametric": 99.64348473967432,
+      "confidence": 96.29187906726447,
+      "error": 0.05
+     },
+     {
+      "target": null,
+      "size": 1000,
+      "normal": 96.51240432171431,
+      "nonparametric": 97.05441480425715,
+      "confidence": 95.66518093930901,
+      "error": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "label": "Two-sided, 90% coverage",
+   "command": "tolerance-intervals",
+   "input": {
+    "coverage": 90,
+    "targets": [
+     92,
+     95
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 95,
+    "probability": 0.05
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "target": 92,
+      "size": null,
+      "normal": 1395,
+      "nonparametric": 2215,
+      "confidence": 95.00752949094978,
+      "error": 0.049481605362889515
+     },
+     {
+      "target": 95,
+      "size": null,
+      "normal": 179,
+      "nonparametric": 298,
+      "confidence": 95.05957358247824,
+      "error": 0.04576428596812844
+     }
+    ]
+   }
+  },
+  {
+   "label": "One-sided, sizes",
+   "command": "tolerance-intervals",
+   "input": {
+    "coverage": 95,
+    "targets": [
+     96,
+     98
+    ],
+    "sizes": [],
+    "interval": "one-sided",
+    "level": 95,
+    "probability": 0.05
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "target": 96,
+      "size": null,
+      "normal": 2360,
+      "nonparametric": 4654,
+      "confidence": 95.00463676059317,
+      "error": 0.049284213883611545
+     },
+     {
+      "target": 98,
+      "size": null,
+      "normal": 177,
+      "nonparametric": 386,
+      "confidence": 95.1013033720606,
+      "error": 0.04946607869044015
+     }
+    ]
+   }
+  },
+  {
+   "label": "One-sided, targets",
+   "command": "tolerance-intervals",
+   "input": {
+    "coverage": 95,
+    "targets": [],
+    "sizes": [
+     20,
+     300
+    ],
+    "interval": "one-sided",
+    "level": 95,
+    "probability": 0.05
+   },
+   "output": {
+    "solve": "target",
+    "rows": [
+     {
+      "target": null,
+      "size": 20,
+      "normal": 99.90716781303112,
+      "nonparametric": 99.74386212234697,
+      "confidence": 64.15140775914578,
+      "error": 0.05
+     },
+     {
+      "target": null,
+      "size": 300,
+      "normal": 97.45595544081273,
+      "nonparametric": 98.42620148493064,
+      "confidence": 96.59341864784935,
+      "error": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "label": "Two-sided, 99% confidence and a 1% chance",
+   "command": "tolerance-intervals",
+   "input": {
+    "coverage": 99,
+    "targets": [
+     99.5
+    ],
+    "sizes": [],
+    "interval": "two-sided",
+    "level": 99,
+    "probability": 0.01
+   },
+   "output": {
+    "solve": "size",
+    "rows": [
+     {
+      "target": 99.5,
+      "size": null,
+      "normal": 1469,
+      "nonparametric": 6314,
+      "confidence": 99.00016877626403,
+      "error": 0.009179489337477986
+     }
+    ]
+   }
+  },
+  {
+   "label": "Two-sided, a small sample",
+   "command": "tolerance-intervals",
+   "input": {
+    "coverage": 90,
+    "targets": [],
+    "sizes": [
+     5,
+     30
+    ],
+    "interval": "two-sided",
+    "level": 90,
+    "probability": 0.1
+   },
+   "output": {
+    "solve": "target",
+    "rows": [
+     {
+      "target": null,
+      "size": 5,
+      "normal": 99.99969181654143,
+      "nonparametric": 88.77650414541414,
+      "confidence": 8.146,
+      "error": 0.1
+     },
+     {
+      "target": null,
+      "size": 30,
+      "normal": 97.98759261419718,
+      "nonparametric": 98.21310166744595,
+      "confidence": 81.63049808073964,
+      "error": 0.1
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -19,10 +19,13 @@ mod e2e;
 #[cfg(test)]
 mod example_notes;
 mod icons;
+mod learn_links;
 mod limits;
+mod notices;
 mod referee;
 #[cfg(test)]
 mod repo_checks;
+mod rust_source;
 mod serve;
 mod tarball;
 
@@ -58,15 +61,64 @@ use std::process::{Command, ExitCode};
 /// and beta functions that keep their digits from shapes of 0.001 to 10⁹, beside v1's, which Calc
 /// keeps until R10; 440 KB once R6's gate review had it read a lone surrogate in its input as
 /// U+FFFD rather than refuse it; 448 KB once R11 moved the worker itself into it (`worker.rs`, which
-/// reads each request and answers it, in place of v1's worker script); raise it a little above each
-/// measurement).
-const ENGINE_BUDGET: u64 = 455 * 1024;
+/// reads each request and answers it, in place of v1's worker script); 471.5 KB with P2a's tests of
+/// means (their serde types written as plain structs, since an untagged enum and a flattened row
+/// cost 7 KB more); 544.2 KB with P2b's tests of proportions, rates and variances (the adjusted
+/// Blaker interval, Fisher's and the exact Poisson tests, Bonett's and Levene's methods, each
+/// interval inverted by brentq, which they call through `dyn` so it is compiled once, 7 KB less);
+/// 581.8 KB with P2c's correlation, covariance, outlier test and goodness-of-fit test for Poisson
+/// (Pearson's and Spearman's r with 1 − r² from the residuals, Fisher's z, Grubbs' exact p-value,
+/// the Poisson categories with Loader's pmf, and their serde types); 630.9 KB with P2d's one-way
+/// ANOVA (the studentized range's distribution, upper tail and inverse by panels of Gauss-Legendre
+/// quadrature in logarithms, Welch's test, Tukey's, Fisher's and Games-Howell's comparisons with
+/// their letters, and their serde types); 668.6 KB with P2d's analysis of means (its exact critical
+/// values by Gauss-Kronrod quadrature, Mills' ratio's asymptotic series along rays and a Chebyshev
+/// fit for the inverse, and Šidák's bounds); 685.1 KB with P2d's test for equal variances (Bonett's
+/// and the chi-square intervals, the multiple comparisons test with its roots for unequal sizes,
+/// Levene's and Bartlett's tests); 705.9 KB with P2d's main effects and interaction plots (the
+/// means of each level and combination, two passes each, and their serde types); 733.7 KB with
+/// P2e's tally, cross tabulation and chi-square goodness-of-fit test (exact 128-bit O·N − R·C, the
+/// likelihood ratio's series and the hypergeometric pmf behind Fisher's test); 806.1 KB with P2f's
+/// nonparametric tests (the sign, Wilcoxon, Mann-Whitney, Kruskal-Wallis, Mood, Friedman and runs
+/// tests: ranks compared exactly in double-double, the exact distributions counted given the ties,
+/// the Walsh averages' and differences' order statistics by halving the doubles, and their serde
+/// types); 842.6 KB with P2g's equivalence tests (TOST for 1-sample, 2-sample, paired and 2×2
+/// crossover, Fieller's bounds for ratios by Brent's method, and their serde types); 866.3 KB with
+/// P2h's power and sample size (the noncentral t's tails by quadrature in logarithms, the
+/// noncentral F's Poisson mixture, sizes by search and effects by Brent's method, and their serde
+/// types); 893.9 KB with P2h's sample size for estimation and for tolerance intervals (Odeh, Chou
+/// and Owen's integral by adaptive quadrature with a half-width solved at each node, the
+/// one-sided factor, the order statistics' search, and their serde types); 949.2 KB with P2i's resampling (NumPy's
+/// SeedSequence and PCG64 draw for draw, the bootstraps' resamples and percentile intervals, the
+/// randomization test's exact splits and shuffles, NumPy's histogram bins, and their serde types);
+/// 955.5 KB with Dixon's outlier tests (the exact distribution of his six ratios, a double integral
+/// by adaptive Gauss-Kronrod quadrature in logarithms); raise it a little above each measurement,
+/// and as far as accuracy needs).
+const ENGINE_BUDGET: u64 = 975 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
 /// asks Node's `Intl`) but kept for the `locale.*` commands that v1's differential tests called;
-/// after M3 they can leave this file.
-const CLI_BUDGET: u64 = 2330 * 1024;
+/// after M3 they can leave this file. 2,410 KB with P2a's tests of means (2.1.0), and 2,632 KB with
+/// P2b's tests of proportions, rates and variances (their engine, Show-code Python, view, words and
+/// AI guide situations), and 2,718 KB with P2c's correlation, covariance, outlier test and Poisson
+/// fit, and 2,813 KB with P2d's one-way ANOVA (the studentized range, its Show-code Python, view and
+/// words), and 2,907 KB with P2d's analysis of means (its engine with the exact critical values,
+/// Show-code Python, view and words), 2,951 KB with P2d's test for equal variances (its engine,
+/// Show-code Python, view, words and AI guide), and 3,030 KB with P2d's main effects and interaction
+/// plots (their engine, Show-code Python, plot of means, words and the spot welding example), and
+/// 3,116 KB with P2e's tables (their engine, Show-code Python, readers, words and examples), and
+/// 3,278 KB with P2f's nonparametric tests (their engine, Show-code Python, readers, words and the
+/// examples' notes), and 3,384 KB with P2g's equivalence tests (their engine, Show-code Python,
+/// readers, words and the examples' cap trial), and 3,474 KB with P2h's power and sample size
+/// (their engine, Show-code Python, power curve, readers, words and the examples' plans), and
+/// 3,546 KB with sample size for estimation and for tolerance intervals (their engine, Show-code
+/// Python, readers, words and the examples' notes), and 3,646 KB with P2i's resampling (its engine
+/// with NumPy's generator, Show-code Python, readers, words and the examples' notes), and 3,666 KB
+/// with Show code's Rust, the stacked 2-sample t and Dixon's outlier tests (their distribution,
+/// Show-code Python, reader and words); raise it a little above each measurement as P2 adds
+/// commands and its gate review's fixes.
+const CLI_BUDGET: u64 = 3690 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -83,8 +135,31 @@ const CLI_BUDGET: u64 = 2330 * 1024;
 /// of the page (project files and Excel workbooks, imports, recipes, File › Report with its PDF,
 /// HTML, Markdown, notebook and ZIP writers, Help › Examples and the file for AI assistants), it is
 /// the page's only WebAssembly besides the engine's worker: 3,615 KB (about 1,404 KB gzipped),
-/// where the page loaded this file, the worksheet's and Excel's (about 3,190 KB) and React before.
-const INTERFACE_BUDGET: u64 = 3630 * 1024;
+/// where the page loaded this file, the worksheet's and Excel's (about 3,190 KB) and React before;
+/// 3,716 KB with P2a's tests of means (their dialogs, view, Show-code Python, words and the fill
+/// weights example); 3,908 KB with P2b's tests of proportions, rates and variances (about 92 KB
+/// of code for their Show-code Python, reader, view and dialogs, and the rest their Python helpers,
+/// words, example notes and the AI guide's situations); 3,974 KB with P2c's correlation,
+/// covariance, outlier test and Poisson fit (their dialogs, reader, Show-code Python, words and
+/// example notes); 4,042 KB with P2d's one-way ANOVA (its dialog, reader, Show-code Python, words
+/// and the resin example's notes); 4,116 KB with P2d's analysis of means (its dialog, reader,
+/// Show-code Python, decision charts and words); 4,154 KB with P2d's test for equal variances (its
+/// dialog, reader, Show-code Python, words and the resin example's note); 4,234 KB with P2d's main
+/// effects and interaction plots (their dialog, reader, Show-code Python, plot of means and words),
+/// and 4,320 KB with P2e's tables (three dialogs, readers, Show-code Python and words), and 4,434 KB
+/// with P2f's nonparametric tests (five dialogs for seven commands, readers, Show-code Python, words
+/// and the examples' notes), and 4,545 KB with P2g's equivalence tests (four dialogs, readers,
+/// Show-code Python, words and the examples' notes), and 4,652 KB with P2h's power and sample size
+/// (one dialog for nine commands, the power curve, reader, Show-code Python, words, the AI guide's
+/// goals and the examples' plans), and 4,725 KB with sample size for estimation and for tolerance
+/// intervals (two dialogs, readers, Show-code Python, words, the AI guide's situations and the
+/// examples' notes), and 4,806 KB with P2i's resampling (three dialogs, readers, Show-code Python
+/// with NumPy's generator and histogram bins, the histograms of resampled statistics, words, the AI
+/// guide's situations and the examples' notes), and 4,849 KB with Show code's Rust (the program
+/// written for each result, the source files' list and its words) and the 2-sample t from one column
+/// split by a column of groups. Raise it a little above each measurement as P2 adds commands; a
+/// later phase can load parts of it on first use.
+const INTERFACE_BUDGET: u64 = 4880 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;
@@ -105,6 +180,10 @@ fn main() -> ExitCode {
     let outcome = match args.first().map(String::as_str) {
         Some("wasm") => wasm(&args[1..]),
         Some("licenses") => rust_licenses().and_then(|text| fs::write(root().join(LICENSES), text).map_err(|error| error.to_string())),
+        Some("learn-links") => learn_links::learn_links()
+            .and_then(|text| fs::write(root().join(learn_links::LEARN_LINKS), text).map_err(|error| error.to_string())),
+        Some("notices") => notices::notices(),
+        Some("crates-tag") => notices::crates_tag(&args[1..]),
         Some("cli-release") => cli_release(&args[1..]),
         Some("build") => build::build(&args[1..]),
         Some("serve") => serve::serve(&args[1..]),
@@ -113,7 +192,7 @@ fn main() -> ExitCode {
         Some("cli-smoke") => cli_smoke::cli_smoke(&args[1..]),
         Some("icons") => icons::icons(&args[1..]),
         _ => {
-            Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | referee [<filter>…] | cli-smoke | icons [<folder>] | licenses | cli-release <target> [<tag>]"
+            Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | referee [<filter>…] | cli-smoke | icons [<folder>] | licenses | notices | learn-links | crates-tag <tag> | cli-release <target> [<tag>]"
                 .to_owned())
         }
     };

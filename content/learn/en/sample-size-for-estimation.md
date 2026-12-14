@@ -68,6 +68,7 @@ A plant is launching a new assembly cell and wants three baseline figures, each 
 
 ## How to read the results
 
+- **What StatLab prints.** Stat › Power and Sample Size › Sample size for estimation searches for the smallest n whose interval, the one StatLab reports for that parameter, is within the margin: t for a mean with σ estimated (64 cycles, a margin of 0.999 s, as above), the exact (Clopper-Pearson) interval for a proportion and the chi-square interval for a standard deviation (70 readings give −0.143σ and +0.1999σ). The exact interval is wider than the normal one, so for the rework rate it asks for 1,098 assemblies at p = 0.5 and 492 at p = 0.10, where the normal formula gives 1,068 and 385; in exchange the margin holds on both sides, even for rare events.
 - **Precision improves with √n.** Halving the margin of error takes four times the sample: from n = 25 to 100 cuts the margin of a mean from about 0.41σ to 0.20σ.
 - **Small samples are expensive in a different way.** Below about 10 values the t multiplier grows quickly, which is why the two curves split at the left.
 - **Standard deviations need large samples.** Even 70 values leave a ±15 to 20% band on σ. Keep that in mind when a capability index is computed from 30 parts.

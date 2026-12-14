@@ -17,6 +17,7 @@ pub mod distribution_text;
 pub mod explain;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod means_test;
 pub mod normality;
 pub mod pareto;
 pub mod probability_plot;
@@ -25,6 +26,7 @@ pub mod result_strings;
 pub mod results;
 pub mod run_chart;
 pub mod spread_graphs;
+pub mod test_result;
 
 use crate::charts::axes::Decimal as ChartDecimal;
 use crate::charts::shapes::Drawing;
@@ -124,6 +126,13 @@ pub fn tick(value: f64, decimals: f64, regional: Regional) -> String {
     crate::charts::axes::format_tick(value, decimals as usize, chart_decimal(regional))
 }
 
+/// How many significant digits a reading gives a p-value beside α: 4, or more where 4 would print
+/// it as α itself (0.049996 next to α = 0.05), up to 9, the most a saved "sig" format takes.
+pub fn p_digits(p: f64, alpha: f64) -> usize {
+    let alpha = statlab_data::js::number(&statlab_data::js::to_precision(alpha, 12));
+    (4..=9).find(|&digits| statlab_data::js::number(&statlab_data::js::to_precision(p, digits)) != alpha).unwrap_or(9)
+}
+
 /// `regional.decimal === ','`.
 pub fn comma(regional: Regional) -> bool {
     regional.decimal == Decimal::Comma
@@ -215,6 +224,8 @@ pub fn result_view(result: &AnalysisResult, regional: Regional, lang: Lang) -> R
         Descriptive(result) => descriptive::descriptive_view(result, regional, lang),
         GraphicalSummary(result) => graphical_summary::graphical_summary_view(result, regional, lang),
         Normality(result) => normality::normality_view(result, regional, lang),
+        MeansTest(result) => means_test::means_test_view(result, regional, lang),
+        Test(result) => test_result::test_view(result, regional, lang),
         Histogram(result) => graphs::histogram_view(result, regional, lang),
         Boxplot(result) => graphs::grouped_view(result, true, regional, lang),
         IndividualValue(result) => graphs::grouped_view(result, false, regional, lang),

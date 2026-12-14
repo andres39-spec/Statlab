@@ -1,11 +1,11 @@
 ---
 title: Statistics formulas for SPC, capability and graphs
-description: The formulas behind StatLab's results, from the mean and quartiles to control limits, Cp and Cpk, run chart tests, the chunky-data check and probability plots.
+description: The formulas behind StatLab's results, from the mean and quartiles to tests of means, control limits, Cp and Cpk, run chart tests, the chunky-data check and probability plots.
 slug: formulas
 category: reference
 tools:
 related: control-chart-constants, glossary, descriptive-statistics, control-charts-explained, cp-cpk-pp-ppk, run-chart
-updated: 2026-12-03
+updated: 2026-12-14
 ---
 
 This page collects the formulas StatLab uses, one section per group of tools, so you can check a result by hand or see exactly what a number means. N is the number of values, x̄ their mean and s their sample standard deviation; x₍ᵢ₎ is the i-th smallest value; Φ is the standard normal cumulative distribution and Φ⁻¹ its inverse. **Show code** under any result gives the same calculation as runnable Python, with your data written in.
@@ -45,6 +45,319 @@ A*² = A² × (1 + 0.75/N + 2.25/N²)
 - **Kolmogorov-Smirnov** is the largest gap between the data's cumulative proportion and Φ(z), in Lilliefors' version, since the mean and standard deviation come from the data.
 
 The normal probability plot puts the i-th smallest value at (i − 0.3)/(N + 0.4), Benard's approximation of the median rank. See the [normality test](learn:normality-test).
+
+## Tests of means
+
+Each test divides an estimate's distance from the hypothesized value μ₀ by its standard error, then reads the p-value from the normal distribution (Z) or Student's t (T). A two-sided test doubles the tail beyond |Z| or |T|; a one-sided test takes the tail in the direction of the alternative.
+
+```formula
+1-sample Z:  Z = (x̄ − μ₀) / (σ / √N)
+1-sample t:  T = (x̄ − μ₀) / (s / √N),  DF = N − 1
+Paired t:    the same as the 1-sample t, on the differences dᵢ = xᵢ − yᵢ
+```
+
+- **2-sample t**, of the difference x̄₁ − x̄₂ against δ₀. Welch's test, the default, does not assume equal variances, and its degrees of freedom are not rounded; the pooled test does:
+
+```formula
+Welch:   SE = √(s₁²/N₁ + s₂²/N₂),  DF = (s₁²/N₁ + s₂²/N₂)² / ( (s₁²/N₁)²/(N₁ − 1) + (s₂²/N₂)²/(N₂ − 1) )
+Pooled:  sₚ = √( ((N₁ − 1)s₁² + (N₂ − 1)s₂²) / (N₁ + N₂ − 2) ),  SE = sₚ √(1/N₁ + 1/N₂),  DF = N₁ + N₂ − 2
+T = (x̄₁ − x̄₂ − δ₀) / SE
+```
+
+- **Confidence interval**: the estimate ± t₁₋α/₂ × SE (z for the Z test), with α = 1 − the confidence level. A one-sided test gives one bound: estimate + t₁₋α × SE for "less", estimate − t₁₋α × SE for "greater".
+
+See the [1-sample t-test](learn:one-sample-t-test), the [1-sample Z test](learn:one-sample-z-test), the [2-sample t-test](learn:two-sample-t-test) and the [paired t-test](learn:paired-t-test).
+
+## Tests of proportions, rates and variances
+
+With x events in n trials the estimate is p̂ = x/n; with a total of s occurrences in N units of length t it is the rate λ̂ = s/(N·t); and the standard deviation s comes from N values. Each test below gives a p-value and a confidence interval or bound; a one-sided alternative takes one bound at level 1 − α, a two-sided one both ends at α/2.
+
+- **1 proportion, exact** (the default). A one-sided test sums the binomial tail, P(X ≤ x) for "less" and P(X ≥ x) for "greater", and its bound is Clopper and Pearson's, from the beta distribution's quantiles. A two-sided test uses Blaker's acceptability, adjusted by Klaschka and Reiczigel (2021) so that it never falls towards the estimate: the observed tail plus the other tail's outcomes that are no more probable than x. Its interval holds every p whose acceptability is above α, and lies within Clopper and Pearson's.
+
+```formula
+Clopper-Pearson:  lower = B(α; x, n − x + 1),  upper = B(1 − α; x + 1, n − x)   (B the beta quantile)
+```
+
+- **1 proportion, normal methods**: the score test Z = (p̂ − p₀)/√(p₀(1 − p₀)/n), with Wilson's interval (the p whose score test is not rejected), Agresti and Coull's (p̃ = (x + z²/2)/(n + z²) ± z √(p̃(1 − p̃)/(n + z²))) or Wald's (p̂ ± z √(p̂(1 − p̂)/n)).
+- **2 proportions**, of the difference p̂₁ − p̂₂ against δ₀. The interval and, by default, the test use separate estimates; a pooled estimate, for δ₀ = 0 only, puts p̂ = (x₁ + x₂)/(n₁ + n₂) in both terms. Fisher's exact test of δ₀ = 0 reads x₁ from the hypergeometric distribution given x₁ + x₂; its two-sided p-value adds, on the other side of the mode, the outcomes no more probable than x₁.
+
+```formula
+Separate:  SE = √( p̂₁(1 − p̂₁)/n₁ + p̂₂(1 − p̂₂)/n₂ ),  Z = (p̂₁ − p̂₂ − δ₀) / SE
+Pooled:    Z = (p̂₁ − p̂₂) / √( p̂(1 − p̂)(1/n₁ + 1/n₂) )
+```
+
+- **1-sample Poisson rate, exact** (the default). The total s is Poisson with mean μ₀ = N·t·λ₀. A one-sided test sums its tail; a two-sided one adds both tails beyond the counts as unlikely, by the likelihood ratio, as s. Garwood's interval comes from the chi-square distribution. The normal method uses Z = (λ̂ − λ₀)/√(λ₀/(N·t)) and λ̂ ± z √(λ̂/(N·t)).
+
+```formula
+Garwood:  lower = χ²(α; 2s) / (2N·t),  upper = χ²(1 − α; 2s + 2) / (2N·t)
+```
+
+- **2-sample Poisson rate**, of λ̂₁ − λ̂₂, with SE = √(λ̂₁/(N₁t) + λ̂₂/(N₂t)), or the pooled rate in both terms for δ₀ = 0. The exact test of equal rates reads s₁ from the binomial distribution with s₁ + s₂ trials and p = N₁/(N₁ + N₂).
+- **1 variance**, of σ against σ₀. The chi-square method assumes normal data; Bonett's (2006) does not, and widens its interval with the sample's kurtosis. Its p-value is the level at which the interval reaches σ₀. Bonett's method needs the data, since its kurtosis uses the mean trimmed of N/(2√(N − 4)) values at each end, m.
+
+```formula
+Chi-square:  X² = (N − 1)s² / σ₀²,  interval √( (N − 1)s² / χ²(1 − α; N − 1) ) to √( (N − 1)s² / χ²(α; N − 1) )
+Bonett:      γ̂ = N Σ(xᵢ − m)⁴ / ((N − 1)s²)²,  SE = √( (γ̂ − (N − 3)/N) / (N − 1) ),  c = N/(N − z)
+             σ² from c·s²·exp(−c·z·SE) to c·s²·exp(c·z·SE)
+```
+
+- **2 variances**, of the ratio σ₁/σ₂ against ρ₀. Bonett's method (the default) pools the kurtosis of both samples; Levene's test compares the mean absolute deviations from each sample's median, the second's multiplied by ρ₀, with a 2-sample pooled t (its square, F with 1 and N₁ + N₂ − 2 degrees of freedom, when two-sided); the F test assumes normal data.
+
+```formula
+F test:  F = (s₁² / s₂²) / ρ₀²  with N₁ − 1 and N₂ − 1 degrees of freedom
+```
+
+See the [1 proportion test](learn:one-proportion-test), the [2 proportions test](learn:two-proportions-test), the [1-sample Poisson rate test](learn:one-sample-poisson-rate-test), the [2-sample Poisson rate test](learn:two-sample-poisson-rate-test), the [1 variance test](learn:one-variance-test) and the [2 variances test](learn:two-variances-test).
+
+## Correlation, covariance, outliers and Poisson fit
+
+Each pair of columns uses the rows where both have a value.
+
+- **Correlation**: Pearson's r of the pairs, or Spearman's ρ, Pearson's r of their ranks (ties take their average rank). The p-value tests ρ = 0 with Student's t on n − 2 degrees of freedom; the interval comes from Fisher's z, with Bonett and Wright's standard error for Spearman's ρ. Near r = ±1, 1 − r² is worked out from the residuals of the line, so it keeps its digits.
+
+```formula
+r = Σ(x − x̄)(y − ȳ) / √( Σ(x − x̄)² Σ(y − ȳ)² ),  t = r √( (n − 2) / (1 − r²) )
+z = artanh r,  interval tanh( z ± z(1 − α/2) · SE ),  SE = 1/√(n − 3)  (Spearman: √( (1 + r²/2) / (n − 3) ))
+```
+
+- **Covariance**: s_xy = Σ(x − x̄)(y − ȳ)/(n − 1), with each column's variance on the diagonal.
+- **Outlier test** (Grubbs'): G is the largest distance of the smallest or the largest value from the mean, in standard deviations; its p-value is exact for normal data, from the t distribution, and doubled when either end is tested.
+
+```formula
+G = max |xᵢ − x̄| / s,   w = N G² / (N − 1)²,   p = min( k · N · I(1 − w; (N − 2)/2, 1/2) / 2, 1 )   (k = 2 for either end)
+```
+
+- **Outlier test** (Dixon's): the gap between the tested value and its nearest neighbor (r₁ⱼ) or the one after it (r₂ⱼ), over the range with j values left out at the other end; its p-value is the exact chance of a larger ratio from N normal values, a double integral over the order statistics, doubled when either end is tested (the end with the larger ratio), a bound a little above the exact chance.
+
+```formula
+r_ij = (x₍N₎ − x₍N−i₎) / (x₍N₎ − x₍j+1₎)   (the largest; the smallest mirrors it),   p = min( k · P(R_ij > r), 1 )
+P(R_ij > r) = N! / (j! m! i!) ∫∫ Φ(u)ʲ φ(u) [Φ(v) − Φ(u)]ᵐ φ(v) Sᵢ dv du,   m = N − i − j − 2
+S₁ = Q(w),   S₂ = Q(w)(2Q(v) − Q(w)),   w = u + (v − u)/(1 − r),   Q = 1 − Φ
+```
+
+- **Goodness-of-fit test for Poisson**: λ is the mean of the counts, or a historical mean. The first category holds every count up to the first value that expects at least 2; the last, every count from the largest value that expects more than 2; the integers between are grouped until each group expects at least 2. The chi-square statistic has k − 2 degrees of freedom with λ from the data, k − 1 with a historical mean, and the result warns when more than 20% of the categories expect fewer than 5.
+
+```formula
+Eⱼ = N · P(category j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
+```
+
+See [correlation](learn:correlation), [covariance](learn:covariance), the [outlier test](learn:outlier-test) and the [goodness-of-fit test for Poisson](learn:poisson-goodness-of-fit-test).
+
+## One-way ANOVA
+
+k levels with nᵢ values each, N in all; ȳᵢ and sᵢ are each level's mean and standard deviation, ȳ the mean of all.
+
+```formula
+SS_factor = Σ nᵢ(ȳᵢ − ȳ)²,   SS_error = Σ (y − ȳᵢ)²,   SS_total = Σ (y − ȳ)²
+F = (SS_factor/(k − 1)) / (SS_error/(N − k)),   S = √( SS_error/(N − k) )
+R² = SS_factor/SS_total,   R²(adj) = 1 − S² (N − 1)/SS_total,   R²(pred) = 1 − Σ (nᵢ/(nᵢ − 1))² (nᵢ − 1)sᵢ² / SS_total
+```
+
+- **Each level's interval**: ȳᵢ ± t·S/√nᵢ on N − k degrees of freedom; without equal variances, ȳᵢ ± t·sᵢ/√nᵢ on nᵢ − 1.
+- **Welch's test**, when the variances are not assumed equal, with wᵢ = nᵢ/sᵢ², W = Σwᵢ and ȳw = Σwᵢȳᵢ/W:
+
+```formula
+Λ = Σ (1 − wᵢ/W)² / (nᵢ − 1)
+F = Σ wᵢ(ȳᵢ − ȳw)² / (k − 1) / (1 + 2(k − 2)Λ/(k² − 1)),   on k − 1 and (k² − 1)/(3Λ) degrees of freedom
+```
+
+- **Tukey's method** compares every pair with SE = S√(1/nᵢ + 1/nⱼ) and T = (ȳⱼ − ȳᵢ)/SE. Its p-value is P(Q > |T|√2) for the studentized range Q of k means on N − k degrees of freedom, and its simultaneous interval (ȳⱼ − ȳᵢ) ± q·SE/√2, with q the range's upper α point.
+- **Fisher's method** gives each pair an ordinary t-test and interval on N − k degrees of freedom, and says how confident all of its intervals are together, P(Q ≤ √2·t).
+- **Games-Howell's method**, without equal variances, takes SE = √(sᵢ²/nᵢ + sⱼ²/nⱼ) and each pair's own Welch degrees of freedom, then reads Tukey's p-value and interval on them.
+- **Grouping**: the levels from the largest mean down; two levels share a letter exactly when their difference is not significant at α.
+
+```formula
+P(Q ≤ q) = ∫₀^∞ f_ν(s) · k ∫ φ(z) [Φ(z + qs) − Φ(z)]^(k−1) dz ds,   f_ν the density of √(χ²_ν/ν)
+```
+
+StatLab integrates the studentized range numerically, its upper tail on its own so that small p-values keep their digits. See [one-way ANOVA](learn:one-way-anova).
+
+## Analysis of means
+
+Each point is compared with a center line, and a point beyond its decision limits differs from it at α for the chart as a whole. h is the critical value.
+
+```formula
+Normal, one factor:     ȳ ± h · S · √((N − nᵢ)/(N·nᵢ)),   S pooled on N − k degrees of freedom
+Normal, two factors:    ȳ ± h · √(MSE (a − 1)/(a·b·n)) for the first factor, likewise for the second,
+                        0 ± h · √(MSE (a − 1)(b − 1)/(a·b·n)) for the effects ȳᵢⱼ − ȳᵢ. − ȳ.ⱼ + ȳ
+Binomial:               p̄ ± h · √(p̄(1 − p̄)/n) · √((k − 1)/k),   within 0 and 1
+Poisson:                c̄ ± h · √c̄ · √((k − 1)/k),   not below 0
+```
+
+- **The exact h** is the upper α point of the largest |ȳᵢ − ȳ| over its standard error, for k equal-sized levels on ν degrees of freedom (ν = ∞ for binomial and Poisson data, whose spread is known from p̄ or c̄). With Δᵢ = Zᵢ − Z̄ for k independent standard normals, P(maxᵢ |Δᵢ| > e) is Bonferroni's sum less a correction that StatLab integrates numerically:
+
+```formula
+P(maxᵢ |Δᵢ| > e) = 2k · Φ̄(e/w) − √(2k/π) ∫ [(G + O)ᵏ − Gᵏ − k Gᵏ⁻¹ O] dτ,   w = √((k − 1)/k)
+G(τ) = e^(−τ²/2),   G(τ) + O(τ) = ∫₋ₑ^ₑ φ(u) cos(τu) du
+P(M > h) = ∫₀^∞ f_ν(s) · P(maxᵢ |Δᵢ| > h·w·s) ds,   f_ν the density of √(χ²_ν/ν)
+```
+
+  The integral, Fourier's form of the plane Σ Δᵢ = 0, runs from 0 to 10 by adaptive quadrature and beyond by the asymptotic series of Mills' ratio, so small tails keep their digits; h is found by Brent's method. With two levels h is Student's t(α/2).
+- **Šidák's bound**, t((1 − (1 − α)^(1/m))/2), a little wider than the exact value, replaces it for unequal sizes (m = k) and on the interaction chart (m = b, a or ab, as many effects as are free to differ; with two levels each, m = 1, which is exact).
+- **The normal approximation** of binomial and Poisson data needs n·p̄ and n(1 − p̄) above 5, or c̄ of at least 5; the result warns otherwise.
+
+See [analysis of means](learn:analysis-of-means).
+
+## Test for equal variances
+
+Each level's standard deviation Sᵢ comes with an interval, and the tests ask whether all the σᵢ are equal. Each interval is at 1 − α/k, so the k of them hold together with confidence of at least 1 − α (Bonferroni).
+
+```formula
+Bonferroni interval, any shape:   √(c·Sᵢ² · e^(∓ z·c·se)),   z = z(α/(2k)),   c = nᵢ/(nᵢ − z),
+                                  se = √((γ̂ᵢ − (nᵢ − 3)/nᵢ)/(nᵢ − 1)),   γ̂ᵢ = nᵢ·Σ(y − m)⁴/((nᵢ − 1)Sᵢ²)²
+Bonferroni interval, normal:      Sᵢ·√((nᵢ − 1)/χ²(α/(2k))) to Sᵢ·√((nᵢ − 1)/χ²(1 − α/(2k)))
+Multiple comparisons:             √(cᵢ·Sᵢ²) · e^(± z·Vᵢ/2),   z = q(α; k, ∞)/√2 (z(α/2) for two levels)
+Levene (Brown-Forsythe):          one-way ANOVA's F on |y − median of its level|
+Bartlett:                         [(N − k) ln S²ₚ − Σ(nᵢ − 1) ln Sᵢ²] / [1 + (Σ 1/(nᵢ − 1) − 1/(N − k))/(3(k − 1))],   χ² on k − 1
+```
+
+- **The multiple comparisons test** (Banga and Fox, 2013) compares every pair of levels with Bonett's test of two standard deviations, its kurtosis pooled from the pair (γ̂ᵢⱼ from both samples' fourth moments about their trimmed means, m the mean trimmed by 1/(2√(nᵢ − 4))), and Vᵢ shares the pairs' standard errors bᵢⱼ out among the levels, so that two levels' intervals miss each other exactly when their pair's test is significant at α for all pairs together, by Tukey's studentized range q. Its p-value is the smallest pair's, from the range's upper tail; with two levels it is Bonett's test.
+- **Levene's test** holds its level for any shape; **Bartlett's** is exact only for normal data, and with two levels the F test of S₁²/S₂² takes its place.
+
+See [test for equal variances](learn:test-for-equal-variances).
+
+## Main effects and interaction plots
+
+The plots draw means; they have no test. A row counts when its response and every factor have a value.
+
+```formula
+Level mean:          ȳᵢ = Σ y / nᵢ over the rows at level i of the factor
+Spread:              largest ȳᵢ − smallest ȳᵢ
+Combination mean:    ȳᵢⱼ over the rows at level i of the first factor and level j of the second
+Interaction effect:  [(ȳ₂₂ − ȳ₁₂) − (ȳ₂₁ − ȳ₁₁)] / 2   (two levels each)
+```
+
+- **Each mean is taken in two passes**, the second adding the mean of the departures from the first, so values near 10¹⁵ that differ in their last digits keep them.
+- **The interaction effect** is half the change in one factor's effect between the two levels of the other; parallel lines give 0. StatLab gives it when both factors have two levels, every combination has the same number of rows and that holds across all the factors (a balanced experiment), as in a two-level factorial.
+- **The dashed line** is the overall mean of the rows used.
+
+See [main effects plot](learn:main-effects-plot) and [interaction plot](learn:interaction-plot).
+
+## Tables
+
+A tally counts each category; a cross tabulation counts the rows by two variables, each row weighted by its frequency when one is given. N is the total count, Rᵢ and Cⱼ a row's and a column's totals, and Oᵢⱼ a cell's count.
+
+```formula
+Percent:               100 · count / N,   cumulative percent: 100 · (running count) / N
+Expected count:        Eᵢⱼ = Rᵢ · Cⱼ / N
+Contribution:          (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ
+Standardized residual: (Oᵢⱼ − Eᵢⱼ) / √Eᵢⱼ
+Adjusted residual:     (Oᵢⱼ − Eᵢⱼ) / √(Eᵢⱼ (1 − Rᵢ/N)(1 − Cⱼ/N))
+Pearson chi-square:    χ² = Σ (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ,   DF = (r − 1)(c − 1)
+Likelihood ratio:      G² = 2 Σ Oᵢⱼ ln(Oᵢⱼ / Eᵢⱼ),   cells with Oᵢⱼ = 0 adding nothing
+Goodness of fit:       Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ,   DF = k − 1
+```
+
+- **The p-values** are the chi-square distribution's upper tail at χ² or G².
+- **Each cell's Oᵢⱼ·N − Rᵢ·Cⱼ is exact**, in whole numbers, so a count near its expected one keeps its digits; G² is summed as 2 Σ [O ln(O/E) − (O − E)], whose terms are never negative.
+- **Fisher's exact test** (2 × 2 tables) adds the hypergeometric probabilities of the tables with the same margins that are no more likely than the observed one, ties included, summed outward from the most likely table.
+- **The test proportions wᵢ** are 1 for equal proportions, the proportions given (which must add up to 1) or the historical counts, each divided by their total.
+- **The reading warns** when the chi-square approximation may be rough: in a cross tabulation when any expected count is below 5, and again when one is below 1; in the goodness-of-fit test when more than 20% of them are below 5.
+
+See [tally](learn:tally), [cross tabulation and chi-square](learn:cross-tabulation-chi-square) and [chi-square goodness-of-fit test](learn:chi-square-goodness-of-fit-test).
+
+## Nonparametric tests
+
+These tests rank the data rather than assume a normal distribution. h is the hypothesized median, n the values other than h, N all the values, and ties take their average rank. Each test gives the normal or chi-square approximation commercial packages print, and where the sizes allow, the exact p-value too, which its reading takes.
+
+```formula
+Sign test:        S = values above h,   p from binomial(n, ½), exactly for any n
+Wilcoxon:         W = Σ ranks of |x − h| over the values above h,   E(W) = n(n + 1)/4,   Var = n(n + 1)(2n + 1)/24
+Estimate:         median of the Walsh averages (xᵢ + xⱼ)/2, i ≤ j
+Mann-Whitney:     W = the first sample's rank sum,   E(W) = n₁(N + 1)/2,   Var = n₁n₂(N + 1)/12
+With ties:        Var = n₁n₂/12 · [(N + 1) − Σ(t³ − t)/(N(N − 1))]
+Estimate:         median of the differences xᵢ − yⱼ
+Normal p-value:   z = (W − E(W) ± 0.5)/√Var,   the 0.5 toward E(W)
+Kruskal-Wallis:   H = 12/(N(N + 1)) · Σ nⱼ(R̄ⱼ − (N + 1)/2)²,   DF = k − 1
+Mood's median:    χ² of the 2 × k table of counts at or below and above the overall median
+Friedman:         S = 12/(bk(k + 1)) · Σ (Rⱼ − b(k + 1)/2)²,   DF = k − 1
+Tie adjustment:   H / (1 − Σ(t³ − t)/(N³ − N)),   S / (1 − Σ(t³ − t)/(b(k³ − k)))
+Runs test:        E(R) = 2AB/N + 1,   Var = 2AB(2AB − N)/(N²(N − 1)),   z = (R − E(R))/√Var
+```
+
+- **The sign test's intervals** are the order statistics whose binomial confidence lies just below and just above the level, and Hettmansperger and Sheather's (1986) nonlinear interpolation between them.
+- **Wilcoxon's and Mann-Whitney's exact p-values** count the statistic's distribution given the ties (up to 400 values other than h, and 100 values in both samples), and their intervals are the order statistics of the Walsh averages or the differences whose achieved confidence is the least at or above the level; that confidence is printed beside them.
+- **The ranks compare values exactly as they are written**: x − h and x − δ are worked in decimal from each value's digits, so 0.8 − 0.1 ties with 0.7 as it does on paper, and values a unit in the last place apart never tie.
+- **Mood's median test** counts the values at or below the overall median against those above, and gives each level's median with its sign test interval at 95%.
+- **The Friedman test** ranks within each block (one value for each treatment and block); each treatment's median is Doksum's estimate, its effect the mean of its median differences with the other treatments, added to the median of the blocks' medians.
+- **The runs test** counts runs above and at or below K, the mean unless a value is given (A values above, B at or below); its exact p-value sums the probabilities of the numbers of runs at least as far from E(R).
+
+See [sign test](learn:sign-test), [Wilcoxon signed rank test](learn:wilcoxon-signed-rank-test), [Mann-Whitney test](learn:mann-whitney-test), [Kruskal-Wallis test](learn:kruskal-wallis), [Mood's median test](learn:moods-median-test), [Friedman test](learn:friedman-test) and [runs test](learn:runs-test).
+
+## Equivalence tests
+
+An equivalence test turns the usual question round: the null hypothesis is that the difference D reaches a limit set beforehand, δ₁ below or δ₂ above, and rejecting it shows the difference lies within them. Each limit gets its own one-sided t test (TOST, Schuirmann's two one-sided tests), at α each.
+
+```formula
+Lower test:       t₁ = (D − δ₁)/SE,   p₁ = P(T > t₁),   H₀: D ≤ δ₁
+Upper test:       t₂ = (D − δ₂)/SE,   p₂ = P(T < t₂),   H₀: D ≥ δ₂
+Equivalence:      p = max(p₁, p₂);   D > δ₁ takes p₁, D < δ₂ takes p₂
+1-sample:         D = x̄ − target,   SE = s/√n,   DF = n − 1
+Paired:           D = mean of the differences,   SE = s_d/√n,   DF = n − 1
+2-sample:         D = x̄_T − x̄_R,   SE = √(s_T²/n_T + s_R²/n_R) with Welch's DF, or s_p·√(1/n_T + 1/n_R), DF = n_T + n_R − 2
+Ratio (Fieller):  at each limit ρ, t = (x̄_T − ρ·x̄_R)/SE(ρ),   SE(ρ)² = s_T²/n_T + ρ²s_R²/n_R
+Ratio by logs:    the difference test on ln y, its estimate and bounds given back by exp
+2×2 crossover:    each subject's half difference (period 1 − period 2)/2, d̄₁ and d̄₂ by sequence
+                  D = d̄_TR − d̄_RT,   SE = s_pd·√(1/n₁ + 1/n₂),   DF = n₁ + n₂ − 2
+Interval:         [min(C, D_L), max(C, D_U)] at 100(1 − α)%,   D_L, D_U the 100(1 − 2α)% bounds
+```
+
+- **The interval for equivalence** is Berger and Hsu's: C is 0 (1 for a ratio), or the nearer limit when the limits do not hold 0; the difference is equivalent exactly when this interval lies within the limits. "Between the limits" also prints the 100(1 − 2α)% interval [D_L, D_U].
+- **Limits as multiples of the target** (1-sample) are δ·target.
+- **Fieller's bounds** are the ratios ρ at which a one-sided test just rejects; with Welch's degrees of freedom each ρ has its own.
+- **The crossover's period effect** is period 2 minus period 1, −(d̄_RT + d̄_TR), and its carryover test compares the subjects' totals between the sequences, with SE from the totals' pooled standard deviation; both are two-sided t tests with n₁ + n₂ − 2 degrees of freedom. A subject missing a period is left out.
+
+See [1-sample equivalence test](learn:equivalence-test-one-sample), [2-sample equivalence test](learn:equivalence-test-two-sample), [paired equivalence test](learn:equivalence-test-paired) and [2×2 crossover equivalence test](learn:equivalence-test-crossover).
+
+## Power and sample size
+
+The power of a test is the chance it rejects the null hypothesis when the true effect is e: 1 − β at size n and level α. Given two of sample sizes, effects and power values, StatLab works out the third. A two-sided test adds the chance of rejecting on each side, each at α/2.
+
+```formula
+1-sample Z:       λ = e·√n/σ,   power = Φ(λ − z_α)  (greater),   Φ(−z_α − λ)  (less)
+1-sample t:       λ = e·√n/σ,   DF = n − 1,   power = P(T′ > t_α; DF, λ),   T′ noncentral t
+Paired t:         the 1-sample t on the differences, σ their standard deviation
+2-sample t:       λ = e·√(n/2)/σ,   DF = 2n − 2,   n in each group
+1 proportion:     power = Φ((p − p₀ − z_α·√(p₀(1 − p₀)/n)) / √(p(1 − p)/n))  (greater)
+2 proportions:    p̄ = (p₁ + p₂)/2,   power = Φ((p₁ − p₂ − z_α·√(2p̄(1 − p̄)/n)) / √((p₁(1 − p₁) + p₂(1 − p₂))/n))
+1 variance:       r = σ²/σ₀²,   power = P(χ²_{n−1} > χ²_{α, n−1}/r)  (greater)
+2 variances (F):  r = σ₁²/σ₂²,   power = P(F_{n−1, n−1} > F_α/r)  (greater)
+2 variances (Levene): ρ = σ₁/σ₂,   w = √(π/2 − 1)·√((ρ² + 1)/n),   power = Φ((ρ − 1)/w − t_{α, 2n−2})  (greater)
+One-way ANOVA:    k levels,   λ = n·D²/(2σ²),   power = P(F′ > F_α; k − 1, k(n − 1), λ),   F′ noncentral F
+Sample size:      the smallest whole n whose power reaches the target
+Effect:           the e where the power equals the target, by Brent's method
+```
+
+- **One-way ANOVA's** D is the largest difference between two level means; its power is the least it can be for that D, with the other means halfway between the two.
+- **Ratios** of standard deviations are squared for the variance's formulas; with "variances" they are taken as they are.
+- **The actual power** is shown beside the target when the size is worked out: the smallest whole size reaches the target or just passes it.
+- **A two-sided test** of a difference has the same power on either side, so its effect is given as positive; for proportions and variances both sides are given.
+- **The noncentral t and F** are computed by StatLab itself: the noncentral t as an integral over the scale's distribution, in logarithms, so far tails keep their digits, and the noncentral F as a Poisson mixture of incomplete beta functions.
+
+See [sample size for a 1-sample Z test](learn:sample-size-1-sample-z), [1-sample t](learn:sample-size-1-sample-t), [2-sample t](learn:sample-size-2-sample-t), [paired t](learn:sample-size-paired-t), [1 proportion](learn:sample-size-1-proportion), [2 proportions](learn:sample-size-2-proportions), [1 variance](learn:sample-size-1-variance), [2 variances](learn:sample-size-2-variances) and [one-way ANOVA](learn:sample-size-one-way-anova).
+
+## Resampling
+
+The bootstrap draws B resamples, each the size of its sample, with replacement, and works the statistic θ̂ out on each; the randomization test splits the pooled values into groups of the original sizes. The draws are NumPy's: `default_rng(seed)`, PCG64 seeded by SeedSequence, its `integers` for the bootstrap and `permutation` for shuffles.
+
+```formula
+Bootstrap SE:      SE* = √(Σ(θ̂*ᵦ − θ̄*)²/(B − 1))
+Percentile:        θ̂*₍ₖ₎ the k-th smallest of the B resampled statistics, interpolated between neighbors
+Two-sided:         [θ̂*₍B·α/2₎, θ̂*₍B(1 − α/2)₎]
+Lower bound:       θ̂*₍B·α₎;   upper bound: θ̂*₍B(1 − α)₎
+2-sample:          θ̂ = θ̂₁ − θ̂₂, each sample resampled on its own
+Randomization:     D = statistic of the first group − statistic of the second
+Exact:             every one of the C(n₁ + n₂, n₁) splits,   p = #{splits as extreme as D}/C
+Sampled:           R shuffles,   p = #{shuffles as extreme as D}/R,   SE(p) = √(p(1 − p)/R)
+As extreme:        |D*| ≥ |D| (not equal),   D* ≤ D (less),   D* ≥ D (greater)
+```
+
+- **The interval** has no end when its position is below 1, which happens when B·α/2 < 1: more resamples are needed.
+- **Exact or sampled:** by default every split is tried when there are at most a million of them (and the work stays within 20 million values); otherwise, or when shuffles are chosen, R random shuffles.
+- **Ties** in "as extreme" are taken within 2⁻⁴⁶ of the largest value, so a split that equals D in exact arithmetic counts even when rounding parts them.
+- **The seed** fixes the draws: the same data, settings and seed give the same resamples, in the app and in Show code's NumPy.
+
+See [1-sample bootstrap](learn:bootstrap-one-sample), [2-sample bootstrap](learn:bootstrap-two-sample) and [randomization test](learn:randomization-test).
 
 ## Control charts
 

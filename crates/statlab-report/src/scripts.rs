@@ -5,6 +5,10 @@
 //! `analyses.rs` is `commands.ts`, from a command's id and settings to its run.
 
 pub mod analyses;
+pub mod anom;
+pub mod anova;
+pub mod association;
+pub mod basic_tests;
 pub mod capability;
 pub mod capability_python;
 pub mod category_graphs;
@@ -16,17 +20,27 @@ pub mod control_data;
 pub mod control_python;
 pub mod descriptive;
 pub mod distribution_plot;
+pub mod equal_variances;
+pub mod equivalence;
+pub mod factor_plots;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod means_tests;
+pub mod nonparametrics;
 pub mod normality;
 pub mod pareto;
+pub mod power;
 pub mod probability_plot;
 pub mod python_parts;
 pub mod readers;
 pub mod relation_graphs;
+pub mod resampling;
 pub mod run_chart;
+pub mod rust_program;
+pub mod sample_size;
 pub mod spread_graphs;
 pub mod steps;
+pub mod tables;
 
 use serde::Serialize;
 use serde_json::Value;

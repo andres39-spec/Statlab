@@ -57,6 +57,7 @@ Test H₀: η = 0.80 against H₁: η < 0.80 at α = 0.05.
 - Sample median: 0.70 µm.
 - One-sided upper bound for the median, from all 16 values: the 12th smallest value, 0.77 µm, with confidence 1 − P(B ≤ 4) = 96.2%.
 - Two-sided interval: from the 4th smallest to the 4th largest value, 0.62 to 0.80 µm, with achieved confidence 97.9% (the next narrower pair reaches only 92.3%).
+- In StatLab, Stat › Nonparametrics › 1-sample sign test gives the two-sided intervals whatever the alternative: 0.63 to 0.77 µm at 92.3%, 0.62 to 0.80 µm at 97.9%, and between them, interpolated to 95%, 0.628 to 0.777 µm.
 
 For comparison, a one-sided 1-sample t-test on the same data gives p = 0.080, and an Anderson–Darling test rejects normality (p = 0.016). The single reading of 1.24 µm inflates the standard deviation and weakens the t-test; the sign test only sees it as "above".
 

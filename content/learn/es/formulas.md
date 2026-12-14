@@ -1,11 +1,11 @@
 ---
 title: Fórmulas estadísticas para CEP, capacidad y gráficas
-description: Las fórmulas detrás de los resultados de StatLab, desde la media y los cuartiles hasta los límites de control, Cp y Cpk, las corridas, la resolución de los datos y la gráfica de probabilidad.
+description: Las fórmulas de los resultados de StatLab, desde la media y los cuartiles hasta las pruebas de medias, los límites de control, Cp y Cpk, las corridas y la gráfica de probabilidad.
 slug: formulas
 category: reference
 tools:
 related: control-chart-constants, glossary, descriptive-statistics, control-charts-explained, cp-cpk-pp-ppk, run-chart
-updated: 2026-12-03
+updated: 2026-12-14
 ---
 
 Esta página reúne las fórmulas que usa StatLab, una sección por grupo de herramientas, para que puedas comprobar un resultado a mano o ver exactamente qué significa un número. N es el número de valores, x̄ su media y s su desviación estándar muestral; x₍ᵢ₎ es el i-ésimo valor más pequeño; Φ es la distribución normal estándar acumulada y Φ⁻¹ su inversa. **Mostrar código**, debajo de cualquier resultado, da el mismo cálculo como Python ejecutable, con tus datos escritos.
@@ -45,6 +45,319 @@ A*² = A² × (1 + 0.75/N + 2.25/N²)
 - **Kolmogorov-Smirnov** es la mayor diferencia entre la proporción acumulada de los datos y Φ(z), en la versión de Lilliefors, porque la media y la desviación estándar salen de los datos.
 
 La gráfica de probabilidad normal coloca el i-ésimo valor más pequeño en (i − 0.3)/(N + 0.4), la aproximación de Benard al rango mediano. Consulta la [prueba de normalidad](learn:normality-test).
+
+## Pruebas de medias
+
+Cada prueba divide la distancia de una estimación al valor hipotético μ₀ entre su error estándar, y lee el valor p en la distribución normal (Z) o en la t de Student (T). Una prueba bilateral duplica la cola más allá de |Z| o |T|; una unilateral toma la cola en la dirección de la alternativa.
+
+```formula
+Z de 1 muestra:  Z = (x̄ − μ₀) / (σ / √N)
+t de 1 muestra:  T = (x̄ − μ₀) / (s / √N),  GL = N − 1
+t pareada:       la misma que la t de 1 muestra, sobre las diferencias dᵢ = xᵢ − yᵢ
+```
+
+- **t de 2 muestras**, de la diferencia x̄₁ − x̄₂ contra δ₀. La prueba de Welch, la opción por omisión, no supone varianzas iguales, y sus grados de libertad no se redondean; la prueba combinada sí las supone:
+
+```formula
+Welch:      EE = √(s₁²/N₁ + s₂²/N₂),  GL = (s₁²/N₁ + s₂²/N₂)² / ( (s₁²/N₁)²/(N₁ − 1) + (s₂²/N₂)²/(N₂ − 1) )
+Combinada:  sₚ = √( ((N₁ − 1)s₁² + (N₂ − 1)s₂²) / (N₁ + N₂ − 2) ),  EE = sₚ √(1/N₁ + 1/N₂),  GL = N₁ + N₂ − 2
+T = (x̄₁ − x̄₂ − δ₀) / EE
+```
+
+- **Intervalo de confianza**: la estimación ± t₁₋α/₂ × EE (z en la prueba Z), con α = 1 − el nivel de confianza. Una prueba unilateral da una sola cota: estimación + t₁₋α × EE para "less", estimación − t₁₋α × EE para "greater".
+
+Consulta la [prueba t de 1 muestra](learn:one-sample-t-test), la [prueba Z de 1 muestra](learn:one-sample-z-test), la [prueba t de 2 muestras](learn:two-sample-t-test) y la [prueba t pareada](learn:paired-t-test).
+
+## Pruebas de proporciones, tasas y varianzas
+
+Con x eventos en n ensayos la estimación es p̂ = x/n; con un total de s ocurrencias en N unidades de longitud t es la tasa λ̂ = s/(N·t); y la desviación estándar s viene de N valores. Cada prueba da un valor p y un intervalo o una cota de confianza; una alternativa unilateral toma una cota con nivel 1 − α, una bilateral ambos extremos con α/2.
+
+- **1 proporción, exacta** (la opción por omisión). Una prueba unilateral suma la cola binomial, P(X ≤ x) para "less" y P(X ≥ x) para "greater", y su cota es la de Clopper y Pearson, de los cuantiles de la distribución beta. Una prueba bilateral usa la aceptabilidad de Blaker, ajustada por Klaschka y Reiczigel (2021) para que nunca baje hacia la estimación: la cola observada más los resultados de la otra cola que no son más probables que x. Su intervalo reúne cada p cuya aceptabilidad supera α, y queda dentro del de Clopper y Pearson.
+
+```formula
+Clopper-Pearson:  inferior = B(α; x, n − x + 1),  superior = B(1 − α; x + 1, n − x)   (B el cuantil beta)
+```
+
+- **1 proporción, métodos normales**: la prueba de puntuación Z = (p̂ − p₀)/√(p₀(1 − p₀)/n), con el intervalo de Wilson (los p cuya prueba de puntuación no se rechaza), el de Agresti y Coull (p̃ = (x + z²/2)/(n + z²) ± z √(p̃(1 − p̃)/(n + z²))) o el de Wald (p̂ ± z √(p̂(1 − p̂)/n)).
+- **2 proporciones**, de la diferencia p̂₁ − p̂₂ contra δ₀. El intervalo y, por omisión, la prueba usan estimaciones separadas; una estimación combinada, solo para δ₀ = 0, pone p̂ = (x₁ + x₂)/(n₁ + n₂) en ambos términos. La prueba exacta de Fisher de δ₀ = 0 lee x₁ en la distribución hipergeométrica dado x₁ + x₂; su valor p bilateral suma, al otro lado de la moda, los resultados que no son más probables que x₁.
+
+```formula
+Separadas:  EE = √( p̂₁(1 − p̂₁)/n₁ + p̂₂(1 − p̂₂)/n₂ ),  Z = (p̂₁ − p̂₂ − δ₀) / EE
+Combinada:  Z = (p̂₁ − p̂₂) / √( p̂(1 − p̂)(1/n₁ + 1/n₂) )
+```
+
+- **Tasa de Poisson de 1 muestra, exacta** (la opción por omisión). El total s es de Poisson con media μ₀ = N·t·λ₀. Una prueba unilateral suma su cola; una bilateral suma ambas colas más allá de los conteos tan poco probables, por la razón de verosimilitud, como s. El intervalo de Garwood viene de la distribución chi-cuadrada. El método normal usa Z = (λ̂ − λ₀)/√(λ₀/(N·t)) y λ̂ ± z √(λ̂/(N·t)).
+
+```formula
+Garwood:  inferior = χ²(α; 2s) / (2N·t),  superior = χ²(1 − α; 2s + 2) / (2N·t)
+```
+
+- **Tasa de Poisson de 2 muestras**, de λ̂₁ − λ̂₂, con EE = √(λ̂₁/(N₁t) + λ̂₂/(N₂t)), o la tasa combinada en ambos términos para δ₀ = 0. La prueba exacta de tasas iguales lee s₁ en la distribución binomial con s₁ + s₂ ensayos y p = N₁/(N₁ + N₂).
+- **1 varianza**, de σ contra σ₀. El método chi-cuadrada supone datos normales; el de Bonett (2006) no, y ensancha su intervalo con la curtosis de la muestra. Su valor p es el nivel con el que el intervalo alcanza σ₀. El método de Bonett necesita los datos, pues su curtosis usa la media recortada en N/(2√(N − 4)) valores en cada extremo, m.
+
+```formula
+Chi-cuadrada:  X² = (N − 1)s² / σ₀²,  intervalo de √( (N − 1)s² / χ²(1 − α; N − 1) ) a √( (N − 1)s² / χ²(α; N − 1) )
+Bonett:        γ̂ = N Σ(xᵢ − m)⁴ / ((N − 1)s²)²,  EE = √( (γ̂ − (N − 3)/N) / (N − 1) ),  c = N/(N − z)
+               σ² de c·s²·exp(−c·z·EE) a c·s²·exp(c·z·EE)
+```
+
+- **2 varianzas**, de la razón σ₁/σ₂ contra ρ₀. El método de Bonett (la opción por omisión) combina la curtosis de ambas muestras; la prueba de Levene compara las desviaciones absolutas medias respecto de la mediana de cada muestra, las de la segunda multiplicadas por ρ₀, con una t combinada de 2 muestras (su cuadrado, F con 1 y N₁ + N₂ − 2 grados de libertad, si es bilateral); la prueba F supone datos normales.
+
+```formula
+Prueba F:  F = (s₁² / s₂²) / ρ₀²  con N₁ − 1 y N₂ − 1 grados de libertad
+```
+
+Consulta la [prueba de 1 proporción](learn:one-proportion-test), la [prueba de 2 proporciones](learn:two-proportions-test), la [prueba de tasa de Poisson de 1 muestra](learn:one-sample-poisson-rate-test), la [prueba de tasa de Poisson de 2 muestras](learn:two-sample-poisson-rate-test), la [prueba de 1 varianza](learn:one-variance-test) y la [prueba de 2 varianzas](learn:two-variances-test).
+
+## Correlación, covarianza, valores atípicos y ajuste de Poisson
+
+Cada par de columnas usa las filas donde ambas tienen un valor.
+
+- **Correlación**: la r de Pearson de los pares, o la ρ de Spearman, la r de Pearson de sus rangos (los empates toman su rango promedio). El valor p prueba ρ = 0 con la t de Student con n − 2 grados de libertad; el intervalo viene de la z de Fisher, con el error estándar de Bonett y Wright para la ρ de Spearman. Cerca de r = ±1, 1 − r² se calcula con los residuos de la recta, así que conserva sus dígitos.
+
+```formula
+r = Σ(x − x̄)(y − ȳ) / √( Σ(x − x̄)² Σ(y − ȳ)² ),  t = r √( (n − 2) / (1 − r²) )
+z = artanh r,  intervalo tanh( z ± z(1 − α/2) · EE ),  EE = 1/√(n − 3)  (Spearman: √( (1 + r²/2) / (n − 3) ))
+```
+
+- **Covarianza**: s_xy = Σ(x − x̄)(y − ȳ)/(n − 1), con la varianza de cada columna en la diagonal.
+- **Prueba de valores atípicos** (de Grubbs): G es la mayor distancia del valor menor o del mayor a la media, en desviaciones estándar; su valor p es exacto para datos normales, de la distribución t, y se duplica cuando se prueba cualquiera de los dos extremos.
+
+```formula
+G = máx |xᵢ − x̄| / s,   w = N G² / (N − 1)²,   p = mín( k · N · I(1 − w; (N − 2)/2, 1/2) / 2, 1 )   (k = 2 para cualquier extremo)
+```
+
+- **Prueba de valores atípicos** (de Dixon): el hueco entre el valor probado y su vecino más cercano (r₁ⱼ) o el siguiente (r₂ⱼ), entre el rango con j valores fuera en el otro extremo; su valor p es la probabilidad exacta de una razón mayor con N valores normales, una integral doble sobre los estadísticos de orden, que se duplica cuando se prueba cualquiera de los extremos (el de la razón mayor), una cota un poco por encima de la probabilidad exacta.
+
+```formula
+r_ij = (x₍N₎ − x₍N−i₎) / (x₍N₎ − x₍j+1₎)   (el mayor; el menor es su reflejo),   p = mín( k · P(R_ij > r), 1 )
+P(R_ij > r) = N! / (j! m! i!) ∫∫ Φ(u)ʲ φ(u) [Φ(v) − Φ(u)]ᵐ φ(v) Sᵢ dv du,   m = N − i − j − 2
+S₁ = Q(w),   S₂ = Q(w)(2Q(v) − Q(w)),   w = u + (v − u)/(1 − r),   Q = 1 − Φ
+```
+
+- **Prueba de bondad de ajuste para Poisson**: λ es la media de los conteos, o una media histórica. La primera categoría contiene todos los conteos hasta el primer valor que espera al menos 2; la última, todos desde el mayor valor que espera más de 2; los enteros de en medio se agrupan hasta que cada grupo espera al menos 2. El estadístico chi-cuadrada tiene k − 2 grados de libertad con λ de los datos, k − 1 con una media histórica, y el resultado avisa cuando más de 20% de las categorías esperan menos de 5.
+
+```formula
+Eⱼ = N · P(categoría j),   χ² = Σ (Oⱼ − Eⱼ)² / Eⱼ
+```
+
+Consulta la [correlación](learn:correlation), la [covarianza](learn:covariance), la [prueba de valores atípicos](learn:outlier-test) y la [prueba de bondad de ajuste para Poisson](learn:poisson-goodness-of-fit-test).
+
+## ANOVA de un factor
+
+k niveles con nᵢ valores cada uno, N en total; ȳᵢ y sᵢ son la media y la desviación estándar de cada nivel, ȳ la media de todos.
+
+```formula
+SC_factor = Σ nᵢ(ȳᵢ − ȳ)²,   SC_error = Σ (y − ȳᵢ)²,   SC_total = Σ (y − ȳ)²
+F = (SC_factor/(k − 1)) / (SC_error/(N − k)),   S = √( SC_error/(N − k) )
+R² = SC_factor/SC_total,   R²(ajust.) = 1 − S² (N − 1)/SC_total,   R²(pred.) = 1 − Σ (nᵢ/(nᵢ − 1))² (nᵢ − 1)sᵢ² / SC_total
+```
+
+- **Intervalo de cada nivel**: ȳᵢ ± t·S/√nᵢ con N − k grados de libertad; sin varianzas iguales, ȳᵢ ± t·sᵢ/√nᵢ con nᵢ − 1.
+- **Prueba de Welch**, cuando no se suponen varianzas iguales, con wᵢ = nᵢ/sᵢ², W = Σwᵢ y ȳw = Σwᵢȳᵢ/W:
+
+```formula
+Λ = Σ (1 − wᵢ/W)² / (nᵢ − 1)
+F = Σ wᵢ(ȳᵢ − ȳw)² / (k − 1) / (1 + 2(k − 2)Λ/(k² − 1)),   con k − 1 y (k² − 1)/(3Λ) grados de libertad
+```
+
+- **Método de Tukey**: compara cada par con EE = S√(1/nᵢ + 1/nⱼ) y T = (ȳⱼ − ȳᵢ)/EE. Su valor p es P(Q > |T|√2) para el rango studentizado Q de k medias con N − k grados de libertad, y su intervalo simultáneo (ȳⱼ − ȳᵢ) ± q·EE/√2, con q el punto α superior del rango.
+- **Método de Fisher**: da a cada par una prueba t y un intervalo comunes con N − k grados de libertad, e indica la confianza de todos sus intervalos juntos, P(Q ≤ √2·t).
+- **Método de Games-Howell**, sin varianzas iguales: toma EE = √(sᵢ²/nᵢ + sⱼ²/nⱼ) y los grados de libertad de Welch de cada par, y con ellos lee el valor p y el intervalo de Tukey.
+- **Agrupación**: los niveles de la media mayor a la menor; dos niveles comparten una letra exactamente cuando su diferencia no es significativa a α.
+
+```formula
+P(Q ≤ q) = ∫₀^∞ f_ν(s) · k ∫ φ(z) [Φ(z + qs) − Φ(z)]^(k−1) dz ds,   f_ν la densidad de √(χ²_ν/ν)
+```
+
+StatLab integra el rango studentizado numéricamente, su cola superior por separado para que los valores p pequeños conserven sus dígitos. Consulta el [ANOVA de un factor](learn:one-way-anova).
+
+## Análisis de medias
+
+Cada punto se compara con una línea central, y un punto más allá de sus límites de decisión difiere de ella a α para la gráfica completa. h es el valor crítico.
+
+```formula
+Normal, un factor:      ȳ ± h · S · √((N − nᵢ)/(N·nᵢ)),   S combinada con N − k grados de libertad
+Normal, dos factores:   ȳ ± h · √(MSE (a − 1)/(a·b·n)) para el primer factor, igual para el segundo,
+                        0 ± h · √(MSE (a − 1)(b − 1)/(a·b·n)) para los efectos ȳᵢⱼ − ȳᵢ. − ȳ.ⱼ + ȳ
+Binomial:               p̄ ± h · √(p̄(1 − p̄)/n) · √((k − 1)/k),   entre 0 y 1
+Poisson:                c̄ ± h · √c̄ · √((k − 1)/k),   no menor que 0
+```
+
+- **El h exacto** es el punto α superior del mayor |ȳᵢ − ȳ| sobre su error estándar, para k niveles del mismo tamaño con ν grados de libertad (ν = ∞ para datos binomiales y de Poisson, cuya dispersión se conoce por p̄ o c̄). Con Δᵢ = Zᵢ − Z̄ para k normales estándar independientes, P(maxᵢ |Δᵢ| > e) es la suma de Bonferroni menos una corrección que StatLab integra numéricamente:
+
+```formula
+P(maxᵢ |Δᵢ| > e) = 2k · Φ̄(e/w) − √(2k/π) ∫ [(G + O)ᵏ − Gᵏ − k Gᵏ⁻¹ O] dτ,   w = √((k − 1)/k)
+G(τ) = e^(−τ²/2),   G(τ) + O(τ) = ∫₋ₑ^ₑ φ(u) cos(τu) du
+P(M > h) = ∫₀^∞ f_ν(s) · P(maxᵢ |Δᵢ| > h·w·s) ds,   f_ν the density of √(χ²_ν/ν)
+```
+
+  La integral, la forma de Fourier del plano Σ Δᵢ = 0, va de 0 a 10 por cuadratura adaptativa y más allá por la serie asintótica de la razón de Mills, para que las colas pequeñas conserven sus dígitos; h se encuentra por el método de Brent. Con dos niveles h es la t de Student t(α/2).
+- **La cota de Šidák**, t((1 − (1 − α)^(1/m))/2), un poco más amplia que el valor exacto, lo reemplaza con tamaños desiguales (m = k) y en la gráfica de interacción (m = b, a o ab, tantos efectos como pueden diferir; con dos niveles cada uno, m = 1, que es exacto).
+- **La aproximación normal** de los datos binomiales y de Poisson necesita n·p̄ y n(1 − p̄) mayores que 5, o c̄ de al menos 5; el resultado avisa si no.
+
+Consulta el [análisis de medias](learn:analysis-of-means).
+
+## Prueba de varianzas iguales
+
+La desviación estándar Sᵢ de cada nivel viene con un intervalo, y las pruebas preguntan si todas las σᵢ son iguales. Cada intervalo es al 1 − α/k, así que los k se cumplen juntos con una confianza de al menos 1 − α (Bonferroni).
+
+```formula
+Intervalo de Bonferroni, cualquier forma:   √(c·Sᵢ² · e^(∓ z·c·se)),   z = z(α/(2k)),   c = nᵢ/(nᵢ − z),
+                                            se = √((γ̂ᵢ − (nᵢ − 3)/nᵢ)/(nᵢ − 1)),   γ̂ᵢ = nᵢ·Σ(y − m)⁴/((nᵢ − 1)Sᵢ²)²
+Intervalo de Bonferroni, normal:            Sᵢ·√((nᵢ − 1)/χ²(α/(2k))) a Sᵢ·√((nᵢ − 1)/χ²(1 − α/(2k)))
+Comparaciones múltiples:                    √(cᵢ·Sᵢ²) · e^(± z·Vᵢ/2),   z = q(α; k, ∞)/√2 (z(α/2) con dos niveles)
+Levene (Brown-Forsythe):                    la F del ANOVA de un factor sobre |y − mediana de su nivel|
+Bartlett:                                   [(N − k) ln S²ₚ − Σ(nᵢ − 1) ln Sᵢ²] / [1 + (Σ 1/(nᵢ − 1) − 1/(N − k))/(3(k − 1))],   χ² con k − 1
+```
+
+- **La prueba de comparaciones múltiples** (Banga y Fox, 2013) compara cada par de niveles con la prueba de Bonett de dos desviaciones estándar, con la curtosis combinada del par (γ̂ᵢⱼ de los cuartos momentos de ambas muestras alrededor de sus medias recortadas, m la media recortada en 1/(2√(nᵢ − 4))), y Vᵢ reparte entre los niveles los errores estándar bᵢⱼ de los pares, de modo que los intervalos de dos niveles no se tocan exactamente cuando la prueba de su par es significativa a α para todos los pares juntos, por el rango studentizado q de Tukey. Su valor p es el del par más pequeño, de la cola superior del rango; con dos niveles es la prueba de Bonett.
+- **La prueba de Levene** mantiene su nivel con cualquier forma; **la de Bartlett** es exacta solo con datos normales, y con dos niveles la prueba F de S₁²/S₂² toma su lugar.
+
+Consulta la [prueba de varianzas iguales](learn:test-for-equal-variances).
+
+## Gráficas de efectos principales y de interacción
+
+Las gráficas dibujan medias; no tienen prueba. Una fila cuenta cuando su respuesta y cada factor tienen un valor.
+
+```formula
+Media de nivel:          ȳᵢ = Σ y / nᵢ sobre las filas en el nivel i del factor
+Rango:                   ȳᵢ más grande − ȳᵢ más pequeña
+Media de combinación:    ȳᵢⱼ sobre las filas en el nivel i del primer factor y el nivel j del segundo
+Efecto de interacción:   [(ȳ₂₂ − ȳ₁₂) − (ȳ₂₁ − ȳ₁₁)] / 2   (dos niveles cada uno)
+```
+
+- **Cada media se toma en dos pasadas**, la segunda suma la media de las desviaciones respecto a la primera, así que valores cerca de 10¹⁵ que difieren en sus últimos dígitos los conservan.
+- **El efecto de interacción** es la mitad del cambio del efecto de un factor entre los dos niveles del otro; las líneas paralelas dan 0. StatLab lo da cuando los dos factores tienen dos niveles, cada combinación tiene el mismo número de filas y eso se cumple en todos los factores (un experimento balanceado), como en un factorial de dos niveles.
+- **La línea punteada** es la media general de las filas usadas.
+
+Consulta la [gráfica de efectos principales](learn:main-effects-plot) y la [gráfica de interacción](learn:interaction-plot).
+
+## Tablas
+
+Un recuento cuenta cada categoría; una tabulación cruzada cuenta las filas por dos variables, cada fila pesada por su frecuencia cuando se da una. N es el conteo total, Rᵢ y Cⱼ los totales de una fila y de una columna, y Oᵢⱼ el conteo de una celda.
+
+```formula
+Porcentaje:              100 · conteo / N,   porcentaje acumulado: 100 · (conteo acumulado) / N
+Conteo esperado:         Eᵢⱼ = Rᵢ · Cⱼ / N
+Contribución:            (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ
+Residuo estandarizado:   (Oᵢⱼ − Eᵢⱼ) / √Eᵢⱼ
+Residuo ajustado:        (Oᵢⱼ − Eᵢⱼ) / √(Eᵢⱼ (1 − Rᵢ/N)(1 − Cⱼ/N))
+Chi-cuadrada de Pearson: χ² = Σ (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ,   GL = (r − 1)(c − 1)
+Razón de verosimilitud:  G² = 2 Σ Oᵢⱼ ln(Oᵢⱼ / Eᵢⱼ),   las celdas con Oᵢⱼ = 0 no suman nada
+Bondad de ajuste:        Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ,   GL = k − 1
+```
+
+- **Los valores p** son la cola superior de la distribución chi-cuadrada en χ² o G².
+- **El Oᵢⱼ·N − Rᵢ·Cⱼ de cada celda es exacto**, en números enteros, así que un conteo cercano a su esperado conserva sus dígitos; G² se suma como 2 Σ [O ln(O/E) − (O − E)], cuyos términos nunca son negativos.
+- **La prueba exacta de Fisher** (tablas de 2 × 2) suma las probabilidades hipergeométricas de las tablas con los mismos márgenes que no son más probables que la observada, empates incluidos, sumadas hacia afuera desde la tabla más probable.
+- **Las proporciones de prueba wᵢ** son 1 para proporciones iguales, las proporciones dadas (que deben sumar 1) o los conteos históricos, cada una dividida entre su total.
+- **La lectura avisa** cuando la aproximación de chi-cuadrada puede ser burda: en una tabulación cruzada cuando algún conteo esperado es menor que 5, y de nuevo cuando uno es menor que 1; en la prueba de bondad de ajuste cuando más del 20% de ellos son menores que 5.
+
+Consulta [recuento](learn:tally), [tabulación cruzada y chi-cuadrada](learn:cross-tabulation-chi-square) y [prueba de bondad de ajuste de chi-cuadrada](learn:chi-square-goodness-of-fit-test).
+
+## Pruebas no paramétricas
+
+Estas pruebas ordenan los datos en rangos en vez de suponer una distribución normal. h es la mediana hipotética, n los valores distintos de h, N todos los valores, y los empates toman su rango promedio. Cada prueba da la aproximación normal o de chi-cuadrada que imprimen los paquetes comerciales y, donde los tamaños lo permiten, también el valor p exacto, que toma su lectura.
+
+```formula
+Prueba de signos:    S = valores sobre h,   p de la binomial(n, ½), exacta para cualquier n
+Wilcoxon:            W = Σ rangos de |x − h| sobre los valores mayores que h,   E(W) = n(n + 1)/4,   Var = n(n + 1)(2n + 1)/24
+Estimación:          mediana de los promedios de Walsh (xᵢ + xⱼ)/2, i ≤ j
+Mann-Whitney:        W = la suma de rangos de la primera muestra,   E(W) = n₁(N + 1)/2,   Var = n₁n₂(N + 1)/12
+Con empates:         Var = n₁n₂/12 · [(N + 1) − Σ(t³ − t)/(N(N − 1))]
+Estimación:          mediana de las diferencias xᵢ − yⱼ
+Valor p normal:      z = (W − E(W) ± 0.5)/√Var,   el 0.5 hacia E(W)
+Kruskal-Wallis:      H = 12/(N(N + 1)) · Σ nⱼ(R̄ⱼ − (N + 1)/2)²,   GL = k − 1
+Mediana de Mood:     χ² de la tabla de 2 × k de conteos menores o iguales y mayores que la mediana general
+Friedman:            S = 12/(bk(k + 1)) · Σ (Rⱼ − b(k + 1)/2)²,   GL = k − 1
+Ajuste por empates:  H / (1 − Σ(t³ − t)/(N³ − N)),   S / (1 − Σ(t³ − t)/(b(k³ − k)))
+Prueba de corridas:  E(R) = 2AB/N + 1,   Var = 2AB(2AB − N)/(N²(N − 1)),   z = (R − E(R))/√Var
+```
+
+- **Los intervalos de la prueba de signos** son los estadísticos de orden cuya confianza binomial queda justo por debajo y justo por encima del nivel, y la interpolación no lineal de Hettmansperger y Sheather (1986) entre ellos.
+- **Los valores p exactos de Wilcoxon y Mann-Whitney** cuentan la distribución del estadístico dados los empates (hasta 400 valores distintos de h, y 100 valores en ambas muestras), y sus intervalos son los estadísticos de orden de los promedios de Walsh o de las diferencias cuya confianza lograda es la menor que alcanza el nivel; esa confianza se imprime junto a ellos.
+- **Los rangos comparan los valores exactamente como están escritos**: x − h y x − δ se calculan en decimal a partir de los dígitos de cada valor, así que 0.8 − 0.1 empata con 0.7 como en papel, y valores a una unidad en el último lugar nunca empatan.
+- **La prueba de la mediana de Mood** cuenta los valores menores o iguales que la mediana general contra los mayores, y da la mediana de cada nivel con su intervalo de la prueba de signos al 95%.
+- **La prueba de Friedman** ordena en rangos dentro de cada bloque (un valor por tratamiento y bloque); la mediana de cada tratamiento es la estimación de Doksum, su efecto la media de sus diferencias de medianas con los otros tratamientos, sumado a la mediana de las medianas de los bloques.
+- **La prueba de corridas** cuenta corridas por encima y por debajo o en K, la media salvo que se dé un valor (A valores por encima, B por debajo o iguales); su valor p exacto suma las probabilidades de los números de corridas al menos tan lejos de E(R).
+
+Consulta [prueba de signos](learn:sign-test), [prueba de rangos con signo de Wilcoxon](learn:wilcoxon-signed-rank-test), [prueba de Mann-Whitney](learn:mann-whitney-test), [prueba de Kruskal-Wallis](learn:kruskal-wallis), [prueba de la mediana de Mood](learn:moods-median-test), [prueba de Friedman](learn:friedman-test) y [prueba de corridas](learn:runs-test).
+
+## Pruebas de equivalencia
+
+Una prueba de equivalencia invierte la pregunta usual: la hipótesis nula es que la diferencia D alcanza un límite fijado de antemano, δ₁ abajo o δ₂ arriba, y rechazarla muestra que la diferencia queda entre ellos. Cada límite tiene su propia prueba t unilateral (TOST, las dos pruebas unilaterales de Schuirmann), cada una a α.
+
+```formula
+Prueba inferior:  t₁ = (D − δ₁)/EE,   p₁ = P(T > t₁),   H₀: D ≤ δ₁
+Prueba superior:  t₂ = (D − δ₂)/EE,   p₂ = P(T < t₂),   H₀: D ≥ δ₂
+Equivalencia:     p = máx(p₁, p₂);   D > δ₁ toma p₁, D < δ₂ toma p₂
+1 muestra:        D = x̄ − objetivo,   EE = s/√n,   GL = n − 1
+Pareada:          D = media de las diferencias,   EE = s_d/√n,   GL = n − 1
+2 muestras:       D = x̄_P − x̄_R,   EE = √(s_P²/n_P + s_R²/n_R) con los GL de Welch, o s_p·√(1/n_P + 1/n_R), GL = n_P + n_R − 2
+Cociente (Fieller):en cada límite ρ, t = (x̄_P − ρ·x̄_R)/EE(ρ),   EE(ρ)² = s_P²/n_P + ρ²s_R²/n_R
+Cociente por logs:la prueba de la diferencia sobre ln y, su estimación y límites devueltos con exp
+Cruzado 2×2:      la media diferencia de cada sujeto (periodo 1 − periodo 2)/2, d̄₁ y d̄₂ por secuencia
+                  D = d̄_PR − d̄_RP,   EE = s_pd·√(1/n₁ + 1/n₂),   GL = n₁ + n₂ − 2
+Intervalo:        [mín(C, D_I), máx(C, D_S)] al 100(1 − α)%,   D_I, D_S los límites al 100(1 − 2α)%
+```
+
+- **El intervalo de equivalencia** es el de Berger y Hsu: C es 0 (1 para un cociente), o el límite más cercano cuando los límites no contienen el 0; la diferencia es equivalente exactamente cuando este intervalo queda dentro de los límites. "Entre los límites" también imprime el intervalo al 100(1 − 2α)% [D_I, D_S].
+- **Los límites como múltiplos del objetivo** (1 muestra) son δ·objetivo.
+- **Los límites de Fieller** son los cocientes ρ en los que una prueba unilateral apenas rechaza; con los grados de libertad de Welch cada ρ tiene los suyos.
+- **El efecto del periodo del diseño cruzado** es el periodo 2 menos el periodo 1, −(d̄_RP + d̄_PR), y su prueba de arrastre compara los totales de los sujetos entre las secuencias, con el EE de la desviación estándar combinada de los totales; ambas son pruebas t bilaterales con n₁ + n₂ − 2 grados de libertad. Un sujeto al que le falta un periodo queda fuera.
+
+Consulta [prueba de equivalencia de 1 muestra](learn:equivalence-test-one-sample), [prueba de equivalencia de 2 muestras](learn:equivalence-test-two-sample), [prueba de equivalencia pareada](learn:equivalence-test-paired) y [prueba de equivalencia de diseño cruzado 2×2](learn:equivalence-test-crossover).
+
+## Potencia y tamaño de muestra
+
+La potencia de una prueba es la probabilidad de que rechace la hipótesis nula cuando el efecto verdadero es e: 1 − β con tamaño n y nivel α. Dados dos de tamaños de muestra, efectos y valores de potencia, StatLab calcula el tercero. Una prueba bilateral suma la probabilidad de rechazar de cada lado, cada uno a α/2.
+
+```formula
+Z de 1 muestra:   λ = e·√n/σ,   potencia = Φ(λ − z_α)  (mayor),   Φ(−z_α − λ)  (menor)
+t de 1 muestra:   λ = e·√n/σ,   GL = n − 1,   potencia = P(T′ > t_α; GL, λ),   T′ t no central
+t pareada:        la t de 1 muestra sobre las diferencias, σ su desviación estándar
+t de 2 muestras:  λ = e·√(n/2)/σ,   GL = 2n − 2,   n en cada grupo
+1 proporción:     potencia = Φ((p − p₀ − z_α·√(p₀(1 − p₀)/n)) / √(p(1 − p)/n))  (mayor)
+2 proporciones:   p̄ = (p₁ + p₂)/2,   potencia = Φ((p₁ − p₂ − z_α·√(2p̄(1 − p̄)/n)) / √((p₁(1 − p₁) + p₂(1 − p₂))/n))
+1 varianza:       r = σ²/σ₀²,   potencia = P(χ²_{n−1} > χ²_{α, n−1}/r)  (mayor)
+2 varianzas (F):  r = σ₁²/σ₂²,   potencia = P(F_{n−1, n−1} > F_α/r)  (mayor)
+2 varianzas (Levene): ρ = σ₁/σ₂,   w = √(π/2 − 1)·√((ρ² + 1)/n),   potencia = Φ((ρ − 1)/w − t_{α, 2n−2})  (mayor)
+ANOVA de un factor: k niveles,   λ = n·D²/(2σ²),   potencia = P(F′ > F_α; k − 1, k(n − 1), λ),   F′ F no central
+Tamaño de muestra: el menor n entero cuya potencia alcanza el objetivo
+Efecto:           el e donde la potencia es igual al objetivo, por el método de Brent
+```
+
+- **En el ANOVA de un factor**, D es la mayor diferencia entre dos medias de nivel; su potencia es la menor posible para esa D, con las demás medias a la mitad entre las dos.
+- **Los cocientes** de desviaciones estándar se elevan al cuadrado para las fórmulas de la varianza; con "varianzas" se toman como están.
+- **La potencia real** se muestra junto al objetivo cuando se calcula el tamaño: el menor tamaño entero alcanza el objetivo o lo pasa apenas.
+- **Una prueba bilateral** de una diferencia tiene la misma potencia de cada lado, así que su efecto se da positivo; para proporciones y varianzas se dan ambos lados.
+- **La t y la F no centrales** las calcula StatLab mismo: la t no central como una integral sobre la distribución de la escala, en logaritmos, para que las colas lejanas conserven sus dígitos, y la F no central como una mezcla de Poisson de funciones beta incompletas.
+
+Consulta [tamaño de muestra para una prueba Z de 1 muestra](learn:sample-size-1-sample-z), [t de 1 muestra](learn:sample-size-1-sample-t), [t de 2 muestras](learn:sample-size-2-sample-t), [t pareada](learn:sample-size-paired-t), [1 proporción](learn:sample-size-1-proportion), [2 proporciones](learn:sample-size-2-proportions), [1 varianza](learn:sample-size-1-variance), [2 varianzas](learn:sample-size-2-variances) y [ANOVA de un factor](learn:sample-size-one-way-anova).
+
+## Remuestreo
+
+El bootstrap toma B remuestras, cada una del tamaño de su muestra, con reemplazo, y calcula en cada una el estadístico θ̂; la prueba de aleatorización divide los valores juntos en grupos de los tamaños originales. Los sorteos son los de NumPy: `default_rng(seed)`, PCG64 iniciado con SeedSequence, su `integers` para el bootstrap y `permutation` para las mezclas.
+
+```formula
+EE bootstrap:      EE* = √(Σ(θ̂*ᵦ − θ̄*)²/(B − 1))
+Percentil:         θ̂*₍ₖ₎ el k-ésimo menor de los B estadísticos remuestreados, interpolado entre vecinos
+Bilateral:         [θ̂*₍B·α/2₎, θ̂*₍B(1 − α/2)₎]
+Límite inferior:   θ̂*₍B·α₎;   límite superior: θ̂*₍B(1 − α)₎
+2 muestras:        θ̂ = θ̂₁ − θ̂₂, cada muestra remuestreada por su lado
+Aleatorización:    D = estadístico del primer grupo − estadístico del segundo
+Exacta:            cada una de las C(n₁ + n₂, n₁) divisiones,   p = #{divisiones tan extremas como D}/C
+Muestreada:        R mezclas,   p = #{mezclas tan extremas como D}/R,   EE(p) = √(p(1 − p)/R)
+Tan extrema:       |D*| ≥ |D| (diferente),   D* ≤ D (menor),   D* ≥ D (mayor)
+```
+
+- **El intervalo** no tiene extremo cuando su posición queda debajo de 1, lo que pasa cuando B·α/2 < 1: hacen falta más remuestras.
+- **Exacta o muestreada:** de forma predeterminada se prueban todas las divisiones cuando son a lo más un millón (y el trabajo no pasa de 20 millones de valores); si no, o si eliges mezclas, R mezclas al azar.
+- **Los empates** en "tan extrema" se toman dentro de 2⁻⁴⁶ del valor más grande, así que una división igual a D en aritmética exacta cuenta aunque el redondeo las separe.
+- **La semilla** fija los sorteos: los mismos datos, ajustes y semilla dan las mismas remuestras, en la app y en el NumPy de Mostrar código.
+
+Consulta [bootstrap de 1 muestra](learn:bootstrap-one-sample), [bootstrap de 2 muestras](learn:bootstrap-two-sample) y [prueba de aleatorización](learn:randomization-test).
 
 ## Gráficas de control
 

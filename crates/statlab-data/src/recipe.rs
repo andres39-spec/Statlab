@@ -429,6 +429,170 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
     match id {
         "stat.basic.graphical-summary" => vec![("confidence", Js::Number(95.0))],
         "stat.basic.normality" => vec![("test", s("ad"))],
+        "stat.basic.one-z" | "stat.basic.one-t" => vec![
+            ("columns", Js::Array(Vec::new())),
+            ("summary", Js::Null),
+            ("hypothesized", Js::Null),
+            ("alternative", s("not-equal")),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.basic.two-t" => vec![
+            ("first", Js::Null),
+            ("second", Js::Null),
+            ("samples", Js::Null),
+            ("groups", Js::Null),
+            ("summary", Js::Null),
+            ("hypothesized", Js::Number(0.0)),
+            ("alternative", s("not-equal")),
+            ("level", Js::Number(95.0)),
+            ("pooled", Js::Bool(false)),
+        ],
+        "stat.basic.paired-t" => vec![
+            ("first", Js::Null),
+            ("second", Js::Null),
+            ("summary", Js::Null),
+            ("hypothesized", Js::Number(0.0)),
+            ("alternative", s("not-equal")),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.basic.one-proportion" | "stat.basic.one-poisson" | "stat.basic.one-variance" => {
+            let mut fields = vec![("columns", Js::Array(Vec::new())), ("summary", Js::Null)];
+            match id {
+                "stat.basic.one-proportion" => fields.push(("event", Js::Null)),
+                "stat.basic.one-poisson" => fields.push(("length", Js::Number(1.0))),
+                _ => {}
+            }
+            fields.extend([("hypothesized", Js::Null), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]);
+            match id {
+                "stat.basic.one-proportion" => fields.push(("method", s("exact"))),
+                "stat.basic.one-poisson" => fields.push(("method", s("exact"))),
+                _ => {}
+            }
+            fields
+        }
+        "stat.basic.two-proportions" | "stat.basic.two-poisson" | "stat.basic.two-variances" => {
+            let mut fields = vec![("first", Js::Null), ("second", Js::Null), ("summary", Js::Null)];
+            match id {
+                "stat.basic.two-proportions" => fields.push(("event", Js::Null)),
+                "stat.basic.two-poisson" => fields.push(("length", Js::Number(1.0))),
+                _ => {}
+            }
+            let h = if id == "stat.basic.two-variances" { 1.0 } else { 0.0 };
+            fields.extend([("hypothesized", Js::Number(h)), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]);
+            fields.push(if id == "stat.basic.two-variances" { ("normal", Js::Bool(false)) } else { ("pooled", Js::Bool(false)) });
+            fields
+        }
+        "stat.basic.correlation" => vec![("method", s("pearson")), ("level", Js::Number(95.0))],
+        "stat.basic.outlier" => vec![("method", s("grubbs")), ("alternative", s("either")), ("level", Js::Number(95.0))],
+        "stat.basic.poisson-fit" => vec![("frequencies", Js::Null), ("historical", Js::Null)],
+        "stat.anova.one-way" => vec![
+            ("factor", Js::Null),
+            ("equalVariances", Js::Bool(true)),
+            ("level", Js::Number(95.0)),
+            ("comparisons", Js::Array(vec![s("tukey")])),
+        ],
+        "stat.anova.means" => vec![
+            ("distribution", s("normal")),
+            ("factor", Js::Null),
+            ("factor2", Js::Null),
+            ("size", Js::Null),
+            ("alpha", Js::Number(0.05)),
+        ],
+        "stat.anova.equal-variances" => vec![("factor", Js::Null), ("level", Js::Number(95.0)), ("normal", Js::Bool(false))],
+        "stat.anova.interaction" => vec![("full", Js::Bool(false))],
+        "stat.tables.tally" => vec![("percents", Js::Bool(true)), ("cumulative", Js::Bool(false))],
+        "stat.tables.cross-tabulation" => vec![
+            ("frequencies", Js::Null),
+            ("percents", s("none")),
+            ("expected", Js::Bool(true)),
+            ("contributions", Js::Bool(false)),
+            ("residuals", Js::Bool(false)),
+        ],
+        "stat.tables.chi-square-fit" => {
+            vec![("summarized", Js::Bool(true)), ("names", Js::Null), ("test", s("equal")), ("proportions", Js::Null)]
+        }
+        "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => {
+            vec![("hypothesized", Js::Null), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]
+        }
+        "stat.nonparametrics.mann-whitney" => {
+            vec![("hypothesized", Js::Number(0.0)), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]
+        }
+        "stat.nonparametrics.runs" => vec![("above", Js::Null)],
+        "stat.equivalence.one-sample" => vec![
+            ("column", Js::Null),
+            ("summary", Js::Null),
+            ("target", Js::Number(0.0)),
+            ("multiply", Js::Bool(false)),
+            ("hypothesis", s("between")),
+            ("lower", Js::Null),
+            ("upper", Js::Null),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.equivalence.two-sample" => vec![
+            ("test", Js::Null),
+            ("reference", Js::Null),
+            ("summary", Js::Null),
+            ("form", s("difference")),
+            ("pooled", Js::Bool(false)),
+            ("hypothesis", s("between")),
+            ("lower", Js::Null),
+            ("upper", Js::Null),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.equivalence.paired" | "stat.equivalence.crossover" => vec![
+            ("form", s("difference")),
+            ("hypothesis", s("between")),
+            ("lower", Js::Null),
+            ("upper", Js::Null),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.resampling.bootstrap-one" | "stat.resampling.bootstrap-two" => vec![
+            ("statistic", s("mean")),
+            ("resamples", Js::Number(10000.0)),
+            ("seed", Js::Number(2026.0)),
+            ("interval", s("two-sided")),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.resampling.randomization" => vec![
+            ("statistic", s("mean")),
+            ("alternative", s("not-equal")),
+            ("method", s("auto")),
+            ("resamples", Js::Number(10000.0)),
+            ("seed", Js::Number(2026.0)),
+        ],
+        "stat.power.estimation" => vec![
+            ("known", Js::Bool(false)),
+            ("length", Js::Number(1.0)),
+            ("margins", Js::Array(vec![])),
+            ("sizes", Js::Array(vec![])),
+            ("interval", s("two-sided")),
+            ("level", Js::Number(95.0)),
+        ],
+        "stat.power.tolerance-intervals" => vec![
+            ("targets", Js::Array(vec![])),
+            ("sizes", Js::Array(vec![])),
+            ("interval", s("two-sided")),
+            ("level", Js::Number(95.0)),
+            ("probability", Js::Number(0.05)),
+        ],
+        id if id.starts_with("stat.power.") => {
+            let effects = match id {
+                "stat.power.one-proportion" | "stat.power.two-proportions" => "proportions",
+                "stat.power.one-variance" | "stat.power.two-variances" => "ratios",
+                _ => "differences",
+            };
+            let mut defaults = vec![("sizes", Js::Array(vec![])), (effects, Js::Array(vec![])), ("powers", Js::Array(vec![]))];
+            match id {
+                "stat.power.one-variance" => defaults.push(("scale", s("stdev"))),
+                "stat.power.two-variances" => defaults.extend([("scale", s("stdev")), ("method", s("f"))]),
+                _ => {}
+            }
+            if id != "stat.power.one-way" {
+                defaults.push(("alternative", s("not-equal")));
+            }
+            defaults.push(("alpha", Js::Number(0.05)));
+            defaults
+        }
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

@@ -111,8 +111,8 @@ fn puts_each_step_problem_in_words_in_either_language() {
     );
     assert_eq!(text(setting("bins", ProblemKind::Unknown, None), Lang::Es), "“bins” no es una opción de este comando.");
     assert_eq!(
-        text(StepProblem::Planned { command: "stat.basic.one-t".into(), phase: "P2".into() }, Lang::En),
-        "“stat.basic.one-t” is planned for phase P2; StatLab can’t run it yet."
+        text(StepProblem::Planned { command: "stat.basic.one-proportion".into(), phase: "P2".into() }, Lang::En),
+        "“stat.basic.one-proportion” is planned for phase P2; StatLab can’t run it yet."
     );
     assert_eq!(
         text(StepProblem::StepKey("comment".into()), Lang::En),

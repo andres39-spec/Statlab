@@ -13,21 +13,34 @@ use std::fmt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+pub mod anom;
+pub mod anova;
+pub mod association;
+pub mod basic_tests;
 pub mod calc;
 pub mod capability;
 pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
 pub mod distribution_plot;
+pub mod equal_variances;
+pub mod equivalence;
+pub mod factor_plots;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod means_tests;
+pub mod nonparametrics;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
+pub mod power;
 pub mod probability_plot;
 pub mod quality_tools;
 pub mod relation_graphs;
+pub mod resampling;
+pub mod sample_size;
 pub mod spread_graphs;
+pub mod tables;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,6 +80,53 @@ pub const COMMANDS: &[&str] = &[
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
+    "stat.basic.one-z",
+    "stat.basic.one-t",
+    "stat.basic.two-t",
+    "stat.basic.paired-t",
+    "stat.basic.one-proportion",
+    "stat.basic.two-proportions",
+    "stat.basic.one-poisson",
+    "stat.basic.two-poisson",
+    "stat.basic.one-variance",
+    "stat.basic.two-variances",
+    "stat.basic.correlation",
+    "stat.basic.covariance",
+    "stat.basic.outlier",
+    "stat.basic.poisson-fit",
+    "stat.anova.one-way",
+    "stat.anova.means",
+    "stat.anova.equal-variances",
+    "stat.anova.main-effects",
+    "stat.anova.interaction",
+    "stat.tables.tally",
+    "stat.tables.cross-tabulation",
+    "stat.tables.chi-square-fit",
+    "stat.nonparametrics.sign",
+    "stat.nonparametrics.wilcoxon",
+    "stat.nonparametrics.mann-whitney",
+    "stat.nonparametrics.kruskal-wallis",
+    "stat.nonparametrics.mood-median",
+    "stat.nonparametrics.friedman",
+    "stat.nonparametrics.runs",
+    "stat.equivalence.one-sample",
+    "stat.equivalence.two-sample",
+    "stat.equivalence.paired",
+    "stat.equivalence.crossover",
+    "stat.power.one-z",
+    "stat.power.one-t",
+    "stat.power.two-t",
+    "stat.power.paired-t",
+    "stat.power.one-proportion",
+    "stat.power.two-proportions",
+    "stat.power.one-variance",
+    "stat.power.two-variances",
+    "stat.power.one-way",
+    "stat.power.estimation",
+    "stat.power.tolerance-intervals",
+    "stat.resampling.bootstrap-one",
+    "stat.resampling.bootstrap-two",
+    "stat.resampling.randomization",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -107,6 +167,47 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
         "stat.basic.normality" => run_with(input, |input| Ok(normality::normality_test(&input))),
+        "stat.basic.one-z" => run_with(input, |input| means_tests::one_sample(&input, true)),
+        "stat.basic.one-t" => run_with(input, |input| means_tests::one_sample(&input, false)),
+        "stat.basic.two-t" => run_with(input, |input| means_tests::two_sample(&input)),
+        "stat.basic.paired-t" => run_with(input, |input| means_tests::paired(&input)),
+        "stat.basic.one-proportion" => run_with(input, |input| basic_tests::one_proportion(&input)),
+        "stat.basic.two-proportions" => run_with(input, |input| basic_tests::two_proportions(&input)),
+        "stat.basic.one-poisson" => run_with(input, |input| basic_tests::one_poisson(&input)),
+        "stat.basic.two-poisson" => run_with(input, |input| basic_tests::two_poisson(&input)),
+        "stat.basic.one-variance" => run_with(input, |input| basic_tests::one_variance(&input)),
+        "stat.basic.two-variances" => run_with(input, |input| basic_tests::two_variances(&input)),
+        "stat.basic.correlation" => run_with(input, |input| association::correlation(&input)),
+        "stat.basic.covariance" => run_with(input, |input| association::covariance(&input)),
+        "stat.basic.outlier" => run_with(input, |input| association::outlier(&input)),
+        "stat.basic.poisson-fit" => run_with(input, |input| association::poisson_fit(&input)),
+        "stat.anova.one-way" => run_with(input, |input| anova::one_way(&input)),
+        "stat.anova.means" => run_with(input, |input| anom::analysis_of_means(&input)),
+        "stat.anova.equal-variances" => run_with(input, |input| equal_variances::equal_variances(&input)),
+        "stat.anova.main-effects" => run_with(input, |input| factor_plots::factor_plots(&input, false)),
+        "stat.anova.interaction" => run_with(input, |input| factor_plots::factor_plots(&input, true)),
+        "stat.tables.tally" => run_with(input, |input| tables::tally(&input)),
+        "stat.tables.cross-tabulation" => run_with(input, |input| tables::cross_tabulation(&input)),
+        "stat.tables.chi-square-fit" => run_with(input, |input| tables::chi_square_fit(&input)),
+        "stat.nonparametrics.sign" => run_with(input, |input| nonparametrics::sign(&input)),
+        "stat.nonparametrics.wilcoxon" => run_with(input, |input| nonparametrics::wilcoxon(&input)),
+        "stat.nonparametrics.mann-whitney" => run_with(input, |input| nonparametrics::mann_whitney(&input)),
+        "stat.nonparametrics.kruskal-wallis" => run_with(input, |input| nonparametrics::kruskal_wallis(&input)),
+        "stat.nonparametrics.mood-median" => run_with(input, |input| nonparametrics::mood_median(&input)),
+        "stat.nonparametrics.friedman" => run_with(input, |input| nonparametrics::friedman(&input)),
+        "stat.nonparametrics.runs" => run_with(input, |input| nonparametrics::runs(&input)),
+        "stat.equivalence.one-sample" => run_with(input, |input| equivalence::one_sample(&input)),
+        "stat.equivalence.two-sample" => run_with(input, |input| equivalence::two_sample(&input)),
+        "stat.equivalence.paired" => run_with(input, |input| equivalence::paired(&input)),
+        "stat.equivalence.crossover" => run_with(input, |input| equivalence::crossover(&input)),
+        "stat.power.estimation" => run_with(input, |input| sample_size::estimation(&input)),
+        "stat.power.tolerance-intervals" => run_with(input, |input| sample_size::tolerance(&input)),
+        "stat.resampling.bootstrap-one" => run_with(input, |input| resampling::bootstrap_one(&input)),
+        "stat.resampling.bootstrap-two" => run_with(input, |input| resampling::bootstrap_two(&input)),
+        "stat.resampling.randomization" => run_with(input, |input| resampling::randomization(&input)),
+        command if command.starts_with("stat.power.") && COMMANDS.contains(&command) => {
+            run_with(input, |input| power::power(&command["stat.power.".len()..], &input))
+        }
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.
@@ -166,3 +267,8 @@ mod tests {
         }
     }
 }
+
+/// The README's example, run as a doctest.
+#[doc = include_str!("../README.md")]
+#[cfg(doctest)]
+pub struct ReadmeDoctests;

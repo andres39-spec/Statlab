@@ -262,6 +262,12 @@ impl Shape {
                 let mut out = Vec::with_capacity(fields.len());
                 for (key, shape) in fields {
                     let Some(field) = value.get(key) else {
+                        // A column that may be left out may be missing too, as in settings saved
+                        // before the command had it.
+                        if matches!(shape, Shape::OptionalColumn) {
+                            out.push(((*key).to_owned(), Js::Number(-1.0)));
+                            continue;
+                        }
                         report.push(Problem { path: join(path, key), kind: ProblemKind::Missing, expected: Some(shape.doc(true)) });
                         bad = true;
                         continue;
@@ -323,6 +329,7 @@ impl Shape {
             },
             Shape::Column => Js::String(name(index(value))),
             Shape::OptionalColumn => match value {
+                Js::Null => Js::Null,
                 Js::Number(x) if *x < 0.0 => Js::Null,
                 _ => Js::String(name(index(value))),
             },

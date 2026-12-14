@@ -123,6 +123,8 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 - **Scrap or rework is going up.** Ask: how many parts were rejected and how many were made, per day or per shift, and the reason for each reject if they recorded it. Use `stat.control-charts.attributes.p` to see whether the reject rate really changed or just varies as usual, then `stat.quality.pareto` on the reasons to see which few cause most of it, then `stat.quality.cause-effect` to brainstorm causes of the biggest one.
 - **Many kinds of defect, and no idea where to start.** Ask: the defect types, and a count (or cost) for each or one row per defect. Use `stat.quality.pareto` (with `"frequencies"` for counts or costs, and `"by"` for one chart per line, shift or product), then `stat.quality.cause-effect` on the top bar.
+- **Does the kind of defect depend on the line, shift or supplier?** Ask: one row per defect with its type and where it came from, or a count for each pair. Use `stat.tables.cross-tabulation` with the defect type as `"rowVariable"` and the line as `"columnVariable"` (`"frequencies"` for counts), which tests whether they are associated; `stat.tables.tally` counts each type first.
+- **Defect types should come in a known mix, or be equally likely.** Ask: a count for each type, and the expected shares or last year's counts. Use `stat.tables.chi-square-fit`, whose `"test"` takes equal shares, given shares that add up to 1, or past counts as `"proportions"`.
 - **Defects on each unit: scratches, voids, solder faults, typing errors.** Ask: whether each unit inspected is the same size, and how many units were inspected each time. Use `stat.control-charts.attributes.c` when every unit is the same size, `stat.control-charts.attributes.u` when the amount inspected changes, and `stat.quality.pareto` for the defect types.
 - **The pass rate or first-pass yield is falling.** Ask: passed and inspected per day, week or lot, and anything that changed (a new material, a new operator). Use `stat.control-charts.attributes.p` (with `"stage"` for before and after a change), and `graph.bar` of the rejects by machine, shift or product.
 - **The same number of parts is checked every time** (for example 50 every hour). Ask: the sample size and the number of defective parts in each sample. Use `stat.control-charts.attributes.np` for the count of defectives.
@@ -151,16 +153,32 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 ### Comparing machines, lines, shifts and suppliers
 
-- **Machines, lines, cavities or spindles give different results.** Ask: the measurement and a column saying which machine (or cavity) made each part. Use `graph.boxplot` and `graph.individual-value` with `"group"`, and `graph.interval` for each one’s mean with its confidence interval.
+- **Machines, lines, cavities or spindles give different results.** Ask: the measurement and a column saying which machine (or cavity) made each part. Use `graph.boxplot` and `graph.individual-value` with `"group"`, `graph.interval` for each one’s mean with its confidence interval, and `stat.anova.one-way` with `"factor"` set to that column to test whether the means differ and, with Tukey’s comparisons, which ones.
 - **Shifts or operators seem to differ.** Ask: the result per shift or operator: measurements, or counts of defects. Use `graph.boxplot` with `"group"` for measurements; `graph.bar` of defects by shift, or `stat.quality.pareto` with `"by"` shift.
-- **Comparing suppliers or material lots.** Ask: the measurement and a column naming the supplier or lot. Use `graph.boxplot` and `graph.interval` with `"group"`, and `graph.dotplot` with `"group"` when each has only a few values.
+- **Comparing suppliers or material lots.** Ask: the measurement and a column naming the supplier or lot. Use `graph.boxplot` and `graph.interval` with `"group"`, `graph.dotplot` with `"group"` when each has only a few values, and `stat.anova.one-way` to test the means (with `"equalVariances": false` and Games-Howell’s comparisons when their spreads clearly differ).
+- **Which of several machines, lines or lots is out of line with the rest?** Ask: the measurement and a column naming the machine or lot; or, for defectives or defects, one row per sample with its count, and for defectives how many units each sample had (every sample the same size). Use `stat.anova.means`, which marks each mean, proportion or count that stands out from the overall average: `"distribution": "normal"` with `"factor"` for measurements (and `"factor2"` for a second factor, every combination the same size), `"distribution": "binomial"` with `"size"` for defectives, `"distribution": "poisson"` for defects.
 - **Proving an improvement to management.** Ask: data from before and after, in time order, with a column marking each period. Use a control chart with `"stage"` and `graph.boxplot` with `"group"` set to the period.
+- **Is the process running on target, or did its average move?** Ask: the measurements, the target, and whether the process’s standard deviation is known from long experience. Use `stat.basic.one-t` with `"hypothesized"` set to the target (or `stat.basic.one-z` with `"sigma"` when it is known), and `graph.histogram` to see the shape.
+- **Two machines, suppliers or methods: is the difference in their averages real?** Ask: the measurements of each, in two columns, or just each one’s size, mean and standard deviation. Use `graph.boxplot` of both columns, then `stat.basic.two-t` (with `"summary"` when only the summaries are known).
+- **The same parts measured twice: before and after a treatment, or by two methods.** Ask: both measurements of each part, in two columns, row by row. Use `stat.basic.paired-t`, which tests the differences part by part, and `graph.individual-value` of both columns.
+- **Is the defect rate above what the customer allows?** Ask: how many units were inspected and how many were defective, or a column marking each unit good or bad, and the allowed rate. Use `stat.basic.one-proportion` with `"hypothesized"` set to that rate (its exact interval suits small counts), and `stat.control-charts.attributes.p` when the units came in lots over time.
+- **Two lines, suppliers or periods: is one’s defect rate really lower?** Ask: units inspected and defectives for each, or a good-or-bad column for each. Use `stat.basic.two-proportions`; with small counts, read its Fisher’s exact test.
+- **Counts of events over time or area: breakdowns per month, flaws per square meter, calls per shift.** Ask: the counts, each over the same length of time or size of area, and the rate to compare with. Use `stat.basic.one-poisson` (with `"length"` when each count covers more than one unit of time or area), or `stat.basic.two-poisson` to compare two periods or places.
+- **Is the process’s spread within what the specification needs, or did it change?** Ask: the measurements, and the largest standard deviation the specification allows, or two samples to compare. Use `stat.basic.one-variance` against that standard deviation, or `stat.basic.two-variances` for two machines, suppliers or periods, and `stat.anova.equal-variances` for three or more; Bonett’s, Levene’s and the multiple comparisons tests don’t need normal data.
+- **The data are skewed, have outliers, or are scores and ranks, so averages mislead.** Ask: the measurements, the target or the groups, and whether the same items were measured under several conditions. Compare medians instead. Use `stat.nonparametrics.wilcoxon` or `stat.nonparametrics.sign` against a target, `stat.nonparametrics.mann-whitney` for two samples, `stat.nonparametrics.kruskal-wallis` or `stat.nonparametrics.mood-median` for three or more groups, and `stat.nonparametrics.friedman` when each block (a day, an operator, a batch) tried every treatment.
+- **Show that a new supplier, method, site or gauge gives the same results as the current one, not just that no difference was found.** Ask: how big a difference still counts as the same (the equivalence limits, decided before the data), and the measurements of both, in two columns (or row by row for the same parts, or by subject and period for a crossover trial). Use `stat.equivalence.two-sample` (or `stat.equivalence.paired`, `stat.equivalence.crossover`; `stat.equivalence.one-sample` against a target), with `"hypothesis": "greater"` when only being no worse matters. Say that a t test that finds no difference does not show equivalence.
+- **Do the values come in streaks, or alternate too often?** Ask: the measurements in the order they were made. Use `stat.nonparametrics.runs`, which counts the runs above and below the mean (or a value given as `"above"`), beside a run chart.
+- **A statistic with no simple formula for its interval, or too few values to trust one: the median repair time, the spread of a small batch.** Ask: the measurements, and which statistic matters (mean, median, standard deviation and so on). Use `stat.resampling.bootstrap-one`, which resamples the data thousands of times and gives the statistic's percentile interval; `stat.resampling.bootstrap-two` for the difference between two samples' means or medians.
+- **Two small groups, perhaps with an outlier, and the question is whether they really differ.** Ask: the measurements of each, in two columns. Use `stat.resampling.randomization`, which shuffles the values between the groups to see how often chance alone gives a difference as large; with few values it tries every split, so the p-value is exact.
 
 ### Causes and relationships
 
 - **Nobody knows why it happens; the team wants to brainstorm.** Ask: the problem in one sentence, and the suspected causes in groups such as people, methods, machines, materials, measurement and environment. Use `stat.quality.cause-effect`, and later analyses to check the strongest suspects with data.
-- **They suspect a setting drives the result: temperature and hardness, speed and finish, humidity and weight.** Ask: pairs of readings from the same parts or times. Use `graph.scatterplot` with a least-squares line; say that regression, to put a number on the effect, is planned.
-- **Many process variables are recorded, and they want to know which one matters.** Ask: one row per part or batch, with each variable in its own column. Use `graph.matrix` for every pair at once, then `graph.scatterplot` for the strongest, and `graph.bubble` to add a third variable.
+- **They suspect a setting drives the result: temperature and hardness, speed and finish, humidity and weight.** Ask: pairs of readings from the same parts or times. Use `graph.scatterplot` with a least-squares line and `stat.basic.correlation` to put a number from −1 to 1 on how closely they move together, with its p-value (`"method": "spearman"` when the relationship curves or has outliers); say that regression, to give the size of the effect, is planned.
+- **Many process variables are recorded, and they want to know which one matters.** Ask: one row per part or batch, with each variable in its own column. Use `graph.matrix` for every pair at once and `stat.basic.correlation` of all the columns to rank the pairs, then `graph.scatterplot` for the strongest, and `graph.bubble` to add a third variable.
+- **They tried a few settings at two or more levels each, an experiment, and want to know which settings matter.** Ask: one row per run, with the result and a column for each setting, and how many times each combination was run. Use `stat.anova.main-effects` with the settings as `"factors"` to see what each one does, and `stat.anova.interaction` to see whether the effect of one depends on another (lines far from parallel). Say that the plots have no test, and that they read best when every combination was run the same number of times.
+- **One reading looks wrong: a typo, a bad part, a gauge slip.** Ask: the measurements, and which value they doubt. Use `stat.basic.outlier` (Grubbs’ test, or Dixon’s for fewer than about 10 values; the data apart from that value should look normal) and `graph.individual-value` to see where it sits; say to find out why it differs before removing it.
+- **They count defects, calls or breakdowns per unit and want to know whether the counts are random (Poisson) before using a C or U chart.** Ask: the counts, one per unit, or each count with how many units had it. Use `stat.basic.poisson-fit` (with `"frequencies"` for tallied counts); if the fit fails, the events cluster, and a C chart’s limits will be too narrow.
 - **Problems seem to happen at certain times or places.** Ask: when and where each problem happened. Use `graph.bar` of counts by hour, day or location, and `stat.quality.pareto` with `"by"` for one chart per location.
 
 ### Measurement doubts
@@ -170,6 +188,9 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 ### Planning, risk and reporting
 
+- **How many parts must they measure to know a mean, a reject rate or a spread well enough?** Ask: what they want to estimate, their best guess of it (or of the standard deviation, for a mean), and how close the estimate must be. Use `stat.power.estimation` with `"sizes"` left empty; it gives the sample size and the interval's margins.
+- **How many parts must they measure to set limits that hold most of production?** Ask: the share of parts the limits must hold (such as 95%), the confidence, and how much more than that share is acceptable. Use `stat.power.tolerance-intervals` with `"sizes"` left empty.
+- **How many parts must they measure for a trial or a comparison?** Ask: which comparison, the smallest difference that matters, the standard deviation from past data, and the power they want (usually 0.9). Use `stat.power.two-t` to compare two groups (`stat.power.one-t` against a target, `stat.power.two-proportions` for reject rates, `stat.power.one-way` for several groups) with `"sizes"` left empty; it gives the sample size and the power it reaches.
 - **They know the mean and standard deviation and want the chance of a part beyond a limit.** Ask: the mean, the standard deviation and the limits. Use `graph.distribution` with the area beyond the limits shaded; it gives the probability.
 - **How many defective parts could a sample miss?** Ask: the sample size and the defect rate they worry about. Use `graph.distribution` with a binomial distribution, shading 0 defectives; say that sampling plans with OC curves are planned.
 - **Parts fail in the field, or they test parts to failure.** Ask: the time, cycles or load at failure of each part. Use `graph.probability` with a Weibull fit; say that full reliability analysis, with parts that haven’t failed yet, is planned.
@@ -238,22 +259,96 @@ Ask: the problem in one sentence (the effect), and the possible causes they and 
 
 ### Compare groups: machines, shifts, suppliers, before and after
 
-Ask: the measurement, the column that tells the groups apart, and how many values each group has. StatLab doesn’t have hypothesis tests yet (see “Not in StatLab yet”), so say that these graphs show differences but don’t test them.
+Ask: the measurement, the column that tells the groups apart, and how many values each group has.
 
 - `graph.boxplot` and `graph.individual-value` with `"group"`; an individual value plot suits small groups. `graph.dotplot` with `"group"` shows each group on one scale.
 - `graph.interval` for each group’s mean with its confidence interval.
+- `stat.anova.one-way` tests whether two or more groups’ means differ: the response in `"columns"` with `"factor"` naming the group column, or one column per group with `"factor": null`. `"comparisons"` says which pairs differ: `"tukey"` (all pairs at once, the usual choice) or `"fisher"` (one pair at a time) with equal variances, `"games-howell"` with `"equalVariances": false`, which also gives Welch’s test.
+- `stat.anova.means` (analysis of means) marks the groups that differ from the overall mean, each against decision limits at the level of significance `"alpha"`: measurements in `"column"` with `"factor"` (and an optional `"factor2"`, which adds a chart for each factor and one for their interaction) and `"distribution": "normal"`; or one row per sample with `"binomial"` (defectives, with the samples’ `"size"`) or `"poisson"` (defects).
+- `stat.anova.main-effects` draws the mean of each response in `"columns"` at each level of each factor in `"factors"` (1 to 9 columns of levels, numbers or text), with the overall mean; `stat.anova.interaction` draws the mean of each combination for each pair of 2 to 9 `"factors"`, a line for each level of the second one, and with `"full": true` each pair both ways round. Neither has a test; for a balanced experiment with two-level factors the interaction plot also gives each pair’s interaction effect.
+
+### Test a mean against a target, or compare two means
+
+Ask: the measurement, the target or the two samples, and whether the same items were measured twice. Tests of means assume roughly normal data, or samples of about 30 or more.
+
+- `stat.basic.one-t` tests one mean against a target (`"hypothesized"`) and gives its confidence interval; `stat.basic.one-z` does the same when the process’s standard deviation is known from long experience (`"sigma"`).
+- `stat.basic.two-t` compares the means of two independent samples: Welch’s test, or with `"pooled": true` the test that assumes equal variances.
+- `stat.basic.paired-t` compares two measurements of the same items through their differences.
+- With only a summary (sizes, means and standard deviations), give `"summary"` in place of the columns.
+
+### Compare medians without assuming normal data
+
+Ask: the measurements, the target or the groups, and how the data were collected. These tests rank the values, so outliers and skewed data move them little; each gives an exact p-value where it can, beside the normal approximation.
+
+- `stat.nonparametrics.sign` tests each column's median against `"hypothesized"` by counting the values above and below it, with a confidence interval for the median at `"level"` (`"hypothesized": null` for the interval alone); `stat.nonparametrics.wilcoxon` does the same with the Wilcoxon signed-rank test, which also weighs how far each value lies and assumes a symmetric shape.
+- `stat.nonparametrics.mann-whitney` compares two samples, `"first"` and `"second"`: the difference of their medians, its interval, and the test against `"hypothesized"` (usually 0).
+- `stat.nonparametrics.kruskal-wallis` and `stat.nonparametrics.mood-median` test whether the medians of the levels of `"factor"` differ, the response in `"column"`; Mood's test is less powerful, but not moved by outliers.
+- `stat.nonparametrics.friedman` tests the levels of `"treatment"` with the response in `"column"`, ranked within each level of `"block"`, so differences between blocks do not count; each block should hold one value of each treatment.
+- `stat.nonparametrics.runs` tests whether each column's values in `"columns"` fall above and below the mean, or the value `"above"`, in a random order.
+
+### Resample the data (bootstrap and randomization)
+
+Ask: the measurements, which statistic matters, and how the data were collected. Resampling assumes no distribution, only that the values are a fair sample; the same `"seed"` gives the same result every time.
+
+- `stat.resampling.bootstrap-one` resamples each column of `"columns"` with replacement `"resamples"` times (10000 by default, up to 1000000) and gives the `"statistic"` (`"mean"`, `"median"`, `"stdev"`, `"variance"`, `"sum"`, `"minimum"` or `"maximum"`), its bootstrap standard error and its percentile interval at `"level"` percent, `"interval"` `"two-sided"`, `"lower"` or `"upper"`.
+- `stat.resampling.bootstrap-two` does the same for the difference between `"first"` and `"second"` (the first minus the second), each resampled on its own; `"statistic"` is `"mean"` or `"median"`.
+- `stat.resampling.randomization` tests whether `"first"` and `"second"` differ in their `"statistic"` (`"mean"` or `"median"`), against `"alternative"`: with `"method": "auto"` it tries every split of the values into two groups of their sizes when there are few enough (an exact p-value), and otherwise `"resamples"` random shuffles; `"method": "sampled"` always shuffles.
+
+### Show equivalence
+
+Ask: the equivalence limits, how far from the reference still counts as the same in practice, decided before looking at the data; and the data.
+
+- `stat.equivalence.one-sample` tests a mean against `"target"`, the limits on the mean minus the target (with `"multiply": true` they are fractions of the target, -0.05 and 0.05 for ±5%).
+- `stat.equivalence.two-sample` compares `"test"` with `"reference"`: `"form": "difference"` (limits on test minus reference), `"ratio"` (limits on test over reference, such as 0.8 and 1.25) or `"log"` (the ratio of geometric means, for skewed positive data); `"pooled": true` assumes equal variances.
+- `stat.equivalence.paired` does the same for two measurements of the same items, row by row.
+- `stat.equivalence.crossover` takes a 2×2 crossover trial in stacked columns: the response in `"column"`, and `"subject"`, `"period"` and `"treatment"` columns, with `"testLevel"` the test treatment's value; it also tests the period effect and the carryover.
+- `"hypothesis"` is `"between"` (equivalence: both limits), `"greater"` (noninferiority: `"lower"` only) or `"less"` (`"upper"` only); `"level"` is usually 95, each one-sided test at 5%.
+
+### Plan how much data to collect (power and sample size)
+
+Ask: which test they will run on the data, the smallest difference worth finding (in the measurement’s units, or the proportion or ratio of spreads they care about), the standard deviation they expect (from past data), and how sure they want to be of finding it (power, usually 0.8 or 0.9). No worksheet data are needed.
+
+- Give two of `"sizes"`, the effects and `"powers"` (power as a fraction, such as 0.9), and leave the third `[]`: StatLab finds it, for each pair of values given. Each list holds up to 100 values.
+- `stat.power.one-z` (σ known), `stat.power.one-t`, `stat.power.two-t` (sizes per group) and `stat.power.paired-t` take `"differences"` (the true mean minus the hypothesized one, or between the groups) and `"sigma"`, the standard deviation (of the differences for paired data).
+- `stat.power.one-proportion` takes `"proportions"`, the true proportions to detect, against `"hypothesized"`; `stat.power.two-proportions` takes the first group’s `"proportions"` against the second’s `"baseline"`. Proportions are fractions, such as 0.035.
+- `stat.power.one-variance` takes `"ratios"` of the true standard deviation to the hypothesized one; `stat.power.two-variances` the first group’s over the second’s, with `"method": "f"` (normal data) or `"levene"`. `"scale": "variance"` makes them ratios of variances.
+- `stat.power.one-way` takes `"levels"`, the number of groups, `"differences"`, the largest difference between two group means, and `"sigma"`; sizes are per group.
+- `"alternative"` is `"not-equal"`, `"less"` or `"greater"` (not for one-way ANOVA); `"alpha"` is the significance level as a fraction, such as 0.05.
+- `stat.power.estimation` finds how many values estimate a parameter to within a margin of error: `"parameter"` is `"mean"` (with `"planning"` the expected standard deviation, `"known": true` if σ is known), `"proportion"`, `"rate"` (events per unit, each unit watched for `"length"`), `"stdev"` or `"variance"`, with `"planning"` the value expected. Give `"margins"` or `"sizes"` and leave the other `[]`; `"interval"` is `"two-sided"`, `"lower"` or `"upper"`, and `"level"` the confidence in percent.
+- `stat.power.tolerance-intervals` finds how many values a tolerance interval needs: it should cover at least `"coverage"` percent of the population with `"level"` percent confidence, and more than each of `"targets"` (the maximum acceptable percentages) with chance at most `"probability"` (such as 0.05). Give `"targets"` or `"sizes"` and leave the other `[]`; `"interval"` is `"two-sided"` or `"one-sided"`. It gives the sizes for normal data and for any distribution (nonparametric).
+
+### Test proportions, rates of events, and spread
+
+Ask: what counts as an event (a defective unit, a breakdown), how many units or how much time each count covers, or the measurements whose spread matters.
+
+- `stat.basic.one-proportion` tests a proportion of events against a value and gives its exact interval (or Wilson’s, Agresti-Coull’s or the normal one with `"method"`); `stat.basic.two-proportions` compares two proportions, with Fisher’s exact test beside the normal one. From a column, each value is one unit; `"event"` names the value that counts (by default the largest number, or the last text alphabetically).
+- `stat.basic.one-poisson` tests a rate of events per unit of time or area against a value; `stat.basic.two-poisson` compares two rates. Each value is a count over `"length"` units.
+- `stat.basic.one-variance` tests a standard deviation against a value with the chi-square test (normal data) and Bonett’s method (any shape); `stat.basic.two-variances` compares two, with Bonett’s and Levene’s tests, or the F test with `"normal": true`.
+- `stat.anova.equal-variances` compares the standard deviations of two or more groups, laid out as for `stat.anova.one-way` (`"columns"` with `"factor"`, or one column per group), each with a Bonferroni confidence interval at `"level"`: the multiple comparisons test and Levene’s (any shape), or with `"normal": true` Bartlett’s test (the F test for two groups) and Levene’s. Use it before `stat.anova.one-way` to choose `"equalVariances"`.
+- With only counts or summaries, give `"summary"` in place of the columns: events and trials, a total and the number of counts, or the size and standard deviation.
 
 ### See how two or more variables relate
 
 Ask: which variable is the result (Y) and which may drive it (X), and whether a third one should set colors or bubble sizes.
 
 - `graph.scatterplot` for Y against X, with a least-squares line if wanted; `graph.matrix` for every pair of several variables; `graph.bubble` adds a third variable as the size of each point.
+- `stat.basic.correlation` gives every pair of its columns’ correlation with its confidence interval and p-value: Pearson’s for straight-line relationships, or `"method": "spearman"` for any rising or falling one and data with outliers. `stat.basic.covariance` gives their covariance matrix.
+
+### Check single values and the shape of counts
+
+Ask: the measurements and the value in doubt, or the counts per unit.
+
+- `stat.basic.outlier` runs Grubbs’ test (`"method": "grubbs"`) or Dixon’s ratio test (`"r10"` for 3 to 7 values, `"r11"` for 8 to 10, `"r21"` for 11 to 13, `"r22"` for 14 to 25; also `"r12"` and `"r20"`) on each column: `"alternative"` is `"either"` (for Grubbs’, the value farther from the mean; for Dixon’s, the end with the larger ratio), `"smallest"` or `"largest"`.
+- `stat.basic.poisson-fit` tests whether counts follow a Poisson distribution: `"frequencies"` names a column of how many units had each count, and `"historical"` a known mean to test against.
 
 ### Show counts or shares by category
 
 Ask: the categories, and whether they have one row per item or a total per category.
 
 - `graph.bar` for counts, totals or averages by category (with a second category side by side or stacked); `graph.pie` for shares of a whole with few categories.
+- `stat.tables.tally` counts each level of each column in `"columns"`, with `"percents"` and `"cumulative"` counts and percents.
+- `stat.tables.cross-tabulation` counts each combination of `"rowVariable"` and `"columnVariable"` (with `"frequencies"` when a column holds counts), shows `"percents"` of each `"row"`, `"column"` or the `"total"`, the `"expected"` counts, `"contributions"` and `"residuals"`, and tests their association with Pearson's and the likelihood-ratio chi-square, and for a 2 × 2 table Fisher's exact test.
+- `stat.tables.chi-square-fit` tests whether categories occur in given proportions: `"column"` holds a count for each category with `"summarized": true` (and `"names"` for their names), or one category per row with `"summarized": false`; `"test"` is `"equal"`, `"specific"` or `"historical"`, with `"proportions"` naming a column of the shares or past counts.
 
 ### Show a distribution, or the chance of a value beyond a limit
 

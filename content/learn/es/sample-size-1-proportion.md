@@ -55,6 +55,7 @@ A partir de 286 piezas, la potencia ya no vuelve a bajar de 0.80.
 
 ## Cómo interpretar los resultados
 
+- **Lo que imprime StatLab.** Estadísticas › Potencia y tamaño de muestra › 1 proporción usa la aproximación normal, la curva suave, como la mayoría del software estadístico: para este plan da 253 piezas con potencia 0.802 (0.796 con 250, 0.875 con 300). Úsala para dimensionar el estudio, luego revisa la potencia exacta en la n que elijas con la distribución binomial (Gráfica › Gráfica de distribución) y elige una n justo después de un escalón.
 - **Elige n justo después de un escalón.** Con 234 o 260 piezas la prueba exacta usa casi todo su 5% de α y tiene más potencia que con 253.
 - **La curva suave es un promedio, no una promesa.** La aproximación normal pasa por en medio del diente de sierra; en una n particular, la potencia exacta puede quedar varios puntos arriba o abajo.
 - **Declara la regla de decisión junto con el tamaño de muestra.** "Inspecciona 260 piezas; concluye que la tasa está por debajo de 5% si 7 o menos son no conformes" es un plan completo que cualquiera puede auditar.

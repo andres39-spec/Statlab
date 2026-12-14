@@ -27,11 +27,13 @@ To see all of it at work, open [Help › Examples](#examples).
 
 ## Examples {#examples}
 
-**Help › Examples** offers three finished projects that together use every tool StatLab has today:
+**Help › Examples** offers five finished projects that together use every tool StatLab has today:
 
-- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, graphs over time, variables control charts, a run chart, the chunky-data check and capability analysis.
-- **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts and a dotplot.
-- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot and charts for individuals.
+- **Shaft diameters on a CNC lathe:** descriptive statistics, normality, a 1-sample t test, graphs over time, variables control charts, a run chart, the chunky-data check, a paired t test, a paired equivalence test, a sign test, a runs test and capability analysis.
+- **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts, a dotplot, 1 and 2 proportions tests, 1- and 2-sample Poisson rate tests, a goodness-of-fit test for Poisson, a tally, a chi-square goodness-of-fit test and a cross tabulation with chi-square.
+- **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot, charts for individuals, correlation and covariance, one-way ANOVA with Tukey's comparisons, analysis of means, a test for equal variances, Kruskal-Wallis and Mood's median test.
+- **Fill weights on a two-head filler:** descriptive statistics, a boxplot, an outlier test, a 1-sample Z test, a 2-sample t test, 1 and 2 variances tests, Wilcoxon and Mann-Whitney tests, 1- and 2-sample equivalence tests, 1- and 2-sample bootstraps and a randomization test.
+- **Settings for a spot weld:** a main effects plot and an interaction plot of a two-level experiment, a Friedman test and a 2×2 crossover equivalence test.
 
 Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
 
@@ -352,7 +354,7 @@ Data you give an AI assistant go to the company that runs it, so whether you may
 To run a recipe without opening the app, for example on each new file a test bench writes, use StatLab's command line. It needs [Node.js](https://nodejs.org/) 22 or later; npm, which comes with Node.js, gets it from statlab.cc:
 
 ```
-npx -y https://statlab.cc/cli/statlab-2.0.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
+npx -y https://statlab.cc/cli/statlab-2.1.0.tgz run weekly.recipe.json lot-12.csv -o lot-12.pdf
 ```
 
 Or install it once with `npm install -g https://statlab.cc/cli/statlab.tgz` and type `statlab` (run the install again to update it).
@@ -384,11 +386,11 @@ Plugins from this repository don't update by themselves unless you turn that on 
 In other apps, add the server yourself:
 
 ```
-claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp
-codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.0.0.tgz mcp
+claude mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp
+codex mcp add statlab -- npx -y https://statlab.cc/cli/statlab-2.1.0.tgz mcp
 ```
 
-Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.0.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
+Other apps take the same command in their settings: `npx` with the arguments `-y`, `https://statlab.cc/cli/statlab-2.1.0.tgz` and `mcp`. Add `--lang es` for Spanish reports. `npx` keeps the copy it first downloads from an address, so the address carries the version: when a new version comes out, this guide shows its address, and you add the server again with it. To keep up without that, install the command line once with `npm install -g https://statlab.cc/cli/statlab.tgz` (run it again to update) and add `statlab mcp` as the server, for example `claude mcp add statlab -- statlab mcp`.
 
 Then ask the app to use StatLab with your question. It gets four tools:
 
@@ -682,6 +684,144 @@ The result is a **normal probability plot**: each value against the percent of t
 
 A p-value below 0.05 says the data are unlikely to come from a normal distribution. A larger one says only that the test found no evidence against it, not that the data are normal. With fewer than 20 values a test rarely rejects; with hundreds it rejects departures too small to matter, so look at the plot as well. The test needs at least 3 values that are not all the same.
 
+### Tests of means {#means-tests}
+
+Four commands under **Stat › Basic Statistics** test a mean, or the difference between two, and give its confidence interval:
+
+- **1-sample t…**: is a process mean equal to a target? Choose one or more columns (one test each). Leave **Hypothesized mean** empty to get only the confidence interval.
+- **1-sample Z…**: the same, when the process's standard deviation is known from long experience rather than estimated from these data; type it as **Known standard deviation (σ)**.
+- **2-sample t…**: do two independent samples, such as two machines or two suppliers, have the same mean? Choose a column for each, or, with **Both samples in one column**, the column of values and a column of groups that has exactly two (StatLab sorts them as it sorts any groups, and the first is the first sample); the difference tested, and estimated, is the first sample's mean minus the second's. By default it is Welch's test, which does not assume equal variances (its degrees of freedom need not be whole); tick **Assume equal variances** for the pooled test.
+- **Paired t…**: two measurements of the same items, before and after or by two gauges. Choose the two columns; the test is of their differences, the first column minus the second, row by row, and rows missing either value are left out.
+
+Each takes its data from columns or, with **Summarized data**, from a sample's size, mean and standard deviation (for the paired test, the differences'). **Alternative hypothesis** is two-sided (≠) or one-sided (< or >); a one-sided test gives a confidence bound instead of an interval. Type the **Confidence level** in percent (95 by default).
+
+The result has two tables: each sample's N, N\*, mean, standard deviation and standard error of the mean, then the estimate with its interval or bound, the Z or T value, the degrees of freedom and the p-value. The reading says in words whether the p-value is below α, 1 minus the confidence level. A p-value above α means the data do not give enough evidence at that level; it is not proof that the means are equal: the interval, or bound, holds every value the data allow. The tests assume roughly normal data, or samples large enough for their means to be nearly normal: about 20 values for one sample or 15 in each of two, more when the data are skewed. They are checked against NIST's worked examples (the ZARR13 and AUTO83B datasets of the e-Handbook), Student's 1908 sleep data and a textbook Z test, and against SciPy.
+
+### Tests of proportions, rates and variances {#basic-tests}
+
+Six more commands under **Stat › Basic Statistics** test a proportion, a rate of events or a standard deviation, or compare two of them:
+
+- **1 proportion…**: is the share of defective units (or of any event) equal to a value? From columns, each row is one unit, and a column holds at most two different values; **Event** names the one that counts (empty: the largest number, or the last text in order). The **Method** is exact by default: the adjusted Blaker interval for a two-sided test, Clopper-Pearson's bound for a one-sided one, with the exact binomial test. Wilson's score, Agresti-Coull's and the normal approximation are the others.
+- **2 proportions…**: do two samples have the same proportion? The test is the normal approximation, with each sample's own proportion or, ticked, the pooled one (only for a difference of 0); for a difference of 0, Fisher's exact test comes beside it.
+- **1-sample Poisson rate…**: is a rate of events (breakdowns per month, flaws per square meter) equal to a value? Each value is a count; **Length of observation of each count** says how much time or area each count covers, so the rate is per one unit of it. The exact method gives Garwood's interval and the exact test.
+- **2-sample Poisson rate…**: do two rates differ? The normal approximation, with the samples' own rates or the pooled one, and for a difference of 0 the exact test, which compares the first sample's events with the binomial distribution their total would follow.
+- **1 variance…**: is a standard deviation equal to a value? Bonett's interval and test, which do not assume a normal distribution, beside the chi-square ones, which do.
+- **2 variances…**: do two samples spread alike? Bonett's and Levene's tests (Levene's on the distances from each sample's median), or, ticked, the F test for normal data. The hypothesis is a ratio of standard deviations, σ₁/σ₂.
+
+From **Summarized data** they take counts (events and trials; a total and the number of counts) or each sample's size and standard deviation. The alternative hypothesis and confidence level work as in the [tests of means](#means-tests), and a two-sample test's difference or ratio is the first sample against the second. The results show each sample's statistics, the estimate with its interval or bound by each method, and each test's statistic and p-value, with a reading in words. They are checked against published worked examples, NIST's e-Handbook (the GEAR and JAHANMI2 datasets) and SciPy, with every case worked out by mpmath at 30 digits.
+
+### Correlation, covariance, outliers and Poisson fit {#association-tests}
+
+Four more commands under **Stat › Basic Statistics** look at how columns relate and at single values:
+
+- **Correlation…**: how closely each pair of the columns chosen follows a straight line, from −1 to 1. **Pearson** measures a straight line; **Spearman** works on ranks, so it measures any steady rise or fall and resists outliers. Each pair gets its correlation, a confidence interval (Fisher's z) and the p-value of a test that the correlation is 0. A correlation does not show that one variable causes the other; look at a [scatterplot](#scatterplot) too.
+- **Covariance…**: the covariance of each pair of columns, in the product of their units, with each column's variance on the diagonal.
+- **Outlier test…**: Grubbs' test or Dixon's ratio test (**Test**) of each column's smallest value, its largest, or either (**Value to test**: for Grubbs', whichever is farther from the mean; for Dixon's, the end with the larger ratio). Dixon's ratios suit small samples: r₁₀ for 3 to 7 values, r₁₁ for 8 to 10, r₂₁ for 11 to 13 and r₂₂ for 14 to 25, with r₁₂ and r₂₀ beside them; their p-values are worked out exactly rather than read from a table (testing either end doubles the larger ratio's, a little above the exact chance, on the safe side). Both assume the other values are normal and test one value at a time; the result names the value and its row when the data give evidence, at the level chosen, that it is an outlier. A flagged value is a question to look into, not a reason to delete it.
+- **Goodness-of-fit test for Poisson…**: whether a column of counts (defects per unit, calls per hour) follows a Poisson distribution, as C and U charts assume. **Frequencies**, optional, says how many times each row's count was seen. The mean is the data's, or a **Historical mean** you type. The counts are grouped into categories that each expect about 2 or more, and the chi-square test compares what was seen with what a Poisson distribution expects; the result warns when more than 20% of the categories expect fewer than 5.
+
+Each pair, or each column, uses the rows that have a value. The results are checked against NIST's e-Handbook (the ZARR13 dataset for Grubbs' test), a simulation of Dixon's ratios, Bortkiewicz's horse kicks with SciPy and published worked examples, with every case worked out by mpmath at 30 digits.
+
+### One-way ANOVA {#one-way-anova}
+
+**Stat › ANOVA › One-way ANOVA…** tests whether the means of two or more groups differ, such as the strength of bars from three suppliers. Put the measurements in **Response** and the column naming each row's group in **Factor**; or leave **Factor** empty and choose two or more columns, one group each. It takes up to 30 groups.
+
+- **Assume equal variances**, on, gives the F test, with every group's interval from the pooled standard deviation S. Off, it gives Welch's test, which lets each group keep its own spread.
+- **Comparisons of the means** say which groups differ. **Tukey** compares every pair at once, so the chance of any false difference stays at 1 minus the confidence level; **Fisher** tests one pair at a time, finding more differences and more false ones. Without equal variances, **Games-Howell** compares every pair on each pair's own spread and degrees of freedom.
+
+The result gives the analysis of variance table (degrees of freedom, sums of squares, mean squares, F and its p-value), S, R², adjusted R² and predicted R², each group's mean with its confidence interval, and, for each comparison, every pair's difference with its interval and p-value, and letters that group the means: means that share no letter differ. The results reproduce NIST's certified values for its SiRstv, AtmWtAg and SmLs01 to SmLs09 data sets, and Montgomery's plasma etch example; the studentized range behind Tukey's and Games-Howell's p-values is worked out by StatLab's own integration, held to mpmath within about 1e-15. Values the same in decimal that the computer stores a rounding apart, such as 0.1 + 0.2 and 0.3, count as equal: they give no test rather than an infinite F.
+
+### Analysis of means {#analysis-of-means}
+
+**Stat › ANOVA › Analysis of means…** draws each group against decision limits around the overall mean, like a control chart: a point outside the limits differs from the overall mean, and the risk of a false alarm, **Significance level (α)**, holds for the chart as a whole. Where one-way ANOVA says whether the groups differ, analysis of means shows which ones and in which direction. Choose the **Distribution of the data**:
+
+- **Normal (measurements)**: the measurements in **Response** and the column naming each row's group in **Factor**. Each group's mean gets its own limits, from the pooled standard deviation. A **Second factor** gives a chart for each factor and one for their interaction, whose points are each combination's effect beyond the two factors', centered on 0; every combination then needs the same number of values.
+- **Binomial (defectives in samples of one size)**: one row per sample with its number of defectives in **Counts**, and the **Sample size** every sample shares. The chart shows each sample's proportion.
+- **Poisson (defects counted per sample)**: one row per sample with its number of defects in **Counts**.
+
+It takes up to 100 groups or samples. The result gives a table of each chart's center and critical value h, and for each chart its points with their limits and whether each is outside. With equal-sized groups h is exact, the value tables of analysis of means print to three digits, which StatLab computes for any α by its own integration, held to mpmath; with unequal sizes, and on the interaction chart, it is Šidák's bound, a little wider. Binomial and Poisson data use the normal approximation, and the result warns when n·p̄ or n(1 − p̄) is 5 or less, or the mean count below 5. The [Learn article on analysis of means](https://statlab.cc/learn/analysis-of-means/) works an example through, and the [formulas page](https://statlab.cc/learn/formulas/) gives the limits.
+
+### Test for equal variances {#test-for-equal-variances}
+
+**Stat › ANOVA › Test for equal variances…** asks whether two or more groups share one spread: machines, heads or suppliers compared on consistency, or a check before one-way ANOVA pools their variances. Lay the data out as for one-way ANOVA: the measurements in **Response** with the column naming each row's group in **Factor**, or one column per group with no factor. It takes up to 30 groups, each with at least two values.
+
+Each group's standard deviation comes with a **Bonferroni interval**, each at 1 − α/k so that all k hold together at the **Confidence level**. Then:
+
+- By default, for any shape of data, the **multiple comparisons test** compares every pair of groups with Bonett's test, keeping the chance of any false difference at α, and gives each group a second interval: two groups whose intervals don't overlap differ. **Levene's test**, with deviations from each group's median (Brown–Forsythe's form), comes beside it.
+- **Assume normal data** gives **Bartlett's test** instead (the F test for two groups), with chi-square intervals, and Levene's test. Bartlett's test is more powerful for normal data but misleads with heavy tails or an outlier.
+
+The result reads which pairs differ. The intervals and tests reproduce the white paper of Banga and Fox (2013) on its ovens and the e-Handbook's Bartlett and Levene tests on its gear diameters, with every other case worked out by mpmath at 40 digits. The [Learn article on the test for equal variances](https://statlab.cc/learn/test-for-equal-variances/) works an example through, and the [formulas page](https://statlab.cc/learn/formulas/) gives the tests.
+
+### Main effects and interaction plots {#factor-plots}
+
+**Stat › ANOVA › Main effects plot…** and **Stat › ANOVA › Interaction plot…** show what the settings of an experiment do to a result, such as current, weld time and force on a weld's strength. Choose one or more **Responses** (a plot for each) and the **Factors**: columns whose values name each row's level, numbers or text, up to 9 factors with at most 50 levels each. A row counts when its response and every factor have a value.
+
+- **The main effects plot** draws, for each factor, the mean response at each of its levels, all on one scale with the overall mean dashed: the steeper the line, the more that factor moves the result. Tables give each level's count and mean, and each factor's spread (largest mean less smallest), largest first.
+- **The interaction plot** draws, for each pair of factors, the mean of each combination: the first factor along the bottom and a line for each level of the second. Parallel lines mean each factor acts on its own; lines far from parallel, or crossing, mean the effect of one depends on the other. **Draw each pair both ways round** adds each pair with the factors swapped. Tables give each combination's mean, and for two-level factors in a balanced experiment (every combination run equally often) the reading gives each pair's interaction effect.
+
+Neither plot has a test, and with unbalanced data a level's mean mixes in the other factors' effects; the reading says so. The means are checked against exact fractions, and against the welding experiment the [Learn article on the main effects plot](https://statlab.cc/learn/main-effects-plot/) works through, which [Help › Examples](#examples) also opens.
+
+### Tables: tally, cross tabulation and chi-square {#tables}
+
+The commands under **Stat › Tables** count categories: defect types, reasons, shifts, suppliers, or small whole numbers. Every column can hold numbers or text; an empty cell is left out and counted as missing.
+
+- **Tally individual variables…** counts each category of one or more **Variables**, in order (numbers by value, text alphabetically), with **Show percents** and **Show cumulative counts and percents**. It has no test; it is where a [Pareto chart](#pareto) or a goodness-of-fit test starts.
+- **Cross tabulation and chi-square…** counts the rows by two columns at once: the categories **For rows** down the side and **For columns** across the top, with totals. **Frequencies** is a column of how many times each row was seen, for data already counted; with none, each row counts once. **Percents** adds a table of each row's, each column's or the total's percents; **Show expected counts**, **Show each cell's contribution to chi-square** and **Show standardized and adjusted residuals** add their tables. The tests ask whether the two variables are independent (every row has the same column percents): Pearson's chi-square and the likelihood-ratio chi-square, with (rows − 1)(columns − 1) degrees of freedom, and for a 2 × 2 table Fisher's exact test as well. An adjusted residual beyond about ±2 marks a cell that holds clearly more, or fewer, than independence expects. The reading warns when an expected count is below 5, and again when one is below 1, since the chi-square approximation may then be rough.
+- **Chi-square goodness-of-fit test…** asks whether counts follow proportions set in advance. Its data are either **Observed counts, one category a row**, with **Category names** from another column if you like, or **A column of categories, one item a row**, which it counts first. The **Test proportions** are **Equal**, **Specific proportions (adding up to 1)** or **In proportion to historical counts**, such as last month's counts of each defect, from a column with one value per category. It gives each category's expected count and contribution, and chi-square with (categories − 1) degrees of freedom; the reading warns when more than 20% of the expected counts are below 5.
+
+The statistics are worked out with exact whole numbers where the counts allow, so a count close to its expected one keeps its digits, and Fisher's tails are summed outward from the observed table. The references are the [Learn articles on the cross tabulation](https://statlab.cc/learn/cross-tabulation-chi-square/) and [the goodness-of-fit test](https://statlab.cc/learn/chi-square-goodness-of-fit-test/), and mpmath at 30 digits. [Help › Examples](#examples) tallies a shift's rejects, tests this week's defects against last month's and crosses defect types with shifts in the molding defects.
+
+### Nonparametric tests {#nonparametrics}
+
+The commands under **Stat › Nonparametrics** compare medians and check sequences without assuming the data follow a normal distribution. They work from the order of the values (their ranks), so one wild reading or a skewed shape barely moves them. Use them when a [normality test](#normality) fails on a small sample, or when the data are ranks or scores to begin with; with normal data the [tests of means](#means-tests) and [one-way ANOVA](#one-way-anova) see a real difference with fewer values.
+
+- **1-sample sign test…** counts the values above and below a **Hypothesized median** in each of the **Samples**, and gives the exact binomial p-value whatever the sample size. Its confidence interval for the median takes two of the sorted values, so it cannot hit the level exactly: it shows the interval just below the level, the one just above, and between them an interval interpolated to the level, each with its confidence. Leave the median empty to show only the intervals.
+- **1-sample Wilcoxon…** also tests a median, from the ranks of the distances to it, and assumes the values spread symmetrically about it. The estimate is the median of the Walsh averages (every pair of values averaged), and the interval comes with the confidence it achieves.
+- **Mann-Whitney…** compares two independent samples, **Sample 1** and **Sample 2**: W is the first sample's rank sum, the estimate is the median of every difference between a value of sample 1 and one of sample 2, and the interval is for that difference. With ties it also gives the p-value adjusted for them.
+- **Kruskal-Wallis…** compares the medians of three or more levels, a **Response** by a **Factor** column: each level's median, mean rank and z, and H with (levels − 1) degrees of freedom, adjusted for ties where there are any.
+- **Mood's median test…** asks the same with a cruder count: how many values of each level fall at or below the overall median, and how many above, tested by chi-square. It resists outliers better than Kruskal-Wallis but sees less with clean data. It gives each level's median with a 95% interval.
+- **Friedman test…** compares **Treatment**s measured in **Blocks**, such as settings tried on each day or by each operator: one value for each treatment and block, ranked within each block, so the differences between blocks drop out. It gives each treatment's rank sum and estimated median, and S, adjusted for ties.
+- **Runs test…** asks whether a sequence is random: it counts runs of values above and at or below a value (each column's mean, unless you give one) against the number randomness expects. Too few runs suggest clustering or a trend, too many an alternation such as two streams taking turns.
+
+Each test gives the approximation commercial packages print, a normal one with a continuity correction or chi-square, so results can be compared; where the sizes allow (any size for the sign test, up to 400 values for Wilcoxon, 100 in both samples for Mann-Whitney, any size for the runs test) it gives the exact p-value too, and the reading takes it. Values are ranked exactly, so values that differ only in their last digit never tie. The references are the Learn articles' worked examples ([sign test](https://statlab.cc/learn/sign-test/), [Wilcoxon](https://statlab.cc/learn/wilcoxon-signed-rank-test/), [Mann-Whitney](https://statlab.cc/learn/mann-whitney-test/), [Kruskal-Wallis](https://statlab.cc/learn/kruskal-wallis/), [Mood's median](https://statlab.cc/learn/moods-median-test/), [Friedman](https://statlab.cc/learn/friedman-test/) and [runs](https://statlab.cc/learn/runs-test/)) and exact counts in whole numbers. [Help › Examples](#examples) runs a sign test and a runs test on the shaft diameters, Wilcoxon and Mann-Whitney on the fill weights, Kruskal-Wallis and Mood's median test on the resin suppliers, and the Friedman test on the spot welds.
+
+### Equivalence tests {#equivalence}
+
+A usual test can only fail to find a difference, and failing to find one is not showing there is none: a small sample fails to find almost anything. The commands under **Stat › Equivalence Tests** show the opposite, that a difference is too small to matter. Before you look at the data, decide how far apart still counts as the same: the **Lower limit** and **Upper limit**, such as ±1 g on a fill weight or 0.8 to 1.25 for a ratio. Each limit gets its own one-sided t test (TOST), and the difference is shown equivalent when both reject, which is when the interval for equivalence lies within the limits.
+
+- **1-sample…** compares a **Sample**'s mean with a **Target**, from a column or from its size, mean and standard deviation; tick **Limits are multiples of the target** to give them as fractions of it (0.05 for 5%).
+- **2-sample…** compares a **Test sample** with a **Reference sample**, with Welch's degrees of freedom unless you assume equal variances.
+- **Paired…** compares a test and a reference measurement of the same items, row by row, such as a new gage against the reference one.
+- **2×2 crossover design…** compares two treatments given to each **Subject** in two **Period**s, half of them in each order: the response by subject, period and **Treatment** columns, and which treatment is the **Test treatment**. Each subject is its own control, so differences between subjects drop out; it also tests the period effect and a carryover from the first period.
+
+**What to compare** is the difference (test − reference) or, for 2-sample and paired, the ratio (test / reference), by Fieller's method or by log transformation, which compares geometric means; a ratio's limits are above 0. The **Alternative hypothesis** is equivalence (between the limits), noninferiority (above the lower limit) or nonsuperiority (below the upper limit). The result gives the estimate with its standard error, the interval for equivalence at the confidence level and, for equivalence, the 100(1 − 2α)% interval, the two one-sided tests with their p-values, and a reading that says whether equivalence is shown. The references are the Learn articles' worked examples ([1-sample](https://statlab.cc/learn/equivalence-test-one-sample/), [2-sample](https://statlab.cc/learn/equivalence-test-two-sample/), [paired](https://statlab.cc/learn/equivalence-test-paired/) and [2×2 crossover](https://statlab.cc/learn/equivalence-test-crossover/)) and every case worked out by mpmath at 30 digits. [Help › Examples](#examples) shows Head 2 on target and the two heads not shown equivalent in the fill weights, the caliper agreeing with the micrometer in the shaft diameters, and new electrode caps equivalent to the current ones in a crossover trial in the spot welds.
+
+### Power and sample size {#power}
+
+Before collecting data, **Stat › Power and Sample Size** answers how many parts a test needs, or what a given sample can find. Choose the test you will run: **1-sample Z…**, **1-sample t…**, **2-sample t…**, **Paired t…**, **1 proportion…**, **2 proportions…**, **1 variance…**, **2 variances…** or **One-way ANOVA…**. No worksheet data are needed. Fill in two of **Sample sizes**, the effects and **Power values**, each a list of numbers separated by spaces, and leave the third empty: StatLab works it out for every pair of the values you gave. Power is the chance of finding the effect if it is real, such as 0.9.
+
+- **The effect** is a **Difference** in the measurement's units for the t and Z tests, with the **Standard deviation** you expect from past data or a pilot; the **Comparison proportions** against the **Hypothesized proportion** (1 proportion) or the **Second group's proportion** (2 proportions); **Ratios** of standard deviations or of variances for the variance tests (the F test for normal data or Levene's test); and the **Largest differences between means** with the **Number of levels** for one-way ANOVA.
+- **Sample sizes** are for each group when there are two or more.
+- The **Alternative hypothesis** and **Significance level** (such as 0.05) are those of the test you will run.
+
+The result gives a table of sizes, effects and powers (with the actual power beside the target when it works out the size, since the smallest whole size reaches the target or just passes it), a power curve for each sample size with the values you gave marked on it, and a reading. The t tests use the noncentral t distribution and one-way ANOVA the noncentral F, both computed by StatLab itself so that far tails keep their digits; proportions use the normal approximation, and variances the chi-square and F distributions or Levene's normal approximation. The references are the Learn articles' worked examples ([1-sample Z](https://statlab.cc/learn/sample-size-1-sample-z/), [1-sample t](https://statlab.cc/learn/sample-size-1-sample-t/), [2-sample t](https://statlab.cc/learn/sample-size-2-sample-t/), [paired t](https://statlab.cc/learn/sample-size-paired-t/), [1 proportion](https://statlab.cc/learn/sample-size-1-proportion/), [2 proportions](https://statlab.cc/learn/sample-size-2-proportions/), [1 variance](https://statlab.cc/learn/sample-size-1-variance/), [2 variances](https://statlab.cc/learn/sample-size-2-variances/) and [one-way ANOVA](https://statlab.cc/learn/sample-size-one-way-anova/)), Cohen's tables, and every case worked out by mpmath at 30 digits. [Help › Examples](#examples) plans the next studies in each project: how many jars to weigh, shafts to measure, parts to inspect and resin batches to test.
+
+Two more commands size a study that estimates rather than tests:
+
+- **Sample size for estimation…** finds how many units an interval needs to fall within a margin of error, or the margins a given number of units gives. Choose **What to estimate** (a mean, a proportion, a rate, a standard deviation or a variance), give its **planning** value from past data or a pilot, then **Margins of error** or **Sample sizes**, the **Interval** (two-sided, or a lower or upper bound) and the confidence level. The intervals are the ones StatLab reports: t for a mean (z when **The standard deviation is known**), the exact (Clopper-Pearson) interval for a proportion, Poisson's exact interval for a rate over units of a given **Length of observation**, and chi-square for a standard deviation or variance, whose margins below and above differ.
+- **Sample size for tolerance intervals…** sizes an interval meant to hold at least a **Minimum percentage of the population** with the confidence you choose, without being needlessly wide: it should cover more than one of the **Maximum acceptable percentages** only with a small **Chance of covering more than the maximum** (0.05). It gives the smallest sample size for the normal method and for the nonparametric one (from order statistics, for any distribution), or, given **Sample sizes**, the maximum each allows and the confidence the nonparametric interval reaches. The normal method's coverage is worked out by Odeh, Chou and Owen's integral (two-sided) or the noncentral t (one-sided).
+
+Their references are published worked examples, the [estimation](https://statlab.cc/learn/sample-size-for-estimation/) and [tolerance interval](https://statlab.cc/learn/sample-size-for-tolerance-intervals/) Learn articles, and every case worked out by mpmath at 30 digits. [Help › Examples](#examples) asks how many shafts would pin their mean down closer and what a tolerance interval of 30 or 100 jars could promise.
+
+### Resampling {#resampling}
+
+**Stat › Resampling** draws on the data themselves instead of a formula or a normal curve:
+
+- **1-sample bootstrap…** resamples each of the **Samples** with replacement, as many values as it has, the **Number of resamples** times (10,000 by default), and works out the **Statistic** each time: the mean, median, standard deviation, variance, sum, minimum or maximum. The spread of those results gives the statistic's bootstrap standard error, and their middle part its percentile interval, two-sided or a lower or upper bound, at the confidence level you choose.
+- **2-sample bootstrap…** does the same for the difference between the means or medians of **Sample 1** and **Sample 2** (the first minus the second), resampling each sample on its own.
+- **Randomization test…** asks whether two samples' means or medians differ by more than chance: if the sample a value came from did not matter, any split of the values into groups of the same sizes would be as likely. By default it tries every split when there are at most a million or so, which gives an exact p-value; otherwise, or when you choose **Shuffles**, it shuffles the values the number of resamples times and gives the p-value with its standard error.
+
+Each result shows the observed statistic, a histogram of the resampled statistics with the observed value and the interval's ends marked, and a reading. The **Seed** (2026 by default) fixes the random draws, so the same seed gives the same result every time, in the app, the report and Show code, whose Python draws the same numbers with NumPy's `default_rng`. The references are the three Learn articles' worked examples ([1-sample bootstrap](https://statlab.cc/learn/bootstrap-one-sample/), [2-sample bootstrap](https://statlab.cc/learn/bootstrap-two-sample/) and [randomization test](https://statlab.cc/learn/randomization-test/)), and the exact splits counted in Python's exact fractions. [Help › Examples](#examples) bootstraps the fill weights' medians and spreads, and tests their heads by randomization.
+
 ### Control charts {#control-charts}
 
 A control chart plots a process measure in time order, with a center line and control limits 3 standard deviations to either side. Points inside the limits, with no pattern, show only common-cause variation: the process is stable ("in statistical control"), so its output can be predicted. A point beyond a limit, or a pattern such as a long run on one side, signals a special cause worth finding. Control limits come from the process's own variation, not from the specification; whether the output meets the specification is a question for a [capability analysis](#capability).
@@ -889,6 +1029,8 @@ A count below 3 (or 4) is reported as severely chunky. The tables also give the 
 
 Under every result, **Show code** opens Python that reproduces it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
 
+**Rust**, next to **Python** at the top of the code, shows the Rust that computed the result instead. First comes a short program that runs StatLab's engine (the `statlab-engine` crate, taken from StatLab's repository at the version you are using) on the same input, your data written in: **Copy code** copies it and **Download main.rs** saves it, and the comments at its top say how to run it with Cargo. Below it, under **The engine's source**, are the engine's own files for that analysis and the numerical functions it calls; open one to read it. They come with the app, so they open offline too. If you have changed the result's data since it ran, StatLab can't write its program until you run the analysis again, but the files still show.
+
 ### Results that follow their data {#live-results}
 
 A result remembers the columns it read, by name, and what you chose in its dialog. When you change those columns (type a value, paste, sort, recode, delete a row), the result runs again by itself a moment after you stop editing, in the same place in the Output pane. The old result stays on show, marked **Updating with the changed data…**, until the new one arrives; its line then says when it was **updated**, and **Show code** shows the new script. Results whose columns did not change are left alone.
@@ -903,7 +1045,7 @@ Reports always use each result as it is in the Output pane.
 
 Every Stat and Graph analysis runs in StatLab's own engine, written in Rust and compiled to WebAssembly. It replaced the Python engine of earlier versions one command at a time, and each command moved only once it gave the same results as before, to 12 significant digits, on published reference data and on thousands of random datasets. The engine is part of the app itself (about 180 KB compressed): it starts in a moment, even on a phone, and works offline from your first visit, with nothing more to download. The probability functions and random numbers behind [Probability distributions](#probability-distributions) and [Random data](#random-data) have been rewritten in Rust too, checked against the earlier ones at over 150,000 points, and those dialogs use them.
 
-**Show code** still shows Python for every result, and that Python gives the same numbers, so you can check any result with code StatLab did not write. The engine comes from statlab.cc, like the rest of the app: no data is sent anywhere.
+**Show code** still shows Python for every result, and that Python gives the same numbers, so you can check any result with code StatLab did not write; its **Rust** shows the engine's own code. The engine comes from statlab.cc, like the rest of the app: no data is sent anywhere.
 
 ## Graphs: the Graph menu {#graph}
 
@@ -939,7 +1081,7 @@ Graphs read columns of the worksheet and draw in the **Output** pane, like analy
 - Tick **Show the data** to draw the values as light points beside each bar.
 - The table gives each bar's N, N\*, mean, standard deviation, standard error of the mean and its two ends; with pooling, a second table gives each variable's pooled standard deviation and degrees of freedom.
 
-Bars show how precisely each mean is known, not how much single values vary. Confidence intervals that do not overlap point to a real difference, but overlapping ones do not prove the means equal; the hypothesis tests of phase P2 compare them properly. The pooled standard deviation reproduces NIST's certified values for its SiRstv and AtmWtAg one-way ANOVA data sets.
+Bars show how precisely each mean is known, not how much single values vary. Confidence intervals that do not overlap point to a real difference, but overlapping ones do not prove the means equal; [one-way ANOVA](#one-way-anova) compares them properly. The pooled standard deviation reproduces NIST's certified values for its SiRstv and AtmWtAg one-way ANOVA data sets.
 
 ### Scatterplot {#scatterplot}
 
@@ -1115,14 +1257,13 @@ If something does not work for you, please tell us (see [Help and feedback](#fee
 
 ## What's coming {#coming}
 
-StatLab follows a published build plan. First, everything that already works moves, command by command, to StatLab's own engine written in Rust, and then the interface does too (phases R0 to R11). Nothing new is added meanwhile, and nothing you use stops working: a command moves only once it gives the same results as before. At the end, StatLab is a fully Rust app. Every Stat and Graph command has already moved, so analyses start at once, on phones too, and the app no longer downloads Python (see [The analysis engine](#engine)); the probability functions and random numbers have moved to Rust as well. The worksheet, files, recipes and reports have been rewritten in Rust too, and the [command line](#command-line) already runs on them, with no Python. The whole interface runs in Rust now too: the menus, the worksheet, every dialog, the Output pane, reports and project files, and this guide is prepared by Rust as the app is built. What remains is the Learn site and the tools that build the app, which move last.
+StatLab follows a published build plan. First, everything StatLab already did moved, command by command, to its own engine and interface written in Rust (phases R0 to R11), and nothing you used stopped working along the way: a command moved only once it gave the same results as before. StatLab is now a Rust app from end to end, so analyses start at once, on phones too, with nothing to download (see [The analysis engine](#engine)).
 
 Then the new features come, in this order. The phase badges in the menus refer to them:
 
 | Phase | What it brings |
 | --- | --- |
-| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center |
-| P2 | Hypothesis tests, one-way ANOVA with Tukey and Fisher comparisons, tables and chi-square, nonparametric and equivalence tests, power and sample size, resampling |
+| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling |
 | P3 | Measurement systems analysis: gage R&R, linearity and bias, Type 1 and attribute gage studies, attribute agreement |
 | P6 | Regression (linear, stepwise, best subsets, binary logistic and Poisson), the response optimizer and the general linear model |
 | P7 | Design of experiments and 3D graphs |
@@ -1134,7 +1275,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 | P11 | The hardest math: reliability and survival analysis, mixed models and MANOVA, nonlinear, partial least squares and ordinal and nominal logistic regression, optimal designs, ARIMA, distribution identification and Johnson transformations, expanded gage R&R, factor, discriminant and correspondence analysis |
 | Later | Predictive analytics: decision trees, random forests, gradient boosting |
 
-Every analysis shows the Python code behind its result, and every tool will come with a lesson and a worked example.
+Every analysis shows the Python and Rust code behind its result, and every tool will come with a lesson and a worked example.
 
 ## Troubleshooting {#troubleshooting}
 

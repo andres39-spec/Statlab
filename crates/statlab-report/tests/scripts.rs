@@ -39,6 +39,109 @@ fn settings(id: &str) -> Value {
         "stat.basic.descriptive" => json!({ "columns": [0, 2] }),
         "stat.basic.graphical-summary" => json!({ "columns": [0], "confidence": 0.95 }),
         "stat.basic.normality" => json!({ "column": 0, "test": "ad" }),
+        "stat.basic.one-z" => {
+            json!({ "columns": [0], "summary": null, "sigma": 0.2, "hypothesized": 10, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.one-t" => {
+            json!({ "columns": [0, 2], "summary": null, "hypothesized": null, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.two-t" => {
+            json!({ "first": 0, "second": 2, "summary": null, "hypothesized": 0, "alternative": "greater", "level": 0.9, "pooled": false })
+        }
+        "stat.basic.paired-t" => {
+            json!({ "first": 0, "second": 2, "summary": null, "hypothesized": 0, "alternative": "less", "level": 0.99 })
+        }
+        "stat.basic.one-proportion" => {
+            json!({ "columns": [1], "summary": null, "event": "Lot 9", "hypothesized": 0.4, "alternative": "not-equal", "level": 0.95, "method": "exact" })
+        }
+        "stat.basic.two-proportions" => {
+            json!({ "first": 1, "second": 2, "summary": null, "event": null, "hypothesized": 0, "alternative": "less", "level": 0.95, "pooled": true })
+        }
+        "stat.basic.one-poisson" => {
+            json!({ "columns": [2], "summary": null, "length": 2, "hypothesized": 1, "alternative": "greater", "level": 0.9, "method": "normal" })
+        }
+        "stat.basic.two-poisson" => {
+            json!({ "first": 2, "second": 3, "summary": null, "length": 1, "hypothesized": 0, "alternative": "not-equal", "level": 0.95, "pooled": false })
+        }
+        "stat.basic.one-variance" => {
+            json!({ "columns": [0, 2], "summary": null, "hypothesized": 1, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.two-variances" => {
+            json!({ "first": 0, "second": 2, "summary": null, "hypothesized": 1, "alternative": "less", "level": 0.95, "normal": true })
+        }
+        "stat.basic.correlation" => json!({ "columns": [0, 2, 3], "method": "pearson", "level": 0.95 }),
+        "stat.basic.covariance" => json!({ "columns": [0, 2] }),
+        "stat.basic.outlier" => json!({ "columns": [0, 2], "method": "grubbs", "alternative": "either", "level": 0.95 }),
+        "stat.basic.poisson-fit" => json!({ "column": 2, "frequencies": 3, "historical": 2.5 }),
+        "stat.anova.one-way" => {
+            json!({ "columns": [0], "factor": 1, "equalVariances": false, "level": 0.95, "comparisons": ["games-howell"] })
+        }
+        "stat.anova.means" => json!({ "column": 0, "distribution": "normal", "factor": 1, "factor2": -1, "size": null, "alpha": 0.05 }),
+        "stat.anova.equal-variances" => json!({ "columns": [0], "factor": 1, "level": 0.95, "normal": true }),
+        "stat.anova.main-effects" => json!({ "columns": [0, 3], "factors": [1, 2] }),
+        "stat.anova.interaction" => json!({ "columns": [0], "factors": [1, 2], "full": false }),
+        "stat.tables.tally" => json!({ "columns": [1, 2], "percents": true, "cumulative": false }),
+        "stat.tables.cross-tabulation" => json!({
+            "rowVariable": 1, "columnVariable": 2, "frequencies": -1, "percents": "column", "expected": true, "contributions": false, "residuals": true,
+        }),
+        "stat.tables.chi-square-fit" => json!({ "column": 1, "summarized": false, "names": -1, "test": "equal", "proportions": -1 }),
+        "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => {
+            json!({ "columns": [0, 2], "hypothesized": 1, "alternative": "greater", "level": 0.9 })
+        }
+        "stat.nonparametrics.mann-whitney" => {
+            json!({ "first": 0, "second": 2, "hypothesized": 0, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => json!({ "column": 0, "factor": 1 }),
+        "stat.nonparametrics.friedman" => json!({ "column": 0, "treatment": 1, "block": 2 }),
+        "stat.nonparametrics.runs" => json!({ "columns": [0, 2], "above": null }),
+        "stat.equivalence.one-sample" => json!({
+            "column": 0, "summary": null, "target": 10, "multiply": true, "hypothesis": "between", "lower": -0.05, "upper": 0.05,
+            "level": 0.95,
+        }),
+        "stat.equivalence.two-sample" => json!({
+            "test": 0, "reference": 2, "summary": null, "form": "log", "pooled": true, "hypothesis": "between", "lower": 0.8, "upper": 1.25, "level": 0.95,
+        }),
+        "stat.equivalence.paired" => {
+            json!({ "test": 0, "reference": 2, "form": "ratio", "hypothesis": "between", "lower": 0.8, "upper": 1.25, "level": 0.95 })
+        }
+        "stat.equivalence.crossover" => json!({
+            "column": 0, "subject": 2, "period": 3, "treatment": 1, "testLevel": "Lot 9", "form": "difference", "hypothesis": "greater",
+            "lower": -1, "upper": null, "level": 0.95,
+        }),
+        "stat.power.one-z" | "stat.power.one-t" | "stat.power.paired-t" => {
+            json!({ "sizes": [10, 20], "differences": [0.5, 1], "powers": [], "sigma": 1.2, "alternative": "not-equal", "alpha": 0.05 })
+        }
+        "stat.power.two-t" => {
+            json!({ "sizes": [], "differences": [1], "powers": [0.8, 0.9], "sigma": 2, "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.one-proportion" => {
+            json!({ "sizes": [50], "proportions": [], "powers": [0.8], "hypothesized": 0.3, "alternative": "not-equal", "alpha": 0.05 })
+        }
+        "stat.power.two-proportions" => {
+            json!({ "sizes": [], "proportions": [0.15], "powers": [0.8], "baseline": 0.1, "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.one-variance" => {
+            json!({ "sizes": [20], "ratios": [1.5, 2], "powers": [], "scale": "stdev", "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.two-variances" => json!({
+            "sizes": [], "ratios": [2], "powers": [0.9], "scale": "variance", "method": "levene", "alternative": "not-equal", "alpha": 0.1,
+        }),
+        "stat.power.one-way" => json!({ "sizes": [5, 10], "differences": [2], "powers": [], "levels": 4, "sigma": 1.5, "alpha": 0.05 }),
+        "stat.power.estimation" => json!({
+            "parameter": "proportion", "planning": 0.1, "known": false, "length": 1, "margins": [0.03, 0.05], "sizes": [], "interval": "two-sided", "level": 95,
+        }),
+        "stat.power.tolerance-intervals" => json!({
+            "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
+        }),
+        "stat.resampling.bootstrap-one" => json!({
+            "columns": [0, 1], "statistic": "median", "resamples": 500, "seed": 7, "interval": "two-sided", "level": 0.9,
+        }),
+        "stat.resampling.bootstrap-two" => json!({
+            "first": 0, "second": 1, "statistic": "mean", "resamples": 500, "seed": 7, "interval": "lower", "level": 0.95,
+        }),
+        "stat.resampling.randomization" => json!({
+            "first": 0, "second": 1, "statistic": "median", "alternative": "greater", "method": "sampled", "resamples": 500, "seed": 7,
+        }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -85,7 +188,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 34);
+    assert_eq!(ANALYSES.len(), 81);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",
@@ -100,7 +203,7 @@ fn every_command_builds_its_python_and_engine_input() {
         assert!(output["rust"]["input"].is_object(), "{id}");
         // The saved settings name their columns, and the data's fingerprint is taken.
         assert!(output["source"]["settings"].is_object(), "{id}");
-        if *id != "graph.distribution" {
+        if *id != "graph.distribution" && !id.starts_with("stat.power.") {
             assert!(!output["source"]["columns"].as_array().unwrap().is_empty(), "{id}");
             assert!(!output["source"]["data"].as_str().unwrap().is_empty(), "{id}");
         }

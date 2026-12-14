@@ -123,6 +123,8 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 
 - **El desperdicio o el retrabajo van en aumento.** Pregunta: cuántas piezas se rechazaron y cuántas se hicieron, por día o por turno, y el motivo de cada rechazo si lo registraron. Usa `stat.control-charts.attributes.p` para ver si la tasa de rechazo de verdad cambió o solo varía como siempre, luego `stat.quality.pareto` con los motivos para ver cuáles pocos causan la mayor parte, y luego `stat.quality.cause-effect` para hacer una lluvia de ideas de las causas del mayor.
 - **Muchos tipos de defecto, y no saben por dónde empezar.** Pregunta: los tipos de defecto, y un conteo (o costo) de cada uno o una fila por defecto. Usa `stat.quality.pareto` (con `"frequencies"` para conteos o costos, y `"by"` para una gráfica por línea, turno o producto), y luego `stat.quality.cause-effect` con la barra más alta.
+- **¿El tipo de defecto depende de la línea, el turno o el proveedor?** Pregunta: una fila por defecto con su tipo y de dónde vino, o un conteo por cada par. Usa `stat.tables.cross-tabulation` con el tipo de defecto como `"rowVariable"` y la línea como `"columnVariable"` (`"frequencies"` para conteos), que prueba si están asociados; `stat.tables.tally` cuenta antes cada tipo.
+- **Los tipos de defecto deberían venir en una mezcla conocida, o ser igual de probables.** Pregunta: un conteo por tipo, y las proporciones esperadas o los conteos del año pasado. Usa `stat.tables.chi-square-fit`, cuya `"test"` toma partes iguales, proporciones dadas que suman 1, o conteos pasados como `"proportions"`.
 - **Defectos en cada unidad: rayones, huecos, fallas de soldadura, errores de captura.** Pregunta: si cada unidad inspeccionada es del mismo tamaño, y cuántas unidades se inspeccionaron cada vez. Usa `stat.control-charts.attributes.c` cuando todas las unidades son del mismo tamaño, `stat.control-charts.attributes.u` cuando cambia la cantidad inspeccionada, y `stat.quality.pareto` con los tipos de defecto.
 - **Baja el porcentaje de aprobadas o el rendimiento a la primera.** Pregunta: aprobadas e inspeccionadas por día, semana o lote, y cualquier cosa que haya cambiado (un material nuevo, un operador nuevo). Usa `stat.control-charts.attributes.p` (con `"stage"` para antes y después de un cambio), y `graph.bar` de los rechazos por máquina, turno o producto.
 - **Siempre se revisa el mismo número de piezas** (por ejemplo 50 cada hora). Pregunta: el tamaño de la muestra y el número de piezas defectuosas en cada muestra. Usa `stat.control-charts.attributes.np` para el número de defectuosas.
@@ -151,16 +153,32 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 
 ### Comparar máquinas, líneas, turnos y proveedores
 
-- **Las máquinas, líneas, cavidades o husillos dan resultados distintos.** Pregunta: la medición y una columna que diga qué máquina (o cavidad) hizo cada pieza. Usa `graph.boxplot` y `graph.individual-value` con `"group"`, y `graph.interval` para la media de cada una con su intervalo de confianza.
+- **Las máquinas, líneas, cavidades o husillos dan resultados distintos.** Pregunta: la medición y una columna que diga qué máquina (o cavidad) hizo cada pieza. Usa `graph.boxplot` y `graph.individual-value` con `"group"`, `graph.interval` para la media de cada una con su intervalo de confianza, y `stat.anova.one-way` con `"factor"` igual a esa columna para probar si las medias difieren y, con las comparaciones de Tukey, cuáles.
 - **Los turnos o los operadores parecen distintos.** Pregunta: el resultado por turno u operador: mediciones, o conteos de defectos. Usa `graph.boxplot` con `"group"` para mediciones; `graph.bar` de los defectos por turno, o `stat.quality.pareto` con `"by"` turno.
-- **Comparar proveedores o lotes de material.** Pregunta: la medición y una columna con el proveedor o el lote. Usa `graph.boxplot` y `graph.interval` con `"group"`, y `graph.dotplot` con `"group"` cuando cada uno tiene pocos valores.
+- **Comparar proveedores o lotes de material.** Pregunta: la medición y una columna con el proveedor o el lote. Usa `graph.boxplot` y `graph.interval` con `"group"`, `graph.dotplot` con `"group"` cuando cada uno tiene pocos valores, y `stat.anova.one-way` para probar las medias (con `"equalVariances": false` y las comparaciones de Games-Howell cuando sus dispersiones difieren claramente).
+- **¿Cuál de varias máquinas, líneas o lotes se sale del resto?** Pregunta: la medición y una columna con la máquina o el lote; o, para defectuosos o defectos, una fila por muestra con su conteo y, para defectuosos, cuántas unidades tuvo cada muestra (todas del mismo tamaño). Usa `stat.anova.means`, que marca cada media, proporción o conteo que se aparta del promedio general: `"distribution": "normal"` con `"factor"` para mediciones (y `"factor2"` para un segundo factor, todas las combinaciones del mismo tamaño), `"distribution": "binomial"` con `"size"` para defectuosos, `"distribution": "poisson"` para defectos.
 - **Demostrarle una mejora a la dirección.** Pregunta: datos de antes y de después, en orden de tiempo, con una columna que marque cada periodo. Usa una carta de control con `"stage"` y `graph.boxplot` con `"group"` igual al periodo.
+- **¿El proceso trabaja en su objetivo, o se movió su promedio?** Pregunta: las mediciones, el objetivo y si la desviación estándar del proceso se conoce por larga experiencia. Usa `stat.basic.one-t` con `"hypothesized"` igual al objetivo (o `stat.basic.one-z` con `"sigma"` cuando se conoce) y `graph.histogram` para ver la forma.
+- **Dos máquinas, proveedores o métodos: ¿es real la diferencia entre sus promedios?** Pregunta: las mediciones de cada uno, en dos columnas, o solo el tamaño, la media y la desviación estándar de cada uno. Usa `graph.boxplot` de ambas columnas y luego `stat.basic.two-t` (con `"summary"` cuando solo se conocen los resúmenes).
+- **Las mismas piezas medidas dos veces: antes y después de un tratamiento, o con dos métodos.** Pregunta: las dos mediciones de cada pieza, en dos columnas, fila por fila. Usa `stat.basic.paired-t`, que prueba las diferencias pieza por pieza, y `graph.individual-value` de ambas columnas.
+- **¿La tasa de defectos supera lo que el cliente permite?** Pregunta: cuántas unidades se inspeccionaron y cuántas salieron defectuosas, o una columna que marque cada unidad como buena o mala, y la tasa permitida. Usa `stat.basic.one-proportion` con `"hypothesized"` igual a esa tasa (su intervalo exacto sirve con conteos pequeños) y `stat.control-charts.attributes.p` cuando las unidades llegaron en lotes a lo largo del tiempo.
+- **Dos líneas, proveedores o periodos: ¿de verdad uno tiene menos defectos?** Pregunta: las unidades inspeccionadas y las defectuosas de cada uno, o una columna de bueno o malo para cada uno. Usa `stat.basic.two-proportions`; con conteos pequeños, lee su prueba exacta de Fisher.
+- **Conteos de eventos en el tiempo o en un área: paros por mes, fallas por metro cuadrado, llamadas por turno.** Pregunta: los conteos, cada uno sobre el mismo tiempo o la misma área, y la tasa con la que se comparan. Usa `stat.basic.one-poisson` (con `"length"` cuando cada conteo cubre más de una unidad de tiempo o área), o `stat.basic.two-poisson` para comparar dos periodos o lugares.
+- **¿La dispersión del proceso cabe en lo que pide la especificación, o cambió?** Pregunta: las mediciones y la mayor desviación estándar que permite la especificación, o dos muestras para comparar. Usa `stat.basic.one-variance` contra esa desviación estándar, o `stat.basic.two-variances` para dos máquinas, proveedores o periodos, y `stat.anova.equal-variances` para tres o más; las pruebas de Bonett, de Levene y de comparaciones múltiples no necesitan datos normales.
+- **Los datos están sesgados, tienen valores atípicos, o son puntajes y rangos, así que los promedios engañan.** Pregunta: las mediciones, el objetivo o los grupos, y si las mismas piezas se midieron en varias condiciones. Compara medianas en su lugar. Usa `stat.nonparametrics.wilcoxon` o `stat.nonparametrics.sign` contra un objetivo, `stat.nonparametrics.mann-whitney` para dos muestras, `stat.nonparametrics.kruskal-wallis` o `stat.nonparametrics.mood-median` para tres o más grupos, y `stat.nonparametrics.friedman` cuando cada bloque (un día, un operador, un lote) probó todos los tratamientos.
+- **Mostrar que un proveedor, método, planta o calibrador nuevo da los mismos resultados que el actual, no solo que no se encontró diferencia.** Pregunta: qué tan grande puede ser una diferencia y aún contar como igual (los límites de equivalencia, decididos antes de ver los datos), y las mediciones de ambos, en dos columnas (o fila por fila para las mismas piezas, o por sujeto y periodo para un ensayo cruzado). Usa `stat.equivalence.two-sample` (o `stat.equivalence.paired`, `stat.equivalence.crossover`; `stat.equivalence.one-sample` contra un objetivo), con `"hypothesis": "greater"` cuando solo importa no ser peor. Explica que una prueba t que no encuentra diferencia no muestra equivalencia.
+- **¿Los valores llegan en rachas, o se alternan demasiado?** Pregunta: las mediciones en el orden en que se hicieron. Usa `stat.nonparametrics.runs`, que cuenta las corridas arriba y abajo de la media (o de un valor dado como `"above"`), junto a una gráfica de corridas.
+- **Un estadístico sin fórmula sencilla para su intervalo, o con muy pocos valores para confiar en una: la mediana del tiempo de reparación, la dispersión de un lote chico.** Pregunta: las mediciones y qué estadístico importa (media, mediana, desviación estándar, etc.). Usa `stat.resampling.bootstrap-one`, que remuestrea los datos miles de veces y da el intervalo percentil del estadístico; `stat.resampling.bootstrap-two` para la diferencia entre las medias o medianas de dos muestras.
+- **Dos grupos chicos, quizá con un valor atípico, y la pregunta es si de verdad difieren.** Pregunta: las mediciones de cada uno, en dos columnas. Usa `stat.resampling.randomization`, que reparte los valores al azar entre los grupos para ver qué tan seguido el puro azar da una diferencia igual de grande; con pocos valores prueba todas las divisiones, así que el valor p es exacto.
 
 ### Causas y relaciones
 
 - **Nadie sabe por qué pasa; el equipo quiere hacer una lluvia de ideas.** Pregunta: el problema en una frase, y las causas sospechosas en grupos como personas, métodos, máquinas, materiales, medición y entorno. Usa `stat.quality.cause-effect`, y después otros análisis para revisar con datos las sospechas más fuertes.
-- **Sospechan que un parámetro mueve el resultado: temperatura y dureza, velocidad y acabado, humedad y peso.** Pregunta: pares de lecturas de las mismas piezas o momentos. Usa `graph.scatterplot` con una recta de mínimos cuadrados; di que la regresión, para ponerle un número al efecto, está planeada.
-- **Se registran muchas variables del proceso, y quieren saber cuál importa.** Pregunta: una fila por pieza o lote, con cada variable en su propia columna. Usa `graph.matrix` para todos los pares a la vez, luego `graph.scatterplot` para el más fuerte, y `graph.bubble` para agregar una tercera variable.
+- **Sospechan que un parámetro mueve el resultado: temperatura y dureza, velocidad y acabado, humedad y peso.** Pregunta: pares de lecturas de las mismas piezas o momentos. Usa `graph.scatterplot` con una recta de mínimos cuadrados y `stat.basic.correlation` para poner un número de −1 a 1 a qué tan juntas se mueven, con su valor p (`"method": "spearman"` cuando la relación se curva o hay valores atípicos); di que la regresión, para dar el tamaño del efecto, está planeada.
+- **Se registran muchas variables del proceso, y quieren saber cuál importa.** Pregunta: una fila por pieza o lote, con cada variable en su propia columna. Usa `graph.matrix` para todos los pares a la vez y `stat.basic.correlation` de todas las columnas para ordenar los pares, luego `graph.scatterplot` para el más fuerte, y `graph.bubble` para agregar una tercera variable.
+- **Probaron unos ajustes en dos o más niveles cada uno, un experimento, y quieren saber cuáles importan.** Pregunta: una fila por corrida, con el resultado y una columna por ajuste, y cuántas veces se corrió cada combinación. Usa `stat.anova.main-effects` con los ajustes como `"factors"` para ver qué hace cada uno, y `stat.anova.interaction` para ver si el efecto de uno depende de otro (líneas lejos de ser paralelas). Di que las gráficas no tienen prueba, y que se leen mejor cuando cada combinación se corrió el mismo número de veces.
+- **Una lectura parece mal: un error al teclear, una pieza mala, un desliz del instrumento.** Pregunta: las mediciones, y de qué valor dudan. Usa `stat.basic.outlier` (la prueba de Grubbs, o la de Dixon con menos de unos 10 valores; los datos sin ese valor deben verse normales) y `graph.individual-value` para ver dónde queda; di que averigüen por qué es distinto antes de quitarlo.
+- **Cuentan defectos, llamadas o paros por unidad y quieren saber si los conteos son aleatorios (de Poisson) antes de usar una gráfica C o U.** Pregunta: los conteos, uno por unidad, o cada conteo con cuántas unidades lo tuvieron. Usa `stat.basic.poisson-fit` (con `"frequencies"` para conteos ya tabulados); si el ajuste falla, los eventos se agrupan, y los límites de una gráfica C quedarán demasiado estrechos.
 - **Los problemas parecen ocurrir a ciertas horas o en ciertos lugares.** Pregunta: cuándo y dónde ocurrió cada problema. Usa `graph.bar` de los conteos por hora, día o lugar, y `stat.quality.pareto` con `"by"` para una gráfica por lugar.
 
 ### Dudas sobre la medición
@@ -170,6 +188,9 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 
 ### Planeación, riesgo e reportes
 
+- **¿Cuántas piezas hay que medir para conocer bien una media, una tasa de rechazo o una dispersión?** Pregunta: qué quieren estimar, su mejor estimación previa (o la de la desviación estándar, para una media) y qué tan cerca debe quedar la estimación. Usa `stat.power.estimation` con `"sizes"` vacío; da el tamaño de muestra y los márgenes del intervalo.
+- **¿Cuántas piezas hay que medir para fijar límites que contengan casi toda la producción?** Pregunta: la proporción de piezas que deben contener los límites (como 95%), la confianza y cuánto más que esa proporción es aceptable. Usa `stat.power.tolerance-intervals` con `"sizes"` vacío.
+- **¿Cuántas piezas hay que medir para una prueba o una comparación?** Pregunta: qué comparación, la diferencia más pequeña que importa, la desviación estándar de datos anteriores y la potencia que quieren (por lo general 0.9). Usa `stat.power.two-t` para comparar dos grupos (`stat.power.one-t` contra un objetivo, `stat.power.two-proportions` para tasas de rechazo, `stat.power.one-way` para varios grupos) con `"sizes"` vacío; da el tamaño de muestra y la potencia que alcanza.
 - **Conocen la media y la desviación estándar y quieren la probabilidad de una pieza más allá de un límite.** Pregunta: la media, la desviación estándar y los límites. Usa `graph.distribution` con el área más allá de los límites sombreada; da la probabilidad.
 - **¿Cuántas piezas defectuosas podría dejar pasar una muestra?** Pregunta: el tamaño de la muestra y la tasa de defectos que les preocupa. Usa `graph.distribution` con una distribución binomial, sombreando 0 defectuosas; di que los planes de muestreo con curvas CO están planeados.
 - **Las piezas fallan en campo, o prueban piezas hasta la falla.** Pregunta: el tiempo, los ciclos o la carga a la falla de cada pieza. Usa `graph.probability` con un ajuste de Weibull; di que el análisis completo de confiabilidad, con piezas que aún no fallan, está planeado.
@@ -238,22 +259,96 @@ Pregunta: el problema en una frase (el efecto), y las causas posibles que sospec
 
 ### Comparar grupos: máquinas, turnos, proveedores, antes y después
 
-Pregunta: la medición, la columna que distingue los grupos y cuántos valores tiene cada grupo. StatLab todavía no tiene pruebas de hipótesis (ver “Todavía no está en StatLab”), así que explica que estas gráficas muestran diferencias pero no las prueban.
+Pregunta: la medición, la columna que distingue los grupos y cuántos valores tiene cada grupo.
 
 - `graph.boxplot` y `graph.individual-value` con `"group"`; la gráfica de valores individuales conviene para grupos pequeños. `graph.dotplot` con `"group"` muestra cada grupo en la misma escala.
 - `graph.interval` para la media de cada grupo con su intervalo de confianza.
+- `stat.anova.one-way` prueba si las medias de dos o más grupos difieren: la respuesta en `"columns"` con `"factor"` nombrando la columna de grupos, o una columna por grupo con `"factor": null`. `"comparisons"` dice qué pares difieren: `"tukey"` (todos los pares a la vez, lo habitual) o `"fisher"` (un par a la vez) con varianzas iguales, `"games-howell"` con `"equalVariances": false`, que también da la prueba de Welch.
+- `stat.anova.means` (análisis de medias) marca los grupos que difieren de la media general, cada uno contra límites de decisión al nivel de significancia `"alpha"`: mediciones en `"column"` con `"factor"` (y un `"factor2"` opcional, que agrega una gráfica por factor y otra para su interacción) y `"distribution": "normal"`; o una fila por muestra con `"binomial"` (defectuosos, con el `"size"` de las muestras) o `"poisson"` (defectos).
+- `stat.anova.main-effects` dibuja la media de cada respuesta en `"columns"` en cada nivel de cada factor en `"factors"` (de 1 a 9 columnas de niveles, números o texto), con la media general; `stat.anova.interaction` dibuja la media de cada combinación para cada par de 2 a 9 `"factors"`, una línea por cada nivel del segundo, y con `"full": true` cada par en los dos sentidos. Ninguna tiene prueba; para un experimento balanceado con factores de dos niveles la gráfica de interacción da también el efecto de interacción de cada par.
+
+### Probar una media contra un objetivo, o comparar dos medias
+
+Pregunta: la medición, el objetivo o las dos muestras, y si se midieron dos veces las mismas piezas. Las pruebas de medias suponen datos más o menos normales, o muestras de unos 30 valores o más.
+
+- `stat.basic.one-t` prueba una media contra un objetivo (`"hypothesized"`) y da su intervalo de confianza; `stat.basic.one-z` hace lo mismo cuando la desviación estándar del proceso se conoce por larga experiencia (`"sigma"`).
+- `stat.basic.two-t` compara las medias de dos muestras independientes: la prueba de Welch, o con `"pooled": true` la prueba que supone varianzas iguales.
+- `stat.basic.paired-t` compara dos mediciones de las mismas piezas a través de sus diferencias.
+- Con solo un resumen (tamaños, medias y desviaciones estándar), da `"summary"` en lugar de las columnas.
+
+### Comparar medianas sin suponer datos normales
+
+Pregunta: las mediciones, el objetivo o los grupos, y cómo se juntaron los datos. Estas pruebas ordenan los valores, así que los valores atípicos y los datos sesgados las mueven poco; cada una da un valor p exacto donde puede, junto a la aproximación normal.
+
+- `stat.nonparametrics.sign` prueba la mediana de cada columna contra `"hypothesized"` contando los valores arriba y abajo de ella, con un intervalo de confianza para la mediana a `"level"` (`"hypothesized": null` para solo el intervalo); `stat.nonparametrics.wilcoxon` hace lo mismo con la prueba de rangos con signo de Wilcoxon, que también pesa qué tan lejos queda cada valor y supone una forma simétrica.
+- `stat.nonparametrics.mann-whitney` compara dos muestras, `"first"` y `"second"`: la diferencia de sus medianas, su intervalo y la prueba contra `"hypothesized"` (por lo común 0).
+- `stat.nonparametrics.kruskal-wallis` y `stat.nonparametrics.mood-median` prueban si las medianas de los niveles de `"factor"` difieren, con la respuesta en `"column"`; la prueba de Mood tiene menos potencia, pero los valores atípicos no la mueven.
+- `stat.nonparametrics.friedman` prueba los niveles de `"treatment"` con la respuesta en `"column"`, ordenada dentro de cada nivel de `"block"`, para que no cuenten las diferencias entre bloques; cada bloque debe tener un valor de cada tratamiento.
+- `stat.nonparametrics.runs` prueba si los valores de cada columna de `"columns"` caen arriba y abajo de la media, o del valor `"above"`, en un orden aleatorio.
+
+### Remuestrear los datos (bootstrap y aleatorización)
+
+Pregunta: las mediciones, qué estadístico importa y cómo se juntaron los datos. El remuestreo no supone ninguna distribución, solo que los valores son una muestra justa; la misma `"seed"` da el mismo resultado cada vez.
+
+- `stat.resampling.bootstrap-one` remuestrea con reemplazo cada columna de `"columns"` `"resamples"` veces (10000 de forma predeterminada, hasta 1000000) y da el `"statistic"` (`"mean"`, `"median"`, `"stdev"`, `"variance"`, `"sum"`, `"minimum"` o `"maximum"`), su error estándar bootstrap y su intervalo percentil al `"level"` por ciento, con `"interval"` `"two-sided"`, `"lower"` o `"upper"`.
+- `stat.resampling.bootstrap-two` hace lo mismo para la diferencia entre `"first"` y `"second"` (la primera menos la segunda), cada una remuestreada por su lado; `"statistic"` es `"mean"` o `"median"`.
+- `stat.resampling.randomization` prueba si `"first"` y `"second"` difieren en su `"statistic"` (`"mean"` o `"median"`), contra `"alternative"`: con `"method": "auto"` prueba todas las divisiones de los valores en dos grupos de sus tamaños cuando son pocas (un valor p exacto), y si no, `"resamples"` mezclas al azar; `"method": "sampled"` siempre mezcla.
+
+### Mostrar equivalencia
+
+Pregunta: los límites de equivalencia, qué tan lejos de la referencia aún cuenta como igual en la práctica, decididos antes de ver los datos; y los datos.
+
+- `stat.equivalence.one-sample` prueba una media contra `"target"`, con los límites sobre la media menos el objetivo (con `"multiply": true` son fracciones del objetivo, -0.05 y 0.05 para ±5%).
+- `stat.equivalence.two-sample` compara `"test"` con `"reference"`: `"form": "difference"` (límites sobre prueba menos referencia), `"ratio"` (límites sobre prueba entre referencia, como 0.8 y 1.25) o `"log"` (el cociente de las medias geométricas, para datos positivos sesgados); `"pooled": true` supone varianzas iguales.
+- `stat.equivalence.paired` hace lo mismo con dos mediciones de las mismas piezas, fila por fila.
+- `stat.equivalence.crossover` toma un ensayo cruzado 2×2 en columnas apiladas: la respuesta en `"column"`, y columnas `"subject"`, `"period"` y `"treatment"`, con `"testLevel"` el valor del tratamiento de prueba; también prueba el efecto del periodo y el arrastre.
+- `"hypothesis"` es `"between"` (equivalencia: ambos límites), `"greater"` (no inferioridad: solo `"lower"`) o `"less"` (solo `"upper"`); `"level"` suele ser 95, cada prueba unilateral al 5%.
+
+### Planear cuántos datos tomar (potencia y tamaño de muestra)
+
+Pregunta: qué prueba harán con los datos, la diferencia más pequeña que vale la pena encontrar (en las unidades de la medición, o la proporción o el cociente de dispersiones que les importa), la desviación estándar que esperan (de datos anteriores) y qué tan seguros quieren estar de encontrarla (la potencia, por lo general 0.8 o 0.9). No hacen falta datos en la hoja.
+
+- Da dos de `"sizes"`, los efectos y `"powers"` (la potencia como fracción, como 0.9), y deja el tercero en `[]`: StatLab lo encuentra, para cada par de valores dados. Cada lista lleva hasta 100 valores.
+- `stat.power.one-z` (σ conocida), `stat.power.one-t`, `stat.power.two-t` (tamaños por grupo) y `stat.power.paired-t` toman `"differences"` (la media verdadera menos la hipotética, o entre los grupos) y `"sigma"`, la desviación estándar (de las diferencias, para datos pareados).
+- `stat.power.one-proportion` toma `"proportions"`, las proporciones verdaderas que se quieren detectar, contra `"hypothesized"`; `stat.power.two-proportions` toma las `"proportions"` del primer grupo contra la `"baseline"` del segundo. Las proporciones son fracciones, como 0.035.
+- `stat.power.one-variance` toma `"ratios"` de la desviación estándar verdadera entre la hipotética; `stat.power.two-variances`, la del primer grupo entre la del segundo, con `"method": "f"` (datos normales) o `"levene"`. `"scale": "variance"` los hace cocientes de varianzas.
+- `stat.power.one-way` toma `"levels"`, el número de grupos, `"differences"`, la mayor diferencia entre dos medias de grupo, y `"sigma"`; los tamaños son por grupo.
+- `"alternative"` es `"not-equal"`, `"less"` o `"greater"` (no en el ANOVA de un factor); `"alpha"` es el nivel de significancia como fracción, como 0.05.
+- `stat.power.estimation` encuentra cuántos valores estiman un parámetro dentro de un margen de error: `"parameter"` es `"mean"` (con `"planning"` la desviación estándar esperada, `"known": true` si σ es conocida), `"proportion"`, `"rate"` (eventos por unidad, cada unidad observada durante `"length"`), `"stdev"` o `"variance"`, con `"planning"` el valor esperado. Da `"margins"` o `"sizes"` y deja el otro `[]`; `"interval"` es `"two-sided"`, `"lower"` o `"upper"`, y `"level"` la confianza en porcentaje.
+- `stat.power.tolerance-intervals` encuentra cuántos valores necesita un intervalo de tolerancia: debe cubrir al menos el `"coverage"` por ciento de la población con `"level"` por ciento de confianza, y más que cada uno de `"targets"` (los porcentajes máximos aceptables) con probabilidad de a lo más `"probability"` (como 0.05). Da `"targets"` o `"sizes"` y deja el otro `[]`; `"interval"` es `"two-sided"` o `"one-sided"`. Da los tamaños para datos normales y para cualquier distribución (no paramétrico).
+
+### Probar proporciones, tasas de eventos y dispersión
+
+Pregunta: qué cuenta como evento (una unidad defectuosa, un paro), cuántas unidades o cuánto tiempo cubre cada conteo, o las mediciones cuya dispersión importa.
+
+- `stat.basic.one-proportion` prueba una proporción de eventos contra un valor y da su intervalo exacto (o el de Wilson, el de Agresti-Coull o el normal con `"method"`); `stat.basic.two-proportions` compara dos proporciones, con la prueba exacta de Fisher junto a la normal. Desde una columna, cada valor es una unidad; `"event"` nombra el valor que cuenta (por omisión el número mayor, o el último texto en orden alfabético).
+- `stat.basic.one-poisson` prueba una tasa de eventos por unidad de tiempo o de área contra un valor; `stat.basic.two-poisson` compara dos tasas. Cada valor es un conteo sobre `"length"` unidades.
+- `stat.basic.one-variance` prueba una desviación estándar contra un valor con la prueba de chi-cuadrada (datos normales) y el método de Bonett (cualquier forma); `stat.basic.two-variances` compara dos, con las pruebas de Bonett y de Levene, o la prueba F con `"normal": true`.
+- `stat.anova.equal-variances` compara las desviaciones estándar de dos o más grupos, dispuestos como para `stat.anova.one-way` (`"columns"` con `"factor"`, o una columna por grupo), cada una con un intervalo de confianza de Bonferroni al `"level"`: la prueba de comparaciones múltiples y la de Levene (cualquier forma), o con `"normal": true` la prueba de Bartlett (la prueba F para dos grupos) y la de Levene. Úsala antes de `stat.anova.one-way` para elegir `"equalVariances"`.
+- Con solo conteos o resúmenes, da `"summary"` en lugar de las columnas: eventos y ensayos, un total y el número de conteos, o el tamaño y la desviación estándar.
 
 ### Ver cómo se relacionan dos o más variables
 
 Pregunta: qué variable es el resultado (Y) y cuál podría influir en él (X), y si una tercera debe dar los colores o el tamaño de las burbujas.
 
 - `graph.scatterplot` para Y contra X, con recta de mínimos cuadrados si se quiere; `graph.matrix` para cada par de varias variables; `graph.bubble` agrega una tercera variable como el tamaño de cada punto.
+- `stat.basic.correlation` da para cada par de sus columnas la correlación con su intervalo de confianza y su valor p: la de Pearson para relaciones en línea recta, o `"method": "spearman"` para cualquiera que suba o baje y datos con valores atípicos. `stat.basic.covariance` da su matriz de covarianzas.
+
+### Revisar valores sueltos y la forma de los conteos
+
+Pregunta: las mediciones y el valor en duda, o los conteos por unidad.
+
+- `stat.basic.outlier` aplica la prueba de Grubbs (`"method": "grubbs"`) o la de Dixon (`"r10"` para 3 a 7 valores, `"r11"` para 8 a 10, `"r21"` para 11 a 13, `"r22"` para 14 a 25; también `"r12"` y `"r20"`) a cada columna: `"alternative"` es `"either"` (en la de Grubbs, el valor más lejos de la media; en la de Dixon, el extremo con la razón mayor), `"smallest"` o `"largest"`.
+- `stat.basic.poisson-fit` prueba si los conteos siguen una distribución de Poisson: `"frequencies"` nombra una columna con cuántas unidades tuvieron cada conteo, e `"historical"` una media conocida contra la cual probar.
 
 ### Mostrar conteos o proporciones por categoría
 
 Pregunta: las categorías, y si tiene una fila por artículo o un total por categoría.
 
 - `graph.bar` para conteos, totales o promedios por categoría (con una segunda categoría lado a lado o apilada); `graph.pie` para partes de un todo con pocas categorías.
+- `stat.tables.tally` cuenta cada nivel de cada columna de `"columns"`, con `"percents"` y conteos y porcentajes acumulados (`"cumulative"`).
+- `stat.tables.cross-tabulation` cuenta cada combinación de `"rowVariable"` y `"columnVariable"` (con `"frequencies"` cuando una columna tiene conteos), muestra `"percents"` de cada fila (`"row"`), columna (`"column"`) o del total (`"total"`), los conteos esperados (`"expected"`), las contribuciones (`"contributions"`) y los residuos (`"residuals"`), y prueba su asociación con la chi-cuadrada de Pearson y la de razón de verosimilitud, y para una tabla de 2 × 2 con la prueba exacta de Fisher.
+- `stat.tables.chi-square-fit` prueba si las categorías ocurren en proporciones dadas: `"column"` tiene un conteo por categoría con `"summarized": true` (y `"names"` para sus nombres), o una categoría por fila con `"summarized": false`; `"test"` es `"equal"`, `"specific"` o `"historical"`, con `"proportions"` nombrando una columna de las proporciones o los conteos pasados.
 
 ### Mostrar una distribución, o la probabilidad de un valor más allá de un límite
 

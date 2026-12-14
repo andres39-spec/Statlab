@@ -67,6 +67,7 @@ Only 0.7% of the resampled median differences are zero or positive. Seeds 7 and 
 - **The median interval moves more between seeds.** Medians of small samples take only a few values, so the bootstrap distribution is lumpy and the 2.5th percentile can fall on either side of a gap. The upper end ranges from −3.0 to −1.0 minutes across seeds; the conclusion does not change.
 - **The mean interval is close to the Welch interval.** The Welch 95% interval for the mean difference is −26.1 to −6.5 minutes, similar to the bootstrap's −25.4 to −7.7; with these sample sizes the t method holds up well for means.
 - **Check that the groups are comparable.** The new-method changeovers are the first 12 after training. If the dies changed were easier, or the team was being watched, part of the gain may not last; keep tracking with a run chart.
+- **What StatLab prints.** Stat › Resampling › 2-sample bootstrap reports the first sample minus the second. With Old as the first sample and New as the second, seed 2026 gives old − new, the table above with its signs turned: 17.5 minutes for the medians, between 3 and 26 minutes, and between 7.7 and 25.4 minutes for the means. Choose New as the first sample to read new − old.
 
 ## Common mistakes
 

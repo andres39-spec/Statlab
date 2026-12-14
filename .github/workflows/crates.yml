@@ -1,0 +1,35 @@
+# Publishes StatLab's library crates and its command line on crates.io (statlab-core,
+# statlab-engine, statlab-data, statlab-report and statlab-cli, in that order: `cargo publish
+# --workspace` skips the crates marked `publish = false`) when a `crates-v<version>` tag is pushed,
+# the version [workspace.package] in Cargo.toml gives. It signs in with crates.io's trusted
+# publishing (a short-lived token from GitHub's OIDC identity, so no token is kept here), which
+# crates.io allows once each crate exists and names this repository and workflow in its settings;
+# the first release of each crate is published by hand with `cargo publish --workspace`.
+name: crates.io
+
+on:
+  push:
+    tags: ["crates-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish on crates.io
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: sh scripts/rust/cargo.sh --version
+      - run: cargo xtask crates-tag "${{ github.ref_name }}"
+      - run: cargo test --workspace --locked
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - run: cargo publish --workspace --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

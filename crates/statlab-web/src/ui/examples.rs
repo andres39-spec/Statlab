@@ -32,7 +32,7 @@ fn commands_of(example: &Example) -> Vec<&'static str> {
 }
 
 /// The text at `path` on this site.
-async fn fetch_text(path: &str) -> Result<String, String> {
+pub(crate) async fn fetch_text(path: &str) -> Result<String, String> {
     let response = JsFuture::from(window().fetch_with_str(path)).await.map_err(|error| describe(&error))?;
     let response: web_sys::Response = response.dyn_into().map_err(|_| "No response".to_owned())?;
     if !response.ok() {

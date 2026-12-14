@@ -195,6 +195,18 @@ pub(crate) fn group_select(
     max: usize,
     usual: impl Fn() -> String + Send + Sync + 'static,
 ) -> AnyView {
+    labelled_group_select(tool, dl::graphGroups, exclude, value, max, usual)
+}
+
+/// `group_select` under another label, such as ANOVA's factor.
+pub(crate) fn labelled_group_select(
+    tool: Tool,
+    label: Localized,
+    exclude: impl Fn() -> Vec<i64> + Send + Sync + 'static,
+    value: RwSignal<i64>,
+    max: usize,
+    usual: impl Fn() -> String + Send + Sync + 'static,
+) -> AnyView {
     let groups = Memo::new(move |_| group_count(&tool.worksheet().worksheet, value.get()));
     let hint = move || {
         let count = groups.get();
@@ -206,7 +218,7 @@ pub(crate) fn group_select(
         }
     };
     let columns = Signal::derive(move || other_columns(tool, &exclude()));
-    column_choice(tool, words(tool, dl::graphGroups), columns, value.into(), move |column| value.set(column), true, Some(Box::new(hint)))
+    column_choice(tool, words(tool, label), columns, value.into(), move |column| value.set(column), true, Some(Box::new(hint)))
 }
 
 /// The chosen columns as `exclude` takes them.

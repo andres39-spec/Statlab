@@ -5,7 +5,7 @@ slug: grafica-de-interaccion
 category: anova
 tools: stat.anova.interaction
 related: main-effects-plot, factorial-design, general-linear-model, effects-plots, doe-explained
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 Una **gráfica de interacción** muestra cómo el efecto de un factor depende del nivel de otro. Pone un factor en el eje x, dibuja una línea separada para cada nivel del segundo factor y grafica la respuesta media en cada combinación. **Líneas paralelas** significan que no hay interacción: cada factor tiene el mismo efecto sin importar lo que haga el otro. **Líneas que se separan o se cruzan** significan una interacción: no puedes describir el efecto de un factor sin decir dónde está el otro.
@@ -74,7 +74,7 @@ Aquí el efecto de interacción es 0.099 kN (p = 0.305): las líneas son casi pa
 - **La corriente y el tiempo de soldadura trabajan juntos.** A 8 kA, más tiempo de soldadura no sirve: la lenteja no crece porque no hay suficiente calor. A 10 kA, seis ciclos más agregan unos 1.05 kN. El efecto principal del tiempo, 0.54 kN, es un promedio que no describe ninguno de los dos casos.
 - **El mejor ajuste sale de las celdas, no de los efectos principales.** Corriente alta con tiempo largo es la mejor pareja. Si estuvieras limitado a 8 kA, alargar el tiempo de soldadura solo costaría tiempo de ciclo.
 - **La fuerza actúa por su cuenta.** Menos fuerza ayuda más o menos lo mismo con las dos corrientes, así que se puede fijar de forma independiente.
-- **Cambia los ejes si ayuda.** La misma interacción dibujada con el tiempo en el eje x y una línea por corriente da la misma conclusión; elige la vista que cuente mejor la historia.
+- **Cambia los ejes si ayuda.** La misma interacción dibujada con el tiempo en el eje x y una línea por corriente da la misma conclusión; elige la vista que cuente mejor la historia. En StatLab, **Dibujar cada par en ambos sentidos** dibuja las dos vistas.
 - **Revisa las interacciones de tres factores en el ANOVA.** Aquí la interacción triple es pequeña (p = 0.408), así que las gráficas de dos factores cuentan toda la historia.
 
 ## Errores comunes

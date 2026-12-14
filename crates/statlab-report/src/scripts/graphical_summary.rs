@@ -137,7 +137,7 @@ for name, summary in result.items():
     s = summary["stats"]
     p = "*" if math.isnan(s["P"]) else f"{summary['bound'] or ''}{s['P']:.3f}"
     print(f"{name}: N {s['N']}, mean {s['Mean']:.6g}, StDev {s['StDev']:.6g}, A² {s['A2']:.4f}, P-value {p}")
-    print(f"  {confidence:.0%} CI: mean {s['Mean lower']:.6g} to {s['Mean upper']:.6g}, median {s['Median lower']:.6g} to {s['Median upper']:.6g}, StDev {s['StDev lower']:.6g} to {s['StDev upper']:.6g}")
+    print(f"  {confidence * 100:.12g}% CI: mean {s['Mean lower']:.6g} to {s['Mean upper']:.6g}, median {s['Median lower']:.6g} to {s['Median upper']:.6g}, StDev {s['StDev lower']:.6g} to {s['StDev upper']:.6g}")
 "#;
 
 /// `graphicalSummaryScript`: the Python that summarizes numeric columns, with their data written in.

@@ -18,6 +18,7 @@ use statlab_data::json::{self, Js};
 use statlab_data::regional::Regional;
 use statlab_report::charts::shapes::{APP_PALETTE, drawing_to_svg};
 use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
+use statlab_report::scripts::rust_program::rust_program;
 use statlab_report::views::result_strings as results;
 use statlab_report::views::results::AnalysisResult;
 use statlab_report::views::{ResultView, ViewGraph, ViewTable, result_view};
@@ -739,6 +740,7 @@ fn analysis_view(pane: Pane, entry: EntryMemo) -> impl IntoView {
         })
     });
     let id = entry.with_untracked(|entry| entry.as_ref().map(|entry| entry.0.id.clone()).unwrap_or_default());
+    let code_entry = id.clone();
     let freshness = move || {
         let freshness = pane.freshness.with(|freshness| freshness.get(&id).cloned())?;
         let lang = lang.get();
@@ -792,17 +794,114 @@ fn analysis_view(pane: Pane, entry: EntryMemo) -> impl IntoView {
     view! {
         {freshness}
         {state}
-        <ShowCode pane=pane parts=parts />
+        <ShowCode pane=pane parts=parts entry=code_entry />
+    }
+}
+
+/// The language Show code shows: the Python that reproduces a result, or the Rust that computed it.
+#[derive(Clone, Copy, PartialEq)]
+enum CodeLanguage {
+    Python,
+    Rust,
+}
+
+/// The engine's own Rust for Show code, from the build's settings: the program that runs it on a
+/// result's input, and the files of each command.
+struct RustSource {
+    revision: Option<String>,
+    /// For a command: each file's path in the repository and where the site keeps it.
+    files: Vec<(String, String)>,
+}
+
+fn rust_source(app: App, command: &str) -> RustSource {
+    let settings = app.env.with_value(|env| env.rust_source.clone());
+    let get = |value: &JsValue, key: &str| Reflect::get(value, &key.into()).unwrap_or(JsValue::UNDEFINED);
+    let revision = get(&settings, "revision").as_string();
+    let commands = get(&settings, "commands");
+    let urls = get(&settings, "files");
+    let files = if commands.is_object() { get(&commands, command) } else { JsValue::UNDEFINED };
+    let files = files
+        .dyn_into::<js_sys::Array>()
+        .map(|files| {
+            files
+                .iter()
+                .filter_map(|path| path.as_string())
+                .filter_map(|path| get(&urls, &path).as_string().map(|url| (path, url)))
+                .collect()
+        })
+        .unwrap_or_default();
+    RustSource { revision, files }
+}
+
+/// One file of the engine's source, read when it is first opened.
+#[component]
+fn SourceFile(pane: Pane, path: String, url: String) -> impl IntoView {
+    let lang = pane.lang;
+    // None while loading, then the text or a failure.
+    let text = RwSignal::new(None::<Result<String, ()>>);
+    let started = StoredValue::new(false);
+    let on_toggle = move |event: leptos::ev::Event| {
+        let open =
+            event.target().and_then(|target| target.dyn_into::<web_sys::HtmlDetailsElement>().ok()).is_some_and(|details| details.open());
+        if !open || started.get_value() {
+            return;
+        }
+        started.set_value(true);
+        let url = url.clone();
+        wasm_bindgen_futures::spawn_local(async move {
+            let loaded = super::examples::fetch_text(&url).await.map_err(|_| ());
+            if loaded.is_err() {
+                // Opened again, it tries again.
+                _ = started.try_set_value(false);
+            }
+            _ = text.try_set(Some(loaded));
+        });
+    };
+    let name = path.trim_start_matches("crates/").to_owned();
+    let label = name.clone();
+    view! {
+        <details class="code__source" on:toggle=on_toggle>
+            <summary>{name}</summary>
+            {move || match text.get() {
+                None => view! { <p class="code__note">{t(ui::rustLoading, lang)}</p> }.into_any(),
+                Some(Err(())) => view! { <p class="code__note" role="alert">{t(ui::rustLoadFailed, lang)}</p> }.into_any(),
+                Some(Ok(source)) => view! {
+                    <pre class="code__block" tabindex="0" aria-label=label.clone()>
+                        <code>{source}</code>
+                    </pre>
+                }
+                .into_any(),
+            }}
+        </details>
     }
 }
 
 #[component]
-fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>) -> impl IntoView {
+fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>, entry: String) -> impl IntoView {
     let lang = pane.lang;
     let code = move || parts.with(|parts| parts.as_ref().map(|parts| parts.code.clone()).unwrap_or_default());
     let file_name = move || parts.with_untracked(|parts| parts.as_ref().map(|parts| parts.file_name.clone()).unwrap_or_default());
     let id = pane.id("code");
     let open = RwSignal::new(false);
+    let language = RwSignal::new(CodeLanguage::Python);
+    // The Rust program and the engine's files, worked out when the Rust is shown.
+    let rust = RwSignal::new(None::<(Option<String>, Vec<(String, String)>)>);
+    let entry = StoredValue::new(entry);
+    let show_rust = move || {
+        let (command, input) = match entry.with_value(|entry| super::live::engine_input(pane.app, entry)) {
+            Some((command, input)) => (command, Some(input)),
+            // Without the input, the files still show, by the analysis's own command.
+            None => (parts.with_untracked(|parts| parts.as_ref().map(|parts| parts.analysis.clone()).unwrap_or_default()), None),
+        };
+        let source = rust_source(pane.app, &command);
+        let program = input.map(|input| rust_program(&command, &input, source.revision.as_deref()));
+        rust.set(Some((program, source.files)));
+        language.set(CodeLanguage::Rust);
+    };
+    let shown = move || match language.get() {
+        CodeLanguage::Python => Some(code()),
+        CodeLanguage::Rust => rust.with(|rust| rust.as_ref().and_then(|(program, _)| program.clone())),
+    };
     let copied = RwSignal::new(None::<bool>);
     // The note that the code was copied goes after two seconds.
     let timer = StoredValue::new_local(None::<TimeoutHandle>);
@@ -821,20 +920,21 @@ fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>) -> impl IntoView {
             previous.clear();
         }
     });
-    let copy = {
-        move |_| {
-            let clipboard = window().navigator().clipboard();
-            let promise =
-                clipboard.write_text(&parts.with_untracked(|parts| parts.as_ref().map(|parts| parts.code.clone()).unwrap_or_default()));
-            wasm_bindgen_futures::spawn_local(async move {
-                let ok = wasm_bindgen_futures::JsFuture::from(promise).await.is_ok();
-                set_copied(ok);
-            });
-        }
+    let copy = move |_| {
+        let Some(text) = shown() else { return };
+        let promise = window().navigator().clipboard().write_text(&text);
+        wasm_bindgen_futures::spawn_local(async move {
+            let ok = wasm_bindgen_futures::JsFuture::from(promise).await.is_ok();
+            set_copied(ok);
+        });
     };
-    let script = move |_| {
-        let code = parts.with_untracked(|parts| parts.as_ref().map(|parts| parts.code.clone()).unwrap_or_default());
-        download(&code, "text/x-python", &file_name());
+    let script = move |_| match language.get_untracked() {
+        CodeLanguage::Python => download(&code(), "text/x-python", &file_name()),
+        CodeLanguage::Rust => {
+            if let Some(program) = shown() {
+                download(&program, "text/x-rust", "main.rs");
+            }
+        }
     };
     let save_notebook = move |_| {
         let lang = lang.get_untracked();
@@ -861,13 +961,53 @@ fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>) -> impl IntoView {
                     open.get()
                         .then(|| {
                             view! {
-                                <button type="button" class="link-button" on:click=copy>
-                                    {move || if copied.get() == Some(true) { ui::codeCopied.get(lang.get()) } else { ui::copyCode.get(lang.get()) }}
-                                </button>
-                                <button type="button" class="link-button" on:click=script>{t(ui::downloadCode, lang)}</button>
-                                <button type="button" class="link-button" title=t(ui::downloadNotebookTitle, lang) on:click=save_notebook>
-                                    {t(ui::downloadNotebook, lang)}
-                                </button>
+                                <span class="code__languages" role="group" aria-label=t(ui::codeLanguage, lang)>
+                                    <button
+                                        type="button"
+                                        class="link-button"
+                                        aria-pressed=move || (language.get() == CodeLanguage::Python).to_string()
+                                        on:click=move |_| language.set(CodeLanguage::Python)
+                                    >
+                                        "Python"
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="link-button"
+                                        aria-pressed=move || (language.get() == CodeLanguage::Rust).to_string()
+                                        on:click=move |_| show_rust()
+                                    >
+                                        "Rust"
+                                    </button>
+                                </span>
+                                {move || {
+                                    shown()
+                                        .is_some()
+                                        .then(|| {
+                                            view! {
+                                                <button type="button" class="link-button" on:click=copy>
+                                                    {move || {
+                                                        if copied.get() == Some(true) { ui::codeCopied.get(lang.get()) } else { ui::copyCode.get(lang.get()) }
+                                                    }}
+                                                </button>
+                                                <button type="button" class="link-button" on:click=script>
+                                                    {move || match language.get() {
+                                                        CodeLanguage::Python => ui::downloadCode.get(lang.get()),
+                                                        CodeLanguage::Rust => ui::downloadRust.get(lang.get()),
+                                                    }}
+                                                </button>
+                                            }
+                                        })
+                                }}
+                                {move || {
+                                    (language.get() == CodeLanguage::Python)
+                                        .then(|| {
+                                            view! {
+                                                <button type="button" class="link-button" title=t(ui::downloadNotebookTitle, lang) on:click=save_notebook>
+                                                    {t(ui::downloadNotebook, lang)}
+                                                </button>
+                                            }
+                                        })
+                                }}
                             }
                         })
                 }}
@@ -882,14 +1022,42 @@ fn ShowCode(pane: Pane, parts: Memo<Option<AnalysisParts>>) -> impl IntoView {
             {move || {
                 open.get()
                     .then(|| {
-                        view! {
-                            <div id=id.clone()>
+                        let body = match language.get() {
+                            CodeLanguage::Python => view! {
                                 <p class="code__note">{t(ui::codeNote, lang)}</p>
                                 <pre class="code__block" tabindex="0" aria-label=t(ui::codeLabel, lang)>
                                     <code>{code}</code>
                                 </pre>
-                            </div>
-                        }
+                            }
+                            .into_any(),
+                            CodeLanguage::Rust => {
+                                let (program, files) = rust.get().unwrap_or_default();
+                                view! {
+                                    <p class="code__note">{t(ui::rustNote, lang)}</p>
+                                    {match program {
+                                        Some(program) => view! {
+                                            <pre class="code__block" tabindex="0" aria-label=t(ui::rustLabel, lang)>
+                                                <code>{program}</code>
+                                            </pre>
+                                        }
+                                        .into_any(),
+                                        None => view! { <p class="code__note">{t(ui::rustNoProgram, lang)}</p> }.into_any(),
+                                    }}
+                                    {(!files.is_empty())
+                                        .then(|| {
+                                            view! {
+                                                <p class="code__sources">{t(ui::rustSources, lang)}</p>
+                                                {files
+                                                    .into_iter()
+                                                    .map(|(path, url)| view! { <SourceFile pane=pane path=path url=url /> })
+                                                    .collect_view()}
+                                            }
+                                        })}
+                                }
+                                .into_any()
+                            }
+                        };
+                        view! { <div id=id.clone()>{body}</div> }
                     })
             }}
         </div>

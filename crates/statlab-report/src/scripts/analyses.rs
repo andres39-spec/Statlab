@@ -10,6 +10,10 @@ use statlab_data::settings::{Reading, read_settings, write_settings};
 use statlab_data::source::data_fingerprint;
 use statlab_data::worksheet::Worksheet;
 
+use super::anom::{AnomSettings, anom_script};
+use super::anova::{AnovaSettings, anova_script};
+use super::association::{AssociationSettings, association_script};
+use super::basic_tests::{BasicSettings, basic_test_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
@@ -18,15 +22,24 @@ use super::control_charts::{ControlChartSettings, Historical, control_chart_scri
 use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
+use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
+use super::equivalence::{EquivalenceSettings, equivalence_script};
+use super::factor_plots::{FactorPlotSettings, factor_plots_script};
 use super::graphical_summary::graphical_summary_script;
-use super::graphs::{grouped_script, histogram_script, time_series_script};
+use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
+use super::means_tests::{MeansSettings, Stacked, means_test_script};
+use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::pareto::{ParetoSettings, pareto_script};
+use super::power::{PowerSettings, power_script};
 use super::probability_plot::probability_plot_script;
 use super::readers::{finished_status, read};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
+use super::resampling::{ResamplingSettings, resampling_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
+use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
+use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -34,6 +47,53 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.basic.descriptive", "descriptive_statistics.py"),
     ("stat.basic.graphical-summary", "graphical_summary.py"),
     ("stat.basic.normality", "normality_test.py"),
+    ("stat.basic.one-z", "one_sample_z.py"),
+    ("stat.basic.one-t", "one_sample_t.py"),
+    ("stat.basic.two-t", "two_sample_t.py"),
+    ("stat.basic.paired-t", "paired_t.py"),
+    ("stat.basic.one-proportion", "one_proportion.py"),
+    ("stat.basic.two-proportions", "two_proportions.py"),
+    ("stat.basic.one-poisson", "one_sample_poisson_rate.py"),
+    ("stat.basic.two-poisson", "two_sample_poisson_rate.py"),
+    ("stat.basic.one-variance", "one_variance.py"),
+    ("stat.basic.two-variances", "two_variances.py"),
+    ("stat.basic.correlation", "correlation.py"),
+    ("stat.basic.covariance", "covariance.py"),
+    ("stat.basic.outlier", "outlier_test.py"),
+    ("stat.basic.poisson-fit", "poisson_goodness_of_fit.py"),
+    ("stat.anova.one-way", "one_way_anova.py"),
+    ("stat.anova.means", "analysis_of_means.py"),
+    ("stat.anova.equal-variances", "test_for_equal_variances.py"),
+    ("stat.anova.main-effects", "main_effects_plot.py"),
+    ("stat.anova.interaction", "interaction_plot.py"),
+    ("stat.tables.tally", "tally.py"),
+    ("stat.tables.cross-tabulation", "cross_tabulation.py"),
+    ("stat.tables.chi-square-fit", "chi_square_goodness_of_fit.py"),
+    ("stat.nonparametrics.sign", "sign_test.py"),
+    ("stat.nonparametrics.wilcoxon", "wilcoxon_test.py"),
+    ("stat.nonparametrics.mann-whitney", "mann_whitney_test.py"),
+    ("stat.nonparametrics.kruskal-wallis", "kruskal_wallis_test.py"),
+    ("stat.nonparametrics.mood-median", "moods_median_test.py"),
+    ("stat.nonparametrics.friedman", "friedman_test.py"),
+    ("stat.nonparametrics.runs", "runs_test.py"),
+    ("stat.equivalence.one-sample", "equivalence_one_sample.py"),
+    ("stat.equivalence.two-sample", "equivalence_two_sample.py"),
+    ("stat.equivalence.paired", "equivalence_paired.py"),
+    ("stat.equivalence.crossover", "equivalence_crossover.py"),
+    ("stat.power.one-z", "power_one_z.py"),
+    ("stat.power.one-t", "power_one_t.py"),
+    ("stat.power.two-t", "power_two_t.py"),
+    ("stat.power.paired-t", "power_paired_t.py"),
+    ("stat.power.one-proportion", "power_one_proportion.py"),
+    ("stat.power.two-proportions", "power_two_proportions.py"),
+    ("stat.power.one-variance", "power_one_variance.py"),
+    ("stat.power.two-variances", "power_two_variances.py"),
+    ("stat.power.one-way", "power_one_way.py"),
+    ("stat.power.estimation", "sample_size_estimation.py"),
+    ("stat.power.tolerance-intervals", "sample_size_tolerance.py"),
+    ("stat.resampling.bootstrap-one", "bootstrap_one_sample.py"),
+    ("stat.resampling.bootstrap-two", "bootstrap_two_samples.py"),
+    ("stat.resampling.randomization", "randomization_test.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -192,6 +252,211 @@ fn capability_settings(analysis: &str, s: &Value) -> Result<CapabilitySettings, 
     })
 }
 
+fn means_settings(test: &str, s: &Value) -> Result<MeansSettings, String> {
+    let one = test.starts_with("one-");
+    let summary = field(s, "summary")?;
+    Ok(MeansSettings {
+        test: test.to_owned(),
+        columns: if one { columns(s, "columns")? } else { Vec::new() },
+        first: if one { None } else { optional_column(s, "first")? },
+        second: if one { None } else { optional_column(s, "second")? },
+        summary: (!summary.is_null()).then(|| summary.clone()),
+        sigma: if test == "one-z" { Some(number(s, "sigma")?) } else { None },
+        hypothesized: nullable(s, "hypothesized")?,
+        alternative: text(s, "alternative")?,
+        level: number(s, "level")?,
+        pooled: test == "two-t" && flag(s, "pooled")?,
+        stacked: None,
+    })
+}
+
+/// A 2-sample t's samples from one column split by a column of exactly two groups, in the order
+/// the groups sort in.
+fn stacked_samples(worksheet: &Worksheet, samples: usize, groups: usize, regional: Regional, natural: Natural) -> Result<Stacked, String> {
+    let (series, _) = grouped_series(worksheet, &[samples], Some(groups), regional, natural);
+    let found = series.len();
+    let mut series = series.into_iter().map(|series| (series.group.unwrap_or_default(), series.values));
+    match (series.next(), series.next(), found) {
+        (Some(first), Some(second), 2) => Ok(Stacked { samples, groups, first, second }),
+        _ => Err(format!(
+            "A 2-sample t with a column of groups needs exactly 2 groups; {} has {found}.",
+            statlab_data::source::column_ref(worksheet, groups)
+        )),
+    }
+}
+
+fn basic_settings(test: &str, s: &Value) -> Result<BasicSettings, String> {
+    let one = test.starts_with("one-");
+    let summary = field(s, "summary")?;
+    let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+    Ok(BasicSettings {
+        test: test.to_owned(),
+        columns: if one { columns(s, "columns")? } else { Vec::new() },
+        first: if one { None } else { optional_column(s, "first")? },
+        second: if one { None } else { optional_column(s, "second")? },
+        summary: (!summary.is_null()).then(|| summary.clone()),
+        event: if has("event") { Some(text(s, "event")?) } else { None },
+        hypothesized: nullable(s, "hypothesized")?,
+        alternative: text(s, "alternative")?,
+        level: number(s, "level")?,
+        method: if has("method") { text(s, "method")? } else { String::new() },
+        pooled: has("pooled") && flag(s, "pooled")?,
+        normal: has("normal") && flag(s, "normal")?,
+        length: if has("length") { number(s, "length")? } else { 1.0 },
+    })
+}
+
+fn association_settings(test: &str, s: &Value) -> Result<AssociationSettings, String> {
+    let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+    Ok(AssociationSettings {
+        test: test.to_owned(),
+        columns: if test == "poisson-fit" { Vec::new() } else { columns(s, "columns")? },
+        column: if test == "poisson-fit" { Some(column(s, "column")?) } else { None },
+        frequencies: if test == "poisson-fit" { optional_column(s, "frequencies")? } else { None },
+        historical: if test == "poisson-fit" { nullable(s, "historical")? } else { None },
+        method: if has("method") { text(s, "method")? } else { String::new() },
+        alternative: if has("alternative") { text(s, "alternative")? } else { String::new() },
+        level: if has("level") { number(s, "level")? } else { 0.95 },
+    })
+}
+
+fn anova_settings(s: &Value) -> Result<AnovaSettings, String> {
+    let comparisons = field(s, "comparisons")?
+        .as_array()
+        .ok_or("The settings' comparisons is not a list.")?
+        .iter()
+        .map(|value| {
+            value.as_str().map(str::to_owned).ok_or_else(|| "The settings' comparisons holds something other than text.".to_owned())
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(AnovaSettings {
+        columns: columns(s, "columns")?,
+        factor: optional_column(s, "factor")?,
+        equal_variances: flag(s, "equalVariances")?,
+        level: number(s, "level")?,
+        comparisons,
+    })
+}
+
+fn equal_variances_settings(s: &Value) -> Result<EqualVariancesSettings, String> {
+    Ok(EqualVariancesSettings {
+        columns: columns(s, "columns")?,
+        factor: optional_column(s, "factor")?,
+        level: number(s, "level")?,
+        normal: flag(s, "normal")?,
+    })
+}
+
+fn factor_plot_settings(s: &Value, pairs: bool) -> Result<FactorPlotSettings, String> {
+    Ok(FactorPlotSettings { columns: columns(s, "columns")?, factors: columns(s, "factors")?, full: pairs && flag(s, "full")? })
+}
+
+fn nonparametric_settings(test: &str, s: &Value) -> Result<NonparametricSettings, String> {
+    let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+    let (one, two, groups) = (
+        matches!(test, "sign" | "wilcoxon" | "runs"),
+        test == "mann-whitney",
+        !matches!(test, "sign" | "wilcoxon" | "runs" | "mann-whitney"),
+    );
+    Ok(NonparametricSettings {
+        test: test.to_owned(),
+        columns: if one { columns(s, "columns")? } else { Vec::new() },
+        first: if two { Some(column(s, "first")?) } else { None },
+        second: if two { Some(column(s, "second")?) } else { None },
+        response: if groups { Some(column(s, "column")?) } else { None },
+        factor: match test {
+            "friedman" => Some(column(s, "treatment")?),
+            _ if groups => Some(column(s, "factor")?),
+            _ => None,
+        },
+        block: if test == "friedman" { Some(column(s, "block")?) } else { None },
+        hypothesized: match test {
+            "runs" => nullable(s, "above")?,
+            _ if has("hypothesized") => nullable(s, "hypothesized")?,
+            _ => None,
+        },
+        alternative: if has("alternative") { text(s, "alternative")? } else { "not-equal".to_owned() },
+        level: if has("level") { number(s, "level")? } else { 0.95 },
+    })
+}
+
+fn equivalence_settings(test: &str, s: &Value) -> Result<EquivalenceSettings, String> {
+    let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+    let (one, two, paired, crossover) = (test == "one-sample", test == "two-sample", test == "paired", test == "crossover");
+    let summary = if one || two { field(s, "summary")?.clone() } else { Value::Null };
+    Ok(EquivalenceSettings {
+        test: test.to_owned(),
+        column: if one { optional_column(s, "column")? } else { None },
+        test_column: match () {
+            _ if two => optional_column(s, "test")?,
+            _ if paired => Some(column(s, "test")?),
+            _ => None,
+        },
+        reference: match () {
+            _ if two => optional_column(s, "reference")?,
+            _ if paired => Some(column(s, "reference")?),
+            _ => None,
+        },
+        summary: (!summary.is_null()).then_some(summary),
+        target: if one { number(s, "target")? } else { 0.0 },
+        multiply: one && flag(s, "multiply")?,
+        form: if has("form") { text(s, "form")? } else { "difference".to_owned() },
+        pooled: two && flag(s, "pooled")?,
+        response: if crossover { Some(column(s, "column")?) } else { None },
+        subject: if crossover { Some(column(s, "subject")?) } else { None },
+        period: if crossover { Some(column(s, "period")?) } else { None },
+        treatment: if crossover { Some(column(s, "treatment")?) } else { None },
+        test_level: if crossover { text(s, "testLevel")? } else { String::new() },
+        hypothesis: text(s, "hypothesis")?,
+        lower: nullable(s, "lower")?,
+        upper: nullable(s, "upper")?,
+        level: number(s, "level")?,
+    })
+}
+
+/// A power calculation's settings: the three lists (one of them empty), and what each test adds.
+fn power_settings(test: &str, s: &Value) -> Result<PowerSettings, String> {
+    let (proportion, ratio) =
+        (test.ends_with("proportion") || test.ends_with("proportions"), test.ends_with("variance") || test.ends_with("variances"));
+    Ok(PowerSettings {
+        test: test.to_owned(),
+        sizes: numbers(s, "sizes")?,
+        effects: numbers(
+            s,
+            if proportion {
+                "proportions"
+            } else if ratio {
+                "ratios"
+            } else {
+                "differences"
+            },
+        )?,
+        powers: numbers(s, "powers")?,
+        alternative: if test == "one-way" { "greater".to_owned() } else { text(s, "alternative")? },
+        alpha: number(s, "alpha")?,
+        sigma: if proportion || ratio { None } else { nullable(s, "sigma")? },
+        hypothesized: match test {
+            "one-proportion" => nullable(s, "hypothesized")?,
+            "two-proportions" => nullable(s, "baseline")?,
+            _ => None,
+        },
+        scale: if ratio { text(s, "scale")? } else { String::new() },
+        method: if test == "two-variances" { text(s, "method")? } else { String::new() },
+        levels: if test == "one-way" { nullable(s, "levels")? } else { None },
+    })
+}
+
+fn anom_settings(s: &Value) -> Result<AnomSettings, String> {
+    Ok(AnomSettings {
+        column: column(s, "column")?,
+        distribution: text(s, "distribution")?,
+        factor: optional_column(s, "factor")?,
+        factor2: optional_column(s, "factor2")?,
+        size: nullable(s, "size")?,
+        alpha: number(s, "alpha")?,
+    })
+}
+
 /// `COMMANDS[id].build`: the script, its meta and input, and the Rust engine's command.
 pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, natural: Natural) -> Result<(Built, String), String> {
     let ws = worksheet;
@@ -199,6 +464,103 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         "stat.basic.descriptive" => descriptive_script(ws, &columns(s, "columns")?),
         "stat.basic.graphical-summary" => graphical_summary_script(ws, &columns(s, "columns")?, number(s, "confidence")?),
         "stat.basic.normality" => normality_script(ws, column(s, "column")?, &text(s, "test")?),
+        "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => {
+            let mut settings = means_settings(&id["stat.basic.".len()..], s)?;
+            if settings.test == "two-t"
+                && let (Some(samples), Some(groups)) =
+                    (optional_column(s, "samples").ok().flatten(), optional_column(s, "groups").ok().flatten())
+            {
+                settings.stacked = Some(stacked_samples(ws, samples, groups, regional, natural)?);
+            }
+            means_test_script(ws, &settings)
+        }
+        "stat.basic.one-proportion"
+        | "stat.basic.two-proportions"
+        | "stat.basic.one-poisson"
+        | "stat.basic.two-poisson"
+        | "stat.basic.one-variance"
+        | "stat.basic.two-variances" => basic_test_script(ws, &basic_settings(&id["stat.basic.".len()..], s)?),
+        "stat.basic.correlation" | "stat.basic.covariance" | "stat.basic.outlier" | "stat.basic.poisson-fit" => {
+            association_script(ws, &association_settings(&id["stat.basic.".len()..], s)?)
+        }
+        "stat.anova.one-way" => anova_script(ws, &anova_settings(s)?, regional, natural)?,
+        "stat.anova.means" => anom_script(ws, &anom_settings(s)?, regional, natural)?,
+        "stat.anova.equal-variances" => equal_variances_script(ws, &equal_variances_settings(s)?, regional, natural)?,
+        "stat.anova.main-effects" => factor_plots_script(ws, &factor_plot_settings(s, false)?, false, regional, natural)?,
+        "stat.anova.interaction" => factor_plots_script(ws, &factor_plot_settings(s, true)?, true, regional, natural)?,
+        "stat.tables.tally" => {
+            let settings =
+                TallySettings { columns: columns(s, "columns")?, percents: flag(s, "percents")?, cumulative: flag(s, "cumulative")? };
+            tally_script(ws, &settings, regional, natural)?
+        }
+        "stat.tables.cross-tabulation" => {
+            let settings = CrossSettings {
+                rows: column(s, "rowVariable")?,
+                columns: column(s, "columnVariable")?,
+                frequencies: optional_column(s, "frequencies")?,
+                percents: text(s, "percents")?,
+                expected: flag(s, "expected")?,
+                contributions: flag(s, "contributions")?,
+                residuals: flag(s, "residuals")?,
+            };
+            cross_script(ws, &settings, regional, natural)?
+        }
+        "stat.tables.chi-square-fit" => {
+            let settings = FitSettings {
+                column: column(s, "column")?,
+                summarized: flag(s, "summarized")?,
+                names: optional_column(s, "names")?,
+                test: text(s, "test")?,
+                proportions: optional_column(s, "proportions")?,
+            };
+            fit_script(ws, &settings, regional, natural)?
+        }
+        id if id.starts_with("stat.nonparametrics.") => {
+            nonparametric_script(ws, &nonparametric_settings(&id["stat.nonparametrics.".len()..], s)?, regional, natural)?
+        }
+        id if id.starts_with("stat.equivalence.") => {
+            equivalence_script(ws, &equivalence_settings(&id["stat.equivalence.".len()..], s)?, regional, natural)?
+        }
+        "stat.power.estimation" => estimation_script(&EstimationSettings {
+            parameter: text(s, "parameter")?,
+            planning: number(s, "planning")?,
+            known: flag(s, "known")?,
+            length: number(s, "length")?,
+            margins: numbers(s, "margins")?,
+            sizes: numbers(s, "sizes")?,
+            interval: text(s, "interval")?,
+            level: number(s, "level")?,
+        })?,
+        "stat.power.tolerance-intervals" => tolerance_script(&ToleranceSettings {
+            coverage: number(s, "coverage")?,
+            targets: numbers(s, "targets")?,
+            sizes: numbers(s, "sizes")?,
+            interval: text(s, "interval")?,
+            level: number(s, "level")?,
+            probability: number(s, "probability")?,
+        })?,
+        id if id.starts_with("stat.resampling.") => {
+            let command = &id["stat.resampling.".len()..];
+            let one = command == "bootstrap-one";
+            let shuffles = command == "randomization";
+            resampling_script(
+                ws,
+                &ResamplingSettings {
+                    command: command.to_owned(),
+                    columns: if one { columns(s, "columns")? } else { Vec::new() },
+                    first: if one { None } else { Some(column(s, "first")?) },
+                    second: if one { None } else { Some(column(s, "second")?) },
+                    statistic: text(s, "statistic")?,
+                    resamples: number(s, "resamples")?,
+                    seed: number(s, "seed")?,
+                    interval: if shuffles { "two-sided".to_owned() } else { text(s, "interval")? },
+                    level: if shuffles { 0.95 } else { number(s, "level")? },
+                    alternative: if shuffles { text(s, "alternative")? } else { "not-equal".to_owned() },
+                    method: if shuffles { text(s, "method")? } else { "auto".to_owned() },
+                },
+            )?
+        }
+        id if id.starts_with("stat.power.") => power_script(&power_settings(&id["stat.power.".len()..], s)?)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

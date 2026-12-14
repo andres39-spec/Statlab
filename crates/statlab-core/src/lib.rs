@@ -4,17 +4,29 @@
 //! root finder, SciPy's log_ndtr, Gauss-Legendre quadrature, the control chart constants, and moments and least
 //! squares, each held to `references/*.json`.
 
+pub mod anom;
 pub mod constants;
 pub mod distribution_catalog;
 pub mod distributions;
+pub mod dixon;
 pub mod incomplete;
 pub mod json_text;
 pub mod moments;
+pub mod noncentral;
+pub mod numpy_random;
 pub mod pymath;
 pub mod quadrature;
 pub mod random;
+pub mod range;
 pub mod roots;
 pub mod scipy;
 pub mod sum;
+pub mod temme;
+pub mod tolerance;
 
 pub use sum::fsum;
+
+/// The README's example, run as a doctest.
+#[doc = include_str!("../README.md")]
+#[cfg(doctest)]
+pub struct ReadmeDoctests;

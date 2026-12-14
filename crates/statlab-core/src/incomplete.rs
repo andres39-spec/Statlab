@@ -165,6 +165,11 @@ pub fn gamma_inc(a: f64, x: f64, upper: bool) -> f64 {
     if x.is_infinite() {
         return if upper { 0.0 } else { 1.0 };
     }
+    // Large shapes near the peak: Temme's expansion, where the series below would take millions
+    // of terms and keep about 11 digits at a = 10¹².
+    if crate::temme::applies(a, x) {
+        return crate::temme::asymptotic(a, x, upper);
+    }
     if x < a + 1.0 {
         if upper && a < 1.0 {
             return upper_series(a, x);
@@ -250,6 +255,50 @@ fn beta_fraction(a: f64, b: f64, x: f64) -> f64 {
     f64::NAN
 }
 
+/// I_x(a, b) for a, b > 1 by Didonato and Morris's continued fraction (TOMS 708's `bfrac`), given
+/// x^a y^b/(a·B(a, b)) and λ = a − (a + b)x, which the caller takes from whichever of x and y is
+/// exact: near the mean the two terms of λ cancel, and at a + b = 10⁹ the bit lost in rounding
+/// 1 − x would cost 10⁻⁹ of the answer, where the plain fraction's 1 − (a + b)x/(a + 1) does.
+fn beta_fraction_lambda(a: f64, b: f64, x: f64, y: f64, lambda: f64, front: f64) -> f64 {
+    let c = 1.0 + lambda;
+    let (c0, c1, yp1) = (b / a, 1.0 + 1.0 / a, y + 1.0);
+    let (mut n, mut p, mut s) = (0.0, 1.0, a + 1.0);
+    let (mut an, mut bn, mut anp1, mut bnp1) = (0.0, 1.0, 1.0, c / c1);
+    let mut r = c1 / c;
+    for _ in 0..most_terms(a + b) {
+        n += 1.0;
+        let t = n / a;
+        let w = n * (b - n) * x;
+        let e = a / s;
+        let alpha = (p * (p + c0) * e * e) * (w * x);
+        let e = (1.0 + t) / (c1 + t + t);
+        let beta = n + w / s + e * (c + n * yp1);
+        p = 1.0 + t;
+        s += 2.0;
+        let next_a = alpha * an + beta * anp1;
+        an = anp1;
+        anp1 = next_a;
+        let next_b = alpha * bn + beta * bnp1;
+        bn = bnp1;
+        bnp1 = next_b;
+        let r0 = r;
+        r = anp1 / bnp1;
+        if (r - r0).abs() <= f64::EPSILON * r {
+            return a * front * r;
+        }
+        an /= bnp1;
+        bn /= bnp1;
+        anp1 = r;
+        bnp1 = 1.0;
+    }
+    f64::NAN
+}
+
+/// λ = a − (a + b)x = (a + b)y − b, from the smaller of x and y, which is the one given exactly.
+fn beta_lambda(a: f64, b: f64, x: f64, y: f64) -> f64 {
+    if x <= y { a - (a + b) * x } else { (a + b) * y - b }
+}
+
 /// The regularized incomplete beta function I_x(a, b), or (`upper`) 1 − I_x(a, b), with y = 1 − x
 /// given separately so it keeps its digits; for a, b > 0 and 0 ≤ x ≤ 1, NaN otherwise.
 pub fn beta_inc(a: f64, b: f64, x: f64, y: f64, upper: bool) -> f64 {
@@ -262,13 +311,26 @@ pub fn beta_inc(a: f64, b: f64, x: f64, y: f64, upper: bool) -> f64 {
     if y == 0.0 {
         return if upper { 0.0 } else { 1.0 };
     }
+    let large = a > 1.0 && b > 1.0;
     if x < (a + 1.0) / (a + b + 2.0) {
         let front = beta_front(a, b, x, y);
-        let lower = if front == 0.0 { 0.0 } else { front * beta_fraction(a, b, x) };
+        let lower = if front == 0.0 {
+            0.0
+        } else if large {
+            beta_fraction_lambda(a, b, x, y, beta_lambda(a, b, x, y), front)
+        } else {
+            front * beta_fraction(a, b, x)
+        };
         return if upper { 1.0 - lower } else { lower };
     }
     let front = beta_front(b, a, y, x);
-    let complement = if front == 0.0 { 0.0 } else { front * beta_fraction(b, a, y) };
+    let complement = if front == 0.0 {
+        0.0
+    } else if large {
+        beta_fraction_lambda(b, a, y, x, beta_lambda(b, a, y, x), front)
+    } else {
+        front * beta_fraction(b, a, y)
+    };
     if upper { complement } else { 1.0 - complement }
 }
 
@@ -390,4 +452,21 @@ pub fn beta_inc_inv(p: f64, a: f64, b: f64, upper: bool) -> (f64, f64) {
     let guess = (upper_p.ln() + b.ln() + lgamma(a) + lgamma(b) - lgamma(a + b)) / b;
     let y = solve_log(rising, slope, LN_SMALLEST, ln_half, guess);
     (1.0 - y, y)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_billion_trials_near_the_mean_keep_their_digits() {
+        // 1 − I_p(1001, 10⁹ − 1000) at p just past the mean, from mpmath at 40 digits; the plain
+        // continued fraction on 1 − p, rounded, lost 2·10⁻⁹ of it.
+        let p = 1.063_952_101_995_288_6e-6;
+        let mpmath = 0.025 - 2.800_763_724_031_26e-16;
+        let found = beta_inc(1001.0, 1e9 - 1000.0, p, 1.0 - p, true);
+        assert!((found / mpmath - 1.0).abs() < 2e-14, "{found}");
+        let (root, _) = beta_inc_inv(0.025, 1001.0, 1e9 - 1000.0, true);
+        assert!((root / p - 1.0).abs() < 1e-15, "{root}");
+    }
 }

@@ -66,6 +66,7 @@ La versión muestreada usó `numpy.random.default_rng(2026)`; su error estándar
 - **El resultado está en el límite de cualquier forma.** p = 0.039 no es abrumador. Antes de cambiar de recubrimiento, revisa si la probeta de 20.9 mg tuvo un problema de preparación y considera una segunda prueba más grande.
 - **El tamaño del efecto necesita un intervalo.** La prueba de aleatorización solo da un valor p. Un [bootstrap de 2 muestras](learn:bootstrap-two-sample) o un intervalo t mostraría qué tan grande podría ser la reducción.
 - **Consulta [qué significa un valor p](learn:p-value-explained)** para ver lo que 0.039 quiere decir y lo que no.
+- **Lo que imprime StatLab.** Estadísticas › Remuestreo › Prueba de aleatorización cuenta aquí de forma predeterminada las 12,870 divisiones, porque son pocas: 506, p = 0.039. Si le pides mezclas al azar, con la semilla 2026, da 403 de 10,000, p = 0.040, con su error estándar; con A como primera muestra y la alternativa “mayor que”, el conteo exacto es 253.
 
 ## Errores comunes
 

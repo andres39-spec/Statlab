@@ -1,0 +1,6337 @@
+{
+ "datasets": {
+  "gear": [
+   1.006,
+   0.996,
+   0.998,
+   1.0,
+   0.992,
+   0.993,
+   1.002,
+   0.999,
+   0.994,
+   1.0,
+   0.998,
+   1.006,
+   1.0,
+   1.002,
+   0.997,
+   0.998,
+   0.996,
+   1.0,
+   1.006,
+   0.988,
+   0.991,
+   0.987,
+   0.997,
+   0.999,
+   0.995,
+   0.994,
+   1.0,
+   0.999,
+   0.996,
+   0.996,
+   1.005,
+   1.002,
+   0.994,
+   1.0,
+   0.995,
+   0.994,
+   0.998,
+   0.996,
+   1.002,
+   0.996,
+   0.998,
+   0.998,
+   0.982,
+   0.99,
+   1.002,
+   0.984,
+   0.996,
+   0.993,
+   0.98,
+   0.996,
+   1.009,
+   1.013,
+   1.009,
+   0.997,
+   0.988,
+   1.002,
+   0.995,
+   0.998,
+   0.981,
+   0.996,
+   0.99,
+   1.004,
+   0.996,
+   1.001,
+   0.998,
+   1.0,
+   1.018,
+   1.01,
+   0.996,
+   1.002,
+   0.998,
+   1.0,
+   1.006,
+   1.0,
+   1.002,
+   0.996,
+   0.998,
+   0.996,
+   1.002,
+   1.006,
+   1.002,
+   0.998,
+   0.996,
+   0.995,
+   0.996,
+   1.004,
+   1.004,
+   0.998,
+   0.999,
+   0.991,
+   0.991,
+   0.995,
+   0.984,
+   0.994,
+   0.997,
+   0.997,
+   0.991,
+   0.998,
+   1.004,
+   0.997
+  ],
+  "ceramic1": [
+   608.781,
+   689.556,
+   618.134,
+   680.203,
+   726.232,
+   518.655,
+   740.447,
+   666.83,
+   710.272,
+   751.669,
+   697.979,
+   708.583,
+   624.972,
+   695.07,
+   769.391,
+   720.186,
+   723.657,
+   703.7,
+   697.626,
+   714.98,
+   657.712,
+   609.989,
+   650.771,
+   707.977,
+   712.199,
+   709.631,
+   703.16,
+   744.822,
+   719.217,
+   619.137,
+   753.333,
+   677.933,
+   735.919,
+   695.274,
+   504.167,
+   693.333,
+   625.0,
+   596.667,
+   640.898,
+   720.506,
+   700.748,
+   691.604,
+   636.738,
+   731.667,
+   635.079,
+   716.926,
+   759.581,
+   673.903,
+   736.648,
+   675.957,
+   729.23,
+   697.239,
+   728.499,
+   797.662,
+   668.53,
+   815.754,
+   777.392,
+   712.14,
+   663.622,
+   684.181,
+   629.012,
+   640.193,
+   644.156,
+   642.469,
+   639.09,
+   439.418,
+   614.664,
+   537.161,
+   656.773,
+   659.534,
+   695.278,
+   734.04,
+   687.665,
+   710.858,
+   701.716,
+   382.133,
+   719.744,
+   756.82,
+   690.978,
+   670.864,
+   670.308,
+   660.062,
+   790.382,
+   714.75,
+   716.959,
+   603.363,
+   713.796,
+   444.963,
+   723.276,
+   745.527,
+   778.333,
+   723.349,
+   708.229,
+   681.667,
+   566.085,
+   687.448,
+   597.5,
+   637.41,
+   755.864,
+   692.945,
+   766.532,
+   725.663,
+   698.818,
+   760.0,
+   775.272,
+   708.885,
+   727.201,
+   642.56,
+   690.773,
+   688.333,
+   743.973,
+   682.461,
+   761.43,
+   691.542,
+   643.392,
+   697.075,
+   708.229,
+   746.467,
+   744.819,
+   655.029,
+   715.224,
+   614.417,
+   761.363,
+   716.106,
+   659.502,
+   730.781,
+   546.928,
+   734.203,
+   682.051,
+   701.341,
+   759.729,
+   689.942,
+   769.424,
+   715.286,
+   776.197,
+   547.099,
+   619.942,
+   696.046,
+   573.109,
+   638.794,
+   708.193,
+   502.825,
+   632.633,
+   683.382,
+   684.812,
+   738.161,
+   671.492,
+   709.771,
+   685.199,
+   624.973,
+   757.363,
+   633.417,
+   658.754,
+   664.666,
+   663.009,
+   773.226,
+   708.261,
+   739.086,
+   667.786,
+   674.481,
+   695.688,
+   588.288,
+   545.61,
+   752.305,
+   684.523,
+   717.159,
+   721.343,
+   750.623,
+   776.488,
+   750.623,
+   600.84,
+   686.196,
+   687.87,
+   725.527,
+   658.796,
+   690.38,
+   737.144,
+   663.851,
+   766.63,
+   625.922,
+   694.43,
+   730.217,
+   700.77,
+   722.242,
+   763.828,
+   695.668,
+   688.887,
+   531.021,
+   698.915,
+   735.905,
+   732.039,
+   751.832,
+   618.663,
+   744.845,
+   690.826,
+   666.893,
+   759.86,
+   683.752,
+   729.591,
+   730.706,
+   763.124,
+   724.193,
+   630.352,
+   750.338,
+   752.417,
+   707.899,
+   715.582,
+   728.746,
+   591.193,
+   592.252,
+   740.833,
+   786.367,
+   712.386,
+   738.333,
+   741.48,
+   729.167,
+   795.833,
+   723.502,
+   718.333,
+   768.08,
+   747.5,
+   775.0,
+   760.599,
+   758.333,
+   682.5,
+   658.116,
+   738.213,
+   681.236,
+   704.904,
+   693.623,
+   624.993,
+   700.228,
+   611.874,
+   579.167,
+   720.872,
+   690.32,
+   677.933,
+   674.6,
+   611.999,
+   530.68
+  ],
+  "ceramic2": [
+   569.67,
+   747.541,
+   612.182,
+   607.766,
+   605.38,
+   589.226,
+   588.375,
+   531.384,
+   633.417,
+   619.06,
+   632.447,
+   624.256,
+   575.143,
+   549.278,
+   624.972,
+   587.695,
+   569.207,
+   613.257,
+   565.737,
+   662.131,
+   543.177,
+   512.394,
+   611.19,
+   659.982,
+   569.245,
+   725.792,
+   608.96,
+   586.06,
+   617.441,
+   592.845,
+   631.754,
+   588.113,
+   555.724,
+   702.411,
+   631.754,
+   698.254,
+   616.791,
+   551.953,
+   636.738,
+   571.551,
+   521.667,
+   587.451,
+   700.422,
+   595.819,
+   534.236,
+   606.188,
+   575.303,
+   590.628,
+   729.314,
+   619.313,
+   624.234,
+   651.304,
+   724.175,
+   583.034,
+   620.227,
+   584.861,
+   565.391,
+   622.506,
+   628.336,
+   587.145,
+   584.319,
+   538.239,
+   538.097,
+   595.686,
+   648.935,
+   583.827,
+   534.905,
+   569.858,
+   617.246,
+   610.337,
+   584.192,
+   598.853,
+   554.774,
+   605.694,
+   627.516,
+   574.522,
+   582.682,
+   563.872,
+   715.962,
+   616.43,
+   778.011,
+   604.255,
+   571.906,
+   625.925,
+   682.426,
+   707.604,
+   617.4,
+   689.576,
+   676.678,
+   563.29,
+   581.879,
+   447.701,
+   557.772,
+   593.537,
+   632.585,
+   671.35,
+   569.53,
+   581.667,
+   643.449,
+   581.593,
+   494.122,
+   620.948,
+   615.903,
+   606.667,
+   579.167,
+   662.51,
+   436.237,
+   644.223,
+   586.035,
+   620.833,
+   652.535,
+   593.516,
+   587.451,
+   570.964,
+   645.192,
+   540.079,
+   707.117,
+   621.779,
+   585.777,
+   703.98,
+   698.237,
+   757.12,
+   621.751,
+   472.125,
+   612.7,
+   583.17,
+   599.771,
+   549.227,
+   605.453,
+   569.599,
+   637.233,
+   621.774,
+   558.041,
+   583.17,
+   345.294,
+   570.999,
+   603.232,
+   595.335,
+   581.047,
+   455.878,
+   627.88,
+   464.085,
+   596.129,
+   640.371,
+   621.471,
+   612.727,
+   606.46,
+   571.76,
+   599.304,
+   579.459,
+   761.511,
+   566.969,
+   654.397,
+   611.719,
+   577.409,
+   576.731,
+   617.441,
+   577.409,
+   548.957,
+   623.315,
+   621.761,
+   553.978,
+   657.157,
+   610.882,
+   552.304,
+   545.303,
+   651.934,
+   635.24,
+   641.083,
+   645.321,
+   566.127,
+   647.844,
+   554.815,
+   620.087,
+   711.301,
+   644.355,
+   713.812,
+   696.707,
+   589.453,
+   634.468,
+   599.751,
+   624.542,
+   723.505,
+   674.717,
+   608.539,
+   612.135,
+   591.935,
+   676.656,
+   647.323,
+   811.97,
+   603.883,
+   608.643,
+   630.778,
+   623.063,
+   472.463,
+   645.932,
+   577.176,
+   567.53,
+   821.654,
+   684.49,
+   600.427,
+   686.023,
+   628.109,
+   605.214,
+   640.26,
+   700.767,
+   665.924,
+   555.926,
+   543.299,
+   511.03,
+   583.994,
+   611.048,
+   623.338,
+   679.585,
+   665.004,
+   655.86,
+   715.711,
+   611.999,
+   577.722,
+   615.129,
+   540.316,
+   711.667,
+   639.167,
+   549.491,
+   684.167,
+   672.153,
+   594.534,
+   627.65,
+   551.87,
+   594.534,
+   602.66,
+   585.45,
+   555.724,
+   574.934,
+   584.625,
+   555.724,
+   611.874,
+   698.254,
+   748.13,
+   689.942
+  ],
+  "short1": [
+   10.2,
+   9.8,
+   null,
+   10.5,
+   10.1,
+   9.7,
+   10.4,
+   11.3,
+   9.1
+  ],
+  "short2": [
+   9.6,
+   9.9,
+   9.4,
+   9.8,
+   10.0,
+   9.7,
+   9.95
+  ],
+  "wide": [
+   1000,
+   2000,
+   3000,
+   4000,
+   5000.5
+  ],
+  "narrow": [
+   1,
+   2,
+   3,
+   4,
+   5.1
+  ],
+  "pair": [
+   1.0,
+   3.0
+  ],
+  "triple": [
+   2.0,
+   5.0,
+   9.0
+  ],
+  "vast": [
+   1.2,
+   3.4,
+   2.2,
+   5.1,
+   4.0,
+   2.7,
+   3.3,
+   1.9,
+   1.2,
+   3.4,
+   2.2,
+   5.1,
+   4.0,
+   2.7
+  ],
+  "slight": [
+   7.000000001,
+   6.999999998,
+   7.000000002,
+   7.0,
+   6.999999999,
+   7.000000003,
+   6.999999997,
+   7.000000001
+  ]
+ },
+ "cases": [
+  {
+   "name": "Minitab's 1 Proportion example",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 87,
+      "trials": 1000
+     }
+    ],
+    "hypothesized": 0.065,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 1000,
+     "events": 87,
+     "proportion": 0.087,
+     "lower": 0.07061718743580352,
+     "upper": 0.10613034080851004,
+     "statistic": null,
+     "p": 0.006910634450424196
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, exact, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": 0.0,
+     "upper": 0.1601311332511628,
+     "statistic": null,
+     "p": 0.0010589696700355874
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, wilson, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": 0.0,
+     "upper": 0.16112515805281932,
+     "statistic": -2.9277002188455996,
+     "p": 0.003414791178117818
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, agresti-coull, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": 0.0,
+     "upper": 0.1898095605424888,
+     "statistic": null,
+     "p": 0.008250015279920878
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, normal, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "statistic": -2.9277002188455996,
+     "p": 0.003414791178117818
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, exact, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": null,
+     "upper": 0.13910834066826516,
+     "statistic": null,
+     "p": 0.0007979226629761202
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, wilson, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": null,
+     "upper": 0.1191578373609645,
+     "statistic": -2.9277002188455996,
+     "p": 0.001707395589058909
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, agresti-coull, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": null,
+     "upper": 0.14128771121032008,
+     "statistic": null,
+     "p": 0.004125007639960439
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, normal, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": null,
+     "upper": 0.0,
+     "statistic": -2.9277002188455996,
+     "p": 0.001707395589058909
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, exact, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": 0.0,
+     "upper": null,
+     "statistic": null,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, wilson, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": 0.0,
+     "upper": null,
+     "statistic": -2.9277002188455996,
+     "p": 0.9982926044109411
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, agresti-coull, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": 0.0,
+     "upper": null,
+     "statistic": null,
+     "p": 0.9958749923600395
+    }
+   ]
+  },
+  {
+   "name": "0 of 20, normal, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 0,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 0,
+     "proportion": 0.0,
+     "lower": 0.0,
+     "upper": null,
+     "statistic": -2.9277002188455996,
+     "p": 0.9982926044109411
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, exact, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": 0.002561378776530283,
+     "upper": 0.23879407850185266,
+     "statistic": null,
+     "p": 0.012775421309321414
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, wilson, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": 0.008881448800795392,
+     "upper": 0.23613119344674202,
+     "statistic": -2.439750182371333,
+     "p": 0.0146974217700235
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, agresti-coull, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": 0.0,
+     "upper": 0.2541145139292027,
+     "statistic": null,
+     "p": 0.023313903969172996
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, normal, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": 0.0,
+     "upper": 0.1455168294027212,
+     "statistic": -2.439750182371333,
+     "p": 0.0146974217700235
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, exact, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": null,
+     "upper": 0.2161061642068473,
+     "statistic": null,
+     "p": 0.0076372597742000075
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, wilson, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": null,
+     "upper": 0.19600723677401638,
+     "statistic": -2.439750182371333,
+     "p": 0.00734871088501175
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, agresti-coull, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": null,
+     "upper": 0.20882474330458042,
+     "statistic": null,
+     "p": 0.011656951984586498
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, normal, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": null,
+     "upper": 0.13016025014604563,
+     "statistic": -2.439750182371333,
+     "p": 0.00734871088501175
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, exact, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": 0.002561378776530283,
+     "upper": null,
+     "statistic": null,
+     "p": 0.9992020773370239
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, wilson, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": 0.011234816850851651,
+     "upper": null,
+     "statistic": -2.439750182371333,
+     "p": 0.9926512891149882
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, agresti-coull, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": 0.0,
+     "upper": null,
+     "statistic": null,
+     "p": 0.9883430480154135
+    }
+   ]
+  },
+  {
+   "name": "1 of 20, normal, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 1,
+     "proportion": 0.05,
+     "lower": 0.0,
+     "upper": null,
+     "statistic": -2.439750182371333,
+     "p": 0.9926512891149882
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, exact, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.9,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": 0.19464973645168981,
+     "upper": 0.5513155384998468,
+     "statistic": null,
+     "p": 0.6294979666766777
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, wilson, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.9,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": 0.202260040056761,
+     "upper": 0.5334873111515284,
+     "statistic": 0.4879500364742667,
+     "p": 0.6255852315243252
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, agresti-coull, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.9,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": 0.2014126368908139,
+     "upper": 0.5343347143174755,
+     "statistic": null,
+     "p": 0.6258000581775717
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, normal, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.9,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": 0.17457036513081564,
+     "upper": 0.5254296348691844,
+     "statistic": 0.4879500364742667,
+     "p": 0.6255852315243252
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, exact, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.9,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": null,
+     "upper": 0.5180307573182055,
+     "statistic": null,
+     "p": 0.7722717974181605
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, wilson, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.9,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": null,
+     "upper": 0.493268836486522,
+     "statistic": 0.4879500364742667,
+     "p": 0.6872073842378374
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, agresti-coull, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.9,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": null,
+     "upper": 0.49372201429012746,
+     "statistic": null,
+     "p": 0.6870999709112141
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, normal, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.9,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": null,
+     "upper": 0.4866821457701377,
+     "statistic": 0.4879500364742667,
+     "p": 0.6872073842378374
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, exact, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.9,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": 0.20666403328284663,
+     "upper": null,
+     "statistic": null,
+     "p": 0.391990187799076
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, wilson, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.9,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": 0.22949725724670733,
+     "upper": null,
+     "statistic": 0.4879500364742667,
+     "p": 0.3127926157621626
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, agresti-coull, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.9,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": 0.22904407944310184,
+     "upper": null,
+     "statistic": null,
+     "p": 0.31290002908878584
+    }
+   ]
+  },
+  {
+   "name": "7 of 20, normal, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.9,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 7,
+     "proportion": 0.35,
+     "lower": 0.21331785422986232,
+     "upper": null,
+     "statistic": 0.4879500364742667,
+     "p": 0.3127926157621626
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, exact, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": 0.8398688667488372,
+     "upper": 1.0,
+     "statistic": null,
+     "p": 3.4867844009999975e-11
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, wilson, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": 0.8388748419471806,
+     "upper": 1.0,
+     "statistic": 6.831300510639733,
+     "p": 8.414824849078382e-12
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, agresti-coull, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": 0.8101904394575112,
+     "upper": 1.0,
+     "statistic": null,
+     "p": 1.3827974299446506e-09
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, normal, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": 1.0,
+     "upper": 1.0,
+     "statistic": 6.831300510639733,
+     "p": 8.414824849078382e-12
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, exact, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": null,
+     "upper": 1.0,
+     "statistic": null,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, wilson, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": null,
+     "upper": 1.0,
+     "statistic": 6.831300510639733,
+     "p": 0.9999999999957926
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, agresti-coull, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": null,
+     "upper": 1.0,
+     "statistic": null,
+     "p": 0.9999999993086013
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, normal, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": null,
+     "upper": 1.0,
+     "statistic": 6.831300510639733,
+     "p": 0.9999999999957926
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, exact, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": 0.8608916593317348,
+     "upper": null,
+     "statistic": null,
+     "p": 3.4867844009999975e-11
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, wilson, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": 0.8808421626390355,
+     "upper": null,
+     "statistic": 6.831300510639733,
+     "p": 4.207412424539191e-12
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, agresti-coull, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": 0.85871228878968,
+     "upper": null,
+     "statistic": null,
+     "p": 6.913987149723253e-10
+    }
+   ]
+  },
+  {
+   "name": "20 of 20, normal, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 20,
+      "trials": 20
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 20,
+     "events": 20,
+     "proportion": 1.0,
+     "lower": 1.0,
+     "upper": null,
+     "statistic": 6.831300510639733,
+     "p": 4.207412424539191e-12
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, exact, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": 0.1549640485420748,
+     "upper": 0.3982426754894904,
+     "statistic": null,
+     "p": 0.6440704179749264
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, wilson, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": 0.15871527493552384,
+     "upper": 0.3955315726484883,
+     "statistic": -0.6172133998483674,
+     "p": 0.5370939784426417
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, agresti-coull, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": 0.15757100260674062,
+     "upper": 0.3966758449772716,
+     "statistic": null,
+     "p": 0.5375114937632639
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, normal, not-equal",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": 0.13841902475292037,
+     "upper": 0.3815809752470796,
+     "statistic": -0.6172133998483674,
+     "p": 0.5370939784426417
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, exact, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": null,
+     "upper": 0.38126355597323164,
+     "statistic": null,
+     "p": 0.32788323636251354
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, wilson, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": null,
+     "upper": 0.37246129707806863,
+     "statistic": -0.6172133998483674,
+     "p": 0.26854698922132086
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, agresti-coull, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": null,
+     "upper": 0.3731776691573885,
+     "statistic": null,
+     "p": 0.26875574688163195
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, normal, less",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": null,
+     "upper": 0.3620339708693098,
+     "statistic": -0.6172133998483674,
+     "p": 0.26854698922132086
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, exact, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": 0.16117459653078942,
+     "upper": null,
+     "statistic": null,
+     "p": 0.7771342151128185
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, wilson, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "wilson"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": 0.172178632099341,
+     "upper": null,
+     "statistic": -0.6172133998483674,
+     "p": 0.7314530107786792
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, agresti-coull, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "agresti-coull"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": 0.17146226002002118,
+     "upper": null,
+     "statistic": null,
+     "p": 0.731244253118368
+    }
+   ]
+  },
+  {
+   "name": "13 of 50, normal, greater",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 13,
+      "trials": 50
+     }
+    ],
+    "hypothesized": 0.3,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 50,
+     "events": 13,
+     "proportion": 0.26,
+     "lower": 0.15796602913069024,
+     "upper": null,
+     "statistic": -0.6172133998483674,
+     "p": 0.7314530107786792
+    }
+   ]
+  },
+  {
+   "name": "3 of 25 against 0.02, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 3,
+      "trials": 25
+     }
+    ],
+    "hypothesized": 0.02,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 25,
+     "events": 3,
+     "proportion": 0.12,
+     "lower": 0.0335195949895047,
+     "upper": 0.30317616567007716,
+     "statistic": null,
+     "p": 0.013243428108309346
+    }
+   ]
+  },
+  {
+   "name": "3 of 25 against 0.03, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 3,
+      "trials": 25
+     }
+    ],
+    "hypothesized": 0.03,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 25,
+     "events": 3,
+     "proportion": 0.12,
+     "lower": 0.0335195949895047,
+     "upper": 0.30317616567007716,
+     "statistic": null,
+     "p": 0.03795964643949976
+    }
+   ]
+  },
+  {
+   "name": "11 of 40 against 0.15, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 11,
+      "trials": 40
+     }
+    ],
+    "hypothesized": 0.15,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 40,
+     "events": 11,
+     "proportion": 0.275,
+     "lower": 0.1563515160420071,
+     "upper": 0.4360366218086265,
+     "statistic": null,
+     "p": 0.04202760111962572
+    }
+   ]
+  },
+  {
+   "name": "11 of 40 against 0.45, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 11,
+      "trials": 40
+     }
+    ],
+    "hypothesized": 0.45,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 40,
+     "events": 11,
+     "proportion": 0.275,
+     "lower": 0.1563515160420071,
+     "upper": 0.4360366218086265,
+     "statistic": null,
+     "p": 0.026496242046874556
+    }
+   ]
+  },
+  {
+   "name": "50 of 100 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 50,
+      "trials": 100
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 100,
+     "events": 50,
+     "proportion": 0.5,
+     "lower": 0.3990577365555695,
+     "upper": 0.6009422634444306,
+     "statistic": null,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "name": "7 of 10 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 7,
+      "trials": 10
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "events": 7,
+     "proportion": 0.7,
+     "lower": 0.38058934108671355,
+     "upper": 0.9127355660858497,
+     "statistic": null,
+     "p": 0.34375
+    }
+   ]
+  },
+  {
+   "name": "60 of 100 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 60,
+      "trials": 100
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 100,
+     "events": 60,
+     "proportion": 0.6,
+     "lower": 0.5,
+     "upper": 0.6944886448171407,
+     "statistic": null,
+     "p": 0.05688793364098079
+    }
+   ]
+  },
+  {
+   "name": "480 of 1000 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 480,
+      "trials": 1000
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 1000,
+     "events": 480,
+     "proportion": 0.48,
+     "lower": 0.4489529733298503,
+     "upper": 0.5110100052354212,
+     "statistic": null,
+     "p": 0.21744829320414094
+    }
+   ]
+  },
+  {
+   "name": "1 of 1 against 0.5, exact",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "events": 1,
+      "trials": 1
+     }
+    ],
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 1,
+     "events": 1,
+     "proportion": 1.0,
+     "lower": 0.050000000000000044,
+     "upper": 1.0,
+     "statistic": null,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "name": "From a column, no test",
+   "command": "one-proportion",
+   "input": {
+    "samples": [
+     {
+      "values": [
+       "ok",
+       "bad",
+       "ok",
+       "ok",
+       null,
+       "bad",
+       "ok",
+       "ok",
+       "ok",
+       "bad",
+       "ok",
+       "ok"
+      ],
+      "event": "bad"
+     }
+    ],
+    "hypothesized": null,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 11,
+     "events": 3,
+     "proportion": 0.2727272727272727,
+     "lower": 0.07882004566602899,
+     "upper": 0.5989551239251593,
+     "statistic": null,
+     "p": null
+    }
+   ]
+  },
+  {
+   "name": "Minitab's 2 Proportions example",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 725,
+     "trials": 802
+    },
+    "second": {
+     "events": 573,
+     "trials": 712
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 802,
+     "events": 725,
+     "proportion": 0.9039900249376559
+    },
+    "second": {
+     "N": 712,
+     "events": 573,
+     "proportion": 0.8047752808988764
+    },
+    "difference": 0.09921474403877946,
+    "lower": 0.06367056688207186,
+    "upper": 0.13475892119548705,
+    "statistic": 5.470863038804977,
+    "p": 4.478493042152857e-08,
+    "fisher": 4.029421599474555e-08
+   }
+  },
+  {
+   "name": "(3, 12) against (9, 14), not-equal, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 3,
+     "trials": 12
+    },
+    "second": {
+     "events": 9,
+     "trials": 14
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 12,
+     "events": 3,
+     "proportion": 0.25
+    },
+    "second": {
+     "N": 14,
+     "events": 9,
+     "proportion": 0.6428571428571429
+    },
+    "difference": -0.39285714285714285,
+    "lower": -0.7435998959042295,
+    "upper": -0.04211438981005618,
+    "statistic": -2.195300813431026,
+    "p": 0.028142026602777953,
+    "fisher": 0.061838740072688116
+   }
+  },
+  {
+   "name": "(3, 12) against (9, 14), not-equal, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 3,
+     "trials": 12
+    },
+    "second": {
+     "events": 9,
+     "trials": 14
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 12,
+     "events": 3,
+     "proportion": 0.25
+    },
+    "second": {
+     "N": 14,
+     "events": 9,
+     "proportion": 0.6428571428571429
+    },
+    "difference": -0.39285714285714285,
+    "lower": -0.7435998959042295,
+    "upper": -0.04211438981005618,
+    "statistic": -2.00318623748288,
+    "p": 0.04515730231274361,
+    "fisher": 0.061838740072688116
+   }
+  },
+  {
+   "name": "(3, 12) against (9, 14), less, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 3,
+     "trials": 12
+    },
+    "second": {
+     "events": 9,
+     "trials": 14
+    },
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 12,
+     "events": 3,
+     "proportion": 0.25
+    },
+    "second": {
+     "N": 14,
+     "events": 9,
+     "proportion": 0.6428571428571429
+    },
+    "difference": -0.39285714285714285,
+    "lower": null,
+    "upper": -0.09850454555070234,
+    "statistic": -2.195300813431026,
+    "p": 0.014071013301388977,
+    "fisher": 0.05290752456589043
+   }
+  },
+  {
+   "name": "(3, 12) against (9, 14), less, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 3,
+     "trials": 12
+    },
+    "second": {
+     "events": 9,
+     "trials": 14
+    },
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 12,
+     "events": 3,
+     "proportion": 0.25
+    },
+    "second": {
+     "N": 14,
+     "events": 9,
+     "proportion": 0.6428571428571429
+    },
+    "difference": -0.39285714285714285,
+    "lower": null,
+    "upper": -0.09850454555070234,
+    "statistic": -2.00318623748288,
+    "p": 0.022578651156371806,
+    "fisher": 0.05290752456589043
+   }
+  },
+  {
+   "name": "(3, 12) against (9, 14), greater, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 3,
+     "trials": 12
+    },
+    "second": {
+     "events": 9,
+     "trials": 14
+    },
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 12,
+     "events": 3,
+     "proportion": 0.25
+    },
+    "second": {
+     "N": 14,
+     "events": 9,
+     "proportion": 0.6428571428571429
+    },
+    "difference": -0.39285714285714285,
+    "lower": -0.6872097401635834,
+    "upper": null,
+    "statistic": -2.195300813431026,
+    "p": 0.9859289866986111,
+    "fisher": 0.9926975366805761
+   }
+  },
+  {
+   "name": "(3, 12) against (9, 14), greater, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 3,
+     "trials": 12
+    },
+    "second": {
+     "events": 9,
+     "trials": 14
+    },
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 12,
+     "events": 3,
+     "proportion": 0.25
+    },
+    "second": {
+     "N": 14,
+     "events": 9,
+     "proportion": 0.6428571428571429
+    },
+    "difference": -0.39285714285714285,
+    "lower": -0.6872097401635834,
+    "upper": null,
+    "statistic": -2.00318623748288,
+    "p": 0.9774213488436282,
+    "fisher": 0.9926975366805761
+   }
+  },
+  {
+   "name": "(10, 10) against (4, 8), not-equal, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 10,
+     "trials": 10
+    },
+    "second": {
+     "events": 4,
+     "trials": 8
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 10,
+     "proportion": 1.0
+    },
+    "second": {
+     "N": 8,
+     "events": 4,
+     "proportion": 0.5
+    },
+    "difference": 0.5,
+    "lower": 0.1535240439125806,
+    "upper": 0.8464759560874194,
+    "statistic": 2.8284271247461903,
+    "p": 0.004677734981047266,
+    "fisher": 0.02287581699346405
+   }
+  },
+  {
+   "name": "(10, 10) against (4, 8), not-equal, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 10,
+     "trials": 10
+    },
+    "second": {
+     "events": 4,
+     "trials": 8
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 10,
+     "proportion": 1.0
+    },
+    "second": {
+     "N": 8,
+     "events": 4,
+     "proportion": 0.5
+    },
+    "difference": 0.5,
+    "lower": 0.1535240439125806,
+    "upper": 0.8464759560874194,
+    "statistic": 2.53546276418555,
+    "p": 0.011229886652916679,
+    "fisher": 0.02287581699346405
+   }
+  },
+  {
+   "name": "(10, 10) against (4, 8), less, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 10,
+     "trials": 10
+    },
+    "second": {
+     "events": 4,
+     "trials": 8
+    },
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 10,
+     "proportion": 1.0
+    },
+    "second": {
+     "N": 8,
+     "events": 4,
+     "proportion": 0.5
+    },
+    "difference": 0.5,
+    "lower": null,
+    "upper": 0.7907717884191684,
+    "statistic": 2.8284271247461903,
+    "p": 0.9976611325094764,
+    "fisher": 1.0
+   }
+  },
+  {
+   "name": "(10, 10) against (4, 8), less, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 10,
+     "trials": 10
+    },
+    "second": {
+     "events": 4,
+     "trials": 8
+    },
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 10,
+     "proportion": 1.0
+    },
+    "second": {
+     "N": 8,
+     "events": 4,
+     "proportion": 0.5
+    },
+    "difference": 0.5,
+    "lower": null,
+    "upper": 0.7907717884191684,
+    "statistic": 2.53546276418555,
+    "p": 0.9943850566735417,
+    "fisher": 1.0
+   }
+  },
+  {
+   "name": "(10, 10) against (4, 8), greater, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 10,
+     "trials": 10
+    },
+    "second": {
+     "events": 4,
+     "trials": 8
+    },
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 10,
+     "proportion": 1.0
+    },
+    "second": {
+     "N": 8,
+     "events": 4,
+     "proportion": 0.5
+    },
+    "difference": 0.5,
+    "lower": 0.20922821158083155,
+    "upper": null,
+    "statistic": 2.8284271247461903,
+    "p": 0.002338867490523633,
+    "fisher": 0.02287581699346405
+   }
+  },
+  {
+   "name": "(10, 10) against (4, 8), greater, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 10,
+     "trials": 10
+    },
+    "second": {
+     "events": 4,
+     "trials": 8
+    },
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 10,
+     "proportion": 1.0
+    },
+    "second": {
+     "N": 8,
+     "events": 4,
+     "proportion": 0.5
+    },
+    "difference": 0.5,
+    "lower": 0.20922821158083155,
+    "upper": null,
+    "statistic": 2.53546276418555,
+    "p": 0.005614943326458339,
+    "fisher": 0.02287581699346405
+   }
+  },
+  {
+   "name": "(5, 10) against (5, 10), not-equal, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 5,
+     "trials": 10
+    },
+    "second": {
+     "events": 5,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "second": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "difference": 0.0,
+    "lower": -0.4382612702882907,
+    "upper": 0.4382612702882907,
+    "statistic": 0.0,
+    "p": 1.0,
+    "fisher": 1.0
+   }
+  },
+  {
+   "name": "(5, 10) against (5, 10), not-equal, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 5,
+     "trials": 10
+    },
+    "second": {
+     "events": 5,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "second": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "difference": 0.0,
+    "lower": -0.4382612702882907,
+    "upper": 0.4382612702882907,
+    "statistic": 0.0,
+    "p": 1.0,
+    "fisher": 1.0
+   }
+  },
+  {
+   "name": "(5, 10) against (5, 10), less, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 5,
+     "trials": 10
+    },
+    "second": {
+     "events": 5,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "second": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "difference": 0.0,
+    "lower": null,
+    "upper": 0.3678004522900572,
+    "statistic": 0.0,
+    "p": 0.5,
+    "fisher": 0.6718591006516703
+   }
+  },
+  {
+   "name": "(5, 10) against (5, 10), less, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 5,
+     "trials": 10
+    },
+    "second": {
+     "events": 5,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "second": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "difference": 0.0,
+    "lower": null,
+    "upper": 0.3678004522900572,
+    "statistic": 0.0,
+    "p": 0.5,
+    "fisher": 0.6718591006516703
+   }
+  },
+  {
+   "name": "(5, 10) against (5, 10), greater, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 5,
+     "trials": 10
+    },
+    "second": {
+     "events": 5,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "second": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "difference": 0.0,
+    "lower": -0.3678004522900572,
+    "upper": null,
+    "statistic": 0.0,
+    "p": 0.5,
+    "fisher": 0.6718591006516703
+   }
+  },
+  {
+   "name": "(5, 10) against (5, 10), greater, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 5,
+     "trials": 10
+    },
+    "second": {
+     "events": 5,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "second": {
+     "N": 10,
+     "events": 5,
+     "proportion": 0.5
+    },
+    "difference": 0.0,
+    "lower": -0.3678004522900572,
+    "upper": null,
+    "statistic": 0.0,
+    "p": 0.5,
+    "fisher": 0.6718591006516703
+   }
+  },
+  {
+   "name": "(2, 10) against (8, 10), not-equal, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 2,
+     "trials": 10
+    },
+    "second": {
+     "events": 8,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 2,
+     "proportion": 0.2
+    },
+    "second": {
+     "N": 10,
+     "events": 8,
+     "proportion": 0.8
+    },
+    "difference": -0.6,
+    "lower": -0.9506090162306325,
+    "upper": -0.2493909837693674,
+    "statistic": -3.3541019662496847,
+    "p": 0.0007962301575908116,
+    "fisher": 0.023014137565221155
+   }
+  },
+  {
+   "name": "(2, 10) against (8, 10), not-equal, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 2,
+     "trials": 10
+    },
+    "second": {
+     "events": 8,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 2,
+     "proportion": 0.2
+    },
+    "second": {
+     "N": 10,
+     "events": 8,
+     "proportion": 0.8
+    },
+    "difference": -0.6,
+    "lower": -0.9506090162306325,
+    "upper": -0.2493909837693674,
+    "statistic": -2.6832815729997477,
+    "p": 0.007290358091535641,
+    "fisher": 0.023014137565221155
+   }
+  },
+  {
+   "name": "(2, 10) against (8, 10), less, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 2,
+     "trials": 10
+    },
+    "second": {
+     "events": 8,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 2,
+     "proportion": 0.2
+    },
+    "second": {
+     "N": 10,
+     "events": 8,
+     "proportion": 0.8
+    },
+    "difference": -0.6,
+    "lower": null,
+    "upper": -0.3057596381679542,
+    "statistic": -3.3541019662496847,
+    "p": 0.0003981150787954058,
+    "fisher": 0.011507068782610578
+   }
+  },
+  {
+   "name": "(2, 10) against (8, 10), less, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 2,
+     "trials": 10
+    },
+    "second": {
+     "events": 8,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 2,
+     "proportion": 0.2
+    },
+    "second": {
+     "N": 10,
+     "events": 8,
+     "proportion": 0.8
+    },
+    "difference": -0.6,
+    "lower": null,
+    "upper": -0.3057596381679542,
+    "statistic": -2.6832815729997477,
+    "p": 0.0036451790457678207,
+    "fisher": 0.011507068782610578
+   }
+  },
+  {
+   "name": "(2, 10) against (8, 10), greater, separate",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 2,
+     "trials": 10
+    },
+    "second": {
+     "events": 8,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 2,
+     "proportion": 0.2
+    },
+    "second": {
+     "N": 10,
+     "events": 8,
+     "proportion": 0.8
+    },
+    "difference": -0.6,
+    "lower": -0.8942403618320458,
+    "upper": null,
+    "statistic": -3.3541019662496847,
+    "p": 0.9996018849212046,
+    "fisher": 0.9994533330446643
+   }
+  },
+  {
+   "name": "(2, 10) against (8, 10), greater, pooled",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 2,
+     "trials": 10
+    },
+    "second": {
+     "events": 8,
+     "trials": 10
+    },
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "events": 2,
+     "proportion": 0.2
+    },
+    "second": {
+     "N": 10,
+     "events": 8,
+     "proportion": 0.8
+    },
+    "difference": -0.6,
+    "lower": -0.8942403618320458,
+    "upper": null,
+    "statistic": -2.6832815729997477,
+    "p": 0.9963548209542322,
+    "fisher": 0.9994533330446643
+   }
+  },
+  {
+   "name": "(3, 4) against (1, 4), Fisher, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 3,
+     "trials": 4
+    },
+    "second": {
+     "events": 1,
+     "trials": 4
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 4,
+     "events": 3,
+     "proportion": 0.75
+    },
+    "second": {
+     "N": 4,
+     "events": 1,
+     "proportion": 0.25
+    },
+    "difference": 0.5,
+    "lower": -0.10011395954441367,
+    "upper": 1.1001139595444136,
+    "statistic": 1.632993161855452,
+    "p": 0.10247043485974942,
+    "fisher": 0.4857142857142857
+   }
+  },
+  {
+   "name": "(40, 100) against (60, 100), Fisher, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 40,
+     "trials": 100
+    },
+    "second": {
+     "events": 60,
+     "trials": 100
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 100,
+     "events": 40,
+     "proportion": 0.4
+    },
+    "second": {
+     "N": 100,
+     "events": 60,
+     "proportion": 0.6
+    },
+    "difference": -0.2,
+    "lower": -0.3357902880891406,
+    "upper": -0.0642097119108594,
+    "statistic": -2.8867513459481287,
+    "p": 0.0038924171227786293,
+    "fisher": 0.0070595154950162465
+   }
+  },
+  {
+   "name": "(2, 300) against (290, 300), Fisher, not-equal",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "events": 2,
+     "trials": 300
+    },
+    "second": {
+     "events": 290,
+     "trials": 300
+    },
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 300,
+     "events": 2,
+     "proportion": 0.006666666666666667
+    },
+    "second": {
+     "N": 300,
+     "events": 290,
+     "proportion": 0.9666666666666667
+    },
+    "difference": -0.96,
+    "lower": -0.9823024164420266,
+    "upper": -0.9376975835579734,
+    "statistic": -84.36598922136675,
+    "p": 0.0,
+    "fisher": 1.1490110534447207e-156
+   }
+  },
+  {
+   "name": "Against a difference of 0.1",
+   "command": "two-proportions",
+   "input": {
+    "first": {
+     "values": [
+      "ok",
+      "bad",
+      "ok",
+      "ok",
+      null,
+      "bad",
+      "ok",
+      "ok",
+      "ok",
+      "bad",
+      "ok",
+      "ok"
+     ],
+     "event": "ok"
+    },
+    "second": {
+     "events": 30,
+     "trials": 50
+    },
+    "hypothesized": 0.1,
+    "alternative": "greater",
+    "level": 0.9,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 11,
+     "events": 8,
+     "proportion": 0.7272727272727273
+    },
+    "second": {
+     "N": 50,
+     "events": 30,
+     "proportion": 0.6
+    },
+    "difference": 0.12727272727272726,
+    "lower": -0.06637117827066502,
+    "upper": null,
+    "statistic": 0.18049319050323814,
+    "p": 0.42838269990002736,
+    "fisher": null
+   }
+  },
+  {
+   "name": "Minitab's 1-Sample Poisson Rate example",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 598,
+      "n": 30
+     }
+    ],
+    "length": 1,
+    "hypothesized": 10,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 30,
+     "total": 598,
+     "rate": 19.933333333333334,
+     "mean": 19.933333333333334,
+     "lower": 18.611772399673406,
+     "upper": null,
+     "statistic": null,
+     "p": 6.088237494699485e-52
+    }
+   ]
+  },
+  {
+   "name": "0 in 5 × 1 against 0.4, exact, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 0,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.4,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 0,
+     "rate": 0.0,
+     "mean": 0.0,
+     "lower": 0.0,
+     "upper": 0.737775890822787,
+     "statistic": null,
+     "p": 0.15189889171722712
+    }
+   ]
+  },
+  {
+   "name": "0 in 5 × 1 against 0.4, normal, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 0,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.4,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 0,
+     "rate": 0.0,
+     "mean": 0.0,
+     "lower": 0.0,
+     "upper": 0.0,
+     "statistic": -1.4142135623730951,
+     "p": 0.1572992070502851
+    }
+   ]
+  },
+  {
+   "name": "0 in 5 × 1 against 0.4, exact, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 0,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.4,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 0,
+     "rate": 0.0,
+     "mean": 0.0,
+     "lower": null,
+     "upper": 0.599146454710798,
+     "statistic": null,
+     "p": 0.13533528323661267
+    }
+   ]
+  },
+  {
+   "name": "0 in 5 × 1 against 0.4, normal, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 0,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.4,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 0,
+     "rate": 0.0,
+     "mean": 0.0,
+     "lower": null,
+     "upper": 0.0,
+     "statistic": -1.4142135623730951,
+     "p": 0.07864960352514255
+    }
+   ]
+  },
+  {
+   "name": "0 in 5 × 1 against 0.4, exact, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 0,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.4,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 0,
+     "rate": 0.0,
+     "mean": 0.0,
+     "lower": 0.0,
+     "upper": null,
+     "statistic": null,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "name": "0 in 5 × 1 against 0.4, normal, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 0,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.4,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 0,
+     "rate": 0.0,
+     "mean": 0.0,
+     "lower": 0.0,
+     "upper": null,
+     "statistic": -1.4142135623730951,
+     "p": 0.9213503964748574
+    }
+   ]
+  },
+  {
+   "name": "3 in 10 × 1 against 0.5, exact, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 3,
+      "n": 10
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "total": 3,
+     "rate": 0.3,
+     "mean": 0.3,
+     "lower": 0.06186721228956015,
+     "upper": 0.8767273069742325,
+     "statistic": null,
+     "p": 0.398397589367369
+    }
+   ]
+  },
+  {
+   "name": "3 in 10 × 1 against 0.5, normal, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 3,
+      "n": 10
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "total": 3,
+     "rate": 0.3,
+     "mean": 0.3,
+     "lower": -0.03947572022285148,
+     "upper": 0.6394757202228515,
+     "statistic": -0.8944271909999159,
+     "p": 0.37109336952269756
+    }
+   ]
+  },
+  {
+   "name": "3 in 10 × 1 against 0.5, exact, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 3,
+      "n": 10
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.5,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "total": 3,
+     "rate": 0.3,
+     "mean": 0.3,
+     "lower": null,
+     "upper": 0.7753656527932725,
+     "statistic": null,
+     "p": 0.2650259152973617
+    }
+   ]
+  },
+  {
+   "name": "3 in 10 × 1 against 0.5, normal, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 3,
+      "n": 10
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.5,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "total": 3,
+     "rate": 0.3,
+     "mean": 0.3,
+     "lower": null,
+     "upper": 0.5848970052893895,
+     "statistic": -0.8944271909999159,
+     "p": 0.18554668476134878
+    }
+   ]
+  },
+  {
+   "name": "3 in 10 × 1 against 0.5, exact, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 3,
+      "n": 10
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.5,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "total": 3,
+     "rate": 0.3,
+     "mean": 0.3,
+     "lower": 0.08176914471639536,
+     "upper": null,
+     "statistic": null,
+     "p": 0.8753479805169189
+    }
+   ]
+  },
+  {
+   "name": "3 in 10 × 1 against 0.5, normal, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 3,
+      "n": 10
+     }
+    ],
+    "length": 1,
+    "hypothesized": 0.5,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "total": 3,
+     "rate": 0.3,
+     "mean": 0.3,
+     "lower": 0.01510299471061056,
+     "upper": null,
+     "statistic": -0.8944271909999159,
+     "p": 0.8144533152386512
+    }
+   ]
+  },
+  {
+   "name": "12 in 4 × 2 against 1, exact, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 12,
+      "n": 4
+     }
+    ],
+    "length": 2,
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 4,
+     "total": 12,
+     "rate": 1.5,
+     "mean": 3.0,
+     "lower": 0.7750718885902772,
+     "upper": 2.620198131022119,
+     "statistic": null,
+     "p": 0.21155640150556454
+    }
+   ]
+  },
+  {
+   "name": "12 in 4 × 2 against 1, normal, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 12,
+      "n": 4
+     }
+    ],
+    "length": 2,
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 4,
+     "total": 12,
+     "rate": 1.5,
+     "mean": 3.0,
+     "lower": 0.6513106994428713,
+     "upper": 2.3486893005571288,
+     "statistic": 1.4142135623730951,
+     "p": 0.15729920705028513
+    }
+   ]
+  },
+  {
+   "name": "12 in 4 × 2 against 1, exact, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 12,
+      "n": 4
+     }
+    ],
+    "length": 2,
+    "hypothesized": 1,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 4,
+     "total": 12,
+     "rate": 1.5,
+     "mean": 3.0,
+     "lower": null,
+     "upper": 2.430321166239377,
+     "statistic": null,
+     "p": 0.9362028032634381
+    }
+   ]
+  },
+  {
+   "name": "12 in 4 × 2 against 1, normal, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 12,
+      "n": 4
+     }
+    ],
+    "length": 2,
+    "hypothesized": 1,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 4,
+     "total": 12,
+     "rate": 1.5,
+     "mean": 3.0,
+     "lower": null,
+     "upper": 2.2122425132234738,
+     "statistic": 1.4142135623730951,
+     "p": 0.9213503964748574
+    }
+   ]
+  },
+  {
+   "name": "12 in 4 × 2 against 1, exact, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 12,
+      "n": 4
+     }
+    ],
+    "length": 2,
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 4,
+     "total": 12,
+     "rate": 1.5,
+     "mean": 3.0,
+     "lower": 0.8655265641981384,
+     "upper": null,
+     "statistic": null,
+     "p": 0.11192400101851853
+    }
+   ]
+  },
+  {
+   "name": "12 in 4 × 2 against 1, normal, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 12,
+      "n": 4
+     }
+    ],
+    "length": 2,
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 4,
+     "total": 12,
+     "rate": 1.5,
+     "mean": 3.0,
+     "lower": 0.7877574867765263,
+     "upper": null,
+     "statistic": 1.4142135623730951,
+     "p": 0.07864960352514257
+    }
+   ]
+  },
+  {
+   "name": "40 in 8 × 0.5 against 6, exact, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 40,
+      "n": 8
+     }
+    ],
+    "length": 0.5,
+    "hypothesized": 6,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 8,
+     "total": 40,
+     "rate": 10.0,
+     "mean": 5.0,
+     "lower": 7.144146610447241,
+     "upper": 13.61716174099602,
+     "statistic": null,
+     "p": 0.002819292109996865
+    }
+   ]
+  },
+  {
+   "name": "40 in 8 × 0.5 against 6, normal, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 40,
+      "n": 8
+     }
+    ],
+    "length": 0.5,
+    "hypothesized": 6,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 8,
+     "total": 40,
+     "rate": 10.0,
+     "mean": 5.0,
+     "lower": 6.901024838477192,
+     "upper": 13.098975161522807,
+     "statistic": 3.265986323710904,
+     "p": 0.001090835176125298
+    }
+   ]
+  },
+  {
+   "name": "40 in 8 × 0.5 against 6, exact, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 40,
+      "n": 8
+     }
+    ],
+    "length": 0.5,
+    "hypothesized": 6,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 8,
+     "total": 40,
+     "rate": 10.0,
+     "mean": 5.0,
+     "lower": null,
+     "upper": 13.017342278784234,
+     "statistic": null,
+     "p": 0.9990134230626713
+    }
+   ]
+  },
+  {
+   "name": "40 in 8 × 0.5 against 6, normal, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 40,
+      "n": 8
+     }
+    ],
+    "length": 0.5,
+    "hypothesized": 6,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 8,
+     "total": 40,
+     "rate": 10.0,
+     "mean": 5.0,
+     "lower": null,
+     "upper": 12.600741939377787,
+     "statistic": 3.265986323710904,
+     "p": 0.9994545824119373
+    }
+   ]
+  },
+  {
+   "name": "40 in 8 × 0.5 against 6, exact, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 40,
+      "n": 8
+     }
+    ],
+    "length": 0.5,
+    "hypothesized": 6,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 8,
+     "total": 40,
+     "rate": 10.0,
+     "mean": 5.0,
+     "lower": 7.548934798586183,
+     "upper": null,
+     "statistic": null,
+     "p": 0.0017342935582256344
+    }
+   ]
+  },
+  {
+   "name": "40 in 8 × 0.5 against 6, normal, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 40,
+      "n": 8
+     }
+    ],
+    "length": 0.5,
+    "hypothesized": 6,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 8,
+     "total": 40,
+     "rate": 10.0,
+     "mean": 5.0,
+     "lower": 7.399258060622213,
+     "upper": null,
+     "statistic": 3.265986323710904,
+     "p": 0.000545417588062649
+    }
+   ]
+  },
+  {
+   "name": "25 in 5 × 1 against 5, exact, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 25,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 25,
+     "rate": 5.0,
+     "mean": 5.0,
+     "lower": 3.2357363695658656,
+     "upper": 7.380986339506074,
+     "statistic": null,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "name": "25 in 5 × 1 against 5, normal, not-equal",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 25,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 5,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 25,
+     "rate": 5.0,
+     "mean": 5.0,
+     "lower": 3.040036015459946,
+     "upper": 6.959963984540054,
+     "statistic": 0.0,
+     "p": 1.0
+    }
+   ]
+  },
+  {
+   "name": "25 in 5 × 1 against 5, exact, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 25,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 5,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 25,
+     "rate": 5.0,
+     "mean": 5.0,
+     "lower": null,
+     "upper": 6.983216033984813,
+     "statistic": null,
+     "p": 0.5529214200244148
+    }
+   ]
+  },
+  {
+   "name": "25 in 5 × 1 against 5, normal, less",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 25,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 5,
+    "alternative": "less",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 25,
+     "rate": 5.0,
+     "mean": 5.0,
+     "lower": null,
+     "upper": 6.644853626951472,
+     "statistic": 0.0,
+     "p": 0.5
+    }
+   ]
+  },
+  {
+   "name": "25 in 5 × 1 against 5, exact, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 25,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 5,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 25,
+     "rate": 5.0,
+     "mean": 5.0,
+     "lower": 3.476425168350175,
+     "upper": null,
+     "statistic": null,
+     "p": 0.5266015314436506
+    }
+   ]
+  },
+  {
+   "name": "25 in 5 × 1 against 5, normal, greater",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 25,
+      "n": 5
+     }
+    ],
+    "length": 1,
+    "hypothesized": 5,
+    "alternative": "greater",
+    "level": 0.95,
+    "method": "normal"
+   },
+   "expected": [
+    {
+     "N": 5,
+     "total": 25,
+     "rate": 5.0,
+     "mean": 5.0,
+     "lower": 3.3551463730485276,
+     "upper": null,
+     "statistic": 0.0,
+     "p": 0.5
+    }
+   ]
+  },
+  {
+   "name": "3,000,000 above a mean of 1e12",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "total": 1000003000000,
+      "n": 1
+     }
+    ],
+    "length": 1,
+    "hypothesized": 1000000000000.0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 1,
+     "total": 1000003000000,
+     "rate": 1000003000000.0,
+     "mean": 1000003000000.0,
+     "lower": 1000001040034.0227,
+     "upper": 1000004959968.8716,
+     "statistic": null,
+     "p": 0.0026998093588298
+    }
+   ]
+  },
+  {
+   "name": "From a column, no test",
+   "command": "one-poisson",
+   "input": {
+    "samples": [
+     {
+      "values": [
+       3,
+       5,
+       2,
+       4,
+       null,
+       6,
+       3,
+       4,
+       2,
+       5
+      ]
+     }
+    ],
+    "length": 1,
+    "hypothesized": null,
+    "alternative": "not-equal",
+    "level": 0.99,
+    "method": "exact"
+   },
+   "expected": [
+    {
+     "N": 9,
+     "total": 34,
+     "rate": 3.7777777777777777,
+     "mean": 3.7777777777777777,
+     "lower": 2.3174148857639283,
+     "upper": 5.789716598878703,
+     "statistic": null,
+     "p": null
+    }
+   ]
+  },
+  {
+   "name": "Minitab's 2-Sample Poisson Rate example",
+   "command": "two-poisson",
+   "input": {
+    "first": {
+     "total": 9983,
+     "n": 40
+    },
+    "second": {
+     "total": 10291,
+     "n": 40
+    },
+    "length": 1,
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 40,
+     "total": 9983,
+     "rate": 249.575,
+     "mean": 249.575
+    },
+    "second": {
+     "N": 40,
+     "total": 10291,
+     "rate": 257.275,
+     "mean": 257.275
+    },
+    "difference": -7.7,
+    "lower": -14.67682485674683,
+    "upper": -0.72317514325317,
+    "statistic": -2.163121905857247,
+    "p": 0.030531804664800953,
+    "exact": 0.031073427992936147
+   }
+  },
+  {
+   "name": "Counts, not-equal, separate",
+   "command": "two-poisson",
+   "input": {
+    "first": {
+     "values": [
+      3,
+      5,
+      2,
+      4,
+      null,
+      6,
+      3,
+      4,
+      2,
+      5
+     ]
+    },
+    "second": {
+     "values": [
+      7,
+      4,
+      6,
+      8,
+      5,
+      9,
+      6,
+      7
+     ]
+    },
+    "length": 2,
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 9,
+     "total": 34,
+     "rate": 1.8888888888888888,
+     "mean": 3.7777777777777777
+    },
+    "second": {
+     "N": 8,
+     "total": 52,
+     "rate": 3.25,
+     "mean": 6.5
+    },
+    "difference": -1.3611111111111112,
+    "lower": -2.448958697879901,
+    "upper": -0.2732635243423212,
+    "statistic": -2.452300110035607,
+    "p": 0.014194621999155336,
+    "exact": 0.01713964731676252
+   }
+  },
+  {
+   "name": "Counts, not-equal, pooled",
+   "command": "two-poisson",
+   "input": {
+    "first": {
+     "values": [
+      3,
+      5,
+      2,
+      4,
+      null,
+      6,
+      3,
+      4,
+      2,
+      5
+     ]
+    },
+    "second": {
+     "values": [
+      7,
+      4,
+      6,
+      8,
+      5,
+      9,
+      6,
+      7
+     ]
+    },
+    "length": 2,
+    "hypothesized": 0,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 9,
+     "total": 34,
+     "rate": 1.8888888888888888,
+     "mean": 3.7777777777777777
+    },
+    "second": {
+     "N": 8,
+     "total": 52,
+     "rate": 3.25,
+     "mean": 6.5
+    },
+    "difference": -1.3611111111111112,
+    "lower": -2.448958697879901,
+    "upper": -0.2732635243423212,
+    "statistic": -2.4908099820992096,
+    "p": 0.012745226279291902,
+    "exact": 0.01713964731676252
+   }
+  },
+  {
+   "name": "Counts, less, separate",
+   "command": "two-poisson",
+   "input": {
+    "first": {
+     "values": [
+      3,
+      5,
+      2,
+      4,
+      null,
+      6,
+      3,
+      4,
+      2,
+      5
+     ]
+    },
+    "second": {
+     "values": [
+      7,
+      4,
+      6,
+      8,
+      5,
+      9,
+      6,
+      7
+     ]
+    },
+    "length": 2,
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 9,
+     "total": 34,
+     "rate": 1.8888888888888888,
+     "mean": 3.7777777777777777
+    },
+    "second": {
+     "N": 8,
+     "total": 52,
+     "rate": 3.25,
+     "mean": 6.5
+    },
+    "difference": -1.3611111111111112,
+    "lower": null,
+    "upper": -0.44816063713239734,
+    "statistic": -2.452300110035607,
+    "p": 0.007097310999577668,
+    "exact": 0.00856982365838126
+   }
+  },
+  {
+   "name": "Counts, less, pooled",
+   "command": "two-poisson",
+   "input": {
+    "first": {
+     "values": [
+      3,
+      5,
+      2,
+      4,
+      null,
+      6,
+      3,
+      4,
+      2,
+      5
+     ]
+    },
+    "second": {
+     "values": [
+      7,
+      4,
+      6,
+      8,
+      5,
+      9,
+      6,
+      7
+     ]
+    },
+    "length": 2,
+    "hypothesized": 0,
+    "alternative": "less",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 9,
+     "total": 34,
+     "rate": 1.8888888888888888,
+     "mean": 3.7777777777777777
+    },
+    "second": {
+     "N": 8,
+     "total": 52,
+     "rate": 3.25,
+     "mean": 6.5
+    },
+    "difference": -1.3611111111111112,
+    "lower": null,
+    "upper": -0.44816063713239734,
+    "statistic": -2.4908099820992096,
+    "p": 0.006372613139645951,
+    "exact": 0.00856982365838126
+   }
+  },
+  {
+   "name": "Counts, greater, separate",
+   "command": "two-poisson",
+   "input": {
+    "first": {
+     "values": [
+      3,
+      5,
+      2,
+      4,
+      null,
+      6,
+      3,
+      4,
+      2,
+      5
+     ]
+    },
+    "second": {
+     "values": [
+      7,
+      4,
+      6,
+      8,
+      5,
+      9,
+      6,
+      7
+     ]
+    },
+    "length": 2,
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 9,
+     "total": 34,
+     "rate": 1.8888888888888888,
+     "mean": 3.7777777777777777
+    },
+    "second": {
+     "N": 8,
+     "total": 52,
+     "rate": 3.25,
+     "mean": 6.5
+    },
+    "difference": -1.3611111111111112,
+    "lower": -2.2740615850898247,
+    "upper": null,
+    "statistic": -2.452300110035607,
+    "p": 0.9929026890004223,
+    "exact": 0.995354869958005
+   }
+  },
+  {
+   "name": "Counts, greater, pooled",
+   "command": "two-poisson",
+   "input": {
+    "first": {
+     "values": [
+      3,
+      5,
+      2,
+      4,
+      null,
+      6,
+      3,
+      4,
+      2,
+      5
+     ]
+    },
+    "second": {
+     "values": [
+      7,
+      4,
+      6,
+      8,
+      5,
+      9,
+      6,
+      7
+     ]
+    },
+    "length": 2,
+    "hypothesized": 0,
+    "alternative": "greater",
+    "level": 0.95,
+    "pooled": true
+   },
+   "expected": {
+    "first": {
+     "N": 9,
+     "total": 34,
+     "rate": 1.8888888888888888,
+     "mean": 3.7777777777777777
+    },
+    "second": {
+     "N": 8,
+     "total": 52,
+     "rate": 3.25,
+     "mean": 6.5
+    },
+    "difference": -1.3611111111111112,
+    "lower": -2.2740615850898247,
+    "upper": null,
+    "statistic": -2.4908099820992096,
+    "p": 0.993627386860354,
+    "exact": 0.995354869958005
+   }
+  },
+  {
+   "name": "Against a difference of -1",
+   "command": "two-poisson",
+   "input": {
+    "first": {
+     "total": 30,
+     "n": 10
+    },
+    "second": {
+     "total": 45,
+     "n": 12
+    },
+    "length": 1,
+    "hypothesized": -1,
+    "alternative": "less",
+    "level": 0.9,
+    "pooled": false
+   },
+   "expected": {
+    "first": {
+     "N": 10,
+     "total": 30,
+     "rate": 3.0,
+     "mean": 3.0
+    },
+    "second": {
+     "N": 12,
+     "total": 45,
+     "rate": 3.75,
+     "mean": 3.75
+    },
+    "difference": -0.75,
+    "lower": null,
+    "upper": 0.25297274603015146,
+    "statistic": 0.31943828249996997,
+    "p": 0.6253029075187146,
+    "exact": null
+   }
+  },
+  {
+   "name": "NIST GEAR, against σ² = 0.01",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "values": "gear"
+     }
+    ],
+    "hypothesized": 0.1,
+    "alternative": "not-equal",
+    "level": 0.95
+   },
+   "expected": [
+    {
+     "N": 100,
+     "StDev": 0.006278904877814795,
+     "Variance": 3.942464646464642e-05,
+     "bonett": {
+      "lower": 0.005261865696540773,
+      "upper": 0.007642308876387711,
+      "p": 6.3248595593945566e-108
+     },
+     "chisquare": {
+      "lower": 0.005512921464361144,
+      "upper": 0.007294048426906143,
+      "statistic": 0.39030399999999954,
+      "df": 99,
+      "p": 2.8768527762523144e-99
+     }
+    }
+   ]
+  },
+  {
+   "name": "NIST GEAR, against σ 0.006, not-equal",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "values": "gear"
+     }
+    ],
+    "hypothesized": 0.006,
+    "alternative": "not-equal",
+    "level": 0.95
+   },
+   "expected": [
+    {
+     "N": 100,
+     "StDev": 0.006278904877814795,
+     "Variance": 3.942464646464642e-05,
+     "bonett": {
+      "lower": 0.005261865696540773,
+      "upper": 0.007642308876387711,
+      "p": 0.6089259011875561
+     },
+     "chisquare": {
+      "lower": 0.005512921464361144,
+      "upper": 0.007294048426906143,
+      "statistic": 108.41777777777766,
+      "df": 99,
+      "p": 0.48629673917282656
+     }
+    }
+   ]
+  },
+  {
+   "name": "NIST GEAR, against σ 0.0065, not-equal",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "values": "gear"
+     }
+    ],
+    "hypothesized": 0.0065,
+    "alternative": "not-equal",
+    "level": 0.95
+   },
+   "expected": [
+    {
+     "N": 100,
+     "StDev": 0.006278904877814795,
+     "Variance": 3.942464646464642e-05,
+     "bonett": {
+      "lower": 0.005261865696540773,
+      "upper": 0.007642308876387711,
+      "p": 0.7258188165679866
+     },
+     "chisquare": {
+      "lower": 0.005512921464361144,
+      "upper": 0.007294048426906143,
+      "statistic": 92.37964497041412,
+      "df": 99,
+      "p": 0.6644808791842614
+     }
+    }
+   ]
+  },
+  {
+   "name": "NIST GEAR, against σ 0.006, less",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "values": "gear"
+     }
+    ],
+    "hypothesized": 0.006,
+    "alternative": "less",
+    "level": 0.95
+   },
+   "expected": [
+    {
+     "N": 100,
+     "StDev": 0.006278904877814795,
+     "Variance": 3.942464646464642e-05,
+     "bonett": {
+      "lower": null,
+      "upper": 0.00740082946278006,
+      "p": 0.695537049406222
+     },
+     "chisquare": {
+      "lower": null,
+      "upper": 0.007117467906912897,
+      "statistic": 108.41777777777766,
+      "df": 99,
+      "p": 0.7568516304135867
+     }
+    }
+   ]
+  },
+  {
+   "name": "NIST GEAR, against σ 0.0065, less",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "values": "gear"
+     }
+    ],
+    "hypothesized": 0.0065,
+    "alternative": "less",
+    "level": 0.95
+   },
+   "expected": [
+    {
+     "N": 100,
+     "StDev": 0.006278904877814795,
+     "Variance": 3.942464646464642e-05,
+     "bonett": {
+      "lower": null,
+      "upper": 0.00740082946278006,
+      "p": 0.3629094082839933
+     },
+     "chisquare": {
+      "lower": null,
+      "upper": 0.007117467906912897,
+      "statistic": 92.37964497041412,
+      "df": 99,
+      "p": 0.3322404395921307
+     }
+    }
+   ]
+  },
+  {
+   "name": "NIST GEAR, against σ 0.006, greater",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "values": "gear"
+     }
+    ],
+    "hypothesized": 0.006,
+    "alternative": "greater",
+    "level": 0.95
+   },
+   "expected": [
+    {
+     "N": 100,
+     "StDev": 0.006278904877814795,
+     "Variance": 3.942464646464642e-05,
+     "bonett": {
+      "lower": 0.005416145485521385,
+      "upper": null,
+      "p": 0.30446295059377804
+     },
+     "chisquare": {
+      "lower": 0.0056279690106694055,
+      "upper": null,
+      "statistic": 108.41777777777766,
+      "df": 99,
+      "p": 0.24314836958641328
+     }
+    }
+   ]
+  },
+  {
+   "name": "NIST GEAR, against σ 0.0065, greater",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "values": "gear"
+     }
+    ],
+    "hypothesized": 0.0065,
+    "alternative": "greater",
+    "level": 0.95
+   },
+   "expected": [
+    {
+     "N": 100,
+     "StDev": 0.006278904877814795,
+     "Variance": 3.942464646464642e-05,
+     "bonett": {
+      "lower": 0.005416145485521385,
+      "upper": null,
+      "p": 0.6370905917160067
+     },
+     "chisquare": {
+      "lower": 0.0056279690106694055,
+      "upper": null,
+      "statistic": 92.37964497041412,
+      "df": 99,
+      "p": 0.6677595604078693
+     }
+    }
+   ]
+  },
+  {
+   "name": "Short samples, no test",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "values": "short1"
+     },
+     {
+      "values": "short2"
+     }
+    ],
+    "hypothesized": null,
+    "alternative": "not-equal",
+    "level": 0.9
+   },
+   "expected": [
+    {
+     "N": 8,
+     "StDev": 0.6479362843454818,
+     "Variance": 0.41982142857142896,
+     "bonett": {
+      "lower": 0.4054036151783406,
+      "upper": 1.3035911822795145,
+      "p": null
+     },
+     "chisquare": {
+      "lower": 0.45706546628462275,
+      "upper": 1.1644391674750632,
+      "statistic": null,
+      "df": 7,
+      "p": null
+     }
+    },
+    {
+     "N": 7,
+     "StDev": 0.2135304149184328,
+     "Variance": 0.04559523809523807,
+     "bonett": {
+      "lower": 0.12754466445675422,
+      "upper": 0.4672872015359895,
+      "p": null
+     },
+     "chisquare": {
+      "lower": 0.14739920110437518,
+      "upper": 0.40900219968782664,
+      "statistic": null,
+      "df": 6,
+      "p": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "Summarized",
+   "command": "one-variance",
+   "input": {
+    "samples": [
+     {
+      "n": 12,
+      "stdev": 2.5
+     }
+    ],
+    "hypothesized": 2,
+    "alternative": "greater",
+    "level": 0.95
+   },
+   "expected": [
+    {
+     "N": 12,
+     "StDev": 2.5,
+     "Variance": 6.25,
+     "bonett": null,
+     "chisquare": {
+      "lower": 1.8692933560869007,
+      "upper": null,
+      "statistic": 17.1875,
+      "df": 11,
+      "p": 0.10245042309387667
+     }
+    }
+   ]
+  },
+  {
+   "name": "NIST JAHANMI2, F test",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "ceramic1"
+    },
+    "second": {
+     "values": "ceramic2"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "normal": true
+   },
+   "expected": {
+    "first": {
+     "N": 240,
+     "StDev": 65.54909026548398,
+     "Variance": 4296.683234632566,
+     "lower": 60.162532291842226,
+     "upper": 72.00331138174047
+    },
+    "second": {
+     "N": 240,
+     "StDev": 61.85424852757898,
+     "Variance": 3825.948060911506,
+     "lower": 56.77131763928728,
+     "upper": 67.94466100103926
+    },
+    "ratio": 1.0597346475926803,
+    "bonett": null,
+    "levene": null,
+    "f": {
+     "lower": 0.9332670385520715,
+     "upper": 1.2033399626442747,
+     "statistic": 1.1230375233083825,
+     "df1": 239,
+     "df2": 239,
+     "p": 0.37038293026948127
+    }
+   }
+  },
+  {
+   "name": "NIST JAHANMI2, Bonett and Levene, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "ceramic1"
+    },
+    "second": {
+     "values": "ceramic2"
+    },
+    "hypothesized": 1.1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 240,
+     "StDev": 65.54909026548398,
+     "Variance": 4296.683234632566,
+     "lower": 56.82733335645538,
+     "upper": 76.23199660309142
+    },
+    "second": {
+     "N": 240,
+     "StDev": 61.85424852757898,
+     "Variance": 3825.948060911506,
+     "lower": 54.56472198473582,
+     "upper": 70.69494446207824
+    },
+    "ratio": 1.0597346475926803,
+    "bonett": {
+     "lower": 0.8645046764214088,
+     "upper": 1.2864422938072357,
+     "statistic": 0.14272434793390903,
+     "df1": 1,
+     "df2": null,
+     "p": 0.7055875234950159
+    },
+    "levene": {
+     "statistic": 0.21196213968606434,
+     "df1": 1,
+     "df2": 478,
+     "p": 0.6454431933941376,
+     "lower": 0.8871137008029566,
+     "upper": 1.2567616065096767
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "NIST JAHANMI2, Bonett and Levene, less",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "ceramic1"
+    },
+    "second": {
+     "values": "ceramic2"
+    },
+    "hypothesized": 1.1,
+    "alternative": "less",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 240,
+     "StDev": 65.54909026548398,
+     "Variance": 4296.683234632566,
+     "lower": null,
+     "upper": 74.3915336820819
+    },
+    "second": {
+     "N": 240,
+     "StDev": 61.85424852757898,
+     "Variance": 3825.948060911506,
+     "lower": null,
+     "upper": 69.18263259630635
+    },
+    "ratio": 1.0597346475926803,
+    "bonett": {
+     "lower": null,
+     "upper": 1.2464164191361748,
+     "statistic": -0.377788760994698,
+     "df1": null,
+     "df2": null,
+     "p": 0.35279376174750793
+    },
+    "levene": {
+     "statistic": -0.4603934618194141,
+     "df1": null,
+     "df2": 478,
+     "p": 0.3227215966970688,
+     "lower": null,
+     "upper": 1.2217620505995037
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "NIST JAHANMI2, Bonett and Levene, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "ceramic1"
+    },
+    "second": {
+     "values": "ceramic2"
+    },
+    "hypothesized": 1.1,
+    "alternative": "greater",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 240,
+     "StDev": 65.54909026548398,
+     "Variance": 4296.683234632566,
+     "lower": 58.1562685467228,
+     "upper": null
+    },
+    "second": {
+     "N": 240,
+     "StDev": 61.85424852757898,
+     "Variance": 3825.948060911506,
+     "lower": 55.68377811429915,
+     "upper": null
+    },
+    "ratio": 1.0597346475926803,
+    "bonett": {
+     "lower": 0.8948979053983335,
+     "upper": null,
+     "statistic": -0.377788760994698,
+     "df1": null,
+     "df2": null,
+     "p": 0.6472062382524921
+    },
+    "levene": {
+     "statistic": -0.4603934618194141,
+     "df1": null,
+     "df2": 478,
+     "p": 0.6772784033029312,
+     "lower": 0.9127391128525183,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unbalanced short samples, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "short1"
+    },
+    "second": {
+     "values": "short2"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.9,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 8,
+     "StDev": 0.6479362843454818,
+     "Variance": 0.41982142857142896,
+     "lower": 0.4054036151783406,
+     "upper": 1.3035911822795145
+    },
+    "second": {
+     "N": 7,
+     "StDev": 0.2135304149184328,
+     "Variance": 0.04559523809523807,
+     "lower": 0.12754466445675422,
+     "upper": 0.4672872015359895
+    },
+    "ratio": 3.034398095432864,
+    "bonett": {
+     "lower": 1.2545242328120747,
+     "upper": 7.077682239555021,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 0.04869028386010282
+    },
+    "levene": {
+     "statistic": 3.2640738239927956,
+     "df1": 1,
+     "df2": 13,
+     "p": 0.09400425324306108,
+     "lower": 1.0318420201027279,
+     "upper": 6.224162180553448
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unbalanced short samples, other way, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "short2"
+    },
+    "second": {
+     "values": "short1"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.9,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 7,
+     "StDev": 0.2135304149184328,
+     "Variance": 0.04559523809523807,
+     "lower": 0.12754466445675422,
+     "upper": 0.4672872015359895
+    },
+    "second": {
+     "N": 8,
+     "StDev": 0.6479362843454818,
+     "Variance": 0.41982142857142896,
+     "lower": 0.4054036151783406,
+     "upper": 1.3035911822795145
+    },
+    "ratio": 0.3295546492416802,
+    "bonett": {
+     "lower": 0.14128919131340809,
+     "upper": 0.7971149331714806,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 0.04869028386010282
+    },
+    "levene": {
+     "statistic": 3.2640738239927956,
+     "df1": 1,
+     "df2": 13,
+     "p": 0.09400425324306108,
+     "lower": 0.1606641939897332,
+     "upper": 0.9691406053617028
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unbalanced short samples, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "short1"
+    },
+    "second": {
+     "values": "short2"
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.9,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 8,
+     "StDev": 0.6479362843454818,
+     "Variance": 0.41982142857142896,
+     "lower": 0.45974887546900295,
+     "upper": null
+    },
+    "second": {
+     "N": 7,
+     "StDev": 0.2135304149184328,
+     "Variance": 0.04559523809523807,
+     "lower": 0.14711025350225113,
+     "upper": null
+    },
+    "ratio": 3.034398095432864,
+    "bonett": {
+     "lower": 1.594897200926617,
+     "upper": null,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 0.02434514193005141
+    },
+    "levene": {
+     "statistic": 1.806674797519685,
+     "df1": null,
+     "df2": 13,
+     "p": 0.04700212662153054,
+     "lower": 1.411801582830735,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unbalanced short samples, other way, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "short2"
+    },
+    "second": {
+     "values": "short1"
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.9,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 7,
+     "StDev": 0.2135304149184328,
+     "Variance": 0.04559523809523807,
+     "lower": 0.14711025350225113,
+     "upper": null
+    },
+    "second": {
+     "N": 8,
+     "StDev": 0.6479362843454818,
+     "Variance": 0.41982142857142896,
+     "lower": 0.45974887546900295,
+     "upper": null
+    },
+    "ratio": 0.3295546492416802,
+    "bonett": {
+     "lower": 0.17991242027207155,
+     "upper": null,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 0.9793587632177313
+    },
+    "levene": {
+     "statistic": -1.806674797519685,
+     "df1": null,
+     "df2": 13,
+     "p": 0.9529978733784694,
+     "lower": 0.19756569477945976,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Equal sizes, spreads far apart, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "wide"
+    },
+    "second": {
+     "values": "narrow"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 5,
+     "StDev": 1581.2969518721018,
+     "Variance": 2500500.05,
+     "lower": 809.0647044074572,
+     "upper": 5083.172965737896
+    },
+    "second": {
+     "N": 5,
+     "StDev": 1.6130716041143367,
+     "Variance": 2.6019999999999994,
+     "lower": 0.8181370829985194,
+     "upper": 5.230852691304202
+    },
+    "ratio": 980.3017719974799,
+    "bonett": {
+     "lower": 338.6170142286674,
+     "upper": 2870.622576581018,
+     "statistic": 126.5038336252329,
+     "df1": 1,
+     "df2": null,
+     "p": 2.385404649051752e-29
+    },
+    "levene": {
+     "statistic": 10.263579182012693,
+     "df1": 1,
+     "df2": 8,
+     "p": 0.012542761592410917,
+     "lower": 252.79365083611623,
+     "upper": 3934.839064974137
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Equal sizes, spreads far apart, less",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "wide"
+    },
+    "second": {
+     "values": "narrow"
+    },
+    "hypothesized": 1,
+    "alternative": "less",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 5,
+     "StDev": 1581.2969518721018,
+     "Variance": 2500500.05,
+     "lower": null,
+     "upper": 3882.424023228946
+    },
+    "second": {
+     "N": 5,
+     "StDev": 1.6130716041143367,
+     "Variance": 2.6019999999999994,
+     "lower": null,
+     "upper": 3.9868577622871952
+    },
+    "ratio": 980.3017719974799,
+    "bonett": {
+     "lower": null,
+     "upper": 2300.383486867944,
+     "statistic": 11.247392303340046,
+     "df1": null,
+     "df2": null,
+     "p": 1.0
+    },
+    "levene": {
+     "statistic": 3.2036821287407236,
+     "df1": null,
+     "df2": 8,
+     "p": 0.9937286192037945,
+     "lower": null,
+     "upper": 2629.8263407658865
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Equal sizes, spreads far apart, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "wide"
+    },
+    "second": {
+     "values": "narrow"
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 5,
+     "StDev": 1581.2969518721018,
+     "Variance": 2500500.05,
+     "lower": 959.8037329059811,
+     "upper": null
+    },
+    "second": {
+     "N": 5,
+     "StDev": 1.6130716041143367,
+     "Variance": 2.6019999999999994,
+     "lower": 0.9726018317429016,
+     "upper": null
+    },
+    "ratio": 980.3017719974799,
+    "bonett": {
+     "lower": 421.5631988073074,
+     "upper": null,
+     "statistic": 11.247392303340046,
+     "df1": null,
+     "df2": null,
+     "p": 1.192702324525876e-29
+    },
+    "levene": {
+     "statistic": 3.2036821287407236,
+     "df1": null,
+     "df2": 8,
+     "p": 0.006271380796205458,
+     "lower": 372.74685513365824,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Two values against three, 0.9",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "pair"
+    },
+    "second": {
+     "values": "triple"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.9,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 2,
+     "StDev": 1.4142135623730951,
+     "Variance": 2.0,
+     "lower": 0.011543617251888691,
+     "upper": 975.6873830068673
+    },
+    "second": {
+     "N": 3,
+     "StDev": 3.511884584284246,
+     "Variance": 12.333333333333334,
+     "lower": 1.0797762609542276,
+     "upper": 25.286093633619462
+    },
+    "ratio": 0.4026936331284146,
+    "bonett": {
+     "lower": 0.1584489305249878,
+     "upper": 3.4650776029541186,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 0.405574031497402
+    },
+    "levene": {
+     "statistic": 0.7384615384615385,
+     "df1": 1,
+     "df2": 3,
+     "p": 0.453340855122456,
+     "lower": 0.1670907928740867,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Two values against three, 0.99",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "pair"
+    },
+    "second": {
+     "values": "triple"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.99,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 2,
+     "StDev": 1.4142135623730951,
+     "Variance": 2.0,
+     "lower": null,
+     "upper": null
+    },
+    "second": {
+     "N": 3,
+     "StDev": 3.511884584284246,
+     "Variance": 12.333333333333334,
+     "lower": 0.0035024175239618083,
+     "upper": 24905.37840262839
+    },
+    "ratio": 0.4026936331284146,
+    "bonett": {
+     "lower": null,
+     "upper": null,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 0.405574031497402
+    },
+    "levene": {
+     "statistic": 0.7384615384615385,
+     "df1": 1,
+     "df2": 3,
+     "p": 0.453340855122456,
+     "lower": 0.0877502078072988,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, vast first, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "vast"
+    },
+    "second": {
+     "values": "slight"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": 0.928599040863231,
+     "upper": 1.9619558804778894
+    },
+    "second": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": 1.319160763295331e-09,
+     "upper": 4.1416820731174394e-09
+    },
+    "ratio": 616306285.0388418,
+    "bonett": {
+     "lower": 296678268.6932609,
+     "upper": 1098710322.4900815,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 1.244192114854403e-15
+    },
+    "levene": {
+     "statistic": 17.52476962922822,
+     "df1": 1,
+     "df2": 20,
+     "p": 0.0004551066818691675,
+     "lower": 293822887.21642286,
+     "upper": 1163904175.4266381
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, vast first, less",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "vast"
+    },
+    "second": {
+     "values": "slight"
+    },
+    "hypothesized": 1,
+    "alternative": "less",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": null,
+     "upper": 1.8092059201559603
+    },
+    "second": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": null,
+     "upper": 3.596277793885106e-09
+    },
+    "ratio": 616306285.0388418,
+    "bonett": {
+     "lower": null,
+     "upper": 971653755.3089662,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 1.0
+    },
+    "levene": {
+     "statistic": 4.186259622769259,
+     "df1": null,
+     "df2": 20,
+     "p": 0.9997724466590654,
+     "lower": null,
+     "upper": 1039080271.1048936
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, vast first, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "vast"
+    },
+    "second": {
+     "values": "slight"
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": 0.9813170816849227,
+     "upper": null
+    },
+    "second": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": 1.4438937037581837e-09,
+     "upper": null
+    },
+    "ratio": 616306285.0388418,
+    "bonett": {
+     "lower": 340796083.0528114,
+     "upper": null,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 6.220960574272015e-16
+    },
+    "levene": {
+     "statistic": 4.186259622769259,
+     "df1": null,
+     "df2": 20,
+     "p": 0.00022755334093458375,
+     "lower": 345194929.60336095,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, slight first, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "slight"
+    },
+    "second": {
+     "values": "vast"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": 1.319160763295331e-09,
+     "upper": 4.1416820731174394e-09
+    },
+    "second": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": 0.928599040863231,
+     "upper": 1.9619558804778894
+    },
+    "ratio": 1.6225698557284328e-09,
+    "bonett": {
+     "lower": 9.101580093774239e-10,
+     "upper": 3.3706546974423377e-09,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 1.244192114854403e-15
+    },
+    "levene": {
+     "statistic": 17.52476962922822,
+     "df1": 1,
+     "df2": 20,
+     "p": 0.0004551066818691675,
+     "lower": 8.591772597030527e-10,
+     "upper": 3.403410842067671e-09
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, slight first, less",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "slight"
+    },
+    "second": {
+     "values": "vast"
+    },
+    "hypothesized": 1,
+    "alternative": "less",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": null,
+     "upper": 3.596277793885106e-09
+    },
+    "second": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": null,
+     "upper": 1.8092059201559603
+    },
+    "ratio": 1.6225698557284328e-09,
+    "bonett": {
+     "lower": null,
+     "upper": 2.9343060255919527e-09,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 6.220960574272015e-16
+    },
+    "levene": {
+     "statistic": -4.186259622769259,
+     "df1": null,
+     "df2": 20,
+     "p": 0.00022755334093458375,
+     "lower": null,
+     "upper": 2.896913929613709e-09
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, slight first, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "slight"
+    },
+    "second": {
+     "values": "vast"
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": 1.4438937037581837e-09,
+     "upper": null
+    },
+    "second": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": 0.9813170816849227,
+     "upper": null
+    },
+    "ratio": 1.6225698557284328e-09,
+    "bonett": {
+     "lower": 1.029173195221193e-09,
+     "upper": null,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 1.0
+    },
+    "levene": {
+     "statistic": -4.186259622769259,
+     "df1": null,
+     "df2": 20,
+     "p": 0.9997724466590654,
+     "lower": 9.623895552714728e-10,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Summarized",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "n": 15,
+     "stdev": 3.1
+    },
+    "second": {
+     "n": 20,
+     "stdev": 2.2
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 15,
+     "StDev": 3.1,
+     "Variance": 9.61,
+     "lower": 2.3833670475671513,
+     "upper": null
+    },
+    "second": {
+     "N": 20,
+     "StDev": 2.2,
+     "Variance": 4.84,
+     "lower": 1.746636158622936,
+     "upper": null
+    },
+    "ratio": 1.4090909090909092,
+    "bonett": null,
+    "levene": null,
+    "f": {
+     "lower": 0.9382242022484205,
+     "upper": null,
+     "statistic": 1.9855371900826446,
+     "df1": 14,
+     "df2": 19,
+     "p": 0.08198016234200944
+    }
+   }
+  }
+ ]
+}

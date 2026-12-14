@@ -9,10 +9,12 @@ pub mod descriptive;
 pub mod distribution;
 pub mod graphical_summary;
 pub mod graphs;
+pub mod means_test;
 pub mod normality;
 pub mod quality;
 pub mod relation_graphs;
 pub mod spread_graphs;
+pub mod test;
 
 use crate::json::Js;
 
@@ -21,6 +23,53 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
+    "stat.basic.one-z",
+    "stat.basic.one-t",
+    "stat.basic.two-t",
+    "stat.basic.paired-t",
+    "stat.basic.one-proportion",
+    "stat.basic.two-proportions",
+    "stat.basic.one-poisson",
+    "stat.basic.two-poisson",
+    "stat.basic.one-variance",
+    "stat.basic.two-variances",
+    "stat.basic.correlation",
+    "stat.basic.covariance",
+    "stat.basic.outlier",
+    "stat.basic.poisson-fit",
+    "stat.anova.one-way",
+    "stat.anova.means",
+    "stat.anova.equal-variances",
+    "stat.anova.main-effects",
+    "stat.anova.interaction",
+    "stat.tables.tally",
+    "stat.tables.cross-tabulation",
+    "stat.tables.chi-square-fit",
+    "stat.nonparametrics.sign",
+    "stat.nonparametrics.wilcoxon",
+    "stat.nonparametrics.mann-whitney",
+    "stat.nonparametrics.kruskal-wallis",
+    "stat.nonparametrics.mood-median",
+    "stat.nonparametrics.friedman",
+    "stat.nonparametrics.runs",
+    "stat.equivalence.one-sample",
+    "stat.equivalence.two-sample",
+    "stat.equivalence.paired",
+    "stat.equivalence.crossover",
+    "stat.power.one-z",
+    "stat.power.one-t",
+    "stat.power.two-t",
+    "stat.power.paired-t",
+    "stat.power.one-proportion",
+    "stat.power.two-proportions",
+    "stat.power.one-variance",
+    "stat.power.two-variances",
+    "stat.power.one-way",
+    "stat.power.estimation",
+    "stat.power.tolerance-intervals",
+    "stat.resampling.bootstrap-one",
+    "stat.resampling.bootstrap-two",
+    "stat.resampling.randomization",
     "graph.histogram",
     "graph.boxplot",
     "graph.individual-value",
@@ -64,6 +113,8 @@ pub fn is_analysis_result(value: Option<&Js>) -> bool {
     descriptive::is_descriptive_result(value)
         || graphical_summary::is_graphical_summary_result(value)
         || normality::is_normality_result(value)
+        || means_test::is_means_test_result(value)
+        || test::is_test_result(value)
         || graphs::is_histogram_result(value)
         || graphs::is_grouped_result(value)
         || graphs::is_time_series_result(value)

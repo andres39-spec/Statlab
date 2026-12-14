@@ -51,6 +51,8 @@ pub enum AnalysisResult {
     Descriptive(DescriptiveResult),
     GraphicalSummary(GraphicalSummaryResult),
     Normality(NormalityResult),
+    MeansTest(MeansTestResult),
+    Test(TestResult),
     Histogram(HistogramResult),
     Boxplot(GroupedResult),
     IndividualValue(GroupedResult),
@@ -84,6 +86,14 @@ impl AnalysisResult {
             "descriptive" => AnalysisResult::Descriptive(read(value)?),
             "graphical-summary" => AnalysisResult::GraphicalSummary(read(value)?),
             "normality" => AnalysisResult::Normality(read(value)?),
+            "means-test" => AnalysisResult::MeansTest(read(value)?),
+            "test" => {
+                let result: TestResult = read(value)?;
+                if !super::test_result::known(&result) {
+                    return Err("a message names no known text".to_owned());
+                }
+                AnalysisResult::Test(result)
+            }
             "histogram" => AnalysisResult::Histogram(read(value)?),
             "boxplot" => AnalysisResult::Boxplot(read(value)?),
             "individual-value" => AnalysisResult::IndividualValue(read(value)?),
@@ -172,6 +182,171 @@ pub struct NormalityResult {
     pub p: Option<PValue>,
     pub sorted: Vec<f64>,
     pub percent: Vec<f64>,
+}
+
+// ---- Tests of means ----
+
+/// A sample's statistics; a row named null is the paired differences.
+#[derive(Clone, Debug, Deserialize)]
+pub struct MeansTestRow {
+    pub name: Option<String>,
+    pub n: f64,
+    pub missing: Option<f64>,
+    pub mean: Option<f64>,
+    pub stdev: Option<f64>,
+    pub se: Option<f64>,
+}
+
+/// An estimate with its interval (an end null for a one-sided alternative) and its test.
+#[derive(Clone, Debug, Deserialize)]
+pub struct MeansTestEstimate {
+    pub name: Option<String>,
+    pub estimate: Option<f64>,
+    pub se: Option<f64>,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+    pub statistic: Option<f64>,
+    pub df: Option<f64>,
+    pub p: Option<f64>,
+}
+
+/// 1-sample Z, 1-sample t, 2-sample t or Paired t.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeansTestResult {
+    pub test: String,
+    pub names: Vec<String>,
+    pub summarized: bool,
+    pub decimals: f64,
+    pub hypothesized: Option<f64>,
+    pub alternative: String,
+    pub level: f64,
+    pub sigma: Option<f64>,
+    pub pooled: bool,
+    pub rows: Vec<MeansTestRow>,
+    pub estimates: Vec<MeansTestEstimate>,
+    #[serde(rename = "pooledStDev")]
+    pub pooled_stdev: Option<f64>,
+    pub missing_pairs: Option<f64>,
+}
+
+// ---- P2's tests (`kind: "test"`, `views/test_result.rs`) ----
+
+/// A message: a text by its key, with its values (texts, nested messages, or `{ f, v }` numbers).
+#[derive(Clone, Debug, Deserialize)]
+pub struct TestMessage {
+    pub key: String,
+    #[serde(default)]
+    pub values: serde_json::Map<String, Value>,
+}
+
+/// A table: its caption, each column's heading, meaning and format, and its rows of cells.
+#[derive(Clone, Debug, Deserialize)]
+pub struct TestTable {
+    pub caption: TestMessage,
+    pub head: Vec<TestMessage>,
+    pub titles: Vec<Option<TestMessage>>,
+    pub formats: Vec<String>,
+    pub rows: Vec<Vec<Value>>,
+}
+
+/// A decision chart: a point per label against a center line and its limits (the analysis of means).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestChart {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub labels: Vec<String>,
+    pub points: Vec<Option<f64>>,
+    pub center: f64,
+    pub lower: Vec<Option<f64>>,
+    pub upper: Vec<Option<f64>>,
+}
+
+/// A line of means across a panel's levels (a level of the interaction plot's second factor).
+#[derive(Clone, Debug, Deserialize)]
+pub struct MeansLine {
+    pub name: Option<String>,
+    pub values: Vec<Option<f64>>,
+}
+
+/// A panel of a plot of means: a factor's levels along the bottom and a line or more of means.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeansPanel {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub labels: Vec<String>,
+    pub series: Vec<MeansLine>,
+}
+
+/// A plot of means (the main effects and interaction plots): panels on one vertical axis, with a
+/// reference line at the overall mean.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeansPlot {
+    pub title: TestMessage,
+    pub y_title: TestMessage,
+    pub reference: Option<f64>,
+    pub panels: Vec<MeansPanel>,
+}
+
+/// A line of a power curve: its name (the sample size) and the power at each effect.
+#[derive(Clone, Debug, Deserialize)]
+pub struct CurveLine {
+    pub name: String,
+    pub xs: Vec<f64>,
+    pub ys: Vec<Option<f64>>,
+}
+
+/// A plot of curves on numeric axes (the power curves), with the table's points marked on them.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CurvePlot {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub series: Vec<CurveLine>,
+    pub marks: Vec<(f64, f64)>,
+}
+
+/// A vertical line on a histogram at a named value (the observed statistic, an interval's end).
+#[derive(Clone, Debug, Deserialize)]
+pub struct HistogramLine {
+    pub at: f64,
+    pub name: TestMessage,
+}
+
+/// A histogram of resampled statistics (bootstrapping and the randomization test).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestHistogram {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub edges: Vec<f64>,
+    pub counts: Vec<f64>,
+    #[serde(default)]
+    pub lines: Vec<HistogramLine>,
+}
+
+/// A test's result: its tables, its charts, its reading and its glossary.
+#[derive(Clone, Debug, Deserialize)]
+pub struct TestResult {
+    pub command: String,
+    pub decimals: f64,
+    pub tables: Vec<TestTable>,
+    #[serde(default)]
+    pub charts: Vec<TestChart>,
+    #[serde(default)]
+    pub plots: Vec<MeansPlot>,
+    #[serde(default)]
+    pub curves: Vec<CurvePlot>,
+    #[serde(default)]
+    pub histograms: Vec<TestHistogram>,
+    pub readings: Vec<TestMessage>,
+    pub glossary: Vec<(TestMessage, TestMessage)>,
 }
 
 // ---- Histogram, boxplot, individual value plot, time series plot ----

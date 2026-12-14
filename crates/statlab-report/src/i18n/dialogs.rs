@@ -389,6 +389,602 @@ pub const pieLabelsPercent: Localized = Localized { en: "Name and percent", es: 
 pub const pieLabelsCount: Localized = Localized { en: "Name and value", es: "Nombre y valor" };
 pub const pieLabelsBoth: Localized = Localized { en: "Name, value and percent", es: "Nombre, valor y porcentaje" };
 
+pub const meansData: Localized = Localized { en: "Data", es: "Datos" };
+pub const meansColumns: Localized = Localized { en: "Samples in columns", es: "Muestras en columnas" };
+pub const meansSummarized: Localized = Localized { en: "Summarized data", es: "Datos resumidos" };
+pub const meansStacked: Localized = Localized { en: "Both samples in one column", es: "Ambas muestras en una columna" };
+pub const meansStackedSamples: Localized = Localized { en: "Samples", es: "Muestras" };
+pub const meansStackedGroups: Localized = Localized { en: "Groups", es: "Grupos" };
+pub const meansStackedHint: Localized = Localized {
+    en: "The column that tells the two samples apart: it must hold exactly two groups. The test is of the first group (in sorted order) minus the second.",
+    es: "La columna que distingue las dos muestras: debe tener exactamente dos grupos. La prueba es del primer grupo (en orden) menos el segundo.",
+};
+pub const meansStackedSame: Localized = Localized {
+    en: "Choose a column of groups other than the samples' column.",
+    es: "Elige una columna de grupos distinta de la columna de muestras.",
+};
+pub const meansSamples: Localized = Localized { en: "Samples", es: "Muestras" };
+pub const meansSamplesHint: Localized = Localized { en: "One test for each column.", es: "Una prueba por columna." };
+pub const meansSample1: Localized = Localized { en: "Sample 1", es: "Muestra 1" };
+pub const meansSample2: Localized = Localized { en: "Sample 2", es: "Muestra 2" };
+pub const meansPairedHint: Localized = Localized {
+    en: "The differences are sample 1 minus sample 2, row by row.",
+    es: "Las diferencias son la muestra 1 menos la muestra 2, fila por fila.",
+};
+pub const meansSameColumns: Localized = Localized { en: "Choose two different columns.", es: "Elige dos columnas distintas." };
+pub const meansDifferences: Localized = Localized { en: "Differences", es: "Diferencias" };
+pub const meansSize: Localized = Localized { en: "Sample size", es: "Tamaño de la muestra" };
+pub const meansMean: Localized = Localized { en: "Mean", es: "Media" };
+pub const meansStdev: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const meansSigmaField: Localized = Localized { en: "Known standard deviation (σ)", es: "Desviación estándar conocida (σ)" };
+pub const meansSigmaHint: Localized = Localized {
+    en: "The process’s standard deviation, known from long experience rather than from these data.",
+    es: "La desviación estándar del proceso, conocida por larga experiencia y no por estos datos.",
+};
+pub const meansHypothesizedMean: Localized = Localized { en: "Hypothesized mean", es: "Media hipotética" };
+pub const meansHypothesizedHint: Localized = Localized {
+    en: "Leave it empty to show only the confidence interval.",
+    es: "Déjala vacía para mostrar solo el intervalo de confianza.",
+};
+pub const meansHypothesizedDifference: Localized = Localized { en: "Hypothesized difference", es: "Diferencia hipotética" };
+pub const meansAlternative: Localized = Localized { en: "Alternative hypothesis", es: "Hipótesis alternativa" };
+pub const meansNotEqual: Localized =
+    Localized { en: "Not equal to the hypothesized value (≠)", es: "Distinta del valor hipotético (≠)" };
+pub const meansLess: Localized = Localized { en: "Less than the hypothesized value (<)", es: "Menor que el valor hipotético (<)" };
+pub const meansGreater: Localized = Localized { en: "Greater than the hypothesized value (>)", es: "Mayor que el valor hipotético (>)" };
+pub const meansLevelField: Localized = Localized { en: "Confidence level (%)", es: "Nivel de confianza (%)" };
+pub const meansLevelInvalid: Localized = Localized { en: "Enter a level between 1 and 99.99.", es: "Escribe un nivel entre 1 y 99,99." };
+pub const meansPooledField: Localized = Localized {
+    en: "Assume equal variances (pooled standard deviation)",
+    es: "Suponer varianzas iguales (desviación estándar combinada)",
+};
+
+pub const basicEvent: Localized = Localized { en: "Event (optional)", es: "Evento (opcional)" };
+pub const basicEventHint: Localized = Localized {
+    en: "The value that counts as an event; every other value is a non-event. Empty: the largest number, or the last text in order.",
+    es: "El valor que cuenta como evento; cualquier otro valor es un no evento. Vacío: el número mayor, o el último texto en orden.",
+};
+pub const basicProportionColumns: Localized = Localized {
+    en: "Each column holds one trial per row, with at most two different values.",
+    es: "Cada columna tiene un ensayo por fila, con como máximo dos valores distintos.",
+};
+pub const basicEvents: Localized = Localized { en: "Number of events", es: "Número de eventos" };
+pub const basicTrials: Localized = Localized { en: "Number of trials", es: "Número de ensayos" };
+pub const basicEventsInvalid: Localized = Localized {
+    en: "Enter whole numbers: at least 1 trial, and no more events than trials.",
+    es: "Escribe números enteros: al menos 1 ensayo, y no más eventos que ensayos.",
+};
+pub const basicTotal: Localized = Localized { en: "Total occurrences", es: "Ocurrencias totales" };
+pub const basicCountsN: Localized = Localized { en: "Number of counts", es: "Número de conteos" };
+pub const basicCountsInvalid: Localized = Localized {
+    en: "Enter whole numbers: a total of 0 or more, and at least 1 count.",
+    es: "Escribe números enteros: un total de 0 o más, y al menos 1 conteo.",
+};
+pub const basicPoissonColumns: Localized = Localized {
+    en: "Each column holds counts of occurrences, whole numbers 0 or more.",
+    es: "Cada columna tiene conteos de ocurrencias, números enteros de 0 o más.",
+};
+pub const basicLength: Localized = Localized { en: "Length of observation of each count", es: "Longitud de observación de cada conteo" };
+pub const basicLengthHint: Localized = Localized {
+    en: "The time, area or number of items each count covers; rates are per unit of it.",
+    es: "El tiempo, área o número de piezas que cubre cada conteo; las tasas son por unidad de ella.",
+};
+pub const basicSigmaSize: Localized = Localized { en: "Sample size", es: "Tamaño de la muestra" };
+pub const basicSizeInvalid: Localized = Localized { en: "Enter a whole number from 2 up.", es: "Escribe un número entero desde 2." };
+pub const basicPositiveInvalid: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const basicHypProportion: Localized = Localized { en: "Hypothesized proportion (optional)", es: "Proporción hipotética (opcional)" };
+pub const basicHypProportionInvalid: Localized =
+    Localized { en: "Enter a proportion between 0 and 1, such as 0.05.", es: "Escribe una proporción entre 0 y 1, como 0,05." };
+pub const basicHypRate: Localized = Localized { en: "Hypothesized rate (optional)", es: "Tasa hipotética (opcional)" };
+pub const basicHypSigma: Localized =
+    Localized { en: "Hypothesized standard deviation (optional)", es: "Desviación estándar hipotética (opcional)" };
+pub const basicHypRatio: Localized = Localized {
+    en: "Hypothesized ratio of standard deviations (σ₁/σ₂)",
+    es: "Razón hipotética de desviaciones estándar (σ₁/σ₂)",
+};
+pub const basicHypDifference: Localized =
+    Localized { en: "Hypothesized difference (sample 1 − sample 2)", es: "Diferencia hipotética (muestra 1 − muestra 2)" };
+pub const basicDifferenceInvalid: Localized = Localized {
+    en: "Enter a difference between −1 and 1; with the pooled estimate, 0.",
+    es: "Escribe una diferencia entre −1 y 1; con la estimación combinada, 0.",
+};
+pub const basicOptionalHint: Localized =
+    Localized { en: "Leave it empty for the interval alone.", es: "Déjalo vacío para obtener solo el intervalo." };
+pub const basicMethod: Localized = Localized { en: "Method", es: "Método" };
+pub const basicExact: Localized = Localized {
+    en: "Exact (adjusted Blaker; Clopper-Pearson for a bound)",
+    es: "Exacto (Blaker ajustado; Clopper-Pearson para un límite)",
+};
+pub const basicExactRate: Localized = Localized { en: "Exact", es: "Exacto" };
+pub const basicWilson: Localized = Localized { en: "Wilson score", es: "Puntuación de Wilson" };
+pub const basicAgresti: Localized = Localized { en: "Agresti-Coull", es: "Agresti-Coull" };
+pub const basicNormal: Localized = Localized { en: "Normal approximation", es: "Aproximación normal" };
+pub const basicPooledProportion: Localized = Localized {
+    en: "Use the pooled estimate of the proportion for the test",
+    es: "Usar la estimación combinada de la proporción en la prueba",
+};
+pub const basicPooledRate: Localized = Localized { en: "Use the pooled rate for the test", es: "Usar la tasa combinada en la prueba" };
+pub const basicNormalData: Localized =
+    Localized { en: "Use the F test and intervals for normal data", es: "Usar la prueba F y los intervalos para datos normales" };
+
+pub const assocColumnsHint: Localized = Localized { en: "Every pair of the columns chosen.", es: "Cada par de las columnas elegidas." };
+pub const assocTwoColumns: Localized = Localized { en: "Choose at least two columns.", es: "Elija al menos dos columnas." };
+pub const assocPearson: Localized = Localized { en: "Pearson (a straight line)", es: "Pearson (una línea recta)" };
+pub const assocSpearman: Localized =
+    Localized { en: "Spearman (ranks: any steady rise or fall)", es: "Spearman (rangos: cualquier subida o bajada constante)" };
+pub const assocCovarianceHint: Localized = Localized {
+    en: "Each column against every other; the diagonal holds each one’s variance.",
+    es: "Cada columna contra cada otra; la diagonal tiene la varianza de cada una.",
+};
+pub const outlierColumnsHint: Localized = Localized {
+    en: "One test for each column. Both tests assume the other values are normal.",
+    es: "Una prueba por columna. Ambas pruebas suponen que los demás valores son normales.",
+};
+pub const outlierMethod: Localized = Localized { en: "Test", es: "Prueba" };
+pub const outlierGrubbs: Localized = Localized { en: "Grubbs’ test", es: "Prueba de Grubbs" };
+pub const outlierR10: Localized = Localized { en: "Dixon’s r₁₀ (3 to 7 values)", es: "r₁₀ de Dixon (3 a 7 valores)" };
+pub const outlierR11: Localized = Localized { en: "Dixon’s r₁₁ (8 to 10 values)", es: "r₁₁ de Dixon (8 a 10 valores)" };
+pub const outlierR12: Localized =
+    Localized { en: "Dixon’s r₁₂ (two left out at the other end)", es: "r₁₂ de Dixon (dos fuera en el otro extremo)" };
+pub const outlierR20: Localized =
+    Localized { en: "Dixon’s r₂₀ (two at the tested end)", es: "r₂₀ de Dixon (dos en el extremo probado)" };
+pub const outlierR21: Localized = Localized { en: "Dixon’s r₂₁ (11 to 13 values)", es: "r₂₁ de Dixon (11 a 13 valores)" };
+pub const outlierR22: Localized = Localized { en: "Dixon’s r₂₂ (14 to 25 values)", es: "r₂₂ de Dixon (14 a 25 valores)" };
+pub const outlierMethodHint: Localized = Localized {
+    en: "Dixon’s ratios suit small samples; Grubbs’ test any size from 3.",
+    es: "Los cocientes de Dixon son para muestras pequeñas; la prueba de Grubbs, para cualquier tamaño desde 3.",
+};
+pub const outlierSide: Localized = Localized { en: "Value to test", es: "Valor a probar" };
+pub const outlierEither: Localized = Localized { en: "The smallest or the largest", es: "El menor o el mayor" };
+pub const outlierSmallest: Localized = Localized { en: "The smallest", es: "El menor" };
+pub const outlierLargest: Localized = Localized { en: "The largest", es: "El mayor" };
+pub const poissonCounts: Localized = Localized { en: "Counts", es: "Conteos" };
+pub const poissonCountsHint: Localized =
+    Localized { en: "Whole numbers from 0, such as defects per unit.", es: "Números enteros desde 0, como defectos por unidad." };
+pub const poissonFrequencies: Localized = Localized { en: "Frequencies (optional)", es: "Frecuencias (opcional)" };
+pub const poissonFrequenciesHint: Localized = Localized {
+    en: "How many times each row’s count was seen; empty if each row is one observation.",
+    es: "Cuántas veces se vio el conteo de cada fila; vacío si cada fila es una observación.",
+};
+pub const poissonSameColumns: Localized =
+    Localized { en: "Choose a different column for the frequencies.", es: "Elija otra columna para las frecuencias." };
+pub const poissonHistorical: Localized = Localized { en: "Historical mean (optional)", es: "Media histórica (opcional)" };
+pub const poissonHistoricalHint: Localized = Localized { en: "Empty: the mean of the data.", es: "Vacío: la media de los datos." };
+
+pub const anovaResponses: Localized = Localized { en: "Response", es: "Respuesta" };
+pub const anovaResponsesHint: Localized = Localized {
+    en: "With a factor, one column of measurements; without one, two or more columns, one level each.",
+    es: "Con un factor, una columna de mediciones; sin él, dos o más columnas, un nivel cada una.",
+};
+pub const anovaOneResponse: Localized =
+    Localized { en: "With a factor, choose one response column.", es: "Con un factor, elige una sola columna de respuesta." };
+pub const anovaTwoColumns: Localized = Localized {
+    en: "Without a factor, choose two or more columns, one level each.",
+    es: "Sin un factor, elige dos o más columnas, un nivel cada una.",
+};
+pub const anovaFactor: Localized = Localized { en: "Factor (optional)", es: "Factor (opcional)" };
+pub const anovaFactorHint: Localized = Localized {
+    en: "A column naming each row’s level, such as the machine or supplier; empty when each column is a level.",
+    es: "Una columna con el nivel de cada fila, como la máquina o el proveedor; vacío cuando cada columna es un nivel.",
+};
+pub const anovaTooManyLevels: Localized =
+    Localized { en: "One-way ANOVA takes at most {max} levels.", es: "El ANOVA de un factor admite como máximo {max} niveles." };
+pub const anovaEqualVariances: Localized = Localized { en: "Assume equal variances", es: "Suponer varianzas iguales" };
+pub const anovaEqualVariancesHint: Localized = Localized {
+    en: "Off: Welch’s test and Games-Howell’s comparisons, for levels whose spreads differ.",
+    es: "Desactivado: la prueba de Welch y las comparaciones de Games-Howell, para niveles cuyas dispersiones difieren.",
+};
+pub const anovaComparisons: Localized = Localized { en: "Comparisons of the means", es: "Comparaciones de las medias" };
+pub const anovaTukey: Localized = Localized { en: "Tukey (all pairs at once)", es: "Tukey (todos los pares a la vez)" };
+pub const anovaFisher: Localized = Localized { en: "Fisher (one pair at a time)", es: "Fisher (un par a la vez)" };
+pub const anovaGamesHowell: Localized =
+    Localized { en: "Games-Howell (all pairs, unequal variances)", es: "Games-Howell (todos los pares, varianzas distintas)" };
+
+pub const evTooManyLevels: Localized = Localized {
+    en: "The test for equal variances takes at most {max} levels.",
+    es: "La prueba de varianzas iguales admite como máximo {max} niveles.",
+};
+pub const evNormal: Localized = Localized { en: "Assume normal data", es: "Suponer datos normales" };
+pub const evNormalHint: Localized = Localized {
+    en: "On: Bartlett’s test (the F test for two levels) and chi-square intervals. Off: the multiple comparisons test and Bonett’s intervals, for any shape.",
+    es: "Activado: la prueba de Bartlett (la prueba F con dos niveles) y los intervalos de chi-cuadrada. Desactivado: la prueba de comparaciones múltiples y los intervalos de Bonett, para cualquier forma.",
+};
+
+pub const fpResponses: Localized = Localized { en: "Responses", es: "Respuestas" };
+pub const fpResponsesHint: Localized =
+    Localized { en: "The measurements to average; a plot for each.", es: "Las mediciones a promediar; una gráfica por cada una." };
+pub const fpFactors: Localized = Localized { en: "Factors", es: "Factores" };
+pub const fpFactorsHintMain: Localized = Localized {
+    en: "1 to {max} columns, such as the settings of an experiment; each different value is a level.",
+    es: "De 1 a {max} columnas, como los ajustes de un experimento; cada valor distinto es un nivel.",
+};
+pub const fpFactorsHintPairs: Localized = Localized {
+    en: "2 to {max} columns, such as the settings of an experiment; a panel for each pair of them.",
+    es: "De 2 a {max} columnas, como los ajustes de un experimento; un panel por cada par de ellas.",
+};
+pub const fpTooManyFactors: Localized = Localized { en: "Choose at most {max} factors.", es: "Elige como máximo {max} factores." };
+pub const fpTwoFactors: Localized = Localized { en: "Choose at least 2 factors.", es: "Elige al menos 2 factores." };
+pub const fpTooManyLevels: Localized = Localized {
+    en: "{name} has {count} levels; a factor may have at most {max}.",
+    es: "{name} tiene {count} niveles; un factor puede tener como máximo {max}.",
+};
+pub const fpFull: Localized = Localized { en: "Draw each pair both ways round", es: "Dibujar cada par en ambos sentidos" };
+pub const fpFullHint: Localized = Localized {
+    en: "Also puts the second factor along the bottom, with a line for each level of the first.",
+    es: "También pone el segundo factor abajo, con una línea por cada nivel del primero.",
+};
+
+pub const anomDistribution: Localized = Localized { en: "Distribution of the data", es: "Distribución de los datos" };
+pub const anomNormal: Localized = Localized { en: "Normal (measurements)", es: "Normal (mediciones)" };
+pub const anomBinomial: Localized =
+    Localized { en: "Binomial (defectives in samples of one size)", es: "Binomial (defectuosos en muestras de un tamaño)" };
+pub const anomPoisson: Localized = Localized { en: "Poisson (defects counted per sample)", es: "Poisson (defectos contados por muestra)" };
+pub const anomResponse: Localized = Localized { en: "Response", es: "Respuesta" };
+pub const anomCounts: Localized = Localized { en: "Counts", es: "Conteos" };
+pub const anomCountsHint: Localized = Localized {
+    en: "One row per sample: its number of defectives (binomial) or of defects (Poisson).",
+    es: "Una fila por muestra: su número de defectuosos (binomial) o de defectos (Poisson).",
+};
+pub const anomFactor: Localized = Localized { en: "Factor", es: "Factor" };
+pub const anomFactorHint: Localized = Localized {
+    en: "A column naming each row’s level, such as the machine or supplier.",
+    es: "Una columna con el nivel de cada fila, como la máquina o el proveedor.",
+};
+pub const anomFactor2: Localized = Localized { en: "Second factor (optional)", es: "Segundo factor (opcional)" };
+pub const anomFactor2Hint: Localized = Localized {
+    en: "With two factors, every combination of their levels needs the same number of values.",
+    es: "Con dos factores, cada combinación de sus niveles necesita el mismo número de valores.",
+};
+pub const anomTooMany: Localized = Localized {
+    en: "Analysis of means takes at most {max} levels or combinations.",
+    es: "El análisis de medias admite como máximo {max} niveles o combinaciones.",
+};
+pub const anomSize: Localized = Localized { en: "Sample size", es: "Tamaño de muestra" };
+pub const anomSizeHint: Localized = Localized { en: "How many items each sample has.", es: "Cuántos artículos tiene cada muestra." };
+pub const anomSizeInvalid: Localized = Localized { en: "Enter a whole number, at least 1.", es: "Escribe un número entero, al menos 1." };
+pub const anomAlpha: Localized = Localized { en: "Significance level (α)", es: "Nivel de significancia (α)" };
+pub const anomAlphaInvalid: Localized =
+    Localized { en: "Enter a number from 0.000001 to 0.5.", es: "Escribe un número de 0.000001 a 0.5." };
+
+pub const tablesVariables: Localized = Localized { en: "Variables", es: "Variables" };
+pub const tablesVariablesHint: Localized = Localized {
+    en: "Columns of categories, text or numbers; each is tallied on its own.",
+    es: "Columnas de categorías, texto o números; cada una se cuenta por separado.",
+};
+pub const tablesPercents: Localized = Localized { en: "Show percents", es: "Mostrar porcentajes" };
+pub const tablesCumulative: Localized =
+    Localized { en: "Show cumulative counts and percents", es: "Mostrar conteos y porcentajes acumulados" };
+pub const tablesRows: Localized = Localized { en: "For rows", es: "Para filas" };
+pub const tablesRowsHint: Localized =
+    Localized { en: "A column of categories, such as the defect type.", es: "Una columna de categorías, como el tipo de defecto." };
+pub const tablesColumns: Localized = Localized { en: "For columns", es: "Para columnas" };
+pub const tablesColumnsHint: Localized =
+    Localized { en: "A second column of categories, such as the shift.", es: "Una segunda columna de categorías, como el turno." };
+pub const tablesFrequencies: Localized = Localized { en: "Frequencies (optional)", es: "Frecuencias (opcional)" };
+pub const tablesFrequenciesHint: Localized = Localized {
+    en: "How many times each row was seen. None: each row counts once.",
+    es: "Cuántas veces se vio cada fila. Ninguna: cada fila cuenta una vez.",
+};
+pub const tablesSame: Localized = Localized { en: "Choose three different columns.", es: "Elige tres columnas distintas." };
+pub const tablesTooManyLevels: Localized = Localized {
+    en: "{name} has {count} categories; a cross tabulation takes at most {max}.",
+    es: "{name} tiene {count} categorías; una tabulación cruzada admite como máximo {max}.",
+};
+pub const tablesTooManyCells: Localized = Localized {
+    en: "The table would have {count} cells; it can have at most {max}.",
+    es: "La tabla tendría {count} celdas; puede tener como máximo {max}.",
+};
+pub const tablesShowPercents: Localized = Localized { en: "Percents", es: "Porcentajes" };
+pub const tablesPercentsNone: Localized = Localized { en: "None", es: "Ninguno" };
+pub const tablesPercentsRow: Localized = Localized { en: "Of each row", es: "De cada fila" };
+pub const tablesPercentsColumn: Localized = Localized { en: "Of each column", es: "De cada columna" };
+pub const tablesPercentsTotal: Localized = Localized { en: "Of the total", es: "Del total" };
+pub const tablesExpected: Localized = Localized { en: "Show expected counts", es: "Mostrar conteos esperados" };
+pub const tablesContributions: Localized =
+    Localized { en: "Show each cell’s contribution to chi-square", es: "Mostrar la contribución de cada celda a chi-cuadrada" };
+pub const tablesResiduals: Localized =
+    Localized { en: "Show standardized and adjusted residuals", es: "Mostrar residuos estandarizados y ajustados" };
+pub const tablesFitData: Localized = Localized { en: "The data", es: "Los datos" };
+pub const tablesFitSummarized: Localized =
+    Localized { en: "Observed counts, one category a row", es: "Conteos observados, una categoría por fila" };
+pub const tablesFitRaw: Localized =
+    Localized { en: "A column of categories, one item a row", es: "Una columna de categorías, un artículo por fila" };
+pub const tablesObserved: Localized = Localized { en: "Observed counts", es: "Conteos observados" };
+pub const tablesCategories: Localized = Localized { en: "Categories", es: "Categorías" };
+pub const tablesNames: Localized = Localized { en: "Category names (optional)", es: "Nombres de las categorías (opcional)" };
+pub const tablesNamesHint: Localized =
+    Localized { en: "None: the categories are numbered by row.", es: "Ninguna: las categorías se numeran por fila." };
+pub const tablesTest: Localized = Localized { en: "Test proportions", es: "Proporciones de prueba" };
+pub const tablesTestEqual: Localized = Localized { en: "Equal", es: "Iguales" };
+pub const tablesTestSpecific: Localized =
+    Localized { en: "Specific proportions (adding up to 1)", es: "Proporciones específicas (que suman 1)" };
+pub const tablesTestHistorical: Localized =
+    Localized { en: "In proportion to historical counts", es: "En proporción a conteos históricos" };
+pub const tablesProportions: Localized = Localized { en: "Proportions or historical counts", es: "Proporciones o conteos históricos" };
+pub const tablesProportionsHint: Localized =
+    Localized { en: "One value for each category, in the same order.", es: "Un valor por cada categoría, en el mismo orden." };
+pub const tablesProportionsNeeded: Localized =
+    Localized { en: "Choose the column of test proportions.", es: "Elige la columna de proporciones de prueba." };
+
+pub const npHypothesizedMedian: Localized = Localized { en: "Hypothesized median", es: "Mediana hipotética" };
+pub const npMannWhitneyHint: Localized = Localized {
+    en: "The difference is sample 1 minus sample 2, estimated by the median of every pair’s difference.",
+    es: "La diferencia es la muestra 1 menos la muestra 2, estimada por la mediana de la diferencia de cada par.",
+};
+pub const npResponse: Localized = Localized { en: "Response", es: "Respuesta" };
+pub const npResponseHint: Localized = Localized { en: "One column of measurements.", es: "Una columna de mediciones." };
+pub const npFactor: Localized = Localized { en: "Factor", es: "Factor" };
+pub const npFactorHint: Localized = Localized {
+    en: "A column naming each row’s level, such as the machine or supplier.",
+    es: "Una columna con el nivel de cada fila, como la máquina o el proveedor.",
+};
+pub const npTreatment: Localized = Localized { en: "Treatment", es: "Tratamiento" };
+pub const npTreatmentHint: Localized = Localized {
+    en: "A column naming each row’s treatment, the levels compared.",
+    es: "Una columna con el tratamiento de cada fila, los niveles que se comparan.",
+};
+pub const npBlock: Localized = Localized { en: "Blocks", es: "Bloques" };
+pub const npBlockHint: Localized = Localized {
+    en: "A column naming each row’s block, such as the day or the operator; each block gives one value for each treatment.",
+    es: "Una columna con el bloque de cada fila, como el día o el operador; cada bloque da un valor por tratamiento.",
+};
+pub const npAbove: Localized =
+    Localized { en: "Count runs above and below (optional)", es: "Contar corridas por encima y por debajo de (opcional)" };
+pub const npAboveHint: Localized =
+    Localized { en: "Leave it empty to use each column’s mean.", es: "Déjalo vacío para usar la media de cada columna." };
+
+pub const eqSample: Localized = Localized { en: "Sample", es: "Muestra" };
+pub const eqTestColumn: Localized = Localized { en: "Test sample", es: "Muestra de prueba" };
+pub const eqReferenceColumn: Localized = Localized { en: "Reference sample", es: "Muestra de referencia" };
+pub const eqPairedHint: Localized = Localized {
+    en: "The same items, row by row; the differences are test minus reference.",
+    es: "Las mismas piezas, fila por fila; las diferencias son prueba menos referencia.",
+};
+pub const eqTarget: Localized = Localized { en: "Target", es: "Objetivo" };
+pub const eqTargetHint: Localized = Localized {
+    en: "The value the mean should match; the limits are on the mean minus the target.",
+    es: "El valor con el que debe coincidir la media; los límites son sobre la media menos el objetivo.",
+};
+pub const eqMultiply: Localized =
+    Localized { en: "Limits are multiples of the target (0.05 for 5%)", es: "Los límites son múltiplos del objetivo (0.05 para 5%)" };
+pub const eqTargetPositive: Localized = Localized {
+    en: "Multiples of the target need a target above 0.",
+    es: "Los múltiplos del objetivo necesitan un objetivo mayor que 0.",
+};
+pub const eqForm: Localized = Localized { en: "What to compare", es: "Qué comparar" };
+pub const eqFormDifference: Localized = Localized { en: "Difference (test − reference)", es: "Diferencia (prueba − referencia)" };
+pub const eqFormRatio: Localized = Localized { en: "Ratio (test / reference)", es: "Cociente (prueba / referencia)" };
+pub const eqFormLog: Localized = Localized {
+    en: "Ratio by log transformation (geometric means)",
+    es: "Cociente por transformación logarítmica (medias geométricas)",
+};
+pub const eqLogNeedsData: Localized = Localized {
+    en: "A ratio by log transformation needs the data, not their summary.",
+    es: "Un cociente por transformación logarítmica necesita los datos, no su resumen.",
+};
+pub const eqHypothesis: Localized = Localized { en: "Alternative hypothesis", es: "Hipótesis alternativa" };
+pub const eqBetween: Localized =
+    Localized { en: "Between the lower and upper limits (equivalence)", es: "Entre los límites inferior y superior (equivalencia)" };
+pub const eqGreater: Localized =
+    Localized { en: "Above the lower limit (noninferiority)", es: "Arriba del límite inferior (no inferioridad)" };
+pub const eqLess: Localized =
+    Localized { en: "Below the upper limit (nonsuperiority)", es: "Debajo del límite superior (no superioridad)" };
+pub const eqLower: Localized = Localized { en: "Lower limit", es: "Límite inferior" };
+pub const eqUpper: Localized = Localized { en: "Upper limit", es: "Límite superior" };
+pub const eqLimitsHint: Localized = Localized {
+    en: "How far from the reference still counts as the same, decided before looking at the data.",
+    es: "Qué tan lejos de la referencia aún cuenta como igual, decidido antes de ver los datos.",
+};
+pub const eqRatioLimitsHint: Localized =
+    Localized { en: "For a ratio, limits such as 0.8 and 1.25.", es: "Para un cociente, límites como 0.8 y 1.25." };
+pub const eqLimitsOrder: Localized =
+    Localized { en: "The lower limit must be below the upper limit.", es: "El límite inferior debe estar debajo del superior." };
+pub const eqLimitPositive: Localized =
+    Localized { en: "A ratio's limits must be above 0.", es: "Los límites de un cociente deben ser mayores que 0." };
+pub const eqLevelInvalid: Localized = Localized { en: "Enter a level from 60 to 99.99.", es: "Escribe un nivel de 60 a 99.99." };
+pub const eqSubject: Localized = Localized { en: "Subjects", es: "Sujetos" };
+pub const eqSubjectHint: Localized = Localized {
+    en: "A column naming each row's subject; each subject has one value in each period.",
+    es: "Una columna con el sujeto de cada fila; cada sujeto tiene un valor en cada periodo.",
+};
+pub const eqPeriod: Localized = Localized { en: "Period", es: "Periodo" };
+pub const eqPeriodHint: Localized = Localized {
+    en: "A column with two values, the first and the second period.",
+    es: "Una columna con dos valores, el primer y el segundo periodo.",
+};
+pub const eqTreatment: Localized = Localized { en: "Treatment", es: "Tratamiento" };
+pub const eqTreatmentHint: Localized = Localized {
+    en: "A column with two values, the test and the reference treatment.",
+    es: "Una columna con dos valores, el tratamiento de prueba y el de referencia.",
+};
+pub const eqTestLevel: Localized = Localized { en: "Test treatment", es: "Tratamiento de prueba" };
+pub const eqTestLevelHint: Localized =
+    Localized { en: "One of {values}; the other is the reference.", es: "Uno de {values}; el otro es la referencia." };
+pub const eqTestLevelInvalid: Localized =
+    Localized { en: "The treatment column has no value {value}.", es: "La columna de tratamientos no tiene el valor {value}." };
+pub const eqDifferent: Localized = Localized { en: "Choose four different columns.", es: "Elige cuatro columnas distintas." };
+
+pub const pwSizes: Localized = Localized { en: "Sample sizes", es: "Tamaños de muestra" };
+pub const pwSizesEach: Localized = Localized { en: "Sample sizes (each group)", es: "Tamaños de muestra (de cada grupo)" };
+pub const pwDifferences: Localized = Localized { en: "Differences", es: "Diferencias" };
+pub const pwDifferencesHint: Localized = Localized {
+    en: "The true mean minus the hypothesized one, in the measurement’s units.",
+    es: "La media verdadera menos la hipotética, en las unidades de la medición.",
+};
+pub const pwDifferencesTwoHint: Localized = Localized {
+    en: "The first group’s mean minus the second’s, in the measurement’s units.",
+    es: "La media del primer grupo menos la del segundo, en las unidades de la medición.",
+};
+pub const pwDifferencesPairedHint: Localized = Localized {
+    en: "The mean of the paired differences, in the measurement’s units.",
+    es: "La media de las diferencias pareadas, en las unidades de la medición.",
+};
+pub const pwLargest: Localized = Localized { en: "Largest differences between means", es: "Mayores diferencias entre medias" };
+pub const pwLargestHint: Localized = Localized {
+    en: "The largest difference between two level means that matters.",
+    es: "La mayor diferencia entre dos medias de nivel que importa.",
+};
+pub const pwProportions: Localized = Localized { en: "Comparison proportions", es: "Proporciones de comparación" };
+pub const pwProportionsHint: Localized = Localized {
+    en: "The true proportions to detect, such as 0.035.",
+    es: "Las proporciones verdaderas que se quieren detectar, como 0.035.",
+};
+pub const pwProportions1: Localized = Localized { en: "First group’s proportions", es: "Proporciones del primer grupo" };
+pub const pwProportions1Hint: Localized = Localized {
+    en: "The first group’s proportions to detect against the second’s, such as 0.045.",
+    es: "Las proporciones del primer grupo que se quieren detectar frente a la del segundo, como 0.045.",
+};
+pub const pwRatiosSd: Localized = Localized { en: "Ratios of standard deviations", es: "Cocientes de desviaciones estándar" };
+pub const pwRatiosVar: Localized = Localized { en: "Ratios of variances", es: "Cocientes de varianzas" };
+pub const pwRatioOneHint: Localized =
+    Localized { en: "The true value over the hypothesized one, such as 1.5.", es: "El valor verdadero entre el hipotético, como 1.5." };
+pub const pwRatioTwoHint: Localized =
+    Localized { en: "The first group’s over the second’s, such as 1.5.", es: "El del primer grupo entre el del segundo, como 1.5." };
+pub const pwPowers: Localized = Localized { en: "Power values", es: "Valores de potencia" };
+pub const pwPowersHint: Localized =
+    Localized { en: "The chance of finding the effect, such as 0.9.", es: "La probabilidad de encontrar el efecto, como 0.9." };
+pub const pwTwoOfThree: Localized = Localized {
+    en: "Fill in two of sample sizes, effects and power values, separated by spaces; StatLab works out the third.",
+    es: "Llena dos de tamaños de muestra, efectos y valores de potencia, separados por espacios; StatLab calcula el tercero.",
+};
+pub const pwListInvalid: Localized = Localized { en: "Enter numbers separated by spaces.", es: "Escribe números separados por espacios." };
+pub const pwTooMany: Localized = Localized { en: "Enter at most 100 values.", es: "Escribe 100 valores como máximo." };
+pub const pwSizeInvalid1: Localized =
+    Localized { en: "Enter whole numbers from 1 to 1,000,000,000.", es: "Escribe números enteros de 1 a 1,000,000,000." };
+pub const pwSizeInvalid2: Localized =
+    Localized { en: "Enter whole numbers from 2 to 1,000,000,000.", es: "Escribe números enteros de 2 a 1,000,000,000." };
+pub const pwPowerInvalid: Localized =
+    Localized { en: "Enter power values between 0 and 1, such as 0.9.", es: "Escribe valores de potencia entre 0 y 1, como 0.9." };
+pub const pwProportionInvalid: Localized = Localized { en: "Enter proportions between 0 and 1.", es: "Escribe proporciones entre 0 y 1." };
+pub const pwRatioInvalid: Localized = Localized { en: "Enter ratios above 0.", es: "Escribe cocientes mayores que 0." };
+pub const pwDifferenceInvalid: Localized = Localized { en: "Enter differences of 0 or more.", es: "Escribe diferencias de 0 o más." };
+pub const pwSigmaPaired: Localized =
+    Localized { en: "Standard deviation of the differences", es: "Desviación estándar de las diferencias" };
+pub const pwSigmaHint: Localized = Localized { en: "From past data or a pilot study.", es: "De datos anteriores o de un estudio piloto." };
+pub const pwHypothesized: Localized = Localized { en: "Hypothesized proportion", es: "Proporción hipotética" };
+pub const pwBaseline: Localized = Localized { en: "Second group’s proportion", es: "Proporción del segundo grupo" };
+pub const pwOneProportionInvalid: Localized =
+    Localized { en: "Enter a proportion between 0 and 1.", es: "Escribe una proporción entre 0 y 1." };
+pub const pwLevels: Localized = Localized { en: "Number of levels", es: "Número de niveles" };
+pub const pwLevelsInvalid: Localized =
+    Localized { en: "Enter a whole number from 2 to 1000.", es: "Escribe un número entero de 2 a 1000." };
+pub const pwScale: Localized = Localized { en: "The ratios are of", es: "Los cocientes son de" };
+pub const pwScaleSd: Localized = Localized { en: "Standard deviations", es: "Desviaciones estándar" };
+pub const pwScaleVar: Localized = Localized { en: "Variances", es: "Varianzas" };
+pub const pwMethod: Localized = Localized { en: "Test", es: "Prueba" };
+pub const pwMethodF: Localized = Localized { en: "F test (normal data)", es: "Prueba F (datos normales)" };
+pub const pwMethodLevene: Localized = Localized { en: "Levene’s test (any shape)", es: "Prueba de Levene (cualquier forma)" };
+pub const pwAlpha: Localized = Localized { en: "Significance level", es: "Nivel de significancia" };
+pub const pwAlphaInvalid: Localized =
+    Localized { en: "Enter a level between 0 and 1, such as 0.05.", es: "Escribe un nivel entre 0 y 1, como 0.05." };
+
+pub const ssParameter: Localized = Localized { en: "What to estimate", es: "Qué estimar" };
+pub const ssMean: Localized = Localized { en: "Mean (normal)", es: "Media (normal)" };
+pub const ssProportion: Localized = Localized { en: "Proportion (binomial)", es: "Proporción (binomial)" };
+pub const ssRate: Localized = Localized { en: "Rate (Poisson)", es: "Tasa (Poisson)" };
+pub const ssStdev: Localized = Localized { en: "Standard deviation (normal)", es: "Desviación estándar (normal)" };
+pub const ssVariance: Localized = Localized { en: "Variance (normal)", es: "Varianza (normal)" };
+pub const ssPlanningSigma: Localized = Localized { en: "Planning standard deviation", es: "Desviación estándar de planeación" };
+pub const ssPlanningProportion: Localized = Localized { en: "Planning proportion", es: "Proporción de planeación" };
+pub const ssPlanningRate: Localized = Localized { en: "Planning rate", es: "Tasa de planeación" };
+pub const ssPlanningVariance: Localized = Localized { en: "Planning variance", es: "Varianza de planeación" };
+pub const ssPlanningHint: Localized = Localized {
+    en: "Your best guess, from past data or a pilot study.",
+    es: "Tu mejor estimación, de datos anteriores o de un estudio piloto.",
+};
+pub const ssProportionInvalid: Localized =
+    Localized { en: "Enter a proportion between 0 and 1.", es: "Escribe una proporción entre 0 y 1." };
+pub const ssKnown: Localized = Localized { en: "The standard deviation is known", es: "La desviación estándar es conocida" };
+pub const ssLength: Localized = Localized { en: "Length of observation of each unit", es: "Longitud de observación de cada unidad" };
+pub const ssLengthHint: Localized = Localized {
+    en: "The time, area or amount each unit is watched for; the rate is per unit of this length.",
+    es: "El tiempo, área o cantidad que se observa cada unidad; la tasa es por unidad de esta longitud.",
+};
+pub const ssEitherList: Localized = Localized {
+    en: "Fill in margins of error or sample sizes, separated by spaces; StatLab works out the other.",
+    es: "Llena márgenes de error o tamaños de muestra, separados por espacios; StatLab calcula el otro.",
+};
+pub const ssMargins: Localized = Localized { en: "Margins of error", es: "Márgenes de error" };
+pub const ssMarginsHint: Localized = Localized {
+    en: "How far from the estimate the interval may reach, in the parameter’s units.",
+    es: "Qué tan lejos de la estimación puede llegar el intervalo, en las unidades del parámetro.",
+};
+pub const ssMarginInvalid: Localized = Localized { en: "Enter margins above 0.", es: "Escribe márgenes mayores que 0." };
+pub const ssUnitsField: Localized = Localized { en: "Numbers of units", es: "Números de unidades" };
+pub const ssInterval: Localized = Localized { en: "Interval", es: "Intervalo" };
+pub const ssTwoSided: Localized = Localized { en: "Two-sided", es: "Bilateral" };
+pub const ssLowerBound: Localized = Localized { en: "Lower bound", es: "Límite inferior" };
+pub const ssUpperBound: Localized = Localized { en: "Upper bound", es: "Límite superior" };
+pub const ssLevelInvalid: Localized = Localized { en: "Enter a level between 1 and 99.99.", es: "Escribe un nivel entre 1 y 99,99." };
+pub const tiCoverage: Localized =
+    Localized { en: "Minimum percentage of the population in the interval", es: "Porcentaje mínimo de la población en el intervalo" };
+pub const tiCoverageInvalid: Localized =
+    Localized { en: "Enter a percentage between 0 and 100.", es: "Escribe un porcentaje entre 0 y 100." };
+pub const tiEitherList: Localized = Localized {
+    en: "Fill in maximum percentages or sample sizes, separated by spaces; StatLab works out the other.",
+    es: "Llena porcentajes máximos o tamaños de muestra, separados por espacios; StatLab calcula el otro.",
+};
+pub const tiTargets: Localized = Localized { en: "Maximum acceptable percentages", es: "Porcentajes máximos aceptables" };
+pub const tiTargetsHint: Localized = Localized {
+    en: "How much more than the minimum the interval may cover, such as 97.",
+    es: "Cuánto más que el mínimo puede cubrir el intervalo, como 97.",
+};
+pub const tiTargetInvalid: Localized = Localized {
+    en: "Enter percentages above the minimum and below 100.",
+    es: "Escribe porcentajes mayores que el mínimo y menores que 100.",
+};
+pub const tiSizeInvalid: Localized =
+    Localized { en: "Enter whole numbers from 2 to 10,000,000.", es: "Escribe números enteros de 2 a 10,000,000." };
+pub const tiInterval: Localized = Localized { en: "Interval", es: "Intervalo" };
+pub const tiTwoSided: Localized = Localized { en: "Two-sided interval", es: "Intervalo bilateral" };
+pub const tiOneSided: Localized = Localized { en: "One-sided bound", es: "Límite unilateral" };
+pub const tiChance: Localized =
+    Localized { en: "Chance of covering more than the maximum", es: "Probabilidad de cubrir más que el máximo" };
+pub const tiChanceInvalid: Localized = Localized {
+    en: "Enter a chance above 0 and below the confidence level, such as 0.05.",
+    es: "Escribe una probabilidad mayor que 0 y menor que el nivel de confianza, como 0.05.",
+};
+
+pub const rsStatistic: Localized = Localized { en: "Statistic", es: "Estadístico" };
+pub const rsMean: Localized = Localized { en: "Mean", es: "Media" };
+pub const rsMedian: Localized = Localized { en: "Median", es: "Mediana" };
+pub const rsStdev: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const rsVariance: Localized = Localized { en: "Variance", es: "Varianza" };
+pub const rsSum: Localized = Localized { en: "Sum", es: "Suma" };
+pub const rsMinimum: Localized = Localized { en: "Minimum", es: "Mínimo" };
+pub const rsMaximum: Localized = Localized { en: "Maximum", es: "Máximo" };
+pub const rsSamplesHint: Localized = Localized {
+    en: "One bootstrap for each column, drawn with replacement from its own values.",
+    es: "Un bootstrap por cada columna, con reemplazo de sus propios valores.",
+};
+pub const rsDifferenceHint: Localized = Localized {
+    en: "The difference is the first sample's statistic minus the second's.",
+    es: "La diferencia es el estadístico de la primera muestra menos el de la segunda.",
+};
+pub const rsResamples: Localized = Localized { en: "Number of resamples", es: "Número de remuestras" };
+pub const rsResamplesHint: Localized = Localized {
+    en: "10,000 is usually enough; more resamples steady the interval's ends.",
+    es: "10,000 suele bastar; más remuestras estabilizan los extremos del intervalo.",
+};
+pub const rsResamplesInvalid: Localized =
+    Localized { en: "Enter a whole number from 1 to 1,000,000.", es: "Escribe un número entero de 1 a 1,000,000." };
+pub const rsSeed: Localized = Localized { en: "Seed", es: "Semilla" };
+pub const rsSeedHint: Localized = Localized {
+    en: "The same seed gives the same resamples, so the result can be repeated.",
+    es: "La misma semilla da las mismas remuestras, así que el resultado se puede repetir.",
+};
+pub const rsSeedInvalid: Localized = Localized {
+    en: "Enter a whole number from 0 to 9,007,199,254,740,991.",
+    es: "Escribe un número entero de 0 a 9,007,199,254,740,991.",
+};
+pub const rsLevelInvalid: Localized = Localized { en: "Enter a level between 50 and 99.99.", es: "Escribe un nivel entre 50 y 99,99." };
+pub const rsMethod: Localized = Localized { en: "Method", es: "Método" };
+pub const rsAuto: Localized = Localized {
+    en: "Every split, when there are few enough; otherwise shuffles",
+    es: "Todas las divisiones, si son pocas; si no, mezclas al azar",
+};
+pub const rsSampled: Localized = Localized { en: "Shuffles", es: "Mezclas al azar" };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -605,4 +1201,306 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pieLabelsPercent", pieLabelsPercent),
     ("pieLabelsCount", pieLabelsCount),
     ("pieLabelsBoth", pieLabelsBoth),
+    ("meansData", meansData),
+    ("meansColumns", meansColumns),
+    ("meansSummarized", meansSummarized),
+    ("meansStacked", meansStacked),
+    ("meansStackedSamples", meansStackedSamples),
+    ("meansStackedGroups", meansStackedGroups),
+    ("meansStackedHint", meansStackedHint),
+    ("meansStackedSame", meansStackedSame),
+    ("meansSamples", meansSamples),
+    ("meansSamplesHint", meansSamplesHint),
+    ("meansSample1", meansSample1),
+    ("meansSample2", meansSample2),
+    ("meansPairedHint", meansPairedHint),
+    ("meansSameColumns", meansSameColumns),
+    ("meansDifferences", meansDifferences),
+    ("meansSize", meansSize),
+    ("meansMean", meansMean),
+    ("meansStdev", meansStdev),
+    ("meansSigmaField", meansSigmaField),
+    ("meansSigmaHint", meansSigmaHint),
+    ("meansHypothesizedMean", meansHypothesizedMean),
+    ("meansHypothesizedHint", meansHypothesizedHint),
+    ("meansHypothesizedDifference", meansHypothesizedDifference),
+    ("meansAlternative", meansAlternative),
+    ("meansNotEqual", meansNotEqual),
+    ("meansLess", meansLess),
+    ("meansGreater", meansGreater),
+    ("meansLevelField", meansLevelField),
+    ("meansLevelInvalid", meansLevelInvalid),
+    ("meansPooledField", meansPooledField),
+    ("basicEvent", basicEvent),
+    ("basicEventHint", basicEventHint),
+    ("basicProportionColumns", basicProportionColumns),
+    ("basicEvents", basicEvents),
+    ("basicTrials", basicTrials),
+    ("basicEventsInvalid", basicEventsInvalid),
+    ("basicTotal", basicTotal),
+    ("basicCountsN", basicCountsN),
+    ("basicCountsInvalid", basicCountsInvalid),
+    ("basicPoissonColumns", basicPoissonColumns),
+    ("basicLength", basicLength),
+    ("basicLengthHint", basicLengthHint),
+    ("basicSigmaSize", basicSigmaSize),
+    ("basicSizeInvalid", basicSizeInvalid),
+    ("basicPositiveInvalid", basicPositiveInvalid),
+    ("basicHypProportion", basicHypProportion),
+    ("basicHypProportionInvalid", basicHypProportionInvalid),
+    ("basicHypRate", basicHypRate),
+    ("basicHypSigma", basicHypSigma),
+    ("basicHypRatio", basicHypRatio),
+    ("basicHypDifference", basicHypDifference),
+    ("basicDifferenceInvalid", basicDifferenceInvalid),
+    ("basicOptionalHint", basicOptionalHint),
+    ("basicMethod", basicMethod),
+    ("basicExact", basicExact),
+    ("basicExactRate", basicExactRate),
+    ("basicWilson", basicWilson),
+    ("basicAgresti", basicAgresti),
+    ("basicNormal", basicNormal),
+    ("basicPooledProportion", basicPooledProportion),
+    ("basicPooledRate", basicPooledRate),
+    ("basicNormalData", basicNormalData),
+    ("assocColumnsHint", assocColumnsHint),
+    ("assocTwoColumns", assocTwoColumns),
+    ("assocPearson", assocPearson),
+    ("assocSpearman", assocSpearman),
+    ("assocCovarianceHint", assocCovarianceHint),
+    ("outlierColumnsHint", outlierColumnsHint),
+    ("outlierSide", outlierSide),
+    ("outlierEither", outlierEither),
+    ("outlierSmallest", outlierSmallest),
+    ("outlierLargest", outlierLargest),
+    ("poissonCounts", poissonCounts),
+    ("poissonCountsHint", poissonCountsHint),
+    ("poissonFrequencies", poissonFrequencies),
+    ("poissonFrequenciesHint", poissonFrequenciesHint),
+    ("poissonSameColumns", poissonSameColumns),
+    ("poissonHistorical", poissonHistorical),
+    ("poissonHistoricalHint", poissonHistoricalHint),
+    ("anovaResponses", anovaResponses),
+    ("anovaResponsesHint", anovaResponsesHint),
+    ("anovaOneResponse", anovaOneResponse),
+    ("anovaTwoColumns", anovaTwoColumns),
+    ("anovaFactor", anovaFactor),
+    ("anovaFactorHint", anovaFactorHint),
+    ("anovaTooManyLevels", anovaTooManyLevels),
+    ("anovaEqualVariances", anovaEqualVariances),
+    ("anovaEqualVariancesHint", anovaEqualVariancesHint),
+    ("anovaComparisons", anovaComparisons),
+    ("anovaTukey", anovaTukey),
+    ("anovaFisher", anovaFisher),
+    ("anovaGamesHowell", anovaGamesHowell),
+    ("evTooManyLevels", evTooManyLevels),
+    ("evNormal", evNormal),
+    ("evNormalHint", evNormalHint),
+    ("fpResponses", fpResponses),
+    ("fpResponsesHint", fpResponsesHint),
+    ("fpFactors", fpFactors),
+    ("fpFactorsHintMain", fpFactorsHintMain),
+    ("fpFactorsHintPairs", fpFactorsHintPairs),
+    ("fpTooManyFactors", fpTooManyFactors),
+    ("fpTwoFactors", fpTwoFactors),
+    ("fpTooManyLevels", fpTooManyLevels),
+    ("fpFull", fpFull),
+    ("fpFullHint", fpFullHint),
+    ("anomDistribution", anomDistribution),
+    ("anomNormal", anomNormal),
+    ("anomBinomial", anomBinomial),
+    ("anomPoisson", anomPoisson),
+    ("anomResponse", anomResponse),
+    ("anomCounts", anomCounts),
+    ("anomCountsHint", anomCountsHint),
+    ("anomFactor", anomFactor),
+    ("anomFactorHint", anomFactorHint),
+    ("anomFactor2", anomFactor2),
+    ("anomFactor2Hint", anomFactor2Hint),
+    ("anomTooMany", anomTooMany),
+    ("anomSize", anomSize),
+    ("anomSizeHint", anomSizeHint),
+    ("anomSizeInvalid", anomSizeInvalid),
+    ("anomAlpha", anomAlpha),
+    ("anomAlphaInvalid", anomAlphaInvalid),
+    ("tablesVariables", tablesVariables),
+    ("tablesVariablesHint", tablesVariablesHint),
+    ("tablesPercents", tablesPercents),
+    ("tablesCumulative", tablesCumulative),
+    ("tablesRows", tablesRows),
+    ("tablesRowsHint", tablesRowsHint),
+    ("tablesColumns", tablesColumns),
+    ("tablesColumnsHint", tablesColumnsHint),
+    ("tablesFrequencies", tablesFrequencies),
+    ("tablesFrequenciesHint", tablesFrequenciesHint),
+    ("tablesSame", tablesSame),
+    ("tablesTooManyLevels", tablesTooManyLevels),
+    ("tablesTooManyCells", tablesTooManyCells),
+    ("tablesShowPercents", tablesShowPercents),
+    ("tablesPercentsNone", tablesPercentsNone),
+    ("tablesPercentsRow", tablesPercentsRow),
+    ("tablesPercentsColumn", tablesPercentsColumn),
+    ("tablesPercentsTotal", tablesPercentsTotal),
+    ("tablesExpected", tablesExpected),
+    ("tablesContributions", tablesContributions),
+    ("tablesResiduals", tablesResiduals),
+    ("tablesFitData", tablesFitData),
+    ("tablesFitSummarized", tablesFitSummarized),
+    ("tablesFitRaw", tablesFitRaw),
+    ("tablesObserved", tablesObserved),
+    ("tablesCategories", tablesCategories),
+    ("tablesNames", tablesNames),
+    ("tablesNamesHint", tablesNamesHint),
+    ("tablesTest", tablesTest),
+    ("tablesTestEqual", tablesTestEqual),
+    ("tablesTestSpecific", tablesTestSpecific),
+    ("tablesTestHistorical", tablesTestHistorical),
+    ("tablesProportions", tablesProportions),
+    ("tablesProportionsHint", tablesProportionsHint),
+    ("tablesProportionsNeeded", tablesProportionsNeeded),
+    ("npHypothesizedMedian", npHypothesizedMedian),
+    ("npMannWhitneyHint", npMannWhitneyHint),
+    ("npResponse", npResponse),
+    ("npResponseHint", npResponseHint),
+    ("npFactor", npFactor),
+    ("npFactorHint", npFactorHint),
+    ("npTreatment", npTreatment),
+    ("npTreatmentHint", npTreatmentHint),
+    ("npBlock", npBlock),
+    ("npBlockHint", npBlockHint),
+    ("npAbove", npAbove),
+    ("npAboveHint", npAboveHint),
+    ("eqSample", eqSample),
+    ("eqTestColumn", eqTestColumn),
+    ("eqReferenceColumn", eqReferenceColumn),
+    ("eqPairedHint", eqPairedHint),
+    ("eqTarget", eqTarget),
+    ("eqTargetHint", eqTargetHint),
+    ("eqMultiply", eqMultiply),
+    ("eqTargetPositive", eqTargetPositive),
+    ("eqForm", eqForm),
+    ("eqFormDifference", eqFormDifference),
+    ("eqFormRatio", eqFormRatio),
+    ("eqFormLog", eqFormLog),
+    ("eqLogNeedsData", eqLogNeedsData),
+    ("eqHypothesis", eqHypothesis),
+    ("eqBetween", eqBetween),
+    ("eqGreater", eqGreater),
+    ("eqLess", eqLess),
+    ("eqLower", eqLower),
+    ("eqUpper", eqUpper),
+    ("eqLimitsHint", eqLimitsHint),
+    ("eqRatioLimitsHint", eqRatioLimitsHint),
+    ("eqLimitsOrder", eqLimitsOrder),
+    ("eqLimitPositive", eqLimitPositive),
+    ("eqLevelInvalid", eqLevelInvalid),
+    ("eqSubject", eqSubject),
+    ("eqSubjectHint", eqSubjectHint),
+    ("eqPeriod", eqPeriod),
+    ("eqPeriodHint", eqPeriodHint),
+    ("eqTreatment", eqTreatment),
+    ("eqTreatmentHint", eqTreatmentHint),
+    ("eqTestLevel", eqTestLevel),
+    ("eqTestLevelHint", eqTestLevelHint),
+    ("eqTestLevelInvalid", eqTestLevelInvalid),
+    ("eqDifferent", eqDifferent),
+    ("pwSizes", pwSizes),
+    ("pwSizesEach", pwSizesEach),
+    ("pwDifferences", pwDifferences),
+    ("pwDifferencesHint", pwDifferencesHint),
+    ("pwDifferencesTwoHint", pwDifferencesTwoHint),
+    ("pwDifferencesPairedHint", pwDifferencesPairedHint),
+    ("pwLargest", pwLargest),
+    ("pwLargestHint", pwLargestHint),
+    ("pwProportions", pwProportions),
+    ("pwProportionsHint", pwProportionsHint),
+    ("pwProportions1", pwProportions1),
+    ("pwProportions1Hint", pwProportions1Hint),
+    ("pwRatiosSd", pwRatiosSd),
+    ("pwRatiosVar", pwRatiosVar),
+    ("pwRatioOneHint", pwRatioOneHint),
+    ("pwRatioTwoHint", pwRatioTwoHint),
+    ("pwPowers", pwPowers),
+    ("pwPowersHint", pwPowersHint),
+    ("pwTwoOfThree", pwTwoOfThree),
+    ("pwListInvalid", pwListInvalid),
+    ("pwTooMany", pwTooMany),
+    ("pwSizeInvalid1", pwSizeInvalid1),
+    ("pwSizeInvalid2", pwSizeInvalid2),
+    ("pwPowerInvalid", pwPowerInvalid),
+    ("pwProportionInvalid", pwProportionInvalid),
+    ("pwRatioInvalid", pwRatioInvalid),
+    ("pwDifferenceInvalid", pwDifferenceInvalid),
+    ("pwSigmaPaired", pwSigmaPaired),
+    ("pwSigmaHint", pwSigmaHint),
+    ("pwHypothesized", pwHypothesized),
+    ("pwBaseline", pwBaseline),
+    ("pwOneProportionInvalid", pwOneProportionInvalid),
+    ("pwLevels", pwLevels),
+    ("pwLevelsInvalid", pwLevelsInvalid),
+    ("pwScale", pwScale),
+    ("pwScaleSd", pwScaleSd),
+    ("pwScaleVar", pwScaleVar),
+    ("pwMethod", pwMethod),
+    ("pwMethodF", pwMethodF),
+    ("pwMethodLevene", pwMethodLevene),
+    ("pwAlpha", pwAlpha),
+    ("pwAlphaInvalid", pwAlphaInvalid),
+    ("ssParameter", ssParameter),
+    ("ssMean", ssMean),
+    ("ssProportion", ssProportion),
+    ("ssRate", ssRate),
+    ("ssStdev", ssStdev),
+    ("ssVariance", ssVariance),
+    ("ssPlanningSigma", ssPlanningSigma),
+    ("ssPlanningProportion", ssPlanningProportion),
+    ("ssPlanningRate", ssPlanningRate),
+    ("ssPlanningVariance", ssPlanningVariance),
+    ("ssPlanningHint", ssPlanningHint),
+    ("ssProportionInvalid", ssProportionInvalid),
+    ("ssKnown", ssKnown),
+    ("ssLength", ssLength),
+    ("ssLengthHint", ssLengthHint),
+    ("ssEitherList", ssEitherList),
+    ("ssMargins", ssMargins),
+    ("ssMarginsHint", ssMarginsHint),
+    ("ssMarginInvalid", ssMarginInvalid),
+    ("ssUnitsField", ssUnitsField),
+    ("ssInterval", ssInterval),
+    ("ssTwoSided", ssTwoSided),
+    ("ssLowerBound", ssLowerBound),
+    ("ssUpperBound", ssUpperBound),
+    ("ssLevelInvalid", ssLevelInvalid),
+    ("tiCoverage", tiCoverage),
+    ("tiCoverageInvalid", tiCoverageInvalid),
+    ("tiEitherList", tiEitherList),
+    ("tiTargets", tiTargets),
+    ("tiTargetsHint", tiTargetsHint),
+    ("tiTargetInvalid", tiTargetInvalid),
+    ("tiSizeInvalid", tiSizeInvalid),
+    ("tiInterval", tiInterval),
+    ("tiTwoSided", tiTwoSided),
+    ("tiOneSided", tiOneSided),
+    ("tiChance", tiChance),
+    ("tiChanceInvalid", tiChanceInvalid),
+    ("rsStatistic", rsStatistic),
+    ("rsMean", rsMean),
+    ("rsMedian", rsMedian),
+    ("rsStdev", rsStdev),
+    ("rsVariance", rsVariance),
+    ("rsSum", rsSum),
+    ("rsMinimum", rsMinimum),
+    ("rsMaximum", rsMaximum),
+    ("rsSamplesHint", rsSamplesHint),
+    ("rsDifferenceHint", rsDifferenceHint),
+    ("rsResamples", rsResamples),
+    ("rsResamplesHint", rsResamplesHint),
+    ("rsResamplesInvalid", rsResamplesInvalid),
+    ("rsSeed", rsSeed),
+    ("rsSeedHint", rsSeedHint),
+    ("rsSeedInvalid", rsSeedInvalid),
+    ("rsLevelInvalid", rsLevelInvalid),
+    ("rsMethod", rsMethod),
+    ("rsAuto", rsAuto),
+    ("rsSampled", rsSampled),
 ];

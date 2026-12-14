@@ -649,6 +649,37 @@ select {
   tab-size: 4;
 }
 
+.code__languages {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.code__languages [aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.code__sources {
+  margin: 10px 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.code__source {
+  margin: 2px 0;
+  font-size: 12.5px;
+}
+
+.code__source summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.code__source .code__block {
+  max-height: 480px;
+  margin-top: 4px;
+}
+
 /* ---- Worksheet grid -------------------------------------------------------- */
 
 .pane__notice {

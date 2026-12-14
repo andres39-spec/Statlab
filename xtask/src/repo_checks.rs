@@ -42,11 +42,16 @@ fn files_under(dir: &Path, out: &mut Vec<PathBuf>) {
 /// Every file a user reads a command in, and the plugin's own files.
 fn sources() -> Vec<(String, String)> {
     let root = root();
-    let mut paths: Vec<PathBuf> =
-        ["README.md", "src/guide/guide.en.md", "src/guide/guide.es.md", "src/recipes/aiGuide.en.md", "src/recipes/aiGuide.es.md"]
-            .iter()
-            .map(|path| root.join(path))
-            .collect();
+    let mut paths: Vec<PathBuf> = [
+        "README.md",
+        "src/guide/guide.en.md",
+        "src/guide/guide.es.md",
+        "crates/statlab-report/src/examples/aiGuide.en.md",
+        "crates/statlab-report/src/examples/aiGuide.es.md",
+    ]
+    .iter()
+    .map(|path| root.join(path))
+    .collect();
     files_under(&root.join("content/learn"), &mut paths);
     files_under(&root.join("plugins"), &mut paths);
     paths.push(root.join(".claude-plugin/marketplace.json"));

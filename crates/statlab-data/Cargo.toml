@@ -3,9 +3,15 @@ name = "statlab-data"
 description = "StatLab's worksheet: typed columns, number and date formats, the formula language, the Data and Calc operations, and files."
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT AND Unicode-3.0"
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["spreadsheet", "worksheet", "xlsx", "csv", "formula"]
+categories = ["parser-implementations", "encoding", "science"]
 repository.workspace = true
 rust-version.workspace = true
+include = ["src/**", "build.rs", "Cargo.toml", "README.md", "LICENSE", "NOTICE"]
 
 [lints]
 workspace = true

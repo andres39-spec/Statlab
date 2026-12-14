@@ -144,8 +144,8 @@ fn finds_the_trademarks_v1_found() {
 
 // ---- The file for AI assistants -------------------------------------------------------------
 
-const GUIDE_EN: &str = include_str!("../../../src/recipes/aiGuide.en.md");
-const GUIDE_ES: &str = include_str!("../../../src/recipes/aiGuide.es.md");
+const GUIDE_EN: &str = include_str!("../src/examples/aiGuide.en.md");
+const GUIDE_ES: &str = include_str!("../src/examples/aiGuide.es.md");
 
 fn learn_more(tool: &str, _: Lang) -> Option<LearnSummary> {
     Some(LearnSummary { path: format!("/learn/{}/", tool.replace('.', "-")), description: "What it does.".to_owned() })
@@ -436,7 +436,8 @@ fn lists_the_tests_for_special_causes_and_the_distributions_parameters() {
 #[test]
 fn names_the_commands_that_are_not_built_yet_so_the_assistant_does_not_make_them_up() {
     let en = en();
-    assert!(section(&en, "Not in StatLab yet").contains("Stat › Basic Statistics, phase P2: 1-sample Z, 1-sample t"));
+    // Every P2 command is built, so the planned commands start with P3's.
+    assert!(section(&en, "Not in StatLab yet").contains(", phase P3: ") && !section(&en, "Not in StatLab yet").contains(", phase P2: "));
     for (id, leaf) in all_leaves() {
         if leaf.phase.is_some() {
             assert!(!en.contains(&format!("`{id}`")), "{id}");

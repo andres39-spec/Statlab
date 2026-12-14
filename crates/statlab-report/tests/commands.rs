@@ -86,6 +86,104 @@ fn sample(id: &str) -> Json {
         "stat.basic.descriptive" => json!({ "columns": [0, 1] }),
         "stat.basic.graphical-summary" => json!({ "columns": [0], "confidence": 0.95 }),
         "stat.basic.normality" => json!({ "column": 0, "test": "ad" }),
+        "stat.basic.one-z" => {
+            json!({ "columns": [0, 1], "summary": null, "sigma": 0.5, "hypothesized": 10, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.one-t" => json!({ "columns": [0], "summary": null, "hypothesized": null, "alternative": "greater", "level": 0.9 }),
+        "stat.basic.two-t" => {
+            json!({ "first": 0, "second": 1, "samples": -1, "groups": -1, "summary": null, "hypothesized": 0, "alternative": "less", "level": 0.95, "pooled": true })
+        }
+        "stat.basic.paired-t" => {
+            json!({ "first": 0, "second": 6, "summary": null, "hypothesized": 0, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.one-proportion" => {
+            json!({ "columns": [2], "summary": null, "event": "B", "hypothesized": 0.5, "alternative": "not-equal", "level": 0.95, "method": "exact" })
+        }
+        "stat.basic.two-proportions" => {
+            json!({ "first": 2, "second": 5, "summary": null, "event": null, "hypothesized": 0, "alternative": "less", "level": 0.95, "pooled": true })
+        }
+        "stat.basic.one-poisson" => {
+            json!({ "columns": [6], "summary": null, "length": 1, "hypothesized": 1, "alternative": "greater", "level": 0.9, "method": "exact" })
+        }
+        "stat.basic.two-poisson" => {
+            json!({ "first": 6, "second": 3, "summary": null, "length": 2, "hypothesized": 0, "alternative": "not-equal", "level": 0.95, "pooled": false })
+        }
+        "stat.basic.one-variance" => {
+            json!({ "columns": [0, 1], "summary": null, "hypothesized": 1, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.basic.two-variances" => {
+            json!({ "first": 0, "second": 1, "summary": null, "hypothesized": 1, "alternative": "not-equal", "level": 0.95, "normal": false })
+        }
+        "stat.basic.correlation" => json!({ "columns": [0, 1, 6], "method": "spearman", "level": 0.9 }),
+        "stat.basic.covariance" => json!({ "columns": [0, 1] }),
+        "stat.basic.outlier" => json!({ "columns": [0, 1], "method": "grubbs", "alternative": "largest", "level": 0.95 }),
+        "stat.basic.poisson-fit" => json!({ "column": 6, "frequencies": -1, "historical": null }),
+        "stat.anova.one-way" => {
+            json!({ "columns": [0], "factor": 2, "equalVariances": true, "level": 0.95, "comparisons": ["tukey", "fisher"] })
+        }
+        "stat.anova.means" => json!({ "column": 0, "distribution": "normal", "factor": 2, "factor2": -1, "size": null, "alpha": 0.05 }),
+        "stat.anova.equal-variances" => json!({ "columns": [0], "factor": 2, "level": 0.95, "normal": false }),
+        "stat.anova.main-effects" => json!({ "columns": [0, 1], "factors": [2, 5] }),
+        "stat.anova.interaction" => json!({ "columns": [0], "factors": [2, 5], "full": true }),
+        "stat.tables.tally" => json!({ "columns": [2, 5], "percents": true, "cumulative": true }),
+        "stat.tables.cross-tabulation" => json!({
+            "rowVariable": 5, "columnVariable": 2, "frequencies": 6, "percents": "row", "expected": true, "contributions": true, "residuals": true,
+        }),
+        "stat.tables.chi-square-fit" => json!({ "column": 6, "summarized": true, "names": 5, "test": "historical", "proportions": 3 }),
+        "stat.nonparametrics.sign" => json!({ "columns": [0, 1], "hypothesized": 10, "alternative": "greater", "level": 0.9 }),
+        "stat.nonparametrics.wilcoxon" => json!({ "columns": [0], "hypothesized": null, "alternative": "not-equal", "level": 0.95 }),
+        "stat.nonparametrics.mann-whitney" => {
+            json!({ "first": 0, "second": 1, "hypothesized": -170, "alternative": "less", "level": 0.95 })
+        }
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => json!({ "column": 0, "factor": 5 }),
+        "stat.nonparametrics.friedman" => json!({ "column": 0, "treatment": 2, "block": 5 }),
+        "stat.nonparametrics.runs" => json!({ "columns": [0, 1], "above": 10.5 }),
+        "stat.equivalence.one-sample" => json!({
+            "column": 0, "summary": null, "target": 10, "multiply": true, "hypothesis": "between", "lower": -0.05, "upper": 0.05, "level": 0.95,
+        }),
+        "stat.equivalence.two-sample" => json!({
+            "test": 0, "reference": 1, "summary": null, "form": "ratio", "pooled": false, "hypothesis": "greater", "lower": 0.05, "upper": null, "level": 0.9,
+        }),
+        "stat.equivalence.paired" => {
+            json!({ "test": 0, "reference": 6, "form": "difference", "hypothesis": "less", "lower": null, "upper": 1, "level": 0.95 })
+        }
+        "stat.equivalence.crossover" => json!({
+            "column": 0, "subject": 5, "period": 6, "treatment": 2, "testLevel": "B", "form": "log", "hypothesis": "between", "lower": 0.8, "upper": 1.25, "level": 0.9,
+        }),
+        "stat.power.one-z" | "stat.power.one-t" | "stat.power.paired-t" => {
+            json!({ "sizes": [10, 20], "differences": [0.5, 1], "powers": [], "sigma": 1.2, "alternative": "not-equal", "alpha": 0.05 })
+        }
+        "stat.power.two-t" => {
+            json!({ "sizes": [], "differences": [1], "powers": [0.8, 0.9], "sigma": 2, "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.one-proportion" => {
+            json!({ "sizes": [50], "proportions": [], "powers": [0.8], "hypothesized": 0.3, "alternative": "not-equal", "alpha": 0.05 })
+        }
+        "stat.power.two-proportions" => {
+            json!({ "sizes": [], "proportions": [0.15], "powers": [0.8], "baseline": 0.1, "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.one-variance" => {
+            json!({ "sizes": [20], "ratios": [1.5, 2], "powers": [], "scale": "stdev", "alternative": "greater", "alpha": 0.05 })
+        }
+        "stat.power.two-variances" => json!({
+            "sizes": [], "ratios": [2], "powers": [0.9], "scale": "variance", "method": "levene", "alternative": "not-equal", "alpha": 0.1,
+        }),
+        "stat.power.one-way" => json!({ "sizes": [5, 10], "differences": [2], "powers": [], "levels": 4, "sigma": 1.5, "alpha": 0.05 }),
+        "stat.power.estimation" => json!({
+            "parameter": "proportion", "planning": 0.1, "known": false, "length": 1, "margins": [0.03, 0.05], "sizes": [], "interval": "two-sided", "level": 95,
+        }),
+        "stat.power.tolerance-intervals" => json!({
+            "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
+        }),
+        "stat.resampling.bootstrap-one" => json!({
+            "columns": [0, 1], "statistic": "median", "resamples": 500, "seed": 7, "interval": "two-sided", "level": 0.9,
+        }),
+        "stat.resampling.bootstrap-two" => json!({
+            "first": 0, "second": 1, "statistic": "mean", "resamples": 500, "seed": 7, "interval": "lower", "level": 0.95,
+        }),
+        "stat.resampling.randomization" => json!({
+            "first": 0, "second": 1, "statistic": "median", "alternative": "greater", "method": "sampled", "resamples": 500, "seed": 7,
+        }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -164,7 +262,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 34);
+    assert_eq!(ANALYSES.len(), 81);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -204,6 +302,31 @@ fn names_the_columns_a_result_needs_that_the_worksheet_no_longer_has() {
 }
 
 #[test]
+fn splits_a_two_sample_t_stacked_in_one_column_by_its_two_groups() {
+    let sheet = sheet();
+    // Settings saved before the stacked layout, without its fields, still run.
+    let old = json!({ "first": "Strength", "second": "Temp", "summary": null, "hypothesized": 0, "alternative": "less", "level": 95, "pooled": true });
+    assert_eq!(outcome(rerun_with("stat.basic.two-t", &old, &sheet)), Outcome::Run);
+    let stacked = json!({
+        "first": null, "second": null, "samples": "Strength", "groups": "Mold", "summary": null,
+        "hypothesized": 0, "alternative": "not-equal", "level": 95, "pooled": false,
+    });
+    let Rerun::Run(run) = rerun_with("stat.basic.two-t", &stacked, &sheet) else { panic!("no run") };
+    assert_eq!(run.input["first"], json!({ "values": [10.2, 9.9, 10.5, 10.9, 10.4] }));
+    assert_eq!(run.input["second"], json!({ "values": [10.8, 11.1, 10.0, 11.3, 10.6] }));
+    assert_eq!(run.meta["names"], json!(["A", "B"]));
+    assert_eq!((run.meta["response"].clone(), run.meta["groups"].clone()), (json!("Strength"), json!("Mold")));
+    assert!(run.script.code.contains("# Strength, split by the groups in Mold."));
+    assert_eq!(to_serde(run.source.get("columns").unwrap()), json!(["Strength", "Mold"]));
+    // Three groups are one too many.
+    let mut three = sheet.clone();
+    three.columns[2].values[0] = Some(statlab_data::worksheet::Value::Text("C".into()));
+    let error = statlab_report::scripts::analyses::rerun("stat.basic.two-t", &from_serde(&stacked), &three, DEFAULT_REGIONAL, &natural);
+    let Err(message) = error else { panic!("three groups ran") };
+    assert!(message.contains("exactly 2 groups; Mold has 3"), "{message}");
+}
+
+#[test]
 fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() {
     let sheet = sheet();
     let histogram = |settings: Json| outcome(rerun_with("graph.histogram", &settings, &sheet));
@@ -223,6 +346,24 @@ fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() 
         )),
         Outcome::Invalid
     );
+    // A power calculation takes values for exactly two of its three lists, and proportions within (0, 1).
+    assert_eq!(changed("stat.power.one-t", json!({ "powers": [0.8] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.one-t", json!({ "sizes": [], "powers": [0.8] })), Outcome::Run);
+    assert_eq!(changed("stat.power.one-t", json!({ "sizes": [1] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.one-proportion", json!({ "hypothesized": 1 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.one-way", json!({ "differences": [-1] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.estimation", json!({ "sizes": [10] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.estimation", json!({ "planning": 1.5 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.estimation", json!({ "parameter": "rate", "planning": 1.5 })), Outcome::Run);
+    assert_eq!(changed("stat.power.tolerance-intervals", json!({ "targets": [94], "sizes": [] })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.tolerance-intervals", json!({ "probability": 0.96 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-one", json!({ "statistic": "range" })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-one", json!({ "resamples": 0 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-one", json!({ "level": 0.4 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-two", json!({ "statistic": "stdev" })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.bootstrap-two", json!({ "second": 0 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.randomization", json!({ "seed": 1.5 })), Outcome::Invalid);
+    assert_eq!(changed("stat.resampling.randomization", json!({ "method": "auto" })), Outcome::Run);
     // A bar chart: percents only of values that add up, and counts need a category.
     assert_eq!(changed("graph.bar", json!({ "percent": "total" })), Outcome::Invalid);
     assert_eq!(changed("graph.bar", json!({ "percent": "total", "stat": "sum" })), Outcome::Run);
@@ -277,6 +418,70 @@ fn refuses_what_the_dialogs_would_not_let_through_since_a_recipe_can_say_anythin
         ("graph.probability", json!({ "level": 30 }), Invalid),
         // A cause-and-effect diagram needs something to draw.
         ("stat.quality.cause-effect", json!({ "effect": " ", "branches": [{ "label": " ", "column": null }] }), Invalid),
+        // Tests of means: their data from columns or from a summary, never both or neither; a
+        // known σ and standard deviations above 0; two different columns.
+        ("stat.basic.one-z", json!({ "sigma": 0 }), Invalid),
+        ("stat.basic.one-z", json!({ "columns": [] }), Invalid),
+        ("stat.basic.one-z", json!({ "columns": [], "summary": { "n": 1, "mean": 3 } }), Run),
+        ("stat.basic.one-z", json!({ "summary": { "n": 1, "mean": 3 } }), Invalid),
+        ("stat.basic.one-t", json!({ "columns": [], "summary": { "n": 1, "mean": 3, "stdev": 1 } }), Invalid),
+        ("stat.basic.one-t", json!({ "columns": [], "summary": { "n": 5, "mean": 3, "stdev": 0 } }), Invalid),
+        ("stat.basic.one-t", json!({ "columns": [], "summary": { "n": 5, "mean": 3, "stdev": 1 } }), Run),
+        ("stat.basic.one-t", json!({ "level": 100 }), Invalid),
+        ("stat.basic.two-t", json!({ "second": "Strength" }), Invalid),
+        ("stat.basic.two-t", json!({ "second": null }), Invalid),
+        // Both samples in one column, split by a column of groups, in place of the two columns.
+        ("stat.basic.two-t", json!({ "first": null, "second": null, "samples": "Strength", "groups": "Mold" }), Run),
+        ("stat.basic.two-t", json!({ "samples": "Strength", "groups": "Mold" }), Invalid),
+        ("stat.basic.two-t", json!({ "first": null, "second": null, "samples": "Strength", "groups": "Strength" }), Invalid),
+        ("stat.basic.two-t", json!({ "first": null, "second": null, "samples": "Strength", "groups": null }), Invalid),
+        (
+            "stat.basic.two-t",
+            json!({ "first": null, "second": null, "summary": { "first": { "n": 5, "mean": 3, "stdev": 1 }, "second": { "n": 8, "mean": 4, "stdev": 2 } } }),
+            Run,
+        ),
+        (
+            "stat.basic.two-t",
+            json!({ "summary": { "first": { "n": 5, "mean": 3, "stdev": 1 }, "second": { "n": 8, "mean": 4, "stdev": 2 } } }),
+            Invalid,
+        ),
+        ("stat.basic.paired-t", json!({ "first": null, "second": null, "summary": { "n": 5, "mean": 0.3, "stdev": 1 } }), Run),
+        ("stat.basic.paired-t", json!({ "first": null, "second": null, "summary": { "n": 5, "mean": 0.3, "stdev": -1 } }), Invalid),
+        // Proportions, rates and variances: counts that fit, hypothesized values the test can
+        // take, and the pooled estimates only for a difference of 0.
+        ("stat.basic.one-proportion", json!({ "columns": [], "summary": { "events": 5, "trials": 4 } }), Invalid),
+        ("stat.basic.one-proportion", json!({ "columns": [], "summary": { "events": 4, "trials": 4 } }), Run),
+        ("stat.basic.one-proportion", json!({ "hypothesized": 1 }), Invalid),
+        ("stat.basic.one-proportion", json!({ "hypothesized": null }), Run),
+        ("stat.basic.one-proportion", json!({ "method": "blaker" }), Invalid),
+        ("stat.basic.two-proportions", json!({ "hypothesized": 0.1 }), Invalid),
+        ("stat.basic.two-proportions", json!({ "hypothesized": 0.1, "pooled": false }), Run),
+        ("stat.basic.two-proportions", json!({ "second": "Mold" }), Invalid),
+        ("stat.basic.one-poisson", json!({ "length": 0 }), Invalid),
+        ("stat.basic.one-poisson", json!({ "hypothesized": 0 }), Invalid),
+        ("stat.basic.one-poisson", json!({ "columns": [], "summary": { "total": 3, "n": 0 } }), Invalid),
+        ("stat.basic.two-poisson", json!({ "hypothesized": -1, "pooled": true }), Invalid),
+        (
+            "stat.basic.two-poisson",
+            json!({ "first": null, "second": null, "summary": { "first": { "total": 3, "n": 2 }, "second": { "total": 9, "n": 4 } } }),
+            Run,
+        ),
+        ("stat.basic.one-variance", json!({ "hypothesized": 0 }), Invalid),
+        ("stat.basic.one-variance", json!({ "columns": [], "summary": { "n": 1, "stdev": 2 } }), Invalid),
+        ("stat.basic.one-variance", json!({ "columns": [], "summary": { "n": 2, "stdev": 2 } }), Run),
+        ("stat.basic.two-variances", json!({ "hypothesized": -1 }), Invalid),
+        // Nonparametric tests: two different columns, a response apart from its factor and block.
+        ("stat.nonparametrics.mann-whitney", json!({ "second": "Strength" }), Invalid),
+        ("stat.nonparametrics.kruskal-wallis", json!({ "factor": "Strength" }), Invalid),
+        ("stat.nonparametrics.friedman", json!({ "block": "Mold" }), Invalid),
+        ("stat.nonparametrics.friedman", json!({ "block": "Strength" }), Invalid),
+        ("stat.nonparametrics.sign", json!({ "level": 100 }), Invalid),
+        ("stat.nonparametrics.runs", json!({ "above": null }), Run),
+        (
+            "stat.basic.two-variances",
+            json!({ "first": null, "second": null, "summary": { "first": { "n": 5, "stdev": 1 }, "second": { "n": 8, "stdev": 0 } } }),
+            Invalid,
+        ),
     ];
     for (id, change, expected) in cases {
         assert_eq!(changed(id, change.clone()), expected, "{id} with {change}");

@@ -67,6 +67,7 @@ Solo 0.7% de las diferencias de medianas remuestreadas son cero o positivas. Las
 - **El intervalo de la mediana se mueve más entre semillas.** Las medianas de muestras pequeñas solo toman unos pocos valores, así que la distribución bootstrap sale dispareja y el percentil 2.5 puede caer de cualquier lado de un hueco. El extremo superior va de −3.0 a −1.0 minutos según la semilla; la conclusión no cambia.
 - **El intervalo de la media se parece al de Welch.** El intervalo de Welch de 95% para la diferencia de medias va de −26.1 a −6.5 minutos, parecido al −25.4 a −7.7 del bootstrap; con estos tamaños de muestra el método t funciona bien para medias.
 - **Revisa que los grupos sean comparables.** Los cambios con el método nuevo son los primeros 12 después de la capacitación. Si los dados cambiados eran más fáciles, o el equipo se sabía observado, parte de la ganancia puede no durar; sigue registrando con una gráfica de corridas.
+- **Lo que imprime StatLab.** Estadísticas › Remuestreo › Bootstrap de 2 muestras reporta la primera muestra menos la segunda. Con Anterior como primera muestra y Nuevo como segunda, la semilla 2026 da anterior − nuevo, la tabla de arriba con los signos cambiados: 17.5 minutos para las medianas, entre 3 y 26 minutos, y entre 7.7 y 25.4 minutos para las medias. Elige Nuevo como primera muestra para leer nuevo − anterior.
 
 ## Errores comunes
 

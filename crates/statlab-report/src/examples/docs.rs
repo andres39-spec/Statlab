@@ -29,6 +29,12 @@ fn n(en: &str, es: &str) -> Text {
     Text { en: en.to_owned(), es: es.to_owned() }
 }
 
+impl Text {
+    fn owned(en: String, es: String) -> Text {
+        Text { en, es }
+    }
+}
+
 // ---- Notes shared by several commands ----
 
 fn group() -> Text {
@@ -264,14 +270,582 @@ fn subgrouped_values() -> Notes {
     ]
 }
 
+fn alternative() -> Text {
+    n(
+        "\"not-equal\" for a two-sided test, \"less\" or \"greater\" for a one-sided one: what the mean (or difference) is suspected to be against the hypothesized value. A one-sided test gives a confidence bound rather than an interval.",
+        "\"not-equal\" para una prueba bilateral, \"less\" o \"greater\" para una unilateral: lo que se sospecha de la media (o la diferencia) frente al valor hipotético. Una prueba unilateral da una cota de confianza en vez de un intervalo.",
+    )
+}
+fn nonparametric_alternative() -> Text {
+    n(
+        "\"not-equal\" for a two-sided test, \"less\" or \"greater\" for a one-sided one: what the median (or difference) is suspected to be against the hypothesized value. The confidence interval is two-sided either way.",
+        "\"not-equal\" para una prueba bilateral, \"less\" o \"greater\" para una unilateral: lo que se sospecha de la mediana (o la diferencia) frente al valor hipotético. El intervalo de confianza es bilateral en ambos casos.",
+    )
+}
+fn nonparametric_level() -> Text {
+    n(
+        "The confidence level of the interval, in percent; the achieved confidence is shown beside it.",
+        "El nivel de confianza del intervalo, en porcentaje; la confianza alcanzada se muestra junto a él.",
+    )
+}
+fn equivalence_fields(ratio: bool) -> Vec<(&'static str, Text)> {
+    let limit = if ratio { " For a ratio, a ratio above 0 (0.8 for 80%)." } else { "" };
+    let limite = if ratio { " Para un cociente, un cociente mayor que 0 (0.8 para 80%)." } else { "" };
+    vec![
+        (
+            "hypothesis",
+            n(
+                "\"between\" to show equivalence (the true value between the limits), \"greater\" to show it above the lower limit (noninferiority), \"less\" to show it below the upper limit.",
+                "\"between\" para mostrar equivalencia (el valor verdadero entre los límites), \"greater\" para mostrarlo arriba del límite inferior (no inferioridad), \"less\" para mostrarlo debajo del límite superior.",
+            ),
+        ),
+        (
+            "lower",
+            Text::owned(
+                format!("The lower equivalence limit, for \"between\" and \"greater\"; null for \"less\".{limit}"),
+                format!("El límite de equivalencia inferior, para \"between\" y \"greater\"; null para \"less\".{limite}"),
+            ),
+        ),
+        (
+            "upper",
+            Text::owned(
+                format!("The upper equivalence limit, for \"between\" and \"less\"; null for \"greater\".{limit}"),
+                format!("El límite de equivalencia superior, para \"between\" y \"less\"; null para \"greater\".{limite}"),
+            ),
+        ),
+        (
+            "level",
+            n(
+                "The confidence level, in percent, from 60 to 99.99; each one-sided test is at α = 1 − level, and the interval for equivalence has this level.",
+                "El nivel de confianza, en porcentaje, de 60 a 99.99; cada prueba unilateral es a α = 1 − nivel, y el intervalo para equivalencia tiene este nivel.",
+            ),
+        ),
+    ]
+}
+fn equivalence_form(crossover: bool) -> Text {
+    if crossover {
+        n(
+            "\"difference\" (test minus reference) or \"log\" (the ratio of the geometric means, tested on the logarithms; the data must be above 0).",
+            "\"difference\" (prueba menos referencia) o \"log\" (el cociente de las medias geométricas, probado sobre los logaritmos; los datos deben ser mayores que 0).",
+        )
+    } else {
+        n(
+            "\"difference\" (test minus reference), \"ratio\" (test over reference, by Fieller's method; both means above 0) or \"log\" (the ratio of the geometric means, tested on the logarithms; the data must be above 0).",
+            "\"difference\" (prueba menos referencia), \"ratio\" (prueba entre referencia, por el método de Fieller; ambas medias mayores que 0) o \"log\" (el cociente de las medias geométricas, probado sobre los logaritmos; los datos deben ser mayores que 0).",
+        )
+    }
+}
+fn means_level() -> Text {
+    n("The confidence level of the interval or bound, in percent.", "El nivel de confianza del intervalo o la cota, en porcentaje.")
+}
+fn hypothesized_difference() -> Text {
+    n(
+        "The difference between the means the test assumes (0 for “no difference”).",
+        "La diferencia entre las medias que supone la prueba (0 para “sin diferencia”).",
+    )
+}
+fn paired_summary() -> Text {
+    n(
+        "The differences summarized, { \"n\": size, \"mean\": mean, \"stdev\": standard deviation }, in place of the columns (then null); null to use the columns.",
+        "Las diferencias resumidas, { \"n\": tamaño, \"mean\": media, \"stdev\": desviación estándar }, en lugar de las columnas (entonces null); null para usar las columnas.",
+    )
+}
+fn means_rules() -> Text {
+    n(
+        "The data come from columns (for a 2-sample t, two columns or \"samples\" with \"groups\") or from \"summary\", not both. Standard deviations and a known sigma are positive; the two columns are different; the level is from 1 to 99.99.",
+        "Los datos vienen de columnas (en la t de 2 muestras, dos columnas o \"samples\" con \"groups\") o de \"summary\", no de ambos. Las desviaciones estándar y una sigma conocida son positivas; las dos columnas son distintas; el nivel va de 1 a 99.99.",
+    )
+}
+
+fn basic_rules() -> Text {
+    n(
+        "The data come from columns or from \"summary\", not both; the two columns are different. Events are no more than trials, a standard deviation and a length are positive, and the level is from 1 to 99.99. A hypothesized proportion is between 0 and 1, a rate, standard deviation or ratio positive; the pooled estimates go with a difference of 0.",
+        "Los datos vienen de columnas o de \"summary\", no de ambos; las dos columnas son distintas. Los eventos no superan a los ensayos, una desviación estándar y una longitud son positivas, y el nivel va de 1 a 99.99. Una proporción hipotética está entre 0 y 1, y una tasa, desviación estándar o razón es positiva; las estimaciones combinadas van con una diferencia de 0.",
+    )
+}
+fn basic_summary(id: &str) -> Text {
+    let two = id.contains(".two-");
+    let (en, es) = if id.contains("proportion") {
+        (
+            "{ \"events\": number of events, \"trials\": number of trials }",
+            "{ \"events\": número de eventos, \"trials\": número de ensayos }",
+        )
+    } else if id.contains("poisson") {
+        ("{ \"total\": total of the counts, \"n\": number of counts }", "{ \"total\": total de los conteos, \"n\": número de conteos }")
+    } else {
+        ("{ \"n\": size, \"stdev\": standard deviation }", "{ \"n\": tamaño, \"stdev\": desviación estándar }")
+    };
+    if two {
+        Text::owned(
+            format!(
+                "Both samples summarized, {{ \"first\": {en}, \"second\": {{ … }} }}, in place of the columns (then null); null to use the columns."
+            ),
+            format!(
+                "Ambas muestras resumidas, {{ \"first\": {es}, \"second\": {{ … }} }}, en lugar de las columnas (entonces null); null para usar las columnas."
+            ),
+        )
+    } else {
+        Text::owned(
+            format!("A sample summarized, {en}, in place of columns (then []); null to use the columns."),
+            format!("Una muestra resumida, {es}, en lugar de columnas (entonces []); null para usar las columnas."),
+        )
+    }
+}
+fn basic_notes(id: &str) -> Notes {
+    let one = id.contains(".one-");
+    let proportion = id.contains("proportion");
+    let poisson = id.contains("poisson");
+    let mut notes = if one {
+        let what = if proportion {
+            n(
+                "Columns of units, each value one unit (an event or not); one test each; [] with \"summary\".",
+                "Columnas de unidades, cada valor una unidad (evento o no); una prueba por columna; [] con \"summary\".",
+            )
+        } else if poisson {
+            n(
+                "Numeric columns of counts (whole numbers, 0 or more); one test each; [] with \"summary\".",
+                "Columnas numéricas de conteos (enteros, 0 o más); una prueba por columna; [] con \"summary\".",
+            )
+        } else {
+            numeric_columns("one test each; [] with \"summary\"", "una prueba por columna; [] con \"summary\"")
+        };
+        vec![("columns", what)]
+    } else {
+        let what = if proportion {
+            ("units, each value an event or not", "unidades, cada valor un evento o no")
+        } else if poisson {
+            ("counts", "conteos")
+        } else {
+            ("measurements", "mediciones")
+        };
+        vec![
+            (
+                "first",
+                Text::owned(
+                    format!("The first sample’s column of {}; null with \"summary\".", what.0),
+                    format!("La columna de {} de la primera muestra; null con \"summary\".", what.1),
+                ),
+            ),
+            (
+                "second",
+                Text::owned(
+                    format!(
+                        "The second sample’s column of {}; null with \"summary\". The difference or ratio is first against second.",
+                        what.0
+                    ),
+                    format!(
+                        "La columna de {} de la segunda muestra; null con \"summary\". La diferencia o razón es la primera frente a la segunda.",
+                        what.1
+                    ),
+                ),
+            ),
+        ]
+    };
+    notes.push(("summary", basic_summary(id)));
+    if proportion {
+        notes.push((
+            "event",
+            n(
+                "The value that counts as an event, as the cells show it; null for the largest number, or else the last text in alphabetical order. A column holds at most two different values.",
+                "El valor que cuenta como evento, como lo muestran las celdas; null para el número mayor, o si no el último texto en orden alfabético. Una columna tiene como máximo dos valores distintos.",
+            ),
+        ));
+    }
+    if poisson {
+        notes.push((
+            "length",
+            n(
+                "The time or area each count covers, so the rate is per one unit of it (1 when each count is one month, one meter, one shift).",
+                "El tiempo o el área que cubre cada conteo, para que la tasa sea por una unidad (1 cuando cada conteo es un mes, un metro, un turno).",
+            ),
+        ));
+    }
+    notes.push((
+        "hypothesized",
+        match id {
+            "stat.basic.one-proportion" => n(
+                "The proportion the test assumes, between 0 and 1; null for the confidence interval alone.",
+                "La proporción que supone la prueba, entre 0 y 1; null para solo el intervalo de confianza.",
+            ),
+            "stat.basic.one-poisson" => n(
+                "The rate the test assumes, per unit of \"length\"; null for the confidence interval alone.",
+                "La tasa que supone la prueba, por unidad de \"length\"; null para solo el intervalo de confianza.",
+            ),
+            "stat.basic.one-variance" => n(
+                "The standard deviation the test assumes; null for the confidence intervals alone.",
+                "La desviación estándar que supone la prueba; null para solo los intervalos de confianza.",
+            ),
+            "stat.basic.two-variances" => n(
+                "The ratio of standard deviations (first over second) the test assumes (1 for “equal”).",
+                "La razón de desviaciones estándar (primera entre segunda) que supone la prueba (1 para “iguales”).",
+            ),
+            "stat.basic.two-proportions" => n(
+                "The difference between the proportions the test assumes (0 for “no difference”).",
+                "La diferencia entre las proporciones que supone la prueba (0 para “sin diferencia”).",
+            ),
+            _ => n(
+                "The difference between the rates the test assumes (0 for “no difference”).",
+                "La diferencia entre las tasas que supone la prueba (0 para “sin diferencia”).",
+            ),
+        },
+    ));
+    notes.push(("alternative", alternative()));
+    notes.push(("level", means_level()));
+    match id {
+        "stat.basic.one-proportion" => notes.push((
+            "method",
+            n(
+                "\"exact\" (Clopper-Pearson’s interval, and the adjusted Blaker interval when two-sided, with the exact binomial test), \"wilson\", \"agresti-coull\" or \"normal\" (the normal approximation’s interval, with the score test).",
+                "\"exact\" (el intervalo de Clopper-Pearson, y el de Blaker ajustado si es bilateral, con la prueba binomial exacta), \"wilson\", \"agresti-coull\" o \"normal\" (el intervalo de la aproximación normal, con la prueba de puntaje).",
+            ),
+        )),
+        "stat.basic.one-poisson" => notes.push((
+            "method",
+            n("\"exact\" (Garwood’s interval and the exact test) or \"normal\" (the normal approximation).", "\"exact\" (el intervalo de Garwood y la prueba exacta) o \"normal\" (la aproximación normal)."),
+        )),
+        "stat.basic.two-proportions" => notes.push((
+            "pooled",
+            n("Use the pooled proportion for the test (true, only for a difference of 0), or each sample’s own (false).", "Usar la proporción combinada en la prueba (true, solo con una diferencia de 0), o la de cada muestra (false)."),
+        )),
+        "stat.basic.two-poisson" => notes.push((
+            "pooled",
+            n("Use the pooled rate for the test (true, only for a difference of 0), or each sample’s own (false).", "Usar la tasa combinada en la prueba (true, solo con una diferencia de 0), o la de cada muestra (false)."),
+        )),
+        "stat.basic.two-variances" => notes.push((
+            "normal",
+            n(
+                "The data are normal: the F test (true); otherwise Bonett’s and Levene’s tests, which need no normality (false).",
+                "Los datos son normales: la prueba F (true); si no, las pruebas de Bonett y de Levene, que no necesitan normalidad (false).",
+            ),
+        )),
+        _ => {}
+    }
+    notes
+}
+
 fn with(mut notes: Notes, more: Notes) -> Notes {
     notes.extend(more);
     notes
 }
 
 /// `NOTES[id]`: a note for every setting of a command (none for an id that is not a command).
+/// The notes of a power and sample size calculation.
+fn power_notes(id: &str) -> Notes {
+    let test = &id["stat.power.".len()..];
+    let mut notes = vec![(
+        "sizes",
+        match test {
+            "two-t" | "two-proportions" | "two-variances" => n(
+                "Sample sizes of each group, whole numbers; [] to find them.",
+                "Tamaños de muestra de cada grupo, números enteros; [] para encontrarlos.",
+            ),
+            "one-way" => n(
+                "Sample sizes of each level, whole numbers from 2; [] to find them.",
+                "Tamaños de muestra de cada nivel, números enteros desde 2; [] para encontrarlos.",
+            ),
+            "one-z" | "one-proportion" => {
+                n("Sample sizes, whole numbers; [] to find them.", "Tamaños de muestra, números enteros; [] para encontrarlos.")
+            }
+            _ => n(
+                "Sample sizes, whole numbers from 2; [] to find them.",
+                "Tamaños de muestra, números enteros desde 2; [] para encontrarlos.",
+            ),
+        },
+    )];
+    notes.push(match test {
+        "one-proportion" => (
+            "proportions",
+            n(
+                "The true proportions to detect, between 0 and 1, such as 0.035; [] to find them.",
+                "Las proporciones verdaderas que se quieren detectar, entre 0 y 1, como 0.035; [] para encontrarlas.",
+            ),
+        ),
+        "two-proportions" => (
+            "proportions",
+            n(
+                "The first group's proportions to detect against the baseline, between 0 and 1; [] to find them.",
+                "Las proporciones del primer grupo que se quieren detectar frente a la base, entre 0 y 1; [] para encontrarlas.",
+            ),
+        ),
+        "one-variance" => (
+            "ratios",
+            n(
+                "Ratios of the true standard deviation to the hypothesized one (of variances with \"scale\": \"variance\"), above 0; [] to find them.",
+                "Cocientes de la desviación estándar verdadera entre la hipotética (de varianzas con \"scale\": \"variance\"), mayores que 0; [] para encontrarlos.",
+            ),
+        ),
+        "two-variances" => (
+            "ratios",
+            n(
+                "Ratios of the first group's standard deviation to the second's (of variances with \"scale\": \"variance\"), above 0; [] to find them.",
+                "Cocientes de la desviación estándar del primer grupo entre la del segundo (de varianzas con \"scale\": \"variance\"), mayores que 0; [] para encontrarlos.",
+            ),
+        ),
+        "one-way" => (
+            "differences",
+            n(
+                "The largest differences between two level means to detect, 0 or more; [] to find them.",
+                "Las mayores diferencias entre dos medias de nivel que se quieren detectar, 0 o más; [] para encontrarlas.",
+            ),
+        ),
+        "two-t" => (
+            "differences",
+            n(
+                "Differences between the two means to detect (first minus second); [] to find them.",
+                "Diferencias entre las dos medias que se quieren detectar (primera menos segunda); [] para encontrarlas.",
+            ),
+        ),
+        "paired-t" => (
+            "differences",
+            n(
+                "Mean differences to detect, against 0; [] to find them.",
+                "Diferencias medias que se quieren detectar, frente a 0; [] para encontrarlas.",
+            ),
+        ),
+        _ => (
+            "differences",
+            n(
+                "Differences between the true mean and the hypothesized one to detect; [] to find them.",
+                "Diferencias entre la media verdadera y la hipotética que se quieren detectar; [] para encontrarlas.",
+            ),
+        ),
+    });
+    notes.push((
+        "powers",
+        n(
+            "Power values, the chance of finding the effect, between 0 and 1, such as 0.9; [] to find them. Give two of the three lists.",
+            "Valores de potencia, la probabilidad de encontrar el efecto, entre 0 y 1, como 0.9; [] para encontrarlos. Da dos de las tres listas.",
+        ),
+    ));
+    match test {
+        "one-proportion" => notes.push((
+            "hypothesized",
+            n("The proportion the test assumes, between 0 and 1.", "La proporción que supone la prueba, entre 0 y 1."),
+        )),
+        "two-proportions" => {
+            notes.push(("baseline", n("The second group's proportion, between 0 and 1.", "La proporción del segundo grupo, entre 0 y 1.")))
+        }
+        "one-variance" | "two-variances" => {
+            notes.push((
+                "scale",
+                n(
+                    "\"stdev\" when the ratios are of standard deviations, \"variance\" when they are of variances.",
+                    "\"stdev\" cuando los cocientes son de desviaciones estándar, \"variance\" cuando son de varianzas.",
+                ),
+            ));
+            if test == "two-variances" {
+                notes.push((
+                    "method",
+                    n(
+                        "\"f\" for the F test (normal data), \"levene\" for Levene's test.",
+                        "\"f\" para la prueba F (datos normales), \"levene\" para la prueba de Levene.",
+                    ),
+                ));
+            }
+        }
+        "one-way" => {
+            notes.push(("levels", n("The number of levels (groups), from 2 to 1000.", "El número de niveles (grupos), de 2 a 1000.")))
+        }
+        _ => {}
+    }
+    if matches!(test, "one-z" | "one-t" | "two-t" | "paired-t" | "one-way") {
+        notes.push((
+            "sigma",
+            if test == "paired-t" {
+                n(
+                    "The standard deviation of the paired differences, above 0.",
+                    "La desviación estándar de las diferencias pareadas, mayor que 0.",
+                )
+            } else if test == "one-z" {
+                n("The known standard deviation, above 0.", "La desviación estándar conocida, mayor que 0.")
+            } else {
+                n(
+                    "The standard deviation expected within each group, above 0.",
+                    "La desviación estándar que se espera dentro de cada grupo, mayor que 0.",
+                )
+            },
+        ));
+    }
+    if test != "one-way" {
+        notes.push((
+            "alternative",
+            n(
+                "\"not-equal\" for a two-sided test, \"less\" or \"greater\" for a one-sided one; a one-sided test's effects lie on its side.",
+                "\"not-equal\" para una prueba bilateral, \"less\" o \"greater\" para una unilateral; los efectos de una prueba unilateral quedan de su lado.",
+            ),
+        ));
+    }
+    notes
+        .push(("alpha", n("The significance level, between 0 and 1, such as 0.05.", "El nivel de significancia, entre 0 y 1, como 0.05.")));
+    notes
+}
+
+/// The notes of a resampling command's settings.
+fn resampling_notes(id: &str) -> Notes {
+    let mut notes = if id == "stat.resampling.bootstrap-one" {
+        vec![
+            ("columns", n("Columns of numbers, each bootstrapped on its own.", "Columnas de números, cada una con su propio bootstrap.")),
+            (
+                "statistic",
+                n(
+                    "The statistic to bootstrap: \"mean\", \"median\", \"stdev\", \"variance\", \"sum\", \"minimum\" or \"maximum\".",
+                    "El estadístico del bootstrap: \"mean\", \"median\", \"stdev\", \"variance\", \"sum\", \"minimum\" o \"maximum\".",
+                ),
+            ),
+        ]
+    } else {
+        vec![
+            ("first", n("The first sample's column of numbers.", "La columna de números de la primera muestra.")),
+            (
+                "second",
+                n("The second sample's column of numbers, another column.", "La columna de números de la segunda muestra, otra columna."),
+            ),
+            (
+                "statistic",
+                n(
+                    "\"mean\" or \"median\": the difference compared is the first sample's minus the second's.",
+                    "\"mean\" o \"median\": la diferencia que se compara es la de la primera muestra menos la de la segunda.",
+                ),
+            ),
+        ]
+    };
+    if id == "stat.resampling.randomization" {
+        notes.extend([
+            (
+                "alternative",
+                n(
+                    "\"not-equal\", \"less\" (the first's statistic below the second's) or \"greater\".",
+                    "\"not-equal\", \"less\" (el estadístico de la primera debajo del de la segunda) o \"greater\".",
+                ),
+            ),
+            (
+                "method",
+                n(
+                    "\"auto\" tries every split of the values when there are few enough (an exact p-value), else shuffles; \"sampled\" always shuffles.",
+                    "\"auto\" prueba todas las divisiones de los valores cuando son pocas (un valor p exacto); si no, mezcla al azar; \"sampled\" siempre mezcla.",
+                ),
+            ),
+        ]);
+    }
+    notes.extend([
+        (
+            "resamples",
+            n(
+                "How many resamples or shuffles, a whole number from 1 to 1000000 (10000 by default).",
+                "Cuántas remuestras o mezclas, un número entero de 1 a 1000000 (10000 de forma predeterminada).",
+            ),
+        ),
+        (
+            "seed",
+            n(
+                "The random seed, a whole number from 0 (2026 by default); the same seed gives the same result.",
+                "La semilla aleatoria, un número entero desde 0 (2026 de forma predeterminada); la misma semilla da el mismo resultado.",
+            ),
+        ),
+    ]);
+    if id != "stat.resampling.randomization" {
+        notes.extend([
+            (
+                "interval",
+                n(
+                    "\"two-sided\", \"lower\" (a lower bound) or \"upper\" (an upper bound).",
+                    "\"two-sided\", \"lower\" (un límite inferior) o \"upper\" (un límite superior).",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the percentile interval, in percent, from 50 to 99.99 (95 by default).",
+                    "El nivel de confianza del intervalo percentil, en porcentaje, de 50 a 99.99 (95 de forma predeterminada).",
+                ),
+            ),
+        ]);
+    }
+    notes
+}
+
 pub fn notes(id: &str) -> Notes {
     match id {
+        id if id.starts_with("stat.resampling.") => resampling_notes(id),
+        "stat.power.estimation" => vec![
+            (
+                "parameter",
+                n(
+                    "What to estimate: \"mean\", \"proportion\", \"rate\" (Poisson), \"stdev\" or \"variance\".",
+                    "Qué estimar: \"mean\", \"proportion\", \"rate\" (Poisson), \"stdev\" o \"variance\".",
+                ),
+            ),
+            (
+                "planning",
+                n(
+                    "The planning value: the standard deviation for a mean, else the proportion (between 0 and 1), rate, standard deviation or variance expected.",
+                    "El valor de planeación: la desviación estándar para una media; si no, la proporción (entre 0 y 1), tasa, desviación estándar o varianza esperada.",
+                ),
+            ),
+            (
+                "known",
+                n(
+                    "For a mean, whether σ is known (z) or estimated from the data (t).",
+                    "Para una media, si σ es conocida (z) o se estima de los datos (t).",
+                ),
+            ),
+            (
+                "length",
+                n(
+                    "For a rate, the length (time, area or amount) each unit is observed for.",
+                    "Para una tasa, la longitud (tiempo, área o cantidad) que se observa cada unidad.",
+                ),
+            ),
+            ("margins", n("Margins of error, above 0; [] to find them.", "Márgenes de error, mayores que 0; [] para encontrarlos.")),
+            (
+                "sizes",
+                n(
+                    "Sample sizes, whole numbers (from 2 for a t interval, a standard deviation or a variance); [] to find them.",
+                    "Tamaños de muestra, números enteros (desde 2 para un intervalo t, una desviación estándar o una varianza); [] para encontrarlos.",
+                ),
+            ),
+            (
+                "interval",
+                n(
+                    "\"two-sided\", \"lower\" (a lower bound) or \"upper\" (an upper bound).",
+                    "\"two-sided\", \"lower\" (un límite inferior) o \"upper\" (un límite superior).",
+                ),
+            ),
+            ("level", n("Confidence level, in percent.", "Nivel de confianza, en porcentaje.")),
+        ],
+        "stat.power.tolerance-intervals" => vec![
+            (
+                "coverage",
+                n(
+                    "The minimum percentage of the population the interval covers, such as 95.",
+                    "El porcentaje mínimo de la población que cubre el intervalo, como 95.",
+                ),
+            ),
+            (
+                "targets",
+                n(
+                    "Maximum acceptable percentages, above the minimum and below 100; [] to find them.",
+                    "Porcentajes máximos aceptables, mayores que el mínimo y menores que 100; [] para encontrarlos.",
+                ),
+            ),
+            (
+                "sizes",
+                n(
+                    "Sample sizes, whole numbers from 2; [] to find them.",
+                    "Tamaños de muestra, números enteros desde 2; [] para encontrarlos.",
+                ),
+            ),
+            ("interval", n("\"two-sided\" or \"one-sided\" (a bound).", "\"two-sided\" o \"one-sided\" (un límite).")),
+            ("level", n("Confidence level, in percent.", "Nivel de confianza, en porcentaje.")),
+            (
+                "probability",
+                n(
+                    "The chance at most of covering more than the maximum percentage, such as 0.05.",
+                    "La probabilidad máxima de cubrir más que el porcentaje máximo, como 0.05.",
+                ),
+            ),
+        ],
+        id if id.starts_with("stat.power.") => power_notes(id),
         "stat.basic.descriptive" => vec![("columns", numeric_columns("each summarized on its own", "cada una resumida por separado"))],
         "stat.basic.graphical-summary" => vec![
             ("columns", numeric_columns("one summary each", "un resumen por columna")),
@@ -290,6 +864,583 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "\"ad\" Anderson-Darling, \"rj\" Ryan-Joiner (similar to Shapiro-Wilk), \"ks\" Kolmogorov-Smirnov.",
                     "\"ad\" Anderson-Darling, \"rj\" Ryan-Joiner (parecida a Shapiro-Wilk), \"ks\" Kolmogorov-Smirnov.",
+                ),
+            ),
+        ],
+        "stat.basic.one-z" | "stat.basic.one-t" => {
+            let z = id == "stat.basic.one-z";
+            let mut notes = vec![
+                ("columns", numeric_columns("one test each; [] with \"summary\"", "una prueba por columna; [] con \"summary\"")),
+                (
+                    "summary",
+                    if z {
+                        n(
+                            "A sample summarized, { \"n\": size, \"mean\": mean }, in place of columns; null to use the columns.",
+                            "Una muestra resumida, { \"n\": tamaño, \"mean\": media }, en lugar de columnas; null para usar las columnas.",
+                        )
+                    } else {
+                        n(
+                            "A sample summarized, { \"n\": size, \"mean\": mean, \"stdev\": standard deviation }, in place of columns; null to use the columns.",
+                            "Una muestra resumida, { \"n\": tamaño, \"mean\": media, \"stdev\": desviación estándar }, en lugar de columnas; null para usar las columnas.",
+                        )
+                    },
+                ),
+                (
+                    "hypothesized",
+                    n(
+                        "The mean the test assumes; null for the confidence interval alone.",
+                        "La media que supone la prueba; null para solo el intervalo de confianza.",
+                    ),
+                ),
+                ("alternative", alternative()),
+                ("level", means_level()),
+            ];
+            if z {
+                notes.push((
+                    "sigma",
+                    n(
+                        "The process’s known standard deviation, from long experience rather than these data.",
+                        "La desviación estándar conocida del proceso, por larga experiencia y no por estos datos.",
+                    ),
+                ));
+            }
+            notes
+        }
+        "stat.basic.two-t" => vec![
+            (
+                "first",
+                n(
+                    "The first sample’s numeric column; null with \"summary\".",
+                    "La columna numérica de la primera muestra; null con \"summary\".",
+                ),
+            ),
+            (
+                "second",
+                n(
+                    "The second sample’s numeric column; null with \"summary\".",
+                    "La columna numérica de la segunda muestra; null con \"summary\".",
+                ),
+            ),
+            (
+                "samples",
+                n(
+                    "Both samples in one numeric column, told apart by \"groups\", in place of \"first\" and \"second\"; null otherwise.",
+                    "Ambas muestras en una columna numérica, distinguidas por \"groups\", en lugar de \"first\" y \"second\"; null si no.",
+                ),
+            ),
+            (
+                "groups",
+                n(
+                    "With \"samples\": the column of exactly two groups (text or numbers) that tells the samples apart; the test is of the first group, in sorted order, minus the second. null otherwise.",
+                    "Con \"samples\": la columna de exactamente dos grupos (texto o números) que distingue las muestras; la prueba es del primer grupo, en orden, menos el segundo. null si no.",
+                ),
+            ),
+            (
+                "summary",
+                n(
+                    "Both samples summarized, { \"first\": { \"n\", \"mean\", \"stdev\" }, \"second\": { … } }, in place of the columns; null to use the columns.",
+                    "Ambas muestras resumidas, { \"first\": { \"n\", \"mean\", \"stdev\" }, \"second\": { … } }, en lugar de las columnas; null para usar las columnas.",
+                ),
+            ),
+            ("hypothesized", hypothesized_difference()),
+            ("alternative", alternative()),
+            ("level", means_level()),
+            (
+                "pooled",
+                n(
+                    "Assume equal variances and pool them (true), or Welch’s test with its own degrees of freedom (false).",
+                    "Suponer varianzas iguales y combinarlas (true), o la prueba de Welch con sus propios grados de libertad (false).",
+                ),
+            ),
+        ],
+        "stat.basic.paired-t" => vec![
+            (
+                "first",
+                n(
+                    "The first measurement of each item, a numeric column; null with \"summary\".",
+                    "La primera medición de cada pieza, una columna numérica; null con \"summary\".",
+                ),
+            ),
+            (
+                "second",
+                n(
+                    "The second measurement of the same items, row by row; the differences are first minus second.",
+                    "La segunda medición de las mismas piezas, fila por fila; las diferencias son la primera menos la segunda.",
+                ),
+            ),
+            ("summary", paired_summary()),
+            ("hypothesized", hypothesized_difference()),
+            ("alternative", alternative()),
+            ("level", means_level()),
+        ],
+        "stat.basic.one-proportion"
+        | "stat.basic.two-proportions"
+        | "stat.basic.one-poisson"
+        | "stat.basic.two-poisson"
+        | "stat.basic.one-variance"
+        | "stat.basic.two-variances" => basic_notes(id),
+        "stat.basic.correlation" => vec![
+            ("columns", numeric_columns("two or more; every pair is correlated", "dos o más; se correlaciona cada par")),
+            (
+                "method",
+                n(
+                    "\"pearson\" for a straight-line relationship, or \"spearman\" (on the ranks) for any rising or falling one, and for data with outliers.",
+                    "\"pearson\" para una relación en línea recta, o \"spearman\" (sobre los rangos) para cualquiera que suba o baje, y para datos con valores atípicos.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of each correlation’s interval, in percent.",
+                    "El nivel de confianza del intervalo de cada correlación, en porcentaje.",
+                ),
+            ),
+        ],
+        "stat.basic.covariance" => {
+            vec![("columns", numeric_columns("one or more; every pair’s covariance", "una o más; la covarianza de cada par"))]
+        }
+        "stat.basic.outlier" => vec![
+            ("columns", numeric_columns("one test each", "una prueba por columna")),
+            (
+                "method",
+                n(
+                    "\"grubbs\": Grubbs’ test; \"r10\", \"r11\", \"r12\", \"r20\", \"r21\" or \"r22\": Dixon’s ratio test with that ratio (r10 for 3 to 7 values, r11 for 8 to 10, r21 for 11 to 13, r22 for 14 to 25).",
+                    "\"grubbs\": la prueba de Grubbs; \"r10\", \"r11\", \"r12\", \"r20\", \"r21\" o \"r22\": la prueba de Dixon con esa razón (r10 para 3 a 7 valores, r11 para 8 a 10, r21 para 11 a 13, r22 para 14 a 25).",
+                ),
+            ),
+            (
+                "alternative",
+                n(
+                    "\"either\" tests the smallest or the largest value, whichever is farther from the mean; \"smallest\" or \"largest\" tests that one.",
+                    "\"either\" prueba el valor menor o el mayor, el que esté más lejos de la media; \"smallest\" o \"largest\" prueba ese.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level, in percent: a value is an outlier when the p-value is below 1 minus it (95 for α = 0.05).",
+                    "El nivel de confianza, en porcentaje: un valor es atípico cuando el valor p es menor que 1 menos él (95 para α = 0.05).",
+                ),
+            ),
+        ],
+        "stat.basic.poisson-fit" => vec![
+            ("column", n("The column of counts: whole numbers 0 or more.", "La columna de conteos: números enteros 0 o mayores.")),
+            (
+                "frequencies",
+                n(
+                    "A column of how many units had each count, row by row; null when each row is one unit.",
+                    "Una columna con cuántas unidades tuvieron cada conteo, fila por fila; null cuando cada fila es una unidad.",
+                ),
+            ),
+            (
+                "historical",
+                n(
+                    "A known Poisson mean to test against, above 0; null to use the data’s own mean.",
+                    "Una media de Poisson conocida contra la cual probar, mayor que 0; null para usar la media de los datos.",
+                ),
+            ),
+        ],
+        "stat.anova.one-way" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "with \"factor\", the one response column; without it, two or more, one level each (up to 30 levels)",
+                    "con \"factor\", la única columna de respuesta; sin él, dos o más, un nivel cada una (hasta 30 niveles)",
+                ),
+            ),
+            (
+                "factor",
+                n(
+                    "A column of level labels for the response's rows; null when each column is a level.",
+                    "Una columna con las etiquetas de nivel de las filas de la respuesta; null cuando cada columna es un nivel.",
+                ),
+            ),
+            (
+                "equalVariances",
+                n(
+                    "true for the F test with the pooled standard deviation; false for Welch's test, each level with its own spread.",
+                    "true para la prueba F con la desviación estándar agrupada; false para la prueba de Welch, cada nivel con su propia dispersión.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the means' intervals and the comparisons, in percent.",
+                    "El nivel de confianza de los intervalos de las medias y de las comparaciones, en porcentaje.",
+                ),
+            ),
+            (
+                "comparisons",
+                n(
+                    "The comparisons of the means, pair by pair: \"tukey\" and \"fisher\" with equal variances, \"games-howell\" without; [] for none.",
+                    "Las comparaciones de las medias, par por par: \"tukey\" y \"fisher\" con varianzas iguales, \"games-howell\" sin ellas; [] para ninguna.",
+                ),
+            ),
+        ],
+        "stat.anova.equal-variances" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "with \"factor\", the one response column; without it, two or more, one level each (up to 30 levels)",
+                    "con \"factor\", la única columna de respuesta; sin él, dos o más, un nivel cada una (hasta 30 niveles)",
+                ),
+            ),
+            (
+                "factor",
+                n(
+                    "A column of level labels for the response's rows; null when each column is a level.",
+                    "Una columna con las etiquetas de nivel de las filas de la respuesta; null cuando cada columna es un nivel.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the standard deviations' intervals, taken together (Bonferroni), and of the multiple comparisons test, in percent.",
+                    "El nivel de confianza de los intervalos de las desviaciones estándar, en conjunto (Bonferroni), y de la prueba de comparaciones múltiples, en porcentaje.",
+                ),
+            ),
+            (
+                "normal",
+                n(
+                    "false for the multiple comparisons test and Levene's, for any shape; true for Bartlett's test (the F test for two levels) and Levene's, for normal data.",
+                    "false para la prueba de comparaciones múltiples y la de Levene, para cualquier forma; true para la prueba de Bartlett (la prueba F para dos niveles) y la de Levene, para datos normales.",
+                ),
+            ),
+        ],
+        "stat.anova.main-effects" | "stat.anova.interaction" => {
+            let pairs = id == "stat.anova.interaction";
+            let mut notes: Notes = vec![
+                ("columns", numeric_columns("the responses, one plot each", "las respuestas, una gráfica cada una")),
+                (
+                    "factors",
+                    if pairs {
+                        n(
+                            "2 to 9 columns of levels (numbers or text, up to 50 levels each), none of them a response; each pair gets a panel, a line for each level of the second.",
+                            "De 2 a 9 columnas de niveles (números o texto, hasta 50 niveles cada una), ninguna de ellas una respuesta; cada par tiene un panel, con una línea por cada nivel del segundo.",
+                        )
+                    } else {
+                        n(
+                            "1 to 9 columns of levels (numbers or text, up to 50 levels each), none of them a response; each gets a panel.",
+                            "De 1 a 9 columnas de niveles (números o texto, hasta 50 niveles cada una), ninguna de ellas una respuesta; cada una tiene un panel.",
+                        )
+                    },
+                ),
+            ];
+            if pairs {
+                notes.push((
+                    "full",
+                    n(
+                        "true to draw each pair both ways round, each factor's levels once along the axis and once as lines; false to draw each pair once.",
+                        "true para dibujar cada par en los dos sentidos, los niveles de cada factor una vez en el eje y otra como líneas; false para dibujar cada par una vez.",
+                    ),
+                ));
+            }
+            notes
+        }
+        "stat.tables.tally" => vec![
+            (
+                "columns",
+                n(
+                    "One or more columns of levels, numbers, text or dates; each gets its own table.",
+                    "Una o más columnas de niveles, números, texto o fechas; cada una tiene su propia tabla.",
+                ),
+            ),
+            ("percents", n("true to show each level's percent of N.", "true para mostrar el porcentaje de N de cada nivel.")),
+            (
+                "cumulative",
+                n(
+                    "true to show the cumulative counts (and percents, with \"percents\") from the first level down.",
+                    "true para mostrar los conteos acumulados (y los porcentajes, con \"percents\") desde el primer nivel.",
+                ),
+            ),
+        ],
+        "stat.tables.cross-tabulation" => vec![
+            ("rowVariable", n("The column whose levels are the table's rows.", "La columna cuyos niveles son las filas de la tabla.")),
+            (
+                "columnVariable",
+                n("The column whose levels are the table's columns.", "La columna cuyos niveles son las columnas de la tabla."),
+            ),
+            (
+                "frequencies",
+                n(
+                    "A column of how many times each row was seen (whole numbers 0 or more); null when each row is one item.",
+                    "Una columna con cuántas veces se vio cada fila (números enteros 0 o mayores); null cuando cada fila es un artículo.",
+                ),
+            ),
+            (
+                "percents",
+                n(
+                    "\"none\", or a table of the percents of each \"row\", each \"column\" or the \"total\".",
+                    "\"none\", o una tabla de los porcentajes de cada fila (\"row\"), cada columna (\"column\") o del total (\"total\").",
+                ),
+            ),
+            ("expected", n("true to show the expected counts.", "true para mostrar los conteos esperados.")),
+            (
+                "contributions",
+                n(
+                    "true to show each cell's contribution to chi-square.",
+                    "true para mostrar la contribución de cada celda a chi-cuadrada.",
+                ),
+            ),
+            (
+                "residuals",
+                n("true to show the standardized and adjusted residuals.", "true para mostrar los residuos estandarizados y ajustados."),
+            ),
+        ],
+        "stat.tables.chi-square-fit" => vec![
+            (
+                "column",
+                n(
+                    "The observed count of each category, one per row, with \"summarized\": true; or each item's category, with false.",
+                    "El conteo observado de cada categoría, uno por fila, con \"summarized\": true; o la categoría de cada artículo, con false.",
+                ),
+            ),
+            (
+                "summarized",
+                n(
+                    "true when \"column\" holds counts; false when it holds one category per row, which the test counts.",
+                    "true cuando \"column\" tiene conteos; false cuando tiene una categoría por fila, que la prueba cuenta.",
+                ),
+            ),
+            (
+                "names",
+                n(
+                    "Beside summarized counts, a column naming each category, row by row; null to number them by row.",
+                    "Junto a conteos resumidos, una columna que nombra cada categoría, fila por fila; null para numerarlas por fila.",
+                ),
+            ),
+            (
+                "test",
+                n(
+                    "\"equal\" proportions; \"specific\" proportions that add up to 1; or \"historical\" counts, in proportion.",
+                    "Proporciones iguales (\"equal\"); proporciones específicas (\"specific\") que suman 1; o conteos históricos (\"historical\"), en proporción.",
+                ),
+            ),
+            (
+                "proportions",
+                n(
+                    "For \"specific\" or \"historical\", a column of the proportions or past counts: beside the counts, row by row, or in the categories' sorted order for counted categories; null for \"equal\".",
+                    "Para \"specific\" o \"historical\", una columna de las proporciones o los conteos pasados: junto a los conteos, fila por fila, o en el orden de las categorías contadas; null para \"equal\".",
+                ),
+            ),
+        ],
+        "stat.equivalence.one-sample" => {
+            let mut fields = vec![
+                (
+                    "column",
+                    n("The sample, a numeric column; null with \"summary\".", "La muestra, una columna numérica; null con \"summary\"."),
+                ),
+                (
+                    "summary",
+                    n(
+                        "The sample summarized, { \"n\", \"mean\", \"stdev\" }, in place of the column; null to use the column.",
+                        "La muestra resumida, { \"n\", \"mean\", \"stdev\" }, en lugar de la columna; null para usar la columna.",
+                    ),
+                ),
+                (
+                    "target",
+                    n(
+                        "The target or reference value; the limits are on the mean minus the target.",
+                        "El valor objetivo o de referencia; los límites son sobre la media menos el objetivo.",
+                    ),
+                ),
+                (
+                    "multiply",
+                    n(
+                        "Whether the limits are multiples of the target (-0.05 and 0.05 for ±5%); the target must then be above 0.",
+                        "Si los límites son múltiplos del objetivo (-0.05 y 0.05 para ±5%); el objetivo debe ser entonces mayor que 0.",
+                    ),
+                ),
+            ];
+            fields.extend(equivalence_fields(false));
+            fields
+        }
+        "stat.equivalence.two-sample" => {
+            let mut fields = vec![
+                (
+                    "test",
+                    n(
+                        "The test sample's numeric column; null with \"summary\".",
+                        "La columna numérica de la muestra de prueba; null con \"summary\".",
+                    ),
+                ),
+                (
+                    "reference",
+                    n(
+                        "The reference sample's numeric column, another column; null with \"summary\".",
+                        "La columna numérica de la muestra de referencia, otra columna; null con \"summary\".",
+                    ),
+                ),
+                (
+                    "summary",
+                    n(
+                        "Both samples summarized, { \"test\": { \"n\", \"mean\", \"stdev\" }, \"reference\": { … } }, in place of the columns; null to use the columns. Not with \"log\".",
+                        "Ambas muestras resumidas, { \"test\": { \"n\", \"mean\", \"stdev\" }, \"reference\": { … } }, en lugar de las columnas; null para usar las columnas. No con \"log\".",
+                    ),
+                ),
+                ("form", equivalence_form(false)),
+                (
+                    "pooled",
+                    n(
+                        "Assume equal variances and pool them (true), or Welch's degrees of freedom (false).",
+                        "Suponer varianzas iguales y combinarlas (true), o los grados de libertad de Welch (false).",
+                    ),
+                ),
+            ];
+            fields.extend(equivalence_fields(true));
+            fields
+        }
+        "stat.equivalence.paired" => {
+            let mut fields = vec![
+                (
+                    "test",
+                    n("The test measurement of each item, a numeric column.", "La medición de prueba de cada pieza, una columna numérica."),
+                ),
+                (
+                    "reference",
+                    n(
+                        "The reference measurement of the same items, row by row, another column.",
+                        "La medición de referencia de las mismas piezas, fila por fila, otra columna.",
+                    ),
+                ),
+                ("form", equivalence_form(false)),
+            ];
+            fields.extend(equivalence_fields(true));
+            fields
+        }
+        "stat.equivalence.crossover" => {
+            let mut fields = vec![
+                (
+                    "column",
+                    n(
+                        "The response, a column of numbers, one row per subject and period.",
+                        "La respuesta, una columna de números, una fila por sujeto y periodo.",
+                    ),
+                ),
+                ("subject", n("A column naming each row's subject.", "Una columna con el sujeto de cada fila.")),
+                ("period", n("A column naming each row's period, two values.", "Una columna con el periodo de cada fila, dos valores.")),
+                (
+                    "treatment",
+                    n("A column naming each row's treatment, two values.", "Una columna con el tratamiento de cada fila, dos valores."),
+                ),
+                (
+                    "testLevel",
+                    n(
+                        "The test treatment's value in the treatment column, as shown; the other is the reference.",
+                        "El valor del tratamiento de prueba en la columna de tratamientos, como se muestra; el otro es la referencia.",
+                    ),
+                ),
+                ("form", equivalence_form(true)),
+            ];
+            fields.extend(equivalence_fields(true));
+            fields
+        }
+        "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => vec![
+            ("columns", numeric_columns("one test each", "una prueba por columna")),
+            (
+                "hypothesized",
+                n(
+                    "The median the test assumes; null for the confidence interval alone.",
+                    "La mediana que supone la prueba; null para solo el intervalo de confianza.",
+                ),
+            ),
+            ("alternative", nonparametric_alternative()),
+            ("level", nonparametric_level()),
+        ],
+        "stat.nonparametrics.mann-whitney" => vec![
+            ("first", n("The first sample's column of numbers.", "La columna de números de la primera muestra.")),
+            (
+                "second",
+                n("The second sample's column of numbers, another column.", "La columna de números de la segunda muestra, otra columna."),
+            ),
+            (
+                "hypothesized",
+                n(
+                    "The difference between the medians (first minus second) the test assumes (0 for “no difference”).",
+                    "La diferencia entre las medianas (primera menos segunda) que supone la prueba (0 para “sin diferencia”).",
+                ),
+            ),
+            ("alternative", nonparametric_alternative()),
+            ("level", nonparametric_level()),
+        ],
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => vec![
+            ("column", n("The response, a column of numbers.", "La respuesta, una columna de números.")),
+            (
+                "factor",
+                n(
+                    "A column of level labels for the response's rows, numbers or text.",
+                    "Una columna con las etiquetas de nivel de las filas de la respuesta, números o texto.",
+                ),
+            ),
+        ],
+        "stat.nonparametrics.friedman" => vec![
+            ("column", n("The response, a column of numbers.", "La respuesta, una columna de números.")),
+            (
+                "treatment",
+                n(
+                    "A column naming each row's treatment, the levels compared.",
+                    "Una columna con el tratamiento de cada fila, los niveles que se comparan.",
+                ),
+            ),
+            (
+                "block",
+                n(
+                    "A column naming each row's block; each block holds one value of each treatment, and incomplete blocks are left out.",
+                    "Una columna con el bloque de cada fila; cada bloque tiene un valor de cada tratamiento, y los bloques incompletos se dejan fuera.",
+                ),
+            ),
+        ],
+        "stat.nonparametrics.runs" => vec![
+            ("columns", numeric_columns("one test each, values in time order", "una prueba por columna, valores en orden de tiempo")),
+            (
+                "above",
+                n(
+                    "The value to count runs above and below; null for each column's mean.",
+                    "El valor para contar corridas arriba y abajo; null para la media de cada columna.",
+                ),
+            ),
+        ],
+        "stat.anova.means" => vec![
+            (
+                "column",
+                n(
+                    "The response: measurements for \"normal\", the defectives of each sample for \"binomial\", the defects of each sample for \"poisson\".",
+                    "La respuesta: mediciones para \"normal\", los defectuosos de cada muestra para \"binomial\", los defectos de cada muestra para \"poisson\".",
+                ),
+            ),
+            (
+                "distribution",
+                n(
+                    "\"normal\" compares the means of a factor's levels; \"binomial\" the proportions of samples of one size; \"poisson\" the counts of samples of one size, each row a sample.",
+                    "\"normal\" compara las medias de los niveles de un factor; \"binomial\" las proporciones de muestras de un mismo tamaño; \"poisson\" los conteos de muestras de un mismo tamaño, cada fila una muestra.",
+                ),
+            ),
+            (
+                "factor",
+                n(
+                    "For \"normal\", the factor column whose levels are compared; null for \"binomial\" and \"poisson\".",
+                    "Para \"normal\", la columna del factor cuyos niveles se comparan; null para \"binomial\" y \"poisson\".",
+                ),
+            ),
+            (
+                "factor2",
+                n(
+                    "For \"normal\", a second factor: one chart for each factor and one for their interaction, with every combination the same size; null for one factor.",
+                    "Para \"normal\", un segundo factor: una gráfica para cada factor y otra para su interacción, con todas las combinaciones del mismo tamaño; null para un factor.",
+                ),
+            ),
+            (
+                "size",
+                n(
+                    "For \"binomial\", the size of every sample, a whole number 1 or more; null otherwise.",
+                    "Para \"binomial\", el tamaño de cada muestra, un número entero 1 o mayor; null en otro caso.",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The level of significance for the chart as a whole, from 0.000001 to 0.5.",
+                    "El nivel de significancia para la gráfica completa, de 0.000001 a 0.5.",
                 ),
             ),
         ],
@@ -664,6 +1815,68 @@ pub fn rules(id: &str) -> Option<Text> {
         "graph.distribution" => n(
             "Each distribution’s parameters are within their ranges (see “Distributions”). A shaded area goes with a single distribution: by \"x\", one value, or two in increasing order for \"both\" and \"middle\"; by \"probability\", one value between 0 and 1.",
             "Los parámetros de cada distribución están dentro de sus rangos (ver “Distribuciones”). Un área sombreada va con una sola distribución: por \"x\", un valor, o dos en orden creciente para \"both\" y \"middle\"; por \"probability\", un valor entre 0 y 1.",
+        ),
+        "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_rules(),
+        "stat.basic.one-proportion"
+        | "stat.basic.two-proportions"
+        | "stat.basic.one-poisson"
+        | "stat.basic.two-poisson"
+        | "stat.basic.one-variance"
+        | "stat.basic.two-variances" => basic_rules(),
+        "stat.basic.poisson-fit" => n(
+            "The frequency column is not the column of counts, and a historical mean is above 0.",
+            "La columna de frecuencias no es la de conteos, y una media histórica es mayor que 0.",
+        ),
+        "stat.anova.one-way" => n(
+            "With \"factor\", one response column that is not the factor; without it, two or more columns. Tukey and Fisher go with equal variances, Games-Howell without; each comparison at most once.",
+            "Con \"factor\", una columna de respuesta que no sea el factor; sin él, dos o más columnas. Tukey y Fisher van con varianzas iguales, Games-Howell sin ellas; cada comparación una vez como máximo.",
+        ),
+        "stat.anova.equal-variances" => n(
+            "With \"factor\", one response column that is not the factor; without it, two or more columns.",
+            "Con \"factor\", una columna de respuesta que no sea el factor; sin él, dos o más columnas.",
+        ),
+        "stat.anova.main-effects" | "stat.anova.interaction" => n(
+            "The factors are different columns, and none of them is a response.",
+            "Los factores son columnas distintas, y ninguno es una respuesta.",
+        ),
+        "stat.tables.cross-tabulation" => n(
+            "The row, column and frequency columns are all different.",
+            "Las columnas de filas, de columnas y de frecuencias son todas distintas.",
+        ),
+        "stat.tables.chi-square-fit" => n(
+            "\"specific\" and \"historical\" need \"proportions\", a column other than \"column\"; \"names\" goes only with summarized counts and is neither of them. Specific proportions add up to 1.",
+            "\"specific\" e \"historical\" necesitan \"proportions\", una columna distinta de \"column\"; \"names\" va solo con conteos resumidos y no es ninguna de las dos. Las proporciones específicas suman 1.",
+        ),
+        "stat.anova.means" => n(
+            "\"normal\" needs \"factor\", not the response, and \"factor2\", if given, is neither; \"binomial\" needs \"size\"; \"binomial\" and \"poisson\" take no factor.",
+            "\"normal\" necesita \"factor\", que no sea la respuesta, y \"factor2\", si se da, no es ninguna de las dos; \"binomial\" necesita \"size\"; \"binomial\" y \"poisson\" no llevan factor.",
+        ),
+        "stat.equivalence.one-sample" | "stat.equivalence.two-sample" | "stat.equivalence.paired" | "stat.equivalence.crossover" => n(
+            "The data come from columns or from \"summary\", not both, and the columns are different. \"between\" needs both limits, the lower below the upper; \"greater\" the lower and \"less\" the upper. A ratio's limits are above 0, and multiples of the target need a target above 0. A crossover's test level is one of the treatment column's values.",
+            "Los datos vienen de columnas o de \"summary\", no de ambos, y las columnas son distintas. \"between\" necesita ambos límites, el inferior debajo del superior; \"greater\" el inferior y \"less\" el superior. Los límites de un cociente son mayores que 0, y los múltiplos del objetivo necesitan un objetivo mayor que 0. El nivel de prueba de un diseño cruzado es uno de los valores de la columna de tratamientos.",
+        ),
+        "stat.power.estimation" => n(
+            "Margins or sizes is given, and the other is []. A proportion's planning value is between 0 and 1; sizes start at 2 for a mean with σ estimated, a standard deviation or a variance.",
+            "Se dan márgenes o tamaños, y el otro es []. El valor de planeación de una proporción está entre 0 y 1; los tamaños empiezan en 2 para una media con σ estimada, una desviación estándar o una varianza.",
+        ),
+        "stat.power.tolerance-intervals" => n(
+            "Targets or sizes is given, and the other is []. The coverage is between 0 and 100, each target above it and below 100, and the probability above 0 and below the confidence level.",
+            "Se dan porcentajes máximos o tamaños, y el otro es []. La cobertura está entre 0 y 100, cada porcentaje máximo encima de ella y debajo de 100, y la probabilidad mayor que 0 y menor que el nivel de confianza.",
+        ),
+        id if id.starts_with("stat.power.") => n(
+            "Exactly two of the sizes, the effects and the power values are given, and the third is []; StatLab finds it for each pair.",
+            "Se dan exactamente dos de los tamaños, los efectos y los valores de potencia, y el tercero es []; StatLab lo encuentra para cada par.",
+        ),
+        "stat.nonparametrics.mann-whitney" => n("The two samples are different columns.", "Las dos muestras son columnas distintas."),
+        "stat.resampling.bootstrap-two" | "stat.resampling.randomization" => {
+            n("The two samples are different columns.", "Las dos muestras son columnas distintas.")
+        }
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => {
+            n("The response and the factor are different columns.", "La respuesta y el factor son columnas distintas.")
+        }
+        "stat.nonparametrics.friedman" => n(
+            "The response, the treatment and the block are three different columns.",
+            "La respuesta, el tratamiento y el bloque son tres columnas distintas.",
         ),
         "graph.interval" => n("With \"ci\" bars, the level is from 50 to 99.9.", "Con barras \"ci\", el nivel va de 50 a 99.9."),
         "graph.bar" => n(

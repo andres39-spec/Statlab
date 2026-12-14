@@ -8,8 +8,12 @@
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
 mod analyses;
+mod anom_dialogs;
+mod anova_dialogs;
 mod app;
+mod association_dialogs;
 mod autosave;
+mod basic_dialogs;
 mod calc_tools;
 mod capability_dialogs;
 mod category_dialogs;
@@ -18,7 +22,10 @@ mod data_tools;
 mod dialog;
 mod distribution_dialogs;
 mod engine;
+mod equal_variances_dialogs;
+mod equivalence_dialogs;
 mod examples;
+mod factor_plots_dialogs;
 mod file_access;
 mod file_dialogs;
 mod graph_dialogs;
@@ -26,15 +33,21 @@ mod grid;
 mod guide;
 mod layout;
 mod live;
+mod means_dialogs;
 mod menubar;
+mod nonparametrics_dialogs;
 mod output;
+mod power_dialogs;
 mod project;
 mod quality_dialogs;
 mod recipe_dialogs;
 mod relation_dialogs;
 mod report_dialog;
+mod resampling_dialogs;
+mod sample_size_dialogs;
 mod sheet;
 mod super_calc;
+mod tables_dialogs;
 mod tools;
 mod updates;
 
@@ -292,7 +305,7 @@ thread_local! {
 /// (`<script type="application/json" id="statlab-start">`, which `cargo xtask build` writes), start
 /// the app in `#root` with them: `commit`, `worker` (the engine's worker script), `serviceWorker`
 /// (whether to register /sw.js, as only the production build has one), `guides`, `learnLinks`,
-/// `formulaLinks` and `learnSummaries`. Without them (the tests) it does nothing.
+/// `formulaLinks`, `learnSummaries` and `rustSource`. Without them (the tests) it does nothing.
 #[wasm_bindgen(start)]
 pub fn start_page() {
     // In Node (the tests) there is no window or document, and outside StatLab's page no settings.
@@ -322,6 +335,7 @@ pub fn start_page() {
         ("formulaLinks", get(&settings, "formulaLinks")),
         ("learnSummaries", get(&settings, "learnSummaries")),
         ("commit", get(&settings, "commit")),
+        ("rustSource", get(&settings, "rustSource")),
     ]);
     let mounted = start_app(root, options);
     PAGE.with(|page| *page.borrow_mut() = Some(mounted));
@@ -332,7 +346,8 @@ pub fn start_page() {
 /// `flush(value)`; by default this browser's), `author`, `regional` (v1's `Regional`), `follow`,
 /// `makeWorker` (the engine's worker, made when first needed), `updates` (`subscribe`, `status`,
 /// `check` and `apply`), `guides` (the guide's JSON by language), `learnLinks`, `formulaLinks`,
-/// `learnSummaries` and `commit`.
+/// `learnSummaries`, `commit` and `rustSource` (the engine's own Rust for Show code: `revision`,
+/// the files of each `commands` and where `files` are).
 #[wasm_bindgen(js_name = startApp)]
 pub fn start_app(parent: web_sys::HtmlElement, options: JsValue) -> Mounted {
     // A bug's message, in the console, before the WebAssembly stops.
@@ -351,6 +366,7 @@ pub fn start_app(parent: web_sys::HtmlElement, options: JsValue) -> Mounted {
         formulas: get(&options, "formulaLinks"),
         summaries: get(&options, "learnSummaries"),
         commit: get(&options, "commit").as_string().unwrap_or_default(),
+        rust_source: get(&options, "rustSource"),
     };
     Mounted(Some(app::start(Shell::new(), parent, options)))
 }

@@ -1,5 +1,6 @@
 //! Example 1 (v1's `src/examples/shaftDiameters.ts`): is a CNC lathe stable and capable?
-//! Descriptive statistics, normality, graphs over time, variables control charts, a run chart, the
+//! Descriptive statistics, normality, a sign test, graphs over time, variables control charts, a run
+//! chart, a runs test, the
 //! chunky-data check and capability analysis.
 
 use statlab_data::json::Js;
@@ -47,8 +48,8 @@ pub fn shaft_diameters() -> Example {
         file: named("shaft-diameters", "diametros-de-ejes"),
         title: named("Shaft diameters on a CNC lathe", "Diámetros de ejes en un torno CNC"),
         summary: named(
-            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, control charts that catch a chipped insert, a caliper too coarse for the job, and Cp and Cpk against 25.000 ± 0.050 mm.",
-            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, gráficas de control que detectan un inserto despostillado, un calibrador demasiado burdo para el trabajo y Cp y Cpk contra 25.000 ± 0.050 mm.",
+            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, a sign test of the median, control charts that catch a chipped insert, a runs test, a caliper too coarse for the job, and Cp and Cpk against 25.000 ± 0.050 mm.",
+            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, una prueba de los signos de la mediana, gráficas de control que detectan un inserto despostillado, una prueba de corridas, un calibrador demasiado burdo para el trabajo y Cp y Cpk contra 25.000 ± 0.050 mm.",
         ),
         columns: vec![
             ExampleColumn {
@@ -105,6 +106,23 @@ pub fn shaft_diameters() -> Example {
             N::normality,
             step("stat.basic.graphical-summary", |c, _| object([("columns", names(c, ["diameter"]))])),
             N::graphicalSummary,
+            step("stat.basic.one-t", |c, _| object([("columns", names(c, ["diameter"])), ("hypothesized", number(25.0))])),
+            N::oneT,
+            step("stat.power.one-t", |_, _| {
+                object([
+                    ("sizes", list([number(125.0)])),
+                    ("differences", list([number(0.002), number(0.004)])),
+                    ("powers", list([])),
+                    ("sigma", number(0.012)),
+                ])
+            }),
+            N::powerOneT,
+            step("stat.power.estimation", |_, _| {
+                object([("parameter", text("mean")), ("planning", number(0.012)), ("margins", list([number(0.002), number(0.001)]))])
+            }),
+            N::estimation,
+            step("stat.nonparametrics.sign", |c, _| object([("columns", names(c, ["diameter"])), ("hypothesized", number(25.0))])),
+            N::sign,
             step("graph.probability", |c, _| object([("columns", names(c, ["diameter"])), ("distribution", text("normal"))])),
             N::probability,
             step("graph.time-series", |c, _| object([("columns", names(c, ["coolant"])), ("stamp", text(c("hour")))])),
@@ -132,6 +150,8 @@ pub fn shaft_diameters() -> Example {
                 object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), ("plot", text("mean"))])
             }),
             N::runChart,
+            step("stat.nonparametrics.runs", |c, _| object([("columns", names(c, ["diameter"]))])),
+            N::runs,
             step("graph.boxplot", |c, _| {
                 object([("columns", names(c, ["diameter"])), ("group", text(c("shift"))), ("showMean", Js::Bool(true))])
             }),
@@ -142,6 +162,26 @@ pub fn shaft_diameters() -> Example {
             step("stat.quality.chunky-data", |c, _| object([("columns", names(c, ["caliper"])), ("subgroup", subgroups())])),
             step("stat.quality.chunky-data", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
             N::chunky,
+            step("stat.basic.paired-t", |c, _| object([("first", text(c("caliper"))), ("second", text(c("diameter")))])),
+            N::paired,
+            step("stat.power.paired-t", |_, _| {
+                object([
+                    ("sizes", list([])),
+                    ("differences", list([number(0.001), number(0.002)])),
+                    ("powers", list([number(0.9)])),
+                    ("sigma", number(0.006)),
+                ])
+            }),
+            N::powerPaired,
+            step("stat.equivalence.paired", |c, _| {
+                object([
+                    ("test", text(c("caliper"))),
+                    ("reference", text(c("diameter"))),
+                    ("lower", number(-0.005)),
+                    ("upper", number(0.005)),
+                ])
+            }),
+            N::equivalence,
             step("stat.quality.capability.normal", |c, _| {
                 let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
                 object([

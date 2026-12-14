@@ -128,10 +128,16 @@ fn scaled_round(x: f64, d: u32) -> Option<f64> {
 
 /// Python's `round(x, digits)`: the decimal with that many digits closest to x's exact value, ties
 /// to even, read back as the nearest double (CPython works through the decimal string; here the
-/// whole number of 10^−digits is exact and the one division rounds correctly).
+/// whole number of 10^−digits is exact and the one division rounds correctly). Past 22 digits, as
+/// for the bars of values near 1e-200, through the decimal string too: Rust writes x's exact value
+/// to that many decimals and reads the nearest double back (a tie needs x's binary digits to end
+/// exactly there, which they cannot below 10^−22).
 fn round_to(x: f64, digits: usize) -> f64 {
-    if !x.is_finite() || digits > 22 {
+    if !x.is_finite() {
         return x;
+    }
+    if digits > 22 {
+        return format!("{x:.digits$}").parse().unwrap_or(x);
     }
     match scaled_round(x, digits as u32) {
         Some(whole) => (whole / POW10[digits]).copysign(x),
@@ -140,9 +146,7 @@ fn round_to(x: f64, digits: usize) -> f64 {
     }
 }
 
-/// `float(f"{x:.12g}")`: x to 12 significant digits. Below about 1e-11 that takes more than the 22
-/// decimals `round_to` rounds, so x comes back as it is; widths never get there, since data carry at
-/// most 10 decimals.
+/// `float(f"{x:.12g}")`: x to 12 significant digits.
 pub(crate) fn significant_12(x: f64) -> f64 {
     if x == 0.0 || !x.is_finite() {
         return x;

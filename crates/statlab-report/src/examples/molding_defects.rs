@@ -1,8 +1,12 @@
 //! Example 2 (v1's `src/examples/moldingDefects.ts`): where do an injection-molding cell's defects
 //! come from? Attributes control charts, Pareto charts by count and by cost, bar and pie charts, a
-//! cause-and-effect diagram, and Xbar-S charts and a dotplot of cap weights by mold cavity.
+//! cause-and-effect diagram, Xbar-S charts and a dotplot of cap weights by mold cavity, and the
+//! tests of a proportion defective, of two inspections' proportions, of a rate of blemishes and of
+//! two shifts' rates of short shots, a tally of one shift's rejects, and chi-square tests of the
+//! week's mix of defects and of the defect type's link to the shift.
 
 use statlab_data::js;
+use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
 
 use super::data::{MOLD_AUDIT, MOLD_BLEMISHES, MOLD_CAPS_EXAMINED, MOLD_DEFECTIVE, MOLD_INSPECTED, MOLD_SURFACE, MOLD_WEIGHT, numbers};
@@ -34,6 +38,18 @@ const DEFECTS: [Defect; 7] = [
     Defect { en: "Color streaks", es: "Vetas de color", shifts: [8.0, 10.0, 9.0], unit_cost: 0.42 },
     Defect { en: "Bubbles", es: "Burbujas", shifts: [7.0, 8.0, 3.0], unit_cost: 0.42 },
 ];
+
+/// The defects of the caps rejected on the last night shift, one row per cap, as the inspector
+/// logged them: 14 short shots, 6 flash, 4 sink marks, 3 black specks, 2 warps, 2 color streaks
+/// and a bubble.
+const LAST_SHIFT: [usize; 32] = [0, 1, 0, 2, 0, 3, 0, 1, 4, 0, 5, 0, 2, 0, 1, 3, 0, 6, 0, 1, 2, 0, 4, 0, 5, 1, 0, 3, 2, 0, 1, 0];
+
+/// The defects found in the week after the 25 days, in the order of `DEFECTS`.
+const THIS_WEEK: [f64; 7] = [70.0, 22.0, 14.0, 10.0, 6.0, 6.0, 3.0];
+
+fn defect_name(defect: &Defect, lang: Lang) -> &'static str {
+    if lang == Lang::En { defect.en } else { defect.es }
+}
 
 fn total(shifts: &[f64]) -> f64 {
     shifts.iter().fold(0.0, |sum, count| sum + count)
@@ -157,6 +173,30 @@ pub fn molding_defects() -> Example {
             formula: None,
         });
     }
+    columns.push(ExampleColumn {
+        key: "rejects",
+        name: named("Last shift rejects", "Rechazos último turno"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::ByLang(Box::new(|lang| text_cells(LAST_SHIFT.iter().map(|&i| defect_name(&DEFECTS[i], lang)))))),
+        formula: None,
+    });
+    columns.push(numeric("thisWeek", named("This week", "Esta semana"), THIS_WEEK.to_vec()));
+    // The 25 days' defects by type and shift, one row per pair: the shift columns stacked.
+    columns.push(ExampleColumn {
+        key: "type",
+        name: named("Defect type", "Tipo de defecto"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::ByLang(Box::new(|lang| text_cells(DEFECTS.iter().flat_map(|defect| [defect_name(defect, lang); 3]))))),
+        formula: None,
+    });
+    columns.push(ExampleColumn {
+        key: "shift",
+        name: named("Shift", "Turno"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::Same(text_cells(DEFECTS.iter().flat_map(|_| ["A", "B", "C"])))),
+        formula: None,
+    });
+    columns.push(numeric("defects", named("Defects", "Defectos"), DEFECTS.iter().flat_map(|defect| defect.shifts).collect()));
     let cavity = (0..weight.len()).map(|i| (i % 4 + 1) as f64).collect();
     columns.push(numeric("weight", named("Weight", "Peso"), weight));
     columns.push(numeric("cavity", named("Cavity", "Cavidad"), cavity));
@@ -166,8 +206,8 @@ pub fn molding_defects() -> Example {
         file: named("molding-defects", "defectos-de-moldeo"),
         title: named("Defects in an injection-molding cell", "Defectos en una celda de moldeo por inyección"),
         summary: named(
-            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, a cause-and-effect diagram, and cap weights by mold cavity.",
-            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, un diagrama de causa y efecto y el peso de las tapas por cavidad.",
+            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, and cap weights by mold cavity.",
+            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto y el peso de las tapas por cavidad.",
         ),
         columns,
         givens: &["4.2", "500", "610", "200", "1.10", "0.42"],
@@ -179,8 +219,51 @@ pub fn molding_defects() -> Example {
             N::pChart,
             step("stat.control-charts.attributes.np", |c, _| object([("columns", names(c, ["audit"])), ("subgroup", fixed_size(200.0))])),
             N::npChart,
+            step("stat.basic.one-proportion", |_, _| {
+                object([
+                    ("summary", object([("events", number(458.0)), ("trials", number(13909.0))])),
+                    ("hypothesized", number(0.04)),
+                    ("alternative", text("less")),
+                ])
+            }),
+            N::oneProportion,
+            step("stat.power.one-proportion", |_, _| {
+                object([
+                    ("sizes", list([])),
+                    ("proportions", list([number(0.035), number(0.037)])),
+                    ("powers", list([number(0.9)])),
+                    ("hypothesized", number(0.04)),
+                    ("alternative", text("less")),
+                ])
+            }),
+            N::powerOneProportion,
+            step("stat.basic.two-proportions", |_, _| {
+                object([(
+                    "summary",
+                    object([
+                        ("first", object([("events", number(458.0)), ("trials", number(13909.0))])),
+                        ("second", object([("events", number(156.0)), ("trials", number(5000.0))])),
+                    ]),
+                )])
+            }),
+            N::twoProportions,
+            step("stat.power.two-proportions", |_, _| {
+                object([
+                    ("sizes", list([number(5000.0)])),
+                    ("proportions", list([number(0.04), number(0.045)])),
+                    ("powers", list([])),
+                    ("baseline", number(0.033)),
+                ])
+            }),
+            N::powerTwoProportions,
             step("stat.control-charts.attributes.c", |c, _| object([("columns", names(c, ["blemishes"]))])),
             N::cChart,
+            step("stat.basic.one-poisson", |c, _| {
+                object([("columns", names(c, ["blemishes"])), ("hypothesized", number(5.0)), ("alternative", text("less"))])
+            }),
+            N::onePoisson,
+            step("stat.basic.poisson-fit", |c, _| object([("column", text(c("blemishes")))])),
+            N::poissonFit,
             step("stat.control-charts.attributes.u", |c, _| {
                 object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
             }),
@@ -189,6 +272,17 @@ pub fn molding_defects() -> Example {
             N::paretoCount,
             step("stat.quality.pareto", |c, _| object([("defects", text(c("defect"))), ("frequencies", text(c("cost")))])),
             N::paretoCost,
+            step("stat.tables.tally", |c, _| object([("columns", names(c, ["rejects"])), ("cumulative", Js::Bool(true))])),
+            N::tally,
+            step("stat.tables.chi-square-fit", |c, _| {
+                object([
+                    ("column", text(c("thisWeek"))),
+                    ("names", text(c("defect"))),
+                    ("test", text("historical")),
+                    ("proportions", text(c("count"))),
+                ])
+            }),
+            N::chiSquareFit,
             step("graph.bar", |c, _| {
                 object([
                     ("bars", text("table")),
@@ -199,6 +293,29 @@ pub fn molding_defects() -> Example {
                 ])
             }),
             N::barChart,
+            step("stat.tables.cross-tabulation", |c, _| {
+                object([
+                    ("rowVariable", text(c("type"))),
+                    ("columnVariable", text(c("shift"))),
+                    ("frequencies", text(c("defects"))),
+                    ("percents", text("column")),
+                    ("residuals", Js::Bool(true)),
+                ])
+            }),
+            N::crossTabulation,
+            step("stat.basic.two-poisson", |_, _| {
+                object([
+                    (
+                        "summary",
+                        object([
+                            ("first", object([("total", number(40.0)), ("n", number(25.0))])),
+                            ("second", object([("total", number(76.0)), ("n", number(25.0))])),
+                        ]),
+                    ),
+                    ("alternative", text("less")),
+                ])
+            }),
+            N::twoPoisson,
             step("graph.pie", |c, _| {
                 object([
                     ("pies", text("table")),

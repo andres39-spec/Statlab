@@ -88,7 +88,7 @@ The total is 160 flaws on 100 rolls, so λ̂ = 1.60. The expected numbers of rol
 
 ### Why combine categories?
 
-The chi-square approximation to the distribution of the statistic is poor when expected counts are small. Combining the sparse tail categories keeps it reliable. The rule of thumb used here is an expected count of at least 5 in every category.
+The chi-square approximation to the distribution of the statistic is poor when expected counts are small. Combining the sparse tail categories keeps it reliable. The rule of thumb used here is an expected count of at least 5 in every category. StatLab groups more finely, as the formulas page describes: each category expects at least 2, and the result warns when more than 20% of them expect fewer than 5, so its categories can differ from a hand calculation with this rule.
 
 ### What does overdispersion mean?
 

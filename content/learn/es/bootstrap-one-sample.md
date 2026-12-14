@@ -68,6 +68,7 @@ Repetir la corrida con las semillas 7 y 99 da el mismo intervalo para la mediana
 - **El intervalo no es simétrico.** Para la media llega unos 6.5 minutos arriba de la estimación y 5.3 abajo, porque una remuestra que toma varias veces el paro de 58 minutos jala la media hacia arriba. El intervalo t, de 9.5 a 22.5 minutos, es simétrico por construcción.
 - **El bootstrap coincide con el método exacto.** El intervalo por estadísticos de orden para la mediana, del 6.º al 15.º valor ordenado, va de 8 a 17 minutos con 95.9% de confianza, cerca del resultado bootstrap.
 - **La gráfica de barras sale dispareja** porque la mediana de 20 valores solo puede tomar unos pocos valores distintos. Es normal en medianas de muestras pequeñas.
+- **Lo que imprime StatLab.** Estadísticas › Remuestreo › Bootstrap de 1 muestra toma las mismas remuestras que `numpy.random.default_rng(2026)`, así que con la semilla 2026 da los intervalos de arriba: de 8 a 16 minutos para la mediana (EE bootstrap 2.12) y de 10.65 a 22.45 minutos para la media. Su intervalo percentil toma los estadísticos remuestreados, ordenados, en las posiciones B·α/2 y B(1 − α/2), interpolando entre vecinos, y su histograma marca el estadístico observado y los extremos del intervalo.
 
 ## Errores comunes
 

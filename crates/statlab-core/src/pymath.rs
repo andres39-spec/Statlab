@@ -1,12 +1,18 @@
 //! The functions of Python's `math` module that v1's Python engine uses and Rust lacks: `lgamma`
-//! as CPython computes it (bit for bit, given the same exp and ln), `erfc`, and the normal inverse of
-//! its `statistics` module.
+//! as CPython computes it (bit for bit, given the same exp and ln), `erfc`, `ldexp`, and the normal
+//! inverse of its `statistics` module.
 
 /// `math.erfc`. CPython takes it from the platform's C library, so its last bits vary (glibc's,
 /// Pyodide's); the `libm` crate's, a port of FreeBSD's and musl's, is within 2 units in the last
 /// place of the correctly rounded value, as glibc's is.
 pub fn erfc(x: f64) -> f64 {
     libm::erfc(x)
+}
+
+/// x·2^n rounded once, as CPython's `math.ldexp` (C's `scalbn`, from the `libm` crate): exact
+/// unless the result leaves the normal doubles.
+pub fn ldexp(x: f64, n: i32) -> f64 {
+    libm::scalbn(x, n)
 }
 
 const LANCZOS_N: usize = 13;

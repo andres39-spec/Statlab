@@ -44,7 +44,7 @@ The p-value used here inverts the same relation: convert G to a t value and mult
 r₁₀ = (x₍ₙ₎ − x₍ₙ₋₁₎) / (x₍ₙ₎ − x₍₁₎)
 ```
 
-For 8 to 10 values, Dixon recommended r₁₁ = (x₍ₙ₎ − x₍ₙ₋₁₎)/(x₍ₙ₎ − x₍₂₎), which leaves the opposite extreme out of the range so that a second outlier at the other end cannot mask the first. The ratio is compared with tabulated critical values. Dixon's test needs only sorting, which made it popular for small lab data sets; Grubbs' test is generally preferred when n is above about 10.
+For 8 to 10 values, Dixon recommended r₁₁ = (x₍ₙ₎ − x₍ₙ₋₁₎)/(x₍ₙ₎ − x₍₂₎), which leaves the opposite extreme out of the range so that a second outlier at the other end cannot mask the first. The ratio is usually compared with tabulated critical values; StatLab instead works out its p-value exactly, from the ratio's distribution for normal data, for all six of Dixon's ratios (r₁₀, r₁₁, r₁₂, r₂₀, r₂₁ and r₂₂, where r₂ⱼ measures the gap to the second neighbor, so that two outliers together cannot hide each other); when either end is tested it doubles the larger ratio's p-value, a bound a little above the exact chance, on the safe side. Dixon's test needs only sorting, which made it popular for small lab data sets; Grubbs' test is generally preferred when n is above about 10.
 
 ## Example
 
@@ -67,7 +67,7 @@ Replicate 7 (12.71%) stands out.
 - With n = 10, t(1 − 0.05/20, 8) = 3.833, so G_crit = (9/√10) × √(3.833²/(8 + 3.833²)) = 2.29.
 - G = 2.68 > 2.29. The p-value is 0.0004 (a simulation of 400,000 normal samples of 10 gives the same value).
 
-**Dixon's r₁₁**: sorted, the two lowest values are 12.44 and 12.45 and the two highest 12.52 and 12.71, so r₁₁ = (12.71 − 12.52)/(12.71 − 12.45) = 0.73. The 5% critical value for n = 10, testing whichever end is more extreme, is about 0.53 (from the same simulation), so Dixon's test agrees.
+**Dixon's r₁₁**: sorted, the two lowest values are 12.44 and 12.45 and the two highest 12.52 and 12.71, so r₁₁ = (12.71 − 12.52)/(12.71 − 12.45) = 0.73. The 5% critical value for n = 10, testing whichever end is more extreme, is 0.535 (the same simulation gives about 0.53), so Dixon's test agrees: StatLab gives p = 0.0013.
 
 Without replicate 7, the other nine give x̄ = 12.480 and s = 0.0274, and Grubbs' test finds no further outlier (G = 1.46, p = 1).
 

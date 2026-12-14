@@ -5,23 +5,35 @@
 
 pub(crate) mod cdp;
 mod page;
+mod power;
 
 mod analyses;
+mod anom;
+mod anova;
 mod app;
+mod association;
 mod autosave;
+mod basic;
 mod calc;
 mod demos;
 mod dialogs;
 mod engine;
+mod equal_variances;
+mod equivalence;
+mod factor_plots;
 mod files;
 mod graphs;
 mod grid;
 mod live;
+mod means;
 mod menubar;
+mod nonparametrics;
 mod projects;
 mod quality;
 mod recipes;
+mod resampling;
 mod shell;
+mod tables;
 mod tools;
 mod updates;
 
@@ -211,6 +223,18 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(calc::TESTS);
     tests.extend_from_slice(grid::TESTS);
     tests.extend_from_slice(analyses::TESTS);
+    tests.extend_from_slice(means::TESTS);
+    tests.extend_from_slice(basic::TESTS);
+    tests.extend_from_slice(association::TESTS);
+    tests.extend_from_slice(anom::TESTS);
+    tests.extend_from_slice(equal_variances::TESTS);
+    tests.extend_from_slice(factor_plots::TESTS);
+    tests.extend_from_slice(tables::TESTS);
+    tests.extend_from_slice(nonparametrics::TESTS);
+    tests.extend_from_slice(resampling::TESTS);
+    tests.extend_from_slice(equivalence::TESTS);
+    tests.extend_from_slice(power::TESTS);
+    tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);
     tests.extend_from_slice(live::TESTS);

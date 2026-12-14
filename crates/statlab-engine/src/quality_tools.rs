@@ -284,10 +284,10 @@ pub struct ChunkyRow {
 /// A whole number of any size, as base-2^64 digits, least significant first, with no zero digits
 /// on top (zero has none): what Python's int does for `increment_of`.
 #[derive(Clone, PartialEq)]
-struct Whole(Vec<u64>);
+pub(crate) struct Whole(Vec<u64>);
 
 impl Whole {
-    fn from(value: u64) -> Self {
+    pub(crate) fn from(value: u64) -> Self {
         let mut out = Whole(vec![value]);
         out.trim();
         out
@@ -299,7 +299,7 @@ impl Whole {
         }
     }
 
-    fn is_zero(&self) -> bool {
+    pub(crate) fn is_zero(&self) -> bool {
         self.0.is_empty()
     }
 
@@ -318,7 +318,7 @@ impl Whole {
     }
 
     /// self × 10^power.
-    fn times_ten_to(&mut self, mut power: u32) {
+    pub(crate) fn times_ten_to(&mut self, mut power: u32) {
         while power > 0 {
             let step = power.min(19);
             self.mul_add(10u64.pow(step), 0);
@@ -338,7 +338,7 @@ impl Whole {
         rest as u64
     }
 
-    fn less_than(&self, other: &Whole) -> bool {
+    pub(crate) fn less_than(&self, other: &Whole) -> bool {
         if self.0.len() != other.0.len() {
             return self.0.len() < other.0.len();
         }
@@ -350,7 +350,7 @@ impl Whole {
         false
     }
 
-    fn add(&self, other: &Whole) -> Whole {
+    pub(crate) fn add(&self, other: &Whole) -> Whole {
         let mut out = Vec::with_capacity(self.0.len().max(other.0.len()) + 1);
         let mut carry = 0u128;
         for k in 0..self.0.len().max(other.0.len()) {
@@ -365,7 +365,7 @@ impl Whole {
     }
 
     /// self − other, for other no larger.
-    fn sub(&self, other: &Whole) -> Whole {
+    pub(crate) fn sub(&self, other: &Whole) -> Whole {
         let mut out = Vec::with_capacity(self.0.len());
         let mut borrow = 0u64;
         for k in 0..self.0.len() {

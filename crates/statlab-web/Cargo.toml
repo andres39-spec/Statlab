@@ -4,6 +4,8 @@ description = "StatLab in the browser: the engine's entry point for the app's we
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+# Builds the site; not published on crates.io.
+publish = false
 repository.workspace = true
 rust-version.workspace = true
 

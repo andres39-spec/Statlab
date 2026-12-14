@@ -24,7 +24,8 @@ pub struct ControlPanel<'a> {
     /// None where a limit does not exist, such as a lower limit below zero for a count.
     pub ucl: Vec<Option<f64>>,
     pub lcl: Vec<Option<f64>>,
-    /// The tests each point fails; empty for most.
+    /// The tests each point fails; empty for most. A 0 marks a point outside its limits with no test
+    /// to name (the analysis of means' decision chart): its square is drawn without a number.
     pub failures: Vec<Vec<f64>>,
     /// Text at the right end of each line, such as "UCL=10.52"; None to leave a line unlabelled.
     pub labels: LineLabels,
@@ -247,10 +248,15 @@ fn panel_drawing(input: &ControlChartInput, panel: &ControlPanel, first: bool, m
                 .part("alarm")
                 .tip((panel.tip)(i, value)),
         );
-        let tests: Vec<String> = failed.iter().map(|test| js::number_to_string(*test)).collect();
-        shapes.push(
-            Shape::text(cx, cy - s - 3.0, tests.join(","), ColorRole::Limit).part("alarm-tests").anchor(Anchor::Middle).size(FONT * 0.85),
-        );
+        let tests: Vec<String> = failed.iter().filter(|test| **test != 0.0).map(|test| js::number_to_string(*test)).collect();
+        if !tests.is_empty() {
+            shapes.push(
+                Shape::text(cx, cy - s - 3.0, tests.join(","), ColorRole::Limit)
+                    .part("alarm-tests")
+                    .anchor(Anchor::Middle)
+                    .size(FONT * 0.85),
+            );
+        }
     }
 
     // Labels at the right, for the limits that hold at the last point with a value.

@@ -8,16 +8,20 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/andres39-spec/Statlab"
+homepage = "https://statlab.cc"
+authors = ["Andres Ledezma"]
 rust-version = "1.97"
 
 [workspace.dependencies]
-statlab-cli = { path = "crates/statlab-cli" }
-statlab-core = { path = "crates/statlab-core" }
-statlab-data = { path = "crates/statlab-data" }
-statlab-engine = { path = "crates/statlab-engine" }
-statlab-report = { path = "crates/statlab-report" }
-statlab-site = { path = "crates/statlab-site" }
-serde = { version = "1.0.229", features = ["derive"] }
+# The crates published on crates.io (statlab-core, -engine, -data, -report and -cli) name each other by
+# path here and by version there; `cargo publish --workspace` publishes them in order.
+statlab-cli = { path = "crates/statlab-cli", version = "0.1.0" }
+statlab-core = { path = "crates/statlab-core", version = "0.1.0" }
+statlab-data = { path = "crates/statlab-data", version = "0.1.0" }
+statlab-engine = { path = "crates/statlab-engine", version = "0.1.0" }
+statlab-report = { path = "crates/statlab-report", version = "0.1.0" }
+statlab-site = { path = "crates/statlab-site", version = "0.1.0" }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 # erfc, which Rust's standard library lacks (CPython takes it from the C library).
 libm = "0.2.16"

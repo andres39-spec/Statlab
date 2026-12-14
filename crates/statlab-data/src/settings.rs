@@ -8,6 +8,7 @@ use statlab_core::distribution_catalog::{DistributionId, valid_parameters};
 
 use crate::json::Js;
 use crate::results::distribution::{DISTRIBUTION_IDS, PLOT_DISTRIBUTIONS, SHADE_AREAS};
+use crate::results::means_test::ALTERNATIVES;
 use crate::shape::{Problem, Shape, choice, columns, list, literal, nullable, num, num_from, whole};
 use crate::source::{column_ref, find_column};
 use crate::worksheet::Worksheet;
@@ -33,11 +34,25 @@ pub const BAR_PERCENTS: &[&str] = &["none", "total", "category"];
 pub const CATEGORY_ORDERS: &[&str] = &["alphabetical", "worksheet", "increasing", "decreasing"];
 pub const PIE_SOURCES: &[&str] = &["counts", "table"];
 pub const PIE_LABELS: &[&str] = &["percent", "count", "both"];
+pub const CORRELATION_METHODS: &[&str] = &["pearson", "spearman"];
+pub const OUTLIER_METHODS: &[&str] = &["grubbs", "r10", "r11", "r12", "r20", "r21", "r22"];
+pub const OUTLIER_SIDES: &[&str] = &["either", "smallest", "largest"];
+pub const ANOVA_COMPARISONS: &[&str] = &["tukey", "fisher", "games-howell"];
+pub const ANOM_DISTRIBUTIONS: &[&str] = &["normal", "binomial", "poisson"];
+/// What a cross tabulation's percents are of.
+pub const TABLE_PERCENTS: &[&str] = &["none", "row", "column", "total"];
+/// The test proportions of a chi-square goodness-of-fit test.
+pub const FIT_TESTS: &[&str] = &["equal", "specific", "historical"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
 fn field<'a>(s: &'a Js, key: &str) -> &'a Js {
     s.get(key).unwrap_or(&Js::Null)
+}
+
+/// Whether an optional column is given.
+fn is_column(s: &Js, key: &str) -> bool {
+    n(s, key) >= 0.0
 }
 
 fn n(s: &Js, key: &str) -> f64 {
@@ -268,6 +283,395 @@ fn chart_kind(id: &str) -> Option<&str> {
     id.strip_prefix("stat.control-charts.").and_then(|rest| rest.split_once('.')).map(|(_, kind)| kind)
 }
 
+/// A test of means' confidence level, in percent in files and recipes.
+fn means_level() -> Shape {
+    Shape::Percent { min: 1.0, max: 99.99 }
+}
+
+/// A sample's summary for a t test: its size, mean and standard deviation.
+fn sample_summary() -> Shape {
+    obj(vec![("n", whole(2.0, 1e15)), ("mean", num()), ("stdev", num_from(0.0, f64::INFINITY))])
+}
+
+/// Whether a test of means has its data one way only: columns, or a summary whose standard
+/// deviations are above 0 (`first` and `second` two different columns where there are two).
+fn means_data_ok(id: &str, s: &Js) -> bool {
+    let summary = field(s, "summary");
+    let summarized = !matches!(summary, Js::Null);
+    let positive = |summary: &Js| !matches!(field(summary, "stdev"), Js::Number(x) if *x <= 0.0);
+    match id {
+        "stat.basic.one-z" | "stat.basic.one-t" => {
+            summarized == items(s, "columns").is_empty() && positive(summary) && (id == "stat.basic.one-t" || n(s, "sigma") > 0.0)
+        }
+        "stat.basic.two-t" if summarized => {
+            positive(field(summary, "first"))
+                && positive(field(summary, "second"))
+                && n(s, "first") < 0.0
+                && n(s, "second") < 0.0
+                && !is_column(s, "samples")
+                && !is_column(s, "groups")
+        }
+        // Stacked: the samples' column and the groups' column, two different ones, and no other.
+        "stat.basic.two-t" if is_column(s, "samples") || is_column(s, "groups") => {
+            is_column(s, "samples")
+                && is_column(s, "groups")
+                && n(s, "samples") != n(s, "groups")
+                && n(s, "first") < 0.0
+                && n(s, "second") < 0.0
+        }
+        _ if summarized => positive(summary) && n(s, "first") < 0.0 && n(s, "second") < 0.0,
+        _ => n(s, "first") >= 0.0 && n(s, "second") >= 0.0 && n(s, "first") != n(s, "second"),
+    }
+}
+
+/// The settings of 1 Proportion, 2 Proportions, the Poisson rates and the variances: columns or a
+/// summary of each sample.
+fn basic_shape(id: &str) -> Option<Shape> {
+    let one = id.contains(".one-");
+    let sample = match id {
+        "stat.basic.one-proportion" | "stat.basic.two-proportions" => obj(vec![("events", whole(0.0, 1e15)), ("trials", whole(1.0, 1e15))]),
+        "stat.basic.one-poisson" | "stat.basic.two-poisson" => obj(vec![("total", whole(0.0, 1e15)), ("n", whole(1.0, 1e15))]),
+        "stat.basic.one-variance" | "stat.basic.two-variances" => {
+            obj(vec![("n", whole(2.0, 1e15)), ("stdev", num_from(0.0, f64::INFINITY))])
+        }
+        _ => return None,
+    };
+    let mut fields = if one {
+        vec![("columns", columns(0, MANY)), ("summary", nullable(sample))]
+    } else {
+        vec![
+            ("first", Shape::OptionalColumn),
+            ("second", Shape::OptionalColumn),
+            ("summary", nullable(obj(vec![("first", sample.clone()), ("second", sample)]))),
+        ]
+    };
+    if id.contains("proportion") {
+        fields.push(("event", nullable(Shape::Text(200))));
+    }
+    if id.contains("poisson") {
+        fields.push(("length", num_from(0.0, f64::INFINITY)));
+    }
+    fields.push(("hypothesized", if one { nullable(num()) } else { num() }));
+    fields.extend([("alternative", choice(ALTERNATIVES)), ("level", means_level())]);
+    match id {
+        "stat.basic.one-proportion" => fields.push(("method", choice(&["exact", "wilson", "agresti-coull", "normal"]))),
+        "stat.basic.one-poisson" => fields.push(("method", choice(&["exact", "normal"]))),
+        "stat.basic.two-proportions" | "stat.basic.two-poisson" => fields.push(("pooled", Shape::Bool)),
+        "stat.basic.two-variances" => fields.push(("normal", Shape::Bool)),
+        _ => {}
+    }
+    Some(obj(fields))
+}
+
+/// Whether a basic test's data are one way only (columns, or a summary), with counts that fit and
+/// a hypothesized value the test can take.
+fn basic_ok(id: &str, s: &Js) -> bool {
+    let summary = field(s, "summary");
+    let summarized = !matches!(summary, Js::Null);
+    let one = id.contains(".one-");
+    let data_ok = if one {
+        summarized == items(s, "columns").is_empty()
+    } else if summarized {
+        n(s, "first") < 0.0 && n(s, "second") < 0.0
+    } else {
+        n(s, "first") >= 0.0 && n(s, "second") >= 0.0 && n(s, "first") != n(s, "second")
+    };
+    let samples: Vec<&Js> = if !summarized {
+        Vec::new()
+    } else if one {
+        vec![summary]
+    } else {
+        vec![field(summary, "first"), field(summary, "second")]
+    };
+    let h = field(s, "hypothesized");
+    let hv = n(s, "hypothesized");
+    let counts_ok = samples.iter().all(|sample| match id {
+        _ if id.contains("proportion") => n(sample, "events") <= n(sample, "trials"),
+        _ if id.contains("variance") => n(sample, "stdev") > 0.0,
+        _ => true,
+    });
+    let hypothesis_ok = match id {
+        "stat.basic.one-proportion" => matches!(h, Js::Null) || (hv > 0.0 && hv < 1.0),
+        "stat.basic.two-proportions" => hv > -1.0 && hv < 1.0 && (!matches!(field(s, "pooled"), Js::Bool(true)) || hv == 0.0),
+        "stat.basic.two-poisson" => !matches!(field(s, "pooled"), Js::Bool(true)) || hv == 0.0,
+        "stat.basic.one-poisson" | "stat.basic.one-variance" => matches!(h, Js::Null) || hv > 0.0,
+        _ => hv > 0.0,
+    };
+    let length_ok = !id.contains("poisson") || n(s, "length") > 0.0;
+    data_ok && counts_ok && hypothesis_ok && length_ok
+}
+
+/// Whether One-way ANOVA's data are a response with a factor, or two columns or more, one per
+/// level, and whether its comparisons are each asked once and fit its assumption on the variances.
+fn anova_ok(s: &Js) -> bool {
+    let columns = items(s, "columns");
+    let factor = n(s, "factor");
+    let data_ok = if factor >= 0.0 { columns.len() == 1 && maybe(&columns[0]) != Some(factor) } else { columns.len() >= 2 };
+    let equal = matches!(field(s, "equalVariances"), Js::Bool(true));
+    let chosen: Vec<&str> =
+        items(s, "comparisons").iter().map(|item| if let Js::String(text) = item { text.as_str() } else { "" }).collect();
+    let fits = chosen.iter().all(|&method| (method == "games-howell") != equal);
+    let once = chosen.iter().enumerate().all(|(i, method)| !chosen[..i].contains(method));
+    data_ok && fits && once
+}
+
+/// Whether the test for equal variances' data are a response with a factor, or two columns or more,
+/// one per level.
+fn equal_variances_ok(s: &Js) -> bool {
+    let columns = items(s, "columns");
+    let factor = n(s, "factor");
+    if factor >= 0.0 { columns.len() == 1 && maybe(&columns[0]) != Some(factor) } else { columns.len() >= 2 }
+}
+
+/// Whether the main effects and interaction plots' factors are each named once, none of them a
+/// response.
+fn factor_plots_ok(s: &Js) -> bool {
+    let factors: Vec<Option<f64>> = items(s, "factors").iter().map(maybe).collect();
+    let responses: Vec<Option<f64>> = items(s, "columns").iter().map(maybe).collect();
+    factors.iter().enumerate().all(|(i, factor)| !factors[..i].contains(factor) && !responses.contains(factor))
+}
+
+/// Whether the analysis of means' data fit its distribution: normal data with a factor (and
+/// perhaps a second), binomial data with a sample size, and neither for Poisson data.
+fn anom_ok(s: &Js) -> bool {
+    let (column, factor, second) = (n(s, "column"), n(s, "factor"), n(s, "factor2"));
+    let size = maybe(field(s, "size"));
+    match word(s, "distribution") {
+        "normal" => factor >= 0.0 && factor != column && (second < 0.0 || (second != column && second != factor)) && size.is_none(),
+        "binomial" => factor < 0.0 && second < 0.0 && size.is_some(),
+        _ => factor < 0.0 && second < 0.0 && size.is_none(),
+    }
+}
+
+/// An equivalence test's hypotheses.
+const EQUIVALENCE_HYPOTHESES: &[&str] = &["between", "greater", "less"];
+
+/// The settings every equivalence test shares: the hypothesis, its limits and the level.
+fn equivalence_shape(mut fields: Vec<(&'static str, Shape)>) -> Shape {
+    fields.extend([
+        ("hypothesis", choice(EQUIVALENCE_HYPOTHESES)),
+        ("lower", nullable(num())),
+        ("upper", nullable(num())),
+        ("level", Shape::Percent { min: 60.0, max: 99.99 }),
+    ]);
+    obj(fields)
+}
+
+/// The most values each of a power calculation's lists takes.
+pub const POWER_VALUES: usize = 100;
+
+/// A power calculation's settings: the sample sizes, the effects and the power values (one list
+/// left empty, worked out), and what the test adds.
+fn power_shape(id: &str) -> Option<Shape> {
+    let test = id.strip_prefix("stat.power.")?;
+    let values = |item: Shape| list(item, 0, POWER_VALUES);
+    let mut fields = vec![("sizes", values(whole(1.0, 1e9)))];
+    match test {
+        "one-z" | "one-t" | "two-t" | "paired-t" | "one-way" => fields.push(("differences", values(num()))),
+        "one-proportion" | "two-proportions" => fields.push(("proportions", values(num_from(0.0, 1.0)))),
+        "one-variance" | "two-variances" => fields.push(("ratios", values(num_from(0.0, f64::INFINITY)))),
+        _ => return None,
+    }
+    fields.push(("powers", values(num_from(0.0, 1.0))));
+    match test {
+        "one-proportion" => fields.push(("hypothesized", num_from(0.0, 1.0))),
+        "two-proportions" => fields.push(("baseline", num_from(0.0, 1.0))),
+        "one-variance" => fields.push(("scale", choice(&["stdev", "variance"]))),
+        "two-variances" => fields.extend([("scale", choice(&["stdev", "variance"])), ("method", choice(&["f", "levene"]))]),
+        "one-way" => fields.extend([("levels", whole(2.0, 1000.0)), ("sigma", num_from(0.0, f64::INFINITY))]),
+        _ => fields.push(("sigma", num_from(0.0, f64::INFINITY))),
+    }
+    if test != "one-way" {
+        fields.push(("alternative", choice(ALTERNATIVES)));
+    }
+    fields.push(("alpha", num_from(0.0, 1.0)));
+    Some(obj(fields))
+}
+
+/// The statistics the 1-sample bootstrap resamples; the 2-sample bootstrap and the randomization
+/// test compare means or medians.
+pub const BOOTSTRAP_STATISTICS: &[&str] = &["mean", "median", "stdev", "variance", "sum", "minimum", "maximum"];
+pub const COMPARED_STATISTICS: &[&str] = &["mean", "median"];
+/// The most resamples a resampling command takes, and the largest seed (2⁵³ − 1, the largest
+/// whole number a double holds exactly).
+pub const MOST_RESAMPLES: f64 = 1e6;
+pub const MOST_SEED: f64 = 9_007_199_254_740_991.0;
+
+/// A resampling command's settings: its samples, then the statistic, the resamples and the seed,
+/// and for a bootstrap the interval and its confidence level (a fraction, from 50%), for the
+/// randomization test the alternative and whether every split is counted when there are few
+/// enough (`auto`) or shuffles are always drawn (`sampled`).
+fn resampling_shape(id: &str) -> Shape {
+    let mut fields = match id {
+        "stat.resampling.bootstrap-one" => vec![("columns", columns(1, MANY)), ("statistic", choice(BOOTSTRAP_STATISTICS))],
+        _ => vec![("first", Shape::Column), ("second", Shape::Column), ("statistic", choice(COMPARED_STATISTICS))],
+    };
+    if id == "stat.resampling.randomization" {
+        fields.extend([("alternative", choice(ALTERNATIVES)), ("method", choice(&["auto", "sampled"]))]);
+    }
+    fields.extend([("resamples", whole(1.0, MOST_RESAMPLES)), ("seed", whole(0.0, MOST_SEED))]);
+    if id != "stat.resampling.randomization" {
+        fields.extend([("interval", choice(&["two-sided", "lower", "upper"])), ("level", Shape::Percent { min: 50.0, max: 99.99 })]);
+    }
+    obj(fields)
+}
+
+/// What Sample size for estimation estimates, and which bounds its interval has.
+pub const ESTIMATION_PARAMETERS: &[&str] = &["mean", "proportion", "rate", "stdev", "variance"];
+pub const ESTIMATION_INTERVALS: &[&str] = &["two-sided", "lower", "upper"];
+/// The largest sample size Sample size for tolerance intervals looks for or takes.
+pub const MOST_TOLERANCE_SIZE: f64 = 1e7;
+
+/// Sample size for estimation: the parameter and its planning value, whether σ is known (a mean),
+/// the length of observation (a rate), margins of error or sample sizes (one list empty, worked
+/// out), the interval and its confidence level in percent.
+fn estimation_shape() -> Shape {
+    obj(vec![
+        ("parameter", choice(ESTIMATION_PARAMETERS)),
+        ("planning", num_from(0.0, f64::INFINITY)),
+        ("known", Shape::Bool),
+        ("length", num_from(0.0, f64::INFINITY)),
+        ("margins", list(num_from(0.0, f64::INFINITY), 0, POWER_VALUES)),
+        ("sizes", list(whole(1.0, 1e9), 0, POWER_VALUES)),
+        ("interval", choice(ESTIMATION_INTERVALS)),
+        ("level", level()),
+    ])
+}
+
+/// Sample size for tolerance intervals: the minimum percentage of the population covered, the
+/// maximum acceptable percentages or sample sizes (one list empty, worked out), two-sided or a
+/// bound, the confidence level in percent and the chance of covering more than the maximum.
+fn tolerance_shape() -> Shape {
+    obj(vec![
+        ("coverage", num_from(0.0, 100.0)),
+        ("targets", list(num_from(0.0, 100.0), 0, POWER_VALUES)),
+        ("sizes", list(whole(2.0, MOST_TOLERANCE_SIZE), 0, POWER_VALUES)),
+        ("interval", choice(&["two-sided", "one-sided"])),
+        ("level", level()),
+        ("probability", num_from(0.0, 1.0)),
+    ])
+}
+
+/// Whether Sample size for estimation has margins or sizes but not both, margins above 0, sizes
+/// from 2 where the interval needs a standard deviation from the data, a planning value above 0
+/// (a proportion below 1) and a length above 0.
+fn estimation_ok(s: &Js) -> bool {
+    let (margins, sizes) = (items(s, "margins"), items(s, "sizes"));
+    let parameter = word(s, "parameter");
+    let least = match parameter {
+        "mean" if !matches!(field(s, "known"), Js::Bool(true)) => 2.0,
+        "stdev" | "variance" => 2.0,
+        _ => 1.0,
+    };
+    let planning = n(s, "planning");
+    margins.is_empty() != sizes.is_empty()
+        && margins.iter().all(|m| maybe(m).is_some_and(|m| m > 0.0))
+        && sizes.iter().all(|size| maybe(size).is_some_and(|size| size >= least))
+        && planning > 0.0
+        && (parameter != "proportion" || planning < 1.0)
+        && n(s, "length") > 0.0
+}
+
+/// Whether Sample size for tolerance intervals has targets or sizes but not both, a minimum
+/// strictly between 0 and 100 with each target above it and below 100, and a chance above 0 and
+/// below the confidence.
+fn tolerance_ok(s: &Js) -> bool {
+    let (targets, sizes) = (items(s, "targets"), items(s, "sizes"));
+    let coverage = n(s, "coverage");
+    let chance = n(s, "probability");
+    targets.is_empty() != sizes.is_empty()
+        && coverage > 0.0
+        && coverage < 100.0
+        && targets.iter().all(|t| maybe(t).is_some_and(|t| t > coverage && t < 100.0))
+        && chance > 0.0
+        && chance < n(s, "level") / 100.0
+}
+
+/// Whether a power calculation has values for exactly two of its lists, each within what its test
+/// takes: sizes from 2 for the t tests, the variances and one-way ANOVA, proportions, power values
+/// and α strictly between 0 and 1, ratios and σ above 0, and largest differences of 0 or more.
+fn power_ok(id: &str, s: &Js) -> bool {
+    let test = &id["stat.power.".len()..];
+    let effects = match test {
+        "one-proportion" | "two-proportions" => "proportions",
+        "one-variance" | "two-variances" => "ratios",
+        _ => "differences",
+    };
+    let numbers = |key: &str| items(s, key).iter().map(|item| maybe(item).unwrap_or(f64::NAN)).collect::<Vec<_>>();
+    let (sizes, values, powers) = (numbers("sizes"), numbers(effects), numbers("powers"));
+    let given = [!sizes.is_empty(), !values.is_empty(), !powers.is_empty()].iter().filter(|&&g| g).count();
+    let between = |x: f64| x > 0.0 && x < 1.0;
+    let least = if matches!(test, "one-z" | "one-proportion" | "two-proportions") { 1.0 } else { 2.0 };
+    let effects_ok = match test {
+        "one-proportion" | "two-proportions" => values.iter().all(|&p| between(p)),
+        "one-variance" | "two-variances" => values.iter().all(|&r| r > 0.0),
+        "one-way" => values.iter().all(|&d| d >= 0.0),
+        _ => true,
+    };
+    let extra = match test {
+        "one-proportion" => between(n(s, "hypothesized")),
+        "two-proportions" => between(n(s, "baseline")),
+        "one-variance" | "two-variances" => true,
+        _ => n(s, "sigma") > 0.0,
+    };
+    given == 2
+        && sizes.iter().all(|&size| size >= least)
+        && powers.iter().all(|&p| between(p))
+        && effects_ok
+        && extra
+        && between(n(s, "alpha"))
+}
+
+/// Whether an equivalence test's data are given one way only, and its limits fit its hypothesis:
+/// both, the lower below the upper, for "between", and above 0 for a ratio; multiples of the
+/// target need a target above 0.
+fn equivalence_ok(id: &str, s: &Js) -> bool {
+    let absent = |key: &str| maybe(field(s, key)).is_none_or(|column| column < 0.0);
+    let summary = field(s, "summary");
+    let summarized = !matches!(summary, Js::Null);
+    let positive = |summary: &Js| matches!(field(summary, "stdev"), Js::Number(x) if *x > 0.0);
+    let form = if matches!(field(s, "form"), Js::String(_)) { word(s, "form") } else { "difference" };
+    let multiply = matches!(field(s, "multiply"), Js::Bool(true));
+    let data_ok = match id {
+        "stat.equivalence.one-sample" => {
+            if summarized {
+                absent("column") && positive(summary)
+            } else {
+                !absent("column")
+            }
+        }
+        "stat.equivalence.two-sample" if summarized => {
+            absent("test")
+                && absent("reference")
+                && positive(field(summary, "test"))
+                && positive(field(summary, "reference"))
+                && form != "log"
+        }
+        "stat.equivalence.two-sample" | "stat.equivalence.paired" => {
+            !absent("test") && !absent("reference") && n(s, "test") != n(s, "reference")
+        }
+        _ => {
+            let columns = [n(s, "column"), n(s, "subject"), n(s, "period"), n(s, "treatment")];
+            columns.iter().enumerate().all(|(i, column)| !columns[..i].contains(column))
+                && !crate::js::trim(word(s, "testLevel")).is_empty()
+        }
+    };
+    let (lower, upper) = (maybe(field(s, "lower")), maybe(field(s, "upper")));
+    let limits_ok = match (word(s, "hypothesis"), lower, upper) {
+        ("between", Some(lower), Some(upper)) => lower < upper,
+        ("greater", Some(_), _) | ("less", _, Some(_)) => true,
+        _ => false,
+    };
+    let used = match word(s, "hypothesis") {
+        "greater" => vec![lower],
+        "less" => vec![upper],
+        _ => vec![lower, upper],
+    };
+    let positive_limits = form == "difference" || used.iter().flatten().all(|&limit| limit > 0.0);
+    let target_ok = !multiply || n(s, "target") > 0.0;
+    data_ok && limits_ok && positive_limits && target_ok
+}
+
 /// The shape of a command's settings, by its menu id; none for an id that is not a command.
 pub fn shape_of(id: &str) -> Option<Shape> {
     if chart_kind(id).is_some() {
@@ -277,6 +681,140 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
+        "stat.basic.one-z" | "stat.basic.one-t" => {
+            let z = id == "stat.basic.one-z";
+            let mut summary = vec![("n", whole(if z { 1.0 } else { 2.0 }, 1e15)), ("mean", num())];
+            if !z {
+                summary.push(("stdev", num_from(0.0, f64::INFINITY)));
+            }
+            let mut fields = vec![("columns", columns(0, MANY)), ("summary", nullable(obj(summary)))];
+            if z {
+                fields.push(("sigma", num_from(0.0, f64::INFINITY)));
+            }
+            fields.extend([("hypothesized", nullable(num())), ("alternative", choice(ALTERNATIVES)), ("level", means_level())]);
+            obj(fields)
+        }
+        "stat.basic.two-t" => obj(vec![
+            ("first", Shape::OptionalColumn),
+            ("second", Shape::OptionalColumn),
+            // Both samples in one column, told apart by a column of two groups.
+            ("samples", Shape::OptionalColumn),
+            ("groups", Shape::OptionalColumn),
+            ("summary", nullable(obj(vec![("first", sample_summary()), ("second", sample_summary())]))),
+            ("hypothesized", num()),
+            ("alternative", choice(ALTERNATIVES)),
+            ("level", means_level()),
+            ("pooled", Shape::Bool),
+        ]),
+        id if basic_shape(id).is_some() => basic_shape(id)?,
+        "stat.basic.correlation" => {
+            obj(vec![("columns", columns(2, MANY)), ("method", choice(CORRELATION_METHODS)), ("level", means_level())])
+        }
+        "stat.basic.covariance" => obj(vec![("columns", columns(1, MANY))]),
+        "stat.basic.outlier" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("method", choice(OUTLIER_METHODS)),
+            ("alternative", choice(OUTLIER_SIDES)),
+            ("level", means_level()),
+        ]),
+        "stat.basic.poisson-fit" => obj(vec![
+            ("column", Shape::Column),
+            ("frequencies", Shape::OptionalColumn),
+            ("historical", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
+        "stat.anova.one-way" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("factor", Shape::OptionalColumn),
+            ("equalVariances", Shape::Bool),
+            ("level", means_level()),
+            ("comparisons", list(choice(ANOVA_COMPARISONS), 0, 3)),
+        ]),
+        "stat.anova.means" => obj(vec![
+            ("column", Shape::Column),
+            ("distribution", choice(ANOM_DISTRIBUTIONS)),
+            ("factor", Shape::OptionalColumn),
+            ("factor2", Shape::OptionalColumn),
+            ("size", nullable(whole(1.0, 1e15))),
+            ("alpha", num_from(0.000_001, 0.5)),
+        ]),
+        "stat.anova.equal-variances" => {
+            obj(vec![("columns", columns(1, MANY)), ("factor", Shape::OptionalColumn), ("level", means_level()), ("normal", Shape::Bool)])
+        }
+        "stat.anova.main-effects" => obj(vec![("columns", columns(1, MANY)), ("factors", columns(1, 9))]),
+        "stat.anova.interaction" => obj(vec![("columns", columns(1, MANY)), ("factors", columns(2, 9)), ("full", Shape::Bool)]),
+        "stat.tables.tally" => obj(vec![("columns", columns(1, MANY)), ("percents", Shape::Bool), ("cumulative", Shape::Bool)]),
+        "stat.tables.cross-tabulation" => obj(vec![
+            ("rowVariable", Shape::Column),
+            ("columnVariable", Shape::Column),
+            ("frequencies", Shape::OptionalColumn),
+            ("percents", choice(TABLE_PERCENTS)),
+            ("expected", Shape::Bool),
+            ("contributions", Shape::Bool),
+            ("residuals", Shape::Bool),
+        ]),
+        "stat.tables.chi-square-fit" => obj(vec![
+            ("column", Shape::Column),
+            ("summarized", Shape::Bool),
+            ("names", Shape::OptionalColumn),
+            ("test", choice(FIT_TESTS)),
+            ("proportions", Shape::OptionalColumn),
+        ]),
+        "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("hypothesized", nullable(num())),
+            ("alternative", choice(ALTERNATIVES)),
+            ("level", means_level()),
+        ]),
+        "stat.nonparametrics.mann-whitney" => obj(vec![
+            ("first", Shape::Column),
+            ("second", Shape::Column),
+            ("hypothesized", num()),
+            ("alternative", choice(ALTERNATIVES)),
+            ("level", means_level()),
+        ]),
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => {
+            obj(vec![("column", Shape::Column), ("factor", Shape::Column)])
+        }
+        "stat.nonparametrics.friedman" => obj(vec![("column", Shape::Column), ("treatment", Shape::Column), ("block", Shape::Column)]),
+        "stat.nonparametrics.runs" => obj(vec![("columns", columns(1, MANY)), ("above", nullable(num()))]),
+        "stat.power.estimation" => estimation_shape(),
+        id if id.starts_with("stat.resampling.") => resampling_shape(id),
+        "stat.power.tolerance-intervals" => tolerance_shape(),
+        id if id.starts_with("stat.power.") => return power_shape(id),
+        "stat.equivalence.one-sample" => equivalence_shape(vec![
+            ("column", Shape::OptionalColumn),
+            ("summary", nullable(sample_summary())),
+            ("target", num()),
+            ("multiply", Shape::Bool),
+        ]),
+        "stat.equivalence.two-sample" => equivalence_shape(vec![
+            ("test", Shape::OptionalColumn),
+            ("reference", Shape::OptionalColumn),
+            ("summary", nullable(obj(vec![("test", sample_summary()), ("reference", sample_summary())]))),
+            ("form", choice(&["difference", "ratio", "log"])),
+            ("pooled", Shape::Bool),
+        ]),
+        "stat.equivalence.paired" => equivalence_shape(vec![
+            ("test", Shape::Column),
+            ("reference", Shape::Column),
+            ("form", choice(&["difference", "ratio", "log"])),
+        ]),
+        "stat.equivalence.crossover" => equivalence_shape(vec![
+            ("column", Shape::Column),
+            ("subject", Shape::Column),
+            ("period", Shape::Column),
+            ("treatment", Shape::Column),
+            ("testLevel", Shape::Text(200)),
+            ("form", choice(&["difference", "log"])),
+        ]),
+        "stat.basic.paired-t" => obj(vec![
+            ("first", Shape::OptionalColumn),
+            ("second", Shape::OptionalColumn),
+            ("summary", nullable(sample_summary())),
+            ("hypothesized", num()),
+            ("alternative", choice(ALTERNATIVES)),
+            ("level", means_level()),
+        ]),
         "graph.histogram" => obj(vec![("columns", columns(1, MANY)), ("fit", Shape::Bool)]),
         "graph.boxplot" | "graph.individual-value" => grouped_shape(),
         "graph.time-series" => obj(vec![("columns", columns(1, MANY)), ("stamp", Shape::OptionalColumn), ("overlay", Shape::Bool)]),
@@ -371,6 +909,37 @@ pub fn valid(id: &str, s: &Js) -> bool {
         return chart_valid(kind, s);
     }
     match id {
+        "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
+        id if basic_shape(id).is_some() => basic_ok(id, s),
+        "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),
+        "stat.anova.one-way" => anova_ok(s),
+        "stat.anova.means" => anom_ok(s),
+        "stat.anova.equal-variances" => equal_variances_ok(s),
+        "stat.anova.main-effects" | "stat.anova.interaction" => factor_plots_ok(s),
+        "stat.tables.cross-tabulation" => {
+            let (rows, columns, frequencies) = (n(s, "rowVariable"), n(s, "columnVariable"), n(s, "frequencies"));
+            rows != columns && frequencies != rows && frequencies != columns
+        }
+        "stat.tables.chi-square-fit" => {
+            let (column, names, proportions) = (n(s, "column"), n(s, "names"), n(s, "proportions"));
+            (word(s, "test") == "equal" || proportions >= 0.0)
+                && (names.is_nan()
+                    || names < 0.0
+                    || (matches!(field(s, "summarized"), Js::Bool(true)) && names != column && names != proportions))
+                && proportions != column
+        }
+        "stat.nonparametrics.mann-whitney" | "stat.resampling.bootstrap-two" | "stat.resampling.randomization" => {
+            n(s, "first") != n(s, "second")
+        }
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => n(s, "column") != n(s, "factor"),
+        "stat.nonparametrics.friedman" => {
+            let (column, treatment, block) = (n(s, "column"), n(s, "treatment"), n(s, "block"));
+            column != treatment && column != block && treatment != block
+        }
+        id if id.starts_with("stat.equivalence.") => equivalence_ok(id, s),
+        "stat.power.estimation" => estimation_ok(s),
+        "stat.power.tolerance-intervals" => tolerance_ok(s),
+        id if id.starts_with("stat.power.") => power_ok(id, s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

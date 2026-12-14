@@ -489,3 +489,17 @@ fn binomial_pmf_keeps_its_digits_for_large_counts() {
     assert_eq!(binomial_pmf(0.0, 0.0, 0.4), 1.0);
     assert_eq!(binomial_pmf(11.0, 10.0, 0.4), 0.0);
 }
+
+/// Student's t past t²/ν = the largest double: the tail is 1/(π t) for one degree of freedom
+/// (P(T > t) = atan(1/t)/π), and 0, not NaN, where it underflows. The tail is exp of about
+/// −ν/2·2 ln t, near −690 at 1e300, whose rounding exp magnifies to a few units in the 13th digit.
+#[test]
+fn t_tail_past_an_overflowing_square() {
+    for t in [1e150, 1e160, 1e200, 1e300] {
+        let exact = 1.0 / (std::f64::consts::PI * t);
+        let found = t_upper_tail(t, 1.0);
+        assert!(((found - exact) / exact).abs() < 5e-13, "t = {t}: {found} against {exact}");
+    }
+    assert_eq!(t_upper_tail(1e200, 3.0), 0.0);
+    assert_eq!(t_upper_tail(f64::INFINITY, 3.0), 0.0);
+}

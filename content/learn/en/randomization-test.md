@@ -66,6 +66,7 @@ The sampled version used `numpy.random.default_rng(2026)`; its Monte Carlo stand
 - **The result is borderline either way.** p = 0.039 is not overwhelming. Before switching coatings, check the 20.9 mg coupon for a preparation problem and consider a second, larger trial.
 - **The size of the effect needs an interval.** The randomization test gives a p-value only. A [2-sample bootstrap](learn:bootstrap-two-sample) or a t interval would show how large the reduction might be.
 - **See the [p-value explained](learn:p-value-explained)** for what 0.039 does and does not mean.
+- **What StatLab prints.** Stat › Resampling › Randomization test counts all 12,870 splits here by default, since they are few enough: 506, p = 0.039. Asked for shuffles, with seed 2026, it gives 403 of 10,000, p = 0.040, with its standard error; with A as the first sample and the alternative “greater than”, the exact count is 253.
 
 ## Common mistakes
 

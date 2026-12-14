@@ -10,21 +10,34 @@
 //! The tests named `references: …` run each script of `scripts/references/` and check that it still
 //! writes its reference file byte for byte (`references.rs`).
 
+mod anom;
+mod anova;
+mod association;
+mod basic_tests;
 mod capability;
 mod category_graphs;
 mod control_charts;
 mod descriptive;
 mod distribution_plot;
+mod equal_variances;
+mod equivalence;
 mod examples;
+mod factor_plots;
 mod graphical_summary;
 mod graphs;
+mod means_tests;
+mod nonparametrics;
 mod normality;
 mod pareto;
+mod power;
 mod probability_plot;
 mod quality_tools;
 mod references;
 mod relation_graphs;
+mod resampling;
+mod sample_size;
 mod spread_graphs;
+mod tables;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -45,6 +58,20 @@ use crate::Result;
 /// What a script or the engine gave: its result as JSON, or the error it stopped with.
 pub type Outcome = std::result::Result<Value, String>;
 
+/// NumPy's SIMD code paths that a machine may or may not have. Its exp, log, sin and the like part from
+/// glibc's in the last bit on each (AVX2 and AVX-512 differently), and GitHub's runners come both with
+/// and without AVX-512, so the same commit passed on one and failed on the other (d3(3) of
+/// numerics.json moved by 10 units in the last place). Turned off, NumPy runs its baseline code, the
+/// same on every x86-64 machine, with glibc's libm, as the engine's native tests do.
+const NUMPY_SIMD_OFF: &str = "X86_V3 X86_V4 AVX512_ICL AVX512_SPR AVX512F AVX512_SKX AVX512_CLX AVX512_CNL AVX2 FMA3 F16C AVX";
+
+/// `program` with the flags and environment every referee run of Python takes.
+pub fn python(program: &str) -> Command {
+    let mut command = Command::new(program);
+    command.args(["-I", "-W", "ignore"]).env("NPY_DISABLE_CPU_FEATURES", NUMPY_SIMD_OFF);
+    command
+}
+
 /// A CPython process running `scripts/references/referee.py`.
 struct Python {
     child: Child,
@@ -56,8 +83,7 @@ impl Python {
     fn start() -> Result<Python> {
         let program = std::env::var("STATLAB_PYTHON").unwrap_or_else(|_| "python3".to_owned());
         let script = crate::root().join("scripts/references/referee.py");
-        let mut child = Command::new(&program)
-            .args(["-I", "-W", "ignore"])
+        let mut child = python(&program)
             .arg(&script)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -165,7 +191,7 @@ impl Referee {
 
     /// `compare`, and fail where they disagree.
     pub fn agree(&mut self, id: &str, worksheet: &Worksheet, settings: &Value, label: &str) -> Result<Value> {
-        let (python, found) = self.compare(id, worksheet, settings)?;
+        let (python, found) = self.compare(id, worksheet, settings).map_err(|error| format!("{label}: {error}"))?;
         none(&found, label)?;
         Ok(python)
     }
@@ -405,6 +431,19 @@ fn tests() -> Vec<Test> {
     let mut tests = references::TESTS.to_vec();
     tests.extend_from_slice(descriptive::TESTS);
     tests.extend_from_slice(normality::TESTS);
+    tests.extend_from_slice(means_tests::TESTS);
+    tests.extend_from_slice(basic_tests::TESTS);
+    tests.extend_from_slice(association::TESTS);
+    tests.extend_from_slice(anova::TESTS);
+    tests.extend_from_slice(anom::TESTS);
+    tests.extend_from_slice(equal_variances::TESTS);
+    tests.extend_from_slice(factor_plots::TESTS);
+    tests.extend_from_slice(tables::TESTS);
+    tests.extend_from_slice(nonparametrics::TESTS);
+    tests.extend_from_slice(equivalence::TESTS);
+    tests.extend_from_slice(power::TESTS);
+    tests.extend_from_slice(sample_size::TESTS);
+    tests.extend_from_slice(resampling::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

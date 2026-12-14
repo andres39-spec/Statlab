@@ -41,3 +41,31 @@ They sit in subfolders so the univariate test above does not pick them up.
 `scripts/references/graphStatistics.py` checks its own results against these certified values, and
 `spreadGraphs.python.test.ts` (the interval plot's pooled standard deviation) and
 `relationGraphs.python.test.ts` (the scatterplot's least-squares line) check StatLab's.
+
+# NIST/SEMATECH e-Handbook tests of means
+
+Two datasets of the NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5, downloaded
+from https://www.itl.nist.gov/div898/handbook/datasets/ on 13 December 2026, unchanged:
+
+| File | Example | Published values |
+| --- | --- | --- |
+| ZARR13.DAT | Confidence limits and a 1-sample t test of 195 heat flow meter calibrations ([1.3.5.2](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm)) | mean 9.261460, 95% interval (9.258242, 9.264679), T = 2611.284 against 5 |
+| AUTO83B.DAT | 2-sample t test of 1983 miles per gallon, 249 U.S. against 79 Japanese cars ([1.3.5.3](https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm)) | means 20.14458 and 30.48101, pooled standard deviation 6.34260, T = −12.62059 with 326 degrees of freedom |
+
+`scripts/references/meansTests.py` checks its own results against these published values, and
+`crates/statlab-engine/tests/means_tests.rs` checks StatLab's against that script's.
+
+# NIST/SEMATECH e-Handbook tests of variances
+
+Two datasets of the NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5, downloaded
+from https://www.itl.nist.gov/div898/handbook/datasets/ on 13 December 2026, unchanged:
+
+| File | Example | Published values |
+| --- | --- | --- |
+| GEAR.DAT | Chi-square test of the standard deviation of 100 gear diameters against 0.1 ([1.3.5.8](https://www.itl.nist.gov/div898/handbook/eda/section3/eda358.htm)) | s = 0.006278908, T = 0.3903 with 99 degrees of freedom |
+| JAHANMI2.DAT | F test of the ceramic strength of two batches, 240 values each ([1.3.5.9](https://www.itl.nist.gov/div898/handbook/eda/section3/eda359.htm)) | standard deviations 65.54909 and 61.85425, F = 1.123037 |
+
+The e-Handbook's values come from Dataplot, whose seventh digit parts from the exact values
+(0.0062789049 and 1.12303752), so the script holds them to 6 digits. `scripts/references/basicTests.py`
+checks its own results against these published values, and
+`crates/statlab-engine/tests/basic_tests.rs` checks StatLab's against that script's.

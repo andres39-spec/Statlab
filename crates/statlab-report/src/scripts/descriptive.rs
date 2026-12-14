@@ -65,6 +65,8 @@ pub(crate) fn variable_json(name: &str, decimals: usize) -> Value {
 /// Placeholders: `columns`.
 pub const CODE: &str = r#"# Descriptive statistics, as computed by StatLab (https://statlab.cc).
 # Runs as is with Python 3 and NumPy.
+import math
+
 import numpy as np
 
 nan = float("nan")
@@ -86,8 +88,14 @@ def describe(values):
     # A second pass corrects the rounding of the first, for data with many significant digits.
     mean = data.mean()
     mean += (data - mean).mean()
-    # Sample standard deviation, with n - 1 in the denominator.
-    stdev = np.sqrt(np.sum((data - mean) ** 2) / (n - 1)) if n > 1 else nan
+    # Sample standard deviation, with n - 1 in the denominator. Deviations past 2**128 or below
+    # 2**-128 in size are squared in units of a power of two (exact), so values near 1e300 or
+    # 1e-300 keep a standard deviation whose squares would overflow or underflow.
+    deviations = data - mean
+    finite = np.abs(deviations[np.isfinite(deviations)])
+    largest = finite.max() if finite.size else 0.0
+    k = -math.floor(math.log2(largest)) if largest and not 2.0 ** -128 <= largest <= 2.0 ** 128 else 0
+    stdev = math.ldexp(math.sqrt(np.sum(np.ldexp(deviations, k) ** 2) / (n - 1)), -k) if n > 1 else nan
     # Quartiles at rank (n + 1)p of the sorted data, interpolating between neighbours
     # (definition 6 of Hyndman and Fan, 1996; NIST/SEMATECH e-Handbook, section 7.2.6.2).
     q1, median, q3 = np.quantile(data, [0.25, 0.5, 0.75], method="weibull")

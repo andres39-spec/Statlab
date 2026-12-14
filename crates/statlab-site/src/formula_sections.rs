@@ -25,6 +25,78 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     },
     FormulaSection { heading: Localized { en: "Normality tests", es: "Pruebas de normalidad" }, tools: &["stat.basic.normality"] },
     FormulaSection {
+        heading: Localized { en: "Tests of means", es: "Pruebas de medias" },
+        tools: &["stat.basic.one-z", "stat.basic.one-t", "stat.basic.two-t", "stat.basic.paired-t"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Tests of proportions, rates and variances", es: "Pruebas de proporciones, tasas y varianzas" },
+        tools: &[
+            "stat.basic.one-proportion",
+            "stat.basic.two-proportions",
+            "stat.basic.one-poisson",
+            "stat.basic.two-poisson",
+            "stat.basic.one-variance",
+            "stat.basic.two-variances",
+        ],
+    },
+    FormulaSection {
+        heading: Localized {
+            en: "Correlation, covariance, outliers and Poisson fit",
+            es: "Correlación, covarianza, valores atípicos y ajuste de Poisson",
+        },
+        tools: &["stat.basic.correlation", "stat.basic.covariance", "stat.basic.outlier", "stat.basic.poisson-fit"],
+    },
+    FormulaSection { heading: Localized { en: "One-way ANOVA", es: "ANOVA de un factor" }, tools: &["stat.anova.one-way"] },
+    FormulaSection { heading: Localized { en: "Analysis of means", es: "Análisis de medias" }, tools: &["stat.anova.means"] },
+    FormulaSection {
+        heading: Localized { en: "Test for equal variances", es: "Prueba de varianzas iguales" },
+        tools: &["stat.anova.equal-variances"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Main effects and interaction plots", es: "Gráficas de efectos principales y de interacción" },
+        tools: &["stat.anova.main-effects", "stat.anova.interaction"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Tables", es: "Tablas" },
+        tools: &["stat.tables.tally", "stat.tables.cross-tabulation", "stat.tables.chi-square-fit"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Nonparametric tests", es: "Pruebas no paramétricas" },
+        tools: &[
+            "stat.nonparametrics.sign",
+            "stat.nonparametrics.wilcoxon",
+            "stat.nonparametrics.mann-whitney",
+            "stat.nonparametrics.kruskal-wallis",
+            "stat.nonparametrics.mood-median",
+            "stat.nonparametrics.friedman",
+            "stat.nonparametrics.runs",
+        ],
+    },
+    FormulaSection {
+        heading: Localized { en: "Equivalence tests", es: "Pruebas de equivalencia" },
+        tools: &["stat.equivalence.one-sample", "stat.equivalence.two-sample", "stat.equivalence.paired", "stat.equivalence.crossover"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Power and sample size", es: "Potencia y tamaño de muestra" },
+        tools: &[
+            "stat.power.one-z",
+            "stat.power.one-t",
+            "stat.power.two-t",
+            "stat.power.paired-t",
+            "stat.power.one-proportion",
+            "stat.power.two-proportions",
+            "stat.power.one-variance",
+            "stat.power.two-variances",
+            "stat.power.one-way",
+            "stat.power.estimation",
+            "stat.power.tolerance-intervals",
+        ],
+    },
+    FormulaSection {
+        heading: Localized { en: "Resampling", es: "Remuestreo" },
+        tools: &["stat.resampling.bootstrap-one", "stat.resampling.bootstrap-two", "stat.resampling.randomization"],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

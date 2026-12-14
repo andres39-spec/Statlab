@@ -1,0 +1,179 @@
+//! The check of a P2 test's result (`kind: "test"`): tables of typed cells and readings as
+//! messages, which statlab-report's `views/test_result.rs` writes in words. Every table's columns
+//! have a heading, a meaning (or null) and a format, and every row a cell for each column that its
+//! format can write; a result may also carry decision charts (`is_chart`), plots of means (`is_plot`) and
+//! power curves (`is_curve`) and histograms of resampled statistics (`is_histogram`). Whether a message's key names a text is the view's to check, since the texts
+//! are statlab-report's.
+
+use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
+
+/// The formats a column or a message's value may have (`views/test_result.rs` says what each does).
+fn is_format(format: &str) -> bool {
+    let plain = |format: &str| {
+        matches!(format, "count" | "number" | "typed" | "stat" | "data" | "p" | "df" | "percent")
+            || ["fixed", "sig"].iter().any(|prefix| {
+                format.strip_prefix(prefix).is_some_and(|digits| {
+                    digits.len() == 1 && digits.as_bytes()[0].is_ascii_digit() && (*prefix == "fixed" || digits != "0")
+                })
+            })
+    };
+    format == "text" || plain(format) || format.strip_prefix("interval:").is_some_and(plain)
+}
+
+/// A message: `{ key, values }`, each value a text, a nested message or a formatted number. Nesting
+/// stops at a few levels, which no result needs more of.
+fn is_message(value: Option<&Js>, depth: usize) -> bool {
+    let Some(Js::Object(_)) = value else { return false };
+    let values = get(value, "values");
+    is_text(get(value, "key"))
+        && (values.is_none() || is_object(values))
+        && match values {
+            Some(Js::Object(entries)) => entries.iter().all(|(_, value)| is_value(Some(value), depth)),
+            _ => true,
+        }
+}
+
+/// A message's value.
+fn is_value(value: Option<&Js>, depth: usize) -> bool {
+    if is_text(value) {
+        return true;
+    }
+    if is_object(value) && get(value, "key").is_some() {
+        return depth < 4 && is_message(value, depth + 1);
+    }
+    let format = text(get(value, "f"));
+    is_object(value) && format.is_some_and(is_format) && is_cell(format.unwrap_or_default(), get(value, "v"), depth)
+}
+
+/// A cell its format can write.
+fn is_cell(format: &str, cell: Option<&Js>, depth: usize) -> bool {
+    if format == "text" {
+        return is_text(cell) || is_message(cell, depth + 1);
+    }
+    if format.starts_with("interval:") {
+        return is_null(cell) || array(cell).is_some_and(|ends| ends.len() == 2 && ends.iter().all(|end| is_stat(Some(end))));
+    }
+    if format == "count" {
+        return is_null(cell) || is_count(cell);
+    }
+    is_stat(cell)
+}
+
+fn is_table(table: Option<&Js>) -> bool {
+    let formats: Vec<&str> = array(get(table, "formats")).unwrap_or_default().iter().filter_map(|format| text(Some(format))).collect();
+    let width = formats.len();
+    let sized = |key| array(get(table, key)).is_some_and(|items| items.len() == width);
+    is_object(table)
+        && width > 0
+        && sized("formats")
+        && formats.iter().all(|format| is_format(format))
+        && is_message(get(table, "caption"), 0)
+        && sized("head")
+        && every(get(table, "head"), |head| is_message(head, 0))
+        && sized("titles")
+        && every(get(table, "titles"), |title| is_null(title) || is_message(title, 0))
+        && every(get(table, "rows"), |row| {
+            array(row).is_some_and(|cells| {
+                cells.len() == width && cells.iter().zip(&formats).all(|(cell, format)| is_cell(format, Some(cell), 0))
+            })
+        })
+}
+
+/// A decision chart (the analysis of means): a point per label against a center line and limits
+/// that may change from point to point, with its title and axes' titles as messages.
+fn is_chart(chart: Option<&Js>) -> bool {
+    let width = array(get(chart, "labels")).map_or(0, <[Js]>::len);
+    let sized = |key| array(get(chart, key)).is_some_and(|items| items.len() == width);
+    is_object(chart)
+        && width > 0
+        && every(get(chart, "labels"), is_text)
+        && is_message(get(chart, "title"), 0)
+        && is_message(get(chart, "xTitle"), 0)
+        && is_message(get(chart, "yTitle"), 0)
+        && is_number(get(chart, "center"))
+        && ["points", "lower", "upper"].iter().all(|key| sized(key) && every(get(chart, key), is_stat))
+}
+
+/// A plot of means (the main effects and interaction plots): panels that share one vertical axis,
+/// each with its levels and a line or more of means across them (a mean may be missing), and a
+/// reference line at the overall mean, if there is one.
+fn is_plot(plot: Option<&Js>) -> bool {
+    let is_panel = |panel: &Js| {
+        let panel = Some(panel);
+        let width = array(get(panel, "labels")).map_or(0, <[Js]>::len);
+        is_object(panel)
+            && width > 0
+            && every(get(panel, "labels"), is_text)
+            && is_message(get(panel, "title"), 0)
+            && is_message(get(panel, "xTitle"), 0)
+            && array(get(panel, "series")).is_some_and(|series| !series.is_empty())
+            && every(get(panel, "series"), |line| {
+                is_object(line)
+                    && (is_null(get(line, "name")) || is_text(get(line, "name")))
+                    && array(get(line, "values")).is_some_and(|values| values.len() == width)
+                    && every(get(line, "values"), is_stat)
+            })
+    };
+    is_object(plot)
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && (is_null(get(plot, "reference")) || is_number(get(plot, "reference")))
+        && array(get(plot, "panels")).is_some_and(|panels| !panels.is_empty() && panels.iter().all(is_panel))
+}
+
+/// A plot of curves on numeric axes (the power curves): lines of points, each x finite and each y
+/// a number or missing, and the table's points marked on them.
+fn is_curve(curve: Option<&Js>) -> bool {
+    let is_line = |line: &Js| {
+        let line = Some(line);
+        let width = array(get(line, "xs")).map_or(0, <[Js]>::len);
+        is_object(line)
+            && is_text(get(line, "name"))
+            && width > 0
+            && every(get(line, "xs"), is_number)
+            && array(get(line, "ys")).is_some_and(|ys| ys.len() == width)
+            && every(get(line, "ys"), is_stat)
+    };
+    is_object(curve)
+        && is_message(get(curve, "title"), 0)
+        && is_message(get(curve, "xTitle"), 0)
+        && is_message(get(curve, "yTitle"), 0)
+        && array(get(curve, "series")).is_some_and(|series| !series.is_empty() && series.iter().all(is_line))
+        && every(get(curve, "marks"), |mark| array(mark).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|v| is_number(Some(v)))))
+}
+
+/// A histogram of resampled statistics (bootstrapping and the randomization test): bars over
+/// edges in rising order, one count fewer than edges, and vertical lines at named values (the
+/// observed statistic, an interval's ends).
+fn is_histogram(histogram: Option<&Js>) -> bool {
+    let edges = array(get(histogram, "edges")).unwrap_or_default();
+    is_object(histogram)
+        && is_message(get(histogram, "title"), 0)
+        && is_message(get(histogram, "xTitle"), 0)
+        && is_message(get(histogram, "yTitle"), 0)
+        && edges.len() >= 2
+        && edges.iter().all(|edge| is_number(Some(edge)))
+        && edges.windows(2).all(|pair| number(Some(&pair[0])) < number(Some(&pair[1])))
+        && array(get(histogram, "counts")).is_some_and(|counts| counts.len() + 1 == edges.len())
+        && every(get(histogram, "counts"), is_count)
+        && every(get(histogram, "lines"), |line| is_object(line) && is_number(get(line, "at")) && is_message(get(line, "name"), 0))
+}
+
+/// Whether a value read from a project file is a complete result of a P2 test.
+pub fn is_test_result(value: Option<&Js>) -> bool {
+    if !is_object(value) || text(get(value, "kind")) != Some("test") {
+        return false;
+    }
+    let v = |key| get(value, key);
+    text(v("command")).is_some_and(|command| super::ANALYSIS_IDS.contains(&command))
+        && is_number(v("decimals"))
+        && number(v("decimals")).is_some_and(|decimals| (0.0..=20.0).contains(&decimals) && decimals.fract() == 0.0)
+        && array(v("tables")).is_some_and(|tables| !tables.is_empty())
+        && every(v("tables"), is_table)
+        && every(v("readings"), |reading| is_message(reading, 0))
+        && (v("charts").is_none() || every(v("charts"), is_chart))
+        && (v("plots").is_none() || every(v("plots"), is_plot))
+        && (v("curves").is_none() || every(v("curves"), is_curve))
+        && (v("histograms").is_none() || every(v("histograms"), is_histogram))
+        && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
+}

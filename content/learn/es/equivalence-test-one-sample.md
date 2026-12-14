@@ -47,14 +47,14 @@ Una línea de envasado de un limpiador de 500 mL se muda a una planta nueva. El 
 | 500.0 | 501.2 | 500.0 | 498.6 | 499.6 |
 | 500.7 | 499.3 | 500.3 | 502.0 | 501.2 |
 
-Media x̄ = 500.70 mL, desviación estándar s = 1.188 mL, error estándar 0.3068 mL, 14 grados de libertad.
+Media x̄ = 500.70 mL, desviación estándar s = 1.188 mL, error estándar 0.3067 mL, 14 grados de libertad.
 
 | Prueba | Hipótesis nula | t | P |
 | --- | --- | --- | --- |
 | Inferior | μ − 500 ≤ −2 | 8.80 | < 0.001 |
 | Superior | μ − 500 ≥ +2 | −4.24 | < 0.001 (0.0004) |
 
-El intervalo de confianza de 90% para μ − 500 es 0.70 ± 1.761 × 0.3068, de **0.16 a 1.24 mL**, completo dentro de −2 a +2 mL. El llenado es equivalente al objetivo dentro del margen acordado (p = 0.0004).
+El intervalo de confianza de 90% para μ − 500 es 0.70 ± 1.761 × 0.3067, de **0.16 a 1.24 mL**, completo dentro de −2 a +2 mL. El llenado es equivalente al objetivo dentro del margen acordado (p = 0.0004).
 
 ## Cómo interpretar los resultados
 
