@@ -23,7 +23,7 @@ use serde_json::Value;
 use statlab_core::incomplete::{beta_inc, beta_inc_inv, gamma_inc, gamma_inc_inv};
 use statlab_core::pymath::normal_inv_cdf;
 use statlab_core::roots::brentq;
-use statlab_core::scipy::{binomial_pmf, ndtr, t_quantile, t_upper_tail};
+use statlab_core::scipy::{hypergeometric_pmf, ndtr, t_quantile, t_upper_tail};
 use statlab_core::sum::fsum;
 
 use crate::EngineError;
@@ -406,28 +406,29 @@ pub struct TwoProportionsOutput {
 /// the other side of the mode from the first count no more probable than x1 (ties counted, as R,
 /// SAS and SciPy count them). Each tail is summed outward from its first count until the terms
 /// stop mattering, so the time grows with the distribution's spread rather than the counts.
-fn fisher(x1: f64, n1: f64, x2: f64, n2: f64, alternative: Alternative) -> f64 {
+pub(crate) fn fisher(x1: f64, n1: f64, x2: f64, n2: f64, alternative: Alternative) -> f64 {
     let (total, events) = (n1 + n2, x1 + x2);
     let (low, high) = ((events - n2).max(0.0), n1.min(events));
-    // f(k) as R's dhyper: binomial probabilities at p = events / total.
-    let p = events / total;
-    let whole_total = binomial_pmf(events, total, p);
-    let f = |k: f64| binomial_pmf(k, n1, p) * binomial_pmf(events - k, n2, p) / whole_total;
+    let f = |k: f64| hypergeometric_pmf(k, n1, n2, events);
     // The mode: the first count of the largest probability.
     let mode = ((events + 1.0) * (n1 + 1.0) / (total + 2.0)).floor().clamp(low, high);
     let mode = if mode > low && f(mode - 1.0) >= f(mode) { mode - 1.0 } else { mode };
     // f summed from `from` away from the mode (step −1 or 1) to the end, the terms falling.
+    // The sum is compensated (Neumaier's): at counts near 10¹⁰ it adds hundreds of thousands of
+    // terms, whose plain sum would lose 1e-13.
     let outward = |from: f64, step: f64| {
-        let (mut sum, mut k) = (0.0, from);
+        let (mut sum, mut carry, mut k) = (0.0f64, 0.0f64, from);
         while (low..=high).contains(&k) {
             let term = f(k);
-            sum += term;
+            let next = sum + term;
+            carry += if sum.abs() >= term { (sum - next) + term } else { (term - next) + sum };
+            sum = next;
             if term <= sum * 1e-18 {
                 break;
             }
             k += step;
         }
-        sum
+        sum + carry
     };
     let cdf = |k: f64| {
         if k < low {

@@ -498,6 +498,17 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         ],
         "stat.anova.equal-variances" => vec![("factor", Js::Null), ("level", Js::Number(95.0)), ("normal", Js::Bool(false))],
         "stat.anova.interaction" => vec![("full", Js::Bool(false))],
+        "stat.tables.tally" => vec![("percents", Js::Bool(true)), ("cumulative", Js::Bool(false))],
+        "stat.tables.cross-tabulation" => vec![
+            ("frequencies", Js::Null),
+            ("percents", s("none")),
+            ("expected", Js::Bool(true)),
+            ("contributions", Js::Bool(false)),
+            ("residuals", Js::Bool(false)),
+        ],
+        "stat.tables.chi-square-fit" => {
+            vec![("summarized", Js::Bool(true)), ("names", Js::Null), ("test", s("equal")), ("proportions", Js::Null)]
+        }
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

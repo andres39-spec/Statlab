@@ -32,6 +32,7 @@ mod quality_tools;
 mod references;
 mod relation_graphs;
 mod spread_graphs;
+mod tables;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -432,6 +433,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(factor_plots::TESTS);
+    tests.extend_from_slice(tables::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

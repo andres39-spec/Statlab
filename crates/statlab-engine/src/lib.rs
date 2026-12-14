@@ -35,6 +35,7 @@ pub mod probability_plot;
 pub mod quality_tools;
 pub mod relation_graphs;
 pub mod spread_graphs;
+pub mod tables;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -93,6 +94,9 @@ pub const COMMANDS: &[&str] = &[
     "stat.anova.equal-variances",
     "stat.anova.main-effects",
     "stat.anova.interaction",
+    "stat.tables.tally",
+    "stat.tables.cross-tabulation",
+    "stat.tables.chi-square-fit",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -152,6 +156,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.anova.equal-variances" => run_with(input, |input| equal_variances::equal_variances(&input)),
         "stat.anova.main-effects" => run_with(input, |input| factor_plots::factor_plots(&input, false)),
         "stat.anova.interaction" => run_with(input, |input| factor_plots::factor_plots(&input, true)),
+        "stat.tables.tally" => run_with(input, |input| tables::tally(&input)),
+        "stat.tables.cross-tabulation" => run_with(input, |input| tables::cross_tabulation(&input)),
+        "stat.tables.chi-square-fit" => run_with(input, |input| tables::chi_square_fit(&input)),
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.

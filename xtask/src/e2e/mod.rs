@@ -29,6 +29,7 @@ mod projects;
 mod quality;
 mod recipes;
 mod shell;
+mod tables;
 mod tools;
 mod updates;
 
@@ -224,6 +225,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(factor_plots::TESTS);
+    tests.extend_from_slice(tables::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);

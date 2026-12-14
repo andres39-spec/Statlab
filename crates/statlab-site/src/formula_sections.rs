@@ -57,6 +57,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.anova.main-effects", "stat.anova.interaction"],
     },
     FormulaSection {
+        heading: Localized { en: "Tables", es: "Tablas" },
+        tools: &["stat.tables.tally", "stat.tables.cross-tabulation", "stat.tables.chi-square-fit"],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

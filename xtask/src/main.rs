@@ -75,9 +75,11 @@ use std::process::{Command, ExitCode};
 /// fit for the inverse, and Šidák's bounds); 685.1 KB with P2d's test for equal variances (Bonett's
 /// and the chi-square intervals, the multiple comparisons test with its roots for unequal sizes,
 /// Levene's and Bartlett's tests); 705.9 KB with P2d's main effects and interaction plots (the
-/// means of each level and combination, two passes each, and their serde types); raise it a little
+/// means of each level and combination, two passes each, and their serde types); 733.7 KB with
+/// P2e's tally, cross tabulation and chi-square goodness-of-fit test (exact 128-bit O·N − R·C, the
+/// likelihood ratio's series and the hypergeometric pmf behind Fisher's test); raise it a little
 /// above each measurement, and as far as accuracy needs).
-const ENGINE_BUDGET: u64 = 720 * 1024;
+const ENGINE_BUDGET: u64 = 750 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -89,9 +91,10 @@ const ENGINE_BUDGET: u64 = 720 * 1024;
 /// words), and 2,907 KB with P2d's analysis of means (its engine with the exact critical values,
 /// Show-code Python, view and words), 2,951 KB with P2d's test for equal variances (its engine,
 /// Show-code Python, view, words and AI guide), and 3,030 KB with P2d's main effects and interaction
-/// plots (their engine, Show-code Python, plot of means, words and the spot welding example); raise
+/// plots (their engine, Show-code Python, plot of means, words and the spot welding example), and
+/// 3,116 KB with P2e's tables (their engine, Show-code Python, readers, words and examples); raise
 /// it a little above each measurement as P2 adds commands.
-const CLI_BUDGET: u64 = 3050 * 1024;
+const CLI_BUDGET: u64 = 3150 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -118,10 +121,11 @@ const CLI_BUDGET: u64 = 3050 * 1024;
 /// and the resin example's notes); 4,116 KB with P2d's analysis of means (its dialog, reader,
 /// Show-code Python, decision charts and words); 4,154 KB with P2d's test for equal variances (its
 /// dialog, reader, Show-code Python, words and the resin example's note); 4,234 KB with P2d's main
-/// effects and interaction plots (their dialog, reader, Show-code Python, plot of means and words).
-/// Raise it a little above each measurement as P2 adds commands; a later phase can load parts of it
-/// on first use.
-const INTERFACE_BUDGET: u64 = 4250 * 1024;
+/// effects and interaction plots (their dialog, reader, Show-code Python, plot of means and words),
+/// and 4,320 KB with P2e's tables (three dialogs, readers, Show-code Python and words). Raise it a
+/// little above each measurement as P2 adds commands; a later phase can load parts of it on first
+/// use.
+const INTERFACE_BUDGET: u64 = 4350 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

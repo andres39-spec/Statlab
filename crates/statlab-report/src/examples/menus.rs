@@ -444,9 +444,9 @@ const STAT: MenuEntry = submenu(
             "Tables",
             "Tablas",
             &[
-                leaf("tally", "Tally individual variables", "Recuento de variables individuales", "P2"),
-                leaf("cross-tabulation", "Cross tabulation and chi-square", "Tabulación cruzada y chi-cuadrada", "P2"),
-                leaf("chi-square-fit", "Chi-square goodness-of-fit test", "Prueba de bondad de ajuste de chi-cuadrada", "P2"),
+                command("tally", "Tally individual variables…", "Recuento de variables individuales…"),
+                command("cross-tabulation", "Cross tabulation and chi-square…", "Tabulación cruzada y chi-cuadrada…"),
+                command("chi-square-fit", "Chi-square goodness-of-fit test…", "Prueba de bondad de ajuste de chi-cuadrada…"),
             ],
         ),
         SEP,

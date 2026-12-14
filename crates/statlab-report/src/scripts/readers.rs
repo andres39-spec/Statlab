@@ -1408,6 +1408,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.anova.equal-variances" => super::equal_variances::read_equal_variances(meta, value),
         "stat.anova.main-effects" => super::factor_plots::read_factor_plots(meta, value, false),
         "stat.anova.interaction" => super::factor_plots::read_factor_plots(meta, value, true),
+        "stat.tables.tally" | "stat.tables.cross-tabulation" | "stat.tables.chi-square-fit" => super::tables::read_tables(id, meta, value),
         "graph.histogram" => read_histogram(value, meta),
         "graph.boxplot" | "graph.individual-value" => read_grouped(value, meta),
         "graph.time-series" => read_time_series(value, meta),

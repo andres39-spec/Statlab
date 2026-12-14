@@ -232,6 +232,55 @@ pub fn binomial_pmf(k: f64, n: f64, p: f64) -> f64 {
     (lc - 0.5 * lf).exp()
 }
 
+/// n·a/b for whole n, a and b below 2⁵³, as a double and the part of the quotient it leaves out.
+fn product_ratio(n: f64, a: f64, b: f64) -> (f64, f64) {
+    let product = n * a;
+    let product_low = n.mul_add(a, -product);
+    let high = product / b;
+    let remainder = (-high).mul_add(b, product);
+    (high, (remainder + product_low) / b)
+}
+
+/// The deviance x ln(x/m) + m − x at m = high + low, low far smaller than high: its value at high
+/// and the first term of its change, (1 − x/m)·low.
+fn deviance_at(x: f64, (high, low): (f64, f64)) -> f64 {
+    deviance(x, high) + low * (1.0 - x / high)
+}
+
+/// P(X = k) for the hypergeometric X of Fisher's exact test: the first of two samples of n1 and n2
+/// holding k of the events' whole count, for whole k, n1, n2 and events below 2⁵³. By Loader's
+/// saddle-point method as the binomial probabilities' ratio C(n1, k)·C(n2, e − k)/C(n1 + n2, e),
+/// whose terms are the binomials' at p = e/(n1 + n2) with their means n·p taken to twice a double's
+/// digits: rounded, they part the three binomials by up to 1e-11 at counts near 10¹⁰, where the
+/// ratio of the rounded binomial probabilities (SciPy's and R's way) loses those digits.
+pub fn hypergeometric_pmf(k: f64, n1: f64, n2: f64, events: f64) -> f64 {
+    let total = n1 + n2;
+    let (a, b, c, d) = (k, n1 - k, events - k, n2 - events + k);
+    if a < 0.0 || b < 0.0 || c < 0.0 || d < 0.0 {
+        return 0.0;
+    }
+    if a == 0.0 || b == 0.0 || c == 0.0 || d == 0.0 {
+        let p = events / total;
+        return binomial_pmf(k, n1, p) * binomial_pmf(events - k, n2, p) / binomial_pmf(events, total, p);
+    }
+    let rest = total - events;
+    let lc = stirling_error(n1)
+        - stirling_error(a)
+        - stirling_error(b)
+        - deviance_at(a, product_ratio(n1, events, total))
+        - deviance_at(b, product_ratio(n1, rest, total))
+        + stirling_error(n2)
+        - stirling_error(c)
+        - stirling_error(d)
+        - deviance_at(c, product_ratio(n2, events, total))
+        - deviance_at(d, product_ratio(n2, rest, total))
+        - stirling_error(total)
+        + stirling_error(events)
+        + stirling_error(rest);
+    let lf = (2.0 * PI).ln() + a.ln() + (-a / n1).ln_1p() + c.ln() + (-c / n2).ln_1p() - events.ln() - (-events / total).ln_1p();
+    (lc - 0.5 * lf).exp()
+}
+
 /// P(X = k) for a Poisson X with mean m > 0 and whole k >= 0: SciPy's `poisson.pmf` to about 15
 /// digits for any mean, by Loader's saddle-point method (R's `dpois_raw`), where k ln m − m −
 /// ln k! would cancel digits away.

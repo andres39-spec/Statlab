@@ -743,6 +743,93 @@ pub fn notes(id: &str) -> Notes {
             }
             notes
         }
+        "stat.tables.tally" => vec![
+            (
+                "columns",
+                n(
+                    "One or more columns of levels, numbers, text or dates; each gets its own table.",
+                    "Una o más columnas de niveles, números, texto o fechas; cada una tiene su propia tabla.",
+                ),
+            ),
+            ("percents", n("true to show each level's percent of N.", "true para mostrar el porcentaje de N de cada nivel.")),
+            (
+                "cumulative",
+                n(
+                    "true to show the cumulative counts (and percents, with \"percents\") from the first level down.",
+                    "true para mostrar los conteos acumulados (y los porcentajes, con \"percents\") desde el primer nivel.",
+                ),
+            ),
+        ],
+        "stat.tables.cross-tabulation" => vec![
+            ("rowVariable", n("The column whose levels are the table's rows.", "La columna cuyos niveles son las filas de la tabla.")),
+            (
+                "columnVariable",
+                n("The column whose levels are the table's columns.", "La columna cuyos niveles son las columnas de la tabla."),
+            ),
+            (
+                "frequencies",
+                n(
+                    "A column of how many times each row was seen (whole numbers 0 or more); null when each row is one item.",
+                    "Una columna con cuántas veces se vio cada fila (números enteros 0 o mayores); null cuando cada fila es un artículo.",
+                ),
+            ),
+            (
+                "percents",
+                n(
+                    "\"none\", or a table of the percents of each \"row\", each \"column\" or the \"total\".",
+                    "\"none\", o una tabla de los porcentajes de cada fila (\"row\"), cada columna (\"column\") o del total (\"total\").",
+                ),
+            ),
+            ("expected", n("true to show the expected counts.", "true para mostrar los conteos esperados.")),
+            (
+                "contributions",
+                n(
+                    "true to show each cell's contribution to chi-square.",
+                    "true para mostrar la contribución de cada celda a chi-cuadrada.",
+                ),
+            ),
+            (
+                "residuals",
+                n("true to show the standardized and adjusted residuals.", "true para mostrar los residuos estandarizados y ajustados."),
+            ),
+        ],
+        "stat.tables.chi-square-fit" => vec![
+            (
+                "column",
+                n(
+                    "The observed count of each category, one per row, with \"summarized\": true; or each item's category, with false.",
+                    "El conteo observado de cada categoría, uno por fila, con \"summarized\": true; o la categoría de cada artículo, con false.",
+                ),
+            ),
+            (
+                "summarized",
+                n(
+                    "true when \"column\" holds counts; false when it holds one category per row, which the test counts.",
+                    "true cuando \"column\" tiene conteos; false cuando tiene una categoría por fila, que la prueba cuenta.",
+                ),
+            ),
+            (
+                "names",
+                n(
+                    "Beside summarized counts, a column naming each category, row by row; null to number them by row.",
+                    "Junto a conteos resumidos, una columna que nombra cada categoría, fila por fila; null para numerarlas por fila.",
+                ),
+            ),
+            (
+                "test",
+                n(
+                    "\"equal\" proportions; \"specific\" proportions that add up to 1; or \"historical\" counts, in proportion.",
+                    "Proporciones iguales (\"equal\"); proporciones específicas (\"specific\") que suman 1; o conteos históricos (\"historical\"), en proporción.",
+                ),
+            ),
+            (
+                "proportions",
+                n(
+                    "For \"specific\" or \"historical\", a column of the proportions or past counts: beside the counts, row by row, or in the categories' sorted order for counted categories; null for \"equal\".",
+                    "Para \"specific\" o \"historical\", una columna de las proporciones o los conteos pasados: junto a los conteos, fila por fila, o en el orden de las categorías contadas; null para \"equal\".",
+                ),
+            ),
+        ],
         "stat.anova.means" => vec![
             (
                 "column",
@@ -1181,6 +1268,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.anova.main-effects" | "stat.anova.interaction" => n(
             "The factors are different columns, and none of them is a response.",
             "Los factores son columnas distintas, y ninguno es una respuesta.",
+        ),
+        "stat.tables.cross-tabulation" => n(
+            "The row, column and frequency columns are all different.",
+            "Las columnas de filas, de columnas y de frecuencias son todas distintas.",
+        ),
+        "stat.tables.chi-square-fit" => n(
+            "\"specific\" and \"historical\" need \"proportions\", a column other than \"column\"; \"names\" goes only with summarized counts and is neither of them. Specific proportions add up to 1.",
+            "\"specific\" e \"historical\" necesitan \"proportions\", una columna distinta de \"column\"; \"names\" va solo con conteos resumidos y no es ninguna de las dos. Las proporciones específicas suman 1.",
         ),
         "stat.anova.means" => n(
             "\"normal\" needs \"factor\", not the response, and \"factor2\", if given, is neither; \"binomial\" needs \"size\"; \"binomial\" and \"poisson\" take no factor.",

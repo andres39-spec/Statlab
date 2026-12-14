@@ -42,6 +42,7 @@ mod relation_dialogs;
 mod report_dialog;
 mod sheet;
 mod super_calc;
+mod tables_dialogs;
 mod tools;
 mod updates;
 

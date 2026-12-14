@@ -34,6 +34,7 @@ use super::readers::{finished_status, read};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
+use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -60,6 +61,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.anova.equal-variances", "test_for_equal_variances.py"),
     ("stat.anova.main-effects", "main_effects_plot.py"),
     ("stat.anova.interaction", "interaction_plot.py"),
+    ("stat.tables.tally", "tally.py"),
+    ("stat.tables.cross-tabulation", "cross_tabulation.py"),
+    ("stat.tables.chi-square-fit", "chi_square_goodness_of_fit.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -336,6 +340,33 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         "stat.anova.equal-variances" => equal_variances_script(ws, &equal_variances_settings(s)?, regional, natural)?,
         "stat.anova.main-effects" => factor_plots_script(ws, &factor_plot_settings(s, false)?, false, regional, natural)?,
         "stat.anova.interaction" => factor_plots_script(ws, &factor_plot_settings(s, true)?, true, regional, natural)?,
+        "stat.tables.tally" => {
+            let settings =
+                TallySettings { columns: columns(s, "columns")?, percents: flag(s, "percents")?, cumulative: flag(s, "cumulative")? };
+            tally_script(ws, &settings, regional, natural)?
+        }
+        "stat.tables.cross-tabulation" => {
+            let settings = CrossSettings {
+                rows: column(s, "rowVariable")?,
+                columns: column(s, "columnVariable")?,
+                frequencies: optional_column(s, "frequencies")?,
+                percents: text(s, "percents")?,
+                expected: flag(s, "expected")?,
+                contributions: flag(s, "contributions")?,
+                residuals: flag(s, "residuals")?,
+            };
+            cross_script(ws, &settings, regional, natural)?
+        }
+        "stat.tables.chi-square-fit" => {
+            let settings = FitSettings {
+                column: column(s, "column")?,
+                summarized: flag(s, "summarized")?,
+                names: optional_column(s, "names")?,
+                test: text(s, "test")?,
+                proportions: optional_column(s, "proportions")?,
+            };
+            fit_script(ws, &settings, regional, natural)?
+        }
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

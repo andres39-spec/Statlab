@@ -621,6 +621,66 @@ pub const anomAlpha: Localized = Localized { en: "Significance level (α)", es: 
 pub const anomAlphaInvalid: Localized =
     Localized { en: "Enter a number from 0.000001 to 0.5.", es: "Escribe un número de 0.000001 a 0.5." };
 
+pub const tablesVariables: Localized = Localized { en: "Variables", es: "Variables" };
+pub const tablesVariablesHint: Localized = Localized {
+    en: "Columns of categories, text or numbers; each is tallied on its own.",
+    es: "Columnas de categorías, texto o números; cada una se cuenta por separado.",
+};
+pub const tablesPercents: Localized = Localized { en: "Show percents", es: "Mostrar porcentajes" };
+pub const tablesCumulative: Localized =
+    Localized { en: "Show cumulative counts and percents", es: "Mostrar conteos y porcentajes acumulados" };
+pub const tablesRows: Localized = Localized { en: "For rows", es: "Para filas" };
+pub const tablesRowsHint: Localized =
+    Localized { en: "A column of categories, such as the defect type.", es: "Una columna de categorías, como el tipo de defecto." };
+pub const tablesColumns: Localized = Localized { en: "For columns", es: "Para columnas" };
+pub const tablesColumnsHint: Localized =
+    Localized { en: "A second column of categories, such as the shift.", es: "Una segunda columna de categorías, como el turno." };
+pub const tablesFrequencies: Localized = Localized { en: "Frequencies (optional)", es: "Frecuencias (opcional)" };
+pub const tablesFrequenciesHint: Localized = Localized {
+    en: "How many times each row was seen. None: each row counts once.",
+    es: "Cuántas veces se vio cada fila. Ninguna: cada fila cuenta una vez.",
+};
+pub const tablesSame: Localized = Localized { en: "Choose three different columns.", es: "Elige tres columnas distintas." };
+pub const tablesTooManyLevels: Localized = Localized {
+    en: "{name} has {count} categories; a cross tabulation takes at most {max}.",
+    es: "{name} tiene {count} categorías; una tabulación cruzada admite como máximo {max}.",
+};
+pub const tablesTooManyCells: Localized = Localized {
+    en: "The table would have {count} cells; it can have at most {max}.",
+    es: "La tabla tendría {count} celdas; puede tener como máximo {max}.",
+};
+pub const tablesShowPercents: Localized = Localized { en: "Percents", es: "Porcentajes" };
+pub const tablesPercentsNone: Localized = Localized { en: "None", es: "Ninguno" };
+pub const tablesPercentsRow: Localized = Localized { en: "Of each row", es: "De cada fila" };
+pub const tablesPercentsColumn: Localized = Localized { en: "Of each column", es: "De cada columna" };
+pub const tablesPercentsTotal: Localized = Localized { en: "Of the total", es: "Del total" };
+pub const tablesExpected: Localized = Localized { en: "Show expected counts", es: "Mostrar conteos esperados" };
+pub const tablesContributions: Localized =
+    Localized { en: "Show each cell’s contribution to chi-square", es: "Mostrar la contribución de cada celda a chi-cuadrada" };
+pub const tablesResiduals: Localized =
+    Localized { en: "Show standardized and adjusted residuals", es: "Mostrar residuos estandarizados y ajustados" };
+pub const tablesFitData: Localized = Localized { en: "The data", es: "Los datos" };
+pub const tablesFitSummarized: Localized =
+    Localized { en: "Observed counts, one category a row", es: "Conteos observados, una categoría por fila" };
+pub const tablesFitRaw: Localized =
+    Localized { en: "A column of categories, one item a row", es: "Una columna de categorías, un artículo por fila" };
+pub const tablesObserved: Localized = Localized { en: "Observed counts", es: "Conteos observados" };
+pub const tablesCategories: Localized = Localized { en: "Categories", es: "Categorías" };
+pub const tablesNames: Localized = Localized { en: "Category names (optional)", es: "Nombres de las categorías (opcional)" };
+pub const tablesNamesHint: Localized =
+    Localized { en: "None: the categories are numbered by row.", es: "Ninguna: las categorías se numeran por fila." };
+pub const tablesTest: Localized = Localized { en: "Test proportions", es: "Proporciones de prueba" };
+pub const tablesTestEqual: Localized = Localized { en: "Equal", es: "Iguales" };
+pub const tablesTestSpecific: Localized =
+    Localized { en: "Specific proportions (adding up to 1)", es: "Proporciones específicas (que suman 1)" };
+pub const tablesTestHistorical: Localized =
+    Localized { en: "In proportion to historical counts", es: "En proporción a conteos históricos" };
+pub const tablesProportions: Localized = Localized { en: "Proportions or historical counts", es: "Proporciones o conteos históricos" };
+pub const tablesProportionsHint: Localized =
+    Localized { en: "One value for each category, in the same order.", es: "Un valor por cada categoría, en el mismo orden." };
+pub const tablesProportionsNeeded: Localized =
+    Localized { en: "Choose the column of test proportions.", es: "Elige la columna de proporciones de prueba." };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -954,4 +1014,39 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("anomSizeInvalid", anomSizeInvalid),
     ("anomAlpha", anomAlpha),
     ("anomAlphaInvalid", anomAlphaInvalid),
+    ("tablesVariables", tablesVariables),
+    ("tablesVariablesHint", tablesVariablesHint),
+    ("tablesPercents", tablesPercents),
+    ("tablesCumulative", tablesCumulative),
+    ("tablesRows", tablesRows),
+    ("tablesRowsHint", tablesRowsHint),
+    ("tablesColumns", tablesColumns),
+    ("tablesColumnsHint", tablesColumnsHint),
+    ("tablesFrequencies", tablesFrequencies),
+    ("tablesFrequenciesHint", tablesFrequenciesHint),
+    ("tablesSame", tablesSame),
+    ("tablesTooManyLevels", tablesTooManyLevels),
+    ("tablesTooManyCells", tablesTooManyCells),
+    ("tablesShowPercents", tablesShowPercents),
+    ("tablesPercentsNone", tablesPercentsNone),
+    ("tablesPercentsRow", tablesPercentsRow),
+    ("tablesPercentsColumn", tablesPercentsColumn),
+    ("tablesPercentsTotal", tablesPercentsTotal),
+    ("tablesExpected", tablesExpected),
+    ("tablesContributions", tablesContributions),
+    ("tablesResiduals", tablesResiduals),
+    ("tablesFitData", tablesFitData),
+    ("tablesFitSummarized", tablesFitSummarized),
+    ("tablesFitRaw", tablesFitRaw),
+    ("tablesObserved", tablesObserved),
+    ("tablesCategories", tablesCategories),
+    ("tablesNames", tablesNames),
+    ("tablesNamesHint", tablesNamesHint),
+    ("tablesTest", tablesTest),
+    ("tablesTestEqual", tablesTestEqual),
+    ("tablesTestSpecific", tablesTestSpecific),
+    ("tablesTestHistorical", tablesTestHistorical),
+    ("tablesProportions", tablesProportions),
+    ("tablesProportionsHint", tablesProportionsHint),
+    ("tablesProportionsNeeded", tablesProportionsNeeded),
 ];

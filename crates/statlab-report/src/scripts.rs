@@ -34,6 +34,7 @@ pub mod relation_graphs;
 pub mod run_chart;
 pub mod spread_graphs;
 pub mod steps;
+pub mod tables;
 
 use serde::Serialize;
 use serde_json::Value;

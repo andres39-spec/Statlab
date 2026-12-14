@@ -225,6 +225,29 @@ Interaction effect:  [(ȳ₂₂ − ȳ₁₂) − (ȳ₂₁ − ȳ₁₁)] / 2  
 
 See [main effects plot](learn:main-effects-plot) and [interaction plot](learn:interaction-plot).
 
+## Tables
+
+A tally counts each category; a cross tabulation counts the rows by two variables, each row weighted by its frequency when one is given. N is the total count, Rᵢ and Cⱼ a row's and a column's totals, and Oᵢⱼ a cell's count.
+
+```formula
+Percent:               100 · count / N,   cumulative percent: 100 · (running count) / N
+Expected count:        Eᵢⱼ = Rᵢ · Cⱼ / N
+Contribution:          (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ
+Standardized residual: (Oᵢⱼ − Eᵢⱼ) / √Eᵢⱼ
+Adjusted residual:     (Oᵢⱼ − Eᵢⱼ) / √(Eᵢⱼ (1 − Rᵢ/N)(1 − Cⱼ/N))
+Pearson chi-square:    χ² = Σ (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ,   DF = (r − 1)(c − 1)
+Likelihood ratio:      G² = 2 Σ Oᵢⱼ ln(Oᵢⱼ / Eᵢⱼ),   cells with Oᵢⱼ = 0 adding nothing
+Goodness of fit:       Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ,   DF = k − 1
+```
+
+- **The p-values** are the chi-square distribution's upper tail at χ² or G².
+- **Each cell's Oᵢⱼ·N − Rᵢ·Cⱼ is exact**, in whole numbers, so a count near its expected one keeps its digits; G² is summed as 2 Σ [O ln(O/E) − (O − E)], whose terms are never negative.
+- **Fisher's exact test** (2 × 2 tables) adds the hypergeometric probabilities of the tables with the same margins that are no more likely than the observed one, ties included, summed outward from the most likely table.
+- **The test proportions wᵢ** are 1 for equal proportions, the proportions given (which must add up to 1) or the historical counts, each divided by their total.
+- **The reading warns** when the chi-square approximation may be rough: in a cross tabulation when any expected count is below 5, and again when one is below 1; in the goodness-of-fit test when more than 20% of them are below 5.
+
+See [tally](learn:tally), [cross tabulation and chi-square](learn:cross-tabulation-chi-square) and [chi-square goodness-of-fit test](learn:chi-square-goodness-of-fit-test).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

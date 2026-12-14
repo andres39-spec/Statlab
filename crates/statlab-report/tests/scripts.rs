@@ -80,6 +80,11 @@ fn settings(id: &str) -> Value {
         "stat.anova.equal-variances" => json!({ "columns": [0], "factor": 1, "level": 0.95, "normal": true }),
         "stat.anova.main-effects" => json!({ "columns": [0, 3], "factors": [1, 2] }),
         "stat.anova.interaction" => json!({ "columns": [0], "factors": [1, 2], "full": false }),
+        "stat.tables.tally" => json!({ "columns": [1, 2], "percents": true, "cumulative": false }),
+        "stat.tables.cross-tabulation" => json!({
+            "rowVariable": 1, "columnVariable": 2, "frequencies": -1, "percents": "column", "expected": true, "contributions": false, "residuals": true,
+        }),
+        "stat.tables.chi-square-fit" => json!({ "column": 1, "summarized": false, "names": -1, "test": "equal", "proportions": -1 }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -126,7 +131,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 53);
+    assert_eq!(ANALYSES.len(), 56);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

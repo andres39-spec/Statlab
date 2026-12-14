@@ -225,6 +225,29 @@ Efecto de interacción:   [(ȳ₂₂ − ȳ₁₂) − (ȳ₂₁ − ȳ₁₁)] 
 
 Consulta la [gráfica de efectos principales](learn:main-effects-plot) y la [gráfica de interacción](learn:interaction-plot).
 
+## Tablas
+
+Un recuento cuenta cada categoría; una tabulación cruzada cuenta las filas por dos variables, cada fila pesada por su frecuencia cuando se da una. N es el conteo total, Rᵢ y Cⱼ los totales de una fila y de una columna, y Oᵢⱼ el conteo de una celda.
+
+```formula
+Porcentaje:              100 · conteo / N,   porcentaje acumulado: 100 · (conteo acumulado) / N
+Conteo esperado:         Eᵢⱼ = Rᵢ · Cⱼ / N
+Contribución:            (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ
+Residuo estandarizado:   (Oᵢⱼ − Eᵢⱼ) / √Eᵢⱼ
+Residuo ajustado:        (Oᵢⱼ − Eᵢⱼ) / √(Eᵢⱼ (1 − Rᵢ/N)(1 − Cⱼ/N))
+Chi-cuadrada de Pearson: χ² = Σ (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ,   GL = (r − 1)(c − 1)
+Razón de verosimilitud:  G² = 2 Σ Oᵢⱼ ln(Oᵢⱼ / Eᵢⱼ),   las celdas con Oᵢⱼ = 0 no suman nada
+Bondad de ajuste:        Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ,   GL = k − 1
+```
+
+- **Los valores p** son la cola superior de la distribución chi-cuadrada en χ² o G².
+- **El Oᵢⱼ·N − Rᵢ·Cⱼ de cada celda es exacto**, en números enteros, así que un conteo cercano a su esperado conserva sus dígitos; G² se suma como 2 Σ [O ln(O/E) − (O − E)], cuyos términos nunca son negativos.
+- **La prueba exacta de Fisher** (tablas de 2 × 2) suma las probabilidades hipergeométricas de las tablas con los mismos márgenes que no son más probables que la observada, empates incluidos, sumadas hacia afuera desde la tabla más probable.
+- **Las proporciones de prueba wᵢ** son 1 para proporciones iguales, las proporciones dadas (que deben sumar 1) o los conteos históricos, cada una dividida entre su total.
+- **La lectura avisa** cuando la aproximación de chi-cuadrada puede ser burda: en una tabulación cruzada cuando algún conteo esperado es menor que 5, y de nuevo cuando uno es menor que 1; en la prueba de bondad de ajuste cuando más del 20% de ellos son menores que 5.
+
+Consulta [recuento](learn:tally), [tabulación cruzada y chi-cuadrada](learn:cross-tabulation-chi-square) y [prueba de bondad de ajuste de chi-cuadrada](learn:chi-square-goodness-of-fit-test).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

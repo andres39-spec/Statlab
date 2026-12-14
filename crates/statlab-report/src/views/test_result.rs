@@ -454,6 +454,86 @@ words! {
         "la proporción de la variación total que explica el factor; ajustada por el número de niveles, y predicha, como explicaría valores dejados fuera uno a la vez.";
     glossaryAnovaGrouping: "letters that sum up the comparisons: levels that share a letter do not differ significantly, and levels with no letter in common do.",
         "letras que resumen las comparaciones: los niveles que comparten una letra no difieren significativamente, y los que no tienen ninguna letra en común sí.";
+    // Tables.
+    tablesTallyCaption: "Tally of {name}", "Conteo de {name}";
+    tablesCount: "Count", "Conteo";
+    tablesPercent: "Percent", "Porcentaje";
+    tablesCumulativeCount: "Cumulative count", "Conteo acumulado";
+    tablesCumulativePercent: "Cumulative percent", "Porcentaje acumulado";
+    tablesTallyRead: "{name}: {n} values in {k} levels; the most frequent, {level}, appears {count} times ({percent}%).",
+        "{name}: {n} valores en {k} niveles; el más frecuente, {level}, aparece {count} veces ({percent}%).";
+    tablesTallyEmpty: "{name} has no values to count.", "{name} no tiene valores que contar.";
+    tablesMissing: "{name}: {k} rows have no value and are left out.", "{name}: {k} filas no tienen valor y quedan fuera.";
+    tablesCountsCaption: "Counts", "Conteos";
+    tablesRowsByColumns: "{rows} (rows) by {columns} (columns)", "{rows} (filas) por {columns} (columnas)";
+    tablesAll: "All", "Todos";
+    tablesRowPercents: "Percents of each row", "Porcentajes de cada fila";
+    tablesColumnPercents: "Percents of each column", "Porcentajes de cada columna";
+    tablesTotalPercents: "Percents of the total", "Porcentajes del total";
+    tablesExpectedCaption: "Expected counts", "Conteos esperados";
+    tablesContributionsCaption: "Contributions to chi-square", "Contribuciones a chi-cuadrada";
+    tablesStandardizedCaption: "Standardized residuals", "Residuos estandarizados";
+    tablesAdjustedCaption: "Adjusted residuals", "Residuos ajustados";
+    tablesStandardized: "Standardized residual", "Residuo estandarizado";
+    tablesAdjusted: "Adjusted residual", "Residuo ajustado";
+    tablesChiSquareCaption: "Chi-square tests", "Pruebas de chi-cuadrada";
+    tablesTest: "Test", "Prueba";
+    tablesPearson: "Pearson", "Pearson";
+    tablesLikelihood: "Likelihood ratio", "Razón de verosimilitud";
+    tablesFisherCaption: "Fisher's exact test", "Prueba exacta de Fisher";
+    tablesFisher: "Fisher's exact test", "Prueba exacta de Fisher";
+    tablesHypotheses: "Null hypothesis H₀: {rows} and {columns} are independent; alternative hypothesis H₁: they are associated.",
+        "Hipótesis nula H₀: {rows} y {columns} son independientes; hipótesis alternativa H₁: están asociadas.";
+    tablesEvidence: "The Pearson chi-square test's p-value, {p}, is below α = {alpha}, so the data give evidence that {rows} and {columns} are associated: the share of each column's level changes from one row's level to another.",
+        "El valor p de la prueba de chi-cuadrada de Pearson, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que {rows} y {columns} están asociadas: la proporción de cada nivel de las columnas cambia de un nivel de las filas a otro.";
+    tablesNoEvidence: "The Pearson chi-square test's p-value, {p}, is not below α = {alpha}, so the data give no evidence that {rows} and {columns} are associated. That does not show they are independent: a small sample can miss an association.",
+        "El valor p de la prueba de chi-cuadrada de Pearson, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia de que {rows} y {columns} estén asociadas. Eso no demuestra que sean independientes: una muestra pequeña puede no detectar una asociación.";
+    tablesNoTest: "There is no chi-square test: the table needs at least two rows and two columns with counts.",
+        "No hay prueba de chi-cuadrada: la tabla necesita al menos dos filas y dos columnas con conteos.";
+    tablesFisherNote: "Fisher's exact test, for a 2 × 2 table, does not rely on large counts: given the table's totals, its two-sided p-value is {p}.",
+        "La prueba exacta de Fisher, para una tabla de 2 × 2, no depende de conteos grandes: dados los totales de la tabla, su valor p bilateral es {p}.";
+    tablesSmall: "{k} of the {n} cells expect fewer than 5 counts; the chi-square tests may not be valid when more than 20% of them do.",
+        "{k} de las {n} celdas esperan menos de 5 conteos; las pruebas de chi-cuadrada pueden no ser válidas cuando más del 20% de ellas lo hacen.";
+    tablesBelowOne: "The smallest expected count is {least}, below 1, so the chi-square approximation is poor; combine levels, gather more data or, for a 2 × 2 table, use Fisher's exact test.",
+        "El menor conteo esperado es {least}, menor que 1, así que la aproximación de chi-cuadrada es pobre; combina niveles, reúne más datos o, para una tabla de 2 × 2, usa la prueba exacta de Fisher.";
+    tablesMissingRows: "{k} rows have a missing value and are left out.", "{k} filas tienen un valor faltante y quedan fuera.";
+    tablesDropped: "Levels with no counts are left out of the table.", "Los niveles sin conteos quedan fuera de la tabla.";
+    tablesRowK: "Row {k}", "Fila {k}";
+    tablesTestProportion: "Test proportion", "Proporción de prueba";
+    tablesFitEqual: "The test proportions are equal: each of the {k} categories is expected to hold the same share of the counts.",
+        "Las proporciones de prueba son iguales: se espera que cada una de las {k} categorías tenga la misma parte de los conteos.";
+    tablesFitSpecific: "The test proportions are the ones given, divided by their total so that the expected counts add up to N.",
+        "Las proporciones de prueba son las dadas, divididas entre su total para que los conteos esperados sumen N.";
+    tablesFitHistorical: "The test proportions are the historical counts given, each divided by their total.",
+        "Las proporciones de prueba son los conteos históricos dados, cada uno dividido entre su total.";
+    tablesFitHypotheses: "Null hypothesis H₀: the categories occur in the test proportions; alternative hypothesis H₁: they do not.",
+        "Hipótesis nula H₀: las categorías ocurren en las proporciones de prueba; hipótesis alternativa H₁: no ocurren así.";
+    tablesFitEvidence: "The p-value, {p}, is below α = {alpha}, so the data give evidence that the categories do not occur in the test proportions.",
+        "El valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que las categorías no ocurren en las proporciones de prueba.";
+    tablesFitNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data give no evidence against the test proportions. That does not show they are right: a small sample can miss a difference.",
+        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia en contra de las proporciones de prueba. Eso no demuestra que sean correctas: una muestra pequeña puede no detectar una diferencia.";
+    tablesFitNoTest: "There is no test with a single category.", "No hay prueba con una sola categoría.";
+    glossaryTablesCount: "how many rows hold the level.", "cuántas filas tienen el nivel.";
+    glossaryTablesPercent: "the count as a percent of N, the rows with a value; the cumulative ones add the levels before it.",
+        "el conteo como porcentaje de N, las filas con valor; los acumulados suman los niveles anteriores.";
+    glossaryTablesAll: "the totals of each row and column, and N, the total of the table.",
+        "los totales de cada fila y columna, y N, el total de la tabla.";
+    glossaryTablesExpected: "the row's total times the column's total over N: the count the cell would hold, on average, if the two variables were independent.",
+        "el total de la fila por el total de la columna entre N: el conteo que la celda tendría, en promedio, si las dos variables fueran independientes.";
+    glossaryTablesContribution: "(Observed − Expected)²/Expected: how much the cell adds to Pearson's chi-square, so the largest show where the table departs most from independence.",
+        "(Observados − Esperados)²/Esperados: cuánto añade la celda a la chi-cuadrada de Pearson, así que las mayores muestran dónde se aleja más la tabla de la independencia.";
+    glossaryTablesStandardized: "(Observed − Expected)/√Expected, whose square is the cell's contribution.",
+        "(Observados − Esperados)/√Esperados, cuyo cuadrado es la contribución de la celda.";
+    glossaryTablesAdjusted: "the standardized residual over √((1 − row total/N)(1 − column total/N)): close to a standard normal value when the variables are independent, so cells beyond ±2 stand out.",
+        "el residuo estandarizado entre √((1 − total de la fila/N)(1 − total de la columna/N)): cercano a un valor normal estándar cuando las variables son independientes, así que las celdas más allá de ±2 destacan.";
+    glossaryTablesLikelihood: "2·Σ Observed·ln(Observed/Expected): a second chi-square statistic of the same hypothesis, close to Pearson's when the counts are large.",
+        "2·Σ Observados·ln(Observados/Esperados): un segundo estadístico de chi-cuadrada de la misma hipótesis, cercano al de Pearson cuando los conteos son grandes.";
+    glossaryTablesFisher: "a test of a 2 × 2 table from the hypergeometric distribution of its first cell given its totals, exact at any size; its p-value adds the tables no more likely than the one observed.",
+        "una prueba de una tabla de 2 × 2 a partir de la distribución hipergeométrica de su primera celda dados sus totales, exacta a cualquier tamaño; su valor p suma las tablas no más probables que la observada.";
+    glossaryTablesTestProportion: "the share of the counts the category should hold under the null hypothesis.",
+        "la parte de los conteos que la categoría debería tener según la hipótesis nula.";
+    glossaryTablesFitExpected: "N times the category's test proportion: the count it would hold, on average, if the null hypothesis were true.",
+        "N por la proporción de prueba de la categoría: el conteo que tendría, en promedio, si la hipótesis nula fuera cierta.";
 }
 
 /// A text by its key, from this view's, the means tests' or the results' texts.

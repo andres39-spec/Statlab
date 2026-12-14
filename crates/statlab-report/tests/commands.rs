@@ -125,6 +125,11 @@ fn sample(id: &str) -> Json {
         "stat.anova.equal-variances" => json!({ "columns": [0], "factor": 2, "level": 0.95, "normal": false }),
         "stat.anova.main-effects" => json!({ "columns": [0, 1], "factors": [2, 5] }),
         "stat.anova.interaction" => json!({ "columns": [0], "factors": [2, 5], "full": true }),
+        "stat.tables.tally" => json!({ "columns": [2, 5], "percents": true, "cumulative": true }),
+        "stat.tables.cross-tabulation" => json!({
+            "rowVariable": 5, "columnVariable": 2, "frequencies": 6, "percents": "row", "expected": true, "contributions": true, "residuals": true,
+        }),
+        "stat.tables.chi-square-fit" => json!({ "column": 6, "summarized": true, "names": 5, "test": "historical", "proportions": 3 }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -203,7 +208,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 53);
+    assert_eq!(ANALYSES.len(), 56);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

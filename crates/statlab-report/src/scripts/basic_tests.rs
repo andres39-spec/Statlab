@@ -240,7 +240,9 @@ for name, r in zip(names, result["samples"]):
     print(f"{name}: {r['events']:.0f} events in {r['N']:.0f} trials, p = {r['proportion']:.6f}, P-value {r['p']}")
 "#;
 
-const TWO_PROPORTIONS: &str = r#"
+/// Fisher's exact test in Python, which 2 Proportions and Cross tabulation share; it reads the
+/// globals `alternative` and `TIE`.
+pub(super) const FISHER: &str = r#"
 
 def fisher(x1, n1, x2, n2):
     """Fisher's exact test: the hypergeometric distribution of x1 given the events' total, whose
@@ -256,14 +258,18 @@ def fisher(x1, n1, x2, n2):
         mode -= 1
 
     def outward(k, step):
-        s = 0.0
+        # The terms from k outward, a block at a time (each block twice the last), until they stop
+        # mattering; near 10^10 a tail holds hundreds of thousands of terms, which math.fsum adds
+        # exactly, block by block.
+        sums, size = [], 64
         while low <= k <= high:
-            term = f(k)
-            s += term
-            if term <= s * 1e-18:
+            end = min(k + step * size, high + 1) if step > 0 else max(k + step * size, low - 1)
+            terms = f(np.arange(k, end, step, dtype=float))
+            sums.append(math.fsum(terms))
+            if terms[-1] <= math.fsum(sums) * 1e-18:
                 break
-            k += step
-        return s
+            k, size = end, size * 2
+        return math.fsum(sums)
 
     def cdf(k):
         if k < low:
@@ -291,7 +297,9 @@ def fisher(x1, n1, x2, n2):
             inside = middle
     other = sf(outside) if x1 < mode else cdf(outside)
     return min((cdf(x1) if x1 < mode else sf(x1)) + other, 1.0)
+"#;
 
+const TWO_PROPORTIONS: &str = r#"
 
 (x1, n1), (x2, n2) = first, second
 with np.errstate(divide="ignore", invalid="ignore"):
@@ -899,6 +907,9 @@ pub fn basic_test_script(worksheet: &Worksheet, settings: &BasicSettings) -> Bui
     if samples.names.iter().all(Option::is_none) {
         let names: Vec<String> = if one { vec!["Sample".to_owned()] } else { vec!["Sample 1".to_owned(), "Sample 2".to_owned()] };
         code.push_str(&format!("names = {}\n", json_texts(&names)));
+    }
+    if test == "two-proportions" {
+        code.push_str(FISHER);
     }
     code.push_str(match test {
         "one-proportion" => ONE_PROPORTION,

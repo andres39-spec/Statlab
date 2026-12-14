@@ -123,6 +123,8 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 - **Scrap or rework is going up.** Ask: how many parts were rejected and how many were made, per day or per shift, and the reason for each reject if they recorded it. Use `stat.control-charts.attributes.p` to see whether the reject rate really changed or just varies as usual, then `stat.quality.pareto` on the reasons to see which few cause most of it, then `stat.quality.cause-effect` to brainstorm causes of the biggest one.
 - **Many kinds of defect, and no idea where to start.** Ask: the defect types, and a count (or cost) for each or one row per defect. Use `stat.quality.pareto` (with `"frequencies"` for counts or costs, and `"by"` for one chart per line, shift or product), then `stat.quality.cause-effect` on the top bar.
+- **Does the kind of defect depend on the line, shift or supplier?** Ask: one row per defect with its type and where it came from, or a count for each pair. Use `stat.tables.cross-tabulation` with the defect type as `"rowVariable"` and the line as `"columnVariable"` (`"frequencies"` for counts), which tests whether they are associated; `stat.tables.tally` counts each type first.
+- **Defect types should come in a known mix, or be equally likely.** Ask: a count for each type, and the expected shares or last year's counts. Use `stat.tables.chi-square-fit`, whose `"test"` takes equal shares, given shares that add up to 1, or past counts as `"proportions"`.
 - **Defects on each unit: scratches, voids, solder faults, typing errors.** Ask: whether each unit inspected is the same size, and how many units were inspected each time. Use `stat.control-charts.attributes.c` when every unit is the same size, `stat.control-charts.attributes.u` when the amount inspected changes, and `stat.quality.pareto` for the defect types.
 - **The pass rate or first-pass yield is falling.** Ask: passed and inspected per day, week or lot, and anything that changed (a new material, a new operator). Use `stat.control-charts.attributes.p` (with `"stage"` for before and after a change), and `graph.bar` of the rejects by machine, shift or product.
 - **The same number of parts is checked every time** (for example 50 every hour). Ask: the sample size and the number of defective parts in each sample. Use `stat.control-charts.attributes.np` for the count of defectives.
@@ -295,6 +297,9 @@ Ask: the measurements and the value in doubt, or the counts per unit.
 Ask: the categories, and whether they have one row per item or a total per category.
 
 - `graph.bar` for counts, totals or averages by category (with a second category side by side or stacked); `graph.pie` for shares of a whole with few categories.
+- `stat.tables.tally` counts each level of each column in `"columns"`, with `"percents"` and `"cumulative"` counts and percents.
+- `stat.tables.cross-tabulation` counts each combination of `"rowVariable"` and `"columnVariable"` (with `"frequencies"` when a column holds counts), shows `"percents"` of each `"row"`, `"column"` or the `"total"`, the `"expected"` counts, `"contributions"` and `"residuals"`, and tests their association with Pearson's and the likelihood-ratio chi-square, and for a 2 × 2 table Fisher's exact test.
+- `stat.tables.chi-square-fit` tests whether categories occur in given proportions: `"column"` holds a count for each category with `"summarized": true` (and `"names"` for their names), or one category per row with `"summarized": false`; `"test"` is `"equal"`, `"specific"` or `"historical"`, with `"proportions"` naming a column of the shares or past counts.
 
 ### Show a distribution, or the chance of a value beyond a limit
 

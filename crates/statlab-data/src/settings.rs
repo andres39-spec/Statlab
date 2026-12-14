@@ -39,6 +39,10 @@ pub const OUTLIER_METHODS: &[&str] = &["grubbs"];
 pub const OUTLIER_SIDES: &[&str] = &["either", "smallest", "largest"];
 pub const ANOVA_COMPARISONS: &[&str] = &["tukey", "fisher", "games-howell"];
 pub const ANOM_DISTRIBUTIONS: &[&str] = &["normal", "binomial", "poisson"];
+/// What a cross tabulation's percents are of.
+pub const TABLE_PERCENTS: &[&str] = &["none", "row", "column", "total"];
+/// The test proportions of a chi-square goodness-of-fit test.
+pub const FIT_TESTS: &[&str] = &["equal", "specific", "historical"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -488,6 +492,23 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         }
         "stat.anova.main-effects" => obj(vec![("columns", columns(1, MANY)), ("factors", columns(1, 9))]),
         "stat.anova.interaction" => obj(vec![("columns", columns(1, MANY)), ("factors", columns(2, 9)), ("full", Shape::Bool)]),
+        "stat.tables.tally" => obj(vec![("columns", columns(1, MANY)), ("percents", Shape::Bool), ("cumulative", Shape::Bool)]),
+        "stat.tables.cross-tabulation" => obj(vec![
+            ("rowVariable", Shape::Column),
+            ("columnVariable", Shape::Column),
+            ("frequencies", Shape::OptionalColumn),
+            ("percents", choice(TABLE_PERCENTS)),
+            ("expected", Shape::Bool),
+            ("contributions", Shape::Bool),
+            ("residuals", Shape::Bool),
+        ]),
+        "stat.tables.chi-square-fit" => obj(vec![
+            ("column", Shape::Column),
+            ("summarized", Shape::Bool),
+            ("names", Shape::OptionalColumn),
+            ("test", choice(FIT_TESTS)),
+            ("proportions", Shape::OptionalColumn),
+        ]),
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -597,6 +618,18 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.anova.means" => anom_ok(s),
         "stat.anova.equal-variances" => equal_variances_ok(s),
         "stat.anova.main-effects" | "stat.anova.interaction" => factor_plots_ok(s),
+        "stat.tables.cross-tabulation" => {
+            let (rows, columns, frequencies) = (n(s, "rowVariable"), n(s, "columnVariable"), n(s, "frequencies"));
+            rows != columns && frequencies != rows && frequencies != columns
+        }
+        "stat.tables.chi-square-fit" => {
+            let (column, names, proportions) = (n(s, "column"), n(s, "names"), n(s, "proportions"));
+            (word(s, "test") == "equal" || proportions >= 0.0)
+                && (names.is_nan()
+                    || names < 0.0
+                    || (matches!(field(s, "summarized"), Js::Bool(true)) && names != column && names != proportions))
+                && proportions != column
+        }
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),
