@@ -12,10 +12,10 @@ use super::analyses::{hint, initial_columns, number, numeric_columns, words};
 use super::tools::{Form, Tool, choice, column_choice, column_list, empty, marked, radio, text_box};
 
 /// A number field's value: none when empty; or the reason it cannot be used.
-type Read = (Option<f64>, Option<String>);
+pub(crate) type Read = (Option<f64>, Option<String>);
 
 /// A number field: empty is none; anything else must read as a number that `check` accepts.
-fn read(tool: Tool, text: RwSignal<String>, check: fn(f64) -> bool, problem: Localized) -> Memo<Read> {
+pub(crate) fn read(tool: Tool, text: RwSignal<String>, check: fn(f64) -> bool, problem: Localized) -> Memo<Read> {
     Memo::new(move |_| -> Read {
         text.with(|text| {
             if trim(text).is_empty() {
@@ -32,7 +32,14 @@ fn read(tool: Tool, text: RwSignal<String>, check: fn(f64) -> bool, problem: Loc
 }
 
 /// A text box for a number, showing its problem, or its hint, under it.
-fn field_of(tool: Tool, label: Localized, text: RwSignal<String>, field: Memo<Read>, note: Option<Localized>, required: bool) -> AnyView {
+pub(crate) fn field_of(
+    tool: Tool,
+    label: Localized,
+    text: RwSignal<String>,
+    field: Memo<Read>,
+    note: Option<Localized>,
+    required: bool,
+) -> AnyView {
     let missing = move || required && text.with(|text| trim(text).is_empty());
     let error = Signal::derive(move || {
         field.with(|(_, error)| error.clone()).or_else(|| {
@@ -44,7 +51,7 @@ fn field_of(tool: Tool, label: Localized, text: RwSignal<String>, field: Memo<Re
 }
 
 /// The confidence level, in percent: its text and its value.
-fn level_of(tool: Tool) -> (RwSignal<String>, Memo<Read>) {
+pub(crate) fn level_of(tool: Tool) -> (RwSignal<String>, Memo<Read>) {
     let text = RwSignal::new("95".to_owned());
     (text, read(tool, text, |value| (1.0..=99.99).contains(&value), dl::meansLevelInvalid))
 }

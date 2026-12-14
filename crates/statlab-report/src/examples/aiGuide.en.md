@@ -165,6 +165,8 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **Two lines, suppliers or periods: is one’s defect rate really lower?** Ask: units inspected and defectives for each, or a good-or-bad column for each. Use `stat.basic.two-proportions`; with small counts, read its Fisher’s exact test.
 - **Counts of events over time or area: breakdowns per month, flaws per square meter, calls per shift.** Ask: the counts, each over the same length of time or size of area, and the rate to compare with. Use `stat.basic.one-poisson` (with `"length"` when each count covers more than one unit of time or area), or `stat.basic.two-poisson` to compare two periods or places.
 - **Is the process’s spread within what the specification needs, or did it change?** Ask: the measurements, and the largest standard deviation the specification allows, or two samples to compare. Use `stat.basic.one-variance` against that standard deviation, or `stat.basic.two-variances` for two machines, suppliers or periods, and `stat.anova.equal-variances` for three or more; Bonett’s, Levene’s and the multiple comparisons tests don’t need normal data.
+- **The data are skewed, have outliers, or are scores and ranks, so averages mislead.** Ask: the measurements, the target or the groups, and whether the same items were measured under several conditions. Compare medians instead. Use `stat.nonparametrics.wilcoxon` or `stat.nonparametrics.sign` against a target, `stat.nonparametrics.mann-whitney` for two samples, `stat.nonparametrics.kruskal-wallis` or `stat.nonparametrics.mood-median` for three or more groups, and `stat.nonparametrics.friedman` when each block (a day, an operator, a batch) tried every treatment.
+- **Do the values come in streaks, or alternate too often?** Ask: the measurements in the order they were made. Use `stat.nonparametrics.runs`, which counts the runs above and below the mean (or a value given as `"above"`), beside a run chart.
 
 ### Causes and relationships
 
@@ -267,6 +269,16 @@ Ask: the measurement, the target or the two samples, and whether the same items 
 - `stat.basic.two-t` compares the means of two independent samples: Welch’s test, or with `"pooled": true` the test that assumes equal variances.
 - `stat.basic.paired-t` compares two measurements of the same items through their differences.
 - With only a summary (sizes, means and standard deviations), give `"summary"` in place of the columns.
+
+### Compare medians without assuming normal data
+
+Ask: the measurements, the target or the groups, and how the data were collected. These tests rank the values, so outliers and skewed data move them little; each gives an exact p-value where it can, beside the normal approximation.
+
+- `stat.nonparametrics.sign` tests each column's median against `"hypothesized"` by counting the values above and below it, with a confidence interval for the median at `"level"` (`"hypothesized": null` for the interval alone); `stat.nonparametrics.wilcoxon` does the same with the Wilcoxon signed-rank test, which also weighs how far each value lies and assumes a symmetric shape.
+- `stat.nonparametrics.mann-whitney` compares two samples, `"first"` and `"second"`: the difference of their medians, its interval, and the test against `"hypothesized"` (usually 0).
+- `stat.nonparametrics.kruskal-wallis` and `stat.nonparametrics.mood-median` test whether the medians of the levels of `"factor"` differ, the response in `"column"`; Mood's test is less powerful, but not moved by outliers.
+- `stat.nonparametrics.friedman` tests the levels of `"treatment"` with the response in `"column"`, ranked within each level of `"block"`, so differences between blocks do not count; each block should hold one value of each treatment.
+- `stat.nonparametrics.runs` tests whether each column's values in `"columns"` fall above and below the mean, or the value `"above"`, in a random order.
 
 ### Test proportions, rates of events, and spread
 

@@ -165,6 +165,8 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - **Dos líneas, proveedores o periodos: ¿de verdad uno tiene menos defectos?** Pregunta: las unidades inspeccionadas y las defectuosas de cada uno, o una columna de bueno o malo para cada uno. Usa `stat.basic.two-proportions`; con conteos pequeños, lee su prueba exacta de Fisher.
 - **Conteos de eventos en el tiempo o en un área: paros por mes, fallas por metro cuadrado, llamadas por turno.** Pregunta: los conteos, cada uno sobre el mismo tiempo o la misma área, y la tasa con la que se comparan. Usa `stat.basic.one-poisson` (con `"length"` cuando cada conteo cubre más de una unidad de tiempo o área), o `stat.basic.two-poisson` para comparar dos periodos o lugares.
 - **¿La dispersión del proceso cabe en lo que pide la especificación, o cambió?** Pregunta: las mediciones y la mayor desviación estándar que permite la especificación, o dos muestras para comparar. Usa `stat.basic.one-variance` contra esa desviación estándar, o `stat.basic.two-variances` para dos máquinas, proveedores o periodos, y `stat.anova.equal-variances` para tres o más; las pruebas de Bonett, de Levene y de comparaciones múltiples no necesitan datos normales.
+- **Los datos están sesgados, tienen valores atípicos, o son puntajes y rangos, así que los promedios engañan.** Pregunta: las mediciones, el objetivo o los grupos, y si las mismas piezas se midieron en varias condiciones. Compara medianas en su lugar. Usa `stat.nonparametrics.wilcoxon` o `stat.nonparametrics.sign` contra un objetivo, `stat.nonparametrics.mann-whitney` para dos muestras, `stat.nonparametrics.kruskal-wallis` o `stat.nonparametrics.mood-median` para tres o más grupos, y `stat.nonparametrics.friedman` cuando cada bloque (un día, un operador, un lote) probó todos los tratamientos.
+- **¿Los valores llegan en rachas, o se alternan demasiado?** Pregunta: las mediciones en el orden en que se hicieron. Usa `stat.nonparametrics.runs`, que cuenta las corridas arriba y abajo de la media (o de un valor dado como `"above"`), junto a una gráfica de corridas.
 
 ### Causas y relaciones
 
@@ -267,6 +269,16 @@ Pregunta: la medición, el objetivo o las dos muestras, y si se midieron dos vec
 - `stat.basic.two-t` compara las medias de dos muestras independientes: la prueba de Welch, o con `"pooled": true` la prueba que supone varianzas iguales.
 - `stat.basic.paired-t` compara dos mediciones de las mismas piezas a través de sus diferencias.
 - Con solo un resumen (tamaños, medias y desviaciones estándar), da `"summary"` en lugar de las columnas.
+
+### Comparar medianas sin suponer datos normales
+
+Pregunta: las mediciones, el objetivo o los grupos, y cómo se juntaron los datos. Estas pruebas ordenan los valores, así que los valores atípicos y los datos sesgados las mueven poco; cada una da un valor p exacto donde puede, junto a la aproximación normal.
+
+- `stat.nonparametrics.sign` prueba la mediana de cada columna contra `"hypothesized"` contando los valores arriba y abajo de ella, con un intervalo de confianza para la mediana a `"level"` (`"hypothesized": null` para solo el intervalo); `stat.nonparametrics.wilcoxon` hace lo mismo con la prueba de rangos con signo de Wilcoxon, que también pesa qué tan lejos queda cada valor y supone una forma simétrica.
+- `stat.nonparametrics.mann-whitney` compara dos muestras, `"first"` y `"second"`: la diferencia de sus medianas, su intervalo y la prueba contra `"hypothesized"` (por lo común 0).
+- `stat.nonparametrics.kruskal-wallis` y `stat.nonparametrics.mood-median` prueban si las medianas de los niveles de `"factor"` difieren, con la respuesta en `"column"`; la prueba de Mood tiene menos potencia, pero los valores atípicos no la mueven.
+- `stat.nonparametrics.friedman` prueba los niveles de `"treatment"` con la respuesta en `"column"`, ordenada dentro de cada nivel de `"block"`, para que no cuenten las diferencias entre bloques; cada bloque debe tener un valor de cada tratamiento.
+- `stat.nonparametrics.runs` prueba si los valores de cada columna de `"columns"` caen arriba y abajo de la media, o del valor `"above"`, en un orden aleatorio.
 
 ### Probar proporciones, tasas de eventos y dispersión
 

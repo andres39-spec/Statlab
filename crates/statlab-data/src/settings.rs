@@ -509,6 +509,24 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("test", choice(FIT_TESTS)),
             ("proportions", Shape::OptionalColumn),
         ]),
+        "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("hypothesized", nullable(num())),
+            ("alternative", choice(ALTERNATIVES)),
+            ("level", means_level()),
+        ]),
+        "stat.nonparametrics.mann-whitney" => obj(vec![
+            ("first", Shape::Column),
+            ("second", Shape::Column),
+            ("hypothesized", num()),
+            ("alternative", choice(ALTERNATIVES)),
+            ("level", means_level()),
+        ]),
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => {
+            obj(vec![("column", Shape::Column), ("factor", Shape::Column)])
+        }
+        "stat.nonparametrics.friedman" => obj(vec![("column", Shape::Column), ("treatment", Shape::Column), ("block", Shape::Column)]),
+        "stat.nonparametrics.runs" => obj(vec![("columns", columns(1, MANY)), ("above", nullable(num()))]),
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -629,6 +647,12 @@ pub fn valid(id: &str, s: &Js) -> bool {
                     || names < 0.0
                     || (matches!(field(s, "summarized"), Js::Bool(true)) && names != column && names != proportions))
                 && proportions != column
+        }
+        "stat.nonparametrics.mann-whitney" => n(s, "first") != n(s, "second"),
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => n(s, "column") != n(s, "factor"),
+        "stat.nonparametrics.friedman" => {
+            let (column, treatment, block) = (n(s, "column"), n(s, "treatment"), n(s, "block"));
+            column != treatment && column != block && treatment != block
         }
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),

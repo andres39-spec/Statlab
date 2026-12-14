@@ -248,6 +248,34 @@ Goodness of fit:       Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² / E
 
 See [tally](learn:tally), [cross tabulation and chi-square](learn:cross-tabulation-chi-square) and [chi-square goodness-of-fit test](learn:chi-square-goodness-of-fit-test).
 
+## Nonparametric tests
+
+These tests rank the data rather than assume a normal distribution. h is the hypothesized median, n the values other than h, N all the values, and ties take their average rank. Each test gives the normal or chi-square approximation commercial packages print, and where the sizes allow, the exact p-value too, which its reading takes.
+
+```formula
+Sign test:        S = values above h,   p from binomial(n, ½), exactly for any n
+Wilcoxon:         W = Σ ranks of |x − h| over the values above h,   E(W) = n(n + 1)/4,   Var = n(n + 1)(2n + 1)/24
+Estimate:         median of the Walsh averages (xᵢ + xⱼ)/2, i ≤ j
+Mann-Whitney:     W = the first sample's rank sum,   E(W) = n₁(N + 1)/2,   Var = n₁n₂(N + 1)/12
+With ties:        Var = n₁n₂/12 · [(N + 1) − Σ(t³ − t)/(N(N − 1))]
+Estimate:         median of the differences xᵢ − yⱼ
+Normal p-value:   z = (W − E(W) ± 0.5)/√Var,   the 0.5 toward E(W)
+Kruskal-Wallis:   H = 12/(N(N + 1)) · Σ nⱼ(R̄ⱼ − (N + 1)/2)²,   DF = k − 1
+Mood's median:    χ² of the 2 × k table of counts at or below and above the overall median
+Friedman:         S = 12/(bk(k + 1)) · Σ (Rⱼ − b(k + 1)/2)²,   DF = k − 1
+Tie adjustment:   H / (1 − Σ(t³ − t)/(N³ − N)),   S / (1 − Σ(t³ − t)/(b(k³ − k)))
+Runs test:        E(R) = 2AB/N + 1,   Var = 2AB(2AB − N)/(N²(N − 1)),   z = (R − E(R))/√Var
+```
+
+- **The sign test's intervals** are the order statistics whose binomial confidence lies just below and just above the level, and Hettmansperger and Sheather's (1986) nonlinear interpolation between them.
+- **Wilcoxon's and Mann-Whitney's exact p-values** count the statistic's distribution given the ties (up to 400 values other than h, and 100 values in both samples), and their intervals are the order statistics of the Walsh averages or the differences whose achieved confidence is the least at or above the level; that confidence is printed beside them.
+- **The ranks compare values exactly**, so values a unit in the last place apart never tie and values that are equal always do.
+- **Mood's median test** counts the values at or below the overall median against those above, and gives each level's median with its sign test interval at 95%.
+- **The Friedman test** ranks within each block (one value for each treatment and block); each treatment's median is Doksum's estimate, its effect the mean of its median differences with the other treatments, added to the median of the blocks' medians.
+- **The runs test** counts runs above and at or below K, the mean unless a value is given (A values above, B at or below); its exact p-value sums the probabilities of the numbers of runs at least as far from E(R).
+
+See [sign test](learn:sign-test), [Wilcoxon signed rank test](learn:wilcoxon-signed-rank-test), [Mann-Whitney test](learn:mann-whitney-test), [Kruskal-Wallis test](learn:kruskal-wallis), [Mood's median test](learn:moods-median-test), [Friedman test](learn:friedman-test) and [runs test](learn:runs-test).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

@@ -25,6 +25,7 @@ mod grid;
 mod live;
 mod means;
 mod menubar;
+mod nonparametrics;
 mod projects;
 mod quality;
 mod recipes;
@@ -226,6 +227,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(factor_plots::TESTS);
     tests.extend_from_slice(tables::TESTS);
+    tests.extend_from_slice(nonparametrics::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);

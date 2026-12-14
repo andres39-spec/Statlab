@@ -130,6 +130,14 @@ fn sample(id: &str) -> Json {
             "rowVariable": 5, "columnVariable": 2, "frequencies": 6, "percents": "row", "expected": true, "contributions": true, "residuals": true,
         }),
         "stat.tables.chi-square-fit" => json!({ "column": 6, "summarized": true, "names": 5, "test": "historical", "proportions": 3 }),
+        "stat.nonparametrics.sign" => json!({ "columns": [0, 1], "hypothesized": 10, "alternative": "greater", "level": 0.9 }),
+        "stat.nonparametrics.wilcoxon" => json!({ "columns": [0], "hypothesized": null, "alternative": "not-equal", "level": 0.95 }),
+        "stat.nonparametrics.mann-whitney" => {
+            json!({ "first": 0, "second": 1, "hypothesized": -170, "alternative": "less", "level": 0.95 })
+        }
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => json!({ "column": 0, "factor": 5 }),
+        "stat.nonparametrics.friedman" => json!({ "column": 0, "treatment": 2, "block": 5 }),
+        "stat.nonparametrics.runs" => json!({ "columns": [0, 1], "above": 10.5 }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -208,7 +216,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 56);
+    assert_eq!(ANALYSES.len(), 63);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -368,6 +376,13 @@ fn refuses_what_the_dialogs_would_not_let_through_since_a_recipe_can_say_anythin
         ("stat.basic.one-variance", json!({ "columns": [], "summary": { "n": 1, "stdev": 2 } }), Invalid),
         ("stat.basic.one-variance", json!({ "columns": [], "summary": { "n": 2, "stdev": 2 } }), Run),
         ("stat.basic.two-variances", json!({ "hypothesized": -1 }), Invalid),
+        // Nonparametric tests: two different columns, a response apart from its factor and block.
+        ("stat.nonparametrics.mann-whitney", json!({ "second": "Strength" }), Invalid),
+        ("stat.nonparametrics.kruskal-wallis", json!({ "factor": "Strength" }), Invalid),
+        ("stat.nonparametrics.friedman", json!({ "block": "Mold" }), Invalid),
+        ("stat.nonparametrics.friedman", json!({ "block": "Strength" }), Invalid),
+        ("stat.nonparametrics.sign", json!({ "level": 100 }), Invalid),
+        ("stat.nonparametrics.runs", json!({ "above": null }), Run),
         (
             "stat.basic.two-variances",
             json!({ "first": null, "second": null, "summary": { "first": { "n": 5, "stdev": 1 }, "second": { "n": 8, "stdev": 0 } } }),

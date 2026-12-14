@@ -34,6 +34,7 @@ mod layout;
 mod live;
 mod means_dialogs;
 mod menubar;
+mod nonparametrics_dialogs;
 mod output;
 mod project;
 mod quality_dialogs;

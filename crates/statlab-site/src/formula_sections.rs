@@ -61,6 +61,18 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.tables.tally", "stat.tables.cross-tabulation", "stat.tables.chi-square-fit"],
     },
     FormulaSection {
+        heading: Localized { en: "Nonparametric tests", es: "Pruebas no paramétricas" },
+        tools: &[
+            "stat.nonparametrics.sign",
+            "stat.nonparametrics.wilcoxon",
+            "stat.nonparametrics.mann-whitney",
+            "stat.nonparametrics.kruskal-wallis",
+            "stat.nonparametrics.mood-median",
+            "stat.nonparametrics.friedman",
+            "stat.nonparametrics.runs",
+        ],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

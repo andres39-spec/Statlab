@@ -27,6 +27,7 @@ use super::factor_plots::{FactorPlotSettings, factor_plots_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, means_test_script};
+use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::pareto::{ParetoSettings, pareto_script};
 use super::probability_plot::probability_plot_script;
@@ -64,6 +65,13 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.tables.tally", "tally.py"),
     ("stat.tables.cross-tabulation", "cross_tabulation.py"),
     ("stat.tables.chi-square-fit", "chi_square_goodness_of_fit.py"),
+    ("stat.nonparametrics.sign", "sign_test.py"),
+    ("stat.nonparametrics.wilcoxon", "wilcoxon_test.py"),
+    ("stat.nonparametrics.mann-whitney", "mann_whitney_test.py"),
+    ("stat.nonparametrics.kruskal-wallis", "kruskal_wallis_test.py"),
+    ("stat.nonparametrics.mood-median", "moods_median_test.py"),
+    ("stat.nonparametrics.friedman", "friedman_test.py"),
+    ("stat.nonparametrics.runs", "runs_test.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -305,6 +313,35 @@ fn factor_plot_settings(s: &Value, pairs: bool) -> Result<FactorPlotSettings, St
     Ok(FactorPlotSettings { columns: columns(s, "columns")?, factors: columns(s, "factors")?, full: pairs && flag(s, "full")? })
 }
 
+fn nonparametric_settings(test: &str, s: &Value) -> Result<NonparametricSettings, String> {
+    let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+    let (one, two, groups) = (
+        matches!(test, "sign" | "wilcoxon" | "runs"),
+        test == "mann-whitney",
+        !matches!(test, "sign" | "wilcoxon" | "runs" | "mann-whitney"),
+    );
+    Ok(NonparametricSettings {
+        test: test.to_owned(),
+        columns: if one { columns(s, "columns")? } else { Vec::new() },
+        first: if two { Some(column(s, "first")?) } else { None },
+        second: if two { Some(column(s, "second")?) } else { None },
+        response: if groups { Some(column(s, "column")?) } else { None },
+        factor: match test {
+            "friedman" => Some(column(s, "treatment")?),
+            _ if groups => Some(column(s, "factor")?),
+            _ => None,
+        },
+        block: if test == "friedman" { Some(column(s, "block")?) } else { None },
+        hypothesized: match test {
+            "runs" => nullable(s, "above")?,
+            _ if has("hypothesized") => nullable(s, "hypothesized")?,
+            _ => None,
+        },
+        alternative: if has("alternative") { text(s, "alternative")? } else { "not-equal".to_owned() },
+        level: if has("level") { number(s, "level")? } else { 0.95 },
+    })
+}
+
 fn anom_settings(s: &Value) -> Result<AnomSettings, String> {
     Ok(AnomSettings {
         column: column(s, "column")?,
@@ -366,6 +403,9 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 proportions: optional_column(s, "proportions")?,
             };
             fit_script(ws, &settings, regional, natural)?
+        }
+        id if id.starts_with("stat.nonparametrics.") => {
+            nonparametric_script(ws, &nonparametric_settings(&id["stat.nonparametrics.".len()..], s)?, regional, natural)?
         }
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {

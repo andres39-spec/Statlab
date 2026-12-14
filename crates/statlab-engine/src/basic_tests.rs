@@ -38,7 +38,7 @@ const TIE: f64 = 1e-12;
 // ---- Distributions -----------------------------------------------------------------------------
 
 /// P(X ≤ k) for X binomial(n, p).
-fn binom_le(k: f64, n: f64, p: f64) -> f64 {
+pub(crate) fn binom_le(k: f64, n: f64, p: f64) -> f64 {
     if k < 0.0 {
         0.0
     } else if k >= n {
@@ -49,7 +49,7 @@ fn binom_le(k: f64, n: f64, p: f64) -> f64 {
 }
 
 /// P(X ≥ k).
-fn binom_ge(k: f64, n: f64, p: f64) -> f64 {
+pub(crate) fn binom_ge(k: f64, n: f64, p: f64) -> f64 {
     if k <= 0.0 {
         1.0
     } else if k > n {

@@ -681,6 +681,33 @@ pub const tablesProportionsHint: Localized =
 pub const tablesProportionsNeeded: Localized =
     Localized { en: "Choose the column of test proportions.", es: "Elige la columna de proporciones de prueba." };
 
+pub const npHypothesizedMedian: Localized = Localized { en: "Hypothesized median", es: "Mediana hipotética" };
+pub const npMannWhitneyHint: Localized = Localized {
+    en: "The difference is sample 1 minus sample 2, estimated by the median of every pair’s difference.",
+    es: "La diferencia es la muestra 1 menos la muestra 2, estimada por la mediana de la diferencia de cada par.",
+};
+pub const npResponse: Localized = Localized { en: "Response", es: "Respuesta" };
+pub const npResponseHint: Localized = Localized { en: "One column of measurements.", es: "Una columna de mediciones." };
+pub const npFactor: Localized = Localized { en: "Factor", es: "Factor" };
+pub const npFactorHint: Localized = Localized {
+    en: "A column naming each row’s level, such as the machine or supplier.",
+    es: "Una columna con el nivel de cada fila, como la máquina o el proveedor.",
+};
+pub const npTreatment: Localized = Localized { en: "Treatment", es: "Tratamiento" };
+pub const npTreatmentHint: Localized = Localized {
+    en: "A column naming each row’s treatment, the levels compared.",
+    es: "Una columna con el tratamiento de cada fila, los niveles que se comparan.",
+};
+pub const npBlock: Localized = Localized { en: "Blocks", es: "Bloques" };
+pub const npBlockHint: Localized = Localized {
+    en: "A column naming each row’s block, such as the day or the operator; each block gives one value for each treatment.",
+    es: "Una columna con el bloque de cada fila, como el día o el operador; cada bloque da un valor por tratamiento.",
+};
+pub const npAbove: Localized =
+    Localized { en: "Count runs above and below (optional)", es: "Contar corridas por encima y por debajo de (opcional)" };
+pub const npAboveHint: Localized =
+    Localized { en: "Leave it empty to use each column’s mean.", es: "Déjalo vacío para usar la media de cada columna." };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1049,4 +1076,16 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("tablesProportions", tablesProportions),
     ("tablesProportionsHint", tablesProportionsHint),
     ("tablesProportionsNeeded", tablesProportionsNeeded),
+    ("npHypothesizedMedian", npHypothesizedMedian),
+    ("npMannWhitneyHint", npMannWhitneyHint),
+    ("npResponse", npResponse),
+    ("npResponseHint", npResponseHint),
+    ("npFactor", npFactor),
+    ("npFactorHint", npFactorHint),
+    ("npTreatment", npTreatment),
+    ("npTreatmentHint", npTreatmentHint),
+    ("npBlock", npBlock),
+    ("npBlockHint", npBlockHint),
+    ("npAbove", npAbove),
+    ("npAboveHint", npAboveHint),
 ];

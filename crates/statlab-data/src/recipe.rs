@@ -509,6 +509,13 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.tables.chi-square-fit" => {
             vec![("summarized", Js::Bool(true)), ("names", Js::Null), ("test", s("equal")), ("proportions", Js::Null)]
         }
+        "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => {
+            vec![("hypothesized", Js::Null), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]
+        }
+        "stat.nonparametrics.mann-whitney" => {
+            vec![("hypothesized", Js::Number(0.0)), ("alternative", s("not-equal")), ("level", Js::Number(95.0))]
+        }
+        "stat.nonparametrics.runs" => vec![("above", Js::Null)],
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

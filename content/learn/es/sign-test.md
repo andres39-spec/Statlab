@@ -57,6 +57,7 @@ Prueba H₀: η = 0.80 contra H₁: η < 0.80 con α = 0.05.
 - Mediana de la muestra: 0.70 µm.
 - Cota superior unilateral para la mediana, con los 16 valores: el 12.º valor más pequeño, 0.77 µm, con confianza 1 − P(B ≤ 4) = 96.2%.
 - Intervalo bilateral: del 4.º valor más pequeño al 4.º más grande, 0.62 a 0.80 µm, con confianza alcanzada de 97.9% (el siguiente par más angosto solo llega a 92.3%).
+- En StatLab, Estadísticas › No paramétricas › Prueba de los signos de 1 muestra da los intervalos bilaterales sea cual sea la alternativa: 0.63 a 0.77 µm al 92.3%, 0.62 a 0.80 µm al 97.9% y, entre ellos, interpolado al 95%, 0.628 a 0.777 µm.
 
 Como comparación, una prueba t de 1 muestra unilateral con los mismos datos da p = 0.080, y una prueba de Anderson–Darling rechaza la normalidad (p = 0.016). La única lectura de 1.24 µm infla la desviación estándar y debilita la prueba t; la prueba de los signos solo la ve como "arriba".
 

@@ -240,16 +240,16 @@ fn header(title: &str, scipy: bool, imports: &str) -> String {
 }
 
 /// A factor's levels and rows as Python lists.
-fn python_factor(index: &GroupIndex) -> (String, String) {
+pub(super) fn python_factor(index: &GroupIndex) -> (String, String) {
     let rows: Vec<String> = index.of.iter().map(|level| level.map_or_else(|| "None".to_owned(), |level| level.to_string())).collect();
     (json_texts(&index.labels), format!("[{}]", rows.join(", ")))
 }
 
-fn engine_factor(index: &GroupIndex) -> Value {
+pub(super) fn engine_factor(index: &GroupIndex) -> Value {
     json!({ "levels": index.labels.len(), "of": index.of })
 }
 
-fn factor(worksheet: &Worksheet, column: usize, regional: Regional, natural: Natural) -> Result<GroupIndex, String> {
+pub(super) fn factor(worksheet: &Worksheet, column: usize, regional: Regional, natural: Natural) -> Result<GroupIndex, String> {
     group_index(worksheet, Some(column), regional, natural).ok_or_else(|| "The command needs its columns.".to_owned())
 }
 

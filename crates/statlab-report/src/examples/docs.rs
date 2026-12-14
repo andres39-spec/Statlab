@@ -276,6 +276,18 @@ fn alternative() -> Text {
         "\"not-equal\" para una prueba bilateral, \"less\" o \"greater\" para una unilateral: lo que se sospecha de la media (o la diferencia) frente al valor hipotético. Una prueba unilateral da una cota de confianza en vez de un intervalo.",
     )
 }
+fn nonparametric_alternative() -> Text {
+    n(
+        "\"not-equal\" for a two-sided test, \"less\" or \"greater\" for a one-sided one: what the median (or difference) is suspected to be against the hypothesized value. The confidence interval is two-sided either way.",
+        "\"not-equal\" para una prueba bilateral, \"less\" o \"greater\" para una unilateral: lo que se sospecha de la mediana (o la diferencia) frente al valor hipotético. El intervalo de confianza es bilateral en ambos casos.",
+    )
+}
+fn nonparametric_level() -> Text {
+    n(
+        "The confidence level of the interval, in percent; the achieved confidence is shown beside it.",
+        "El nivel de confianza del intervalo, en porcentaje; la confianza alcanzada se muestra junto a él.",
+    )
+}
 fn means_level() -> Text {
     n("The confidence level of the interval or bound, in percent.", "El nivel de confianza del intervalo o la cota, en porcentaje.")
 }
@@ -830,6 +842,71 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => vec![
+            ("columns", numeric_columns("one test each", "una prueba por columna")),
+            (
+                "hypothesized",
+                n(
+                    "The median the test assumes; null for the confidence interval alone.",
+                    "La mediana que supone la prueba; null para solo el intervalo de confianza.",
+                ),
+            ),
+            ("alternative", nonparametric_alternative()),
+            ("level", nonparametric_level()),
+        ],
+        "stat.nonparametrics.mann-whitney" => vec![
+            ("first", n("The first sample's column of numbers.", "La columna de números de la primera muestra.")),
+            (
+                "second",
+                n("The second sample's column of numbers, another column.", "La columna de números de la segunda muestra, otra columna."),
+            ),
+            (
+                "hypothesized",
+                n(
+                    "The difference between the medians (first minus second) the test assumes (0 for “no difference”).",
+                    "La diferencia entre las medianas (primera menos segunda) que supone la prueba (0 para “sin diferencia”).",
+                ),
+            ),
+            ("alternative", nonparametric_alternative()),
+            ("level", nonparametric_level()),
+        ],
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => vec![
+            ("column", n("The response, a column of numbers.", "La respuesta, una columna de números.")),
+            (
+                "factor",
+                n(
+                    "A column of level labels for the response's rows, numbers or text.",
+                    "Una columna con las etiquetas de nivel de las filas de la respuesta, números o texto.",
+                ),
+            ),
+        ],
+        "stat.nonparametrics.friedman" => vec![
+            ("column", n("The response, a column of numbers.", "La respuesta, una columna de números.")),
+            (
+                "treatment",
+                n(
+                    "A column naming each row's treatment, the levels compared.",
+                    "Una columna con el tratamiento de cada fila, los niveles que se comparan.",
+                ),
+            ),
+            (
+                "block",
+                n(
+                    "A column naming each row's block; each block holds one value of each treatment, and incomplete blocks are left out.",
+                    "Una columna con el bloque de cada fila; cada bloque tiene un valor de cada tratamiento, y los bloques incompletos se dejan fuera.",
+                ),
+            ),
+        ],
+        "stat.nonparametrics.runs" => vec![
+            ("columns", numeric_columns("one test each, values in time order", "una prueba por columna, valores en orden de tiempo")),
+            (
+                "above",
+                n(
+                    "The value to count runs above and below; null for each column's mean.",
+                    "El valor para contar corridas arriba y abajo; null para la media de cada columna.",
+                ),
+            ),
+        ],
         "stat.anova.means" => vec![
             (
                 "column",
@@ -1280,6 +1357,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.anova.means" => n(
             "\"normal\" needs \"factor\", not the response, and \"factor2\", if given, is neither; \"binomial\" needs \"size\"; \"binomial\" and \"poisson\" take no factor.",
             "\"normal\" necesita \"factor\", que no sea la respuesta, y \"factor2\", si se da, no es ninguna de las dos; \"binomial\" necesita \"size\"; \"binomial\" y \"poisson\" no llevan factor.",
+        ),
+        "stat.nonparametrics.mann-whitney" => n("The two samples are different columns.", "Las dos muestras son columnas distintas."),
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => {
+            n("The response and the factor are different columns.", "La respuesta y el factor son columnas distintas.")
+        }
+        "stat.nonparametrics.friedman" => n(
+            "The response, the treatment and the block are three different columns.",
+            "La respuesta, el tratamiento y el bloque son tres columnas distintas.",
         ),
         "graph.interval" => n("With \"ci\" bars, the level is from 50 to 99.9.", "Con barras \"ci\", el nivel va de 50 a 99.9."),
         "graph.bar" => n(

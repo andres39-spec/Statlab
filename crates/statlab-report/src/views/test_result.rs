@@ -534,6 +534,114 @@ words! {
         "la parte de los conteos que la categoría debería tener según la hipótesis nula.";
     glossaryTablesFitExpected: "N times the category's test proportion: the count it would hold, on average, if the null hypothesis were true.",
         "N por la proporción de prueba de la categoría: el conteo que tendría, en promedio, si la hipótesis nula fuera cierta.";
+    // The nonparametric tests.
+    npMissing: "N*", "N*";
+    npEstimation: "Estimation", "Estimación";
+    npCiHead: "CI for {symbol}", "IC para {symbol}";
+    npSignCiCaption: "Sign confidence intervals for the median at {level}", "Intervalos de confianza de signo para la mediana a {level}";
+    npAchieved: "Achieved confidence (%)", "Confianza lograda (%)";
+    npPosition: "Position", "Posición";
+    npLowerAchieved: "Lower achieved", "Lograda inferior";
+    npInterpolation: "Interpolation", "Interpolación";
+    npUpperAchieved: "Upper achieved", "Lograda superior";
+    npEstimatedMedian: "Estimated median", "Mediana estimada";
+    npEstimate: "Estimate", "Estimación";
+    npBelow: "Below η₀", "Debajo de η₀";
+    npEqual: "Equal to η₀", "Igual a η₀";
+    npAbove: "Above η₀", "Arriba de η₀";
+    npExactP: "Exact P-Value", "Valor p exacto";
+    npNormalP: "Normal approx. P-Value", "Valor p aprox. normal";
+    npNTest: "N for test", "N para la prueba";
+    npWilcoxonStatistic: "Wilcoxon statistic", "Estadístico de Wilcoxon";
+    npExact: "Exact", "Exacta";
+    npNormalApprox: "Normal approximation", "Aproximación normal";
+    npAdjustedTies: "Adjusted for ties", "Ajustada por empates";
+    npNotAdjusted: "Not adjusted for ties", "No ajustada por empates";
+    npWStatistic: "W", "W";
+    npMeanRank: "Mean rank", "Rango medio";
+    npHValue: "H-Value", "Valor H";
+    npSValue: "S-Value", "Valor S";
+    npRankSum: "Sum of ranks", "Suma de rangos";
+    npAtOrBelow: "N ≤ overall median", "N ≤ mediana global";
+    npAboveOverall: "N > overall median", "N > mediana global";
+    npIqr: "Q3 − Q1", "Q3 − Q1";
+    npMoodCi: "95% CI for the median", "IC de 95% para la mediana";
+    npMoodCaption: "Medians by level; overall median {overall}", "Medianas por nivel; mediana global {overall}";
+    npFriedmanCaption: "Medians by treatment; grand median {grand}", "Medianas por tratamiento; mediana general {grand}";
+    npK: "K", "K";
+    npRuns: "Runs", "Corridas";
+    npExpectedRuns: "Expected runs", "Corridas esperadas";
+    npAboveK: "Above K", "Arriba de K";
+    npAtOrBelowK: "At or below K", "En K o debajo";
+    npWalshInterval: "{name}: the interval of the Walsh averages holds the median with {confidence}% confidence, from {lower} to {upper}.",
+        "{name}: el intervalo de los promedios de Walsh contiene la mediana con {confidence}% de confianza, de {lower} a {upper}.";
+    npWilcoxonLarge: "{name}: with more than 400 values other than η₀, the p-value is the normal approximation's.",
+        "{name}: con más de 400 valores distintos de η₀, el valor p es el de la aproximación normal.";
+    npSignNote: "The sign test counts the values above and below η₀, leaving out those equal to it; its exact p-value is the binomial distribution's tail, and needs no assumption about the shape of the data. The interpolated interval reaches the confidence level asked for; the exact ones on either side of it are what the order statistics alone achieve.",
+        "La prueba de signo cuenta los valores arriba y debajo de η₀, dejando fuera los iguales a él; su valor p exacto es la cola de la distribución binomial y no supone nada sobre la forma de los datos. El intervalo interpolado alcanza el nivel de confianza pedido; los exactos a cada lado son los que logran solo los estadísticos de orden.";
+    npSignIntervalNote: "The interpolated interval reaches the confidence level asked for; the exact ones on either side of it are what the order statistics alone achieve. Give a hypothesized median to test it.",
+        "El intervalo interpolado alcanza el nivel de confianza pedido; los exactos a cada lado son los que logran solo los estadísticos de orden. Da una mediana hipotética para probarla.";
+    npWilcoxonNote: "The Wilcoxon test ranks the distances of the values from η₀ and sums the ranks of those above it; it assumes the data are symmetric about their median. Its exact p-value counts every way the ranks' signs could fall, ties included; the normal approximation is the large-sample one with a continuity correction.",
+        "La prueba de Wilcoxon ordena por rango las distancias de los valores a η₀ y suma los rangos de los que están arriba; supone que los datos son simétricos alrededor de su mediana. Su valor p exacto cuenta todas las maneras en que pueden caer los signos de los rangos, con empates; la aproximación normal es la de muestras grandes con corrección por continuidad.";
+    npWilcoxonIntervalNote: "The estimate is the median of the Walsh averages, the averages of every pair of values; the interval is two of them, chosen for the confidence they achieve. Give a hypothesized median to test it.",
+        "La estimación es la mediana de los promedios de Walsh, los promedios de cada par de valores; el intervalo son dos de ellos, elegidos por la confianza que logran. Da una mediana hipotética para probarla.";
+    npDifferenceInterval: "The difference of the medians is estimated at {estimate}; with {confidence}% confidence it is between {lower} and {upper}.",
+        "La diferencia de las medianas se estima en {estimate}; con {confidence}% de confianza está entre {lower} y {upper}.";
+    npMannWhitneyNote: "The Mann-Whitney test ranks both samples together and sums the first sample's ranks, W; it assumes the two distributions have the same shape. The exact p-value counts every way the ranks could split between the samples, ties included (up to 100 values in all); the normal approximations are the large-sample ones, the last with the variance adjusted for ties.",
+        "La prueba de Mann-Whitney ordena por rango las dos muestras juntas y suma los rangos de la primera, W; supone que las dos distribuciones tienen la misma forma. El valor p exacto cuenta todas las maneras en que los rangos pueden repartirse entre las muestras, con empates (hasta 100 valores en total); las aproximaciones normales son las de muestras grandes, la última con la varianza ajustada por empates.";
+    npMediansHypotheses: "Null hypothesis H₀: the medians of every level of {factor} are equal; alternative hypothesis H₁: at least one differs.",
+        "Hipótesis nula H₀: las medianas de todos los niveles de {factor} son iguales; hipótesis alternativa H₁: al menos una es diferente.";
+    npFriedmanHypotheses: "Null hypothesis H₀: every treatment of {factor} has the same effect, the blocks of {block} aside; alternative hypothesis H₁: at least one differs.",
+        "Hipótesis nula H₀: todos los tratamientos de {factor} tienen el mismo efecto, aparte de los bloques de {block}; hipótesis alternativa H₁: al menos uno es diferente.";
+    npMediansEvidence: "The p-value, {p}, is below α = {alpha}, so the data give evidence that at least one median differs from the others.",
+        "El valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que al menos una mediana difiere de las demás.";
+    npMediansNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level that the medians differ. That does not show they are equal: a small sample can miss a difference.",
+        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel de que las medianas difieran. Eso no demuestra que sean iguales: una muestra pequeña puede no detectar una diferencia.";
+    npKruskalNote: "The Kruskal-Wallis test ranks every value together and compares each level's mean rank with the overall one; it assumes the levels' distributions have the same shape. Its p-value is the chi-square approximation's, adjusted for ties when there are some; a Z-value beyond ±2 marks a level whose ranks stand out.",
+        "La prueba de Kruskal-Wallis ordena por rango todos los valores juntos y compara el rango medio de cada nivel con el global; supone que las distribuciones de los niveles tienen la misma forma. Su valor p es el de la aproximación de chi-cuadrada, ajustado por empates cuando los hay; un valor Z más allá de ±2 señala un nivel cuyos rangos destacan.";
+    npMoodNote: "Mood's median test counts each level's values at or below the overall median and above it, and tests those counts with a chi-square test. It is less powerful than Kruskal-Wallis on most data, but less moved by outliers.",
+        "La prueba de la mediana de Mood cuenta los valores de cada nivel en la mediana global o debajo de ella y arriba de ella, y prueba esos conteos con una prueba de chi-cuadrada. Es menos potente que Kruskal-Wallis con la mayoría de los datos, pero le afectan menos los valores atípicos.";
+    npFriedmanNote: "The Friedman test ranks the treatments within each block and compares their sums of ranks, so differences between blocks do not count. Its p-value is the chi-square approximation's, adjusted for ties when there are some. Each treatment's median is Doksum's estimate: the grand median plus the treatment's effect.",
+        "La prueba de Friedman ordena por rango los tratamientos dentro de cada bloque y compara sus sumas de rangos, así que las diferencias entre bloques no cuentan. Su valor p es el de la aproximación de chi-cuadrada, ajustado por empates cuando los hay. La mediana de cada tratamiento es la estimación de Doksum: la mediana general más el efecto del tratamiento.";
+    npFriedmanDropped: "{k} blocks lack a value for some treatment and are left out.", "{k} bloques no tienen valor para algún tratamiento y quedan fuera.";
+    npRunsHypothesesMean: "Null hypothesis H₀: the order of the values above and at or below K, each column's mean, is random; alternative hypothesis H₁: it is not.",
+        "Hipótesis nula H₀: el orden de los valores arriba de K, la media de cada columna, y en K o debajo es aleatorio; hipótesis alternativa H₁: no lo es.";
+    npRunsHypothesesValue: "Null hypothesis H₀: the order of the values above and at or below K is random; alternative hypothesis H₁: it is not.",
+        "Hipótesis nula H₀: el orden de los valores arriba de K y en K o debajo es aleatorio; hipótesis alternativa H₁: no lo es.";
+    npRunsEvidence: "{name}: {runs} runs where {expected} are expected; the exact p-value, {p}, is below α = {alpha}, so the data give evidence that the order is not random.",
+        "{name}: {runs} corridas donde se esperan {expected}; el valor p exacto, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que el orden no es aleatorio.";
+    npRunsNoEvidence: "{name}: {runs} runs where {expected} are expected; the exact p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level that the order is not random.",
+        "{name}: {runs} corridas donde se esperan {expected}; el valor p exacto, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel de que el orden no sea aleatorio.";
+    npRunsNoTest: "{name}: every value is on one side of K, so there is no test.", "{name}: todos los valores están de un lado de K, así que no hay prueba.";
+    npRunsNote: "A run is a stretch of values on the same side of K. Too few runs suggest clusters or a trend; too many, values that alternate. The exact p-value adds the probabilities of every number of runs at least as far from the expected one; the normal approximation is the large-sample one, without a continuity correction.",
+        "Una corrida es un tramo de valores del mismo lado de K. Muy pocas corridas sugieren grupos o una tendencia; demasiadas, valores que se alternan. El valor p exacto suma las probabilidades de cada número de corridas al menos tan lejos del esperado; la aproximación normal es la de muestras grandes, sin corrección por continuidad.";
+    glossaryNpAchieved: "the confidence an interval of two order statistics reaches exactly; ranks allow only certain levels, so it is the nearest one at or above the level asked for.",
+        "la confianza que alcanza exactamente un intervalo de dos estadísticos de orden; los rangos solo permiten ciertos niveles, así que es el más cercano en el nivel pedido o arriba de él.";
+    glossaryNpExactP: "the p-value from the statistic's exact distribution if H₀ were true, with no large-sample approximation.",
+        "el valor p de la distribución exacta del estadístico si H₀ fuera cierta, sin aproximación de muestras grandes.";
+    glossaryNpNormalP: "the p-value from the normal approximation to the statistic's distribution, as large samples allow.",
+        "el valor p de la aproximación normal a la distribución del estadístico, como lo permiten las muestras grandes.";
+    glossaryNpW: "the sum of the first sample's ranks among both samples together.", "la suma de los rangos de la primera muestra entre las dos muestras juntas.";
+    glossaryNpAdjusted: "the statistic with its variance reduced for the tied values, which make it vary less.",
+        "el estadístico con su varianza reducida por los valores empatados, que lo hacen variar menos.";
+    glossaryNpMeanRank: "the average rank of the level's values among all the values; near (N + 1)/2 for every level when H₀ is true.",
+        "el rango promedio de los valores del nivel entre todos los valores; cercano a (N + 1)/2 en cada nivel cuando H₀ es cierta.";
+    glossaryNpZ: "how far the level's mean rank is from the overall one, in standard errors.", "a qué distancia está el rango medio del nivel del global, en errores estándar.";
+    glossaryNpH: "12/(N(N + 1)) times the sum over the levels of nⱼ(mean rankⱼ − (N + 1)/2)², compared with a chi-square distribution.",
+        "12/(N(N + 1)) por la suma sobre los niveles de nⱼ(rango medioⱼ − (N + 1)/2)², comparada con una distribución de chi-cuadrada.";
+    glossaryNpAtOrBelow: "how many of the level's values are at or below the median of all the values.", "cuántos valores del nivel están en la mediana de todos los valores o debajo de ella.";
+    glossaryNpIqr: "the interquartile range, the spread of the middle half of the level's values.", "el rango intercuartílico, la dispersión de la mitad central de los valores del nivel.";
+    glossaryNpMoodCi: "the sign test's interval for the level's median, interpolated to 95% where the order statistics allow.",
+        "el intervalo de la prueba de signo para la mediana del nivel, interpolado a 95% donde los estadísticos de orden lo permiten.";
+    glossaryNpDoksum: "Doksum's estimate of the treatment's median: the grand median plus the mean of the treatment's median differences from every treatment.",
+        "la estimación de Doksum de la mediana del tratamiento: la mediana general más la media de las diferencias medianas del tratamiento con cada tratamiento.";
+    glossaryNpRankSum: "the sum of the treatment's ranks within each block; b(k + 1)/2 for every treatment on average when H₀ is true.",
+        "la suma de los rangos del tratamiento dentro de cada bloque; b(k + 1)/2 en promedio en cada tratamiento cuando H₀ es cierta.";
+    glossaryNpS: "Friedman's statistic, 12/(bk(k + 1)) times the sum of the squared departures of the rank sums from b(k + 1)/2, compared with a chi-square distribution.",
+        "el estadístico de Friedman, 12/(bk(k + 1)) por la suma de las desviaciones al cuadrado de las sumas de rangos respecto de b(k + 1)/2, comparada con una distribución de chi-cuadrada.";
+    glossaryNpK: "the value runs are counted about: the column's mean, or the value given.", "el valor respecto al que se cuentan las corridas: la media de la columna, o el valor dado.";
+    glossaryNpExpectedRuns: "the number of runs expected if the order were random, 1 + 2·(above)(at or below)/N.",
+        "el número de corridas esperado si el orden fuera aleatorio, 1 + 2·(arriba)(en K o debajo)/N.";
 }
 
 /// A text by its key, from this view's, the means tests' or the results' texts.

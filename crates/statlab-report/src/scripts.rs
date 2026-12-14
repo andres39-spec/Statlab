@@ -25,6 +25,7 @@ pub mod factor_plots;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
+pub mod nonparametrics;
 pub mod normality;
 pub mod pareto;
 pub mod probability_plot;

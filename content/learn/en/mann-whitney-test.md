@@ -69,6 +69,7 @@ Turnaround times are skewed to the right (a few long delays), so the manager use
 - Mean of U under H₀: 66. With the ties and continuity corrections, z = 3.29 and the two-sided p-value is 0.0010.
 - Hodges–Lehmann estimate of the night − day difference: 10.0 min.
 - 95% confidence interval for the difference: 5 to 17 min (achieved confidence 95.6%, from the exact distribution of U without ties; the two small ties barely affect it).
+- In StatLab, with night as the first sample, W = 186 (night's rank sum) and the adjusted p-value is this 0.0010; the exact p-value given the ties, 0.00037, is printed too, and the reading takes it.
 
 ## How to read the results
 

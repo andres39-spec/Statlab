@@ -1,6 +1,7 @@
 //! Example 4: is a two-head filler on target, and do its heads fill alike? Descriptive statistics,
 //! a boxplot, a 1-sample Z test of each head against the target with the filler's known standard
-//! deviation, a 2-sample t test between the heads, and the tests of their spread: each head's
+//! deviation, a 2-sample t test between the heads, the Wilcoxon and Mann-Whitney tests of their
+//! medians, and the tests of their spread: each head's
 //! standard deviation against the filler's, and the two heads' against each other.
 
 use statlab_data::worksheet::ColumnType;
@@ -29,8 +30,8 @@ pub fn fill_weights() -> Example {
         file: named("fill-weights", "pesos-de-llenado"),
         title: named("Fill weights on a two-head filler", "Pesos de llenado en una llenadora de dos cabezales"),
         summary: named(
-            "Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, a 1-sample Z test of each head against the 502 g target, a 2-sample t test between the heads, and the tests of their spread.",
-            "¿La llenadora está en su objetivo y sus dos cabezales llenan igual? 30 frascos de café de cada cabezal: estadística descriptiva, una gráfica de caja, una prueba Z de 1 muestra de cada cabezal contra el objetivo de 502 g, una prueba t de 2 muestras entre los cabezales y las pruebas de su dispersión.",
+            "Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, a 1-sample Z test of each head against the 502 g target, a 2-sample t test between the heads, the Wilcoxon and Mann-Whitney tests of their medians, and the tests of their spread.",
+            "¿La llenadora está en su objetivo y sus dos cabezales llenan igual? 30 frascos de café de cada cabezal: estadística descriptiva, una gráfica de caja, una prueba Z de 1 muestra de cada cabezal contra el objetivo de 502 g, una prueba t de 2 muestras entre los cabezales, las pruebas de Wilcoxon y de Mann-Whitney de sus medianas y las pruebas de su dispersión.",
         ),
         columns: vec![
             numeric("head1", named("Head 1", "Cabezal 1"), FILL_HEAD_1),
@@ -51,6 +52,12 @@ pub fn fill_weights() -> Example {
             N::oneZ,
             step("stat.basic.two-t", |c, _| object([("first", text(c("head1"))), ("second", text(c("head2")))])),
             N::twoT,
+            step("stat.nonparametrics.wilcoxon", |c, _| {
+                object([("columns", names(c, ["head1", "head2"])), ("hypothesized", number(TARGET))])
+            }),
+            N::wilcoxon,
+            step("stat.nonparametrics.mann-whitney", |c, _| object([("first", text(c("head1"))), ("second", text(c("head2")))])),
+            N::mannWhitney,
             step("stat.basic.one-variance", |c, _| object([("columns", names(c, ["head1", "head2"])), ("hypothesized", number(SIGMA))])),
             N::oneVariance,
             step("stat.basic.two-variances", |c, _| object([("first", text(c("head1"))), ("second", text(c("head2")))])),

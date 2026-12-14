@@ -248,6 +248,34 @@ Bondad de ajuste:        Eᵢ = N · wᵢ / Σw,   χ² = Σ (Oᵢ − Eᵢ)² /
 
 Consulta [recuento](learn:tally), [tabulación cruzada y chi-cuadrada](learn:cross-tabulation-chi-square) y [prueba de bondad de ajuste de chi-cuadrada](learn:chi-square-goodness-of-fit-test).
 
+## Pruebas no paramétricas
+
+Estas pruebas ordenan los datos en rangos en vez de suponer una distribución normal. h es la mediana hipotética, n los valores distintos de h, N todos los valores, y los empates toman su rango promedio. Cada prueba da la aproximación normal o de chi-cuadrada que imprimen los paquetes comerciales y, donde los tamaños lo permiten, también el valor p exacto, que toma su lectura.
+
+```formula
+Prueba de signos:    S = valores sobre h,   p de la binomial(n, ½), exacta para cualquier n
+Wilcoxon:            W = Σ rangos de |x − h| sobre los valores mayores que h,   E(W) = n(n + 1)/4,   Var = n(n + 1)(2n + 1)/24
+Estimación:          mediana de los promedios de Walsh (xᵢ + xⱼ)/2, i ≤ j
+Mann-Whitney:        W = la suma de rangos de la primera muestra,   E(W) = n₁(N + 1)/2,   Var = n₁n₂(N + 1)/12
+Con empates:         Var = n₁n₂/12 · [(N + 1) − Σ(t³ − t)/(N(N − 1))]
+Estimación:          mediana de las diferencias xᵢ − yⱼ
+Valor p normal:      z = (W − E(W) ± 0.5)/√Var,   el 0.5 hacia E(W)
+Kruskal-Wallis:      H = 12/(N(N + 1)) · Σ nⱼ(R̄ⱼ − (N + 1)/2)²,   GL = k − 1
+Mediana de Mood:     χ² de la tabla de 2 × k de conteos menores o iguales y mayores que la mediana general
+Friedman:            S = 12/(bk(k + 1)) · Σ (Rⱼ − b(k + 1)/2)²,   GL = k − 1
+Ajuste por empates:  H / (1 − Σ(t³ − t)/(N³ − N)),   S / (1 − Σ(t³ − t)/(b(k³ − k)))
+Prueba de corridas:  E(R) = 2AB/N + 1,   Var = 2AB(2AB − N)/(N²(N − 1)),   z = (R − E(R))/√Var
+```
+
+- **Los intervalos de la prueba de signos** son los estadísticos de orden cuya confianza binomial queda justo por debajo y justo por encima del nivel, y la interpolación no lineal de Hettmansperger y Sheather (1986) entre ellos.
+- **Los valores p exactos de Wilcoxon y Mann-Whitney** cuentan la distribución del estadístico dados los empates (hasta 400 valores distintos de h, y 100 valores en ambas muestras), y sus intervalos son los estadísticos de orden de los promedios de Walsh o de las diferencias cuya confianza lograda es la menor que alcanza el nivel; esa confianza se imprime junto a ellos.
+- **Los rangos comparan los valores exactamente**, así que valores a una unidad en el último lugar nunca empatan y los valores iguales siempre lo hacen.
+- **La prueba de la mediana de Mood** cuenta los valores menores o iguales que la mediana general contra los mayores, y da la mediana de cada nivel con su intervalo de la prueba de signos al 95%.
+- **La prueba de Friedman** ordena en rangos dentro de cada bloque (un valor por tratamiento y bloque); la mediana de cada tratamiento es la estimación de Doksum, su efecto la media de sus diferencias de medianas con los otros tratamientos, sumado a la mediana de las medianas de los bloques.
+- **La prueba de corridas** cuenta corridas por encima y por debajo o en K, la media salvo que se dé un valor (A valores por encima, B por debajo o iguales); su valor p exacto suma las probabilidades de los números de corridas al menos tan lejos de E(R).
+
+Consulta [prueba de signos](learn:sign-test), [prueba de rangos con signo de Wilcoxon](learn:wilcoxon-signed-rank-test), [prueba de Mann-Whitney](learn:mann-whitney-test), [prueba de Kruskal-Wallis](learn:kruskal-wallis), [prueba de la mediana de Mood](learn:moods-median-test), [prueba de Friedman](learn:friedman-test) y [prueba de corridas](learn:runs-test).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

@@ -85,6 +85,15 @@ fn settings(id: &str) -> Value {
             "rowVariable": 1, "columnVariable": 2, "frequencies": -1, "percents": "column", "expected": true, "contributions": false, "residuals": true,
         }),
         "stat.tables.chi-square-fit" => json!({ "column": 1, "summarized": false, "names": -1, "test": "equal", "proportions": -1 }),
+        "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => {
+            json!({ "columns": [0, 2], "hypothesized": 1, "alternative": "greater", "level": 0.9 })
+        }
+        "stat.nonparametrics.mann-whitney" => {
+            json!({ "first": 0, "second": 2, "hypothesized": 0, "alternative": "not-equal", "level": 0.95 })
+        }
+        "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => json!({ "column": 0, "factor": 1 }),
+        "stat.nonparametrics.friedman" => json!({ "column": 0, "treatment": 1, "block": 2 }),
+        "stat.nonparametrics.runs" => json!({ "columns": [0, 2], "above": null }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -131,7 +140,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 56);
+    assert_eq!(ANALYSES.len(), 63);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

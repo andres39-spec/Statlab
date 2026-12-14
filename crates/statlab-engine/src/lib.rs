@@ -28,6 +28,7 @@ pub mod factor_plots;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
+pub mod nonparametrics;
 pub mod normality;
 pub mod pareto;
 pub mod parts;
@@ -97,6 +98,13 @@ pub const COMMANDS: &[&str] = &[
     "stat.tables.tally",
     "stat.tables.cross-tabulation",
     "stat.tables.chi-square-fit",
+    "stat.nonparametrics.sign",
+    "stat.nonparametrics.wilcoxon",
+    "stat.nonparametrics.mann-whitney",
+    "stat.nonparametrics.kruskal-wallis",
+    "stat.nonparametrics.mood-median",
+    "stat.nonparametrics.friedman",
+    "stat.nonparametrics.runs",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -159,6 +167,13 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.tables.tally" => run_with(input, |input| tables::tally(&input)),
         "stat.tables.cross-tabulation" => run_with(input, |input| tables::cross_tabulation(&input)),
         "stat.tables.chi-square-fit" => run_with(input, |input| tables::chi_square_fit(&input)),
+        "stat.nonparametrics.sign" => run_with(input, |input| nonparametrics::sign(&input)),
+        "stat.nonparametrics.wilcoxon" => run_with(input, |input| nonparametrics::wilcoxon(&input)),
+        "stat.nonparametrics.mann-whitney" => run_with(input, |input| nonparametrics::mann_whitney(&input)),
+        "stat.nonparametrics.kruskal-wallis" => run_with(input, |input| nonparametrics::kruskal_wallis(&input)),
+        "stat.nonparametrics.mood-median" => run_with(input, |input| nonparametrics::mood_median(&input)),
+        "stat.nonparametrics.friedman" => run_with(input, |input| nonparametrics::friedman(&input)),
+        "stat.nonparametrics.runs" => run_with(input, |input| nonparametrics::runs(&input)),
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.
