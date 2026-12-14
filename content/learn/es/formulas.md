@@ -164,6 +164,32 @@ P(Q ≤ q) = ∫₀^∞ f_ν(s) · k ∫ φ(z) [Φ(z + qs) − Φ(z)]^(k−1) dz
 
 StatLab integra el rango studentizado numéricamente, su cola superior por separado para que los valores p pequeños conserven sus dígitos. Consulta el [ANOVA de un factor](learn:one-way-anova).
 
+## Análisis de medias
+
+Cada punto se compara con una línea central, y un punto más allá de sus límites de decisión difiere de ella a α para la gráfica completa. h es el valor crítico.
+
+```formula
+Normal, un factor:      ȳ ± h · S · √((N − nᵢ)/(N·nᵢ)),   S combinada con N − k grados de libertad
+Normal, dos factores:   ȳ ± h · √(MSE (a − 1)/(a·b·n)) para el primer factor, igual para el segundo,
+                        0 ± h · √(MSE (a − 1)(b − 1)/(a·b·n)) para los efectos ȳᵢⱼ − ȳᵢ. − ȳ.ⱼ + ȳ
+Binomial:               p̄ ± h · √(p̄(1 − p̄)/n) · √((k − 1)/k),   entre 0 y 1
+Poisson:                c̄ ± h · √c̄ · √((k − 1)/k),   no menor que 0
+```
+
+- **El h exacto** es el punto α superior del mayor |ȳᵢ − ȳ| sobre su error estándar, para k niveles del mismo tamaño con ν grados de libertad (ν = ∞ para datos binomiales y de Poisson, cuya dispersión se conoce por p̄ o c̄). Con Δᵢ = Zᵢ − Z̄ para k normales estándar independientes, P(maxᵢ |Δᵢ| > e) es la suma de Bonferroni menos una corrección que StatLab integra numéricamente:
+
+```formula
+P(maxᵢ |Δᵢ| > e) = 2k · Φ̄(e/w) − √(2k/π) ∫ [(G + O)ᵏ − Gᵏ − k Gᵏ⁻¹ O] dτ,   w = √((k − 1)/k)
+G(τ) = e^(−τ²/2),   G(τ) + O(τ) = ∫₋ₑ^ₑ φ(u) cos(τu) du
+P(M > h) = ∫₀^∞ f_ν(s) · P(maxᵢ |Δᵢ| > h·w·s) ds,   f_ν the density of √(χ²_ν/ν)
+```
+
+  La integral, la forma de Fourier del plano Σ Δᵢ = 0, va de 0 a 10 por cuadratura adaptativa y más allá por la serie asintótica de la razón de Mills, para que las colas pequeñas conserven sus dígitos; h se encuentra por el método de Brent. Con dos niveles h es la t de Student t(α/2).
+- **La cota de Šidák**, t((1 − (1 − α)^(1/m))/2), un poco más amplia que el valor exacto, lo reemplaza con tamaños desiguales (m = k) y en la gráfica de interacción (m = b, a o ab, tantos efectos como pueden diferir; con dos niveles cada uno, m = 1, que es exacto).
+- **La aproximación normal** de los datos binomiales y de Poisson necesita n·p̄ y n(1 − p̄) mayores que 5, o c̄ de al menos 5; el resultado avisa si no.
+
+Consulta el [análisis de medias](learn:analysis-of-means).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

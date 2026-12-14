@@ -5,7 +5,7 @@ slug: analisis-de-medias
 category: anova
 tools: stat.anova.means
 related: one-way-anova, xbar-r-chart, control-charts-explained, test-for-equal-variances, p-chart
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 El **análisis de medias (ANOM)** compara la media de cada grupo con la media general y grafica el resultado como una gráfica de control: una línea central en la media general y dos límites de decisión. Un grupo cuya media cae fuera de los límites difiere significativamente del promedio de todos los grupos. Responde la misma pregunta general que el [ANOVA de un factor](learn:one-way-anova), si los grupos difieren, pero además muestra de un vistazo qué grupos son los responsables y en qué dirección.
@@ -27,7 +27,7 @@ Para k grupos del mismo tamaño n, con medias de grupo ȳᵢ, media general ȳ̄
 LSD, LID = ȳ̄ ± h(α; k, ν) · S · √((k − 1) / (k·n))
 ```
 
-El factor √((k − 1)/(kn)) es el error estándar de la diferencia entre la media de un grupo y la media general, que incluye a ese grupo. El valor crítico h es mayor que un valor t porque cubre las k comparaciones a la vez, de modo que la probabilidad de que algún grupo quede fuera solo por azar es α. Las k desviaciones respecto a la media general están correlacionadas (la correlación es −1/(k − 1) con tamaños iguales), así que h sale de la distribución t multivariada. Existen tablas de h; para este artículo se calculó numéricamente.
+El factor √((k − 1)/(kn)) es el error estándar de la diferencia entre la media de un grupo y la media general, que incluye a ese grupo. El valor crítico h es mayor que un valor t porque cubre las k comparaciones a la vez, de modo que la probabilidad de que algún grupo quede fuera solo por azar es α. Las k desviaciones respecto a la media general están correlacionadas (la correlación es −1/(k − 1) con tamaños iguales), así que h sale de la distribución t multivariada. Existen tablas de h; **Estadísticas › ANOVA › Análisis de medias** de StatLab lo calcula para cualquier α, k y ν, y da los números de abajo.
 
 Comparado con el ANOVA de un factor:
 

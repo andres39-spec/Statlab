@@ -33,6 +33,10 @@ What it has:
   quantile to 1e-14 out to a million degrees of freedom, the binomial and Poisson probabilities,
   unbiased skewness and kurtosis.
 - `incomplete` and `temme`: the regularized incomplete gamma and beta functions and their inverses.
+- `range`: the studentized range's distribution, upper tail and inverse, for Tukey's and
+  Games-Howell's comparisons, within about 5e-15 of mpmath, small p-values included.
+- `anom`: the exact critical values of the analysis of means (Nelson's h) for any α, number of levels
+  and degrees of freedom, known σ included.
 - `roots` (Brent's method, as SciPy's `brentq`), `quadrature` (Gauss-Legendre), `sum` (NumPy's pairwise
   sum, quantile and median, bit for bit), `pymath` (CPython's `lgamma` and `NormalDist().inv_cdf`),
   `moments` (means, standard deviations, least squares), `constants` (the control chart constants d2,

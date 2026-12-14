@@ -28,8 +28,13 @@
 use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
-use super::results::{TestMessage, TestResult, TestTable};
-use super::{GlossaryEntry, ResultView, Say, TableData, ViewTable, comma, entry, list_separator, numeric_column, text_column, tick};
+use super::results::{TestChart, TestMessage, TestResult, TestTable};
+use super::{
+    GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
+    text_column, tick,
+};
+use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::shapes::stack_drawings;
 use crate::i18n::{Lang, Localized};
 use statlab_data::js;
 use statlab_data::regional::Regional;
@@ -44,6 +49,61 @@ macro_rules! words {
 }
 
 words! {
+    // The analysis of means' decision charts.
+    anomUpper: "UDL", "LSD";
+    anomCenter: "Center", "Centro";
+    anomLower: "LDL", "LID";
+    anomKey: "Each point is a level's mean (or a sample's proportion or rate); the decision limits are where a point would be beyond chance at the level of significance. Red squares are outside them.", "Cada punto es la media de un nivel (o la proporción o la tasa de una muestra); los límites de decisión marcan dónde un punto ya no se explica por el azar al nivel de significancia. Los cuadrados rojos quedan fuera de ellos.";
+    anomName: "{name}", "{name}";
+    anomChartLevels: "Analysis of means for {response}", "Análisis de medias de {response}";
+    anomChartFactor: "Main effect of {factor} on {response}", "Efecto principal de {factor} en {response}";
+    anomChartInteraction: "Interaction of {first} and {second} on {response}", "Interacción de {first} y {second} en {response}";
+    anomChartBinomial: "Analysis of means for the proportions of {response}", "Análisis de medias de las proporciones de {response}";
+    anomChartPoisson: "Analysis of means for the counts of {response}", "Análisis de medias de los conteos de {response}";
+    anomCombination: "{first} × {second}", "{first} × {second}";
+    anomSample: "Sample", "Muestra";
+    anomYMean: "Mean of {response}", "Media de {response}";
+    anomYEffect: "Interaction effect", "Efecto de interacción";
+    anomYProportion: "Proportion", "Proporción";
+    anomYCount: "Count", "Conteo";
+    anomLowerLimit: "Lower decision limit", "Límite de decisión inferior";
+    anomUpperLimit: "Upper decision limit", "Límite de decisión superior";
+    anomOutside: "Outside", "Fuera";
+    anomOutsideYes: "Yes", "Sí";
+    anomSummary: "Decision limits", "Límites de decisión";
+    anomChart: "Chart", "Gráfica";
+    anomH: "h (critical value)", "h (valor crítico)";
+    anomMethod: "Method", "Método";
+    anomMethodExact: "Exact", "Exacto";
+    anomMethodSidak: "Šidák's bound", "Cota de Šidák";
+    anomHypotheses: "Each point is compared with the overall mean: a point outside its decision limits differs from it at α = {alpha}, a risk taken for the chart as a whole.",
+        "Cada punto se compara con la media general: un punto fuera de sus límites de decisión difiere de ella a α = {alpha}, un riesgo que vale para la gráfica completa.";
+    anomInteractionEffects: "On the interaction chart each point is a cell’s effect, its mean less the overall mean and both factors’ effects, and is compared with 0: a point outside says the two factors do not simply add there.",
+        "En la gráfica de interacción cada punto es el efecto de una celda, su media menos la media general y los efectos de ambos factores, y se compara con 0: un punto fuera dice que ahí los dos factores no simplemente se suman.";
+    anomNoneOutside: "{chart}: every point is inside the decision limits, so none differs significantly at α = {alpha}.",
+        "{chart}: todos los puntos quedan dentro de los límites de decisión, así que ninguno difiere significativamente a α = {alpha}.";
+    anomOneOutside: "{chart}: 1 of the {points} points is outside the decision limits ({names}), so it differs significantly at α = {alpha}.",
+        "{chart}: 1 de los {points} puntos queda fuera de los límites de decisión ({names}), así que difiere significativamente a α = {alpha}.";
+    anomSomeOutside: "{chart}: {count} of the {points} points are outside the decision limits ({names}), so they differ significantly at α = {alpha}.",
+        "{chart}: {count} de los {points} puntos quedan fuera de los límites de decisión ({names}), así que difieren significativamente a α = {alpha}.";
+    anomSidakUnequal: "{chart}: with unequal sizes the critical value h = {h} is Šidák's bound, a little wider than the exact one.",
+        "{chart}: con tamaños desiguales el valor crítico h = {h} es la cota de Šidák, un poco más amplia que el valor exacto.";
+    anomSidakInteraction: "{chart}: the critical value h = {h} is Šidák's bound over the interaction effects, a little wider than an exact one.",
+        "{chart}: el valor crítico h = {h} es la cota de Šidák sobre los efectos de interacción, un poco más amplia que un valor exacto.";
+    anomPooled: "S = {s}, the pooled standard deviation on {df} degrees of freedom, sets the width of the limits.",
+        "S = {s}, la desviación estándar combinada con {df} grados de libertad, fija el ancho de los límites.";
+    anomKnownSigma: "The limits use the normal approximation, with the spread the binomial or Poisson distribution gives at the overall mean and the exact critical value for a known σ.",
+        "Los límites usan la aproximación normal, con la dispersión que da la distribución binomial o de Poisson en la media general y el valor crítico exacto para una σ conocida.";
+    anomApproximationBinomial: "The normal approximation needs n·p̄ and n·(1 − p̄) above 5, and they are not here: read the limits with care.",
+        "La aproximación normal necesita n·p̄ y n·(1 − p̄) mayores que 5, y aquí no lo son: lee los límites con cuidado.";
+    anomApproximationPoisson: "The normal approximation needs a mean count of at least 5, and it is below that here: read the limits with care.",
+        "La aproximación normal necesita un conteo medio de al menos 5, y aquí es menor: lee los límites con cuidado.";
+    glossaryAnomLimits: "the overall mean ± h times each point's standard error: a point outside them differs from the overall mean at the significance level, with the risk α for the whole chart.",
+        "la media general ± h veces el error estándar de cada punto: un punto fuera de ellos difiere de la media general al nivel de significancia, con el riesgo α para toda la gráfica.";
+    glossaryAnomH: "the critical value: the upper α point of the largest standardized distance of a point from the overall mean (Nelson, 1983), exact for equal sizes.",
+        "el valor crítico: el punto α superior de la mayor distancia estandarizada de un punto a la media general (Nelson, 1983), exacto para tamaños iguales.";
+    glossaryAnomSidak: "a critical value that keeps the whole chart's risk at most α where no exact one applies, slightly wider than exact.",
+        "un valor crítico que mantiene el riesgo de toda la gráfica en α como máximo donde no hay uno exacto, un poco más amplio que el exacto.";
     // Shared by the tests.
     testStatistics: "Descriptive statistics", "Estadísticas descriptivas";
     testEstimation: "Estimation", "Estimación";
@@ -354,7 +414,8 @@ pub fn known(result: &TestResult) -> bool {
             && table.head.iter().all(message_known)
             && table.titles.iter().flatten().all(message_known)
             && cells_known(table)
-    }) && result.readings.iter().all(message_known)
+    }) && result.charts.iter().all(|chart| message_known(&chart.title) && message_known(&chart.x_title) && message_known(&chart.y_title))
+        && result.readings.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
 }
 
@@ -437,6 +498,50 @@ impl Writer {
     }
 }
 
+/// A decision chart: its points against the center line and the decision limits, with the points
+/// outside the limits drawn as alarms.
+fn chart_view(writer: &Writer, chart: &TestChart) -> Option<ViewGraph> {
+    let title = writer.message(&chart.title);
+    let outside = |i: usize| match (chart.points[i], chart.lower[i], chart.upper[i]) {
+        (Some(point), lower, upper) => lower.is_some_and(|lower| point < lower) || upper.is_some_and(|upper| point > upper),
+        _ => false,
+    };
+    let say = |word: Localized| writer.say.t(word);
+    let line = |word: Localized, values: &[Option<f64>]| {
+        values.iter().rev().find_map(|value| *value).map(|value| format!("{}={}", say(word), writer.number("stat", Some(value))))
+    };
+    let tip = |i: usize, value: f64| format!("{}: {}", chart.labels[i], writer.number("stat", Some(value)));
+    let width = chart.labels.len();
+    let panel = ControlPanel {
+        y_title: writer.message(&chart.y_title),
+        values: chart.points.clone(),
+        center: vec![Some(chart.center); width],
+        ucl: chart.upper.clone(),
+        lcl: chart.lower.clone(),
+        failures: (0..width).map(|i| if outside(i) { vec![0.0] } else { Vec::new() }).collect(),
+        labels: LineLabels {
+            ucl: line(anomUpper, &chart.upper),
+            center: line(anomCenter, &[Some(chart.center)]),
+            lcl: line(anomLower, &chart.lower),
+        },
+        tip: &tip,
+        observations: None,
+        levels: None,
+    };
+    let drawings = control_chart_panels(&ControlChartInput {
+        title: title.clone(),
+        subtitle: None,
+        label: title.clone(),
+        x_title: writer.message(&chart.x_title),
+        panels: vec![panel],
+        stages: Vec::new(),
+        x_labels: Some(chart.labels.clone()),
+        decimal: chart_decimal(writer.regional),
+    });
+    let drawing = stack_drawings(&drawings, &title)?;
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(say(anomKey)) })
+}
+
 /// Whether a format writes numbers, right-aligned and kept as numbers in files.
 fn numeric(format: &str) -> bool {
     format != "text" && !format.starts_with("interval:")
@@ -481,7 +586,8 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
     let explain: Vec<String> = result.readings.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect();
     let glossary: Vec<GlossaryEntry> =
         result.glossary.iter().map(|(term, text)| entry(writer.message(term), writer.message(text))).collect();
-    ResultView { tables, graphs: Vec::new(), explain: if explain.is_empty() { Vec::new() } else { vec![explain.join(" ")] }, glossary }
+    let graphs = result.charts.iter().filter_map(|chart| chart_view(&writer, chart)).collect();
+    ResultView { tables, graphs, explain: if explain.is_empty() { Vec::new() } else { vec![explain.join(" ")] }, glossary }
 }
 
 /// A message with no values, for readers building a result.

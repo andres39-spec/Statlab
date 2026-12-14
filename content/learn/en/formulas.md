@@ -164,6 +164,32 @@ P(Q ≤ q) = ∫₀^∞ f_ν(s) · k ∫ φ(z) [Φ(z + qs) − Φ(z)]^(k−1) dz
 
 StatLab integrates the studentized range numerically, its upper tail on its own so that small p-values keep their digits. See [one-way ANOVA](learn:one-way-anova).
 
+## Analysis of means
+
+Each point is compared with a center line, and a point beyond its decision limits differs from it at α for the chart as a whole. h is the critical value.
+
+```formula
+Normal, one factor:     ȳ ± h · S · √((N − nᵢ)/(N·nᵢ)),   S pooled on N − k degrees of freedom
+Normal, two factors:    ȳ ± h · √(MSE (a − 1)/(a·b·n)) for the first factor, likewise for the second,
+                        0 ± h · √(MSE (a − 1)(b − 1)/(a·b·n)) for the effects ȳᵢⱼ − ȳᵢ. − ȳ.ⱼ + ȳ
+Binomial:               p̄ ± h · √(p̄(1 − p̄)/n) · √((k − 1)/k),   within 0 and 1
+Poisson:                c̄ ± h · √c̄ · √((k − 1)/k),   not below 0
+```
+
+- **The exact h** is the upper α point of the largest |ȳᵢ − ȳ| over its standard error, for k equal-sized levels on ν degrees of freedom (ν = ∞ for binomial and Poisson data, whose spread is known from p̄ or c̄). With Δᵢ = Zᵢ − Z̄ for k independent standard normals, P(maxᵢ |Δᵢ| > e) is Bonferroni's sum less a correction that StatLab integrates numerically:
+
+```formula
+P(maxᵢ |Δᵢ| > e) = 2k · Φ̄(e/w) − √(2k/π) ∫ [(G + O)ᵏ − Gᵏ − k Gᵏ⁻¹ O] dτ,   w = √((k − 1)/k)
+G(τ) = e^(−τ²/2),   G(τ) + O(τ) = ∫₋ₑ^ₑ φ(u) cos(τu) du
+P(M > h) = ∫₀^∞ f_ν(s) · P(maxᵢ |Δᵢ| > h·w·s) ds,   f_ν the density of √(χ²_ν/ν)
+```
+
+  The integral, Fourier's form of the plane Σ Δᵢ = 0, runs from 0 to 10 by adaptive quadrature and beyond by the asymptotic series of Mills' ratio, so small tails keep their digits; h is found by Brent's method. With two levels h is Student's t(α/2).
+- **Šidák's bound**, t((1 − (1 − α)^(1/m))/2), a little wider than the exact value, replaces it for unequal sizes (m = k) and on the interaction chart (m = b, a or ab, as many effects as are free to differ; with two levels each, m = 1, which is exact).
+- **The normal approximation** of binomial and Poisson data needs n·p̄ and n(1 − p̄) above 5, or c̄ of at least 5; the result warns otherwise.
+
+See [analysis of means](learn:analysis-of-means).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

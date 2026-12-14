@@ -250,12 +250,28 @@ pub struct TestTable {
     pub rows: Vec<Vec<Value>>,
 }
 
-/// A test's result: its tables, its reading and its glossary.
+/// A decision chart: a point per label against a center line and its limits (the analysis of means).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestChart {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    pub labels: Vec<String>,
+    pub points: Vec<Option<f64>>,
+    pub center: f64,
+    pub lower: Vec<Option<f64>>,
+    pub upper: Vec<Option<f64>>,
+}
+
+/// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
     pub command: String,
     pub decimals: f64,
     pub tables: Vec<TestTable>,
+    #[serde(default)]
+    pub charts: Vec<TestChart>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
 }

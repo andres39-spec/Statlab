@@ -10,6 +10,7 @@
 //! The tests named `references: …` run each script of `scripts/references/` and check that it still
 //! writes its reference file byte for byte (`references.rs`).
 
+mod anom;
 mod anova;
 mod association;
 mod basic_tests;
@@ -426,6 +427,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(basic_tests::TESTS);
     tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(anova::TESTS);
+    tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

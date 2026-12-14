@@ -32,13 +32,13 @@ const PANELS: f64 = 3.6;
 const LN_SQRT_2PI: f64 = 0.918_938_533_204_672_741_780_329_736_406;
 
 /// The Gauss-Legendre rule the panels use.
-struct Rule {
+pub(crate) struct Rule {
     nodes: Vec<f64>,
     weights: Vec<f64>,
 }
 
 impl Rule {
-    fn new() -> Rule {
+    pub(crate) fn new() -> Rule {
         let (nodes, weights) = leggauss(12);
         Rule { nodes, weights }
     }
@@ -47,7 +47,7 @@ impl Rule {
 /// ln ∫ e^g over [lo, hi] for a log-concave g that is finite there: the peak by golden-section
 /// search, the points either side where g is `DROP` below it by bisection, and panels as wide as
 /// the narrower side over 9.6 (a normal's σ, were g a parabola), summed as a log-sum-exp.
-fn log_integral(g: &mut impl FnMut(f64) -> f64, lo: f64, hi: f64, rule: &Rule) -> f64 {
+pub(crate) fn log_integral(g: &mut impl FnMut(f64) -> f64, lo: f64, hi: f64, rule: &Rule) -> f64 {
     const PHI: f64 = 0.618_033_988_749_894_9;
     let (mut a, mut b) = (lo, hi);
     let mut c = b - PHI * (b - a);
@@ -172,7 +172,7 @@ pub fn normal_range_sf(w: f64, k: f64) -> f64 {
 /// ln(f_ν(s)·s) at s = e^u, the density of u = ln √(χ²_ν/ν), written so that nothing cancels for
 /// large ν: with a = ν/2 and v = s² − 1, ln 2 + ½ ln a − ln √(2π) − δ(a) − a(v − ln(1 + v)), where δ
 /// is the error of Stirling's series for ln Γ(a).
-fn log_scale_density(u: f64, nu: f64) -> f64 {
+pub(crate) fn log_scale_density(u: f64, nu: f64) -> f64 {
     let a = nu / 2.0;
     let v = (2.0 * u).exp_m1();
     // v − ln(1 + v) is e^{2u} − 1 − 2u.
@@ -180,7 +180,7 @@ fn log_scale_density(u: f64, nu: f64) -> f64 {
 }
 
 /// The u on the side of 0 that `sign` gives where a·(e^{2u} − 1 − 2u) reaches `height`.
-fn scale_edge(a: f64, height: f64, sign: f64) -> f64 {
+pub(crate) fn scale_edge(a: f64, height: f64, sign: f64) -> f64 {
     let h = |u: f64| a * ((2.0 * u).exp_m1() - 2.0 * u) - height;
     let mut far = sign * 0.5;
     while h(far) < 0.0 {
@@ -211,13 +211,13 @@ fn log_studentized(q: f64, k: f64, nu: f64, upper: bool) -> f64 {
 }
 
 /// P(T > t) for Student's t with ν degrees of freedom, the normal's at ν = ∞, t >= 0.
-fn t_sf(t: f64, nu: f64) -> f64 {
+pub(crate) fn t_sf(t: f64, nu: f64) -> f64 {
     if nu == f64::INFINITY { ndtr(-t) } else { t_upper_tail(t, nu) }
 }
 
 /// The t with P(T > t) = `tail` for Student's t with ν degrees of freedom (the normal's at ν = ∞),
 /// 0 < tail < ½, from the lower quantile, which keeps its digits for small tails.
-fn t_isf(tail: f64, nu: f64) -> f64 {
+pub(crate) fn t_isf(tail: f64, nu: f64) -> f64 {
     if nu == f64::INFINITY { -normal_inv_cdf(tail) } else { -t_quantile(tail, nu) }
 }
 

@@ -86,6 +86,17 @@ pub fn resin_strength() -> Example {
                 ])
             }),
             N::anova,
+            step("stat.anova.means", |c, _| {
+                object([
+                    ("column", text(c("strength"))),
+                    ("distribution", text("normal")),
+                    ("factor", text(c("supplier"))),
+                    ("factor2", Js::Null),
+                    ("size", Js::Null),
+                    ("alpha", number(0.05)),
+                ])
+            }),
+            N::anom,
             step("graph.scatterplot", |c, _| {
                 object([
                     ("ys", names(c, ["strength"])),

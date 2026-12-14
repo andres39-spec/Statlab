@@ -555,6 +555,38 @@ pub const anovaFisher: Localized = Localized { en: "Fisher (one pair at a time)"
 pub const anovaGamesHowell: Localized =
     Localized { en: "Games-Howell (all pairs, unequal variances)", es: "Games-Howell (todos los pares, varianzas distintas)" };
 
+pub const anomDistribution: Localized = Localized { en: "Distribution of the data", es: "Distribución de los datos" };
+pub const anomNormal: Localized = Localized { en: "Normal (measurements)", es: "Normal (mediciones)" };
+pub const anomBinomial: Localized =
+    Localized { en: "Binomial (defectives in samples of one size)", es: "Binomial (defectuosos en muestras de un tamaño)" };
+pub const anomPoisson: Localized = Localized { en: "Poisson (defects counted per sample)", es: "Poisson (defectos contados por muestra)" };
+pub const anomResponse: Localized = Localized { en: "Response", es: "Respuesta" };
+pub const anomCounts: Localized = Localized { en: "Counts", es: "Conteos" };
+pub const anomCountsHint: Localized = Localized {
+    en: "One row per sample: its number of defectives (binomial) or of defects (Poisson).",
+    es: "Una fila por muestra: su número de defectuosos (binomial) o de defectos (Poisson).",
+};
+pub const anomFactor: Localized = Localized { en: "Factor", es: "Factor" };
+pub const anomFactorHint: Localized = Localized {
+    en: "A column naming each row’s level, such as the machine or supplier.",
+    es: "Una columna con el nivel de cada fila, como la máquina o el proveedor.",
+};
+pub const anomFactor2: Localized = Localized { en: "Second factor (optional)", es: "Segundo factor (opcional)" };
+pub const anomFactor2Hint: Localized = Localized {
+    en: "With two factors, every combination of their levels needs the same number of values.",
+    es: "Con dos factores, cada combinación de sus niveles necesita el mismo número de valores.",
+};
+pub const anomTooMany: Localized = Localized {
+    en: "Analysis of means takes at most {max} levels or combinations.",
+    es: "El análisis de medias admite como máximo {max} niveles o combinaciones.",
+};
+pub const anomSize: Localized = Localized { en: "Sample size", es: "Tamaño de muestra" };
+pub const anomSizeHint: Localized = Localized { en: "How many items each sample has.", es: "Cuántos artículos tiene cada muestra." };
+pub const anomSizeInvalid: Localized = Localized { en: "Enter a whole number, at least 1.", es: "Escribe un número entero, al menos 1." };
+pub const anomAlpha: Localized = Localized { en: "Significance level (α)", es: "Nivel de significancia (α)" };
+pub const anomAlphaInvalid: Localized =
+    Localized { en: "Enter a number from 0.000001 to 0.5.", es: "Escribe un número de 0.000001 a 0.5." };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -858,4 +890,21 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("anovaTukey", anovaTukey),
     ("anovaFisher", anovaFisher),
     ("anovaGamesHowell", anovaGamesHowell),
+    ("anomDistribution", anomDistribution),
+    ("anomNormal", anomNormal),
+    ("anomBinomial", anomBinomial),
+    ("anomPoisson", anomPoisson),
+    ("anomResponse", anomResponse),
+    ("anomCounts", anomCounts),
+    ("anomCountsHint", anomCountsHint),
+    ("anomFactor", anomFactor),
+    ("anomFactorHint", anomFactorHint),
+    ("anomFactor2", anomFactor2),
+    ("anomFactor2Hint", anomFactor2Hint),
+    ("anomTooMany", anomTooMany),
+    ("anomSize", anomSize),
+    ("anomSizeHint", anomSizeHint),
+    ("anomSizeInvalid", anomSizeInvalid),
+    ("anomAlpha", anomAlpha),
+    ("anomAlphaInvalid", anomAlphaInvalid),
 ];

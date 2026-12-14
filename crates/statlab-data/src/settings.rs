@@ -38,6 +38,7 @@ pub const CORRELATION_METHODS: &[&str] = &["pearson", "spearman"];
 pub const OUTLIER_METHODS: &[&str] = &["grubbs"];
 pub const OUTLIER_SIDES: &[&str] = &["either", "smallest", "largest"];
 pub const ANOVA_COMPARISONS: &[&str] = &["tukey", "fisher", "games-howell"];
+pub const ANOM_DISTRIBUTIONS: &[&str] = &["normal", "binomial", "poisson"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -392,6 +393,18 @@ fn anova_ok(s: &Js) -> bool {
     data_ok && fits && once
 }
 
+/// Whether the analysis of means' data fit its distribution: normal data with a factor (and
+/// perhaps a second), binomial data with a sample size, and neither for Poisson data.
+fn anom_ok(s: &Js) -> bool {
+    let (column, factor, second) = (n(s, "column"), n(s, "factor"), n(s, "factor2"));
+    let size = maybe(field(s, "size"));
+    match word(s, "distribution") {
+        "normal" => factor >= 0.0 && factor != column && (second < 0.0 || (second != column && second != factor)) && size.is_none(),
+        "binomial" => factor < 0.0 && second < 0.0 && size.is_some(),
+        _ => factor < 0.0 && second < 0.0 && size.is_none(),
+    }
+}
+
 /// The shape of a command's settings, by its menu id; none for an id that is not a command.
 pub fn shape_of(id: &str) -> Option<Shape> {
     if chart_kind(id).is_some() {
@@ -445,6 +458,14 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("equalVariances", Shape::Bool),
             ("level", means_level()),
             ("comparisons", list(choice(ANOVA_COMPARISONS), 0, 3)),
+        ]),
+        "stat.anova.means" => obj(vec![
+            ("column", Shape::Column),
+            ("distribution", choice(ANOM_DISTRIBUTIONS)),
+            ("factor", Shape::OptionalColumn),
+            ("factor2", Shape::OptionalColumn),
+            ("size", nullable(whole(1.0, 1e15))),
+            ("alpha", num_from(0.000_001, 0.5)),
         ]),
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
@@ -552,6 +573,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),
         "stat.anova.one-way" => anova_ok(s),
+        "stat.anova.means" => anom_ok(s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

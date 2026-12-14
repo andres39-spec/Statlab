@@ -5,6 +5,7 @@
 //! `analyses.rs` is `commands.ts`, from a command's id and settings to its run.
 
 pub mod analyses;
+pub mod anom;
 pub mod anova;
 pub mod association;
 pub mod basic_tests;

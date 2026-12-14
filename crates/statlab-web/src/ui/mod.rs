@@ -8,6 +8,7 @@
 //! `src/i18n/i18n.ts`; the menu bar is `menubar.rs`.
 
 mod analyses;
+mod anom_dialogs;
 mod anova_dialogs;
 mod app;
 mod association_dialogs;

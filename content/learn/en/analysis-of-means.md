@@ -5,7 +5,7 @@ slug: analysis-of-means
 category: anova
 tools: stat.anova.means
 related: one-way-anova, xbar-r-chart, control-charts-explained, test-for-equal-variances, p-chart
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 **Analysis of means (ANOM)** compares each group's mean with the overall mean and plots the result like a control chart: a center line at the grand mean and two decision limits. A group whose mean falls outside the limits differs significantly from the average of all groups. It answers the same broad question as [one-way ANOVA](learn:one-way-anova), whether the groups differ, but it also shows at a glance which groups are responsible and in which direction.
@@ -27,7 +27,7 @@ For k groups of equal size n, with group means ȳᵢ, grand mean ȳ̄ and pooled
 UDL, LDL = ȳ̄ ± h(α; k, ν) · S · √((k − 1) / (k·n))
 ```
 
-The factor √((k − 1)/(kn)) is the standard error of the difference between one group mean and the grand mean, which includes that group. The critical value h is larger than a t value because it covers all k comparisons at once, so the chance that any group falls outside by chance alone is α. The k deviations from the grand mean are correlated (the correlation is −1/(k − 1) for equal sizes), so h comes from the multivariate t distribution. Tables of h exist; for this article it was computed numerically.
+The factor √((k − 1)/(kn)) is the standard error of the difference between one group mean and the grand mean, which includes that group. The critical value h is larger than a t value because it covers all k comparisons at once, so the chance that any group falls outside by chance alone is α. The k deviations from the grand mean are correlated (the correlation is −1/(k − 1) for equal sizes), so h comes from the multivariate t distribution. Tables of h exist; StatLab's **Stat › ANOVA › Analysis of means** computes it for any α, k and ν, and gives the numbers below.
 
 Compared with one-way ANOVA:
 

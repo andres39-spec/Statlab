@@ -76,6 +76,7 @@ fn settings(id: &str) -> Value {
         "stat.anova.one-way" => {
             json!({ "columns": [0], "factor": 1, "equalVariances": false, "level": 0.95, "comparisons": ["games-howell"] })
         }
+        "stat.anova.means" => json!({ "column": 0, "distribution": "normal", "factor": 1, "factor2": -1, "size": null, "alpha": 0.05 }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -122,7 +123,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 49);
+    assert_eq!(ANALYSES.len(), 50);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

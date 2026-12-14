@@ -142,14 +142,14 @@ pub struct OneWayOutput {
 
 /// A level's values summed about their mean: the mean (rounded), the correction to it (the mean of
 /// the deviations, which the rounding leaves) and Σ(y − ȳ)² about the exact mean.
-struct Centred {
-    n: usize,
-    mean: f64,
-    correction: f64,
-    ss: f64,
+pub(crate) struct Centred {
+    pub(crate) n: usize,
+    pub(crate) mean: f64,
+    pub(crate) correction: f64,
+    pub(crate) ss: f64,
 }
 
-fn centred(data: &[f64]) -> Centred {
+pub(crate) fn centred(data: &[f64]) -> Centred {
     let n = data.len();
     if n == 0 {
         return Centred { n, mean: f64::NAN, correction: 0.0, ss: f64::NAN };

@@ -729,6 +729,16 @@ Each pair, or each column, uses the rows that have a value. The results are chec
 
 The result gives the analysis of variance table (degrees of freedom, sums of squares, mean squares, F and its p-value), S, R², adjusted R² and predicted R², each group's mean with its confidence interval, and, for each comparison, every pair's difference with its interval and p-value, and letters that group the means: means that share no letter differ. The results reproduce NIST's certified values for its SiRstv, AtmWtAg and SmLs01 to SmLs09 data sets, and Montgomery's plasma etch example; the studentized range behind Tukey's and Games-Howell's p-values is worked out by StatLab's own integration, held to mpmath within about 1e-15.
 
+### Analysis of means {#analysis-of-means}
+
+**Stat › ANOVA › Analysis of means…** draws each group against decision limits around the overall mean, like a control chart: a point outside the limits differs from the overall mean, and the risk of a false alarm, **Significance level (α)**, holds for the chart as a whole. Where one-way ANOVA says whether the groups differ, analysis of means shows which ones and in which direction. Choose the **Distribution of the data**:
+
+- **Normal (measurements)**: the measurements in **Response** and the column naming each row's group in **Factor**. Each group's mean gets its own limits, from the pooled standard deviation. A **Second factor** gives a chart for each factor and one for their interaction, whose points are each combination's effect beyond the two factors', centered on 0; every combination then needs the same number of values.
+- **Binomial (defectives in samples of one size)**: one row per sample with its number of defectives in **Counts**, and the **Sample size** every sample shares. The chart shows each sample's proportion.
+- **Poisson (defects counted per sample)**: one row per sample with its number of defects in **Counts**.
+
+It takes up to 100 groups or samples. The result gives a table of each chart's center and critical value h, and for each chart its points with their limits and whether each is outside. With equal-sized groups h is exact, the value tables of analysis of means print to three digits, which StatLab computes for any α by its own integration, held to mpmath; with unequal sizes, and on the interaction chart, it is Šidák's bound, a little wider. Binomial and Poisson data use the normal approximation, and the result warns when n·p̄ or n(1 − p̄) is 5 or less, or the mean count below 5. The [Learn article on analysis of means](https://statlab.cc/learn/analysis-of-means/) works an example through, and the [formulas page](https://statlab.cc/learn/formulas/) gives the limits.
+
 ### Control charts {#control-charts}
 
 A control chart plots a process measure in time order, with a center line and control limits 3 standard deviations to either side. Points inside the limits, with no pattern, show only common-cause variation: the process is stable ("in statistical control"), so its output can be predicted. A point beyond a limit, or a pattern such as a long run on one side, signals a special cause worth finding. Control limits come from the process's own variation, not from the specification; whether the output meets the specification is a question for a [capability analysis](#capability).

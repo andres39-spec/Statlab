@@ -683,6 +683,50 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.anova.means" => vec![
+            (
+                "column",
+                n(
+                    "The response: measurements for \"normal\", the defectives of each sample for \"binomial\", the defects of each sample for \"poisson\".",
+                    "La respuesta: mediciones para \"normal\", los defectuosos de cada muestra para \"binomial\", los defectos de cada muestra para \"poisson\".",
+                ),
+            ),
+            (
+                "distribution",
+                n(
+                    "\"normal\" compares the means of a factor's levels; \"binomial\" the proportions of samples of one size; \"poisson\" the counts of samples of one size, each row a sample.",
+                    "\"normal\" compara las medias de los niveles de un factor; \"binomial\" las proporciones de muestras de un mismo tamaño; \"poisson\" los conteos de muestras de un mismo tamaño, cada fila una muestra.",
+                ),
+            ),
+            (
+                "factor",
+                n(
+                    "For \"normal\", the factor column whose levels are compared; null for \"binomial\" and \"poisson\".",
+                    "Para \"normal\", la columna del factor cuyos niveles se comparan; null para \"binomial\" y \"poisson\".",
+                ),
+            ),
+            (
+                "factor2",
+                n(
+                    "For \"normal\", a second factor: one chart for each factor and one for their interaction, with every combination the same size; null for one factor.",
+                    "Para \"normal\", un segundo factor: una gráfica para cada factor y otra para su interacción, con todas las combinaciones del mismo tamaño; null para un factor.",
+                ),
+            ),
+            (
+                "size",
+                n(
+                    "For \"binomial\", the size of every sample, a whole number 1 or more; null otherwise.",
+                    "Para \"binomial\", el tamaño de cada muestra, un número entero 1 o mayor; null en otro caso.",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The level of significance for the chart as a whole, from 0.000001 to 0.5.",
+                    "El nivel de significancia para la gráfica completa, de 0.000001 a 0.5.",
+                ),
+            ),
+        ],
         "graph.histogram" => vec![
             ("columns", numeric_columns("one histogram each", "un histograma por columna")),
             (
@@ -1069,6 +1113,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.anova.one-way" => n(
             "With \"factor\", one response column that is not the factor; without it, two or more columns. Tukey and Fisher go with equal variances, Games-Howell without; each comparison at most once.",
             "Con \"factor\", una columna de respuesta que no sea el factor; sin él, dos o más columnas. Tukey y Fisher van con varianzas iguales, Games-Howell sin ellas; cada comparación una vez como máximo.",
+        ),
+        "stat.anova.means" => n(
+            "\"normal\" needs \"factor\", not the response, and \"factor2\", if given, is neither; \"binomial\" needs \"size\"; \"binomial\" and \"poisson\" take no factor.",
+            "\"normal\" necesita \"factor\", que no sea la respuesta, y \"factor2\", si se da, no es ninguna de las dos; \"binomial\" necesita \"size\"; \"binomial\" y \"poisson\" no llevan factor.",
         ),
         "graph.interval" => n("With \"ci\" bars, the level is from 50 to 99.9.", "Con barras \"ci\", el nivel va de 50 a 99.9."),
         "graph.bar" => n(

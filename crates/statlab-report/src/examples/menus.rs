@@ -204,7 +204,7 @@ const STAT: MenuEntry = submenu(
             "ANOVA",
             &[
                 command("one-way", "One-way ANOVA…", "ANOVA de un factor…"),
-                leaf("means", "Analysis of means", "Análisis de medias", "P2"),
+                command("means", "Analysis of means…", "Análisis de medias…"),
                 leaf("equal-variances", "Test for equal variances", "Prueba de varianzas iguales", "P2"),
                 SEP,
                 leaf("main-effects", "Main effects plot", "Gráfica de efectos principales", "P2"),

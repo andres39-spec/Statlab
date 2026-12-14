@@ -4,6 +4,7 @@
 //! root finder, SciPy's log_ndtr, Gauss-Legendre quadrature, the control chart constants, and moments and least
 //! squares, each held to `references/*.json`.
 
+pub mod anom;
 pub mod constants;
 pub mod distribution_catalog;
 pub mod distributions;

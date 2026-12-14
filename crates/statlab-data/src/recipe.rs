@@ -489,6 +489,13 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("level", Js::Number(95.0)),
             ("comparisons", Js::Array(vec![s("tukey")])),
         ],
+        "stat.anova.means" => vec![
+            ("distribution", s("normal")),
+            ("factor", Js::Null),
+            ("factor2", Js::Null),
+            ("size", Js::Null),
+            ("alpha", Js::Number(0.05)),
+        ],
         "graph.histogram" => vec![("fit", Js::Bool(false))],
         "graph.boxplot" | "graph.individual-value" => vec![("group", Js::Null), ("showMean", Js::Bool(false))],
         "graph.time-series" => vec![("stamp", Js::Null), ("overlay", Js::Bool(false))],

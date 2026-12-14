@@ -1,7 +1,8 @@
 //! The reference files are the scripts' own output: each script in `scripts/references/`, run with
 //! the pinned Python packages, must write its JSON file byte for byte as it is in the repository.
-//! The control charts' script takes about ten minutes (its d3 by double quadrature), so it is first
-//! in the list and runs while the other tests do.
+//! The control charts' script takes about ten minutes (its d3 by double quadrature) and the
+//! analysis of means' several (its studentized tails, integrals over integrals, in four processes),
+//! so they are first in the list and run while the other tests do.
 
 use std::process::Stdio;
 
@@ -12,6 +13,7 @@ use crate::Result;
 /// qualityTools.py read control-charts.json as it is in the repository, so the order does not matter.
 const SCRIPTS: &[(&str, &str)] = &[
     ("controlCharts.py", "src/analyses/references/control-charts.json"),
+    ("anomTests.py", "src/analyses/references/anom-tests.json"),
     ("basicTests.py", "src/analyses/references/basic-tests.json"),
     ("normality.py", "src/analyses/references/normality.json"),
     ("capability.py", "src/analyses/references/capability.json"),
@@ -66,6 +68,7 @@ macro_rules! scripts {
 
 scripts!(
     "controlCharts.py",
+    "anomTests.py",
     "basicTests.py",
     "normality.py",
     "capability.py",

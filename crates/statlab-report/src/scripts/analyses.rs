@@ -10,6 +10,7 @@ use statlab_data::settings::{Reading, read_settings, write_settings};
 use statlab_data::source::data_fingerprint;
 use statlab_data::worksheet::Worksheet;
 
+use super::anom::{AnomSettings, anom_script};
 use super::anova::{AnovaSettings, anova_script};
 use super::association::{AssociationSettings, association_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
@@ -53,6 +54,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.basic.outlier", "outlier_test.py"),
     ("stat.basic.poisson-fit", "poisson_goodness_of_fit.py"),
     ("stat.anova.one-way", "one_way_anova.py"),
+    ("stat.anova.means", "analysis_of_means.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -281,6 +283,17 @@ fn anova_settings(s: &Value) -> Result<AnovaSettings, String> {
     })
 }
 
+fn anom_settings(s: &Value) -> Result<AnomSettings, String> {
+    Ok(AnomSettings {
+        column: column(s, "column")?,
+        distribution: text(s, "distribution")?,
+        factor: optional_column(s, "factor")?,
+        factor2: optional_column(s, "factor2")?,
+        size: nullable(s, "size")?,
+        alpha: number(s, "alpha")?,
+    })
+}
+
 /// `COMMANDS[id].build`: the script, its meta and input, and the Rust engine's command.
 pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, natural: Natural) -> Result<(Built, String), String> {
     let ws = worksheet;
@@ -301,6 +314,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             association_script(ws, &association_settings(&id["stat.basic.".len()..], s)?)
         }
         "stat.anova.one-way" => anova_script(ws, &anova_settings(s)?, regional, natural)?,
+        "stat.anova.means" => anom_script(ws, &anom_settings(s)?, regional, natural)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
             let kind = &id["graph.".len()..];

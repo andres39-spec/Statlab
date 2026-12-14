@@ -61,7 +61,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.regression.nominal-logistic", Some("P11")),
     ("stat.regression.poisson", Some("P6")),
     ("stat.anova.one-way", None),
-    ("stat.anova.means", Some("P2")),
+    ("stat.anova.means", None),
     ("stat.anova.equal-variances", Some("P2")),
     ("stat.anova.main-effects", Some("P2")),
     ("stat.anova.interaction", Some("P2")),
