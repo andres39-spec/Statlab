@@ -23,6 +23,7 @@ pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
 pub mod distribution_plot;
+pub mod equal_variances;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
@@ -88,6 +89,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.basic.poisson-fit",
     "stat.anova.one-way",
     "stat.anova.means",
+    "stat.anova.equal-variances",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -144,6 +146,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.basic.poisson-fit" => run_with(input, |input| association::poisson_fit(&input)),
         "stat.anova.one-way" => run_with(input, |input| anova::one_way(&input)),
         "stat.anova.means" => run_with(input, |input| anom::analysis_of_means(&input)),
+        "stat.anova.equal-variances" => run_with(input, |input| equal_variances::equal_variances(&input)),
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.

@@ -122,6 +122,7 @@ fn sample(id: &str) -> Json {
             json!({ "columns": [0], "factor": 2, "equalVariances": true, "level": 0.95, "comparisons": ["tukey", "fisher"] })
         }
         "stat.anova.means" => json!({ "column": 0, "distribution": "normal", "factor": 2, "factor2": -1, "size": null, "alpha": 0.05 }),
+        "stat.anova.equal-variances" => json!({ "columns": [0], "factor": 2, "level": 0.95, "normal": false }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -200,7 +201,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 50);
+    assert_eq!(ANALYSES.len(), 51);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

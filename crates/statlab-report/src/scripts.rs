@@ -20,6 +20,7 @@ pub mod control_data;
 pub mod control_python;
 pub mod descriptive;
 pub mod distribution_plot;
+pub mod equal_variances;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;

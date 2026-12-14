@@ -683,6 +683,36 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.anova.equal-variances" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "with \"factor\", the one response column; without it, two or more, one level each (up to 30 levels)",
+                    "con \"factor\", la única columna de respuesta; sin él, dos o más, un nivel cada una (hasta 30 niveles)",
+                ),
+            ),
+            (
+                "factor",
+                n(
+                    "A column of level labels for the response's rows; null when each column is a level.",
+                    "Una columna con las etiquetas de nivel de las filas de la respuesta; null cuando cada columna es un nivel.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the standard deviations' intervals, taken together (Bonferroni), and of the multiple comparisons test, in percent.",
+                    "El nivel de confianza de los intervalos de las desviaciones estándar, en conjunto (Bonferroni), y de la prueba de comparaciones múltiples, en porcentaje.",
+                ),
+            ),
+            (
+                "normal",
+                n(
+                    "false for the multiple comparisons test and Levene's, for any shape; true for Bartlett's test (the F test for two levels) and Levene's, for normal data.",
+                    "false para la prueba de comparaciones múltiples y la de Levene, para cualquier forma; true para la prueba de Bartlett (la prueba F para dos niveles) y la de Levene, para datos normales.",
+                ),
+            ),
+        ],
         "stat.anova.means" => vec![
             (
                 "column",
@@ -1113,6 +1143,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.anova.one-way" => n(
             "With \"factor\", one response column that is not the factor; without it, two or more columns. Tukey and Fisher go with equal variances, Games-Howell without; each comparison at most once.",
             "Con \"factor\", una columna de respuesta que no sea el factor; sin él, dos o más columnas. Tukey y Fisher van con varianzas iguales, Games-Howell sin ellas; cada comparación una vez como máximo.",
+        ),
+        "stat.anova.equal-variances" => n(
+            "With \"factor\", one response column that is not the factor; without it, two or more columns.",
+            "Con \"factor\", una columna de respuesta que no sea el factor; sin él, dos o más columnas.",
         ),
         "stat.anova.means" => n(
             "\"normal\" needs \"factor\", not the response, and \"factor2\", if given, is neither; \"binomial\" needs \"size\"; \"binomial\" and \"poisson\" take no factor.",

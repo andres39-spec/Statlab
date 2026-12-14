@@ -238,7 +238,12 @@ result = {
 
 /// The levels' names and values: the response split by the factor's values (in their order), or
 /// one column per level.
-fn levels_of(worksheet: &Worksheet, settings: &AnovaSettings, regional: Regional, natural: Natural) -> (Vec<String>, Vec<Vec<CellValue>>) {
+pub(super) fn levels_of(
+    worksheet: &Worksheet,
+    settings: &AnovaSettings,
+    regional: Regional,
+    natural: Natural,
+) -> (Vec<String>, Vec<Vec<CellValue>>) {
     match settings.factor {
         Some(_) => {
             let (series, _) =

@@ -190,6 +190,24 @@ P(M > h) = ∫₀^∞ f_ν(s) · P(maxᵢ |Δᵢ| > h·w·s) ds,   f_ν the dens
 
 Consulta el [análisis de medias](learn:analysis-of-means).
 
+## Prueba de varianzas iguales
+
+La desviación estándar Sᵢ de cada nivel viene con un intervalo, y las pruebas preguntan si todas las σᵢ son iguales. Cada intervalo es al 1 − α/k, así que los k se cumplen juntos con una confianza de al menos 1 − α (Bonferroni).
+
+```formula
+Intervalo de Bonferroni, cualquier forma:   √(c·Sᵢ² · e^(∓ z·c·se)),   z = z(α/(2k)),   c = nᵢ/(nᵢ − z),
+                                            se = √((γ̂ᵢ − (nᵢ − 3)/nᵢ)/(nᵢ − 1)),   γ̂ᵢ = nᵢ·Σ(y − m)⁴/((nᵢ − 1)Sᵢ²)²
+Intervalo de Bonferroni, normal:            Sᵢ·√((nᵢ − 1)/χ²(α/(2k))) a Sᵢ·√((nᵢ − 1)/χ²(1 − α/(2k)))
+Comparaciones múltiples:                    √(cᵢ·Sᵢ²) · e^(± z·Vᵢ/2),   z = q(α; k, ∞)/√2 (z(α/2) con dos niveles)
+Levene (Brown-Forsythe):                    la F del ANOVA de un factor sobre |y − mediana de su nivel|
+Bartlett:                                   [(N − k) ln S²ₚ − Σ(nᵢ − 1) ln Sᵢ²] / [1 + (Σ 1/(nᵢ − 1) − 1/(N − k))/(3(k − 1))],   χ² con k − 1
+```
+
+- **La prueba de comparaciones múltiples** (Banga y Fox, 2013) compara cada par de niveles con la prueba de Bonett de dos desviaciones estándar, con la curtosis combinada del par (γ̂ᵢⱼ de los cuartos momentos de ambas muestras alrededor de sus medias recortadas, m la media recortada en 1/(2√(nᵢ − 4))), y Vᵢ reparte entre los niveles los errores estándar bᵢⱼ de los pares, de modo que los intervalos de dos niveles no se tocan exactamente cuando la prueba de su par es significativa a α para todos los pares juntos, por el rango studentizado q de Tukey. Su valor p es el del par más pequeño, de la cola superior del rango; con dos niveles es la prueba de Bonett.
+- **La prueba de Levene** mantiene su nivel con cualquier forma; **la de Bartlett** es exacta solo con datos normales, y con dos niveles la prueba F de S₁²/S₂² toma su lugar.
+
+Consulta la [prueba de varianzas iguales](learn:test-for-equal-variances).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

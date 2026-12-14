@@ -104,6 +104,41 @@ words! {
         "el valor crítico: el punto α superior de la mayor distancia estandarizada de un punto a la media general (Nelson, 1983), exacto para tamaños iguales.";
     glossaryAnomSidak: "a critical value that keeps the whole chart's risk at most α where no exact one applies, slightly wider than exact.",
         "un valor crítico que mantiene el riesgo de toda la gráfica en α como máximo donde no hay uno exacto, un poco más amplio que el exacto.";
+    // Test for equal variances.
+    evIntervalsCaption: "Standard deviations with {level} Bonferroni confidence intervals", "Desviaciones estándar con intervalos de confianza de Bonferroni de {level}";
+    evIntervalsCaptionBy: "Standard deviations of {response} by {factor}, with {level} Bonferroni confidence intervals", "Desviaciones estándar de {response} por {factor}, con intervalos de confianza de Bonferroni de {level}";
+    evBonferroniHead: "{level} Bonferroni CI for σ", "IC de Bonferroni de {level} para σ";
+    evMcHead: "Multiple comparison interval", "Intervalo de comparación múltiple";
+    evTestsCaption: "Tests", "Pruebas";
+    evMultipleComparisons: "Multiple comparisons", "Comparaciones múltiples";
+    evBartlett: "Bartlett", "Bartlett";
+    evBonferroniTerm: "Bonferroni CI", "IC de Bonferroni";
+    evMcTerm: "Multiple comparison interval", "Intervalo de comparación múltiple";
+    evHypotheses: "Null hypothesis H₀: all the standard deviations are equal; alternative hypothesis H₁: at least one differs. Significance level α = {alpha}.",
+        "Hipótesis nula H₀: todas las desviaciones estándar son iguales; hipótesis alternativa H₁: al menos una es diferente. Nivel de significancia α = {alpha}.";
+    evBonferroniNote: "Each standard deviation's interval is at {individual} confidence, so the {k} intervals hold together with at least {level} confidence (Bonferroni).",
+        "El intervalo de cada desviación estándar es de {individual} de confianza, así que los {k} intervalos se cumplen juntos con al menos {level} de confianza (Bonferroni).";
+    evMcNote: "The multiple comparisons test does not assume normal distributions. Two levels whose multiple comparison intervals do not overlap have standard deviations that differ significantly; these intervals are for comparing levels, not confidence intervals for each σ.",
+        "La prueba de comparaciones múltiples no supone distribuciones normales. Dos niveles cuyos intervalos de comparación múltiple no se traslapan tienen desviaciones estándar que difieren significativamente; estos intervalos sirven para comparar niveles, no son intervalos de confianza para cada σ.";
+    evBartlettNote: "Bartlett's test assumes normal distributions; it is sensitive to departures from them.",
+        "La prueba de Bartlett supone distribuciones normales; es sensible a las desviaciones de ellas.";
+    evConstant: "A level's values do not vary, so only Levene's test can be worked out.",
+        "Los valores de un nivel no varían, así que solo se puede calcular la prueba de Levene.";
+    evEvidence: "{method}: the p-value, {p}, is below α = {alpha}, so the data give evidence that at least one standard deviation differs.",
+        "{method}: el valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que al menos una desviación estándar es diferente.";
+    evNoEvidence: "{method}: the p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level that the standard deviations differ. That does not show they are equal: a small sample can miss a difference.",
+        "{method}: el valor p, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel de que las desviaciones estándar difieran. Eso no demuestra que sean iguales: una muestra pequeña puede no detectar una diferencia.";
+    evNoP: "{method}: no p-value can be worked out from these data.", "{method}: no se puede calcular un valor p con estos datos.";
+    evApart: "The multiple comparison intervals do not overlap for {pairs}: those levels' standard deviations differ significantly.",
+        "Los intervalos de comparación múltiple no se traslapan para {pairs}: las desviaciones estándar de esos niveles difieren significativamente.";
+    glossaryEvBonferroni: "a confidence interval for one level's standard deviation, each at 1 − α/k, so that all k hold together with at least the confidence chosen: Bonett's, which does not assume normal data, or the chi-square interval for normal data.",
+        "un intervalo de confianza para la desviación estándar de un nivel, cada uno a 1 − α/k, para que los k se cumplan juntos con al menos la confianza elegida: el de Bonett, que no supone datos normales, o el de chi-cuadrada para datos normales.";
+    glossaryEvMc: "an interval drawn for each level so that two levels whose intervals do not overlap differ significantly, with the risk α for all the comparisons together (Banga and Fox's method, from Bonett's test of two standard deviations).",
+        "un intervalo trazado para cada nivel de modo que dos niveles cuyos intervalos no se traslapan difieren significativamente, con el riesgo α para todas las comparaciones juntas (el método de Banga y Fox, a partir de la prueba de Bonett de dos desviaciones estándar).";
+    glossaryEvLevene: "the one-way ANOVA of the absolute distances of the values from their level's median (Brown and Forsythe's form of Levene's test): a level that spreads more has larger distances.",
+        "el ANOVA de un factor de las distancias absolutas de los valores a la mediana de su nivel (la forma de Brown y Forsythe de la prueba de Levene): un nivel con más dispersión tiene distancias mayores.";
+    glossaryEvBartlett: "a test that compares the levels' variances with their pooled variance on a log scale; powerful for normal data, but misled by heavy tails or outliers.",
+        "una prueba que compara las varianzas de los niveles con su varianza combinada en escala logarítmica; potente con datos normales, pero la engañan las colas pesadas o los valores atípicos.";
     // Shared by the tests.
     testStatistics: "Descriptive statistics", "Estadísticas descriptivas";
     testEstimation: "Estimation", "Estimación";

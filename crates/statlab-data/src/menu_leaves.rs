@@ -62,7 +62,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.regression.poisson", Some("P6")),
     ("stat.anova.one-way", None),
     ("stat.anova.means", None),
-    ("stat.anova.equal-variances", Some("P2")),
+    ("stat.anova.equal-variances", None),
     ("stat.anova.main-effects", Some("P2")),
     ("stat.anova.interaction", Some("P2")),
     ("stat.anova.glm", Some("P6")),

@@ -741,6 +741,17 @@ El resultado da la tabla de análisis de varianza (grados de libertad, sumas de 
 
 Admite hasta 100 grupos o muestras. El resultado da una tabla con el centro y el valor crítico h de cada gráfica y, para cada gráfica, sus puntos con sus límites y si cada uno queda fuera. Con grupos del mismo tamaño h es exacto, el valor que las tablas del análisis de medias imprimen con tres dígitos, y StatLab lo calcula para cualquier α con su propia integración, ajustada a mpmath; con tamaños desiguales, y en la gráfica de interacción, es la cota de Šidák, un poco más amplia. Los datos binomiales y de Poisson usan la aproximación normal, y el resultado avisa cuando n·p̄ o n(1 − p̄) es 5 o menos, o el conteo medio es menor que 5. El [artículo de Aprende sobre el análisis de medias](https://statlab.cc/es/aprende/analisis-de-medias/) desarrolla un ejemplo, y la [página de fórmulas](https://statlab.cc/es/aprende/formulas/) da los límites.
 
+### Prueba de varianzas iguales {#test-for-equal-variances}
+
+**Estadísticas › ANOVA › Prueba de varianzas iguales…** pregunta si dos o más grupos comparten una misma dispersión: máquinas, cabezales o proveedores comparados por su consistencia, o una revisión antes de que el ANOVA de un factor combine sus varianzas. Acomoda los datos como para el ANOVA de un factor: las mediciones en **Respuesta** con la columna que nombra el grupo de cada fila en **Factor**, o una columna por grupo sin factor. Admite hasta 30 grupos, cada uno con al menos dos valores.
+
+La desviación estándar de cada grupo viene con un **intervalo de Bonferroni**, cada uno al 1 − α/k para que los k se cumplan juntos al **Nivel de confianza**. Además:
+
+- Por omisión, para cualquier forma de los datos, la **prueba de comparaciones múltiples** compara cada par de grupos con la prueba de Bonett, manteniendo en α la probabilidad de cualquier diferencia falsa, y le da a cada grupo un segundo intervalo: dos grupos cuyos intervalos no se traslapan difieren. Junto a ella va la **prueba de Levene**, con desviaciones respecto a la mediana de cada grupo (la forma de Brown–Forsythe).
+- **Suponer datos normales** da en su lugar la **prueba de Bartlett** (la prueba F con dos grupos), con intervalos de chi-cuadrada, y la de Levene. La prueba de Bartlett es más potente con datos normales, pero engaña con colas pesadas o un valor atípico.
+
+El resultado dice qué pares difieren. Los intervalos y las pruebas reproducen el documento técnico de Banga y Fox (2013) con sus hornos y las pruebas de Bartlett y de Levene del e-Handbook con sus diámetros de engranes, y cada otro caso se calcula con mpmath a 40 dígitos. El [artículo de Aprende sobre la prueba de varianzas iguales](https://statlab.cc/es/aprende/prueba-de-varianzas-iguales/) desarrolla un ejemplo, y la [página de fórmulas](https://statlab.cc/es/aprende/formulas/) da las pruebas.
+
 ### Gráficas de control {#control-charts}
 
 Una gráfica de control dibuja una medida del proceso en orden de tiempo, con una línea central y límites de control a 3 desviaciones estándar de cada lado. Los puntos dentro de los límites, sin ningún patrón, muestran solo variación por causas comunes: el proceso es estable ("está bajo control estadístico"), así que se puede predecir lo que producirá. Un punto fuera de un límite, o un patrón como una racha larga de un lado, señala una causa especial que vale la pena encontrar. Los límites de control salen de la propia variación del proceso, no de la especificación; si lo producido cumple la especificación lo responde un [análisis de capacidad](#capability).

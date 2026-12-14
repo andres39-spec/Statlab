@@ -22,6 +22,7 @@ mod data_tools;
 mod dialog;
 mod distribution_dialogs;
 mod engine;
+mod equal_variances_dialogs;
 mod examples;
 mod file_access;
 mod file_dialogs;

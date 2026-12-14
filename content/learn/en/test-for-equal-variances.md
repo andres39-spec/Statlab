@@ -1,11 +1,11 @@
 ---
-title: Test for equal variances: Bartlett, Levene and Brown-Forsythe
-description: How to test whether several groups have the same spread with Bartlett's, Levene's and Brown-Forsythe tests and pairwise comparisons, with an example.
+title: Test for equal variances: multiple comparisons, Levene and Bartlett
+description: How to test whether several groups have the same spread with the multiple comparisons test, Levene's (Brown-Forsythe) test and Bartlett's test, and read which groups differ, with an example.
 slug: test-for-equal-variances
 category: anova
 tools: stat.anova.equal-variances
 related: one-way-anova, two-variances-test, one-variance-test, boxplot, normality-test
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 A **test for equal variances** checks whether several groups have the same spread. In quality work the spread is often the real problem: four filling heads can share the same average fill while one of them scatters twice as much. The test also checks an assumption of [one-way ANOVA](learn:one-way-anova), which pools the variances of all groups. The common versions are Bartlett's test, Levene's test and its median-based form, the Brown–Forsythe test.
@@ -33,7 +33,9 @@ T is compared with a chi-square distribution with k − 1 degrees of freedom. Ba
 
 **The Brown–Forsythe test** does the same with deviations from the group median, zᵢⱼ = |yᵢⱼ − ỹᵢ|. Using the median makes it robust to skewed data and outliers, and it is the usual default when you do not know whether the data are normal.
 
-When the overall test rejects, a **multiple comparisons approach** tells you which groups differ: it tests each pair of groups and adjusts the p-values for the number of pairs, so that the chance of any false difference stays at α. In this article each pair is compared with a Brown–Forsythe test (a two-sample t-test on the absolute deviations from the medians) and the p-values are multiplied by the number of pairs (Bonferroni). Other implementations use different pairwise statistics, such as ones based on Bonett's robust interval for a standard deviation; the logic is the same. A good display also shows a confidence interval for each group's standard deviation, adjusted for the number of groups.
+**The multiple comparisons test** (Banga and Fox, 2013) compares every pair of groups with Bonett's test of two standard deviations, which holds up whatever the shape of the data, and keeps the chance of any false difference among all the pairs at α. It also tells you which groups differ: each group gets an interval for its standard deviation, and two groups whose intervals do not overlap differ at α. Its p-value is the smallest pair's, adjusted for the number of pairs; with two groups it is Bonett's test itself.
+
+StatLab reports the multiple comparisons test and Levene's test in its Brown–Forsythe form, both valid for any shape; with **Assume normal data** it reports Bartlett's test (the F test for two groups) and Levene's instead. Beside each standard deviation it shows a **Bonferroni confidence interval**: each at 1 − α/k, so that all k hold together with confidence of at least 1 − α; it is Bonett's interval, or the chi-square interval for normal data.
 
 ## Example
 
@@ -52,34 +54,34 @@ A bottling line has four filling heads on a 500 mL product. A technician weighs 
 
 | Test | Statistic | DF | P |
 | --- | --- | --- | --- |
-| Bartlett | 12.51 | 3 | 0.006 |
-| Levene (mean) | F = 6.52 | 3, 36 | 0.001 |
-| Brown–Forsythe (median) | F = 6.14 | 3, 36 | 0.002 |
+| Multiple comparisons | | | 0.004 |
+| Levene (Brown–Forsythe, medians) | F = 6.14 | 3, 36 | 0.002 |
+| Bartlett (normal data) | 12.51 | 3 | 0.006 |
 
-All three agree: the heads do not share one variance.
+All three agree: the heads do not share one variance. (Levene's original test, with deviations from the means, gives F = 6.52 and p = 0.001.)
 
-**Which heads differ?** Bonferroni-adjusted 95% confidence intervals for each head's standard deviation (normal theory, each at 98.75%) are 0.61 to 2.15 mL for head 1, 0.57 to 2.03 for head 2, 1.08 to 3.83 for head 3 and 0.31 to 1.09 for head 4. The pairwise Brown–Forsythe tests, with p-values multiplied by 6:
+**Which heads differ?** The multiple comparisons intervals for each head's standard deviation, at 95% for all four together:
 
-| Pair | SD ratio | Adjusted P |
-| --- | --- | --- |
-| 3 vs 4 | 3.50 | 0.003 |
-| 2 vs 3 | 0.53 | 0.110 |
-| 1 vs 3 | 0.56 | 0.124 |
-| 2 vs 4 | 1.85 | 0.336 |
-| 1 vs 4 | 1.96 | 1.000 |
-| 1 vs 2 | 1.06 | 1.000 |
+| Head | StDev | Multiple comparisons interval | Bonferroni interval (any shape) | Bonferroni interval (normal) |
+| --- | --- | --- | --- | --- |
+| 1 | 0.972 | 0.48 to 2.64 | 0.29 to 4.40 | 0.61 to 2.15 |
+| 2 | 0.918 | 0.78 to 1.45 | 0.61 to 1.83 | 0.57 to 2.03 |
+| 3 | 1.732 | 1.50 to 2.68 | 1.09 to 3.67 | 1.08 to 3.83 |
+| 4 | 0.495 | 0.30 to 1.11 | 0.30 to 1.07 | 0.31 to 1.09 |
+
+Head 3's interval misses those of heads 2 and 4, so head 3 scatters more than both. Head 1's interval is wide, since one low bottle (498.5 mL) gives its data heavy tails, and it overlaps all the others.
 
 ## How to read the results
 
-- **Start with the robust test.** Brown–Forsythe's p = 0.002 does not depend on normality, so the difference in spread is real.
-- **Bartlett agrees here,** which also suggests no gross departure from normality. When Bartlett rejects and Brown–Forsythe does not, suspect outliers or heavy tails before you suspect the variances.
-- **The pairwise tests point to head 3 against head 4.** Head 3 scatters about 3.5 times as much as head 4. Heads 1 and 2 sit in between and cannot be separated from either with ten bottles each.
+- **Start with the tests that hold for any shape.** The multiple comparisons test's p = 0.004 and Levene's p = 0.002 do not depend on normality, so the difference in spread is real.
+- **Bartlett agrees here.** When Bartlett rejects and the other two do not, suspect outliers or heavy tails before you suspect the variances.
+- **The intervals point to head 3.** It scatters about 3.5 times as much as head 4 and about twice as much as head 2. Head 1 cannot be separated from any of them with ten bottles.
 - **Act on the worst head.** Head 3's standard deviation of 1.7 mL is what drives underfills. A worn valve seal or a nozzle drip is a typical cause; inspect it first.
 - **For the ANOVA on means,** unequal variances like these call for Welch's ANOVA rather than the classic F test.
 
 ## Common mistakes
 
-- **Using Bartlett's test on non-normal data.** It reacts to the shape of the distribution as much as to the spread. Check with a [normality test](learn:normality-test) or use Brown–Forsythe.
+- **Using Bartlett's test on non-normal data.** It reacts to the shape of the distribution as much as to the spread. Check with a [normality test](learn:normality-test) or use the multiple comparisons or Levene's test.
 - **Reading a large p-value as proof of equal variances.** With five or six values per group, even a threefold difference in standard deviation can go undetected.
 - **Comparing ranges by eye on a boxplot and stopping there.** A [boxplot](learn:boxplot) is a good start, but one outlier can make a box look wide.
 - **Running unadjusted pairwise tests.** Six pairs at 5% each give a much higher chance of a false difference.
@@ -89,7 +91,7 @@ All three agree: the heads do not share one variance.
 
 ### Which test should I use: Bartlett or Levene?
 
-Use Brown–Forsythe (Levene with medians) by default, because it holds up when the data are not normal. Use Bartlett when you are confident the data are normal; it then has more power.
+Use the multiple comparisons test or Levene's (with medians) by default, because they hold up when the data are not normal; the multiple comparisons test also says which groups differ, and is usually the more powerful of the two. Use Bartlett when you are confident the data are normal; it then has more power.
 
 ### What is the difference between Levene's test and Brown–Forsythe?
 

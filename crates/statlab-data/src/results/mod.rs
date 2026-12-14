@@ -39,6 +39,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.basic.poisson-fit",
     "stat.anova.one-way",
     "stat.anova.means",
+    "stat.anova.equal-variances",
     "graph.histogram",
     "graph.boxplot",
     "graph.individual-value",

@@ -1,11 +1,11 @@
 ---
-title: Prueba de varianzas iguales: Bartlett, Levene y Brown-Forsythe
-description: Cómo probar si varios grupos tienen la misma dispersión con las pruebas de Bartlett, Levene y Brown-Forsythe y con comparaciones por pares, con un ejemplo.
+title: Varianzas iguales: comparaciones múltiples, Levene y Bartlett
+description: Cómo probar si varios grupos tienen la misma dispersión con la prueba de comparaciones múltiples, la de Levene (Brown-Forsythe) y la de Bartlett, y leer qué grupos difieren, con un ejemplo.
 slug: prueba-de-varianzas-iguales
 category: anova
 tools: stat.anova.equal-variances
 related: one-way-anova, two-variances-test, one-variance-test, boxplot, normality-test
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 Una **prueba de varianzas iguales** revisa si varios grupos tienen la misma dispersión. En calidad, la dispersión suele ser el verdadero problema: cuatro cabezales de llenado pueden tener el mismo llenado promedio mientras uno de ellos se dispersa el doble. La prueba también revisa un supuesto del [ANOVA de un factor](learn:one-way-anova), que combina las varianzas de todos los grupos. Las versiones comunes son la prueba de Bartlett, la prueba de Levene y su forma basada en la mediana, la prueba de Brown–Forsythe.
@@ -33,7 +33,9 @@ T se compara con una distribución chi-cuadrada con k − 1 grados de libertad. 
 
 **La prueba de Brown–Forsythe** hace lo mismo con desviaciones respecto a la mediana del grupo, zᵢⱼ = |yᵢⱼ − ỹᵢ|. Usar la mediana la vuelve robusta ante datos sesgados y valores atípicos, y es la opción habitual cuando no sabes si los datos son normales.
 
-Cuando la prueba general rechaza, un **enfoque de comparaciones múltiples** te dice qué grupos difieren: prueba cada par de grupos y ajusta los valores p por el número de pares, para que la probabilidad de cualquier diferencia falsa se quede en α. En este artículo cada par se compara con una prueba de Brown–Forsythe (una prueba t de dos muestras sobre las desviaciones absolutas respecto a las medianas) y los valores p se multiplican por el número de pares (Bonferroni). Otras implementaciones usan estadísticos por pares distintos, como los basados en el intervalo robusto de Bonett para una desviación estándar; la lógica es la misma. Una buena presentación también muestra un intervalo de confianza para la desviación estándar de cada grupo, ajustado por el número de grupos.
+**La prueba de comparaciones múltiples** (Banga y Fox, 2013) compara cada par de grupos con la prueba de Bonett de dos desviaciones estándar, que aguanta cualquier forma de los datos, y mantiene en α la probabilidad de cualquier diferencia falsa entre todos los pares. También te dice qué grupos difieren: cada grupo recibe un intervalo para su desviación estándar, y dos grupos cuyos intervalos no se traslapan difieren a α. Su valor p es el del par más pequeño, ajustado por el número de pares; con dos grupos es la prueba de Bonett misma.
+
+StatLab reporta la prueba de comparaciones múltiples y la de Levene en su forma de Brown–Forsythe, ambas válidas con cualquier forma; con **Suponer datos normales** reporta en su lugar la prueba de Bartlett (la prueba F con dos grupos) y la de Levene. Junto a cada desviación estándar muestra un **intervalo de confianza de Bonferroni**: cada uno al 1 − α/k, para que los k se cumplan juntos con una confianza de al menos 1 − α; es el intervalo de Bonett, o el de chi-cuadrada con datos normales.
 
 ## Ejemplo
 
@@ -52,34 +54,34 @@ Una línea de embotellado tiene cuatro cabezales de llenado para un producto de 
 
 | Prueba | Estadístico | GL | P |
 | --- | --- | --- | --- |
-| Bartlett | 12.51 | 3 | 0.006 |
-| Levene (media) | F = 6.52 | 3, 36 | 0.001 |
-| Brown–Forsythe (mediana) | F = 6.14 | 3, 36 | 0.002 |
+| Comparaciones múltiples | | | 0.004 |
+| Levene (Brown–Forsythe, medianas) | F = 6.14 | 3, 36 | 0.002 |
+| Bartlett (datos normales) | 12.51 | 3 | 0.006 |
 
-Las tres coinciden: los cabezales no comparten una misma varianza.
+Las tres coinciden: los cabezales no comparten una misma varianza. (La prueba original de Levene, con desviaciones respecto a las medias, da F = 6.52 y p = 0.001.)
 
-**¿Qué cabezales difieren?** Los intervalos de confianza del 95% con ajuste de Bonferroni para la desviación estándar de cada cabezal (teoría normal, cada uno al 98.75%) son de 0.61 a 2.15 mL para el cabezal 1, de 0.57 a 2.03 para el 2, de 1.08 a 3.83 para el 3 y de 0.31 a 1.09 para el 4. Las pruebas de Brown–Forsythe por pares, con los valores p multiplicados por 6:
+**¿Qué cabezales difieren?** Los intervalos de comparaciones múltiples para la desviación estándar de cada cabezal, al 95% para los cuatro juntos:
 
-| Par | Razón de desv. est. | P ajustado |
-| --- | --- | --- |
-| 3 vs 4 | 3.50 | 0.003 |
-| 2 vs 3 | 0.53 | 0.110 |
-| 1 vs 3 | 0.56 | 0.124 |
-| 2 vs 4 | 1.85 | 0.336 |
-| 1 vs 4 | 1.96 | 1.000 |
-| 1 vs 2 | 1.06 | 1.000 |
+| Cabezal | Desv. est. | Intervalo de comparaciones múltiples | Intervalo de Bonferroni (cualquier forma) | Intervalo de Bonferroni (normal) |
+| --- | --- | --- | --- | --- |
+| 1 | 0.972 | 0.48 a 2.64 | 0.29 a 4.40 | 0.61 a 2.15 |
+| 2 | 0.918 | 0.78 a 1.45 | 0.61 a 1.83 | 0.57 a 2.03 |
+| 3 | 1.732 | 1.50 a 2.68 | 1.09 a 3.67 | 1.08 a 3.83 |
+| 4 | 0.495 | 0.30 a 1.11 | 0.30 a 1.07 | 0.31 a 1.09 |
+
+El intervalo del cabezal 3 no toca los de los cabezales 2 y 4, así que el cabezal 3 se dispersa más que ambos. El intervalo del cabezal 1 es ancho, porque una botella baja (498.5 mL) le da colas pesadas, y se traslapa con todos los demás.
 
 ## Cómo interpretar los resultados
 
-- **Empieza por la prueba robusta.** El p = 0.002 de Brown–Forsythe no depende de la normalidad, así que la diferencia de dispersión es real.
-- **Bartlett coincide aquí,** lo que también sugiere que no hay una desviación grave de la normalidad. Cuando Bartlett rechaza y Brown–Forsythe no, sospecha de valores atípicos o colas pesadas antes que de las varianzas.
-- **Las pruebas por pares señalan al cabezal 3 contra el 4.** El cabezal 3 se dispersa unas 3.5 veces más que el 4. Los cabezales 1 y 2 quedan en medio y no se pueden separar de ninguno con diez botellas cada uno.
+- **Empieza por las pruebas que valen con cualquier forma.** El p = 0.004 de la prueba de comparaciones múltiples y el p = 0.002 de Levene no dependen de la normalidad, así que la diferencia de dispersión es real.
+- **Bartlett coincide aquí.** Cuando Bartlett rechaza y las otras dos no, sospecha de valores atípicos o colas pesadas antes que de las varianzas.
+- **Los intervalos señalan al cabezal 3.** Se dispersa unas 3.5 veces más que el 4 y cerca del doble que el 2. El cabezal 1 no se puede separar de ninguno con diez botellas.
 - **Actúa sobre el peor cabezal.** La desviación estándar de 1.7 mL del cabezal 3 es la que provoca los bajos llenados. Un sello de válvula gastado o una boquilla que gotea son causas típicas; revísalo primero.
 - **Para el ANOVA de las medias,** varianzas desiguales como estas piden el ANOVA de Welch en lugar de la prueba F clásica.
 
 ## Errores comunes
 
-- **Usar la prueba de Bartlett con datos no normales.** Reacciona a la forma de la distribución tanto como a la dispersión. Revisa con una [prueba de normalidad](learn:normality-test) o usa Brown–Forsythe.
+- **Usar la prueba de Bartlett con datos no normales.** Reacciona a la forma de la distribución tanto como a la dispersión. Revisa con una [prueba de normalidad](learn:normality-test) o usa la prueba de comparaciones múltiples o la de Levene.
 - **Leer un valor p grande como prueba de varianzas iguales.** Con cinco o seis valores por grupo, incluso una diferencia del triple en la desviación estándar puede pasar sin detectarse.
 - **Comparar rangos a ojo en una gráfica de caja y quedarse ahí.** Una [gráfica de caja](learn:boxplot) es un buen inicio, pero un solo valor atípico puede hacer que una caja parezca ancha.
 - **Correr pruebas por pares sin ajustar.** Seis pares al 5% cada uno dan una probabilidad mucho mayor de una diferencia falsa.
@@ -89,7 +91,7 @@ Las tres coinciden: los cabezales no comparten una misma varianza.
 
 ### ¿Qué prueba uso: Bartlett o Levene?
 
-Usa Brown–Forsythe (Levene con medianas) por omisión, porque aguanta cuando los datos no son normales. Usa Bartlett cuando tengas confianza en que los datos son normales; entonces tiene más potencia.
+Usa la prueba de comparaciones múltiples o la de Levene (con medianas) por omisión, porque aguantan cuando los datos no son normales; la de comparaciones múltiples también dice qué grupos difieren, y suele ser la más potente de las dos. Usa Bartlett cuando tengas confianza en que los datos son normales; entonces tiene más potencia.
 
 ### ¿Qué diferencia hay entre la prueba de Levene y la de Brown–Forsythe?
 

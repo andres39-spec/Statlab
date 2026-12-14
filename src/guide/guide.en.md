@@ -739,6 +739,17 @@ The result gives the analysis of variance table (degrees of freedom, sums of squ
 
 It takes up to 100 groups or samples. The result gives a table of each chart's center and critical value h, and for each chart its points with their limits and whether each is outside. With equal-sized groups h is exact, the value tables of analysis of means print to three digits, which StatLab computes for any α by its own integration, held to mpmath; with unequal sizes, and on the interaction chart, it is Šidák's bound, a little wider. Binomial and Poisson data use the normal approximation, and the result warns when n·p̄ or n(1 − p̄) is 5 or less, or the mean count below 5. The [Learn article on analysis of means](https://statlab.cc/learn/analysis-of-means/) works an example through, and the [formulas page](https://statlab.cc/learn/formulas/) gives the limits.
 
+### Test for equal variances {#test-for-equal-variances}
+
+**Stat › ANOVA › Test for equal variances…** asks whether two or more groups share one spread: machines, heads or suppliers compared on consistency, or a check before one-way ANOVA pools their variances. Lay the data out as for one-way ANOVA: the measurements in **Response** with the column naming each row's group in **Factor**, or one column per group with no factor. It takes up to 30 groups, each with at least two values.
+
+Each group's standard deviation comes with a **Bonferroni interval**, each at 1 − α/k so that all k hold together at the **Confidence level**. Then:
+
+- By default, for any shape of data, the **multiple comparisons test** compares every pair of groups with Bonett's test, keeping the chance of any false difference at α, and gives each group a second interval: two groups whose intervals don't overlap differ. **Levene's test**, with deviations from each group's median (Brown–Forsythe's form), comes beside it.
+- **Assume normal data** gives **Bartlett's test** instead (the F test for two groups), with chi-square intervals, and Levene's test. Bartlett's test is more powerful for normal data but misleads with heavy tails or an outlier.
+
+The result reads which pairs differ. The intervals and tests reproduce the white paper of Banga and Fox (2013) on its ovens and the e-Handbook's Bartlett and Levene tests on its gear diameters, with every other case worked out by mpmath at 40 digits. The [Learn article on the test for equal variances](https://statlab.cc/learn/test-for-equal-variances/) works an example through, and the [formulas page](https://statlab.cc/learn/formulas/) gives the tests.
+
 ### Control charts {#control-charts}
 
 A control chart plots a process measure in time order, with a center line and control limits 3 standard deviations to either side. Points inside the limits, with no pattern, show only common-cause variation: the process is stable ("in statistical control"), so its output can be predicted. A point beyond a limit, or a pattern such as a long run on one side, signals a special cause worth finding. Control limits come from the process's own variation, not from the specification; whether the output meets the specification is a question for a [capability analysis](#capability).

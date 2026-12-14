@@ -483,8 +483,12 @@ def trimmed_mean(data):
 
 
 def fourth_moment(data):
-    m = trimmed_mean(data)
-    return math.fsum((v - m) ** 4 for v in data)
+    """The sum of (v - m)**4 about the trimmed mean m: about its rounded value, corrected once by the
+    trimmed mean of the deviations from it, which the rounding leaves."""
+    rough = trimmed_mean(data)
+    deviations = [v - rough for v in data]
+    correction = trimmed_mean(deviations)
+    return math.fsum((d - correction) ** 4 for d in deviations)
 
 
 def bonett(data, sigma0):

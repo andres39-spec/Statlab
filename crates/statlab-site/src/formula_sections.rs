@@ -49,6 +49,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     FormulaSection { heading: Localized { en: "One-way ANOVA", es: "ANOVA de un factor" }, tools: &["stat.anova.one-way"] },
     FormulaSection { heading: Localized { en: "Analysis of means", es: "Análisis de medias" }, tools: &["stat.anova.means"] },
     FormulaSection {
+        heading: Localized { en: "Test for equal variances", es: "Prueba de varianzas iguales" },
+        tools: &["stat.anova.equal-variances"],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

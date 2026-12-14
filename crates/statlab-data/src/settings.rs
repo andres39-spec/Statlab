@@ -393,6 +393,14 @@ fn anova_ok(s: &Js) -> bool {
     data_ok && fits && once
 }
 
+/// Whether the test for equal variances' data are a response with a factor, or two columns or more,
+/// one per level.
+fn equal_variances_ok(s: &Js) -> bool {
+    let columns = items(s, "columns");
+    let factor = n(s, "factor");
+    if factor >= 0.0 { columns.len() == 1 && maybe(&columns[0]) != Some(factor) } else { columns.len() >= 2 }
+}
+
 /// Whether the analysis of means' data fit its distribution: normal data with a factor (and
 /// perhaps a second), binomial data with a sample size, and neither for Poisson data.
 fn anom_ok(s: &Js) -> bool {
@@ -467,6 +475,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("size", nullable(whole(1.0, 1e15))),
             ("alpha", num_from(0.000_001, 0.5)),
         ]),
+        "stat.anova.equal-variances" => {
+            obj(vec![("columns", columns(1, MANY)), ("factor", Shape::OptionalColumn), ("level", means_level()), ("normal", Shape::Bool)])
+        }
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -574,6 +585,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),
         "stat.anova.one-way" => anova_ok(s),
         "stat.anova.means" => anom_ok(s),
+        "stat.anova.equal-variances" => equal_variances_ok(s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

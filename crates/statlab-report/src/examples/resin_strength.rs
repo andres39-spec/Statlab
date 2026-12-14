@@ -1,7 +1,8 @@
 //! Example 3 (v1's `src/examples/resinStrength.ts`): which resin supplier should a lab approve? A
-//! calculated column, interval plots, a one-way ANOVA with Tukey's comparisons, scatterplots, a matrix plot and a bubble plot, a distribution
-//! plot of the risk below the minimum strength, a Weibull probability plot of fatigue life, and I
-//! and MR charts of incoming lots.
+//! calculated column, interval plots, a one-way ANOVA with Tukey's comparisons, analysis of means,
+//! a test for equal variances, scatterplots, a matrix plot and a bubble plot, a distribution plot of
+//! the risk below the minimum strength, a Weibull probability plot of fatigue life, and I and MR
+//! charts of incoming lots.
 
 use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
@@ -33,8 +34,8 @@ pub fn resin_strength() -> Example {
         file: named("resin-strength", "resistencia-de-resina"),
         title: named("Choosing a resin supplier in the lab", "Elegir proveedor de resina en el laboratorio"),
         summary: named(
-            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, an interval plot and a one-way ANOVA with Tukey’s comparisons, scatter, matrix and bubble plots, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, and I and MR charts of incoming lots.",
-            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, una gráfica de intervalos y un ANOVA de un factor con las comparaciones de Tukey, gráficas de dispersión, de matriz y de burbujas, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull y gráficas I y MR de los lotes que llegan.",
+            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, an interval plot, a one-way ANOVA with Tukey’s comparisons, a test for equal variances, scatter, matrix and bubble plots, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, and I and MR charts of incoming lots.",
+            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, una gráfica de intervalos, un ANOVA de un factor con las comparaciones de Tukey, una prueba de varianzas iguales, gráficas de dispersión, de matriz y de burbujas, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull y gráficas I y MR de los lotes que llegan.",
         ),
         columns: vec![
             ExampleColumn {
@@ -97,6 +98,15 @@ pub fn resin_strength() -> Example {
                 ])
             }),
             N::anom,
+            step("stat.anova.equal-variances", |c, _| {
+                object([
+                    ("columns", names(c, ["strength"])),
+                    ("factor", text(c("supplier"))),
+                    ("level", number(95.0)),
+                    ("normal", Js::Bool(false)),
+                ])
+            }),
+            N::equal_variances,
             step("graph.scatterplot", |c, _| {
                 object([
                     ("ys", names(c, ["strength"])),

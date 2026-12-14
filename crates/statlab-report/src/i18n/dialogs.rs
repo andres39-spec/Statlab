@@ -555,6 +555,16 @@ pub const anovaFisher: Localized = Localized { en: "Fisher (one pair at a time)"
 pub const anovaGamesHowell: Localized =
     Localized { en: "Games-Howell (all pairs, unequal variances)", es: "Games-Howell (todos los pares, varianzas distintas)" };
 
+pub const evTooManyLevels: Localized = Localized {
+    en: "The test for equal variances takes at most {max} levels.",
+    es: "La prueba de varianzas iguales admite como máximo {max} niveles.",
+};
+pub const evNormal: Localized = Localized { en: "Assume normal data", es: "Suponer datos normales" };
+pub const evNormalHint: Localized = Localized {
+    en: "On: Bartlett’s test (the F test for two levels) and chi-square intervals. Off: the multiple comparisons test and Bonett’s intervals, for any shape.",
+    es: "Activado: la prueba de Bartlett (la prueba F con dos niveles) y los intervalos de chi-cuadrada. Desactivado: la prueba de comparaciones múltiples y los intervalos de Bonett, para cualquier forma.",
+};
+
 pub const anomDistribution: Localized = Localized { en: "Distribution of the data", es: "Distribución de los datos" };
 pub const anomNormal: Localized = Localized { en: "Normal (measurements)", es: "Normal (mediciones)" };
 pub const anomBinomial: Localized =
@@ -890,6 +900,9 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("anovaTukey", anovaTukey),
     ("anovaFisher", anovaFisher),
     ("anovaGamesHowell", anovaGamesHowell),
+    ("evTooManyLevels", evTooManyLevels),
+    ("evNormal", evNormal),
+    ("evNormalHint", evNormalHint),
     ("anomDistribution", anomDistribution),
     ("anomNormal", anomNormal),
     ("anomBinomial", anomBinomial),

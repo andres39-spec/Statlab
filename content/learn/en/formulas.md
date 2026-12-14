@@ -190,6 +190,24 @@ P(M > h) = ∫₀^∞ f_ν(s) · P(maxᵢ |Δᵢ| > h·w·s) ds,   f_ν the dens
 
 See [analysis of means](learn:analysis-of-means).
 
+## Test for equal variances
+
+Each level's standard deviation Sᵢ comes with an interval, and the tests ask whether all the σᵢ are equal. Each interval is at 1 − α/k, so the k of them hold together with confidence of at least 1 − α (Bonferroni).
+
+```formula
+Bonferroni interval, any shape:   √(c·Sᵢ² · e^(∓ z·c·se)),   z = z(α/(2k)),   c = nᵢ/(nᵢ − z),
+                                  se = √((γ̂ᵢ − (nᵢ − 3)/nᵢ)/(nᵢ − 1)),   γ̂ᵢ = nᵢ·Σ(y − m)⁴/((nᵢ − 1)Sᵢ²)²
+Bonferroni interval, normal:      Sᵢ·√((nᵢ − 1)/χ²(α/(2k))) to Sᵢ·√((nᵢ − 1)/χ²(1 − α/(2k)))
+Multiple comparisons:             √(cᵢ·Sᵢ²) · e^(± z·Vᵢ/2),   z = q(α; k, ∞)/√2 (z(α/2) for two levels)
+Levene (Brown-Forsythe):          one-way ANOVA's F on |y − median of its level|
+Bartlett:                         [(N − k) ln S²ₚ − Σ(nᵢ − 1) ln Sᵢ²] / [1 + (Σ 1/(nᵢ − 1) − 1/(N − k))/(3(k − 1))],   χ² on k − 1
+```
+
+- **The multiple comparisons test** (Banga and Fox, 2013) compares every pair of levels with Bonett's test of two standard deviations, its kurtosis pooled from the pair (γ̂ᵢⱼ from both samples' fourth moments about their trimmed means, m the mean trimmed by 1/(2√(nᵢ − 4))), and Vᵢ shares the pairs' standard errors bᵢⱼ out among the levels, so that two levels' intervals miss each other exactly when their pair's test is significant at α for all pairs together, by Tukey's studentized range q. Its p-value is the smallest pair's, from the range's upper tail; with two levels it is Bonett's test.
+- **Levene's test** holds its level for any shape; **Bartlett's** is exact only for normal data, and with two levels the F test of S₁²/S₂² takes its place.
+
+See [test for equal variances](learn:test-for-equal-variances).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

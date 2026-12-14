@@ -78,17 +78,17 @@ fn chi2_le(x: f64, df: f64) -> f64 {
     gamma_inc(df / 2.0, x / 2.0, false)
 }
 
-fn chi2_ge(x: f64, df: f64) -> f64 {
+pub(crate) fn chi2_ge(x: f64, df: f64) -> f64 {
     gamma_inc(df / 2.0, x / 2.0, true)
 }
 
 /// The x with P(χ² ≤ x) = q.
-fn chi2_quantile(q: f64, df: f64) -> f64 {
+pub(crate) fn chi2_quantile(q: f64, df: f64) -> f64 {
     2.0 * gamma_inc_inv(q, df / 2.0, false)
 }
 
 /// P(F ≤ x) and P(F > x) for Fisher's F with d1 and d2 degrees of freedom.
-fn f_tails(x: f64, d1: f64, d2: f64) -> (f64, f64) {
+pub(crate) fn f_tails(x: f64, d1: f64, d2: f64) -> (f64, f64) {
     let (y, ym) = (d1 * x / (d1 * x + d2), d2 / (d1 * x + d2));
     (beta_inc(d1 / 2.0, d2 / 2.0, y, ym, false), beta_inc(d1 / 2.0, d2 / 2.0, y, ym, true))
 }
@@ -100,7 +100,7 @@ fn f_quantile(q: f64, d1: f64, d2: f64) -> f64 {
 }
 
 /// z with P(Z > z) = γ, kept accurate for small γ.
-fn z_upper_quantile(gamma: f64) -> f64 {
+pub(crate) fn z_upper_quantile(gamma: f64) -> f64 {
     -normal_inv_cdf(gamma)
 }
 
@@ -128,7 +128,7 @@ fn one_sided_pair(alpha_l: f64, alpha_u: f64, alternative: Alternative) -> f64 {
 
 /// A root of f between a and b to the last bit, by SciPy's brentq.
 /// It calls brentq through `dyn`, so the WebAssembly holds one copy of it rather than one per closure.
-fn solve(mut f: impl FnMut(f64) -> f64, a: f64, b: f64) -> f64 {
+pub(crate) fn solve(mut f: impl FnMut(f64) -> f64, a: f64, b: f64) -> f64 {
     let f: &mut dyn FnMut(f64) -> f64 = &mut f;
     brentq(f, a, b, TINY, 4.0 * f64::EPSILON, 500).map_or(f64::NAN, |root| root.root)
 }
@@ -808,13 +808,17 @@ fn trimmed_mean(data: &[f64]) -> f64 {
     fsum(xs[k + 1..last].iter().copied().chain(ends)) / (n - 2.0 * g)
 }
 
-/// Σ(x − m)⁴ about the trimmed mean.
-fn fourth_moment(data: &[f64]) -> f64 {
-    let m = trimmed_mean(data);
-    fsum(data.iter().map(|v| (v - m).powi(4)))
+/// Σ(x − m)⁴ about the trimmed mean m: about its rounded value, corrected once by the trimmed mean
+/// of the deviations from it, which the rounding leaves (values near 1,670 with a spread of 1 would
+/// otherwise lose 1e-13 of the sum).
+pub(crate) fn fourth_moment(data: &[f64]) -> f64 {
+    let rough = trimmed_mean(data);
+    let deviations: Vec<f64> = data.iter().map(|v| v - rough).collect();
+    let correction = trimmed_mean(&deviations);
+    fsum(deviations.iter().map(|d| (d - correction).powi(4)))
 }
 
-fn median(data: &[f64]) -> f64 {
+pub(crate) fn median(data: &[f64]) -> f64 {
     let xs = sorted(data);
     let k = xs.len();
     if k % 2 == 1 { xs[k / 2] } else { (xs[k / 2 - 1] + xs[k / 2]) / 2.0 }
