@@ -118,11 +118,14 @@ type Case = (&'static str, Vec<Option<f64>>, Vec<usize>);
 fn edges(referee: &mut Referee) -> Result<()> {
     let level = |values: &[f64]| values.iter().map(|&v| Some(v)).collect::<Vec<_>>();
     let factor = |sizes: &[usize]| numeric("F", sizes.iter().enumerate().flat_map(|(i, &n)| vec![Some(i as f64); n]).collect());
-    let cases: [Case; 4] = [
+    let cases: [Case; 6] = [
         ("a level of one value", level(&[1.0, 2.0, 1.5, 3.0, 2.0, 2.5]), vec![3, 1, 2]),
         ("no spread within the levels", level(&[5.0, 5.0, 6.0, 6.0, 5.0, 5.0]), vec![2, 2, 2]),
         ("one value per level", level(&[1.0, 2.0, 3.0]), vec![1, 1, 1]),
         ("two levels of different sizes", level(&[1.0, 2.0, 3.0, 2.5, 3.5, 4.5, 4.0]), vec![3, 4]),
+        // Values whose squares overflow or fall into the subnormals, worked in units of a power of two.
+        ("values near 1e160", level(&[1.2e160, 3.4e160, 2.2e160, 5.1e160, 4.0e160, 2.7e160, 3.3e160]), vec![3, 2, 2]),
+        ("values near 1e-170", level(&[1.2e-170, 3.4e-170, 2.2e-170, 5.1e-170, 4.0e-170, 2.7e-170, 3.3e-170]), vec![3, 2, 2]),
     ];
     for (label, values, sizes) in cases {
         same(referee, vec![numeric("Y", values), factor(&sizes)], &normal(-1, 0.05), label)?;

@@ -628,6 +628,32 @@
    2.0,
    5.0,
    9.0
+  ],
+  "vast": [
+   1.2,
+   3.4,
+   2.2,
+   5.1,
+   4.0,
+   2.7,
+   3.3,
+   1.9,
+   1.2,
+   3.4,
+   2.2,
+   5.1,
+   4.0,
+   2.7
+  ],
+  "slight": [
+   7.000000001,
+   6.999999998,
+   7.000000002,
+   7.0,
+   6.999999999,
+   7.000000003,
+   6.999999997,
+   7.000000001
   ]
  },
  "cases": [
@@ -5957,6 +5983,306 @@
      "df2": 3,
      "p": 0.453340855122456,
      "lower": 0.0877502078072988,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, vast first, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "vast"
+    },
+    "second": {
+     "values": "slight"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": 0.928599040863231,
+     "upper": 1.9619558804778894
+    },
+    "second": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": 1.319160763295331e-09,
+     "upper": 4.1416820731174394e-09
+    },
+    "ratio": 616306285.0388418,
+    "bonett": {
+     "lower": 296678268.6932609,
+     "upper": 1098710322.4900815,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 1.244192114854403e-15
+    },
+    "levene": {
+     "statistic": 17.52476962922822,
+     "df1": 1,
+     "df2": 20,
+     "p": 0.0004551066818691675,
+     "lower": 293822887.21642286,
+     "upper": 1163904175.4266381
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, vast first, less",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "vast"
+    },
+    "second": {
+     "values": "slight"
+    },
+    "hypothesized": 1,
+    "alternative": "less",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": null,
+     "upper": 1.8092059201559603
+    },
+    "second": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": null,
+     "upper": 3.596277793885106e-09
+    },
+    "ratio": 616306285.0388418,
+    "bonett": {
+     "lower": null,
+     "upper": 971653755.3089662,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 1.0
+    },
+    "levene": {
+     "statistic": 4.186259622769259,
+     "df1": null,
+     "df2": 20,
+     "p": 0.9997724466590654,
+     "lower": null,
+     "upper": 1039080271.1048936
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, vast first, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "vast"
+    },
+    "second": {
+     "values": "slight"
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": 0.9813170816849227,
+     "upper": null
+    },
+    "second": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": 1.4438937037581837e-09,
+     "upper": null
+    },
+    "ratio": 616306285.0388418,
+    "bonett": {
+     "lower": 340796083.0528114,
+     "upper": null,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 6.220960574272015e-16
+    },
+    "levene": {
+     "statistic": 4.186259622769259,
+     "df1": null,
+     "df2": 20,
+     "p": 0.00022755334093458375,
+     "lower": 345194929.60336095,
+     "upper": null
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, slight first, not-equal",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "slight"
+    },
+    "second": {
+     "values": "vast"
+    },
+    "hypothesized": 1,
+    "alternative": "not-equal",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": 1.319160763295331e-09,
+     "upper": 4.1416820731174394e-09
+    },
+    "second": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": 0.928599040863231,
+     "upper": 1.9619558804778894
+    },
+    "ratio": 1.6225698557284328e-09,
+    "bonett": {
+     "lower": 9.101580093774239e-10,
+     "upper": 3.3706546974423377e-09,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 1.244192114854403e-15
+    },
+    "levene": {
+     "statistic": 17.52476962922822,
+     "df1": 1,
+     "df2": 20,
+     "p": 0.0004551066818691675,
+     "lower": 8.591772597030527e-10,
+     "upper": 3.403410842067671e-09
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, slight first, less",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "slight"
+    },
+    "second": {
+     "values": "vast"
+    },
+    "hypothesized": 1,
+    "alternative": "less",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": null,
+     "upper": 3.596277793885106e-09
+    },
+    "second": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": null,
+     "upper": 1.8092059201559603
+    },
+    "ratio": 1.6225698557284328e-09,
+    "bonett": {
+     "lower": null,
+     "upper": 2.9343060255919527e-09,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 6.220960574272015e-16
+    },
+    "levene": {
+     "statistic": -4.186259622769259,
+     "df1": null,
+     "df2": 20,
+     "p": 0.00022755334093458375,
+     "lower": null,
+     "upper": 2.896913929613709e-09
+    },
+    "f": null
+   }
+  },
+  {
+   "name": "Unequal sizes, spreads 10⁹ apart, slight first, greater",
+   "command": "two-variances",
+   "input": {
+    "first": {
+     "values": "slight"
+    },
+    "second": {
+     "values": "vast"
+    },
+    "hypothesized": 1,
+    "alternative": "greater",
+    "level": 0.95,
+    "normal": false
+   },
+   "expected": {
+    "first": {
+     "N": 8,
+     "StDev": 2.031009769205478e-09,
+     "Variance": 4.125000682608089e-18,
+     "lower": 1.4438937037581837e-09,
+     "upper": null
+    },
+    "second": {
+     "N": 14,
+     "StDev": 1.2517240857366236,
+     "Variance": 1.5668131868131865,
+     "lower": 0.9813170816849227,
+     "upper": null
+    },
+    "ratio": 1.6225698557284328e-09,
+    "bonett": {
+     "lower": 1.029173195221193e-09,
+     "upper": null,
+     "statistic": null,
+     "df1": null,
+     "df2": null,
+     "p": 1.0
+    },
+    "levene": {
+     "statistic": -4.186259622769259,
+     "df1": null,
+     "df2": 20,
+     "p": 0.9997724466590654,
+     "lower": 9.623895552714728e-10,
      "upper": null
     },
     "f": null

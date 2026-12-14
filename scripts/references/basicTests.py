@@ -90,6 +90,10 @@ WIDE = [1000, 2000, 3000, 4000, 5000.5]
 NARROW = [1, 2, 3, 4, 5.1]
 PAIR = [1.0, 3.0]
 TRIPLE = [2.0, 5.0, 9.0]
+# Fourteen values against eight that vary in their ninth decimal: one variance about 10¹⁸ times the
+# other, so Bonett's root lies within 10⁻¹⁶ of the smaller size, 8.
+VAST = [1.2, 3.4, 2.2, 5.1, 4.0, 2.7, 3.3, 1.9, 1.2, 3.4, 2.2, 5.1, 4.0, 2.7]
+SLIGHT = [7.000000001, 6.999999998, 7.000000002, 7.0, 6.999999999, 7.000000003, 6.999999997, 7.000000001]
 
 
 def num(value):
@@ -641,19 +645,31 @@ def two_variances(first, second, hypothesized, alternative, level, normal):
         sizes is a line whose root is Bonett's Z, however far out."""
         if na == nb:
             return z_upper((mp.log(va / vb) - mp.log(rho ** 2)) / se0)
-        L = lambda z: mp.log(mp.mpf(na) / nb) + mp.log((nb - z) / (na - z)) - z * se0 + mp.log(va / vb) - mp.log(rho ** 2)
-        top = min(na, nb)
-        if na < nb:
-            zm = (na + nb - mp.sqrt((na - nb) * (na - nb - 4 / se0))) / 2
-            if L(zm) > 0:
-                return mp.mpf(0)
-            high = zm
-        else:
-            high = top - TINY
-        low = high - 1
+        log_ratio = mp.log(va / vb) - mp.log(rho ** 2)
+        if na > nb:
+            # L falls from +∞ to −∞ below nb: solved in u = ln(nb − z), in which it rises, so that
+            # a root very near nb (one variance 10³⁰ times the other) keeps its digits.
+            na, nb = mp.mpf(na), mp.mpf(nb)
+            Lu = lambda u: mp.log(na / nb) + log_ratio + u - mp.log(na - nb + mp.exp(u)) - (nb - mp.exp(u)) * se0
+            low = high = mp.log(nb)
+            step = 1
+            if Lu(low) > 0:
+                while Lu(low) > 0:
+                    low -= step
+                    step *= 2
+            else:
+                while Lu(high) <= 0:
+                    high += step
+                    step *= 2
+            return z_upper(nb - mp.exp(root(Lu, low, high)))
+        L = lambda z: mp.log(mp.mpf(na) / nb) + mp.log((nb - z) / (na - z)) - z * se0 + log_ratio
+        zm = (na + nb - mp.sqrt((na - nb) * (na - nb - 4 / se0))) / 2
+        if L(zm) > 0:
+            return mp.mpf(0)
+        low = zm - 1
         while L(low) <= 0:
-            low = high - 2 * (high - low)
-        return z_upper(root(lambda z: -L(z), low, high))
+            low = zm - 2 * (zm - low)
+        return z_upper(root(lambda z: -L(z), low, zm))
 
     alpha_l = tail(n1, n2, v1, v2, rho0)
     alpha_u = tail(n2, n1, v2, v1, 1 / rho0)
@@ -871,6 +887,16 @@ for level in [0.9, 0.99]:
                   {'first': {'values': 'pair'}, 'second': {'values': 'triple'}, 'hypothesized': 1, 'alternative': 'not-equal', 'level': level, 'normal': False},
                   two_variances(PAIR, TRIPLE, 1, 'not-equal', level, False))
     assert (result['bonett']['lower'] is None) == (level == 0.99), result
+# Unequal sizes and one spread 10⁹ times the other: the root sits a hair below 8, so the p-value is
+# that of z = 8, either way round.
+for first, second in [('vast', 'slight'), ('slight', 'vast')]:
+    for alternative in ['not-equal', 'less', 'greater']:
+        data = {'vast': VAST, 'slight': SLIGHT}
+        result = case(f'Unequal sizes, spreads 10⁹ apart, {first} first, {alternative}', 'two-variances',
+                      {'first': {'values': first}, 'second': {'values': second}, 'hypothesized': 1, 'alternative': alternative, 'level': 0.95, 'normal': False},
+                      two_variances(data[first], data[second], 1, alternative, 0.95, False))
+        small = (alternative == 'not-equal') or ((alternative == 'greater') == (first == 'vast'))
+        assert (result['bonett']['p'] < 1.3e-15) == small, result
 case('Summarized', 'two-variances', {'first': {'n': 15, 'stdev': 3.1}, 'second': {'n': 20, 'stdev': 2.2}, 'hypothesized': 1, 'alternative': 'greater', 'level': 0.95, 'normal': False},
      two_variances({'n': 15, 'stdev': '3.1'}, {'n': 20, 'stdev': '2.2'}, 1, 'greater', 0.95, False))
 scipy = stats.f.sf(3.1 ** 2 / 2.2 ** 2, 14, 19)
@@ -878,7 +904,7 @@ assert close(CASES[-1]['expected']['f']['p'], scipy, 1e-10), (CASES[-1], scipy)
 
 json.dump({
     'datasets': {'gear': GEAR, 'ceramic1': CERAMIC_1, 'ceramic2': CERAMIC_2, 'short1': SHORT_1, 'short2': SHORT_2,
-                 'wide': WIDE, 'narrow': NARROW, 'pair': PAIR, 'triple': TRIPLE},
+                 'wide': WIDE, 'narrow': NARROW, 'pair': PAIR, 'triple': TRIPLE, 'vast': VAST, 'slight': SLIGHT},
     'cases': CASES,
 }, sys.stdout, indent=1, ensure_ascii=False)
 sys.stdout.write('\n')

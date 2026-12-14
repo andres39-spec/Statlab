@@ -208,7 +208,7 @@ fn random_worksheets(referee: &mut Referee) -> Result<()> {
 type Values<'a> = &'a [Option<f64>];
 
 fn edges(referee: &mut Referee) -> Result<()> {
-    let cases: [(&str, &[Values]); 8] = [
+    let cases: [(&str, &[Values]); 12] = [
         ("no levels with values", &[&[], &[None]]),
         ("one level with values", &[&[Some(1.0), Some(2.0)], &[None]]),
         ("one value per level", &[&[Some(1.0)], &[Some(2.0)], &[Some(4.0)]]),
@@ -219,6 +219,39 @@ fn edges(referee: &mut Referee) -> Result<()> {
         (
             "values near 1e12",
             &[&[Some(1e12 + 0.1), Some(1e12 + 0.3)], &[Some(1e12 + 0.2), Some(1e12 + 0.6)], &[Some(1e12), Some(1e12 + 0.1)]],
+        ),
+        // Values whose squares overflow or fall into the subnormals, worked in units of a power of two.
+        (
+            "values near 1e160",
+            &[
+                &[Some(1.2e160), Some(3.4e160), Some(2.2e160)],
+                &[Some(5.1e160), Some(4.0e160), Some(2.7e160)],
+                &[Some(3.3e160), Some(1.9e160), Some(6.0e160), Some(2.5e160)],
+            ],
+        ),
+        (
+            "values near 1e-170",
+            &[
+                &[Some(1.2e-170), Some(3.4e-170), Some(2.2e-170)],
+                &[Some(5.1e-170), Some(4.0e-170), Some(2.7e-170)],
+                &[Some(3.3e-170), Some(1.9e-170), Some(6.0e-170), Some(2.5e-170)],
+            ],
+        ),
+        (
+            "values near 1e78",
+            &[
+                &[Some(1.2e78), Some(3.4e78), Some(2.2e78)],
+                &[Some(5.1e78), Some(4.0e78), Some(2.7e78)],
+                &[Some(3.3e78), Some(1.9e78), Some(6.0e78), Some(2.5e78)],
+            ],
+        ),
+        (
+            "values near 1e-82",
+            &[
+                &[Some(1.2e-82), Some(3.4e-82), Some(2.2e-82)],
+                &[Some(5.1e-82), Some(4.0e-82), Some(2.7e-82)],
+                &[Some(3.3e-82), Some(1.9e-82), Some(6.0e-82), Some(2.5e-82)],
+            ],
         ),
     ];
     for (label, levels) in cases {

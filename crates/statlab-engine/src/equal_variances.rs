@@ -12,7 +12,7 @@
 //!   intervals fail to overlap exactly when that pair differs at α. The white paper and Minitab's
 //!   help print exp(±z·Vᵢ), the width on the scale of the variance; their numbers are these. Its
 //!   p-value is the smallest over the pairs of P(Q > z√2), z the root of Bonett's equation
-//!   (`smallest_root`) and Q the range of k standard normal values. With two levels, z is the
+//!   (`basic_tests::bonett_root`) and Q the range of k standard normal values. With two levels, z is the
 //!   normal's upper α/2 point, Vᵢ = bᵢ/(b₁ + b₂)·√(b₁² + b₂²), and the p-value is Bonett's own.
 //! - Levene's test as Brown and Forsythe (1974) modified it: the one-way ANOVA of the absolute
 //!   deviations from each level's median.
@@ -23,12 +23,13 @@
 //! examples.
 
 use serde::{Deserialize, Serialize};
+use statlab_core::pymath::ldexp;
 use statlab_core::range::{normal_range_sf, studentized_range_isf};
 use statlab_core::sum::fsum;
 
 use crate::EngineError;
-use crate::anova::centred;
-use crate::basic_tests::{chi2_ge, chi2_quantile, f_tails, fourth_moment, median, solve, z_upper_quantile};
+use crate::anova::{centred, shifted, unit_shift};
+use crate::basic_tests::{bonett_root, chi2_ge, chi2_quantile, f_tails, fourth_moment, median, z_upper_quantile};
 use crate::descriptive::present;
 
 /// The most levels the test takes.
@@ -115,31 +116,6 @@ fn chi_square_interval(n: usize, s2: f64, gamma: f64) -> (Option<f64>, Option<f6
     ((df * s2 / chi2_quantile(1.0 - gamma, df)).sqrt().into(), (df * s2 / chi2_quantile(gamma, df)).sqrt().into())
 }
 
-/// The smallest root of Bonett's L(z) = ln(na/nb) + ln((nb − z)/(na − z)) − z·se + ln(va/vb), for
-/// z below both sizes (the white paper's algorithm): with equal sizes a line, whose root is
-/// ln(va/vb)/se however far out; with na < nb convex, its smallest root left of its minimum z_m, or
-/// none when L(z_m) > 0; with na > nb falling, its one root below nb.
-fn smallest_root(na: f64, nb: f64, log_ratio: f64, se: f64) -> Option<f64> {
-    if na == nb {
-        return Some(log_ratio / se);
-    }
-    let l = |z: f64| (na / nb).ln() + ((nb - z) / (na - z)).ln() - z * se + log_ratio;
-    let high = if na < nb {
-        let zm = (na + nb - ((na - nb) * (na - nb - 4.0 / se)).sqrt()) / 2.0;
-        if l(zm) > 0.0 {
-            return None;
-        }
-        zm
-    } else {
-        nb - nb * 1e-15
-    };
-    let mut low = high - 1.0;
-    while l(low) <= 0.0 {
-        low = high - 2.0 * (high - low);
-    }
-    Some(solve(|z| -l(z), low, high))
-}
-
 /// The one-way ANOVA F test of the groups (Levene's, on the absolute deviations from the medians);
 /// no statistic when nothing varies within them.
 fn one_way_f(groups: &[Vec<f64>]) -> FTest {
@@ -162,8 +138,23 @@ fn one_way_f(groups: &[Vec<f64>]) -> FTest {
     FTest { statistic: Some(f), df, p: Some(f_tails(f, df[0] as f64, df[1] as f64).1) }
 }
 
-/// Test for equal variances.
+/// Test for equal variances; values past 2¹²⁸ or below 2⁻¹²⁸ in size are worked in units of a
+/// power of two (`anova::unit_shift`), so their fourth powers neither overflow nor underflow.
 pub fn equal_variances(input: &EqualVariancesInput) -> Result<EqualVariancesOutput, EngineError> {
+    let shift = unit_shift(input.levels.iter().flatten().flatten());
+    if shift == 0 {
+        return equal_variances_in_units(input);
+    }
+    let mut output = equal_variances_in_units(&EqualVariancesInput { levels: shifted(&input.levels, shift), ..input.clone() })?;
+    for level in &mut output.levels {
+        for v in [&mut level.stdev, &mut level.lower, &mut level.upper, &mut level.mc_lower, &mut level.mc_upper].into_iter().flatten() {
+            *v = ldexp(*v, -shift);
+        }
+    }
+    Ok(output)
+}
+
+fn equal_variances_in_units(input: &EqualVariancesInput) -> Result<EqualVariancesOutput, EngineError> {
     let level = input.level;
     if !(level > 0.0 && level < 1.0) {
         return Err(EngineError::new("The confidence level is not between 0 and 1."));
@@ -223,7 +214,7 @@ pub fn equal_variances(input: &EqualVariancesInput) -> Result<EqualVariancesOutp
             let sum_v = fsum(v.iter().copied());
             let pooled = fsum(v.iter().zip(&s2).map(|(vi, si)| vi * si)) / sum_v;
             let correction = 1.0 + (fsum(v.iter().map(|vi| 1.0 / vi)) - 1.0 / sum_v) / (3.0 * (kf - 1.0));
-            let statistic = (sum_v * pooled.ln() - fsum(v.iter().zip(&s2).map(|(vi, si)| vi * si.ln()))) / correction;
+            let statistic = fsum(v.iter().zip(&s2).map(|(vi, si)| vi * (pooled / si).ln())) / correction;
             bartlett = Some(ChiTest { statistic, df: k - 1, p: chi2_ge(statistic, kf - 1.0) });
         }
         return Ok(EqualVariancesOutput { levels, mc: None, levene, bartlett, f });
@@ -270,9 +261,9 @@ pub fn equal_variances(input: &EqualVariancesInput) -> Result<EqualVariancesOutp
                 continue;
             }
             let pair = if ns[a] == ns[c] {
-                tail(smallest_root(ns[a], ns[c], (s2[a] / s2[c]).ln(), se).map(f64::abs))
+                tail(bonett_root(ns[a], ns[c], (s2[a] / s2[c]).ln(), se).map(f64::abs))
             } else {
-                tail(smallest_root(ns[a], ns[c], (s2[a] / s2[c]).ln(), se)).min(tail(smallest_root(ns[c], ns[a], (s2[c] / s2[a]).ln(), se)))
+                tail(bonett_root(ns[a], ns[c], (s2[a] / s2[c]).ln(), se)).min(tail(bonett_root(ns[c], ns[a], (s2[c] / s2[a]).ln(), se)))
             };
             p = Some(p.map_or(pair, |p| p.min(pair)));
         }

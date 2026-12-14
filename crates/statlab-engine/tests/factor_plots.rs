@@ -1,6 +1,6 @@
 //! Main effects and interaction plots against scripts/references/factorPlots.py, which works every
 //! mean out in exact fractions, and the spreads, effects and departures from those means (and checks
-//! the Learn articles' spot welding numbers): each value within a few units in its last place, or 1e-15 for values near 0, and the
+//! the Learn articles' spot welding numbers): each value within a few units in its last place, and
 //! values near 10¹⁵ exactly.
 
 use serde_json::{Value, json};
@@ -15,7 +15,7 @@ fn agree(actual: &Value, expected: &Value, path: &str, exact: bool) {
     match (actual, expected) {
         (Value::Number(a), Value::Number(e)) => {
             let (a, e) = (a.as_f64().unwrap(), e.as_f64().unwrap());
-            let slack = if exact { 0.0 } else { 6e-16 * e.abs() + 1e-15 };
+            let slack = if exact { 0.0 } else { 6e-16 * e.abs() };
             assert!((a - e).abs() <= slack, "{path}: {a} against {e}");
         }
         (Value::Array(a), Value::Array(e)) => {

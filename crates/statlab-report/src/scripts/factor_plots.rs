@@ -30,13 +30,18 @@ pub struct FactorPlotSettings {
 const CODE: &str = r#"
 
 
+def remainder(data, m):
+    """(sum(data) - n*m)/n, the sum taken exactly (the values and n copies of -m in one fsum): what
+    rounding m leaves of the mean, with no noise from values that cancel."""
+    return math.fsum([*data, *[-m] * len(data)]) / len(data)
+
+
 def mean(data):
-    """The mean: the sum's mean, corrected by the mean of the residuals from it."""
+    """The mean: the sum's mean, corrected by what its rounding leaves."""
     if not data:
         return None
-    n = len(data)
-    rough = math.fsum(data) / n
-    return rough + math.fsum(v - rough for v in data) / n
+    rough = math.fsum(data) / len(data)
+    return rough + remainder(data, rough)
 
 
 def departure(means):

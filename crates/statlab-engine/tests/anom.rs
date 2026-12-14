@@ -1,6 +1,7 @@
 //! Stat › ANOVA › Analysis of means: the points, center lines and decision limits, on Montgomery's
-//! etch rates (Design and Analysis of Experiments, 8th ed., Table 3.1) and small cases worked out
-//! by hand; the critical values are statlab-core's `anom`, held to mpmath in its own tests.
+//! etch rates (Design and Analysis of Experiments, 8th ed., Table 3.1), the Learn article's closure
+//! weights by cavity (`content/learn/en/analysis-of-means.md`) and small cases worked out by hand;
+//! the critical values are statlab-core's `anom`, held to mpmath in its own tests.
 
 use serde_json::{Value, json};
 use statlab_core::anom::{anom_isf, anom_sf};
@@ -48,6 +49,44 @@ fn etch_rates_by_power() {
     // 160 W and 180 W fall below the lower limit and 220 W above the upper one.
     assert_eq!(chart["outside"], json!([true, true, false, true]));
     assert_eq!(chart["N"], json!([5, 5, 5, 5]));
+}
+
+#[test]
+fn closure_weights_by_cavity() {
+    // The Learn article's example, whose figures are printed to 4 decimals: h = 2.834 at α = 0.05
+    // and 3.521 at 0.01 for k = 6 and ν = 24, S = 0.0656, center 12.4007, limits 12.3248 and
+    // 12.4766 (12.3064 and 12.4950 at α = 0.01); cavity 3 is above and cavity 5 below at 0.05,
+    // and cavity 5 just inside at 0.01.
+    let cavities = json!([
+        [12.41, 12.37, 12.38, 12.25, 12.51],
+        [12.49, 12.40, 12.47, 12.44, 12.39],
+        [12.58, 12.50, 12.50, 12.47, 12.55],
+        [12.37, 12.41, 12.34, 12.39, 12.33],
+        [12.35, 12.31, 12.32, 12.32, 12.24],
+        [12.46, 12.53, 12.31, 12.31, 12.32]
+    ]);
+    let rounded = |value: &Value, places: i32| {
+        let scale = 10f64.powi(places);
+        (value.as_f64().unwrap() * scale).round() / scale
+    };
+    for (alpha, h, lower, upper, outside) in [
+        (0.05, 2.834, 12.3248, 12.4766, [false, false, true, false, true, false]),
+        (0.01, 3.521, 12.3064, 12.4950, [false, false, true, false, false, false]),
+    ] {
+        let out = analyze(json!({ "distribution": "normal", "alpha": alpha, "levels": cavities }));
+        let chart = &out["charts"][0];
+        assert_eq!(out["DF"], 24);
+        assert_eq!(chart["method"], "exact");
+        assert_eq!(rounded(&chart["h"], 3), h);
+        assert_eq!(rounded(&out["S"], 4), 0.0656);
+        assert_eq!(rounded(&chart["center"], 4), 12.4007);
+        assert_eq!(rounded(&chart["lower"][0], 4), lower);
+        assert_eq!(rounded(&chart["upper"][0], 4), upper);
+        for (i, mean) in [12.384, 12.438, 12.52, 12.368, 12.308, 12.386].iter().enumerate() {
+            close(&chart["points"][i], *mean, 1e-15);
+        }
+        assert_eq!(chart["outside"], json!(outside));
+    }
 }
 
 #[test]

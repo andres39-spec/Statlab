@@ -26,11 +26,12 @@
 
 use serde::{Deserialize, Serialize};
 use statlab_core::anom::anom_isf;
+use statlab_core::pymath::ldexp;
 use statlab_core::scipy::t_quantile;
 use statlab_core::sum::fsum;
 
 use crate::EngineError;
-use crate::anova::{Centred, centred};
+use crate::anova::{Centred, centred, shifted, unit_shift};
 use crate::descriptive::present;
 
 /// The most levels or samples a chart takes.
@@ -320,11 +321,31 @@ fn attributes(input: &AnomInput, alpha: f64) -> Result<AnomOutput, EngineError> 
 pub fn analysis_of_means(input: &AnomInput) -> Result<AnomOutput, EngineError> {
     check_alpha(input.alpha)?;
     match input.distribution {
-        Distribution::Normal => match (&input.levels, &input.cells) {
-            (Some(levels), None) => one_factor(levels, input.alpha),
-            (None, Some(cells)) => two_factors(cells, input.alpha),
-            _ => Err(EngineError::new("Normal data come as levels or as cells of two factors.")),
-        },
+        // Values past 2¹²⁸ or below 2⁻¹²⁸ in size are worked in units of a power of two
+        // (`anova::unit_shift`), so their squares neither overflow nor underflow.
+        Distribution::Normal => {
+            let output = match (&input.levels, &input.cells) {
+                (Some(levels), None) => {
+                    let shift = unit_shift(levels.iter().flatten().flatten());
+                    (shift, one_factor(&shifted(levels, shift), input.alpha))
+                }
+                (None, Some(cells)) => {
+                    let shift = unit_shift(cells.iter().flatten().flatten().flatten());
+                    (shift, two_factors(&cells.iter().map(|row| shifted(row, shift)).collect::<Vec<_>>(), input.alpha))
+                }
+                _ => return Err(EngineError::new("Normal data come as levels or as cells of two factors.")),
+            };
+            let (shift, mut output) = (output.0, output.1?);
+            if shift != 0 {
+                let back = |v: &mut f64| *v = ldexp(*v, -shift);
+                for chart in &mut output.charts {
+                    chart.points.iter_mut().chain(chart.lower.iter_mut()).chain(chart.upper.iter_mut()).flatten().for_each(back);
+                    back(&mut chart.center);
+                }
+                output.s.iter_mut().for_each(back);
+            }
+            Ok(output)
+        }
         _ => attributes(input, input.alpha),
     }
 }

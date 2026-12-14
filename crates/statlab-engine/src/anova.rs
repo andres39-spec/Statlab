@@ -31,7 +31,8 @@
 
 use serde::{Deserialize, Serialize};
 use statlab_core::incomplete::beta_inc;
-use statlab_core::range::{studentized_range_cdf, studentized_range_isf, studentized_range_sf};
+use statlab_core::pymath::ldexp;
+use statlab_core::range::{UpperRange, studentized_range_cdf};
 use statlab_core::scipy::{t_quantile, t_upper_tail};
 use statlab_core::sum::fsum;
 
@@ -140,13 +141,20 @@ pub struct OneWayOutput {
     pub comparisons: Vec<ComparisonResult>,
 }
 
-/// A level's values summed about their mean: the mean (rounded), the correction to it (the mean of
-/// the deviations, which the rounding leaves) and Σ(y − ȳ)² about the exact mean.
+/// A level's values summed about their mean: the mean (rounded), the correction to it (what the
+/// rounding leaves, `remainder`) and Σ(y − ȳ)² about the exact mean.
 pub(crate) struct Centred {
     pub(crate) n: usize,
     pub(crate) mean: f64,
     pub(crate) correction: f64,
     pub(crate) ss: f64,
+}
+
+/// (Σv − n·m)/n, what rounding `m` leaves of the values' mean, with Σv − n·m summed exactly (the
+/// values and n copies of −m in one correctly rounded sum), so values that cancel, such as 10¹⁶, 1
+/// and −10¹⁶, add no noise to it, and values near 10¹⁵ keep their last digits.
+pub(crate) fn remainder(data: &[f64], m: f64) -> f64 {
+    fsum(data.iter().copied().chain(std::iter::repeat_n(-m, data.len()))) / data.len() as f64
 }
 
 pub(crate) fn centred(data: &[f64]) -> Centred {
@@ -156,11 +164,29 @@ pub(crate) fn centred(data: &[f64]) -> Centred {
     }
     let nf = n as f64;
     let rough = fsum(data.iter().copied()) / nf;
-    let mean = rough + fsum(data.iter().map(|v| v - rough)) / nf;
+    let mean = rough + remainder(data, rough);
     let deviations: Vec<f64> = data.iter().map(|v| v - mean).collect();
     let sum = fsum(deviations.iter().copied());
     let ss = (fsum(deviations.iter().map(|d| d * d)) - sum * sum / nf).max(0.0);
-    Centred { n, mean, correction: sum / nf, ss }
+    Centred { n, mean, correction: remainder(data, mean), ss }
+}
+
+/// The shift k such that the largest |value|·2^k lies in [1, 2), when that value is outside
+/// [2⁻¹²⁸, 2¹²⁸]; else 0. Worked in units of 2^−k, values near 10¹⁶⁰ or 10⁻¹⁷⁰ keep their
+/// squares and fourth powers clear of overflow and of the subnormals, and since scaling by a power
+/// of two is exact, results scaled back are those the values would give with an exponent range
+/// wide enough; ordinary values are not touched.
+pub(crate) fn unit_shift<'a>(values: impl IntoIterator<Item = &'a f64>) -> i32 {
+    let largest = values.into_iter().filter(|v| v.is_finite()).fold(0.0f64, |m, v| m.max(v.abs()));
+    if largest == 0.0 || (2f64.powi(-128)..=2f64.powi(128)).contains(&largest) {
+        return 0;
+    }
+    -(largest.log2().floor() as i32)
+}
+
+/// Each level's values times 2^shift.
+pub(crate) fn shifted(levels: &[Vec<Option<f64>>], shift: i32) -> Vec<Vec<Option<f64>>> {
+    levels.iter().map(|values| values.iter().map(|v| v.map(|v| ldexp(v, shift))).collect()).collect()
 }
 
 /// P(F > f) on d1 and d2 degrees of freedom.
@@ -200,7 +226,8 @@ fn letters(mut index: usize) -> String {
 
 /// Each level's letters (`means` in the order of `pairs`' indices): the levels ranked from the
 /// largest mean to the smallest (ties in their own order), and Piepho's insert-and-absorb
-/// algorithm over the significant pairs in that order. None past `MOST_COLUMNS` columns.
+/// algorithm over the significant pairs in that order. None past `MOST_COLUMNS` columns; past 26,
+/// each level's letters are separated by spaces.
 fn grouping(means: &[f64], pairs: &[(usize, usize, f64)], alpha: f64) -> Option<Vec<String>> {
     let k = means.len();
     let mut order: Vec<usize> = (0..k).collect();
@@ -239,15 +266,42 @@ fn grouping(means: &[f64], pairs: &[(usize, usize, f64)], alpha: f64) -> Option<
         }
     }
     columns.sort();
+    // Past 26 columns a level's letters are separated by spaces, so A and AA are not read as AAA.
+    let separator = if columns.len() > 26 { " " } else { "" };
     Some(
         (0..k)
-            .map(|level| columns.iter().enumerate().filter(|(_, column)| column.contains(&rank[level])).map(|(c, _)| letters(c)).collect())
+            .map(|level| {
+                let names: Vec<String> =
+                    columns.iter().enumerate().filter(|(_, column)| column.contains(&rank[level])).map(|(c, _)| letters(c)).collect();
+                names.join(separator)
+            })
             .collect(),
     )
 }
 
-/// One-way ANOVA of the levels' values, with the multiple comparisons asked for.
+/// One-way ANOVA of the levels' values, with the multiple comparisons asked for; values past 2¹²⁸
+/// or below 2⁻¹²⁸ in size are worked in units of a power of two (`unit_shift`).
 pub fn one_way(input: &OneWayInput) -> Result<OneWayOutput, EngineError> {
+    let shift = unit_shift(input.levels.iter().flatten().flatten());
+    if shift == 0 {
+        return one_way_in_units(input);
+    }
+    let mut output = one_way_in_units(&OneWayInput { levels: shifted(&input.levels, shift), ..input.clone() })?;
+    let back = |v: &mut f64| *v = ldexp(*v, -shift);
+    for level in &mut output.levels {
+        [&mut level.mean, &mut level.stdev, &mut level.lower, &mut level.upper].into_iter().for_each(back);
+    }
+    for v in output.anova.ss.iter_mut().chain(output.anova.ms.iter_mut()) {
+        *v = ldexp(*v, -2 * shift);
+    }
+    back(&mut output.s);
+    for pair in output.comparisons.iter_mut().flat_map(|c| c.pairs.iter_mut()) {
+        [&mut pair.diff, &mut pair.se, &mut pair.lower, &mut pair.upper].into_iter().for_each(back);
+    }
+    Ok(output)
+}
+
+fn one_way_in_units(input: &OneWayInput) -> Result<OneWayOutput, EngineError> {
     if !(input.level > 0.0 && input.level < 1.0) {
         return Err(EngineError::new("The confidence level must be between 0 and 1."));
     }
@@ -266,23 +320,41 @@ pub fn one_way(input: &OneWayInput) -> Result<OneWayOutput, EngineError> {
     if data.iter().flatten().any(|v| !v.is_finite()) {
         return Err(EngineError::new("A value is too large to analyze."));
     }
-    let summaries: Vec<Centred> = data.iter().map(|values| centred(values)).collect();
+    let mut summaries: Vec<Centred> = data.iter().map(|values| centred(values)).collect();
     let present_levels: Vec<usize> = (0..data.len()).filter(|&i| summaries[i].n > 0).collect();
     let k = present_levels.len();
     if k < 2 {
         return Err(EngineError::new("One-way ANOVA needs at least two levels with values."));
     }
     let everything: Vec<f64> = present_levels.iter().flat_map(|&i| data[i].iter().copied()).collect();
-    let total = centred(&everything);
+    let mut total = centred(&everything);
+    // A spread no larger than a few units in the last place of the values is rounding, not
+    // variation (0.1 + 0.2 against 0.3), so it is 0, as in the paired t: then the levels' means
+    // differ by rounding too, and there is nothing to test.
+    let noise = 4.0 * f64::EPSILON * everything.iter().fold(0.0f64, |most, v| most.max(v.abs()));
+    let rounding = |c: &Centred| c.n >= 2 && (c.ss / (c.n as f64 - 1.0)).sqrt() <= noise;
+    for &i in &present_levels {
+        if rounding(&summaries[i]) {
+            summaries[i].ss = 0.0;
+        }
+    }
+    let flat = rounding(&total);
+    if flat {
+        total.ss = 0.0;
+    }
     let big_n = total.n;
     let kf = k as f64;
     let sd_of = |c: &Centred| if c.n >= 2 { (c.ss / (c.n as f64 - 1.0)).sqrt() } else { f64::NAN };
     let ss_within = fsum(present_levels.iter().map(|&i| summaries[i].ss));
-    let ss_between = fsum(present_levels.iter().map(|&i| {
-        let level = &summaries[i];
-        let gap = (level.mean - total.mean) + (level.correction - total.correction);
-        level.n as f64 * gap * gap
-    }));
+    let ss_between = if flat {
+        0.0
+    } else {
+        fsum(present_levels.iter().map(|&i| {
+            let level = &summaries[i];
+            let gap = (level.mean - total.mean) + (level.correction - total.correction);
+            level.n as f64 * gap * gap
+        }))
+    };
     let ss_total = total.ss;
     let (df_between, df_within) = (k - 1, big_n - k);
     let ms_between = ss_between / df_between as f64;
@@ -350,13 +422,15 @@ pub fn one_way(input: &OneWayInput) -> Result<OneWayOutput, EngineError> {
         WelchTest { df: [df_between as f64, df2], f, p: f_sf(f, kf - 1.0, df2) }
     });
     let root2 = std::f64::consts::SQRT_2;
+    // The studentized range's upper tail for k means, fitted once for every pair.
+    let range = input.comparisons.iter().any(|&method| method != Comparison::Fisher).then(|| UpperRange::new(kf));
     let mut comparisons = Vec::new();
     for &method in &input.comparisons {
         let pooled = method != Comparison::GamesHowell && s > 0.0;
         let nu = df_within as f64;
         let (critical, confidence) = match method {
             Comparison::Tukey if pooled => {
-                let q = studentized_range_isf(alpha, kf, nu);
+                let q = range.as_ref().map_or(f64::NAN, |range| range.isf(alpha, nu));
                 (q, 1.0 - t_two_sided(q / root2, nu))
             }
             Comparison::Fisher if pooled => (within_t, studentized_range_cdf(within_t * root2, kf, nu)),
@@ -376,7 +450,7 @@ pub fn one_way(input: &OneWayInput) -> Result<OneWayOutput, EngineError> {
                         let se = s * (1.0 / ni + 1.0 / nj).sqrt();
                         let t = diff / se;
                         let (half, p) = if method == Comparison::Tukey {
-                            (critical * se / root2, studentized_range_sf(t.abs() * root2, kf, nu))
+                            (critical * se / root2, range.as_ref().map_or(f64::NAN, |range| range.sf(t.abs() * root2, nu)))
                         } else {
                             (critical * se, t_two_sided(t, nu))
                         };
@@ -387,9 +461,10 @@ pub fn one_way(input: &OneWayInput) -> Result<OneWayOutput, EngineError> {
                         let se = (vi + vj).sqrt();
                         let df = (vi + vj) * (vi + vj) / (vi * vi / (ni - 1.0) + vj * vj / (nj - 1.0));
                         let t = diff / se;
-                        let q = studentized_range_isf(alpha, kf, df);
+                        let range = range.as_ref().expect("fitted for Games-Howell's comparisons");
+                        let q = range.isf(alpha, df);
                         let half = q * se / root2;
-                        let p = studentized_range_sf(t.abs() * root2, kf, df);
+                        let p = range.sf(t.abs() * root2, df);
                         pair = PairComparison { se, lower: diff - half, upper: diff + half, t, p, df: Some(df), ..pair };
                     }
                     _ => {}
@@ -449,5 +524,26 @@ mod tests {
         assert_eq!(grouping(&means, &pairs, 0.05).unwrap(), ["C", "BC", "AB", "A"]);
         let none: Vec<(usize, usize, f64)> = pairs.iter().map(|&(i, j, _)| (i, j, 0.9)).collect();
         assert_eq!(grouping(&means, &none, 0.05).unwrap(), ["A", "A", "A", "A"]);
+    }
+
+    #[test]
+    fn values_that_cancel_add_no_noise_to_the_mean() {
+        // 10¹⁶ − 1/3 rounds to 10¹⁶, so a correction from the deviations was 2/9 too large.
+        let c = centred(&[1e16, 1.0, -1e16]);
+        assert_eq!((c.mean, c.mean + c.correction), (1.0 / 3.0, 1.0 / 3.0));
+        assert_eq!(crate::factor_plots::mean(&[1e16, 1.0, -1e16, 2.0]), Some(0.75));
+        // Near 10¹⁵ the remainder keeps the last digits: the mean of 10¹⁵ + 1 and 10¹⁵ + 2.
+        let c = centred(&[1e15 + 1.0, 1e15 + 2.0]);
+        assert_eq!(c.mean + c.correction, 1e15 + 1.5);
+    }
+
+    #[test]
+    fn past_26_columns_letters_are_separated() {
+        // Thirty means a step apart, each next pair alike: 29 columns, so level 27 is in AA and AB.
+        let means: Vec<f64> = (0..30).map(|i| -(i as f64)).collect();
+        let pairs: Vec<(usize, usize, f64)> =
+            (0..30).flat_map(|i| (i + 1..30).map(move |j| (i, j, if j - i == 1 { 0.5 } else { 0.001 }))).collect();
+        let groups = grouping(&means, &pairs, 0.05).unwrap();
+        assert_eq!([&groups[0], &groups[1], &groups[26], &groups[27], &groups[29]], ["A", "A B", "Z AA", "AA AB", "AC"]);
     }
 }

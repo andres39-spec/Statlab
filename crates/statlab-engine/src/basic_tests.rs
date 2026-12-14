@@ -133,6 +133,54 @@ pub(crate) fn solve(mut f: impl FnMut(f64) -> f64, a: f64, b: f64) -> f64 {
     brentq(f, a, b, TINY, 4.0 * f64::EPSILON, 500).map_or(f64::NAN, |root| root.root)
 }
 
+/// The smallest root of Bonett's L(z) = ln(na/nb) + ln((nb − z)/(na − z)) − z·se + log_ratio for
+/// z below both sizes (Minitab's white paper on 2 variances): with equal sizes a line, whose root is
+/// log_ratio/se however far out; with na < nb convex, its smallest root left of its minimum z_m, or
+/// none when L(z_m) > 0; with na > nb falling from +∞ to −∞, its one root below nb. That last one
+/// is solved in u = ln(nb − z), in which L rises, so a root a hair below nb (one variance 10²⁰
+/// times the other) is found rather than lost past the last double below nb.
+pub(crate) fn bonett_root(na: f64, nb: f64, log_ratio: f64, se: f64) -> Option<f64> {
+    if na == nb {
+        return Some(log_ratio / se);
+    }
+    if na < nb {
+        let l = |z: f64| (na / nb).ln() + ((nb - z) / (na - z)).ln() - z * se + log_ratio;
+        let high = (na + nb - ((na - nb) * (na - nb - 4.0 / se)).sqrt()) / 2.0;
+        if l(high) > 0.0 {
+            return None;
+        }
+        let mut low = high - 1.0;
+        while l(low) <= 0.0 {
+            low = high - 2.0 * (high - low);
+        }
+        return Some(solve(|z| -l(z), low, high));
+    }
+    let (gap, shift) = (na - nb, (na / nb).ln() + log_ratio);
+    let l = |u: f64| {
+        let e = u.exp();
+        shift + u - (gap + e).ln() - (nb - e) * se
+    };
+    // From z = 0 (u = ln nb), steps of 1, 2, 4, … until L changes sign; z = nb − e^u stays finite
+    // below u = 709.
+    let (mut low, mut high) = (nb.ln(), nb.ln());
+    let mut step = 1.0;
+    if l(low) > 0.0 {
+        while l(low) > 0.0 {
+            low -= step;
+            step *= 2.0;
+        }
+    } else {
+        while l(high) <= 0.0 {
+            if high >= 709.0 {
+                return Some(nb - high.exp());
+            }
+            high = (high + step).min(709.0);
+            step *= 2.0;
+        }
+    }
+    Some(nb - solve(l, low, high).exp())
+}
+
 /// The one-sided level γ in (`from`, 1/2) at which `reach(γ)`, rising with γ, reaches 0; 0 when it
 /// is above 0 already at `from`. It is solved in ln γ, so a level of 1e-100 keeps its digits.
 fn level_reaching(mut reach: impl FnMut(f64) -> f64, from: f64) -> f64 {
@@ -1020,22 +1068,7 @@ fn bonett_two(x1: &[f64], x2: &[f64], rho0: f64, level: f64, alternative: Altern
         if na == nb {
             return ndtr(-((va / vb).ln() - (rho * rho).ln()) / se0);
         }
-        let l = |z: f64| (na / nb).ln() + ((nb - z) / (na - z)).ln() - z * se0 + (va / vb).ln() - (rho * rho).ln();
-        let high = if na < nb {
-            let zm = (na + nb - ((na - nb) * (na - nb - 4.0 / se0)).sqrt()) / 2.0;
-            if l(zm) > 0.0 {
-                return 0.0;
-            }
-            zm
-        } else {
-            let top = na.min(nb);
-            top - top * 1e-15
-        };
-        let mut low = high - 1.0;
-        while l(low) <= 0.0 {
-            low = high - 2.0 * (high - low);
-        }
-        ndtr(-solve(|z| -l(z), low, high))
+        bonett_root(na, nb, (va / vb).ln() - (rho * rho).ln(), se0).map_or(0.0, |z| ndtr(-z))
     };
     let alpha_l = tail(n1, n2, v1, v2, rho0);
     let alpha_u = tail(n2, n1, v2, v1, 1.0 / rho0);

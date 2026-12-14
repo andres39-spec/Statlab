@@ -53,6 +53,18 @@ fn the_inverse_gives_back_its_tail() {
 }
 
 #[test]
+fn below_one_degree_of_freedom_its_tails_add_to_one() {
+    // The scale's density is unbounded at 0 when ν < 1, and most of the distribution function's
+    // mass is at ranges a few units in the last place wide, which the inner integral keeps.
+    for nu in [0.2, 0.5, 0.9] {
+        for q in [0.01, 1.0, 3.0, 30.0] {
+            let (cdf, sf) = (studentized_range_cdf(q, 4.0, nu), studentized_range_sf(q, 4.0, nu));
+            assert!(cdf > 0.0 && (cdf + sf - 1.0).abs() < 4e-15, "q {q} ν {nu}: {cdf} + {sf}");
+        }
+    }
+}
+
+#[test]
 fn outside_its_arguments_it_has_no_value() {
     assert!(studentized_range_cdf(1.0, 1.0, 5.0).is_nan());
     assert!(studentized_range_sf(1.0, 3.0, 0.0).is_nan());

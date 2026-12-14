@@ -143,6 +143,10 @@ for q, k, nu, upper in [
     (6.0, 3, 1, True), (3.31, 3, 7.3, True), (1.0, 20, 100, False), (12.0, 3, 60, True),
     # SmLs01's Tukey p-value of levels 2 and 3, where SciPy parts from mpmath by 3.5e-14.
     (6.48074069840786 * math.sqrt(2), 9, 180, True),
+    # Fewer than one degree of freedom, where the scale's density is unbounded at 0 and most of
+    # the distribution function's mass is at ranges near 0 (SciPy's is 2e-10 off at q = 0.01).
+    # The upper tail is left out there: this quadrature misses it by 4e-8 at ν = 0.3.
+    (3.0, 3, 0.5, False), (0.01, 3, 0.5, False), (3.0, 3, 0.3, False),
 ]:
     value = studentized_range(mp.mpf(q), k, nu, upper)
     RANGE.append({'q': q, 'k': k, 'nu': None if nu == math.inf else nu, 'upper': upper, 'p': number(value)})
@@ -235,7 +239,9 @@ def grouping(means, pairs, alpha):
         if len(columns) > 200:
             return None
     columns.sort()
-    return [''.join(letters(c) for c, column in enumerate(columns) if rank[level] in column) for level in range(k)]
+    # Past 26 columns a level's letters are separated by spaces, so A and AA are not read as AAA.
+    separator = ' ' if len(columns) > 26 else ''
+    return [separator.join(letters(c) for c, column in enumerate(columns) if rank[level] in column) for level in range(k)]
 
 
 def one_way(levels, equal, level, comparisons):

@@ -564,6 +564,36 @@ def median(data):
     return xs[k // 2] if k % 2 == 1 else (xs[k // 2 - 1] + xs[k // 2]) / 2
 
 
+def bonett_root(na, nb, log_ratio, se):
+    """The smallest root of Bonett's L(z) = ln(na/nb) + ln((nb - z)/(na - z)) - z*se + log_ratio,
+    or None when it has none. With na > nb it is solved in u = ln(nb - z), in which L rises, so a
+    root a hair below nb is found."""
+    if na < nb:
+        L = lambda z: math.log(na / nb) + math.log((nb - z) / (na - z)) - z * se + log_ratio
+        high = (na + nb - math.sqrt((na - nb) * (na - nb - 4 / se))) / 2
+        if L(high) > 0:
+            return None
+        low = high - 1
+        while L(low) <= 0:
+            low = high - 2 * (high - low)
+        return solve(lambda z: -L(z), low, high)
+    gap, shift = na - nb, math.log(na / nb) + log_ratio
+    L = lambda u: shift + u - math.log(gap + math.exp(u)) - (nb - math.exp(u)) * se
+    low = high = math.log(nb)
+    step = 1.0
+    if L(low) > 0:
+        while L(low) > 0:
+            low -= step
+            step *= 2
+    else:
+        while L(high) <= 0:
+            if high >= 709:
+                return nb - math.exp(high)
+            high = min(high + step, 709.0)
+            step *= 2
+    return nb - math.exp(solve(L, low, high))
+
+
 def bonett_two(x1, x2):
     """Bonett's interval and test of the ratio of standard deviations."""
     n1, n2 = np.float64(len(x1)), np.float64(len(x2))
@@ -590,19 +620,8 @@ def bonett_two(x1, x2):
         root of L (with equal sizes a line, whose root is Bonett's Z)."""
         if na == nb:
             return special.ndtr(-(np.log(va / vb) - np.log(rho * rho)) / se0)
-        L = lambda z: np.log(na / nb) + np.log((nb - z) / (na - z)) - z * se0 + np.log(va / vb) - np.log(rho * rho)
-        if na < nb:
-            zm = (na + nb - np.sqrt((na - nb) * (na - nb - 4 / se0))) / 2
-            if L(zm) > 0:
-                return 0.0
-            high = zm
-        else:
-            top = min(na, nb)
-            high = top - top * 1e-15
-        low = high - 1
-        while L(low) <= 0:
-            low = high - 2 * (high - low)
-        return special.ndtr(-solve(lambda z: -L(z), low, high))
+        root = bonett_root(na, nb, np.log(va / vb) - np.log(rho * rho), se0)
+        return 0.0 if root is None else special.ndtr(-root)
 
     alpha_l = tail(n1, n2, v1, v2, rho0)
     alpha_u = tail(n2, n1, v2, v1, 1 / rho0)

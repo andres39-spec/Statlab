@@ -100,6 +100,13 @@ PAIR_UNEVEN = [[12.0, 15.5, 9.8, 14.1, 11.2, 16.3, 10.4], [12.9, 13.1, 12.6, 13.
 SMALL = [[1.0, 2.0, 4.0], [3.0, 3.5], [2.0, 6.0, 7.0, 9.5]]
 FAR = [[100.0 + 0.01 * v for v in range(-4, 5)], [100.0 + 3.0 * v for v in (-4, 1, -2, 3, 0, 2, -1, 4, -3)],
        [100.0 + 0.5 * v for v in (2, -1, 0, 3, -3, 1, -2, 4)]]
+# Fourteen values against eight that vary in their ninth decimal: one variance about 10¹⁸ times the
+# other, so Bonett's root for the larger level against the smaller lies within 10⁻¹⁶ of 8 and the
+# p-value is that of z = 8, about 1.2e-15.
+VAST_WIDE = [1.2, 3.4, 2.2, 5.1, 4.0, 2.7, 3.3, 1.9, 1.2, 3.4, 2.2, 5.1, 4.0, 2.7]
+VAST_NARROW = [7.000000001, 6.999999998, 7.000000002, 7.0, 6.999999999, 7.000000003, 6.999999997, 7.000000001]
+VAST_PAIR = [VAST_WIDE, VAST_NARROW]
+VAST = [VAST_WIDE, VAST_NARROW, [2.0, 2.5, 1.5, 3.0, 2.2, 1.8, 2.6, 2.4, 1.9, 2.1]]
 
 CASES = []
 
@@ -197,12 +204,28 @@ def smallest_root(na, nb, va, vb, se):
         high = (na + nb - mp.sqrt((na - nb) * (na - nb - 4 / se))) / 2
         if L(high) > 0:
             return None
+        low = high - 1
+        while L(low) <= 0:
+            low = high - 2 * (high - low)
+        return bisect(L, low, high)
+    return falling_root(na, nb, mp.log(na / nb) + mp.log(va / vb), se)
+
+
+def falling_root(na, nb, shift, se):
+    """With na > nb, L's one root below nb, solved in u = ln(nb − z), in which L rises, so that a
+    root as close to nb as one variance 10³⁰ times the other puts it keeps its digits."""
+    L = lambda u: shift + u - mp.log(na - nb + mp.exp(u)) - (nb - mp.exp(u)) * se
+    low = high = mp.log(nb)
+    step = 1
+    if L(low) > 0:
+        while L(low) > 0:
+            low -= step
+            step *= 2
     else:
-        high = nb - nb * mp.mpf(10) ** -30
-    low = high - 1
-    while L(low) <= 0:
-        low = high - 2 * (high - low)
-    return bisect(L, low, high)
+        while L(high) <= 0:
+            high += step
+            step *= 2
+    return nb - mp.exp(bisect(L, low, high))
 
 
 def bonett_interval(xs, gamma):
@@ -366,7 +389,7 @@ def run(name, dataset, level, normal):
 
 
 DATASETS = {'ovens': OVENS, 'gears': GEARS, 'heads': HEADS, 'uneven': UNEVEN, 'pairEven': PAIR_EVEN, 'pairUneven': PAIR_UNEVEN,
-            'small': SMALL, 'far': FAR}
+            'small': SMALL, 'far': FAR, 'vastPair': VAST_PAIR, 'vast': VAST}
 
 # The white paper's ovens: its MC intervals and p-values. Oven 1's upper end is 2.3774998, which the
 # paper prints as 2.378: its q, from Barnard's 16-point quadrature, is a little larger than the exact
@@ -409,6 +432,10 @@ run('Levels of two to four values, normal data', 'small', 0.95, True)
 far = run('Spreads far apart', 'far', 0.95, False)
 assert far['mc']['p'] < 1e-6, far
 run('Spreads far apart, normal data', 'far', 0.95, True)
+vast = run('One spread 10⁹ times another, two levels', 'vastPair', 0.95, False)
+assert 1e-15 < vast['mc']['p'] < 1.3e-15, vast['mc']
+vast = run('One spread 10⁹ times another, three levels', 'vast', 0.95, False)
+assert 0 < vast['mc']['p'] < 1e-14, vast['mc']
 
 json.dump({'datasets': DATASETS, 'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)
 sys.stdout.write('\n')

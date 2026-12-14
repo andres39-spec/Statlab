@@ -33,19 +33,24 @@ alpha = 1 - level
 root2 = math.sqrt(2)
 
 
+def remainder(data, m):
+    """(sum(data) - n*m)/n, the sum taken exactly (the values and n copies of -m in one fsum): what
+    rounding m leaves of the mean, with no noise from values that cancel."""
+    return math.fsum([*data, *[-m] * len(data)]) / len(data)
+
+
 def centred(data):
-    """N, the mean (rounded, then corrected once by the mean of the deviations from it), what that
-    rounding leaves, and the sum of squares about the exact mean, which keeps its digits for values
+    """N, the mean (rounded, then corrected once by what that rounding leaves), what is left then, and the sum of squares about the exact mean, which keeps its digits for values
     such as 1e12 that differ in their 13th digit."""
     n = len(data)
     if n == 0:
         return {"n": 0, "mean": nan, "correction": 0.0, "ss": nan}
     rough = math.fsum(data) / n
-    mean = rough + math.fsum(v - rough for v in data) / n
+    mean = rough + remainder(data, rough)
     deviations = [v - mean for v in data]
     total = math.fsum(deviations)
     ss = max(math.fsum(d * d for d in deviations) - total * total / n, 0.0)
-    return {"n": n, "mean": mean, "correction": total / n, "ss": ss}
+    return {"n": n, "mean": mean, "correction": remainder(data, mean), "ss": ss}
 
 
 def t_isf(tail, df):
@@ -103,7 +108,25 @@ def grouping(means, pairs):
         if len(columns) > 200:
             return None
     columns.sort()
-    return ["".join(letters(c) for c, column in enumerate(columns) if rank[level] in column) for level in range(len(means))]
+    # Past 26 columns a level's letters are separated by spaces, so A and AA are not read as AAA.
+    separator = " " if len(columns) > 26 else ""
+    return [separator.join(letters(c) for c, column in enumerate(columns) if rank[level] in column) for level in range(len(means))]
+
+
+# Values past 2**128 or below 2**-128 in size are worked in units of 2**-shift, a power of two, so
+# that their squares neither overflow nor underflow; scaling by a power of two is exact, and unit()
+# takes a result back to the data's units (twice over for a sum of squares).
+largest = max((abs(v) for values in levels for v in values if math.isfinite(v)), default=0.0)
+shift = -math.floor(math.log2(largest)) if largest and not 2.0 ** -128 <= largest <= 2.0 ** 128 else 0
+levels = [[math.ldexp(v, shift) for v in values] for values in levels]
+
+
+def unit(v, power=1):
+    """A result back in the data's units: infinite where it is past the largest double."""
+    try:
+        return math.ldexp(v, -power * shift)
+    except OverflowError:
+        return math.copysign(math.inf, v)
 
 
 summaries = [centred([v for v in values if not math.isnan(v)]) for values in levels]
@@ -116,6 +139,21 @@ if any(math.isinf(v) for v in everything):
     raise ValueError("A value is too large to analyze.")
 total = centred(everything)
 N = total["n"]
+# A spread no larger than a few units in the last place of the values is rounding, not variation
+# (0.1 + 0.2 against 0.3), so it is 0: then the means differ by rounding too.
+noise = 4 * math.ulp(1.0) * max(abs(v) for v in everything)
+
+
+def rounding(s):
+    return s["n"] >= 2 and math.sqrt(s["ss"] / (s["n"] - 1)) <= noise
+
+
+for i in used:
+    if rounding(summaries[i]):
+        summaries[i]["ss"] = 0.0
+flat = rounding(total)
+if flat:
+    total["ss"] = 0.0
 
 
 def gap(s, base):
@@ -125,7 +163,7 @@ def gap(s, base):
 
 # The analysis of variance.
 ss_within = math.fsum(summaries[i]["ss"] for i in used)
-ss_between = math.fsum(summaries[i]["n"] * gap(summaries[i], total) * gap(summaries[i], total) for i in used)
+ss_between = 0.0 if flat else math.fsum(summaries[i]["n"] * gap(summaries[i], total) * gap(summaries[i], total) for i in used)
 ss_total = total["ss"]
 df_between, df_within = k - 1, N - k
 ms_between = ss_between / df_between
@@ -146,7 +184,7 @@ if ss_total > 0 and all(summaries[i]["n"] >= 2 for i in used):
     press = math.fsum((summaries[i]["n"] / (summaries[i]["n"] - 1)) * (summaries[i]["n"] / (summaries[i]["n"] - 1)) * summaries[i]["ss"]
                       for i in used)
     r2_pred = 1 - press / ss_total
-print(f"F {F:.6g} on {df_between} and {df_within} degrees of freedom, P-value {p:.6g}; S {S:.6g}, R-sq {r2:.4%}")
+print(f"F {F:.6g} on {df_between} and {df_within} degrees of freedom, P-value {p:.6g}; S {unit(S):.6g}, R-sq {r2:.4%}")
 
 # Each level's mean and confidence interval.
 within_t = t_isf(alpha / 2, df_within) if df_within > 0 else nan
@@ -161,8 +199,9 @@ for name, s in zip(names, summaries):
     elif n >= 2 and not equal_variances:
         half = t_isf(alpha / 2, n - 1) * sd / math.sqrt(n)
         lower, upper = s["mean"] - half, s["mean"] + half
-    rows.append({"N": n, "mean": s["mean"], "stdev": sd, "lower": lower, "upper": upper})
-    print(f"{name}: N {n}, mean {s['mean']:.6g}, StDev {sd:.6g}, CI ({lower:.6g}, {upper:.6g})")
+    row = {"N": n, "mean": unit(s["mean"]), "stdev": unit(sd), "lower": unit(lower), "upper": unit(upper)}
+    rows.append(row)
+    print(f"{name}: N {n}, mean {row['mean']:.6g}, StDev {row['stdev']:.6g}, CI ({row['lower']:.6g}, {row['upper']:.6g})")
 
 # Welch's test, when the variances are not assumed equal.
 welch = None
@@ -217,8 +256,10 @@ for method in comparisons:
                 half = range_isf(alpha, k, df) * se / root2
                 pair.update({"se": se, "lower": diff - half, "upper": diff + half, "T": t,
                              "p": range_sf(abs(t) * root2, k, df), "DF": df})
+            for key in ("diff", "se", "lower", "upper"):
+                pair[key] = unit(pair[key])
             pairs.append(pair)
-            print(f"{method}: {names[j]} - {names[i]} = {diff:.6g}, CI ({pair['lower']:.6g}, {pair['upper']:.6g}), P-value {pair['p']:.6g}")
+            print(f"{method}: {names[j]} - {names[i]} = {pair['diff']:.6g}, CI ({pair['lower']:.6g}, {pair['upper']:.6g}), P-value {pair['p']:.6g}")
     groups = None
     if all(not math.isnan(pair["p"]) for pair in pairs):
         means = [summaries[i]["mean"] + summaries[i]["correction"] for i in used]
@@ -231,8 +272,9 @@ for method in comparisons:
 
 result = {
     "levels": rows,
-    "anova": {"DF": [df_between, df_within, N - 1], "SS": [ss_between, ss_within, ss_total], "MS": [ms_between, ms_within], "F": F, "p": p},
-    "S": S, "R2": r2, "R2adj": r2_adj, "R2pred": r2_pred, "welch": welch, "comparisons": results,
+    "anova": {"DF": [df_between, df_within, N - 1], "SS": [unit(ss, 2) for ss in (ss_between, ss_within, ss_total)],
+              "MS": [unit(ms_between, 2), unit(ms_within, 2)], "F": F, "p": p},
+    "S": unit(S), "R2": r2, "R2adj": r2_adj, "R2pred": r2_pred, "welch": welch, "comparisons": results,
 }
 "#;
 

@@ -41,7 +41,7 @@ fn equal_variances(input: &Value) -> Result<Value, String> {
 fn reproduce_the_reference_cases() {
     let refs = references();
     let cases = refs["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 19);
+    assert_eq!(cases.len(), 21);
     for case in cases {
         let mut input = case["input"].clone();
         input["levels"] = refs["datasets"][input["levels"].as_str().unwrap()].clone();

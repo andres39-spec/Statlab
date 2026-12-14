@@ -213,8 +213,8 @@ words! {
         "{name}: con una confianza de {level}, {symbol} es como mínimo {lower}.";
     testEvidence: "The p-value, {p}, is below {alpha}, so the data give evidence that {symbol} {op} {h}.",
         "El valor p, {p}, es menor que {alpha}, así que los datos dan evidencia de que {symbol} {op} {h}.";
-    testNoEvidence: "The p-value, {p}, is not below {alpha}, so the data give no evidence that {symbol} {op} {h}. That does not show that {symbol} = {h}: the interval holds every value the data allow.",
-        "El valor p, {p}, no es menor que {alpha}, así que los datos no dan evidencia de que {symbol} {op} {h}. Eso no demuestra que {symbol} = {h}: el intervalo contiene todos los valores que los datos permiten.";
+    testNoEvidence: "The p-value, {p}, is not below {alpha}, so the data do not give enough evidence at that level that {symbol} {op} {h}. That does not show that {symbol} = {h}: the interval holds every value the data allow.",
+        "El valor p, {p}, no es menor que {alpha}, así que los datos no dan suficiente evidencia a ese nivel de que {symbol} {op} {h}. Eso no demuestra que {symbol} = {h}: el intervalo contiene todos los valores que los datos permiten.";
     testMethodEvidence: "{method}: the p-value, {p}, is below α = {alpha}, so the data give evidence that {symbol} {op} {h}.",
         "{method}: el valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que {symbol} {op} {h}.";
     testMethodNoEvidence: "{method}: the p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level that {symbol} {op} {h}.",
@@ -376,8 +376,8 @@ words! {
         "Hipótesis nula H₀: los datos siguen una distribución de Poisson; hipótesis alternativa H₁: no la siguen.";
     testPoissonEvidence: "The p-value, {p}, is below α = {alpha}, so the data give evidence that they do not follow a Poisson distribution with this mean.",
         "El valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que no siguen una distribución de Poisson con esta media.";
-    testPoissonNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data give no evidence against a Poisson distribution with this mean. That does not show they follow one: a small sample can miss a difference.",
-        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia en contra de una distribución de Poisson con esta media. Eso no demuestra que la sigan: una muestra pequeña puede no detectar una diferencia.";
+    testPoissonNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level against a Poisson distribution with this mean. That does not show they follow one: a small sample can miss a difference.",
+        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel en contra de una distribución de Poisson con esta media. Eso no demuestra que la sigan: una muestra pequeña puede no detectar una diferencia.";
     testPoissonNoTest: "There are too few categories for a test: the counts need more spread or more data.",
         "Hay muy pocas categorías para una prueba: los conteos necesitan más dispersión o más datos.";
     testPoissonImpossible: "A category has counts where this Poisson distribution expects none (its probability is below the smallest number the computer holds), so the chi-square statistic is infinite: the counts cannot come from a Poisson distribution with this mean.",
@@ -413,8 +413,8 @@ words! {
         "No se suponen varianzas iguales: la prueba de Welch reemplaza a la prueba F, y el intervalo de cada media usa la desviación estándar de su propio nivel.";
     anovaEvidence: "The p-value, {p}, is below α = {alpha}, so the data give evidence that at least one mean differs from the others.",
         "El valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que al menos una media difiere de las demás.";
-    anovaNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data give no evidence that the means differ at this level. That does not show they are equal: a small sample can miss a difference.",
-        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia de que las medias difieran a este nivel. Eso no demuestra que sean iguales: una muestra pequeña puede no detectar una diferencia.";
+    anovaNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level that the means differ. That does not show they are equal: a small sample can miss a difference.",
+        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel de que las medias difieran. Eso no demuestra que sean iguales: una muestra pequeña puede no detectar una diferencia.";
     anovaNoTest: "There is no test: the levels need more values, or some spread within them.",
         "No hay prueba: los niveles necesitan más valores, o alguna dispersión dentro de ellos.";
     anovaTukey: "Tukey", "Tukey";
@@ -486,8 +486,8 @@ words! {
         "Hipótesis nula H₀: {rows} y {columns} son independientes; hipótesis alternativa H₁: están asociadas.";
     tablesEvidence: "The Pearson chi-square test's p-value, {p}, is below α = {alpha}, so the data give evidence that {rows} and {columns} are associated: the share of each column's level changes from one row's level to another.",
         "El valor p de la prueba de chi-cuadrada de Pearson, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que {rows} y {columns} están asociadas: la proporción de cada nivel de las columnas cambia de un nivel de las filas a otro.";
-    tablesNoEvidence: "The Pearson chi-square test's p-value, {p}, is not below α = {alpha}, so the data give no evidence that {rows} and {columns} are associated. That does not show they are independent: a small sample can miss an association.",
-        "El valor p de la prueba de chi-cuadrada de Pearson, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia de que {rows} y {columns} estén asociadas. Eso no demuestra que sean independientes: una muestra pequeña puede no detectar una asociación.";
+    tablesNoEvidence: "The Pearson chi-square test's p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level that {rows} and {columns} are associated. That does not show they are independent: a small sample can miss an association.",
+        "El valor p de la prueba de chi-cuadrada de Pearson, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel de que {rows} y {columns} estén asociadas. Eso no demuestra que sean independientes: una muestra pequeña puede no detectar una asociación.";
     tablesNoTest: "There is no chi-square test: the table needs at least two rows and two columns with counts.",
         "No hay prueba de chi-cuadrada: la tabla necesita al menos dos filas y dos columnas con conteos.";
     tablesFisherNote: "Fisher's exact test, for a 2 × 2 table, does not rely on large counts: given the table's totals, its two-sided p-value is {p}.",
@@ -510,8 +510,8 @@ words! {
         "Hipótesis nula H₀: las categorías ocurren en las proporciones de prueba; hipótesis alternativa H₁: no ocurren así.";
     tablesFitEvidence: "The p-value, {p}, is below α = {alpha}, so the data give evidence that the categories do not occur in the test proportions.",
         "El valor p, {p}, es menor que α = {alpha}, así que los datos dan evidencia de que las categorías no ocurren en las proporciones de prueba.";
-    tablesFitNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data give no evidence against the test proportions. That does not show they are right: a small sample can miss a difference.",
-        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan evidencia en contra de las proporciones de prueba. Eso no demuestra que sean correctas: una muestra pequeña puede no detectar una diferencia.";
+    tablesFitNoEvidence: "The p-value, {p}, is not below α = {alpha}, so the data do not give enough evidence at that level against the test proportions. That does not show they are right: a small sample can miss a difference.",
+        "El valor p, {p}, no es menor que α = {alpha}, así que los datos no dan suficiente evidencia a ese nivel en contra de las proporciones de prueba. Eso no demuestra que sean correctas: una muestra pequeña puede no detectar una diferencia.";
     tablesFitNoTest: "There is no test with a single category.", "No hay prueba con una sola categoría.";
     glossaryTablesCount: "how many rows hold the level.", "cuántas filas tienen el nivel.";
     glossaryTablesPercent: "the count as a percent of N, the rows with a value; the cumulative ones add the levels before it.",

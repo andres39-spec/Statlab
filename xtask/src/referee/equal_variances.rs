@@ -147,7 +147,7 @@ fn random_worksheets(referee: &mut Referee) -> Result<()> {
 type Values<'a> = &'a [Option<f64>];
 
 fn edges(referee: &mut Referee) -> Result<()> {
-    let cases: [(&str, &[Values]); 7] = [
+    let cases: [(&str, &[Values]); 11] = [
         ("one level with values", &[&[Some(1.0), Some(2.0)], &[None]]),
         ("a level of one value", &[&[Some(1.0), Some(2.0), Some(1.5)], &[Some(3.0)]]),
         ("a level with no spread", &[&[Some(5.0); 3], &[Some(6.0), Some(6.5), Some(7.0)], &[Some(5.0), Some(5.5)]]),
@@ -157,6 +157,39 @@ fn edges(referee: &mut Referee) -> Result<()> {
         (
             "values near 1e12",
             &[&[Some(1e12 + 0.1), Some(1e12 + 0.3), Some(1e12 + 0.25)], &[Some(1e12 + 0.2), Some(1e12 + 0.6), Some(1e12 + 1.0)]],
+        ),
+        // Values whose fourth powers overflow or fall into the subnormals, worked in units of a power of two.
+        (
+            "values near 1e160",
+            &[
+                &[Some(1.2e160), Some(3.4e160), Some(2.2e160)],
+                &[Some(5.1e160), Some(4.0e160), Some(2.7e160)],
+                &[Some(3.3e160), Some(1.9e160), Some(6.0e160), Some(2.5e160)],
+            ],
+        ),
+        (
+            "values near 1e-170",
+            &[
+                &[Some(1.2e-170), Some(3.4e-170), Some(2.2e-170)],
+                &[Some(5.1e-170), Some(4.0e-170), Some(2.7e-170)],
+                &[Some(3.3e-170), Some(1.9e-170), Some(6.0e-170), Some(2.5e-170)],
+            ],
+        ),
+        (
+            "values near 1e80",
+            &[
+                &[Some(1.2e80), Some(3.4e80), Some(2.2e80)],
+                &[Some(5.1e80), Some(4.0e80), Some(2.7e80)],
+                &[Some(3.3e80), Some(1.9e80), Some(6.0e80), Some(2.5e80)],
+            ],
+        ),
+        (
+            "values near 1e-80",
+            &[
+                &[Some(1.2e-80), Some(3.4e-80), Some(2.2e-80)],
+                &[Some(5.1e-80), Some(4.0e-80), Some(2.7e-80)],
+                &[Some(3.3e-80), Some(1.9e-80), Some(6.0e-80), Some(2.5e-80)],
+            ],
         ),
     ];
     for (label, levels) in cases {

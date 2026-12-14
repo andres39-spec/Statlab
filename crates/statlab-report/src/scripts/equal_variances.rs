@@ -42,15 +42,21 @@ def solve(f, a, b):
     return optimize.brentq(f, a, b, xtol=1e-300, rtol=4 * np.finfo(float).eps, maxiter=500)
 
 
+def remainder(data, m):
+    """(sum(data) - n*m)/n, the sum taken exactly (the values and n copies of -m in one fsum): what
+    rounding m leaves of the mean, with no noise from values that cancel."""
+    return math.fsum([*data, *[-m] * len(data)]) / len(data)
+
+
 def centred(data):
-    """N, the mean (rounded, then corrected by the mean of the deviations from it) and the sum of
+    """N, the mean (rounded, then corrected by what that rounding leaves) and the sum of
     squares about the exact mean, which keeps its digits for values far from 0."""
     n = len(data)
     rough = math.fsum(data) / n
-    mean = rough + math.fsum(v - rough for v in data) / n
+    mean = rough + remainder(data, rough)
     deviations = [v - mean for v in data]
     total = math.fsum(deviations)
-    return n, mean + total / n, max(math.fsum(d * d for d in deviations) - total * total / n, 0.0)
+    return n, mean + remainder(data, mean), max(math.fsum(d * d for d in deviations) - total * total / n, 0.0)
 
 
 def variance(data):
@@ -95,20 +101,34 @@ def range_sf(w, k):
 
 def smallest_root(na, nb, log_ratio, se):
     """The smallest root of Bonett's L(z) = ln(na/nb) + ln((nb - z)/(na - z)) - z*se + ln(va/vb),
-    or None when it has none."""
+    or None when it has none. With na > nb it is solved in u = ln(nb - z), in which L rises, so a
+    root a hair below nb is found."""
     if na == nb:
         return log_ratio / se
-    L = lambda z: math.log(na / nb) + math.log((nb - z) / (na - z)) - z * se + log_ratio
     if na < nb:
+        L = lambda z: math.log(na / nb) + math.log((nb - z) / (na - z)) - z * se + log_ratio
         high = (na + nb - math.sqrt((na - nb) * (na - nb - 4 / se))) / 2
         if L(high) > 0:
             return None
+        low = high - 1
+        while L(low) <= 0:
+            low = high - 2 * (high - low)
+        return solve(lambda z: -L(z), low, high)
+    gap, shift = na - nb, math.log(na / nb) + log_ratio
+    L = lambda u: shift + u - math.log(gap + math.exp(u)) - (nb - math.exp(u)) * se
+    low = high = math.log(nb)
+    step = 1.0
+    if L(low) > 0:
+        while L(low) > 0:
+            low -= step
+            step *= 2
     else:
-        high = nb - nb * 1e-15
-    low = high - 1
-    while L(low) <= 0:
-        low = high - 2 * (high - low)
-    return solve(lambda z: -L(z), low, high)
+        while L(high) <= 0:
+            if high >= 709:
+                return nb - math.exp(high)
+            high = min(high + step, 709.0)
+            step *= 2
+    return nb - math.exp(solve(L, low, high))
 
 
 def one_way_f(groups):
@@ -128,6 +148,11 @@ def one_way_f(groups):
 data = [[v for v in values if not math.isnan(v)] for values in levels]
 if any(math.isinf(v) for values in data for v in values):
     raise ValueError("A value is too large to analyze.")
+# Values past 2**128 or below 2**-128 in size are worked in units of 2**-shift, a power of two, so
+# that their fourth powers neither overflow nor underflow; scaling by a power of two is exact.
+largest = max((abs(v) for values in data for v in values), default=0.0)
+shift = -math.floor(math.log2(largest)) if largest and not 2.0 ** -128 <= largest <= 2.0 ** 128 else 0
+data = [[math.ldexp(v, shift) for v in values] for values in data]
 used = [i for i, values in enumerate(data) if values]
 k = len(used)
 if k < 2:
@@ -174,7 +199,7 @@ elif normal and not constant:
     v = [n - 1 for n in ns]
     pooled = math.fsum(vi * si for vi, si in zip(v, s2)) / math.fsum(v)
     correction = 1 + (math.fsum(1 / vi for vi in v) - 1 / math.fsum(v)) / (3 * (k - 1))
-    B = (math.fsum(v) * math.log(pooled) - math.fsum(vi * math.log(si) for vi, si in zip(v, s2))) / correction
+    B = math.fsum(vi * math.log(pooled / si) for vi, si in zip(v, s2)) / correction
     bartlett = {"statistic": B, "DF": k - 1, "p": stats.chi2.sf(B, k - 1)}
 elif not constant:
     # The multiple comparisons test: Bonett's standard error of each pair's ln(S_i^2/S_j^2) from
@@ -225,6 +250,10 @@ elif not constant:
             p = pair if p is None else min(p, pair)
     mc = {"p": p}
 
+for row in rows:  # back to the data's units
+    for key in ("StDev", "lower", "upper", "mcLower", "mcUpper"):
+        if row[key] is not None:
+            row[key] = math.ldexp(row[key], -shift)
 for name, row in zip(names, rows):
     print(f"{name}: N {row['N']}, StDev {row['StDev']}, CI ({row['lower']}, {row['upper']}), MC ({row['mcLower']}, {row['mcUpper']})")
 print(f"Multiple comparisons {mc}, Levene {levene}, Bartlett {bartlett}, F {f_test}")

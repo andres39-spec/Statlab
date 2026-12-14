@@ -132,3 +132,22 @@ fn refuses_what_it_cannot_analyze() {
     assert!(run(json!({ "levels": [[1.0, 2.0], [3.0]], "equalVariances": true, "level": 1.0, "comparisons": [] })).is_err());
     assert!(run(json!({ "levels": [[1.0, 2.0], [3.0, 1e308, 1e308]], "equalVariances": true, "level": 0.95, "comparisons": [] })).is_ok());
 }
+
+#[test]
+fn equal_decimals_are_no_difference() {
+    // 0.1 + 0.2 and 0.3 are the same in decimal and a unit in the last place apart in binary: a
+    // spread no larger than a few such units is rounding, so there is nothing to test, where the
+    // F test of the doubles would be infinite.
+    let input = |second: f64| json!({ "levels": [[0.1 + 0.2, 0.1 + 0.2, 0.1 + 0.2], [second, second, second]], "equalVariances": true, "level": 0.95, "comparisons": ["tukey"] });
+    let out = run(input(0.3)).unwrap();
+    assert_eq!(out["anova"]["SS"], json!([0.0, 0.0, 0.0]));
+    assert!(out["anova"]["F"].is_null() && out["anova"]["p"].is_null(), "{}", out["anova"]);
+    // Levels that differ in decimal but not within give an infinite F (no number in JSON), p = 0.
+    let out = run(input(0.4)).unwrap();
+    assert!(out["anova"]["F"].is_null() && out["anova"]["p"] == json!(0.0), "{}", out["anova"]);
+    // Within a level, 1.1 − 1.0 against 2.2 − 2.1 is rounding too.
+    let out =
+        run(json!({ "levels": [[1.1 - 1.0, 2.2 - 2.1, 0.1], [5.0, 6.0, 7.0]], "equalVariances": true, "level": 0.95, "comparisons": [] }))
+            .unwrap();
+    assert_eq!(out["levels"][0]["stdev"], json!(0.0));
+}

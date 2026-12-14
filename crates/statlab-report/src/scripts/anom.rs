@@ -249,25 +249,47 @@ def sidak(m, nu):
     return t_isf(-math.expm1(math.log1p(-alpha) / m) / 2, nu)
 
 
+def remainder(data, m):
+    """(sum(data) - n*m)/n, the sum taken exactly (the values and n copies of -m in one fsum): what
+    rounding m leaves of the mean, with no noise from values that cancel."""
+    return math.fsum([*data, *[-m] * len(data)]) / len(data)
+
+
 def centred(data):
-    """N, the mean (rounded, then corrected once by the mean of the deviations from it), what that
-    rounding leaves, and the sum of squares about the exact mean."""
+    """N, the mean (rounded, then corrected once by what that rounding leaves), what is left then, and the sum of squares about the exact mean."""
     n = len(data)
     if n == 0:
         return {"n": 0, "mean": nan, "correction": 0.0, "ss": nan}
     rough = math.fsum(data) / n
-    mean = rough + math.fsum(v - rough for v in data) / n
+    mean = rough + remainder(data, rough)
     deviations = [v - mean for v in data]
     total = math.fsum(deviations)
     ss = max(math.fsum(d * d for d in deviations) - total * total / n, 0.0)
-    return {"n": n, "mean": mean, "correction": total / n, "ss": ss}
+    return {"n": n, "mean": mean, "correction": remainder(data, mean), "ss": ss}
 
 
 def exact(c):
     return c["mean"] + c["correction"]
 
 
+shift = 0  # set when the values are worked in units of a power of two
+
+
+def unit_shift(values):
+    """The shift that brings values past 2**128 or below 2**-128 in size into [1, 2): worked in
+    units of 2**-shift, their squares neither overflow nor underflow, and scaling by a power of two
+    is exact. 0 for ordinary values."""
+    largest = max((abs(v) for v in values), default=0.0)
+    return -math.floor(math.log2(largest)) if largest and not 2.0 ** -128 <= largest <= 2.0 ** 128 else 0
+
+
+def unit(v):
+    """A result back in the data's units."""
+    return None if v is None else math.ldexp(v, -shift)
+
+
 def clipped(effect, points, n, center, lower, upper, h, method):
+    points, lower, upper, center = [unit(v) for v in points], [unit(v) for v in lower], [unit(v) for v in upper], unit(center)
     outside = [p is not None and ((lo is not None and p < lo) or (hi is not None and p > hi)) for p, lo, hi in zip(points, lower, upper)]
     print(f"{effect}: center {center:.6g}, h {h:.6g} ({method}), {sum(outside)} of {len(points)} outside")
     return {"effect": effect, "points": points, "N": n, "center": center, "lower": lower, "upper": upper,
@@ -289,6 +311,8 @@ def present(values):
 
 const ONE_FACTOR: &str = r#"
 data = [present(values) for values in levels]
+shift = unit_shift(v for values in data for v in values)
+data = [[math.ldexp(v, shift) for v in values] for values in data]
 summaries = [centred(values) for values in data]
 used = [i for i, s in enumerate(summaries) if s["n"] > 0]
 k = len(used)
@@ -307,7 +331,7 @@ else:
     h, method = sidak(k, DF), "sidak"
 half = [S * math.sqrt((N - n) / (N * n)) if n else nan for n in sizes]
 points = [exact(s) if s["n"] else None for s in summaries]
-result = {"charts": [chart("levels", points, sizes, exact(total), half, h, method)], "N": N, "S": S, "DF": DF, "approximation": None}
+result = {"charts": [chart("levels", points, sizes, exact(total), half, h, method)], "N": N, "S": unit(S), "DF": DF, "approximation": None}
 "#;
 
 const TWO_FACTORS: &str = r#"
@@ -315,6 +339,8 @@ a, b = len(cells), len(cells[0]) if cells else 0
 if a < 2 or b < 2:
     raise ValueError("Analysis of means with two factors needs at least two levels of each.")
 data = [[present(values) for values in row] for row in cells]
+shift = unit_shift(v for row in data for values in row for v in values)
+data = [[[math.ldexp(v, shift) for v in values] for values in row] for row in data]
 n = len(data[0][0])
 if any(len(values) != n for row in data for values in row):
     raise ValueError("Analysis of means with two factors needs the same number of values in every combination of their levels.")
@@ -337,7 +363,7 @@ effects = [(cell(i, j) - row_mean[i]) - (column_mean[j] - grand) for i in range(
 m, method = {(True, True): (1, "exact"), (True, False): (b, "sidak"), (False, True): (a, "sidak")}.get((a == 2, b == 2), (a * b, "sidak"))
 h = t_isf(alpha / 2, DF) if m == 1 else sidak(m, DF)
 interaction = chart("interaction", effects, [n] * (a * b), 0.0, [math.sqrt(mse * (a - 1) * (b - 1) / (a * b * n))] * (a * b), h, method)
-result = {"charts": [factor1, factor2, interaction], "N": total["n"], "S": math.sqrt(mse), "DF": DF, "approximation": None}
+result = {"charts": [factor1, factor2, interaction], "N": total["n"], "S": unit(math.sqrt(mse)), "DF": DF, "approximation": None}
 "#;
 
 const ATTRIBUTES: &str = r#"

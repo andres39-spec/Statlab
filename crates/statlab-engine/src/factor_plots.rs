@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 use statlab_core::sum::fsum;
 
 use crate::EngineError;
+use crate::anova::remainder;
 
 /// The most factors either plot takes.
 pub const MOST_FACTORS: usize = 9;
@@ -87,14 +88,14 @@ pub struct FactorPlotsOutput {
     pub responses: Vec<ResponseMeans>,
 }
 
-/// The mean of values: the sum's mean, corrected by the mean of the residuals from it.
+/// The mean of values: the sum's mean, corrected by what its rounding leaves (`anova::remainder`).
 pub fn mean(values: &[f64]) -> Option<f64> {
     if values.is_empty() {
         return None;
     }
     let n = values.len() as f64;
     let rough = fsum(values.iter().copied()) / n;
-    Some(rough + fsum(values.iter().map(|v| v - rough)) / n)
+    Some(rough + remainder(values, rough))
 }
 
 /// The departure from parallel lines and, for two levels each, the interaction effect, from the
