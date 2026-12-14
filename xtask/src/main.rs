@@ -81,8 +81,10 @@ use std::process::{Command, ExitCode};
 /// nonparametric tests (the sign, Wilcoxon, Mann-Whitney, Kruskal-Wallis, Mood, Friedman and runs
 /// tests: ranks compared exactly in double-double, the exact distributions counted given the ties,
 /// the Walsh averages' and differences' order statistics by halving the doubles, and their serde
-/// types); raise it a little above each measurement, and as far as accuracy needs).
-const ENGINE_BUDGET: u64 = 815 * 1024;
+/// types); 842.6 KB with P2g's equivalence tests (TOST for 1-sample, 2-sample, paired and 2×2
+/// crossover, Fieller's bounds for ratios by Brent's method, and their serde types); raise it a
+/// little above each measurement, and as far as accuracy needs).
+const ENGINE_BUDGET: u64 = 850 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -97,8 +99,10 @@ const ENGINE_BUDGET: u64 = 815 * 1024;
 /// plots (their engine, Show-code Python, plot of means, words and the spot welding example), and
 /// 3,116 KB with P2e's tables (their engine, Show-code Python, readers, words and examples), and
 /// 3,278 KB with P2f's nonparametric tests (their engine, Show-code Python, readers, words and the
-/// examples' notes); raise it a little above each measurement as P2 adds commands.
-const CLI_BUDGET: u64 = 3295 * 1024;
+/// examples' notes), and 3,384 KB with P2g's equivalence tests (their engine, Show-code Python,
+/// readers, words and the examples' cap trial); raise it a little above each measurement as P2 adds
+/// commands.
+const CLI_BUDGET: u64 = 3400 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -128,9 +132,10 @@ const CLI_BUDGET: u64 = 3295 * 1024;
 /// effects and interaction plots (their dialog, reader, Show-code Python, plot of means and words),
 /// and 4,320 KB with P2e's tables (three dialogs, readers, Show-code Python and words), and 4,434 KB
 /// with P2f's nonparametric tests (five dialogs for seven commands, readers, Show-code Python, words
-/// and the examples' notes). Raise it a little above each measurement as P2 adds commands; a later
-/// phase can load parts of it on first use.
-const INTERFACE_BUDGET: u64 = 4450 * 1024;
+/// and the examples' notes), and 4,545 KB with P2g's equivalence tests (four dialogs, readers,
+/// Show-code Python, words and the examples' notes). Raise it a little above each measurement as P2
+/// adds commands; a later phase can load parts of it on first use.
+const INTERFACE_BUDGET: u64 = 4560 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

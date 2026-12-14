@@ -73,6 +73,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized { en: "Equivalence tests", es: "Pruebas de equivalencia" },
+        tools: &["stat.equivalence.one-sample", "stat.equivalence.two-sample", "stat.equivalence.paired", "stat.equivalence.crossover"],
+    },
+    FormulaSection {
         heading: Localized { en: "Charts for subgroups", es: "Gráficas de subgrupos" },
         tools: &[
             "stat.control-charts.subgroups.xbar-r",

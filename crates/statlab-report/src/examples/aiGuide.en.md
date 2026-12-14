@@ -166,6 +166,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **Counts of events over time or area: breakdowns per month, flaws per square meter, calls per shift.** Ask: the counts, each over the same length of time or size of area, and the rate to compare with. Use `stat.basic.one-poisson` (with `"length"` when each count covers more than one unit of time or area), or `stat.basic.two-poisson` to compare two periods or places.
 - **Is the process’s spread within what the specification needs, or did it change?** Ask: the measurements, and the largest standard deviation the specification allows, or two samples to compare. Use `stat.basic.one-variance` against that standard deviation, or `stat.basic.two-variances` for two machines, suppliers or periods, and `stat.anova.equal-variances` for three or more; Bonett’s, Levene’s and the multiple comparisons tests don’t need normal data.
 - **The data are skewed, have outliers, or are scores and ranks, so averages mislead.** Ask: the measurements, the target or the groups, and whether the same items were measured under several conditions. Compare medians instead. Use `stat.nonparametrics.wilcoxon` or `stat.nonparametrics.sign` against a target, `stat.nonparametrics.mann-whitney` for two samples, `stat.nonparametrics.kruskal-wallis` or `stat.nonparametrics.mood-median` for three or more groups, and `stat.nonparametrics.friedman` when each block (a day, an operator, a batch) tried every treatment.
+- **Show that a new supplier, method, site or gauge gives the same results as the current one, not just that no difference was found.** Ask: how big a difference still counts as the same (the equivalence limits, decided before the data), and the measurements of both, in two columns (or row by row for the same parts, or by subject and period for a crossover trial). Use `stat.equivalence.two-sample` (or `stat.equivalence.paired`, `stat.equivalence.crossover`; `stat.equivalence.one-sample` against a target), with `"hypothesis": "greater"` when only being no worse matters. Say that a t test that finds no difference does not show equivalence.
 - **Do the values come in streaks, or alternate too often?** Ask: the measurements in the order they were made. Use `stat.nonparametrics.runs`, which counts the runs above and below the mean (or a value given as `"above"`), beside a run chart.
 
 ### Causes and relationships
@@ -279,6 +280,16 @@ Ask: the measurements, the target or the groups, and how the data were collected
 - `stat.nonparametrics.kruskal-wallis` and `stat.nonparametrics.mood-median` test whether the medians of the levels of `"factor"` differ, the response in `"column"`; Mood's test is less powerful, but not moved by outliers.
 - `stat.nonparametrics.friedman` tests the levels of `"treatment"` with the response in `"column"`, ranked within each level of `"block"`, so differences between blocks do not count; each block should hold one value of each treatment.
 - `stat.nonparametrics.runs` tests whether each column's values in `"columns"` fall above and below the mean, or the value `"above"`, in a random order.
+
+### Show equivalence
+
+Ask: the equivalence limits, how far from the reference still counts as the same in practice, decided before looking at the data; and the data.
+
+- `stat.equivalence.one-sample` tests a mean against `"target"`, the limits on the mean minus the target (with `"multiply": true` they are fractions of the target, -0.05 and 0.05 for ±5%).
+- `stat.equivalence.two-sample` compares `"test"` with `"reference"`: `"form": "difference"` (limits on test minus reference), `"ratio"` (limits on test over reference, such as 0.8 and 1.25) or `"log"` (the ratio of geometric means, for skewed positive data); `"pooled": true` assumes equal variances.
+- `stat.equivalence.paired` does the same for two measurements of the same items, row by row.
+- `stat.equivalence.crossover` takes a 2×2 crossover trial in stacked columns: the response in `"column"`, and `"subject"`, `"period"` and `"treatment"` columns, with `"testLevel"` the test treatment's value; it also tests the period effect and the carryover.
+- `"hypothesis"` is `"between"` (equivalence: both limits), `"greater"` (noninferiority: `"lower"` only) or `"less"` (`"upper"` only); `"level"` is usually 95, each one-sided test at 5%.
 
 ### Test proportions, rates of events, and spread
 

@@ -18,6 +18,7 @@ mod demos;
 mod dialogs;
 mod engine;
 mod equal_variances;
+mod equivalence;
 mod factor_plots;
 mod files;
 mod graphs;
@@ -228,6 +229,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(factor_plots::TESTS);
     tests.extend_from_slice(tables::TESTS);
     tests.extend_from_slice(nonparametrics::TESTS);
+    tests.extend_from_slice(equivalence::TESTS);
     tests.extend_from_slice(anova::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(quality::TESTS);

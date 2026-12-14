@@ -276,6 +276,31 @@ Runs test:        E(R) = 2AB/N + 1,   Var = 2AB(2AB − N)/(N²(N − 1)),   z =
 
 See [sign test](learn:sign-test), [Wilcoxon signed rank test](learn:wilcoxon-signed-rank-test), [Mann-Whitney test](learn:mann-whitney-test), [Kruskal-Wallis test](learn:kruskal-wallis), [Mood's median test](learn:moods-median-test), [Friedman test](learn:friedman-test) and [runs test](learn:runs-test).
 
+## Equivalence tests
+
+An equivalence test turns the usual question round: the null hypothesis is that the difference D reaches a limit set beforehand, δ₁ below or δ₂ above, and rejecting it shows the difference lies within them. Each limit gets its own one-sided t test (TOST, Schuirmann's two one-sided tests), at α each.
+
+```formula
+Lower test:       t₁ = (D − δ₁)/SE,   p₁ = P(T > t₁),   H₀: D ≤ δ₁
+Upper test:       t₂ = (D − δ₂)/SE,   p₂ = P(T < t₂),   H₀: D ≥ δ₂
+Equivalence:      p = max(p₁, p₂);   D > δ₁ takes p₁, D < δ₂ takes p₂
+1-sample:         D = x̄ − target,   SE = s/√n,   DF = n − 1
+Paired:           D = mean of the differences,   SE = s_d/√n,   DF = n − 1
+2-sample:         D = x̄_T − x̄_R,   SE = √(s_T²/n_T + s_R²/n_R) with Welch's DF, or s_p·√(1/n_T + 1/n_R), DF = n_T + n_R − 2
+Ratio (Fieller):  at each limit ρ, t = (x̄_T − ρ·x̄_R)/SE(ρ),   SE(ρ)² = s_T²/n_T + ρ²s_R²/n_R
+Ratio by logs:    the difference test on ln y, its estimate and bounds given back by exp
+2×2 crossover:    each subject's half difference (period 1 − period 2)/2, d̄₁ and d̄₂ by sequence
+                  D = d̄_TR − d̄_RT,   SE = s_pd·√(1/n₁ + 1/n₂),   DF = n₁ + n₂ − 2
+Interval:         [min(C, D_L), max(C, D_U)] at 100(1 − α)%,   D_L, D_U the 100(1 − 2α)% bounds
+```
+
+- **The interval for equivalence** is Berger and Hsu's: C is 0 (1 for a ratio), or the nearer limit when the limits do not hold 0; the difference is equivalent exactly when this interval lies within the limits. "Between the limits" also prints the 100(1 − 2α)% interval [D_L, D_U].
+- **Limits as multiples of the target** (1-sample) are δ·target.
+- **Fieller's bounds** are the ratios ρ at which a one-sided test just rejects; with Welch's degrees of freedom each ρ has its own.
+- **The crossover's period effect** is period 2 minus period 1, −(d̄_RT + d̄_TR), and its carryover test compares the subjects' totals between the sequences, with SE from the totals' pooled standard deviation; both are two-sided t tests with n₁ + n₂ − 2 degrees of freedom. A subject missing a period is left out.
+
+See [1-sample equivalence test](learn:equivalence-test-one-sample), [2-sample equivalence test](learn:equivalence-test-two-sample), [paired equivalence test](learn:equivalence-test-paired) and [2×2 crossover equivalence test](learn:equivalence-test-crossover).
+
 ## Control charts
 
 Each chart has a center line and limits 3 standard deviations away. The constants d₂, d₃ and c₄ depend on the subgroup size n; StatLab computes them exactly, and the [control chart constants](learn:control-chart-constants) page tabulates them.

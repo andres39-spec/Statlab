@@ -642,6 +642,85 @@ words! {
     glossaryNpK: "the value runs are counted about: the column's mean, or the value given.", "el valor respecto al que se cuentan las corridas: la media de la columna, o el valor dado.";
     glossaryNpExpectedRuns: "the number of runs expected if the order were random, 1 + 2·(above)(at or below)/N.",
         "el número de corridas esperado si el orden fuera aleatorio, 1 + 2·(arriba)(en K o debajo)/N.";
+    // The equivalence tests.
+    eqSymbolOne: "μ − {target}", "μ − {target}";
+    eqSymbolDifference: "μ(test) − μ(reference)", "μ(prueba) − μ(referencia)";
+    eqSymbolRatio: "μ(test) / μ(reference)", "μ(prueba) / μ(referencia)";
+    eqTest: "Test", "Prueba";
+    eqReference: "Reference", "Referencia";
+    eqLogDifference: "ln(test) − ln(reference)", "ln(prueba) − ln(referencia)";
+    eqHalfDifferences: "Half the differences between periods", "Mitad de las diferencias entre periodos";
+    eqSequenceHead: "Sequence", "Secuencia";
+    eqSequence: "{first}, then {second}", "{first}, luego {second}";
+    eqQuantity: "Quantity", "Cantidad";
+    eqSe: "SE", "EE";
+    eqSeLog: "SE (ln)", "EE (ln)";
+    eqCiHead: "{level} CI for equivalence", "IC de {level} para equivalencia";
+    eqCi2Head: "{level} CI", "IC de {level}";
+    eqLowerHead: "{level} lower bound", "Límite inferior de {level}";
+    eqUpperHead: "{level} upper bound", "Límite superior de {level}";
+    eqNullHead: "Null hypothesis", "Hipótesis nula";
+    eqNullLower: "{symbol} ≤ {limit}", "{symbol} ≤ {limit}";
+    eqNullUpper: "{symbol} ≥ {limit}", "{symbol} ≥ {limit}";
+    eqTValue: "T-Value", "Valor T";
+    eqEffects: "Period effect and carryover", "Efecto del periodo y arrastre";
+    eqEffectHead: "Effect", "Efecto";
+    eqPeriodEffect: "Period effect", "Efecto del periodo";
+    eqCarryover: "Carryover ({reference} first − {test} first)", "Arrastre ({reference} primero − {test} primero)";
+    eqHypothesesBetween: "Null hypothesis H₀: {symbol} ≤ {lower} or {symbol} ≥ {upper}; alternative hypothesis H₁: {lower} < {symbol} < {upper} (equivalence).",
+        "Hipótesis nula H₀: {symbol} ≤ {lower} o {symbol} ≥ {upper}; hipótesis alternativa H₁: {lower} < {symbol} < {upper} (equivalencia).";
+    eqHypothesesGreater: "Null hypothesis H₀: {symbol} ≤ {lower}; alternative hypothesis H₁: {symbol} > {lower}.",
+        "Hipótesis nula H₀: {symbol} ≤ {lower}; hipótesis alternativa H₁: {symbol} > {lower}.";
+    eqHypothesesLess: "Null hypothesis H₀: {symbol} ≥ {upper}; alternative hypothesis H₁: {symbol} < {upper}.",
+        "Hipótesis nula H₀: {symbol} ≥ {upper}; hipótesis alternativa H₁: {symbol} < {upper}.";
+    eqShownBetween: "The p-value ({p}) is below α = {alpha}: the data show equivalence, {symbol} between {lower} and {upper}. The {level} interval for equivalence, from {ciLower} to {ciUpper}, lies within the limits.",
+        "El valor p ({p}) está por debajo de α = {alpha}: los datos muestran equivalencia, {symbol} entre {lower} y {upper}. El intervalo de {level} para equivalencia, de {ciLower} a {ciUpper}, queda dentro de los límites.";
+    eqNotShownBetween: "The p-value ({p}) is not below α = {alpha}: at this level the data do not show equivalence. The {level} interval for equivalence, from {ciLower} to {ciUpper}, reaches past a limit ({lower} or {upper}); that is not evidence of a difference, and more data may settle it.",
+        "El valor p ({p}) no está por debajo de α = {alpha}: a este nivel los datos no muestran equivalencia. El intervalo de {level} para equivalencia, de {ciLower} a {ciUpper}, pasa de un límite ({lower} o {upper}); eso no es evidencia de una diferencia, y más datos pueden resolverlo.";
+    eqShownGreater: "The p-value ({p}) is below α = {alpha}: the data show {symbol} above {lower}; with {level} confidence it is at least {ciLower}.",
+        "El valor p ({p}) está por debajo de α = {alpha}: los datos muestran {symbol} arriba de {lower}; con una confianza de {level} es al menos {ciLower}.";
+    eqNotShownGreater: "The p-value ({p}) is not below α = {alpha}: at this level the data do not show {symbol} above {lower}; with {level} confidence it is at least {ciLower}.",
+        "El valor p ({p}) no está por debajo de α = {alpha}: a este nivel los datos no muestran {symbol} arriba de {lower}; con una confianza de {level} es al menos {ciLower}.";
+    eqShownLess: "The p-value ({p}) is below α = {alpha}: the data show {symbol} below {upper}; with {level} confidence it is at most {ciUpper}.",
+        "El valor p ({p}) está por debajo de α = {alpha}: los datos muestran {symbol} debajo de {upper}; con una confianza de {level} es a lo más {ciUpper}.";
+    eqNotShownLess: "The p-value ({p}) is not below α = {alpha}: at this level the data do not show {symbol} below {upper}; with {level} confidence it is at most {ciUpper}.",
+        "El valor p ({p}) no está por debajo de α = {alpha}: a este nivel los datos no muestran {symbol} debajo de {upper}; con una confianza de {level} es a lo más {ciUpper}.";
+    eqPeriodShown: "The period effect ({estimate}, p-value {p}) is significant: the second period's values differ from the first's. The test of the treatments allows for it.",
+        "El efecto del periodo ({estimate}, valor p {p}) es significativo: los valores del segundo periodo difieren de los del primero. La prueba de los tratamientos lo toma en cuenta.";
+    eqPeriodNotShown: "The period effect ({estimate}, p-value {p}) is not significant.", "El efecto del periodo ({estimate}, valor p {p}) no es significativo.";
+    eqCarryoverShown: "The carryover (p-value {p}) is significant: the first treatment may still act in the second period, which the test of the treatments assumes it does not.",
+        "El arrastre (valor p {p}) es significativo: el primer tratamiento puede seguir actuando en el segundo periodo, lo que la prueba de los tratamientos supone que no ocurre.";
+    eqCarryoverNotShown: "The carryover (p-value {p}) is not significant.", "El arrastre (valor p {p}) no es significativo.";
+    eqDropped: "{k} subjects with a value in only one period were left out.", "Se dejaron fuera {k} sujetos con valor en un solo periodo.";
+    eqTostNote: "Equivalence is tested by two one-sided t tests (TOST), each at α; the p-value is the larger of the two. The interval for equivalence is the {level2} interval widened to include the null value when the limits hold it, and it lies within the limits exactly when the test shows equivalence at the {level} level.",
+        "La equivalencia se prueba con dos pruebas t unilaterales (TOST), cada una a α; el valor p es el mayor de los dos. El intervalo para equivalencia es el intervalo de {level2} ampliado hasta incluir el valor nulo cuando los límites lo contienen, y queda dentro de los límites justo cuando la prueba muestra equivalencia al nivel de {level}.";
+    eqOneSidedNote: "A one-sided test of noninferiority or nonsuperiority is a single one-sided t test at the limit given.",
+        "Una prueba unilateral de no inferioridad o no superioridad es una sola prueba t unilateral en el límite dado.";
+    eqMultiplied: "The limits were given as multiples of the target, {target}.", "Los límites se dieron como múltiplos del objetivo, {target}.";
+    eqPooledNote: "The variances are assumed equal: the pooled standard deviation is {sp}.", "Se suponen varianzas iguales: la desviación estándar combinada es {sp}.";
+    eqWelchNote: "The variances are not assumed equal (Welch's degrees of freedom).", "No se suponen varianzas iguales (grados de libertad de Welch).";
+    eqRatioNote: "The ratio of the means is tested by Fieller's method: each limit r is tested as μ(test) − r·μ(reference) = 0, and the interval's bounds are the ratios where those tests just reject.",
+        "El cociente de las medias se prueba con el método de Fieller: cada límite r se prueba como μ(prueba) − r·μ(referencia) = 0, y los extremos del intervalo son los cocientes donde esas pruebas apenas rechazan.";
+    eqLogNote: "The ratio is tested on the natural logarithms of the data: their difference is the logarithm of the ratio of the geometric means, which the estimate and the interval give back as a ratio.",
+        "El cociente se prueba sobre los logaritmos naturales de los datos: su diferencia es el logaritmo del cociente de las medias geométricas, que la estimación y el intervalo devuelven como cociente.";
+    eqCrossoverNote: "In a 2×2 crossover each subject receives both treatments, one per period. Half of each subject's difference between periods, compared between the two sequences, gives the treatments' difference free of the period effect.",
+        "En un diseño cruzado 2×2 cada sujeto recibe ambos tratamientos, uno por periodo. La mitad de la diferencia de cada sujeto entre periodos, comparada entre las dos secuencias, da la diferencia de los tratamientos libre del efecto del periodo.";
+    eqTost: "TOST", "TOST";
+    eqLimitsTerm: "Equivalence limits", "Límites de equivalencia";
+    eqCiTerm: "Interval for equivalence", "Intervalo para equivalencia";
+    eqFieller: "Fieller's method", "Método de Fieller";
+    eqCarryoverTerm: "Carryover", "Arrastre";
+    glossaryEqTost: "two one-sided tests: equivalence is shown when both the test against the lower limit and the test against the upper limit reject.",
+        "dos pruebas unilaterales: se muestra equivalencia cuando rechazan tanto la prueba contra el límite inferior como la prueba contra el límite superior.";
+    glossaryEqLimits: "the largest difference (or ratio) from the reference that still counts as practically the same; they are chosen before the data, from what matters in practice.",
+        "la mayor diferencia (o cociente) respecto a la referencia que aún cuenta como prácticamente igual; se eligen antes de los datos, por lo que importa en la práctica.";
+    glossaryEqCi: "the 100(1 − 2α)% interval widened to include the null value (0, or 1 for a ratio) when it lies between the limits; it falls within the limits exactly when the test shows equivalence.",
+        "el intervalo de 100(1 − 2α)% ampliado hasta incluir el valor nulo (0, o 1 para un cociente) cuando está entre los límites; queda dentro de los límites justo cuando la prueba muestra equivalencia.";
+    glossaryEqFieller: "a test of a ratio of means r through the difference μ(test) − r·μ(reference), which is normal where the ratio is not.",
+        "una prueba de un cociente de medias r mediante la diferencia μ(prueba) − r·μ(referencia), que es normal donde el cociente no lo es.";
+    glossaryEqPeriod: "how much the second period's values differ from the first's, whatever the treatment.", "cuánto difieren los valores del segundo periodo de los del primero, sea cual sea el tratamiento.";
+    glossaryEqCarryover: "an effect of the first period's treatment that lasts into the second; it is tested by comparing each subject's total between the sequences.",
+        "un efecto del tratamiento del primer periodo que dura hasta el segundo; se prueba comparando el total de cada sujeto entre las secuencias.";
 }
 
 /// A text by its key, from this view's, the means tests' or the results' texts.

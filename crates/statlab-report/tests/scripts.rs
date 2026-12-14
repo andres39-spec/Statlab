@@ -94,6 +94,20 @@ fn settings(id: &str) -> Value {
         "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => json!({ "column": 0, "factor": 1 }),
         "stat.nonparametrics.friedman" => json!({ "column": 0, "treatment": 1, "block": 2 }),
         "stat.nonparametrics.runs" => json!({ "columns": [0, 2], "above": null }),
+        "stat.equivalence.one-sample" => json!({
+            "column": 0, "summary": null, "target": 10, "multiply": true, "hypothesis": "between", "lower": -0.05, "upper": 0.05,
+            "level": 0.95,
+        }),
+        "stat.equivalence.two-sample" => json!({
+            "test": 0, "reference": 2, "summary": null, "form": "log", "pooled": true, "hypothesis": "between", "lower": 0.8, "upper": 1.25, "level": 0.95,
+        }),
+        "stat.equivalence.paired" => {
+            json!({ "test": 0, "reference": 2, "form": "ratio", "hypothesis": "between", "lower": 0.8, "upper": 1.25, "level": 0.95 })
+        }
+        "stat.equivalence.crossover" => json!({
+            "column": 0, "subject": 2, "period": 3, "treatment": 1, "testLevel": "Lot 9", "form": "difference", "hypothesis": "greater",
+            "lower": -1, "upper": null, "level": 0.95,
+        }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" | "graph.individual-value" => json!({ "columns": [0], "group": 1, "showMean": true }),
         "graph.time-series" => json!({ "columns": [0, 2], "stamp": -1, "overlay": false }),
@@ -140,7 +154,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 63);
+    assert_eq!(ANALYSES.len(), 67);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

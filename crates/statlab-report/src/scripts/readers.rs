@@ -1416,6 +1416,9 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         | "stat.nonparametrics.mood-median"
         | "stat.nonparametrics.friedman"
         | "stat.nonparametrics.runs" => super::nonparametrics::read_nonparametric(id, meta, value),
+        "stat.equivalence.one-sample" | "stat.equivalence.two-sample" | "stat.equivalence.paired" | "stat.equivalence.crossover" => {
+            super::equivalence::read_equivalence(meta, value)
+        }
         "graph.histogram" => read_histogram(value, meta),
         "graph.boxplot" | "graph.individual-value" => read_grouped(value, meta),
         "graph.time-series" => read_time_series(value, meta),

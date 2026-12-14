@@ -44,7 +44,7 @@ fn positive(value: f64) -> Option<Localized> {
 /// One sample's summary as typed: its size from `min` up, its mean and, but for a Z test, its
 /// standard deviation.
 #[derive(Clone, Copy)]
-struct Summary {
+pub(crate) struct Summary {
     n_text: RwSignal<String>,
     mean_text: RwSignal<String>,
     stdev_text: RwSignal<String>,
@@ -56,7 +56,7 @@ struct Summary {
 }
 
 impl Summary {
-    fn new(tool: Tool, min: f64, with_stdev: bool) -> Self {
+    pub(crate) fn new(tool: Tool, min: f64, with_stdev: bool) -> Self {
         let n_text = RwSignal::new(String::new());
         let mean_text = RwSignal::new(String::new());
         let stdev_text = RwSignal::new(String::new());
@@ -72,13 +72,13 @@ impl Summary {
         }
     }
 
-    fn ok(self) -> bool {
+    pub(crate) fn ok(self) -> bool {
         self.n.get().is_some()
             && self.mean.with(|(value, _)| value.is_some())
             && (!self.with_stdev || self.stdev.with(|(value, _)| value.is_some()))
     }
 
-    fn json(self) -> Value {
+    pub(crate) fn json(self) -> Value {
         let mut summary = json!({ "n": self.n.get_untracked(), "mean": self.mean.get_untracked().0 });
         if self.with_stdev {
             summary["stdev"] = json!(self.stdev.get_untracked().0);
@@ -87,7 +87,7 @@ impl Summary {
     }
 
     /// Its fields, under `legend` where there are two samples.
-    fn view(self, tool: Tool, legend: Option<Localized>) -> AnyView {
+    pub(crate) fn view(self, tool: Tool, legend: Option<Localized>) -> AnyView {
         let n_hint = move || {
             let typed = self.n_text.with(|text| !trim(text).is_empty());
             (typed && self.n.get().is_none()).then(|| tool.say(dl::ccSizeInvalid, &[("min", if self.min > 1.0 { "2" } else { "1" })]))

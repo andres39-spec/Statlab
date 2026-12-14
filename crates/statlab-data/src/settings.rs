@@ -425,6 +425,70 @@ fn anom_ok(s: &Js) -> bool {
     }
 }
 
+/// An equivalence test's hypotheses.
+const EQUIVALENCE_HYPOTHESES: &[&str] = &["between", "greater", "less"];
+
+/// The settings every equivalence test shares: the hypothesis, its limits and the level.
+fn equivalence_shape(mut fields: Vec<(&'static str, Shape)>) -> Shape {
+    fields.extend([
+        ("hypothesis", choice(EQUIVALENCE_HYPOTHESES)),
+        ("lower", nullable(num())),
+        ("upper", nullable(num())),
+        ("level", Shape::Percent { min: 60.0, max: 99.99 }),
+    ]);
+    obj(fields)
+}
+
+/// Whether an equivalence test's data are given one way only, and its limits fit its hypothesis:
+/// both, the lower below the upper, for "between", and above 0 for a ratio; multiples of the
+/// target need a target above 0.
+fn equivalence_ok(id: &str, s: &Js) -> bool {
+    let absent = |key: &str| maybe(field(s, key)).is_none_or(|column| column < 0.0);
+    let summary = field(s, "summary");
+    let summarized = !matches!(summary, Js::Null);
+    let positive = |summary: &Js| matches!(field(summary, "stdev"), Js::Number(x) if *x > 0.0);
+    let form = if matches!(field(s, "form"), Js::String(_)) { word(s, "form") } else { "difference" };
+    let multiply = matches!(field(s, "multiply"), Js::Bool(true));
+    let data_ok = match id {
+        "stat.equivalence.one-sample" => {
+            if summarized {
+                absent("column") && positive(summary)
+            } else {
+                !absent("column")
+            }
+        }
+        "stat.equivalence.two-sample" if summarized => {
+            absent("test")
+                && absent("reference")
+                && positive(field(summary, "test"))
+                && positive(field(summary, "reference"))
+                && form != "log"
+        }
+        "stat.equivalence.two-sample" | "stat.equivalence.paired" => {
+            !absent("test") && !absent("reference") && n(s, "test") != n(s, "reference")
+        }
+        _ => {
+            let columns = [n(s, "column"), n(s, "subject"), n(s, "period"), n(s, "treatment")];
+            columns.iter().enumerate().all(|(i, column)| !columns[..i].contains(column))
+                && !crate::js::trim(word(s, "testLevel")).is_empty()
+        }
+    };
+    let (lower, upper) = (maybe(field(s, "lower")), maybe(field(s, "upper")));
+    let limits_ok = match (word(s, "hypothesis"), lower, upper) {
+        ("between", Some(lower), Some(upper)) => lower < upper,
+        ("greater", Some(_), _) | ("less", _, Some(_)) => true,
+        _ => false,
+    };
+    let used = match word(s, "hypothesis") {
+        "greater" => vec![lower],
+        "less" => vec![upper],
+        _ => vec![lower, upper],
+    };
+    let positive_limits = form == "difference" || used.iter().flatten().all(|&limit| limit > 0.0);
+    let target_ok = !multiply || n(s, "target") > 0.0;
+    data_ok && limits_ok && positive_limits && target_ok
+}
+
 /// The shape of a command's settings, by its menu id; none for an id that is not a command.
 pub fn shape_of(id: &str) -> Option<Shape> {
     if chart_kind(id).is_some() {
@@ -527,6 +591,32 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         }
         "stat.nonparametrics.friedman" => obj(vec![("column", Shape::Column), ("treatment", Shape::Column), ("block", Shape::Column)]),
         "stat.nonparametrics.runs" => obj(vec![("columns", columns(1, MANY)), ("above", nullable(num()))]),
+        "stat.equivalence.one-sample" => equivalence_shape(vec![
+            ("column", Shape::OptionalColumn),
+            ("summary", nullable(sample_summary())),
+            ("target", num()),
+            ("multiply", Shape::Bool),
+        ]),
+        "stat.equivalence.two-sample" => equivalence_shape(vec![
+            ("test", Shape::OptionalColumn),
+            ("reference", Shape::OptionalColumn),
+            ("summary", nullable(obj(vec![("test", sample_summary()), ("reference", sample_summary())]))),
+            ("form", choice(&["difference", "ratio", "log"])),
+            ("pooled", Shape::Bool),
+        ]),
+        "stat.equivalence.paired" => equivalence_shape(vec![
+            ("test", Shape::Column),
+            ("reference", Shape::Column),
+            ("form", choice(&["difference", "ratio", "log"])),
+        ]),
+        "stat.equivalence.crossover" => equivalence_shape(vec![
+            ("column", Shape::Column),
+            ("subject", Shape::Column),
+            ("period", Shape::Column),
+            ("treatment", Shape::Column),
+            ("testLevel", Shape::Text(200)),
+            ("form", choice(&["difference", "log"])),
+        ]),
         "stat.basic.paired-t" => obj(vec![
             ("first", Shape::OptionalColumn),
             ("second", Shape::OptionalColumn),
@@ -654,6 +744,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
             let (column, treatment, block) = (n(s, "column"), n(s, "treatment"), n(s, "block"));
             column != treatment && column != block && treatment != block
         }
+        id if id.starts_with("stat.equivalence.") => equivalence_ok(id, s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),
         "graph.bar" => valid_bar_chart(s),

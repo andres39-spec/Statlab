@@ -276,6 +276,31 @@ Prueba de corridas:  E(R) = 2AB/N + 1,   Var = 2AB(2AB − N)/(N²(N − 1)),   
 
 Consulta [prueba de signos](learn:sign-test), [prueba de rangos con signo de Wilcoxon](learn:wilcoxon-signed-rank-test), [prueba de Mann-Whitney](learn:mann-whitney-test), [prueba de Kruskal-Wallis](learn:kruskal-wallis), [prueba de la mediana de Mood](learn:moods-median-test), [prueba de Friedman](learn:friedman-test) y [prueba de corridas](learn:runs-test).
 
+## Pruebas de equivalencia
+
+Una prueba de equivalencia invierte la pregunta usual: la hipótesis nula es que la diferencia D alcanza un límite fijado de antemano, δ₁ abajo o δ₂ arriba, y rechazarla muestra que la diferencia queda entre ellos. Cada límite tiene su propia prueba t unilateral (TOST, las dos pruebas unilaterales de Schuirmann), cada una a α.
+
+```formula
+Prueba inferior:  t₁ = (D − δ₁)/EE,   p₁ = P(T > t₁),   H₀: D ≤ δ₁
+Prueba superior:  t₂ = (D − δ₂)/EE,   p₂ = P(T < t₂),   H₀: D ≥ δ₂
+Equivalencia:     p = máx(p₁, p₂);   D > δ₁ toma p₁, D < δ₂ toma p₂
+1 muestra:        D = x̄ − objetivo,   EE = s/√n,   GL = n − 1
+Pareada:          D = media de las diferencias,   EE = s_d/√n,   GL = n − 1
+2 muestras:       D = x̄_P − x̄_R,   EE = √(s_P²/n_P + s_R²/n_R) con los GL de Welch, o s_p·√(1/n_P + 1/n_R), GL = n_P + n_R − 2
+Cociente (Fieller):en cada límite ρ, t = (x̄_P − ρ·x̄_R)/EE(ρ),   EE(ρ)² = s_P²/n_P + ρ²s_R²/n_R
+Cociente por logs:la prueba de la diferencia sobre ln y, su estimación y límites devueltos con exp
+Cruzado 2×2:      la media diferencia de cada sujeto (periodo 1 − periodo 2)/2, d̄₁ y d̄₂ por secuencia
+                  D = d̄_PR − d̄_RP,   EE = s_pd·√(1/n₁ + 1/n₂),   GL = n₁ + n₂ − 2
+Intervalo:        [mín(C, D_I), máx(C, D_S)] al 100(1 − α)%,   D_I, D_S los límites al 100(1 − 2α)%
+```
+
+- **El intervalo de equivalencia** es el de Berger y Hsu: C es 0 (1 para un cociente), o el límite más cercano cuando los límites no contienen el 0; la diferencia es equivalente exactamente cuando este intervalo queda dentro de los límites. "Entre los límites" también imprime el intervalo al 100(1 − 2α)% [D_I, D_S].
+- **Los límites como múltiplos del objetivo** (1 muestra) son δ·objetivo.
+- **Los límites de Fieller** son los cocientes ρ en los que una prueba unilateral apenas rechaza; con los grados de libertad de Welch cada ρ tiene los suyos.
+- **El efecto del periodo del diseño cruzado** es el periodo 2 menos el periodo 1, −(d̄_RP + d̄_PR), y su prueba de arrastre compara los totales de los sujetos entre las secuencias, con el EE de la desviación estándar combinada de los totales; ambas son pruebas t bilaterales con n₁ + n₂ − 2 grados de libertad. Un sujeto al que le falta un periodo queda fuera.
+
+Consulta [prueba de equivalencia de 1 muestra](learn:equivalence-test-one-sample), [prueba de equivalencia de 2 muestras](learn:equivalence-test-two-sample), [prueba de equivalencia pareada](learn:equivalence-test-paired) y [prueba de equivalencia de diseño cruzado 2×2](learn:equivalence-test-crossover).
+
 ## Gráficas de control
 
 Cada gráfica tiene una línea central y límites a 3 desviaciones estándar. Las constantes d₂, d₃ y c₄ dependen del tamaño de subgrupo n; StatLab las calcula con exactitud, y la página de [constantes de las gráficas de control](learn:control-chart-constants) las tabula.

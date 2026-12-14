@@ -244,7 +244,7 @@ fn usable(se: f64) -> bool {
 }
 
 /// A sample's count, missing values, mean and standard deviation (NaN where it has too few values).
-fn statistics_of(sample: &Sample) -> Result<SampleStatistics, EngineError> {
+pub(crate) fn statistics_of(sample: &Sample) -> Result<SampleStatistics, EngineError> {
     let (n, missing, mean, stdev) = match sample {
         Sample { values: Some(values), n: None, mean: None, stdev: None } => {
             let data = present(values);
@@ -264,7 +264,7 @@ fn check_level(level: f64) -> Result<(), EngineError> {
 /// The mean minus the hypothesized value, from a column's values as the mean of x − h: x − h is
 /// exact for x near h, so a mean a few units in the last place from h keeps its digits, where the
 /// mean, rounded, minus h would keep only that rounding.
-fn centered(sample: &Sample, mean: f64, hypothesized: f64) -> f64 {
+pub(crate) fn centered(sample: &Sample, mean: f64, hypothesized: f64) -> f64 {
     match &sample.values {
         Some(values) => mean_sd(&present(values).iter().map(|x| x - hypothesized).collect::<Vec<_>>()).0,
         None => mean - hypothesized,

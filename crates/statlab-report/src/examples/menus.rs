@@ -469,10 +469,10 @@ const STAT: MenuEntry = submenu(
             "Equivalence Tests",
             "Pruebas de equivalencia",
             &[
-                leaf("one-sample", "1-sample", "1 muestra", "P2"),
-                leaf("two-sample", "2-sample", "2 muestras", "P2"),
-                leaf("paired", "Paired", "Pareada", "P2"),
-                leaf("crossover", "2×2 crossover design", "Diseño cruzado 2×2", "P2"),
+                command("one-sample", "1-sample…", "1 muestra…"),
+                command("two-sample", "2-sample…", "2 muestras…"),
+                command("paired", "Paired…", "Pareada…"),
+                command("crossover", "2×2 crossover design…", "Diseño cruzado 2×2…"),
             ],
         ),
         submenu(

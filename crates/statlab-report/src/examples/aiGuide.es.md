@@ -166,6 +166,7 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 - **Conteos de eventos en el tiempo o en un área: paros por mes, fallas por metro cuadrado, llamadas por turno.** Pregunta: los conteos, cada uno sobre el mismo tiempo o la misma área, y la tasa con la que se comparan. Usa `stat.basic.one-poisson` (con `"length"` cuando cada conteo cubre más de una unidad de tiempo o área), o `stat.basic.two-poisson` para comparar dos periodos o lugares.
 - **¿La dispersión del proceso cabe en lo que pide la especificación, o cambió?** Pregunta: las mediciones y la mayor desviación estándar que permite la especificación, o dos muestras para comparar. Usa `stat.basic.one-variance` contra esa desviación estándar, o `stat.basic.two-variances` para dos máquinas, proveedores o periodos, y `stat.anova.equal-variances` para tres o más; las pruebas de Bonett, de Levene y de comparaciones múltiples no necesitan datos normales.
 - **Los datos están sesgados, tienen valores atípicos, o son puntajes y rangos, así que los promedios engañan.** Pregunta: las mediciones, el objetivo o los grupos, y si las mismas piezas se midieron en varias condiciones. Compara medianas en su lugar. Usa `stat.nonparametrics.wilcoxon` o `stat.nonparametrics.sign` contra un objetivo, `stat.nonparametrics.mann-whitney` para dos muestras, `stat.nonparametrics.kruskal-wallis` o `stat.nonparametrics.mood-median` para tres o más grupos, y `stat.nonparametrics.friedman` cuando cada bloque (un día, un operador, un lote) probó todos los tratamientos.
+- **Mostrar que un proveedor, método, planta o calibrador nuevo da los mismos resultados que el actual, no solo que no se encontró diferencia.** Pregunta: qué tan grande puede ser una diferencia y aún contar como igual (los límites de equivalencia, decididos antes de ver los datos), y las mediciones de ambos, en dos columnas (o fila por fila para las mismas piezas, o por sujeto y periodo para un ensayo cruzado). Usa `stat.equivalence.two-sample` (o `stat.equivalence.paired`, `stat.equivalence.crossover`; `stat.equivalence.one-sample` contra un objetivo), con `"hypothesis": "greater"` cuando solo importa no ser peor. Explica que una prueba t que no encuentra diferencia no muestra equivalencia.
 - **¿Los valores llegan en rachas, o se alternan demasiado?** Pregunta: las mediciones en el orden en que se hicieron. Usa `stat.nonparametrics.runs`, que cuenta las corridas arriba y abajo de la media (o de un valor dado como `"above"`), junto a una gráfica de corridas.
 
 ### Causas y relaciones
@@ -279,6 +280,16 @@ Pregunta: las mediciones, el objetivo o los grupos, y cómo se juntaron los dato
 - `stat.nonparametrics.kruskal-wallis` y `stat.nonparametrics.mood-median` prueban si las medianas de los niveles de `"factor"` difieren, con la respuesta en `"column"`; la prueba de Mood tiene menos potencia, pero los valores atípicos no la mueven.
 - `stat.nonparametrics.friedman` prueba los niveles de `"treatment"` con la respuesta en `"column"`, ordenada dentro de cada nivel de `"block"`, para que no cuenten las diferencias entre bloques; cada bloque debe tener un valor de cada tratamiento.
 - `stat.nonparametrics.runs` prueba si los valores de cada columna de `"columns"` caen arriba y abajo de la media, o del valor `"above"`, en un orden aleatorio.
+
+### Mostrar equivalencia
+
+Pregunta: los límites de equivalencia, qué tan lejos de la referencia aún cuenta como igual en la práctica, decididos antes de ver los datos; y los datos.
+
+- `stat.equivalence.one-sample` prueba una media contra `"target"`, con los límites sobre la media menos el objetivo (con `"multiply": true` son fracciones del objetivo, -0.05 y 0.05 para ±5%).
+- `stat.equivalence.two-sample` compara `"test"` con `"reference"`: `"form": "difference"` (límites sobre prueba menos referencia), `"ratio"` (límites sobre prueba entre referencia, como 0.8 y 1.25) o `"log"` (el cociente de las medias geométricas, para datos positivos sesgados); `"pooled": true` supone varianzas iguales.
+- `stat.equivalence.paired` hace lo mismo con dos mediciones de las mismas piezas, fila por fila.
+- `stat.equivalence.crossover` toma un ensayo cruzado 2×2 en columnas apiladas: la respuesta en `"column"`, y columnas `"subject"`, `"period"` y `"treatment"`, con `"testLevel"` el valor del tratamiento de prueba; también prueba el efecto del periodo y el arrastre.
+- `"hypothesis"` es `"between"` (equivalencia: ambos límites), `"greater"` (no inferioridad: solo `"lower"`) o `"less"` (solo `"upper"`); `"level"` suele ser 95, cada prueba unilateral al 5%.
 
 ### Probar proporciones, tasas de eventos y dispersión
 

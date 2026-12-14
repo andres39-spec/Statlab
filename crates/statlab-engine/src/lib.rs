@@ -24,6 +24,7 @@ pub mod control_charts;
 pub mod descriptive;
 pub mod distribution_plot;
 pub mod equal_variances;
+pub mod equivalence;
 pub mod factor_plots;
 pub mod graphical_summary;
 pub mod graphs;
@@ -105,6 +106,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.nonparametrics.mood-median",
     "stat.nonparametrics.friedman",
     "stat.nonparametrics.runs",
+    "stat.equivalence.one-sample",
+    "stat.equivalence.two-sample",
+    "stat.equivalence.paired",
+    "stat.equivalence.crossover",
     "stat.control-charts.subgroups.xbar-r",
     "stat.control-charts.subgroups.xbar-s",
     "stat.control-charts.subgroups.xbar",
@@ -174,6 +179,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.nonparametrics.mood-median" => run_with(input, |input| nonparametrics::mood_median(&input)),
         "stat.nonparametrics.friedman" => run_with(input, |input| nonparametrics::friedman(&input)),
         "stat.nonparametrics.runs" => run_with(input, |input| nonparametrics::runs(&input)),
+        "stat.equivalence.one-sample" => run_with(input, |input| equivalence::one_sample(&input)),
+        "stat.equivalence.two-sample" => run_with(input, |input| equivalence::two_sample(&input)),
+        "stat.equivalence.paired" => run_with(input, |input| equivalence::paired(&input)),
+        "stat.equivalence.crossover" => run_with(input, |input| equivalence::crossover(&input)),
         command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.

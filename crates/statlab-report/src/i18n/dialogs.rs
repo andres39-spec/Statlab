@@ -708,6 +708,77 @@ pub const npAbove: Localized =
 pub const npAboveHint: Localized =
     Localized { en: "Leave it empty to use each column’s mean.", es: "Déjalo vacío para usar la media de cada columna." };
 
+pub const eqSample: Localized = Localized { en: "Sample", es: "Muestra" };
+pub const eqTestColumn: Localized = Localized { en: "Test sample", es: "Muestra de prueba" };
+pub const eqReferenceColumn: Localized = Localized { en: "Reference sample", es: "Muestra de referencia" };
+pub const eqPairedHint: Localized = Localized {
+    en: "The same items, row by row; the differences are test minus reference.",
+    es: "Las mismas piezas, fila por fila; las diferencias son prueba menos referencia.",
+};
+pub const eqTarget: Localized = Localized { en: "Target", es: "Objetivo" };
+pub const eqTargetHint: Localized = Localized {
+    en: "The value the mean should match; the limits are on the mean minus the target.",
+    es: "El valor con el que debe coincidir la media; los límites son sobre la media menos el objetivo.",
+};
+pub const eqMultiply: Localized =
+    Localized { en: "Limits are multiples of the target (0.05 for 5%)", es: "Los límites son múltiplos del objetivo (0.05 para 5%)" };
+pub const eqTargetPositive: Localized = Localized {
+    en: "Multiples of the target need a target above 0.",
+    es: "Los múltiplos del objetivo necesitan un objetivo mayor que 0.",
+};
+pub const eqForm: Localized = Localized { en: "What to compare", es: "Qué comparar" };
+pub const eqFormDifference: Localized = Localized { en: "Difference (test − reference)", es: "Diferencia (prueba − referencia)" };
+pub const eqFormRatio: Localized = Localized { en: "Ratio (test / reference)", es: "Cociente (prueba / referencia)" };
+pub const eqFormLog: Localized = Localized {
+    en: "Ratio by log transformation (geometric means)",
+    es: "Cociente por transformación logarítmica (medias geométricas)",
+};
+pub const eqLogNeedsData: Localized = Localized {
+    en: "A ratio by log transformation needs the data, not their summary.",
+    es: "Un cociente por transformación logarítmica necesita los datos, no su resumen.",
+};
+pub const eqHypothesis: Localized = Localized { en: "Alternative hypothesis", es: "Hipótesis alternativa" };
+pub const eqBetween: Localized =
+    Localized { en: "Between the lower and upper limits (equivalence)", es: "Entre los límites inferior y superior (equivalencia)" };
+pub const eqGreater: Localized =
+    Localized { en: "Above the lower limit (noninferiority)", es: "Arriba del límite inferior (no inferioridad)" };
+pub const eqLess: Localized =
+    Localized { en: "Below the upper limit (nonsuperiority)", es: "Debajo del límite superior (no superioridad)" };
+pub const eqLower: Localized = Localized { en: "Lower limit", es: "Límite inferior" };
+pub const eqUpper: Localized = Localized { en: "Upper limit", es: "Límite superior" };
+pub const eqLimitsHint: Localized = Localized {
+    en: "How far from the reference still counts as the same, decided before looking at the data.",
+    es: "Qué tan lejos de la referencia aún cuenta como igual, decidido antes de ver los datos.",
+};
+pub const eqRatioLimitsHint: Localized =
+    Localized { en: "For a ratio, limits such as 0.8 and 1.25.", es: "Para un cociente, límites como 0.8 y 1.25." };
+pub const eqLimitsOrder: Localized =
+    Localized { en: "The lower limit must be below the upper limit.", es: "El límite inferior debe estar debajo del superior." };
+pub const eqLimitPositive: Localized =
+    Localized { en: "A ratio's limits must be above 0.", es: "Los límites de un cociente deben ser mayores que 0." };
+pub const eqLevelInvalid: Localized = Localized { en: "Enter a level from 60 to 99.99.", es: "Escribe un nivel de 60 a 99.99." };
+pub const eqSubject: Localized = Localized { en: "Subjects", es: "Sujetos" };
+pub const eqSubjectHint: Localized = Localized {
+    en: "A column naming each row's subject; each subject has one value in each period.",
+    es: "Una columna con el sujeto de cada fila; cada sujeto tiene un valor en cada periodo.",
+};
+pub const eqPeriod: Localized = Localized { en: "Period", es: "Periodo" };
+pub const eqPeriodHint: Localized = Localized {
+    en: "A column with two values, the first and the second period.",
+    es: "Una columna con dos valores, el primer y el segundo periodo.",
+};
+pub const eqTreatment: Localized = Localized { en: "Treatment", es: "Tratamiento" };
+pub const eqTreatmentHint: Localized = Localized {
+    en: "A column with two values, the test and the reference treatment.",
+    es: "Una columna con dos valores, el tratamiento de prueba y el de referencia.",
+};
+pub const eqTestLevel: Localized = Localized { en: "Test treatment", es: "Tratamiento de prueba" };
+pub const eqTestLevelHint: Localized =
+    Localized { en: "One of {values}; the other is the reference.", es: "Uno de {values}; el otro es la referencia." };
+pub const eqTestLevelInvalid: Localized =
+    Localized { en: "The treatment column has no value {value}.", es: "La columna de tratamientos no tiene el valor {value}." };
+pub const eqDifferent: Localized = Localized { en: "Choose four different columns.", es: "Elige cuatro columnas distintas." };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1088,4 +1159,38 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("npBlockHint", npBlockHint),
     ("npAbove", npAbove),
     ("npAboveHint", npAboveHint),
+    ("eqSample", eqSample),
+    ("eqTestColumn", eqTestColumn),
+    ("eqReferenceColumn", eqReferenceColumn),
+    ("eqPairedHint", eqPairedHint),
+    ("eqTarget", eqTarget),
+    ("eqTargetHint", eqTargetHint),
+    ("eqMultiply", eqMultiply),
+    ("eqTargetPositive", eqTargetPositive),
+    ("eqForm", eqForm),
+    ("eqFormDifference", eqFormDifference),
+    ("eqFormRatio", eqFormRatio),
+    ("eqFormLog", eqFormLog),
+    ("eqLogNeedsData", eqLogNeedsData),
+    ("eqHypothesis", eqHypothesis),
+    ("eqBetween", eqBetween),
+    ("eqGreater", eqGreater),
+    ("eqLess", eqLess),
+    ("eqLower", eqLower),
+    ("eqUpper", eqUpper),
+    ("eqLimitsHint", eqLimitsHint),
+    ("eqRatioLimitsHint", eqRatioLimitsHint),
+    ("eqLimitsOrder", eqLimitsOrder),
+    ("eqLimitPositive", eqLimitPositive),
+    ("eqLevelInvalid", eqLevelInvalid),
+    ("eqSubject", eqSubject),
+    ("eqSubjectHint", eqSubjectHint),
+    ("eqPeriod", eqPeriod),
+    ("eqPeriodHint", eqPeriodHint),
+    ("eqTreatment", eqTreatment),
+    ("eqTreatmentHint", eqTreatmentHint),
+    ("eqTestLevel", eqTestLevel),
+    ("eqTestLevelHint", eqTestLevelHint),
+    ("eqTestLevelInvalid", eqTestLevelInvalid),
+    ("eqDifferent", eqDifferent),
 ];

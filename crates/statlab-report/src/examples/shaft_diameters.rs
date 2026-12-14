@@ -151,6 +151,15 @@ pub fn shaft_diameters() -> Example {
             N::chunky,
             step("stat.basic.paired-t", |c, _| object([("first", text(c("caliper"))), ("second", text(c("diameter")))])),
             N::paired,
+            step("stat.equivalence.paired", |c, _| {
+                object([
+                    ("test", text(c("caliper"))),
+                    ("reference", text(c("diameter"))),
+                    ("lower", number(-0.005)),
+                    ("upper", number(0.005)),
+                ])
+            }),
+            N::equivalence,
             step("stat.quality.capability.normal", |c, _| {
                 let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
                 object([

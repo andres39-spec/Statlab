@@ -20,6 +20,7 @@ mod control_charts;
 mod descriptive;
 mod distribution_plot;
 mod equal_variances;
+mod equivalence;
 mod examples;
 mod factor_plots;
 mod graphical_summary;
@@ -436,6 +437,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(factor_plots::TESTS);
     tests.extend_from_slice(tables::TESTS);
     tests.extend_from_slice(nonparametrics::TESTS);
+    tests.extend_from_slice(equivalence::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

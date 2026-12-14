@@ -23,6 +23,7 @@ use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
+use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, histogram_script, time_series_script};
@@ -72,6 +73,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.nonparametrics.mood-median", "moods_median_test.py"),
     ("stat.nonparametrics.friedman", "friedman_test.py"),
     ("stat.nonparametrics.runs", "runs_test.py"),
+    ("stat.equivalence.one-sample", "equivalence_one_sample.py"),
+    ("stat.equivalence.two-sample", "equivalence_two_sample.py"),
+    ("stat.equivalence.paired", "equivalence_paired.py"),
+    ("stat.equivalence.crossover", "equivalence_crossover.py"),
     ("graph.histogram", "histogram.py"),
     ("graph.boxplot", "boxplot.py"),
     ("graph.individual-value", "individual_value_plot.py"),
@@ -342,6 +347,40 @@ fn nonparametric_settings(test: &str, s: &Value) -> Result<NonparametricSettings
     })
 }
 
+fn equivalence_settings(test: &str, s: &Value) -> Result<EquivalenceSettings, String> {
+    let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+    let (one, two, paired, crossover) = (test == "one-sample", test == "two-sample", test == "paired", test == "crossover");
+    let summary = if one || two { field(s, "summary")?.clone() } else { Value::Null };
+    Ok(EquivalenceSettings {
+        test: test.to_owned(),
+        column: if one { optional_column(s, "column")? } else { None },
+        test_column: match () {
+            _ if two => optional_column(s, "test")?,
+            _ if paired => Some(column(s, "test")?),
+            _ => None,
+        },
+        reference: match () {
+            _ if two => optional_column(s, "reference")?,
+            _ if paired => Some(column(s, "reference")?),
+            _ => None,
+        },
+        summary: (!summary.is_null()).then_some(summary),
+        target: if one { number(s, "target")? } else { 0.0 },
+        multiply: one && flag(s, "multiply")?,
+        form: if has("form") { text(s, "form")? } else { "difference".to_owned() },
+        pooled: two && flag(s, "pooled")?,
+        response: if crossover { Some(column(s, "column")?) } else { None },
+        subject: if crossover { Some(column(s, "subject")?) } else { None },
+        period: if crossover { Some(column(s, "period")?) } else { None },
+        treatment: if crossover { Some(column(s, "treatment")?) } else { None },
+        test_level: if crossover { text(s, "testLevel")? } else { String::new() },
+        hypothesis: text(s, "hypothesis")?,
+        lower: nullable(s, "lower")?,
+        upper: nullable(s, "upper")?,
+        level: number(s, "level")?,
+    })
+}
+
 fn anom_settings(s: &Value) -> Result<AnomSettings, String> {
     Ok(AnomSettings {
         column: column(s, "column")?,
@@ -406,6 +445,9 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         }
         id if id.starts_with("stat.nonparametrics.") => {
             nonparametric_script(ws, &nonparametric_settings(&id["stat.nonparametrics.".len()..], s)?, regional, natural)?
+        }
+        id if id.starts_with("stat.equivalence.") => {
+            equivalence_script(ws, &equivalence_settings(&id["stat.equivalence.".len()..], s)?, regional, natural)?
         }
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {

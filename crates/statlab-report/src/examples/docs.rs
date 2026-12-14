@@ -288,6 +288,53 @@ fn nonparametric_level() -> Text {
         "El nivel de confianza del intervalo, en porcentaje; la confianza alcanzada se muestra junto a él.",
     )
 }
+fn equivalence_fields(ratio: bool) -> Vec<(&'static str, Text)> {
+    let limit = if ratio { " For a ratio, a ratio above 0 (0.8 for 80%)." } else { "" };
+    let limite = if ratio { " Para un cociente, un cociente mayor que 0 (0.8 para 80%)." } else { "" };
+    vec![
+        (
+            "hypothesis",
+            n(
+                "\"between\" to show equivalence (the true value between the limits), \"greater\" to show it above the lower limit (noninferiority), \"less\" to show it below the upper limit.",
+                "\"between\" para mostrar equivalencia (el valor verdadero entre los límites), \"greater\" para mostrarlo arriba del límite inferior (no inferioridad), \"less\" para mostrarlo debajo del límite superior.",
+            ),
+        ),
+        (
+            "lower",
+            Text::owned(
+                format!("The lower equivalence limit, for \"between\" and \"greater\"; null for \"less\".{limit}"),
+                format!("El límite de equivalencia inferior, para \"between\" y \"greater\"; null para \"less\".{limite}"),
+            ),
+        ),
+        (
+            "upper",
+            Text::owned(
+                format!("The upper equivalence limit, for \"between\" and \"less\"; null for \"greater\".{limit}"),
+                format!("El límite de equivalencia superior, para \"between\" y \"less\"; null para \"greater\".{limite}"),
+            ),
+        ),
+        (
+            "level",
+            n(
+                "The confidence level, in percent, from 60 to 99.99; each one-sided test is at α = 1 − level, and the interval for equivalence has this level.",
+                "El nivel de confianza, en porcentaje, de 60 a 99.99; cada prueba unilateral es a α = 1 − nivel, y el intervalo para equivalencia tiene este nivel.",
+            ),
+        ),
+    ]
+}
+fn equivalence_form(crossover: bool) -> Text {
+    if crossover {
+        n(
+            "\"difference\" (test minus reference) or \"log\" (the ratio of the geometric means, tested on the logarithms; the data must be above 0).",
+            "\"difference\" (prueba menos referencia) o \"log\" (el cociente de las medias geométricas, probado sobre los logaritmos; los datos deben ser mayores que 0).",
+        )
+    } else {
+        n(
+            "\"difference\" (test minus reference), \"ratio\" (test over reference, by Fieller's method; both means above 0) or \"log\" (the ratio of the geometric means, tested on the logarithms; the data must be above 0).",
+            "\"difference\" (prueba menos referencia), \"ratio\" (prueba entre referencia, por el método de Fieller; ambas medias mayores que 0) o \"log\" (el cociente de las medias geométricas, probado sobre los logaritmos; los datos deben ser mayores que 0).",
+        )
+    }
+}
 fn means_level() -> Text {
     n("The confidence level of the interval or bound, in percent.", "El nivel de confianza del intervalo o la cota, en porcentaje.")
 }
@@ -842,6 +889,117 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.equivalence.one-sample" => {
+            let mut fields = vec![
+                (
+                    "column",
+                    n("The sample, a numeric column; null with \"summary\".", "La muestra, una columna numérica; null con \"summary\"."),
+                ),
+                (
+                    "summary",
+                    n(
+                        "The sample summarized, { \"n\", \"mean\", \"stdev\" }, in place of the column; null to use the column.",
+                        "La muestra resumida, { \"n\", \"mean\", \"stdev\" }, en lugar de la columna; null para usar la columna.",
+                    ),
+                ),
+                (
+                    "target",
+                    n(
+                        "The target or reference value; the limits are on the mean minus the target.",
+                        "El valor objetivo o de referencia; los límites son sobre la media menos el objetivo.",
+                    ),
+                ),
+                (
+                    "multiply",
+                    n(
+                        "Whether the limits are multiples of the target (-0.05 and 0.05 for ±5%); the target must then be above 0.",
+                        "Si los límites son múltiplos del objetivo (-0.05 y 0.05 para ±5%); el objetivo debe ser entonces mayor que 0.",
+                    ),
+                ),
+            ];
+            fields.extend(equivalence_fields(false));
+            fields
+        }
+        "stat.equivalence.two-sample" => {
+            let mut fields = vec![
+                (
+                    "test",
+                    n(
+                        "The test sample's numeric column; null with \"summary\".",
+                        "La columna numérica de la muestra de prueba; null con \"summary\".",
+                    ),
+                ),
+                (
+                    "reference",
+                    n(
+                        "The reference sample's numeric column, another column; null with \"summary\".",
+                        "La columna numérica de la muestra de referencia, otra columna; null con \"summary\".",
+                    ),
+                ),
+                (
+                    "summary",
+                    n(
+                        "Both samples summarized, { \"test\": { \"n\", \"mean\", \"stdev\" }, \"reference\": { … } }, in place of the columns; null to use the columns. Not with \"log\".",
+                        "Ambas muestras resumidas, { \"test\": { \"n\", \"mean\", \"stdev\" }, \"reference\": { … } }, en lugar de las columnas; null para usar las columnas. No con \"log\".",
+                    ),
+                ),
+                ("form", equivalence_form(false)),
+                (
+                    "pooled",
+                    n(
+                        "Assume equal variances and pool them (true), or Welch's degrees of freedom (false).",
+                        "Suponer varianzas iguales y combinarlas (true), o los grados de libertad de Welch (false).",
+                    ),
+                ),
+            ];
+            fields.extend(equivalence_fields(true));
+            fields
+        }
+        "stat.equivalence.paired" => {
+            let mut fields = vec![
+                (
+                    "test",
+                    n("The test measurement of each item, a numeric column.", "La medición de prueba de cada pieza, una columna numérica."),
+                ),
+                (
+                    "reference",
+                    n(
+                        "The reference measurement of the same items, row by row, another column.",
+                        "La medición de referencia de las mismas piezas, fila por fila, otra columna.",
+                    ),
+                ),
+                ("form", equivalence_form(false)),
+            ];
+            fields.extend(equivalence_fields(true));
+            fields
+        }
+        "stat.equivalence.crossover" => {
+            let mut fields = vec![
+                (
+                    "column",
+                    n(
+                        "The response, a column of numbers, one row per subject and period.",
+                        "La respuesta, una columna de números, una fila por sujeto y periodo.",
+                    ),
+                ),
+                ("subject", n("A column naming each row's subject.", "Una columna con el sujeto de cada fila.")),
+                ("period", n("A column naming each row's period, two values.", "Una columna con el periodo de cada fila, dos valores.")),
+                (
+                    "treatment",
+                    n("A column naming each row's treatment, two values.", "Una columna con el tratamiento de cada fila, dos valores."),
+                ),
+                (
+                    "testLevel",
+                    n(
+                        "The test treatment's value in the treatment column, as shown; the other is the reference.",
+                        "El valor del tratamiento de prueba en la columna de tratamientos, como se muestra; el otro es la referencia.",
+                    ),
+                ),
+                ("form", equivalence_form(true)),
+            ];
+            fields.extend(equivalence_fields(true));
+            fields
+        }
         "stat.nonparametrics.sign" | "stat.nonparametrics.wilcoxon" => vec![
             ("columns", numeric_columns("one test each", "una prueba por columna")),
             (
@@ -1357,6 +1515,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.anova.means" => n(
             "\"normal\" needs \"factor\", not the response, and \"factor2\", if given, is neither; \"binomial\" needs \"size\"; \"binomial\" and \"poisson\" take no factor.",
             "\"normal\" necesita \"factor\", que no sea la respuesta, y \"factor2\", si se da, no es ninguna de las dos; \"binomial\" necesita \"size\"; \"binomial\" y \"poisson\" no llevan factor.",
+        ),
+        "stat.equivalence.one-sample" | "stat.equivalence.two-sample" | "stat.equivalence.paired" | "stat.equivalence.crossover" => n(
+            "The data come from columns or from \"summary\", not both, and the columns are different. \"between\" needs both limits, the lower below the upper; \"greater\" the lower and \"less\" the upper. A ratio's limits are above 0, and multiples of the target need a target above 0. A crossover's test level is one of the treatment column's values.",
+            "Los datos vienen de columnas o de \"summary\", no de ambos, y las columnas son distintas. \"between\" necesita ambos límites, el inferior debajo del superior; \"greater\" el inferior y \"less\" el superior. Los límites de un cociente son mayores que 0, y los múltiplos del objetivo necesitan un objetivo mayor que 0. El nivel de prueba de un diseño cruzado es uno de los valores de la columna de tratamientos.",
         ),
         "stat.nonparametrics.mann-whitney" => n("The two samples are different columns.", "Las dos muestras son columnas distintas."),
         "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => {

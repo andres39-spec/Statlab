@@ -138,6 +138,18 @@ fn sample(id: &str) -> Json {
         "stat.nonparametrics.kruskal-wallis" | "stat.nonparametrics.mood-median" => json!({ "column": 0, "factor": 5 }),
         "stat.nonparametrics.friedman" => json!({ "column": 0, "treatment": 2, "block": 5 }),
         "stat.nonparametrics.runs" => json!({ "columns": [0, 1], "above": 10.5 }),
+        "stat.equivalence.one-sample" => json!({
+            "column": 0, "summary": null, "target": 10, "multiply": true, "hypothesis": "between", "lower": -0.05, "upper": 0.05, "level": 0.95,
+        }),
+        "stat.equivalence.two-sample" => json!({
+            "test": 0, "reference": 1, "summary": null, "form": "ratio", "pooled": false, "hypothesis": "greater", "lower": 0.05, "upper": null, "level": 0.9,
+        }),
+        "stat.equivalence.paired" => {
+            json!({ "test": 0, "reference": 6, "form": "difference", "hypothesis": "less", "lower": null, "upper": 1, "level": 0.95 })
+        }
+        "stat.equivalence.crossover" => json!({
+            "column": 0, "subject": 5, "period": 6, "treatment": 2, "testLevel": "B", "form": "log", "hypothesis": "between", "lower": 0.8, "upper": 1.25, "level": 0.9,
+        }),
         "graph.histogram" => json!({ "columns": [0], "fit": true }),
         "graph.boxplot" => json!({ "columns": [0], "group": 2, "showMean": true }),
         "graph.individual-value" => json!({ "columns": [0, 1], "group": -1, "showMean": false }),
@@ -216,7 +228,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 63);
+    assert_eq!(ANALYSES.len(), 67);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
