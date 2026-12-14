@@ -127,6 +127,14 @@ z = artanh r,  interval tanh( z ± z(1 − α/2) · SE ),  SE = 1/√(n − 3)  
 G = max |xᵢ − x̄| / s,   w = N G² / (N − 1)²,   p = min( k · N · I(1 − w; (N − 2)/2, 1/2) / 2, 1 )   (k = 2 for either end)
 ```
 
+- **Outlier test** (Dixon's): the gap between the tested value and its nearest neighbor (r₁ⱼ) or the one after it (r₂ⱼ), over the range with j values left out at the other end; its p-value is the exact chance of a larger ratio from N normal values, a double integral over the order statistics, doubled when either end is tested (the end with the larger ratio).
+
+```formula
+r_ij = (x₍N₎ − x₍N−i₎) / (x₍N₎ − x₍j+1₎)   (the largest; the smallest mirrors it),   p = min( k · P(R_ij > r), 1 )
+P(R_ij > r) = N! / (j! m! i!) ∫∫ Φ(u)ʲ φ(u) [Φ(v) − Φ(u)]ᵐ φ(v) Sᵢ dv du,   m = N − i − j − 2
+S₁ = Q(w),   S₂ = Q(w)(2Q(v) − Q(w)),   w = u + (v − u)/(1 − r),   Q = 1 − Φ
+```
+
 - **Goodness-of-fit test for Poisson**: λ is the mean of the counts, or a historical mean. The first category holds every count up to the first value that expects at least 2; the last, every count from the largest value that expects more than 2; the integers between are grouped until each group expects at least 2. The chi-square statistic has k − 2 degrees of freedom with λ from the data, k − 1 with a historical mean, and the result warns when more than 20% of the categories expect fewer than 5.
 
 ```formula

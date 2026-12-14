@@ -9,6 +9,7 @@ use crate::Result;
 pub const TESTS: &[Test] = &[
     ("association: Spearman's correlation of two columns, refusing one column", correlation_runs),
     ("association: Grubbs' test of the largest value names its row", outlier_runs),
+    ("association: Dixon's r10 of three values, the end with the larger ratio", dixon_runs),
     ("association: a Poisson fit with frequencies and a historical mean, refusing the same column twice", poisson_fit_runs),
 ];
 
@@ -55,6 +56,26 @@ fn outlier_runs(site: &Site) -> Result<()> {
     // The mean is 13.333 and s = √(335.33/5) = 8.1894, so G = 16.667/8.1894 = 2.035, for 30 in row 5.
     let text = page.text(entry)?;
     for expected in ["Torque", "2.035", "row 5"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn dixon_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([{ "name": "Torque", "type": "numeric", "values": [10, 30, 11] }])))?;
+    page.wait_eq("10".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "Basic Statistics", "Outlier test"], "Outlier test")?;
+    let method = page.find(Some(dialog), "combobox", Name::Is("Test"))?;
+    page.select(method, "r10")?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.basic.outlier");
+    assert_eq!(call["input"], json!({ "columns": [[10, 30, 11]], "method": "r10", "alternative": "either" }));
+    // The largest end's ratio is (30 − 11)/(30 − 10) = 0.95, the smallest's 0.05; for three normal
+    // values P(r10 > r) = (3/π)·atan(√3(1 − r)/(1 + r)) = 0.04238, doubled for either end: 0.08476.
+    let text = page.text(entry)?;
+    for expected in ["Torque", "Dixon", "0.950", "0.08476", "row 2"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

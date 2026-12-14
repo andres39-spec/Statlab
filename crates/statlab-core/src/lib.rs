@@ -8,6 +8,7 @@ pub mod anom;
 pub mod constants;
 pub mod distribution_catalog;
 pub mod distributions;
+pub mod dixon;
 pub mod incomplete;
 pub mod json_text;
 pub mod moments;

@@ -355,9 +355,20 @@ words! {
     testOutlierNoTest: "{name}: the test needs at least three values that are not all the same.",
         "{name}: la prueba necesita al menos tres valores que no sean todos iguales.";
     testGrubbsNote: "Grubbs' test assumes the values other than the one tested come from a normal distribution, and it tests one value at a time: an outlier can hide another, so look into the one found, then test again without it. Never drop a value only because a test flags it; find out why it differs.",
-        "La prueba de Grubbs supone que los valores distintos del probado vienen de una distribución normal, y prueba un valor a la vez: un valor atípico puede ocultar otro, así que investigue el encontrado y pruebe de nuevo sin él. Nunca quite un valor solo porque una prueba lo señala; averigüe por qué es distinto.";
+        "La prueba de Grubbs supone que los valores distintos del probado vienen de una distribución normal, y prueba un valor a la vez: un valor atípico puede ocultar otro, así que investiga el encontrado y prueba de nuevo sin él. Nunca quites un valor solo porque una prueba lo señala; averigua por qué es distinto.";
     glossaryTestG: "Grubbs' statistic: how many standard deviations the tested value is from the mean.",
         "el estadístico de Grubbs: a cuántas desviaciones estándar está de la media el valor probado.";
+    testDixonTable: "Dixon's test", "Prueba de Dixon";
+    testDixonRatio: "Ratio", "Cociente";
+    testDixonNoTest: "{name}: Dixon's {ratio} needs at least {count} values, and its range must not be 0.",
+        "{name}: el {ratio} de Dixon necesita al menos {count} valores, y su rango no debe ser 0.";
+    testDixonNote: "Dixon's ratio {ratio} divides the gap between the tested value and its nearest neighbor (the one after it, for r₂₀ to r₂₂) by the range of the values, leaving out {left} at the other end so that a second outlier there cannot hide the first. The test assumes the values other than the one tested come from a normal distribution, and it suits small samples (r₁₀ up to about 7 values, r₁₁ 8 to 10, r₂₁ 11 to 13, r₂₂ 14 to 25). The p-value is the chance of a ratio this large from normal data, worked out exactly rather than read from a table, and doubled when either end is tested. Never drop a value only because a test flags it; find out why it differs.",
+        "El cociente de Dixon {ratio} divide el hueco entre el valor probado y su vecino más cercano (el siguiente, para r₂₀ a r₂₂) entre el rango de los valores, dejando fuera {left} en el otro extremo para que un segundo valor atípico allí no oculte al primero. La prueba supone que los valores distintos del probado vienen de una distribución normal, y se presta para muestras pequeñas (r₁₀ hasta unos 7 valores, r₁₁ de 8 a 10, r₂₁ de 11 a 13, r₂₂ de 14 a 25). El valor p es la probabilidad de un cociente así de grande con datos normales, calculada exactamente en vez de leída de una tabla, y se duplica cuando se prueba cualquiera de los extremos. Nunca quites un valor solo porque una prueba lo señala; averigua por qué es distinto.";
+    testDixonNoneLeft: "no value", "ningún valor";
+    testDixonOneLeft: "one value", "un valor";
+    testDixonTwoLeft: "two values", "dos valores";
+    glossaryTestDixonRatio: "Dixon's ratio: the gap between the tested value and its nearest neighbor (the one after it, for r₂₀ to r₂₂) as a share of the range of the values, from 0 to 1.",
+        "el cociente de Dixon: el hueco entre el valor probado y su vecino más cercano (el siguiente, para r₂₀ a r₂₂) como fracción del rango de los valores, de 0 a 1.";
 
     // Goodness-of-fit test for Poisson.
     testPoissonCounts: "Observed and expected counts", "Conteos observados y esperados";

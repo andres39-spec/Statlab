@@ -394,6 +394,18 @@
    5.0,
    5.0,
    9.0
+  ],
+  "titration": [
+   12.47,
+   12.52,
+   12.44,
+   12.5,
+   12.48,
+   12.46,
+   12.71,
+   12.49,
+   12.45,
+   12.51
   ]
  },
  "cases": [
@@ -898,6 +910,1037 @@
      "side": null,
      "row": null,
      "value": null
+    }
+   ]
+  },
+  {
+   "name": "The Learn article's titrations, Dixon's r11 of either end",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "titration"
+    ],
+    "method": "r11",
+    "alternative": "either"
+   },
+   "expected": [
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7307692307692313,
+     "p": 0.001288102324926854,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r10 of either, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r10",
+    "alternative": "either"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.8999999999999999,
+     "p": 2.0599344556531914e-05,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7037037037037049,
+     "p": 0.00042826304648801587,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r10 of smallest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r10",
+    "alternative": "smallest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.01666666666666668,
+     "p": 0.9502236347678744,
+     "side": "smallest",
+     "row": 6,
+     "value": 3.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.037037037037036064,
+     "p": 0.8543783876812526,
+     "side": "smallest",
+     "row": 2,
+     "value": 12.44
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 0.0,
+     "p": 1.0,
+     "side": "smallest",
+     "row": 0,
+     "value": 5.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r10 of largest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r10",
+    "alternative": "largest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.8999999999999999,
+     "p": 1.0299672278265957e-05,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7037037037037049,
+     "p": 0.00021413152324400794,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r11 of either, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r11",
+    "alternative": "either"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9152542372881355,
+     "p": 0.00020787230677317346,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7307692307692313,
+     "p": 0.001288102324926854,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r11 of smallest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r11",
+    "alternative": "smallest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.16666666666666666,
+     "p": 0.6448557359245884,
+     "side": "smallest",
+     "row": 6,
+     "value": 3.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.12499999999999722,
+     "p": 0.625883494317892,
+     "side": "smallest",
+     "row": 2,
+     "value": 12.44
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r11 of largest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r11",
+    "alternative": "largest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9152542372881355,
+     "p": 0.00010393615338658673,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7307692307692313,
+     "p": 0.000644051162463427,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r12 of either, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r12",
+    "alternative": "either"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9310344827586207,
+     "p": 0.0014748030853914628,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7600000000000051,
+     "p": 0.0026879320531880023,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r12 of smallest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r12",
+    "alternative": "smallest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.25,
+     "p": 0.589411147860034,
+     "side": "smallest",
+     "row": 6,
+     "value": 3.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.14285714285713924,
+     "p": 0.6365156554303188,
+     "side": "smallest",
+     "row": 2,
+     "value": 12.44
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r12 of largest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r12",
+    "alternative": "largest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9310344827586207,
+     "p": 0.0007374015426957314,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7600000000000051,
+     "p": 0.0013439660265940011,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r20 of either, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r20",
+    "alternative": "either"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9333333333333332,
+     "p": 0.00012904373829072068,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.740740740740741,
+     "p": 0.0017658721466362126,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r20 of smallest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r20",
+    "alternative": "smallest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.03333333333333336,
+     "p": 0.9944769656920968,
+     "side": "smallest",
+     "row": 6,
+     "value": 3.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.0740740740740787,
+     "p": 0.9475868939866441,
+     "side": "smallest",
+     "row": 2,
+     "value": 12.44
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 0.0,
+     "p": 1.0,
+     "side": "smallest",
+     "row": 0,
+     "value": 5.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r20 of largest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r20",
+    "alternative": "largest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9333333333333332,
+     "p": 6.452186914536034e-05,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.740740740740741,
+     "p": 0.0008829360733181063,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r21 of either, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r21",
+    "alternative": "either"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9491525423728813,
+     "p": 0.0013819949152462732,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7692307692307687,
+     "p": 0.005587388282051953,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r21 of smallest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r21",
+    "alternative": "smallest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.3333333333333333,
+     "p": 0.7260105176124464,
+     "side": "smallest",
+     "row": 6,
+     "value": 3.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.25000000000001665,
+     "p": 0.6780514323517686,
+     "side": "smallest",
+     "row": 2,
+     "value": 12.44
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r21 of largest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r21",
+    "alternative": "largest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9491525423728813,
+     "p": 0.0006909974576231366,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.7692307692307687,
+     "p": 0.0027936941410259767,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r22 of either, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r22",
+    "alternative": "either"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9655172413793103,
+     "p": 0.010742403707950354,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.8000000000000043,
+     "p": 0.012231868625614208,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r22 of smallest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r22",
+    "alternative": "smallest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.5,
+     "p": 0.6400656602944583,
+     "side": "smallest",
+     "row": 6,
+     "value": 3.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.28571428571430385,
+     "p": 0.6975767515266073,
+     "side": "smallest",
+     "row": 2,
+     "value": 12.44
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    }
+   ]
+  },
+  {
+   "name": "Dixon's r22 of largest, a high value, a constant column and the titrations",
+   "command": "outlier",
+   "input": {
+    "columns": [
+     "small",
+     "constant",
+     "titration",
+     "lone"
+    ],
+    "method": "r22",
+    "alternative": "largest"
+   },
+   "expected": [
+    {
+     "N": 7,
+     "min": 3.8,
+     "max": 9.8,
+     "r": 0.9655172413793103,
+     "p": 0.005371201853975177,
+     "side": "largest",
+     "row": 4,
+     "value": 9.8
+    },
+    {
+     "N": 11,
+     "min": 2.0,
+     "max": 2.0,
+     "r": null,
+     "p": null,
+     "side": null,
+     "row": null,
+     "value": null
+    },
+    {
+     "N": 10,
+     "min": 12.44,
+     "max": 12.71,
+     "r": 0.8000000000000043,
+     "p": 0.006115934312807104,
+     "side": "largest",
+     "row": 6,
+     "value": 12.71
+    },
+    {
+     "N": 7,
+     "min": 5.0,
+     "max": 9.0,
+     "r": 1.0,
+     "p": 0.0,
+     "side": "largest",
+     "row": 6,
+     "value": 9.0
     }
    ]
   },

@@ -107,7 +107,7 @@ fn references(referee: &mut Referee) -> Result<()> {
                 settings["level"] = input["level"].clone();
             }
             "outlier" => {
-                settings["method"] = json!("grubbs");
+                settings["method"] = input["method"].clone();
                 settings["alternative"] = input["alternative"].clone();
                 settings["level"] = json!(0.95);
             }
@@ -194,8 +194,11 @@ fn random_columns(referee: &mut Referee) -> Result<()> {
                 let alternative = ["either", "smallest", "largest"][(k / 4) % 3];
                 let level = [0.95, 0.9, 0.99][(k / 12) % 3];
                 let columns = vec![numeric("A", values), numeric("B", random_values(&mut random))];
-                let settings = json!({ "columns": [0, 1], "method": "grubbs", "alternative": alternative, "level": level });
-                compared += usize::from(same(referee, "stat.basic.outlier", columns, &settings, &format!("{label}, {alternative}"))?);
+                // Grubbs' test or one of Dixon's six ratios.
+                let method = OUTLIER_METHODS[(random.next() * OUTLIER_METHODS.len() as f64).floor() as usize];
+                let settings = json!({ "columns": [0, 1], "method": method, "alternative": alternative, "level": level });
+                compared +=
+                    usize::from(same(referee, "stat.basic.outlier", columns, &settings, &format!("{label}, {method}, {alternative}"))?);
             }
             _ => {
                 let values = counts(&mut random);
@@ -219,6 +222,9 @@ fn random_columns(referee: &mut Referee) -> Result<()> {
     Ok(())
 }
 
+/// Grubbs' test and Dixon's six ratios.
+const OUTLIER_METHODS: [&str; 7] = ["grubbs", "r10", "r11", "r12", "r20", "r21", "r22"];
+
 /// A column's values, a missing value as None.
 type Values<'a> = &'a [Option<f64>];
 
@@ -240,9 +246,11 @@ fn edges(referee: &mut Referee) -> Result<()> {
             same(referee, "stat.basic.correlation", columns(), &settings, &format!("{label}, {method}"))?;
         }
         same(referee, "stat.basic.covariance", columns(), &json!({ "columns": [0, 1] }), &label)?;
-        for alternative in ["either", "smallest", "largest"] {
-            let settings = json!({ "columns": [0, 1], "method": "grubbs", "alternative": alternative, "level": 0.95 });
-            same(referee, "stat.basic.outlier", columns(), &settings, &format!("{label}, {alternative}"))?;
+        for method in OUTLIER_METHODS {
+            for alternative in ["either", "smallest", "largest"] {
+                let settings = json!({ "columns": [0, 1], "method": method, "alternative": alternative, "level": 0.95 });
+                same(referee, "stat.basic.outlier", columns(), &settings, &format!("{label}, {method}, {alternative}"))?;
+            }
         }
     }
     // Counts the test cannot take, and counts it can only just.

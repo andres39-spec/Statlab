@@ -13,6 +13,11 @@
 //!   p-value n·P(T > t), or 2n·P(T > t) for either end, at most 1, where t² = n(n − 2)G²/((n − 1)²
 //!   − nG²) on n − 2 degrees of freedom, so P(T > t) = I(1 − w; (n − 2)/2, 1/2)/2 with
 //!   w = nG²/(n − 1)².
+//! - Outlier test, Dixon's: with the values sorted, r_ij = (x₍ₙ₎ − x₍ₙ₋ᵢ₎)/(x₍ₙ₎ − x₍ⱼ₊₁₎) for the
+//!   largest value and (x₍ᵢ₊₁₎ − x₍₁₎)/(x₍ₙ₋ⱼ₎ − x₍₁₎) for the smallest (r10, r11, r12, r20, r21
+//!   and r22), n ≥ i + j + 2; the p-value P(R > r) for normal data (statlab-core's `dixon.rs`), or
+//!   for either end the larger ratio with twice its p-value, at most 1, as King (1953) proposed
+//!   (exact for r10 from r = 0.5 on, where both ends cannot pass r at once).
 //! - Goodness-of-fit test for Poisson: the mean from the data or a historical one; a first
 //!   category "≤ x" expecting at least 2, a last "≥ x" expecting more than 2, and the integers
 //!   between, grouped where one alone expects fewer than 2; each category's probability from the
@@ -23,6 +28,7 @@
 //! and scripts/references/associationTests.py holds both to mpmath and the published examples.
 
 use serde::{Deserialize, Serialize};
+use statlab_core::dixon::{dixon_ratios, dixon_sf};
 use statlab_core::incomplete::{beta_inc, gamma_inc};
 use statlab_core::pymath::normal_inv_cdf;
 use statlab_core::scipy::poisson_pmf;
@@ -232,6 +238,27 @@ pub enum OutlierSide {
 #[serde(rename_all = "kebab-case")]
 pub enum OutlierMethod {
     Grubbs,
+    R10,
+    R11,
+    R12,
+    R20,
+    R21,
+    R22,
+}
+
+impl OutlierMethod {
+    /// Dixon's i and j, the values at the suspect's end and those left out at the other.
+    fn dixon(self) -> Option<(usize, usize)> {
+        match self {
+            OutlierMethod::Grubbs => None,
+            OutlierMethod::R10 => Some((1, 0)),
+            OutlierMethod::R11 => Some((1, 1)),
+            OutlierMethod::R12 => Some((1, 2)),
+            OutlierMethod::R20 => Some((2, 0)),
+            OutlierMethod::R21 => Some((2, 1)),
+            OutlierMethod::R22 => Some((2, 2)),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -260,17 +287,78 @@ pub struct OutlierOutput {
     pub value: f64,
 }
 
+/// Dixon's test of one column.
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct OutliersOutput {
-    pub samples: Vec<OutlierOutput>,
+pub struct DixonOutput {
+    #[serde(rename = "N")]
+    pub n: usize,
+    pub min: f64,
+    pub max: f64,
+    /// The ratio r_ij of the end tested.
+    pub r: f64,
+    pub p: f64,
+    pub side: Option<OutlierSide>,
+    pub row: Option<usize>,
+    pub value: f64,
 }
 
-/// Grubbs' test of each column.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum OutlierSample {
+    Grubbs(OutlierOutput),
+    Dixon(DixonOutput),
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct OutliersOutput {
+    pub samples: Vec<OutlierSample>,
+}
+
+/// Grubbs' or Dixon's test of each column.
 pub fn outlier(input: &OutlierInput) -> Result<OutliersOutput, EngineError> {
     if input.columns.is_empty() {
         return Err(EngineError::new("The outlier test takes at least one column."));
     }
-    Ok(OutliersOutput { samples: input.columns.iter().map(|values| grubbs(values, input.alternative)).collect() })
+    let samples = input
+        .columns
+        .iter()
+        .map(|values| match input.method.dixon() {
+            None => OutlierSample::Grubbs(grubbs(values, input.alternative)),
+            Some((i, j)) => OutlierSample::Dixon(dixon(values, input.alternative, i, j)),
+        })
+        .collect();
+    Ok(OutliersOutput { samples })
+}
+
+/// Dixon's ratio r_ij for the smallest value, the largest, or whichever ratio is larger.
+fn dixon(values: &[Option<f64>], alternative: OutlierSide, i: usize, j: usize) -> DixonOutput {
+    let mut data = present(values);
+    data.sort_by(f64::total_cmp);
+    let n = data.len();
+    let nan = f64::NAN;
+    let mut out = DixonOutput { n, min: nan, max: nan, r: nan, p: nan, side: None, row: None, value: nan };
+    if n == 0 {
+        return out;
+    }
+    (out.min, out.max) = (data[0], data[n - 1]);
+    let (low, high) = dixon_ratios(&data, i, j);
+    let side = match alternative {
+        OutlierSide::Smallest => OutlierSide::Smallest,
+        // A ratio with no range is no ratio: the other end's, if it has one.
+        OutlierSide::Either if low > high || (high.is_nan() && !low.is_nan()) => OutlierSide::Smallest,
+        _ => OutlierSide::Largest,
+    };
+    let (r, value) = if side == OutlierSide::Smallest { (low, data[0]) } else { (high, data[n - 1]) };
+    if !r.is_finite() {
+        return out;
+    }
+    let ends = if alternative == OutlierSide::Either { 2.0 } else { 1.0 };
+    out.r = r;
+    out.p = (ends * dixon_sf(r, n, i, j)).min(1.0);
+    out.side = Some(side);
+    out.row = values.iter().position(|v| *v == Some(value));
+    out.value = value;
+    out
 }
 
 /// Grubbs' test of the smallest value, the largest, or the farther from the mean.

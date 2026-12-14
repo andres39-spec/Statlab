@@ -19,6 +19,22 @@ mpmath at 30 significant digits:
 - Outlier test, Grubbs': G = (ȳ − y₍₁₎)/s, (y₍ₙ₎ − ȳ)/s, or the larger of the
   two; t² = n(n − 2)G²/((n − 1)² − nG²) and the p-value n·P(T > t), or 2n·P(T > t)
   for either end, at most 1, with n − 2 degrees of freedom.
+- Outlier test, Dixon's: with the values sorted, r_ij = (x(n) − x(n−i))/(x(n) − x(j+1))
+  for the largest value and (x(i+1) − x(1))/(x(n−j) − x(1)) for the smallest, and
+  P(R > r) for normal data, or for either end the larger ratio and twice its
+  p-value, at most 1 (King 1953). P(R > r) is worked out here from the joint
+  density of u = x(j+1) and the largest value z, given which the n − j − 2
+  values between are spread over (Φ(u), Φ(z)) and the ratio passes r when at
+  most i − 1 of them lie above t = (1 − r)z + ru: a different integral from the
+  engine's, which conditions on x(n−i) instead, taken in double precision by
+  Gauss-Legendre rules on panels half a unit wide (a double integral by
+  mpmath takes minutes a value). It is checked against Dixon's
+  closed form for three values, P(r10 > r) = (3/π)·atan(√3(1 − r)/(1 + r)), and
+  against a seeded simulation of every ratio, within four standard errors of
+  4·10⁶ samples. Rorabacher's (1991) table of critical values is not used: a
+  simulation of 2·10⁷ samples puts its r10 for four and six values (0.829 and
+  0.625 at α = 0.05 two-sided) at tails of 0.0252 and 0.0257, where these give
+  0.8298 and 0.6275 at 0.0250.
 - Goodness-of-fit test for Poisson: the mean from the data (or a historical
   one), the categories Minitab's help describes (a first category "≤ x" with
   an expected count of at least 2, a last one "≥ x" with more than 2, and the
@@ -55,7 +71,7 @@ import json, math, sys
 from pathlib import Path
 import mpmath as mp
 import numpy as np
-from scipy import stats
+from scipy import special, stats
 
 mp.mp.dps = 30
 ROOT = Path(__file__).resolve().parents[2]
@@ -278,6 +294,101 @@ def poisson_fit(values, frequencies, historical):
             'df': df, 'p': number(p) if df > 0 else None}
 
 
+GL_NODES, GL_WEIGHTS = np.polynomial.legendre.leggauss(20)
+SHORT_NODES, SHORT_WEIGHTS = np.polynomial.legendre.leggauss(16)
+
+
+def ln_between(a, d):
+    """ln(Φ(a + d) − Φ(a)) for arrays a and d ≥ 0, without the difference's cancellation."""
+    a, d = np.broadcast_arrays(np.asarray(a, dtype=float), np.asarray(d, dtype=float))
+    b = a + d
+    out = np.full(a.shape, -np.inf)
+    with np.errstate(divide='ignore', invalid='ignore', over='ignore'):
+        short = (d > 0) & (d < 1) & (d * np.maximum(np.abs(a), np.abs(b)) < 1)
+        s = 0.5 * d[short][:, None] * (1 + SHORT_NODES)
+        inside = np.exp(-a[short][:, None] * s - 0.5 * s * s) @ SHORT_WEIGHTS
+        out[short] = -0.5 * a[short] ** 2 - 0.5 * math.log(2 * math.pi) + np.log(0.5 * d[short] * inside)
+        upper = (d > 0) & ~short & (a >= 0)
+        la, lb = special.log_ndtr(-a[upper]), special.log_ndtr(-b[upper])
+        out[upper] = la + np.log(-np.expm1(lb - la))
+        lower = (d > 0) & ~short & (b <= 0)
+        la, lb = special.log_ndtr(a[lower]), special.log_ndtr(b[lower])
+        out[lower] = lb + np.log(-np.expm1(la - lb))
+        across = (d > 0) & ~short & (a < 0) & (b > 0)
+        out[across] = np.log1p(-(special.ndtr(a[across]) + special.ndtr(-b[across])))
+    return out
+
+
+def panels(low, high, width):
+    """Gauss-Legendre nodes and weights on panels of this width over [low, high]."""
+    edges = np.linspace(low, high, int(round((high - low) / width)) + 1)
+    half, middle = np.diff(edges)[:, None] / 2, (edges[:-1] + edges[1:])[:, None] / 2
+    return (middle + half * GL_NODES).ravel(), (half * GL_WEIGHTS).ravel()
+
+
+U_NODES, U_WEIGHTS = panels(-38, 38, 0.5)
+Y_NODES, Y_WEIGHTS = panels(0, 76, 0.5)
+
+
+def dixon_sf(r, n, i, j):
+    """P(R > r) for Dixon's r_ij of n normal values, by u = x(j+1) and the largest value
+    z = u + y: the k = n − j − 2 values between lie in (Φ(u), Φ(z)), and the ratio passes r when
+    at most i − 1 of them lie above t = u + (1 − r)y."""
+    r = float(r)
+    if r <= 0:
+        return 1.0
+    if r >= 1:
+        return 0.0
+    k = n - j - 2
+    coefficient = math.lgamma(n + 1) - math.lgamma(j + 1) - math.lgamma(k + 1)
+    terms = []
+    for start in range(0, len(U_NODES), 160):
+        u = U_NODES[start:start + 160][:, None]
+        y = Y_NODES[None, :]
+        below = ln_between(u, (1 - r) * y)
+        if i == 1:
+            inside = k * below
+        else:
+            above = ln_between(u + (1 - r) * y, r * y)
+            inside = (k - 1) * below + np.logaddexp(below, math.log(k) + above)
+        outer = coefficient + (j * special.log_ndtr(u) if j else 0) - 0.5 * u * u - 0.5 * math.log(2 * math.pi)
+        ln = outer + inside - 0.5 * (u + y) ** 2 - 0.5 * math.log(2 * math.pi)
+        terms.append((np.exp(ln) @ Y_WEIGHTS) * U_WEIGHTS[start:start + 160])
+    return min(math.fsum(np.concatenate(terms).tolist()), 1.0)
+
+
+DIXON = {'r10': (1, 0), 'r11': (1, 1), 'r12': (1, 2), 'r20': (2, 0), 'r21': (2, 1), 'r22': (2, 2)}
+
+
+def dixon(values, alternative, method):
+    """Dixon's test of the smallest, the largest, or the end with the larger ratio."""
+    i, j = DIXON[method]
+    data = sorted(mp.mpf(v) for v in present(values))
+    n = len(data)
+    out = {'N': n, 'min': None, 'max': None, 'r': None, 'p': None, 'side': None, 'row': None, 'value': None}
+    if n == 0:
+        return out
+    out.update({'min': number(data[0]), 'max': number(data[-1])})
+    if n < i + j + 2:
+        return out
+
+    def ratio(gap, spread):
+        return gap / spread if spread > 0 else None
+
+    low = ratio(data[i] - data[0], data[n - 1 - j] - data[0])
+    high = ratio(data[-1] - data[n - 1 - i], data[-1] - data[j])
+    if alternative == 'smallest' or (alternative == 'either' and low is not None and (high is None or low > high)):
+        side, r, value = 'smallest', low, data[0]
+    else:
+        side, r, value = 'largest', high, data[-1]
+    if r is None:
+        return out
+    p = min((2 if alternative == 'either' else 1) * dixon_sf(number(r), n, i, j), 1.0)
+    row = next(k for k, v in enumerate(values) if v is not None and not math.isnan(v) and mp.mpf(v) == value)
+    out.update({'r': number(r), 'p': number(p), 'side': side, 'row': row, 'value': number(value)})
+    return out
+
+
 def case(name, command, input, expected):
     CASES.append({'name': name, 'command': command, 'input': input, 'expected': expected})
     return expected
@@ -357,6 +468,34 @@ for alternative in ['either', 'smallest', 'largest']:
     case(f"A high value and a constant column, Grubbs' test of {alternative}", 'outlier',
          {'columns': ['small', 'constant'], 'method': 'grubbs', 'alternative': alternative},
          [grubbs(SMALL, alternative), grubbs(CONSTANT, alternative)])
+
+# Dixon's test: the closed form for three values, a simulation of every ratio, then the Learn
+# article's titrations, every ratio and end, and the samples above.
+for r in [1e-9, 0.01, 0.5, 0.97, 0.999999]:
+    exact = float(3 / mp.pi * mp.atan(mp.sqrt(3) * (1 - mp.mpf(r)) / (1 + mp.mpf(r))))
+    assert close(dixon_sf(r, 3, 1, 0), exact, 1e-13), (r, dixon_sf(r, 3, 1, 0), exact)
+simulation = np.random.default_rng(1951)
+for method, n, r in [('r10', 5, 0.6424), ('r11', 10, 0.4779), ('r12', 12, 0.5), ('r20', 6, 0.7), ('r21', 12, 0.5457),
+                     ('r22', 15, 0.5240)]:
+    i, j = DIXON[method]
+    hits = 0
+    for _ in range(8):
+        x = np.sort(simulation.standard_normal((500_000, n)), axis=1)
+        hits += int(((x[:, -1] - x[:, -1 - i]) > r * (x[:, -1] - x[:, j])).sum())
+    tail = dixon_sf(r, n, i, j)
+    assert abs(hits / 4e6 - tail) < 4 * math.sqrt(tail * (1 - tail) / 4e6), (method, n, r, hits / 4e6, tail)
+TITRATION = [12.47, 12.52, 12.44, 12.50, 12.48, 12.46, 12.71, 12.49, 12.45, 12.51]
+DATASETS['titration'] = TITRATION
+titration = case("The Learn article's titrations, Dixon's r11 of either end", 'outlier',
+                 {'columns': ['titration'], 'method': 'r11', 'alternative': 'either'}, [dixon(TITRATION, 'either', 'r11')])[0]
+# The article's r11 = 0.73, above its critical value of about 0.53 for n = 10 at 5%.
+assert printed(titration['r'], 0.73, 2) and titration['side'] == 'largest' and titration['row'] == 6, titration
+assert dixon_sf(0.525, 10, 1, 1) > 0.025 > dixon_sf(0.535, 10, 1, 1) and titration['p'] < 0.05, titration
+for method in DIXON:
+    for alternative in ['either', 'smallest', 'largest']:
+        case(f"Dixon's {method} of {alternative}, a high value, a constant column and the titrations", 'outlier',
+             {'columns': ['small', 'constant', 'titration', 'lone'], 'method': method, 'alternative': alternative},
+             [dixon(column, alternative, method) for column in columns(['small', 'constant', 'titration', 'lone'])])
 
 # Goodness-of-fit test for Poisson.
 kicks = case('Bortkiewicz horse kicks', 'poisson-fit', {'values': KICKS, 'frequencies': KICK_YEARS, 'historical': None},

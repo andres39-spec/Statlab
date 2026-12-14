@@ -517,8 +517,22 @@ pub const assocCovarianceHint: Localized = Localized {
     es: "Cada columna contra cada otra; la diagonal tiene la varianza de cada una.",
 };
 pub const outlierColumnsHint: Localized = Localized {
-    en: "One test for each column. Grubbs’ test assumes the other values are normal.",
-    es: "Una prueba por columna. La prueba de Grubbs supone que los demás valores son normales.",
+    en: "One test for each column. Both tests assume the other values are normal.",
+    es: "Una prueba por columna. Ambas pruebas suponen que los demás valores son normales.",
+};
+pub const outlierMethod: Localized = Localized { en: "Test", es: "Prueba" };
+pub const outlierGrubbs: Localized = Localized { en: "Grubbs’ test", es: "Prueba de Grubbs" };
+pub const outlierR10: Localized = Localized { en: "Dixon’s r₁₀ (3 to 7 values)", es: "r₁₀ de Dixon (3 a 7 valores)" };
+pub const outlierR11: Localized = Localized { en: "Dixon’s r₁₁ (8 to 10 values)", es: "r₁₁ de Dixon (8 a 10 valores)" };
+pub const outlierR12: Localized =
+    Localized { en: "Dixon’s r₁₂ (two left out at the other end)", es: "r₁₂ de Dixon (dos fuera en el otro extremo)" };
+pub const outlierR20: Localized =
+    Localized { en: "Dixon’s r₂₀ (two at the tested end)", es: "r₂₀ de Dixon (dos en el extremo probado)" };
+pub const outlierR21: Localized = Localized { en: "Dixon’s r₂₁ (11 to 13 values)", es: "r₂₁ de Dixon (11 a 13 valores)" };
+pub const outlierR22: Localized = Localized { en: "Dixon’s r₂₂ (14 to 25 values)", es: "r₂₂ de Dixon (14 a 25 valores)" };
+pub const outlierMethodHint: Localized = Localized {
+    en: "Dixon’s ratios suit small samples; Grubbs’ test any size from 3.",
+    es: "Los cocientes de Dixon son para muestras pequeñas; la prueba de Grubbs, para cualquier tamaño desde 3.",
 };
 pub const outlierSide: Localized = Localized { en: "Value to test", es: "Valor a probar" };
 pub const outlierEither: Localized = Localized { en: "The smallest or the largest", es: "El menor o el mayor" };

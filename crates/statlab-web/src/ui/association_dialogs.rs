@@ -110,10 +110,12 @@ pub(crate) fn covariance(tool: Tool) -> Form {
     pairs(tool, false)
 }
 
-/// The outlier test: Grubbs' test of each column's smallest, largest or most extreme value.
+/// The outlier test: Grubbs' or Dixon's test of each column's smallest, largest or most extreme
+/// value.
 pub(crate) fn outlier(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let chosen = RwSignal::new(initial_columns(&usable, tool));
+    let method = RwSignal::new("grubbs");
     let alternative = RwSignal::new("either");
     let (level_text, level) = level_of(tool);
     let can_submit = Signal::derive(move || chosen.with(|chosen| !chosen.is_empty()) && level.with(|(value, _)| value.is_some()));
@@ -123,7 +125,7 @@ pub(crate) fn outlier(tool: Tool) -> Form {
         submit: Rc::new(move || {
             tool.run(json!({
                 "columns": chosen.get_untracked(),
-                "method": "grubbs",
+                "method": method.get_untracked(),
                 "alternative": alternative.get_untracked(),
                 "level": level.get_untracked().0.unwrap_or(95.0) / 100.0,
             }));
@@ -134,8 +136,21 @@ pub(crate) fn outlier(tool: Tool) -> Form {
                 return empty(tool, dl::analysisNoNumeric);
             }
             let sides = || vec![("either", dl::outlierEither), ("smallest", dl::outlierSmallest), ("largest", dl::outlierLargest)];
+            let methods = || {
+                vec![
+                    ("grubbs", dl::outlierGrubbs),
+                    ("r10", dl::outlierR10),
+                    ("r11", dl::outlierR11),
+                    ("r12", dl::outlierR12),
+                    ("r20", dl::outlierR20),
+                    ("r21", dl::outlierR21),
+                    ("r22", dl::outlierR22),
+                ]
+            };
+            let method_hint = move || Some(tool.t(dl::outlierMethodHint)().to_owned());
             view! {
                 {column_list(tool, words(tool, dl::meansSamples), usable.clone(), chosen, hint(tool, dl::outlierColumnsHint), Signal::stored(false))}
+                {choice(tool, dl::outlierMethod, methods, method.into(), move |value| method.set(value), method_hint)}
                 {choice(tool, dl::outlierSide, sides, alternative.into(), move |side| alternative.set(side), || None)}
                 {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
             }

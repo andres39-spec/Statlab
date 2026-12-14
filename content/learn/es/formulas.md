@@ -127,6 +127,14 @@ z = artanh r,  intervalo tanh( z ± z(1 − α/2) · EE ),  EE = 1/√(n − 3) 
 G = máx |xᵢ − x̄| / s,   w = N G² / (N − 1)²,   p = mín( k · N · I(1 − w; (N − 2)/2, 1/2) / 2, 1 )   (k = 2 para cualquier extremo)
 ```
 
+- **Prueba de valores atípicos** (de Dixon): el hueco entre el valor probado y su vecino más cercano (r₁ⱼ) o el siguiente (r₂ⱼ), entre el rango con j valores fuera en el otro extremo; su valor p es la probabilidad exacta de una razón mayor con N valores normales, una integral doble sobre los estadísticos de orden, que se duplica cuando se prueba cualquiera de los extremos (el de la razón mayor).
+
+```formula
+r_ij = (x₍N₎ − x₍N−i₎) / (x₍N₎ − x₍j+1₎)   (el mayor; el menor es su reflejo),   p = mín( k · P(R_ij > r), 1 )
+P(R_ij > r) = N! / (j! m! i!) ∫∫ Φ(u)ʲ φ(u) [Φ(v) − Φ(u)]ᵐ φ(v) Sᵢ dv du,   m = N − i − j − 2
+S₁ = Q(w),   S₂ = Q(w)(2Q(v) − Q(w)),   w = u + (v − u)/(1 − r),   Q = 1 − Φ
+```
+
 - **Prueba de bondad de ajuste para Poisson**: λ es la media de los conteos, o una media histórica. La primera categoría contiene todos los conteos hasta el primer valor que espera al menos 2; la última, todos desde el mayor valor que espera más de 2; los enteros de en medio se agrupan hasta que cada grupo espera al menos 2. El estadístico chi-cuadrada tiene k − 2 grados de libertad con λ de los datos, k − 1 con una media histórica, y el resultado avisa cuando más de 20% de las categorías esperan menos de 5.
 
 ```formula

@@ -24,7 +24,8 @@ pub struct AssociationSettings {
     pub frequencies: Option<usize>,
     /// A historical Poisson mean.
     pub historical: Option<f64>,
-    /// `pearson` or `spearman` (correlation); `grubbs` (outlier test).
+    /// `pearson` or `spearman` (correlation); `grubbs`, `r10`, `r11`, `r12`, `r20`, `r21` or `r22`
+    /// (outlier test).
     pub method: String,
     /// `either`, `smallest` or `largest` (outlier test).
     pub alternative: String,
@@ -202,6 +203,108 @@ for name, r in zip(names, samples):
     print(f"{name}: N {r['N']}, G {r['G']:.6g}, P-value {r['p']:.6g}, {r['side']} value {r['value']:.6g} in row {r['row']}")
 "#;
 
+const DIXON: &str = r#"
+
+# Gauss-Legendre rules: 20 nodes on panels half a unit wide, 16 for short differences.
+GL_NODES, GL_WEIGHTS = np.polynomial.legendre.leggauss(20)
+SHORT_NODES, SHORT_WEIGHTS = np.polynomial.legendre.leggauss(16)
+
+
+def ln_between(a, d):
+    """ln(Phi(a + d) - Phi(a)) for arrays a and d >= 0, without the difference's cancellation."""
+    a, d = np.broadcast_arrays(np.asarray(a, dtype=float), np.asarray(d, dtype=float))
+    b = a + d
+    out = np.full(a.shape, -np.inf)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        short = (d > 0) & (d < 1) & (d * np.maximum(np.abs(a), np.abs(b)) < 1)
+        s = 0.5 * d[short][:, None] * (1 + SHORT_NODES)
+        inside = np.exp(-a[short][:, None] * s - 0.5 * s * s) @ SHORT_WEIGHTS
+        out[short] = -0.5 * a[short] ** 2 - 0.5 * math.log(2 * math.pi) + np.log(0.5 * d[short] * inside)
+        upper = (d > 0) & ~short & (a >= 0)
+        la, lb = special.log_ndtr(-a[upper]), special.log_ndtr(-b[upper])
+        out[upper] = la + np.log(-np.expm1(lb - la))
+        lower = (d > 0) & ~short & (b <= 0)
+        la, lb = special.log_ndtr(a[lower]), special.log_ndtr(b[lower])
+        out[lower] = lb + np.log(-np.expm1(la - lb))
+        across = (d > 0) & ~short & (a < 0) & (b > 0)
+        out[across] = np.log1p(-(special.ndtr(a[across]) + special.ndtr(-b[across])))
+    return out
+
+
+def panels(low, high, width):
+    """Gauss-Legendre nodes and weights on panels of this width over [low, high]."""
+    edges = np.linspace(low, high, int(round((high - low) / width)) + 1)
+    half, middle = np.diff(edges)[:, None] / 2, (edges[:-1] + edges[1:])[:, None] / 2
+    return (middle + half * GL_NODES).ravel(), (half * GL_WEIGHTS).ravel()
+
+
+U_NODES, U_WEIGHTS = panels(-38, 38, 0.5)
+Y_NODES, Y_WEIGHTS = panels(0, 76, 0.5)
+
+
+def dixon_tail(r, n, i, j):
+    """P(R > r) for Dixon's ratio r_ij of n normal values. Given the (j + 1)th smallest value u
+    and the largest u + y, the k = n - j - 2 values between are spread over (Phi(u), Phi(u + y)),
+    and the ratio passes r when at most i - 1 of them lie above u + (1 - r)y."""
+    if r <= 0:
+        return 1.0
+    if r >= 1:
+        return 0.0
+    k = n - j - 2
+    coefficient = math.lgamma(n + 1) - math.lgamma(j + 1) - math.lgamma(k + 1)
+    terms = []
+    for start in range(0, len(U_NODES), 160):
+        u = U_NODES[start:start + 160][:, None]
+        y = Y_NODES[None, :]
+        below = ln_between(u, (1 - r) * y)
+        if i == 1:
+            inside = k * below
+        else:
+            above = ln_between(u + (1 - r) * y, r * y)
+            inside = (k - 1) * below + np.logaddexp(below, math.log(k) + above)
+        outer = coefficient + (j * special.log_ndtr(u) if j else 0) - 0.5 * u * u - 0.5 * math.log(2 * math.pi)
+        ln = outer + inside - 0.5 * (u + y) ** 2 - 0.5 * math.log(2 * math.pi)
+        terms.append((np.exp(ln) @ Y_WEIGHTS) * U_WEIGHTS[start:start + 160])
+    return min(math.fsum(np.concatenate(terms).tolist()), 1.0)
+
+
+# Each ratio's i (the values in its gap) and j (the values left out at the other end).
+RATIOS = {"r10": (1, 0), "r11": (1, 1), "r12": (1, 2), "r20": (2, 0), "r21": (2, 1), "r22": (2, 2)}
+
+
+def dixon(values):
+    """Dixon's test of the smallest value, the largest, or the end with the larger ratio."""
+    i, j = RATIOS[method]
+    data = sorted(present(values))
+    n = len(data)
+    out = {"N": n, "min": nan, "max": nan, "r": nan, "p": nan, "side": None, "row": None, "value": nan}
+    if n == 0:
+        return out
+    out.update({"min": data[0], "max": data[-1]})
+    if n < i + j + 2:
+        return out
+
+    def ratio(gap, spread):
+        return gap / spread if spread > 0 else nan
+
+    low = ratio(data[i] - data[0], data[n - 1 - j] - data[0])
+    high = ratio(data[-1] - data[n - 1 - i], data[-1] - data[j])
+    smallest = alternative == "smallest" or (alternative == "either" and (low > high or (math.isnan(high) and not math.isnan(low))))
+    side = "smallest" if smallest else "largest"
+    r, value = (low, data[0]) if smallest else (high, data[-1])
+    if not math.isfinite(r):
+        return out
+    ends = 2 if alternative == "either" else 1
+    out.update({"r": r, "p": min(ends * dixon_tail(r, n, i, j), 1.0), "side": side, "row": values.index(value), "value": value})
+    return out
+
+
+samples = [dixon(values) for values in columns]
+result = {"samples": samples}
+for name, r in zip(names, samples):
+    print(f"{name}: N {r['N']}, {method} {r['r']:.6g}, P-value {r['p']:.6g}, {r['side']} value {r['value']:.6g} in row {r['row']}")
+"#;
+
 const POISSON_FIT: &str = r#"
 
 def le(k):
@@ -299,6 +402,13 @@ pub fn association_script(worksheet: &Worksheet, settings: &AssociationSettings)
             json!({ "columns": engine_columns(&used), "method": settings.method, "level": settings.level })
         }
         "covariance" => json!({ "columns": engine_columns(&used) }),
+        "outlier" if settings.method != "grubbs" => {
+            code.push_str(&format!(
+                "\n# Dixon's ratio (\"r10\", \"r11\", \"r12\", \"r20\", \"r21\" or \"r22\") and the value tested:\n# \"either\" (the end with the larger ratio), \"smallest\" or \"largest\".\nmethod = \"{}\"\nalternative = \"{}\"\n",
+                settings.method, settings.alternative
+            ));
+            json!({ "columns": engine_columns(&used), "method": settings.method, "alternative": settings.alternative })
+        }
         "outlier" => {
             code.push_str(&format!(
                 "\n# The value tested: \"either\" (the smallest or the largest, whichever is farther from the\n# mean), \"smallest\" or \"largest\".\nalternative = \"{}\"\n",
@@ -335,6 +445,7 @@ pub fn association_script(worksheet: &Worksheet, settings: &AssociationSettings)
     code.push_str(match test {
         "correlation" => CORRELATION,
         "covariance" => COVARIANCE,
+        "outlier" if settings.method != "grubbs" => DIXON,
         "outlier" => OUTLIER,
         _ => POISSON_FIT,
     });
@@ -466,6 +577,16 @@ fn read_outlier(
         return None;
     }
     let alternative = meta["alternative"].as_str()?;
+    let dixon = match meta["method"].as_str()? {
+        "grubbs" => None,
+        "r10" => Some(("r₁₀", 1, 0)),
+        "r11" => Some(("r₁₁", 1, 1)),
+        "r12" => Some(("r₁₂", 1, 2)),
+        "r20" => Some(("r₂₀", 2, 0)),
+        "r21" => Some(("r₂₁", 2, 1)),
+        "r22" => Some(("r₂₂", 2, 2)),
+        _ => return None,
+    };
     let side_of = |side: &str| p(if side == "smallest" { "testSmallestWord" } else { "testLargestWord" });
     let mut rows = Vec::new();
     let mut found = Vec::new();
@@ -473,18 +594,33 @@ fn read_outlier(
     let alpha = 1.0 - reading.level;
     for (index, sample) in samples.iter().enumerate() {
         let name = reading.name(index, count);
-        rows.push(vec![
-            name.clone(),
-            sample["N"].clone(),
-            sample["mean"].clone(),
-            sample["stdev"].clone(),
-            sample["min"].clone(),
-            sample["max"].clone(),
-            sample["G"].clone(),
-            sample["p"].clone(),
-        ]);
+        rows.push(match dixon {
+            Some(_) => vec![
+                name.clone(),
+                sample["N"].clone(),
+                sample["min"].clone(),
+                sample["max"].clone(),
+                sample["r"].clone(),
+                sample["p"].clone(),
+            ],
+            None => vec![
+                name.clone(),
+                sample["N"].clone(),
+                sample["mean"].clone(),
+                sample["stdev"].clone(),
+                sample["min"].clone(),
+                sample["max"].clone(),
+                sample["G"].clone(),
+                sample["p"].clone(),
+            ],
+        });
         let Some(pv) = sample["p"].as_f64() else {
-            said.push(m("testOutlierNoTest", &[("name", name)]));
+            said.push(match dixon {
+                Some((ratio, i, j)) => {
+                    m("testDixonNoTest", &[("name", name), ("ratio", json!(ratio)), ("count", json!((i + j + 2).to_string()))])
+                }
+                None => m("testOutlierNoTest", &[("name", name)]),
+            });
             continue;
         };
         let side = sample["side"].as_str()?;
@@ -504,20 +640,34 @@ fn read_outlier(
             said.push(m("testOutlierNotFound", &values));
         }
     }
-    tables.push(table(
-        p("testGrubbsTable"),
-        &[
-            (p("analysisVariable"), "text"),
-            (p("testN"), "count"),
-            (p("statMean"), "stat"),
-            (p("statStDev"), "stat"),
-            (p("statMinimum"), "data"),
-            (p("statMaximum"), "data"),
-            (p("testG"), "fixed3"),
-            (p("testPValue"), "p"),
-        ],
-        rows,
-    ));
+    tables.push(match dixon {
+        Some((ratio, _, _)) => table(
+            p("testDixonTable"),
+            &[
+                (p("analysisVariable"), "text"),
+                (p("testN"), "count"),
+                (p("statMinimum"), "data"),
+                (p("statMaximum"), "data"),
+                (m("testText", &[("text", json!(ratio))]), "fixed3"),
+                (p("testPValue"), "p"),
+            ],
+            rows,
+        ),
+        None => table(
+            p("testGrubbsTable"),
+            &[
+                (p("analysisVariable"), "text"),
+                (p("testN"), "count"),
+                (p("statMean"), "stat"),
+                (p("statStDev"), "stat"),
+                (p("statMinimum"), "data"),
+                (p("statMaximum"), "data"),
+                (p("testG"), "fixed3"),
+                (p("testPValue"), "p"),
+            ],
+            rows,
+        ),
+    });
     if !found.is_empty() {
         tables.push(table(
             p("testOutliers"),
@@ -532,8 +682,17 @@ fn read_outlier(
     };
     readings.push(m("testOutlierHypotheses", &[("side", p(tested))]));
     readings.extend(said);
-    readings.push(p("testGrubbsNote"));
-    Some(vec![("testG", "glossaryTestG"), ("testPValue", "glossaryTestP")])
+    match dixon {
+        Some((ratio, _, j)) => {
+            let left = ["testDixonNoneLeft", "testDixonOneLeft", "testDixonTwoLeft"][j];
+            readings.push(m("testDixonNote", &[("ratio", json!(ratio)), ("left", p(left))]));
+            Some(vec![("testDixonRatio", "glossaryTestDixonRatio"), ("testPValue", "glossaryTestP")])
+        }
+        None => {
+            readings.push(p("testGrubbsNote"));
+            Some(vec![("testG", "glossaryTestG"), ("testPValue", "glossaryTestP")])
+        }
+    }
 }
 
 fn read_poisson_fit(

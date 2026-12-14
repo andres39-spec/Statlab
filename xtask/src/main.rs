@@ -91,8 +91,10 @@ use std::process::{Command, ExitCode};
 /// one-sided factor, the order statistics' search, and their serde types); 949.2 KB with P2i's resampling (NumPy's
 /// SeedSequence and PCG64 draw for draw, the bootstraps' resamples and percentile intervals, the
 /// randomization test's exact splits and shuffles, NumPy's histogram bins, and their serde types);
-/// raise it a little above each measurement, and as far as accuracy needs).
-const ENGINE_BUDGET: u64 = 960 * 1024;
+/// 955.5 KB with Dixon's outlier tests (the exact distribution of his six ratios, a double integral
+/// by adaptive Gauss-Kronrod quadrature in logarithms); raise it a little above each measurement,
+/// and as far as accuracy needs).
+const ENGINE_BUDGET: u64 = 975 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -112,9 +114,11 @@ const ENGINE_BUDGET: u64 = 960 * 1024;
 /// (their engine, Show-code Python, power curve, readers, words and the examples' plans), and
 /// 3,546 KB with sample size for estimation and for tolerance intervals (their engine, Show-code
 /// Python, readers, words and the examples' notes), and 3,646 KB with P2i's resampling (its engine
-/// with NumPy's generator, Show-code Python, readers, words and the examples' notes); raise it a
-/// little above each measurement as P2 adds commands.
-const CLI_BUDGET: u64 = 3670 * 1024;
+/// with NumPy's generator, Show-code Python, readers, words and the examples' notes), and 3,666 KB
+/// with Show code's Rust, the stacked 2-sample t and Dixon's outlier tests (their distribution,
+/// Show-code Python, reader and words); raise it a little above each measurement as P2 adds
+/// commands and its gate review's fixes.
+const CLI_BUDGET: u64 = 3690 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB

@@ -1001,7 +1001,13 @@ pub fn notes(id: &str) -> Notes {
         }
         "stat.basic.outlier" => vec![
             ("columns", numeric_columns("one test each", "una prueba por columna")),
-            ("method", n("\"grubbs\": Grubbs’ test.", "\"grubbs\": la prueba de Grubbs.")),
+            (
+                "method",
+                n(
+                    "\"grubbs\": Grubbs’ test; \"r10\", \"r11\", \"r12\", \"r20\", \"r21\" or \"r22\": Dixon’s ratio test with that ratio (r10 for 3 to 7 values, r11 for 8 to 10, r21 for 11 to 13, r22 for 14 to 25).",
+                    "\"grubbs\": la prueba de Grubbs; \"r10\", \"r11\", \"r12\", \"r20\", \"r21\" o \"r22\": la prueba de Dixon con esa razón (r10 para 3 a 7 valores, r11 para 8 a 10, r21 para 11 a 13, r22 para 14 a 25).",
+                ),
+            ),
             (
                 "alternative",
                 n(

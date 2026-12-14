@@ -1,5 +1,5 @@
 //! Example 4: is a two-head filler on target, and do its heads fill alike? Descriptive statistics,
-//! a boxplot, a 1-sample Z test of each head against the target with the filler's known standard
+//! a boxplot, Grubbs' and Dixon's outlier tests, a 1-sample Z test of each head against the target with the filler's known standard
 //! deviation, a 2-sample t test between the heads, the equivalence tests of Head 2 against the target
 //! and of the two heads, the Wilcoxon and Mann-Whitney tests of their
 //! medians, the bootstrap and randomization test, and the tests of their spread: each head's
@@ -31,8 +31,8 @@ pub fn fill_weights() -> Example {
         file: named("fill-weights", "pesos-de-llenado"),
         title: named("Fill weights on a two-head filler", "Pesos de llenado en una llenadora de dos cabezales"),
         summary: named(
-            "Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, a 1-sample Z test of each head against the 502 g target, a 2-sample t test between the heads, equivalence tests, the Wilcoxon and Mann-Whitney tests of their medians, bootstraps and a randomization test, and the tests of their spread.",
-            "¿La llenadora está en su objetivo y sus dos cabezales llenan igual? 30 frascos de café de cada cabezal: estadística descriptiva, una gráfica de caja, una prueba Z de 1 muestra de cada cabezal contra el objetivo de 502 g, una prueba t de 2 muestras entre los cabezales, pruebas de equivalencia, las pruebas de Wilcoxon y de Mann-Whitney de sus medianas, bootstraps y una prueba de aleatorización, y las pruebas de su dispersión.",
+            "Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, Grubbs’ and Dixon’s outlier tests, a 1-sample Z test of each head against the 502 g target, a 2-sample t test between the heads, equivalence tests, the Wilcoxon and Mann-Whitney tests of their medians, bootstraps and a randomization test, and the tests of their spread.",
+            "¿La llenadora está en su objetivo y sus dos cabezales llenan igual? 30 frascos de café de cada cabezal: estadística descriptiva, una gráfica de caja, las pruebas de valores atípicos de Grubbs y de Dixon, una prueba Z de 1 muestra de cada cabezal contra el objetivo de 502 g, una prueba t de 2 muestras entre los cabezales, pruebas de equivalencia, las pruebas de Wilcoxon y de Mann-Whitney de sus medianas, bootstraps y una prueba de aleatorización, y las pruebas de su dispersión.",
         ),
         columns: vec![
             numeric("head1", named("Head 1", "Cabezal 1"), FILL_HEAD_1),
@@ -47,6 +47,8 @@ pub fn fill_weights() -> Example {
             N::boxplot,
             step("stat.basic.outlier", |c, _| object([("columns", names(c, ["head1", "head2"]))])),
             N::outlier,
+            step("stat.basic.outlier", |c, _| object([("columns", names(c, ["head1", "head2"])), ("method", text("r22"))])),
+            N::dixon,
             step("stat.basic.one-z", |c, _| {
                 object([("columns", names(c, ["head1", "head2"])), ("sigma", number(SIGMA)), ("hypothesized", number(TARGET))])
             }),

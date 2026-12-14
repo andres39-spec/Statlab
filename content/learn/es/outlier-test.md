@@ -44,7 +44,7 @@ El valor p que se usa aquí invierte la misma relación: convierte G en un valor
 r₁₀ = (x₍ₙ₎ − x₍ₙ₋₁₎) / (x₍ₙ₎ − x₍₁₎)
 ```
 
-Para 8 a 10 valores, Dixon recomendó r₁₁ = (x₍ₙ₎ − x₍ₙ₋₁₎)/(x₍ₙ₎ − x₍₂₎), que deja fuera del rango el extremo opuesto para que un segundo atípico en el otro extremo no enmascare al primero. La razón se compara con valores críticos tabulados. La prueba de Dixon solo requiere ordenar los datos, lo que la hizo popular para conjuntos pequeños de laboratorio; la de Grubbs suele preferirse cuando n pasa de unos 10.
+Para 8 a 10 valores, Dixon recomendó r₁₁ = (x₍ₙ₎ − x₍ₙ₋₁₎)/(x₍ₙ₎ − x₍₂₎), que deja fuera del rango el extremo opuesto para que un segundo atípico en el otro extremo no enmascare al primero. La razón suele compararse con valores críticos tabulados; StatLab en cambio calcula su valor p exactamente, a partir de la distribución de la razón con datos normales, para las seis razones de Dixon (r₁₀, r₁₁, r₁₂, r₂₀, r₂₁ y r₂₂, donde r₂ⱼ mide el hueco hasta el segundo vecino, para que dos atípicos juntos no se oculten entre sí). La prueba de Dixon solo requiere ordenar los datos, lo que la hizo popular para conjuntos pequeños de laboratorio; la de Grubbs suele preferirse cuando n pasa de unos 10.
 
 ## Ejemplo
 
@@ -67,7 +67,7 @@ La réplica 7 (12.71%) sobresale.
 - Con n = 10, t(1 − 0.05/20, 8) = 3.833, así que G_crít = (9/√10) × √(3.833²/(8 + 3.833²)) = 2.29.
 - G = 2.68 > 2.29. El valor p es 0.0004 (una simulación de 400,000 muestras normales de 10 da el mismo valor).
 
-**r₁₁ de Dixon**: ordenados, los dos valores más bajos son 12.44 y 12.45 y los dos más altos 12.52 y 12.71, así que r₁₁ = (12.71 − 12.52)/(12.71 − 12.45) = 0.73. El valor crítico al 5% para n = 10, probando el extremo que sea más alejado, es de unos 0.53 (de la misma simulación), así que la prueba de Dixon coincide.
+**r₁₁ de Dixon**: ordenados, los dos valores más bajos son 12.44 y 12.45 y los dos más altos 12.52 y 12.71, así que r₁₁ = (12.71 − 12.52)/(12.71 − 12.45) = 0.73. El valor crítico al 5% para n = 10, probando el extremo que sea más alejado, es 0.535 (la misma simulación da unos 0.53), así que la prueba de Dixon coincide: StatLab da p = 0.0013.
 
 Sin la réplica 7, las otras nueve dan x̄ = 12.480 y s = 0.0274, y la prueba de Grubbs no encuentra otro atípico (G = 1.46, p = 1).
 
