@@ -19,3 +19,8 @@ pub mod sum;
 pub mod temme;
 
 pub use sum::fsum;
+
+/// The README's example, run as a doctest.
+#[doc = include_str!("../README.md")]
+#[cfg(doctest)]
+pub struct ReadmeDoctests;

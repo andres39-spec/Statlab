@@ -3,9 +3,15 @@ name = "statlab-report"
 description = "StatLab's outputs: charts as shapes and SVG, the result views, reports (HTML, Markdown, PDF), notebooks with the Show-code Python, ZIP, the examples and the file for AI assistants."
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT AND Unicode-3.0"
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["statistics", "svg", "pdf", "report", "charts"]
+categories = ["visualization", "science", "rendering"]
 repository.workspace = true
 rust-version.workspace = true
+include = ["src/**", "build.rs", "Cargo.toml", "README.md", "LICENSE", "NOTICE"]
 
 [lints]
 workspace = true

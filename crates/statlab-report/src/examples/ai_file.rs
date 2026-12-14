@@ -34,8 +34,8 @@ use crate::i18n::{Lang, Localized, strings as ui, translate};
 /// `SITE` (v1's `src/site/articles.ts`): where the Learn articles live.
 pub const SITE: &str = "https://statlab.cc";
 
-const GUIDE_EN: &str = include_str!("../../../../src/recipes/aiGuide.en.md");
-const GUIDE_ES: &str = include_str!("../../../../src/recipes/aiGuide.es.md");
+const GUIDE_EN: &str = include_str!("aiGuide.en.md");
+const GUIDE_ES: &str = include_str!("aiGuide.es.md");
 
 /// Where the assistant reads the file: in a chat, from a file the person gives it (the default), or
 /// from StatLab's MCP server.

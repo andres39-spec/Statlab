@@ -45,6 +45,9 @@ jobs:
       - run: cargo xtask e2e
       # Install the command line from the tarball the build wrote, as npm would from statlab.cc, and run it.
       - run: cargo xtask cli-smoke
+      # The crates published on crates.io, packaged as `cargo publish` would and built from the package
+      # alone, so none reaches for a file outside its own folder.
+      - run: cargo package -p statlab-core -p statlab-engine -p statlab-data -p statlab-report -p statlab-cli --locked
 
   referee:
     # Python as the referee (cargo xtask referee): every command's Show-code Python, run in CPython with
@@ -52,7 +55,9 @@ jobs:
     # script in scripts/references/ must still write its reference file byte for byte (the control
     # charts' takes about ten minutes, so this runs beside the other job). Ubuntu 24.04, not latest: the
     # reference files were written with its glibc 2.39, and a newer libm's erf, exp and pow can part in
-    # the last bit (on 26.04, d3(2) of numerics.json moved by 2 units in the last place).
+    # the last bit (on 26.04, d3(2) of numerics.json moved by 2 units in the last place). The referee
+    # also turns NumPy's AVX2 and AVX-512 code off (NPY_DISABLE_CPU_FEATURES): the runners come with and
+    # without AVX-512, and NumPy's exp and log part in the last bit on each.
     name: Python referee
     runs-on: ubuntu-24.04
     timeout-minutes: 30

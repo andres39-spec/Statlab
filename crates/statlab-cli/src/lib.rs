@@ -28,6 +28,7 @@ use statlab_data::regional::Regional;
 
 mod site {
     include!(concat!(env!("OUT_DIR"), "/site.rs"));
+    include!("learn_links.rs");
 }
 
 /// The commit the command line was built from (v1's `__APP_COMMIT__`).

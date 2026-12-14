@@ -3,9 +3,15 @@ name = "statlab-engine"
 description = "StatLab's Stat and Graph analyses: settings and data in, the result the app stores out."
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT AND BSD-3-Clause AND PSF-2.0"
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["statistics", "spc", "control-chart", "hypothesis-test", "quality"]
+categories = ["mathematics", "science"]
 repository.workspace = true
 rust-version.workspace = true
+include = ["src/**", "build.rs", "Cargo.toml", "README.md", "LICENSE", "NOTICE"]
 
 [dependencies]
 statlab-core.workspace = true

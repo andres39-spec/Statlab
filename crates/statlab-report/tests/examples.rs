@@ -412,8 +412,8 @@ fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet(
 
 #[test]
 fn the_ai_guides_have_the_same_blocks_placeholders_and_headings_and_no_trademarks() {
-    const EN: &str = include_str!("../../../src/recipes/aiGuide.en.md");
-    const ES: &str = include_str!("../../../src/recipes/aiGuide.es.md");
+    const EN: &str = include_str!("../src/examples/aiGuide.en.md");
+    const ES: &str = include_str!("../src/examples/aiGuide.es.md");
     // Each line that is a block's start or end, a heading's level, or ends in a placeholder.
     let shape = |text: &str| -> Vec<String> {
         text.lines()

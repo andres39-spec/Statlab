@@ -144,8 +144,8 @@ fn finds_the_trademarks_v1_found() {
 
 // ---- The file for AI assistants -------------------------------------------------------------
 
-const GUIDE_EN: &str = include_str!("../../../src/recipes/aiGuide.en.md");
-const GUIDE_ES: &str = include_str!("../../../src/recipes/aiGuide.es.md");
+const GUIDE_EN: &str = include_str!("../src/examples/aiGuide.en.md");
+const GUIDE_ES: &str = include_str!("../src/examples/aiGuide.es.md");
 
 fn learn_more(tool: &str, _: Lang) -> Option<LearnSummary> {
     Some(LearnSummary { path: format!("/learn/{}/", tool.replace('.', "-")), description: "What it does.".to_owned() })

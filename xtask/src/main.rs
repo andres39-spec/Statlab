@@ -19,7 +19,9 @@ mod e2e;
 #[cfg(test)]
 mod example_notes;
 mod icons;
+mod learn_links;
 mod limits;
+mod notices;
 mod referee;
 #[cfg(test)]
 mod repo_checks;
@@ -122,6 +124,10 @@ fn main() -> ExitCode {
     let outcome = match args.first().map(String::as_str) {
         Some("wasm") => wasm(&args[1..]),
         Some("licenses") => rust_licenses().and_then(|text| fs::write(root().join(LICENSES), text).map_err(|error| error.to_string())),
+        Some("learn-links") => learn_links::learn_links()
+            .and_then(|text| fs::write(root().join(learn_links::LEARN_LINKS), text).map_err(|error| error.to_string())),
+        Some("notices") => notices::notices(),
+        Some("crates-tag") => notices::crates_tag(&args[1..]),
         Some("cli-release") => cli_release(&args[1..]),
         Some("build") => build::build(&args[1..]),
         Some("serve") => serve::serve(&args[1..]),
@@ -130,7 +136,7 @@ fn main() -> ExitCode {
         Some("cli-smoke") => cli_smoke::cli_smoke(&args[1..]),
         Some("icons") => icons::icons(&args[1..]),
         _ => {
-            Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | referee [<filter>…] | cli-smoke | icons [<folder>] | licenses | cli-release <target> [<tag>]"
+            Err("Usage: cargo xtask wasm | build | serve | e2e [<filter>…] | referee [<filter>…] | cli-smoke | icons [<folder>] | licenses | notices | learn-links | crates-tag <tag> | cli-release <target> [<tag>]"
                 .to_owned())
         }
     };
