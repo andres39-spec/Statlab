@@ -258,12 +258,12 @@ fn crossing_a_sibling(site: &Site) -> Result<()> {
     let export = item(&mut page, Name::Is("Export data"))?;
     page.hover(export)?;
     let submenu = page.find(None, "menu", Name::Is("Export data"))?;
-    // Found before the pointer crosses, as a quick pointer is already on its way to it: looked up
-    // after, a slow machine could find it gone if the crossing had opened Import data's.
+    // Found and measured before the pointer crosses, as a quick pointer is already on its way to it:
+    // looked up between the moves, a slow machine could find it gone if the crossing had opened
+    // Import data's.
     let csv = page.find(Some(submenu), "menuitem", Name::Starts("CSV file"))?;
     let import = item(&mut page, Name::Starts("Import data"))?;
-    page.hover(import)?;
-    page.hover(csv)?;
+    page.sweep(&[import, csv])?;
     std::thread::sleep(Duration::from_millis(300));
     page.settle()?;
     page.find(None, "menu", Name::Is("Export data"))?;

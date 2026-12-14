@@ -541,6 +541,16 @@ impl Page {
         self.hover_at(el, (0.0, 0.0))
     }
 
+    /// Move the mouse through the middles of the elements in turn, all found first, so that nothing
+    /// the page does between the moves (a submenu opening on a slow machine) can stop the next one.
+    pub fn sweep(&mut self, els: &[El]) -> Result<()> {
+        let points = els.iter().map(|&el| self.center(el)).collect::<Result<Vec<_>>>()?;
+        for at in points {
+            self.mouse("mouseMoved", at, 0, 0)?;
+        }
+        Ok(())
+    }
+
     pub fn double_click(&mut self, el: El) -> Result<()> {
         let at = self.center(el)?;
         self.mouse("mouseMoved", at, 0, 0)?;
