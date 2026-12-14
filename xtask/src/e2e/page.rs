@@ -563,14 +563,25 @@ impl Page {
     /// Click the menu bar's items in turn (`["Stat", "Basic Statistics", "Descriptive statistics"]`),
     /// each found by the start of its name.
     pub fn menu(&mut self, path: &[&str]) -> Result<()> {
-        for name in path {
+        for (index, name) in path.iter().enumerate() {
             let item = self.find(None, "menuitem", Name::Starts(name))?;
-            // A submenu the pointer has opened already would close again on a click (seen on CI's
-            // slower machines, where the pointer rests on it while the menu bar draws).
-            if self.attr(item, "aria-expanded")?.as_deref() == Some("true") {
-                continue;
+            if index + 1 == path.len() {
+                self.click(item)?;
+                break;
             }
-            self.click(item)?;
+            // A submenu the pointer opens (it rests on it while the menu bar draws) closes again on a
+            // click, whether the pointer opened it before the click or just between the check and the
+            // click (both seen on CI's slower machines), so click until the submenu stays open.
+            for _ in 0..4 {
+                if self.attr(item, "aria-expanded")?.as_deref() == Some("true") {
+                    break;
+                }
+                self.click(item)?;
+                let start = Instant::now();
+                while start.elapsed() < Duration::from_secs(1) && self.attr(item, "aria-expanded")?.as_deref() != Some("true") {
+                    std::thread::sleep(Duration::from_millis(25));
+                }
+            }
         }
         Ok(())
     }
