@@ -102,10 +102,16 @@ def unit_shift(values):
     return -math.floor(math.log2(largest)) if largest and not 2.0 ** -128 <= largest <= 2.0 ** 128 else 0
 
 
+def written(x):
+    """x exactly as it is written: its shortest digits that read back as the same double, as a
+    fraction, so 0.8 - 0.1 is 0.7 as on paper."""
+    return Fraction(repr(float(x)))
+
+
 def midranks(keys):
     """Each key's rank from 1, doubled so that a tie's average rank is whole, and the sum of
-    t**3 - t over the sets of t tied keys. The keys are exact (fractions), so values a unit in the
-    last place apart never tie, and those equal in fact always do."""
+    t**3 - t over the sets of t tied keys. The keys are exact (fractions of the values as written),
+    so values a unit in the last place apart never tie, and those equal as written always do."""
     order = sorted(range(len(keys)), key=lambda i: keys[i])
     doubled, tied, i = [0] * len(keys), 0, 0
     while i < len(order):
@@ -356,7 +362,7 @@ for name, (xs, missing) in zip(names, samples):
            "lower": back(walsh_kth(scaled, k)), "upper": back(walsh_kth(scaled, m_all + 1 - k)), "confidence": confidence}
     if hypothesized is not None:
         # W: the ranks of |x - h| summed over the values above h, the values equal to h left out.
-        deviations = [d for d in (Fraction(x) - Fraction(hypothesized) for x in xs) if d != 0]
+        deviations = [d for d in (written(x) - written(hypothesized) for x in xs) if d != 0]
         n = len(deviations)
         ranks, _ = midranks([abs(d) for d in deviations])
         w2 = sum(r for r, d in zip(ranks, deviations) if d > 0)
@@ -383,8 +389,8 @@ if not math.isfinite(hypothesized):
 n, m = len(xs), len(ys)
 N = n + m
 
-# The test: the ranks of x - delta and y together, compared exactly.
-keys = [Fraction(x) - Fraction(hypothesized) for x in xs] + [Fraction(y) for y in ys]
+# The test: the ranks of x - delta and y together, compared exactly as written.
+keys = [written(x) - written(hypothesized) for x in xs] + [written(y) for y in ys]
 ranks, tied = midranks(keys)
 w2 = sum(ranks[:n])
 w = w2 / 2

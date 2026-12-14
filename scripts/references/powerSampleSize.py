@@ -86,7 +86,13 @@ def nct_tail(t, nu, lam, upper):
             lo = c
     peak = mp.exp((lo + hi) / 2)
     width = 1 / mp.sqrt(2 * mp.mpf(nu)) if nu > 2 else mp.mpf(1)
-    points = sorted(set([mp.mpf(0)] + [peak * mp.exp(k * width) for k in range(-40, 41, 2)] + [mp.inf]))
+    points = [mp.mpf(0)] + [peak * mp.exp(k * width) for k in range(-40, 41, 2)] + [mp.inf]
+    # Φ(±(t·s − λ)) steps about s = λ/t over a width of about 1/|t|, which at few degrees of
+    # freedom and a large λ the breakpoints about the peak would straddle: it gets its own.
+    if lam / t > 0:
+        star = lam / t
+        points += [star + m / t for m in (-16, -8, -4, -2, -1, 0, 1, 2, 4, 8, 16) if star + m / t > 0]
+    points = sorted(set(points))
     # mpmath's quadrature stops on an absolute error, so a tail of 1e-71 would pass at its first
     # step: the integrand is taken relative to its peak, and scaled back.
     top = g(peak)
@@ -389,10 +395,15 @@ case('1-sample Z, a large sample', 'one-z', given(sizes=[1000000], effects=[0.00
 case('2-sample t, a large sample', 'two-t', given(sizes=[100000], effects=[0.01], sigma=1, alternative='not-equal', alpha=0.05))
 case('1-sample Z, no difference to find', 'one-z', given(effects=[0], powers=[0.8], sigma=1, alternative='not-equal', alpha=0.05))
 case('1 proportion, a target out of reach', 'one-proportion', given(sizes=[5], powers=[0.999], hypothesized=0.5, alternative='greater', alpha=0.05))
+case('1-sample t, three values and a huge effect', 'one-t', given(sizes=[3], effects=[-40], sigma=1, alternative='not-equal', alpha=0.001))
+case('1-sample t, two values, the effect for power 0.999', 'one-t', given(sizes=[2], powers=[0.999], sigma=1, alternative='not-equal', alpha=0.05))
+case('2-sample t, two a group, the effect for power 0.9999', 'two-t', given(sizes=[2], powers=[0.9999], sigma=1000000, alternative='not-equal', alpha=0.000001))
 case('One-way, a large sample', 'one-way', given(sizes=[2000], effects=[0.1], levels=3, sigma=1, alpha=0.05))
 
 DISTRIBUTIONS = {'nct': [], 'ncf': []}
-for t, nu, lam in [(2, 10, 1.5), (-2, 10, 1.5), (1.5, 1, 0.5), (3, 4, -2), (40, 5, 2), (-1, 1000000, 0.3), (2.5, 30, 12), (0.5, 2, 6)]:
+for t, nu, lam in [(2, 10, 1.5), (-2, 10, 1.5), (1.5, 1, 0.5), (3, 4, -2), (40, 5, 2), (-1, 1000000, 0.3), (2.5, 30, 12), (0.5, 2, 6),
+                   # Few degrees of freedom and a large λ, where Φ is a step narrower than the scale's spread.
+                   (22.327, 2, 50), (318.31, 1, 100), (318.31, 1, 30), (10.215, 3, 30), (31.821, 1, 20), (-22.327, 2, -50)]:
     DISTRIBUTIONS['nct'].append({'t': t, 'nu': nu, 'lambda': lam, 'sf': f(nct_tail(t, nu, lam, True)), 'cdf': f(nct_tail(t, nu, lam, False))})
 for x, d1, d2, lam in [(3, 2, 12, 0), (3, 2, 12, 5), (1.5, 4, 40, 30), (8, 1, 3, 0.5), (2, 9, 990, 400), (50, 3, 20, 1)]:
     DISTRIBUTIONS['ncf'].append({'f': x, 'd1': d1, 'd2': d2, 'lambda': lam, 'sf': f(ncf_sf(mp.mpf(x), d1, d2, lam))})

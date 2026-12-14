@@ -313,17 +313,13 @@ pub fn two_sample(input: &TwoSampleInput) -> Result<TwoSampleOutput, EngineError
     check_level(input.level)?;
     let (a, b) = (statistics_of(&input.first)?, statistics_of(&input.second)?);
     let difference = a.mean - b.mean;
-    let (va, vb) = (a.stdev * a.stdev / a.n, b.stdev * b.stdev / b.n);
     let (pooled, se, df) = if input.pooled {
         let df = a.n + b.n - 2.0;
-        let sp = (((a.n - 1.0) * a.stdev * a.stdev + (b.n - 1.0) * b.stdev * b.stdev) / df).sqrt();
+        let sp = pooled_sd(&a, &b);
         (Some(sp), sp * (1.0 / a.n + 1.0 / b.n).sqrt(), df)
     } else {
-        // From the first sample's share of the variance, so that no variance is squared: squares
-        // of variances past 1e154 overflow, and below 1e-162 underflow.
-        let r = va / (va + vb);
-        let df = 1.0 / (r * r / (a.n - 1.0) + (1.0 - r) * (1.0 - r) / (b.n - 1.0));
-        (None, (va + vb).sqrt(), df)
+        let (se_a, se_b) = (a.stdev / a.n.sqrt(), b.stdev / b.n.sqrt());
+        (None, se_a.hypot(se_b), welch_df(se_a, se_b, a.n, b.n))
     };
     let enough = a.n >= 2.0 && b.n >= 2.0 && usable(se);
     let reference = Reference::T(df);
@@ -332,6 +328,21 @@ pub fn two_sample(input: &TwoSampleInput) -> Result<TwoSampleOutput, EngineError
     let statistic = if enough { (difference - input.hypothesized) / se } else { f64::NAN };
     let p = reference.p_value(statistic, input.alternative);
     Ok(TwoSampleOutput { first: a, second: b, difference, pooled, se, lower, upper, statistic, df, p })
+}
+
+/// The pooled standard deviation of two samples, √(((n₁ − 1)s₁² + (n₂ − 1)s₂²)/(n₁ + n₂ − 2)), by
+/// `hypot`, so that no standard deviation is squared: squares past 1e154 overflow, and below
+/// 1e-162 underflow.
+pub(crate) fn pooled_sd(a: &SampleStatistics, b: &SampleStatistics) -> f64 {
+    ((a.n - 1.0).sqrt() * a.stdev).hypot((b.n - 1.0).sqrt() * b.stdev) / (a.n + b.n - 2.0).sqrt()
+}
+
+/// Welch-Satterthwaite's degrees of freedom from the two standard errors, by each one's share of
+/// the variance of the difference, (seᵢ/se)², so that no variance is squared.
+pub(crate) fn welch_df(se_a: f64, se_b: f64, na: f64, nb: f64) -> f64 {
+    let se = se_a.hypot(se_b);
+    let (r, q) = ((se_a / se).powi(2), (se_b / se).powi(2));
+    1.0 / (r * r / (na - 1.0) + q * q / (nb - 1.0))
 }
 
 /// The ends an interval would have, as unknowns.

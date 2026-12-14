@@ -35,11 +35,27 @@ fn settings(command: &str, input: &Value) -> Value {
     }
 }
 
+/// A margin is a bound less the planning value: it agrees within 1e-12 of the two it is taken from,
+/// since where the margin is a small share of the bound (a proportion of 0.5 from 10⁸ values, a
+/// margin of 1e-4) a unit in the last place of the bound, which SciPy's incomplete beta function
+/// and statlab-core's settle on differently, is 1e-12 of the margin.
+fn margins_on_their_bounds(command: &str, input: &Value, found: Vec<super::Difference>) -> Vec<super::Difference> {
+    let planning = input["planning"].as_f64().unwrap_or(0.0).abs();
+    found
+        .into_iter()
+        .filter(|d| {
+            let (Some(a), Some(b)) = (d.python.as_f64(), d.rust.as_f64()) else { return true };
+            let margin = d.path.ends_with(".above") || d.path.ends_with(".below");
+            !(command == "estimation" && margin && super::within(a, b, 1e-12 * (planning + a.abs())))
+        })
+        .collect()
+}
+
 /// Whether both gave a result; an error if they disagree.
 fn same(referee: &mut Referee, command: &str, input: &Value, label: &str) -> Result<bool> {
     let id = format!("stat.power.{command}");
     match referee.verdict(&id, &sheet(vec![]), &settings(command, input)).map_err(|error| format!("{label}: {error}"))? {
-        Verdict::Differ(found) => none(&found, label).map(|()| true),
+        Verdict::Differ(found) => none(&margins_on_their_bounds(command, input, found), label).map(|()| true),
         Verdict::BothRefused => Ok(false),
     }
 }
@@ -119,6 +135,9 @@ fn edges(referee: &mut Referee) -> Result<()> {
     let ok = [
         ("estimation", estimation("proportion", 0.001, json!([0.0005]), json!([]))),
         ("estimation", estimation("proportion", 0.5, json!([]), json!([1, 1e8]))),
+        // A billion values: SciPy's betaincinv put the lower bound above the planning value.
+        ("estimation", estimation("proportion", 1e-6, json!([]), json!([1e9]))),
+        ("estimation", estimation("proportion", 1e-4, json!([]), json!([1e7, 1e9]))),
         ("estimation", estimation("mean", 1.0, json!([1e-5]), json!([]))),
         ("estimation", estimation("variance", 4.0, json!([]), json!([2, 3]))),
         ("estimation", estimation("rate", 1e-3, json!([]), json!([1, 10]))),
@@ -141,6 +160,11 @@ fn edges(referee: &mut Referee) -> Result<()> {
         ("estimation", estimation("proportion", 1.5, json!([0.1]), json!([]))),
         ("estimation", estimation("mean", 1.0, json!([0.1]), json!([10]))),
         ("estimation", estimation("mean", 1.0, json!([]), json!([]))),
+        // A bound at 50% has no margin: refused rather than 0.
+        (
+            "estimation",
+            json!({ "parameter": "proportion", "planning": 0.3, "margins": [], "sizes": [10], "interval": "lower", "level": 50 }),
+        ),
         (
             "tolerance-intervals",
             json!({ "coverage": 95, "targets": [94], "sizes": [], "interval": "two-sided", "level": 95, "probability": 0.05 }),

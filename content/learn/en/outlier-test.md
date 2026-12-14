@@ -44,7 +44,7 @@ The p-value used here inverts the same relation: convert G to a t value and mult
 r₁₀ = (x₍ₙ₎ − x₍ₙ₋₁₎) / (x₍ₙ₎ − x₍₁₎)
 ```
 
-For 8 to 10 values, Dixon recommended r₁₁ = (x₍ₙ₎ − x₍ₙ₋₁₎)/(x₍ₙ₎ − x₍₂₎), which leaves the opposite extreme out of the range so that a second outlier at the other end cannot mask the first. The ratio is usually compared with tabulated critical values; StatLab instead works out its p-value exactly, from the ratio's distribution for normal data, for all six of Dixon's ratios (r₁₀, r₁₁, r₁₂, r₂₀, r₂₁ and r₂₂, where r₂ⱼ measures the gap to the second neighbor, so that two outliers together cannot hide each other). Dixon's test needs only sorting, which made it popular for small lab data sets; Grubbs' test is generally preferred when n is above about 10.
+For 8 to 10 values, Dixon recommended r₁₁ = (x₍ₙ₎ − x₍ₙ₋₁₎)/(x₍ₙ₎ − x₍₂₎), which leaves the opposite extreme out of the range so that a second outlier at the other end cannot mask the first. The ratio is usually compared with tabulated critical values; StatLab instead works out its p-value exactly, from the ratio's distribution for normal data, for all six of Dixon's ratios (r₁₀, r₁₁, r₁₂, r₂₀, r₂₁ and r₂₂, where r₂ⱼ measures the gap to the second neighbor, so that two outliers together cannot hide each other); when either end is tested it doubles the larger ratio's p-value, a bound a little above the exact chance, on the safe side. Dixon's test needs only sorting, which made it popular for small lab data sets; Grubbs' test is generally preferred when n is above about 10.
 
 ## Example
 

@@ -165,7 +165,11 @@ fn random_summaries(referee: &mut Referee) -> Result<()> {
 type Values<'a> = &'a [Option<f64>];
 
 fn edges(referee: &mut Referee) -> Result<()> {
-    let columns: [(Values, Values); 8] = [
+    let columns: [(Values, Values); 11] = [
+        // Values near 1e-200, 1e200 and 1e160, whose squares leave the doubles.
+        (&[Some(1e-200), Some(2e-200), Some(3e-200), Some(5e-200)], &[Some(2e-200), Some(2.5e-200), Some(4e-200), Some(7e-200)]),
+        (&[Some(1e200), Some(2e200), Some(3e200), Some(5e200)], &[Some(2e200), Some(2.5e200), Some(4e200), Some(7e200)]),
+        (&[Some(1e160), Some(2e160), Some(3e160), Some(5e160)], &[Some(-2e160), Some(2.5e160), Some(4e160)]),
         (&[], &[]),
         (&[None, None], &[Some(1.0)]),
         (&[Some(3.0)], &[Some(4.0), Some(5.0)]),

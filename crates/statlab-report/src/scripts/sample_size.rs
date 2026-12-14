@@ -55,7 +55,7 @@ const ESTIMATION: &str = r#"# Sample size for estimation, as computed by StatLab
 import math
 from statistics import NormalDist
 
-from scipy import special, stats
+from scipy import optimize, special, stats
 
 # What is estimated ("mean", "proportion", "rate", "stdev" or "variance") and its planning value:
 # the standard deviation for a mean, else the proportion, rate, standard deviation or variance
@@ -71,6 +71,8 @@ level = ${level}  # the confidence level, in percent
 
 if not 0 < level < 100:
     raise ValueError("The confidence level must be between 0 and 100.")
+if interval != "two-sided" and level <= 50:
+    raise ValueError("A one-sided bound needs a confidence level above 50%.")
 if not (0 < planning < 1 if parameter == "proportion" else 0 < planning < math.inf):
     raise ValueError("The planning value is out of range.")
 if bool(margins) == bool(sizes):
@@ -94,9 +96,14 @@ def margins_at(n):
         margin = quantile * s / math.sqrt(n)
         return margin, margin
     if parameter == "proportion":
-        # The exact (Clopper-Pearson) interval with x = n·s events.
+        # The exact (Clopper-Pearson) interval with x = n·s events, each bound the root of the
+        # incomplete beta function by Brent's method (SciPy's betaincinv loses its digits past
+        # a billion values).
         x = n * s
-        return s - special.betaincinv(x, n - x + 1, a), special.betainccinv(x + 1, n - x, a) - s
+        solve = lambda f: optimize.brentq(f, 0.0, 1.0, xtol=1e-300, rtol=4 * 2.0 ** -52, maxiter=500)
+        lower = solve(lambda p: special.betainc(x, n - x + 1, p) - a)
+        upper = solve(lambda p: special.betaincc(x + 1, n - x, p) - a)
+        return s - lower, upper - s
     if parameter == "rate":
         # The exact interval for n units of the given length, with n·length·s events.
         units = n * length

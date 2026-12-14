@@ -127,7 +127,7 @@ z = artanh r,  intervalo tanh( z ± z(1 − α/2) · EE ),  EE = 1/√(n − 3) 
 G = máx |xᵢ − x̄| / s,   w = N G² / (N − 1)²,   p = mín( k · N · I(1 − w; (N − 2)/2, 1/2) / 2, 1 )   (k = 2 para cualquier extremo)
 ```
 
-- **Prueba de valores atípicos** (de Dixon): el hueco entre el valor probado y su vecino más cercano (r₁ⱼ) o el siguiente (r₂ⱼ), entre el rango con j valores fuera en el otro extremo; su valor p es la probabilidad exacta de una razón mayor con N valores normales, una integral doble sobre los estadísticos de orden, que se duplica cuando se prueba cualquiera de los extremos (el de la razón mayor).
+- **Prueba de valores atípicos** (de Dixon): el hueco entre el valor probado y su vecino más cercano (r₁ⱼ) o el siguiente (r₂ⱼ), entre el rango con j valores fuera en el otro extremo; su valor p es la probabilidad exacta de una razón mayor con N valores normales, una integral doble sobre los estadísticos de orden, que se duplica cuando se prueba cualquiera de los extremos (el de la razón mayor), una cota un poco por encima de la probabilidad exacta.
 
 ```formula
 r_ij = (x₍N₎ − x₍N−i₎) / (x₍N₎ − x₍j+1₎)   (el mayor; el menor es su reflejo),   p = mín( k · P(R_ij > r), 1 )
@@ -277,7 +277,7 @@ Prueba de corridas:  E(R) = 2AB/N + 1,   Var = 2AB(2AB − N)/(N²(N − 1)),   
 
 - **Los intervalos de la prueba de signos** son los estadísticos de orden cuya confianza binomial queda justo por debajo y justo por encima del nivel, y la interpolación no lineal de Hettmansperger y Sheather (1986) entre ellos.
 - **Los valores p exactos de Wilcoxon y Mann-Whitney** cuentan la distribución del estadístico dados los empates (hasta 400 valores distintos de h, y 100 valores en ambas muestras), y sus intervalos son los estadísticos de orden de los promedios de Walsh o de las diferencias cuya confianza lograda es la menor que alcanza el nivel; esa confianza se imprime junto a ellos.
-- **Los rangos comparan los valores exactamente**, así que valores a una unidad en el último lugar nunca empatan y los valores iguales siempre lo hacen.
+- **Los rangos comparan los valores exactamente como están escritos**: x − h y x − δ se calculan en decimal a partir de los dígitos de cada valor, así que 0.8 − 0.1 empata con 0.7 como en papel, y valores a una unidad en el último lugar nunca empatan.
 - **La prueba de la mediana de Mood** cuenta los valores menores o iguales que la mediana general contra los mayores, y da la mediana de cada nivel con su intervalo de la prueba de signos al 95%.
 - **La prueba de Friedman** ordena en rangos dentro de cada bloque (un valor por tratamiento y bloque); la mediana de cada tratamiento es la estimación de Doksum, su efecto la media de sus diferencias de medianas con los otros tratamientos, sumado a la mediana de las medianas de los bloques.
 - **La prueba de corridas** cuenta corridas por encima y por debajo o en K, la media salvo que se dé un valor (A valores por encima, B por debajo o iguales); su valor p exacto suma las probabilidades de los números de corridas al menos tan lejos de E(R).

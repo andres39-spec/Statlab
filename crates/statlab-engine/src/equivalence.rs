@@ -11,7 +11,8 @@
 //! scripts/references/equivalenceTests.py holds both to mpmath and the Learn articles' examples.
 
 use serde::{Deserialize, Serialize};
-use statlab_core::moments::mean_sd;
+use statlab_core::moments::{deviation_shift, mean_sd};
+use statlab_core::pymath::ldexp;
 use statlab_core::roots::brentq;
 use statlab_core::scipy::{t_quantile, t_upper_tail};
 use statlab_core::sum::fsum;
@@ -19,7 +20,7 @@ use statlab_core::sum::fsum;
 use crate::EngineError;
 use crate::descriptive::present;
 use crate::factor_plots::Factor;
-use crate::means_tests::{Sample, SampleStatistics, centered, statistics_of};
+use crate::means_tests::{Sample, SampleStatistics, centered, statistics_of, welch_df};
 
 /// What equivalence means: the difference between the limits, above the lower one, or below the
 /// upper one.
@@ -367,13 +368,6 @@ fn logs(values: &[f64]) -> Result<Vec<f64>, EngineError> {
     Ok(values.iter().map(|v| v.ln()).collect())
 }
 
-/// Welch's degrees of freedom from the two variances of the means, by the first's share, so that
-/// no variance is squared.
-fn welch_df(va: f64, vb: f64, na: f64, nb: f64) -> f64 {
-    let w = va / (va + vb);
-    1.0 / (w * w / (na - 1.0) + (1.0 - w) * (1.0 - w) / (nb - 1.0))
-}
-
 /// 2-sample: the test mean against the reference mean.
 pub fn two_sample(input: &TwoSampleInput) -> Result<EquivalenceOutput, EngineError> {
     let limits = limits(input.hypothesis, input.lower, input.upper, input.level, input.form != Form::Difference)?;
@@ -386,11 +380,13 @@ pub fn two_sample(input: &TwoSampleInput) -> Result<EquivalenceOutput, EngineErr
     } else {
         (shown_a.clone(), shown_b.clone())
     };
-    let (va, vb) = (a.stdev * a.stdev / a.n, b.stdev * b.stdev / b.n);
+    // Standard errors and the pooled standard deviation by `hypot`, so that no standard deviation
+    // is squared: squares past 1e154 overflow, and below 1e-162 underflow.
+    let (se_a, se_b) = (a.stdev / a.n.sqrt(), b.stdev / b.n.sqrt());
     let df_pooled = a.n + b.n - 2.0;
     let sp = if input.pooled {
-        let ss = |s: &SampleStatistics| if s.n > 1.0 { (s.n - 1.0) * s.stdev * s.stdev } else { 0.0 };
-        Some(((ss(&a) + ss(&b)) / df_pooled).sqrt())
+        let term = |s: &SampleStatistics| if s.n > 1.0 { (s.n - 1.0).sqrt() * s.stdev } else { 0.0 };
+        Some(term(&a).hypot(term(&b)) / df_pooled.sqrt())
     } else {
         None
     };
@@ -404,11 +400,11 @@ pub fn two_sample(input: &TwoSampleInput) -> Result<EquivalenceOutput, EngineErr
             let t_of = |r: f64| {
                 let se = match sp {
                     Some(sp) => sp * (1.0 / a.n + r * r / b.n).sqrt(),
-                    None => (va + r * r * vb).sqrt(),
+                    None => se_a.hypot(r * se_b),
                 };
                 if enough && se > 0.0 { (a.mean - r * b.mean) / se } else { f64::NAN }
             };
-            let df_of = |r: f64| if sp.is_some() { df_pooled } else { welch_df(va, r * r * vb, a.n, b.n) };
+            let df_of = |r: f64| if sp.is_some() { df_pooled } else { welch_df(se_a, r * se_b, a.n, b.n) };
             let tost = fieller(t_of, df_of, estimate, limits);
             output(vec![shown_a, shown_b], estimate, None, sp.map(|_| df_pooled), limits, tost)
         }
@@ -416,7 +412,7 @@ pub fn two_sample(input: &TwoSampleInput) -> Result<EquivalenceOutput, EngineErr
             let d = a.mean - b.mean;
             let (se, df) = match sp {
                 Some(sp) => (sp * (1.0 / a.n + 1.0 / b.n).sqrt(), df_pooled),
-                None => ((va + vb).sqrt(), welch_df(va, vb, a.n, b.n)),
+                None => (se_a.hypot(se_b), welch_df(se_a, se_b, a.n, b.n)),
             };
             let se = if enough { se } else { f64::NAN };
             let log = form == Form::Log;
@@ -484,9 +480,12 @@ pub fn paired(input: &PairedInput) -> Result<EquivalenceOutput, EngineError> {
     Ok(result)
 }
 
-/// The sum of squared deviations from the mean.
-fn squares(values: &[f64], mean: f64) -> f64 {
-    fsum(values.iter().map(|v| (v - mean) * (v - mean)))
+/// √(Σ(v − mean)²/df) over sets of values with their means, in one compensated sum; deviations
+/// past 2¹²⁸ or below 2⁻¹²⁸ in size are squared in units of a power of two, which is exact.
+fn root_squares(sets: [(&[f64], f64); 2], df: f64) -> f64 {
+    let deviations: Vec<f64> = sets.iter().flat_map(|(values, mean)| values.iter().map(move |v| v - mean)).collect();
+    let k = deviation_shift(&deviations);
+    ldexp((fsum(deviations.iter().map(|d| ldexp(*d, k) * ldexp(*d, k))) / df).sqrt(), -k)
 }
 
 /// A two-sided t test of an estimate.
@@ -555,7 +554,7 @@ pub fn crossover(input: &CrossoverInput) -> Result<EquivalenceOutput, EngineErro
     let sequences = [stats_of(&pd[0], None), stats_of(&pd[1], None)];
     let df = (n1 + n2 - 2) as f64;
     let root_n = (1.0 / n1 as f64 + 1.0 / n2 as f64).sqrt();
-    let s_pd = ((squares(&pd[0], sequences[0].mean) + squares(&pd[1], sequences[1].mean)) / df).sqrt();
+    let s_pd = root_squares([(&pd[0], sequences[0].mean), (&pd[1], sequences[1].mean)], df);
     let se = s_pd * root_n;
     let d = sequences[1].mean - sequences[0].mean;
     let tost = tost(d, se, df, limits, log);
@@ -563,7 +562,7 @@ pub fn crossover(input: &CrossoverInput) -> Result<EquivalenceOutput, EngineErro
     result.pooled = Some(s_pd);
     result.period = Some(effect(-(sequences[0].mean + sequences[1].mean), se, df));
     let (a, b) = (mean_sd(&totals[0]).0, mean_sd(&totals[1]).0);
-    let s_total = ((squares(&totals[0], a) + squares(&totals[1], b)) / df).sqrt();
+    let s_total = root_squares([(&totals[0], a), (&totals[1], b)], df);
     result.carryover = Some(effect(a - b, s_total * root_n, df));
     result.sequences = Some(sequences.to_vec());
     result.missing = Some(lost);

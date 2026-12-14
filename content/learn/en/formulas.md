@@ -127,7 +127,7 @@ z = artanh r,  interval tanh( z ± z(1 − α/2) · SE ),  SE = 1/√(n − 3)  
 G = max |xᵢ − x̄| / s,   w = N G² / (N − 1)²,   p = min( k · N · I(1 − w; (N − 2)/2, 1/2) / 2, 1 )   (k = 2 for either end)
 ```
 
-- **Outlier test** (Dixon's): the gap between the tested value and its nearest neighbor (r₁ⱼ) or the one after it (r₂ⱼ), over the range with j values left out at the other end; its p-value is the exact chance of a larger ratio from N normal values, a double integral over the order statistics, doubled when either end is tested (the end with the larger ratio).
+- **Outlier test** (Dixon's): the gap between the tested value and its nearest neighbor (r₁ⱼ) or the one after it (r₂ⱼ), over the range with j values left out at the other end; its p-value is the exact chance of a larger ratio from N normal values, a double integral over the order statistics, doubled when either end is tested (the end with the larger ratio), a bound a little above the exact chance.
 
 ```formula
 r_ij = (x₍N₎ − x₍N−i₎) / (x₍N₎ − x₍j+1₎)   (the largest; the smallest mirrors it),   p = min( k · P(R_ij > r), 1 )
@@ -277,7 +277,7 @@ Runs test:        E(R) = 2AB/N + 1,   Var = 2AB(2AB − N)/(N²(N − 1)),   z =
 
 - **The sign test's intervals** are the order statistics whose binomial confidence lies just below and just above the level, and Hettmansperger and Sheather's (1986) nonlinear interpolation between them.
 - **Wilcoxon's and Mann-Whitney's exact p-values** count the statistic's distribution given the ties (up to 400 values other than h, and 100 values in both samples), and their intervals are the order statistics of the Walsh averages or the differences whose achieved confidence is the least at or above the level; that confidence is printed beside them.
-- **The ranks compare values exactly**, so values a unit in the last place apart never tie and values that are equal always do.
+- **The ranks compare values exactly as they are written**: x − h and x − δ are worked in decimal from each value's digits, so 0.8 − 0.1 ties with 0.7 as it does on paper, and values a unit in the last place apart never tie.
 - **Mood's median test** counts the values at or below the overall median against those above, and gives each level's median with its sign test interval at 95%.
 - **The Friedman test** ranks within each block (one value for each treatment and block); each treatment's median is Doksum's estimate, its effect the mean of its median differences with the other treatments, added to the median of the blocks' medians.
 - **The runs test** counts runs above and at or below K, the mean unless a value is given (A values above, B at or below); its exact p-value sums the probabilities of the numbers of runs at least as far from E(R).

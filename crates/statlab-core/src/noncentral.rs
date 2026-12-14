@@ -33,6 +33,29 @@ fn log_nct(t: f64, nu: f64, lambda: f64, upper: bool) -> f64 {
     let height = 50.0 - inner(1.0).max(-745.0);
     let (lo, hi) = (scale_edge(a, height, -1.0), scale_edge(a, height, 1.0));
     let mut g = |u: f64| log_scale_density(u, nu) + inner(u.exp());
+    // Φ(±(t·s − λ)) steps from 0 to 1 about s = λ/t over a width of about 1/|λ| in u = ln s, far
+    // narrower than the panels the scale's density sets when ν is small and |λ| large (ν = 2,
+    // λ = 50 lost six digits), so the step gets a piece of its own: 12/|λ| either side of it, where
+    // the normal's argument runs from −12 to 12.
+    let ratio = lambda / t;
+    if ratio > 0.0 {
+        let (star, half) = (ratio.ln(), 12.0 / lambda.abs());
+        let (a, b) = ((star - half).max(lo), (star + half).min(hi));
+        if a < b && (a > lo || b < hi) {
+            let mut pieces = vec![log_integral(&mut g, a, b, &rule)];
+            if lo < a {
+                pieces.push(log_integral(&mut g, lo, a, &rule));
+            }
+            if b < hi {
+                pieces.push(log_integral(&mut g, b, hi, &rule));
+            }
+            let top = pieces.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            if !top.is_finite() {
+                return top.min(0.0);
+            }
+            return (top + crate::fsum(pieces.iter().map(|p| (p - top).exp())).ln()).min(0.0);
+        }
+    }
     log_integral(&mut g, lo, hi, &rule).min(0.0)
 }
 

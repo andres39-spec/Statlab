@@ -253,6 +253,19 @@ fn edges(referee: &mut Referee) -> Result<()> {
             }
         }
     }
+    // Dixon's ratios where the range passes the largest double.
+    let huge = || {
+        vec![
+            numeric("A", vec![Some(1e308), Some(-1e308), Some(0.0), Some(1.7e308)]),
+            numeric("B", vec![Some(-1.7e308), Some(1e308), Some(5.0), Some(-1e308), Some(1.5e308)]),
+        ]
+    };
+    for method in ["r10", "r11", "r20"] {
+        for alternative in ["either", "smallest", "largest"] {
+            let settings = json!({ "columns": [0, 1], "method": method, "alternative": alternative, "level": 0.95 });
+            same(referee, "stat.basic.outlier", huge(), &settings, &format!("values near ±1.7e308, {method}, {alternative}"))?;
+        }
+    }
     // Counts the test cannot take, and counts it can only just.
     let count_cases: [(&str, Values, Option<Values>, Value); 9] = [
         ("no counts", &[], None, Value::Null),

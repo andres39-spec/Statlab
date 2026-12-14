@@ -284,11 +284,15 @@ def dixon(values):
     if n < i + j + 2:
         return out
 
-    def ratio(gap, spread):
+    def ratio(top, inner, bottom):
+        # A range past the largest double is taken on the values halved, which leaves the ratio.
+        gap, spread = top - inner, top - bottom
+        if math.isinf(spread):
+            gap, spread = 0.5 * top - 0.5 * inner, 0.5 * top - 0.5 * bottom
         return gap / spread if spread > 0 else nan
 
-    low = ratio(data[i] - data[0], data[n - 1 - j] - data[0])
-    high = ratio(data[-1] - data[n - 1 - i], data[-1] - data[j])
+    low = ratio(-data[0], -data[i], -data[n - 1 - j])
+    high = ratio(data[-1], data[n - 1 - i], data[j])
     smallest = alternative == "smallest" or (alternative == "either" and (low > high or (math.isnan(high) and not math.isnan(low))))
     side = "smallest" if smallest else "largest"
     r, value = (low, data[0]) if smallest else (high, data[-1])

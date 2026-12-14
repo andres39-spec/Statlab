@@ -189,11 +189,12 @@ def fieller(t_of, df_of, estimate):
     return intervals(tests, d_l, d_u, 1.0)
 
 
-def welch_df(va, vb, na, nb):
-    """Welch's degrees of freedom from the variances of the two means, by the first's share, so
-    that no variance is squared."""
-    w = va / (va + vb)
-    return 1 / (w * w / (na - 1) + (1 - w) * (1 - w) / (nb - 1))
+def welch_df(se_a, se_b, na, nb):
+    """Welch's degrees of freedom from the two standard errors, by each one's share of the variance
+    of the difference, (se_i/se)**2, so that no variance is squared."""
+    se = np.float64(math.hypot(se_a, se_b))
+    r, q = (se_a / se) ** 2, (se_b / se) ** 2
+    return 1 / (r * r / (na - 1) + q * q / (nb - 1))
 
 
 def output(samples, estimate, se, df, found):
@@ -245,10 +246,12 @@ with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
         a, b = statistics(logs(data_a), None), statistics(logs(data_b), None)
     else:
         a, b = shown_a, shown_b
-    va, vb = a["StDev"] * a["StDev"] / a["N"], b["StDev"] * b["StDev"] / b["N"]
+    # Standard errors and the pooled standard deviation by hypot, so that no standard deviation is
+    # squared: squares past 1e154 overflow, and below 1e-162 underflow.
+    se_a, se_b = a["StDev"] / np.sqrt(a["N"]), b["StDev"] / np.sqrt(b["N"])
     df_pooled = a["N"] + b["N"] - 2
-    ss = lambda s: (s["N"] - 1) * s["StDev"] * s["StDev"] if s["N"] > 1 else 0.0
-    sp = float(np.sqrt((ss(a) + ss(b)) / df_pooled)) if pooled else None
+    term = lambda s: np.sqrt(s["N"] - 1) * s["StDev"] if s["N"] > 1 else 0.0
+    sp = float(math.hypot(term(a), term(b)) / np.sqrt(df_pooled)) if pooled else None
     enough = a["N"] >= 2 and b["N"] >= 2
     if form == "ratio":
         if not (a["Mean"] > 0 and b["Mean"] > 0):
@@ -256,17 +259,17 @@ with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
         estimate = a["Mean"] / b["Mean"]
 
         def t_of(r):
-            se = sp * np.sqrt(1 / a["N"] + r * r / b["N"]) if pooled else np.sqrt(va + r * r * vb)
+            se = sp * np.sqrt(1 / a["N"] + r * r / b["N"]) if pooled else math.hypot(se_a, r * se_b)
             return float((a["Mean"] - r * b["Mean"]) / se) if enough and se > 0 else nan
 
-        df_of = (lambda r: df_pooled) if pooled else (lambda r: welch_df(va, r * r * vb, a["N"], b["N"]))
+        df_of = (lambda r: df_pooled) if pooled else (lambda r: welch_df(se_a, r * se_b, a["N"], b["N"]))
         result = output([shown_a, shown_b], estimate, None, df_pooled if pooled else None, fieller(t_of, df_of, estimate))
     else:
         d = a["Mean"] - b["Mean"]
         if pooled:
             se, df = sp * np.sqrt(1 / a["N"] + 1 / b["N"]), df_pooled
         else:
-            se, df = np.sqrt(va + vb), welch_df(va, vb, a["N"], b["N"])
+            se, df = math.hypot(se_a, se_b), welch_df(se_a, se_b, a["N"], b["N"])
         se = float(se) if enough else nan
         log = form == "log"
         result = output([shown_a, shown_b], float(np.exp(d)) if log else d, se, df, tost(d, se, df, log))
@@ -365,8 +368,15 @@ with np.errstate(divide="ignore", invalid="ignore"):
     sequences = [statistics(np.array(pd[0]), None), statistics(np.array(pd[1]), None)]
     df = float(n1 + n2 - 2)
     root_n = math.sqrt(1 / n1 + 1 / n2)
-    squares = lambda values, mean: math.fsum((v - mean) * (v - mean) for v in values)
-    s_pd = math.sqrt((squares(pd[0], sequences[0]["Mean"]) + squares(pd[1], sequences[1]["Mean"])) / df)
+    def root_squares(sets):
+        """√(Σ(v − mean)²/df) over sets of values with their means, in one compensated sum;
+        deviations past 2**128 or below 2**-128 in size are squared in units of a power of two."""
+        d = [float(v - mean) for values, mean in sets for v in values]
+        largest = max((abs(x) for x in d if math.isfinite(x)), default=0.0)
+        k = -math.floor(math.log2(largest)) if largest and not 2.0 ** -128 <= largest <= 2.0 ** 128 else 0
+        return math.ldexp(math.sqrt(math.fsum(math.ldexp(x, k) * math.ldexp(x, k) for x in d) / df), -k)
+
+    s_pd = root_squares([(pd[0], sequences[0]["Mean"]), (pd[1], sequences[1]["Mean"])])
     se = s_pd * root_n
     d = sequences[1]["Mean"] - sequences[0]["Mean"]
     result = output([], math.exp(d) if log else d, se, df, tost(d, se, df, log))
@@ -379,7 +389,7 @@ with np.errstate(divide="ignore", invalid="ignore"):
 
 
     a, b = mean_sd(np.array(totals[0]))[0], mean_sd(np.array(totals[1]))[0]
-    s_total = math.sqrt((squares(totals[0], a) + squares(totals[1], b)) / df)
+    s_total = root_squares([(totals[0], a), (totals[1], b)])
     result.update(pooled=s_pd, period=effect(-(sequences[0]["Mean"] + sequences[1]["Mean"]), se),
                   carryover=effect(a - b, s_total * root_n), sequences=sequences, missing=lost, dropped=dropped)
 

@@ -19,6 +19,7 @@ fn scaled(input: &Value, shift: i32) -> Value {
     match input {
         Value::Number(n) => n.as_f64().map_or(input.clone(), |v| json!(ldexp(v, shift))),
         Value::Array(items) => Value::Array(items.iter().map(|item| scaled(item, shift)).collect()),
+        Value::Object(fields) => Value::Object(fields.iter().map(|(key, item)| (key.clone(), scaled(item, shift))).collect()),
         _ => input.clone(),
     }
 }
@@ -123,5 +124,81 @@ fn decimal_values_near_the_ends_give_numbers() {
         assert!(gh["comparisons"][0]["pairs"][0]["DF"].as_f64().unwrap() > 7.0, "{factor}: {gh}");
         let ev = output("stat.anova.equal-variances", &json!({ "levels": at(factor), "level": 0.95, "normal": false }));
         assert!(ev["mc"]["p"].as_f64().is_some(), "{factor}: {ev}");
+    }
+}
+
+/// `holds` for inputs whose data sit under several keys (a sample, a target, limits).
+fn holds_all(command: &str, input: Value, keys: &[&str]) {
+    let base = output(command, &input);
+    for shift in [520, -520, -560, 260, -270] {
+        let mut moved = input.clone();
+        for key in keys {
+            moved[*key] = scaled(&input[*key], shift);
+        }
+        agree(&output(command, &moved), &base, shift, &format!("{command} at 2^{shift}"));
+    }
+}
+
+fn first() -> Value {
+    json!([12.0, 15.5, 9.8, 14.1, 11.2, 16.3, 10.4])
+}
+
+fn second() -> Value {
+    json!([12.9, 13.1, 12.6, 13.4, 12.8, 13.0, 13.2])
+}
+
+// Found by the P2 gate review: the t tests and the equivalence tests gave a standard deviation of 0
+// at 1e-200 and none at 1e200.
+#[test]
+fn t_tests_scale() {
+    for alternative in ["not-equal", "less", "greater"] {
+        let one = json!({ "samples": [{ "values": first() }, { "values": second() }], "hypothesized": 0.0, "alternative": alternative, "level": 0.95 });
+        holds("stat.basic.one-t", one, "samples");
+        for pooled in [false, true] {
+            let two = json!({ "first": { "values": first() }, "second": { "values": second() }, "hypothesized": 0.0, "alternative": alternative, "level": 0.9, "pooled": pooled });
+            holds_all("stat.basic.two-t", two, &["first", "second"]);
+        }
+        let paired = json!({ "first": first(), "second": second(), "hypothesized": 0.0, "alternative": alternative, "level": 0.95 });
+        holds_all("stat.basic.paired-t", paired, &["first", "second"]);
+    }
+}
+
+#[test]
+fn equivalence_tests_scale() {
+    let one =
+        json!({ "sample": { "values": first() }, "target": 12.0, "hypothesis": "between", "lower": -1.5, "upper": 2.0, "level": 0.95 });
+    holds_all("stat.equivalence.one-sample", one, &["sample", "target", "lower", "upper"]);
+    for pooled in [false, true] {
+        let two = json!({ "test": { "values": first() }, "reference": { "values": second() }, "pooled": pooled, "hypothesis": "between", "lower": -1.0, "upper": 1.0, "level": 0.95 });
+        holds_all("stat.equivalence.two-sample", two, &["test", "reference", "lower", "upper"]);
+        let ratio = json!({ "test": { "values": first() }, "reference": { "values": second() }, "form": "ratio", "pooled": pooled, "hypothesis": "between", "lower": 0.9, "upper": 1.1, "level": 0.95 });
+        holds_all("stat.equivalence.two-sample", ratio, &["test", "reference"]);
+    }
+    let paired = json!({ "test": first(), "reference": second(), "hypothesis": "between", "lower": -1.0, "upper": 1.0, "level": 0.95 });
+    holds_all("stat.equivalence.paired", paired, &["test", "reference", "lower", "upper"]);
+    let ratio = json!({ "test": first(), "reference": second(), "form": "ratio", "hypothesis": "between", "lower": 0.8, "upper": 1.25, "level": 0.95 });
+    holds_all("stat.equivalence.paired", ratio, &["test", "reference"]);
+    let factor = |of: &[usize], levels: usize| json!({ "levels": levels, "of": of });
+    let crossover = json!({
+        "response": [10.2, 11.0, 9.8, 10.9, 11.4, 10.1, 10.6, 11.8, 9.9, 10.4, 11.1, 10.0],
+        "subject": factor(&[0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5], 6),
+        "period": factor(&[0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], 2),
+        "treatment": factor(&[0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0], 2),
+        "test": 1, "hypothesis": "between", "lower": -1.0, "upper": 1.0, "level": 0.95
+    });
+    holds_all("stat.equivalence.crossover", crossover, &["response", "lower", "upper"]);
+}
+
+#[test]
+fn t_tests_near_the_ends_give_numbers() {
+    for factor in [1e-200, 1e200, 1e160, -1e-170] {
+        let values: Vec<f64> = [1.0, 2.0, 3.0, 5.0].iter().map(|v| v * factor).collect();
+        let one = output(
+            "stat.basic.one-t",
+            &json!({ "samples": [{ "values": values }], "hypothesized": 0.0, "alternative": "not-equal", "level": 0.95 }),
+        );
+        let sd = one["samples"][0]["StDev"].as_f64().unwrap();
+        assert!((sd / (1.707825127659933 * factor.abs()) - 1.0).abs() < 1e-14, "{factor}: {one}");
+        assert!(one["samples"][0]["p"].as_f64().is_some(), "{factor}: {one}");
     }
 }

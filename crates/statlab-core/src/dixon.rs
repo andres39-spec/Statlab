@@ -124,21 +124,37 @@ pub fn dixon_sf(r: f64, n: usize, i: usize, j: usize) -> f64 {
 }
 
 /// The ratio for the largest value and for the smallest, (x₍ₙ₎ − x₍ₙ₋ᵢ₎)/(x₍ₙ₎ − x₍ⱼ₊₁₎) and
-/// (x₍ᵢ₊₁₎ − x₍₁₎)/(x₍ₙ₋ⱼ₎ − x₍₁₎), of sorted values; NaN where its range is 0.
+/// (x₍ᵢ₊₁₎ − x₍₁₎)/(x₍ₙ₋ⱼ₎ − x₍₁₎), of sorted values; NaN where its range is 0. A range past the
+/// largest double (1e308 and −1e308) is taken on the values halved, which is exact and leaves the
+/// ratio as it is.
 pub fn dixon_ratios(sorted: &[f64], i: usize, j: usize) -> (f64, f64) {
     let n = sorted.len();
     if n < i + j + 2 {
         return (f64::NAN, f64::NAN);
     }
-    let ratio = |gap: f64, range: f64| if range > 0.0 { gap / range } else { f64::NAN };
-    let high = ratio(sorted[n - 1] - sorted[n - 1 - i], sorted[n - 1] - sorted[j]);
-    let low = ratio(sorted[i] - sorted[0], sorted[n - 1 - j] - sorted[0]);
+    let ratio = |top: f64, inner: f64, bottom: f64| {
+        let (mut gap, mut range) = (top - inner, top - bottom);
+        if range.is_infinite() {
+            (gap, range) = (0.5 * top - 0.5 * inner, 0.5 * top - 0.5 * bottom);
+        }
+        if range > 0.0 { gap / range } else { f64::NAN }
+    };
+    let high = ratio(sorted[n - 1], sorted[n - 1 - i], sorted[j]);
+    let low = ratio(-sorted[0], -sorted[i], -sorted[n - 1 - j]);
     (low, high)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_range_past_the_largest_double_keeps_its_ratio() {
+        let (low, high) = dixon_ratios(&[-1e308, 0.0, 1e308, 1.7e308], 1, 0);
+        // Halved, each value is rounded once more: within a unit or two in the last place.
+        assert!((high / (0.7 / 2.7) - 1.0).abs() < 5e-16, "{high}");
+        assert!((low / (1.0 / 2.7) - 1.0).abs() < 5e-16, "{low}");
+    }
 
     #[test]
     fn rorabacher_s_critical_values_of_r10_give_back_their_level() {

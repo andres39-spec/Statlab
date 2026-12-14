@@ -23,8 +23,10 @@
 //!   and S where there are ties.
 //! - Runs test: the normal approximation, and the exact distribution of the number of runs.
 //!
-//! The ranks compare values exactly: x − h and x − δ are carried as a double and its rounding
-//! error, so values a unit in the last place apart never tie, and those equal in fact always do.
+//! The ranks compare values exactly as they are written: x − h and x − δ are worked in decimal from
+//! each value's shortest digits (those the worksheet shows, which read back as the same double),
+//! so 0.8 − 0.1 ties with 0.7 as it does on paper, and values a unit in the last place apart,
+//! whose digits differ, never tie.
 //! Rank sums are doubled to be whole, and the statistics are worked from them in integers where the
 //! textbook forms would cancel. The exact distributions are counted in doubles (each count within
 //! about n units in its last place). The Show-code Python (statlab-report's
@@ -44,6 +46,7 @@ use crate::basic_tests::{binom_ge, binom_le, chi2_ge, median};
 use crate::descriptive::present;
 use crate::factor_plots::Factor;
 use crate::means_tests::Alternative;
+use crate::quality_tools::Whole;
 
 /// Up to how many values other than h the 1-sample Wilcoxon's exact distribution is worked out.
 pub const WILCOXON_EXACT: usize = 400;
@@ -75,30 +78,88 @@ fn same(a: f64, b: f64) -> Ordering {
     a.partial_cmp(&b).unwrap_or(Ordering::Equal)
 }
 
-/// A value carried exactly as a double and its rounding error, as Knuth's TwoSum leaves them;
-/// compared first by the double, then by the error, which orders the exact values.
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct Exact(f64, f64);
+/// A finite value as the decimal it is written as: ±digits × 10^exponent, its shortest digits that
+/// read back as the same double (Rust's formatting, as Python's `repr`).
+#[derive(Debug, Clone, Copy)]
+struct Written {
+    negative: bool,
+    digits: u64,
+    exponent: i32,
+}
 
-impl Exact {
-    /// a + b exactly.
-    fn sum(a: f64, b: f64) -> Self {
-        let s = a + b;
-        let bb = s - a;
-        let error = (a - (s - bb)) + (b - bb);
-        Self(s + 0.0, error + 0.0)
+impl Written {
+    fn of(x: f64) -> Self {
+        if x == 0.0 {
+            return Self { negative: false, digits: 0, exponent: 0 };
+        }
+        let text = format!("{:e}", x.abs());
+        let (mantissa, power) = text.split_once('e').unwrap_or((&text, "0"));
+        let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+        let digits = format!("{whole}{fraction}").parse().unwrap_or(0);
+        Self { negative: x < 0.0, digits, exponent: power.parse::<i32>().unwrap_or(0) - fraction.len() as i32 }
+    }
+}
+
+/// The lowest exponent among the nonzero values: every one is a whole number of its units.
+fn lowest_exponent<'a>(values: impl IntoIterator<Item = &'a Written>) -> i32 {
+    values.into_iter().filter(|w| w.digits != 0).map(|w| w.exponent).min().unwrap_or(0)
+}
+
+/// A whole number of any size and its sign: a written value in units of 10^base, exactly.
+#[derive(Clone)]
+struct Signed {
+    negative: bool,
+    size: Whole,
+}
+
+impl Signed {
+    fn at(w: Written, base: i32) -> Self {
+        let mut size = Whole::from(w.digits);
+        if w.digits != 0 {
+            size.times_ten_to((w.exponent - base) as u32);
+        }
+        Self { negative: w.negative && !size.is_zero(), size }
     }
 
-    fn sign(self) -> Ordering {
-        same(self.0, 0.0).then(same(self.1, 0.0))
+    fn minus(&self, other: &Self) -> Self {
+        if self.negative != other.negative {
+            return Self { negative: self.negative, size: self.size.add(&other.size) };
+        }
+        if other.size.less_than(&self.size) {
+            Self { negative: self.negative, size: self.size.sub(&other.size) }
+        } else {
+            let size = other.size.sub(&self.size);
+            Self { negative: !self.negative && !size.is_zero(), size }
+        }
     }
 
-    fn abs(self) -> Self {
-        if self.sign() == Ordering::Less { Self(-self.0, -self.1) } else { self }
+    fn sign(&self) -> Ordering {
+        if self.size.is_zero() {
+            Ordering::Equal
+        } else if self.negative {
+            Ordering::Less
+        } else {
+            Ordering::Greater
+        }
+    }
+
+    fn abs(&self) -> Self {
+        Self { negative: false, size: self.size.clone() }
     }
 
     fn order(&self, other: &Self) -> Ordering {
-        same(self.0, other.0).then(same(self.1, other.1))
+        let sizes = if self.size.less_than(&other.size) {
+            Ordering::Less
+        } else if other.size.less_than(&self.size) {
+            Ordering::Greater
+        } else {
+            Ordering::Equal
+        };
+        match (self.sign(), other.sign()) {
+            (a, b) if a != b => a.cmp(&b),
+            (Ordering::Less, _) => sizes.reverse(),
+            _ => sizes,
+        }
     }
 }
 
@@ -488,13 +549,14 @@ pub fn wilcoxon(input: &OneSampleInput) -> Result<WilcoxonOutput, EngineError> {
             confidence,
         };
         if let Some(h) = input.median {
-            let shift = unit_shift(xs.iter().chain([&h]));
-            let h = ldexp(h, shift);
-            let deviations: Vec<Exact> =
-                xs.iter().map(|&x| Exact::sum(ldexp(x, shift), -h)).filter(|d| d.sign() != Ordering::Equal).collect();
+            let written: Vec<Written> = xs.iter().chain([&h]).map(|&x| Written::of(x)).collect();
+            let base = lowest_exponent(&written);
+            let h = Signed::at(written[xs.len()], base);
+            let deviations: Vec<Signed> =
+                written[..xs.len()].iter().map(|&x| Signed::at(x, base).minus(&h)).filter(|d| d.sign() != Ordering::Equal).collect();
             let n = deviations.len();
-            let magnitudes: Vec<Exact> = deviations.iter().map(|d| d.abs()).collect();
-            let (ranks, _) = midranks(&magnitudes, Exact::order);
+            let magnitudes: Vec<Signed> = deviations.iter().map(Signed::abs).collect();
+            let (ranks, _) = midranks(&magnitudes, Signed::order);
             let w2: u64 = ranks.iter().zip(&deviations).filter(|(_, d)| d.sign() == Ordering::Greater).map(|(r, _)| r).sum();
             row.n_test = Some(n);
             row.statistic = Some(w2 as f64 / 2.0);
@@ -565,11 +627,15 @@ pub fn mann_whitney(input: &MannWhitneyInput) -> Result<MannWhitneyOutput, Engin
     let (nf, mf, bf) = (n as f64, m as f64, big_n as f64);
 
     // The test: ranks of x − δ and y together, compared exactly.
-    let shift = unit_shift(xs.iter().chain(&ys).chain([&input.hypothesized]));
-    let delta = ldexp(input.hypothesized, shift);
-    let keys: Vec<Exact> =
-        xs.iter().map(|&x| Exact::sum(ldexp(x, shift), -delta)).chain(ys.iter().map(|&y| Exact(ldexp(y, shift), 0.0))).collect();
-    let (ranks, tied) = midranks(&keys, Exact::order);
+    let written: Vec<Written> = xs.iter().chain(&ys).chain([&input.hypothesized]).map(|&x| Written::of(x)).collect();
+    let base = lowest_exponent(&written);
+    let delta = Signed::at(written[big_n], base);
+    let keys: Vec<Signed> = written[..n]
+        .iter()
+        .map(|&x| Signed::at(x, base).minus(&delta))
+        .chain(written[n..big_n].iter().map(|&y| Signed::at(y, base)))
+        .collect();
+    let (ranks, tied) = midranks(&keys, Signed::order);
     let w2: u64 = ranks[..n].iter().sum();
     let w = w2 as f64 / 2.0;
     let (mean, total) = (nf * (bf + 1.0) / 2.0, nf * (bf + 1.0));

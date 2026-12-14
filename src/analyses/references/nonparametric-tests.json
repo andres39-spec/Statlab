@@ -2143,13 +2143,50 @@
       "N": 7,
       "missing": 0,
       "nTest": 6,
-      "statistic": 10.0,
+      "statistic": 9.5,
       "median": 0.2875,
-      "p": 0.578125,
-      "normalP": 0.583032292955724,
+      "p": 0.59375,
+      "normalP": 0.6234238176170427,
       "lower": 0.15,
       "upper": 0.5,
       "confidence": 0.953125
+     }
+    ]
+   }
+  },
+  {
+   "name": "Decimal deviations that tie as written",
+   "command": "wilcoxon",
+   "input": {
+    "samples": [
+     [
+      0.8,
+      -0.6,
+      0.3,
+      0.4,
+      -0.1,
+      0.5,
+      0.6,
+      1.3
+     ]
+    ],
+    "median": 0.1,
+    "alternative": "not-equal",
+    "level": 0.95
+   },
+   "expected": {
+    "samples": [
+     {
+      "N": 8,
+      "missing": 0,
+      "nTest": 8,
+      "statistic": 28.0,
+      "median": 0.425,
+      "p": 0.1953125,
+      "normalP": 0.1834306189821781,
+      "lower": -0.1,
+      "upper": 0.9,
+      "confidence": 0.9609375
      }
     ]
    }
@@ -3625,6 +3662,51 @@
     "p": 0.1761904761904762,
     "normalP": 0.16867782588818075,
     "adjustedP": null
+   }
+  },
+  {
+   "name": "Decimal differences that tie as written, δ = 0.1",
+   "command": "mann-whitney",
+   "input": {
+    "first": [
+     0.8,
+     0.5,
+     0.9,
+     1.2,
+     0.6,
+     1.0
+    ],
+    "second": [
+     0.7,
+     0.4,
+     1.1,
+     0.3,
+     0.5,
+     0.2
+    ],
+    "hypothesized": 0.1,
+    "alternative": "greater",
+    "level": 0.95
+   },
+   "expected": {
+    "first": {
+     "N": 6,
+     "missing": 0,
+     "median": 0.8500000000000001
+    },
+    "second": {
+     "N": 6,
+     "missing": 0,
+     "median": 0.45
+    },
+    "estimate": 0.30000000000000004,
+    "lower": -0.10000000000000009,
+    "upper": 0.7,
+    "confidence": 0.9588744588744589,
+    "statistic": 47.0,
+    "p": 0.11904761904761904,
+    "normalP": 0.11488313523056895,
+    "adjustedP": 0.11324527014125514
    }
   },
   {

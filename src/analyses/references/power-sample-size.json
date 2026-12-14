@@ -3868,6 +3868,78 @@
    ]
   },
   {
+   "label": "1-sample t, three values and a huge effect",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     3
+    ],
+    "effects": [
+     -40
+    ],
+    "powers": [],
+    "sigma": 1,
+    "alternative": "not-equal",
+    "alpha": 0.001
+   },
+   "rows": [
+    {
+     "size": 3,
+     "effect": -40,
+     "target": null,
+     "power": 0.9917587273595807
+    }
+   ]
+  },
+  {
+   "label": "1-sample t, two values, the effect for power 0.999",
+   "command": "one-t",
+   "input": {
+    "sizes": [
+     2
+    ],
+    "effects": [],
+    "powers": [
+     0.999
+    ],
+    "sigma": 1,
+    "alternative": "not-equal",
+    "alpha": 0.05
+   },
+   "rows": [
+    {
+     "size": 2,
+     "effect": 29.655628119707796,
+     "target": null,
+     "power": 0.999
+    }
+   ]
+  },
+  {
+   "label": "2-sample t, two a group, the effect for power 0.9999",
+   "command": "two-t",
+   "input": {
+    "sizes": [
+     2
+    ],
+    "effects": [],
+    "powers": [
+     0.9999
+    ],
+    "sigma": 1000000,
+    "alternative": "not-equal",
+    "alpha": 1e-06
+   },
+   "rows": [
+    {
+     "size": 2,
+     "effect": 3034854852.731475,
+     "target": null,
+     "power": 0.9999
+    }
+   ]
+  },
+  {
    "label": "One-way, a large sample",
    "command": "one-way",
    "input": {
@@ -3949,6 +4021,48 @@
     "lambda": 6,
     "sf": 0.9999999623550841,
     "cdf": 3.764491586023255e-08
+   },
+   {
+    "t": 22.327,
+    "nu": 2,
+    "lambda": 50,
+    "sf": 0.9932421982670885,
+    "cdf": 0.006757801732911476
+   },
+   {
+    "t": 318.31,
+    "nu": 1,
+    "lambda": 100,
+    "sf": 0.24659865821381197,
+    "cdf": 0.753401341786188
+   },
+   {
+    "t": 318.31,
+    "nu": 1,
+    "lambda": 30,
+    "sf": 0.07508727276888512,
+    "cdf": 0.9249127272311148
+   },
+   {
+    "t": 10.215,
+    "nu": 3,
+    "lambda": 30,
+    "sf": 0.9999860371633439,
+    "cdf": 1.3962836656097336e-05
+   },
+   {
+    "t": 31.821,
+    "nu": 1,
+    "lambda": 20,
+    "sf": 0.47013076056843245,
+    "cdf": 0.5298692394315675
+   },
+   {
+    "t": -22.327,
+    "nu": 2,
+    "lambda": -50,
+    "sf": 0.006757801732911476,
+    "cdf": 0.9932421982670885
    }
   ],
   "ncf": [

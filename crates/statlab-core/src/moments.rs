@@ -5,7 +5,9 @@
 use crate::sum::{np_mean, np_sum};
 
 /// The mean, corrected by a second pass, and the standard deviation with n − 1 (NaN for fewer
-/// than 2 values; both NaN for none).
+/// than 2 values; both NaN for none). Deviations past 2¹²⁸ or below 2⁻¹²⁸ in size are squared in
+/// units of a power of two (`deviation_shift`), which is exact, so values near 1e200 or 1e-200 keep
+/// a standard deviation whose squares would overflow or underflow; others are not touched.
 pub fn mean_sd(data: &[f64]) -> (f64, f64) {
     let n = data.len();
     if n == 0 {
@@ -14,9 +16,21 @@ pub fn mean_sd(data: &[f64]) -> (f64, f64) {
     let mut mean = np_mean(data);
     let deviations: Vec<f64> = data.iter().map(|x| x - mean).collect();
     mean += np_mean(&deviations);
-    let squares: Vec<f64> = data.iter().map(|x| (x - mean) * (x - mean)).collect();
-    let sd = if n > 1 { (np_sum(&squares) / (n - 1) as f64).sqrt() } else { f64::NAN };
+    let deviations: Vec<f64> = data.iter().map(|x| x - mean).collect();
+    let k = deviation_shift(&deviations);
+    let squares: Vec<f64> = deviations.iter().map(|d| crate::pymath::ldexp(*d, k)).map(|d| d * d).collect();
+    let sd = if n > 1 { crate::pymath::ldexp((np_sum(&squares) / (n - 1) as f64).sqrt(), -k) } else { f64::NAN };
     (mean, sd)
+}
+
+/// The power of two k that brings the largest of finite deviations into [1, 2) when it lies outside
+/// [2⁻¹²⁸, 2¹²⁸], where their squares would leave the doubles; else 0.
+pub fn deviation_shift(deviations: &[f64]) -> i32 {
+    let largest = deviations.iter().filter(|d| d.is_finite()).fold(0.0f64, |m, d| m.max(d.abs()));
+    if largest == 0.0 || (2f64.powi(-128)..=2f64.powi(128)).contains(&largest) {
+        return 0;
+    }
+    -(largest.log2().floor() as i32)
 }
 
 /// NumPy's `np.corrcoef(x, y)[0, 1]`: the covariances from the deviations from each mean, their

@@ -132,18 +132,20 @@ const TWO_SAMPLE: &str = r#"
 (n1, missing1, mean1, sd1, _), (n2, missing2, mean2, sd2, _) = first, second
 with np.errstate(divide="ignore", invalid="ignore"):
     difference = mean1 - mean2
-    v1, v2 = sd1 * sd1 / n1, sd2 * sd2 / n2
+    # By hypot, so that no standard deviation is squared: squares past 1e154 overflow, and below
+    # 1e-162 underflow.
     if pooled:
         df = n1 + n2 - 2
-        sp = np.sqrt(((n1 - 1) * sd1 * sd1 + (n2 - 1) * sd2 * sd2) / df)
+        sp = math.hypot(np.sqrt(n1 - 1) * sd1, np.sqrt(n2 - 1) * sd2) / np.sqrt(df)
         se = sp * np.sqrt(1 / n1 + 1 / n2)
     else:
-        # Welch-Satterthwaite's degrees of freedom, not truncated, from the first sample's share of
-        # the variance, so that no variance is squared.
-        r = v1 / (v1 + v2)
-        df = 1 / (r * r / (n1 - 1) + (1 - r) * (1 - r) / (n2 - 1))
+        # Welch-Satterthwaite's degrees of freedom, not truncated, from each sample's share of the
+        # variance of the difference.
+        se1, se2 = sd1 / np.sqrt(n1), sd2 / np.sqrt(n2)
+        se = math.hypot(se1, se2)
+        r, q = (se1 / se) ** 2, (se2 / se) ** 2
+        df = 1 / (r * r / (n1 - 1) + q * q / (n2 - 1))
         sp = None
-        se = np.sqrt(v1 + v2)
     dist = stats.t(df)
     enough = n1 >= 2 and n2 >= 2 and se > 0 and math.isfinite(se)
     lower, upper = interval(dist, difference, se, enough)

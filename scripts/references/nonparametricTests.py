@@ -326,9 +326,15 @@ def middle(ordered):
     return number((Fraction(ordered[m // 2 - 1]) + Fraction(ordered[m // 2])) / 2)
 
 
+def written(x):
+    """x as it is written: its shortest digits that read back as the same double, exactly, so that
+    0.8 − 0.1 ties with 0.7 as on paper (the doubles' own values would not)."""
+    return Fraction(repr(float(x)))
+
+
 def signed_rank(xs, h):
     """n, W doubled and the doubled midranks of |x − h| for the values other than h."""
-    deviations = [Fraction(x) - Fraction(h) for x in xs if Fraction(x) != Fraction(h)]
+    deviations = [written(x) - written(h) for x in xs if x != h]
     ranks = midranks([abs(d) for d in deviations])
     return len(deviations), sum(r for r, d in zip(ranks, deviations) if d > 0), ranks, ties([abs(d) for d in deviations])
 
@@ -349,15 +355,17 @@ def wilcoxon(samples, h, alternative, level):
             n, w2, ranks, tied = signed_rank(xs, h)
             row.update(nTest=n, statistic=number(Fraction(w2, 2)))
             # The Walsh averages above h, and half those equal to it, are W.
-            assert n > 60 or Fraction(w2, 2) == sum(Fraction(1) if a > h else Fraction(1, 2) if a == h else 0
-                                                    for a in walsh([x for x in xs if x != h])), (w2, h)
+            others = [written(x) for x in xs if x != h]
+            assert n > 60 or Fraction(w2, 2) == sum(
+                Fraction(1) if a > written(h) else Fraction(1, 2) if a == written(h) else 0
+                for a in ((others[i] + others[j]) / 2 for i in range(len(others)) for j in range(i, len(others)))), (w2, h)
             if n > 0:
                 total = n * (n + 1) // 2
                 row['normalP'] = number(normal_p(Fraction(w2, 2), Fraction(total, 2), Fraction(n * (n + 1) * (2 * n + 1), 24), alternative, total))
                 if n <= WILCOXON_EXACT:
                     row['p'] = number(exact_p(subset_sums(ranks), w2, alternative))
                     if tied == 0 and n <= 50:
-                        d = [Fraction(x) - Fraction(h) for x in xs if Fraction(x) != Fraction(h)]
+                        d = [written(x) - written(h) for x in xs if x != h]
                         scipy = stats.wilcoxon([float(v) for v in d], method='exact',
                                                alternative={'not-equal': 'two-sided'}.get(alternative, alternative)).pvalue
                         assert abs(scipy - row['p']) <= 1e-12 * row['p'], (row, scipy)
@@ -371,7 +379,7 @@ def mann_whitney(first, second, delta, alternative, level):
     xs, ys = present(first), present(second)
     n, m = len(xs), len(ys)
     big_n = n + m
-    keys = [Fraction(x) - Fraction(delta) for x in xs] + [Fraction(y) for y in ys]
+    keys = [written(x) - written(delta) for x in xs] + [written(y) for y in ys]
     ranks = midranks(keys)
     w2 = sum(ranks[:n])
     tied = ties(keys)
@@ -395,8 +403,9 @@ def mann_whitney(first, second, delta, alternative, level):
         'adjustedP': number(normal_p(Fraction(w2, 2), mean, adjusted, alternative, total)) if tied else None,
     }
     side = {'not-equal': 'two-sided'}.get(alternative, alternative)
-    shifted = [float(Fraction(x) - Fraction(delta)) for x in xs]
-    if adjusted > 0 and all(Fraction(s) == Fraction(x) - Fraction(delta) for s, x in zip(shifted, xs)):
+    shifted = [float(written(x) - written(delta)) for x in xs]
+    # SciPy ranks the doubles: checked where they order and tie as the values written do.
+    if adjusted > 0 and midranks([Fraction(v) for v in shifted] + [Fraction(y) for y in ys]) == ranks:
         asymptotic = stats.mannwhitneyu(shifted, ys, alternative=side, method='asymptotic', use_continuity=True).pvalue
         assert abs(asymptotic - (result['adjustedP'] or result['normalP'])) <= 1e-12, (result, asymptotic)
         if exact and not tied:
@@ -637,6 +646,10 @@ case('Interval only, two columns', 'wilcoxon', {'samples': [small, [3.0, 1.0, 4.
 case('Decimals against a decimal h', 'wilcoxon',
      {'samples': [[0.1, 0.7, 0.3, 0.2, 0.30000000000000004, 0.4, 0.15]], 'median': 0.3, 'alternative': 'greater', 'level': 0.95},
      wilcoxon([[0.1, 0.7, 0.3, 0.2, 0.30000000000000004, 0.4, 0.15]], 0.3, 'greater', 0.95))
+case('Decimal deviations that tie as written', 'wilcoxon',
+     {'samples': [[0.8, -0.6, 0.3, 0.4, -0.1, 0.5, 0.6, 1.3]], 'median': 0.1, 'alternative': 'not-equal', 'level': 0.95},
+     wilcoxon([[0.8, -0.6, 0.3, 0.4, -0.1, 0.5, 0.6, 1.3]], 0.1, 'not-equal', 0.95))
+assert CASES[-1]['expected']['samples'][0]['statistic'] == 28, CASES[-1]
 for size in [15, 40, 60]:
     data = [round(rng.gauss(0.4, 1), 1) for _ in range(size)]
     for alternative in ['not-equal', 'less']:
@@ -662,6 +675,10 @@ assert u == 81 and printed(sigma, 15.229, 3) and printed((11 * 11 - u - 60.5) / 
 case('Two short samples with missing values, δ = 0.25', 'mann-whitney',
      {'first': [10.2, 9.8, None, 10.5, 10.1, 9.7, 10.4], 'second': [9.6, 9.9, 9.4, None, 9.8], 'hypothesized': 0.25, 'alternative': 'greater', 'level': 0.9},
      mann_whitney([10.2, 9.8, None, 10.5, 10.1, 9.7, 10.4], [9.6, 9.9, 9.4, None, 9.8], 0.25, 'greater', 0.9))
+case('Decimal differences that tie as written, δ = 0.1', 'mann-whitney',
+     {'first': [0.8, 0.5, 0.9, 1.2, 0.6, 1.0], 'second': [0.7, 0.4, 1.1, 0.3, 0.5, 0.2], 'hypothesized': 0.1, 'alternative': 'greater', 'level': 0.95},
+     mann_whitney([0.8, 0.5, 0.9, 1.2, 0.6, 1.0], [0.7, 0.4, 1.1, 0.3, 0.5, 0.2], 0.1, 'greater', 0.95))
+assert CASES[-1]['expected']['statistic'] == 47, CASES[-1]
 case('Every value tied', 'mann-whitney', {'first': [2.0, 2.0], 'second': [2.0, 2.0, 2.0], 'hypothesized': 0.0, 'alternative': 'not-equal', 'level': 0.95},
      mann_whitney([2.0, 2.0], [2.0, 2.0, 2.0], 0.0, 'not-equal', 0.95))
 for n, m in [(5, 8), (20, 30), (50, 50), (51, 50), (70, 90)]:

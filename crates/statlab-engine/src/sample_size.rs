@@ -204,6 +204,10 @@ pub fn estimation(input: &EstimationInput) -> Result<EstimationOutput, EngineErr
     if !(level > 0.0 && level < 100.0) {
         return Err(EngineError::new("The confidence level must be between 0 and 100."));
     }
+    if input.interval != Interval::TwoSided && level <= 50.0 {
+        // A bound at 50% or less lies at or beyond the planning value: no margin at all.
+        return Err(EngineError::new("A one-sided bound needs a confidence level above 50%."));
+    }
     let s = input.planning;
     let planning_ok = match input.parameter {
         Parameter::Proportion => s > 0.0 && s < 1.0,

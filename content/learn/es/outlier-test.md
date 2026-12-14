@@ -44,7 +44,7 @@ El valor p que se usa aquí invierte la misma relación: convierte G en un valor
 r₁₀ = (x₍ₙ₎ − x₍ₙ₋₁₎) / (x₍ₙ₎ − x₍₁₎)
 ```
 
-Para 8 a 10 valores, Dixon recomendó r₁₁ = (x₍ₙ₎ − x₍ₙ₋₁₎)/(x₍ₙ₎ − x₍₂₎), que deja fuera del rango el extremo opuesto para que un segundo atípico en el otro extremo no enmascare al primero. La razón suele compararse con valores críticos tabulados; StatLab en cambio calcula su valor p exactamente, a partir de la distribución de la razón con datos normales, para las seis razones de Dixon (r₁₀, r₁₁, r₁₂, r₂₀, r₂₁ y r₂₂, donde r₂ⱼ mide el hueco hasta el segundo vecino, para que dos atípicos juntos no se oculten entre sí). La prueba de Dixon solo requiere ordenar los datos, lo que la hizo popular para conjuntos pequeños de laboratorio; la de Grubbs suele preferirse cuando n pasa de unos 10.
+Para 8 a 10 valores, Dixon recomendó r₁₁ = (x₍ₙ₎ − x₍ₙ₋₁₎)/(x₍ₙ₎ − x₍₂₎), que deja fuera del rango el extremo opuesto para que un segundo atípico en el otro extremo no enmascare al primero. La razón suele compararse con valores críticos tabulados; StatLab en cambio calcula su valor p exactamente, a partir de la distribución de la razón con datos normales, para las seis razones de Dixon (r₁₀, r₁₁, r₁₂, r₂₀, r₂₁ y r₂₂, donde r₂ⱼ mide el hueco hasta el segundo vecino, para que dos atípicos juntos no se oculten entre sí); cuando se prueba cualquiera de los extremos duplica el valor p de la razón mayor, una cota un poco por encima de la probabilidad exacta, del lado seguro. La prueba de Dixon solo requiere ordenar los datos, lo que la hizo popular para conjuntos pequeños de laboratorio; la de Grubbs suele preferirse cuando n pasa de unos 10.
 
 ## Ejemplo
 

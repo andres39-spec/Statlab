@@ -62,13 +62,19 @@ pub const BOX_CODE: &str = r#"def box(data, q1, q3):
 "#;
 
 pub const MOMENTS_CODE: &str = r#"def mean_sd(data):
-    """The mean, corrected by a second pass, and the standard deviation with n − 1."""
+    """The mean, corrected by a second pass, and the standard deviation with n − 1. Deviations past
+    2**128 or below 2**-128 in size are squared in units of a power of two, which is exact, so values
+    near 1e200 or 1e-200 keep a standard deviation whose squares would overflow or underflow."""
     n = data.size
     if n == 0:
         return nan, nan
     mean = data.mean()
     mean += (data - mean).mean()
-    sd = math.sqrt(np.sum((data - mean) ** 2) / (n - 1)) if n > 1 else nan
+    d = data - mean
+    finite = np.abs(d[np.isfinite(d)])
+    largest = finite.max() if finite.size else 0.0
+    k = -math.floor(math.log2(largest)) if largest and not 2.0 ** -128 <= largest <= 2.0 ** 128 else 0
+    sd = math.ldexp(math.sqrt(np.sum(np.ldexp(d, k) ** 2) / (n - 1)), -k) if n > 1 else nan
     return mean, sd
 "#;
 
