@@ -1328,7 +1328,7 @@ StatLab está hecho con software de código abierto de otras personas, como Lept
 
 ### Aprende estadística {#learn}
 
-**Ayuda › Aprende estadística (artículos)** abre los artículos de StatLab en una pestaña nueva, en [statlab.cc/es/aprende](https://statlab.cc/es/aprende/) (en inglés, [statlab.cc/learn](https://statlab.cc/learn/)). Hay uno por cada herramienta de los menús, más guías como "CEP explicado": cuándo usar cada método, cómo funciona, un ejemplo resuelto, cómo interpretar los resultados y los errores que hay que evitar.
+**Ayuda › Aprende estadística (artículos)** abre los artículos de StatLab en una pestaña nueva, en [statlab.cc/es/aprende](https://statlab.cc/es/aprende/) (en inglés, [statlab.cc/learn](https://statlab.cc/learn/)). Hay uno por cada herramienta de los menús, más guías como "CEP explicado": cuándo usar cada método, cómo funciona, un ejemplo resuelto, cómo interpretar los resultados y los errores que hay que evitar. Cada uno abre, después de su primer párrafo, con **En palabras sencillas**: para qué sirve la herramienta y cómo leer su respuesta, con una situación de todos los días, sin fórmulas ni símbolos, para alguien que nunca ha estudiado estadística. Donde un artículo resuelve un ejemplo, lee sus resultados dos veces, primero en palabras sencillas y luego en **Los detalles**, para especialistas.
 
 Cada cuadro de diálogo enlaza con ellos abajo a la izquierda: **Aprende sobre esta herramienta** abre el artículo de la herramienta y **Fórmulas**, en los análisis que tienen las suyas, abre las fórmulas que usa. Ambos se abren en una pestaña nueva, así que el cuadro de diálogo se queda como lo dejaste.
 

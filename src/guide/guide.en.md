@@ -1326,7 +1326,7 @@ StatLab is built with open-source software by other people, including Leptos, se
 
 ### Learn statistics {#learn}
 
-**Help › Learn statistics (articles)** opens StatLab's articles in a new tab, at [statlab.cc/learn](https://statlab.cc/learn/) (in Spanish, [statlab.cc/es/aprende](https://statlab.cc/es/aprende/)). There is one for every tool in the menus, plus guides such as "SPC explained": when to use each method, how it works, a worked example, how to read the results and the mistakes to avoid.
+**Help › Learn statistics (articles)** opens StatLab's articles in a new tab, at [statlab.cc/learn](https://statlab.cc/learn/) (in Spanish, [statlab.cc/es/aprende](https://statlab.cc/es/aprende/)). There is one for every tool in the menus, plus guides such as "SPC explained": when to use each method, how it works, a worked example, how to read the results and the mistakes to avoid. Each opens, after its first paragraph, with **In plain words**: what the tool is for and how to read its answer, through an everyday situation, with no formulas or symbols, for someone who has never studied statistics. Where an article works an example, it reads the example's results twice, first in plain words and then in **The details**, for specialists.
 
 Every dialog links to them at the bottom left: **Learn about this tool** opens the tool's article, and **Formulas**, in the analyses that have their own, opens the formulas behind it. Both open in a new tab, so the dialog stays as you left it.
 

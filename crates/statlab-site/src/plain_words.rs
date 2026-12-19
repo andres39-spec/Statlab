@@ -208,10 +208,6 @@ mod tests {
         let mut problems = Vec::new();
         for source in &sources {
             let article = parse_article(&source.id, source.lang, &source.text).unwrap();
-            // Until every article has them: only the articles that already open with plain words.
-            if !article.body.contains(&format!("\n## {}\n", PLAIN[if article.lang == Lang::En { 0 } else { 1 }])) {
-                continue;
-            }
             problems.extend(check_two_explanations(&article));
         }
         assert!(problems.is_empty(), "{}", problems.join("\n"));
