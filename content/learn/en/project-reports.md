@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 A **project report** is your work written up for someone who will read it rather than redo it: the project's title and description, the data, and each result with its table, graph and explanation, in the order you did them. StatLab builds it from the Output pane, so there is nothing to copy and paste. You tick what goes in, see it as it will print, and download it as a PDF, a web page, a Markdown file, or a ZIP holding everything as separate files.
 
+## In plain words
+
+A project report is your work written up for someone who will read it rather than redo it, like a lab notebook turned into a tidy handout. StatLab builds it from your results in the order you made them, each with its table, chart and explanation, so there is nothing to copy and paste. You tick what goes in, see it exactly as it will print, and download it as a PDF, a web page, a Markdown file or a single bundle with everything.
+
 ## When to use it
 
 - A supervisor, customer or auditor needs the results, not the project file.
@@ -56,6 +60,12 @@ The process engineer wants to check the numbers in Python, so the technician tic
 For the weekly slide deck she downloads the summary plot alone as PNG with the small button next to **Summary plot**.
 
 ## How to read the results
+
+### In plain words
+
+What the preview shows is what the reader will get, apart from page breaks, so check it there. Each name on the cover comes from the project details of whoever added the work; a missing name means that person never filled them in. Numbers follow your region's format, such as a decimal comma in Spanish-speaking regions. A result that failed or is still running is left out, so run it again before you download.
+
+### The details
 
 - **The preview is the report.** What you see next to the list is what the PDF, the web page and the printout show, page breaks aside.
 - **The cover's names** come from the results and notes in the project. If a name is missing, that person did not fill in **File › Project details…** before adding their work.

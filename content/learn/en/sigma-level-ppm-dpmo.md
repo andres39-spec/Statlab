@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **PPM is the number of defective parts per million, DPMO is the number of defects per million opportunities for a defect, and the sigma level translates either one into the number of standard deviations that fit between the process mean and the nearest specification limit.** By the convention used in Six Sigma, the sigma level assumes the process mean will drift by 1.5 standard deviations over time. That is why a "six sigma" process is quoted as 3.4 defects per million opportunities, even though a perfectly centered process with limits at ±6σ would produce only about 0.002 per million. This article explains each measure and gives a conversion table computed from the normal distribution.
 
+## In plain words
+
+Quality is often reported as a count per million: defective parts per million, or defects per million chances for a defect, which matters when one board has hundreds of places to go wrong. A third way to say the same thing is a level: how many spreads of the process, measured as the typical distance of a part from the average, fit between the average and the nearest limit, much like counting how many car widths fit between a car and the edge of the road. This article shows how to move between the three and why the usual tables assume the process will drift a little over time.
+
 ## PPM: defective parts per million
 
 PPM counts **units** that fail, scaled to a million:

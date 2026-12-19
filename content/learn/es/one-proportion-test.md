@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de 1 proporción** revisa si la proporción de unidades con cierto atributo, como defectuosas, aprobadas o tardías, difiere de un valor objetivo. Con n unidades inspeccionadas y x defectuosas, la proporción de la muestra es p̂ = x/n. La prueba exacta calcula el valor p directamente con la distribución binomial, y el intervalo exacto (Clopper–Pearson) da el rango de proporciones compatibles con los datos.
 
+## En palabras sencillas
+
+Cuando cada unidad tiene o no tiene una característica, como defectuosa o buena, esta prueba revisa si la proporción que la tiene difiere de un objetivo, como la promesa de un proveedor de a lo más 1% defectuoso. Calcula con exactitud qué tan probable sería tu cuenta si la proporción en verdad fuera el objetivo. También da el rango de proporciones que encajan con tus datos, lo que muestra con qué precisión la muestra fija la tasa.
+
 ## Cuándo usarla
 
 - Un proveedor asegura una tasa de defectos de cuando mucho cierto valor y quieres verificarla con una muestra de recibo.
@@ -74,6 +78,12 @@ Los intervalos bilaterales de 95% para p con cada método:
 La prueba con aproximación normal daría Z = 2.22 y p = 0.013, un resultado mucho más fuerte que el 0.041 exacto. Con un conteo esperado de solo 2.5, la curva normal se ajusta mal a la binomial y la aproximación exagera la evidencia.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Seis de 250 empaques tuvieron fuga, 2.4%. Si el lote en verdad cumpliera la promesa de 1%, tendrían fuga unos 2 o 3, y 6 o más aparecerían solo unas 4 veces de cada 100: ese es el valor p, la probabilidad de una cuenta así de alta si la promesa se cumpliera. Está debajo del umbral usual de 5 de cada 100, así que el lote probablemente es peor de lo prometido, aunque no de forma abrumadora. La tasa verdadera podría estar entre cerca de 1% y 5%; seis empaques con fuga no pueden fijarla con más precisión. Una muestra más grande o una plática con el proveedor es un siguiente paso razonable, en lugar de rechazar todos los lotes.
+
+### Los detalles
 
 - **La prueba responde la pregunta del proveedor.** Al nivel de 5%, el lote no cumple la promesa del 1%. La evidencia no es abrumadora (p = 0.041), así que un siguiente paso razonable es una muestra más grande o una revisión con el proveedor, no rechazar de inmediato todos los lotes.
 - **El intervalo dice qué tan mal podría estar.** La tasa real puede estar entre más o menos 1% y 5%. Seis defectuosos en 250 no alcanzan para precisar una tasa.

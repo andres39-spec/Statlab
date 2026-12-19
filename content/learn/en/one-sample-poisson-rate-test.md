@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **1-sample Poisson rate test** checks whether a rate of events per unit of exposure, such as defects per square meter, breakdowns per 1,000 hours or errors per batch, differs from a target. It treats the total count as a Poisson variable and computes the p-value exactly from the Poisson distribution. Its confidence interval for the rate comes from the chi-square distribution.
 
+## In plain words
+
+Some problems are counted per amount of product or time, such as pinholes per 100 square meters of coated steel or breakdowns per 1,000 hours. This test checks whether such a rate differs from a target. It works out exactly how likely your total count would be if the rate really were the target, and gives the range of rates that fit your data.
+
 ## When to use it
 
 - You count events that can happen any number of times in a stretch of time, length, area or volume: pinholes in a coating, flaws in a fabric roll, unplanned stops on a line.
@@ -62,6 +66,12 @@ The estimated rate is λ̂ = 27/24 = 1.125 pinholes per 100 m², above the 0.8 r
 A normal approximation, z = (27 − 19.2)/√19.2 = 1.78, would give p = 0.038 and the opposite decision at the 5% level.
 
 ## How to read the results
+
+### In plain words
+
+The 12 coils had 27 pinholes in 2,400 square meters, about 1.1 per 100 square meters, above the 0.8 requirement. If the rate really were 0.8, a count this high would turn up about 5 times in 100: that is the p-value, the chance of so many pinholes if the requirement were met. It sits just above the usual cutoff of 5 in 100, so the data suggest but do not establish that the new primer misses the requirement. Do not read that as "the primer is fine": the best estimate is about 40% too high, and the true rate could be as high as 1.6. Check more coils, and compare with the old primer's rate.
+
+### The details
 
 - **The exact p-value** of 0.054 is just above 0.05. The data suggest the rate is higher than 0.8, but they do not establish it at the 5% level. The lower bound of 0.794, just under 0.8, says the same thing.
 - **Do not read this as "the primer is fine".** The best estimate is 1.125, about 40% above the requirement, and the interval reaches 1.64. The risk is clearly on the high side.

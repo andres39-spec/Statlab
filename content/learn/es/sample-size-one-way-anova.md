@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para un ANOVA de un factor** es el número de unidades por grupo necesario para que un [ANOVA de un factor](learn:one-way-anova) detecte una diferencia dada entre varias medias de grupo, como cavidades, máquinas o proveedores, con la potencia elegida. La potencia sale de la **distribución F no central**. Como hay muchos patrones posibles de medias, el valor de planeación usual es la diferencia entre la media mayor y la menor, en el acomodo menos favorable.
 
+## En palabras sencillas
+
+Antes de comparar varios grupos a la vez, como las cavidades de un molde o varios proveedores, decide cuántas unidades medir de cada uno. Este cálculo encuentra el número por grupo que da una buena probabilidad de notar una distancia de cierto tamaño entre el promedio de grupo más alto y el más bajo. Planea para el acomodo menos favorable de los demás grupos, así que la probabilidad es por lo menos la que promete, como empacar para el peor clima que permite el pronóstico.
+
 ## Cuándo usarlo
 
 - Planeas comparar tres o más grupos en una característica medida: cavidades de molde, husillos, operadores, lotes de material.
@@ -49,6 +53,12 @@ El patrón menos favorable es el caso pesimista. Si las cuatro medias estuvieran
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Once clips de cada una de las cuatro cavidades, 44 en total, dan por lo menos 81% de probabilidad de notar una distancia de 0.06 mm entre la cavidad más ancha y la más angosta, si los clips se dispersan unos 0.04 mm dentro de una cavidad; una simulación de 200,000 experimentos coincide. Si las otras cavidades se reparten de forma pareja o quedan en los extremos, la probabilidad es mayor. Las distancias más pequeñas cuestan mucho más: una distancia de 0.04 mm requeriría 23 clips por cavidad. Un resultado positivo solo dice que algunas cavidades difieren, así que planea desde ahora qué comparaciones posteriores mostrarán cuáles.
+
+### Los detalles
 
 - **Once piezas por cavidad** dan al menos 81% de probabilidad de detectar una dispersión de 0.06 mm entre cavidades, hagan lo que hagan las otras dos.
 - **Más grupos necesitan más por grupo.** Con el mismo Δ/σ = 1.5, dos grupos necesitan 9 por grupo, cuatro necesitan 11 y seis necesitan 13. Los grupos extra agregan poca señal pero consumen grados de libertad y suben la F crítica.

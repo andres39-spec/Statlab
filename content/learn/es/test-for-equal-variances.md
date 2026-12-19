@@ -10,6 +10,10 @@ updated: 2026-12-14
 
 Una **prueba de varianzas iguales** revisa si varios grupos tienen la misma dispersión. En calidad, la dispersión suele ser el verdadero problema: cuatro cabezales de llenado pueden tener el mismo llenado promedio mientras uno de ellos se dispersa el doble. La prueba también revisa un supuesto del [ANOVA de un factor](learn:one-way-anova), que combina las varianzas de todos los grupos. Las versiones comunes son la prueba de Bartlett, la prueba de Levene y su forma basada en la mediana, la prueba de Brown–Forsythe.
 
+## En palabras sencillas
+
+Cuatro cabezales de llenado pueden compartir el mismo llenado promedio mientras uno de ellos se dispersa el doble, y la dispersión es lo que produce botellas con poco llenado. Esta prueba revisa si varios grupos tienen la misma dispersión, la distancia típica de un valor al promedio de su grupo, y muestra qué grupos difieren. Comparar los promedios de varios grupos a menudo supone dispersiones iguales, así que esta prueba también es una revisión previa a esa comparación.
+
 ## Cuándo usarla
 
 - Comparas máquinas, cabezales, cavidades, operadores o proveedores por su consistencia más que por su promedio.
@@ -72,6 +76,12 @@ Las tres coinciden: los cabezales no comparten una misma varianza. (La prueba or
 El intervalo del cabezal 3 no toca los de los cabezales 2 y 4, así que el cabezal 3 se dispersa más que ambos. El intervalo del cabezal 1 es ancho, porque una botella baja (498.5 mL) le da colas pesadas, y se traslapa con todos los demás.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los cabezales no se dispersan igual: el valor p, la probabilidad de dispersiones así de distintas si los cuatro cabezales se dispersaran lo mismo, es 0.004 con el método que funciona para cualquier forma de datos, y los otros métodos coinciden. El cabezal 3 es el problema: se dispersa unas 3.5 veces lo que el cabezal 4 y el doble que el cabezal 2. Diez botellas no alcanzan para distinguir el cabezal 1 de los demás, en parte por una botella baja. Inspecciona primero el cabezal 3, donde un sello de válvula gastado o una boquilla que gotea son causas típicas, y cuando compares los promedios de los cabezales, usa el método que permite dispersiones distintas.
+
+### Los detalles
 
 - **Empieza por las pruebas que valen con cualquier forma.** El p = 0.004 de la prueba de comparaciones múltiples y el p = 0.002 de Levene no dependen de la normalidad, así que la diferencia de dispersión es real.
 - **Bartlett coincide aquí.** Cuando Bartlett rechaza y las otras dos no, sospecha de valores atípicos o colas pesadas antes que de las varianzas.

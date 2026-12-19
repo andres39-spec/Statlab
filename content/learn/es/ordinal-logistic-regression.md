@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión logística ordinal** modela una respuesta con tres o más categorías que tienen un orden natural, como una calificación visual de bueno, regular o malo, en función de uno o más predictores. La forma habitual, el **modelo de momios proporcionales**, ajusta una pendiente por predictor que desplaza toda la escala de calificación hacia arriba o hacia abajo, más un corte (umbral) entre cada par de categorías vecinas. Aprovecha el orden de los datos sin fingir que las categorías son números igualmente espaciados.
 
+## En palabras sencillas
+
+Algunos resultados son calificaciones con un orden natural, como bueno, regular o malo, sin ser números igualmente espaciados. La regresión logística ordinal muestra cómo un ajuste, como lo espeso de la pintura, mueve esas calificaciones hacia arriba o hacia abajo de la escala. Usa el orden sin suponer que el salto de bueno a regular es igual al de regular a malo, y da la probabilidad de cada calificación con cualquier ajuste.
+
 ## Cuándo usarla
 
 - La respuesta es una calificación ordenada: clase de apariencia 1 a 3, severidad nula/menor/mayor, una escala de satisfacción del cliente.
@@ -70,6 +74,12 @@ Probabilidades ajustadas:
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La pintura más espesa empuja los paneles hacia abajo de la escala: cada segundo extra de tiempo de copa hace que las mejores calificaciones sean cerca de 40% menos probables frente a las peores, un vínculo demasiado fuerte para ser azar. Mantener el tiempo de copa en 20 segundos o menos da cerca de 82% de paneles buenos y menos de 2% malos; con 24 segundos, los paneles malos suben a 14%. El modelo ajusta bien la tabla, y un solo efecto compartido describe los dos escalones de la escala, como supone. Fija el rango de trabajo de la pintura en 20 segundos o menos.
+
+### Los detalles
 
 - **La pendiente da la dirección y el tamaño.** β = −0.537 por segundo: la pintura más espesa empuja las calificaciones hacia Malo. Cada segundo adicional multiplica por 0.584 los momios de "Bueno" contra "Regular o Malo", e igualmente los de "Bueno o Regular" contra "Malo". Dos segundos los multiplican por 0.342.
 - **Los umbrales fijan la línea base.** Por sí solos significan poco (son log-momios con una viscosidad de 0 s); úsalos a través de las probabilidades ajustadas.

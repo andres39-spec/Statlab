@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Paired comparisons** look for the characteristic that separates good units from bad ones. You pick several good units and several bad ones, made at about the same time, measure every characteristic you can think of on each unit, and rank each characteristic with an end-count test. A characteristic where the good and bad units barely overlap is a strong clue to the dominant cause. The method is one of the clue-generating tools in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000); this article describes it in its own words.
 
+## In plain words
+
+When some units are good and others bad, and nobody knows why, paired comparisons hunt for the difference. You set a few good units beside a few bad ones made at about the same time, measure everything you can on each, and look for a feature where the good and the bad hardly overlap, like sorting a team photo by height and finding that every player who got injured is among the tallest. A clean split on one feature is a strong clue to the main cause.
+
 ## When to use it
 
 - The product cannot be taken apart and reassembled (welded, molded, glued, sealed), so [components search](learn:components-search) is not possible.
@@ -67,6 +71,12 @@ For flatness, all six leaking caps are less flat than all six good ones: 6 value
 ```
 
 ## How to read the results
+
+### In plain words
+
+Flange flatness splits the caps cleanly: all six leaking caps are less flat than all six good ones, which would happen by luck only about 2 times in 1,000, and a warped flange is a believable way for a seal to leak. Gasket hardness is a weaker second clue: the leaking caps tend to have harder gaskets, with some overlap, a split luck would give about 3 or 4 times in 100. Thickness, thread size and weight overlap completely, so they are cleared. These are clues, not proof: next, make flatter caps and compare them with current ones in a small confirmation test.
+
+### The details
 
 - **Flange flatness is the lead suspect.** Complete separation between good and bad caps happens by chance only 2 times in 1,000. A warped flange is also a believable way for a gasket to leak.
 - **Gasket hardness is a second clue.** An end count of 7 is significant at about the 5% level, and harder gaskets conform less to an uneven flange. It may matter on its own, or only together with flatness.

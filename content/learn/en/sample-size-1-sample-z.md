@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for a 1-sample Z test** answers the question: how many measurements do I need so that, if the process mean has really shifted by a given amount, the [1-sample Z test](learn:one-sample-z-test) will detect it with high probability? It applies when the standard deviation σ is known from long experience, such as a stable control chart. Because σ is known, the answer comes from a closed formula on the normal distribution, with no approximation.
 
+## In plain words
+
+When you already know from long experience how much a process scatters, for example from months of steady charts, you can work out exactly how many measurements a check needs. This calculation finds the number that gives a high chance of catching a shift of the average by an amount you care about, like knowing how many sips of coffee it takes to notice that someone changed the sugar.
+
 ## When to use it
 
 - You plan to test a process mean against a target and already know σ well, for example from months of control chart data.
@@ -58,6 +62,12 @@ The power curve shows how power grows with the size of the shift for three sampl
 ```
 
 ## How to read the results
+
+### In plain words
+
+Sixteen jars give a 91.5% chance of catching a 1.0 g shift in either direction, given that jars typically land 1.2 g from their average; 15 jars fall just short. If only underfilling matters, 13 jars are enough. Smaller shifts are much harder: with 16 jars, a 0.5 g shift is caught only about 4 times in 10, so if half a gram matters, plan more jars. Doubling the number of jars does not double the chance; it makes the shift you can catch about 30% smaller. Read the curve at the shift that matters to you.
+
+### The details
 
 - **At zero shift every curve starts at α = 0.05.** That is the false alarm rate, not a flaw.
 - **Doubling n does not double power.** It shrinks the detectable shift by a factor of √2: with 8 jars, 90% power needs a shift of about 1.4 g; with 32 jars, about 0.7 g.

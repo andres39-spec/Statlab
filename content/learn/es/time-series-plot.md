@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de series de tiempo** dibuja los valores en el orden en que ocurrieron, con el tiempo en el eje horizontal y la medición en el vertical, y une los puntos consecutivos con líneas. Es la forma más sencilla de ver cómo se comporta un proceso en el tiempo: si está estable, si tiene una deriva, si cambia de nivel después de un ajuste o si repite un ciclo. Varias series pueden compartir una gráfica para comparar líneas, máquinas o plantas periodo por periodo.
 
+## En palabras sencillas
+
+Una gráfica de series de tiempo dibuja los valores en el orden en que ocurrieron, con el tiempo corriendo de izquierda a derecha y cada punto unido al siguiente, como la línea que traza un monitor cardiaco. Es la forma más simple de ver si un proceso se mantiene estable, se corre, salta después de un cambio o repite un ciclo. Varias series pueden compartir una gráfica, para comparar líneas, máquinas o plantas semana a semana.
+
 ## Cuándo usarla
 
 - Das seguimiento a un indicador en el tiempo, como el desecho semanal, la producción diaria, la temperatura por hora o las quejas mensuales.
@@ -46,6 +50,12 @@ Durante las primeras 8 semanas las dos líneas no se distinguen: la Línea A pro
 Dos rasgos de la gráfica sostienen el argumento. Primero, el aumento de la Línea B empieza en la semana del cambio y sigue avanzando, lo que parece un efecto gradual, como que el fluido nuevo pierda concentración o contamine el depósito, más que un escalón único. Segundo, la Línea A sirve de comparación: una causa de toda la planta, como un mal lote de barra, habría afectado a ambas líneas. Los siguientes pasos del ingeniero son revisar los registros de concentración del fluido y poner la tasa semanal de la Línea B en una [gráfica de control](learn:control-charts-explained) con límites de las semanas 1 a 8.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Durante las primeras 8 semanas las dos líneas se parecen, ambas cerca de 2% de desperdicio y cruzándose de un lado a otro. Desde la semana 9, cuando la Línea B cambió de fluido de corte, su desperdicio sube casi cada semana hasta 3.75%, mientras la Línea A se queda en su franja de siempre. Como la subida es gradual, el fluido nuevo podría estar perdiendo concentración o ensuciando el tanque, en vez de hacer daño de golpe. La Línea A descarta causas de toda la planta, como un mal lote de barra, que habría afectado a ambas líneas. Lo siguiente es revisar los registros de concentración del fluido y graficar la tasa semanal de la Línea B.
+
+### Los detalles
 
 - **Nivel.** ¿Dónde está la serie y es igual al principio que al final?
 - **Tendencia.** Una subida o bajada constante durante muchos periodos, como la de la Línea B después de la semana 9.

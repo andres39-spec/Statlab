@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **2-sample t-test** checks whether two independent groups, such as two machines, two suppliers or two settings, have different means. It divides the difference between the sample means by its standard error and reads the p-value from a t distribution. The default today is **Welch's t-test**, which does not assume the two groups have the same standard deviation; the older pooled version does.
 
+## In plain words
+
+This test compares the averages of two separate groups, such as two machines or two suppliers. Two samples almost never have exactly the same average, even from identical machines, like two people who each flip a coin 20 times and get slightly different counts of heads. The test asks whether the gap is bigger than the scatter within each group would explain by chance, and gives the range where the real gap probably lies.
+
 ## When to use it
 
 - You want to compare two machines, lines, shifts, suppliers or recipes on a continuous measurement.
@@ -71,6 +75,12 @@ Welch's test, two-sided, α = 0.05:
 For comparison, the pooled test gives sₚ = 0.698, t = 2.50 with 20 df, p = 0.021, and a 95% CI of 0.12 to 1.37 gf. The conclusion is the same here, but the pooled version claims 20 degrees of freedom it does not have, because Bonder B's standard deviation is more than twice Bonder A's.
 
 ## How to read the results
+
+### In plain words
+
+Bonder B's bonds are weaker on average by about 0.75 gf. The p-value, the chance of a gap this large if both bonders really made equally strong bonds, is 0.017, so the difference is real. The real gap is likely between 0.15 and 1.34 gf, so its size is not well pinned down; more bonds would sharpen it. Bonder B also scatters more than twice as much as Bonder A, and its two weakest bonds are what threaten a minimum pull specification. Compare the two bonders' settings and maintenance records, then confirm a fix with a new sample.
+
+### The details
 
 - **The p-value** of 0.017 is below 0.05: the bonders differ in mean pull strength. Bonder B's bonds are weaker on average.
 - **The interval** puts the difference between 0.15 and 1.34 gf. The lower end is small; the upper end is more than three times the standard deviation of Bonder A. More data would sharpen the estimate.

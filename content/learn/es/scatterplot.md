@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de dispersión** dibuja pares de mediciones como puntos: una variable en el eje horizontal, la otra en el vertical, un punto por cada fila de datos. Es la imagen básica de una relación. En unos segundos muestra si las dos variables se mueven juntas, qué tan estrechamente, si el patrón es recto o curvo y si algún punto rompe el patrón.
 
+## En palabras sencillas
+
+Una gráfica de dispersión pone un punto por artículo, con una medición a lo ancho y la otra hacia arriba, como graficar la estatura de cada persona contra su talla de zapato. En unos segundos muestra si las dos mediciones suben y bajan juntas, qué tan de cerca, si el patrón es recto o curvo, y si algún punto se aparta de él.
+
 ## Cuándo usarla
 
 - Sospechas que una entrada del proceso influye en una salida: temperatura y dureza, avance y rugosidad, humedad y adherencia.
@@ -56,6 +60,12 @@ La recta llega a 1.6 µm con un avance de 0.150 mm/rev. Ese avance pondría la f
 La teoría de maquinado dice que la rugosidad crece con el cuadrado del avance, así que la curva real se dobla hacia arriba. En este rango angosto una recta es una aproximación razonable, pero no debe extenderse a avances fuera de 0.10 a 0.24 mm/rev.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La rugosidad sube de forma constante conforme aumenta el avance, y la línea recta explica cerca de 92% de las diferencias de rugosidad en el rango probado: cada 0.01 mm por vuelta extra añade unos 0.095 micrómetros. La línea alcanza el límite de 1.6 micrómetros con 0.15 mm por vuelta, pero ahí cerca de la mitad de las flechas fallarían, porque las flechas sueltas se dispersan alrededor de la línea. Con 0.12 mm por vuelta la línea predice 1.32, un margen más seguro, aunque una flecha ahí ya marcó 1.53. La rugosidad en realidad se curva hacia arriba con el avance, así que no extiendas la línea más allá de los avances probados.
+
+### Los detalles
 
 - **Dirección.** Puntos que suben hacia la derecha indican una relación positiva; que bajan, una negativa.
 - **Fuerza.** Una banda angosta indica una relación fuerte; una nube redonda, poca o ninguna.

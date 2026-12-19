@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba Z de 1 muestra** revisa si la media de un proceso difiere de un valor objetivo cuando ya conoces la desviación estándar σ del proceso. Compara la media de la muestra con el objetivo en unidades del error estándar σ/√n y lee el valor p de la distribución normal estándar. Si no conoces σ y tienes que estimarla con la misma muestra, usa la [prueba t de 1 muestra](learn:one-sample-t-test).
 
+## En palabras sencillas
+
+Esta prueba revisa si el promedio de un proceso difiere de un objetivo cuando ya sabes cuánto varía el proceso, por ejemplo por un año de registros estables. Compara qué tan lejos está el promedio de la muestra del objetivo con cuánto se movería por azar un promedio de esa cantidad de piezas. Si no conoces la dispersión del proceso y debes juzgarla con la misma muestra, usa mejor la prueba que compara con un objetivo usando la dispersión de la propia muestra.
+
 ## Cuándo usarla
 
 - Un proceso tiene un historial largo y estable (por ejemplo, un año en una [gráfica I-MR](learn:i-mr-chart)), así que su desviación estándar está bien establecida, y quieres saber si un cambio movió la media.
@@ -69,6 +73,12 @@ El ingeniero prueba H₀: μ = 12.000 contra la alternativa bilateral H₁: μ �
 | 16 | 12.00606 | 0.008 | 0.002 | 3.03 | 0.0024 | (12.0021, 12.0100) |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las 16 flechas promedian 12.006 mm contra el objetivo de 12.000. Si el promedio siguiera en 12.000, una muestra así de alejada aparecería solo una vez de cada 400: ese es el valor p, la probabilidad de una diferencia tan grande por puro azar. Así que el cambio de herramienta movió el diámetro. El rango que atrapa el promedio verdadero 95 veces de cada 100 va de 12.002 a 12.010 mm, y deja fuera el 12.000. El corrimiento le quita margen hacia el límite superior, así que ajusta el desplazamiento del torno unos 0.006 mm hacia abajo para regresarlo al centro.
+
+### Los detalles
 
 - **El valor p** de 0.0024 está muy por debajo de 0.05. Si la media siguiera en 12.000 mm, una media muestral así de alejada saldría apenas una vez de cada 400. El ingeniero concluye que el cambio de herramienta movió la media.
 - **El intervalo** dice que la nueva media está entre unos 12.002 y 12.010 mm. No contiene 12.000, lo que coincide con la prueba.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **random forest** is a collection of [decision trees](learn:decision-tree), each grown on a bootstrap sample of the rows and allowed to choose each split from only a random subset of the inputs. The forest predicts by averaging the trees (for a measured outcome) or by a majority vote (for a class). Averaging cancels most of the instability of a single tree, and the rows each tree did not see give a built-in estimate of the prediction error, called the out-of-bag error.
 
+## In plain words
+
+A single decision tree, a chain of yes-or-no questions that leads to a prediction, can change a lot if the data change a little. A random forest grows hundreds of trees, each on a slightly different draw of the rows and with a random few inputs to choose from at each question, and averages their answers, the way a crowd's average guess beats most single guesses. The rows each tree never saw give an honest check of how well it predicts.
+
 ## When to use it
 
 - You have tabular process data with several to many inputs and want good predictions with little tuning.
@@ -60,6 +64,12 @@ Permutation importance (increase in OOB mean squared error, mm²) ranks the inpu
 ```
 
 ## How to read the results
+
+### In plain words
+
+The forest predicts warpage with a typical error of 0.112 mm, judged only on parts each tree never saw, against 0.27 mm of natural spread in warpage, and much better than a single tree's 0.178 mm. The error stops improving after about 50 trees, so 300 is plenty; letting each question choose from 3 inputs works best. The inputs that matter most are, in order, cooling time, hold pressure and mold temperature, the same as the true pattern behind these simulated parts. That ranking is about prediction, not proof of cause: confirm the leading inputs with a designed experiment.
+
+### The details
 
 - **OOB error is the honest number.** The training error of a forest is always much lower and means little.
 - **A flat OOB curve means enough trees.** More trees cost time, never accuracy.

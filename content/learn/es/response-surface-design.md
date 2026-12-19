@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **diseño de superficie de respuesta** es un experimento hecho para ajustar un modelo curvo (cuadrático) de la respuesta, de modo que puedas encontrar los ajustes de los factores que la maximizan, la minimizan o la llevan a una meta. Cada factor se corre en tres o más niveles. Los dos diseños clásicos son el **diseño central compuesto** (CCD), un factorial más puntos axiales y centrales, y el **diseño de Box-Behnken**, que usa los puntos medios de las aristas del espacio de factores más puntos centrales.
 
+## En palabras sencillas
+
+Cuando un resultado sube hasta un máximo y luego baja conforme aumenta un ajuste, como el pan que mejora con el tiempo de horneado hasta que se quema, un experimento simple de dos niveles no puede encontrar el máximo. Un diseño de superficie de respuesta prueba cada ajuste en tres o más niveles, acomodados con inteligencia, para poder ajustar una superficie curva y ubicar la cima de la colina, el fondo del valle o los ajustes que dan en un objetivo.
+
 ## Cuándo usarlo
 
 - Ya sabes cuáles son los dos a cuatro factores que importan, normalmente por un experimento de [cribado](learn:screening-design) o [factorial](learn:factorial-design).
@@ -72,6 +76,12 @@ El punto estacionario es x₁ = 0.465, x₂ = 0.457, es decir 94.6 °C y 51.9 mi
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El modelo curvo se ajusta de cerca a los 13 lotes, y las corridas repetidas en el centro no muestran nada que se le escape, así que se puede confiar en él dentro de la región probada. Su máximo está en unos 94.6 grados y 52 minutos, con un rendimiento previsto de cerca de 81%. La cima de la colina es plana: de 90 a 98 grados y de 45 a 60 minutos, el rendimiento se queda a menos de un punto del mejor, una ventana de operación cómoda. La mejor temperatura baja un poco conforme se alarga el tiempo. Corre tres o cuatro lotes en el máximo para confirmar el rendimiento antes de cambiar el proceso.
+
+### Los detalles
 
 - **Revisa el modelo antes que el óptimo.** Primero un buen R², una falta de ajuste no significativa y residuos limpios; un óptimo de un modelo pobre es una adivinanza.
 - **La superficie es plana cerca de la cima.** Entre 90 y 98 °C y de 45 a 60 min, el rendimiento predicho queda a cerca de un punto porcentual del máximo. Esa zona plana suele ser mejor ventana de operación que el punto estacionario exacto, porque tolera la deriva normal.

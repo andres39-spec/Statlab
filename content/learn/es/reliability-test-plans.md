@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **plan de prueba de confiabilidad** te dice cuántas unidades probar, durante cuánto tiempo y cuántas fallas puedes permitir, para demostrar con una confianza declarada que un producto cumple una meta de confiabilidad. El más común es la **prueba de demostración sin fallas** (success run): pruebas n unidades durante un tiempo fijo y la prueba pasa si ninguna falla. Si puedes suponer una forma Weibull, puedes cambiar unidades por tiempo de prueba: menos unidades probadas por más tiempo.
 
+## En palabras sencillas
+
+Antes de que una pieza nueva entre a producción, un cliente puede pedirte que demuestres que dura: por ejemplo, que al menos 95 piezas de cada 100 sobreviven 1,000 horas. Un plan de prueba de confiabilidad te dice cuántas piezas probar, por cuánto tiempo y cuántas fallas puedes permitir para afirmarlo con un grado de certeza dado. El plan más simple es probar un número fijo de piezas y aprobar solo si ninguna falla; probar más tiempo te deja probar menos piezas.
+
 ## Cuándo usarlo
 
 - Un cliente o una especificación de diseño pide demostrar "R = 95% a 1,000 horas con 90% de confianza" o una vida B10.
@@ -78,6 +82,12 @@ Tamaños de muestra sin fallas para distintas duraciones y formas supuestas:
 **Para comparar, una prueba de MTBF.** Demostrar un MTBF de 5,000 horas con 90% de confianza y cero fallas requiere T = 5,000 × 4.605 / 2 = 11,513 unidad-hora; con una falla permitida, 5,000 × 7.779 / 2 = 19,449 unidad-hora.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Para respaldar la afirmación con 90% de certeza y sin fallas permitidas, prueba 45 rodamientos por 1,000 horas. Si se desgastan como los rodamientos anteriores, 20 rodamientos probados por 1,500 horas, o 12 por 2,000 horas, demuestran lo mismo. Ese atajo descansa en el patrón de desgaste supuesto: si los rodamientos en realidad se desgastan más despacio, 20 rodamientos por 1,500 horas dan solo cerca de 85% de certeza. Permitir una falla requiere 77 rodamientos a 1,000 horas. Aprobar demuestra la meta con esa certeza y nada más; una falla significa que el plan no pasa, y la pieza que falló muestra qué arreglar.
+
+### Los detalles
 
 - **Pasar demuestra la meta con la confianza declarada, nada más.** Cero fallas en 45 unidades no significa R = 1; significa que tienes 90% de confianza en que R ≥ 0.95.
 - **Una falla es información.** Si una unidad falla, analízala. El plan no se cumple, y el modo de falla te dice qué corregir.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **tolerance interval** is a range that contains at least a stated proportion of all the individual values of a process, with a stated confidence. For example, "with 95% confidence, at least 99% of heater elements have a resistance between 47.95 and 52.33 Ω". It answers a question about individual parts, which is the question a specification asks. It is wider than the familiar mean ± 3s because it allows for the uncertainty in both the sample mean and the sample standard deviation.
 
+## In plain words
+
+A specification is about individual parts, not the average: every heater element must fall inside it. A tolerance interval is a range worked out from a sample that covers at least a stated share of all the parts a process makes, such as 99 in 100, with a stated level of certainty. It is wider than the usual "average plus or minus three typical distances", because a sample of 20 leaves some doubt about both the average and the spread, like a tailor adding a little extra cloth when the measurements were taken in a hurry.
+
 ## When to use it
 
 - You want to show, from a sample, that nearly all parts will meet a specification, for example in a validation or a first-article report.
@@ -83,6 +87,12 @@ For comparison, from the same data:
 | 95/99 tolerance interval (k₂ = 3.617) | 47.95 to 52.33 | At least 99% of values, 95% confidence |
 
 ## How to read the results
+
+### In plain words
+
+The range from 47.95 to 52.33 ohms covers at least 99 in 100 elements, a range that, built this way, holds that share in 95 out of every 100 samples of 20. It sits inside the 47.5 to 52.5 ohm specification, so the supplier can make the claim. Read the two percentages separately: 99% is the share of elements covered, 95% is how sure the method is. The upper end is only 0.17 ohms inside the limit, a thin margin; with 50 elements instead of 20, the range would narrow if the spread stays the same.
+
+### The details
 
 - **The statement passes.** The 95/99 interval, 47.95 to 52.33 Ω, lies inside the specification of 47.5 to 52.5 Ω. The supplier can state with 95% confidence that at least 99% of elements are within specification.
 - **Read the two percentages separately.** 99% is how much of the population the interval covers. 95% is how sure you are that it really covers that much. With a different sample of 20, the interval would move; about 95 samples in 100 would give intervals that cover at least 99% of the process.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **screening design** is a small experiment that tests many factors at once to find the few that really move the response. The two common families are **Plackett-Burman designs**, two-level designs that study up to N − 1 factors in N runs (N a multiple of 4), and **definitive screening designs**, three-level designs that study m factors in about 2m + 1 runs and can also detect curvature.
 
+## In plain words
+
+When a dozen settings might affect a result, testing each one separately takes far too long. A screening design changes many settings at once, in a clever pattern of a few runs, so the effect of each can still be worked out, like a quick round of auditions that picks the few singers worth hearing again. Its job is to sort the many suspects into the few that matter and the many that do not.
+
 ## When to use it
 
 - You have six or more candidate factors and no clear idea which matter.
@@ -63,6 +67,12 @@ The effects, in N/15 mm: B 2.93, C 2.40, D 1.63, E 0.47, G 0.17, A 0.03, F 0.03.
 ```
 
 ## How to read the results
+
+### In plain words
+
+Three settings stand out: seal temperature, dwell time and jaw pressure, and all three make the seal stronger. Each moves the strength by more than the 0.68 N per 15 mm that ordinary scatter could produce; the other four stay below that line. Film supplier and jaw surface make no detectable difference here, so choose them on cost. Cooling time may still matter over a wider range, so say "not detected", not "unimportant". Next, study the three active settings together in a full experiment with center runs to confirm them and find their best levels.
+
+### The details
 
 - **Three factors stand out: temperature, dwell time and jaw pressure.** All three raise strength. The other four sit below the 0.68 limit.
 - **Inactive does not mean unimportant forever.** Cooling time (0.47) may matter in a wider range. "Not detected here" is the honest wording.

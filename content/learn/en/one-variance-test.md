@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **1 variance test** checks whether the standard deviation (or variance) of a process differs from a stated value. The classic version is the **chi-square test**, which compares the sample variance with the target variance and gives an exact p-value and interval when the data are normal. Because it is sensitive to non-normal data, a good tool also offers **Bonett's method**, which stays reliable when the distribution has heavier or lighter tails than the normal.
 
+## In plain words
+
+Sometimes the question is not where a process is centered but how consistent it is. This test checks whether a process's spread, its standard deviation, the typical distance of a value from the average, differs from a stated value, such as the most spread a tolerance can absorb. It also gives the range where the true spread probably lies. One method assumes bell-shaped data; another, Bonett's, stays reliable when they are not.
+
 ## When to use it
 
 - A process must hold a maximum standard deviation, for example to reach a capability target, and you want evidence that it does.
@@ -70,6 +74,12 @@ The sample standard deviation is s = 1.439 µm. The engineer tests H₀: σ = 2.
 An Anderson–Darling test gives p = 0.71, so the chi-square method's normality assumption is reasonable for these data.
 
 ## How to read the results
+
+### In plain words
+
+The 25 pins have a standard deviation, the typical distance of a pin from the average, of about 1.44 micrometers, below the 2.0 the tolerance can absorb. The p-value, the chance of a spread this small if the true spread were really 2.0, is 0.025, below the usual cutoff of 0.05, so the rebuilt grinder meets the consistency requirement. The number to report is the upper bound: the true spread is very likely at most 1.9 micrometers, which still leaves the process well inside the tolerance. A larger sample would bring that bound closer to the 1.44 seen.
+
+### The details
 
 - **The p-value** of 0.025 is below 0.05, so the data support the claim that σ is below 2.0 µm. The rebuilt grinder meets the consistency requirement.
 - **The upper bound is the number to report.** With 95% confidence, σ is at most 1.895 µm. In capability terms, a centered process with that σ has Cp of at least 16/(6 × 1.895) = 1.41.

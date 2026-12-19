@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **prueba de valores atípicos** revisa si el valor más extremo de una muestra está más lejos del resto de lo que permitiría el azar si todos los datos vinieran de una misma distribución normal. La **prueba de Grubbs** mide la distancia del valor extremo a la media en desviaciones estándar. La **prueba de Dixon** compara el hueco entre el valor sospechoso y su vecino más cercano con el rango de los datos, y está pensada para muestras pequeñas. Un resultado significativo dice que el valor es inusual; no dice que esté equivocado.
 
+## En palabras sencillas
+
+A veces un valor en un conjunto de mediciones se ve sospechosamente lejos de los demás. Una prueba de valores atípicos revisa si un valor está de verdad lejos del resto, más de lo que la dispersión ordinaria lo pondría si todos los valores vinieran de la misma fuente estable, o si es solo la suerte del sorteo. Señala el valor; no puede decirte por qué está ahí, así que el siguiente paso siempre es buscar una causa.
+
 ## Cuándo usarla
 
 - Una réplica de un conjunto de resultados de laboratorio se ve muy alejada y necesitas una revisión objetiva antes de decidir qué hacer con ella.
@@ -72,6 +76,12 @@ La réplica 7 (12.71%) sobresale.
 Sin la réplica 7, las otras nueve dan x̄ = 12.480 y s = 0.0274, y la prueba de Grubbs no encuentra otro atípico (G = 1.46, p = 1).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La réplica 7, con 12.71%, está lejos del resto: si las diez titulaciones midieran el mismo lote de la misma forma, un valor así de alejado saldría mucho menos de una vez en mil intentos. La prueba no puede decir por qué, pero la bitácora del laboratorio sí: el analista se pasó del punto final en esa. Con esa causa registrada, déjala fuera y dilo en el reporte. Importa mucho: con ella, la distancia típica de una titulación al promedio es 0.077%; sin ella, 0.027%, lo que puede decidir si el método pasa. Si no se encuentra una causa, conserva el valor e investiga el método.
+
+### Los detalles
 
 - **La réplica 7 es un atípico estadístico.** Si las 10 titulaciones vinieran de una misma distribución normal, un valor así de alejado saldría mucho menos de 1 vez en 1,000.
 - **La prueba no te dice por qué.** Revisa la bitácora del laboratorio. Aquí la analista había anotado que en la réplica 7 se pasó del punto final, una causa asignable conocida. Con ese registro, excluirla está justificado, y el reporte debe decirlo.

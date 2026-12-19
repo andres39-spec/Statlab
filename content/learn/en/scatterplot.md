@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **scatterplot** plots pairs of measurements as points: one variable on the horizontal axis, the other on the vertical axis, one point per row of data. It is the basic picture of a relationship. In a few seconds it shows whether the two variables move together, how tightly, whether the pattern is straight or curved, and whether any points break the pattern.
 
+## In plain words
+
+A scatterplot puts one dot per item on a chart, with one measurement across and the other up, like plotting each person's height against their shoe size. In a few seconds it shows whether the two measurements rise and fall together, how tightly, whether the pattern is straight or curved, and whether any dots break away from it.
+
 ## When to use it
 
 - You suspect that a process input drives an output: temperature and hardness, feed rate and roughness, humidity and adhesion.
@@ -56,6 +60,12 @@ The line reaches 1.6 µm at a feed of 0.150 mm/rev. That feed would put the aver
 Machining theory says roughness grows with the square of the feed, so the true curve bends upward. Over this narrow range a straight line is a fair approximation, but it should not be extended to feeds outside 0.10 to 0.24 mm/rev.
 
 ## How to read the results
+
+### In plain words
+
+Roughness climbs steadily as the feed increases, and the straight line explains about 92% of the differences in roughness over the tested range: each extra 0.01 mm per turn adds about 0.095 micrometers. The line reaches the 1.6 micrometer limit at 0.15 mm per turn, but there about half the shafts would fail, because single shafts scatter around the line. At 0.12 mm per turn the line predicts 1.32, a safer margin, though one shaft there already read 1.53. Roughness truly bends upward with feed, so do not stretch the line beyond the feeds tested.
+
+### The details
 
 - **Direction.** Points rising to the right mean a positive relationship; falling, a negative one.
 - **Strength.** A narrow band means a strong relationship; a round cloud means little or none.

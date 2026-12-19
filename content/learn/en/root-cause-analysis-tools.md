@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Root cause analysis tools help you move from a problem to the cause that, if removed, makes the problem go away, and to prove it with data.** No single tool does the whole job. A [Pareto chart](learn:pareto-chart) picks the problem worth solving; a [cause-and-effect diagram](learn:cause-and-effect-diagram) and [5 Whys](learn:five-whys) generate possible causes; a [multi-vari chart](learn:multi-vari-chart) and the [dominant-cause search](learn:dominant-cause-search-explained) tools narrow the search with data; and [hypothesis tests](learn:hypothesis-testing-explained) and on-off trials confirm the cause. Used in that order, they form a funnel from many possibilities to one verified cause.
 
+## In plain words
+
+Fixing a symptom makes a problem come back; removing its root cause makes it go away. Finding that cause takes several tools used in turn, like a detective who first picks the case, then lists the suspects, then narrows them down and finally proves who did it. This article shows which tool does which of those jobs: sorting problems by size, listing possible causes, narrowing them with data and confirming the culprit by switching it on and off.
+
 ## What counts as a root cause
 
 A root cause is a cause that you can act on and that, when removed, stops the problem from recurring. Two tests help:

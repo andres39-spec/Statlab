@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de varianza (ANOVA) de un factor** prueba si las medias de tres o más grupos difieren, como la resistencia de piezas de cuatro proveedores o la producción de cinco máquinas. Compara la dispersión entre las medias de los grupos con la dispersión dentro de los grupos en una sola prueba F. Cuando la prueba F dice que las medias difieren, un método de comparaciones múltiples te dice cuáles, manteniendo bajo control la probabilidad total de una falsa alarma.
 
+## En palabras sencillas
+
+Esta prueba compara a la vez los promedios de tres o más grupos, como la resistencia de piezas de cuatro proveedores. Pregunta si los promedios están más separados de lo que la dispersión dentro de cada grupo explicaría por azar. Si lo están, comparaciones posteriores muestran qué grupos difieren de cuáles, manteniendo baja la probabilidad total de una falsa alarma, ya que comparar muchos pares la sube.
+
 ## Cuándo usarlo
 
 - Tienes un factor categórico (proveedor, máquina, turno, receta) con tres o más niveles y una respuesta continua.
@@ -84,6 +88,12 @@ S = 2.710, R² = 46.0%, R² (ajustado) = 37.9%. Las medias no son todas iguales 
 **MCB de Hsu, más es mejor** (cada media menos la mejor de las otras): A, −7.06 a 0; B, −3.51 a 3.35; C, −8.71 a 0; D, −3.35 a 3.51.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los proveedores no dan todos la misma resistencia al desprendimiento: el valor p, la probabilidad de promedios así de separados si las cuatro películas fueran iguales, es 0.006. Las comparaciones por pares cuidadosas encuentran solo dos diferencias claras: la película C es más débil que las películas B y D. Las películas B y D parecen mejores que la película actual A, por unos 3.6 N por cada 15 mm, pero seis bolsas de cada una no bastan para probarlo una vez que todos los pares se protegen contra falsas alarmas. B y D siguen siendo las mejores candidatas y no se pueden distinguir. Haz una prueba de confirmación con más bolsas de B o D contra A; la menor dispersión de D es un punto a favor para un sello.
+
+### Los detalles
 
 - **Tukey:** solo C contra B y D contra C son claramente distintos. B y D quizá sean mejores que A, pero seis bolsas por proveedor no alcanzan a demostrarlo con los seis pares protegidos.
 - **Fisher:** declara cuatro diferencias, incluidas B y D sobre A. Con seis comparaciones, cada una al 5%, la probabilidad de al menos una diferencia falsa es de cerca de 19% (confianza de familia de 80.8%), así que toma sus hallazgos extra como pistas.

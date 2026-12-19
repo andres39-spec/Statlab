@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para una prueba t pareada** es el número de pares que necesitas para que una [prueba t pareada](learn:paired-t-test) detecte una diferencia media dada con la potencia elegida. Cada par son dos mediciones sobre la misma unidad, como antes y después de un tratamiento, o la misma pieza en dos instrumentos. La prueba trabaja con las diferencias, así que el cálculo es el mismo que el de una [prueba t de 1 muestra](learn:sample-size-1-sample-t), con la desviación estándar de las diferencias, σ_d, en lugar de σ.
 
+## En palabras sencillas
+
+Cuando cada unidad se puede medir dos veces, como una pieza en dos medidores, comparar cada unidad consigo misma quita las diferencias entre unidades, y se necesitan muchas menos unidades. Este cálculo encuentra cuántos pares dan una buena probabilidad de notar una diferencia promedio que importa, usando una idea aproximada de cuánto se dispersan las diferencias dentro de cada par, como probar dos termómetros en la misma taza de agua en vez de en tazas distintas.
+
 ## Cuándo usarlo
 
 - Cada unidad se puede medir en las dos condiciones: dos instrumentos, dos operadores, antes y después de un paso del proceso, lado izquierdo y derecho de la misma pieza.
@@ -53,6 +57,12 @@ Ahora compáralo con un diseño no pareado: medir un grupo de piezas en el calib
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dieciséis piezas, cada una medida en ambos medidores, dan 80% de probabilidad de notar un sesgo de 0.6 micrómetros entre ellos, si las diferencias suelen dispersarse unos 0.8 micrómetros; una simulación de 200,000 juegos coincide. Medir piezas distintas en cada medidor requeriría 200 piezas, porque los tamaños de las propias piezas difieren mucho más que los medidores, y emparejar cancela eso. Un sesgo mayor, de 0.8 micrómetros, ya se detecta con 10 piezas. Si la meta es demostrar que los medidores coinciden en lugar de encontrar una diferencia, planea mejor una prueba de equivalencia: no encontrar un sesgo no prueba que no exista.
+
+### Los detalles
 
 - **Dieciséis piezas medidas en ambos calibradores** dan 80% de probabilidad de detectar un sesgo de 0.6 µm.
 - **Las curvas muestran el intercambio.** Un sesgo de 0.8 µm ya se encontraría 80% de las veces con 10 piezas; uno de 0.4 µm necesita unas 30 piezas para 75%.

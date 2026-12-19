@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **super calculator** is a calculator panel beside the worksheet for quick answers: a probability, a critical value, the mean of a column, a confidence interval by hand, a unit conversion. You type one line at a time, the answer appears as you type, and each line goes into a history you can scroll back through. It reads the worksheet but never changes it, so you can try things freely.
 
+## In plain words
+
+The super calculator is a calculator panel beside the worksheet for quick answers: a probability, the average of a column, a range worked out by hand, a unit conversion. You type one line at a time, the answer appears as you type, and every line goes into a history you can scroll back through, like a notepad that does the arithmetic. It reads the worksheet but never changes it, so you can try things freely.
+
 ## When to use it
 
 - You need a critical value such as t for 95% confidence with 11 degrees of freedom, or z for 99%.
@@ -74,6 +78,12 @@ So the true average fill is most likely between 500.28 and 502.01 g.
 **How much margin is there?** The last line is the distance from the mean to the lower limit in units of three standard deviations, 1.01. Because s is the overall sample standard deviation, this is the lower performance index Ppl (see [Cp, Cpk, Pp and Ppk](learn:cp-cpk-pp-ppk)). Values near 1 mean the lower tail is close to the limit.
 
 ## How to read the results
+
+### In plain words
+
+The twelve jars average 501.14 g, and the range worked out by hand puts the true average fill between about 500.28 and 502.01 g, a range that, built this way, catches the true average in 95 out of every 100 samples. If fill weights follow a bell curve with this average and spread, about 1,181 jars per million fall below 497 g, and the average sits only about one width of three typical distances above the limit, so the low end is close. Twelve jars cannot prove the shape of the low end, so treat that count as a model's estimate. Copy full answers with Copy rather than retyping them.
+
+### The details
 
 - **The history shows 12 significant digits.** Round for your report, but copy with **Copy** when you need the full value elsewhere.
 - **A column answer** shows how many values it has and the first few, such as *12 values: 2.1, -0.6, …*.

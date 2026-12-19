@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica circular**, o de pastel, muestra cómo se divide un total en partes: un círculo partido en rebanadas, cada una con un ángulo proporcional a su parte del total. Es buena para un mensaje, "esta parte es casi la mitad" o "estas dos suman dos tercios", y mala para casi todo lo demás. Con más de cinco o seis rebanadas, o cuando necesitas comparar partes parecidas, una [gráfica de barras](learn:bar-chart) muestra los mismos números con más claridad.
 
+## En palabras sencillas
+
+Una gráfica de pastel muestra cómo un todo se reparte en partes, como una pizza cortada en rebanadas de distintos tamaños. Es buena para un mensaje, como "esta parte es casi la mitad" o "estas dos suman dos tercios". Es mala para comparar rebanadas de tamaño parecido, porque el ojo juzga mal los ángulos, así que con más de cinco o seis rebanadas una gráfica de barras suele mostrar los mismos números con más claridad.
+
 ## Cuándo usarla
 
 - Las partes suman un total con sentido: costo total de desecho, tiempo muerto total, todas las quejas de un trimestre.
@@ -60,6 +64,12 @@ Dos cambios hacen honesta la gráfica:
 Si la planta quisiera comparar este trimestre con el anterior, dos pasteles lado a lado serían la peor opción: las rebanadas se mueven alrededor del círculo y sus ángulos no se pueden comparar directamente. Barras agrupadas o una tabla pequeña con ambos trimestres funcionan mucho mejor.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El mensaje principal del pastel es claro: las piezas incompletas y la rebaba juntas se llevan dos tercios del costo de desperdicio del trimestre, así que ahí debe empezar el trabajo de mejora. Las tres rebanadas delgadas de alabeo, quemaduras y vetas de color son difíciles de ordenar a simple vista, así que lee sus porcentajes impresos, o agrúpalas como "Otros" con 10.6%. Revisa que las proporciones sumen 100%, salvo por redondeo, y que una rebanada grande de "Otros" no esconda nada importante. Para ordenar los defectos o comparar trimestres, dibuja los mismos números como barras ordenadas.
+
+### Los detalles
 
 - **Lee los rótulos, no los ángulos.** Usa el tamaño de las rebanadas para la idea general y los porcentajes impresos para los números.
 - **Busca la parte dominante.** Una rebanada cercana a la mitad del círculo, o dos rebanadas que llenan casi todo, son el mensaje principal.

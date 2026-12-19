@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **2 variances test** checks whether two groups have different standard deviations: two machines, two suppliers, two settings. Consistency often matters as much as the average, and a change that leaves the mean alone can still double the spread. The classic **F test** compares the ratio of the two sample variances; **Levene's test** (in its Brown–Forsythe form) and **Bonett's method** do the same job without relying on normal data.
 
+## In plain words
+
+Two machines can make parts with the same average while one scatters much more, and scatter is often what causes defects. This test compares the spread of two groups, the typical distance of a part from its group's average, and says whether one is really more scattered than the other or the gap is just chance, like comparing two archers by how tightly their arrows cluster rather than where the cluster sits.
+
 ## When to use it
 
 - Comparing the consistency of two machines, lines, operators or material lots.
@@ -70,6 +74,12 @@ Test H₀: σ_A = σ_B, two-sided, α = 0.05:
 Anderson–Darling tests on each press give p = 0.82 and p = 0.57, so the F test's normality assumption is reasonable here, and its smaller p-value can be trusted.
 
 ## How to read the results
+
+### In plain words
+
+Press A's part weights scatter about twice as much as Press B's, while their averages are almost the same, so a comparison of averages would have found nothing. The p-value, the chance of spreads this different if both presses scattered alike, is 0.011, and a second method that works for any shape of data agrees. Press A's spread is likely between 1.2 and 3.6 times Press B's, a real difference even at the low end. In molding that usually means more short shots and flash: check the hydraulic press's check ring, injection speed control and cushion before blaming the tool.
+
+### The details
 
 - **Both tests reject H₀**: Press A's part weight varies more than Press B's. The means are almost the same (24.596 against 24.607 g), so a t-test would have found nothing.
 - **The interval** says Press A's standard deviation is between about 1.2 and 3.6 times Press B's. Even at the low end, that is a real difference in fill consistency.

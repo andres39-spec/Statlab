@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de los signos de 1 muestra** revisa si la mediana de una población difiere de un valor declarado. Solo cuenta cuántas observaciones quedan arriba y abajo de ese valor; bajo la hipótesis nula ambos lados son igual de probables, así que el conteo sigue una distribución binomial con p = 0.5. Como solo usa los signos, casi no hace supuestos sobre la forma de los datos y no la alteran los valores atípicos.
 
+## En palabras sencillas
+
+La prueba de signos revisa si la mediana, el valor de en medio con la mitad de los datos arriba y la mitad abajo, difiere de un valor fijado. Simplemente cuenta cuántos valores caen arriba y abajo de ese valor, como contar águilas y soles para juzgar si una moneda es justa. Como solo usa arriba o abajo, no le importa la forma de los datos ni unas cuantas lecturas extremas.
+
 ## Cuándo usarla
 
 - Los datos son claramente asimétricos o tienen valores atípicos, y la muestra es demasiado pequeña para confiar en la [prueba t de 1 muestra](learn:one-sample-t-test).
@@ -62,6 +66,12 @@ Prueba H₀: η = 0.80 contra H₁: η < 0.80 con α = 0.05.
 Como comparación, una prueba t de 1 muestra unilateral con los mismos datos da p = 0.080, y una prueba de Anderson–Darling rechaza la normalidad (p = 0.016). La única lectura de 1.24 µm infla la desviación estándar y debilita la prueba t; la prueba de los signos solo la ve como "arriba".
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Solo 3 de las 15 piezas que difieren de 0.8 leen arriba, y 12 abajo. El valor p, la probabilidad de tan pocas arriba si la rugosidad del medio fuera en realidad 0.8, es 0.018, así que la pieza típica con el inserto nuevo es más lisa que 0.8 micrómetros; el valor de en medio es a lo mucho unos 0.77, algo que atraparían unos 96 de cada 100 estudios así. Pero 3 de 16 piezas todavía leen arriba de 0.8. Si el límite del plano aplica a cada pieza, la lectura rugosa ocasional sigue siendo un problema: busca su causa, como el control de viruta o el filo del inserto.
+
+### Los detalles
 
 - **El valor p** de 0.018 está debajo de 0.05: la rugosidad mediana con el inserto nuevo es menor que Ra 0.8 µm.
 - **La cota superior** dice que la mediana es cuando mucho 0.77 µm con alrededor de 96% de confianza. Esa es la afirmación que el taller puede hacer.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Ordinal logistic regression** models a response with three or more categories that have a natural order, such as a visual rating of good, fair or poor, as a function of one or more predictors. The usual form, the **proportional odds model**, fits one slope per predictor that shifts the whole rating scale up or down, plus one cutoff (threshold) between each pair of neighboring categories. It uses the order in the data without pretending that the categories are evenly spaced numbers.
 
+## In plain words
+
+Some results are ratings with a natural order, such as good, fair or poor, without being evenly spaced numbers. Ordinal logistic regression shows how a setting, such as paint thickness, moves those ratings up or down the scale. It uses the order without pretending that the gap from good to fair equals the gap from fair to poor, and it gives the chance of each rating at any setting.
+
 ## When to use it
 
 - The response is a ranked rating: appearance class 1 to 3, severity none/minor/major, a customer satisfaction scale.
@@ -70,6 +74,12 @@ Fitted probabilities:
 ```
 
 ## How to read the results
+
+### In plain words
+
+Thicker paint pushes panels down the scale: each extra second of cup time makes the better ratings about 40% less likely relative to the worse ones, a link far too strong to be luck. Keeping the cup time at 20 seconds or less gives about 82% good panels and under 2% poor; at 24 seconds, poor panels rise to 14%. The model fits the table well, and one shared effect describes both steps of the scale, as it assumes. Set the paint's working range at 20 seconds or below.
+
+### The details
 
 - **The slope gives direction and size.** β = −0.537 per second: thicker paint pushes ratings toward Poor. Each extra second multiplies the odds of "Good" against "Fair or Poor", and equally the odds of "Good or Fair" against "Poor", by 0.584. Two seconds multiply them by 0.342.
 - **The thresholds set the baseline.** On their own they mean little (they are log-odds at a viscosity of 0 s); use them through the fitted probabilities.

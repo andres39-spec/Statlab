@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Las **comparaciones pareadas** buscan la característica que separa a las unidades buenas de las malas. Eliges varias unidades buenas y varias malas, hechas más o menos al mismo tiempo, mides en cada una todas las características que se te ocurran y ordenas cada característica con una prueba de conteo de extremos. Una característica en la que las unidades buenas y malas casi no se traslapan es una pista fuerte de la causa dominante. El método es una de las herramientas para generar pistas en *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000); este artículo lo describe con sus propias palabras.
 
+## En palabras sencillas
+
+Cuando algunas unidades salen buenas y otras malas, y nadie sabe por qué, las comparaciones por pares buscan la diferencia. Pones unas cuantas unidades buenas junto a unas cuantas malas hechas más o menos al mismo tiempo, mides todo lo que puedas en cada una y buscas una característica donde las buenas y las malas casi no se traslapen, como ordenar una foto de equipo por estatura y descubrir que todos los jugadores lesionados están entre los más altos. Una separación limpia en una característica es una pista fuerte de la causa principal.
+
 ## Cuándo usarlas
 
 - El producto no se puede desarmar y volver a armar (soldado, moldeado, pegado, sellado), así que la [búsqueda de componentes](learn:components-search) no es posible.
@@ -67,6 +71,12 @@ En la planicidad, los seis tapones con fuga son menos planos que los seis buenos
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La planitud de la brida separa limpiamente las tapas: las seis tapas con fuga son menos planas que las seis buenas, algo que pasaría por azar solo unas 2 veces en 1,000, y una brida torcida es una forma creíble de que un sello fugue. La dureza del empaque es una segunda pista más débil: las tapas con fuga tienden a tener empaques más duros, con algo de traslape, una separación que el azar daría unas 3 o 4 veces en 100. El espesor, el tamaño de la rosca y el peso se traslapan por completo, así que quedan descartados. Son pistas, no pruebas: lo siguiente es hacer tapas más planas y compararlas con las actuales en una pequeña prueba de confirmación.
+
+### Los detalles
 
 - **La planicidad de la ceja es el principal sospechoso.** Una separación completa entre tapones buenos y malos ocurre por azar solo 2 veces de cada 1,000. Una ceja deformada es además una forma creíble de que un empaque fugue.
 - **La dureza del empaque es una segunda pista.** Un conteo de 7 es significativo a un nivel de cerca del 5%, y los empaques más duros se adaptan menos a una ceja irregular. Puede importar por sí sola o solo junto con la planicidad.

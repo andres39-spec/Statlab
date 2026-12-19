@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **The PDCA cycle is a four-step loop for improving a process: Plan a change and predict its effect, Do it on a small scale, Check the results against the prediction, and Act by adopting the change, adjusting it or dropping it.** Then the loop starts again from the new baseline. PDCA is the simplest structured improvement method and the base of most others. It works best for changes you can test quickly, where the main risk is not knowing whether an idea really helps.
 
+## In plain words
+
+Most improvements are guesses until they are tried. The plan-do-check-act loop turns a guess into a small, safe trial: plan a change and predict what it will do, try it on a small scale, check the results against the prediction, and then keep the change, adjust it or drop it. Then start again from the new level, much as a cook tastes, adjusts and tastes again. It suits quick, low-risk changes where the main question is simply whether an idea helps.
+
 ## Where it comes from
 
 The cycle grew out of Walter Shewhart's view of quality control as a loop of specification, production and inspection. W. Edwards Deming presented his version to Japanese managers in 1950, and they turned it into Plan, Do, Check, Act. Deming himself later preferred **PDSA**, with Study in place of Check, to stress learning from the results rather than just inspecting them. The two names describe the same cycle.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **time series plot** draws values in the order they occurred, with time on the horizontal axis and the measurement on the vertical axis, and connects consecutive points with lines. It is the simplest way to see how a process behaves over time: whether it is steady, drifting, shifting after a change, or repeating a cycle. Several series can share one plot so you can compare lines, machines or plants period by period.
 
+## In plain words
+
+A time series plot draws values in the order they happened, with time running left to right and each point joined to the next, like the line a heart monitor traces. It is the simplest way to see whether a process holds steady, drifts, jumps after a change, or repeats a cycle. Several series can share one plot, so you can compare lines, machines or plants week by week.
+
 ## When to use it
 
 - You track a metric over time, such as weekly scrap, daily output, hourly temperature or monthly complaints.
@@ -46,6 +50,12 @@ For the first 8 weeks the two lines are indistinguishable: Line A averages 2.00%
 Two features of the plot carry the argument. First, Line B's rise starts at the week of the change and keeps going, which looks like a gradual effect, such as the new fluid losing concentration or contaminating the sump, rather than a one-time step. Second, Line A serves as a comparison: plant-wide causes, such as a bad lot of bar stock, would have hit both lines. The engineer's next steps are to check the fluid concentration records and to put Line B's weekly rate on a [control chart](learn:control-charts-explained) with limits from weeks 1 to 8.
 
 ## How to read the results
+
+### In plain words
+
+For the first 8 weeks the two lines are alike, both near 2% scrap and crossing back and forth. From week 9, when Line B changed cutting fluid, its scrap climbs almost every week to 3.75%, while Line A stays in its usual band. Because the climb is gradual, the new fluid may be losing strength or fouling the tank, rather than doing harm all at once. Line A rules out plant-wide causes such as a bad lot of bar stock, which would have hit both lines. Next, check the fluid concentration records and chart Line B's weekly rate.
+
+### The details
 
 - **Level.** Where does the series sit, and is it the same at the start and the end?
 - **Trend.** A steady climb or decline over many periods, as for Line B after week 9.

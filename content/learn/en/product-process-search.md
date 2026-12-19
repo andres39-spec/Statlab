@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Product/process search** looks for the process parameter that separates good units from bad ones. Instead of measuring the units, as [paired comparisons](learn:paired-comparisons) do, it compares the conditions under which each unit was made: temperatures, pressures, times, speeds, which tool or lot was used. Each parameter is ranked across good and bad units with Tukey's end count, and the parameters with high counts become the suspects. The method is one of the tools in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000); this article describes it in its own words.
 
+## In plain words
+
+When some units come out good and others bad from the same line, the difference may lie in how each was made rather than in the unit itself. Product and process search compares the machine records of good and bad units, such as temperatures, pressures and times, and looks for the setting where the good and the bad hardly overlap. It is like checking the oven log of a bakery to see what was different on the days the bread failed.
+
 ## When to use it
 
 - The defect depends on how a unit was processed, and the process has many parameters that drift within their windows.
@@ -61,6 +65,12 @@ Mold temperature shows the tie rule: one sink shot (62 °C) equals the highest g
 ```
 
 ## How to read the results
+
+### In plain words
+
+Peak hold pressure splits the shots cleanly: every good shot but two reached a higher peak than every shot with sink marks but two, a split that luck gives only about once in 1,000. The cushion, the material left in front of the screw, points the same way, less of it on the bad shots. Temperatures and cooling time are cleared. Since nobody changed the pressure setting, one cause fits both clues: melt leaking back past a worn check ring on the screw, and the maintenance team found exactly that. Confirm the repair with new parts against current ones, then watch the peak pressure as an early warning.
+
+### The details
 
 - **Hold pressure is the strongest signal.** An end count of 12 with 8 and 8 units happens by chance about once in 1,000. Shots with sink marks reached a lower peak hold pressure.
 - **Cushion points the same way.** Sink shots also ended with less material in front of the screw (end count 8, probability 0.020).

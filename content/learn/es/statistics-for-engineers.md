@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un ingeniero no necesita toda la estadística. Casi todo el trabajo diario en una planta o un laboratorio se reduce a siete preguntas: cómo se ven mis datos, si el proceso es estable, si puede cumplir la especificación, si puedo confiar en la medición, si un cambio hizo diferencia, qué mueve la salida y cuáles son los mejores ajustes. Cada pregunta tiene una herramienta estándar: **estadísticas descriptivas, gráficas de control, análisis de capacidad, análisis del sistema de medición, pruebas de hipótesis, regresión y diseño de experimentos**. Esta guía es un mapa de esas herramientas, el orden en que suelen usarse y dónde aprender cada una.
 
+## En palabras sencillas
+
+Los ingenieros no necesitan toda la estadística. La mayor parte del trabajo diario en una planta o laboratorio se reduce a siete preguntas: cómo se ven mis datos, si el proceso es estable, si puede cumplir la especificación, si puedo confiar en la medición, si un cambio hizo diferencia, qué mueve el resultado y qué ajustes son los mejores. Cada pregunta tiene una herramienta estándar, como una caja de herramientas tiene una para cada tipo de tornillo. Esta guía empareja cada pregunta con su herramienta y señala el artículo que la enseña.
+
 ## El mapa
 
 | Pregunta | Herramienta | Empieza aquí |

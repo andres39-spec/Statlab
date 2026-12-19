@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **diseño óptimo** es un experimento cuyas corridas elige una computadora para que un modelo dado sea lo más preciso posible, con las corridas que puedes pagar y los ajustes que tienes permitidos. Un **diseño D-óptimo** maximiza el determinante de X′X, la matriz de información del modelo, lo que hace lo más pequeña posible la región de confianza conjunta de los coeficientes. Los diseños óptimos cubren los huecos que dejan los diseños factoriales y de superficie de respuesta estándar: presupuestos de corridas que no cuadran, regiones con restricciones y mezclas de tipos de factores.
 
+## En palabras sencillas
+
+Los planes de experimentos estándar suponen que puedes probar cada combinación de ajustes en las esquinas de una caja. Los procesos reales a menudo prohíben algunas esquinas, o solo te alcanza para un número impar de corridas. Un diseño óptimo deja que una computadora elija las corridas que fijarán tu modelo con la mayor precisión posible dentro de los ajustes permitidos y las corridas que puedes pagar, como elegir los mejores lugares para una foto de grupo en un cuarto de forma rara.
+
 ## Cuándo usarlo
 
 - Algunas combinaciones de ajustes son imposibles o peligrosas, así que un diseño en cuadrado o en cubo no cabe en la región factible.
@@ -63,6 +67,12 @@ Dos alternativas hechas a mano, comparadas en la misma escala codificada:
 La malla reducida es lo que muchos hacen cuando las esquinas están prohibidas: encogen todo el diseño hasta que cabe. Sale caro. La varianza de cada coeficiente cuadrático (en unidades codificadas) es 6.9σ² con la malla reducida, contra 0.86σ² y 1.0σ² con el diseño D-óptimo mostrado.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El mejor plan de 10 corridas usa cada esquina de la región permitida, incluidas las dos esquinas nuevas que se crearon donde se recortaron las zonas blanda y amarillenta, más el centro, y repite tres de esos puntos. El atajo común de encoger todo el plan hacia adentro para que quepa es mucho peor: hace varias veces menos precisas las partes curvas del modelo. Amontonar las corridas extra en el centro en lugar de repetir esquinas también cuesta algo de precisión. Muchos acomodos de las repeticiones empatan como los mejores, así que elige el más fácil de correr. Y si la respuesta pudiera curvarse más de lo que permite el modelo, añade unas cuantas corridas para revisarlo.
+
+### Los detalles
 
 - **La cobertura de la región manda en la precisión.** El diseño D-óptimo corre en todos los vértices de la región factible, incluidas las esquinas nuevas que crean los dos cortes, en lugar de encoger los rangos.
 - **Las réplicas van donde más ayudan.** Replicar vértices en lugar de amontonar cuatro corridas en el centro subió la eficiencia de 0.92 a 1.00. Si necesitas una mejor estimación del error puro o una prueba de falta de ajuste, aún puedes elegir más puntos centrales a propósito.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for a 2-proportions test** is the number of units per group needed so that a [2-proportions test](learn:two-proportions-test) detects a given difference between two rates, such as scrap rates before and after a change or yields of two lines, with a chosen power. The usual planning formula is a normal approximation; a continuity correction brings it in line with exact and corrected tests.
 
+## In plain words
+
+Comparing two rates, such as the scrap rate before and after a change, takes more parts than most people expect, because each part only says scrap or not. This calculation finds how many parts each group needs for a good chance of noticing a given difference in rates, the way a pollster works out how many people to ask before calling a close race.
+
 ## When to use it
 
 - You plan to compare the defective rate, yield or failure rate of two independent groups: two processes, two suppliers, old versus new method.
@@ -53,6 +57,12 @@ If the new routine only brought scrap down to 4%, the same formula asks for 1,86
 ```
 
 ## How to read the results
+
+### In plain words
+
+To have an 80% chance of confirming a drop in scrap from 6% to 3%, run about 750 parts with each routine, or about 815 if the comparison will use a stricter, corrected method; a simulation of 400,000 trials agrees. A smaller improvement costs far more: 6% to 4% needs more than 1,800 parts per routine. A trial with only 300 parts each has under an even chance of noticing the 6% to 3% drop, so a "no difference" result from it says little. The information lies in the scrapped parts, about 45 and 22 here, so plan by the number of events you expect.
+
+### The details
 
 - **Plan for about 750 parts per routine** to have an 80% chance of confirming a drop from 6% to 3%, or about 815 if the analysis will use a corrected or exact test.
 - **A smaller improvement costs far more.** Halving the difference (6% to 4.5%) multiplies n by more than four, to about 3,470 per group; even 6% to 4% needs more than 1,800.

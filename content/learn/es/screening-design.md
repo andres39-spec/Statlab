@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **diseño de cribado** es un experimento pequeño que prueba muchos factores a la vez para encontrar los pocos que de verdad mueven la respuesta. Las dos familias más comunes son los **diseños de Plackett-Burman**, de dos niveles, que estudian hasta N − 1 factores en N corridas (N múltiplo de 4), y los **diseños de cribado definitivo**, de tres niveles, que estudian m factores en unas 2m + 1 corridas y además detectan curvatura.
 
+## En palabras sencillas
+
+Cuando una docena de ajustes podrían afectar un resultado, probar cada uno por separado toma demasiado tiempo. Un diseño de cribado cambia muchos ajustes a la vez, en un patrón ingenioso de pocas corridas, para que todavía se pueda calcular el efecto de cada uno, como una ronda rápida de audiciones que elige a los pocos cantantes que vale la pena volver a escuchar. Su trabajo es separar a los muchos sospechosos en los pocos que importan y los muchos que no.
+
 ## Cuándo usarlo
 
 - Tienes seis o más factores candidatos y no sabes bien cuáles importan.
@@ -63,6 +67,12 @@ Los efectos, en N/15 mm: B 2.93, C 2.40, D 1.63, E 0.47, G 0.17, A 0.03, F 0.03.
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Destacan tres ajustes: la temperatura de sellado, el tiempo de permanencia y la presión de las mordazas, y los tres hacen el sello más fuerte. Cada uno mueve la resistencia más que los 0.68 N por 15 mm que podría producir la dispersión ordinaria; los otros cuatro se quedan debajo de esa línea. El proveedor de película y la superficie de las mordazas no hacen una diferencia detectable aquí, así que elígelos por costo. El tiempo de enfriamiento podría importar en un rango más amplio, así que di "no detectado", no "sin importancia". Lo siguiente es estudiar juntos los tres ajustes activos en un experimento completo con corridas al centro para confirmarlos y encontrar sus mejores niveles.
+
+### Los detalles
 
 - **Destacan tres factores: temperatura, tiempo de permanencia y presión de mordazas.** Los tres aumentan la resistencia. Los otros cuatro quedan por debajo del límite de 0.68.
 - **Inactivo no significa sin importancia para siempre.** El tiempo de enfriamiento (0.47) podría importar en un rango más amplio. "No se detectó aquí" es la forma honesta de decirlo.

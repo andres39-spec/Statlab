@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **outlier test** checks whether the most extreme value in a sample is further from the rest than chance would allow if all the data came from one normal distribution. **Grubbs' test** measures the distance of the extreme value from the mean in standard deviations. **Dixon's test** compares the gap between the suspect value and its nearest neighbor with the range of the data, and is meant for small samples. A significant result says the value is unusual; it does not say the value is wrong.
 
+## In plain words
+
+Sometimes one value in a set of measurements looks suspiciously far from the others. An outlier test checks whether a value is really far from the rest, further than ordinary scatter would put it if all the values came from the same steady source, or whether it is just the luck of the draw. It flags the value; it cannot tell you why it is there, so the next step is always to look for a cause.
+
 ## When to use it
 
 - One replicate in a set of lab results looks far off, and you need an objective check before deciding what to do with it.
@@ -72,6 +76,12 @@ Replicate 7 (12.71%) stands out.
 Without replicate 7, the other nine give x̄ = 12.480 and s = 0.0274, and Grubbs' test finds no further outlier (G = 1.46, p = 1).
 
 ## How to read the results
+
+### In plain words
+
+Replicate 7, at 12.71%, is far from the rest: if all ten titrations measured the same batch the same way, a value that far out would turn up well under once in a thousand tries. The test cannot say why, but the lab notebook can: the analyst overshot the endpoint on that one. With that cause on record, leave it out and say so in the report. It matters a lot: with it, the typical distance of a titration from the average is 0.077%; without it, 0.027%, which can decide whether the method passes. With no cause found, keep the value and look into the method.
+
+### The details
 
 - **Replicate 7 is a statistical outlier.** If all 10 titrations came from one normal distribution, a value this far out would occur well under 1 time in 1,000.
 - **The test does not tell you why.** Look at the lab notebook. Here the analyst had noted that replicate 7 overshot the endpoint, a known assignable cause. With that record, excluding it is justified, and the report should say so.

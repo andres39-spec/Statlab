@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de tasa de Poisson de 1 muestra** revisa si una tasa de eventos por unidad de exposición, como defectos por metro cuadrado, paros por 1,000 horas o errores por lote, difiere de un objetivo. Trata el conteo total como una variable de Poisson y calcula el valor p de forma exacta con la distribución de Poisson. Su intervalo de confianza para la tasa sale de la distribución chi-cuadrada.
 
+## En palabras sencillas
+
+Algunos problemas se cuentan por cantidad de producto o de tiempo, como poros por cada 100 metros cuadrados de acero recubierto o fallas por cada 1,000 horas. Esta prueba revisa si una tasa así difiere de un objetivo. Calcula con exactitud qué tan probable sería tu cuenta total si la tasa en verdad fuera el objetivo, y da el rango de tasas que encajan con tus datos.
+
 ## Cuándo usarla
 
 - Cuentas eventos que pueden ocurrir cualquier número de veces en un tramo de tiempo, longitud, área o volumen: poros en un recubrimiento, fallas en un rollo de tela, paros no programados en una línea.
@@ -62,6 +66,12 @@ La tasa estimada es λ̂ = 27/24 = 1.125 poros por 100 m², arriba del requisito
 Una aproximación normal, z = (27 − 19.2)/√19.2 = 1.78, daría p = 0.038 y la decisión contraria al nivel de 5%.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los 12 rollos tuvieron 27 poros en 2,400 metros cuadrados, cerca de 1.1 por cada 100 metros cuadrados, arriba del requisito de 0.8. Si la tasa en verdad fuera 0.8, una cuenta así de alta aparecería unas 5 veces de cada 100: ese es el valor p, la probabilidad de tantos poros si el requisito se cumpliera. Queda justo arriba del umbral usual de 5 de cada 100, así que los datos sugieren, pero no demuestran, que el nuevo primario no cumple el requisito. No lo leas como "el primario está bien": la mejor estimación es cerca de 40% demasiado alta, y la tasa verdadera podría llegar a 1.6. Revisa más rollos y compara con la tasa del primario anterior.
+
+### Los detalles
 
 - **El valor p exacto** de 0.054 está apenas arriba de 0.05. Los datos sugieren que la tasa es mayor que 0.8, pero no lo demuestran al nivel de 5%. La cota inferior de 0.794, apenas debajo de 0.8, dice lo mismo.
 - **No lo leas como "el primario está bien".** La mejor estimación es 1.125, alrededor de 40% arriba del requisito, y el intervalo llega a 1.64. El riesgo está claramente del lado alto.

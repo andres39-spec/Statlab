@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **Taguchi design** is an experiment for **robust design**: choosing control factor settings so that the product or process performs well even when noise factors you cannot control, such as material lots, ambient temperature or wear, vary. It uses **orthogonal arrays** (L4, L8, L9, L12, L18 and others) for the control factors, repeats each run under several noise conditions, and summarizes each run with a **signal-to-noise (S/N) ratio**. The approach comes from Genichi Taguchi's work in Japanese industry from the 1950s onward.
 
+## In plain words
+
+Some things you cannot control: material lots, room temperature, wear. A robust design chooses the settings you can control so the product works well whatever those uncontrolled things do, like a recipe that comes out right in any oven. This type of experiment tries the controllable settings in a compact pattern, repeats each run under several uncontrolled conditions, and scores each run on both how good and how consistent the result is.
+
 ## When to use it
 
 - Your goal is to reduce sensitivity to noise, not just to move the mean.
@@ -65,6 +69,12 @@ Average S/N by level (dB):
 The overall mean S/N is 41.60 dB. Choosing A at level 3 and B at level 2 predicts 41.60 + (41.98 − 41.60) + (41.73 − 41.60) = 42.12 dB. Run 8, which has A3 and B2, gave 42.18 dB, consistent with the prediction. C and D have little effect, so you can set them for speed or tool cost.
 
 ## How to read the results
+
+### In plain words
+
+Crimp height matters most: lowering it from 1.30 to 1.25 mm raises the score by almost a full point, and going on to 1.20 adds little. Strip length matters less for the score but more for consistency: at 4.5 mm the pull-out force varies least from one wire lot to the next, about 5 N against 8 to 10 N at the other lengths. Press speed and anvil type barely matter, so set them for speed or tool cost. The best combination predicts a score of about 42.1; confirm it with real crimps, since a big miss would mean the settings affect each other.
+
+### The details
 
 - **Crimp height dominates.** Moving from 1.30 to 1.25 mm raises S/N by almost 1 dB; going on to 1.20 mm adds little.
 - **Look at the mean and the spread separately as well.** Across these nine runs the S/N ratio and the mean force correlate at r = 0.999: the larger-is-better ratio here is mostly a measure of the mean. The robustness information is clearer in the standard deviation across wire lots. Averaged by level of B, it is 9.7 N at 4.0 mm, 5.2 N at 4.5 mm and 7.9 N at 5.0 mm. The 4.5 mm strip length makes the crimp less sensitive to the wire lot, a result the S/N table understates.

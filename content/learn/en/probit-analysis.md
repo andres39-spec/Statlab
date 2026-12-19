@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Probit analysis** models the probability that a unit fails as a function of the stress applied to it, when each test gives only a pass or a fail. You cannot see the exact stress at which each unit would have failed, only whether it survived the level you applied. Probit analysis assumes those unseen strengths follow a normal (or another) distribution and estimates it, so you can read off the stress at which 1%, 10% or 50% of units fail.
 
+## In plain words
+
+Some tests only tell you pass or fail: a dropped housing cracks or it does not. You never see the exact height that would have broken each unit, only whether it survived the one you chose. Probit analysis pieces together, from many such pass-or-fail results at several levels, how strength varies from unit to unit, so you can say at what level 1, 10 or 50 units in 100 would fail.
+
 ## When to use it
 
 - Drop, impact, burst or shock tests where each unit is tested once at a set level and you record pass or fail.
@@ -76,6 +80,12 @@ Heights for low failure fractions, with approximate 95% intervals from the norma
 For 10%: 1.184 − 1.282 × 0.283 = 0.821 m. If the requirement is that no more than 5% of housings crack in a 0.75 m drop from a counter, the estimate (0.718 m) falls short, and the lower confidence bound (0.54 m) shows how far from the requirement the design could be.
 
 ## How to read the results
+
+### In plain words
+
+Half of the housings would crack in a drop of about 1.18 m, and one in ten at about 0.82 m. The model fits the cracks seen at every height well. The requirement, no more than 5 cracks in 100 from 0.75 m, is not met: 5 in 100 would crack from about 0.72 m, and allowing for the uncertainty it could be as low as 0.54 m. The heights for small shares rest on the far end of the model, so they carry the most uncertainty. Strengthen the housing, then test again with more drops at the lower heights, where the answer matters.
+
+### The details
 
 - **Check the goodness-of-fit test first.** A small p-value means the normal curve does not describe the data; try ln(stress) or a logistic model.
 - **Report percentiles with intervals.** The 1% height rests on the tail of the model, far below most of the data, and its interval is wide.

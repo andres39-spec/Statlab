@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Puedes hacer una gráfica de control correcta en una hoja de cálculo, pero la mayoría de las gráficas caseras tienen al menos uno de unos cuantos errores que les impiden detectar señales reales.** El más dañino es calcular los límites con la desviación estándar de todos los datos, lo que deja los límites demasiado anchos siempre que el proceso se haya desplazado. Otros son usar los límites de especificación como límites de control, fórmulas cuyos límites se mueven cada vez que se agrega un renglón, constantes equivocadas, datos ordenados y la falta de pruebas de corridas. Este artículo muestra cada error y la fórmula correcta, con un ejemplo resuelto en el que los límites equivocados esconden un desplazamiento que los correctos sí detectan.
 
+## En palabras sencillas
+
+Una gráfica que sigue un proceso en el tiempo, con líneas que marcan el rango donde suele quedarse de forma ordinaria, se puede construir en cualquier hoja de cálculo. Pero las gráficas hechas en casa a menudo esconden unos cuantos errores fáciles que dejan pasar cambios reales sin que nadie los note, como un detector de humo con la pila mal puesta. El peor es calcular las líneas a partir de la dispersión de todos los datos juntos, lo que las deja demasiado abiertas cada vez que el proceso se ha corrido. Este artículo muestra cada error, cómo detectarlo y cómo corregirlo.
+
 ## Error 1: límites con la desviación estándar global
 
 La gráfica más común en hoja de cálculo pone los límites en el promedio más y menos tres veces la DESVEST de toda la columna. Parece razonable, y es incorrecto para una gráfica de control.

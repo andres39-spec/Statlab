@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba t de 2 muestras** revisa si dos grupos independientes, como dos máquinas, dos proveedores o dos ajustes, tienen medias distintas. Divide la diferencia entre las medias de las muestras entre su error estándar y lee el valor p de una distribución t. Hoy la opción por defecto es la **prueba t de Welch**, que no supone que los dos grupos tengan la misma desviación estándar; la versión agrupada, más antigua, sí lo supone.
 
+## En palabras sencillas
+
+Esta prueba compara los promedios de dos grupos separados, como dos máquinas o dos proveedores. Dos muestras casi nunca tienen exactamente el mismo promedio, aun de máquinas idénticas, como dos personas que lanzan cada una una moneda 20 veces y obtienen conteos de águilas un poco distintos. La prueba pregunta si la diferencia es más grande de lo que la dispersión dentro de cada grupo explicaría por azar, y da el rango donde probablemente está la diferencia real.
+
 ## Cuándo usarla
 
 - Quieres comparar dos máquinas, líneas, turnos, proveedores o recetas en una medición continua.
@@ -71,6 +75,12 @@ Prueba de Welch, bilateral, α = 0.05:
 Como comparación, la prueba agrupada da sₚ = 0.698, t = 2.50 con 20 gl, p = 0.021 y un IC de 95% de 0.12 a 1.37 gf. La conclusión es la misma aquí, pero la versión agrupada reclama 20 grados de libertad que no tiene, porque la desviación estándar del bonder B es más del doble de la del A.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las uniones de la Soldadora B son más débiles en promedio por unos 0.75 gf. El valor p, la probabilidad de una diferencia así de grande si ambas soldadoras hicieran en realidad uniones igual de fuertes, es 0.017, así que la diferencia es real. La diferencia real probablemente está entre 0.15 y 1.34 gf, así que su tamaño no está bien precisado; más uniones lo afinarían. La Soldadora B además se dispersa más del doble que la Soldadora A, y sus dos uniones más débiles son las que amenazan una especificación de tracción mínima. Compara los ajustes y los registros de mantenimiento de las dos soldadoras, y luego confirma un arreglo con una muestra nueva.
+
+### Los detalles
 
 - **El valor p** de 0.017 está debajo de 0.05: los bonders difieren en la fuerza media de tensión. Las uniones del bonder B son más débiles en promedio.
 - **El intervalo** pone la diferencia entre 0.15 y 1.34 gf. El extremo inferior es pequeño; el superior es más de tres veces la desviación estándar del bonder A. Más datos afinarían la estimación.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica S** muestra la desviación estándar muestral de cada subgrupo a lo largo del tiempo, con una línea central en la desviación estándar promedio s̄ y límites de control calculados con las constantes B₃ y B₄. Te dice si la dispersión a corto plazo de un proceso es estable, creció o bajó. Es la mitad inferior de la [gráfica Xbarra-S](learn:xbar-s-chart) y el equivalente de la [gráfica R](learn:r-chart) para subgrupos más grandes.
 
+## En palabras sencillas
+
+Mide una docena de resortes hechos en la misma hora y diferirán un poco. Esta gráfica traza, para cada grupo, la distancia típica de un resorte al promedio de su propio grupo, con líneas que marcan qué tan grande suele ser esa dispersión de forma ordinaria. Vigila la uniformidad y no el tamaño: si las piezas hechas juntas siguen tan parecidas como de costumbre, se dispersaron más o se volvieron más parejas. Sirve para grupos de unas diez piezas o más.
+
 ## Cuándo usarla
 
 - Mides una característica continua en subgrupos racionales de unos 10 valores o más. Con tantos valores, la desviación estándar aprovecha los datos mucho mejor que el rango.
@@ -62,6 +66,12 @@ Después del subgrupo 20, mantenimiento cambió los rodillos enderezadores de al
 Todos los subgrupos del 21 al 30 quedan bajo la línea central. La prueba 2 (9 seguidos de un lado) da una señal en el subgrupo 29. Ningún punto cruzó el límite inferior, pero la racha es una prueba fuerte de que la dispersión bajó: la s promedio de los subgrupos 21 a 30 es 0.0502 mm, lo que pone σ̂ en unos 0.0513 mm, casi 40% menos que antes. Cuando haya 20 subgrupos o más con los rodillos nuevos, el equipo calculará límites nuevos.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Antes de la reparación, los resortes de una misma hora quedaban típicamente a unos 0.08 mm del promedio de su grupo. Después de cambiar los rodillos gastados, cada uno de los diez grupos siguientes cayó debajo de la línea central, y la regla de nueve seguidos de un lado da la señal en el grupo 29: la dispersión bajó cerca de 40%, a unos 0.05 mm. Ningún punto suelto cruzó la línea inferior, pero la racha larga es la prueba. Como el cambio se hizo a propósito, es una buena noticia: una vez que se midan 20 grupos con los rodillos nuevos, calcula líneas nuevas a partir de ellos.
+
+### Los detalles
 
 - **Puntos arriba del LCS** indican que los valores de un subgrupo difirieron más de lo normal: una pieza floja, material mezclado, un problema intermitente de alimentación.
 - **Rachas arriba de la línea central** indican que la dispersión creció y se quedó así.

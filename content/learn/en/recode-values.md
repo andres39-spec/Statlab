@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Recoding** replaces values in a column by rules: every `1` becomes *Morning*, every value from 58 to 62 becomes *OK*, every missing value becomes *Unknown*. It turns codes into readable names, groups a measurement into classes, and cleans up inconsistent labels, without retyping the data by hand. The result goes into a new column, or replaces the original.
 
+## In plain words
+
+Data often arrive as codes or raw numbers that are hard to read: a shift written as 1, 2 or 3, or a hardness that only matters as soft, good or hard. Recoding replaces values by rules you write, such as "every 1 becomes Morning" or "every value from 58 to 62 becomes OK", like a translator working from a short glossary. It saves retyping and keeps the original data unless you choose to overwrite them.
+
 ## When to use it
 
 - A data logger or an MES export writes shifts, machines or defect types as numbers, and your reports need names.
@@ -92,6 +96,12 @@ Counting the classes gives four parts OK, two soft and two hard:
 The new columns make the next question easy to ask: both night-shift parts are out of specification, one soft and one hard. Eight parts are far too few to conclude anything, but it is a lead worth collecting more data for.
 
 ## How to read the results
+
+### In plain words
+
+The new shift column shows names instead of codes, and the hardness column sorts each part into OK, Soft or Hard; a part at exactly 58 or 62 counts as OK, because the first rule that fits wins. Four parts are OK, two soft and two hard, and both night-shift parts are out, one each way. Eight parts are far too few to blame the night shift, but it is a lead worth collecting more data on. Scan the new columns for any original value left unchanged, which means no rule matched it, and check that the counts add up to every row.
+
+### The details
 
 - **Scan the new column for leftovers.** Any original value still visible means no rule matched it. In a text result, an unmatched `4` stays as the text `4`, which is easy to miss.
 - **Check the label.** A -T label means text; a plain label means every result was a number.

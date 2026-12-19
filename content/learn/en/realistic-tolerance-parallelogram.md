@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **realistic tolerance parallelogram** sets a tolerance for an input variable (a cause) from data, so that the output stays within its specification. You plot the output against the cause, draw a band around the trend line, and project the output's specification limits through the band onto the cause's axis. The band is a parallelogram, and the stretch of the cause's axis it allows is the realistic tolerance. The method comes from Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000), where it follows the discovery of a dominant cause; this article explains it in its own words.
 
+## In plain words
+
+Once you know which input drives an output, such as the current that sets a coating's thickness, you still have to decide how tightly to hold that input. This method answers from data: plot the output against the input, draw a band around the trend wide enough to hold the ordinary scatter, and see which stretch of the input keeps the whole band inside the output's limits. Like reading a ruler through a slanted window, the band's shape, a parallelogram, turns the output's limits into limits for the input.
+
 ## When to use it
 
 - You have found the variable that drives the output, for example with a [variables search](learn:variables-search), and now need to decide how tightly to control it.
@@ -60,6 +64,12 @@ The least-squares line is thickness = 2.054 + 2.944 × current density, with a r
 The realistic tolerance for current density is **2.22 to 3.17 A/dm²**. Drawing the band by eye around all 15 points (the largest residual is 0.32 µm) would give a slightly wider 2.13 to 3.27 A/dm².
 
 ## How to read the results
+
+### In plain words
+
+To keep every bracket between 8 and 12 micrometers, the current density must stay between 2.22 and 3.17 amperes per square decimeter. The written procedure allows 1.8 to 3.6, which is too loose: at either end it plates brackets outside the limits, which matches the rejects in the data. The new window is narrower but workable for a rectifier with automatic control. The scatter not caused by the current uses about 1.2 of the 4 micrometers allowed; the rest is what the current may use. Hold the current inside the new window, for example with simple traffic-light rules, rather than catching thin and thick parts at inspection.
+
+### The details
 
 - **The current procedure is too loose.** At 1.8 A/dm² the line predicts 7.35 µm, and at 3.6 A/dm² it predicts 12.65 µm. Both ends of the allowed range produce out-of-spec brackets, which matches the rejects at 1.9, 2.0 and 3.5 A/dm² in the data.
 - **The new tolerance is narrower but workable.** A window of about 0.95 A/dm² is a realistic target for a plating rectifier with closed-loop control.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de conteo de extremos de Tukey**, también llamada prueba rápida de Tukey, compara dos grupos viendo solo los extremos del ordenamiento conjunto. Cuentas cuántos valores de un grupo quedan por encima de todo el otro grupo, sumas cuántos valores del otro grupo quedan por debajo de todo el primero y comparas el total con unos pocos conteos críticos: cerca de 7 para una significancia del 5%, 10 para el 1% y 13 para el 0.1%. John Tukey la publicó en 1959 como una prueba que se puede hacer de cabeza, y es la herramienta básica de las [comparaciones pareadas](learn:paired-comparisons) y de la [búsqueda de producto/proceso](learn:product-process-search).
 
+## En palabras sencillas
+
+La prueba de conteo de extremos de Tukey compara dos grupos mirando solo los extremos de una fila combinada. Ordena todos los valores juntos, cuenta cuántos de un grupo quedan arriba de todos los del otro grupo, suma cuántos del otro grupo quedan abajo de todos los del primero, y compara el total con unos cuantos números fáciles de recordar. Es una prueba que puedes hacer de memoria, como juzgar a dos equipos deportivos por cuántos de los primeros y los últimos lugares tiene cada uno.
+
 ## Cuándo usarla
 
 - Quieres saber si dos grupos difieren en nivel, como dos máquinas, dos proveedores o unidades buenas y malas.
@@ -78,6 +82,12 @@ Los 16 valores en orden, con su cabezal:
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cinco tapas del cabezal B quedan arriba de todas las tapas del cabezal A, y tres tapas del cabezal A quedan abajo de todas las del cabezal B, un conteo de extremos de 8. Un conteo así de alto pasa por azar solo unas 2 veces de cada 100 cuando los cabezales en realidad son iguales, así que los cabezales difieren: el cabezal B aprieta más fuerte, con su valor de en medio en unos 15.7 contra 14.4 del cabezal A. Las tapas difíciles de abrir probablemente vienen del cabezal B, así que revisa primero su embrague de par. Un conteo de 0 no probaría que los cabezales son iguales: un cabezal que se dispersa más puede tener a la vez el valor más alto y el más bajo.
+
+### Los detalles
 
 - **Los cabezales difieren.** Un conteo de 8 supera el valor crítico de Tukey para el 5%, que es 7. La probabilidad exacta de un conteo de 8 o más con dos grupos de 8 es 0.020.
 - **El cabezal B aplica más par.** Su mediana es 15.7 lbf·in contra 14.4 del cabezal A. Los tapones difíciles de abrir muy probablemente salen del cabezal B, así que revisa primero el ajuste de su embrague de par.

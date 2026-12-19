@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de 2 proporciones** revisa si dos grupos tienen tasas distintas de algún resultado pasa/no pasa: defectuoso o bueno, falló o aprobó, devuelto o conservado. Compara las dos proporciones de las muestras p̂₁ = x₁/n₁ y p̂₂ = x₂/n₂ y da un valor p y un intervalo de confianza para la diferencia. Con conteos grandes usa una aproximación normal (z); con conteos pequeños, la prueba exacta de Fisher es la opción más segura.
 
+## En palabras sencillas
+
+Esta prueba compara dos grupos en un resultado de pasa o no pasa: la proporción de tarjetas que fallan una prueba antes y después de una reparación, o las tasas de defectos de dos líneas. Aun sin una diferencia real, dos muestras rara vez muestran exactamente la misma proporción, como dos puñados de dulces surtidos que nunca traen el mismo número de rojos. La prueba dice si la diferencia es más grande de lo que ese azar daría normalmente, y qué tan grande podría ser la diferencia real.
+
 ## Cuándo usarla
 
 - Comparar la tasa de defectos antes y después de un cambio de proceso, como un nuevo dispositivo de prueba, herramienta o proveedor.
@@ -65,6 +69,12 @@ Prueba de H₀: p_antes = p_después, bilateral, α = 0.05:
 Los conteos esperados de fallas son unos 31 y 30, así que la aproximación normal es confiable aquí, y las dos pruebas coinciden.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La tasa de fallas bajó de 4.77% a 2.45% después de reconstruir el accesorio de prueba. El valor p, la probabilidad de una baja así de grande si la reconstrucción no hubiera cambiado nada, es 0.012, así que la reconstrucción funcionó. La baja real probablemente está entre 0.5 y 4.1 puntos porcentuales, unas 5 a 35 tarjetas menos por semana enviadas a diagnóstico. Una tasa de fallas de 2.45% todavía puede incluir falsos rechazos, así que vuelve a probar las tarjetas que fallaron y grafica la tasa para ver que se mantenga. Esta comparación de antes y después supone que nada más cambió esa semana, como la mezcla de productos o un lote de componentes.
+
+### Los detalles
 
 - **El valor p** de 0.012 dice que es poco probable que la baja en la tasa de falla sea casualidad. La reconstrucción del dispositivo funcionó.
 - **El intervalo** dice que la reconstrucción bajó la tasa de falla entre 0.5 y 4.1 puntos porcentuales. Con unas 850 tarjetas por semana, son más o menos de 5 a 35 tarjetas menos por semana enviadas a diagnóstico.

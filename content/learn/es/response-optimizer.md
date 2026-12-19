@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **optimizador de respuesta** encuentra los ajustes de los factores que mejor cumplen varias metas a la vez, a partir de modelos que ya ajustaste. Convierte cada respuesta en una deseabilidad entre 0 (inaceptable) y 1 (ideal), las combina en una deseabilidad compuesta y busca en el espacio de los factores los ajustes que la hacen más grande. El método es el enfoque de deseabilidad de Derringer y Suich (Journal of Quality Technology, 1980).
 
+## En palabras sencillas
+
+Los procesos reales rara vez tienen una sola meta. Un recubrimiento debe ser lo bastante grueso pero no demasiado, y adherirse lo más fuerte posible, y los ajustes que ayudan a una meta pueden dañar a otra. El optimizador de respuestas califica qué tan bien cumple cada resultado su meta, de 0 para inaceptable a 1 para ideal, combina las calificaciones en una sola y busca los ajustes que la hacen más alta, como elegir una casa sopesando a la vez precio, tamaño y trayecto.
+
 ## Cuándo usarlo
 
 - Corriste un experimento diseñado, como un [diseño de superficie de respuesta](learn:response-surface-design) o un [diseño factorial](learn:factorial-design), y ajustaste un modelo para cada respuesta.
@@ -84,6 +88,12 @@ El compromiso se ve claro si dejas el tiempo en 15.5 min y mueves la temperatura
 La adherencia más alta que permite el modelo en toda la región, 11.32 MPa, se da a unos 196.6 °C y 20 min, donde la película mide 28.8 µm, casi fuera de rango. El optimizador cede medio megapascal de adherencia para mantener el espesor en el objetivo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El mejor punto medio es de unos 186 grados por 15.5 minutos. Ahí la película queda justo en su objetivo de 25 micrómetros, una calificación perfecta, mientras que la adherencia llega a 10.8 MPa, una calificación de cerca de 0.71: la adherencia es donde el punto medio cede terreno. Es posible una adherencia mayor, unos 11.3 MPa cerca de 197 grados y 20 minutos, pero ahí la película queda casi demasiado gruesa. La calificación total se mantiene bastante alta de 180 a 190 grados, así que la variación ordinaria de temperatura es tolerable. Las predicciones son promedios, y los soportes individuales se dispersarán a su alrededor: corre unas cuantas piezas con el ajuste elegido antes de cambiar el proceso.
+
+### Los detalles
 
 - **Lee las deseabilidades individuales, no solo D.** D = 0.840 dice que el compromiso es bueno en conjunto; d = 0.706 para la adherencia dice que ahí es donde estás cediendo.
 - **Revisa qué tan aguda es la cima.** En la tabla, D se mantiene arriba de 0.73 de 180 a 190 °C, frente a 0.833 cerca del óptimo. Una cima ancha significa que el proceso tolera la deriva normal de la temperatura; una aguda, que necesitas un control estrecho.

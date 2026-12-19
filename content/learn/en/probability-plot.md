@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **probability plot** checks whether data follow a particular distribution, most often the normal. It plots each sorted value against the percentile it would have if the data came from that distribution, on axes scaled so that data from the distribution fall along a straight line. Points close to the line support the distribution; systematic bends show how the data depart from it. Unlike a histogram, it works well with as few as 10 or 15 values and shows the tails clearly, which is where capability and reliability estimates are made.
 
+## In plain words
+
+Many calculations assume that data follow a particular shape, most often the bell-shaped curve where most values sit near the middle. A probability plot checks this by lining up your sorted values against where that shape says they should fall, on a scale that turns the shape into a straight line. If the points hug the line, the shape fits; a bend shows how the data differ. It works with as few as 10 or 15 values and shows the ends, where the risk usually is, clearly.
+
 ## When to use it
 
 - Before a [capability analysis](learn:capability-analysis-normal), a t-test or a control chart for individuals, to check the normality assumption.
@@ -64,6 +68,12 @@ The chart uses normal scores on the vertical axis; z = 0 corresponds to 50%, z =
 Reading the fitted normal (mean 410.8, standard deviation 7.51), the line crosses 395 MPa at z = (395 − 410.8) / 7.51 = −2.11, which corresponds to about 1.7% of the population below the minimum. The estimated 1st percentile is 393.4 MPa. So although every coupon passed, the heat is likely to contain a small share of material below 395 MPa, worth raising with the mill.
 
 ## How to read the results
+
+### In plain words
+
+The 12 coupons follow the straight line closely, with no bend at either end, so a bell-shaped curve fits them; twelve points cannot prove it, but nothing argues against it. Read from that line, about 1.7% of the steel in this heat would fall below the 395 MPa minimum, even though every coupon passed. That share is a forecast from the curve, not something seen, but it is worth raising with the mill. If the points had bent away at one end, or formed two lines, the curve would not fit and its forecast of the weak end could not be trusted.
+
+### The details
 
 - **Straight line:** the distribution fits. Small wiggles around the line are normal for small samples.
 - **Curved like a bow:** the data are skewed. Points bending away at the upper end mean a long right tail; consider a lognormal or Weibull plot.

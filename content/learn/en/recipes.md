@@ -10,6 +10,10 @@ updated: 2026-12-13
 
 A **recipe** is a short list of StatLab commands, each with its settings, that names columns by their names. StatLab writes one from results you already have, and runs one on whatever data the worksheet holds now: next week's lot, another line, another shift. A recipe can also carry a whole project: the data, a title and description, and notes between the analyses. Because a recipe is plain text, an AI assistant can write one. You give the assistant a file that explains StatLab, it asks you what you need and for your data, and it hands you a project that StatLab opens and runs, doing every calculation itself.
 
+## In plain words
+
+A recipe is a short written list of StatLab steps, each with its settings, that refers to columns by their names, much like a kitchen recipe that works with whatever batch of ingredients you have. StatLab writes one from analyses you already ran, and runs it again on new data, such as next week's lot, in seconds. Because it is plain text, an AI assistant can write one for you after asking what you need, and you can check it before anything runs.
+
 ## When to use it
 
 - You run the same analyses on every new batch of data: the weekly capability check, the monthly control charts.
@@ -116,6 +120,12 @@ A month later a lot file calls the column `Dia`. Every step now shows *"The work
 Her supervisor asks whether the night shift's shafts differ from the day shift's. The engineer downloads the file for AI assistants and asks an assistant. It answers with a recipe of a boxplot and an interval plot of `Diameter` grouped by `Shift`, and says that a 2-sample t-test is planned for a later version of StatLab. She pastes the answer, runs both steps and reads the graphs herself.
 
 ## How to read the results
+
+### In plain words
+
+Before anything runs, the list of steps shows a check mark beside each step that can run on the current worksheet, and a message beside any that cannot, such as a column name the worksheet lacks. Fix the cause, often by renaming a column, and open the recipe again. The results it makes are ordinary results: they show their code, go into reports and update when their data change. The Output pane records which recipe ran and how many of its steps, so the project keeps a trail.
+
+### The details
 
 - **The step list is the plan.** Nothing runs until you click the button, and only the steps marked ✓ run.
 - **The results are ordinary results.** They show their code, go into reports and run again when their data change, like results made from the dialogs.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **valor p** es la probabilidad de obtener un resultado al menos tan extremo como el que observaste, **si la hipótesis nula fuera cierta**, es decir, si en realidad nada hubiera cambiado o fuera distinto. Un valor p pequeño quiere decir que tus datos serían raros bajo "no pasa nada", y eso es evidencia en contra de esa suposición. No es la probabilidad de que la hipótesis nula sea cierta, y no dice nada de qué tan grande o importante es un efecto. Esas dos malas lecturas causan casi todos los problemas con los valores p en los reportes de ingeniería.
 
+## En palabras sencillas
+
+Supón que un proveedor promete que a lo mucho 1 clip de cada 100 sale malo, y tu muestra de 200 tiene 6 malos. ¿El proveedor está mal, o tu muestra solo tuvo mala suerte? Un valor p responde esto: es la probabilidad de un resultado al menos tan sorprendente como el tuyo si nada estuviera mal, aquí si la promesa del proveedor fuera cierta. Una probabilidad pequeña significa que tu resultado sería raro si la promesa se cumpliera, lo que es una razón para dudar de ella. No es la probabilidad de que la promesa sea cierta, y no dice qué tan grande es el problema.
+
 ## Un ejemplo resuelto: ¿es creíble el 1% del proveedor?
 
 Un proveedor afirma que a lo más el 1% de sus clips moldeados sale defectuoso. La inspección de recibo revisa una muestra aleatoria de 200 clips de un lote y encuentra 6 defectuosos. Si la tasa real fuera 1%, esperarías 200 × 0.01 = 2 defectuosos. Seis son más, pero las muestras varían. ¿Es sorprendente encontrar 6?

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Poisson regression** models a count, such as the number of defects on a roll, the number of failures per month or the number of calls per shift, as a function of one or more predictors. It fits the logarithm of the expected count as a straight line in the predictors, so predicted counts are never negative and each coefficient becomes a **rate ratio**: the factor by which the defect rate multiplies when the predictor rises by one unit.
 
+## In plain words
+
+When the result you care about is a count, such as defects on a roll or failures per month, this method links it to the settings that might drive it. Instead of adding a fixed number of defects per step, it multiplies the rate, like interest on a loan: each step up in a setting multiplies the expected count by the same factor. Its answer is that factor for each setting, and it never predicts a negative count.
+
 ## When to use it
 
 - The response is a count of events: pinholes, voids, scratches, breakdowns, complaints.
@@ -73,6 +77,12 @@ Pinholes per m² = exp(−0.997 + 0.03016·Speed − 0.01963·Dryer)
 ```
 
 ## How to read the results
+
+### In plain words
+
+Line speed raises the pinhole rate: each extra 10 m/min multiplies it by 1.35, 35% more. A hotter dryer lowers it: each extra 10 degrees multiplies it by 0.82, 18% fewer. Both links are too strong to be luck. The effects multiply, so the worst corner tried, fast and cool, gives about 4.5 times as many pinholes as the best one, slow and hot. The counts scatter about as much as the model expects, so its ranges can be trusted. Next, test whether a dryer at 150 degrees is safe for the film, so the line can run faster.
+
+### The details
 
 - **Rate ratios are the headline.** Each extra 10 m/min multiplies the pinhole rate by 1.35 (35% more), and each extra 10 °C in the dryer multiplies it by 0.82 (18% fewer).
 - **Effects multiply.** The model predicts about 7.9 pinholes per 100 m² at 40 m/min and 140 °C, and about 35.2 at 70 m/min and 110 °C, a factor of 4.5 between the best and worst corners tested.

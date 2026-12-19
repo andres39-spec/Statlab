@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **parallel coordinates plot** draws one vertical axis per variable, side by side, and represents each row of data as a line that crosses every axis at that row's value. A batch with five recorded settings becomes a zigzag across five axes. When rows are colored by outcome, such as pass and fail, you can see at a glance which variables separate the groups: the good lines and the bad lines bunch apart on those axes and mix together on the others.
 
+## In plain words
+
+When each batch or part comes with many recorded settings, it is hard to see which ones matter. This plot stands one upright scale per setting side by side and draws each batch as a line that zigzags across them. Color the good batches one way and the bad ones another, and the settings where the two colors bunch apart are your suspects, while the settings where they mix freely are probably innocent.
+
 ## When to use it
 
 - Each item (a batch, a lot, a run, a part) has several numeric measurements, and you want to compare items across all of them at once.
@@ -58,6 +62,12 @@ With the axes in the order of the table and the failed batches in a contrasting 
 The plot narrows four candidate inputs to two suspects: temperature and pH. It cannot say which one matters, because in these batches they moved together; a hot batch was always a low-pH batch. A small experiment that varies them independently, or a check of the chemistry, is the next step.
 
 ## How to read the results
+
+### In plain words
+
+Two settings split the batches. All three failed batches ran hot, 84 to 86 degrees, and at low acidity readings, pH 6.0 to 6.2, while every passing batch ran at 82 degrees or cooler and pH 6.5 or higher. Mixing time and catalyst level are mixed through both groups, so they are probably not the cause. The plot cannot say whether heat or pH is to blame, because in these batches the hot ones were always the low-pH ones. Run a small experiment that changes the two separately to find out.
+
+### The details
 
 - **Separation on an axis** (good lines in one region, bad in another) marks a variable related to the outcome.
 - **Mixing on an axis** means that variable does not distinguish the groups in these data.

@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Una **distribución de probabilidad** describe qué tan probable es cada valor de una cantidad aleatoria: el peso de la siguiente botella, el número de piezas defectuosas en una muestra, el estadístico t de una prueba. Tres funciones responden las preguntas que le hacen los ingenieros. La **PDF** da la densidad en un valor (para conteos, la probabilidad de exactamente ese conteo). La **CDF** da la probabilidad de un valor igual o menor que x. La **CDF inversa** convierte una probabilidad de nuevo en un valor, como un percentil o un valor crítico. Seis distribuciones cubren casi todo el trabajo de calidad: normal, t, chi-cuadrada, F, binomial y Poisson.
 
+## En palabras sencillas
+
+No hay dos botellas que pesen exactamente lo mismo, ni dos muestras con el mismo número de piezas malas. Una distribución de probabilidad describe qué tan probable es cada valor posible, como un mapa de dónde es probable que caiga el siguiente valor. Con ella puedes preguntar tres cosas: qué tan probable es un valor exacto, qué tan probable es un valor igual o menor a cierto nivel, y qué valor separa una proporción dada, como el peso que el 99.9% de las botellas no rebasa.
+
 ## Cuándo usarlas
 
 - Estimar la proporción de piezas fuera de especificación a partir de la media y la desviación estándar del proceso.
@@ -73,6 +77,12 @@ Una muestra de 50 no encuentra ninguna defectuosa más de un tercio de las veces
 **Poisson: defectos por unidad.** Los paneles pintados promedian 1.5 defectos superficiales cada uno. La probabilidad de un panel perfecto es `POISSONPDF(0, 1.5)` = 0.223. La probabilidad de 4 o más defectos es `1 - POISSONCDF(3, 1.5)` = 0.066, más o menos un panel de cada 15.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La llenadora, centrada en 500.4 g con una distancia típica de 0.3 g a ese centro, deja cerca de 5,180 botellas por millón fuera de los límites, la mayoría del lado pesado, así que centrarla reduciría ese número. Un inspector que revisa 50 piezas de un proceso con 2% de malas no encuentra ninguna más de un tercio de las veces, por eso una muestra pequeña y limpia no puede probar una tasa de defectos baja. Los paneles pintados que promedian 1.5 defectos salen perfectos cerca de 22% de las veces. Cada respuesta depende del modelo correcto: revisa que se ajuste a tus datos antes de confiar en sus extremos.
+
+### Los detalles
 
 - **Los valores de la CDF son probabilidades de cola inferior.** Réstalos de 1 para la cola superior, y duplica la cola menor para el valor p bilateral de un estadístico simétrico.
 - **Los valores de la CDF inversa son puntos de corte.** TINV(0.975, gl) deja 2.5% por encima; NORMINV(0.999, …) deja 0.1% por encima.

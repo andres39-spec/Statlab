@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de regresión** ajusta una ecuación que predice una respuesta, como la rugosidad superficial, a partir de uno o más predictores, como el avance y la velocidad de corte. Cada coeficiente te dice cuánto cambia la respuesta cuando un predictor se mueve una unidad y los demás se quedan fijos, y su valor p te dice si ese cambio se distingue del ruido. Con más de un predictor se llama regresión múltiple.
 
+## En palabras sencillas
+
+La regresión ajusta una ecuación que predice un resultado, como la rugosidad de una superficie maquinada, a partir de los ajustes que podrían moverlo, como el avance y la velocidad de corte. Cada número de la ecuación dice cuánto se mueve el resultado cuando un ajuste se mueve una unidad y los demás se quedan igual, como una receta dice cuánto más dulce queda un pastel por cucharada de azúcar. También dice qué ajustes hacen una diferencia que se puede distinguir del ruido.
+
 ## Cuándo usarlo
 
 - Quieres saber qué ajustes del proceso mueven una característica de calidad, y cuánto.
@@ -100,6 +104,12 @@ con S = 0.0607 µm, R² = 98.82% y R² (ajustado) = 98.66%. Los dos criterios pr
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El avance mueve la rugosidad: cada 0.01 mm por vuelta extra añade unos 0.077 micrómetros. Cortar más rápido alisa un poco la superficie: 100 m/min más rápido la baja unos 0.15. La concentración de refrigerante no hace una diferencia que se pueda detectar en este rango, así que la ecuación más simple, sin ella, predice igual de bien. Una predicción suele fallar por unos 0.06 micrómetros; con 0.20 mm por vuelta y 200 m/min, se espera una pieza individual entre 1.51 y 1.77. Los errores que sobran parecen ruido simple. Usa ese rango para una sola pieza, no el más angosto para el promedio, cuando compares contra una especificación.
+
+### Los detalles
 
 - **Los coeficientes son tasas.** El 7.685 del avance significa que cada 0.01 mm/rev adicional agrega unos 0.077 µm de Ra. El −0.001505 de la velocidad significa que 100 m/min más rápido baja la Ra unos 0.15 µm. Compara los predictores por su efecto en el rango que usas, no por el tamaño del coeficiente, que depende de las unidades.
 - **El valor p prueba un término, dados los demás.** Un valor p grande significa que los datos no distinguen de cero el efecto de ese término una vez que los otros están en el modelo, no que esa entrada nunca importe.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **To start SPC on a production line, pick one important characteristic, make sure you can measure it reliably, decide how to sample it, collect 20 to 25 subgroups, compute trial control limits, remove the special causes you can explain, and then freeze the limits and write down what operators should do when the chart signals.** The charts themselves take an afternoon. Most of the effort goes into the decisions around them: what to measure, how to sample, and how to react. This guide takes you through eleven steps, with a worked Phase I example.
 
+## In plain words
+
+Watching a process with charts means plotting a key measurement as it is made, with lines that mark its ordinary range, so that a real change stands out from everyday wobble, like a nurse charting a patient's temperature. Drawing the charts takes an afternoon. The real work is in the choices around them: which measurement to track, whether it can be measured reliably, how often and how many to sample, and what an operator should do when the chart signals. This guide walks through those choices in order.
+
 ## Step 1: pick the process and the characteristic
 
 Start with one characteristic on one line, not a plant-wide rollout. Good candidates:

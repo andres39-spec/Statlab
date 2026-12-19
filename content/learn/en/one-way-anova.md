@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **One-way analysis of variance (ANOVA)** tests whether the means of three or more groups differ, such as the strength of parts from four suppliers or the output of five machines. It compares the spread between group means with the spread within groups in a single F test. When the F test says the means differ, a multiple comparison method tells you which ones, while keeping the overall chance of a false alarm under control.
 
+## In plain words
+
+This test compares the averages of three or more groups at once, such as the strength of parts from four suppliers. It asks whether the averages are further apart than the scatter inside each group would explain by luck. If they are, follow-up comparisons show which groups differ from which, while keeping the overall chance of a false alarm low, since comparing many pairs raises it.
+
 ## When to use it
 
 - You have one categorical factor (supplier, machine, shift, recipe) with three or more levels, and a continuous response.
@@ -84,6 +88,12 @@ S = 2.710, R² = 46.0%, R²(adj) = 37.9%. The means are not all equal (p = 0.006
 **Hsu MCB, larger is better** (each mean minus the best of the others): A, −7.06 to 0; B, −3.51 to 3.35; C, −8.71 to 0; D, −3.35 to 3.51.
 
 ## How to read the results
+
+### In plain words
+
+The suppliers do not all give the same peel strength: the p-value, the chance of averages this far apart if all four films were alike, is 0.006. The careful pairwise comparisons find only two clear differences: film C is weaker than films B and D. Films B and D look better than the current film A, by about 3.6 N per 15 mm, but six pouches each are not enough to prove it once all pairs are protected against false alarms. B and D remain the best candidates and cannot be told apart. Run a confirmation trial with more pouches of B or D against A; D's lower scatter is a plus for a seal.
+
+### The details
 
 - **Tukey:** only C against B and D against C are clearly different. B and D may be better than A, but six pouches each cannot show it with all six pairs protected.
 - **Fisher:** declares four differences, including B and D over A. With six comparisons each at 5%, the chance of at least one false difference is about 19% (family confidence 80.8%), so treat its extra findings as leads.

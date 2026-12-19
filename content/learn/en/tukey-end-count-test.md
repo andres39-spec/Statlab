@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **Tukey end-count test**, also called Tukey's quick test, compares two groups by looking only at the ends of the combined ranking. You count how many values of one group lie above everything in the other group, add how many values of the other group lie below everything in the first, and compare the total with a few critical counts: about 7 for 5% significance, 10 for 1% and 13 for 0.1%. John Tukey published it in 1959 as a test that can be done in your head, and it is the workhorse of [paired comparisons](learn:paired-comparisons) and [product/process search](learn:product-process-search).
 
+## In plain words
+
+Tukey's end-count test compares two groups by looking only at the ends of a combined line-up. Sort all the values together, count how many of one group sit above everyone in the other group, add how many of the other group sit below everyone in the first, and compare the total with a few easy-to-remember numbers. It is a test you can do in your head, like judging two sports teams by how many of the top and bottom finishers each one has.
+
 ## When to use it
 
 - You want to know whether two groups differ in level, such as two machines, two suppliers or good and bad units.
@@ -78,6 +82,12 @@ All 16 values in order, with their head:
 ```
 
 ## How to read the results
+
+### In plain words
+
+Five caps from head B sit above every cap from head A, and three caps from head A sit below every cap from head B, an end count of 8. A count that high happens by luck only about 2 times in 100 when the heads really match, so the heads differ: head B tightens harder, its middle value about 15.7 against 14.4 for head A. The hard-to-open caps most likely come from head B, so check its torque clutch first. A count of 0 would not prove the heads alike: a head that scatters more can hold both the top and bottom values.
+
+### The details
 
 - **The heads differ.** An end count of 8 passes Tukey's 5% critical value of 7. The exact probability of a count of 8 or more with two groups of 8 is 0.020.
 - **Head B applies more torque.** Its median is 15.7 lbf·in against 14.4 for head A. The hard-to-open caps most likely come from head B, so check its torque clutch setting first.

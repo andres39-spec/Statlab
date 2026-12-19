@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **paralelogramo de tolerancia realista** fija con datos una tolerancia para una variable de entrada (una causa), de modo que la salida se mantenga dentro de su especificación. Graficas la salida contra la causa, trazas una banda alrededor de la línea de tendencia y proyectas los límites de especificación de la salida, a través de la banda, sobre el eje de la causa. La banda es un paralelogramo, y el tramo del eje de la causa que permite es la tolerancia realista. El método viene de *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000), donde sigue al descubrimiento de una causa dominante; este artículo lo explica con sus propias palabras.
 
+## En palabras sencillas
+
+Una vez que sabes qué entrada mueve una salida, como la corriente que fija el espesor de un recubrimiento, todavía tienes que decidir qué tan estrecho mantener esa entrada. Este método responde con datos: grafica la salida contra la entrada, dibuja una banda alrededor de la tendencia lo bastante ancha para contener la dispersión ordinaria, y mira qué tramo de la entrada mantiene toda la banda dentro de los límites de la salida. Como leer una regla a través de una ventana inclinada, la forma de la banda, un paralelogramo, convierte los límites de la salida en límites para la entrada.
+
 ## Cuándo usarlo
 
 - Encontraste la variable que mueve la salida, por ejemplo con una [búsqueda de variables](learn:variables-search), y ahora necesitas decidir qué tan estrecho controlarla.
@@ -61,10 +65,16 @@ La tolerancia realista de la densidad de corriente es **de 2.22 a 3.17 A/dm²**.
 
 ## Cómo interpretar los resultados
 
+### En palabras sencillas
+
+Para mantener cada soporte entre 8 y 12 micrómetros, la densidad de corriente debe quedarse entre 2.22 y 3.17 amperes por decímetro cuadrado. El procedimiento escrito permite de 1.8 a 3.6, lo cual es demasiado holgado: en cualquiera de los extremos recubre soportes fuera de los límites, lo que coincide con los rechazos en los datos. La nueva ventana es más angosta pero viable para un rectificador con control automático. La dispersión que no causa la corriente usa cerca de 1.2 de los 4 micrómetros permitidos; el resto es lo que puede usar la corriente. Mantén la corriente dentro de la nueva ventana, por ejemplo con reglas simples de semáforo, en vez de atrapar piezas delgadas y gruesas en la inspección.
+
+### Los detalles
+
 - **El procedimiento actual está demasiado holgado.** A 1.8 A/dm² la recta predice 7.35 µm, y a 3.6 A/dm² predice 12.65 µm. Los dos extremos del rango permitido producen soportes fuera de especificación, lo que coincide con los rechazos en 1.9, 2.0 y 3.5 A/dm² de los datos.
 - **La nueva tolerancia es más estrecha pero alcanzable.** Una ventana de unos 0.95 A/dm² es un objetivo realista para un rectificador de galvanoplastia con control de lazo cerrado.
 - **Mira cómo se reparte la tolerancia.** La banda ocupa 6s = 1.2 µm de los 4 µm de tolerancia del espesor; esa es la parte causada por todo lo que no es la densidad de corriente. Los 2.8 µm restantes son los que la pendiente deja usar a la densidad de corriente (0.95 × 2.944).
-- **Controla la causa, no solo la salida.** Vigilar la densidad de corriente entre 2.22 y 3.17 A/dm², por ejemplo con [precontrol](learn:pre-control), previene los problemas de espesor en lugar de encontrarlos en la inspección.
+- **Controla la causa, no solo la salida.** Vigilar la densidad de corriente entre 2.22 y 3.17 amperes por decímetro cuadrado, por ejemplo con [precontrol](learn:pre-control), previene los problemas de espesor en lugar de encontrarlos en la inspección.
 
 ## Errores comunes
 

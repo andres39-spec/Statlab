@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de tendencia** ajusta una curva suave del tiempo a una serie, como pedidos mensuales o desperdicio semanal, y extiende esa curva para pronosticar los siguientes periodos. Es el modelo de pronóstico más sencillo: toda la historia recibe una sola ecuación, cada punto pesa lo mismo y no hay patrón estacional. Úsalo cuando la serie avanza de forma constante en una dirección y quieres una proyección clara y fácil de explicar.
 
+## En palabras sencillas
+
+El análisis de tendencia traza una sola curva suave a través de toda una historia, como los pedidos mensuales, y la extiende para pronosticar los próximos meses, como prolongar la línea de la tabla de crecimiento de un niño. Cada mes cuenta lo mismo y no hay patrón de temporada. Sirve para series que se mueven de forma constante en una dirección cuando quieres una proyección simple que puedas explicar.
+
 ## Cuándo usarlo
 
 - Una [gráfica de series de tiempo](learn:time-series-plot) muestra una subida o bajada constante sin un patrón estacional que se repita.
@@ -77,6 +81,12 @@ Pronósticos para los siguientes seis meses:
 Los modelos curvos coinciden con diferencia de una unidad en el mes 30, y ambos quedan unos 57 pedidos arriba de la recta. El distribuidor planea el personal del almacén con el pronóstico exponencial, porque un crecimiento porcentual constante es más fácil de defender que una cuadrática, y comparará cada mes el pronóstico con los pedidos reales.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los pedidos crecen cada vez más rápido: la línea recta se queda abajo en los meses de en medio y arriba en los últimos, así que una curva se ajusta mejor. Los dos modelos curvos se ajustan casi igual de bien; uno se lee como un crecimiento constante de cerca de 2.6% al mes. Ambos pronostican unos 896 pedidos para el mes 30, unos 57 arriba de la línea recta. Las pequeñas diferencias en sus calificaciones de precisión son ruido; la distancia de 57 pedidos entre modelos razonables es parte de la incertidumbre del pronóstico. Planea con el pronóstico curvo y compáralo cada mes con los pedidos reales.
+
+### Los detalles
 
 - **Compara las medidas de exactitud entre modelos,** pero no persigas diferencias pequeñas. Una brecha como 651 contra 656 es ruido.
 - **Revisa los residuos en el tiempo.** Una racha de residuos del mismo signo indica que la forma del modelo está mal, como con el ajuste lineal aquí.

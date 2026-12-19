@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para una prueba Z de 1 muestra** responde a la pregunta: ¿cuántas mediciones necesito para que, si la media del proceso de verdad se movió una cantidad dada, la [prueba Z de 1 muestra](learn:one-sample-z-test) lo detecte con alta probabilidad? Se aplica cuando la desviación estándar σ se conoce por larga experiencia, como una gráfica de control estable. Como σ es conocida, la respuesta sale de una fórmula cerrada sobre la distribución normal, sin aproximaciones.
 
+## En palabras sencillas
+
+Cuando ya sabes por larga experiencia cuánto se dispersa un proceso, por ejemplo por meses de gráficas estables, puedes calcular exactamente cuántas mediciones necesita una revisión. Este cálculo encuentra el número que da una alta probabilidad de detectar un corrimiento del promedio por una cantidad que te importa, como saber cuántos sorbos de café toma notar que alguien cambió el azúcar.
+
 ## Cuándo usarlo
 
 - Planeas probar la media de un proceso contra una meta y ya conoces bien σ, por ejemplo por meses de datos de gráficas de control.
@@ -58,6 +62,12 @@ La curva de potencia muestra cómo crece la potencia con el tamaño del desplaza
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dieciséis frascos dan 91.5% de probabilidad de detectar un corrimiento de 1.0 g hacia cualquier lado, dado que los frascos suelen quedar a 1.2 g de su promedio; 15 frascos se quedan apenas cortos. Si solo importa el llenado bajo, bastan 13 frascos. Los corrimientos más pequeños son mucho más difíciles: con 16 frascos, un corrimiento de 0.5 g se detecta solo unas 4 veces de cada 10, así que si medio gramo importa, planea más frascos. Duplicar el número de frascos no duplica la probabilidad; hace cerca de 30% más pequeño el corrimiento que puedes detectar. Lee la curva en el corrimiento que te importa.
+
+### Los detalles
 
 - **Con desplazamiento cero, todas las curvas empiezan en α = 0.05.** Es la tasa de falsas alarmas, no un defecto.
 - **Duplicar n no duplica la potencia.** Reduce el desplazamiento detectable en un factor de √2: con 8 frascos, 90% de potencia requiere un desplazamiento de unos 1.4 g; con 32 frascos, de unos 0.7 g.

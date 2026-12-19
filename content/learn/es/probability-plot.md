@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de probabilidad** revisa si los datos siguen una distribución en particular, casi siempre la normal. Dibuja cada valor ordenado contra el percentil que tendría si los datos vinieran de esa distribución, en ejes escalados de modo que los datos de esa distribución caigan sobre una recta. Puntos cerca de la recta apoyan la distribución; las curvas sistemáticas muestran cómo se apartan de ella. A diferencia de un histograma, funciona bien con apenas 10 o 15 valores y muestra con claridad las colas, que es donde se hacen las estimaciones de capacidad y confiabilidad.
 
+## En palabras sencillas
+
+Muchos cálculos suponen que los datos siguen una forma particular, casi siempre la curva en forma de campana donde la mayoría de los valores quedan cerca del centro. Una gráfica de probabilidad lo revisa alineando tus valores ordenados contra donde esa forma dice que deberían caer, en una escala que convierte la forma en una línea recta. Si los puntos se pegan a la línea, la forma se ajusta; una curva muestra en qué difieren los datos. Funciona con apenas 10 o 15 valores y muestra con claridad los extremos, donde suele estar el riesgo.
+
 ## Cuándo usarla
 
 - Antes de un [análisis de capacidad](learn:capability-analysis-normal), una prueba t o una gráfica de control de individuos, para revisar el supuesto de normalidad.
@@ -64,6 +68,12 @@ La gráfica usa puntuaciones normales en el eje vertical; z = 0 corresponde al 5
 Con la normal ajustada (media 410.8, desviación estándar 7.51), la recta cruza 395 MPa en z = (395 − 410.8) / 7.51 = −2.11, lo que corresponde a cerca del 1.7% de la población por debajo del mínimo. El percentil 1 estimado es 393.4 MPa. Así que, aunque todas las probetas pasaron, es probable que la colada tenga una pequeña parte de material por debajo de 395 MPa, algo que vale la pena comentar con la acería.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las 12 probetas siguen de cerca la línea recta, sin curvarse en ningún extremo, así que una curva en forma de campana les queda; doce puntos no pueden probarlo, pero nada lo contradice. Leído de esa línea, cerca de 1.7% del acero de esta colada quedaría debajo del mínimo de 395 MPa, aunque todas las probetas pasaron. Esa proporción es un pronóstico de la curva, no algo observado, pero vale la pena comentarlo con la acería. Si los puntos se hubieran alejado en un extremo, o formado dos líneas, la curva no se ajustaría y no se podría confiar en su pronóstico del extremo débil.
+
+### Los detalles
 
 - **Recta:** la distribución ajusta. Pequeñas ondulaciones alrededor de la recta son normales en muestras pequeñas.
 - **Curva en forma de arco:** los datos están sesgados. Puntos que se apartan en el extremo superior indican una cola larga a la derecha; considera una gráfica lognormal o Weibull.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para una prueba t de 1 muestra** te dice cuántas unidades medir para que una [prueba t de 1 muestra](learn:one-sample-t-test) tenga una probabilidad elegida (potencia) de detectar una diferencia dada entre la media del proceso y una meta. A diferencia del caso Z, σ es desconocida y se estimará con la misma muestra, así que el cálculo usa la **distribución t no central** y necesita un valor de planeación para σ.
 
+## En palabras sencillas
+
+Antes de revisar si un proceso da en su objetivo, decide cuántas piezas medir. Este cálculo encuentra el número que da una buena probabilidad de detectar un promedio desviado por una cantidad que te importa, dada una idea aproximada de cuánto se dispersan las piezas sueltas. Es como decidir cuántas veces probar una sopa antes de declararla salada: entre más sutil la diferencia, más probadas necesitas.
+
 ## Cuándo usarlo
 
 - Planeas comparar una media con una meta o un valor de especificación y estimarás la desviación estándar con la muestra.
@@ -52,6 +56,12 @@ Una simulación lo confirma. Al sacar 200,000 muestras de 15 de un proceso norma
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Quince piezas dan 82% de probabilidad de detectar un promedio desviado del objetivo por 2.0 micrómetros, si las piezas suelen quedar a unos 2.5 micrómetros de su promedio; una simulación de 200,000 estudios coincide. Desviaciones más pequeñas necesitan muchas más piezas: 1.5 micrómetros requiere 24 piezas para la misma probabilidad. Si la dispersión real resulta ser 3.0 en vez de 2.5, 15 piezas dan solo 67% de probabilidad, así que planea con una estimación cautelosa de la dispersión cuando no estés seguro. Después del estudio, reporta el rango de valores probables del promedio en vez de volver a calcular la probabilidad a partir del resultado.
+
+### Los detalles
 
 - **El diseño planeado es de 15 piezas.** Con ellas, una desviación de 2.0 µm se detecta cerca de 82% de las veces.
 - **Las diferencias más pequeñas necesitan muchas más piezas.** Con δ = 1.5 µm, 15 piezas dan solo 58% de potencia y se necesitan 24 para llegar a 80%. Con δ = 1.0 µm, incluso 30 piezas dan 56%.

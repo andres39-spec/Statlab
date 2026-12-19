@@ -10,6 +10,10 @@ updated: 2026-12-13
 
 Una **receta** es una lista corta de comandos de StatLab, cada uno con sus opciones, que nombra las columnas por su nombre. StatLab escribe una a partir de los resultados que ya tienes y la ejecuta con los datos que tenga la hoja en ese momento: el lote de la próxima semana, otra línea, otro turno. Una receta también puede llevar un proyecto completo: los datos, un título y una descripción, y notas entre los análisis. Como una receta es texto simple, puede escribirla un asistente de IA. Le das al asistente un archivo que explica StatLab, te pregunta qué necesitas y te pide tus datos, y te entrega un proyecto que StatLab abre y ejecuta, haciendo todos los cálculos.
 
+## En palabras sencillas
+
+Una receta es una lista escrita corta de pasos de StatLab, cada uno con sus ajustes, que se refiere a las columnas por su nombre, como una receta de cocina que funciona con cualquier tanda de ingredientes que tengas. StatLab escribe una a partir de análisis que ya corriste, y la vuelve a correr sobre datos nuevos, como el lote de la próxima semana, en segundos. Como es texto simple, un asistente de IA puede escribirte una después de preguntarte qué necesitas, y tú puedes revisarla antes de que corra nada.
+
 ## Cuándo usarla
 
 - Haces los mismos análisis con cada lote nuevo de datos: la revisión semanal de capacidad, las gráficas de control del mes.
@@ -116,6 +120,12 @@ Un mes después, un archivo de lote llama a la columna `Diam`. Ahora cada paso m
 Su supervisor pregunta si los ejes del turno de noche son distintos de los del turno de día. La ingeniera descarga el archivo para asistentes de IA y le pregunta a un asistente. Este responde con una receta de una gráfica de caja y una gráfica de intervalos de `Diámetro` agrupado por `Turno`, y dice que la prueba t de 2 muestras llegará en una versión posterior de StatLab. Ella pega la respuesta, ejecuta los dos pasos y lee las gráficas por su cuenta.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Antes de que corra nada, la lista de pasos muestra una marca junto a cada paso que puede correr con la hoja actual, y un mensaje junto a los que no, como un nombre de columna que la hoja no tiene. Corrige la causa, a menudo renombrando una columna, y abre la receta otra vez. Los resultados que produce son resultados normales: muestran su código, entran en los reportes y se actualizan cuando cambian sus datos. El panel de resultados registra qué receta corrió y cuántos de sus pasos, así que el proyecto guarda un rastro.
+
+### Los detalles
 
 - **La lista de pasos es el plan.** Nada se ejecuta hasta que haces clic en el botón, y solo se ejecutan los pasos marcados con ✓.
 - **Los resultados son resultados normales.** Muestran su código, entran en los reportes y se vuelven a calcular cuando cambian sus datos, igual que los que se hacen con los cuadros de diálogo.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **supercalculadora** es un panel de cálculo junto a la hoja para respuestas rápidas: una probabilidad, un valor crítico, la media de una columna, un intervalo de confianza a mano, una conversión de unidades. Escribes una línea a la vez, la respuesta aparece mientras escribes, y cada línea pasa a un historial que puedes volver a recorrer. Lee la hoja pero nunca la cambia, así que puedes probar con libertad.
 
+## En palabras sencillas
+
+La supercalculadora es un panel de calculadora junto a la hoja para respuestas rápidas: una probabilidad, el promedio de una columna, un rango calculado a mano, una conversión de unidades. Escribes una línea a la vez, la respuesta aparece mientras escribes, y cada línea entra en un historial que puedes recorrer, como una libreta que hace las cuentas. Lee la hoja pero nunca la cambia, así que puedes probar con libertad.
+
 ## Cuándo usarla
 
 - Necesitas un valor crítico, como t para 95% de confianza con 11 grados de libertad, o z para 99%.
@@ -74,6 +78,12 @@ Así, el llenado promedio real muy probablemente está entre 500.28 y 502.01 g.
 **¿Cuánto margen hay?** La última línea es la distancia de la media al límite inferior en unidades de tres desviaciones estándar, 1.01. Como s es la desviación estándar muestral total, este es el índice de desempeño inferior Ppl (ve [Cp, Cpk, Pp y Ppk](learn:cp-cpk-pp-ppk)). Valores cercanos a 1 indican que la cola inferior está cerca del límite.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los doce frascos promedian 501.14 g, y el rango calculado a mano pone el llenado promedio verdadero entre unos 500.28 y 502.01 g, un rango que, construido así, atrapa el promedio verdadero en 95 de cada 100 muestras. Si los pesos de llenado siguen una curva de campana con este promedio y esta dispersión, cerca de 1,181 frascos por millón quedan debajo de 497 g, y el promedio está apenas a un ancho de tres distancias típicas arriba del límite, así que el extremo bajo está cerca. Doce frascos no pueden probar la forma del extremo bajo, así que toma ese conteo como una estimación del modelo. Copia las respuestas completas con Copiar en vez de volver a teclearlas.
+
+### Los detalles
 
 - **El historial muestra 12 cifras significativas.** Redondea para tu reporte, pero usa **Copiar** cuando necesites el valor completo en otro lado.
 - **Una respuesta de columna** muestra cuántos valores tiene y los primeros, como *12 valores: 2.1, -0.6, …*.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Crear datos con patrón** llena una columna nueva con una secuencia regular de números: del 1 al 12, de 0 a 1 en pasos de 0.1, de 10 hacia abajo hasta 0. También puede repetir cada valor y repetir toda la lista, que es justo lo que necesitas para armar las columnas de factores de un experimento o de un estudio de medición, donde cada combinación de ajustes debe aparecer el mismo número de veces. Escribir esas columnas a mano es lento y fácil de equivocar; un patrón es rápido y se puede revisar.
 
+## En palabras sencillas
+
+Planear un experimento significa anotar cada combinación de ajustes a probar, a menudo cada una más de una vez. Teclear esas columnas a mano es lento y fácil de equivocar. Este comando llena una columna con una secuencia regular, como de 1 a 12 o de 150 a 190 en pasos de 20, y puede repetir cada valor y la lista completa cuantas veces pidas, como un calendario repite los días dentro de las semanas y las semanas dentro de los meses.
+
 ## Cuándo usarlo
 
 - Necesitas una columna de número de corrida o de muestra, del 1 al n.
@@ -74,6 +78,12 @@ Cada réplica contiene las seis combinaciones de temperatura y tiempo una vez. E
 Los resultados de adherencia van después en una quinta columna conforme se hacen las corridas. Ve [diseño de experimentos](learn:doe-explained) y [diseños factoriales](learn:factorial-design) para saber cómo se analiza un plan así.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cada una de las cuatro columnas nuevas tiene 12 valores, así que se alinean. La columna de tiempo alterna 10, 20; la de temperatura cambia cada dos filas; la de réplica cambia después de seis filas. Leyendo a lo largo de las filas, cada uno de los seis pares de temperatura y tiempo aparece exactamente dos veces, una en cada réplica, que es lo que pedía el plan. Antes de presionar Aceptar, revisa que los conteos mostrados coincidan y que los primeros valores se repitan como querías; luego anota cada resultado en una columna nueva conforme se hagan las corridas.
+
+### Los detalles
 
 - **Revisa el conteo en la vista previa** antes de presionar **Aceptar**. Todas las columnas de factores de un estudio deben tener la misma longitud; si una dice 10 valores y otra 12, algún ajuste está mal.
 - **Revisa las primeras filas de la columna nueva.** La vista previa muestra hasta 12 valores, suficientes para ver si cada valor se repite como querías.

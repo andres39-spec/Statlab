@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **búsqueda de producto/proceso** busca el parámetro de proceso que separa a las unidades buenas de las malas. En lugar de medir las unidades, como hacen las [comparaciones pareadas](learn:paired-comparisons), compara las condiciones en que se fabricó cada unidad: temperaturas, presiones, tiempos, velocidades, qué herramienta o qué lote se usó. Cada parámetro se ordena entre las unidades buenas y malas con el conteo de extremos de Tukey, y los parámetros con conteos altos se vuelven los sospechosos. El método es una de las herramientas de *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000); este artículo lo describe con sus propias palabras.
 
+## En palabras sencillas
+
+Cuando unas unidades salen buenas y otras malas de la misma línea, la diferencia puede estar en cómo se hizo cada una y no en la unidad misma. La búsqueda de producto y proceso compara los registros de máquina de unidades buenas y malas, como temperaturas, presiones y tiempos, y busca el ajuste donde las buenas y las malas casi no se traslapan. Es como revisar la bitácora del horno de una panadería para ver qué fue distinto los días en que el pan salió mal.
+
 ## Cuándo usarla
 
 - El defecto depende de cómo se procesó la unidad, y el proceso tiene muchos parámetros que se mueven dentro de sus ventanas.
@@ -61,6 +65,12 @@ La temperatura del molde muestra la regla de empates: una inyección con rechupe
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La presión pico de sostenimiento separa limpiamente las inyecciones: todas las buenas menos dos alcanzaron un pico más alto que todas las de rechupes menos dos, una separación que el azar da solo cerca de una vez en 1,000. El colchón, el material que queda frente al husillo, apunta en el mismo sentido, menos en las inyecciones malas. Las temperaturas y el tiempo de enfriamiento quedan descartados. Como nadie cambió el ajuste de presión, una sola causa explica ambas pistas: material que se regresa por un anillo de retención gastado en el husillo, y el equipo de mantenimiento encontró justo eso. Confirma la reparación con piezas nuevas contra las actuales, y luego vigila la presión pico como aviso temprano.
+
+### Los detalles
 
 - **La presión de sostenimiento es la señal más fuerte.** Un conteo de 12 con 8 y 8 unidades ocurre por azar cerca de una vez en 1,000. Las inyecciones con rechupe alcanzaron un pico de presión de sostenimiento más bajo.
 - **El colchón apunta en la misma dirección.** Las inyecciones con rechupe también terminaron con menos material frente al husillo (conteo 8, probabilidad 0.020).

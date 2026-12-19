@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **goodness-of-fit test for Poisson** checks whether a set of counts, such as flaws per roll, defects per board or calls per hour, behaves like a Poisson distribution. It estimates the mean count from the data, works out how many units should show 0, 1, 2, … events if the counts were Poisson, and compares those expected numbers with the observed ones in a chi-square test. A small p-value says the counts are not Poisson, usually because events cluster.
 
+## In plain words
+
+Counts of rare, independent events, such as flaws per roll or calls per hour, follow a well-known pattern when each event happens on its own, like raindrops landing on paving stones. This test checks whether your counts fit that pattern: it works out how many units should show 0, 1, 2 or more events if they did, and compares that with what you actually saw. Charts for counts assume this pattern, so the test is a good check before you set one up.
+
 ## When to use it
 
 - Before using a [C chart](learn:c-chart) or [U chart](learn:u-chart), whose limits assume Poisson counts.
@@ -71,6 +75,12 @@ The total is 160 flaws on 100 rolls, so λ̂ = 1.60. The expected numbers of rol
 - Dispersion index: variance 1.616 / mean 1.60 = 1.01.
 
 ## How to read the results
+
+### In plain words
+
+The flaw counts fit the pattern: the p-value, the chance of a mismatch at least this large if the counts really followed it, is 0.35, far above the usual cutoff of 0.05. The counts also spread about as much as the pattern predicts, 1.01 times. The biggest gap, fewer rolls with exactly one flaw than expected, is the size of gap chance gives in 100 rolls. So the engineer can chart the flaws per roll with a center line at 1.60 and an upper line at about 5.4 flaws. Had the counts spread much more, flaws would be coming in bursts: look for the loom or yarn behind them first.
+
+### The details
 
 - **The p-value** of 0.35 gives no evidence against the Poisson model. The dispersion index of 1.01 agrees: the counts vary about as much as Poisson counts should.
 - **The largest contribution** comes from rolls with exactly 1 flaw (25 observed, 32.3 expected). That is the kind of difference chance produces in 100 rolls, not a pattern.

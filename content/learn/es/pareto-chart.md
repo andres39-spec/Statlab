@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **diagrama de Pareto** es una gráfica de barras de categorías de problemas, ordenadas de la más frecuente a la menos frecuente, con una línea que muestra el porcentaje acumulado. Responde una sola pregunta: ¿qué pocas categorías forman la mayor parte del problema? La idea viene del economista Vilfredo Pareto, y Joseph Juran la llevó al trabajo de calidad como "los pocos vitales y los muchos útiles".
 
+## En palabras sencillas
+
+La mayoría de los problemas tienen muchas causas, pero unas cuantas suelen explicar la mayor parte del daño, como los pocos cuartos que juntan la mayor parte del polvo en una casa. Una gráfica de Pareto ordena las categorías de un problema de la más grande a la más pequeña como barras, y añade una línea que lleva el total acumulado, para que veas de un vistazo cuáles pocas atacar primero.
+
 ## Cuándo usarlo
 
 - Tienes una lista de defectos, quejas, motivos de paro o códigos de desperdicio y necesitas decidir por dónde empezar.
@@ -68,6 +72,12 @@ Sin embargo, el costo de un rechazo no es igual para todos los defectos. Las pie
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dos de los seis defectos, las piezas incompletas y la rebaba, suman 73% de las carcasas rechazadas, y las piezas incompletas solas son 45%. Contar el costo en vez del número cambia el orden: los rayones son solo 7% de los rechazos pero 41% del dinero perdido, porque una carcasa rayada se desecha después de pintarla. Las piezas incompletas quedan arriba en ambas vistas, así que son un primer proyecto seguro en las prensas. Los rayones merecen su propio proyecto en pintura y empaque. Lo siguiente es desglosar las piezas incompletas por prensa, molde o turno, y listar sus posibles causas.
+
+### Los detalles
 
 - **Busca el quiebre.** En el diagrama de conteos, las dos primeras barras son altas y el resto son bajas. La línea acumulada sube con fuerza y luego se aplana. Ese quiebre separa a los pocos vitales del resto.
 - **Lee la línea acumulada en el quiebre.** Dos defectos de seis causan el 73.2% de los rechazos. Eliminar solo las piezas incompletas quitaría el 45.4%.

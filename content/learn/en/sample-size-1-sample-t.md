@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for a 1-sample t test** tells you how many units to measure so that a [1-sample t test](learn:one-sample-t-test) has a chosen probability (power) of detecting a given difference between the process mean and a target. Unlike the Z case, σ is unknown and will be estimated from the same sample, so the calculation uses the **noncentral t distribution** and needs a planning value for σ.
 
+## In plain words
+
+Before checking whether a process hits its target, decide how many parts to measure. This calculation finds the number that gives a good chance of catching an average that is off by an amount you care about, given a rough idea of how much single parts scatter. It is like deciding how many times to taste a soup before declaring it too salty: the subtler the difference, the more tastes you need.
+
 ## When to use it
 
 - You plan to compare a mean with a target or a specification value and will estimate the standard deviation from the sample.
@@ -52,6 +56,12 @@ A simulation confirms it. Drawing 200,000 samples of 15 from a normal process wi
 ```
 
 ## How to read the results
+
+### In plain words
+
+Fifteen parts give an 82% chance of catching an average that is off target by 2.0 micrometers, if parts typically scatter about 2.5 micrometers from their average; a simulation of 200,000 studies agrees. Smaller offsets need many more parts: 1.5 micrometers needs 24 parts for the same chance. If the real scatter turns out to be 3.0 instead of 2.5, 15 parts give only a 67% chance, so plan with a cautious guess of the scatter when unsure. After the study, report the range of likely values for the average rather than working the chance out again from the result.
+
+### The details
 
 - **The planned design is 15 parts.** With them, a 2.0 µm offset is detected about 82% of the time.
 - **Smaller differences need far more parts.** At δ = 1.5 µm, 15 parts give only 58% power and 24 parts are needed for 80%. At δ = 1.0 µm even 30 parts give 56%.

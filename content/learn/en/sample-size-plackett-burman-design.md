@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Power and sample size for a Plackett-Burman design** tells you whether a screening experiment with a given number of runs can detect main effects of the size you care about. Plackett-Burman designs come in multiples of 4 runs (12, 20, 24, 28 and so on) and study up to N − 1 factors in N runs. The usual planning questions are which run size to pick, how many factors to put in it, and whether to add center points, all decided before any part is made.
 
+## In plain words
+
+A screening experiment tests many candidate factors in few runs to find the handful that matter, like a quick tasting of a dozen spices to see which ones change a dish. This calculation says whether a plan with a given number of runs has a good chance of noticing an effect of the size you care about, and helps you choose between, say, 12 and 20 runs before any part is made.
+
 ## When to use it
 
 - You are planning a [screening design](learn:screening-design) for 5 to 20 factors and want to know if 12 runs are enough.
@@ -59,6 +63,12 @@ The plain 12-run design falls short of 80%. Four center points lift it to 84% fo
 ```
 
 ## How to read the results
+
+### In plain words
+
+With seven candidate factors, the plain 12-run plan falls short of an 80% chance of noticing a 4 micrometer effect. Adding four center runs lifts it to 84% for 16 runs, and also checks for curvature. If 3 micrometer effects matter too, the 20-run plan is the better buy, with an 87% chance for the 4 micrometer effects, and it leaves room for more factors later. Plan screens for big effects: a factor with a small real effect will often look inactive in 12 runs, so "no effect found" only means something at the size you planned for.
+
+### The details
 
 - **A 12-run screen finds big effects.** Plan it for effects of 2σ to 3σ, not for 1σ effects, which it finds only about a quarter of the time.
 - **The number of factors matters as much as the number of runs.** Moving from 7 to 9 factors in 12 runs drops power at 2σ from 74% to 47%.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Los **datos aleatorios** son valores que la computadora extrae de una distribución de probabilidad que tú eliges: 100 valores de una distribución normal con media 50 y desviación estándar 2, por ejemplo, o 30 conteos de una Poisson con media 1.5. Como sabes exactamente qué proceso los produjo, son el banco de pruebas ideal: puedes ver cómo luce el puro azar, revisar con qué frecuencia un método da una falsa alarma, ensayar un análisis antes de que lleguen los datos reales o enseñar un concepto con tantas muestras como quieras.
 
+## En palabras sencillas
+
+Los datos aleatorios son valores inventados que la computadora saca de un patrón que tú eliges, como repartir cartas de una baraja que armaste tú mismo. Como sabes exactamente qué los produjo, muestran cómo se ve el azar puro. Puedes usarlos para ver cuánto se aleja una muestra de la verdad, para ensayar un análisis antes de que lleguen los datos reales, o para revisar qué tan seguido un método da una alarma cuando nada ha cambiado.
+
 ## Cuándo usarlos
 
 - **Enseñanza e intuición.** Muestra cuánto varían un histograma, una media o una desviación estándar de una muestra a otra aunque el proceso no cambie.
@@ -55,6 +59,12 @@ Aun viniendo de un proceso perfectamente normal, el histograma es irregular y la
 **Una simulación: falsas alarmas en una gráfica de control.** Extrae 25 subgrupos de 5 de un proceso normal estable (media 50, desviación estándar 2), construye una gráfica Xbarra con límites calculados con los mismos datos (x̿ ± A₂R̄, con A₂ = 0.577) y revisa si alguna media de subgrupo cae fuera de los límites. Al repetirlo 100,000 veces con una semilla fija, 6,562 gráficas, el 6.6%, mostraron al menos un punto fuera de un límite, aunque nada cambió nunca. La teoría coincide: con límites conocidos, cada punto tiene una probabilidad de 0.0027 de caer fuera, así que 25 puntos dan 1 − (1 − 0.0027)²⁵ = 6.5%. Más o menos una de cada 15 gráficas estables mostrará una señal de la Prueba 1, y por eso un solo punto fuera de los límites pide una investigación, no pánico.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cien valores sacados de un proceso centrado en 50, con una distancia típica de 2 al centro, salieron con un promedio de 50.09 y una distancia típica de 1.83, 8% debajo de la verdad, y un histograma disparejo. Eso es lo que el azar solo le hace a una muestra de 100, así que no le leas demasiado a la forma de 100 mediciones reales. La simulación de un proceso estable encontró al menos un punto fuera de las líneas de la gráfica en 6.6% de las gráficas con 25 grupos, aunque nada cambió nunca: espera una falsa alarma de vez en cuando. Saca varias muestras, no una, para ver cuánto varían los resultados.
+
+### Los detalles
 
 - **Compara las estadísticas muestrales con los parámetros reales.** La diferencia es el error de muestreo, el mismo que traen tus datos reales.
 - **Mira muchas muestras, no una.** Extrae varias y observa cuánto cambian los histogramas, las medias y las desviaciones estándar.

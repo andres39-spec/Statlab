@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de corridas** (también llamada prueba de rachas o de Wald–Wolfowitz) revisa si una secuencia de observaciones en orden de tiempo se ve aleatoria. Marca cada valor como arriba o abajo de una línea de referencia, normalmente la media o la mediana, y cuenta las **corridas**: tramos seguidos de valores del mismo lado. Muy pocas corridas significa que los datos se agrupan, como pasa cuando un proceso tiene deriva o ciclos. Demasiadas corridas significa que los datos se alternan, como pasa cuando dos fuentes se turnan o alguien sobreajusta. La mayoría de las pruebas suponen observaciones independientes; la prueba de corridas revisa ese supuesto directamente.
 
+## En palabras sencillas
+
+Las lecturas tomadas en orden de tiempo deberían parecer una baraja revuelta si nada las está empujando. La prueba de rachas marca cada lectura como arriba o abajo del centro y cuenta los tramos seguidos de un mismo lado, como contarías rachas de águilas y soles. Muy pocos tramos significan que las lecturas se agrupan, como cuando un proceso deriva o tiene ciclos; demasiados significan que se turnan, como cuando dos fuentes se alternan o alguien ajusta de más.
+
 ## Cuándo usarla
 
 - Revisar si las lecturas repetidas de un estándar de verificación en un sistema de medición tienen deriva o ciclos.
@@ -69,6 +73,12 @@ En una gráfica de individuos, ninguna de las ocho pruebas de causas especiales 
 La distribución exacta de R da un valor p de dos colas de 0.031. La mediana es 0.60 mΩ, y como ningún valor cae entre la media y la mediana, las corridas respecto a la mediana son las mismas y el resultado es idéntico.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las lecturas de verificación vienen en 9 tramos donde se esperarían unos 15, así que se agrupan: el valor p, la probabilidad de tan pocos tramos si el orden fuera aleatorio, es 0.021. La mayoría de los tramos duran de 3 a 5 verificaciones, de 9 a 15 horas, lo que coincide con el vaivén de temperatura de día y de noche en el área de pruebas. Todo el vaivén, unos 5 miliohms, es pequeño junto a la tolerancia de los resistores, así que la estación sigue sirviendo. Pero las lecturas cercanas en el tiempo se parecen, así que un estudio de medición dentro de un solo turno subestimaría cuánto varía la estación. Registra la temperatura del área con cada verificación para confirmar la causa.
+
+### Los detalles
 
 - **El valor p** de 0.021 dice que las lecturas no son una secuencia aleatoria. Hay 6 corridas menos de las esperadas: las lecturas se agrupan.
 - **La dirección cuenta la historia.** Muy pocas corridas significa agrupamiento. La mayoría de las corridas duran de 3 a 5 verificaciones, de 9 a 15 horas, lo que coincide con un ciclo de temperatura de día y noche en el área de prueba. La causa probable es el coeficiente de temperatura del resistor patrón o de la referencia de la estación.

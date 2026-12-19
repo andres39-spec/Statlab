@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Reliability distribution analysis** fits a statistical model, usually a Weibull, lognormal or exponential distribution, to the times at which units failed. The fitted model turns a handful of test results into the numbers engineers need: the life by which 10% of units fail (B10), the reliability at a mission time, and the hazard rate. It handles **censored** units, those that had not failed when the test stopped, so you do not have to wait for every part to break.
 
+## In plain words
+
+A life test rarely runs until every unit breaks; you stop it, and some units are still working. Reliability distribution analysis fits a curve to the failure times, counting the survivors as "lasted at least this long", and turns a handful of results into the numbers engineers need: the age by which 1 in 10 units fail, the share still working at a given age, and whether failures speed up as units age, like tires wearing out, or strike at random, like stones cracking a windshield.
+
 ## When to use it
 
 - You ran a life test and some units survived to the end (right censoring).
@@ -85,6 +89,12 @@ The maximum likelihood fit gives an approximate 95% confidence interval for β o
 Comparing models by log-likelihood: Weibull −73.42, lognormal −73.16, exponential −76.64. The exponential fits clearly worse. Weibull and lognormal fit almost equally well, as is typical with nine failures; the lognormal B10 would be 685 hours. Choose between them on physics (rolling-contact fatigue is usually modeled with the Weibull) and report the more conservative answer when the decision is close.
 
 ## How to read the results
+
+### In plain words
+
+These bearings wear out: the failure rate climbs with age, so replacing them at a fixed age would help. One bearing in ten is expected to fail by about 650 hours, and about a quarter by 1,000 hours. Nine failures leave a lot of uncertainty, so quote the range of likely values with those numbers, not just the single figure. Two kinds of curve fit about equally well here; pick the one that matches how bearings physically fail and report the more cautious answer. Do not lean on the earliest failures the curve predicts, such as 1 in 100, since only one or two test results sit there.
+
+### The details
 
 - **Check the probability plot first.** Points that bend away from the line, or two groups with different slopes, point to the wrong model or to mixed failure modes. Analyze each mode on its own.
 - **Read β for the failure mechanism.** β around 1 says preventive replacement will not help; β well above 1 says replacing at a fixed age will.

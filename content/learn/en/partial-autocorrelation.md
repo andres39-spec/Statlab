@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **partial autocorrelation** at lag k is the correlation between yₜ and yₜ₋ₖ after removing the effect of the observations in between (yₜ₋₁ through yₜ₋ₖ₊₁). The **partial autocorrelation function (PACF)** lists it for lags 1, 2, 3 and so on. Where the [autocorrelation function](learn:autocorrelation) mixes direct and indirect links, the PACF keeps only the direct one, so it shows how many past values a process actually "remembers". Its main use is to choose the order of an autoregressive (AR) model.
 
+## In plain words
+
+Readings taken one after another often echo their recent past: a warm oven stays warm for a while. But an echo can be direct, or just passed along, like a rumor that reaches you through a friend rather than from the source. This tool measures how strongly each reading is tied directly to the reading 1, 2, 3 or more steps back, once the steps in between are accounted for. The number of steps with a real direct tie tells you how far back the process actually remembers.
+
 ## When to use it
 
 - You are identifying an [ARIMA](learn:arima) model and need the AR order p.
@@ -66,6 +70,12 @@ The positive first coefficient carries the temperature forward; the negative sec
 For the process engineer, the result points to an underdamped control loop. Reducing the controller's gain or adding derivative action would be the next experiment, checked by repeating the PACF on new data.
 
 ## How to read the results
+
+### In plain words
+
+The oven's temperature has a direct tie to the reading just before it and, in the opposite direction, to the one before that; from three steps back on, every tie is small enough to be chance. So the process remembers two readings: the first carries the temperature onward and the second pulls it back, which makes it swing around the setpoint in cycles of about 4 minutes. A model built on those two steps leaves nothing but noise behind. For the engineer this points to a control loop that overshoots: try a lower controller gain, then repeat the check on new data.
+
+### The details
 
 - **Count the significant lags before the cutoff.** That count is the candidate AR order.
 - **Look at the sign.** A negative φ₂₂ after a positive φ₁₁ means overshoot and correction, typical of feedback loops.

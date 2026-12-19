@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **suavización exponencial simple** pronostica el siguiente periodo a partir de un nivel suavizado que se actualiza cada periodo: el nivel nuevo es una mezcla ponderada de la última observación y el nivel anterior. Los datos recientes pesan más, y los antiguos se desvanecen poco a poco en lugar de salir de golpe. Sirve para series que oscilan alrededor de un nivel que cambia lentamente, sin tendencia constante ni estacionalidad, como el consumo semanal de herramientas, tornillería o consumibles.
 
+## En palabras sencillas
+
+Para pronosticar la próxima semana a partir de una serie que se mueve despacio, este método lleva un nivel actualizado y lo empuja hacia cada valor nuevo en una proporción fija. Las semanas recientes cuentan más y las viejas se desvanecen poco a poco, como una reputación que refleja más el comportamiento reciente que la historia vieja. Sirve para series sin una subida constante ni un patrón de temporada, como el uso semanal de herramientas o insumos.
+
 ## Cuándo usarla
 
 - La serie no tiene una tendencia constante ni un patrón estacional, pero su nivel se mueve con el tiempo.
@@ -65,6 +69,12 @@ El nivel empieza en L₁ = 218, así que el pronóstico de la semana 2 es 218. C
 El nivel baja poco a poco, de un promedio de 207.3 insertos por semana en las semanas 1 a 10 a 197.9 en las semanas 11 a 20, y por eso el mejor α es más bien grande: un pronóstico lento (α = 0.2) se queda alto y termina en 196.0, mientras que α = 0.38 termina en 192.6. La celda pide insertos con un pronóstico de unos 193 por semana para las próximas semanas y revisará α después de otro trimestre de datos. El MAD de 7.4 insertos da la escala para el inventario de seguridad.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El uso de insertos ha venido bajando, de unos 207 por semana en las primeras diez semanas a unos 198 en las últimas diez, así que la mejor ponderación sigue los datos nuevos con bastante rapidez, moviendo el nivel cerca de 38% del camino hacia cada semana nueva. El pronóstico es de unos 193 insertos para la semana 21 y para cada semana después, hasta que datos nuevos muevan el nivel. Los pronósticos pasados fallaron por unos 7 insertos en promedio, una buena guía para el inventario de seguridad, aunque los pronósticos más lejanos fallarán por más. Revisa la ponderación después de otro trimestre de datos.
+
+### Los detalles
 
 - **El pronóstico** es plano: unos 193 insertos para la semana 21, la 22 y todas las siguientes, hasta que datos nuevos actualicen el nivel.
 - **α** dice cuánto confía el método en la última observación. Un α óptimo cercano a 1 indica que la serie se comporta como una caminata aleatoria; cercano a 0, como ruido alrededor de una media fija.

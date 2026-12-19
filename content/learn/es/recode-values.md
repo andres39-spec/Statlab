@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Recodificar** reemplaza los valores de una columna según reglas: cada `1` se vuelve *Mañana*, cada valor de 58 a 62 se vuelve *OK*, cada valor faltante se vuelve *Sin dato*. Convierte códigos en nombres legibles, agrupa una medición en clases y limpia etiquetas inconsistentes, sin volver a capturar los datos a mano. El resultado va a una columna nueva o reemplaza la original.
 
+## En palabras sencillas
+
+Los datos a menudo llegan como códigos o números crudos difíciles de leer: un turno escrito como 1, 2 o 3, o una dureza que solo importa como blanda, buena o dura. Recodificar reemplaza valores con reglas que tú escribes, como "cada 1 se vuelve Mañana" o "cada valor de 58 a 62 se vuelve OK", como un traductor que trabaja con un glosario corto. Te ahorra volver a teclear y conserva los datos originales a menos que decidas sobrescribirlos.
+
 ## Cuándo usarlo
 
 - Un registrador de datos o una exportación del MES escribe turnos, máquinas o tipos de defecto como números, y tus reportes necesitan nombres.
@@ -92,6 +96,12 @@ Al contar las clases quedan cuatro piezas OK, dos blandas y dos duras:
 Las columnas nuevas facilitan la siguiente pregunta: las dos piezas del turno de noche están fuera de especificación, una blanda y una dura. Ocho piezas son muy pocas para concluir algo, pero es una pista por la que vale la pena juntar más datos.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La nueva columna de turno muestra nombres en vez de códigos, y la columna de dureza clasifica cada pieza como OK, Blanda o Dura; una pieza exactamente en 58 o 62 cuenta como OK, porque gana la primera regla que encaja. Cuatro piezas están OK, dos blandas y dos duras, y las dos piezas del turno de noche están fuera, una para cada lado. Ocho piezas son muy pocas para culpar al turno de noche, pero es una pista que vale la pena seguir con más datos. Revisa las columnas nuevas por algún valor original que quedó sin cambiar, lo que significa que ninguna regla lo atrapó, y revisa que los conteos sumen todas las filas.
+
+### Los detalles
 
 - **Recorre la columna nueva buscando sobrantes.** Cualquier valor original que siga visible significa que ninguna regla lo abarcó. En un resultado de texto, un `4` sin regla se queda como el texto `4`, y es fácil no verlo.
 - **Revisa la etiqueta.** Una etiqueta con -T es texto; una sin terminación significa que todos los resultados fueron números.

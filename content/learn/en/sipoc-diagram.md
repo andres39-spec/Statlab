@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **A SIPOC diagram is a one-page, high-level description of a process in five columns: Suppliers, Inputs, Process, Outputs and Customers.** It shows where the process starts and ends, what goes in, what comes out, and who depends on it, in four to seven main steps. Teams make one at the start of an improvement project, usually in the Define phase of [DMAIC](learn:dmaic-explained), to agree on scope before anyone collects data. It takes an hour and prevents weeks of working on the wrong part of the process.
 
+## In plain words
+
+Before a team improves a process, everyone should agree on what the process is: where it starts, where it ends, what goes in, what comes out and who depends on it. A SIPOC diagram answers that on one page, in five columns, Suppliers, Inputs, Process, Outputs and Customers, with the process itself in four to seven big steps. It is like agreeing on the map before a road trip; an hour spent on it can save weeks spent fixing the wrong part of the process.
+
 ## What each column means
 
 | Column | Question | Examples |

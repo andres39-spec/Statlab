@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **optimal design** is an experiment whose runs are chosen by a computer to make a specified model as precise as possible, given the runs you can afford and the settings you are allowed to use. A **D-optimal design** maximizes the determinant of X′X, the information matrix of the model, which makes the joint confidence region of the coefficients as small as possible. Optimal designs fill the gaps that standard factorial and response surface designs leave: odd run budgets, constrained regions, and mixes of factor types.
 
+## In plain words
+
+Standard experiment plans assume you can try every combination of settings at the corners of a box. Real processes often forbid some corners, or you can afford an odd number of runs. An optimal design lets a computer choose the runs that will pin down your model as precisely as possible within the settings you are allowed and the runs you can afford, like choosing the best seats for a group photo in an oddly shaped room.
+
 ## When to use it
 
 - Some combinations of settings are impossible or unsafe, so a square or cube design does not fit the feasible region.
@@ -63,6 +67,12 @@ Two hand-made alternatives, compared on the same coded scale:
 The shrunken grid is what people often do when the corners are forbidden: they pull the whole design inward until it fits. It costs a lot. The variance of each quadratic coefficient (in coded units) is 6.9σ² with the shrunken grid, against 0.86σ² and 1.0σ² with the D-optimal design shown.
 
 ## How to read the results
+
+### In plain words
+
+The best 10-run plan uses every corner of the allowed region, including the two new corners created where the soft and yellow zones were cut off, plus the center, and repeats three of those points. The common shortcut of shrinking the whole plan inward to fit is much worse: it makes the curved parts of the model several times less precise. Piling the extra runs at the center instead of repeating corners also costs some precision. Many arrangements of the repeats tie for best, so pick the one that is easiest to run. And if the response might curve more than the model allows, add a few runs to check.
+
+### The details
 
 - **Coverage of the region drives precision.** The D-optimal design runs at every vertex of the feasible region, including the new corners created by the two cuts, instead of shrinking the ranges.
 - **Replicates go where they help most.** Replicating vertices instead of piling four runs at the center raised the efficiency from 0.92 to 1.00. If you need a better pure-error estimate or a lack-of-fit test, you may still choose more center points on purpose.

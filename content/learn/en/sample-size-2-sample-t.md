@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for a 2-sample t test** is the number of units to take from each of two groups so that a [2-sample t test](learn:two-sample-t-test) detects a given difference between their means with a chosen power. It depends on the significance level, the power, the difference that matters and the standard deviation within each group. The exact answer uses the noncentral t distribution; a normal approximation gets you within a unit or two.
 
+## In plain words
+
+Before comparing two suppliers, two machines or two methods, decide how many units to take from each. This calculation finds the number per group that gives a good chance of noticing a difference in averages that matters to you, given a rough idea of how much single units scatter within a group. Too few units, and a real difference is easily lost in the scatter, like trying to tell two runners apart from a single race.
+
 ## When to use it
 
 - You plan to compare two suppliers, machines, materials or methods on a measured characteristic.
@@ -51,6 +55,12 @@ Simulation check: 200,000 pairs of samples of 39 bars, with means 3 MPa apart an
 ```
 
 ## How to read the results
+
+### In plain words
+
+Thirty-nine bars from each mill give a 90% chance of noticing a 3 MPa difference in average strength, if bars typically scatter about 4 MPa within a mill; a simulation of 200,000 comparisons agrees. That is 78 tests in all. With only 10 bars per mill the chance falls to about 36%, so you would most likely see "no difference" even though one exists. If 78 tests cost too much, settle for an 80% chance with 29 bars per mill, and write that choice down in the plan.
+
+### The details
 
 - **Each curve is one sample size.** Find the difference that matters on the horizontal axis and read the chance of detecting it.
 - **Small samples only find large differences.** With 10 bars per mill, a 3 MPa difference is detected only 36% of the time; you would most likely conclude "no difference" even though one exists.

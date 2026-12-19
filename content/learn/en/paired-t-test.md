@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **paired t-test** compares two measurements taken on the same units: the same parts before and after a treatment, or the same samples measured by two methods. It works on the differences within each pair, so the large variation between units cancels out. It is a [1-sample t-test](learn:one-sample-t-test) on the differences, with a target difference of zero.
 
+## In plain words
+
+When the same items are measured twice, such as the same samples on two machines or the same parts before and after a change, this test looks at the difference within each pair. Comparing each item with itself removes the large differences between items, so a small, steady shift stands out, like weighing the same people on two bathroom scales instead of weighing different people on each.
+
 ## When to use it
 
 - **Method comparison**: two gauges, two analyzers or two labs measure the same set of parts or samples.
@@ -66,6 +70,12 @@ An Anderson–Darling test on the 10 differences gives p = 0.29, so normality of
 **What happens if you ignore the pairing?** A 2-sample t-test on the same two columns gives p = 0.93. The samples range from 72 to 245 mg/dL, and that spread between patients (standard deviation about 64 mg/dL) swamps a 2.7 mg/dL offset. Pairing removes it.
 
 ## How to read the results
+
+### In plain words
+
+The new analyzer reads higher than the current one by 2.7 mg/dL on average. The p-value, the chance of a gap this steady if the two analyzers really agreed, is 0.009, so the offset is real, not noise. The range of likely values for the true offset is about 0.9 to 4.5 mg/dL, entirely inside the lab's allowance of 6 mg/dL either way, so the difference is real but acceptable. Ignoring the pairing would hide it, because the patients' own glucose levels differ far more than the analyzers do. Before going live, plot each difference against its level to check that the offset does not grow at high values.
+
+### The details
 
 - **The p-value** of 0.0092 says the new analyzer reads systematically higher than the current one. The offset is real, not noise.
 - **The interval** says the offset is between about 0.9 and 4.5 mg/dL. That is the number the lab needs.

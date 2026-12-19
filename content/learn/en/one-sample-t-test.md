@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **1-sample t-test** checks whether the mean of a process differs from a target or reference value, using only the sample itself to estimate the spread. It divides the distance between the sample mean and the target by the estimated standard error s/√n and reads the p-value from the t distribution with n − 1 degrees of freedom. It is the everyday test for "is this process on target?".
 
+## In plain words
+
+This test checks whether the average of a process differs from a target, such as a viscosity of 450. It compares how far your sample's average is from the target with how much the average would wobble by chance, judged from the spread of the sample itself. If the gap is larger than chance would ordinarily produce, the process has probably moved. It also gives the range where the true average probably lies.
+
 ## When to use it
 
 - A new lot, setup or supplier should hit a nominal value, and you want to know whether its mean is off.
@@ -69,6 +73,12 @@ The question: has the new raw material moved the mean viscosity away from 450? T
 An Anderson–Darling [normality test](learn:normality-test) on the 12 values gives p = 0.26, so the normality assumption is reasonable.
 
 ## How to read the results
+
+### In plain words
+
+The 12 batches average 457.3 against the 450 target. The p-value, the chance of an average this far off if the true average were still 450, is 0.068, above the usual cutoff of 0.05, so the data do not show that the new raw material moved the viscosity. That is not proof that it did not: the range that catches the true average 95 times out of every 100 runs from about 449 to 465. At 465, batches would come close to the upper limit of 480 and some would fail. The honest conclusion is "not shown to be different, and not shown to be fine". About 40 batches in all would halve that range's width.
+
+### The details
 
 - **The p-value** of 0.068 is above 0.05. The data do not give strong enough evidence that the mean moved away from 450.
 - **That is not proof that the mean is 450.** The interval says the true mean could be anywhere from about 449 to 465. A mean of 465 would leave only 15 mPa·s to the upper limit, about 1.2 standard deviations, which would produce out-of-spec batches regularly.

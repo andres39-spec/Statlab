@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de bondad de ajuste para Poisson** revisa si un conjunto de conteos, como fallas por rollo, defectos por tarjeta o llamadas por hora, se comporta como una distribución de Poisson. Estima el conteo medio con los datos, calcula cuántas unidades deberían tener 0, 1, 2, … eventos si los conteos fueran de Poisson, y compara esos números esperados con los observados en una prueba chi-cuadrada. Un valor p pequeño dice que los conteos no son de Poisson, por lo general porque los eventos se agrupan.
 
+## En palabras sencillas
+
+Los conteos de eventos raros e independientes, como fallas por rollo o llamadas por hora, siguen un patrón muy conocido cuando cada evento ocurre por su cuenta, como gotas de lluvia que caen sobre losetas. Esta prueba revisa si tus conteos se ajustan a ese patrón: calcula cuántas unidades deberían mostrar 0, 1, 2 o más eventos si así fuera, y lo compara con lo que de verdad viste. Las gráficas para conteos suponen este patrón, así que la prueba es una buena revisión antes de montar una.
+
 ## Cuándo usarla
 
 - Antes de usar una [gráfica C](learn:c-chart) o una [gráfica U](learn:u-chart), cuyos límites suponen conteos de Poisson.
@@ -71,6 +75,12 @@ El total es de 160 fallas en 100 rollos, así que λ̂ = 1.60. Los números espe
 - Índice de dispersión: varianza 1.616 / media 1.60 = 1.01.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los conteos de fallas se ajustan al patrón: el valor p, la probabilidad de una diferencia al menos así de grande si los conteos de verdad lo siguieran, es 0.35, muy por encima del umbral usual de 0.05. Los conteos también se dispersan más o menos lo que el patrón predice, 1.01 veces. La mayor diferencia, menos rollos con exactamente una falla de los esperados, es del tamaño que da el azar en 100 rollos. Así que el ingeniero puede graficar las fallas por rollo con una línea central en 1.60 y una línea superior en unas 5.4 fallas. Si los conteos se hubieran dispersado mucho más, las fallas estarían llegando en ráfagas: primero busca el telar o el hilo detrás de ellas.
+
+### Los detalles
 
 - **El valor p** de 0.35 no da evidencia contra el modelo de Poisson. El índice de dispersión de 1.01 coincide: los conteos varían más o menos lo que deberían variar los conteos de Poisson.
 - **La mayor contribución** viene de los rollos con exactamente 1 falla (25 observados, 32.3 esperados). Es el tipo de diferencia que produce el azar en 100 rollos, no un patrón.

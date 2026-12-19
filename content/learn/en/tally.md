@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **tally** counts how many times each distinct value appears in a column. For each category it can show the count, the cumulative count, the percent and the cumulative percent. It is the descriptive statistics of categorical data: defect types, reason codes, shifts, suppliers, or small whole numbers such as defects per unit. It involves no test, but it is often the first step before a [Pareto chart](learn:pareto-chart), a [chi-square goodness-of-fit test](learn:chi-square-goodness-of-fit-test) or a [cross tabulation](learn:cross-tabulation-chi-square).
 
+## In plain words
+
+A tally counts how many times each different value appears in a column, like a teacher counting raised hands for each answer. For each category it can also show the share of the total and a running total. It is the first look at categories such as defect types, reason codes or suppliers, and often the step before a chart that sorts them by size.
+
 ## When to use it
 
 - You have a column of categories (text codes or numbers) and need to know how often each occurs.
@@ -60,6 +64,12 @@ In alphabetical order, the cumulative columns are only a running total. Sorting 
 ```
 
 ## How to read the results
+
+### In plain words
+
+Battery complaints lead with 21 of the 64 returns that have a reason, about a third, so start the search for causes there: the charger, the battery supplier, the charging circuit. Motor noise is second, and the two together make up just over half. Seven returns, 11%, had no fault found, which often points to unclear instructions or a test that misses how customers use the product. Two returns have no reason recorded. Before reading any count, check the list of categories for duplicates such as different capitalizations, and weigh the counts by cost before setting priorities.
+
+### The details
 
 - **Start with N\* and the list of categories.** Unexpected categories, near-duplicate spellings and many missing values are data-quality problems to fix before any analysis.
 - **The biggest count is the first target.** One third of all returns are battery complaints. That is where root-cause work pays off most: check the charger, the battery pack supplier and the charging circuit.

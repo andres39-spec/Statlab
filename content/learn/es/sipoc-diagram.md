@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Un diagrama SIPOC es una descripción de alto nivel de un proceso, en una página y cinco columnas: Proveedores, Entradas, Proceso, Salidas y Clientes (por sus siglas en inglés: *Suppliers, Inputs, Process, Outputs, Customers*).** Muestra dónde empieza y termina el proceso, qué entra, qué sale y quién depende de él, en cuatro a siete pasos principales. En español también se le llama **PEPSC**. Los equipos lo hacen al inicio de un proyecto de mejora, normalmente en la fase Definir de [DMAIC](learn:dmaic-explained), para ponerse de acuerdo en el alcance antes de que alguien junte datos. Toma una hora y evita semanas de trabajo en la parte equivocada del proceso.
 
+## En palabras sencillas
+
+Antes de que un equipo mejore un proceso, todos deberían estar de acuerdo en qué es el proceso: dónde empieza, dónde termina, qué entra, qué sale y quién depende de él. Un diagrama SIPOC lo responde en una página, en cinco columnas, Proveedores, Entradas, Proceso, Salidas y Clientes, con el proceso mismo en cuatro a siete pasos grandes. Es como ponerse de acuerdo en el mapa antes de un viaje en carretera; una hora dedicada a él puede ahorrar semanas arreglando la parte equivocada del proceso.
+
 ## Qué significa cada columna
 
 | Columna | Pregunta | Ejemplos |

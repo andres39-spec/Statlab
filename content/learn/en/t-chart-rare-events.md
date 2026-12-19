@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **T chart** monitors rare events by plotting the time that passes between one event and the next: hours between machine breakdowns, days between lost-time injuries, hours between alarms on a line. The "T" stands for time. It is unrelated to the [Hotelling T² chart](learn:t-squared-chart), which monitors several correlated measurements at once. Each event adds one point; shorter times mean events are coming more often, longer times mean less often.
 
+## In plain words
+
+When problems are rare, such as a machine breakdown every few weeks, counting them per day gives a chart full of zeros. This chart plots instead the time between one event and the next, with lines marking how short or long that gap ordinarily gets. Shorter gaps mean the events are coming more often, longer gaps mean less often, like noticing that the smoke alarm, which used to go off monthly, now goes off weekly.
+
 ## When to use it
 
 - Events are rare, so counting them per day or week on a [C chart](learn:c-chart) or [U chart](learn:u-chart) gives mostly zeros and an LCL of zero.
@@ -64,6 +68,12 @@ After breakage 22, maintenance replaced the spindle collet, which had been letti
 Breakage 25 came 588.8 hours after the one before, above the UCL of 279.2 hours: Test 1 signals an improvement. The shop did not have to wait for that breakage to know it: once the open interval passed 279.2 hours with no breakage, the gap was already beyond the limit. The three intervals since the collet change average 323.9 hours, against 42.25 before. The team made the collet check part of the weekly maintenance and planned to recompute the limits once enough new breakages had accumulated.
 
 ## How to read the results
+
+### In plain words
+
+Before the repair, a drill broke about every 42 run hours. After the spindle collet was replaced, the gaps grew to 214, 168 and then 589 hours, above the upper line of 279 hours: a real improvement, not luck. The shop did not need to wait for that breakage: once the time since the last one passed 279 hours, the signal was already there. On this chart short gaps are bad news and long gaps good news. Make the collet check part of routine maintenance, and work out new lines once enough breakages have built up under the new conditions.
+
+### The details
 
 - **Low points mean more events.** On a T chart, short times are bad news and long times are good news, the reverse of a C chart.
 - **Watch the open interval.** The time since the last event keeps growing until the next one; if it passes the UCL, you already have a signal of improvement.

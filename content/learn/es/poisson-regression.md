@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión de Poisson** modela un conteo, como el número de defectos en un rollo, de fallas por mes o de llamadas por turno, en función de uno o más predictores. Ajusta el logaritmo del conteo esperado como una recta en los predictores, así que los conteos predichos nunca son negativos y cada coeficiente se convierte en una **razón de tasas**: el factor por el que se multiplica la tasa de defectos cuando el predictor sube una unidad.
 
+## En palabras sencillas
+
+Cuando el resultado que te importa es un conteo, como defectos en un rollo o fallas por mes, este método lo liga con los ajustes que podrían moverlo. En lugar de sumar un número fijo de defectos por paso, multiplica la tasa, como el interés de un préstamo: cada paso hacia arriba en un ajuste multiplica el conteo esperado por el mismo factor. Su respuesta es ese factor para cada ajuste, y nunca predice un conteo negativo.
+
 ## Cuándo usarla
 
 - La respuesta es un conteo de eventos: poros, huecos, rayones, paros, quejas.
@@ -73,6 +77,12 @@ Poros por m² = exp(−0.997 + 0.03016·Velocidad − 0.01963·Secador)
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La velocidad de línea sube la tasa de poros: cada 10 m/min extra la multiplica por 1.35, 35% más. Un secador más caliente la baja: cada 10 grados extra la multiplica por 0.82, 18% menos. Ambos vínculos son demasiado fuertes para ser azar. Los efectos se multiplican, así que la peor esquina probada, rápido y frío, da unas 4.5 veces más poros que la mejor, lento y caliente. Los conteos se dispersan más o menos lo que el modelo espera, así que sus rangos son confiables. Lo siguiente es probar si un secador a 150 grados es seguro para la película, para que la línea pueda correr más rápido.
+
+### Los detalles
 
 - **Las razones de tasas son lo principal.** Cada 10 m/min adicionales multiplican la tasa de poros por 1.35 (35% más), y cada 10 °C adicionales en el secador la multiplican por 0.82 (18% menos).
 - **Los efectos se multiplican.** El modelo predice unos 7.9 poros por 100 m² a 40 m/min y 140 °C, y unos 35.2 a 70 m/min y 110 °C, un factor de 4.5 entre la mejor y la peor esquina probadas.

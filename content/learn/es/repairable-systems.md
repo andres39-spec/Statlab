@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de sistemas reparables** estudia la secuencia de fallas de una máquina que se repara y vuelve a servicio, como un compresor, una prensa o una flotilla de vehículos. La pregunta no es "¿cuánto falta para que falle?", sino "¿la tasa de fallas sube, baja o se mantiene, y cuántas reparaciones esperamos?". Las herramientas usuales son la **función media acumulada (MCF)**, una gráfica no paramétrica de reparaciones por sistema contra la edad, y el **proceso de ley de potencia**, también llamado modelo Crow-AMSAA.
 
+## En palabras sencillas
+
+Una máquina que se repara y vuelve a trabajar, como un compresor o una camioneta de reparto, falla una y otra vez a lo largo de su vida. La pregunta no es cuándo fallará, sino si sus fallas llegan más rápido, más lento o a un ritmo constante, como un auto viejo que visita el taller más cada año. Este análisis sigue la cuenta acumulada de reparaciones contra la edad, muestra la tendencia y pronostica cuántas reparaciones esperar después.
+
 ## Cuándo usarlo
 
 - Una máquina o una flotilla tiene una bitácora de mantenimiento con las fechas u horas de operación de cada reparación.
@@ -66,6 +70,12 @@ La curva ajustada λt^β sigue de cerca el conteo observado:
 Eso apoya una decisión de reparación mayor: compara el costo de unas cinco reparaciones por cada 1,000 horas, y en aumento, con el costo de un overhaul o un reemplazo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El compresor se está desgastando: las reparaciones llegan más rápido conforme envejece, una tendencia demasiado clara para ser azar. Ha promediado una reparación cada 400 horas desde nuevo, pero ahora falla cada 200 horas más o menos, el doble de seguido, y se esperan unas 5 reparaciones en las próximas 1,000 horas, y más después. Planea con el ritmo actual, no con el promedio de toda su vida, que se ve mejor de lo que la máquina está ahora. Compara el costo de unas cinco reparaciones por cada 1,000 horas, y subiendo, con el costo de una reparación mayor o de un compresor nuevo.
+
+### Los detalles
 
 - **Lee primero β.** Te da la dirección: desgaste (β > 1), mejora (β < 1) o estable (β ≈ 1). Revisa su intervalo de confianza antes de actuar.
 - **Usa la intensidad actual, no el promedio acumulado.** En un sistema que se deteriora, el MTBF promedio desde nuevo es optimista.

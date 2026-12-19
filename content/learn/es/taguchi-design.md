@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **diseño de Taguchi** es un experimento de **diseño robusto**: elegir los ajustes de los factores de control para que el producto o el proceso funcione bien aunque varíen factores de ruido que no puedes controlar, como lotes de material, temperatura ambiente o desgaste. Usa **arreglos ortogonales** (L4, L8, L9, L12, L18 y otros) para los factores de control, repite cada corrida en varias condiciones de ruido y resume cada corrida con una **relación señal/ruido (S/N)**. El enfoque viene del trabajo de Genichi Taguchi en la industria japonesa desde la década de 1950.
 
+## En palabras sencillas
+
+Algunas cosas no se pueden controlar: los lotes de material, la temperatura del cuarto, el desgaste. Un diseño robusto elige los ajustes que sí puedes controlar para que el producto funcione bien sin importar lo que hagan esas cosas no controladas, como una receta que sale bien en cualquier horno. Este tipo de experimento prueba los ajustes controlables en un patrón compacto, repite cada corrida bajo varias condiciones no controladas, y califica cada corrida tanto por qué tan bueno como por qué tan parejo es el resultado.
+
 ## Cuándo usarlo
 
 - Tu meta es reducir la sensibilidad al ruido, no solo mover la media.
@@ -65,6 +69,12 @@ S/N promedio por nivel (dB):
 La S/N media global es 41.60 dB. Elegir A en el nivel 3 y B en el nivel 2 predice 41.60 + (41.98 − 41.60) + (41.73 − 41.60) = 42.12 dB. La corrida 8, que tiene A3 y B2, dio 42.18 dB, consistente con la predicción. C y D tienen poco efecto, así que puedes fijarlos por velocidad o por costo de herramental.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La altura de engarce es la que más importa: bajarla de 1.30 a 1.25 mm sube la calificación casi un punto completo, y seguir hasta 1.20 añade poco. El largo de pelado importa menos para la calificación pero más para la uniformidad: con 4.5 mm la fuerza de extracción varía menos de un lote de cable a otro, unos 5 N contra 8 a 10 N con los otros largos. La velocidad de la prensa y el tipo de yunque casi no importan, así que fíjalos por velocidad o costo de herramienta. La mejor combinación predice una calificación de unos 42.1; confírmala con engarces reales, porque una gran diferencia significaría que los ajustes se afectan entre sí.
+
+### Los detalles
 
 - **La altura de engarce domina.** Pasar de 1.30 a 1.25 mm sube la S/N casi 1 dB; seguir hasta 1.20 mm agrega poco.
 - **Mira también la media y la dispersión por separado.** En estas nueve corridas, la S/N y la fuerza media tienen una correlación de r = 0.999: aquí la relación de mayor es mejor mide sobre todo la media. La información de robustez se ve más clara en la desviación estándar entre lotes de cable. Promediada por nivel de B, es de 9.7 N con 4.0 mm, 5.2 N con 4.5 mm y 7.9 N con 5.0 mm. La longitud de pelado de 4.5 mm hace el engarce menos sensible al lote de cable, un resultado que la tabla de S/N subestima.

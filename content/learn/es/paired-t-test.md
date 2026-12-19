@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba t pareada** compara dos mediciones tomadas en las mismas unidades: las mismas piezas antes y después de un tratamiento, o las mismas muestras medidas con dos métodos. Trabaja con las diferencias dentro de cada par, así que la gran variación entre unidades se cancela. Es una [prueba t de 1 muestra](learn:one-sample-t-test) sobre las diferencias, con una diferencia objetivo de cero.
 
+## En palabras sencillas
+
+Cuando los mismos artículos se miden dos veces, como las mismas muestras en dos equipos o las mismas piezas antes y después de un cambio, esta prueba mira la diferencia dentro de cada par. Comparar cada artículo consigo mismo quita las grandes diferencias entre artículos, así que un desplazamiento pequeño y constante resalta, como pesar a las mismas personas en dos básculas de baño en lugar de pesar a personas distintas en cada una.
+
 ## Cuándo usarla
 
 - **Comparación de métodos**: dos instrumentos, dos analizadores o dos laboratorios miden el mismo conjunto de piezas o muestras.
@@ -66,6 +70,12 @@ Una prueba de Anderson–Darling con las 10 diferencias da p = 0.29, así que la
 **¿Qué pasa si ignoras el emparejamiento?** Una prueba t de 2 muestras con las mismas dos columnas da p = 0.93. Las muestras van de 72 a 245 mg/dL, y esa dispersión entre pacientes (desviación estándar de unos 64 mg/dL) tapa una diferencia de 2.7 mg/dL. El emparejamiento la elimina.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El analizador nuevo lee más alto que el actual por 2.7 mg/dL en promedio. El valor p, la probabilidad de una diferencia así de constante si los dos analizadores en realidad coincidieran, es 0.009, así que el desfase es real, no ruido. El rango de valores probables para el desfase verdadero va de cerca de 0.9 a 4.5 mg/dL, completamente dentro de la tolerancia del laboratorio de 6 mg/dL hacia cualquier lado, así que la diferencia es real pero aceptable. Ignorar los pares la escondería, porque los niveles de glucosa de los propios pacientes difieren mucho más que los analizadores. Antes de ponerlo en marcha, grafica cada diferencia contra su nivel para revisar que el desfase no crezca en valores altos.
+
+### Los detalles
 
 - **El valor p** de 0.0092 dice que el analizador nuevo lee sistemáticamente más alto que el actual. La diferencia es real, no ruido.
 - **El intervalo** dice que la diferencia está entre unos 0.9 y 4.5 mg/dL. Ese es el número que el laboratorio necesita.
