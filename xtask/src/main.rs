@@ -121,7 +121,7 @@ const ENGINE_BUDGET: u64 = 975 * 1024;
 /// Show-code Python, reader and words), and 3,675 KB with P2's gate review's fixes, and 3,909 KB
 /// with P3a's two explanations (In plain words and The details, which the command line's reports
 /// carry too) for every test so far, and 4,047 KB with them for every result (the summaries, graphs,
-/// control charts, capability and quality tools).
+/// control charts, capability and quality tools), and 4,054 KB with P3a's gate review fixes.
 const CLI_BUDGET: u64 = 4070 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
@@ -166,8 +166,8 @@ const CLI_BUDGET: u64 = 4070 * 1024;
 /// texts in both languages), and 5,098 KB with them for every test so far (the proportions, rates,
 /// spreads, association, ANOVA, tables, nonparametrics, equivalence, power, sample size and
 /// resampling), and 5,236 KB with them for every result (the summaries, graphs, control charts,
-/// capability and quality tools, whose stories the views write from their own numbers). A later
-/// phase can load parts of it on first use.
+/// capability and quality tools, whose stories the views write from their own numbers), and 5,243 KB
+/// with P3a's gate review fixes. A later phase can load parts of it on first use.
 const INTERFACE_BUDGET: u64 = 5260 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
