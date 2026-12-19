@@ -142,21 +142,28 @@ fn descriptive_reads(site: &Site) -> Result<()> {
     press_button(&mut page, Some(dialog), "OK")?;
     let entry = finished_entry(&mut page)?;
     page.find(Some(entry), "table", Name::Any)?;
-    // Open at first: the reading in words, with the region's numbers.
+    // Open at first: In plain words, with the region's numbers; The details start closed.
     let details = page.css(Some(entry), "details")?;
+    let mut plain = None;
     let mut reading = None;
     let mut glossary = None;
     for el in details {
         let summary = page.css_one(Some(el), "summary")?.ok_or("no summary")?;
         match page.text(summary)?.as_str() {
+            "In plain words" => plain = Some(el),
             "The details" => reading = Some(el),
             "What each statistic means" => glossary = Some(el),
             _ => {}
         }
     }
+    let plain = plain.ok_or("no plain words")?;
+    assert_eq!(page.prop(plain, "open")?, true);
+    let text = page.text(plain)?;
+    assert!(text.contains("Diameter has 3 values") && text.contains("average is 10.000"), "{text}");
     let reading = reading.ok_or("no reading")?;
-    assert_eq!(page.prop(reading, "open")?, true);
-    let text = page.text(reading)?;
+    assert_eq!(page.prop(reading, "open")?, false);
+    let text = page.prop(reading, "textContent")?;
+    let text = text.as_str().unwrap_or_default();
     assert!(text.contains("Diameter has 3 values. 1 empty cell was left out. The mean (average) is 10.000"), "{text}");
     assert!(text.contains("the t value for 2 degrees of freedom"), "{text}");
     // The glossary starts closed, and stays the way the reader leaves it for the next results.

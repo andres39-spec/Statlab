@@ -88,7 +88,7 @@ fn number(value: f64) -> String {
 // ——— Dotplot ———
 
 /// Decimals that write the interval width and the centers exactly.
-fn width_decimals(width: f64) -> f64 {
+pub(super) fn width_decimals(width: f64) -> f64 {
     js::max(0.0, js::min(10.0, -(log10(width) + 1e-9).floor()))
 }
 

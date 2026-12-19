@@ -50,7 +50,7 @@ fn chart_name(kind: &str) -> Localized {
     }
 }
 
-fn panel_name(statistic: &str) -> Localized {
+pub(crate) fn panel_name(statistic: &str) -> Localized {
     match statistic {
         "xbar" => results::ccPanelXbar,
         "r" => results::ccPanelR,
@@ -88,7 +88,7 @@ pub fn test_text(test: f64) -> Option<Localized> {
 
 /// Decimals for a panel's numbers: two more than the data for means and ranges, as for other
 /// statistics; proportions and rates get at least 4.
-fn decimals_for(statistic: &str, row: &ControlChartRow) -> f64 {
+pub(crate) fn decimals_for(statistic: &str, row: &ControlChartRow) -> f64 {
     match statistic {
         "p" | "u" => js::max(4.0, row.decimals + 2.0),
         "np" | "c" => 2.0,
@@ -103,7 +103,13 @@ fn sliced<T>(list: &[T], from: usize, to: usize) -> &[T] {
 }
 
 /// The values a list takes, written once: "12.5", or "12.1 to 12.9" when they change.
-fn span_of(values: &[Option<f64>], from: usize, to: usize, write: &dyn Fn(Option<f64>) -> String, t: Say) -> (String, Option<f64>) {
+pub(crate) fn span_of(
+    values: &[Option<f64>],
+    from: usize,
+    to: usize,
+    write: &dyn Fn(Option<f64>) -> String,
+    t: Say,
+) -> (String, Option<f64>) {
     let present: Vec<f64> = sliced(values, from, to).iter().filter_map(|value| *value).collect();
     if present.is_empty() {
         return ("*".to_owned(), None);
@@ -142,7 +148,7 @@ pub(super) fn join_tests(tests: &[f64], t: Say) -> String {
 }
 
 /// Point i's tests, from the panel's list of failing points per test.
-fn failures_by_point(panel: &ControlPanelResult, length: usize) -> Vec<Vec<f64>> {
+pub(crate) fn failures_by_point(panel: &ControlPanelResult, length: usize) -> Vec<Vec<f64>> {
     let mut out = vec![Vec::new(); length];
     for entry in &panel.tests {
         for &point in &entry.points {

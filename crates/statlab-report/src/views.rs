@@ -229,7 +229,7 @@ pub struct NumberRow {
 /// What a result shows, in one language.
 pub fn result_view(result: &AnalysisResult, regional: Regional, lang: Lang) -> ResultView {
     use AnalysisResult::*;
-    match result {
+    let mut view = match result {
         Descriptive(result) => descriptive::descriptive_view(result, regional, lang),
         GraphicalSummary(result) => graphical_summary::graphical_summary_view(result, regional, lang),
         Normality(result) => normality::normality_view(result, regional, lang),
@@ -254,7 +254,12 @@ pub fn result_view(result: &AnalysisResult, regional: Regional, lang: Lang) -> R
         BubblePlot(result) => relation_graphs::bubble_view(result, regional, lang),
         BarChart(result) => category_graphs::bar_chart_view(result, regional, lang),
         PieChart(result) => category_graphs::pie_chart_view(result, regional, lang),
+    };
+    if let Some((plain, details)) = plain::story(result, regional, lang) {
+        view.plain = plain;
+        view.details = details;
     }
+    view
 }
 
 /// A table of text rows: the first column names the row, the others hold numbers given as [shown, full].

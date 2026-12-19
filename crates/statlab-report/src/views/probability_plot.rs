@@ -6,8 +6,10 @@ use super::descriptive::statistic;
 use super::distribution_text::distribution_name;
 use super::normality::{format_p, p_in_words, significant};
 use super::pareto::is_integer;
+use super::plain;
 use super::result_strings as results;
 use super::results::{ProbabilityPlotColumn, ProbabilityPlotResult};
+use super::test_result::render;
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, entry, list_format, numeric_column, text_column, tick,
 };
@@ -293,7 +295,52 @@ pub fn probability_plot_view(result: &ProbabilityPlotResult, regional: Regional,
     }
     glossary.push(entry(t.t(results::ppPlottingPosition), t.t(results::ppGlossaryPosition)));
 
+    // In plain words and The details.
+    let s = serde_json::Value::String;
+    let shape = match distribution {
+        "normal" => "plainPpShapeNormal",
+        "lognormal" => "plainPpShapeLognormal",
+        "exponential" => "plainPpShapeExponential",
+        _ => "plainPpShapeWeibull",
+    };
+    let mut plain = vec![plain::m("plainPpWhat", &[("shape", plain::p(shape))])];
+    for column in &result.columns {
+        let name = s(column.name.clone());
+        let mut said = Vec::new();
+        match column.problem.as_deref() {
+            Some("nonpositive") => said.push(plain::m("plainPpNonpositive", &[("name", name)])),
+            Some("few") => said.push(plain::m("plainPpTooFew", &[("name", name)])),
+            _ => {
+                match &column.p {
+                    Some(p) => {
+                        said.push(plain::m("plainPpP", &[("name", name), ("p", s(p_in_words(p, regional, lang)))]));
+                        if significant(p) {
+                            said.push(plain::p("plainPpNot"));
+                        } else {
+                            said.push(plain::p("plainPpFits"));
+                            if column.n < 20.0 {
+                                said.push(plain::p("plainBellFew"));
+                            }
+                        }
+                    }
+                    None => said.push(plain::m("plainPpNoP", &[("name", name)])),
+                }
+                let at = |percent: f64| column.percentiles.iter().find(|entry| entry.percent == percent);
+                if let (Some(ten), Some(half)) = (at(10.0), at(50.0)) {
+                    said.push(plain::m(
+                        "plainPpSpots",
+                        &[("p10", s(value(column, Some(ten.value)))), ("p50", s(value(column, Some(half.value))))],
+                    ));
+                }
+            }
+        }
+        plain.push(plain::join(said));
+    }
+    plain.push(plain::p("plainPpNext"));
+    let plain = render(&plain, 0.0, regional, lang);
+    let details = render(&[plain::m("detailsPp", &[("distribution", s(lower_name.clone()))])], 0.0, regional, lang);
+
     let mut tables = vec![fits];
     tables.extend(percentiles);
-    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
+    ResultView { plain, details, tables, graphs, explain, glossary }
 }

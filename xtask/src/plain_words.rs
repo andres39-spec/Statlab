@@ -14,44 +14,6 @@ use statlab_report::views::results::AnalysisResult;
 
 use crate::build::run_example;
 
-/// The commands whose results do not yet explain themselves twice; P3a empties it.
-const PENDING: &[&str] = &[
-    "graph.bar",
-    "graph.boxplot",
-    "graph.bubble",
-    "graph.distribution",
-    "graph.dotplot",
-    "graph.histogram",
-    "graph.individual-value",
-    "graph.interval",
-    "graph.matrix",
-    "graph.pie",
-    "graph.probability",
-    "graph.scatterplot",
-    "graph.time-series",
-    "stat.basic.descriptive",
-    "stat.basic.graphical-summary",
-    "stat.basic.normality",
-    "stat.control-charts.attributes.c",
-    "stat.control-charts.attributes.np",
-    "stat.control-charts.attributes.p",
-    "stat.control-charts.attributes.u",
-    "stat.control-charts.individuals.i",
-    "stat.control-charts.individuals.i-mr",
-    "stat.control-charts.individuals.mr",
-    "stat.control-charts.subgroups.r",
-    "stat.control-charts.subgroups.s",
-    "stat.control-charts.subgroups.xbar",
-    "stat.control-charts.subgroups.xbar-r",
-    "stat.control-charts.subgroups.xbar-s",
-    "stat.quality.capability.normal",
-    "stat.quality.capability.summary",
-    "stat.quality.cause-effect",
-    "stat.quality.chunky-data",
-    "stat.quality.pareto",
-    "stat.quality.run-chart",
-];
-
 /// The numbers with a decimal mark in a text (`/\d+[.,]\d+/`).
 fn decimals(text: &str) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
@@ -81,7 +43,6 @@ fn decimals(text: &str) -> Vec<String> {
 fn every_result_explains_itself_twice() {
     let mut missing = Vec::new();
     let mut failures = Vec::new();
-    let mut seen = std::collections::BTreeSet::new();
     for example in examples() {
         for lang in [Lang::En, Lang::Es] {
             let built = run_example(&example, lang).unwrap();
@@ -90,15 +51,9 @@ fn every_result_explains_itself_twice() {
                 let command = entry["analysis"].as_str().unwrap_or_default().to_owned();
                 let result = AnalysisResult::from_value(&entry["status"]["result"]).unwrap();
                 let view = result_view(&result, example_regional(lang), lang);
-                seen.insert(command.clone());
                 if view.plain.is_empty() || view.details.is_empty() {
-                    if !PENDING.contains(&command.as_str()) {
-                        missing.push(format!("{} {command} ({lang:?})", example.id));
-                    }
+                    missing.push(format!("{} {command} ({lang:?})", example.id));
                     continue;
-                }
-                if PENDING.contains(&command.as_str()) {
-                    failures.push(format!("{command} explains itself twice: take it out of PENDING"));
                 }
                 if let Err(error) = check(&view.plain, lang) {
                     failures.push(format!("{} {command} ({lang:?}): {error}", example.id));
@@ -121,9 +76,6 @@ fn every_result_explains_itself_twice() {
                 }
             }
         }
-    }
-    for command in PENDING {
-        assert!(seen.contains(*command), "{command} is in PENDING but no example runs it");
     }
     assert!(missing.is_empty(), "results without both explanations:\n{}", missing.join("\n"));
     assert!(failures.is_empty(), "{}", failures.join("\n"));

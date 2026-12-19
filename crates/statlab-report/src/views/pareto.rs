@@ -15,7 +15,7 @@ use statlab_data::regional::Regional;
 const VITAL: f64 = 80.0;
 
 /// `Number.isInteger`.
-pub(super) fn is_integer(value: f64) -> bool {
+pub(crate) fn is_integer(value: f64) -> bool {
     value.is_finite() && value.trunc() == value
 }
 

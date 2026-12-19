@@ -38,7 +38,7 @@ fn number(value: f64) -> String {
 }
 
 /// A number as written, to 12 significant digits, with the region's decimal mark.
-fn plain(value: f64, regional: Regional) -> String {
+pub(crate) fn plain(value: f64, regional: Regional) -> String {
     with_mark(number(js::number(&js::to_precision(value, 12))), regional)
 }
 

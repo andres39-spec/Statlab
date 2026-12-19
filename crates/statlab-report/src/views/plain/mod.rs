@@ -24,12 +24,17 @@ macro_rules! words {
 pub mod anova;
 pub mod association;
 pub mod basic;
+pub mod control;
 pub mod equivalence;
+pub mod graphs;
 pub mod means;
 pub mod nonparametrics;
+pub mod plots;
 pub mod power;
+pub mod quality;
 pub mod resampling;
 pub mod sample_size;
+pub mod summaries;
 pub mod tables;
 pub mod words;
 
@@ -51,6 +56,42 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(resampling::WORDS)
         .chain(power::WORDS)
         .chain(sample_size::WORDS)
+        .chain(summaries::WORDS)
+        .chain(graphs::WORDS)
+        .chain(plots::WORDS)
+        .chain(control::WORDS)
+        .chain(quality::WORDS)
+}
+
+/// In plain words and The details of a result whose view writes them from its own numbers (the
+/// tests keep theirs in the saved result).
+pub fn story(
+    result: &crate::views::results::AnalysisResult,
+    regional: statlab_data::regional::Regional,
+    lang: Lang,
+) -> Option<(Vec<String>, Vec<String>)> {
+    use crate::views::results::AnalysisResult::*;
+    match result {
+        Descriptive(result) => Some(summaries::descriptive_story(result, regional, lang)),
+        GraphicalSummary(result) => Some(summaries::graphical_summary_story(result, regional, lang)),
+        Normality(result) => Some(summaries::normality_story(result, regional, lang)),
+        Histogram(result) => Some(graphs::histogram_story(result, regional, lang)),
+        Boxplot(result) => Some(graphs::grouped_story(result, true, regional, lang)),
+        IndividualValue(result) => Some(graphs::grouped_story(result, false, regional, lang)),
+        TimeSeries(result) => Some(graphs::time_series_story(result, regional, lang)),
+        Dotplot(result) => Some(graphs::dotplot_story(result, regional, lang)),
+        IntervalPlot(result) => Some(graphs::interval_story(result, regional, lang)),
+        Scatterplot(result) => Some(graphs::scatter_story(result, regional, lang)),
+        MatrixPlot(result) => Some(graphs::matrix_story(result, regional, lang)),
+        BubblePlot(result) => Some(graphs::bubble_story(result, regional, lang)),
+        ControlChart(result) => Some(control::control_story(result, regional, lang)),
+        RunChart(result) => Some(control::run_story(result, regional, lang)),
+        Pareto(result) => Some(quality::pareto_story(result, regional, lang)),
+        CauseEffect(result) => Some(quality::cause_effect_story(result, regional, lang)),
+        Chunky(result) => Some(quality::chunky_story(result, regional, lang)),
+        Capability(result) => Some(crate::views::capability::story(result, regional, lang)),
+        _ => None,
+    }
 }
 
 /// A message with its values.

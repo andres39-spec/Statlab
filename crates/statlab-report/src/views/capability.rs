@@ -570,3 +570,133 @@ pub fn capability_view(result: &CapabilityResult, regional: Regional, lang: Lang
     }
     ResultView { plain: Vec::new(), details: Vec::new(), tables: tables(result, regional, t), graphs, explain, glossary }
 }
+
+/// In plain words and The details: does the process fit inside the spec, by how much, and what next.
+pub fn story(result: &CapabilityResult, regional: Regional, lang: Lang) -> (Vec<String>, Vec<String>) {
+    use super::plain::{chance, join, m, p, share};
+    use serde_json::Value;
+    let s = |text: String| Value::String(text);
+    let data = |value: Option<f64>| s(statistic(value, result.decimals, regional));
+    let index = |value: Option<f64>| s(fixed(value, 2.0, regional));
+    let spec = |value: Option<f64>| s(value.map_or_else(String::new, |value| display_number(value, regional)));
+    let name = || s(result.name.clone());
+    let k = s(tick(result.tolerance, if fractional(result.tolerance) { 2.0 } else { 0.0 }, regional));
+    let mut details = vec![m("detailsCap", &[("k", k)])];
+    let what = match (result.lsl, result.usl) {
+        (Some(_), Some(_)) => m("plainCapWhatBoth", &[("lsl", spec(result.lsl)), ("usl", spec(result.usl))]),
+        (Some(_), None) => m("plainCapWhatLower", &[("lsl", spec(result.lsl))]),
+        _ => m("plainCapWhatUpper", &[("usl", spec(result.usl))]),
+    };
+    let mut plain = vec![what];
+    let rendered = |plain: &[Value], details: &[Value]| {
+        (super::test_result::render(plain, 0.0, regional, lang), super::test_result::render(details, 0.0, regional, lang))
+    };
+    if result.n < 2.0 || result.sigma.overall.is_none() {
+        plain.push(m("plainCapNoData", &[("name", name())]));
+        return rendered(&plain, &details);
+    }
+    if result.sigma.overall == Some(0.0) {
+        plain.push(m("plainCapNoSpread", &[("name", name())]));
+        return rendered(&plain, &details);
+    }
+    let cp = stat(&result.indices, "Cp");
+    let cpk = stat(&result.indices, "Cpk");
+    let ppk = stat(&result.indices, "Ppk");
+    let mut said = vec![m(
+        "plainCapSpread",
+        &[("n", s(number(result.n))), ("name", name()), ("mean", data(result.mean)), ("sd", data(result.sigma.overall))],
+    )];
+    if result.missing == 1.0 {
+        said.push(p("plainSumMissingOne"));
+    } else if result.missing > 1.0 {
+        said.push(m("plainSumMissing", &[("count", s(number(result.missing)))]));
+    }
+    if result.historical.mean.is_some() || result.historical.sigma.is_some() {
+        said.push(p("plainCapGiven"));
+    }
+    plain.push(join(said));
+    let mut off_center = false;
+    if let Some(ppk) = ppk {
+        let mut said = vec![m("plainCapScore", &[("ppk", index(Some(ppk)))])];
+        said.push(p(if ppk >= 1.33 {
+            "plainCapGood"
+        } else if ppk >= 1.0 {
+            "plainCapShort"
+        } else {
+            "plainCapPoor"
+        }));
+        if let (Some(lsl), Some(usl), Some(cp), Some(cpk), Some(mean)) = (result.lsl, result.usl, cp, cpk, mean_used(result)) {
+            let middle = (lsl + usl) / 2.0;
+            if cp - cpk > js::max(0.05, 0.1 * cp) {
+                off_center = true;
+                said.push(m(
+                    "plainCapOffCenter",
+                    &[
+                        ("offset", data(Some((mean - middle).abs()))),
+                        ("side", p(if mean > middle { "plainCapUpperEnd" } else { "plainCapLowerEnd" })),
+                        ("cp", index(Some(cp))),
+                    ],
+                ));
+            }
+        }
+        if let Some(cpk) = cpk
+            && result.historical.sigma.is_none()
+            && ppk < 0.9 * cpk
+        {
+            said.push(m("plainCapShifts", &[("ppk", index(Some(ppk))), ("cpk", index(Some(cpk)))]));
+        }
+        let interval = result.intervals.as_ref().and_then(|intervals| intervals.get("Ppk").copied().flatten());
+        if let (Some(confidence), Some((Some(low), high))) = (&result.confidence, interval) {
+            match high {
+                Some(high) if confidence.sides == "two" => said.push(m(
+                    "plainCapInterval",
+                    &[("low", index(Some(low))), ("high", index(Some(high))), ("share", share(confidence.level))],
+                )),
+                _ => said.push(m("plainCapBound", &[("low", index(Some(low))), ("share", share(confidence.level))])),
+            }
+        }
+        plain.push(join(said));
+        details
+            .push(m("detailsCapHere", &[("ppk", index(Some(ppk))), ("mean", data(mean_used(result))), ("sd", data(result.sigma.overall))]));
+    }
+
+    let ppm_text =
+        |value: Option<f64>| s(value.map_or_else(|| "*".to_owned(), |value| tick(value, if value >= 100.0 { 0.0 } else { 2.0 }, regional)));
+    let mut said = Vec::new();
+    if result.ppm.overall.total.is_some() {
+        said.push(m("plainCapPpm", &[("ppm", ppm_text(result.ppm.overall.total))]));
+    }
+    let outside = js::round((result.ppm.observed.total.unwrap_or(0.0) * result.n) / 1e6);
+    let n = s(number(result.n));
+    said.push(match outside {
+        0.0 => m("plainCapObservedNone", &[("n", n)]),
+        1.0 => m("plainCapObservedOne", &[("n", n)]),
+        _ => m("plainCapObserved", &[("count", s(number(outside))), ("n", n)]),
+    });
+    plain.push(join(said));
+
+    let mut said = Vec::new();
+    match &result.summary {
+        Some(summary) => {
+            if let Some(p_value) = &summary.normality.p {
+                said.push(if significant(p_value) { m("plainCapNotBell", &[("p", chance(p_value.value))]) } else { p("plainCapBell") });
+            }
+            let fails = super::control_chart::failing_points(&summary.row);
+            said.push(match fails {
+                0 => p("plainCapSteady"),
+                1 => p("plainCapUnsteadyOne"),
+                _ => m("plainCapUnsteady", &[("count", s(fails.to_string()))]),
+            });
+        }
+        None => said.push(p("plainCapAssume")),
+    }
+    said.push(p(if ppk.is_some_and(|ppk| ppk >= 1.33) {
+        "plainCapNextGood"
+    } else if off_center {
+        "plainCapNextCenter"
+    } else {
+        "plainCapNextSpread"
+    }));
+    plain.push(join(said));
+    rendered(&plain, &details)
+}
