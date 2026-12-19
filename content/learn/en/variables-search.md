@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Variables search** is a compact experiment that finds which of a list of suspect variables (typically 5 to 20) cause most of the variation in an output. Each suspect gets a "best" and a "worst" level. You first show that running everything at best and everything at worst gives clearly different results, then swap groups of suspects between the two settings, splitting the list in halves, until the few variables that move the output are isolated. A final capping run confirms that they explain the whole difference. The method is described in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000).
 
+## In plain words
+
+When a list of 5 to 20 suspects might be causing a problem, testing them one at a time is slow. Variables search gives each suspect a best and a worst setting, first shows that all-best and all-worst give clearly different results, then swaps the suspects in groups, halving the list each time, like finding a blown bulb in a string of lights by testing half the string, then half of that half. A final check confirms that the few found explain the whole difference.
+
 ## When to use it
 
 - Earlier clue-finding tools, such as a [multi-vari chart](learn:multi-vari-chart) or [paired comparisons](learn:paired-comparisons), have left a list of suspects that are too many to test one by one.
@@ -67,6 +71,12 @@ The whole search took 20 runs. A full factorial in eight variables at two levels
 **Stage 4.** The runs give four combinations of C and E: both best 18.2, both worst 10.0, C worst with E best about 15.6 (average of six runs), C best with E worst 12.0 (average of six runs). Jaw parallelism (E) has an effect of 5.9 N/15 mm, seal pressure (C) 2.3, and their interaction 0.3, which is well within the noise.
 
 ## How to read the results
+
+### In plain words
+
+All-best gave strong seals around 18.2 and all-worst weak ones around 10.0, far more apart than the scatter between repeats, so the search could start. Swapping groups cleared six suspects and left two: jaw parallelism, which alone accounts for about 70% of the gap, and seal pressure, a smaller second cause; they do not depend on each other. The final check confirmed that these two explain everything. It took 20 runs where a full experiment in eight suspects would take 256. Shim and check the jaws as routine maintenance, set a working tolerance for the jaw gap, and confirm on production lots.
+
+### The details
 
 - **Jaw parallelism is the dominant cause.** Its effect (5.9) is about 70% of the gap between all best and all worst. Uneven jaws leave a weak zone across the seal.
 - **Seal pressure is a second, smaller cause.** Its effect (2.3) is real but secondary: more pressure partly makes up for uneven jaws.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **control estadístico de procesos (SPC, por sus siglas en inglés)** es una forma de dirigir un proceso observando sus datos a lo largo del tiempo. Graficas una medición clave en una gráfica de control, y los límites de la gráfica te dicen si el último resultado forma parte de la variación normal y rutinaria del proceso o si es señal de que algo cambió. Actúas ante los cambios reales y dejas el proceso en paz el resto del tiempo. El objetivo es detectar los problemas cuando las piezas todavía son buenas, en lugar de separar piezas malas en la inspección final.
 
+## En palabras sencillas
+
+Todo proceso se mueve un poco: no hay dos flechas, llenados o entregas que salgan exactamente iguales. Casi todo ese movimiento es el ruido de todos los días de un proceso que trabaja como se ajustó, y perseguirlo solo empeora las cosas. De vez en cuando algo real cambia, como una herramienta gastada, un lote nuevo de material o un sujetador flojo. El CEP es la costumbre de graficar una medición clave a lo largo del tiempo, con líneas que muestran el rango ordinario que el proceso mantiene cuando nada ha cambiado, para poder distinguir una cosa de la otra, como un médico distingue las subidas y bajadas normales de tu temperatura en un día de una fiebre. Actúas cuando un punto sale de ese rango ordinario o forma un patrón raro, y dejas el proceso en paz el resto del tiempo. La meta es atrapar un cambio mientras las piezas todavía son buenas, en lugar de separar las malas al final.
+
 ## De dónde viene el SPC
 
 Walter Shewhart dibujó la primera gráfica de control en 1924, como ingeniero dedicado a la calidad de equipo telefónico en el sistema Bell, para mantener los productos consistentes de un lote a otro. W. Edwards Deming llevó las ideas más lejos, las enseñó a fabricantes japoneses a partir de 1950 y les dio los nombres que casi todos usan hoy: causas comunes y causas especiales. Un siglo después, el método es el mismo: grafica los datos en orden de tiempo, calcula los límites a partir del propio proceso y reacciona solo ante las señales.

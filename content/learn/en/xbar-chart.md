@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **Xbar chart** plots the mean of each subgroup of measurements over time, with a center line and control limits three standard errors away. It answers one question: has the process average moved? It is the top half of the [Xbar-R](learn:xbar-r-chart) and [Xbar-S](learn:xbar-s-chart) charts, shown on its own when you want to watch the center and handle the spread another way.
 
+## In plain words
+
+Instead of plotting every single part, this chart plots the average of a small group of parts measured together, one point per group, over time. A center line shows the usual average, and two lines above and below show the ordinary range those averages keep to when nothing has changed. It answers one question: has the process's average moved? It is like checking the average speed of each lap rather than every second of a drive: the small ups and downs cancel out, so a real change in pace stands out.
+
 ## When to use it
 
 - You measure a continuous characteristic in rational subgroups (2 or more values taken close together) and your main concern is the process mean: tool wear, setting changes, material lots.
@@ -60,6 +64,12 @@ The limits stay fixed while production goes on. Subgroups 21 to 30 had these mea
 No point leaves the limits, yet subgroups 21 to 29 are all above the center line. That is nine in a row on one side, so Test 2 signals at subgroup 29. The average of those nine subgroups is 1.8572 mm, about 0.006 mm above x̄̄. The material log shows that a new reel of terminals, from a different supplier lot, was loaded before subgroup 21. A crimp-height shift of that size changes the pull-out force, so the reel is set aside and the press is reset.
 
 ## How to read the results
+
+### In plain words
+
+Over the first 20 hours the crimp heights averaged 1.8508 mm, and the averages of four crimps stayed between 1.8317 and 1.8699 mm, the ordinary range those lines mark. In hours 21 to 30 no point left that range, but hours 21 to 29 were all above the center line, nine in a row on one side, which a steady process would rarely do by chance. Those nine averaged about 0.006 mm higher, and the log showed a new reel of terminals from another supplier lot loaded just before. Set the reel aside, reset the press, and keep the same lines for the hours that follow.
+
+### The details
 
 - **Points beyond the limits** (Test 1) mean a large, sudden change in the mean.
 - **Runs and trends** (Tests 2, 3, 5 and 6) catch smaller, sustained shifts that single points miss, as in this example.

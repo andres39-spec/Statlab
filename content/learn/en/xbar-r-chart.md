@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **Xbar-R chart** is a pair of control charts for measurements taken in small subgroups, such as 5 parts in a row every hour. The top chart plots each subgroup's mean (x̄) to watch where the process is centered; the bottom chart plots each subgroup's range (R) to watch how much it varies in the short term. Points outside the control limits, or unusual patterns, signal a special cause worth investigating.
 
+## In plain words
+
+When parts are measured in small groups, say 5 in a row every hour, this pair of charts watches two things at once. The top chart plots each group's average, to see whether the process stays centered. The bottom chart plots each group's range, the gap between its largest and smallest part, to see whether the short-term scatter stays steady. Each chart has lines showing the ordinary range its points keep to when nothing has changed. It is like a car's dashboard showing both your speed and how bumpy the ride is: either one can warn you, for different reasons.
+
 ## When to use it
 
 - You measure a continuous characteristic (a diameter, a weight, a torque) and can collect it in rational subgroups: a few parts made close together, under the same conditions.
@@ -80,6 +84,12 @@ Across all 20 subgroups, x̄̄ = 8.0002 mm and R̄ = 0.0149 mm. With n = 5, A₂
 The R chart is in control: the short-term spread is steady. On the Xbar chart, subgroup 14 (8.0100 mm) is above the upper limit. The operator's log shows that the tool offset was changed by hand just before that hour. With the cause known and corrected, you drop subgroup 14 and recompute: x̄̄ = 7.9997 mm, R̄ = 0.01489 mm, and the Xbar limits become 7.9911 to 8.0083 mm. Those are the limits to use for future production.
 
 ## How to read the results
+
+### In plain words
+
+The ranges stayed inside their ordinary range, so the short-term scatter is steady and the top chart's lines can be trusted. On the top chart, hour 14's average of 8.0100 mm is above the upper line of 8.0088 mm, and the log shows the tool offset was changed by hand just before. With that cause known and fixed, hour 14 comes out of the baseline and the lines become 7.9911 to 8.0083 mm, the ones to use from now on. These lines describe what the process does, not what the drawing allows; whether the pins fit their tolerance is a separate question. Keep plotting each hour and act on the first point outside the new lines.
+
+### The details
 
 - **Read the R chart first.** If the ranges are out of control, the Xbar limits are not trustworthy, because they are built from R̄.
 - **A point outside the Xbar limits** means the process mean moved for that subgroup. Look for what changed at that time: a tool, a setting, a material lot, an operator.

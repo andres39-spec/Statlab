@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **variability chart** plots every observation grouped by a hierarchy of factors, such as machine, then head, then part. For each combination of factor levels (a cell) it shows the individual values, their mean and their spread, usually with a second chart of the cell standard deviations underneath. It shows at a glance which groups differ in level, which differ in spread, and at which level of the hierarchy the variation enters.
 
+## In plain words
+
+When values pass through several layers, such as a filler, then a nozzle, then a bottle, it helps to see where the variation comes in. A variability chart groups every value by those layers and shows each group's values, average and spread side by side, like a family tree where each branch shows its own members. At a glance you see which groups sit higher or lower and which scatter more.
+
 ## When to use it
 
 - Your data come from a structure of nested or crossed factors: lines and stations, fillers and nozzles, molds and cavities, operators and parts.
@@ -57,6 +61,12 @@ A juice plant fills 500 mL bottles on two rotary fillers, each with many nozzles
 Filler 1 averages 500.91 mL; filler 2 averages 501.72 mL. All 30 bottles together have a standard deviation of 0.83 mL. Without nozzle 3 of filler 2, the other 25 bottles have a standard deviation of 0.33 mL, and the five ordinary nozzles share a pooled within-nozzle standard deviation of about 0.28 mL.
 
 ## How to read the results
+
+### In plain words
+
+One nozzle stands out: nozzle 3 on filler 2 scatters about five times as much as the others, jumping from 500.8 to 504.1 mL, typical of a worn or sticky fill valve, and it makes up most of the variation in the whole sample. Apart from it, filler 2 runs about 0.4 mL higher than filler 1, a setting problem rather than chance. The ordinary nozzles on each filler agree with each other. That calls for two actions: repair nozzle 3's valve, then bring filler 2 back to its 501.0 mL target. Five bottles per nozzle show only big differences like these.
+
+### The details
 
 - **One cell has a different spread.** Nozzle 3 on filler 2 has a standard deviation of 1.42 mL, about five times the others. Its values jump from 500.8 to 504.1 mL. A worn or sticky fill valve behaves like this. That one nozzle makes up most of the variation in the whole sample.
 - **The fillers differ in level.** Even leaving out the bad nozzle, filler 2 runs about 0.4 mL higher than filler 1 (nozzles 1 and 2 average about 501.3 mL against about 500.9 mL). That is a setting, not a random effect.

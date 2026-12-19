@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Winters' method**, also called Holt-Winters exponential smoothing, forecasts series that have both a trend and a seasonal pattern. It extends [double exponential smoothing](learn:double-exponential-smoothing) with a third smoothed quantity: one seasonal factor for each season of the cycle. Every period updates the level, the trend and the factor for the current season, so the forecast follows changes in growth and in the shape of the season.
 
+## In plain words
+
+Some numbers grow over the years and also follow the same pattern every year, like ice cream sales or air conditioners: high in summer, low in winter, a little higher each year. Winters' method forecasts such a series by keeping three running estimates, updated with every new period: the current size of the business, how fast it is growing, and how much each season usually runs above or below that size. Each update leans more on recent periods and less on old ones, the way you trust last month's weather more than last decade's when packing for a trip.
+
 ## When to use it
 
 - A [time series plot](learn:time-series-plot) shows a repeating seasonal pattern and a trend.
@@ -73,6 +77,12 @@ Forecasts for year 6:
 For Q1: (749.60 + 10.94) × 0.8457 = 643.2. The second row uses the weights that minimize the squared errors on a grid with steps of 0.05 (MSD 763.9). The two sets of forecasts differ by 5 units at most, so the plan does not depend on the exact weights. The plant schedules about 1,020 compressors for the third quarter.
 
 ## How to read the results
+
+### In plain words
+
+Shipments now run at about 750 compressors a quarter, growing by about 11 a quarter, and the third quarter runs about 30% above that level while the fourth runs about a third below it. One step ahead, the forecasts missed by about 4% on average. For year 6 the method forecasts about 643, 867, 1,019 and 537 compressors, and a second set of weights gives numbers within 5 of these, so the plan does not depend on that choice. Growth has slowed since year 2, which the method followed. Plan for about 1,020 units in the third quarter, and update the forecast each quarter as actual shipments arrive, since forecasts further ahead carry more error.
+
+### The details
 
 - **Seasonal factors** read like decomposition indices: 1.3025 means Q3 runs about 30% above the level.
 - **Level and trend** give the deseasonalized size of the business and its current growth per period.

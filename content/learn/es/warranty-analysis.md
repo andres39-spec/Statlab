@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de garantía** estima cómo depende de la edad la tasa de falla de un producto en campo, usando solo los conteos de embarques y las devoluciones de garantía, y pronostica cuántas devoluciones faltan por llegar. Trata cada lote embarcado como un grupo de unidades que lleva un número conocido de meses en servicio: las devoluciones son fallas y las unidades aún no devueltas están censuradas. El resultado es una distribución de vida, la fracción que se espera que falle dentro de la garantía y un pronóstico mensual de devoluciones para presupuestos y refacciones.
 
+## En palabras sencillas
+
+Las devoluciones de garantía llegan poco a poco durante meses, y los productos enviados la semana pasada apenas empiezan su vida. El análisis de garantía usa los conteos de envíos y las devoluciones hasta ahora, contando las unidades no devueltas de cada lote como "todavía funcionando a esta edad", para calcular cómo cambia la tasa de fallas con la edad y pronosticar cuántas devoluciones faltan por llegar, como un médico que lee el crecimiento de un niño a partir de unas cuantas consultas.
+
 ## Cuándo usarlo
 
 - Embarcas producto cada mes y recibes reclamos de garantía con el mes de embarque o la edad a la falla.
@@ -74,6 +78,12 @@ Las 36 devoluciones hasta ahora son solo el principio. Con una garantía de 12 m
 Las 14.0 devoluciones de julio, por ejemplo, vienen sobre todo de los lotes más viejos y grandes: el lote de enero entra a su séptimo mes, donde el riesgo es más alto. Los embarques nuevos a partir de julio se suman a estas cifras.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las devoluciones por unidad suben con la edad, de cerca de 0.04% en el primer mes de una bomba a cerca de 0.12% en el quinto, señal de que las bombas se desgastan en lugar de fallar temprano. Las 36 devoluciones hasta ahora son solo el principio: el modelo espera que cerca de 1.2% de estas bombas, unas 191, regresen dentro de la garantía de 12 meses, con unas 14 devoluciones solo en julio, sobre todo de los lotes más viejos. Los datos cubren solo seis meses de edad, así que el pronóstico de largo plazo es incierto. Actualiza la tabla cada mes, y vigila el primer mes de cada lote nuevo en busca de señales de un problema de producción.
+
+### Los detalles
 
 - **Mira primero la forma.** Un β mayor que 1 significa que las devoluciones por unidad seguirán subiendo a medida que la población envejezca, así que la tasa de este mes subestima la del próximo año.
 - **Vigila las primeras columnas de cada lote nuevo.** Un lote con muchas devoluciones en el mes 1 apunta a un problema de producción en ese mes.

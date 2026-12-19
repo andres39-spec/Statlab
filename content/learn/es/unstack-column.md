@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Desapilar** divide una columna de valores en varias columnas, una por grupo, usando una segunda columna que dice a qué grupo pertenece cada valor. Es lo contrario de [apilar](learn:stack-columns): una columna de pesos con una columna de cavidad al lado se vuelve *Peso_1*, *Peso_2*, *Peso_3*. Úsalo cuando una herramienta, un reporte o tus propios ojos necesiten los grupos lado a lado.
 
+## En palabras sencillas
+
+Desapilar divide una columna de valores en varias, una por grupo, usando una segunda columna que dice a qué grupo pertenece cada valor, como repartir un montón de cartas en un casillero por nombre. Una columna de pesos con el número de cavidad junto a cada uno se vuelve una columna de pesos por cavidad. Es lo contrario de apilar, y ayuda cuando una herramienta, un reporte o tus propios ojos necesitan los grupos lado a lado.
+
 ## Cuándo usarlo
 
 - Quieres ver los valores de cada grupo uno junto al otro, por ejemplo para comparar cavidades o cabezales de un vistazo.
@@ -79,6 +83,12 @@ Lado a lado, el patrón es claro: los clips de la cavidad 2 promedian 18.63 g, c
 La cavidad 2 merece una revisión: una entrada más grande, una zona más caliente o un inserto gastado harían clips más pesados.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los pesos ahora están en una columna por cavidad: cuatro para la cavidad 1, cuatro para la cavidad 2, uno de ellos faltante, y tres para la cavidad 3. El clip con el número de cavidad ilegible no aparece en ninguna, porque no se le puede asignar. Revisa que el número de columnas nuevas sea igual al número de cavidades; una de más suele significar un código de grupo escrito de dos formas. Lado a lado, los clips de la cavidad 2 pesan más, unos 18.63 g contra 18.43 y 18.37, así que revisa su entrada, su temperatura y el desgaste de su inserto.
+
+### Los detalles
 
 - **Revisa cuántas columnas nuevas hay.** Es igual al número de valores distintos del grupo. Una de más suele indicar un código inconsistente en la columna de grupos, como `Cav 2` junto a `2`.
 - **Suma los valores.** Entre todas, las columnas nuevas deben tener cada fila que tiene grupo. Aquí 4 + 4 + 3 = 11 de las 12 filas; la que falta no tiene cavidad.

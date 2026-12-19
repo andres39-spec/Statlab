@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **estudio tipo 1 del sistema de medición** es la primera y más sencilla revisión de un sistema de medición. Un operador mide una sola pieza de referencia, cuyo valor verdadero se conoce, muchas veces seguidas. De esas lecturas salen dos índices: **Cg** compara la repetibilidad del instrumento con la tolerancia, y **Cgk** además toma en cuenta su sesgo. Si el instrumento falla aquí, en las mejores condiciones posibles, todavía no tiene sentido hacer un [estudio R&R cruzado](learn:gage-rr-crossed) completo.
 
+## En palabras sencillas
+
+Antes de confiar en un medidor, revísalo en las condiciones más fáciles: una persona mide una pieza de referencia, cuyo tamaño verdadero se conoce, muchas veces seguidas. Si las lecturas se dispersan demasiado para la tolerancia, o quedan lejos del tamaño verdadero, el medidor no está listo, como una báscula de cocina que da un peso distinto cada vez que pones la misma bolsa de harina. Este estudio califica ambas cosas: qué tan juntas quedan las lecturas y qué tan cerca están del valor verdadero.
+
 ## Cuándo usarlo
 
 - Cuando llega o se instala un instrumento nuevo, antes de liberarlo para producción.
@@ -64,6 +68,12 @@ Los resultados:
 - %Var(repetibilidad) = 12.5%; %Var(repetibilidad y sesgo) = 17.8%.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El medidor repite bien: su dispersión usa solo una pequeña parte de la tolerancia, y la primera calificación, 1.60, pasa el mínimo usual de 1.33. Pero lee cerca de 1.2 micrómetros alto: 26 de las 30 lecturas quedan arriba del valor verdadero, demasiadas para ser azar, y ese desfase baja la segunda calificación a 1.12, que no pasa. El arreglo es reajustar el medidor contra su patrón, no comprar uno nuevo; sin el desfase, la segunda calificación subiría a 1.60. Pónganse de acuerdo con el cliente en la fórmula de calificación antes del estudio, porque otras fórmulas aprueban o reprueban los mismos datos.
+
+### Los detalles
 
 - **La repetibilidad pasa, la exactitud no.** Cg = 1.60 supera 1.33, así que la dispersión del instrumento es suficientemente pequeña para esta tolerancia. Cgk = 1.12 falla por el sesgo.
 - **El sesgo es real.** Veintiséis de las 30 lecturas quedan por encima del valor de referencia, y la prueba t da p < 0.001. El instrumento lee unos 1.2 µm de más.

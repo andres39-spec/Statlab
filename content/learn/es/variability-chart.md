@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de variabilidad** muestra cada observación agrupada en una jerarquía de factores, como máquina, luego cabezal, luego pieza. Para cada combinación de niveles (una celda) muestra los valores individuales, su media y su dispersión, normalmente con una segunda gráfica de las desviaciones estándar de las celdas debajo. Muestra de un vistazo qué grupos difieren en nivel, cuáles difieren en dispersión y en qué nivel de la jerarquía entra la variación.
 
+## En palabras sencillas
+
+Cuando los valores pasan por varias capas, como una llenadora, luego una boquilla, luego una botella, ayuda ver dónde entra la variación. Una gráfica de variabilidad agrupa cada valor según esas capas y muestra lado a lado los valores, el promedio y la dispersión de cada grupo, como un árbol genealógico donde cada rama muestra a sus miembros. De un vistazo ves qué grupos quedan más arriba o más abajo y cuáles se dispersan más.
+
 ## Cuándo usarla
 
 - Tus datos vienen de una estructura de factores anidados o cruzados: líneas y estaciones, llenadoras y boquillas, moldes y cavidades, operadores y piezas.
@@ -57,6 +61,12 @@ Una planta de jugos llena botellas de 500 mL en dos llenadoras rotativas, cada u
 La llenadora 1 promedia 500.91 mL; la llenadora 2, 501.72 mL. Las 30 botellas juntas tienen una desviación estándar de 0.83 mL. Sin la boquilla 3 de la llenadora 2, las otras 25 botellas tienen una desviación estándar de 0.33 mL, y las cinco boquillas normales comparten una desviación estándar combinada dentro de boquilla de unos 0.28 mL.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Una boquilla destaca: la boquilla 3 de la llenadora 2 se dispersa unas cinco veces lo que las demás, saltando de 500.8 a 504.1 mL, algo típico de una válvula de llenado gastada o pegajosa, y causa la mayor parte de la variación de toda la muestra. Aparte de ella, la llenadora 2 corre unos 0.4 mL más alto que la llenadora 1, un problema de ajuste y no de azar. Las boquillas normales de cada llenadora coinciden entre sí. Eso pide dos acciones: reparar la válvula de la boquilla 3, y luego regresar la llenadora 2 a su objetivo de 501.0 mL. Cinco botellas por boquilla solo muestran diferencias grandes como estas.
+
+### Los detalles
 
 - **Una celda tiene otra dispersión.** La boquilla 3 de la llenadora 2 tiene una desviación estándar de 1.42 mL, unas cinco veces la de las demás. Sus valores saltan de 500.8 a 504.1 mL. Una válvula de llenado gastada o que se pega se comporta así. Esa sola boquilla aporta la mayor parte de la variación de toda la muestra.
 - **Las llenadoras difieren en nivel.** Aun sin la boquilla mala, la llenadora 2 trabaja unos 0.4 mL más arriba que la llenadora 1 (las boquillas 1 y 2 promedian unos 501.3 mL contra unos 500.9 mL). Eso es un ajuste, no un efecto aleatorio.

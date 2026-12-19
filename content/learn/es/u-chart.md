@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica U** muestra el número de defectos por unidad de inspección, como fallas por cada 100 m de tela o errores por cada 100 pedidos, cuando la cantidad inspeccionada cambia de una muestra a otra. Divide el conteo de defectos de cada muestra entre su tamaño para que las muestras sean comparables, y da a cada muestra sus propios límites de control: más angostos para muestras grandes, más anchos para las chicas.
 
+## En palabras sencillas
+
+Cuando la cantidad inspeccionada cambia de una muestra a otra, como rollos de tela de distintos largos, los conteos crudos de defectos no se pueden comparar: un rollo largo naturalmente tiene más fallas. Esta gráfica divide cada conteo entre la cantidad inspeccionada, por ejemplo fallas por cada 100 metros, y le da a cada muestra sus propias líneas que marcan qué tan alta suele ser esa tasa de forma ordinaria: más abiertas para muestras pequeñas y más cerradas para grandes, porque la tasa de un rollo corto se mueve más por azar.
+
 ## Cuándo usarla
 
 - Cuentas defectos, y un artículo o un área inspeccionada puede tener cualquier cantidad.
@@ -60,6 +64,12 @@ En total hay 131 fallas en 5,240 m, o 52.4 unidades de 100 m: ū = 131 / 52.4 = 
 El rollo 11 tuvo más fallas (14), pero también fue de los más largos, y su tasa queda dentro de sus límites. El rollo 12 tuvo menos fallas (10) en solo 150 m, y su tasa supera su límite. La bitácora del telar muestra que el rollo 12 se tejió mientras fallaba un paraurdimbre, así que los hilos rotos siguieron varios metros antes de que el telar se detuviera. Después de la reparación, el rollo 12 sale de la base: ū = 121 / 50.9 = 2.38 fallas por cada 100 m.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La fábrica promedia 2.5 fallas por cada 100 metros. El rollo 11 tuvo más fallas, 14, pero también fue de los más largos, y su tasa queda dentro de su propio rango. El rollo 12 tuvo solo 10 fallas, pero en apenas 150 metros, y su tasa queda arriba de su línea superior. La bitácora del telar lo explica: un paro de urdimbre defectuoso dejó que los hilos rotos siguieran corriendo. Con el rollo 12 apartado después de la reparación, la tasa usual es 2.38. Si esa tasa es demasiado alta para el cliente, reaccionar a rollos sueltos no lo arreglará; tiene que cambiar el sistema de tejido mismo.
+
+### Los detalles
 
 - **Una tasa arriba de su propio LCS** indica que esa muestra tuvo más defectos de los que explica su tamaño. Compárala con su propio límite, no con los de sus vecinas.
 - **Los escalones en los límites** vienen de los tamaños de muestra. Los rollos cortos tienen límites anchos porque unas pocas fallas cambian mucho su tasa.

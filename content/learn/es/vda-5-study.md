@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **estudio VDA 5** juzga un proceso de medición por su **incertidumbre de medición**, siguiendo el volumen 5 de la serie de calidad de la asociación alemana de la industria automotriz (VDA), "Capacidad de los procesos de medición". En lugar de comparar la dispersión de un instrumento con la variación del proceso, enumera cada fuente de incertidumbre, desde la calibración del patrón de referencia hasta la temperatura, las combina en una incertidumbre expandida U y compara 2U con la tolerancia. El mismo enfoque aparece en la norma ISO 22514-7 y se apoya en las reglas generales para expresar la incertidumbre de la GUM (la Guía para la expresión de la incertidumbre de medida). Este artículo presenta la idea a grandes rasgos; la norma misma define qué componentes incluir y cómo evaluar cada uno.
 
+## En palabras sencillas
+
+Toda medición lleva algo de duda: la referencia contra la que se ajustó, la dispersión propia del medidor, la persona, la temperatura, la forma de la pieza. Un estudio VDA 5 lista cada fuente de duda, las suma en una sola incertidumbre total, y la compara con la tolerancia, como un presupuesto que muestra a dónde va cada peso de duda. Entre más pequeña la proporción de la tolerancia que usa la duda, más puedes confiar en una decisión de pasa o no pasa.
+
 ## Cuándo usarlo
 
 - Un cliente, típicamente en la cadena de suministro automotriz, pide la capacidad de medición según VDA 5 o ISO 22514-7.
@@ -80,6 +84,12 @@ La resolución (0.289) es menor que la repetibilidad (0.900), así que solo entr
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Ambas etapas pasan: el micrómetro solo usa cerca de 10% de la tolerancia contra un límite usual de 15%, y todo el proceso de medición, con flechas reales, personas y temperatura, cerca de 15% contra un límite de 30%. El presupuesto muestra dónde actuar: la dispersión del micrómetro en piezas reales y las diferencias entre operadores suman casi 80% de la duda, así que un soporte o una fuerza de medición definida ayudaría más que una mejor referencia. Para proteger las decisiones en los límites, acepta una flecha solo si mide por lo menos la incertidumbre hacia dentro de cada límite, aquí entre 19.9829 y 20.0171 mm.
+
+### Los detalles
 
 - **Las dos etapas pasan.** El micrómetro por sí mismo usa alrededor de 10% de la tolerancia, y el proceso completo alrededor de 15%.
 - **El presupuesto muestra dónde actuar.** La repetibilidad sobre piezas y las diferencias entre operadores suman casi 80% de la varianza. Un dispositivo de sujeción o una fuerza de medición definida ayudarían más que un mejor patrón de referencia.

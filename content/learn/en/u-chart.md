@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **U chart** plots the number of defects per unit of inspection, such as flaws per 100 m of fabric or errors per 100 orders, when the amount inspected changes from sample to sample. It divides each sample's defect count by its size so that samples are comparable, and gives each sample its own control limits: narrower for large samples, wider for small ones.
 
+## In plain words
+
+When the amount inspected changes from sample to sample, such as fabric rolls of different lengths, raw defect counts are not comparable: a long roll naturally has more flaws. This chart divides each count by the amount inspected, for example flaws per 100 meters, and gives each sample its own lines marking how high that rate ordinarily gets: wider for small samples, tighter for large ones, since a short roll's rate swings more by chance.
+
 ## When to use it
 
 - You count defects, and an inspected item or area can have any number of them.
@@ -60,6 +64,12 @@ In total there are 131 flaws in 5,240 m, or 52.4 units of 100 m: ū = 131 / 52.4
 Roll 11 had the most flaws (14), but it was also one of the longest rolls, and its rate is within its limits. Roll 12 had fewer flaws (10) in only 150 m, and its rate is above its limit. The loom log shows that roll 12 was woven while a warp stop motion was faulty, so broken ends ran on for several meters before the loom stopped. After the repair, roll 12 is removed from the baseline: ū = 121 / 50.9 = 2.38 flaws per 100 m.
 
 ## How to read the results
+
+### In plain words
+
+The mill averages 2.5 flaws per 100 meters. Roll 11 had the most flaws, 14, but it was also one of the longest, and its rate stays inside its own range. Roll 12 had only 10 flaws, but in just 150 meters, and its rate is above its upper line. The loom log explains it: a faulty warp stop let broken threads run on. With roll 12 set aside after the repair, the usual rate is 2.38. If that rate is too high for the customer, reacting to single rolls will not fix it; the weaving system itself has to change.
+
+### The details
 
 - **A rate above its own UCL** means that sample had more defects than its size explains. Compare it with its own limit, not with its neighbors' limits.
 - **Steps in the limits** come from the sample sizes. Short rolls get wide limits because a few flaws change their rate a lot.

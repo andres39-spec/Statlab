@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Warranty analysis** estimates how the failure rate of a product in the field depends on its age, using only shipment counts and warranty returns, and forecasts how many returns are still to come. It treats each shipment batch as a group of units that have been in service for a known number of months: the returns are failures, and the units not yet returned are censored. The result is a life distribution, the fraction expected to fail within the warranty, and a month-by-month returns forecast for budgets and spare parts.
 
+## In plain words
+
+Warranty returns trickle in over months, and the products shipped last week have barely started their lives. Warranty analysis uses the shipment counts and the returns so far, counting each batch's unreturned units as "still working at this age", to work out how the failure rate changes with age and to forecast how many returns are still to come, much as a doctor reads a child's growth from a few check-ups.
+
 ## When to use it
 
 - You ship product every month and receive warranty claims with the shipment month or the age at failure.
@@ -74,6 +78,12 @@ The 36 returns so far are only the beginning. Under a 12-month warranty, the mod
 July's 14.0 returns, for example, come mostly from the older, larger batches: the January batch is entering its seventh month, where the hazard is highest. New shipments from July on add to these numbers.
 
 ## How to read the results
+
+### In plain words
+
+Returns per unit rise with age, from about 0.04% in a pump's first month to about 0.12% in its fifth, a sign that pumps wear out rather than fail early. The 36 returns so far are only the beginning: the model expects about 1.2% of these pumps, around 191, to come back within the 12-month warranty, with about 14 returns in July alone, mostly from the oldest batches. The data cover only six months of age, so the long-range forecast is uncertain. Update the table every month, and watch each new batch's first month for signs of a production problem.
+
+### The details
 
 - **Look at the shape first.** β above 1 means returns per unit will keep rising as the fleet ages, so this month's return rate understates next year's.
 - **Watch the early columns of each new batch.** A batch with unusually many month-1 returns points to a production problem in that month.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de rangos con signo de Wilcoxon de 1 muestra** revisa si la mediana de una distribución simétrica difiere de un valor declarado. Ordena por rango las distancias de las observaciones a ese valor y suma los rangos de los valores que quedan arriba. Usa más información que la [prueba de los signos](learn:sign-test), porque un valor muy arriba de la mediana hipotética cuenta más que uno apenas arriba; aun así, un solo atípico solo puede recibir el rango más alto, así que no puede dominar el resultado como domina una media.
 
+## En palabras sencillas
+
+Esta prueba pregunta si el valor del medio de un conjunto de mediciones, el que deja la mitad arriba y la mitad abajo, es un objetivo dado. Mira qué tan lejos queda cada valor arriba o abajo del objetivo y ordena esas distancias de la más chica a la más grande, y luego revisa si los valores de arriba del objetivo tienen lugares mucho más altos que los de abajo. Piensa en un juego de jalar la cuerda donde cada persona jala según su lugar: quien jala fuerte cuenta más, pero aun el más fuerte solo cuenta como el primer lugar, así que un valor loco no puede arrastrar el resultado como arrastra un promedio.
+
 ## Cuándo usarla
 
 - Quieres probar un centro contra un objetivo, la muestra es pequeña y los datos tienen atípicos o colas más pesadas que la normal.
@@ -70,6 +74,12 @@ La botella 5 (1,019.6 mL) está muy lejos del resto. Prueba H₀: η = 1005 cont
 Como comparación, la prueba t de 1 muestra da t = 2.11 con p = 0.058. La botella 5 sube la desviación estándar de 1.8 mL (sin ella) a 4.2 mL, lo que ensancha el intervalo t a 1004.9 a 1010.2 mL. La prueba de los signos (9 arriba, 3 abajo) da p = 0.146, porque ignora qué tan lejos de 1,005 está cada botella.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El volumen del medio de la llenadora es de unos 1,006.8 mL, casi 2 mL más que su ajuste. El valor p de 0.016 es la probabilidad de ver botellas así de cargadas arriba de 1,005 mL si la llenadora de verdad estuviera centrada ahí: cerca de 2 de cada 100, así que el sobrellenado es real. El rango de 1,005.4 a 1,008.9 mL atrapa el verdadero volumen del medio en cerca de 96 de cada 100 estudios como este, así que el sobrellenado está entre menos de medio mililitro y casi 4 mL por botella. La botella 5, con 1,019.6 mL, está lejos del resto; la prueba evitó que jalara la respuesta hacia arriba, pero aun así necesita su propia revisión, como un doble golpe o una falla del sensor. Baja el ajuste unos 1.8 mL y revisa la causa de la botella 5.
+
+### Los detalles
 
 - **El valor p** de 0.016 dice que el volumen mediano de la llenadora no es 1,005 mL. La mejor estimación es de unos 1,006.8 mL, así que llena casi 2 mL más que su ajuste.
 - **El intervalo** de 1,005.4 a 1,008.9 mL dice que el sobrellenado está entre unos 0.4 y 3.9 mL por botella. Con volúmenes altos, incluso 2 mL por botella son un costo real en producto regalado; un ajuste de unos −1.8 mL es el siguiente paso obvio.

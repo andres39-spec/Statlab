@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **método de Winters**, también llamado suavización exponencial de Holt-Winters, pronostica series que tienen tendencia y un patrón estacional. Extiende la [suavización exponencial doble](learn:double-exponential-smoothing) con una tercera cantidad suavizada: un factor estacional para cada estación del ciclo. Cada periodo actualiza el nivel, la tendencia y el factor de la estación actual, así que el pronóstico sigue los cambios en el crecimiento y en la forma de la temporada.
 
+## En palabras sencillas
+
+Algunos números crecen con los años y además siguen el mismo patrón cada año, como la venta de helados o de aires acondicionados: alta en verano, baja en invierno, un poco más alta cada año. El método de Winters pronostica una serie así llevando tres estimaciones que se actualizan con cada periodo nuevo: el tamaño actual del negocio, qué tan rápido crece, y cuánto suele quedar cada temporada arriba o abajo de ese tamaño. Cada actualización se apoya más en los periodos recientes y menos en los viejos, como confías más en el clima del mes pasado que en el de hace diez años cuando haces la maleta para un viaje.
+
 ## Cuándo usarlo
 
 - Una [gráfica de series de tiempo](learn:time-series-plot) muestra un patrón estacional que se repite y una tendencia.
@@ -73,6 +77,12 @@ Pronósticos para el año 6:
 Para el T1: (749.60 + 10.94) × 0.8457 = 643.2. La segunda fila usa los pesos que minimizan los errores cuadrados en una cuadrícula con pasos de 0.05 (MSD de 763.9). Los dos juegos de pronósticos difieren en 5 unidades como máximo, así que el plan no depende de los pesos exactos. La planta programa unos 1,020 compresores para el tercer trimestre.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los envíos van ahora en unos 750 compresores por trimestre, creciendo unos 11 por trimestre, y el tercer trimestre queda cerca de 30% arriba de ese nivel mientras el cuarto queda cerca de un tercio abajo. Un paso adelante, los pronósticos fallaron en promedio por cerca de 4%. Para el año 6 el método pronostica unos 643, 867, 1,019 y 537 compresores, y un segundo juego de pesos da números a no más de 5 de estos, así que el plan no depende de esa elección. El crecimiento se ha frenado desde el año 2, y el método lo siguió. Planea unas 1,020 unidades para el tercer trimestre, y actualiza el pronóstico cada trimestre conforme lleguen los envíos reales, porque los pronósticos más lejanos llevan más error.
+
+### Los detalles
 
 - **Los factores estacionales** se leen como los índices de una descomposición: 1.3025 significa que el T3 va cerca de 30% arriba del nivel.
 - **El nivel y la tendencia** dan el tamaño desestacionalizado del negocio y su crecimiento actual por periodo.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica Xbarra-R** es un par de gráficas de control para mediciones tomadas en subgrupos pequeños, por ejemplo 5 piezas seguidas cada hora. La gráfica de arriba muestra la media de cada subgrupo (x̄) para vigilar dónde está centrado el proceso; la de abajo muestra el rango de cada subgrupo (R) para vigilar cuánto varía a corto plazo. Los puntos fuera de los límites de control, o los patrones inusuales, señalan una causa especial que vale la pena investigar.
 
+## En palabras sencillas
+
+Cuando las piezas se miden en grupos pequeños, digamos 5 seguidas cada hora, este par de gráficas vigila dos cosas a la vez. La gráfica de arriba grafica el promedio de cada grupo, para ver si el proceso se mantiene centrado. La de abajo grafica el rango de cada grupo, la diferencia entre su pieza más grande y la más chica, para ver si la dispersión de corto plazo se mantiene estable. Cada gráfica tiene líneas que muestran el rango ordinario que sus puntos mantienen cuando nada ha cambiado. Es como el tablero de un coche que muestra tu velocidad y qué tan movido va el camino: cualquiera de los dos puede avisarte, por razones distintas.
+
 ## Cuándo usarla
 
 - Mides una característica continua (un diámetro, un peso, un torque) y puedes tomarla en subgrupos racionales: unas cuantas piezas hechas juntas, en las mismas condiciones.
@@ -80,6 +84,12 @@ Con los 20 subgrupos, x̄̄ = 8.0002 mm y R̄ = 0.0149 mm. Con n = 5, A₂ = 0.5
 La gráfica R está en control: la dispersión a corto plazo es estable. En la gráfica Xbarra, el subgrupo 14 (8.0100 mm) queda arriba del límite superior. La bitácora del operador muestra que justo antes de esa hora se cambió a mano la compensación de la herramienta. Con la causa conocida y corregida, quitas el subgrupo 14 y recalculas: x̄̄ = 7.9997 mm, R̄ = 0.01489 mm, y los límites de la gráfica Xbarra quedan de 7.9911 a 8.0083 mm. Esos son los límites para la producción futura.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los rangos se quedaron dentro de su rango ordinario, así que la dispersión de corto plazo es estable y se puede confiar en las líneas de la gráfica de arriba. Arriba, el promedio de la hora 14, 8.0100 mm, queda sobre la línea superior de 8.0088 mm, y la bitácora muestra que justo antes se cambió a mano la compensación de la herramienta. Con esa causa conocida y corregida, la hora 14 sale de la base y las líneas quedan de 7.9911 a 8.0083 mm, las que hay que usar de ahora en adelante. Estas líneas describen lo que hace el proceso, no lo que permite el plano; si los pernos caben en su tolerancia es otra pregunta. Sigue graficando cada hora y actúa con el primer punto fuera de las nuevas líneas.
+
+### Los detalles
 
 - **Lee primero la gráfica R.** Si los rangos están fuera de control, los límites de la gráfica Xbarra no son confiables, porque se calculan con R̄.
 - **Un punto fuera de los límites de Xbarra** indica que la media del proceso se movió en ese subgrupo. Busca qué cambió en ese momento: una herramienta, un ajuste, un lote de material, un operador.

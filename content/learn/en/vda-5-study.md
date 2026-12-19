@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **VDA 5 study** judges a measurement process by its **measurement uncertainty**, following volume 5 of the German automotive industry association's (VDA) quality series, "Capability of Measurement Processes". Instead of comparing a gauge's spread with the process variation, it lists every source of uncertainty, from the reference standard's calibration to temperature, combines them into one expanded uncertainty U, and compares 2U with the tolerance. The same approach appears in ISO 22514-7 and rests on the general rules for expressing uncertainty in the GUM (the Guide to the Expression of Uncertainty in Measurement). This article gives the idea at a high level; the standard itself defines which components to include and how to assess each one.
 
+## In plain words
+
+Every measurement carries some doubt: the reference it was set against, the gauge's own scatter, the person, the temperature, the part's shape. A VDA 5 study lists every source of doubt, adds them up into one overall uncertainty, and compares it with the tolerance, like a budget that shows where every dollar of doubt goes. The smaller the share of the tolerance the doubt uses, the more you can trust a pass or fail decision.
+
 ## When to use it
 
 - A customer, typically in the automotive supply chain, asks for measurement capability according to VDA 5 or ISO 22514-7.
@@ -80,6 +84,12 @@ Resolution (0.289) is smaller than repeatability (0.900), so only repeatability 
 ```
 
 ## How to read the results
+
+### In plain words
+
+Both stages pass: the micrometer alone uses about 10% of the tolerance against a usual limit of 15%, and the whole measuring process, with real shafts, people and temperature, about 15% against a limit of 30%. The budget shows where to act: the micrometer's scatter on real parts and the differences between operators make up nearly 80% of the doubt, so a fixture or a set measuring force would help more than a better reference. To guard decisions at the limits, accept a shaft only if it measures at least the uncertainty inside each limit, here between 19.9829 and 20.0171 mm.
+
+### The details
 
 - **Both stages pass.** The micrometer itself uses about 10% of the tolerance, and the full process about 15%.
 - **The budget shows where to act.** Repeatability on parts and operator differences make up nearly 80% of the variance. A fixture or a defined measuring force would help more than a better reference standard.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **wafer plot**, or wafer map, draws measurements at their physical positions on a semiconductor wafer. Each measurement site, or each die, appears at its x-y location inside the wafer outline, colored or labeled by its value or by pass and fail. Because many process problems leave a spatial fingerprint, such as a thick center, a thin edge, one side hotter than the other or a scratch across the surface, the map often points straight at the cause that a table of numbers hides.
 
+## In plain words
+
+A wafer plot draws each measurement at its real position on a silicon wafer, inside the wafer's outline, like a weather map that colors each town by its temperature. Many process problems leave a pattern on the surface, such as a thick center, a thin edge, one side hotter than the other or a scratch, and the map shows it at once where a table of numbers hides it.
+
 ## When to use it
 
 - You measure a film thickness, sheet resistance, line width or etch depth at several sites per wafer and want to see the pattern.
@@ -63,6 +67,12 @@ On the map, two patterns overlap:
 The two patterns call for different fixes. The dome relates to the center-to-edge balance of the tool; the left-right tilt suggests an uneven heater zone or a partly blocked gas inlet on one side. Neither shows in the mean of 99.62 nm or in the single non-uniformity number, which only say "how uneven", not "where".
 
 ## How to read the results
+
+### In plain words
+
+The film averages 99.62 nm, close to its 100 nm target, but the map shows two patterns. It is thickest in the center and thins toward the edge, a dome typical of gas flow or heat that is stronger in the middle. And the left side is thinner than the right, by about 1.3 nm on the outer ring, which suggests an uneven heater zone or a partly blocked gas inlet on one side. The two need different fixes, and neither shows in the average or in a single unevenness number. Check whether the same patterns repeat on other wafers, which would point to the tool.
+
+### The details
 
 - **Center versus edge:** a dome (thick center) or a dish (thin center) points to radial gas flow, temperature or rotation effects.
 - **One side versus the other:** a gradient across the wafer suggests an uneven heater, gas inlet or chamber tilt. Note its direction relative to the notch.

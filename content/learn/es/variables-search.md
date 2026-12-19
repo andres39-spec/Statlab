@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **búsqueda de variables** es un experimento compacto que encuentra cuáles de una lista de variables sospechosas (por lo general de 5 a 20) causan la mayor parte de la variación de una salida. Cada sospechosa recibe un nivel "mejor" y uno "peor". Primero demuestras que correr todo en el nivel mejor y todo en el peor da resultados claramente distintos; luego intercambias grupos de sospechosas entre los dos ajustes, dividiendo la lista por mitades, hasta aislar las pocas variables que mueven la salida. Una corrida final de confirmación comprueba que explican toda la diferencia. El método se describe en *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000).
 
+## En palabras sencillas
+
+Cuando una lista de 5 a 20 sospechosos podría estar causando un problema, probarlos uno por uno es lento. La búsqueda de variables le da a cada sospechoso un ajuste mejor y uno peor, primero muestra que todo en mejor y todo en peor dan resultados claramente distintos, y luego intercambia los sospechosos por grupos, partiendo la lista a la mitad cada vez, como encontrar un foco fundido en una serie de luces probando la mitad de la serie, luego la mitad de esa mitad. Una revisión final confirma que los pocos encontrados explican toda la diferencia.
+
 ## Cuándo usarla
 
 - Las herramientas anteriores para generar pistas, como una [gráfica multi-vari](learn:multi-vari-chart) o las [comparaciones pareadas](learn:paired-comparisons), dejaron una lista de sospechosas demasiado larga para probarlas una por una.
@@ -67,6 +71,12 @@ Toda la búsqueda tomó 20 corridas. Un factorial completo con ocho variables a 
 **Etapa 4.** Las corridas dan cuatro combinaciones de C y E: ambas en mejor 18.2, ambas en peor 10.0, C en peor con E en mejor unos 15.6 (promedio de seis corridas), C en mejor con E en peor 12.0 (promedio de seis corridas). El paralelismo de mordazas (E) tiene un efecto de 5.9 N/15 mm, la presión de sellado (C) de 2.3, y su interacción de 0.3, que queda bien dentro del ruido.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Todo en mejor dio sellos fuertes alrededor de 18.2 y todo en peor sellos débiles alrededor de 10.0, mucho más separados que la dispersión entre repeticiones, así que la búsqueda pudo empezar. Intercambiar grupos descartó seis sospechosos y dejó dos: el paralelismo de las mordazas, que por sí solo explica cerca de 70% de la diferencia, y la presión de sellado, una segunda causa más pequeña; no dependen una de la otra. La revisión final confirmó que estas dos lo explican todo. Tomó 20 corridas donde un experimento completo con ocho sospechosos tomaría 256. Calza y revisa las mordazas como mantenimiento rutinario, fija una tolerancia de trabajo para la separación de las mordazas y confirma en lotes de producción.
+
+### Los detalles
 
 - **El paralelismo de mordazas es la causa dominante.** Su efecto (5.9) es cerca del 70% de la distancia entre todo mejor y todo peor. Las mordazas disparejas dejan una zona débil a lo ancho del sello.
 - **La presión de sellado es una segunda causa, menor.** Su efecto (2.3) es real pero secundario: más presión compensa en parte las mordazas disparejas.

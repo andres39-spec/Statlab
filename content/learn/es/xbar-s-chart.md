@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica Xbarra-S** es un par de gráficas de control para mediciones tomadas en subgrupos. La de arriba muestra la media de cada subgrupo (x̄) para ver dónde está centrado el proceso; la de abajo muestra la desviación estándar de cada subgrupo (s) para ver cuánto varía dentro del subgrupo. Hace lo mismo que la [gráfica Xbarra-R](learn:xbar-r-chart), pero mide la dispersión con todos los valores del subgrupo y no solo con el mayor y el menor, así que funciona mejor con subgrupos grandes.
 
+## En palabras sencillas
+
+Cuando las piezas se miden en grupos, este par de gráficas vigila tanto el centro como la dispersión. La gráfica de arriba grafica el promedio de cada grupo. La de abajo grafica la desviación estándar de cada grupo, la distancia típica de las piezas del grupo a su propio promedio, que usa todas las piezas y no solo la más grande y la más chica, así que conviene para grupos más grandes. Cada gráfica tiene líneas que muestran el rango ordinario que sus puntos mantienen cuando nada ha cambiado. Un grupo puede tener un promedio perfectamente normal mientras sus piezas no se parecen nada entre sí, como un salón cuyo promedio de calificaciones se ve bien porque la mitad sacó diez y la otra mitad reprobó; la gráfica de abajo lo atrapa.
+
 ## Cuándo usarla
 
 - Mides una característica continua en subgrupos racionales de 10 o más valores, como 10 tabletas cada media hora.
@@ -78,6 +82,12 @@ Con los 20 subgrupos, x̄̄ = 249.843 mg y s̄ = 3.065 mg. Con n = 10, A₃ = 0.
 La gráfica Xbarra no muestra nada raro, pero el subgrupo 9 de la gráfica S tiene s = 9.030 mg, muy por encima del límite superior. Su media (251.24 mg) parece normal: tabletas de 241 mg y de 264 mg se compensan. El registro del lote muestra que la tolva se quedó baja durante esa media hora, así que las matrices se llenaron de forma desigual. Una vez corregida la causa, el subgrupo 9 sale de la base: s̄ = 2.751 mg, x̄̄ = 249.769 mg, los límites de Xbarra quedan de 247.088 a 252.451 mg, los de S de 0.781 a 4.720 mg, y σ̂ = 2.751 / 0.9727 = 2.828 mg.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los promedios no mostraron nada raro, pero la gráfica de abajo marcó la media hora del grupo 9: la distancia típica de sus tabletas a su propio promedio fue de 9.03 mg, muy por arriba de la línea superior de 5.26 mg. Su promedio, 251.24 mg, se veía bien solo porque tabletas de 241 mg y de 264 mg se compensaron. El registro del lote mostró que la tolva se quedó baja en ese momento, así que las matrices se llenaron disparejo. Con eso arreglado y el grupo 9 fuera de la base, las líneas quedan de 247.088 a 252.451 mg para los promedios y de 0.781 a 4.720 mg para la dispersión. Usa estas líneas de ahora en adelante, y agrega el nivel de la tolva a las revisiones del operador.
+
+### Los detalles
 
 - **Empieza por la gráfica S.** Los límites de Xbarra se calculan con s̄, así que una gráfica S fuera de control los vuelve poco confiables.
 - **Un punto alto en la gráfica S** significa que las piezas de ese subgrupo se parecieron entre sí menos de lo normal: alimentación desigual, un sujetador flojo, material mezclado.
