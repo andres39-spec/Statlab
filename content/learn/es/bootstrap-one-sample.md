@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **bootstrap de 1 muestra** estima cuánto variaría un estadístico de muestra a muestra remuestreando la única muestra que tienes. Saca muchas muestras nuevas del mismo tamaño de tus datos, con reemplazo, calcula el estadístico en cada una y usa la dispersión de esos resultados como su distribución muestral. El **intervalo de percentiles** toma el 95% central de los valores remuestreados como intervalo de confianza de 95%. Sirve para estadísticos que no tienen una fórmula sencilla, como una mediana, un percentil o una media recortada, y no supone una distribución normal.
 
+## En palabras sencillas
+
+Tienes una muestra, digamos 20 tiempos de reparación, y quieres saber qué tan distinto pudo salir su resultado. El bootstrap responde reutilizando lo que tienes: saca una muestra nueva de 20 de tus propios valores, al azar y permitiendo repetidos, vuelve a calcular el resultado y hace esto miles de veces. La dispersión de esas miles de respuestas muestra qué tan incierto es tu resultado, sin suponer que los datos siguen alguna forma en particular.
+
 ## Cuándo usarlo
 
 - Quieres un intervalo de confianza para una mediana, un percentil, un cociente u otro estadístico sin fórmula estándar.
@@ -62,6 +66,12 @@ Los datos tienen sesgo a la derecha: mediana de 12.5 minutos, media de 16.0 minu
 Repetir la corrida con las semillas 7 y 99 da el mismo intervalo para la mediana, de 8.0 a 16.0 minutos, e intervalos para la media que solo difieren en el primer decimal (10.7 a 22.5 y 10.7 a 22.6).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Un paro típico dura entre 8 y 16 minutos: en 95 de cada 100 de las 10,000 muestras sacadas de nuevo, la mediana, el tiempo de paro del medio, cayó en ese rango. Planea con eso un paro ordinario. El paro promedio es más largo, 16.0 minutos, porque unos cuantos paros largos, como uno de 58 minutos, lo jalan hacia arriba; su rango, de cerca de 10.7 a 22.5 minutos, llega más lejos hacia arriba que hacia abajo por la misma razón. Usa el promedio para el tiempo muerto total por turno y el tiempo del medio para un paro típico.
+
+### Los detalles
 
 - **Un paro típico dura entre 8 y 16 minutos.** Es el intervalo de 95% para la mediana, la cifra con la que el equipo debe planear un paro ordinario.
 - **La media responde otra pregunta.** La media, 16.0 minutos, sube por los paros largos. Importa para el tiempo muerto total por turno; la mediana importa para un paro típico.

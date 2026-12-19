@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Cox regression**, or the proportional hazards model, relates the risk of failure to predictors such as operating condition, supplier or a measured variable, using times to failure that may be censored. It does not assume a Weibull or any other life distribution. Instead it estimates **hazard ratios**: how many times higher the failure rate is under one condition than another, at any point in time.
 
+## In plain words
+
+Some machines fail sooner than others, and you want to know what raises the risk. Cox regression compares how often units fail at any moment under different conditions, such as clean or dirty service, or high or low vibration. It answers in plain multiples: units under one condition fail so many times as often as under another. It also uses units that had not failed yet when the study ended, without needing to know when they will.
+
 ## When to use it
 
 - You have field or test data with failure times, some censored, and several factors that may affect life.
@@ -75,6 +79,12 @@ The likelihood ratio test for the model is χ² = 9.03 with 2 degrees of freedom
 Adjustment matters here. Fitted alone, service type gives an HR of only 2.04 with p = 0.18. The slurry pumps happened to be installed with lower vibration (mean 2.92 mm/s against 3.34 mm/s), which hid part of the slurry effect until vibration entered the model.
 
 ## How to read the results
+
+### In plain words
+
+Pumps in slurry fail about 4.3 times as often as pumps in clean service with the same vibration at installation, and each extra 1 mm/s of vibration at installation multiplies the failure rate by about 2.35. With only 15 failures the slurry multiple is rough: it could be anywhere from about 1.3 to 14, so its direction is clear but its size is not. Looking at the service alone hid part of the slurry effect, because the slurry pumps happened to be installed with less vibration. Installing pumps with low vibration pays off in any service.
+
+### The details
 
 - **Read hazard ratios, not coefficients.** An HR above 1 raises risk; below 1 lowers it. An interval that excludes 1 means the effect is statistically clear.
 - **Look at the interval width.** With 15 failures, the slurry HR could be anywhere from 1.3 to 14. The direction is clear; the size is not.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Cluster analysis of observations** groups items, such as machines, lots, suppliers or parts, so that items in the same group are similar on several measurements and items in different groups are not. **Hierarchical agglomerative clustering** starts with every item as its own cluster and joins the two closest clusters at each step until one cluster remains. The record of those joins, drawn as a dendrogram, lets you choose how many groups to keep.
 
+## In plain words
+
+Suppose you have eight machines, each described by several measurements, and you want to know which ones behave alike. Cluster analysis groups items so that items in the same group are similar on all the measurements together, and items in different groups are not. It starts with every item alone, joins the two most alike, then the next two, and so on, and a tree drawing shows the order of the joins so you can choose how many groups to keep.
+
 ## When to use it
 
 - You have several measurements on each of a set of machines, tools, lots or sites and want to see which behave alike.
@@ -76,6 +80,12 @@ The distance climbs slowly to 1.244 and then jumps to 2.041. Stopping at three c
 Cluster 1 holds accurate, smooth dies at normal output. Cluster 2 runs faster but with more wall deviation, likely a speed setting worth reviewing. Cluster 3 is worse on all three measures: the worn dies, first in line for refurbishment. Complete and single linkage give the same three clusters on these data, which adds confidence.
 
 ## How to read the results
+
+### In plain words
+
+The dies fall into three groups. Three dies are accurate and smooth at normal output. Three run faster but with walls that vary more, which points to a speed setting worth reviewing. The last two, D4 and D8, are worse on all three measures: they are the worn dies and first in line for refurbishment. The groups stayed the same when the joining rule changed, which makes them more believable.
+
+### The details
 
 - **Look for the big jump in joining distance.** It marks the natural number of clusters.
 - **Profile each cluster in original units.** Means of each variable per cluster turn the grouping into an engineering story.

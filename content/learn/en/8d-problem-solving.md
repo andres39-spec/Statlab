@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **8D (eight disciplines) is a team method for solving a specific problem, usually a customer complaint, in a fixed order: protect the customer first, then find and prove the root cause, fix it permanently, and stop it from happening again anywhere else.** The steps run from D0, planning, to D8, closing and recognizing the team. Its strength is that it separates quick containment, which stops the bleeding, from permanent corrective action, which removes the cause, and that it asks two questions about the cause: why the problem happened, and why it was not caught. The result is documented in an 8D report, which many customers require from their suppliers.
 
+## In plain words
+
+When a customer finds a bad part, two things must happen: stop more bad parts from reaching them now, and find out why it happened so it never happens again. 8D is a list of eight steps that a small team works through in order to do both. First the team protects the customer, for example by sorting the stock. Then it finds the real cause and proves it, by making the problem come and go on purpose. Then it fixes the cause for good, checks that the fix worked, and closes the same weakness on other machines and products. It also asks a question many teams forget: why did our own checks not catch the problem?
+
 ## The disciplines at a glance
 
 | Discipline | Purpose | Typical output |

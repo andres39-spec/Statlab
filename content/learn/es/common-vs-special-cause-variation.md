@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **La variación por causas comunes es la variación natural y cotidiana que forma parte de un proceso: muchas fuentes pequeñas que juntas producen una dispersión estable y predecible. La variación por causas especiales viene de una fuente específica que normalmente no forma parte del proceso, como una herramienta rota o un lote malo de material, y vuelve impredecibles los resultados.** Una gráfica de control las distingue. La diferencia importa porque las dos piden respuestas opuestas: una causa especial deben encontrarla y eliminarla las personas más cercanas al proceso, mientras que la variación por causas comunes solo se reduce cambiando el proceso mismo.
 
+## En palabras sencillas
+
+Todo proceso varía un poco: no hay dos piezas exactamente iguales. La mayor parte de esa variación es por causas comunes, muchas fuentes pequeñas de todos los días que juntas dan una dispersión estable y predecible, como las pequeñas diferencias en tu trayecto al trabajo de un día a otro. La variación por causas especiales viene de algo específico y fuera de lo común, como una llanta ponchada: una herramienta rota o un lote malo de material. Una gráfica de control distingue las dos, y piden respuestas opuestas: busca y elimina una causa especial, pero deja el proceso en paz cuando solo ves variación por causas comunes, porque ajustarlo por ella solo empeora las cosas.
+
 ## Variación por causas comunes
 
 Todo proceso la tiene. Piensa en las decenas de influencias pequeñas sobre un diámetro maquinado: pequeñas diferencias en la dureza de la barra, el juego de los baleros del husillo, la temperatura del refrigerante, la carga de viruta, la forma en que la pieza asienta en la boquilla, la repetibilidad del instrumento. Ninguna importa mucho por sí sola, actúan todo el tiempo, y su efecto combinado es una dispersión que se ve igual de un día a otro.

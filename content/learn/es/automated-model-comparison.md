@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **comparación automática de modelos** ajusta varios modelos candidatos a los mismos datos y los ordena según qué tan bien predicen filas con las que no se ajustaron, normalmente con validación cruzada de k grupos. Te protege de elegir el modelo que solo memoriza los datos, y muestra si un modelo complejo de verdad le gana a uno sencillo por lo suficiente para que valga la pena. La decisión final sigue siendo tuya: la exactitud es un criterio, y el uso que tendrá el modelo es otro.
 
+## En palabras sencillas
+
+Cuando varios tipos de modelo podrían predecir lo mismo, ¿en cuál confiar? Un modelo puede verse excelente solo porque memorizó los datos con los que se construyó, como un estudiante que memorizó el examen del año pasado y reprueba uno nuevo. La comparación automática de modelos prueba cada modelo con datos que no ha visto: esconde una parte de los datos, construye el modelo con el resto, revisa sus predicciones en la parte escondida y repite hasta que cada parte se escondió una vez. Gana el modelo que mejor predice los datos escondidos, y tú decides si su ventaja vale su complejidad.
+
 ## Cuándo usarla
 
 - Quieres predecir una respuesta con datos de proceso y no sabes qué tipo de modelo le queda.
@@ -59,6 +63,12 @@ Los datos son 200 piezas moldeadas con su alabeo (mm) y cinco entradas de proces
 **La elección.** Si el modelo va a funcionar como sensor virtual que marca las piezas con probabilidad de alabearse, la potenciación predice mejor. Si el equipo quiere una ecuación para entender el proceso y encontrar ajustes con el [optimizador de respuesta](learn:response-optimizer), el modelo cuadrático es casi igual de bueno y mucho más fácil de explicar. En cualquier caso, vuelve a ajustar el modelo elegido con las 200 piezas.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Juzgado con los datos con que se construyó, el árbol de decisión parecía tan bueno como la fórmula curva, pero en las piezas escondidas explicó solo cerca de 74% del alabeo contra cerca de 83%. El gradient boosting predijo mejor las piezas escondidas, con cerca de 87% del alabeo explicado, una ventaja modesta, y ganó en 4 de las 5 rondas. Si el modelo va a señalar piezas que probablemente se alabeen, usa boosting. Si el equipo quiere una fórmula que pueda entender y usar para elegir ajustes, la fórmula curva es casi igual de buena y mucho más fácil de explicar.
+
+### Los detalles
 
 - **Ordena por el puntaje de validación cruzada, nunca por el de entrenamiento.** La brecha entre ambos muestra cuánto sobreajusta un modelo.
 - **Mira la dispersión entre grupos.** Si los rangos de dos modelos se traslapan mucho y ninguno gana la mayoría de los grupos, trátalos como empate y prefiere el más sencillo.

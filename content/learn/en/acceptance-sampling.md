@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Acceptance sampling** decides whether to accept or reject a lot by inspecting a sample from it. The simplest and most common design is a **single sampling plan by attributes**: take n items at random, count the defective ones, and accept the lot if there are c or fewer. The plan's **operating characteristic (OC) curve** shows how likely it is to accept a lot for every possible fraction defective, which is the only honest way to judge what a plan does.
 
+## In plain words
+
+When a delivery of thousands of parts arrives, checking every one costs too much, so you check a few and decide about the whole lot from them. A sampling plan says how many to check and how many bad ones you may find before you reject the lot: for example, check 50 and accept the lot if at most 1 is bad. No plan is perfect, because a small sample can be lucky or unlucky. The plan's curve shows, for each share of bad parts a lot might hold, how often the plan accepts it, so you can see what protection you are really buying.
+
 ## When to use it
 
 - You receive lots from a supplier and have no process data from them, so you need a decision rule at receiving inspection.
@@ -64,6 +68,12 @@ The same calculation over a range of p gives the OC curve. Searching for the sma
 ```
 
 ## How to read the results
+
+### In plain words
+
+The old plan, checking 50 and allowing 1 bad part, misses both goals: it turns away about 9 lots in 100 that are only 1% bad, and it lets through about 28 lots in 100 that are 5% bad. The new plan checks 132 parts and allows 3 bad ones. It accepts about 96 of every 100 lots that are 1% bad and only about 10 of every 100 that are 5% bad, so it meets both goals. The price is checking more than twice as many connectors in every lot.
+
+### The details
 
 - **The old plan misses both targets.** It rejects 8.9% of lots that are only 1% defective, which annoys the supplier, and it accepts 27.9% of lots that are 5% defective, which lets bad lots through.
 - **The new plan meets both.** n = 132, c = 3 accepts 95.6% of 1% lots (α = 4.4%) and 9.9% of 5% lots (β = 9.9%).

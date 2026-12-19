@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **control chart** is a plot of process data in time order with a center line and two control limits calculated from the process itself. As long as the points stay between the limits without unusual patterns, the process is stable and its variation comes from common causes. A point beyond a limit, or a pattern such as a long run on one side of the center, signals a special cause worth investigating. There are charts for measurements, for counts of defects and defectives, for small shifts and for several characteristics at once, but they all work the same way.
 
+## In plain words
+
+A control chart plots measurements in the order they were made, with a center line at the average and two lines above and below it that mark how far ordinary, everyday variation reaches. Those lines come from the process's own data, not from the specification. While the points stay between the lines without odd patterns, the process is steady and predictable. A point outside the lines, or a strange pattern such as a long streak on one side, means something specific has changed and is worth finding.
+
 ## What every control chart has
 
 - **The plotted statistic**: a single measurement, a subgroup average, a subgroup range, a proportion defective, a count of defects, or a weighted average of recent values.

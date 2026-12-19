@@ -10,6 +10,10 @@ updated: 2026-12-14
 
 **Analysis of means (ANOM)** compares each group's mean with the overall mean and plots the result like a control chart: a center line at the grand mean and two decision limits. A group whose mean falls outside the limits differs significantly from the average of all groups. It answers the same broad question as [one-way ANOVA](learn:one-way-anova), whether the groups differ, but it also shows at a glance which groups are responsible and in which direction.
 
+## In plain words
+
+Suppose a mold has six cavities that all make the same part, and you want to know whether any of them makes parts heavier or lighter than the rest. Analysis of means compares each group's average with the average of all the groups and draws two lines around it, like guard rails. A group whose average lands outside the rails really differs from the rest, by more than chance alone would explain; a group inside the rails cannot be told apart from the rest with the data you have. You see at once which groups stand out and in which direction.
+
 ## When to use it
 
 - You compare several machines, cavities, operators, suppliers or lots and want to know which ones stand out from the rest.
@@ -64,6 +68,12 @@ UDL = 12.4766 g    LDL = 12.3248 g
 Cavity 3 (12.520 g) is above the upper decision limit and cavity 5 (12.308 g) is below the lower one. The other four are inside. For comparison, a one-way ANOVA on the same data gives F = 5.99 with 5 and 24 degrees of freedom, p = 0.001: it agrees that the cavities differ but does not say which.
 
 ## How to read the results
+
+### In plain words
+
+Cavity 3 makes the closures heavy, averaging 12.520 grams, above the upper rail at 12.4766, and cavity 5 makes them light, at 12.308, below the lower rail at 12.3248. The other four cavities sit between the rails, so five parts from each cannot tell them apart from the average cavity. Look for what is different about cavities 3 and 5, such as how plastic flows into them or how they cool. Being inside the rails does not mean the parts meet the weight specification; check that separately.
+
+### The details
 
 - **Points outside the limits are the findings.** Cavity 3 fills heavy and cavity 5 fills light, relative to the average cavity. Typical causes are unbalanced runners, a partly blocked gate or a cooling difference.
 - **Points inside the limits are not proven equal.** Cavities 1, 2, 4 and 6 cannot be told apart from the average with five parts each.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **binned scatterplot** is a [scatterplot](learn:scatterplot) for large datasets. Instead of drawing every point, it divides the plane into a grid of small bins, rectangles or hexagons, counts the points in each, and colors each bin by its count. Where an ordinary scatterplot of thousands of points turns into a solid blob, the binned version shows where the data are dense and where they are sparse, like a two-dimensional [histogram](learn:histogram).
 
+## In plain words
+
+With thousands of points, an ordinary scatterplot turns into a dark blob where points pile on top of each other, and you cannot tell where most of them are. A binned scatterplot lays a grid over the plot, counts the points in each small square and colors each square by its count, darker for more. Now you can see where the data crowd together, which way they lean, and where a thin trail of unusual points runs off.
+
 ## When to use it
 
 - You have thousands or millions of paired readings, such as in-line gauge data, sensor logs or test-stand records.
@@ -51,6 +55,12 @@ The average deviation in each temperature column makes the trend explicit: −5.
 Two actions follow: a warm-up cycle before production starts, and possibly a thermal compensation of about −0.9 µm per °C in the machine control. Both target the tail the binned plot revealed.
 
 ## How to read the results
+
+### In plain words
+
+Most bores come out close to size: nearly half of all parts sit in just two squares, made at 28 to 34 °C. The dense squares climb to the right: the hotter the spindle, the bigger the bore, about 0.9 micrometers per degree. A thin trail runs to the lower left: parts made below 28 °C, mostly in the first hour after start-up, come out small, and 5 of them were past the limit. A warm-up cycle before production would remove that trail.
+
+### The details
 
 - **Darkest bins** show where most of the data lie, the normal operating point.
 - **The direction of the dense band** shows the relationship, just as in a scatterplot.

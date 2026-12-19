@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Las **estadísticas descriptivas** resumen una columna de datos en pocos números: cuántos valores hay, dónde se centran (media y mediana), cuánto se dispersan (desviación estándar y cuartiles) y hasta dónde llegan (mínimo y máximo). Son lo primero que conviene revisar antes de cualquier prueba, gráfica o estudio de capacidad, porque muestran de un vistazo si los datos tienen sentido.
 
+## En palabras sencillas
+
+La estadística descriptiva resume una columna de números en unas cuantas cifras, como un reporte del clima resume un día. Te dice cuántos valores hay, dónde se ubican, cuánto se dispersan y hasta dónde llegan. Revísala antes que cualquier otra cosa: muestra de un vistazo si los datos tienen sentido y si algún valor se capturó mal o falta.
+
 ## Cuándo usarlas
 
 - Acabas de capturar o importar mediciones y quieres revisarlas antes de seguir.
@@ -61,6 +65,12 @@ Para los cuartiles: con 14 valores, Q1 está en el rango 15 × 0.25 = 3.75, a tr
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Se midieron catorce bujes y falta uno, la pieza que cayó en la caja de virutas. El diámetro interior promedio es 25.0052 mm y la mediana, el valor de en medio al ordenar los diámetros, es 25.005 mm; los dos coinciden, así que no hay unas cuantas piezas extremas jalando el promedio. La desviación estándar, la distancia típica de un diámetro al promedio, es de unos 0.010 mm, así que la mayoría de los diámetros caen a unos 0.03 mm del promedio. Los diámetros van de 24.99 a 25.02 mm, sin nada lejos del resto. Si la tolerancia fuera de 0.02 mm hacia cada lado, esta dispersión sería demasiado ancha para cumplirla, estuviera donde estuviera el promedio.
+
+### Los detalles
 
 - **Revisa primero N y N\*.** Si N\* es mayor de lo que esperabas, averigua por qué faltan valores antes de confiar en lo demás. Las piezas que no se pudieron medir suelen ser las inusuales.
 - **Compara la media y la mediana.** Aquí son 25.0052 y 25.005, casi iguales, lo que cuadra con una dispersión más o menos simétrica. Una media muy alejada de la mediana indica datos sesgados o algunos valores extremos.

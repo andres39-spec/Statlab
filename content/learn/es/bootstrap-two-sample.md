@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **bootstrap de 2 muestras** estima la incertidumbre de una diferencia entre dos grupos independientes, como la diferencia en el tiempo mediano de reparación entre dos cuadrillas o en la resistencia media entre dos proveedores, remuestreando cada grupo por separado. Repite la comparación en miles de conjuntos de datos remuestreados y usa el 95% central de las diferencias resultantes como **intervalo de percentiles** de 95%. No necesita datos normales ni una fórmula para el error estándar, así que sirve para medianas, percentiles y cocientes además de medias.
 
+## En palabras sencillas
+
+Dos grupos, como cambios de herramental con un método anterior y uno nuevo, difieren en tus datos, pero ¿qué tan seguro puedes estar del tamaño de la diferencia? El bootstrap de dos muestras vuelve a sacar cada grupo de sus propios valores, al azar y permitiendo repetidos, calcula otra vez la diferencia y repite esto miles de veces. El rango que contiene el 95% central de esas diferencias muestra qué tan grande podría ser la diferencia real, sin suponer ninguna forma en particular para los datos.
+
 ## Cuándo usarlo
 
 - Quieres saber cuánto difieren dos grupos, no solo si difieren, y el estadístico es una mediana, un percentil o un cociente.
@@ -61,6 +65,12 @@ El método anterior tiene mediana de 44.0 y media de 44.7 minutos (desviación e
 Solo 0.7% de las diferencias de medianas remuestreadas son cero o positivas. Las semillas 7 y 99 dan intervalos para la mediana de −25.5 a −1.0 y de −25.0 a −2.0 minutos; los intervalos para la media cambian menos de 0.2 minutos.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El método nuevo es más rápido: su cambio típico es cerca de 17.5 minutos más corto. En 95 de cada 100 comparaciones sacadas de nuevo, la diferencia cayó entre unos 3 y 26 minutos, así que la ganancia es real pero su tamaño es incierto. Para ir a lo seguro, planea la producción con el extremo bajo, unos 3 minutos. Estos fueron los primeros 12 cambios después de la capacitación, así que sigue midiendo para ver si la ganancia se mantiene.
+
+### Los detalles
 
 - **El método nuevo es más rápido.** El cambio típico es unos 17.5 minutos más corto, y el intervalo de 95%, de unos 3 a 26 minutos menos, excluye el cero.
 - **El tamaño de la ganancia es incierto.** Con 12 y 15 cambios, los datos admiten desde una ganancia pequeña hasta una grande. Planear la capacidad con los 17.5 minutos completos es optimista; el extremo inferior del intervalo es la cifra conservadora.

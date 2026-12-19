@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **función de correlación cruzada (CCF)** mide la correlación entre dos series de tiempo con distintos desplazamientos (rezagos). Responde preguntas como "¿un cambio en la humedad de la cabina se nota en el peso del recubrimiento, y cuántas muestras después?". El rezago con la correlación más fuerte estima el retraso entre las dos series, y su signo dice si se mueven juntas o en sentidos opuestos. Una [correlación](learn:correlation) común solo mira el rezago 0 y puede pasar por alto una relación fuerte que tarda en aparecer.
 
+## En palabras sencillas
+
+A veces una lectura afecta a otra solo después de un retraso: la humedad en una cabina de pintura puede cambiar el peso de recubrimiento que se mide veinte minutos después. La correlación cruzada alinea dos series de lecturas tomadas en el tiempo, recorre una contra la otra paso a paso y mide en cada recorrido qué tan de cerca se mueven juntas. El recorrido donde el vínculo es más fuerte te dice el retraso, y su signo te dice si las dos suben juntas o van en direcciones opuestas.
+
 ## Cuándo usarla
 
 - Sospechas que una entrada (temperatura, humedad, velocidad de alimentación) afecta una salida, pero con un retraso de transporte o de proceso.
@@ -54,6 +58,12 @@ Esos rezagos laterales vienen en parte de la autocorrelación de la serie de hum
 La regresión del peso del recubrimiento sobre la humedad de dos lecturas antes da una pendiente de −0.345 g/m² por punto porcentual (r = −0.901). El equipo agrega la lectura de humedad a la pantalla de la cabina con una nota de que el peso del recubrimiento responde 20 minutos después, y planea una prueba con un punto de ajuste de humedad para confirmar el efecto.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Lado a lado, la humedad y el peso de recubrimiento parecen no tener relación. Pero recorridas dos lecturas, 20 minutos, el vínculo es fuerte: más humedad va con un recubrimiento más ligero 20 minutos después, el tiempo que tardan los paneles en orearse y curarse. Una revisión que quita la memoria propia de cada serie confirma un solo retraso de dos lecturas. Cada punto porcentual adicional de humedad baja el peso de recubrimiento cerca de 0.345 gramos por metro cuadrado, así que el equipo ahora muestra la humedad en la pantalla de la cabina y probará un ajuste fijo de humedad.
+
+### Los detalles
 
 - **El rezago del pico** estima el retraso. Revisa que tenga sentido físico, como un tiempo de transporte o de curado.
 - **El signo del pico** dice si las series se mueven juntas (positivo) o en sentido opuesto (negativo).

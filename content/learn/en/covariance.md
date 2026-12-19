@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Covariance** measures how two variables vary together, in the product of their units. It is positive when both tend to be above their means at the same time, negative when one tends to be high while the other is low, and near zero when there is no linear relation. A **covariance matrix** lists the covariance of every pair of variables, with each variable's variance on the diagonal. It is the raw material behind [correlation](learn:correlation), regression, [principal components](learn:principal-components) and multivariate charts such as the [T² chart](learn:t-squared-chart).
 
+## In plain words
+
+Covariance measures how two measurements vary together: it is positive when both tend to be high at the same time, negative when one is high while the other is low, and near zero when they are not linked in a straight line. It comes in the product of the two units, such as degrees times micrometers, which makes it hard to read on its own. Its real use is behind the scenes, for example to work out how much a difference between two dimensions really varies.
+
 ## When to use it
 
 - You need the variance of a sum or difference of correlated dimensions, as in a tolerance stack-up.
@@ -79,6 +83,12 @@ Now the step D1 − D2:
 Computing the standard deviation of the 12 step values directly gives the same 1.27 µm.
 
 ## How to read the results
+
+### In plain words
+
+Warm coolant makes both diameters come out large, so the two diameters rise and fall together. Because of that, the step between them varies far less than you would expect from each diameter alone: a typical distance of 1.27 micrometers from its average, instead of 3.51 if the two were unrelated. A tolerance calculation that ignored this would overstate the step's variation almost three times, and might call for a costly change that is not needed.
+
+### The details
 
 - **All the covariances are positive**: when the coolant runs warm, both diameters come out large. The covariance of 2.21 °C·µm between coolant and D1 means D1 rises about 2.21/1.053 = 2.1 µm per °C.
 - **The units make covariances hard to compare.** 5.36 µm² between the diameters and 2.21 °C·µm between coolant and D1 cannot be ranked by size. The correlation matrix can: all three relations are strong (0.88 to 0.93).

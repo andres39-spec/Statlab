@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **coeficiente de correlación** mide qué tanto se mueven juntas dos variables en línea recta. La r de Pearson va de −1 (una recta perfecta que baja) pasando por 0 (sin relación lineal) hasta +1 (una recta perfecta que sube). Una prueba de r contra 0 te dice si la relación podría ser casualidad, y un intervalo de confianza te dice qué tan fuerte es probablemente. La rho de Spearman hace lo mismo con rangos, para relaciones monótonas que no son rectas.
 
+## En palabras sencillas
+
+La correlación mide qué tan de cerca se mueven juntas dos cosas en línea recta: cuando una sube, ¿la otra tiende a subir también, o a bajar? Va de menos 1, una línea perfecta que baja, pasando por 0, ningún vínculo en línea recta, hasta más 1, una línea perfecta que sube. Viene con una revisión de si el vínculo podría ser suerte y un rango de qué tan fuerte es en realidad. Un vínculo fuerte muestra que dos cosas se mueven juntas, no que una cause la otra.
+
 ## Cuándo usarla
 
 - Quieres saber si una entrada del proceso (temperatura, presión, velocidad) se relaciona con una salida (resistencia, dimensión, rendimiento).
@@ -70,6 +74,12 @@ Resultados:
 - La recta de mínimos cuadrados tiene una pendiente de 0.030 N/15 mm por °C.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La resistencia del sello se mueve con la temperatura de las mordazas: mordazas más calientes dieron sellos más fuertes, cerca de 0.3 N por 15 mm más por cada 10 grados. La correlación, qué tan de cerca se mueven juntas las dos, es 0.787, y el valor p, la probabilidad de un vínculo así de fuerte si la temperatura y la resistencia no tuvieran relación, es 0.0005, así que el vínculo es real. Con solo 15 bolsas, la fuerza real del vínculo podría estar entre cerca de 0.46 y 0.93. Los sellos más fríos, cerca de 140 °C, corren riesgo de fallar, así que controla la temperatura de las mordazas.
+
+### Los detalles
 
 - **La relación es real.** Con p = 0.0005, una correlación así de fuerte sería muy improbable si la temperatura y la resistencia no estuvieran relacionadas.
 - **Es fuerte pero no exacta.** r² = 0.62 significa que la temperatura explica alrededor de 62% de la variación de la resistencia del sello en esta muestra; el resto viene de otras fuentes (espesor de la película, tiempo de sellado, presión, la propia prueba).

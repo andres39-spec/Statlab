@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **between/within capability analysis** is a capability study for processes in which the subgroup means vary more than the variation inside a subgroup can explain, and that extra variation is a permanent part of the process. It estimates a between-subgroup standard deviation and a within-subgroup standard deviation, combines them into σ_B/W, and computes Cp and Cpk from that combined σ. Without it, the usual Cpk would count only the within part and overstate capability.
 
+## In plain words
+
+In some processes each lot or coil comes out a little different, and that difference is a lasting, normal part of the process, not a problem that will go away. A between/within capability analysis counts both kinds of variation, inside a coil and from coil to coil, when it judges how well the product fits inside the specification. Counting only the variation inside a coil would make the process look better than what customers actually get.
+
 ## When to use it
 
 - Each subgroup comes from a different coil, batch, mold setup, raw-material lot or roll, and these naturally differ a little from each other.
@@ -66,6 +70,12 @@ The nine moving ranges of the coil means average 0.733, so σ_x̄ = 0.733 / 1.12
 An individuals chart of the coil means (limits 23.52 to 27.42) and a moving range chart (upper limit 2.40, largest moving range 2.03) show no special causes, and the range chart of the readings within each coil is in control too. The coil-to-coil differences are stable, so they belong in the capability estimate.
 
 ## How to read the results
+
+### In plain words
+
+Inside one coil the paint is very even, but the coils differ from each other by about as much again. Counting only the variation inside a coil, the score is 1.54; counting both kinds, it is 1.07, below the usual goal of 1.33, with about 664 parts per million expected outside the specification. That second figure is what the customer sees. Work on what makes coils differ, such as line speed or paint viscosity, and center the thickness, which runs 0.47 micrometers above the middle of the tolerance.
+
+### The details
 
 - **The within-only Cpk is misleading.** At 1.54 it describes a process that never changes coils. Real production does, and the between/within Cpk of 1.07 is what the customer will see.
 - **Half the variance is between coils.** σ_B² (0.323) is slightly larger than σ_W² (0.299). Reducing the coil-to-coil differences (incoming zinc layer, line speed, paint viscosity per batch) is worth as much as reducing variation within a coil.

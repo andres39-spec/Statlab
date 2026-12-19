@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **modelo ARIMA** describe una serie de tiempo según cómo depende cada valor de sus propios valores pasados y de choques aleatorios pasados. El nombre lista sus tres partes: **AR**, términos autorregresivos (valores pasados); **I**, integración (cuántas veces se diferencia la serie para volverla estacionaria); y **MA**, términos de promedio móvil (choques pasados). Un modelo se escribe ARIMA(p, d, q) con el orden de cada parte. Los modelos ARIMA dan pronósticos con intervalos de predicción y describen procesos autocorrelacionados que los métodos de suavización solo aproximan.
 
+## En palabras sencillas
+
+Muchas lecturas de un proceso recuerdan su pasado: si un baño de niquelado está un poco alto esta hora, es probable que también esté un poco alto la siguiente. Un modelo ARIMA describe esa memoria, cuánto se apoya cada lectura en las anteriores y en los golpes al azar que recibe el proceso. Una vez que aprende el patrón, pronostica las siguientes lecturas con un rango alrededor de cada pronóstico, y puede quitar la memoria para que lo que queda vaya en una gráfica de control común.
+
 ## Cuándo usarlo
 
 - La serie está autocorrelacionada, como muestra su [función de autocorrelación](learn:autocorrelation), y quieres un modelo de esa dependencia.
@@ -80,6 +84,12 @@ No hay evidencia de autocorrelación restante: el modelo capta la dependencia.
 El intervalo se ensancha de ±0.22 g/L a una hora a unos ±0.29 g/L a seis horas, acercándose a la dispersión del propio proceso. Los residuos, con σ̂ = 0.113 g/L, ya pueden ir en una gráfica de individuales: son casi independientes, así que sus límites serán válidos, mientras que los límites sobre las lecturas originales eran demasiado estrechos.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cada hora el baño conserva cerca de dos tercios de lo lejos que estaba de su nivel usual, de unos 3.98 gramos por litro. La última lectura, 3.77, fue baja, así que los pronósticos suben de regreso hacia el nivel usual, empezando en unos 3.84 la siguiente hora. Cada pronóstico trae un rango: unos 0.22 hacia cada lado una hora adelante, que se abre a unos 0.29 seis horas adelante, porque entre más lejos miras, menos sabes. Las revisiones de lo que el modelo deja sin explicar no encontraron memoria restante, así que el modelo captó el patrón.
+
+### Los detalles
 
 - **Los coeficientes y sus valores p** muestran qué términos importan. Un coeficiente cuyo intervalo incluye 0 suele quitarse.
 - **φ** mide la persistencia. Cerca de 0, los choques desaparecen en un periodo; cerca de 1, persisten y la serie se comporta casi como una caminata aleatoria.

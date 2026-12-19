@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de superficie 3D** dibuja una respuesta como un paisaje sobre dos variables: los dos factores forman el piso, la respuesta es la altura y una superficie sombreada une las alturas sobre una cuadrícula. Da una idea inmediata de la forma de una relación: una colina, un valle, una cresta o una silla. Se usa sobre todo para visualizar un modelo ajustado de un [diseño de superficie de respuesta](learn:response-surface-design), junto con una [gráfica de contorno](learn:contour-plot) que muestra la misma superficie desde arriba.
 
+## En palabras sencillas
+
+Imagina un mapa de cerros y valles. Una gráfica de superficie 3D dibuja uno para tu proceso: dos ajustes que puedes cambiar, como la temperatura y el tiempo, van en el piso, y la altura del paisaje es el resultado que obtienes, como la resistencia de un sello. De un vistazo ves dónde el resultado es más alto, dónde el terreno es plano y seguro, y dónde un cambio pequeño en un ajuste mueve mucho el resultado. El paisaje sale de una fórmula ajustada a un experimento, así que muestra lo que la fórmula predice, no cada pieza que mediste.
+
 ## Cuándo usarla
 
 - Quieres una primera mirada intuitiva a cómo depende una respuesta de dos factores a la vez.
@@ -54,6 +58,12 @@ Las curvaturas confirman la imagen: en la dirección de la cresta la superficie 
 El mensaje práctico es un compromiso: la línea puede operar más caliente con un tiempo de sellado más corto, y ganar velocidad, casi sin perder resistencia, siempre que se mantenga sobre la cresta. El pico está cerca del borde de 1.2 s de la región, así que el ingeniero no debe suponer que la resistencia sigue subiendo con tiempos más largos que los probados.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El sello es más débil en la esquina fría y corta, con unos 8.1, y sube hasta una cresta larga y casi plana cerca de 19. A lo largo de esa cresta puedes cambiar calor por tiempo: con más temperatura y menos tiempo de contacto el sello queda casi igual de fuerte y la línea va más rápido. Al cruzar la cresta la resistencia cae rápido, así que conviene quedarse en ella. El punto más alto está en el borde de lo que se probó, así que no supongas que más tiempo seguiría ayudando.
+
+### Los detalles
 
 - **Primero la forma general.** ¿Es una cúpula, un tazón, una cresta, una silla o un plano inclinado?
 - **Dónde la superficie es plana.** Las zonas planas cerca de la cima son ajustes robustos: pequeñas derivas de los factores casi no mueven la respuesta.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de control de aceptación** muestra medias de subgrupos, como una [gráfica Xbarra](learn:xbar-chart), pero sus límites salen de la especificación y de cuánto producto no conforme estás dispuesto a aceptar, no solo de la dispersión del proceso. Sirve para procesos mucho más capaces de lo que pide la especificación y cuya media se espera que se mueva, como una herramienta que se desgasta de forma constante. La gráfica deja que la media se desplace dentro de una zona segura y da señal solo cuando se acerca tanto a un límite de especificación que la fracción fuera de especificación podría volverse inaceptable.
 
+## En palabras sencillas
+
+Algunos procesos son tan precisos que sus piezas caben dentro de la especificación con mucho espacio de sobra, pero su promedio se mueve a propósito, como una herramienta que se desgasta un poco cada hora. Una gráfica común pediría un ajuste cada vez que el promedio se mueve. Una gráfica de control de aceptación toma sus líneas de aviso de la especificación: deja que el promedio se pasee dentro de una zona segura y pide actuar solo cuando el promedio se acerca tanto a un límite que demasiadas piezas podrían quedar fuera. Tú eliges cuántas piezas malas puedes tolerar, y la gráfica se construye alrededor de esa decisión.
+
 ## Cuándo usarla
 
 - El proceso es muy capaz: la dispersión dentro de los subgrupos es pequeña comparada con la tolerancia (Cp de alrededor de 1.67 o más).
@@ -74,6 +78,12 @@ Medias de los subgrupos después de un cambio de dado (mm):
 La media de la hora 23, 9.632 mm, queda arriba del LCS, así que se cambió el dado. Hasta ese momento, los 23 subgrupos tuvieron una dispersión estable (s promedio = 0.030 mm), y el producto estaba bien dentro de la especificación: incluso en la hora 23, una media de 9.632 mm deja alrededor de 1.2% de las cabezas arriba de 9.70 mm. Una gráfica Xbarra ordinaria centrada en 9.50 mm, con límites de 9.50 ± 3 × 0.01061 = 9.468 a 9.532 mm, habría marcado 16 de los 23 subgrupos. Cada una de esas señales es real, porque el dado se está desgastando, pero actuar en todas significaría ajustar la máquina casi cada hora sin ganar nada en calidad.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las cabezas de los remaches crecieron conforme se gastó el dado, de unos 9.43 mm después del cambio de dado a 9.632 mm en la hora 23. Ese último promedio cruzó la línea superior de la gráfica, así que se cambió el dado justo cuando cerca del 1.2% de las cabezas habría salido arriba del tamaño máximo permitido. Hasta entonces las cabezas estaban muy dentro de la especificación y la gráfica no dio avisos. Una gráfica común habría pedido un ajuste en 16 de las 23 horas, cada vez por un corrimiento real pero inofensivo.
+
+### Los detalles
 
 - **Una media más allá de un límite de control de aceptación** indica que el proceso puede estar en el nivel aceptable o más allá: ajusta, cambia la herramienta o reinicia.
 - **Los puntos dentro de los límites** dicen que el producto es aceptable, no que el proceso sea estable. Una subida constante, como la del ejemplo, es normal en esta gráfica.

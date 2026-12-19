@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Un **resumen de capacidad** reúne en una página todo lo que necesitas para juzgar un estudio de capacidad: gráficas de control de los datos, una gráfica de los subgrupos o valores más recientes, un histograma contra los límites de especificación, una gráfica de probabilidad normal, una gráfica de capacidad que compara la dispersión del proceso con la tolerancia y los índices de capacidad. Los índices solo son confiables si el proceso es estable y más o menos normal, y el resumen te permite revisar ambas cosas antes de leer los números.
 
+## En palabras sencillas
+
+Un resumen de capacidad pone en una página todos los dibujos que necesitas antes de confiar en un índice de capacidad, que dice qué tan bien caben las piezas dentro de la especificación. Las gráficas muestran si el proceso fue estable, el histograma y una prueba de línea recta muestran si los valores se reúnen en forma de campana, y una barra compara la dispersión del proceso con el ancho permitido. Léelos en orden: el índice significa algo solo si el proceso es estable y la forma de campana se cumple.
+
 ## Cuándo usarlo
 
 - Vas a reportar Cpk o Ppk y quieres confirmar, en la misma vista, que se cumplen los supuestos detrás de ellos.
@@ -63,6 +67,12 @@ Una línea de llenado pone 500 mL de líquido limpiador en cada botella. La espe
 | Especificación | | 497 a 505 | | | |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La línea de llenado es estable: ninguna hora queda fuera de las líneas de las gráficas, que marcan el rango de la variación ordinaria, y los valores se reúnen en forma de campana. Su dispersión cabría en la especificación con espacio de sobra, un índice de 1.67, pero el promedio, 500.4 mL, está 0.6 mL abajo del centro del rango de 497 a 505 mL, lo que baja el índice a 1.42 y deja menos espacio abajo. Subir un poco el ajuste de llenado acercaría el índice a 1.67. Unas 10 botellas por millón quedarían fuera de la especificación.
+
+### Los detalles
 
 Lee los paneles en orden y detente en el primero que falle.
 

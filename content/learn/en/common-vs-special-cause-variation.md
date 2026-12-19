@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Common cause variation is the natural, everyday variation built into a process: many small sources that together produce a stable, predictable spread. Special cause variation comes from a specific source that is not normally part of the process, such as a broken tool or a bad batch of material, and it makes results unpredictable.** A control chart tells them apart. The distinction matters because the two need opposite responses: a special cause should be found and removed by the people closest to the process, while common cause variation can only be reduced by changing the process itself.
 
+## In plain words
+
+Every process varies a little: no two parts come out exactly alike. Most of that variation is common cause variation, many small everyday sources that together give a steady, predictable spread, like the small differences in your drive to work from one day to the next. Special cause variation comes from something specific and unusual, like a flat tire: a broken tool or a bad batch of material. A control chart tells the two apart, and they need opposite responses: chase down a special cause, but leave the process alone when you only see common cause variation, because adjusting for it only makes things worse.
+
 ## Common cause variation
 
 Every process has it. Think of the dozens of small influences on a machined diameter: slight differences in bar stock hardness, spindle bearing play, coolant temperature, chip load, the way the part sits in the collet, the repeatability of the gage. None of them alone matters much, they act all the time, and their combined effect is a spread that looks the same from day to day.

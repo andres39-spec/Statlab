@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **análisis de capacidad por lotes** evalúa un proceso que fabrica producto en lotes (mezclas, coladas, cargas, reactores) y toma varias muestras de cada lote. Separa la variación total en una parte dentro del lote y otra entre lotes, estima la capacidad con su suma y muestra dónde queda cada lote respecto a la especificación. Responde dos preguntas a la vez: si el próximo lote será capaz y qué lotes pasados quedaron cerca de un límite.
 
+## En palabras sencillas
+
+Algunos productos se hacen por lotes, como mezclas, coladas o reactores, y cada lote puede salir un poco distinto del anterior. Un análisis de capacidad por lotes, que pregunta qué tan bien cabrán los lotes futuros dentro de la especificación, divide la variación en dos partes: cuánto difieren las unidades dentro de un lote y cuánto difieren los lotes entre sí. Cuenta las dos partes en su respuesta y muestra qué lotes pasados se acercaron a un límite.
+
 ## Cuándo usarlo
 
 - Procesos farmacéuticos, químicos, de alimentos y metalúrgicos, donde cada lote se mezcla o se trata como una unidad y luego se muestrea varias veces.
@@ -70,6 +74,12 @@ Componentes de varianza: σ_D² = 0.536, así que σ_D = 0.732; σ_E² = (8.691 
 Lote por lote, con σ_D = 0.732: lote 1: 2.20, lote 2: 1.90, lote 3: 2.01, lote 4: 1.24, lote 5: 1.78, lote 6: 1.72.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las tabletas dentro de cada lote se parecen mucho, pero los lotes difieren entre sí: tres cuartas partes de toda la variación están entre lotes. Contando las dos partes, el índice es 1.09, abajo de la meta usual de 1.33, con unas 762 tabletas por millón esperadas fuera de la especificación. Mirar un solo lote, con un índice de 2.19, escondería eso. El lote 4, con un promedio de 97.72%, quedó más cerca del límite inferior, así que empieza por sus registros, y trabaja en lo que hace diferentes a los lotes, como la concentración de la materia prima o el tiempo de mezclado.
+
+### Los detalles
 
 - **Domina la variación entre lotes.** σ_E² es el 75% de la varianza total. Las tabletas de un lote son uniformes; los lotes difieren entre sí. El esfuerzo de mejora va en la consistencia de lote a lote (potencia de la materia prima, tiempo de mezclado, surtido), no en la uniformidad dentro del lote.
 - **El proceso no es capaz a lo largo de muchos lotes.** Un Ppk de 1.09 para el total significa que un lote futuro podría quedar cerca de un límite. La cifra de 2.19 solo dentro describe un solo lote y no debe reportarse como capacidad del proceso.

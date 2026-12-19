@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión logística binaria** modela la probabilidad de un resultado de sí o no, como defectuosa o buena, pasa o no pasa, en función de uno o más predictores. Ajusta una recta en la escala del logaritmo de los momios, lo que mantiene cada probabilidad predicha entre 0 y 1. Cada coeficiente se convierte en una **razón de momios** (odds ratio): cuántas veces se multiplican los momios del evento cuando el predictor sube una unidad.
 
+## En palabras sencillas
+
+Algunos resultados son sí o no: una tarjeta tiene un defecto o no lo tiene. La regresión logística binaria encuentra cómo cambia la probabilidad de un sí con un ajuste, por ejemplo cómo baja la probabilidad de una tarjeta defectuosa cuando el horno trabaja más caliente. Dibuja una curva en forma de S que siempre queda entre nunca y siempre, y te dice con cuánta fuerza cada ajuste empuja esa probabilidad hacia arriba o hacia abajo.
+
 ## Cuándo usarla
 
 - La respuesta es binaria: una pieza pasa o no pasa una prueba, una unión tiene un hueco o no, un cliente devuelve una unidad o no.
@@ -78,6 +82,12 @@ La devianza baja de 39.09 en el modelo con solo la constante a 5.47.
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los hornos más calientes dan menos tarjetas defectuosas. A 232 °C cerca de 45 tarjetas de cada 100 tienen un defecto; a 252 °C, cerca de 3 de cada 100. Cada grado adicional baja los momios de un defecto, las tarjetas defectuosas por cada buena, cerca de 15%, y cada 5 grados los reduce más o menos a la mitad. La curva se ajusta bien a las seis temperaturas. Bajar a 1 tarjeta de cada 100 requeriría unos 260 °C, más caliente que todo lo probado y cerca de lo que aguantan las piezas, así que pruébalo con corridas de confirmación antes de cambiar el perfil.
+
+### Los detalles
 
 - **El signo indica la dirección.** El coeficiente negativo significa que los perfiles más calientes dan menos defectos.
 - **La razón de momios indica el tamaño.** Cada 1 °C adicional multiplica los momios de una tarjeta defectuosa por 0.854, un recorte de 15% en los momios. En 5 °C el factor es e^(5 × −0.15833) = 0.453 (IC del 95% de 0.334 a 0.614): los momios bajan más o menos a la mitad.

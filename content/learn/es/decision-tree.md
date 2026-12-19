@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **árbol de decisión** predice un resultado haciendo una secuencia de preguntas de sí o no sobre las entradas, como "¿la temperatura de sellado es de 167 °C o menos?". Cada respuesta lleva a otra pregunta o a una hoja, que da la predicción: la clase más común para un resultado pasa/no pasa, o el promedio para uno medido. Los árboles son fáciles de leer y encuentran interacciones y umbrales sin que nadie les diga dónde buscar. Un solo árbol también es inestable, y por eso el [bosque aleatorio](learn:random-forest) y la [potenciación del gradiente](learn:gradient-boosting) combinan muchos.
 
+## En palabras sencillas
+
+Un árbol de decisión funciona como el juego de las veinte preguntas. Para predecir si una bolsa tendrá fuga, hace una pregunta de sí o no sobre los ajustes, como "¿la temperatura de sellado es de 167 °C o menos?", luego otra pregunta según la respuesta, hasta llegar a un final con su predicción. La computadora elige cada pregunta para que los grupos que forma queden lo más puros posible, todas las fugas de un lado y todas las aprobadas del otro. El resultado se lee como una lista corta de reglas sencillas.
+
 ## Cuándo usarlo
 
 - Tienes registros de proceso con muchas entradas candidatas y quieres reglas legibles, como "las fugas ocurren cuando la temperatura es baja o el tiempo de sellado es corto".
@@ -78,6 +82,12 @@ Clasifica mal 2 de las 20 bolsas: una que pasó con 181 °C y 0.5 s, y una que t
 **Poda.** El error de entrenamiento es 10/20 = 0.50 con la raíz sola, 5/20 = 0.25 con el árbol de una división y 2/20 = 0.10 con el árbol de tres hojas. El árbol de tres hojas tiene el menor costo mientras α < (0.25 − 0.10)/1 = 0.15; arriba de eso gana el árbol de una división, y arriba de 0.25 la raíz sola. Con datos reales, elige α por validación cruzada y no a ojo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Sigue el árbol desde arriba. Las bolsas selladas a 167 °C o menos tuvieron fuga todas, 5 de 5. Arriba de eso, decide el tiempo que las mordazas permanecen cerradas: con 0.55 segundos o menos, 4 de 5 tuvieron fuga; con más tiempo, 9 de 10 pasaron. Así que la regla es mantener la temperatura arriba de 167 °C y el tiempo de cierre arriba de 0.55 segundos. Fíjate en que el tiempo de cierre solo importa cuando la temperatura ya es suficiente: el efecto de un ajuste depende del otro, y el árbol lo encontró solo. Cada final tiene apenas unas cuantas bolsas, así que confirma la regla con una prueba planeada antes de cambiar la línea.
+
+### Los detalles
 
 - **Sigue un camino desde arriba.** Cada hoja es una regla: aquí, mantener la temperatura arriba de 167 °C y el tiempo arriba de 0.55 s.
 - **El árbol encontró una interacción.** El tiempo solo importa una vez que la temperatura es suficiente. Un árbol lo muestra sin que nadie agregue un término de interacción.

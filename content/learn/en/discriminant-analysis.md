@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Discriminant analysis** uses measurements on observations whose group you already know, such as good and bad lots, to build a rule that assigns new observations to a group. **Linear discriminant analysis** (LDA) assumes each group is spread like a multivariate normal distribution with the same covariance matrix, and gives one linear function per group; a new observation goes to the group whose function scores highest. It also shows which measurements separate the groups and how well.
 
+## In plain words
+
+Discriminant analysis learns from past cases whose outcome you already know, such as resin lots that ran well and lots that caused short shots, and builds a rule that sorts a new case into one group or the other from its measurements. It is like an experienced inspector who, after seeing many good and bad lots, can tell from a lot's flow and moisture which way it will probably go. It also shows which measurements tell the groups apart.
+
 ## When to use it
 
 - You know from experience which past lots ran well and which caused trouble, and you have incoming test results for all of them.
@@ -79,6 +83,12 @@ Resubstitution misclassifies one good lot (11.6, 650), whose flow is low, and on
 **A new lot arrives** with MFI 12.0 and moisture 700 ppm. Its scores are f_good = −171.53 + 27.680 × 12.0 − 0.00918 × 700 = 154.21 and f_short = 154.04. It is classified as good, but barely: the posterior probability of good is 0.54. The plant decides to dry this lot longer before use rather than trust a coin flip.
 
 ## How to read the results
+
+### In plain words
+
+Good lots flow better and are drier: on average 12.6 against 11.4 for flow, and 592 against 829 parts per million of moisture. The rule sorts 18 of the 20 past lots correctly, but that flatters it, since it was built from those same lots. Setting each lot aside in turn and sorting it with a rule built from the others gives 17 of 20, so expect about 85% right on new lots. A new lot with flow 12.0 and moisture 700 comes out good, but only with a 54% chance, close to a coin toss, so the plant dries it longer before use rather than trust the label.
+
+### The details
 
 - **Use the cross-validated error rate.** It is the honest estimate of how the rule will do on new lots.
 - **Look at the posterior probabilities, not just the class.** A lot at 0.54 and a lot at 0.99 get the same label but deserve different actions.

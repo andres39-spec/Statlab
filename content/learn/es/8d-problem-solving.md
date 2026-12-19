@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **La metodología 8D (ocho disciplinas) es un método en equipo para resolver un problema específico, normalmente una queja de cliente, en un orden fijo: primero proteger al cliente, luego encontrar y comprobar la causa raíz, corregirla de forma permanente y evitar que vuelva a ocurrir en cualquier otro lugar.** Los pasos van de D0, la planeación, a D8, el cierre y el reconocimiento al equipo. Su fuerza está en que separa la contención rápida, que detiene el daño, de la acción correctiva permanente, que elimina la causa, y en que hace dos preguntas sobre la causa: por qué ocurrió el problema y por qué no se detectó. El resultado se documenta en un reporte 8D, que muchos clientes exigen a sus proveedores.
 
+## En palabras sencillas
+
+Cuando un cliente encuentra una pieza mala, hay que hacer dos cosas: impedir que le lleguen más piezas malas ahora y averiguar por qué pasó para que no vuelva a pasar. 8D es una lista de ocho pasos que un equipo pequeño recorre en orden para lograr las dos. Primero el equipo protege al cliente, por ejemplo seleccionando el inventario. Luego encuentra la causa real y la demuestra, haciendo que el problema aparezca y desaparezca a propósito. Después corrige la causa para siempre, comprueba que la corrección funcionó y cierra la misma debilidad en otras máquinas y productos. También hace una pregunta que muchos equipos olvidan: ¿por qué nuestras propias revisiones no detectaron el problema?
+
 ## Las disciplinas de un vistazo
 
 | Disciplina | Propósito | Resultado típico |

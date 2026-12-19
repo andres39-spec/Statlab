@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **chi-square goodness-of-fit test** checks whether the counts in the categories of one variable match a set of proportions you specify in advance: equal shares, historical shares or shares from a model. It compares each observed count with its expected count and adds up the squared differences. A small p-value says the counts do not follow the stated proportions.
 
+## In plain words
+
+Suppose a mold has four cavities that make the same number of parts. If short shots had nothing to do with the cavity, each cavity would get about a quarter of them. The goodness-of-fit test compares the counts you actually got in each category with the counts you expected from shares you set in advance, and tells you whether the gap is bigger than luck alone would explain.
+
 ## When to use it
 
 - Checking whether defects are spread evenly across cavities, nozzles, spindles, fill heads or shifts.
@@ -63,6 +67,12 @@ All four cavities make the same number of parts, so if the short shots had nothi
 | 4 | 17 | 20 | 0.45 |
 
 ## How to read the results
+
+### In plain words
+
+Cavity 3 had 31 short shots where about 20 were expected, while the other three cavities were close to their fair share. The p-value, the chance of counts this uneven if the cavities really filled equally well, is 0.037: about 4 times in 100. That is fair evidence that cavity 3 fills poorly, so inspect its gate and vents first, but it is not overwhelming: confirm with another week of data before pulling the tool.
+
+### The details
 
 - **The p-value** of 0.037 is below 0.05: short shots are not spread evenly across the cavities.
 - **The contributions show where.** Cavity 3 alone contributes 6.05 of the 8.50, with 31 short shots against 20 expected. The other three cavities are close to an even share; a test on cavities 1, 2 and 4 alone gives χ² = 0.53 with p = 0.77.

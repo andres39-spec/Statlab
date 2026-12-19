@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Best subsets regression** fits a regression model for every combination of your candidate predictors and lists the best few of each size, so you can see which inputs earn their place before you settle on one model. It does not pick the final model for you. It gives you a short list, with statistics such as adjusted R² and Mallows' Cp, to choose from with engineering judgment.
 
+## In plain words
+
+When five settings might each affect a result, which ones belong in your formula? Best subsets tries every combination, each setting alone, every pair, every trio and so on, and lists the few best of each size. You see how much each extra setting really adds, so you can stop where adding more no longer helps. It gives you a short list to choose from with your knowledge of the process, not a final answer.
+
 ## When to use it
 
 - You have five to fifteen candidate predictors, often from historical process records, and do not know which ones matter.
@@ -89,6 +93,12 @@ Warpage = 2.536 + 0.00845·Melt − 0.01634·Mold − 0.01372·Hold pressure −
 All four terms have p-values below 0.05 (melt temperature is the weakest, at 0.031), and the VIFs of melt and mold temperature are about 3.2 because of their correlation. The AICc and BIC criteria described in [regression analysis](learn:regression-analysis) point to the same model.
 
 ## How to read the results
+
+### In plain words
+
+Three settings explain most of the warpage: mold temperature, hold pressure and cooling time together account for about 92% of it, where the best single setting explains only about 40%. Adding melt temperature lifts that a little, to about 94.5%, and is still worth it; adding the fifth setting helps no more. Hold pressure and hold time rise and fall together in these records, so the data cannot say which one really acts; settle that with an experiment.
+
+### The details
 
 - **Look for the elbow.** R²(adj) climbs steeply up to three predictors, then barely moves. A model past the elbow buys little prediction for an extra input to control.
 - **Compare Cp with p.** The three-predictor model has Cp = 7.4 against p = 4, a sign that it leaves out something real (melt temperature). The four-predictor model's 4.1 is close to its 5.

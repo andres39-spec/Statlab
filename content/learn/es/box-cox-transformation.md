@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **transformación de Box-Cox** eleva datos positivos a una potencia λ (lambda) elegida para que los valores transformados sigan una distribución normal lo más de cerca posible. Convierte muchos conjuntos de datos sesgados a la derecha en casi normales, de modo que puedas usar herramientas basadas en la normal, como el análisis de capacidad y las gráficas de control, en la escala transformada. λ = 0.5 es una raíz cuadrada, λ = 0 un logaritmo natural, λ = −1 un recíproco y λ = 1 deja la forma sin cambio.
 
+## En palabras sencillas
+
+Muchas herramientas suponen que las mediciones se reúnen en forma de campana: la mayoría de los valores cerca del centro y menos entre más te alejas. Algunas mediciones, como la corriente de fuga o el tiempo de reparación, tienen en cambio una cola larga de valores grandes. La transformación de Box-Cox busca un cambio de escala sencillo, como sacar raíz cuadrada, que deje los valores en forma de campana, para que las herramientas de siempre trabajen en la escala nueva. Luego regresas las respuestas a las unidades originales.
+
 ## Cuándo usarla
 
 - Los datos son positivos y sesgados, y una [prueba de normalidad](learn:normality-test) rechaza la distribución normal: corriente de fuga, niveles de impureza, tiempos de ciclo, rugosidad, conteo de partículas por volumen.
@@ -67,6 +71,12 @@ La log-verosimilitud de Box-Cox alcanza su máximo en λ = 0.433, con un interva
 Con la λ sin redondear, 0.433, se obtiene PPU = 1.01 y unas 1,260 PPM: la misma conclusión.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Con los números originales los capacitores parecían seguros, con solo unos 18 por millón esperados arriba del límite de 5.0 microamperes. Pero los valores originales tienen una cola larga a la derecha que una curva de campana ignora. Al sacar raíz cuadrada los valores quedan en forma de campana, y en esa escala unos 800 capacitores por millón tendrían más fuga que el límite. Así que la respuesta honesta es la peor, y el reporte debe decir qué cambio de escala se usó.
+
+### Los detalles
 
 - **La respuesta normal era demasiado optimista.** Con los datos originales el proceso parecía capaz (1.38, unas 18 PPM). Después de la transformación no lo es (1.05, unas 800 PPM), porque la cola derecha es más larga de lo que permite una curva normal.
 - **El intervalo de λ importa más que la λ misma.** Cualquier valor de 0.03 a 0.88 aproximadamente es consistente con los datos. Elige un valor redondo dentro de él y dilo en el reporte.

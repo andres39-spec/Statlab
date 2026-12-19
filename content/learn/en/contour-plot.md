@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **contour plot** shows how a response changes over two variables, like a topographic map. The two variables form the horizontal and vertical axes, and lines (contours) join the points where the response has the same value, often with colored bands between them. Hills, valleys, ridges and saddles in the response become rings, nested ovals and crossing patterns you can read off directly, with exact coordinates. It is the standard way to look at a fitted model from a [response surface design](learn:response-surface-design).
 
+## In plain words
+
+A contour plot is like a hiking map. Two settings you can change, such as temperature and time, run along the sides, and lines join the spots where the result, such as yield, is the same, the way map lines join points of equal height. Rings mark a hilltop, lines close together mean a steep slope, and lines far apart mean flat, forgiving ground where small changes in the settings barely matter.
+
 ## When to use it
 
 - You have a model, usually from a designed experiment, that predicts a response from two factors, and you want to find the best settings.
@@ -56,6 +60,12 @@ Drawn with contours every 2% (on a fine grid), the plot shows nested ovals aroun
 That tilt is useful to the plant. If cycle time matters more than energy, it can run hotter and shorter and lose little yield. A one-factor-at-a-time study, which changes temperature at a fixed time and then time at a fixed temperature, could easily miss it.
 
 ## How to read the results
+
+### In plain words
+
+The yield peaks at about 82.8% near 175 °C and 44 minutes. Anywhere from about 168 to 182 °C and 36 to 53 minutes it stays within 0.8 points of the peak, a wide, forgiving window. The rings lean, so a hotter reactor needs a shorter batch: 180 °C for 35 minutes still gives about 81.8%. If cycle time matters, the plant can run hotter and shorter and lose little yield. The map is only trustworthy inside the range the experiment covered.
+
+### The details
 
 - **Closed rings** mark a peak or a pit; the value labels tell you which.
 - **Spacing** shows steepness: lines close together mean the response changes fast; far apart, it is flat and forgiving.

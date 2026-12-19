@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Automated model comparison** fits several candidate models to the same data and ranks them by how well they predict rows they were not fitted on, usually with k-fold cross-validation. It guards against choosing the model that only memorizes the data, and it shows whether a complex model really beats a simple one by enough to be worth it. The final choice is still yours: accuracy is one criterion, and how the model will be used is another.
 
+## In plain words
+
+When several kinds of model could predict the same thing, which one should you trust? A model can look excellent simply because it memorized the data it was built from, like a student who memorized last year's exam and fails a new one. Automated model comparison tests each model on data it has not seen: it hides part of the data, builds the model on the rest, checks its predictions on the hidden part, and repeats until every part has been hidden once. The model that predicts the hidden data best wins, and you still decide whether its lead is worth its complexity.
+
 ## When to use it
 
 - You want to predict a response from process data and do not know which kind of model suits it.
@@ -59,6 +63,12 @@ The data are 200 molded parts with warpage (mm) and five process inputs, simulat
 **The choice.** If the model will run as a soft sensor that flags parts likely to warp, boosting is the better predictor. If the team wants an equation to understand the process and find settings with the [response optimizer](learn:response-optimizer), the quadratic model is nearly as good and far easier to explain. Either way, refit the chosen model on all 200 parts.
 
 ## How to read the results
+
+### In plain words
+
+Judged on the data it was built from, the decision tree looked as good as the curved formula, but on hidden parts it explained only about 74% of the warpage against about 83%. Gradient boosting predicted hidden parts best, explaining about 87% of the warpage, a modest lead, and it won in 4 of the 5 rounds. If the model will flag parts likely to warp, use boosting. If the team wants a formula it can understand and use to choose settings, the curved formula is nearly as good and far easier to explain.
+
+### The details
 
 - **Rank by the cross-validated score, never the training score.** The gap between them shows how much a model overfits.
 - **Look at the spread across folds.** If two models' ranges overlap heavily and neither wins most folds, treat them as tied and prefer the simpler one.

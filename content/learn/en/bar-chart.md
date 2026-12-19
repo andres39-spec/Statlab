@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **bar chart** compares a number across categories with one bar per category, its length proportional to the value. The categories can be lines, shifts, defect types, suppliers or months; the value is usually a count, a total or a rate. Because people compare lengths along a common baseline very accurately, a bar chart is the most reliable way to show how categories differ.
 
+## In plain words
+
+A bar chart gives each category, such as a line, a shift or a supplier, a bar as long as its number, all standing on the same floor. People judge lengths side by side very well, so the bars make it easy to see which category is biggest and by how much. Check two things before you believe a bar chart: whether the bars start at zero, and what exactly they count.
+
 ## When to use it
 
 - You compare counts or totals across categories: scrap by line, complaints by product, downtime by cause.
@@ -55,6 +59,12 @@ L3 has the lowest rate (4.12 per thousand) and L4 the highest (5.15), against a 
 Now suppose someone redraws the count chart with the vertical axis starting at 190 to "zoom in". L3's bar becomes 240 − 190 = 50 units tall and L1's becomes 198 − 190 = 8 units tall, so L3 looks 6.25 times worse than L1. The real ratio is 240 / 198 = 1.21. The differences are modest, and a zero-based chart shows them that way.
 
 ## How to read the results
+
+### In plain words
+
+By count, line L3 scrapped the most, 240 units, but it also built the most. Per thousand units built, L3 is the best line, at 4.12, and L4 the worst, at 5.15. So the right chart depends on the question: to cut the total cost of scrap, start with L3; to find the line that runs worst, look at L4. And if the bars do not start at zero, L3 can look six times worse than L1 when it is only about a fifth worse.
+
+### The details
 
 - **Compare lengths against the common baseline.** Check that the axis starts at zero before reading ratios.
 - **Ask what the bars count.** Units, cost, events and rates can rank the same categories differently.

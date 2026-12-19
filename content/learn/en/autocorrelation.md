@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Autocorrelation** is the correlation of a time series with itself shifted by k periods (the lag). The **autocorrelation function (ACF)** lists it for lags 1, 2, 3 and so on. A large lag-1 autocorrelation means each value resembles the one before it, as in a chemical bath, a furnace temperature or a slowly wearing tool. The ACF answers two questions: are consecutive observations independent, as most control charts and tests assume, and if not, what kind of time series model describes them?
 
+## In plain words
+
+Readings taken close together in time are often alike: if a bath is a little high this hour, it is likely to be a little high next hour too. Autocorrelation measures how much each reading moves with the one before it, or the one two steps before, and so on. It matters because most control charts and tests assume each reading is a fresh, independent draw. When readings lean on each other, those tools can raise false alarms, and you need to know before you trust them.
+
 ## When to use it
 
 - Before building a control chart or running a test that assumes independent observations, especially for continuous processes sampled often.
@@ -63,6 +67,12 @@ The bound is ±2/√50 = ±0.283. Lags 1 and 2 are clearly beyond it, and the AC
 **Why it matters.** An [I-MR chart](learn:i-mr-chart) estimates sigma from the average moving range: here 0.0973 / 1.128 = 0.086 g/L, much smaller than the overall standard deviation of 0.148, because neighboring readings are similar. Limits based on 0.086 would be too narrow for the slow wandering of the bath, and the chart would signal often for no assignable cause. The team can sample less often, chart the residuals of a time series model, or use a chart designed for autocorrelated data. The [ARIMA](learn:arima) article fits a model to this same series.
 
 ## How to read the results
+
+### In plain words
+
+Each reading looks a lot like the one before it: neighbors move together strongly, and the likeness fades over two or three hours, which is how a slowly wandering bath behaves. That is a problem for an ordinary chart of single readings, which judges the spread from the jumps between neighbors. Those jumps are small here, so the chart's lines would be drawn too tight and it would raise many false alarms. Take readings less often, or chart what a time-series model leaves unexplained.
+
+### The details
 
 - **A slow, geometric decay** suggests an autoregressive process, or a trend or level shift if the decay is very slow.
 - **A sharp cutoff after lag q** suggests a moving average process of order q.

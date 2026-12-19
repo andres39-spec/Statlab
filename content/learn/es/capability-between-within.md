@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **análisis de capacidad entre/dentro** es un estudio de capacidad para procesos en los que las medias de los subgrupos varían más de lo que explica la variación dentro de un subgrupo, y esa variación adicional es parte permanente del proceso. Estima una desviación estándar entre subgrupos y otra dentro de subgrupos, las combina en σ_E/D y calcula Cp y Cpk con esa σ combinada. Sin él, el Cpk de siempre contaría solo la parte dentro y exageraría la capacidad.
 
+## En palabras sencillas
+
+En algunos procesos cada lote o rollo sale un poco distinto, y esa diferencia es una parte permanente y normal del proceso, no un problema que vaya a desaparecer. Un análisis de capacidad entre/dentro cuenta los dos tipos de variación, dentro de un rollo y de un rollo a otro, al juzgar qué tan bien cabe el producto dentro de la especificación. Contar solo la variación dentro de un rollo haría que el proceso se viera mejor de lo que reciben los clientes.
+
 ## Cuándo usarlo
 
 - Cada subgrupo viene de un rollo, lote, ajuste de molde, lote de materia prima o bobina diferente, y estos difieren un poco entre sí de forma natural.
@@ -66,6 +70,12 @@ Los nueve rangos móviles de las medias promedian 0.733, así que σ_x̄ = 0.733
 Una gráfica de individuos de las medias por rollo (límites de 23.52 a 27.42) y una gráfica de rango móvil (límite superior 2.40, rango móvil más grande 2.03) no muestran causas especiales, y la gráfica de rangos de las lecturas dentro de cada rollo también está bajo control. Las diferencias de rollo a rollo son estables, así que pertenecen a la estimación de capacidad.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dentro de un rollo la pintura es muy pareja, pero los rollos difieren entre sí más o menos otro tanto. Contando solo la variación dentro de un rollo, el índice es 1.54; contando los dos tipos, es 1.07, abajo de la meta usual de 1.33, con unas 664 piezas por millón esperadas fuera de la especificación. Esa segunda cifra es la que ve el cliente. Trabaja en lo que hace diferentes a los rollos, como la velocidad de la línea o la viscosidad de la pintura, y centra el espesor, que va 0.47 micrómetros arriba del centro de la tolerancia.
+
+### Los detalles
 
 - **El Cpk solo dentro engaña.** Con 1.54 describe un proceso que nunca cambia de rollo. La producción real sí cambia, y el Cpk entre/dentro de 1.07 es lo que verá el cliente.
 - **La mitad de la varianza está entre rollos.** σ_E² (0.323) es un poco mayor que σ_D² (0.299). Reducir las diferencias de rollo a rollo (capa de zinc de entrada, velocidad de la línea, viscosidad de la pintura por lote) vale tanto como reducir la variación dentro de un rollo.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **The right control chart depends on three things: whether you measure or count, how many values you collect at a time, and, for counts, whether you count defective units or individual defects.** For measurements, use an I-MR chart for one value at a time, an Xbar-R chart for subgroups of about 2 to 9, and an Xbar-S chart for 10 or more. For counts of defective units, use a P chart (or an NP chart if every subgroup is the same size). For counts of defects, use a U chart (or a C chart if the amount inspected is always the same). A few special situations, covered below, call for other charts.
 
+## In plain words
+
+A control chart watches a process over time and warns when something has changed. Which chart to use depends on three plain questions: do you measure something, like a length, or count something, like defects; how many values do you collect at a time; and, if you count, do you count bad units or the flaws on each unit? The answers point to one chart, and the wrong choice draws warning lines that are too tight or too loose.
+
 ## Question 1: are you measuring or counting?
 
 **Measurement data** (also called variables or continuous data) come from a gage, a scale or a sensor: a diameter in millimeters, a weight in grams, a torque in newton-meters, a time in seconds. Each value can fall anywhere on a scale.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de correspondencia** convierte una tabla de conteos de dos entradas, como tipo de defecto por línea de producción o tipo de queja por producto, en un mapa de pocas dimensiones. Las filas y columnas asociadas, es decir, que aparecen juntas más seguido de lo que predice la independencia, quedan cerca en el mapa. Es la imagen detrás de una prueba chi-cuadrada: la prueba dice si hay asociación, y el análisis de correspondencia muestra dónde está.
 
+## En palabras sencillas
+
+Una tabla de cuentas, como tipos de defecto por línea de producción, puede esconder su patrón entre decenas de celdas. El análisis de correspondencias dibuja la tabla como un mapa: un tipo de defecto y una línea que aparecen juntos más seguido de lo esperado quedan cerca, en la misma dirección desde el centro, y las categorías sin nada especial quedan cerca del centro. Muestra dónde está el patrón, una vez que una prueba te dijo que hay uno.
+
 ## Cuándo usarlo
 
 - Tienes una tabla de conteos con varias filas y columnas, y una [prueba chi-cuadrada](learn:cross-tabulation-chi-square) dice que filas y columnas están relacionadas.
@@ -77,6 +81,12 @@ Cómo leer el mapa:
 Los residuos estandarizados de la prueba chi-cuadrada confirman las celdas más fuertes: porosidad en la celda D (+4.28; 41 observados contra 21.3 esperados) y grietas en la celda C (+3.92; 24 contra 11.0). La planta tiene ahora dos investigaciones separadas: gases o venteo en la celda D, y temperatura del dado o expulsión en la celda C, además de una pregunta de manejo por los rayones de las celdas A y B.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La mezcla de defectos sí cambia entre celdas. En el mapa resaltan dos historias: la porosidad va con la celda D, que tuvo 41 carcasas porosas donde se esperaban unas 21, y las grietas van con la celda C, que tuvo 24 donde se esperaban unas 11. Los rayones se inclinan hacia las celdas A y B. Las rebabas quedan cerca del centro, repartidas entre las celdas según su producción. Así que la planta tiene trabajos separados: gas o ventilación en la celda D, temperatura del molde o expulsión en la celda C, y manejo por los rayones en las celdas A y B.
+
+### Los detalles
 
 - **Revisa primero las proporciones de inercia.** Si las dos primeras dimensiones muestran la mayor parte de la inercia, el mapa de dos dimensiones es una imagen fiel.
 - **Lee direcciones desde el origen.** Una fila y una columna lejos del origen en la misma dirección están asociadas; direcciones opuestas indican que se evitan.

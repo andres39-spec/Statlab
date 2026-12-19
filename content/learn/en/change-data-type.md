@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Every worksheet column has a **data type**: numbers, text, or dates and times. The type decides what you can do with the column: only numeric columns can be averaged or charted, and only date columns can be split into weekdays and hours. **Change data type** converts a column from one type to another. Its most common use is a rescue: a column of measurements that became text because someone typed `n/a` in one cell.
 
+## In plain words
+
+Every column holds one kind of value: numbers, text, or dates and times. The kind decides what you can do with it: only numbers can be averaged or charted. Change data type turns a column from one kind into another. Its most common use is a rescue: a column of measurements that became text because someone typed a note such as n/a into one cell.
+
 ## When to use it
 
 - A numeric column turned into text (its label ends in -T) because of a stray value such as `n/a`, `<0.5`, `OOT` or a typo.
@@ -69,6 +73,12 @@ The label is now C2 without -T, and the column can be used in calculations and g
 A second case from the same plant: a column *Shipped* holds dates with times. Converted to **Numbers**, `2026-12-02 12:00` becomes `46358.5` and `2026-12-01 18:30` becomes `46357.7708333` (the cell shows 12 significant digits). The whole number counts days in Excel's system and the decimal part is the fraction of the day: 18:30 is 0.7708333 of a day.
 
 ## How to read the results
+
+### In plain words
+
+Two cells could not be read as numbers and are now empty, the count the Results line reports. One of them, n/a, really was a missing measurement. The other, a note that the torque was below 12.0, carried real information, so the engineer recorded it before converting. The column's label lost its T and the column is numeric again, ready for calculations and graphs. After turning dates into numbers, or text into dates, check a few values against the source.
+
+### The details
 
 - **Read the count in the Output pane.** *2 values could not be read* tells you exactly how many cells became missing. If the number is larger than you expected, undo and look at the text values first.
 - **Check the label.** C2 means numeric, C2-T text and C2-D dates.

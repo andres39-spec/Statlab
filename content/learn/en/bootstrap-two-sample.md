@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **2-sample bootstrap** estimates the uncertainty in a difference between two independent groups, such as the difference in median repair time between two crews or in mean strength between two suppliers, by resampling each group separately. It repeats the comparison on thousands of resampled data sets and uses the middle 95% of the resulting differences as a 95% **percentile interval**. It does not need normal data or a formula for the standard error, so it works for medians, percentiles and ratios as well as means.
 
+## In plain words
+
+Two groups, such as changeovers with an old method and a new one, differ in your data, but how sure can you be about the size of the gap? The two-sample bootstrap redraws each group from its own values, picking at random and allowing repeats, works out the gap again, and repeats this thousands of times. The range that holds the middle 95% of those gaps shows how big the real gap could be, without assuming any particular shape for the data.
+
 ## When to use it
 
 - You want to know how much two groups differ, not just whether they do, and the statistic is a median, percentile or ratio.
@@ -61,6 +65,12 @@ The old method has median 44.0 and mean 44.7 minutes (standard deviation 15.8); 
 Only 0.7% of the resampled median differences are zero or positive. Seeds 7 and 99 give median intervals of −25.5 to −1.0 and −25.0 to −2.0 minutes; the mean intervals change by less than 0.2 minutes.
 
 ## How to read the results
+
+### In plain words
+
+The new method is faster: its typical changeover is about 17.5 minutes shorter. In 95 of every 100 redrawn comparisons the gap fell between about 3 and 26 minutes, so the gain is real but its size is uncertain. Plan capacity on the low end, about 3 minutes, to be safe. These were the first 12 changeovers after training, so keep tracking to see whether the gain lasts.
+
+### The details
 
 - **The new method is faster.** The typical changeover is about 17.5 minutes shorter, and the 95% interval, roughly 3 to 26 minutes shorter, excludes zero.
 - **The gain is uncertain in size.** With 12 and 15 changeovers, the data support anything from a small gain to a large one. Planning capacity on the full 17.5 minutes is optimistic; the lower end of the interval is the conservative figure.

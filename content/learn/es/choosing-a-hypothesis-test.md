@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La prueba de hipótesis correcta sale de cuatro preguntas: **qué tipo de datos** tienes (mediciones, resultados pasa/no pasa o conteos), **qué quieres comparar** (un promedio, la variación, una proporción), **cuántos grupos** hay (uno contra un objetivo, dos, o más) y **si las muestras son pareadas** (las mismas piezas medidas dos veces) o independientes. Por ejemplo, mediciones de dos grupos independientes comparadas por sus medias piden una prueba t de 2 muestras; las mismas piezas medidas de dos maneras piden una prueba t pareada. Equivocarse en la última pregunta es el error más común y más caro, como muestra el ejemplo resuelto más abajo.
 
+## En palabras sencillas
+
+Una prueba responde si una diferencia que ves en tus datos es real o podría ser simple suerte. Qué prueba usar sale de cuatro preguntas sencillas: qué tipo de datos tienes, mediciones, resultados de pasa o no pasa, o cuentas; qué quieres comparar, un promedio, la dispersión o una proporción; cuántos grupos hay; y si los mismos artículos se midieron dos veces. Cada combinación de respuestas apunta a una prueba, y la equivocada puede dar una respuesta equivocada.
+
 ## Las cuatro preguntas
 
 **1. ¿Qué tipo de datos?**

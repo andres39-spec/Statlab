@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **B vs C test** checks whether a proposed **better** process or design (B) really outperforms the **current** one (C), using very few units. In its basic form you make 3 units with B and 3 with C, in random order, and rank all six by the output. If all three B units rank better than all three C units, the chance that this happened by luck is 1 in 20, so you can claim the improvement with 95% confidence. It is the confirmation step of a [dominant-cause search](learn:dominant-cause-search-explained), as described in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000).
 
+## In plain words
+
+You changed something and you think the process is now better. How few parts can prove it? The B versus C test makes 3 parts the new way, B, and 3 the current way, C, in a shuffled order, then ranks all six from best to worst. If the three B parts take the three best places, the change works: if the two ways were really the same, that ranking would happen by luck only once in 20 tries. It tells you that B is better, not by how much.
+
 ## When to use it
 
 - You have found a likely cause and a fix, and you want proof before changing the process or the design.
@@ -64,6 +68,12 @@ Ranked from best to worst: 0.38 (B), 0.42 (B), 0.45 (B), 0.66 (C), 0.71 (C), 0.8
 ```
 
 ## How to read the results
+
+### In plain words
+
+All three panels made with the new insert warped less than all three made with the current one: 0.38, 0.42 and 0.45 mm against 0.66, 0.71 and 0.80 mm. If the insert made no difference, this clean split would happen by luck only once in 20 tries, so the improvement is real. Three panels a side say little about the size of the gain, about 0.29 mm here, so measure more production panels if the size matters, and compare them with the specification, not only with the old insert.
+
+### The details
 
 - **The improvement is confirmed.** The ranking that happened is the one arrangement in 20 that favors B completely. The risk of claiming an improvement that is not there is 5%.
 - **The test says "better", not "how much better".** The medians are 0.42 and 0.71 mm, a gap of 0.29 mm in this sample. With three units per side, that estimate is rough. If the size of the gain matters, for example to meet a specification, measure more production units after the change.

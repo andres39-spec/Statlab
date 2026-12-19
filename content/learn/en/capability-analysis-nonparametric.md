@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **nonparametric capability analysis** estimates process capability without assuming any distribution. Instead of fitting a normal or other curve, it reads the 0.135th percentile, the median and the 99.865th percentile directly from the sorted data and uses them in place of x̄ − 3σ, x̄ and x̄ + 3σ. It is the method of last resort when no distribution fits, and it needs a large sample to work.
 
+## In plain words
+
+Sometimes no curve matches the shape of your measurements. This kind of capability analysis, which checks how well the parts fit inside the specification, then reads the answer straight from the data: it sorts all the values, takes the ones at the very bottom, in the middle and at the very top, and compares that span with the width the specification allows. Because the extreme ends of the data decide the result, it needs hundreds of measurements to be trustworthy.
+
 ## When to use it
 
 - You have many measurements (several hundred or more) from a stable process, and neither a normal distribution, a fitted [nonnormal distribution](learn:capability-analysis-nonnormal) nor a transformation describes them well.
@@ -56,6 +60,12 @@ The ranks of the three percentiles are 801 × 0.00135 = 1.08, 801 × 0.5 = 400.5
 No bore was out of specification, so the observed fraction is 0, with a 95% upper bound of 1 − 0.05^(1/800) = 0.0037 (3,700 PPM).
 
 ## How to read the results
+
+### In plain words
+
+None of the 800 bores was out of specification, and the data's own ends give a score of 1.45, better than the 1.20 a bell-shaped curve would give: the wear pattern leaves no long stragglers, so the real tails are short. The lower limit is the one to watch, since the bore runs smallest right after each insert change. The result hangs on the smallest one or two bores: had the smallest measured 20.000 mm instead of 20.002, the score would drop to 1.30.
+
+### The details
 
 - **The normal fit understates this process.** A flat-topped distribution has short tails; the normal curve, fitted to the same mean and standard deviation, has longer ones. It predicts about 170 PPM out of specification and a Ppk of 1.20, while the data's own percentiles give Ppk 1.45.
 - **The lower limit is the one to watch.** PPL is the smaller index because the bore runs closest to the LSL right after each insert change. Starting each insert slightly larger would raise PPL.

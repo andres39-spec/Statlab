@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **CUSUM chart** (cumulative sum) adds up the deviations of each observation from a target, so that a small, persistent shift builds into a large signal. The tabular form keeps two running sums: C⁺ collects evidence that the mean has moved up, C⁻ that it has moved down. Each sum ignores deviations smaller than an allowance K and resets to zero when the evidence disappears. When either sum exceeds the decision interval H, the chart signals.
 
+## In plain words
+
+Some changes are too small to notice one reading at a time, such as a wire that grows a few micrometers thicker as its die wears. A CUSUM chart keeps a running total of how far each reading lands above or below the target. Ordinary ups and downs cancel out, but a small change that persists keeps adding up until the total crosses a line and the chart signals. It catches small, steady shifts much sooner than an ordinary chart.
+
 ## When to use it
 
 - You need to detect small shifts in the mean, about 0.5 to 2 standard deviations, sooner than an individuals or Xbar chart would.
@@ -70,6 +74,12 @@ C⁺ exceeds H = 16 µm at sample 18. C⁻ never goes above 5 µm. C⁺ was last
 The finishing die was inspected and showed the early wear that enlarges the bore. It was replaced at the next spool change, about two hours earlier than the scheduled change.
 
 ## How to read the results
+
+### In plain words
+
+The upward total crossed its line at sample 18. It last started from zero at sample 12, so the shift most likely began around sample 13, and the wire was then about 2.0055 mm, about 5.5 micrometers above the target. An ordinary chart of the same readings showed nothing. The die showed early wear and was replaced about two hours before its scheduled change.
+
+### The details
 
 - **C⁺ above H** means the mean has moved up; **C⁻ above H** means it has moved down.
 - **The start of the climb** (the last time the sum was zero) marks when the shift most likely began.

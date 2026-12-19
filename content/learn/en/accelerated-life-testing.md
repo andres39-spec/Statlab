@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Accelerated life testing** (ALT) runs units at higher stress than they see in use, such as higher temperature or voltage, so they fail in weeks instead of years. A model links life to stress, and the analysis fits that model to the test failures and extrapolates it back to the use condition. The result is a life estimate at use stress, such as a B10 life, that would take far too long to measure directly.
 
+## In plain words
+
+Some parts are meant to last for years, and nobody can wait years to find out whether they will. Accelerated life testing runs a few parts in harsher conditions than they will ever see, such as much more heat, so they wear out in weeks. Because heat speeds up wear by a known rule, the results in the heat can be carried back to say how long parts will last in normal use. The answer comes with a range, and that range grows wider the further normal use is from the test conditions.
+
 ## When to use it
 
 - Units last years at normal conditions and you need a life estimate in a few months.
@@ -76,6 +80,12 @@ so one hour at 125 °C is worth about 16 hours at 55 °C. From 105 °C the facto
 The B10 life at use, about 5,800 hours, is only about 0.66 years of continuous operation. If the drive runs around the clock and needs a 5-year life, this capacitor is not good enough, even at the upper confidence bound of 16,500 hours.
 
 ## How to read the results
+
+### In plain words
+
+Each hour at 125 °C wore the capacitors about as much as 16 hours at their normal 55 °C. Taking all 30 test parts together, one capacitor in ten would fail by about 5,800 hours of normal use, well under a year of running day and night. Allowing for the uncertainty of a small test, that figure could be anywhere from about 2,050 to 16,500 hours. Even the hopeful end is far short of a five-year life, so this capacitor is not good enough for the drive.
+
+### The details
 
 - **Check that the shape is the same at every stress.** Fit each temperature on its own first; if the probability plots have clearly different slopes, the mechanism changes with stress and the extrapolation is not valid.
 - **Compare Eₐ with known values for the mechanism.** If the estimate is far from what similar parts show, look for a new failure mode at the highest stress.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **cross correlation function (CCF)** measures the correlation between two time series at different time shifts (lags). It answers questions such as "does a change in booth humidity show up in coating weight, and how many samples later?". The lag with the strongest correlation estimates the delay between the two series, and its sign tells you whether they move together or in opposite directions. An ordinary [correlation](learn:correlation) looks only at lag 0 and can miss a strong relationship that takes time to appear.
 
+## In plain words
+
+Sometimes one reading affects another only after a delay: humidity in a paint booth may change the coating weight measured twenty minutes later. Cross correlation lines up two series of readings taken over time, shifts one against the other step by step, and measures at each shift how closely they move together. The shift where the link is strongest tells you the delay, and its sign tells you whether the two rise together or go in opposite directions.
+
 ## When to use it
 
 - You suspect an input (temperature, humidity, feed rate) affects an output, but with a transport or process delay.
@@ -54,6 +58,12 @@ Those side lags come partly from the autocorrelation of the humidity series, who
 Regressing coating weight on humidity two readings earlier gives a slope of −0.345 g/m² per percentage point (r = −0.901). The team adds the humidity reading to the booth display with a note that the coating weight responds 20 minutes later, and plans a test of a humidity setpoint to confirm the effect.
 
 ## How to read the results
+
+### In plain words
+
+Side by side, humidity and coating weight seem unrelated. But shifted by two readings, 20 minutes, the link is strong: higher humidity goes with a lighter coating 20 minutes later, the time the panels take to dry and cure. A check that strips out each series' own memory confirms a single delay of two readings. Each extra percentage point of humidity lowers the coating weight by about 0.345 grams per square meter, so the team now shows humidity on the booth display and will test a fixed humidity setting.
+
+### The details
 
 - **The lag of the peak** estimates the delay. Check that it makes physical sense, such as a transport or cure time.
 - **The sign of the peak** says whether the series move together (positive) or opposite (negative).

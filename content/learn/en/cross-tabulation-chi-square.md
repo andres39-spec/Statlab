@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **cross tabulation** counts how often each combination of two categorical variables occurs, such as defect type by shift or rejection reason by department. The **chi-square test of independence** then asks whether the two variables are related: whether the mix of one variable changes from one level of the other to the next. It compares each observed count with the count expected if the variables were independent.
 
+## In plain words
+
+A cross tabulation counts how often each combination of two kinds of category occurs, such as each rejection reason at each location. The test that comes with it asks whether the two are related: does the mix of reasons change from one location to another by more than luck alone would explain? It compares each count with the count you would expect if the mix were the same everywhere.
+
 ## When to use it
 
 - You want to know whether the type of defect depends on the shift, the machine, the supplier or the product.
@@ -72,6 +76,12 @@ All expected counts are above 5, so the chi-square approximation is fine.
 ```
 
 ## How to read the results
+
+### In plain words
+
+The mix of rejection reasons is not the same everywhere: the p-value, the chance of a mix this uneven if every location had the same mix, is 0.016, under 2 times in 100. In the emergency department 68% of rejections are damaged blood samples, against 54% overall, and in the outpatient clinic 24% are labeling errors, against 13% overall. These point to two different fixes, one for drawing blood in emergency care and one for labeling at the clinic's reception. The test compares only the mix of reasons, not how often each location's samples are rejected.
+
+### The details
 
 - **The p-value** of 0.016 says the mix of rejection reasons is not the same everywhere. Location and reason are associated.
 - **The residuals and row percents show how.** In the emergency department, 68% of rejections are hemolyzed samples, against 54% overall; in the outpatient clinic, 24% are labeling errors, against 13% overall.

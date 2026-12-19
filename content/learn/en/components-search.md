@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Components search** finds which part of an assembled product causes the difference between a good unit and a bad one. You take one of the best units and one of the worst, confirm that the difference survives taking them apart and putting them back together, and then swap components between them until the problem moves with one part. It needs only two units and a few dozen measurements, and it often leads straight to the dominant cause. The method is one of the tools described in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000).
 
+## In plain words
+
+A good unit and a bad unit look the same from outside, yet one works better. Components search finds which part inside makes the difference. Take the best unit and the worst unit, check that the difference stays after taking each apart and putting it back together, then swap parts between them one at a time until the problem moves to the other unit. Two units and a few dozen measurements are often enough to find the main cause.
+
 ## When to use it
 
 - The product is an assembly that can be taken apart and reassembled without damage: pumps, valves, motors, switches, gearboxes, printed circuit assemblies with socketed parts.
@@ -77,6 +81,12 @@ All best readings beat all worst readings. D = 4.82 − 4.33 = 0.49, d = 0.04, a
 **Stage 4.** Each combination of idler gear (from B or W) and end cover (from B or W) appears in the runs. Averaging the two runs that share a combination gives: B gear with B cover 4.82, W gear with W cover 4.33, W gear with B cover 4.625, B gear with W cover 4.52. The end cover effect is 0.30 L/min, the idler gear effect is 0.19 L/min, and the interaction is close to zero (0.003).
 
 ## How to read the results
+
+### In plain words
+
+Swapping four of the six parts changed nothing, so they can be set aside. The idler gear and the end cover each moved the pumps partway, and swapping both together turned the best pump into the worst and the worst into the best. Their effects simply add: the cover accounts for about 0.30 L/min and the gear for about 0.19, the whole gap of 0.49 L/min. Together the two set the gap at the gear faces, through which oil leaks back, so the next step is to measure that gap on more good and bad pumps.
+
+### The details
 
 - **Four of six components are cleared.** Their swaps stayed inside the decision limits, so they can be ignored for this problem.
 - **Two components share the difference.** Neither the idler gear nor the end cover reverses the pumps alone, but together they do. Their effects add up (0.30 + 0.19 = 0.49, the whole gap), with no interaction.

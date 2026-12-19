@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **3D wireframe plot** draws a surface as a mesh of lines: each line follows the response along one row or one column of a grid over two variables, and the lines together outline the shape. It is a [3D surface plot](learn:3d-surface-plot) without the shading, so you can see through it to the parts behind. It suits grids of measured values, such as heights across a plate or temperatures across a mold, as well as fitted models.
 
+## In plain words
+
+Imagine laying a fishing net over a surface and then looking at the net alone. A 3D wireframe plot does that with numbers: it joins heights measured on a grid with lines, so the mesh shows the shape, a bowl, a dome or a twist, and you can see through it to the back. It answers questions such as how flat a plate is or how heat spreads across a mold.
+
 ## When to use it
 
 - You have measurements on a regular grid, for example from a coordinate measuring machine (CMM), and want to see the overall form: bow, twist, dish or step.
@@ -49,6 +53,12 @@ The numbers behind the picture:
 A wireframe of the residuals after the plane is removed shows the twist even more clearly. A twist like this often comes from clamping during machining or from residual stress released after the last cut, so the next steps are to check the clamping sequence and consider a stress-relief step before finishing.
 
 ## How to read the results
+
+### In plain words
+
+The plate is twisted, not bent like a bowl: two opposite corners sit high and the other two low, like a saddle. Once the plate's tilt on the measuring table is taken out, its highest and lowest points are about 17 micrometers apart, more than the 15 the drawing allows, so the plate fails. A twist like this often comes from how the plate was clamped while it was cut, so check the clamping first.
+
+### The details
 
 - **Overall form.** A bowl or dome means bow; opposite corners up and down mean twist; a sudden step in the lines means a ledge or a measurement problem.
 - **Tilt versus form.** A surface that is flat but tilted is a setup issue, not a shape issue. Remove the best-fit plane before judging form.

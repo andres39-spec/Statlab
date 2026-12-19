@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba B vs C** comprueba si un proceso o diseño propuesto como **mejor** (B, del inglés *better*) realmente supera al **actual** (C, del inglés *current*), con muy pocas unidades. En su forma básica haces 3 unidades con B y 3 con C, en orden aleatorio, y ordenas las seis por la salida. Si las tres unidades B quedan mejor que las tres C, la probabilidad de que eso pasara por suerte es de 1 en 20, así que puedes afirmar la mejora con 95% de confianza. Es el paso de confirmación de una [búsqueda de causa dominante](learn:dominant-cause-search-explained), como la describen Keki y Adi Bhote en *World Class Quality* (2.ª ed., 2000).
 
+## En palabras sencillas
+
+Cambiaste algo y crees que ahora el proceso es mejor. ¿Con qué tan pocas piezas lo puedes demostrar? La prueba B contra C hace 3 piezas de la forma nueva, B, y 3 de la forma actual, C, en orden revuelto, y luego ordena las seis de la mejor a la peor. Si las tres piezas B ocupan los tres mejores lugares, el cambio funciona: si las dos formas fueran en realidad iguales, ese orden saldría por suerte solo una vez de cada 20 intentos. Te dice que B es mejor, no por cuánto.
+
 ## Cuándo usarla
 
 - Encontraste una causa probable y una solución, y quieres una prueba antes de cambiar el proceso o el diseño.
@@ -64,6 +68,12 @@ Ordenadas de la mejor a la peor: 0.38 (B), 0.42 (B), 0.45 (B), 0.66 (C), 0.71 (C
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los tres paneles hechos con el inserto nuevo se alabearon menos que los tres hechos con el actual: 0.38, 0.42 y 0.45 mm contra 0.66, 0.71 y 0.80 mm. Si el inserto no hiciera diferencia, una separación tan limpia saldría por suerte solo una vez de cada 20 intentos, así que la mejora es real. Tres paneles por lado dicen poco sobre el tamaño de la ganancia, cerca de 0.29 mm aquí, así que mide más paneles de producción si el tamaño importa, y compáralos con la especificación, no solo con el inserto anterior.
+
+### Los detalles
 
 - **La mejora queda confirmada.** El orden que se obtuvo es el único acomodo de 20 que favorece por completo a B. El riesgo de afirmar una mejora que no existe es de 5%.
 - **La prueba dice "mejor", no "cuánto mejor".** Las medianas son 0.42 y 0.71 mm, una diferencia de 0.29 mm en esta muestra. Con tres unidades por lado, esa estimación es aproximada. Si el tamaño de la ganancia importa, por ejemplo para cumplir una especificación, mide más unidades de producción después del cambio.

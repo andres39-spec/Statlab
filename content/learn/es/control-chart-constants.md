@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Las **constantes de las gráficas de control** convierten el rango promedio o la desviación estándar promedio de tus subgrupos en límites de control y en estimaciones de σ. Cada una depende solo del tamaño de subgrupo n, así que se tabulan una vez. La tabla de abajo las da con cuatro decimales para n = 2 a 25, calculadas a partir de los valores exactos que usa StatLab; StatLab las calcula para cualquier tamaño, así que los subgrupos de tamaño desigual se manejan con exactitud.
 
+## En palabras sencillas
+
+Las gráficas de control necesitan unos cuantos números fijos, llamados constantes, para convertir la dispersión típica de muestras pequeñas en líneas de aviso. Una muestra de cinco piezas muestra un rango más chico del que tiene en realidad todo el proceso, y las constantes corrigen eso en una cantidad que depende solo de cuántas piezas tiene cada muestra. Por eso se calculan una vez y se guardan en una tabla, que lees según el tamaño de tu muestra.
+
 ## Para qué sirve cada constante
 
 | Constante | Se usa para | Fórmula |

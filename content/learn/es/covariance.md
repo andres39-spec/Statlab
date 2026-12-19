@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **covarianza** mide cómo varían juntas dos variables, en el producto de sus unidades. Es positiva cuando ambas tienden a estar arriba de su media al mismo tiempo, negativa cuando una tiende a estar alta mientras la otra está baja, y cercana a cero cuando no hay relación lineal. Una **matriz de covarianza** lista la covarianza de cada par de variables, con la varianza de cada variable en la diagonal. Es la materia prima de la [correlación](learn:correlation), la regresión, los [componentes principales](learn:principal-components) y las gráficas multivariadas como la [gráfica T²](learn:t-squared-chart).
 
+## En palabras sencillas
+
+La covarianza mide cómo varían juntas dos mediciones: es positiva cuando las dos tienden a estar altas al mismo tiempo, negativa cuando una está alta mientras la otra está baja, y cercana a cero cuando no están ligadas en línea recta. Viene en el producto de las dos unidades, como grados por micrómetros, lo que la hace difícil de leer por sí sola. Su uso real está tras bambalinas, por ejemplo para calcular cuánto varía de verdad una diferencia entre dos dimensiones.
+
 ## Cuándo usarla
 
 - Necesitas la varianza de una suma o una diferencia de dimensiones correlacionadas, como en un apilamiento de tolerancias.
@@ -79,6 +83,12 @@ Ahora el escalón D1 − D2:
 Si calculas directamente la desviación estándar de los 12 valores del escalón, obtienes el mismo 1.27 µm.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El refrigerante caliente hace que los dos diámetros salgan grandes, así que los dos diámetros suben y bajan juntos. Por eso, el escalón entre ellos varía mucho menos de lo que esperarías de cada diámetro por separado: una distancia típica de 1.27 micrómetros de su promedio, en lugar de 3.51 si no estuvieran relacionados. Un cálculo de tolerancias que ignorara esto exageraría la variación del escalón casi tres veces y podría pedir un cambio costoso que no hace falta.
+
+### Los detalles
 
 - **Todas las covarianzas son positivas**: cuando el refrigerante está más caliente, ambos diámetros salen grandes. La covarianza de 2.21 °C·µm entre el refrigerante y D1 significa que D1 sube unos 2.21/1.053 = 2.1 µm por °C.
 - **Las unidades hacen difícil comparar covarianzas.** 5.36 µm² entre los diámetros y 2.21 °C·µm entre el refrigerante y D1 no se pueden ordenar por tamaño. La matriz de correlación sí: las tres relaciones son fuertes (de 0.88 a 0.93).

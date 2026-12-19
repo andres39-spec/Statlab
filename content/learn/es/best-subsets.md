@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión de mejores subconjuntos** ajusta un modelo de regresión para cada combinación de tus predictores candidatos y lista los mejores de cada tamaño, para que veas qué entradas se ganan su lugar antes de quedarte con un modelo. No elige el modelo final por ti. Te da una lista corta, con estadísticos como el R² ajustado y el Cp de Mallows, para escoger con criterio de ingeniería.
 
+## En palabras sencillas
+
+Cuando cinco ajustes podrían afectar un resultado, ¿cuáles deben entrar en tu fórmula? Los mejores subconjuntos prueban todas las combinaciones, cada ajuste solo, cada par, cada trío y así, y listan las pocas mejores de cada tamaño. Ves cuánto aporta de verdad cada ajuste adicional, así que puedes detenerte donde agregar más ya no ayuda. Te da una lista corta para elegir con tu conocimiento del proceso, no una respuesta final.
+
 ## Cuándo usarla
 
 - Tienes de cinco a quince predictores candidatos, a menudo de registros históricos del proceso, y no sabes cuáles importan.
@@ -89,6 +93,12 @@ Alabeo = 2.536 + 0.00845·Fusión − 0.01634·Molde − 0.01372·Presión − 0
 Los cuatro términos tienen valores p menores que 0.05 (la temperatura de fusión es el más débil, con 0.031), y los FIV de las temperaturas de fusión y del molde son de alrededor de 3.2 por su correlación. Los criterios AICc y BIC descritos en el [análisis de regresión](learn:regression-analysis) apuntan al mismo modelo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Tres ajustes explican la mayor parte del alabeo: la temperatura del molde, la presión de sostenimiento y el tiempo de enfriamiento juntos explican cerca de 92%, mientras que el mejor ajuste solo explica cerca de 40%. Agregar la temperatura de fusión sube eso un poco, a cerca de 94.5%, y todavía vale la pena; el quinto ajuste ya no ayuda. La presión y el tiempo de sostenimiento suben y bajan juntos en estos registros, así que los datos no pueden decir cuál actúa de verdad; eso se resuelve con un experimento.
+
+### Los detalles
 
 - **Busca el codo.** El R² ajustado sube con fuerza hasta tres predictores y luego casi no se mueve. Un modelo más allá del codo compra poca predicción a cambio de otra entrada que controlar.
 - **Compara Cp con p.** El modelo de tres predictores tiene Cp = 7.4 frente a p = 4, señal de que deja fuera algo real (la temperatura de fusión). El 4.1 del modelo de cuatro predictores está cerca de su 5.

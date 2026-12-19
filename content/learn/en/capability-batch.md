@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **batch capability analysis** assesses a process that makes product in batches (blends, lots, heats, kettles) and samples several units from each batch. It splits the total variation into a within-batch part and a between-batch part, estimates capability from their sum, and shows how each batch sits against the specification. It answers two questions at once: will the next batch be capable, and which past batches came close to a limit.
 
+## In plain words
+
+Some products are made in batches, such as blends, heats or kettles, and each batch can come out a little different from the last. A batch capability analysis, which asks how well future batches will fit inside the specification, splits the variation into two parts: how much units differ inside one batch, and how much the batches differ from each other. It counts both parts in its answer, and shows which past batches came close to a limit.
+
 ## When to use it
 
 - Pharmaceutical, chemical, food and metallurgical processes, where each batch is mixed or treated as a unit and then sampled several times.
@@ -70,6 +74,12 @@ Variance components: σ_W² = 0.536, so σ_W = 0.732; σ_B² = (8.691 − 0.536)
 Batch by batch, with σ_W = 0.732: batch 1: 2.20, batch 2: 1.90, batch 3: 2.01, batch 4: 1.24, batch 5: 1.78, batch 6: 1.72.
 
 ## How to read the results
+
+### In plain words
+
+The tablets inside each batch are very alike, but the batches differ from one another: three quarters of all the variation is between batches. Counting both parts, the score is 1.09, below the usual goal of 1.33, with about 762 tablets per million expected outside the specification. Looking at one batch alone, a score of 2.19, would hide that. Batch 4, with an average of 97.72%, came closest to the lower limit, so start with its records, and work on what makes batches differ, such as raw-material strength or blend time.
+
+### The details
 
 - **Between-batch variation dominates.** σ_B² is 75% of the total variance. The tablets in a batch are uniform; the batches differ from one another. Improvement effort belongs in batch-to-batch consistency (raw-material potency, blend time, dispensing), not in uniformity within a batch.
 - **The process is not capable over many batches.** A Ppk of 1.09 for the total means that a future batch could land close to a limit. The within-only figure of 2.19 describes a single batch and should not be reported as process capability.

@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Un **diagrama de causa y efecto**, también llamado diagrama de Ishikawa o de espina de pescado, ordena las causas posibles de un problema. El problema (el efecto) va en la cabeza del pescado. Las categorías principales de causas forman las espinas, y de ellas salen las causas específicas. Kaoru Ishikawa popularizó el diagrama en la industria japonesa. Organiza lo que un equipo sabe y sospecha; no prueba nada, así que las causas que enlista todavía deben verificarse con datos.
 
+## En palabras sencillas
+
+Cuando un problema tiene muchas causas posibles, un equipo puede dar vueltas sin avanzar. Un diagrama de causa y efecto, también llamado espina de pescado, escribe el problema en la cabeza de un pez y acomoda cada causa sospechosa en sus espinas: personas, máquinas, métodos, materiales, medición y entorno. Junta en un dibujo lo que el equipo sabe y sospecha, para que nada se olvide. No demuestra nada por sí solo: cada causa sospechosa se tiene que comprobar con datos.
+
 ## Cuándo usarlo
 
 - Un [diagrama de Pareto](learn:pareto-chart) ya eligió el problema y necesitas listar qué podría causarlo.
@@ -61,6 +65,12 @@ El equipo marca tres sospechosos que los registros existentes permiten revisar r
 La tasa de rechazo de la primera hora es más del doble que la del resto del turno, y una [prueba de 2 proporciones](learn:two-proportions-test) indica que una diferencia así es muy improbable por azar (p < 0.001). La rama del molde frío se queda en la lista. Pero 148 rechazos vienen del resto del turno, así que no puede ser toda la historia; el equipo sigue revisando las otras causas marcadas.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El diagrama es una lista de sospechosos, no un veredicto. El equipo escogió tres sospechosos que podía revisar rápido, y los registros respaldaron a uno: las carcasas coladas en la primera hora después del arranque, con el molde todavía frío, se rechazaron al 13.2%, más del doble del 5.4% del resto del turno, una diferencia demasiado grande para ser suerte. Pero la mayoría de los rechazos llegó más tarde en el turno, así que el molde frío es solo parte de la historia, y el equipo sigue revisando los otros sospechosos.
+
+### Los detalles
 
 - **El diagrama es una lista de hipótesis.** Cada rama es una afirmación que aún necesita evidencia. Una causa solo se confirma cuando los datos muestran que el efecto cambia con ella.
 - **Fíjate dónde se acumulan las causas.** Una espina muy llena muestra dónde se concentra el conocimiento o la preocupación del equipo. Una espina vacía puede significar que nadie del equipo conoce esa área; invita a alguien que sí la conozca.

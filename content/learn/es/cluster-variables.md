@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **conglomerado de variables** agrupa variables, no observaciones, de modo que las variables de un mismo grupo estén muy correlacionadas entre sí y poco correlacionadas con las de otros grupos. Funciona como el [conglomerado de observaciones](learn:cluster-observations), pero la distancia entre dos variables sale de su correlación. El resultado muestra qué mediciones llevan la misma información, para que puedas elegir una representante de cada grupo para monitoreo, modelado o un plan de pruebas reducido.
 
+## En palabras sencillas
+
+Cuando una línea registra muchas señales, varias suelen decir lo mismo: cuando una sube, las otras también. El agrupamiento de variables junta las señales de modo que las del mismo grupo suben y bajan juntas y las de grupos distintos no. Así puedes vigilar una señal de cada grupo en lugar de todas, sin perder mucha información.
+
 ## Cuándo usarlo
 
 - Una máquina registra decenas de señales y quieres saber cuáles son redundantes.
@@ -80,6 +84,12 @@ Para un tablero diario, el equipo conserva una señal por grupo: la temperatura 
 Si el equipo hubiera usado d = 1 − r, la presión en el dado y la edad de la malla habrían quedado a 1.69 de distancia, el par más lejano de la tabla, y la edad de la malla se habría unido al final, sola: la fuerte relación inversa habría quedado oculta.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las ocho señales forman tres grupos: las tres temperaturas; las señales del accionamiento, velocidad del husillo, carga del motor y producción; y las señales del filtro, presión en el dado y edad de la malla. La presión en el dado baja conforme la malla envejece, así que esas dos van en direcciones opuestas, pero van juntas porque cada una informa sobre la otra. Para un tablero diario el equipo vigila una señal por grupo, la temperatura de fusión, la producción y la presión en el dado, y guarda las demás para buscar fallas.
+
+### Los detalles
 
 - **Lee los grupos y luego el orden.** Las variables que se unen temprano son casi duplicados; los grupos que se unen tarde llevan información distinta.
 - **Elige representantes con un motivo.** Escoge la variable más fácil de medir, la más cercana al requisito del cliente o la más confiable.

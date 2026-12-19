@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **augmented Dickey-Fuller (ADF) test** checks whether a time series has a **unit root**, meaning that shocks never fade: the series wanders like a random walk instead of returning to a fixed mean or a fixed trend line. The answer decides whether to difference the series before fitting an [ARIMA](learn:arima) model, and it warns against regressions between wandering series, which can show strong but meaningless relationships.
 
+## In plain words
+
+Some processes have a home: push them away and they drift back, like a ball in a bowl. Others have no home: each push stays, and the readings wander like someone walking with no destination. The augmented Dickey-Fuller test looks at readings taken over time and asks which kind they are. The answer matters before forecasting, because a wandering series must be studied through its changes from one period to the next rather than through its levels.
+
 ## When to use it
 
 - You are choosing d, the number of differences, for an ARIMA model.
@@ -70,6 +74,12 @@ With a constant and trend, τ = −3.13, also short of the 5% value of about −
 **Conclusion.** The temperature level behaves like a series with a unit root, and its first differences are stationary, so d = 1. This matches the ARIMA(1,1,0) model chosen in the best-ARIMA article. Practically, the tank temperature does not return to a set level on its own; it drifts with ambient conditions and load, so the shop treats it as a quantity to control rather than one that corrects itself.
 
 ## How to read the results
+
+### In plain words
+
+The tank's daily temperature looks like the wandering kind: at most about 9% of any gap from its average is made up each day, too weak a pull to tell apart from no pull at all. Its day-to-day changes, on the other hand, clearly settle around a steady level. So forecasts should work with the daily changes, and in practice the temperature has to be controlled, because it will not come back to a set point on its own.
+
+### The details
 
 - **τ below the critical value:** reject the unit root; model the series in levels (d = 0).
 - **τ above it:** you cannot reject the unit root; difference the series and test again.

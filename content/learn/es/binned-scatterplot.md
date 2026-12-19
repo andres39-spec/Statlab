@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de dispersión agrupada** es una [gráfica de dispersión](learn:scatterplot) para conjuntos de datos grandes. En lugar de dibujar cada punto, divide el plano en una cuadrícula de celdas pequeñas, rectángulos o hexágonos, cuenta los puntos de cada una y colorea cada celda según su conteo. Donde una gráfica de dispersión normal con miles de puntos se vuelve una mancha sólida, la versión agrupada muestra dónde los datos son densos y dónde escasos, como un [histograma](learn:histogram) en dos dimensiones.
 
+## En palabras sencillas
+
+Con miles de puntos, una gráfica de dispersión común se vuelve una mancha oscura donde los puntos se enciman, y no puedes saber dónde está la mayoría. Una gráfica de dispersión por casillas pone una cuadrícula sobre la gráfica, cuenta los puntos de cada cuadrito y lo colorea según su cuenta, más oscuro si hay más. Así ves dónde se amontonan los datos, hacia dónde se inclinan y dónde sale un rastro delgado de puntos raros.
+
 ## Cuándo usarla
 
 - Tienes miles o millones de lecturas en pares, como datos de un medidor en línea, registros de sensores o de un banco de pruebas.
@@ -51,6 +55,12 @@ La desviación promedio en cada columna de temperatura hace explícita la tenden
 Siguen dos acciones: un ciclo de calentamiento antes de empezar a producir y, tal vez, una compensación térmica de unos −0.9 µm por °C en el control de la máquina. Ambas apuntan a la cola que reveló la gráfica agrupada.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La mayoría de los barrenos salen cerca de la medida: casi la mitad de todas las piezas cae en solo dos cuadritos, hechas entre 28 y 34 °C. Los cuadritos densos suben hacia la derecha: entre más caliente el husillo, más grande el barreno, cerca de 0.9 micrómetros por grado. Un rastro delgado va hacia abajo a la izquierda: las piezas hechas abajo de 28 °C, sobre todo en la primera hora después del arranque, salen chicas, y 5 de ellas quedaron fuera del límite. Un ciclo de calentamiento antes de producir quitaría ese rastro.
+
+### Los detalles
 
 - **Las celdas más oscuras** muestran dónde está la mayoría de los datos, el punto de operación normal.
 - **La dirección de la banda densa** muestra la relación, igual que en una gráfica de dispersión.

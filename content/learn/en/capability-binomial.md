@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **binomial capability analysis** measures the capability of a process whose output is judged pass or fail. Each unit is either defective or not, and the analysis estimates the proportion defective, gives it a confidence interval, and converts it to parts per million and a process Z value. It also checks, with a P chart and a cumulative plot, that the process was stable and that you collected enough data for the estimate to settle.
 
+## In plain words
+
+When each part is judged simply good or bad, capability means how small a share of bad parts the process makes, how often it keeps parts inside the specification. A binomial capability analysis adds up the bad parts over many days and gives the share of bad parts with a range for the true share. It first checks two things: that the share stayed steady from day to day, and that enough days were collected for the running total to settle.
+
 ## When to use it
 
 - Inspection records units as good or defective: visual checks, go/no-go gages, leak tests, functional tests.
@@ -70,6 +74,12 @@ The cumulative percent defective swings at first (1.8% after two days), then set
 | Process Z | 2.28 | 2.18 to 2.39 |
 
 ## How to read the results
+
+### In plain words
+
+Over 20 days, 56 of 5,000 closures were bad, a rate of 1.12%. No day was unusually bad, and the running total settled after about ten days, so 1.12% is a fair picture of the line. The true rate could still be anywhere from about 0.85% to 1.45%, so these data cannot show that the line meets a goal of under 1%. To lower the rate, sort the defects by type and start with the most common.
+
+### The details
 
 - **Stable first.** The P chart shows no points outside the limits, so 1.12% is a fair description of what this line does day to day, not an average of good and bad periods.
 - **Enough data.** The cumulative curve has leveled off, so more days would refine the estimate but probably not change it much.

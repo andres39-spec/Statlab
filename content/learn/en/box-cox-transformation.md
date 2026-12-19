@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **Box-Cox transformation** raises positive data to a power λ (lambda) chosen so that the transformed values follow a normal distribution as closely as possible. It turns many right-skewed data sets into nearly normal ones, so that normal-based tools such as capability analysis and control charts can be used on the transformed scale. λ = 0.5 is a square root, λ = 0 a natural logarithm, λ = −1 a reciprocal and λ = 1 leaves the shape unchanged.
 
+## In plain words
+
+Many tools assume measurements gather in a bell shape: most values near the middle and fewer the further out you go. Some measurements, such as leakage current or repair time, have a long tail of large values instead. The Box-Cox transformation looks for a simple change of scale, such as taking square roots, that makes the values bell-shaped, so the usual tools can work on the new scale. You then turn the answers back into the original units.
+
 ## When to use it
 
 - The data are positive and skewed, and a [normality test](learn:normality-test) rejects the normal distribution: leakage current, impurity levels, cycle times, roughness, particle counts per volume.
@@ -67,6 +71,12 @@ The Box-Cox log-likelihood peaks at λ = 0.433, with a 95% interval from 0.03 to
 Using the unrounded λ = 0.433 gives PPU = 1.01 and about 1,260 PPM: the same conclusion.
 
 ## How to read the results
+
+### In plain words
+
+On the raw numbers the capacitors looked safe, with only about 18 in a million expected above the limit of 5.0 microamperes. But the raw values have a long right tail that a bell curve ignores. Taking square roots makes the values bell-shaped, and on that scale about 800 in a million capacitors would leak more than the limit. So the honest answer is the worse one, and the report should say which change of scale was used.
+
+### The details
 
 - **The normal answer was too optimistic.** On the raw data the process looked capable (1.38, about 18 PPM). After the transformation it is not (1.05, about 800 PPM), because the right tail is longer than a normal curve allows.
 - **The interval for λ matters more than λ itself.** Any value from about 0.03 to 0.88 is consistent with the data. Pick a round value inside it and say so in the report.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Attribute agreement analysis** evaluates a measurement system whose result is a category rather than a number: pass or fail, a defect type, a grade from 1 to 5. It is the counterpart of a [crossed gage R&R](learn:gage-rr-crossed) for judgments. Several appraisers rate the same set of items more than once, without knowing which item is which, and the analysis asks three questions: does each appraiser agree with themselves, do the appraisers agree with each other, and do they agree with the correct answer?
 
+## In plain words
+
+Some inspections end in a judgment, not a number: pass or fail, scratch or dent. To trust those judgments, three things must hold: each inspector gives the same answer when shown the same part again, the inspectors agree with each other, and they agree with the right answer. An attribute agreement study checks all three. Several inspectors judge the same set of parts twice, without knowing which part is which, and the study counts how often their answers match.
+
 ## When to use it
 
 - Visual inspection: scratches, color, solder joints, print quality, cosmetic defects.
@@ -75,6 +79,12 @@ As a check of the kappa formula, take the between-appraisers value: six ratings 
 ```
 
 ## How to read the results
+
+### In plain words
+
+Inspector C is steady but wrong on one cover: C passed cover 5 both times though it should fail, so C's idea of an acceptable flow line is looser than the standard. Show C the borderline samples. Inspector B changed answers on two covers, which points to a defect that is hard to see, or to poor lighting. Inspector A rejected a good cover once, a cost rather than a risk to the customer. With only ten covers, though, an agreement of 90% could really be anything from about 55% to almost 100%, so a real study needs many more parts.
+
+### The details
 
 - **Inspector C is consistent but wrong on cover 5.** Rating the same failing cover as a pass twice is a systematic error, not a random one: C's idea of an acceptable flow line differs from the standard. Both ratings are false accepts, the most costly kind of error (B also passed cover 5 once). Show C the boundary samples.
 - **Inspector B is inconsistent.** B changed verdicts on covers 3 and 5 (κ = 0.58 within). That points to a borderline defect that is hard to see, or to lighting or viewing conditions. A defined inspection distance and light level often help.

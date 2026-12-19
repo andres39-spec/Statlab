@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **C chart** plots the number of defects found on each inspection unit over time, when every unit offers the same opportunity for defects: the same part, the same area, the same length. Unlike a pass/fail count, one unit can have many defects. The chart's limits come from the Poisson distribution, whose standard deviation is the square root of its mean.
 
+## In plain words
+
+Some items can have many defects at once: a door can have three dust specks and a run in its paint. A C chart plots how many defects each item has, one item after another, when every item is the same size and kind. Its lines show the range of counts that ordinary, everyday variation produces, so a count outside them, or a long streak on one side of the average, means something has changed.
+
 ## When to use it
 
 - You count defects (flaws, blemishes, errors), and a unit can have any number of them.
@@ -53,6 +57,12 @@ The audit continues with the same limits. Doors 21 to 30 have 7, 6, 6, 5, 6, 6, 
 No door exceeds 10 defects, so Test 1 never fires. But from door 20 to door 28, nine doors in a row are above the center line of 4.35, and Test 2 signals at door 28. Doors 21 to 30 average 5.8 defects, a third more than the baseline. Most of the extra defects were dust nibs. The booth's intake filter was close to clogged, so the booth had lost the slight positive pressure that keeps dust out. The filter was changed, and the auditor recorded the cause on the chart.
 
 ## How to read the results
+
+### In plain words
+
+No door had more than 10 defects, the highest count ordinary variation explains, but from door 20 to door 28 nine doors in a row had more defects than the usual 4.35. A streak like that rarely happens by chance, and it signaled that the defect rate had gone up: doors 21 to 30 averaged 5.8 defects, about a third more. Most of the extra defects were dust, and the cause was a nearly clogged booth filter, which was changed.
+
+### The details
 
 - **A count above the UCL** means far more defects than usual on that unit: a contamination event, a material problem, a skipped step.
 - **A run above the center line** means the defect rate has risen, as in the example, even if no single unit looks alarming.

@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 A **cause-and-effect diagram**, also called a fishbone or Ishikawa diagram, lays out the possible causes of a problem in an orderly way. The problem (the effect) sits at the head of the fish. The main categories of causes form the bones, and specific causes branch off them. Kaoru Ishikawa made the diagram popular in Japanese industry. It organizes what a team knows and suspects; it does not prove anything, so the causes it lists must still be checked with data.
 
+## In plain words
+
+When a problem has many possible causes, a team can easily talk in circles. A cause-and-effect diagram, also called a fishbone, writes the problem at the head of a fish and sorts every suspected cause onto its bones: people, machines, methods, materials, measurement and environment. It puts what the team knows and suspects into one picture, so nothing is forgotten. It proves nothing on its own: each suspected cause still has to be checked with data.
+
 ## When to use it
 
 - A [Pareto chart](learn:pareto-chart) has picked the problem and you need to list what could cause it.
@@ -61,6 +65,12 @@ The team circles three suspects that the existing records can check quickly: the
 The reject rate in the first hour is more than twice the rate in the rest of the shift, and a [2-proportions test](learn:two-proportions-test) says a gap this large is very unlikely by chance (p < 0.001). The cold-die branch stays on the list. But 148 rejects come from the rest of the shift, so it cannot be the whole story; the team keeps checking the other circled causes.
 
 ## How to read the results
+
+### In plain words
+
+The diagram is a list of suspects, not a verdict. The team picked three suspects it could check quickly, and the records backed one of them: housings cast in the first hour after start-up, while the die is still cold, were rejected at 13.2%, more than twice the 5.4% of the rest of the shift, a gap far too large to be luck. But most rejects still came later in the shift, so the cold die is only part of the story, and the team keeps checking the other suspects.
+
+### The details
 
 - **The diagram is a list of hypotheses.** Every branch is a claim that still needs evidence. A cause is confirmed only when data show the effect changes with it.
 - **Look at where the causes pile up.** A crowded bone shows where the team's knowledge or worry is concentrated. An empty bone may mean nobody on the team knows that area; invite someone who does.

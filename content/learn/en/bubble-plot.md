@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **bubble plot** is a [scatterplot](learn:scatterplot) in which each point is a circle whose size shows a third variable. Position gives two variables precisely, and size adds a rough sense of a third, such as volume, cost or count. It works for a few dozen items at most, where each bubble is something you can name: a machine, a product, a supplier or a line.
 
+## In plain words
+
+A bubble plot is a scatterplot where each dot is a bubble whose size shows a third number. Where a bubble sits gives two numbers exactly, such as a machine's age and its downtime, and how big it is adds a rough sense of a third, such as how much the machine produces. It works best with a few dozen things you can name, such as machines, products or suppliers.
+
 ## When to use it
 
 - You want to rank or prioritize items that differ on three measures at once, for example machines by age, downtime and output.
@@ -53,6 +57,12 @@ A bubble plot puts age on the horizontal axis, downtime on the vertical axis, an
 The scaling matters. Output ranges from 60 to 210 thousand, a ratio of 3.5. With area proportional to output, P2's bubble has a radius √3.5 = 1.87 times P6's and looks about 3.5 times as large, which is right. If the radius were made proportional to output instead, P2's bubble would cover 3.5² = 12.25 times the area of P6's and would overstate the difference by a factor of 3.5.
 
 ## How to read the results
+
+### In plain words
+
+Older presses lose more hours: the bubbles climb from lower left to upper right. Presses P6 and P7 have the most downtime, but P7's bubble is more than twice as big, because it makes 140 thousand parts a month against P6's 60 thousand, so every hour lost on P7 costs more parts. P7 is the first press to overhaul. Use the bubbles' sizes to rank, and read exact numbers from the table.
+
+### The details
 
 - **Read position first.** The two axes carry the precise information. The pattern of the bubbles' centers is a scatterplot like any other.
 - **Use size to rank, not to measure.** "P7 makes a lot more than P6" is a safe reading; "P2 makes 3.5 times as much as P6" is better read from the table.
