@@ -492,6 +492,21 @@ Pieza:             R(piezas) / d₂*(1, a)
 
 Consulta [R&R del sistema de medición (cruzado)](learn:gage-rr-crossed).
 
+## R&R del sistema de medición (anidado)
+
+Un estudio anidado tiene o operadores, cada uno de los cuales mide n veces p piezas propias; en una prueba destructiva las n lecturas de una pieza son especímenes distintos que se suponen iguales. El análisis de varianza anidado no tiene interacción y prueba los operadores sobre el cuadrado medio de las piezas:
+
+```formula
+Operador:          SC = p·n·Σ(ȳᵢ − ȳ)²,          GL = o − 1,         F = CM(operador) / CM(pieza(operador))
+Pieza(operador):   SC = n·ΣΣ(ȳᵢⱼ − ȳᵢ)²,         GL = o·(p − 1),     F = CM(pieza(operador)) / CM(error)
+Repetibilidad:     SC = ΣΣΣ(yᵢⱼₖ − ȳᵢⱼ)²,       GL = o·p·(n − 1)
+Repetibilidad:     σ²(repetibilidad) = CM(error)
+Reproducibilidad:  σ²(reproducibilidad) = (CM(operador) − CM(pieza(operador))) / (p·n)
+Pieza:             σ²(pieza) = (CM(pieza(operador)) − CM(error)) / n
+```
+
+Una componente negativa vale 0. La variación del estudio, el %Var. del estudio, el %Contribución, el %Tolerancia, una σ histórica y el número de categorías distintas siguen las reglas del estudio cruzado de arriba. Consulta [R&R del sistema de medición (anidado)](learn:gage-rr-nested).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

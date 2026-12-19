@@ -1,7 +1,8 @@
-//! Stat › Quality Tools › Gage Study › Gage R&R (crossed): how much of the variation in a study's
-//! measurements comes from the measurement system, by the methods Minitab 22.6's help describes,
-//! from a balanced study of a parts, b operators and n trials (every operator measures every part n
-//! times).
+//! Stat › Quality Tools › Gage Study › Gage R&R (crossed) and Gage R&R (nested): how much of the
+//! variation in a study's measurements comes from the measurement system, by the methods Minitab
+//! 22.6's help describes. A crossed study is balanced, of a parts, b operators and n trials (every
+//! operator measures every part n times); a nested one of o operators, each measuring p parts of its
+//! own n times (`gage_nested`, for destructive tests).
 //!
 //! - The ANOVA method: the two-way analysis of variance of parts, operators and their interaction,
 //!   with F for parts and operators over MS_part×operator and F for the interaction over
@@ -180,6 +181,66 @@ fn line(source: &'static str, df: usize, ss: f64, test: Option<(f64, usize, usiz
     AnovaRow { source, df, ss, ms, f, p }
 }
 
+/// What a study's evaluation takes besides its variance components.
+#[derive(Clone, Copy)]
+struct Spec {
+    multiplier: f64,
+    lower: Option<f64>,
+    upper: Option<f64>,
+    tolerance: Option<f64>,
+    historical: Option<f64>,
+}
+
+impl Spec {
+    fn of(input: &GageInput) -> Self {
+        Spec {
+            multiplier: input.multiplier,
+            lower: input.lower,
+            upper: input.upper,
+            tolerance: input.tolerance,
+            historical: input.historical,
+        }
+    }
+
+    fn check(&self) -> Result<(), EngineError> {
+        if !(self.multiplier > 0.0 && self.multiplier.is_finite()) {
+            return Err(EngineError::new("The study variation's multiplier must be a positive number."));
+        }
+        if self.historical.is_some_and(|h| !(h > 0.0 && h.is_finite())) {
+            return Err(EngineError::new("The historical standard deviation must be a positive number."));
+        }
+        if self.tolerance.is_some_and(|t| !(t > 0.0 && t.is_finite())) {
+            return Err(EngineError::new("The tolerance must be a positive number."));
+        }
+        if [self.lower, self.upper].iter().flatten().any(|v| !v.is_finite()) {
+            return Err(EngineError::new("The specification limits must be numbers."));
+        }
+        if let (Some(lower), Some(upper)) = (self.lower, self.upper)
+            && upper <= lower
+        {
+            return Err(EngineError::new("The upper specification limit must be above the lower one."));
+        }
+        Ok(())
+    }
+}
+
+/// The study's measurements, checked to be balanced: the sizes of `cells[i][j][k]`'s three levels.
+fn balanced(cells: &[Vec<Vec<f64>>], uneven: &str) -> Result<(usize, usize, usize), EngineError> {
+    let a = cells.len();
+    let b = cells.first().map_or(0, Vec::len);
+    let n = cells.first().and_then(|first| first.first()).map_or(0, Vec::len);
+    if cells.iter().any(|outer| outer.len() != b || outer.iter().any(|trials| trials.len() != n)) {
+        return Err(EngineError::new(uneven));
+    }
+    if a.saturating_mul(b).saturating_mul(n) > MOST_MEASUREMENTS {
+        return Err(EngineError::new(format!("A gage R&R study takes at most {MOST_MEASUREMENTS} measurements.")));
+    }
+    if cells.iter().flatten().flatten().any(|y| !y.is_finite()) {
+        return Err(EngineError::new("Every measurement must be a number."));
+    }
+    Ok((a, b, n))
+}
+
 fn check(input: &GageInput) -> Result<(usize, usize, usize), EngineError> {
     let a = input.cells.len();
     let b = input.cells.first().map_or(0, Vec::len);
@@ -190,58 +251,40 @@ fn check(input: &GageInput) -> Result<(usize, usize, usize), EngineError> {
     if b == 0 || n < 2 {
         return Err(EngineError::new("A gage R&R study needs each part measured at least twice by each operator."));
     }
-    if input.cells.iter().any(|part| part.len() != b || part.iter().any(|trials| trials.len() != n)) {
-        return Err(EngineError::new("A gage R&R study needs every operator to measure every part the same number of times."));
-    }
-    if a.saturating_mul(b).saturating_mul(n) > MOST_MEASUREMENTS {
-        return Err(EngineError::new(format!("A gage R&R study takes at most {MOST_MEASUREMENTS} measurements.")));
-    }
-    if input.cells.iter().flatten().flatten().any(|y| !y.is_finite()) {
-        return Err(EngineError::new("Every measurement must be a number."));
-    }
+    balanced(&input.cells, "A gage R&R study needs every operator to measure every part the same number of times.")?;
     if input.method == GageMethod::XbarR && b < 2 {
         return Err(EngineError::new("The Xbar and R method needs at least 2 operators; with one, use the ANOVA method."));
     }
     if !(input.alpha > 0.0 && input.alpha <= 1.0) {
         return Err(EngineError::new("The significance level to remove the interaction must be above 0 and at most 1."));
     }
-    if !(input.multiplier > 0.0 && input.multiplier.is_finite()) {
-        return Err(EngineError::new("The study variation's multiplier must be a positive number."));
-    }
-    if input.historical.is_some_and(|h| !(h > 0.0 && h.is_finite())) {
-        return Err(EngineError::new("The historical standard deviation must be a positive number."));
-    }
-    if input.tolerance.is_some_and(|t| !(t > 0.0 && t.is_finite())) {
-        return Err(EngineError::new("The tolerance must be a positive number."));
-    }
-    if [input.lower, input.upper].iter().flatten().any(|v| !v.is_finite()) {
-        return Err(EngineError::new("The specification limits must be numbers."));
-    }
-    if let (Some(lower), Some(upper)) = (input.lower, input.upper)
-        && upper <= lower
-    {
-        return Err(EngineError::new("The upper specification limit must be above the lower one."));
-    }
+    Spec::of(input).check()?;
     Ok((a, b, n))
 }
 
-/// A crossed gage R&R study.
-pub fn gage_crossed(input: &GageInput) -> Result<GageOutput, EngineError> {
-    check(input)?;
-    let shift = unit_shift(input.cells.iter().flatten().flatten());
+/// Runs a study on its measurements, in units of a power of two (exact) when they are past 2¹²⁸
+/// or below 2⁻¹²⁸ in size, so their squares neither overflow nor underflow, and scales its output
+/// back to the data's units.
+fn in_scaled_units(
+    cells: &[Vec<Vec<f64>>],
+    spec: Spec,
+    study: impl Fn(&[Vec<Vec<f64>>], Spec) -> Result<GageOutput, EngineError>,
+) -> Result<GageOutput, EngineError> {
+    let shift = unit_shift(cells.iter().flatten().flatten());
     if shift == 0 {
-        return in_units(input);
+        return study(cells, spec);
     }
     let scale = |v: f64| ldexp(v, shift);
-    let scaled = GageInput {
-        cells: input.cells.iter().map(|part| part.iter().map(|trials| trials.iter().map(|&y| scale(y)).collect()).collect()).collect(),
-        lower: input.lower.map(scale),
-        upper: input.upper.map(scale),
-        tolerance: input.tolerance.map(scale),
-        historical: input.historical.map(scale),
-        ..input.clone()
+    let scaled: Vec<Vec<Vec<f64>>> =
+        cells.iter().map(|outer| outer.iter().map(|trials| trials.iter().map(|&y| scale(y)).collect()).collect()).collect();
+    let spec = Spec {
+        lower: spec.lower.map(scale),
+        upper: spec.upper.map(scale),
+        tolerance: spec.tolerance.map(scale),
+        historical: spec.historical.map(scale),
+        ..spec
     };
-    let mut output = in_units(&scaled)?;
+    let mut output = study(&scaled, spec)?;
     let back = |v: &mut f64| *v = ldexp(*v, -shift);
     let back2 = |v: &mut f64| *v = ldexp(*v, -2 * shift);
     for row in output.anova.iter_mut().chain(output.reduced.iter_mut()).flatten() {
@@ -267,9 +310,90 @@ pub fn gage_crossed(input: &GageInput) -> Result<GageOutput, EngineError> {
     Ok(output)
 }
 
-fn in_units(input: &GageInput) -> Result<GageOutput, EngineError> {
-    let (a, b, n) = check(input)?;
-    let cells = &input.cells;
+/// A crossed gage R&R study.
+pub fn gage_crossed(input: &GageInput) -> Result<GageOutput, EngineError> {
+    check(input)?;
+    in_scaled_units(&input.cells, Spec::of(input), |cells, spec| in_units(input, cells, spec))
+}
+
+/// The variance components, each with its standard deviation, shares and study variation, in
+/// `order`; whether a historical standard deviation set the total; the number of distinct categories.
+fn evaluate(
+    mut components: Vec<(&'static str, f64)>,
+    order: &[&'static str],
+    spec: Spec,
+    grand: Mean,
+) -> (Vec<ComponentRow>, bool, Option<u64>) {
+    let get = |components: &[(&str, f64)], key: &str| components.iter().find(|(source, _)| *source == key).map(|c| c.1);
+    let gage = get(&components, "repeatability").unwrap_or(0.0) + get(&components, "reproducibility").unwrap_or(0.0);
+    components.push(("gage", gage));
+    let mut part = get(&components, "part").unwrap_or(0.0);
+    let mut total = gage + part;
+    let historical_used = spec.historical.is_some_and(|h| h >= gage.sqrt());
+    if let Some(h) = spec.historical.filter(|_| historical_used) {
+        total = h * h;
+        part = (total - gage).max(0.0);
+    }
+    components.retain(|(source, _)| *source != "part");
+    components.push(("part", part));
+    components.push(("total", total));
+    let sd = |variance: f64, source: &str| match (source, spec.historical.filter(|_| historical_used)) {
+        ("total", Some(h)) => h,
+        _ => variance.sqrt(),
+    };
+    let total_sd = sd(total, "total");
+    let k = spec.multiplier;
+    let tolerance: Option<f64> = match (spec.lower, spec.upper, spec.tolerance) {
+        (Some(lower), Some(upper), _) => Some(upper - lower),
+        (_, _, Some(width)) => Some(width),
+        (Some(limit), None, None) | (None, Some(limit), None) => Some(2.0 * (limit - grand.value - grand.left).abs()),
+        _ => None,
+    };
+    let rows: Vec<ComponentRow> = order
+        .iter()
+        .filter_map(|&source| get(&components, source).map(|variance| (source, variance)))
+        .map(|(source, variance)| {
+            let stdev = sd(variance, source);
+            ComponentRow {
+                source,
+                variance,
+                contribution: 100.0 * variance / total,
+                stdev,
+                study: k * stdev,
+                study_percent: 100.0 * stdev / total_sd,
+                tolerance_percent: tolerance.filter(|&t| t > 0.0).map(|t| 100.0 * k * stdev / t),
+            }
+        })
+        .collect();
+    let gage_sd = gage.sqrt();
+    let ndc = (gage_sd > 0.0).then(|| (1.41 * part.sqrt() / gage_sd).floor().max(1.0) as u64);
+    (rows, historical_used, ndc)
+}
+
+/// The charts by operator, from each operator's trials on each of its parts (`by_operator[j][i]`):
+/// the ranges and averages, R̄ with D₃R̄ and D₄R̄, and ȳ ± A₂R̄.
+fn operator_charts(by_operator: &[Vec<&[f64]>], n: usize, grand: Mean, part_means: &[Mean], operator_means: &[Mean]) -> GageCharts {
+    let (d2, d3) = range_constants(n as u32);
+    let ranges: Vec<Vec<f64>> = by_operator.iter().map(|parts| parts.iter().map(|trials| range(trials)).collect()).collect();
+    let count = ranges.iter().map(Vec::len).sum::<usize>();
+    let r_bar = fsum(ranges.iter().flatten().copied()) / count as f64;
+    let a2 = 3.0 / (d2 * (n as f64).sqrt());
+    GageCharts {
+        means: by_operator.iter().map(|parts| parts.iter().map(|trials| centred(trials).mean).collect()).collect(),
+        ranges,
+        r_bar,
+        r_lower: (1.0 - 3.0 * d3 / d2).max(0.0) * r_bar,
+        r_upper: (1.0 + 3.0 * d3 / d2) * r_bar,
+        grand: grand.value,
+        x_lower: grand.value - a2 * r_bar,
+        x_upper: grand.value + a2 * r_bar,
+        part_means: part_means.iter().map(|m| m.value).collect(),
+        operator_means: operator_means.iter().map(|m| m.value).collect(),
+    }
+}
+
+fn in_units(input: &GageInput, cells: &[Vec<Vec<f64>>], spec: Spec) -> Result<GageOutput, EngineError> {
+    let (a, b, n) = (cells.len(), cells[0].len(), cells[0][0].len());
     let everything: Vec<f64> = cells.iter().flatten().flatten().copied().collect();
     let all = centred(&everything);
     let grand = Mean { value: all.mean, left: all.correction };
@@ -348,76 +472,113 @@ fn in_units(input: &GageInput) -> Result<GageOutput, EngineError> {
             components.push(("part", part * part));
         }
     }
-    let get = |components: &[(&str, f64)], key: &str| components.iter().find(|(source, _)| *source == key).map(|c| c.1);
     if input.method == GageMethod::Anova && b > 1 {
-        let reproducibility = get(&components, "operator").unwrap_or(0.0) + get(&components, "interaction").unwrap_or(0.0);
+        let get = |key: &str| components.iter().find(|(source, _)| *source == key).map_or(0.0, |c| c.1);
+        let reproducibility = get("operator") + get("interaction");
         components.push(("reproducibility", reproducibility));
     }
-    let gage = get(&components, "repeatability").unwrap_or(0.0) + get(&components, "reproducibility").unwrap_or(0.0);
-    components.push(("gage", gage));
-    let mut part = get(&components, "part").unwrap_or(0.0);
-    let mut total = gage + part;
-    let historical_used = input.historical.is_some_and(|h| h >= gage.sqrt());
-    if let Some(h) = input.historical.filter(|_| historical_used) {
-        total = h * h;
-        part = (total - gage).max(0.0);
-    }
-    components.retain(|(source, _)| *source != "part");
-    components.push(("part", part));
-    components.push(("total", total));
     let order: &[&str] = match (input.method, b) {
         (_, 1) => &["gage", "repeatability", "part", "total"],
         (GageMethod::XbarR, _) => &["gage", "repeatability", "reproducibility", "part", "total"],
         _ => &["gage", "repeatability", "reproducibility", "operator", "interaction", "part", "total"],
     };
-    let sd = |variance: f64, source: &str| match (source, input.historical.filter(|_| historical_used)) {
-        ("total", Some(h)) => h,
-        _ => variance.sqrt(),
-    };
-    let total_sd = sd(total, "total");
-    let k = input.multiplier;
-    let tolerance: Option<f64> = match (input.lower, input.upper, input.tolerance) {
-        (Some(lower), Some(upper), _) => Some(upper - lower),
-        (_, _, Some(width)) => Some(width),
-        (Some(limit), None, None) | (None, Some(limit), None) => Some(2.0 * (limit - grand.value - grand.left).abs()),
-        _ => None,
-    };
-    let rows: Vec<ComponentRow> = order
-        .iter()
-        .filter_map(|&source| get(&components, source).map(|variance| (source, variance)))
-        .map(|(source, variance)| {
-            let stdev = sd(variance, source);
-            ComponentRow {
-                source,
-                variance,
-                contribution: 100.0 * variance / total,
-                stdev,
-                study: k * stdev,
-                study_percent: 100.0 * stdev / total_sd,
-                tolerance_percent: tolerance.filter(|&t| t > 0.0).map(|t| 100.0 * k * stdev / t),
-            }
-        })
-        .collect();
-    let gage_sd = gage.sqrt();
-    let ndc = (gage_sd > 0.0).then(|| (1.41 * part.sqrt() / gage_sd).floor().max(1.0) as u64);
-    // The charts by operator.
-    let (d2, d3) = range_constants(n as u32);
-    let ranges: Vec<Vec<f64>> = (0..b).map(|j| (0..a).map(|i| range(&cells[i][j])).collect()).collect();
-    let r_bar = fsum(ranges.iter().flatten().copied()) / (a * b) as f64;
-    let a2 = 3.0 / (d2 * nf.sqrt());
-    let charts = GageCharts {
-        means: (0..b).map(|j| (0..a).map(|i| cell_means[i][j].value).collect()).collect(),
-        ranges,
-        r_bar,
-        r_lower: (1.0 - 3.0 * d3 / d2).max(0.0) * r_bar,
-        r_upper: (1.0 + 3.0 * d3 / d2) * r_bar,
-        grand: grand.value,
-        x_lower: grand.value - a2 * r_bar,
-        x_upper: grand.value + a2 * r_bar,
-        part_means: part_means.iter().map(|m| m.value).collect(),
-        operator_means: operator_means.iter().map(|m| m.value).collect(),
-    };
+    let (rows, historical_used, ndc) = evaluate(components, order, spec, grand);
+    let by_operator: Vec<Vec<&[f64]>> = (0..b).map(|j| (0..a).map(|i| cells[i][j].as_slice()).collect()).collect();
+    let charts = operator_charts(&by_operator, n, grand, &part_means, &operator_means);
     Ok(GageOutput { anova, reduced, interaction, components: rows, historical_used, ndc, mean: grand.value, charts })
+}
+
+/// A nested study's input: each operator's own parts, each measured n times
+/// (`cells[operator][part][trial]`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NestedInput {
+    pub cells: Vec<Vec<Vec<f64>>>,
+    /// The number of standard deviations in the study variation.
+    pub multiplier: f64,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+    /// The tolerance's width, USL − LSL, when the limits themselves are not given.
+    pub tolerance: Option<f64>,
+    /// A historical standard deviation of the process.
+    pub historical: Option<f64>,
+}
+
+/// A nested gage R&R study: o operators, each measuring p parts of its own n times. The nested
+/// analysis of variance tests operators over MS_part(operator) and parts within operators over
+/// MS_repeatability; the variance components are repeatability MS_repeatability, reproducibility
+/// (MS_operator − MS_part(operator))/(pn) and part (MS_part(operator) − MS_repeatability)/n, a
+/// negative one 0, evaluated as a crossed study's are.
+pub fn gage_nested(input: &NestedInput) -> Result<GageOutput, EngineError> {
+    let o = input.cells.len();
+    let p = input.cells.first().map_or(0, Vec::len);
+    let n = input.cells.first().and_then(|first| first.first()).map_or(0, Vec::len);
+    if o < 2 {
+        return Err(EngineError::new("A nested gage R&R study needs at least 2 operators."));
+    }
+    if p < 2 {
+        return Err(EngineError::new("A nested gage R&R study needs at least 2 parts for each operator."));
+    }
+    if n < 2 {
+        return Err(EngineError::new("A nested gage R&R study needs each part measured at least twice."));
+    }
+    balanced(
+        &input.cells,
+        "A nested gage R&R study needs every operator to measure the same number of parts, each the same number of times.",
+    )?;
+    let spec = Spec {
+        multiplier: input.multiplier,
+        lower: input.lower,
+        upper: input.upper,
+        tolerance: input.tolerance,
+        historical: input.historical,
+    };
+    spec.check()?;
+    in_scaled_units(&input.cells, spec, nested_in_units)
+}
+
+fn nested_in_units(cells: &[Vec<Vec<f64>>], spec: Spec) -> Result<GageOutput, EngineError> {
+    let (o, p, n) = (cells.len(), cells[0].len(), cells[0][0].len());
+    let everything: Vec<f64> = cells.iter().flatten().flatten().copied().collect();
+    let all = centred(&everything);
+    let grand = Mean { value: all.mean, left: all.correction };
+    let operator_means: Vec<Mean> = cells.iter().map(|parts| Mean::of(&parts.iter().flatten().copied().collect::<Vec<_>>())).collect();
+    let part_stats: Vec<Vec<Centred>> = cells.iter().map(|parts| parts.iter().map(|trials| centred(trials)).collect()).collect();
+    let part_means: Vec<Vec<Mean>> =
+        part_stats.iter().map(|parts| parts.iter().map(|c| Mean { value: c.mean, left: c.correction }).collect()).collect();
+    let (pf, nf) = (p as f64, n as f64);
+    let ss_operator = pf * nf * fsum(operator_means.iter().map(|m| m.minus(grand).powi(2)));
+    let ss_part =
+        nf * fsum(part_means.iter().zip(&operator_means).flat_map(|(parts, operator)| parts.iter().map(|m| m.minus(*operator).powi(2))));
+    let ss_error = fsum(part_stats.iter().flatten().map(|c| c.ss));
+    let (df_operator, df_part, df_error, df_total) = (o - 1, o * (p - 1), o * p * (n - 1), o * p * n - 1);
+    let ms = |ss: f64, df: usize| ss / df as f64;
+    let (ms_operator, ms_part, ms_error) = (ms(ss_operator, df_operator), ms(ss_part, df_part), ms(ss_error, df_error));
+    let anova = vec![
+        line("operator", df_operator, ss_operator, Some((ms_part, df_operator, df_part))),
+        line("part", df_part, ss_part, Some((ms_error, df_part, df_error))),
+        line("repeatability", df_error, ss_error, None),
+        line("total", df_total, all.ss, None),
+    ];
+    let components = vec![
+        ("repeatability", ms_error),
+        ("reproducibility", ((ms_operator - ms_part) / (pf * nf)).max(0.0)),
+        ("part", ((ms_part - ms_error) / nf).max(0.0)),
+    ];
+    let (rows, historical_used, ndc) = evaluate(components, &["gage", "repeatability", "reproducibility", "part", "total"], spec, grand);
+    let by_operator: Vec<Vec<&[f64]>> = cells.iter().map(|parts| parts.iter().map(Vec::as_slice).collect()).collect();
+    let flat: Vec<Mean> = part_means.into_iter().flatten().collect();
+    let charts = operator_charts(&by_operator, n, grand, &flat, &operator_means);
+    Ok(GageOutput {
+        anova: Some(anova),
+        reduced: None,
+        interaction: false,
+        components: rows,
+        historical_used,
+        ndc,
+        mean: grand.value,
+        charts,
+    })
 }
 
 /// The largest value less the smallest.

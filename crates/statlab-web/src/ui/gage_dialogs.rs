@@ -1,6 +1,7 @@
 //! Stat › Quality Tools › Gage study › Gage R&R (crossed): each part measured the same number of
 //! times by each operator, its variation split into the gage's (repeatability and
-//! reproducibility) and the parts', by ANOVA or by Xbar and R.
+//! reproducibility) and the parts', by ANOVA or by Xbar and R; and Gage R&R (nested), each operator
+//! measuring parts of their own, by the nested ANOVA.
 
 use std::rc::Rc;
 
@@ -18,6 +19,14 @@ use super::tools::{Form, Tool, column_choice, empty, marked, radios, text_box};
 type Read = (Option<f64>, Option<String>);
 
 pub(crate) fn crossed(tool: Tool) -> Form {
+    study(tool, false)
+}
+
+pub(crate) fn nested(tool: Tool) -> Form {
+    study(tool, true)
+}
+
+fn study(tool: Tool, nested: bool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
     let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
     let column = RwSignal::new(first.map_or(-1, |index| index as i64));
@@ -71,9 +80,11 @@ pub(crate) fn crossed(tool: Tool) -> Form {
     });
     let counts_ok = Memo::new(move |_| {
         let sheet = &tool.worksheet().worksheet;
-        group_count(sheet, part.get()) <= MOST_PARTS && (operator.get() < 0 || group_count(sheet, operator.get()) <= MOST_OPERATORS)
+        // A nested study's parts are counted when it runs: each operator's are its own.
+        (nested || group_count(sheet, part.get()) <= MOST_PARTS)
+            && (operator.get() < 0 || group_count(sheet, operator.get()) <= MOST_OPERATORS)
     });
-    let needs_operator = Signal::derive(move || !anova.get() && operator.get() < 0);
+    let needs_operator = Signal::derive(move || (nested || !anova.get()) && operator.get() < 0);
     let can_submit = Signal::derive(move || {
         let (column, part, operator) = (column.get(), part.get(), operator.get());
         column >= 0
@@ -82,7 +93,7 @@ pub(crate) fn crossed(tool: Tool) -> Form {
             && (operator < 0 || (operator != column && operator != part))
             && counts_ok.get()
             && !needs_operator.get()
-            && (!anova.get() || alpha.with(|(value, _)| value.is_some()))
+            && (nested || !anova.get() || alpha.with(|(value, _)| value.is_some()))
             && multiplier.with(|(value, _)| value.is_some())
             && [lower, upper, historical].iter().all(|field| field.with(|(_, error)| error.is_none()))
             && specs_error.with(Option::is_none)
@@ -92,6 +103,19 @@ pub(crate) fn crossed(tool: Tool) -> Form {
         can_submit,
         submit: Rc::new(move || {
             let value = |field: Memo<Read>| field.get_untracked().0;
+            if nested {
+                tool.run(json!({
+                    "part": part.get_untracked(),
+                    "operator": operator.get_untracked(),
+                    "column": column.get_untracked(),
+                    "multiplier": value(multiplier).unwrap_or(6.0),
+                    "lower": value(lower),
+                    "upper": value(upper),
+                    "tolerance": value(tolerance),
+                    "historical": value(historical),
+                }));
+                return;
+            }
             tool.run(json!({
                 "part": part.get_untracked(),
                 "operator": operator.get_untracked(),
@@ -125,20 +149,27 @@ pub(crate) fn crossed(tool: Tool) -> Form {
                 })
             };
             let operator_hint = move || {
-                if needs_operator.get() {
+                if nested {
+                    tool.t(dl::gageOperatorNestedHint)().to_owned()
+                } else if needs_operator.get() {
                     tool.t(dl::gageXbarRNeedsOperator)().to_owned()
                 } else {
                     tool.t(dl::gageOperatorHint)().to_owned()
                 }
             };
-            let alpha_field = move || anova.get().then(|| number_field(dl::gageAlpha, alpha_text, required(alpha, alpha_text), None));
+            let part_hint = if nested { dl::gagePartNestedHint } else { dl::gagePartHint };
+            let operator_label = if nested { dl::gageOperatorNested } else { dl::gageOperator };
+            let alpha_field =
+                move || (!nested && anova.get()).then(|| number_field(dl::gageAlpha, alpha_text, required(alpha, alpha_text), None));
+            let method_field = (!nested)
+                .then(|| radios(tool, "gage-method", dl::gageMethod, &[("anova", dl::gageAnova), ("xbarR", dl::gageXbarR)], method));
             view! {
                 {labelled_group_select(tool, dl::gagePart, move || vec![column.get(), operator.get()], part, MOST_PARTS, move || {
-                    tool.t(dl::gagePartHint)().to_owned()
+                    tool.t(part_hint)().to_owned()
                 })}
-                {labelled_group_select(tool, dl::gageOperator, move || vec![column.get(), part.get()], operator, MOST_OPERATORS, operator_hint)}
+                {labelled_group_select(tool, operator_label, move || vec![column.get(), part.get()], operator, MOST_OPERATORS, operator_hint)}
                 {column_choice(tool, words(tool, dl::gageMeasurement), columns, column.into(), move |chosen| column.set(chosen), false, None)}
-                {radios(tool, "gage-method", dl::gageMethod, &[("anova", dl::gageAnova), ("xbarR", dl::gageXbarR)], method)}
+                {method_field}
                 {alpha_field}
                 {number_field(dl::gageMultiplier, multiplier_text, required(multiplier, multiplier_text), Some(dl::gageMultiplierHint))}
                 <fieldset class="field field--radios">

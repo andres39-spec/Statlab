@@ -132,6 +132,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Gage R&R (crossed)", es: "R&R del sistema de medición (cruzado)" },
         tools: &["stat.quality.gage.crossed"],
     },
+    FormulaSection {
+        heading: Localized { en: "Gage R&R (nested)", es: "R&R del sistema de medición (anidado)" },
+        tools: &["stat.quality.gage.nested"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

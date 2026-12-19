@@ -1,7 +1,8 @@
-//! Crossed gage R&R: the Show-code Python against the Rust engine on the reference cases, seeded
-//! random studies (both methods, one to four operators, with specification limits, a tolerance or a
-//! historical standard deviation, rows in any order) and the edges: an unbalanced study, one part,
-//! a gage with no error, and values far from 0.
+//! Crossed and nested gage R&R: the Show-code Python against the Rust engine on the reference
+//! cases, seeded random studies (both methods, one to four operators, with specification limits, a
+//! tolerance or a historical standard deviation, rows in any order; nested ones with two to five
+//! operators, parts numbered through or again for each operator) and the edges: an unbalanced
+//! study, one part, a gage with no error, and values far from 0.
 
 use serde_json::{Value, json};
 use statlab_core::random::{Random, create_random};
@@ -14,6 +15,9 @@ pub const TESTS: &[Test] = &[
     ("gage R&R (crossed): the reference cases", references),
     ("gage R&R (crossed): 60 seeded random studies, both methods", random_studies),
     ("gage R&R (crossed): unbalanced, one part, no gage error, values far from 0", edges),
+    ("gage R&R (nested): the reference cases", nested_references),
+    ("gage R&R (nested): 40 seeded random studies", nested_random),
+    ("gage R&R (nested): unbalanced, one operator, no gage error, values far from 0", nested_edges),
 ];
 
 /// A study: each part's readings by each operator, in trial order.
@@ -193,6 +197,152 @@ fn edges(referee: &mut Referee) -> Result<()> {
         let order: Vec<usize> = (0..count(&cells)).collect();
         for method in ["anova", "xbarR"] {
             same(referee, &cells, &order, &input(method), &format!("{label}, {method}"))?;
+        }
+    }
+    Ok(())
+}
+
+/// A nested study's rows, operator, part and reading, in the order `order` gives (an index into the
+/// rows by operator, then part, then trial); `through` numbers the parts 1 to o·p, else 1 to p again
+/// for each operator, which is the same study since a part belongs to one operator.
+fn nested_columns(cells: &Cells, order: &[usize], through: bool) -> Vec<Column> {
+    let mut rows: Vec<(usize, usize, f64)> = Vec::new();
+    let mut numbered = 0;
+    for (operator, parts) in cells.iter().enumerate() {
+        for (part, trials) in parts.iter().enumerate() {
+            numbered += 1;
+            let name = if through { numbered } else { part + 1 };
+            rows.extend(trials.iter().map(|&value| (operator, name, value)));
+        }
+    }
+    let rows: Vec<(usize, usize, f64)> = order.iter().map(|&index| rows[index]).collect();
+    let names: Vec<String> = rows.iter().map(|&(operator, _, _)| format!("Op {}", operator + 1)).collect();
+    vec![
+        texts("Operator", &names.iter().map(|name| Some(name.as_str())).collect::<Vec<_>>()),
+        numeric("Part", rows.iter().map(|&(_, part, _)| Some(part as f64)).collect()),
+        numeric("Reading", rows.iter().map(|&(_, _, value)| Some(value)).collect()),
+    ]
+}
+
+/// Whether both gave a nested study's result; an error if they disagree.
+fn nested_same(referee: &mut Referee, cells: &Cells, order: &[usize], through: bool, input: &Value, label: &str) -> Result<bool> {
+    let worksheet = sheet(nested_columns(cells, order, through));
+    let settings = json!({
+        "part": 1,
+        "operator": 0,
+        "column": 2,
+        "multiplier": input["multiplier"],
+        "lower": input["lower"],
+        "upper": input["upper"],
+        "tolerance": input["tolerance"],
+        "historical": input["historical"],
+    });
+    match referee.verdict("stat.quality.gage.nested", &worksheet, &settings).map_err(|error| format!("{label}: {error}"))? {
+        Verdict::Differ(found) => none(&found, label).map(|()| true),
+        Verdict::BothRefused => Ok(false),
+    }
+}
+
+fn nested_references(referee: &mut Referee) -> Result<()> {
+    let refs = reference("gage-rr.json")?;
+    for (k, case) in refs["nestedCases"].as_array().ok_or("no nested cases")?.iter().enumerate() {
+        let label = case["name"].as_str().unwrap_or_default();
+        let input = &case["input"];
+        let cells = cells_of(&refs["nestedDatasets"][input["cells"].as_str().ok_or("no dataset")?])?;
+        let order: Vec<usize> = (0..count(&cells)).collect();
+        if !nested_same(referee, &cells, &order, k % 2 == 0, input, label)? {
+            return Err(format!("{label}: both engines refused it"));
+        }
+    }
+    Ok(())
+}
+
+fn nested_random(referee: &mut Referee) -> Result<()> {
+    let mut random = create_random(20261220);
+    let mut compared = 0;
+    for k in 0..40 {
+        let operators = 2 + (random.next() * 4.0).floor() as usize;
+        let parts = 2 + (random.next() * 7.0).floor() as usize;
+        let trials = 2 + (random.next() * 3.0).floor() as usize;
+        let centre = if random.next() < 0.2 { 10f64.powi((random.next() * 9.0).floor() as i32) } else { 50.0 };
+        let (operator_sd, part_sd, repeat_sd) = (random.next() * 0.8, random.next() * 3.0, 0.05 + random.next() * 0.5);
+        let decimals = [1, 2, 3, 6][(random.next() * 4.0).floor() as usize];
+        let round = |value: f64| (value * 10f64.powi(decimals)).round() / 10f64.powi(decimals);
+        let cells: Cells = (0..operators)
+            .map(|_| {
+                let o = operator_sd * normal(&mut random);
+                (0..parts)
+                    .map(|_| {
+                        let p = part_sd * normal(&mut random);
+                        (0..trials).map(|_| round(centre + o + p + repeat_sd * normal(&mut random))).collect()
+                    })
+                    .collect()
+            })
+            .collect();
+        let mut order: Vec<usize> = (0..count(&cells)).collect();
+        if k % 3 == 1 {
+            let mut keyed: Vec<(f64, usize)> = order.iter().map(|&index| (random.next(), index)).collect();
+            keyed.sort_by(|a, b| a.0.total_cmp(&b.0));
+            order = keyed.into_iter().map(|(_, index)| index).collect();
+        }
+        let (lower, upper, tolerance, historical) = match k % 5 {
+            0 => (json!(null), json!(null), json!(null), json!(null)),
+            1 => (json!(centre - 6.0), json!(centre + 6.0), json!(null), json!(null)),
+            2 => (json!(centre - 8.0), json!(null), json!(null), json!(4.0)),
+            3 => (json!(null), json!(null), json!(10.0), json!(0.01)),
+            _ => (json!(null), json!(centre + 5.0), json!(null), json!(null)),
+        };
+        let input = json!({
+            "multiplier": if k % 4 == 3 { 5.15 } else { 6.0 },
+            "lower": lower,
+            "upper": upper,
+            "tolerance": tolerance,
+            "historical": historical,
+        });
+        let label = format!("nested case {k}: {operators} operators × {parts} parts × {trials} trials");
+        compared += usize::from(nested_same(referee, &cells, &order, k % 2 == 0, &input, &label)?);
+    }
+    if compared < 38 {
+        return Err(format!("only {compared} of 40 nested runs gave results"));
+    }
+    Ok(())
+}
+
+fn nested_edges(referee: &mut Referee) -> Result<()> {
+    let input = json!({ "multiplier": 6, "lower": null, "upper": null, "tolerance": null, "historical": null });
+    let base: Cells = vec![
+        vec![vec![1.2, 1.3], vec![2.4, 2.45], vec![3.1, 3.2]],
+        vec![vec![1.25, 1.2], vec![2.5, 2.4], vec![3.15, 3.1]],
+        vec![vec![1.3, 1.35], vec![2.45, 2.5], vec![3.3, 3.2]],
+    ];
+    let map =
+        |f: &dyn Fn(f64) -> f64| -> Cells { base.iter().map(|o| o.iter().map(|p| p.iter().map(|&v| f(v)).collect()).collect()).collect() };
+    let mut unbalanced = base.clone();
+    unbalanced[1][2].push(3.12);
+    let mut fewer = base.clone();
+    fewer[2].pop();
+    let cases: Vec<(&str, Cells)> = vec![
+        ("a balanced study", base.clone()),
+        ("a part measured three times", unbalanced),
+        ("an operator with fewer parts", fewer),
+        ("one operator", vec![base[0].clone()]),
+        ("one part each", base.iter().map(|o| vec![o[0].clone()]).collect()),
+        ("a gage with no error", vec![vec![vec![1.0, 1.0], vec![2.0, 2.0]], vec![vec![3.0, 3.0], vec![4.0, 4.0]]]),
+        ("values near 1e160", map(&|v| v * 1e160)),
+        ("values near 1e-170", map(&|v| v * 1e-170)),
+        ("values a billion off", map(&|v| v + 1e9)),
+    ];
+    for (label, cells) in cases {
+        let order: Vec<usize> = (0..count(&cells)).collect();
+        for through in [true, false] {
+            nested_same(
+                referee,
+                &cells,
+                &order,
+                through,
+                &input,
+                &format!("{label}, parts numbered {}", if through { "through" } else { "again" }),
+            )?;
         }
     }
     Ok(())

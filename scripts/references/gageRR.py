@@ -1,6 +1,6 @@
 """
 Reference values for StatLab's Stat › Quality Tools › Gage Study › Gage R&R
-(crossed) (crates/statlab-engine/src/gage.rs).
+(crossed) and Gage R&R (nested) (crates/statlab-engine/src/gage.rs).
 
 Each case is worked out from the methods Minitab 22.6's help describes, with
 mpmath at 40 significant digits, from a balanced study of a parts, b
@@ -48,14 +48,26 @@ operators and n trials (every operator measures every part n times):
   ⌊1.41·σ_part/σ_gage⌋, at least 1 (none when the gage has no error).
 - The charts by operator: each operator's ranges and averages of the parts'
   trials, R̄ with D₃R̄ and D₄R̄, ȳ... ± A₂R̄.
+- The nested study, for destructive tests: o operators, each measuring p
+  parts of its own n times. SS_operator = pnΣ(ȳᵢ.. − ȳ...)²,
+  SS_part(operator) = nΣΣ(ȳᵢⱼ. − ȳᵢ..)², SS_repeatability = ΣΣΣ(y − ȳᵢⱼ.)²,
+  on o − 1, o(p − 1) and op(n − 1) degrees of freedom; F for operators over
+  MS_part(operator) and F for parts over MS_repeatability. The variance
+  components: repeatability MS_repeatability, reproducibility
+  (MS_operator − MS_part(operator))/(pn) and part
+  (MS_part(operator) − MS_repeatability)/n, a negative one 0, evaluated as
+  the crossed study's are.
 
 The constants d₂ and d₃ are worked out here by SciPy's quadrature to about
 13 digits (as controlCharts.py does); the engine's own are held to 12, so
 the Xbar and R cases are compared to 1e-11.
 
-The published example: StatLab's Learn article on the crossed gage R&R, six
+The published examples: StatLab's Learn article on the crossed gage R&R, six
 shafts by three operators in two trials, whose ANOVA tables, variance
-components and ndc = 7 are checked against the digits it prints.
+components and ndc = 7 are checked against the digits it prints; and its
+article on the nested gage R&R, the tensile strength of 15 aluminium wire
+coils, five to each of three technicians, two specimens a coil, whose nested
+ANOVA, variance components and ndc = 3 are checked the same way.
 
 The output is src/analyses/references/gage-rr.json. Run from the
 repository root:
@@ -199,6 +211,19 @@ def gage(cells, method='anova', alpha=0.05, multiplier=6, lower=None, upper=None
         out['anova'] = None
         out['reduced'] = None
         out['interaction'] = False
+    order = ['gage', 'repeatability', 'reproducibility', 'operator', 'interaction', 'part', 'total']
+    if method == 'xbarR':
+        order.remove('operator')
+    if b == 1:
+        order = ['gage', 'repeatability', 'part', 'total']
+    evaluate(out, components, order, grand, multiplier, lower, upper, tolerance, historical)
+    by_operator = [[cells[i][j] for i in range(a)] for j in range(b)]
+    out['charts'] = charts(by_operator, n, grand, part_means, operator_means)
+    return out
+
+
+def evaluate(out, components, order, grand, multiplier, lower, upper, tolerance, historical):
+    """The components' rows, whether the historical standard deviation set the total, and ndc."""
     components['gage'] = components['repeatability'] + components.get('reproducibility', 0)
     components['total'] = components['gage'] + components['part']
     sd = {key: mp.sqrt(v) for key, v in components.items()}
@@ -209,11 +234,6 @@ def gage(cells, method='anova', alpha=0.05, multiplier=6, lower=None, upper=None
         sd['part'] = mp.sqrt(h ** 2 - components['gage'])
         components['total'] = h ** 2
         components['part'] = h ** 2 - components['gage']
-    order = ['gage', 'repeatability', 'reproducibility', 'operator', 'interaction', 'part', 'total']
-    if method == 'xbarR':
-        order.remove('operator')
-    if b == 1:
-        order = ['gage', 'repeatability', 'part', 'total']
     order = [key for key in order if key in components]
     if lower is not None and upper is not None:
         width = mp.mpf(upper) - mp.mpf(lower)
@@ -241,13 +261,17 @@ def gage(cells, method='anova', alpha=0.05, multiplier=6, lower=None, upper=None
     ndc = None if sd['gage'] == 0 else max(1, int(mp.floor(mp.mpf('1.41') * sd['part'] / sd['gage'])))
     out['ndc'] = ndc
     out['mean'] = number(grand)
-    # The charts by operator.
+
+
+def charts(by_operator, n, grand, part_means, operator_means):
+    """The charts by operator, from each operator's trials on each of its parts."""
+    ranges = [[max(trials) - min(trials) for trials in parts] for parts in by_operator]
     d2, d3 = constants(n)
     rbar = mean([r for operator in ranges for r in operator])
     a2 = 3 / (mp.mpf(d2) * mp.sqrt(n))
-    out['charts'] = {
+    return {
         'ranges': [[number(r) for r in operator] for operator in ranges],
-        'means': [[number(cell_means[i][j]) for i in range(a)] for j in range(b)],
+        'means': [[number(mean(trials)) for trials in parts] for parts in by_operator],
         'rBar': number(rbar),
         'rLower': number(max(mp.mpf(0), 1 - 3 * mp.mpf(d3) / mp.mpf(d2)) * rbar),
         'rUpper': number((1 + 3 * mp.mpf(d3) / mp.mpf(d2)) * rbar),
@@ -257,6 +281,44 @@ def gage(cells, method='anova', alpha=0.05, multiplier=6, lower=None, upper=None
         'partMeans': [number(m) for m in part_means],
         'operatorMeans': [number(m) for m in operator_means],
     }
+
+
+def nested(cells, multiplier=6, lower=None, upper=None, tolerance=None, historical=None):
+    """cells[operator][part] = the trials: each operator's own parts."""
+    o, p, n = len(cells), len(cells[0]), len(cells[0][0])
+    cells = [[[mp.mpf(y) for y in trials] for trials in parts] for parts in cells]
+    everything = [y for parts in cells for trials in parts for y in trials]
+    grand = mean(everything)
+    operator_means = [mean([y for trials in parts for y in trials]) for parts in cells]
+    part_means = [[mean(trials) for trials in parts] for parts in cells]
+    ss_operator = p * n * mp.fsum((m - grand) ** 2 for m in operator_means)
+    ss_part = n * mp.fsum((part_means[j][i] - operator_means[j]) ** 2 for j in range(o) for i in range(p))
+    ss_error = mp.fsum((y - part_means[j][i]) ** 2 for j in range(o) for i in range(p) for y in cells[j][i])
+    ss_total = mp.fsum((y - grand) ** 2 for y in everything)
+    df_operator, df_part, df_error, df_total = o - 1, o * (p - 1), o * p * (n - 1), o * p * n - 1
+    ms_operator, ms_part, ms_error = ss_operator / df_operator, ss_part / df_part, ss_error / df_error
+
+    def test(ms, over, d1, d2):
+        if over == 0:
+            return None, None
+        f = ms / over
+        return f, f_sf(f, d1, d2)
+
+    fo, po = test(ms_operator, ms_part, df_operator, df_part)
+    fp, pp = test(ms_part, ms_error, df_part, df_error)
+    out = {
+        'anova': [row('operator', df_operator, ss_operator, fo, po), row('part', df_part, ss_part, fp, pp),
+                  row('repeatability', df_error, ss_error), row('total', df_total, ss_total)],
+        'reduced': None,
+        'interaction': False,
+    }
+    components = {
+        'repeatability': ms_error,
+        'reproducibility': max(mp.mpf(0), (ms_operator - ms_part) / (p * n)),
+        'part': max(mp.mpf(0), (ms_part - ms_error) / n),
+    }
+    evaluate(out, components, ['gage', 'repeatability', 'reproducibility', 'part', 'total'], grand, multiplier, lower, upper, tolerance, historical)
+    out['charts'] = charts(cells, n, grand, [m for parts in part_means for m in parts], operator_means)
     return out
 
 
@@ -359,4 +421,79 @@ exact = case('A gage that repeats exactly', 'exactRepeats')
 assert exact['interaction'] and exact['anova'][2]['F'] is None, exact['anova']
 case('A gage that repeats exactly, Xbar and R', 'exactRepeats', method='xbarR')
 
-json.dump({'datasets': DATASETS, 'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)
+NESTED_CASES = []
+
+
+def nested_case(name, dataset, **settings):
+    cells = NESTED_DATASETS[dataset]
+    settings = {'multiplier': 6, 'lower': None, 'upper': None, 'tolerance': None, 'historical': None, **settings}
+    expected = nested(cells, **settings)
+    NESTED_CASES.append({'name': name, 'input': {'cells': dataset, **settings}, 'expected': expected})
+    return expected
+
+
+def made_up_nested(seed, operators, parts, trials, part_sd, operator_sd, repeat_sd, centre, decimals):
+    rng = np.random.default_rng(seed)
+    o = rng.normal(0, operator_sd, operators)
+    p = rng.normal(0, part_sd, (operators, parts))
+    return [[[round(float(centre + o[j] + p[j, i] + rng.normal(0, repeat_sd)), decimals) for _ in range(trials)]
+             for i in range(parts)] for j in range(operators)]
+
+
+# The Learn article's tensile test: three technicians, five coils each, two specimens a coil.
+TENSILE = [
+    [[180.6, 181.6], [176.9, 178.1], [176.9, 179.7], [170.5, 170.8], [187.9, 185.6]],
+    [[187.3, 189.4], [177.6, 177.4], [182.2, 185.9], [182.8, 184.4], [180.4, 179.6]],
+    [[183.4, 182.6], [179.1, 176.0], [177.0, 178.1], [178.7, 174.6], [179.1, 179.9]],
+]
+NESTED_DATASETS = {
+    'tensile': TENSILE,
+    # Four operators, six parts each, three trials.
+    'batches': made_up_nested(20261220, 4, 6, 3, 1.5, 0.6, 0.4, 40.0, 2),
+    # Two operators who read alike: the reproducibility comes out negative, so 0.
+    'alike': made_up_nested(4, 2, 5, 2, 2.0, 0.0, 0.3, 10.0, 2),
+    # The tensile coils a billion megapascals off.
+    'tensileFar': [[[y + 1e9 for y in trials] for trials in parts] for parts in TENSILE],
+    # Specimens that agree exactly: no repeatability, so no F for the parts.
+    'exactRepeats': [[[v, v, v] for v in parts] for parts in [[5.1, 5.4, 4.9], [5.6, 5.2, 5.3]]],
+    # Exact repeats and operators whose averages agree: the gage has no error at all.
+    'noError': [[[v, v, v] for v in parts] for parts in [[5.1, 5.4, 4.9], [5.0, 5.3, 5.1]]],
+}
+
+tensile = nested_case('Tensile test, 160 to 200 MPa', 'tensile', lower=160, upper=200)
+anova = {r['source']: r for r in tensile['anova']}
+assert printed(anova['operator']['SS'], 98.561, 3) and printed(anova['operator']['MS'], 49.280, 3), anova
+assert printed(anova['operator']['F'], 1.28, 2) and printed(anova['operator']['P'], 0.314, 3), anova
+assert printed(anova['part']['SS'], 463.174, 3) and printed(anova['part']['MS'], 38.598, 3) and printed(anova['part']['F'], 17.57, 2), anova
+assert anova['part']['P'] < 0.001, anova
+assert printed(anova['repeatability']['SS'], 32.955, 3) and printed(anova['repeatability']['MS'], 2.197, 3), anova
+assert printed(anova['total']['SS'], 594.690, 3), anova
+rows = {r['source']: r for r in tensile['components']}
+for source, (variance, contribution, stdev, study, tolerance) in {
+    'gage': (3.265, 15.21, 1.807, 39.00, 27.11), 'repeatability': (2.197, 10.23, 1.482, 31.99, 22.23),
+    'reproducibility': (1.068, 4.98, 1.034, 22.31, 15.50), 'part': (18.200, 84.79, 4.266, 92.08, 63.99),
+    'total': (21.466, 100.00, 4.633, 100.00, 69.50),
+}.items():
+    r = rows[source]
+    assert printed(r['variance'], variance, 3) and printed(r['contribution'], contribution, 2), r
+    assert printed(r['stdev'], stdev, 3) and printed(r['studyPercent'], study, 2) and printed(r['tolerancePercent'], tolerance, 2), r
+assert tensile['ndc'] == 3
+for got, shown in zip(tensile['charts']['operatorMeans'], [178.86, 182.70, 178.85]):
+    assert printed(got, shown, 2), tensile['charts']['operatorMeans']
+nested_case('Tensile test, tolerance of 40, k = 5.15', 'tensile', tolerance=40, multiplier=5.15)
+nested_case('Tensile test, lower limit only', 'tensile', lower=160)
+nested_case('Tensile test, historical standard deviation', 'tensile', historical=5, upper=200)
+small = nested_case('Tensile test, historical standard deviation below the gage\'s', 'tensile', historical=1)
+assert not small['historicalUsed']
+nested_case('Batches, four operators', 'batches', lower=35, upper=45)
+alike = nested_case('Operators alike', 'alike')
+assert next(r for r in alike['components'] if r['source'] == 'reproducibility')['variance'] == 0, alike['components']
+far = nested_case('Tensile test a billion megapascals off', 'tensileFar', lower=1e9 + 160, upper=1e9 + 200)
+for x, y in zip(far['components'], tensile['components']):
+    assert math.isclose(x['variance'], y['variance'], rel_tol=1e-3), (x, y)
+exact = nested_case('Specimens that agree exactly', 'exactRepeats')
+assert exact['anova'][1]['F'] is None and exact['ndc'] == 3, exact
+none = nested_case('No measurement error at all', 'noError', tolerance=2)
+assert none['ndc'] is None and none['components'][0]['variance'] == 0, none
+
+json.dump({'datasets': DATASETS, 'cases': CASES, 'nestedDatasets': NESTED_DATASETS, 'nestedCases': NESTED_CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)

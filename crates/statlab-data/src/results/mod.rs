@@ -100,6 +100,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.gage.crossed",
+    "stat.quality.gage.nested",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
 ];

@@ -428,10 +428,11 @@ fn equal_variances_ok(s: &Js) -> bool {
 /// Whether Gage R&R's part, operator and measurement columns differ, Xbar and R has its operators,
 /// α and the multiplier are above 0, the upper limit is above the lower one, the tolerance is given
 /// only without the limits, and the tolerance and the historical standard deviation are above 0.
-fn gage_ok(s: &Js) -> bool {
+fn gage_ok(s: &Js, nested: bool) -> bool {
     let (part, operator, column) = (n(s, "part"), n(s, "operator"), n(s, "column"));
     let columns_ok = part != column && operator != part && operator != column;
-    let method_ok = word(s, "method") == "anova" || operator >= 0.0;
+    // The nested study has no method and no α; the crossed one's Xbar and R needs operators.
+    let method_ok = nested || word(s, "method") == "anova" || operator >= 0.0;
     let (lower, upper) = (maybe(field(s, "lower")), maybe(field(s, "upper")));
     let limits_ok = match (lower, upper) {
         (Some(lower), Some(upper)) => upper > lower,
@@ -440,7 +441,8 @@ fn gage_ok(s: &Js) -> bool {
     let tolerance = maybe(field(s, "tolerance"));
     let tolerance_ok = tolerance.is_none_or(|t| t > 0.0 && lower.is_none() && upper.is_none());
     let historical_ok = maybe(field(s, "historical")).is_none_or(|h| h > 0.0);
-    columns_ok && method_ok && n(s, "alpha") > 0.0 && n(s, "multiplier") > 0.0 && limits_ok && tolerance_ok && historical_ok
+    let alpha_ok = nested || n(s, "alpha") > 0.0;
+    columns_ok && method_ok && alpha_ok && n(s, "multiplier") > 0.0 && limits_ok && tolerance_ok && historical_ok
 }
 
 /// Whether the main effects and interaction plots' factors are each named once, none of them a
@@ -923,6 +925,16 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
             ("historical", nullable(num_from(0.0, f64::INFINITY))),
         ]),
+        "stat.quality.gage.nested" => obj(vec![
+            ("part", Shape::Column),
+            ("operator", Shape::Column),
+            ("column", Shape::Column),
+            ("multiplier", num_from(0.0, 100.0)),
+            ("lower", nullable(num())),
+            ("upper", nullable(num())),
+            ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
+            ("historical", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
         "stat.quality.chunky-data" => obj(vec![
             ("layout", layout()),
             ("columns", columns(1, MANY)),
@@ -977,7 +989,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "graph.bar" => valid_bar_chart(s),
         "graph.pie" => (word(s, "pies") == "table") == (n(s, "categories") >= 0.0) && combine_ok(field(s, "combine")),
         "stat.quality.run-chart" | "stat.quality.chunky-data" => subgroups_ok(s, false),
-        "stat.quality.gage.crossed" => gage_ok(s),
+        "stat.quality.gage.crossed" => gage_ok(s, false),
+        "stat.quality.gage.nested" => gage_ok(s, true),
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
         "stat.quality.cause-effect" => {
             let filled = |text: &str| !crate::js::trim(text).is_empty();

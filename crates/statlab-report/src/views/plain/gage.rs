@@ -1,5 +1,5 @@
 //! In plain words and The details for the measurement systems studies (P3): the crossed gage R&R
-//! study, by ANOVA or by Xbar and R. The reader writes them into the saved result. The words of the
+//! study, by ANOVA or by Xbar and R, and the nested one. The reader writes them into the saved result. The words of the
 //! result's tables, charts and glossary are here too.
 
 use serde_json::{Value, json};
@@ -11,6 +11,9 @@ words! {
     // The tables, readings, charts and glossary.
     gageBy: "{a} × {b}", "{a} × {b}";
     gageByName: "By {name}", "Por {name}";
+    gageWithin: "{a} ({b})", "{a} ({b})";
+    gageAnovaNested: "Nested ANOVA table", "Tabla de ANOVA anidado";
+    gageNestedNote: "Each operator measured parts of their own, so the parts are nested within operators: operators are tested over the parts' mean square, and there is no interaction. Each part's repeated readings are of separate pieces assumed alike, so any real difference between them counts as repeatability.", "Cada operador midió piezas propias, así que las piezas están anidadas dentro de los operadores: los operadores se prueban sobre el cuadrado medio de las piezas y no hay interacción. Las lecturas repetidas de cada pieza son de especímenes distintos que se suponen iguales, así que cualquier diferencia real entre ellos cuenta como repetibilidad.";
     gageRepeatability: "Repeatability", "Repetibilidad";
     gageReproducibility: "Reproducibility", "Reproducibilidad";
     gageTotalRR: "Total gage R&R", "R&R total del sistema de medición";
@@ -58,6 +61,8 @@ words! {
     gageXKey: "Each point is one operator's average for one part. The limits come from repeatability alone, so most points should fall outside them: the parts differ by more than the gage's own scatter.", "Cada punto es el promedio de un operador en una pieza. Los límites salen solo de la repetibilidad, así que la mayoría de los puntos debe quedar fuera de ellos: las piezas difieren más que la dispersión propia del sistema de medición.";
     glossaryGageRepeatability: "the variation when the same operator measures the same part again with the same gage: the gage's own scatter.", "la variación cuando el mismo operador mide la misma pieza otra vez con el mismo instrumento: la dispersión propia del instrumento.";
     glossaryGageReproducibility: "the variation from different operators measuring the same parts: the gaps between their averages, and their interaction with the parts.", "la variación de que distintos operadores midan las mismas piezas: las diferencias entre sus promedios y su interacción con las piezas.";
+    glossaryGageRepeatabilityNested: "the variation between the repeated readings of one part by one operator; in a nested study they are of separate pieces assumed alike, so it holds any real difference between them too.", "la variación entre las lecturas repetidas de una pieza por un operador; en un estudio anidado son de especímenes distintos que se suponen iguales, así que también incluye cualquier diferencia real entre ellos.";
+    glossaryGageReproducibilityNested: "the variation from different operators: the gaps between their averages, each over parts of their own.", "la variación de que distintos operadores midan: las diferencias entre sus promedios, cada uno sobre piezas propias.";
     glossaryGageStudy: "each source's standard deviation as a percentage of the total's; the percentages do not add to 100.", "la desviación estándar de cada fuente como porcentaje de la total; los porcentajes no suman 100.";
     glossaryGageTolerance: "each source's study variation as a percentage of the tolerance (USL − LSL).", "la variación del estudio de cada fuente como porcentaje de la tolerancia (LSE − LIE).";
     glossaryGageNdc: "how many groups of parts the measurement system can tell apart, ⌊1.41 × σ(part)/σ(gage)⌋.", "cuántos grupos de piezas puede distinguir el sistema de medición, ⌊1.41 × σ(pieza)/σ(sistema)⌋.";
@@ -65,6 +70,7 @@ words! {
     // In plain words.
     plainGageAsk: "You asked whether your way of measuring {measurement} is good enough: whether the differences in the readings come from real differences between the parts or from the measuring itself.", "Preguntaste si tu forma de medir {measurement} es suficientemente buena: si las diferencias entre las lecturas vienen de diferencias reales entre las piezas o de la medición misma.";
     plainGageDesign: "In the study, {operators} operators each measured the same {parts} parts {trials} times.", "En el estudio, {operators} operadores midieron cada uno las mismas {parts} piezas {trials} veces.";
+    plainGageDesignNested: "A test like this can be done only once on each piece, so in the study {operators} operators each tested {parts} parts of their own, {trials} pieces of each, taken side by side and assumed to be alike.", "Una prueba así solo puede hacerse una vez en cada espécimen, así que en el estudio {operators} operadores probaron cada uno {parts} piezas propias, {trials} especímenes de cada una, tomados lado a lado y que se suponen iguales.";
     plainGageDesignOne: "In the study, each of {parts} parts was measured {trials} times.", "En el estudio, cada una de {parts} piezas se midió {trials} veces.";
     plainGageStudy: "The measuring system's own scatter is {pct}% as wide as the whole scatter of the readings.", "La dispersión propia del sistema de medición mide el {pct}% de la dispersión completa de las lecturas.";
     plainGageStudyHistory: "The measuring system's own scatter is {pct}% as wide as the process's usual spread from its history, {h}.", "La dispersión propia del sistema de medición mide el {pct}% de la dispersión usual del proceso según su historial, {h}.";
@@ -74,6 +80,9 @@ words! {
     plainGageTolerance: "Against your tolerance, the room of {width} between your specification limits, the measuring system's spread ({k} times its typical scatter) takes up {pct}%.", "Frente a tu tolerancia, el espacio de {width} entre tus límites de especificación, la dispersión del sistema de medición ({k} veces su dispersión típica) ocupa el {pct}%.";
     plainGageToleranceOne: "Against your specification limit, half the measuring system's spread ({k} times its typical scatter) takes up {pct}% of the room between the average reading, {mean}, and the limit.", "Frente a tu límite de especificación, la mitad de la dispersión del sistema de medición ({k} veces su dispersión típica) ocupa el {pct}% del espacio entre la lectura promedio, {mean}, y el límite.";
     plainGageSources: "Of the measuring system's scatter, repeatability, the scatter when the same person measures the same part again, has a typical size of {repeat}; reproducibility, the extra scatter because different people measure differently, has a typical size of {reprod}.", "De la dispersión del sistema de medición, la repetibilidad, la dispersión cuando la misma persona mide la misma pieza otra vez, tiene un tamaño típico de {repeat}; la reproducibilidad, la dispersión extra porque distintas personas miden de forma distinta, tiene un tamaño típico de {reprod}.";
+    plainGageSourcesNested: "Of the measuring system's scatter, repeatability, the scatter between pieces of the same part tested by the same person, has a typical size of {repeat}; reproducibility, the extra scatter because different people get different results, has a typical size of {reprod}.", "De la dispersión del sistema de medición, la repetibilidad, la dispersión entre especímenes de la misma pieza probados por la misma persona, tiene un tamaño típico de {repeat}; la reproducibilidad, la dispersión extra porque distintas personas obtienen resultados distintos, tiene un tamaño típico de {reprod}.";
+    plainGageMostlyRepeatNested: "Most of it is the pieces of one part giving different results, and some of that may be real differences between the pieces rather than the test.", "La mayor parte es que los especímenes de una pieza dan resultados distintos, y parte de eso puede ser diferencia real entre los especímenes y no la prueba.";
+    plainGageMostlyReprodNested: "Most of it is the operators' averages differing; since each operator tested different parts, some of that may be the parts themselves.", "La mayor parte es que los promedios de los operadores difieren; como cada operador probó piezas distintas, parte de eso pueden ser las piezas mismas.";
     plainGageMostlyRepeat: "Most of it is the gage giving different readings on the same part.", "La mayor parte es el instrumento dando lecturas distintas en la misma pieza.";
     plainGageMostlyReprod: "Most of it is the operators getting different readings from the same parts.", "La mayor parte es que los operadores obtienen lecturas distintas de las mismas piezas.";
     plainGageInteraction: "The operators also differ part by part: how far apart they are depends on the part, so one of them may read some parts differently.", "Los operadores también difieren pieza por pieza: qué tan separados están depende de la pieza, así que alguno puede leer ciertas piezas de otra manera.";
@@ -87,12 +96,14 @@ words! {
     plainGageNextGood: "Next: the measuring system can be trusted for this, so use it to study the process itself.", "Siguiente paso: se puede confiar en el sistema de medición para esto, así que úsalo para estudiar el proceso mismo.";
     plainGageNextMaybe: "Next: it may serve, but before you trust it for decisions close to the limits, weigh the cost of a better measurement; the biggest part of its scatter, above, is where to start.", "Siguiente paso: puede servir, pero antes de confiar en él para decisiones cerca de los límites, compara el costo de una medición mejor; la parte más grande de su dispersión, arriba, es por dónde empezar.";
     plainGageNextRepeat: "Next: work on the gage itself (its fixture, wear, cleanliness, or how many decimals it shows), then run the study again.", "Siguiente paso: trabaja en el instrumento mismo (su sujeción, desgaste, limpieza o cuántos decimales muestra) y luego repite el estudio.";
+    plainGageNextRepeatNested: "Next: check the test itself on a uniform reference material, and take each part's pieces closer together, then run the study again.", "Siguiente paso: revisa la prueba misma con un material de referencia uniforme y toma los especímenes de cada pieza más juntos; luego repite el estudio.";
     plainGageNextReprod: "Next: work on how people measure (one written method, training, or a fixture that leaves less to the person), then run the study again.", "Siguiente paso: trabaja en cómo mide la gente (un método escrito, capacitación o una sujeción que deje menos a la persona) y luego repite el estudio.";
 
     // The details.
     detailsGageAnovaOne: "Gage R&R by ANOVA with one operator: {parts} parts × {trials} trials. The one-way ANOVA gives σ²(repeatability) = MS(error) = {mse} and σ²(part) = (MS(part) − MS(error))/n = {vp}, a negative estimate set to 0.", "R&R por ANOVA con un operador: {parts} piezas × {trials} ensayos. El ANOVA de un factor da σ²(repetibilidad) = MC(error) = {mse} y σ²(pieza) = (MC(pieza) − MC(error))/n = {vp}, con una estimación negativa puesta en 0.";
     detailsGageAnovaKept: "Crossed gage R&R by ANOVA: {operators} operators × {parts} parts × {trials} trials. The two-way ANOVA tests parts and operators over MS(part × operator) and the interaction over MS(repeatability); its p = {p} keeps it at α = {alpha}. σ²(repeatability) = MS(error) = {mse}; σ²(operator) = (MS(operator) − MS(part × operator))/(a·n) = {vo}; σ²(part × operator) = (MS(part × operator) − MS(error))/n = {vpo}; σ²(part) = (MS(part) − MS(part × operator))/(b·n) = {vp}; negative estimates are set to 0.", "R&R cruzado por ANOVA: {operators} operadores × {parts} piezas × {trials} ensayos. El ANOVA de dos factores prueba piezas y operadores sobre MC(pieza × operador) y la interacción sobre MC(repetibilidad); su p = {p} la conserva con α = {alpha}. σ²(repetibilidad) = MC(error) = {mse}; σ²(operador) = (MC(operador) − MC(pieza × operador))/(a·n) = {vo}; σ²(pieza × operador) = (MC(pieza × operador) − MC(error))/n = {vpo}; σ²(pieza) = (MC(pieza) − MC(pieza × operador))/(b·n) = {vp}; las estimaciones negativas se ponen en 0.";
     detailsGageAnovaRemoved: "Crossed gage R&R by ANOVA: {operators} operators × {parts} parts × {trials} trials. The interaction's p = {p} is at least α = {alpha}, so the reduced model pools it with the error: MS(error) = {mse}. σ²(repeatability) = {mse}; σ²(operator) = (MS(operator) − MS(error))/(a·n) = {vo}; σ²(part) = (MS(part) − MS(error))/(b·n) = {vp}; negative estimates are set to 0.", "R&R cruzado por ANOVA: {operators} operadores × {parts} piezas × {trials} ensayos. El p de la interacción, {p}, es al menos α = {alpha}, así que el modelo reducido la combina con el error: MC(error) = {mse}. σ²(repetibilidad) = {mse}; σ²(operador) = (MC(operador) − MC(error))/(a·n) = {vo}; σ²(pieza) = (MC(pieza) − MC(error))/(b·n) = {vp}; las estimaciones negativas se ponen en 0.";
+    detailsGageNested: "Nested gage R&R by ANOVA: {operators} operators × {parts} parts each × {trials} trials, each part measured by one operator only. The nested ANOVA tests operators over MS(part(operator)) and parts within operators over MS(repeatability). σ²(repeatability) = MS(error) = {mse}; σ²(reproducibility) = (MS(operator) − MS(part(operator)))/(p·n) = {vo}; σ²(part) = (MS(part(operator)) − MS(error))/n = {vp}; negative estimates are set to 0. No part is measured by two operators, so there is no interaction, and the repeats being separate pieces, any real difference between them counts as repeatability.", "R&R anidado por ANOVA: {operators} operadores × {parts} piezas cada uno × {trials} ensayos, cada pieza medida por un solo operador. El ANOVA anidado prueba los operadores sobre MC(pieza(operador)) y las piezas dentro de los operadores sobre MC(repetibilidad). σ²(repetibilidad) = MC(error) = {mse}; σ²(reproducibilidad) = (MC(operador) − MC(pieza(operador)))/(p·n) = {vo}; σ²(pieza) = (MC(pieza(operador)) − MC(error))/n = {vp}; las estimaciones negativas se ponen en 0. Ninguna pieza la miden dos operadores, así que no hay interacción, y como las repeticiones son especímenes distintos, cualquier diferencia real entre ellos cuenta como repetibilidad.";
     detailsGageXbarR: "Crossed gage R&R by Xbar and R: {operators} operators × {parts} parts × {trials} trials. σ(repeatability) = R̄/d₂*(ab, n) = {rbar}/{d2r} = {sr}; σ(reproducibility) = √((x̄diff/d₂*(1, b))² − σ²(repeatability)/(a·n)), with x̄diff = {xdiff} and d₂*(1, b) = {d2o}, = {so}; σ(part) = Rp/d₂*(1, a) = {rp}/{d2p} = {sp}. d₂*(g, m) is Duncan's constant for the average of g ranges of m values, √(d₂² + d₃²/g) by Patnaik's approximation up to g = 20 and d₂ beyond.", "R&R cruzado por Xbarra y R: {operators} operadores × {parts} piezas × {trials} ensayos. σ(repetibilidad) = R̄/d₂*(ab, n) = {rbar}/{d2r} = {sr}; σ(reproducibilidad) = √((x̄dif/d₂*(1, b))² − σ²(repetibilidad)/(a·n)), con x̄dif = {xdiff} y d₂*(1, b) = {d2o}, = {so}; σ(pieza) = Rp/d₂*(1, a) = {rp}/{d2p} = {sp}. d₂*(g, m) es la constante de Duncan para el promedio de g rangos de m valores, √(d₂² + d₃²/g) por la aproximación de Patnaik hasta g = 20 y d₂ después.";
     detailsGageStudy: "σ(gage) = √(σ²(repeatability) + σ²(reproducibility)) = {sg} and σ(total) = {st}; study variation = {k}σ; %Study Var = 100·σ(gage)/σ(total) = {pct}%, and %Contribution = 100·σ²(gage)/σ²(total) = {contrib}%.", "σ(sistema) = √(σ²(repetibilidad) + σ²(reproducibilidad)) = {sg} y σ(total) = {st}; variación del estudio = {k}σ; %Var. del estudio = 100·σ(sistema)/σ(total) = {pct}%, y %Contribución = 100·σ²(sistema)/σ²(total) = {contrib}%.";
     detailsGageTolerance: "%Tolerance = 100·{k}σ(gage)/(USL − LSL) = 100·{study}/{width} = {pct}%.", "%Tolerancia = 100·{k}σ(sistema)/(LSE − LIE) = 100·{study}/{width} = {pct}%.";
@@ -101,6 +112,7 @@ words! {
     detailsGageHistoricalSmall: "The historical σ = {h} is below σ(gage) = {sg}, so the study's own total is kept.", "La σ histórica = {h} es menor que σ(sistema) = {sg}, así que se conserva el total del propio estudio.";
     detailsGageNdc: "Number of distinct categories = ⌊1.41·σ(part)/σ(gage)⌋ = ⌊1.41·{sp}/{sg}⌋ = {ndc}, at least 1 (AIAG asks for 5 or more).", "Número de categorías distintas = ⌊1.41·σ(pieza)/σ(sistema)⌋ = ⌊1.41·{sp}/{sg}⌋ = {ndc}, al menos 1 (AIAG pide 5 o más).";
     detailsGageCharts: "The R chart by operator has its center at R̄ = {rbar} and its limits at D₃R̄ and D₄R̄; the Xbar chart its center at x̄ = {mean} and its limits at x̄ ± A₂R̄ ({lower} and {upper}).", "La gráfica R por operador tiene su centro en R̄ = {rbar} y sus límites en D₃R̄ y D₄R̄; la gráfica Xbarra su centro en x̄ = {mean} y sus límites en x̄ ± A₂R̄ ({lower} y {upper}).";
+    detailsGageReferenceNested: "AIAG's Measurement Systems Analysis (4th ed., 2010) reads a gage R&R under 10% of the study variation or the tolerance as acceptable, 10% to 30% as possibly acceptable and over 30% as not; the nested ANOVA and its variance components follow Montgomery (Design and Analysis of Experiments, the two-stage nested design) and Burdick, Borror and Montgomery (Design and Analysis of Gauge R&R Studies, 2005).", "El manual Measurement Systems Analysis de AIAG (4.ª ed., 2010) considera aceptable un R&R menor que el 10% de la variación del estudio o de la tolerancia, posiblemente aceptable del 10% al 30% e inaceptable por encima del 30%; el ANOVA anidado y sus componentes de varianza siguen a Montgomery (Design and Analysis of Experiments, el diseño anidado de dos etapas) y a Burdick, Borror y Montgomery (Design and Analysis of Gauge R&R Studies, 2005).";
     detailsGageReference: "AIAG's Measurement Systems Analysis (4th ed., 2010) reads a gage R&R under 10% of the study variation or the tolerance as acceptable, 10% to 30% as possibly acceptable and over 30% as not; the ANOVA method follows Montgomery and Runger (Quality Engineering, 1993) and Burdick, Borror and Montgomery (Design and Analysis of Gauge R&R Studies, 2005), the Xbar and R method AIAG's manual with Duncan's d₂*.", "El manual Measurement Systems Analysis de AIAG (4.ª ed., 2010) considera aceptable un R&R menor que el 10% de la variación del estudio o de la tolerancia, posiblemente aceptable del 10% al 30% e inaceptable por encima del 30%; el método ANOVA sigue a Montgomery y Runger (Quality Engineering, 1993) y a Burdick, Borror y Montgomery (Design and Analysis of Gauge R&R Studies, 2005), el de Xbarra y R el manual de AIAG con el d₂* de Duncan.";
 }
 
@@ -140,8 +152,10 @@ fn range_of(values: &Value) -> f64 {
 
 /// The crossed gage R&R study.
 pub fn crossed_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
-    let parts = meta["parts"].as_array().map_or(0, Vec::len);
+    let nested = meta["method"] == "nested";
     let operators = meta["operators"].as_array().map_or(0, Vec::len);
+    // A nested study's parts are each operator's own: count them by operator.
+    let parts = meta["parts"].as_array().map_or(0, Vec::len) / if nested { operators.max(1) } else { 1 };
     let trials = meta["trials"].as_u64().unwrap_or(0) as usize;
     let k = meta["multiplier"].as_f64().unwrap_or(6.0);
     let alpha = meta["alpha"].as_f64().unwrap_or(0.05);
@@ -154,7 +168,9 @@ pub fn crossed_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let mean = value["mean"].as_f64().unwrap_or(f64::NAN);
     let (mut plain, mut details) = (Vec::new(), Vec::new());
     // The question and the study.
-    let design = if operators == 0 {
+    let design = if nested {
+        m("plainGageDesignNested", &[("operators", count(operators)), ("parts", count(parts)), ("trials", count(trials))])
+    } else if operators == 0 {
         m("plainGageDesignOne", &[("parts", count(parts)), ("trials", count(trials))])
     } else {
         m("plainGageDesign", &[("operators", count(operators)), ("parts", count(parts)), ("trials", count(trials))])
@@ -192,8 +208,16 @@ pub fn crossed_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         plain.push(m("plainGageOneOperator", &[("repeat", num("sig6", repeat))]));
     } else {
         let mut said = vec![
-            m("plainGageSources", &[("repeat", num("sig6", repeat)), ("reprod", num("sig6", reprod))]),
-            p(if repeat >= reprod { "plainGageMostlyRepeat" } else { "plainGageMostlyReprod" }),
+            m(
+                if nested { "plainGageSourcesNested" } else { "plainGageSources" },
+                &[("repeat", num("sig6", repeat)), ("reprod", num("sig6", reprod))],
+            ),
+            p(match (nested, repeat >= reprod) {
+                (false, true) => "plainGageMostlyRepeat",
+                (false, false) => "plainGageMostlyReprod",
+                (true, true) => "plainGageMostlyRepeatNested",
+                (true, false) => "plainGageMostlyReprodNested",
+            }),
         ];
         if value["interaction"] == json!(true) && field(value, "interaction", "variance") > 0.0 {
             said.push(p("plainGageInteraction"));
@@ -215,6 +239,8 @@ pub fn crossed_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
         "plainGageNextMaybe"
     } else if operators > 0 && reprod > repeat {
         "plainGageNextReprod"
+    } else if nested {
+        "plainGageNextRepeatNested"
     } else {
         "plainGageNextRepeat"
     }));
@@ -223,7 +249,11 @@ pub fn crossed_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let variance = |source: &str| sig(field(value, source, "variance"));
     let ms = |table: &str, index: usize| sig(value[table][index]["MS"].as_f64().unwrap_or(f64::NAN));
     let design = [("operators", count(operators)), ("parts", count(parts)), ("trials", count(trials))];
-    if meta["method"] == "xbarR" {
+    if nested {
+        let mut values = design.to_vec();
+        values.extend([("mse", ms("anova", 2)), ("vo", variance("reproducibility")), ("vp", variance("part"))]);
+        details.push(m("detailsGageNested", &values));
+    } else if meta["method"] == "xbarR" {
         let charts = &value["charts"];
         let rbar = charts["rBar"].as_f64().unwrap_or(f64::NAN);
         let b = operators.max(1);
@@ -317,6 +347,6 @@ pub fn crossed_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             ("upper", num("stat", charts["xUpper"].as_f64().unwrap_or(f64::NAN))),
         ],
     ));
-    details.push(p("detailsGageReference"));
+    details.push(p(if nested { "detailsGageReferenceNested" } else { "detailsGageReference" }));
     (plain, details)
 }

@@ -125,6 +125,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.cause-effect", "cause_and_effect.py"),
     ("stat.quality.chunky-data", "chunky_data_check.py"),
     ("stat.quality.gage.crossed", "gage_rr_crossed.py"),
+    ("stat.quality.gage.nested", "gage_rr_nested.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -676,6 +677,21 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 column: column(s, "column")?,
                 method: text(s, "method")?,
                 alpha: number(s, "alpha")?,
+                multiplier: number(s, "multiplier")?,
+                lower: nullable(s, "lower")?,
+                upper: nullable(s, "upper")?,
+                tolerance: nullable(s, "tolerance")?,
+                historical: nullable(s, "historical")?,
+            };
+            gage_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.gage.nested" => {
+            let settings = GageSettings {
+                part: column(s, "part")?,
+                operator: Some(column(s, "operator")?),
+                column: column(s, "column")?,
+                method: "nested".to_owned(),
+                alpha: 0.05,
                 multiplier: number(s, "multiplier")?,
                 lower: nullable(s, "lower")?,
                 upper: nullable(s, "upper")?,

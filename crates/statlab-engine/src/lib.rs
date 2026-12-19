@@ -147,6 +147,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.pareto",
     "stat.quality.run-chart",
     "stat.quality.gage.crossed",
+    "stat.quality.gage.nested",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -231,6 +232,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
         "stat.quality.run-chart" => run_with(input, |input| quality_tools::run_chart(&input)),
         "stat.quality.gage.crossed" => run_with(input, |input| gage::gage_crossed(&input)),
+        "stat.quality.gage.nested" => run_with(input, |input| gage::gage_nested(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

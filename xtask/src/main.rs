@@ -96,9 +96,10 @@ use std::process::{Command, ExitCode};
 /// 955.5 KB with Dixon's outlier tests (the exact distribution of his six ratios, a double integral
 /// by adaptive Gauss-Kronrod quadrature in logarithms); 962.9 KB with P2's gate review fixes; 988.2
 /// KB with P3b's crossed gage R&R (the two-way tables, the variance components, Duncan's d₂* by
-/// Patnaik's approximation, the charts by operator, and their serde types); raise it a little above
-/// each measurement, and as far as accuracy needs).
-const ENGINE_BUDGET: u64 = 1000 * 1024;
+/// Patnaik's approximation, the charts by operator, and their serde types); 998.2 KB with P3c's
+/// nested gage R&R (the nested ANOVA and its serde types); raise it a little above each measurement,
+/// and as far as accuracy needs).
+const ENGINE_BUDGET: u64 = 1030 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -125,8 +126,8 @@ const ENGINE_BUDGET: u64 = 1000 * 1024;
 /// carry too) for every test so far, and 4,047 KB with them for every result (the summaries, graphs,
 /// control charts, capability and quality tools), and 4,054 KB with P3a's gate review fixes, and
 /// 4,170 KB with P3b's crossed gage R&R (its engine, Show-code Python, reader, charts and both
-/// explanations).
-const CLI_BUDGET: u64 = 4200 * 1024;
+/// explanations), and 4,208 KB with P3c's nested gage R&R (the same for the nested study).
+const CLI_BUDGET: u64 = 4300 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -173,8 +174,9 @@ const CLI_BUDGET: u64 = 4200 * 1024;
 /// capability and quality tools, whose stories the views write from their own numbers), and 5,243 KB
 /// with P3a's gate review fixes, and 5,360 KB with P3b's crossed gage R&R (its dialog, reader,
 /// Show-code Python, charts by operator, both explanations in both languages and the examples'
-/// notes). A later phase can load parts of it on first use.
-const INTERFACE_BUDGET: u64 = 5400 * 1024;
+/// notes), and 5,395 KB with P3c's nested gage R&R (its dialog, reader, Show-code Python, both
+/// explanations and the examples' pull test study). A later phase can load parts of it on first use.
+const INTERFACE_BUDGET: u64 = 5500 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

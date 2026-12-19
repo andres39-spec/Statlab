@@ -1406,7 +1406,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.anova.one-way" => super::anova::read_anova(meta, value),
         "stat.anova.means" => super::anom::read_anom(meta, value),
         "stat.anova.equal-variances" => super::equal_variances::read_equal_variances(meta, value),
-        "stat.quality.gage.crossed" => super::gage::read_gage(meta, value),
+        "stat.quality.gage.crossed" | "stat.quality.gage.nested" => super::gage::read_gage(meta, value),
         "stat.anova.main-effects" => super::factor_plots::read_factor_plots(meta, value, false),
         "stat.anova.interaction" => super::factor_plots::read_factor_plots(meta, value, true),
         "stat.tables.tally" | "stat.tables.cross-tabulation" | "stat.tables.chi-square-fit" => super::tables::read_tables(id, meta, value),

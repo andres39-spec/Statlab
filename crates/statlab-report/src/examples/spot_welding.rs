@@ -2,7 +2,8 @@
 //! (the Learn articles' welding experiment): the main effects plot of current, weld time and
 //! electrode force, the interaction plot of each pair, and a Friedman test of the 8 settings, each
 //! welded once a day on two days; then a 2×2 crossover trial of new electrode caps on the 8 weld
-//! guns, tested for equivalence with the current caps.
+//! guns, tested for equivalence with the current caps; and a nested gage R&R study of the pull
+//! tester, since a pull test destroys the weld it measures.
 
 use statlab_data::worksheet::ColumnType;
 
@@ -91,14 +92,41 @@ fn cap_trial() -> Vec<ExampleColumn> {
     ]
 }
 
+/// The pull tester's study: 3 technicians, each testing 5 coupons of their own, each coupon holding
+/// 2 welds made side by side, as alike as two welds can be; each weld's strength (kN). (A weld of
+/// 6.28 kN is a reading, not τ.)
+#[allow(clippy::approx_constant)]
+const PULL_STUDY: [[[f64; 2]; 5]; 3] = [
+    [[6.35, 6.49], [6.52, 6.57], [5.89, 6.16], [6.30, 6.28], [6.30, 6.18]],
+    [[6.13, 5.99], [5.95, 5.84], [5.37, 5.46], [6.61, 6.75], [6.20, 6.23]],
+    [[6.99, 6.96], [6.39, 6.46], [6.19, 6.14], [5.80, 5.85], [6.54, 6.72]],
+];
+
+/// The pull study's columns: the technician, the coupon (1 to 15, each tested by one technician
+/// only) and the strength, a row per weld.
+fn pull_study() -> Vec<ExampleColumn> {
+    let rows = 0..PULL_STUDY.len() * 5 * 2;
+    vec![
+        ExampleColumn {
+            key: "technician",
+            name: named("Technician", "Técnico"),
+            kind: ColumnType::Text,
+            values: Some(ColumnValues::Same(text_cells(rows.clone().map(|row| ["A", "B", "C"][row / 10])))),
+            formula: None,
+        },
+        numeric("coupon", named("Coupon", "Probeta"), rows.map(|row| (row / 2 + 1) as f64).collect()),
+        numeric("pullStrength", named("Pull test", "Prueba de tensión"), PULL_STUDY.iter().flatten().flatten().copied().collect()),
+    ]
+}
+
 pub fn spot_welding() -> Example {
     Example {
         id: "spot-welding",
         file: named("spot-welding", "soldadura-por-puntos"),
         title: named("Settings for a spot weld", "Ajustes de una soldadura por puntos"),
         summary: named(
-            "Which current, weld time and electrode force make the strongest weld? A 2³ factorial with two welds per run: the main effects plot shows what each setting does, and the interaction plot which settings depend on each other, the Friedman test whether the 8 settings differ, day by day, and a crossover trial whether new electrode caps weld as strongly as the current ones.",
-            "¿Qué corriente, tiempo de soldadura y fuerza del electrodo dan la soldadura más fuerte? Un factorial 2³ con dos soldaduras por corrida: la gráfica de efectos principales muestra qué hace cada ajuste, la gráfica de interacción qué ajustes dependen entre sí, la prueba de Friedman si los 8 ajustes difieren, día por día, y un ensayo cruzado si los capuchones de electrodo nuevos sueldan tan fuerte como los actuales.",
+            "Which current, weld time and electrode force make the strongest weld? A 2³ factorial with two welds per run: the main effects plot shows what each setting does, and the interaction plot which settings depend on each other, the Friedman test whether the 8 settings differ, day by day, a crossover trial whether new electrode caps weld as strongly as the current ones, and a nested gage study whether the pull tester, which destroys each weld it measures, is good enough.",
+            "¿Qué corriente, tiempo de soldadura y fuerza del electrodo dan la soldadura más fuerte? Un factorial 2³ con dos soldaduras por corrida: la gráfica de efectos principales muestra qué hace cada ajuste, la gráfica de interacción qué ajustes dependen entre sí, la prueba de Friedman si los 8 ajustes difieren, día por día, un ensayo cruzado si los capuchones de electrodo nuevos sueldan tan fuerte como los actuales, y un estudio anidado del sistema de medición si la máquina de tensión, que destruye cada soldadura que mide, es suficientemente buena.",
         ),
         columns: vec![
             column("current", named("Current", "Corriente"), |run, _| run.0),
@@ -110,8 +138,9 @@ pub fn spot_welding() -> Example {
         ]
         .into_iter()
         .chain(cap_trial())
+        .chain(pull_study())
         .collect(),
-        givens: &["2", "8", "10", "16", "2.5", "3.5"],
+        givens: &["2", "8", "10", "16", "2.5", "3.5", "4.5", "8.5", "15"],
         items: vec![
             N::intro,
             step("stat.anova.main-effects", |c, _| {
@@ -142,6 +171,19 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::crossover,
+            step("stat.quality.gage.nested", |c, _| {
+                object([
+                    ("part", text(c("coupon"))),
+                    ("operator", text(c("technician"))),
+                    ("column", text(c("pullStrength"))),
+                    ("multiplier", number(6.0)),
+                    ("lower", number(4.5)),
+                    ("upper", number(8.5)),
+                    ("tolerance", statlab_data::json::Js::Null),
+                    ("historical", statlab_data::json::Js::Null),
+                ])
+            }),
+            N::gageNested,
             N::conclusion,
         ],
     }

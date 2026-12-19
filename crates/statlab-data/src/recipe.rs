@@ -633,6 +633,13 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("tolerance", Js::Null),
             ("historical", Js::Null),
         ],
+        "stat.quality.gage.nested" => vec![
+            ("multiplier", Js::Number(6.0)),
+            ("lower", Js::Null),
+            ("upper", Js::Null),
+            ("tolerance", Js::Null),
+            ("historical", Js::Null),
+        ],
         "stat.quality.chunky-data" => vec![("layout", s("column")), ("subgroup", single()), ("increment", Js::Null)],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
             ("layout", s("column")),

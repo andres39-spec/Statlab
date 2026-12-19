@@ -183,7 +183,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 ### Measurement doubts
 
-- **They doubt the gauge or the inspection.** Ask: the gauge’s resolution, and whether they measured the same parts more than once. Use `stat.quality.chunky-data` for the resolution. If they can measure about 10 parts, each 2 or 3 times by each of 2 or 3 operators, in random order, use `stat.quality.gage.crossed`: it says how much of the variation the gauge itself adds (repeatability) and how much the operators add (reproducibility), against the parts and the tolerance. Without such a study, `graph.individual-value` with `"group"` set to the part shows how much repeated readings of one part differ.
+- **They doubt the gauge or the inspection.** Ask: the gauge’s resolution, and whether they measured the same parts more than once. Use `stat.quality.chunky-data` for the resolution. If they can measure about 10 parts, each 2 or 3 times by each of 2 or 3 operators, in random order, use `stat.quality.gage.crossed`: it says how much of the variation the gauge itself adds (repeatability) and how much the operators add (reproducibility), against the parts and the tolerance. If the test destroys the part (a tensile, peel or burst test), so no part can be measured twice, use `stat.quality.gage.nested`: each operator tests parts of their own, two or three pieces cut side by side from each. Without such a study, `graph.individual-value` with `"group"` set to the part shows how much repeated readings of one part differ.
 - **Two gauges, labs or inspectors disagree.** Ask: both readings of the same parts, side by side. Use `graph.scatterplot` of one against the other with a least-squares line (points on a 45° line mean they agree), and `graph.boxplot` of both columns.
 
 ### Planning, risk and reporting
@@ -250,6 +250,7 @@ Ask: the lower and upper specification limits (or just one), the target if there
 Ask: the part each reading is of, who measured it, the readings, the specification limits (or the tolerance's width), and the process's standard deviation if they know it. Every operator must measure every part the same number of times.
 
 - `stat.quality.gage.crossed` with `"method": "anova"` (the default; it also tests whether operators measure some parts differently) or `"xbarR"`. Under 10% of the study variation or of the tolerance is good, 10% to 30% may do, over 30% needs a better measurement; at least 5 distinct categories are wanted.
+- `stat.quality.gage.nested` when the test destroys the part: each operator measures parts of their own (the same number each), and each part's repeats are pieces taken side by side, assumed alike. Read it as the crossed study, knowing that any real difference between the pieces counts against the measurement.
 
 ### Find which problems matter most
 

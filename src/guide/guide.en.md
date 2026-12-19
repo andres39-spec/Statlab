@@ -1042,6 +1042,19 @@ Before you trust a chart or a capability index, check that the measurements them
 
 The result gives the ANOVA tables, the variance components with **%Contribution**, and the gage evaluation: each source's standard deviation, study variation, **%Study Var** and %Tolerance, with the **number of distinct categories**, how many groups of parts the gage can tell apart. Common guidelines read a total gage R&R under 10% as acceptable, 10% to 30% as possibly acceptable depending on the use, and over 30% as not, with 5 or more distinct categories. The charts show the components side by side, each operator's ranges (a point above the limit is a part that operator could not read consistently) and averages (here most points should fall outside the limits, since the parts should differ more than the gage's error), the readings by part and by operator, and each operator's average for each part. The [Learn article](https://statlab.cc/learn/gage-rr-crossed/) works an example step by step, and the formulas are on the [formulas page](https://statlab.cc/learn/formulas/).
 
+### Gage R&R (nested) {#gage-rr-nested}
+
+When measuring destroys the part, such as a tensile, pull or burst test, no operator can measure a part that another operator has already tested, so the crossed study above can't be run. In a nested study each operator tests parts of their own, and each "part" is a batch of pieces made as alike as possible (side by side, from the same bar or the same run), whose pieces stand in for the repeat readings: usually 3 operators, 5 parts each and 2 or 3 pieces of each.
+
+**Stat › Quality Tools › Gage study › Gage R&R (nested)…** takes the data stacked, one reading a row:
+
+- **Parts**: the column naming the part each reading is of. A part belongs to one operator: number the parts through (1 to 15) or again for each operator (1 to 5); both read the same.
+- **Operators**: the column naming who tested each piece. Every operator must test the same number of parts, each the same number of times.
+- **Measurement data**: the readings.
+- **Study variation**, **Specification (optional)** and **Historical standard deviation (optional)**: as in the [crossed study](#gage-rr).
+
+The result gives the nested ANOVA table (operators tested over the parts within operators, the parts over repeatability, and no interaction, since no part is tested by two operators), the variance components and the gage evaluation with the number of distinct categories, read as in the crossed study, and the same charts, the parts labelled with their operator. Repeatability holds any real difference between the pieces of one part too, so make them as alike as you can: the gage itself scatters at most that much. The [Learn article](https://statlab.cc/learn/gage-rr-nested/) works an example step by step.
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens Python that reproduces it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).

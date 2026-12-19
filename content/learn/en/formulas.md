@@ -492,6 +492,21 @@ Part:            R(parts) / d₂*(1, a)
 
 See [gage R&R (crossed)](learn:gage-rr-crossed).
 
+## Gage R&R (nested)
+
+A nested study has o operators, each measuring p parts of their own n times; in a destructive test the n readings of a part are separate pieces taken to be alike. The nested analysis of variance has no interaction, and tests operators over the parts' mean square:
+
+```formula
+Operator:        SS = p·n·Σ(ȳᵢ − ȳ)²,          DF = o − 1,         F = MS(operator) / MS(part(operator))
+Part(operator):  SS = n·ΣΣ(ȳᵢⱼ − ȳᵢ)²,         DF = o·(p − 1),     F = MS(part(operator)) / MS(error)
+Repeatability:   SS = ΣΣΣ(yᵢⱼₖ − ȳᵢⱼ)²,       DF = o·p·(n − 1)
+Repeatability:   σ²(repeatability) = MS(error)
+Reproducibility: σ²(reproducibility) = (MS(operator) − MS(part(operator))) / (p·n)
+Part:            σ²(part) = (MS(part(operator)) − MS(error)) / n
+```
+
+A negative component is 0. Study variation, %Study Var, %Contribution, %Tolerance, a historical σ and the number of distinct categories follow the crossed study's rules above. See [gage R&R (nested)](learn:gage-rr-nested).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

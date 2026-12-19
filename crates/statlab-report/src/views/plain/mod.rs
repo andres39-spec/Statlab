@@ -352,7 +352,10 @@ pub const TERMS: &[Term] = &[
     Term { words: [&["resampl"], &["remuestr"]], explained_by: [&["draw", "reshuffl", "shuffl"], &["saca", "baraj", "revuelv"]] },
     Term {
         words: [&["repeatab"], &["repetibilidad"]],
-        explained_by: [&["same part again", "measured again"], &["misma pieza otra vez", "medida otra vez"]],
+        explained_by: [
+            &["same part again", "measured again", "pieces of the same part"],
+            &["misma pieza otra vez", "medida otra vez", "especímenes de la misma pieza"],
+        ],
     },
     Term {
         words: [&["reproducib"], &["reproducibilidad"]],

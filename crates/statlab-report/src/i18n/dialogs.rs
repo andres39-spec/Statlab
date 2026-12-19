@@ -656,6 +656,15 @@ pub const gageOperatorHint: Localized = Localized {
     en: "The column naming who took each reading; leave it empty when one person took them all.",
     es: "La columna que nombra quién tomó cada lectura; déjala vacía cuando una sola persona las tomó todas.",
 };
+pub const gagePartNestedHint: Localized = Localized {
+    en: "The column naming the part each reading is of; each operator measures parts of their own, the same number each, each the same number of times.",
+    es: "La columna que nombra la pieza de cada lectura; cada operador mide piezas propias, el mismo número cada uno, cada una el mismo número de veces.",
+};
+pub const gageOperatorNested: Localized = Localized { en: "Operators", es: "Operadores" };
+pub const gageOperatorNestedHint: Localized = Localized {
+    en: "The column naming who took each reading; a part name under two operators counts as two parts.",
+    es: "La columna que nombra quién tomó cada lectura; un nombre de pieza con dos operadores cuenta como dos piezas.",
+};
 pub const gageMeasurement: Localized = Localized { en: "Measurement data", es: "Datos de medición" };
 pub const gageMethod: Localized = Localized { en: "Method", es: "Método" };
 pub const gageAnova: Localized =
@@ -1376,6 +1385,9 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("gagePartHint", gagePartHint),
     ("gageOperator", gageOperator),
     ("gageOperatorHint", gageOperatorHint),
+    ("gagePartNestedHint", gagePartNestedHint),
+    ("gageOperatorNested", gageOperatorNested),
+    ("gageOperatorNestedHint", gageOperatorNestedHint),
     ("gageMeasurement", gageMeasurement),
     ("gageMethod", gageMethod),
     ("gageAnova", gageAnova),

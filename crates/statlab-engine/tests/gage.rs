@@ -1,7 +1,7 @@
-//! Gage R&R (crossed) against the reference values of scripts/references/gageRR.py (mpmath to 40
-//! digits, checked there against the Learn article's shafts): to 1e-12 of each value for the ANOVA
-//! method, and to 1e-11 for Xbar and R, whose d₂ and d₃ the engine and the script work out by
-//! their own quadratures to about 12 and 13 digits.
+//! Gage R&R (crossed and nested) against the reference values of scripts/references/gageRR.py
+//! (mpmath to 40 digits, checked there against the Learn articles' shafts and tensile test): to 1e-12
+//! of each value for the ANOVA methods, and to 1e-11 for Xbar and R, whose d₂ and d₃ the engine and
+//! the script work out by their own quadratures to about 12 and 13 digits.
 
 use serde_json::{Value, json};
 use statlab_engine::run;
@@ -127,6 +127,84 @@ fn keeps_far_magnitudes() {
                 .collect(),
         );
         let out = gage(&study(scaled)).unwrap();
+        for (a, b) in out["components"].as_array().unwrap().iter().zip(base["components"].as_array().unwrap()) {
+            assert_eq!(a["studyPercent"], b["studyPercent"]);
+            assert_eq!(a["stdev"].as_f64().unwrap(), b["stdev"].as_f64().unwrap() * factor);
+        }
+    }
+}
+
+fn nested(input: &Value) -> Result<Value, String> {
+    run("stat.quality.gage.nested", &input.to_string()).map(|out| serde_json::from_str(&out).unwrap()).map_err(|e| e.to_string())
+}
+
+fn nested_study(cells: Value) -> Value {
+    json!({ "cells": cells, "multiplier": 6, "lower": null, "upper": null, "tolerance": null, "historical": null })
+}
+
+#[test]
+fn reproduce_the_nested_reference_cases() {
+    let refs = references();
+    let cases = refs["nestedCases"].as_array().unwrap();
+    assert_eq!(cases.len(), 10);
+    for case in cases {
+        let mut input = case["input"].clone();
+        input["cells"] = refs["nestedDatasets"][input["cells"].as_str().unwrap()].clone();
+        let output = nested(&input).unwrap();
+        agree(&output, &case["expected"], case["name"].as_str().unwrap(), 1e-12);
+    }
+}
+
+/// The nested Learn article's tensile test, to the digits it prints.
+#[test]
+fn reproduce_the_nested_learn_articles_tensile_test() {
+    let refs = references();
+    let mut input = nested_study(refs["nestedDatasets"]["tensile"].clone());
+    input["lower"] = json!(160);
+    input["upper"] = json!(200);
+    let output = nested(&input).unwrap();
+    let round = |v: &Value, places: i32| (v.as_f64().unwrap() * 10f64.powi(places)).round() / 10f64.powi(places);
+    let anova = output["anova"].as_array().unwrap();
+    assert_eq!((round(&anova[0]["MS"], 3), round(&anova[0]["F"], 2), round(&anova[0]["P"], 3)), (49.280, 1.28, 0.314));
+    assert_eq!((round(&anova[1]["MS"], 3), round(&anova[1]["F"], 2)), (38.598, 17.57));
+    assert_eq!(round(&anova[2]["MS"], 3), 2.197);
+    let gage_row = &output["components"][0];
+    assert_eq!(round(&gage_row["variance"], 3), 3.265);
+    assert_eq!(
+        (round(&gage_row["contribution"], 2), round(&gage_row["studyPercent"], 2), round(&gage_row["tolerancePercent"], 2)),
+        (15.21, 39.00, 27.11)
+    );
+    assert_eq!(output["ndc"], 3);
+}
+
+#[test]
+fn refuses_nested_studies_it_cannot_analyse() {
+    let one_operator = nested_study(json!([[[1.0, 2.0], [3.0, 3.5]]]));
+    assert!(nested(&one_operator).unwrap_err().contains("at least 2 operators"));
+    let one_part = nested_study(json!([[[1.0, 2.0]], [[3.0, 3.5]]]));
+    assert!(nested(&one_part).unwrap_err().contains("at least 2 parts"));
+    let one_trial = nested_study(json!([[[1.0], [2.0]], [[3.0], [4.0]]]));
+    assert!(nested(&one_trial).unwrap_err().contains("at least twice"));
+    let unbalanced = nested_study(json!([[[1.0, 2.0], [1.5, 2.5]], [[3.0, 3.1], [3.2, 3.3], [3.0, 3.4]]]));
+    assert!(nested(&unbalanced).unwrap_err().contains("same number of parts"));
+    let mut limits = nested_study(json!([[[1.0, 2.0], [1.5, 2.5]], [[3.0, 3.1], [3.2, 3.3]]]));
+    limits["tolerance"] = json!(0);
+    assert!(nested(&limits).unwrap_err().contains("tolerance must be a positive"));
+}
+
+/// Values near 10²⁰⁰ and 10⁻²⁰⁰ give the tensile test's percentages, scaled by a power of two.
+#[test]
+fn nested_keeps_far_magnitudes() {
+    let refs = references();
+    let tensile = refs["nestedDatasets"]["tensile"].clone();
+    let base = nested(&nested_study(tensile.clone())).unwrap();
+    for factor in [2f64.powi(660), 2f64.powi(-660)] {
+        let scaled: Vec<Vec<Vec<f64>>> = serde_json::from_value::<Vec<Vec<Vec<f64>>>>(tensile.clone())
+            .unwrap()
+            .into_iter()
+            .map(|parts| parts.into_iter().map(|trials| trials.into_iter().map(|y| y * factor).collect()).collect())
+            .collect();
+        let out = nested(&nested_study(json!(scaled))).unwrap();
         for (a, b) in out["components"].as_array().unwrap().iter().zip(base["components"].as_array().unwrap()) {
             assert_eq!(a["studyPercent"], b["studyPercent"]);
             assert_eq!(a["stdev"].as_f64().unwrap(), b["stdev"].as_f64().unwrap() * factor);

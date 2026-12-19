@@ -1044,6 +1044,19 @@ Antes de confiar en una gráfica o en un índice de capacidad, revisa que las me
 
 El resultado da las tablas de ANOVA, las componentes de varianza con su **%Contribución** y la evaluación del sistema: la desviación estándar de cada fuente, su variación del estudio, el **%Var. del estudio** y el %Tolerancia, con el **número de categorías distintas**, cuántos grupos de piezas puede distinguir el sistema. Las guías comunes consideran aceptable un R&R total menor que 10%, posiblemente aceptable de 10% a 30% según el uso, y no aceptable por encima de 30%, con 5 categorías distintas o más. Las gráficas muestran las componentes lado a lado, los rangos de cada operador (un punto sobre el límite es una pieza que ese operador no pudo leer de forma consistente) y sus promedios (aquí la mayoría de los puntos debería caer fuera de los límites, porque las piezas deberían diferir más que el error del sistema), las lecturas por pieza y por operador, y el promedio de cada operador para cada pieza. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-rr-cruzado/) resuelve un ejemplo paso a paso, y las fórmulas están en la [página de fórmulas](https://statlab.cc/es/aprende/formulas/).
 
+### R&R del sistema de medición (anidado) {#gage-rr-nested}
+
+Cuando medir destruye la pieza, como en una prueba de tensión, de jalón o de reventamiento, ningún operador puede medir una pieza que otro ya probó, así que el estudio cruzado de arriba no se puede hacer. En un estudio anidado cada operador prueba piezas propias, y cada "pieza" es un lote de especímenes hechos tan iguales como se pueda (lado a lado, de la misma barra o de la misma corrida), cuyos especímenes hacen las veces de las lecturas repetidas: por lo común 3 operadores, 5 piezas cada uno y 2 o 3 especímenes de cada una.
+
+**Estadísticas › Herramientas de calidad › Estudio del sistema de medición › R&R del sistema de medición (anidado)…** toma los datos apilados, una lectura por fila:
+
+- **Piezas**: la columna que nombra la pieza de cada lectura. Una pieza pertenece a un solo operador: numera las piezas de corrido (1 a 15) o de nuevo para cada operador (1 a 5); ambas se leen igual.
+- **Operadores**: la columna que nombra quién probó cada espécimen. Cada operador debe probar el mismo número de piezas, cada una el mismo número de veces.
+- **Datos de medición**: las lecturas.
+- **Variación del estudio**, **Especificación (opcional)** y **Desviación estándar histórica (opcional)**: como en el [estudio cruzado](#gage-rr).
+
+El resultado da la tabla de ANOVA anidado (los operadores probados sobre las piezas dentro de los operadores, las piezas sobre la repetibilidad, y sin interacción, porque ninguna pieza la prueban dos operadores), las componentes de varianza y la evaluación del sistema con el número de categorías distintas, que se leen como en el estudio cruzado, y las mismas gráficas, con las piezas etiquetadas con su operador. La repetibilidad incluye también cualquier diferencia real entre los especímenes de una pieza, así que hazlos tan iguales como puedas: el sistema mismo dispersa a lo sumo eso. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-rr-anidado/) resuelve un ejemplo paso a paso.
+
 ### Ver el código {#show-code}
 
 Debajo de cada resultado, **Mostrar código** abre código de Python que lo reproduce, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. **Descargar notebook** lo guarda como notebook de Jupyter (`.ipynb`) que se abre en Jupyter, VS Code o Google Colab: un encabezado con el nombre del resultado, el script y una celda que muestra `result`, los valores que StatLab lee de él. El código funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), para revisar un resultado, reutilizar el cálculo o aprender cómo funciona. Archivo › Reporte descarga los scripts de varios resultados juntos en un notebook (consulta [Reportes](#report)).
