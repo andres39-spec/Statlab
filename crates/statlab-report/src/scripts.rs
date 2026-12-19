@@ -23,6 +23,7 @@ pub mod distribution_plot;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
+pub mod gage;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;

@@ -2,7 +2,8 @@
 //! messages, which statlab-report's `views/test_result.rs` writes in words. Every table's columns
 //! have a heading, a meaning (or null) and a format, and every row a cell for each column that its
 //! format can write; a result may also carry decision charts (`is_chart`), plots of means (`is_plot`) and
-//! power curves (`is_curve`) and histograms of resampled statistics (`is_histogram`). Whether a message's key names a text is the view's to check, since the texts
+//! power curves (`is_curve`), histograms of resampled statistics (`is_histogram`) and clustered bars
+//! (`is_bars`). A decision chart may name its own key and its three lines (a control chart's). Whether a message's key names a text is the view's to check, since the texts
 //! are statlab-report's.
 
 use crate::json::{Js, array, every, get, is_count, is_null, is_number, is_object, is_stat, is_text, number, text};
@@ -96,6 +97,27 @@ fn is_chart(chart: Option<&Js>) -> bool {
         && is_message(get(chart, "yTitle"), 0)
         && is_number(get(chart, "center"))
         && ["points", "lower", "upper"].iter().all(|key| sized(key) && every(get(chart, key), is_stat))
+        && (get(chart, "key").is_none() || is_message(get(chart, "key"), 0))
+        && (get(chart, "lines").is_none()
+            || array(get(chart, "lines")).is_some_and(|names| names.len() == 3 && names.iter().all(|name| is_message(Some(name), 0))))
+}
+
+/// A bar chart of clustered bars (the components of variation of a gage study): categories along
+/// the bottom, and for each named series a value or a gap in each category, on one vertical axis.
+fn is_bars(bars: Option<&Js>) -> bool {
+    let width = array(get(bars, "categories")).map_or(0, <[Js]>::len);
+    is_object(bars)
+        && width > 0
+        && is_message(get(bars, "title"), 0)
+        && is_message(get(bars, "yTitle"), 0)
+        && every(get(bars, "categories"), |category| is_message(category, 0))
+        && array(get(bars, "series")).is_some_and(|series| !series.is_empty())
+        && every(get(bars, "series"), |line| {
+            is_object(line)
+                && is_message(get(line, "name"), 0)
+                && array(get(line, "values")).is_some_and(|values| values.len() == width)
+                && every(get(line, "values"), is_stat)
+        })
 }
 
 /// A plot of means (the main effects and interaction plots): panels that share one vertical axis,
@@ -181,6 +203,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("plots").is_none() || every(v("plots"), is_plot))
         && (v("curves").is_none() || every(v("curves"), is_curve))
         && (v("histograms").is_none() || every(v("histograms"), is_histogram))
+        && (v("bars").is_none() || every(v("bars"), is_bars))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

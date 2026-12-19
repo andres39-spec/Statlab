@@ -26,6 +26,7 @@ pub mod distribution_plot;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
+pub mod gage;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
@@ -145,6 +146,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.chunky-data",
     "stat.quality.pareto",
     "stat.quality.run-chart",
+    "stat.quality.gage.crossed",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -228,6 +230,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
         "stat.quality.run-chart" => run_with(input, |input| quality_tools::run_chart(&input)),
+        "stat.quality.gage.crossed" => run_with(input, |input| gage::gage_crossed(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

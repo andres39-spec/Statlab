@@ -652,6 +652,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.basic.poisson-fit", super::association_dialogs::poisson_fit),
     ("stat.anova.one-way", super::anova_dialogs::one_way),
     ("stat.anova.means", super::anom_dialogs::analysis_of_means),
+    ("stat.quality.gage.crossed", super::gage_dialogs::crossed),
     ("stat.anova.equal-variances", super::equal_variances_dialogs::equal_variances),
     ("stat.anova.main-effects", super::factor_plots_dialogs::main_effects),
     ("stat.anova.interaction", super::factor_plots_dialogs::interaction),

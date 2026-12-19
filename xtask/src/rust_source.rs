@@ -28,6 +28,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => "capability",
         "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
         "stat.quality.pareto" => "pareto",
+        _ if command.starts_with("stat.quality.gage.") => "gage",
         _ if command.starts_with("stat.basic.") => "basic_tests",
         _ if command.starts_with("stat.tables.") => "tables",
         _ if command.starts_with("stat.nonparametrics.") => "nonparametrics",

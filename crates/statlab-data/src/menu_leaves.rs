@@ -118,7 +118,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.quality.box-cox", Some("P8")),
     ("stat.quality.johnson", Some("P11")),
     ("stat.quality.gage.worksheet", Some("P3")),
-    ("stat.quality.gage.crossed", Some("P3")),
+    ("stat.quality.gage.crossed", None),
     ("stat.quality.gage.nested", Some("P3")),
     ("stat.quality.gage.expanded", Some("P11")),
     ("stat.quality.gage.run-chart", Some("P3")),

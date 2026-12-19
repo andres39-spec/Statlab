@@ -22,6 +22,7 @@ mod equal_variances;
 mod equivalence;
 mod factor_plots;
 mod files;
+mod gage;
 mod graphs;
 mod grid;
 mod live;
@@ -228,6 +229,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
+    tests.extend_from_slice(gage::TESTS);
     tests.extend_from_slice(factor_plots::TESTS);
     tests.extend_from_slice(tables::TESTS);
     tests.extend_from_slice(nonparametrics::TESTS);

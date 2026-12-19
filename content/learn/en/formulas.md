@@ -466,6 +466,32 @@ Each test turns its count of runs into z = (runs − E)/√V and gives two one-s
 
 A recorded value is a whole number of measurement increments δ, so a range can only be 0, δ, 2δ, 3δ… The check counts how many of these possible values fall within the range chart's limits, from 0 (or from the lower limit, for subgroups of 7 or more) up to the upper limit, D₄R̄ for subgroups of equal size or 3.267MR̄ for moving ranges. Following Wheeler, the data are chunky when the count is 3 or fewer for moving ranges and subgroups of 2, or 4 or fewer for subgroups of 3 or more. See the [chunky-data check](learn:chunky-data-check).
 
+## Gage R&R (crossed)
+
+A crossed study has a parts, b operators and n trials: every operator measures every part n times. The ANOVA method fits the two-way analysis of variance of parts, operators and their interaction and turns its mean squares into variance components; a negative one is 0:
+
+```formula
+Repeatability:   σ²(repeatability) = MS(error)
+Interaction:     σ²(part × operator) = (MS(part × operator) − MS(error)) / n
+Operator:        σ²(operator) = (MS(operator) − MS(part × operator)) / (a·n)
+Part:            σ²(part) = (MS(part) − MS(part × operator)) / (b·n)
+Gage:            σ²(gage) = σ²(repeatability) + σ²(operator) + σ²(part × operator)
+```
+
+When the interaction's p-value is at least α (0.05 by default) it is pooled into the error and the table is fitted again without it, so the operator's and part's components subtract MS(error). The Xbar and R method takes the ranges instead, with d₂*(g, m) the constant for g ranges of m values:
+
+```formula
+Repeatability:   R̄ / d₂*(a·b, n)
+Reproducibility: √((R(operators) / d₂*(1, b))² − σ²(repeatability)/(a·n))
+Part:            R(parts) / d₂*(1, a)
+```
+
+- **Study Var** is k standard deviations (k = 6 by default), **%Study Var** = 100·σ(source)/σ(total), **%Contribution** = 100·σ²(source)/σ²(total), and **%Tolerance** = 100·k·σ(source)/(USL − LSL), or with one limit 100·(k/2)·σ(source) over the limit's distance from the mean.
+- **With a historical σ** at least σ(gage), σ(total) is the historical σ and σ(part) = √(σ²(total) − σ²(gage)), so %Study Var compares the gage with the process's own variation.
+- **Number of distinct categories** = ⌊1.41·σ(part)/σ(gage)⌋, at least 1.
+
+See [gage R&R (crossed)](learn:gage-rr-crossed).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

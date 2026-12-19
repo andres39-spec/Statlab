@@ -26,6 +26,7 @@ pub mod association;
 pub mod basic;
 pub mod control;
 pub mod equivalence;
+pub mod gage;
 pub mod graphs;
 pub mod means;
 pub mod nonparametrics;
@@ -61,6 +62,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(plots::WORDS)
         .chain(control::WORDS)
         .chain(quality::WORDS)
+        .chain(gage::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the
@@ -348,6 +350,14 @@ pub const TERMS: &[Term] = &[
     },
     Term { words: [&["interaction"], &["interacci"]], explained_by: [&["depends on"], &["depende de"]] },
     Term { words: [&["resampl"], &["remuestr"]], explained_by: [&["draw", "reshuffl", "shuffl"], &["saca", "baraj", "revuelv"]] },
+    Term {
+        words: [&["repeatab"], &["repetibilidad"]],
+        explained_by: [&["same part again", "measured again"], &["misma pieza otra vez", "medida otra vez"]],
+    },
+    Term {
+        words: [&["reproducib"], &["reproducibilidad"]],
+        explained_by: [&["different people", "different operators"], &["distintas personas", "distintos operadores"]],
+    },
 ];
 
 /// Words plain words never use: the reader would need a textbook for them. A word ending in a

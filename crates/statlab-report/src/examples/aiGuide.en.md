@@ -183,7 +183,7 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 
 ### Measurement doubts
 
-- **They doubt the gauge or the inspection.** Ask: the gauge’s resolution, and whether they measured the same parts more than once. Use `stat.quality.chunky-data`, and `graph.individual-value` with `"group"` set to the part to show how much repeated readings of one part differ. Say that full measurement system studies (gage R&R) are planned.
+- **They doubt the gauge or the inspection.** Ask: the gauge’s resolution, and whether they measured the same parts more than once. Use `stat.quality.chunky-data` for the resolution. If they can measure about 10 parts, each 2 or 3 times by each of 2 or 3 operators, in random order, use `stat.quality.gage.crossed`: it says how much of the variation the gauge itself adds (repeatability) and how much the operators add (reproducibility), against the parts and the tolerance. Without such a study, `graph.individual-value` with `"group"` set to the part shows how much repeated readings of one part differ.
 - **Two gauges, labs or inspectors disagree.** Ask: both readings of the same parts, side by side. Use `graph.scatterplot` of one against the other with a least-squares line (points on a 45° line mean they agree), and `graph.boxplot` of both columns.
 
 ### Planning, risk and reporting
@@ -244,6 +244,12 @@ Ask: the lower and upper specification limits (or just one), the target if there
 
 - `stat.quality.capability.summary`: control charts, a normal probability plot and the capability indices together; the best single choice.
 - `stat.quality.capability.normal`: the capability histogram and indices alone (Cp, Cpk, Pp, Ppk, Cpm and parts per million out of specification).
+
+### Check the measurement system (gage R&R)
+
+Ask: the part each reading is of, who measured it, the readings, the specification limits (or the tolerance's width), and the process's standard deviation if they know it. Every operator must measure every part the same number of times.
+
+- `stat.quality.gage.crossed` with `"method": "anova"` (the default; it also tests whether operators measure some parts differently) or `"xbarR"`. Under 10% of the study variation or of the tolerance is good, 10% to 30% may do, over 30% needs a better measurement; at least 5 distinct categories are wanted.
 
 ### Find which problems matter most
 

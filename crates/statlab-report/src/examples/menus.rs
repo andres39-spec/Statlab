@@ -344,7 +344,7 @@ const STAT: MenuEntry = submenu(
                     "Estudio del sistema de medición",
                     &[
                         leaf("worksheet", "Create gage R&R study worksheet", "Crear hoja de trabajo para estudio R&R", "P3"),
-                        leaf("crossed", "Gage R&R (crossed)", "R&R del sistema de medición (cruzado)", "P3"),
+                        command("crossed", "Gage R&R (crossed)…", "R&R del sistema de medición (cruzado)…"),
                         leaf("nested", "Gage R&R (nested)", "R&R del sistema de medición (anidado)", "P3"),
                         leaf("expanded", "Expanded gage R&R", "R&R del sistema de medición ampliado", "P11"),
                         leaf("run-chart", "Gage run chart", "Gráfica de corridas del sistema de medición", "P3"),

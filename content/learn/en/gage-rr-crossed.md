@@ -34,7 +34,7 @@ When parts look different, you want to know whether they really are, or whether 
 
 Negative estimates are set to 0. If the interaction is not significant, it is commonly pooled into the error term and the model is refit without it (a cutoff of α = 0.05 is common). Reproducibility is σ²_operator + σ²_part×operator, and total gage R&R is repeatability plus reproducibility.
 
-**Xbar-R method.** The older hand method estimates repeatability as R̄/d₂ from the ranges of each operator's trials on each part, reproducibility from the range of the operator averages, and part variation from the range of the part averages. The automotive MSA reference manual tabulates the constants for single ranges (slightly larger than d₂). It cannot estimate the interaction, so the ANOVA method is preferred.
+**Xbar-R method.** The older hand method estimates repeatability as R̄/d₂* from the ranges of each operator's trials on each part, reproducibility from the range of the operator averages, and part variation from the range of the part averages. d₂* is the constant the automotive MSA reference manual tabulates for a given number of ranges, a little larger than d₂ when there are few of them. It cannot estimate the interaction, so the ANOVA method is preferred.
 
 **The summary measures:**
 
@@ -88,7 +88,7 @@ ndc = floor(1.41 × 0.04245 / 0.00830) = floor(7.22) = 7.
 {"type": "bar", "title": "Components of variation, % of study variation", "categories": ["Total gage R&R", "Repeatability", "Reproducibility", "Part-to-part"], "values": [19.18, 13.27, 13.85, 98.14], "yLabel": "% Study Var"}
 ```
 
-For comparison, the Xbar-R method on the same data gives R̄ = 0.00556, repeatability σ = 0.00556/1.128 = 0.00493, a gage R&R of 16.3% of study variation and 14.9% of tolerance. It differs from the ANOVA result mainly because ANOVA also folds the small interaction into the error.
+For comparison, the Xbar-R method on the same data gives R̄ = 0.00556, repeatability σ = 0.00556/1.146 = 0.00485 (d₂* for 18 ranges of 2 readings), a gage R&R of 16.2% of study variation and 14.9% of tolerance, and ndc = 8. It differs from the ANOVA result mainly because ANOVA also folds the small interaction into the error.
 
 ## How to read the results
 

@@ -1026,6 +1026,22 @@ A range is the difference of two recorded values, so it can only be 0, 1, 2… t
 
 A count below 3 (or 4) is reported as severely chunky. The tables also give the increment, the number of distinct values, σ within and the number of zero ranges. When the data are chunky, record one more decimal or measure with a finer gage before trusting control limits or capability indices.
 
+### Gage R&R (crossed) {#gage-rr}
+
+Before you trust a chart or a capability index, check that the measurements themselves are good enough: a gage R&R study tells you how much of the variation you see comes from the measuring system (the instrument and the people using it) rather than from the parts. In a crossed study several operators each measure the same parts, usually 10 parts, 3 operators and 2 or 3 readings each, in random order.
+
+**Stat › Quality Tools › Gage study › Gage R&R (crossed)…** takes the data stacked, one reading a row:
+
+- **Parts**: the column naming the part each reading is of. Every operator must measure every part the same number of times.
+- **Operators (optional)**: the column naming who took each reading; leave it empty when one person took them all.
+- **Measurement data**: the readings.
+- **Method**: **ANOVA**, which also estimates the part × operator interaction and is the one to prefer, or **Xbar and R**, the hand method from the ranges. With ANOVA, the interaction is removed and the table fitted again when its p-value is at least the **significance level to remove the interaction** (0.05).
+- **Study variation**: how many standard deviations make the study variation, 6 by default (5.15 is an older convention).
+- **Specification (optional)**: the lower and upper limits, one of them, or the tolerance's width, for **%Tolerance**.
+- **Historical standard deviation (optional)**: the process's standard deviation from past data. When it is at least the gage's own, it sets the total variation, so %Study Var compares the gage with the whole process rather than with the parts you happened to pick.
+
+The result gives the ANOVA tables, the variance components with **%Contribution**, and the gage evaluation: each source's standard deviation, study variation, **%Study Var** and %Tolerance, with the **number of distinct categories**, how many groups of parts the gage can tell apart. Common guidelines read a total gage R&R under 10% as acceptable, 10% to 30% as possibly acceptable depending on the use, and over 30% as not, with 5 or more distinct categories. The charts show the components side by side, each operator's ranges (a point above the limit is a part that operator could not read consistently) and averages (here most points should fall outside the limits, since the parts should differ more than the gage's error), the readings by part and by operator, and each operator's average for each part. The [Learn article](https://statlab.cc/learn/gage-rr-crossed/) works an example step by step, and the formulas are on the [formulas page](https://statlab.cc/learn/formulas/).
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens Python that reproduces it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).

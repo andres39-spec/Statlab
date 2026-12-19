@@ -466,6 +466,32 @@ Cada prueba convierte su conteo de corridas en z = (corridas − E)/√V y da do
 
 Un valor registrado es un número entero de incrementos de medición δ, así que un rango solo puede valer 0, δ, 2δ, 3δ… La revisión cuenta cuántos de esos valores posibles caen dentro de los límites de la gráfica de rangos, desde 0 (o desde el límite inferior, para subgrupos de 7 o más) hasta el límite superior, D₄R̄ para subgrupos del mismo tamaño o 3.267RM̄ para rangos móviles. Según Wheeler, los datos tienen poca resolución cuando el conteo es 3 o menos para rangos móviles y subgrupos de 2, o 4 o menos para subgrupos de 3 o más. Consulta la [revisión de resolución de los datos](learn:chunky-data-check).
 
+## R&R del sistema de medición (cruzado)
+
+Un estudio cruzado tiene a piezas, b operadores y n ensayos: cada operador mide cada pieza n veces. El método ANOVA ajusta el análisis de varianza de dos factores de piezas, operadores y su interacción y convierte sus cuadrados medios en componentes de varianza; uno negativo vale 0:
+
+```formula
+Repetibilidad:   σ²(repetibilidad) = CM(error)
+Interacción:     σ²(pieza × operador) = (CM(pieza × operador) − CM(error)) / n
+Operador:        σ²(operador) = (CM(operador) − CM(pieza × operador)) / (a·n)
+Pieza:           σ²(pieza) = (CM(pieza) − CM(pieza × operador)) / (b·n)
+Sistema:         σ²(sistema) = σ²(repetibilidad) + σ²(operador) + σ²(pieza × operador)
+```
+
+Cuando el valor p de la interacción es al menos α (0.05 por defecto), se une al error y la tabla se ajusta de nuevo sin ella, así que las componentes del operador y de la pieza restan CM(error). El método Xbarra y R usa los rangos, con d₂*(g, m) la constante para g rangos de m valores:
+
+```formula
+Repetibilidad:     R̄ / d₂*(a·b, n)
+Reproducibilidad:  √((R(operadores) / d₂*(1, b))² − σ²(repetibilidad)/(a·n))
+Pieza:             R(piezas) / d₂*(1, a)
+```
+
+- **La variación del estudio** son k desviaciones estándar (k = 6 por defecto), **%Var. del estudio** = 100·σ(fuente)/σ(total), **%Contribución** = 100·σ²(fuente)/σ²(total) y **%Tolerancia** = 100·k·σ(fuente)/(LSE − LIE), o con un solo límite 100·(k/2)·σ(fuente) entre la distancia del límite a la media.
+- **Con una σ histórica** de al menos σ(sistema), σ(total) es la σ histórica y σ(pieza) = √(σ²(total) − σ²(sistema)), así que %Var. del estudio compara el sistema con la variación propia del proceso.
+- **Número de categorías distintas** = ⌊1.41·σ(pieza)/σ(sistema)⌋, al menos 1.
+
+Consulta [R&R del sistema de medición (cruzado)](learn:gage-rr-crossed).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

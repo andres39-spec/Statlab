@@ -183,7 +183,7 @@ Un buen proyecto suele ir de una imagen a un veredicto: primero una mirada a los
 
 ### Dudas sobre la medición
 
-- **Dudan del instrumento o de la inspección.** Pregunta: la resolución del instrumento, y si midieron las mismas piezas más de una vez. Usa `stat.quality.chunky-data`, y `graph.individual-value` con `"group"` igual a la pieza para mostrar cuánto difieren las lecturas repetidas de una misma pieza. Di que los estudios completos del sistema de medición (R&R del instrumento) están planeados.
+- **Dudan del instrumento o de la inspección.** Pregunta: la resolución del instrumento, y si midieron las mismas piezas más de una vez. Usa `stat.quality.chunky-data` para la resolución. Si pueden medir unas 10 piezas, cada una 2 o 3 veces por cada uno de 2 o 3 operadores, en orden aleatorio, usa `stat.quality.gage.crossed`: dice cuánta variación agrega el instrumento mismo (repetibilidad) y cuánta los operadores (reproducibilidad), frente a las piezas y la tolerancia. Sin ese estudio, `graph.individual-value` con `"group"` igual a la pieza muestra cuánto difieren las lecturas repetidas de una misma pieza.
 - **Dos instrumentos, laboratorios o inspectores no coinciden.** Pregunta: las dos lecturas de las mismas piezas, lado a lado. Usa `graph.scatterplot` de una contra la otra con una recta de mínimos cuadrados (los puntos sobre una recta de 45° indican que coinciden), y `graph.boxplot` de las dos columnas.
 
 ### Planeación, riesgo e reportes
@@ -244,6 +244,12 @@ Pregunta: los límites de especificación inferior y superior (o solo uno), el o
 
 - `stat.quality.capability.summary`: gráficas de control, una gráfica de probabilidad normal y los índices de capacidad juntos; la mejor opción única.
 - `stat.quality.capability.normal`: el histograma de capacidad y los índices solos (Cp, Cpk, Pp, Ppk, Cpm y partes por millón fuera de especificación).
+
+### Revisar el sistema de medición (R&R del instrumento)
+
+Pregunta: la pieza de cada lectura, quién la midió, las lecturas, los límites de especificación (o el ancho de la tolerancia) y la desviación estándar del proceso si la conocen. Cada operador debe medir cada pieza el mismo número de veces.
+
+- `stat.quality.gage.crossed` con `"method": "anova"` (el predeterminado; además prueba si los operadores miden distinto algunas piezas) o `"xbarR"`. Menos de 10% de la variación del estudio o de la tolerancia es bueno, de 10% a 30% puede servir, más de 30% pide una medición mejor; se buscan al menos 5 categorías distintas.
 
 ### Encontrar qué problemas importan más
 

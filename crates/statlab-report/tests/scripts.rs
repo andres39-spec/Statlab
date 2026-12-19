@@ -78,6 +78,9 @@ fn settings(id: &str) -> Value {
         }
         "stat.anova.means" => json!({ "column": 0, "distribution": "normal", "factor": 1, "factor2": -1, "size": null, "alpha": 0.05 }),
         "stat.anova.equal-variances" => json!({ "columns": [0], "factor": 1, "level": 0.95, "normal": true }),
+        "stat.quality.gage.crossed" => json!({
+            "part": 1, "operator": -1, "column": 2, "method": "anova", "alpha": 0.05, "multiplier": 6, "lower": null, "upper": 8, "tolerance": null, "historical": null,
+        }),
         "stat.anova.main-effects" => json!({ "columns": [0, 3], "factors": [1, 2] }),
         "stat.anova.interaction" => json!({ "columns": [0], "factors": [1, 2], "full": false }),
         "stat.tables.tally" => json!({ "columns": [1, 2], "percents": true, "cumulative": false }),
@@ -188,7 +191,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 81);
+    assert_eq!(ANALYSES.len(), 82);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

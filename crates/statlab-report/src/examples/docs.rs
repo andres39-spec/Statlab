@@ -1769,6 +1769,66 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ],
         ),
+        "stat.quality.gage.crossed" => vec![
+            (
+                "part",
+                n(
+                    "The column naming the part each reading is of; 2 to 500 parts, each measured by every operator the same number of times.",
+                    "La columna que nombra la pieza de cada lectura; de 2 a 500 piezas, cada una medida por cada operador el mismo número de veces.",
+                ),
+            ),
+            (
+                "operator",
+                n(
+                    "The column naming who measured; null when one person took every reading (then only the ANOVA method).",
+                    "La columna que nombra quién midió; null cuando una sola persona tomó todas las lecturas (entonces solo el método ANOVA).",
+                ),
+            ),
+            ("column", n("The numeric column of readings.", "La columna numérica de lecturas.")),
+            (
+                "method",
+                n(
+                    "\"anova\" (the two-way ANOVA with the part × operator interaction) or \"xbarR\" (from the ranges of the repeated readings).",
+                    "\"anova\" (el ANOVA de dos factores con la interacción pieza × operador) o \"xbarR\" (de los rangos de las lecturas repetidas).",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The significance level for removing the interaction, such as 0.05 (ANOVA only).",
+                    "El nivel de significancia para quitar la interacción, como 0.05 (solo ANOVA).",
+                ),
+            ),
+            (
+                "multiplier",
+                n(
+                    "How many standard deviations the study variation spans: 6 (99.73%) or 5.15 (99%).",
+                    "Cuántas desviaciones estándar abarca la variación del estudio: 6 (99.73%) o 5.15 (99%).",
+                ),
+            ),
+            (
+                "lower",
+                n(
+                    "The lower specification limit, or null; with one limit the tolerance is twice its distance from the mean.",
+                    "El límite inferior de especificación, o null; con un solo límite la tolerancia es el doble de su distancia a la media.",
+                ),
+            ),
+            ("upper", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "tolerance",
+                n(
+                    "The tolerance's width (upper minus lower), in place of the limits; null for none.",
+                    "El ancho de la tolerancia (superior menos inferior), en lugar de los límites; null para ninguno.",
+                ),
+            ),
+            (
+                "historical",
+                n(
+                    "The process's standard deviation from past data, for %Process; null for none.",
+                    "La desviación estándar del proceso según datos pasados, para %Proceso; null para ninguna.",
+                ),
+            ),
+        ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability(),
         _ => Vec::new(),
     }
@@ -1908,6 +1968,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.cause-effect" => {
             n("The effect, or at least one branch, has words or a column.", "El efecto, o al menos una rama, tiene palabras o una columna.")
         }
+        "stat.quality.gage.crossed" => n(
+            "The part, operator and readings are different columns; \"xbarR\" needs an operator column; the upper limit is above the lower; a tolerance is positive and given without limits; \"alpha\", \"multiplier\" and \"historical\" are positive.",
+            "La pieza, el operador y las lecturas son columnas distintas; \"xbarR\" necesita una columna de operador; el límite superior está por encima del inferior; una tolerancia es positiva y se da sin límites; \"alpha\", \"multiplier\" e \"historical\" son positivos.",
+        ),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability_rules(),
         _ => return None,
     })

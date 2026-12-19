@@ -1028,6 +1028,22 @@ Un rango es la diferencia de dos valores registrados, así que solo puede ser 0,
 
 Un conteo menor que 3 (o 4) se reporta como muy poca resolución. Las tablas también dan el incremento, el número de valores distintos, σ dentro y el número de rangos cero. Si los datos tienen poca resolución, registra un decimal más o mide con un instrumento más fino antes de confiar en límites de control o índices de capacidad.
 
+### R&R del sistema de medición (cruzado) {#gage-rr}
+
+Antes de confiar en una gráfica o en un índice de capacidad, revisa que las mediciones mismas sean lo bastante buenas: un estudio R&R te dice cuánta de la variación que ves viene del sistema de medición (el instrumento y las personas que lo usan) y no de las piezas. En un estudio cruzado varios operadores miden las mismas piezas, por lo común 10 piezas, 3 operadores y 2 o 3 lecturas cada uno, en orden aleatorio.
+
+**Estadísticas › Herramientas de calidad › Estudio del sistema de medición › R&R del sistema de medición (cruzado)…** toma los datos apilados, una lectura por fila:
+
+- **Piezas**: la columna que nombra la pieza de cada lectura. Cada operador debe medir cada pieza el mismo número de veces.
+- **Operadores (opcional)**: la columna que nombra quién tomó cada lectura; déjala vacía cuando una sola persona las tomó todas.
+- **Datos de medición**: las lecturas.
+- **Método**: **ANOVA**, que además estima la interacción pieza × operador y es el preferible, o **Xbarra y R**, el método manual a partir de los rangos. Con ANOVA, la interacción se quita y la tabla se ajusta de nuevo cuando su valor p es al menos el **nivel de significancia para quitar la interacción** (0.05).
+- **Variación del estudio**: cuántas desviaciones estándar forman la variación del estudio, 6 por defecto (5.15 es una convención más antigua).
+- **Especificación (opcional)**: los límites inferior y superior, uno de ellos o el ancho de la tolerancia, para el **%Tolerancia**.
+- **Desviación estándar histórica (opcional)**: la desviación estándar del proceso según datos pasados. Cuando es al menos la del propio sistema, fija la variación total, así que el %Var. del estudio compara el sistema con todo el proceso y no con las piezas que te tocó elegir.
+
+El resultado da las tablas de ANOVA, las componentes de varianza con su **%Contribución** y la evaluación del sistema: la desviación estándar de cada fuente, su variación del estudio, el **%Var. del estudio** y el %Tolerancia, con el **número de categorías distintas**, cuántos grupos de piezas puede distinguir el sistema. Las guías comunes consideran aceptable un R&R total menor que 10%, posiblemente aceptable de 10% a 30% según el uso, y no aceptable por encima de 30%, con 5 categorías distintas o más. Las gráficas muestran las componentes lado a lado, los rangos de cada operador (un punto sobre el límite es una pieza que ese operador no pudo leer de forma consistente) y sus promedios (aquí la mayoría de los puntos debería caer fuera de los límites, porque las piezas deberían diferir más que el error del sistema), las lecturas por pieza y por operador, y el promedio de cada operador para cada pieza. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-rr-cruzado/) resuelve un ejemplo paso a paso, y las fórmulas están en la [página de fórmulas](https://statlab.cc/es/aprende/formulas/).
+
 ### Ver el código {#show-code}
 
 Debajo de cada resultado, **Mostrar código** abre código de Python que lo reproduce, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. **Descargar notebook** lo guarda como notebook de Jupyter (`.ipynb`) que se abre en Jupyter, VS Code o Google Colab: un encabezado con el nombre del resultado, el script y una celda que muestra `result`, los valores que StatLab lee de él. El código funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), para revisar un resultado, reutilizar el cálculo o aprender cómo funciona. Archivo › Reporte descarga los scripts de varios resultados juntos en un notebook (consulta [Reportes](#report)).

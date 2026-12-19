@@ -262,6 +262,13 @@ pub struct TestChart {
     pub center: f64,
     pub lower: Vec<Option<f64>>,
     pub upper: Vec<Option<f64>>,
+    /// The chart's key, where it is not the analysis of means' (a control chart's).
+    #[serde(default)]
+    pub key: Option<TestMessage>,
+    /// The names of the upper limit, the center line and the lower limit, where they are not the
+    /// analysis of means' decision limits.
+    #[serde(default)]
+    pub lines: Option<[TestMessage; 3]>,
 }
 
 /// A line of means across a panel's levels (a level of the interaction plot's second factor).
@@ -331,6 +338,23 @@ pub struct TestHistogram {
     pub lines: Vec<HistogramLine>,
 }
 
+/// A series of clustered bars: its name and a value (or a gap) in each category.
+#[derive(Clone, Debug, Deserialize)]
+pub struct BarSeries {
+    pub name: TestMessage,
+    pub values: Vec<Option<f64>>,
+}
+
+/// A chart of clustered bars (the components of variation of a gage study).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestBars {
+    pub title: TestMessage,
+    pub y_title: TestMessage,
+    pub categories: Vec<TestMessage>,
+    pub series: Vec<BarSeries>,
+}
+
 /// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
@@ -345,6 +369,8 @@ pub struct TestResult {
     pub curves: Vec<CurvePlot>,
     #[serde(default)]
     pub histograms: Vec<TestHistogram>,
+    #[serde(default)]
+    pub bars: Vec<TestBars>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
     /// In plain words, a paragraph a message (none in results saved before P3).

@@ -646,6 +646,55 @@ pub const anomAlpha: Localized = Localized { en: "Significance level (α)", es: 
 pub const anomAlphaInvalid: Localized =
     Localized { en: "Enter a number from 0.000001 to 0.5.", es: "Escribe un número de 0.000001 a 0.5." };
 
+pub const gagePart: Localized = Localized { en: "Parts", es: "Piezas" };
+pub const gagePartHint: Localized = Localized {
+    en: "The column naming the part each reading is of; every part measured the same number of times by each operator.",
+    es: "La columna que nombra la pieza de cada lectura; cada pieza medida el mismo número de veces por cada operador.",
+};
+pub const gageOperator: Localized = Localized { en: "Operators (optional)", es: "Operadores (opcional)" };
+pub const gageOperatorHint: Localized = Localized {
+    en: "The column naming who took each reading; leave it empty when one person took them all.",
+    es: "La columna que nombra quién tomó cada lectura; déjala vacía cuando una sola persona las tomó todas.",
+};
+pub const gageMeasurement: Localized = Localized { en: "Measurement data", es: "Datos de medición" };
+pub const gageMethod: Localized = Localized { en: "Method", es: "Método" };
+pub const gageAnova: Localized =
+    Localized { en: "ANOVA (with the part × operator interaction)", es: "ANOVA (con la interacción pieza × operador)" };
+pub const gageXbarR: Localized = Localized { en: "Xbar and R (from the ranges)", es: "Xbarra y R (a partir de los rangos)" };
+pub const gageXbarRNeedsOperator: Localized =
+    Localized { en: "The Xbar and R method needs an operator column.", es: "El método de Xbarra y R necesita una columna de operadores." };
+pub const gageAlpha: Localized =
+    Localized { en: "Significance level to remove the interaction (α)", es: "Nivel de significancia para quitar la interacción (α)" };
+pub const gageAlphaInvalid: Localized =
+    Localized { en: "Enter a number from 0.000001 to 0.5.", es: "Escribe un número de 0.000001 a 0.5." };
+pub const gageMultiplier: Localized =
+    Localized { en: "Study variation (number of standard deviations)", es: "Variación del estudio (número de desviaciones estándar)" };
+pub const gageMultiplierHint: Localized = Localized {
+    en: "6 covers 99.73% of a normal spread; 5.15 covers 99%.",
+    es: "6 cubre el 99.73% de una dispersión normal; 5.15 cubre el 99%.",
+};
+pub const gageSpecs: Localized = Localized { en: "Specification (optional)", es: "Especificación (opcional)" };
+pub const gageLower: Localized = Localized { en: "Lower specification limit", es: "Límite inferior de especificación" };
+pub const gageUpper: Localized = Localized { en: "Upper specification limit", es: "Límite superior de especificación" };
+pub const gageTolerance: Localized =
+    Localized { en: "Or the tolerance's width (upper minus lower)", es: "O el ancho de la tolerancia (superior menos inferior)" };
+pub const gageSpecsHint: Localized = Localized {
+    en: "Give the limits, one of them, or the tolerance's width, for %Tolerance.",
+    es: "Da los límites, uno de ellos o el ancho de la tolerancia, para el %Tolerancia.",
+};
+pub const gageSpecsOrder: Localized =
+    Localized { en: "The upper limit must be above the lower one.", es: "El límite superior debe estar por encima del inferior." };
+pub const gageToleranceAndLimits: Localized =
+    Localized { en: "Give the limits or the tolerance's width, not both.", es: "Da los límites o el ancho de la tolerancia, no ambos." };
+pub const gageHistorical: Localized =
+    Localized { en: "Historical standard deviation (optional)", es: "Desviación estándar histórica (opcional)" };
+pub const gageHistoricalHint: Localized = Localized {
+    en: "The process's standard deviation from past data; it then sets the total variation.",
+    es: "La desviación estándar del proceso según datos pasados; entonces fija la variación total.",
+};
+pub const gageNumberInvalid: Localized = Localized { en: "Enter a number.", es: "Escribe un número." };
+pub const gagePositive: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+
 pub const tablesVariables: Localized = Localized { en: "Variables", es: "Variables" };
 pub const tablesVariablesHint: Localized = Localized {
     en: "Columns of categories, text or numbers; each is tallied on its own.",
@@ -1323,6 +1372,30 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("anomSizeInvalid", anomSizeInvalid),
     ("anomAlpha", anomAlpha),
     ("anomAlphaInvalid", anomAlphaInvalid),
+    ("gagePart", gagePart),
+    ("gagePartHint", gagePartHint),
+    ("gageOperator", gageOperator),
+    ("gageOperatorHint", gageOperatorHint),
+    ("gageMeasurement", gageMeasurement),
+    ("gageMethod", gageMethod),
+    ("gageAnova", gageAnova),
+    ("gageXbarR", gageXbarR),
+    ("gageXbarRNeedsOperator", gageXbarRNeedsOperator),
+    ("gageAlpha", gageAlpha),
+    ("gageAlphaInvalid", gageAlphaInvalid),
+    ("gageMultiplier", gageMultiplier),
+    ("gageMultiplierHint", gageMultiplierHint),
+    ("gageSpecs", gageSpecs),
+    ("gageLower", gageLower),
+    ("gageUpper", gageUpper),
+    ("gageTolerance", gageTolerance),
+    ("gageSpecsHint", gageSpecsHint),
+    ("gageSpecsOrder", gageSpecsOrder),
+    ("gageToleranceAndLimits", gageToleranceAndLimits),
+    ("gageHistorical", gageHistorical),
+    ("gageHistoricalHint", gageHistoricalHint),
+    ("gageNumberInvalid", gageNumberInvalid),
+    ("gagePositive", gagePositive),
     ("tablesVariables", tablesVariables),
     ("tablesVariablesHint", tablesVariablesHint),
     ("tablesPercents", tablesPercents),
