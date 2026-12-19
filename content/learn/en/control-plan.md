@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **A control plan is a table that lists, for each step of a process, which product and process characteristics are controlled, how they are measured, how often, by what method, and what to do when something goes wrong.** It is the written answer to "how do we make sure this process keeps making good parts?". It comes from the process [FMEA](learn:fmea-explained), which identifies what can fail, and it ends in the reaction plan, which tells the operator exactly what to do with the process and the product when a check fails. In the automotive industry a control plan is required for every part number; elsewhere it is the standard way to close the Control phase of a [DMAIC](learn:dmaic-explained) project.
 
+## In plain words
+
+A control plan is the written answer to one question: how do we make sure this process keeps making good parts? It is a table that lists, for each step, what is checked, how it is measured, how often, and, most importantly, exactly what the operator does when a check goes wrong. It turns what the team learned about what can fail into a daily routine on the shop floor.
+
 ## What a control plan is for
 
 A control plan does three jobs:

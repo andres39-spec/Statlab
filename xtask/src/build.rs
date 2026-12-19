@@ -260,7 +260,14 @@ fn write_examples(site: &mut Site, tools: &[(String, Vec<(statlab_site::Lang, To
             let view_of = |entry: &AnalysisEntry| -> ResultView {
                 match entry.status.get("result").map(AnalysisResult::from_value) {
                     Some(Ok(result)) => result_view(&result, regional, lang),
-                    _ => ResultView { tables: Vec::new(), graphs: Vec::new(), explain: Vec::new(), glossary: Vec::new() },
+                    _ => ResultView {
+                        plain: Vec::new(),
+                        details: Vec::new(),
+                        tables: Vec::new(),
+                        graphs: Vec::new(),
+                        explain: Vec::new(),
+                        glossary: Vec::new(),
+                    },
                 }
             };
             // v1's `learnLink`: the article in the report's language, or else in English.

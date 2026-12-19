@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de promedio móvil** muestra, en cada momento, el promedio de las w observaciones más recientes, llamado amplitud o tramo. Promediar suaviza el ruido de punto a punto, así que los límites de la gráfica son más estrechos que los de una gráfica de individuos y detecta antes los corrimientos pequeños y sostenidos de la media. Cada punto graficado comparte w − 1 valores con el anterior, por eso la gráfica se lee distinto de una gráfica de Shewhart.
 
+## En palabras sencillas
+
+Una gráfica de promedio móvil muestra, en cada punto, el promedio de las últimas lecturas, como los últimos cuatro lotes. Promediar suaviza las subidas y bajadas ordinarias, así que sus líneas pueden quedar más cerca del objetivo que en una gráfica de lecturas individuales, y nota antes un corrimiento pequeño y duradero. Como cada punto comparte la mayoría de sus lecturas con el anterior, los puntos vecinos se parecen, así que júzgala por los puntos más allá de las líneas, no por rachas.
+
 ## Cuándo usarla
 
 - Mides un valor a la vez (un resultado por lote, por hora o por día), y los corrimientos que importan son pequeños, de 1 a 1.5σ.
@@ -64,6 +68,12 @@ El promedio móvil cruza el límite superior en el lote 20. Para comparar, estos
 Ningún lote queda fuera de los límites de individuos, y ninguna de las ocho pruebas se ha activado en el lote 20. Aun así, los lotes 16 a 20 promedian 3.042%, unas 1.4σ arriba del objetivo. El sensor de densidad del estandarizador se había recalibrado después del lote 15 con un valor de referencia equivocado, así que la línea dejaba crema de más en la leche. Se volvió a calibrar el sensor.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El promedio de cuatro lotes cruzó la línea superior en el lote 20, aunque ningún lote por sí solo salió de lo ordinario. Los lotes 16 a 20 promedian 3.042% de grasa, arriba del objetivo de 3.00%, un corrimiento pequeño que las lecturas individuales esconden. La causa fue un sensor de densidad recalibrado después del lote 15 con un valor de referencia equivocado, así que se quedaba crema de más en la leche; se recalibró de nuevo. Mira hacia atrás los últimos cuatro lotes para ver cuándo empezó un corrimiento, y vigila también los valores individuales, porque un pico aislado se diluye en el promedio.
+
+### Los detalles
 
 - **Un punto fuera de los límites** indica que el promedio reciente se movió: un corrimiento de la media que empezó hasta w puntos antes. Revisa las últimas w observaciones para encontrar el inicio.
 - **No leas rachas.** Es normal ver varios puntos seguidos de un lado aunque no haya cambio, porque cada punto reutiliza los datos anteriores.

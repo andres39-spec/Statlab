@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión de Cox**, o modelo de riesgos proporcionales, relaciona el riesgo de falla con predictores como la condición de operación, el proveedor o una variable medida, usando tiempos a la falla que pueden estar censurados. No supone una distribución Weibull ni ninguna otra. En cambio, estima **razones de riesgo** (hazard ratios): cuántas veces más alta es la tasa de falla en una condición que en otra, en cualquier momento.
 
+## En palabras sencillas
+
+Algunas máquinas fallan antes que otras, y quieres saber qué sube el riesgo. La regresión de Cox compara qué tan seguido fallan las unidades en cualquier momento bajo distintas condiciones, como servicio limpio o sucio, o vibración alta o baja. Responde en múltiplos sencillos: las unidades en una condición fallan tantas veces más seguido que en otra. También aprovecha las unidades que no habían fallado cuando terminó el estudio, sin necesidad de saber cuándo fallarán.
+
 ## Cuándo usarla
 
 - Tienes datos de campo o de prueba con tiempos de falla, algunos censurados, y varios factores que pueden afectar la vida.
@@ -75,6 +79,12 @@ La prueba de razón de verosimilitud del modelo da χ² = 9.03 con 2 grados de l
 Aquí el ajuste importa. Sola, la variable de servicio da una HR de apenas 2.04 con p = 0.18. Las bombas con lodo se instalaron, por casualidad, con menos vibración (media de 2.92 mm/s contra 3.34 mm/s), lo que ocultaba parte del efecto del lodo hasta que la vibración entró al modelo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las bombas en lodo abrasivo fallan cerca de 4.3 veces más seguido que las de servicio limpio con la misma vibración al instalarse, y cada 1 mm/s adicional de vibración al instalarse multiplica la tasa de fallas por cerca de 2.35. Con solo 15 fallas, el múltiplo del lodo es aproximado: podría estar entre cerca de 1.3 y 14, así que su dirección es clara pero su tamaño no. Mirar solo el tipo de servicio escondía parte del efecto del lodo, porque las bombas en lodo se instalaron, por casualidad, con menos vibración. Instalar las bombas con poca vibración conviene en cualquier servicio.
+
+### Los detalles
 
 - **Lee razones de riesgo, no coeficientes.** Una HR mayor que 1 aumenta el riesgo; menor que 1 lo reduce. Un intervalo que no incluye el 1 indica un efecto estadísticamente claro.
 - **Mira el ancho del intervalo.** Con 15 fallas, la HR del lodo podría estar entre 1.3 y 14. La dirección es clara; el tamaño no.

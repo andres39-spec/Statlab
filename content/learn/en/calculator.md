@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **calculator** computes a new column from a formula, row by row: the deviation of each part from nominal, a flag for parts out of tolerance, a ratio of two columns, a unit conversion, the time between two dates. It works like a spreadsheet formula filled down a whole column, with two differences that matter for statistics: missing values stay missing instead of turning into zeros, and the formula is written once and recorded, so you can always see how a column was made.
 
+## In plain words
+
+The calculator makes a new column from a formula, row by row, like filling a spreadsheet formula down a whole column: each part's distance from its nominal size, a flag for parts out of tolerance, or a change of units. Two things make it safer than a spreadsheet: a missing value stays missing instead of turning into zero, and the formula is written down, so anyone can see later how the column was made.
+
 ## When to use it
 
 - You need a derived measurement: deviation from nominal, flatness from two heights, a ratio, a percentage.
@@ -99,6 +103,12 @@ After:
 Bracket 6 is the only one out of tolerance, 0.056 mm above nominal. Bracket 5 stays missing in every new column: the calculator does not guess.
 
 ## How to read the results
+
+### In plain words
+
+Bracket 6 is the only one out of tolerance: it is 0.056 mm wider than the nominal 25.40 mm, past the 0.05 mm allowed. Bracket 5, which was bent and never measured, stays empty in every new column, because the calculator does not guess. The Results line keeps each formula, so a reviewer can check how each column was made.
+
+### The details
 
 - **Read the preview before OK.** It shows the type (numbers, text or dates) and the first values. A wrong type, such as text where you expected numbers, usually means a quoted value or a text column in the formula.
 - **Check missing results.** A \* in a new column means a value in that row was missing or the result was undefined. Count them with `NMISS` if there are many.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **type 1 gage study** is the first and simplest check of a measuring system. One operator measures a single reference part, whose true value is known, many times in a row. From those readings come two indices: **Cg** compares the gauge's repeatability with the tolerance, and **Cgk** also takes its bias into account. If the gauge fails here, under the best possible conditions, there is no point in running a full [crossed gage R&R](learn:gage-rr-crossed) yet.
 
+## In plain words
+
+Before trusting a gauge, check it under the easiest conditions: one person measures one reference part, whose true size is known, many times in a row. If the readings scatter too much for the tolerance, or sit off the true size, the gauge is not ready, like a kitchen scale that gives a different weight each time you put the same bag of flour on it. This study scores both: how tightly the readings cluster, and how close they sit to the true value.
+
 ## When to use it
 
 - When a new gauge is delivered or installed, before it is released for production.
@@ -64,6 +68,12 @@ The results:
 - %Var(repeatability) = 12.5%; %Var(repeatability and bias) = 17.8%.
 
 ## How to read the results
+
+### In plain words
+
+The gauge repeats well: its scatter uses only a small part of the tolerance, and the first score, 1.60, clears the usual minimum of 1.33. But it reads about 1.2 micrometers high: 26 of the 30 readings sit above the true value, far too many to be chance, and that offset drags the second score down to 1.12, a fail. The fix is to reset the gauge against its master, not to buy a new one; with the offset gone, the second score would rise to 1.60. Agree on the scoring formula with your customer before the study, since other formulas pass or fail the same data.
+
+### The details
 
 - **Repeatability passes, accuracy does not.** Cg = 1.60 clears 1.33, so the gauge's scatter is small enough for this tolerance. Cgk = 1.12 fails because of the bias.
 - **The bias is real.** Twenty-six of the 30 readings lie above the reference value, and the t-test gives p < 0.001. The gauge reads about 1.2 µm high.

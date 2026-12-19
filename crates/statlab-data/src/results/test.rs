@@ -21,7 +21,8 @@ fn is_format(format: &str) -> bool {
 }
 
 /// A message: `{ key, values }`, each value a text, a nested message or a formatted number. Nesting
-/// stops at a few levels, which no result needs more of.
+/// stops at 64 levels: In plain words joins its sentences two at a time, so a long paragraph nests a
+/// level for each sentence, and a list of pairs a level for each pair.
 fn is_message(value: Option<&Js>, depth: usize) -> bool {
     let Some(Js::Object(_)) = value else { return false };
     let values = get(value, "values");
@@ -33,13 +34,16 @@ fn is_message(value: Option<&Js>, depth: usize) -> bool {
         }
 }
 
+/// How deep messages may nest.
+const MAX_DEPTH: usize = 64;
+
 /// A message's value.
 fn is_value(value: Option<&Js>, depth: usize) -> bool {
     if is_text(value) {
         return true;
     }
     if is_object(value) && get(value, "key").is_some() {
-        return depth < 4 && is_message(value, depth + 1);
+        return depth < MAX_DEPTH && is_message(value, depth + 1);
     }
     let format = text(get(value, "f"));
     is_object(value) && format.is_some_and(is_format) && is_cell(format.unwrap_or_default(), get(value, "v"), depth)
@@ -171,9 +175,45 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && array(v("tables")).is_some_and(|tables| !tables.is_empty())
         && every(v("tables"), is_table)
         && every(v("readings"), |reading| is_message(reading, 0))
+        && (v("plain").is_none() || every(v("plain"), |paragraph| is_message(paragraph, 0)))
+        && (v("details").is_none() || every(v("details"), |paragraph| is_message(paragraph, 0)))
         && (v("charts").is_none() || every(v("charts"), is_chart))
         && (v("plots").is_none() || every(v("plots"), is_plot))
         && (v("curves").is_none() || every(v("curves"), is_curve))
         && (v("histograms").is_none() || every(v("histograms"), is_histogram))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::json::from_serde;
+    use serde_json::json;
+
+    fn with_plain(plain: serde_json::Value) -> Js {
+        from_serde(&json!({
+            "kind": "test",
+            "command": "stat.anova.one-way",
+            "decimals": 0,
+            "tables": [{ "caption": { "key": "c" }, "head": [{ "key": "h" }], "titles": [null], "formats": ["count"], "rows": [[1]] }],
+            "readings": [],
+            "glossary": [],
+            "plain": [plain],
+        }))
+    }
+
+    /// In plain words joins sentences two at a time, so a paragraph of many sentences nests deep (a
+    /// one-way ANOVA of three levels that all differ was refused in the app at 4 levels).
+    #[test]
+    fn takes_a_paragraph_of_many_sentences() {
+        let mut paragraph = json!({ "key": "s" });
+        for _ in 0..40 {
+            paragraph = json!({ "key": "plainJoin", "values": { "first": paragraph, "second": { "key": "s" } } });
+        }
+        assert!(is_test_result(Some(&with_plain(paragraph.clone()))));
+        for _ in 0..30 {
+            paragraph = json!({ "key": "plainJoin", "values": { "first": paragraph, "second": { "key": "s" } } });
+        }
+        assert!(!is_test_result(Some(&with_plain(paragraph))), "nesting past 64 levels is refused");
+    }
 }

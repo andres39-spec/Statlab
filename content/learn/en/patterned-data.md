@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Make patterned data** fills a new column with a regular sequence of numbers: 1 to 12, 0 to 1 in steps of 0.1, 10 down to 0. It can also repeat each value and repeat the whole list, which is exactly what you need to lay out the factor columns of an experiment or a gage study, where every combination of settings must appear the same number of times. Typing those columns by hand is slow and easy to get wrong; a pattern is quick and checkable.
 
+## In plain words
+
+Planning an experiment means writing down every combination of settings to try, often each one more than once. Typing those columns by hand is slow and easy to get wrong. This command fills a column with a regular sequence, such as 1 to 12 or 150 to 190 in steps of 20, and can repeat each value and the whole list as many times as you ask, the way a calendar repeats days within weeks and weeks within months.
+
 ## When to use it
 
 - You need a run number or sample number column, 1 to n.
@@ -74,6 +78,12 @@ Each replicate holds all six temperature and time combinations once. The trick i
 The adhesion results then go into a fifth column as the runs are done. See [design of experiments](learn:doe-explained) and [factorial designs](learn:factorial-design) for how such a plan is analyzed.
 
 ## How to read the results
+
+### In plain words
+
+Each of the four new columns has 12 values, so they line up. The time column alternates 10, 20; the temperature column changes every two rows; the replicate column changes after six rows. Reading across the rows, each of the six pairs of temperature and time appears exactly twice, once in each replicate, which is what the plan called for. Before pressing OK, check that the counts shown match and that the first values repeat the way you meant; then record each result in a new column as the runs are done.
+
+### The details
 
 - **Check the count in the preview** before pressing **OK**. Every factor column of a study should have the same length; if one says 10 values and another 12, a setting is off.
 - **Scan the first rows of the new column.** The preview shows up to 12 values, enough to see whether each value repeats the way you meant.

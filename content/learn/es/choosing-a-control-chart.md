@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **La gráfica de control correcta depende de tres cosas: si mides o cuentas, cuántos valores tomas a la vez y, en los conteos, si cuentas unidades defectuosas o defectos individuales.** Para mediciones, usa una gráfica I-MR con un valor a la vez, una gráfica Xbarra-R con subgrupos de unas 2 a 9 piezas y una gráfica Xbarra-S con 10 o más. Para conteos de unidades defectuosas, usa una gráfica P (o una NP si todos los subgrupos son del mismo tamaño). Para conteos de defectos, usa una gráfica U (o una C si la cantidad inspeccionada es siempre la misma). Algunas situaciones especiales, que verás más abajo, piden otras gráficas.
 
+## En palabras sencillas
+
+Una gráfica de control vigila un proceso a lo largo del tiempo y avisa cuando algo cambió. Qué gráfica usar depende de tres preguntas sencillas: ¿mides algo, como una longitud, o cuentas algo, como defectos? ¿Cuántos valores juntas a la vez? Y, si cuentas, ¿cuentas unidades malas o las fallas de cada unidad? Las respuestas apuntan a una gráfica, y la elección equivocada dibuja líneas de aviso demasiado cerradas o demasiado abiertas.
+
 ## Pregunta 1: ¿mides o cuentas?
 
 Los **datos de medición** (también llamados variables o continuos) vienen de un instrumento, una báscula o un sensor: un diámetro en milímetros, un peso en gramos, un torque en newton-metros, un tiempo en segundos. Cada valor puede caer en cualquier punto de una escala.

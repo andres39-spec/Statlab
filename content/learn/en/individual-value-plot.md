@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 An **individual value plot** shows every observation as a point, in one vertical column per group, on a common scale. Nothing is summarized away: you see how many values each group has, where they sit, how they spread, and whether any group splits into clusters or carries a stray value. It is the most honest graph for comparing groups when each one holds only a handful of values.
 
+## In plain words
+
+An individual value plot shows every measurement as a dot, in one column per group, on a common scale. Nothing is averaged away, so you see how many values each group has, where they sit, how they spread, and whether a group splits into clumps or carries a stray value. It is the most honest way to compare groups that hold only a handful of values each.
+
 ## When to use it
 
 - You compare a few groups with small samples, roughly 3 to 30 values each: trial runs, suppliers, fixtures, operators.
@@ -53,6 +57,12 @@ On the numbers alone, B and C look alike: their means differ by 0.04 MPa. The pl
 The lab checked the coupon records: supplier C had shipped two drums, and the four weak coupons were all bonded from the second drum. The finding goes back to the supplier as a lot-to-lot problem; averaging the two drums would have hidden it. A boxplot of C would also have hidden it, showing an ordinary wide box from 10.6 to 13.0 MPa.
 
 ## How to read the results
+
+### In plain words
+
+By their averages, suppliers B and C look the same, but the dots tell a different story. B is one tight group. C is two clumps: four coupons stronger than anything from B, and four below the 11.0 MPa requirement, with nothing in between. The records showed that the four weak coupons all came from C's second drum. So C has a drum-to-drum problem that an average, or even a boxplot, would hide. Send the finding back to supplier C, and look for hidden clumps like this before averaging any group.
+
+### The details
 
 - **Count the points.** Make sure each group holds the number of values you expect; missing or duplicated results show up immediately.
 - **Compare centers and spreads.** Do the groups overlap heavily, or does one sit clearly above another?

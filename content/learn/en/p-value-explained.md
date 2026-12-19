@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **p-value** is the probability of getting a result at least as extreme as the one you observed, **if the null hypothesis were true**, that is, if nothing had really changed or differed. A small p-value means your data would be unusual under "nothing is going on", which is evidence against that assumption. It is not the probability that the null hypothesis is true, and it says nothing about how large or important an effect is. Those two misreadings cause most of the trouble with p-values in engineering reports.
 
+## In plain words
+
+Suppose a supplier promises that at most 1 clip in 100 is bad, and your sample of 200 has 6 bad ones. Is the supplier wrong, or was your sample just unlucky? A p-value answers this: it is the chance of a result at least as surprising as yours if nothing were wrong, here if the supplier's promise were true. A small chance means your result would be rare if the promise held, which is a reason to doubt the promise. It is not the chance that the promise is true, and it does not say how big the problem is.
+
 ## A worked example: is the supplier's 1% believable?
 
 A supplier states that at most 1% of its molded clips are defective. Incoming inspection checks a random sample of 200 clips from a lot and finds 6 defective. If the true rate were 1%, you would expect 200 × 0.01 = 2 defectives. Six is more, but samples vary. Is 6 surprising?

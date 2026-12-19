@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **distribution plot** draws the curve of a probability distribution, such as the normal, t, chi-square or F, and can shade the area under part of it. The shaded area is a probability: the share of parts below a limit, or the chance that a test statistic lands beyond a critical value. Unlike most graphs, it does not plot your data; it plots a model, which makes it the natural picture for explaining a probability, a critical value or a p-value.
 
+## In plain words
+
+A distribution plot draws the smooth curve that a model gives for a measurement, such as the familiar bell curve (most values near the middle, fewer far out), and can shade part of the area under it. The shaded area is a chance: the share of jars lighter than the label, for instance. Unlike most graphs it does not plot your data; it pictures the model, which makes it the natural way to show where a cut-off lies and how much falls beyond it.
+
 ## When to use it
 
 - You want to show what share of a process falls outside a specification, given its mean and standard deviation.
@@ -55,6 +59,12 @@ Going the other way, the plant wants at most 1% of jars under 500 g. The inverse
 Shading both tails beyond ±2 gives 0.0455 under the normal but 0.116 under t with 4 degrees of freedom. The cut-offs for 2.5% in each tail are 1.960 for the normal and 2.776 for t with 4 df (`TINV(0.975, 4)`). That is why confidence intervals from small samples are wider: the t curve puts more probability far from the center.
 
 ## How to read the results
+
+### In plain words
+
+With jars averaging 500.6 g and a typical distance of 0.4 g from that average, the shaded tail below 500 g holds 6.7% of jars, about one in fifteen under the label. To leave only 1% of jars under 500 g without narrowing the spread, the average has to rise to about 500.93 g; the plot shows the curve sliding right and the tail shrinking. The second plot shows why small samples give wider ranges: the curve used for a sample of 5 is lower in the middle and fatter in the tails, so 11.6% of its area lies more than 2 units from the center, against 4.6% under the bell curve (most values near the middle, fewer far out).
+
+### The details
 
 - **Shaded area = probability.** Read it from the label, not by eye; tails look thin even when they hold several percent.
 - **Cut-off values** are where the shading starts. A one-sided 5% cut-off sits closer to the center than a two-sided 5% cut-off, which puts 2.5% in each tail.

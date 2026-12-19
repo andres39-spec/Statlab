@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **estudio de linealidad y sesgo del sistema de medición** revisa si un instrumento lee el valor verdadero. El **sesgo** es la diferencia entre la lectura promedio y un valor de referencia. La **linealidad** es cómo cambia ese sesgo a lo largo del rango de medición. Un instrumento puede ser perfectamente repetible y aun así leer 2% alto en la parte superior de su rango; un [estudio R&R cruzado](learn:gage-rr-crossed) no lo mostrará, porque solo compara las lecturas entre sí, nunca con un valor conocido.
 
+## En palabras sencillas
+
+Un instrumento puede dar la misma lectura cada vez y aun así estar mal, como una báscula de baño que siempre marca dos kilos de más. Este estudio mide piezas de referencia cuyo tamaño verdadero se conoce, repartidas en todo el rango del instrumento. El sesgo es qué tan lejos está la lectura promedio del valor verdadero; la linealidad es si ese error cambia de las piezas pequeñas a las grandes. Un instrumento desviado una cantidad fija necesita que se reajuste su cero; uno cuyo error crece a lo largo del rango necesita una recalibración completa.
+
 ## Cuándo usarlo
 
 - Cuando un instrumento se usa en un rango amplio de tamaños, como un solo medidor de recubrimiento para varios productos.
@@ -73,6 +77,12 @@ La desviación estándar residual es s = 0.577 µm y R² = 60.9%. El sesgo en ca
 La banda de confianza de 95% de la línea ajustada contiene el cero en 20 µm (−0.72 a 0.03) y en 40 µm (−0.12 a 0.41), pero no de 60 µm en adelante (0.42 a 0.85 en 60 µm, 1.25 a 1.99 en 100 µm).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El instrumento lee bien en recubrimientos delgados y alto en los gruesos: su error crece unos 0.25 micrómetros por cada 10 micrómetros de espesor. Cerca de 20 a 40 micrómetros el error se pierde en la dispersión ordinaria de las lecturas, pero a 100 micrómetros el instrumento lee en promedio 1.65 micrómetros de más. El error promedio, 0.64 micrómetros, esconde este patrón, y reajustar el cero en esa cantidad haría que los recubrimientos delgados leyeran bajo. Recalibra el instrumento en dos puntos, como 20 y 100 micrómetros, y repite el estudio.
+
+### Los detalles
 
 - **El instrumento tiene un problema de linealidad.** La pendiente claramente no es cero (p < 0.001): el sesgo crece unos 0.25 µm por cada 10 µm de espesor. En el rango de 20 a 100 µm, eso es un cambio de unos 2.0 µm.
 - **Lee bien en recubrimientos delgados y alto en los gruesos.** Cerca de 20 a 40 µm el sesgo está dentro del ruido. En 100 µm el instrumento lee en promedio 1.65 µm de más.

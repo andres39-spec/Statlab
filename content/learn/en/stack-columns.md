@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Stacking** puts several columns one under the other in a single new column, and can add a second column that says which original column each value came from. It turns *wide* data, with one column per group (*Before*, *After*; *Supplier A*, *Supplier B*, *Supplier C*), into *stacked* data, with one column of values and one column of group names. Most statistical tools, from a [boxplot](learn:boxplot) by group to [one-way ANOVA](learn:one-way-anova), work best with the stacked layout.
 
+## In plain words
+
+Data often arrive with one column per group, such as one column for the old fixture and one for the new. Most analyses want them stacked instead: one column with all the values and a second column that says which group each value came from, like pouring several labeled jars into one bowl while keeping a tag on every spoonful. Stacking does that in one step.
+
 ## When to use it
 
 - Data arrives with one column per machine, cavity, supplier or condition, and you want to compare the groups in one graph or test.
@@ -76,6 +80,12 @@ C3 holds all eleven runouts and C4 says which fixture produced each. The blank c
 The old fixture's runouts average 0.415 mm and the new one's 0.308 mm, and the two groups do not overlap. A formal test would tell you how sure you can be, but the graph already says where to look.
 
 ## How to read the results
+
+### In plain words
+
+The new runout column holds all eleven values, and the fixture column beside it says which fixture made each one; the blank at the bottom of the new fixture's column was not carried over. Check that the count adds up, here 6 plus 5 makes 11, and that the group column shows each name in one block. If the stacked column is marked as text, one of the original columns held text: fix it there and stack again. The data are now ready for a boxplot by fixture, which already shows the new fixture's runouts all lower than the old one's.
+
+### The details
 
 - **Count the rows.** The stacked column should have as many values as the chosen columns together (here 6 + 5 = 11). Fewer means a column ended earlier than you thought.
 - **Check the group column.** It should show every group name, each in one block, in the order of the columns in the worksheet.

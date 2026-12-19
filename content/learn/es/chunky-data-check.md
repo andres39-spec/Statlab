@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Los **datos con poca resolución** (en inglés, *chunky data*) son mediciones registradas en escalones demasiado grandes comparados con la variación del proceso. Cuando la mayoría de las lecturas caen en dos o tres valores, los límites de una gráfica de control salen demasiado estrechos y la gráfica señala puntos perfectamente normales. La **revisión de resolución de datos** compara el incremento de medición con la gráfica de rangos y te dice si los datos pueden sostener límites de control.
 
+## En palabras sencillas
+
+Si mides al centímetro algo que solo varía por milímetros, la mayoría de las lecturas salen iguales y las diferencias pequeñas y normales desaparecen. Los datos registrados en pasos demasiado gruesos para el proceso se llaman datos en bloques. En una gráfica de control, que grafica los valores en el orden en que se tomaron, dibujan las líneas de aviso demasiado cerradas, así que piezas normales disparan falsas alarmas. La revisión de datos en bloques compara el paso de registro con la variación propia del proceso y te dice si las lecturas son lo bastante finas para una gráfica.
+
 ## Cuándo usarla
 
 - Antes de confiar en los límites de cualquier [gráfica I-MR](learn:i-mr-chart), [gráfica Xbarra-R](learn:xbar-r-chart) o estudio de capacidad.
@@ -77,6 +81,12 @@ Los 20 pernos están dentro de los límites. El perno 18 era el más grande, per
 Wheeler muestra el mismo efecto con 27 subgrupos de 5 mediciones de perillas de reóstato en su artículo "What is Chunky Data?". Registradas a 0.001 pulgadas, 19 rangos posibles quedan dentro de los límites de la gráfica de rangos, y la gráfica de medias y rangos muestra un proceso bajo control. Redondeadas a 0.01 pulgadas, el límite superior del rango baja a 0.0102 pulgadas, solo 2 rangos posibles (0 y 0.01) quedan dentro, y la gráfica ahora muestra 4 medias y 2 rangos fuera de sus límites. Las piezas no cambiaron; la gráfica dejó de verlas.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Con el calibre que lee a 0.01 mm, 13 de los 19 saltos entre pernos vecinos fueron exactamente cero, y el perno 18 pareció una alarma, aunque la rectificadora no tenía nada. Medidos otra vez a 0.001 mm, los mismos 20 pernos quedan todos dentro del rango ordinario de la gráfica, y el perno 18 es simplemente el perno más grande. Un paso de 0.01 mm era cerca de 1.7 veces la variación típica del proceso, demasiado grueso para una gráfica. Corrige la medición, no las líneas de aviso: usa un calibre más fino o registra todos los dígitos que da.
+
+### Los detalles
 
 - **La poca resolución estrecha los límites.** Redondear a 0.01 mm convirtió en cero la mayoría de las diferencias pequeñas, así que MR̄ bajó de 0.00658 a 0.00421 mm y los límites se cerraron. Entonces un perno normal pareció una causa especial.
 - **Compara el incremento con σ̂.** Aquí el incremento (0.01 mm) es cerca de 1.7 veces la desviación estándar del proceso medida con el instrumento fino (0.00583 mm). Es demasiado grueso para una gráfica de control.

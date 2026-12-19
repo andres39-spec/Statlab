@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis del sistema de medición (MSA)** es el conjunto de estudios que te dicen qué parte de la variación de tus datos viene de la medición y no del producto, y si la medición es suficientemente buena para el trabajo que le das. Cada número en una gráfica de control o en un estudio de capacidad es un valor del producto más un error de medición. El MSA estima el tamaño y las fuentes de ese error (el instrumento, los operadores, el método, el ambiente), para que sepas qué decisiones pueden respaldar los datos antes de tomarlas.
 
+## En palabras sencillas
+
+Cada número que registras es el valor verdadero de la pieza más algo de error al medirla. El análisis del sistema de medición es el conjunto de estudios que te dice qué tan grande es ese error y de dónde viene: el instrumento, las personas que lo usan, el método o el entorno. Así sabes qué decisiones pueden respaldar tus datos, como revisar que una regla sea lo bastante fina antes de usarla para separar piezas que difieren por un pelo.
+
 ## Por qué importa el error de medición
 
 El error de medición se suma a la variación que ves. Si el producto varía con desviación estándar σ_p y la medición agrega un error independiente σ_m, las lecturas varían con

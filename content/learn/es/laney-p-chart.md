@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica P′ de Laney** (se lee "P prima") es una gráfica P con límites ajustados por sobredispersión: la variación de un día a otro en la proporción real que el modelo binomial no incluye. Con muestras grandes, una [gráfica P](learn:p-chart) normal tiene límites muy angostos y marca muchos puntos aunque no haya pasado nada especial. La gráfica P′ mide cuánto varían de verdad las proporciones de una muestra a otra, con una gráfica de individuos de sus valores z, y ensancha los límites en esa medida. David Laney publicó el método en 2002.
 
+## En palabras sencillas
+
+Una gráfica de proporciones, como la proporción de llamadas abandonadas cada día, normalmente fija sus líneas solo con el azar del conteo. Con miles de llamadas al día esas líneas se vuelven muy angostas, y los cambios ordinarios de las condiciones de un día a otro parecen alarmas. La gráfica de Laney mide cuánto varían de verdad las proporciones de un día a otro y ensancha las líneas en esa medida, así que solo resaltan los días que son raros incluso con ese criterio.
+
 ## Cuándo usarla
 
 - Graficas proporciones (artículos defectuosos, llamadas abandonadas, envíos tardíos) con muestras grandes, por lo general de cientos a miles por punto.
@@ -68,6 +72,12 @@ La gráfica P marca cinco días: 2, 10, 15, 17 y 18. El equipo revisó el person
 Solo el día 15 sigue fuera: 302 de 2,785 llamadas (10.8%) contra un límite superior P′ de 0.0980. Fue el día en que un cambio de enrutamiento mandó las llamadas de una cola a un equipo que no había iniciado sesión. Los otros cuatro días fueron variación normal. Después de corregir el enrutamiento, el día 15 puede salir de la base; sin él, p̄ = 0.0607 y σ_z = 2.00.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La gráfica común marcó cinco días, pero al buscar se encontró causa solo para uno. Las proporciones diarias varían cerca de dos veces y media más de lo que explica solo el azar del conteo, y con las líneas ensanchadas en esa medida, solo el día 15 queda fuera: 10.8% de llamadas abandonadas, el día en que un cambio de enrutamiento mandó las llamadas de una cola a un equipo que no había iniciado sesión. Los otros cuatro días fueron variación ordinaria y no requerían búsqueda. Después de corregir el enrutamiento, deja fuera el día 15 y fija nuevas líneas con los demás días.
+
+### Los detalles
 
 - **σ_z cerca de 1:** el modelo binomial se ajusta, y la gráfica P′ es en esencia la gráfica P.
 - **σ_z bastante mayor que 1:** hay variación real de la tasa entre muestras. Es parte del proceso; los límites P′ muestran cuánto de ella es rutinaria.

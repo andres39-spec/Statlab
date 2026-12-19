@@ -13,6 +13,7 @@ pub mod glossary;
 pub mod guide;
 pub mod markdown;
 pub mod pages;
+pub mod plain_words;
 pub mod reference;
 pub mod site;
 

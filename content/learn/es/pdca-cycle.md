@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **El ciclo PDCA es un ciclo de cuatro pasos para mejorar un proceso: Planear un cambio y predecir su efecto, Hacerlo a pequeña escala, Verificar los resultados contra la predicción y Actuar adoptando el cambio, ajustándolo o descartándolo.** Después el ciclo vuelve a empezar desde la nueva base. El PDCA (por sus siglas en inglés: *Plan, Do, Check, Act*) es el método de mejora estructurado más sencillo y la base de casi todos los demás. Funciona mejor con cambios que se pueden probar rápido, cuando el riesgo principal es no saber si una idea realmente ayuda.
 
+## En palabras sencillas
+
+La mayoría de las mejoras son suposiciones hasta que se prueban. El ciclo planear, hacer, verificar y actuar convierte una suposición en una prueba pequeña y segura: planea un cambio y predice qué hará, pruébalo en pequeño, compara los resultados con la predicción y luego conserva el cambio, ajústalo o descártalo. Después empieza de nuevo desde el nuevo nivel, como un cocinero que prueba, ajusta y vuelve a probar. Sirve para cambios rápidos y de poco riesgo donde la pregunta principal es simplemente si una idea ayuda.
+
 ## De dónde viene
 
 El ciclo nació de la visión de Walter Shewhart del control de calidad como un ciclo de especificación, producción e inspección. W. Edwards Deming presentó su versión a directivos japoneses en 1950, y ellos la convirtieron en Planear, Hacer, Verificar, Actuar. Más tarde el propio Deming prefirió **PDSA**, con Estudiar en lugar de Verificar, para subrayar que se aprende de los resultados y no solo se inspeccionan. Los dos nombres describen el mismo ciclo.

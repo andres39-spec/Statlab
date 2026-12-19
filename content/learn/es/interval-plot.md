@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de intervalos** muestra, para cada grupo, la media como un símbolo y una barra vertical a su alrededor. La barra suele ser un intervalo de confianza del 95% para la media, el rango de medias del proceso compatibles con los datos; a veces es, en cambio, un error estándar hacia cada lado. Responde "¿dónde está el promedio de cada grupo y con qué precisión lo conocemos?", no "¿cuánto varían las piezas individuales?".
 
+## En palabras sencillas
+
+Una gráfica de intervalos muestra el promedio de cada grupo como un punto con una barra alrededor. La barra muestra con qué precisión los datos fijan ese promedio: es el rango que atrapa el promedio verdadero 95 veces de cada 100. Así que la gráfica responde "¿dónde está el promedio de cada grupo y qué tan seguros estamos?", no "¿cuánto varían las piezas individuales?". Las barras cortas salen de muchos valores o de valores parejos; las largas, de pocos o dispersos.
+
 ## Cuándo usarla
 
 - Comparas las medias de varios grupos, como máquinas, hornos, proveedores o ajustes, y quieres mostrar la incertidumbre de cada media.
@@ -62,6 +66,12 @@ En la gráfica, cada horno tiene un punto en su media y una barra que cubre su i
 Si se trataran las dispersiones como iguales, la desviación estándar combinada sería 0.702 con 20 grados de libertad, y todos los hornos tendrían la misma semiamplitud: 2.086 × 0.702 / √6 = 0.598 HRC.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El horno F3 trabaja bajo: toda su barra, de 56.1 a 57.6 HRC, queda debajo de las barras de F1 y F2, y su promedio está debajo del mínimo de 57 HRC, con tres de sus seis pernos por debajo. El horno F4 tiene el promedio correcto pero la barra más larga, porque sus pernos se dispersan mucho: un problema de uniformidad más que de nivel. Que las barras se encimen no prueba que dos promedios sean iguales, así que compara un par directamente cuando importe: F3 y F4 se enciman un poco, y aun así una comparación directa los encuentra distintos. Investiga la temperatura de F3 y la uniformidad de F4.
+
+### Los detalles
 
 - **Lee las barras como incertidumbre de la media, no como la dispersión de las piezas.** Los pernos individuales de F4 van mucho más allá de su intervalo. Para la variación entre piezas, mira una [gráfica de valores individuales](learn:individual-value-plot) o una [gráfica de caja](learn:boxplot).
 - **Intervalos que no se traslapan** indican una diferencia real entre esas medias.

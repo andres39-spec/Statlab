@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para una prueba de 1 varianza** te dice cuántas unidades medir para que una [prueba de 1 varianza](learn:one-variance-test) detecte un cambio dado en la desviación estándar de un proceso con la potencia elegida. Con datos normales, el estadístico de prueba sigue una distribución chi-cuadrada, así que la potencia y el tamaño de muestra se calculan de forma exacta, sin aproximaciones. Las respuestas son más grandes de lo que muchos esperan, porque una desviación estándar es mucho más difícil de precisar que una media.
 
+## En palabras sencillas
+
+Demostrar que un proceso se volvió más uniforme requiere más piezas que demostrar que su promedio se movió, porque la dispersión es más difícil de precisar que un promedio, como juzgar qué tan firme es un pulso a partir de unas cuantas firmas. Este cálculo encuentra cuántas piezas medir para tener una buena probabilidad de notar una baja, o una subida, dada en la distancia típica de una pieza al promedio.
+
 ## Cuándo usarlo
 
 - Quieres mostrar que un nuevo dispositivo de sujeción, máquina o material reduce la variación por debajo de la σ actual.
@@ -54,6 +58,12 @@ Si el ingeniero quisiera una prueba bilateral (cualquier cambio en σ), la misma
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Para tener 90% de probabilidad de notar que el nuevo sujetador redujo la dispersión 30%, de 0.020 a unos 0.014 mm, mide 37 piezas. Anota la regla de decisión antes de juntar datos: concluye que el sujetador ayudó si la dispersión medida sale debajo de 0.0161 mm. Una mejora más pequeña, de 20%, se notaría solo cerca de la mitad de las veces con esas 37 piezas. Si la prueba no tiene éxito, eso no prueba que el sujetador no hizo nada; reporta en su lugar el rango de valores probables de la dispersión.
+
+### Los detalles
 
 - **Una reducción de 30% necesita unas 37 piezas** para 90% de potencia. Una reducción de 20% (razón 0.8) se detectaría solo 55% de las veces con las mismas 37 piezas.
 - **Las muestras chicas solo ven cambios grandes.** Con 10 piezas, incluso reducir σ a la mitad se detecta solo 85% de las veces.

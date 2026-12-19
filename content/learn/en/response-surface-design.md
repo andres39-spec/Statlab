@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **response surface design** is an experiment built to fit a curved (quadratic) model of the response, so you can find the factor settings that maximize, minimize or hit a target. Each factor runs at three or more levels. The two classic designs are the **central composite design** (CCD), a factorial plus axial and center points, and the **Box-Behnken design**, which uses the midpoints of the edges of the factor space plus center points.
 
+## In plain words
+
+When a result rises to a peak and then falls as a setting increases, like bread that improves with baking time until it burns, a simple two-level experiment cannot find the peak. A response surface design tries each setting at three or more levels, arranged cleverly, so it can fit a curved surface and locate the top of the hill, the bottom of the valley or the settings that hit a target.
+
 ## When to use it
 
 - You already know the two to four factors that matter, usually from a [screening](learn:screening-design) or [factorial](learn:factorial-design) experiment.
@@ -72,6 +76,12 @@ The stationary point is x₁ = 0.465, x₂ = 0.457, which is 94.6 °C and 51.9 m
 ```
 
 ## How to read the results
+
+### In plain words
+
+The curved model fits the 13 batches closely, and the repeated center runs show nothing left that it misses, so it can be trusted inside the tested region. Its peak is at about 94.6 degrees and 52 minutes, with a predicted yield of about 81%. The top of the hill is flat: from 90 to 98 degrees and 45 to 60 minutes, the yield stays within about one point of the best, a comfortable operating window. The best temperature falls slightly as the time gets longer. Run three or four batches at the peak to confirm the yield before changing the process.
+
+### The details
 
 - **Check the model before the optimum.** A good R², a non-significant lack of fit and clean residuals come first; an optimum from a poor model is a guess.
 - **The surface is flat near the top.** Between 90 and 98 °C and 45 to 60 min, the predicted yield stays within about one percentage point of the maximum. That flat region is often a better operating window than the exact stationary point, because it tolerates normal drift.

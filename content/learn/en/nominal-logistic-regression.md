@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Nominal logistic regression**, also called multinomial logistic regression, models a response with three or more categories that have no natural order, such as the type of defect on a part, as a function of one or more predictors. It picks one category as the reference and fits a separate logistic equation for each other category against it. The result tells you how a predictor shifts the mix of categories.
 
+## In plain words
+
+Sometimes the result you care about is a category with no natural order, such as the type of defect on a part: scratch, dent or split. Nominal logistic regression shows how a setting, such as press speed, shifts the mix of those categories. It picks one category as the baseline and describes how the chance of each other category, compared with that baseline, changes as the setting changes.
+
 ## When to use it
 
 - The response is a category without an order: defect type (scratch, dent, split), failure mode, supplier chosen, machine that flagged a fault.
@@ -71,6 +75,12 @@ Fitted share of each defect type:
 ```
 
 ## How to read the results
+
+### In plain words
+
+Press speed changes the defect mix through splits alone. Every 5 extra strokes a minute makes a split about 3.6 times as likely, compared with a scratch, while dents and scratches keep the same balance with each other. Splits go from about 3% of defects at 20 strokes a minute to about 59% at 35; scratches and dents shrink as a share only because splits crowd them out. These are defective parts only, so this describes the mix, not whether more parts fail in total. Splits are scrap and can damage the die, so look at draw depth, lubrication and holding force at high speed.
+
+### The details
 
 - **Read each equation against the reference.** "Split vs Scratch" has a strong positive slope: every 5 strokes/min multiplies the odds of a split, relative to a scratch, by 3.64. "Dent vs Scratch" is flat (p = 0.676): dents and scratches keep the same ratio to each other as speed changes.
 - **Use fitted probabilities to tell the story.** Splits go from about 3% of defects at 20 strokes/min to about 59% at 35. Scratches and dents both shrink as a share, but only because splits crowd them out.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **response optimizer** finds the factor settings that best satisfy several goals at once, using models you have already fitted. It turns each response into a desirability between 0 (unacceptable) and 1 (ideal), combines them into one composite desirability, and searches the factor space for the settings that make it largest. The method is the desirability approach of Derringer and Suich (Journal of Quality Technology, 1980).
 
+## In plain words
+
+Real processes rarely have one goal. A coating should be thick enough but not too thick, and stick as hard as possible, and the settings that help one goal can hurt another. The response optimizer scores how well each result meets its goal, from 0 for unacceptable to 1 for ideal, combines the scores into one, and searches for the settings that make it highest, much like choosing a house by weighing price, size and commute together.
+
 ## When to use it
 
 - You ran a designed experiment, such as a [response surface design](learn:response-surface-design) or a [factorial design](learn:factorial-design), and fitted a model for each response.
@@ -84,6 +88,12 @@ The trade-off is plain if you hold the time at 15.5 min and move the temperature
 The highest adhesion the model allows anywhere in the region, 11.32 MPa, comes at about 196.6 °C and 20 min, where the film is 28.8 µm thick, almost out of range. The optimizer gives up half a megapascal of adhesion to hold the thickness on target.
 
 ## How to read the results
+
+### In plain words
+
+The best compromise is about 186 degrees for 15.5 minutes. There the film is right on its 25 micrometer target, a perfect score, while adhesion reaches 10.8 MPa, a score of about 0.71: adhesion is where the compromise gives ground. Higher adhesion is possible, about 11.3 MPa near 197 degrees and 20 minutes, but there the film is almost too thick. The overall score stays fairly high from 180 to 190 degrees, so ordinary temperature drift is tolerable. The predictions are averages, and single brackets will scatter around them: run a few parts at the chosen setting before you change the process.
+
+### The details
 
 - **Read the individual desirabilities, not only D.** D = 0.840 says the compromise is good overall; d = 0.706 for adhesion says that response is where you are giving ground.
 - **Check how sharp the peak is.** In the table, D stays above 0.73 from 180 to 190 °C, against 0.833 near the optimum. A broad peak means the process tolerates normal drift in temperature; a sharp one means you need tight control.

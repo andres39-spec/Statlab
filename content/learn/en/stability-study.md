@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **stability study** measures a product attribute, such as the assay of a drug, the viscosity of an adhesive or the strength of a sealant, at several times during storage, and estimates the **shelf life**: the time up to which you can be confident the average product still meets its specification. The standard method fits a regression line of the attribute against time and finds where the one-sided 95% confidence bound for the mean crosses the specification limit. The approach follows the ICH Q1E guideline, "Evaluation of Stability Data", used for pharmaceuticals and widely copied elsewhere.
 
+## In plain words
+
+Products change on the shelf: a medicine slowly loses strength, a glue slowly thickens. A stability study tests a product at several ages and works out its shelf life, the time up to which you can be sure the average product still meets its specification. It fits a line to how the product ages and, to be safe, uses the pessimistic edge of the range where that line could be, not the line itself, much as a careful driver plans the trip with the fuel gauge's lowest reading.
+
 ## When to use it
 
 - You must set or confirm an expiry date for a drug, a food, a reagent, an adhesive or a coating.
@@ -78,6 +82,12 @@ Batch 2 limits the shelf life to 23.0 months. For example, at 24 months batch 2'
 The data end at 18 months, so 23 months is an extrapolation. Q1E limits how far beyond the available long-term data a shelf life may be proposed, and the claim is confirmed as later time points come in.
 
 ## How to read the results
+
+### In plain words
+
+All three batches lose strength at the same pace, about 0.2 percentage points a month, but batch 2 started lower, so it sets the shelf life: 23 months. Its average is still expected to be above 95% at 24 months, but the cautious edge of its range is already below, so 24 months cannot be claimed. Lumping the batches into one line would have claimed 24.4 months and overstated the weakest batch. The tests stop at 18 months, so 23 months is a forecast beyond the data: confirm it as the later tests come in.
+
+### The details
 
 - **Check the pooling decisions first.** They decide which line, or which batch, sets the shelf life.
 - **Read the bound, not the mean line.** The mean line crosses the limit later; the shelf life is where the confidence bound crosses.

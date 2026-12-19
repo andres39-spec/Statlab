@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de Dickey-Fuller aumentada (ADF)** revisa si una serie de tiempo tiene una **raíz unitaria**, es decir, si los choques nunca se desvanecen: la serie deambula como una caminata aleatoria en lugar de regresar a una media fija o a una recta de tendencia fija. La respuesta decide si hay que diferenciar la serie antes de ajustar un modelo [ARIMA](learn:arima), y advierte contra regresiones entre series que deambulan, que pueden mostrar relaciones fuertes pero sin sentido.
 
+## En palabras sencillas
+
+Algunos procesos tienen un hogar: si los empujas, regresan, como una pelota dentro de un tazón. Otros no tienen hogar: cada empujón se queda, y las lecturas vagan como alguien que camina sin rumbo. La prueba de Dickey-Fuller aumentada mira lecturas tomadas en el tiempo y pregunta de qué tipo son. La respuesta importa antes de pronosticar, porque una serie que vaga se estudia por sus cambios de un periodo al siguiente y no por sus niveles.
+
 ## Cuándo usarla
 
 - Estás eligiendo d, el número de diferencias, para un modelo ARIMA.
@@ -70,6 +74,12 @@ Con constante y tendencia, τ = −3.13, que tampoco alcanza el valor al 5% de u
 **Conclusión.** El nivel de temperatura se comporta como una serie con raíz unitaria, y sus primeras diferencias son estacionarias, así que d = 1. Esto coincide con el modelo ARIMA(1,1,0) elegido en el artículo del mejor ARIMA. En la práctica, la temperatura del tanque no regresa sola a un nivel fijo; se mueve con las condiciones ambientales y la carga, así que el taller la trata como algo que hay que controlar y no como algo que se corrige solo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La temperatura diaria del tanque parece de las que vagan: cada día se corrige cuando mucho cerca del 9% de cualquier distancia a su promedio, un jalón tan débil que no se distingue de no tener jalón. En cambio, sus cambios de un día a otro sí se asientan alrededor de un nivel estable. Así que los pronósticos deben trabajar con los cambios diarios, y en la práctica la temperatura hay que controlarla, porque no regresa sola a un valor fijo.
+
+### Los detalles
 
 - **τ por debajo del valor crítico:** rechaza la raíz unitaria; modela la serie en niveles (d = 0).
 - **τ por arriba:** no puedes rechazar la raíz unitaria; diferencia la serie y vuelve a probar.

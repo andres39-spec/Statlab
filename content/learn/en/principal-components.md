@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Principal component analysis** (PCA) replaces a set of correlated variables with a few new variables, the principal components, that are uncorrelated and capture most of the variation. Each component is a weighted sum of the original variables. When five quality tests on a material all move together because of one or two underlying causes, PCA shows those causes as one or two components, so you can watch two numbers instead of five.
 
+## In plain words
+
+When you track many measurements that tend to rise and fall together, such as five lab tests on each lot of material, they often reflect just one or two hidden causes. Principal components find those few underlying directions and turn the many measurements into a couple of summary scores, much as height and build summarize most of what a tailor measures. You can then watch two numbers instead of five and spot the lots that are unusual overall.
+
 ## When to use it
 
 - You measure many correlated characteristics on each part, lot or batch and want to see the main patterns.
@@ -82,6 +86,12 @@ Plotting each lot's scores on the two components shows the lots in one picture:
 Two lots stand apart. Lot 10 (PC1 = 5.59) is the stiffest and most brittle: density 0.9106 g/cm³, elongation 318% and impact 2.92 kJ/m², against averages of 0.9051, 449% and 4.48. Lot 7 (PC2 = 4.29) has the highest flow, MFI 15.7 g/10 min against an average of 12.0, with low tensile strength. Both deserve a call to the supplier.
 
 ## How to read the results
+
+### In plain words
+
+Two summary scores carry 90% of the differences among the 30 lots; the other three add little. The first score sets stiff, strong, dense lots against tough, stretchy ones, likely a matter of how the resin crystallized. The second sets lots that flow easily against strong ones, likely a matter of the length of the plastic's molecules. On the plot of the two scores, lot 10 stands apart as the stiffest and most brittle, and lot 7 as the most free-flowing and weakest. Both are worth a call to the supplier. Remember that the scores are patterns in the data; what causes them is for you to confirm.
+
+### The details
 
 - **Decide how many components to keep.** Common rules: keep components with eigenvalues above 1 (for a correlation matrix), look for the elbow in the scree plot, or keep enough to explain 80 to 90% of the variation. Here all three point to two.
 - **Name components from their large coefficients.** Look for variables with large coefficients of the same or opposite sign and ask what physical cause would move them that way.

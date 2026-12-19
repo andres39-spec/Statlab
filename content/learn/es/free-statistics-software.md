@@ -8,9 +8,11 @@ related: statistics-for-engineers, descriptive-statistics, project-files, import
 updated: 2026-12-07
 ---
 
-Un buen software de estadística gratuito para trabajo de ingeniería te da **resultados que puedes verificar, métodos que puedes ver y control sobre tus datos**. Antes de confiar en cualquier herramienta, revisa seis cosas: si sus resultados están validados contra valores de referencia publicados, si te dice exactamente qué fórmulas y qué valores predeterminados usa, a dónde van tus datos, si funciona sin conexión, si puedes meter y sacar datos en formatos comunes, y si funciona en tu idioma y con tu formato de números. El precio es lo fácil; un Cpk equivocado o un archivo de producción filtrado cuestan mucho más que una licencia.
+Un buen software de estadística gratuito para trabajo de ingeniería te da **resultados que puedes verificar, métodos que puedes ver y control sobre tus datos**. Antes de confiar en cualquier herramienta, revisa seis cosas: si sus resultados están validados contra valores de referencia publicados, si te dice exactamente qué fórmulas y qué valores predeterminados usa, a dónde van tus datos, si funciona sin conexión, si puedes meter y sacar datos en formatos comunes, y si funciona en tu idioma y con tu formato de números. El precio es lo fácil; un Cpk equivocado o un archivo de producción filtrado cuestan mucho más que una licencia. Esta guía explica cada criterio, muestra una prueba de exactitud sencilla que puedes hacer con cualquier herramienta y describe cómo aborda StatLab cada punto.
 
-Esta guía explica cada criterio, muestra una prueba de exactitud sencilla que puedes hacer con cualquier herramienta y describe cómo aborda StatLab cada punto.
+## En palabras sencillas
+
+Un programa gratuito solo vale la pena si puedes confiar en sus números. Antes de depender de uno, hazte seis preguntas sencillas: ¿se ha comprobado contra respuestas publicadas?, ¿dice cómo calcula cada resultado?, ¿a dónde van tus datos?, ¿funciona sin internet?, ¿puedes meter y sacar tus datos con facilidad?, y ¿habla tu idioma y escribe los números a tu manera? Esta guía explica cada pregunta y te da una prueba rápida que puedes hacer tú mismo con cualquier programa.
 
 ## Por qué "gratis" no es la pregunta principal
 

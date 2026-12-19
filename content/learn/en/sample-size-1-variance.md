@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for a 1-variance test** tells you how many units to measure so that a [1-variance test](learn:one-variance-test) detects a given change in a process standard deviation with a chosen power. For normal data the test statistic follows a chi-square distribution, so power and sample size can be computed exactly, without approximation. The answers are larger than many people expect, because a standard deviation is much harder to pin down than a mean.
 
+## In plain words
+
+Showing that a process has become more consistent takes more parts than showing that its average moved, because spread is harder to pin down than an average, like judging how steady a hand is from a few signatures. This calculation finds how many parts to measure for a good chance of noticing a given drop, or rise, in the typical distance of a part from the average.
+
 ## When to use it
 
 - You want to show that a new fixture, machine or material reduces variation below the current σ.
@@ -54,6 +58,12 @@ If the engineer wanted a two-sided test (any change in σ), the same 90% power w
 ```
 
 ## How to read the results
+
+### In plain words
+
+To have a 90% chance of noticing that the new fixture cut the spread by 30%, from 0.020 to about 0.014 mm, measure 37 parts. Write the decision rule down before collecting data: conclude the fixture helped if the measured spread comes out below 0.0161 mm. A smaller improvement of 20% would be noticed only about half the time with those 37 parts. If the test does not succeed, that is not proof the fixture did nothing; report the range of likely values for the spread instead.
+
+### The details
 
 - **A 30% reduction needs about 37 parts** for 90% power. A 20% reduction (ratio 0.8) would be detected only 55% of the time with the same 37 parts.
 - **Small samples see only big changes.** With 10 parts, even halving σ is detected only 85% of the time.

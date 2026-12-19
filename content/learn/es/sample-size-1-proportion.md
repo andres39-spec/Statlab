@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para una prueba de 1 proporción** es el número de unidades que hay que inspeccionar para que una [prueba de 1 proporción](learn:one-proportion-test) detecte un cambio dado en una proporción, como una tasa de defectuosos o un rendimiento a la primera, con la potencia elegida. Una aproximación normal da una respuesta rápida. El cálculo binomial exacto es más honesto con proporciones pequeñas y muestra una sorpresa: la potencia no siempre sube con n.
 
+## En palabras sencillas
+
+Antes de inspeccionar piezas para demostrar que una tasa de defectos bajó, necesitas saber cuántas inspeccionar. Muy pocas, y una mejora real se puede esconder detrás de la suerte; demasiadas desperdician tiempo. Este cálculo encuentra el número de piezas que da una buena probabilidad de detectar una baja dada, por ejemplo de 5 de cada 100 a 2 de cada 100. Las tasas de defectos raros necesitan sorprendentemente muchas piezas, porque cada pieza solo dice buena o mala.
+
 ## Cuándo usarlo
 
 - Quieres mostrar que una tasa de defectuosos bajó de un valor histórico o contractual después de una mejora.
@@ -54,6 +58,12 @@ A partir de 286 piezas, la potencia ya no vuelve a bajar de 0.80.
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El cálculo suave de StatLab dice que inspecciones unas 253 piezas para tener 80% de probabilidad de detectar una baja de 5% a 2%. Como los defectos vienen en números enteros, la probabilidad exacta sube y baja conforme añades piezas, así que revisa la probabilidad exacta en el número que elijas: aquí 234 o 260 piezas funcionan mejor que 253. Escribe la regla junto con el número, como "inspecciona 260 piezas y concluye que la tasa está debajo de 5% si 7 o menos salen malas". Espera cientos de piezas para tasas pequeñas; medir un tamaño o un peso en lugar de pasa o no pasa requiere muchas menos.
+
+### Los detalles
 
 - **Lo que imprime StatLab.** Estadísticas › Potencia y tamaño de muestra › 1 proporción usa la aproximación normal, la curva suave, como la mayoría del software estadístico: para este plan da 253 piezas con potencia 0.802 (0.796 con 250, 0.875 con 300). Úsala para dimensionar el estudio, luego revisa la potencia exacta en la n que elijas con la distribución binomial (Gráfica › Gráfica de distribución) y elige una n justo después de un escalón.
 - **Elige n justo después de un escalón.** Con 234 o 260 piezas la prueba exacta usa casi todo su 5% de α y tiene más potencia que con 253.

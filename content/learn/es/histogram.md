@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **histograma** muestra cómo se distribuye una columna de mediciones. Divide el rango de los datos en intervalos contiguos del mismo ancho, llamados clases, y dibuja sobre cada uno una barra tan alta como la cantidad de valores que caen en él. Responde preguntas que la media y la desviación estándar no pueden: si el proceso está centrado en el objetivo, si la dispersión es simétrica o sesgada, si hay un pico o dos, y si algún valor queda lejos de los demás.
 
+## En palabras sencillas
+
+Un histograma muestra cómo se reparten unas mediciones, con barras que cuentan los valores en cada rango. Divide el rango de valores en rebanadas iguales y dibuja una barra sobre cada rebanada, tan alta como el número de valores que caen en ella. De un vistazo ves dónde se amontonan los valores, qué tan ancho es el montón, si se inclina hacia un lado, si hay dos montones en vez de uno y si algún valor queda lejos del resto. Un promedio solo no puede decirte nada de eso.
+
 ## Cuándo usarlo
 
 - Tienes unas 30 o más mediciones de una variable continua, como un diámetro, un peso o un tiempo de ciclo. Con menos, una [gráfica de puntos](learn:dotplot) o una [gráfica de valores individuales](learn:individual-value-plot) muestran los datos con más honestidad.
@@ -64,6 +68,12 @@ Los mismos datos en 4 intervalos iguales de 24.85 a 25.32 g, más o menos el anc
 Dos picos inflan el RIC y la desviación estándar, así que las reglas basadas en la dispersión piden intervalos anchos, que esconden los picos. La solución aquí no es reducir la variación total, sino llevar las dos cavidades al mismo peso.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Con 10 barras, los clips forman dos montones separados, y ningún clip pesa entre 25.06 y 25.13 g, justo donde está el objetivo de 25.10 g. Separar por cavidad lo explica: la cavidad 1 hace clips de unos 24.96 g y la cavidad 2 de unos 25.22 g, cada una muy agrupada. La dispersión total se ve tres veces más ancha que la de cualquier cavidad solo porque las dos cavidades están separadas 0.26 g. Con solo 4 barras los dos montones se funden en un bloque plano y el problema desaparece de la vista, así que prueba más de un ancho de barra. La solución no es apretar todo el proceso sino llevar las dos cavidades al mismo peso.
+
+### Los detalles
 
 - **Centro.** ¿La parte más alta del histograma está en el objetivo o cargada hacia un lado?
 - **Dispersión.** Compara el ancho de las barras con la distancia entre los límites. Barras cerca de un límite indican un problema de capacidad aunque todavía no haya piezas fuera.

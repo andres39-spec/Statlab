@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **Johnson transformation** converts nonnormal data into approximately normal data by choosing one of three families of curves proposed by N. L. Johnson in 1949: SB for data bounded on both sides, SL for lognormal-type data bounded on one side, and SU for unbounded data with long tails. It handles shapes the Box-Cox transformation cannot, including left skew, values below zero and data squeezed against an upper limit. Once the data are normal, you can run a normal capability analysis on the transformed values and limits.
 
+## In plain words
+
+Many methods for judging a process assume the values follow the familiar bell curve (most values near the middle, fewer far out). When they do not, for example when they bunch up against a limit and trail off to one side, the Johnson transformation reshapes them with a carefully chosen curve until they do, like stretching a crumpled map flat. The limit is reshaped the same way, so the share of values beyond it can be worked out on the flattened scale and holds for the original data too.
+
 ## When to use it
 
 - The data are not normal, and the [Box-Cox transformation](learn:box-cox-transformation) either cannot be used (zeros, negative values) or does not produce normal data.
@@ -65,6 +69,12 @@ The expected fraction below 99.0% is about 8,400 PPM (0.84%).
 ```
 
 ## How to read the results
+
+### In plain words
+
+The purity values bunch near 100% and trail off toward the 99.0% minimum. Treating them as bell-shaped (most values near the middle, fewer far out) would have predicted about 700 lots in a million below 99.0%. After reshaping, the estimate is about 8,400 in a million, roughly 1 lot in 120, because the low tail is heavier than a bell curve allows. Other good reshaping curves give anywhere from about 2,900 to 15,800 in a million, so do not quote the figure too precisely from 30 lots: the honest message is that too many lots come out low. The useful next step is to find what the five lots below 99.4% have in common.
+
+### The details
 
 - **The normal answer was too kind.** On the raw scale, PPL was 1.06 and about 700 PPM. After the transformation, PPL is 0.80 and about 8,400 PPM: the long left tail, where the limit is, is heavier than a normal curve allows.
 - **The tail estimate is uncertain.** Other z values from 0.33 to 0.61 also give acceptable fits (p from 0.43 to 0.81), with expected PPM between about 2,900 and 15,800. All of them say the process is not capable, but the exact PPM should not be quoted to three digits from 30 lots.

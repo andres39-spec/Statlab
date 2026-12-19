@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Cp y Cpk miden lo que un proceso puede hacer a corto plazo, con la variación dentro de los subgrupos; Pp y Ppk miden lo que realmente entregó a lo largo del tiempo, con la variación global de todos los datos.** En cada par, la versión sin "k" (Cp, Pp) solo compara el ancho de la dispersión con la tolerancia, y la versión con "k" (Cpk, Ppk) también toma en cuenta qué tan centrado está el proceso. Cuando los cuatro son parecidos, el proceso es estable y está centrado. Cuando difieren, las diferencias te dicen si trabajar en el centrado, en la estabilidad o en la dispersión misma.
 
+## En palabras sencillas
+
+Estos cuatro índices preguntan qué tan bien caben las piezas de un proceso dentro de la especificación, cada uno de manera distinta. Cp y Cpk miran el corto plazo, la variación entre piezas hechas una cerca de otra; Pp y Ppk miran todo lo que el proceso entregó con el tiempo, incluido su corrimiento. Las versiones sin la letra k comparan solo el ancho de la dispersión con la tolerancia; las versiones con k cuentan además qué tan lejos del centro está el promedio. Cuando los cuatro se parecen, el proceso es estable y está centrado; las diferencias entre ellos te dicen qué corregir.
+
 ## Los cuatro índices de un vistazo
 
 | Índice | Desviación estándar que usa | ¿Considera el centrado? | Pregunta que responde |

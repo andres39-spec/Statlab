@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica R**, o gráfica de rangos, muestra el rango de cada subgrupo (su valor más grande menos el más pequeño) a lo largo del tiempo. Vigila la dispersión a corto plazo de un proceso: si las piezas hechas al mismo tiempo se mantienen tan parecidas como de costumbre. Es la mitad inferior de la [gráfica Xbarra-R](learn:xbar-r-chart), y se lee primero, porque los límites de Xbarra dependen de ella.
 
+## En palabras sencillas
+
+Mide unas cuantas piezas hechas en el mismo momento y diferirán un poco; la distancia entre la más grande y la más chica es su rango. Esta gráfica traza ese rango para cada grupo pequeño a lo largo del tiempo, con líneas que marcan qué tan grande suele ser de forma ordinaria. Vigila la uniformidad, no el promedio: si las piezas hechas juntas siguen tan parecidas como de costumbre. Léela antes de la gráfica de promedios, porque las líneas de esa gráfica se construyen con estos rangos.
+
 ## Cuándo usarla
 
 - Mides una característica continua en subgrupos racionales pequeños (2 a 9 valores hechos juntos) y quieres saber si la variación dentro de los subgrupos es estable.
@@ -62,6 +66,12 @@ R̄ = 184 / 20 = 9.2 µm. Con n = 5, D₄ = 2.114 y D₃ = 0:
 El subgrupo 16 tiene un rango de 32 µm, muy por encima del límite. Sus cinco alturas fueron 124, 119, 92, 120 y 118 µm: una tarjeta recibió muy poca pasta. La limpieza inferior del esténcil se había saltado dos ciclos y la abertura estaba parcialmente tapada. Después de corregir el intervalo de limpieza, el subgrupo 16 sale de la base: R̄ = 8.0 µm, LCS = 16.91 µm y σ̂ = 8.0 / 2.326 = 3.44 µm. Un solo subgrupo malo había inflado σ̂ un 15%.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El rango típico de altura de pasta entre cinco tarjetas es de 9.2 micrómetros, y un grupo, el número 16, salta a 32, muy por encima de su línea superior. Sus valores crudos muestran por qué: una tarjeta recibió muy poca pasta, porque se saltó una limpieza del esténcil y una abertura estaba tapada. Una vez corregido el programa de limpieza, ese grupo se deja fuera y las líneas se vuelven a calcular: el rango típico es de 8.0 micrómetros. Un solo grupo malo había hecho que el proceso pareciera 15% más disperso de lo que es. Si siguen apareciendo rangos de cero, revisa que el medidor lea con suficiente detalle.
+
+### Los detalles
 
 - **Un punto arriba del LCS** significa que al menos un valor de ese subgrupo quedó lejos de los demás. Revisa los valores originales: muchas veces el culpable es una sola pieza, como aquí.
 - **Una racha de 9 arriba de la línea central** indica que la dispersión creció de forma sostenida: desgaste, un sujetador flojo, una nueva fuente de material.

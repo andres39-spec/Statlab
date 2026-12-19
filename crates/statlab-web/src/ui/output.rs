@@ -1165,7 +1165,11 @@ fn graph_view(graph: ViewGraph) -> impl IntoView {
 
 /// Whether the reader keeps a section open, remembered in this browser for the next results.
 fn remembered_open(key: &str, initial: bool) -> (RwSignal<bool>, impl Fn(web_sys::Event) + Copy) {
-    let storage_key: &'static str = if key == "explain" { "statlab.open.explain" } else { "statlab.open.glossary" };
+    let storage_key: &'static str = match key {
+        "plain" => "statlab.open.plain",
+        "explain" => "statlab.open.explain",
+        _ => "statlab.open.glossary",
+    };
     let storage = || window().local_storage().ok().flatten();
     let stored = storage().and_then(|storage| storage.get_item(storage_key).ok().flatten());
     let open = RwSignal::new(stored.map_or(initial, |stored| stored == "1"));
@@ -1183,13 +1187,24 @@ fn remembered_open(key: &str, initial: bool) -> (RwSignal<bool>, impl Fn(web_sys
     (open, on_toggle)
 }
 
-/// What the results say in words, what each term means, and where to learn more.
+/// What the results say twice, in plain words and in the details, what each term means, and where to learn more.
 fn explanation(pane: Pane, view: Arc<ResultView>, analysis: String) -> impl IntoView {
     let lang = pane.lang;
-    let (explain_open, on_explain) = remembered_open("explain", true);
+    let (plain_open, on_plain) = remembered_open("plain", true);
+    // With no plain words (a result saved before them), the details open as the reading used to.
+    let (explain_open, on_explain) = remembered_open("explain", view.plain.is_empty());
     let (glossary_open, on_glossary) = remembered_open("glossary", false);
-    let explain = (!view.explain.is_empty()).then(|| {
-        let paragraphs = view.explain.clone();
+    let plain = (!view.plain.is_empty()).then(|| {
+        let paragraphs = view.plain.clone();
+        view! {
+            <details class="explain__section explain__section--plain" prop:open=move || plain_open.get() on:toggle=on_plain>
+                <summary>{t(ui::plainTitle, lang)}</summary>
+                {paragraphs.into_iter().map(|paragraph| view! { <p class="explain__text">{paragraph}</p> }).collect_view()}
+            </details>
+        }
+    });
+    let explain = (!view.explain.is_empty() || !view.details.is_empty()).then(|| {
+        let paragraphs: Vec<String> = view.explain.iter().chain(&view.details).cloned().collect();
         view! {
             <details class="explain__section" prop:open=move || explain_open.get() on:toggle=on_explain>
                 <summary>{t(ui::explainTitle, lang)}</summary>
@@ -1220,6 +1235,7 @@ fn explanation(pane: Pane, view: Arc<ResultView>, analysis: String) -> impl Into
     });
     view! {
         <div class="explain">
+            {plain}
             {explain}
             {glossary}
             {learn_link(pane, analysis, ui::learnMore, true)}

@@ -3,8 +3,10 @@
 
 use super::descriptive::statistic;
 use super::pareto::is_integer;
+use super::plain;
 use super::result_strings as results;
 use super::results::{BarChartResult, Pie, PieChartResult, PieSlice};
+use super::test_result::render;
 use super::{CellsRow, GlossaryEntry, ResultView, Say, ViewGraph, ViewTable, cells_table, chart_decimal, entry, tick};
 use crate::charts::bar_chart::{BarChartInput, BarSeries, bar_chart_drawing};
 use crate::charts::pie_chart::{PieChartInput, PieSliceInput, pie_chart_drawing};
@@ -183,6 +185,8 @@ pub fn bar_chart_view(result: &BarChartResult, regional: Regional, lang: Lang) -
 
     // The reading.
     let mut explain: Vec<String> = Vec::new();
+    // In plain words: the tallest and the shortest bar (or stack), as the reading writes them.
+    let mut tallest: Option<[String; 4]> = None;
     let present: Vec<Bar> = (0..result.outer.len())
         .flat_map(|o| (0..inner_count).map(move |i| (o, i)))
         .filter_map(|(o, i)| shown(o, i).map(|value| Bar { o, i, value }))
@@ -225,6 +229,7 @@ pub fn bar_chart_view(result: &BarChartResult, regional: Regional, lang: Lang) -
                     }
                 }
                 if stacks.len() > 1 && top.1 != bottom.1 {
+                    tallest = Some([top.0.clone(), write(top.1), bottom.0.clone(), write(bottom.1)]);
                     explain.push(t.v(
                         results::bcExplainStackRange,
                         &[("top", &top.0), ("topValue", &write(top.1)), ("bottom", &bottom.0), ("bottomValue", &write(bottom.1))],
@@ -245,6 +250,12 @@ pub fn bar_chart_view(result: &BarChartResult, regional: Regional, lang: Lang) -
             // Percents within a category compare shares, whatever the bars' heights.
             let range = if result.percent == "category" { results::bcExplainShareRange } else { results::bcExplainRange };
             if present.len() > 1 && top.value != bottom.value {
+                tallest = Some([
+                    bar_name(top.o, top.i),
+                    write_shown(top.o, top.i),
+                    bar_name(bottom.o, bottom.i),
+                    write_shown(bottom.o, bottom.i),
+                ]);
                 explain.push(t.v(
                     range,
                     &[
@@ -369,7 +380,18 @@ pub fn bar_chart_view(result: &BarChartResult, regional: Regional, lang: Lang) -
     if result.percent == "category" {
         glossary.push(entry(t.t(results::bcGlossaryWithinTerm), t.t(results::bcGlossaryWithin)));
     }
-    ResultView { tables, graphs, explain, glossary }
+    let mut plain = vec![plain::p("plainBarWhat")];
+    if let Some([top, top_value, bottom, bottom_value]) = tallest {
+        let s = serde_json::Value::String;
+        plain.push(plain::m(
+            "plainBarTop",
+            &[("top", s(top)), ("topValue", s(top_value)), ("bottom", s(bottom)), ("bottomValue", s(bottom_value))],
+        ));
+    }
+    plain.push(plain::p("plainBarNext"));
+    let plain = render(&plain, 0.0, regional, lang);
+    let details = render(&[plain::p("detailsBar")], 0.0, regional, lang);
+    ResultView { plain, details, tables, graphs, explain, glossary }
 }
 
 // ——— Pie chart ———
@@ -400,6 +422,7 @@ pub fn pie_chart_view(result: &PieChartResult, regional: Regional, lang: Lang) -
     let mut explain: Vec<String> = Vec::new();
     let several = result.charts.len() > 1;
     let mut other = false;
+    let mut plain = vec![plain::p("plainPieWhat")];
 
     for pie in &result.charts {
         let name = match &pie.group {
@@ -437,6 +460,16 @@ pub fn pie_chart_view(result: &PieChartResult, regional: Regional, lang: Lang) -
                 Some(&first) => named[1..].iter().fold(first, |a, &b| if b.count > a.count { b } else { a }),
                 None => slices[0],
             };
+            let s = serde_json::Value::String;
+            plain.push(plain::m(
+                "plainPieTop",
+                &[
+                    ("name", s(name.clone())),
+                    ("top", s(label_of(top))),
+                    ("percent", s(write_percent(top.percent, regional))),
+                    ("total", s(write_count(pie.total))),
+                ],
+            ));
             sentences.push(t.v(
                 if top.percent.is_some_and(|percent| percent > 50.0) { results::pcExplainHalf } else { results::pcExplainTop },
                 &[("top", &label_of(top)), ("percent", &write_percent(top.percent, regional)), ("total", &write_count(pie.total))],
@@ -543,5 +576,8 @@ pub fn pie_chart_view(result: &PieChartResult, regional: Regional, lang: Lang) -
     if other {
         glossary.push(entry(t.t(results::paOther), t.v(results::pcGlossaryOther, &[("max", &CATEGORY_FILLS.len().to_string())])));
     }
-    ResultView { tables, graphs, explain, glossary }
+    plain.push(plain::p("plainPieNext"));
+    let plain = render(&plain, 0.0, regional, lang);
+    let details = render(&[plain::p("detailsPie")], 0.0, regional, lang);
+    ResultView { plain, details, tables, graphs, explain, glossary }
 }

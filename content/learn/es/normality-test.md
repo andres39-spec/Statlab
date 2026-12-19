@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Una **prueba de normalidad** revisa si una columna de datos podría venir de una distribución normal. Combina una **gráfica de probabilidad normal**, donde los datos normales caen sobre una línea recta, con un estadístico de prueba y un valor p. La hipótesis nula es que los datos son normales, así que un valor p pequeño (por lo general menor que 0.05) es evidencia de que no lo son.
 
+## En palabras sencillas
+
+Muchos métodos suponen que tus valores siguen un patrón en forma de campana, donde la mayoría de los valores queda cerca del centro y menos se alejan por igual hacia los dos lados. Esta revisión pregunta si tus datos podrían venir de un patrón así. Grafica los valores de modo que los datos con forma de campana caigan en una línea recta, y da un valor p: la probabilidad de un alejamiento al menos así de grande si los datos de verdad tuvieran forma de campana. Una probabilidad pequeña, por lo común menor que 5 de cada 100, dice que probablemente no la tienen.
+
 ## Cuándo usarla
 
 - Antes de un estudio de capacidad con Cp y Cpk basados en la normal, que son muy sensibles a las colas.
@@ -70,6 +74,12 @@ La gráfica de probabilidad muestra el problema. Los puntos forman una curva, y 
 Las impurezas traza suelen ser lognormales: sus logaritmos son normales. Si sacas el logaritmo natural de cada valor y repites la prueba, obtienes A² = 0.209 con p = 0.84, RJ = 0.989 y D = 0.098. Los datos en logaritmo se ajustan bien a una normal, así que la ingeniera puede hacer el estudio de capacidad en escala logarítmica o usar un ajuste lognormal.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los resultados de hierro no tienen forma de campana (la mayoría de los valores cerca del centro, menos lejos de él): la probabilidad de datos así de cargados a un lado desde un patrón en forma de campana es menor que 5 de cada 1,000. La gráfica muestra cómo: los puntos se doblan en una curva, y los tres lotes más altos quedan muy a la derecha de una línea recta trazada por el centro, una cola larga hacia los valores altos. Las impurezas suelen comportarse así, y tomar el logaritmo de cada valor da una línea recta casi perfecta. Así que para juzgar el hierro contra su límite de 50 ppm, trabaja en la escala logarítmica o usa un modelo cargado a un lado, en lugar de la campana, que subestimaría los lotes altos.
+
+### Los detalles
 
 - **p menor que 0.05**: es poco probable que los datos sean normales. Mira la gráfica de probabilidad para ver cómo se alejan: una cola, ambas colas, un hueco entre dos grupos o unos cuantos valores atípicos.
 - **p mayor que 0.05**: la prueba no encontró evidencia contra la normalidad. Eso no prueba que sean normales, sobre todo con menos de unos 20 valores.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **general linear model (GLM)** is ANOVA and regression in one tool. It fits a response to any mix of categorical factors (supplier, oven, shift), their interactions and continuous covariates (thickness, content, temperature) by least squares, and it gives correct tests when the data are unbalanced: different numbers of observations per cell, which is what real plant data almost always look like. Its key outputs are adjusted sums of squares and adjusted (least squares) means.
 
+## In plain words
+
+Real plant data are rarely tidy: some groups have more results than others, and a measured quantity such as glass content may differ between groups. The general linear model compares groups, such as suppliers and ovens, while accounting for those measured quantities and for the uneven numbers. Its adjusted averages answer the fair question: what would each group give if everything else were the same?
+
 ## When to use it
 
 - You have two or more factors and the cell sizes are unequal, because runs were lost or because the data come from production records.
@@ -82,6 +86,12 @@ Raw and adjusted means (adjusted to the mean glass content of 29.29%, with ovens
 ```
 
 ## How to read the results
+
+### In plain words
+
+Looking only at the raw averages misleads twice. Supplier C seems best, but its material carried more glass, and with glass held equal, supplier B is best, then C, then A. The two ovens seem alike, but oven 2 got more of the strong C material, which masked its weakness: with supplier and glass held equal, oven 1 gives parts about 3.7 MPa stronger, with only about 1 chance in 1,000 of a gap that size from luck alone. Glass content matters most of all: each extra percentage point adds about 3 MPa. Controlling the glass content at the supplier would do more than changing suppliers, and oven 2 deserves a check.
+
+### The details
 
 - **The raw means mislead twice.** By raw means, supplier C is best by 6 MPa. Adjusted for its extra glass, which any supplier's material would benefit from, C falls behind B. The supplier comparison the plant cares about is B first, then C, then A.
 - **The oven effect was hidden.** The two ovens have nearly the same raw mean (120.39 and 120.09 MPa), and the sequential SS for oven, listed first, is only 0.41. Adjusted for supplier mix and glass content, oven 1 is 3.7 MPa stronger (p = 0.001). Oven 2 received more of the strong supplier C material, which masked its weakness.

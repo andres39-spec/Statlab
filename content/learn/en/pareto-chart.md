@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **Pareto chart** is a bar chart of problem categories sorted from the most frequent to the least, with a line that shows the cumulative percentage. It answers one question: which few categories make up most of the problem? The idea comes from the economist Vilfredo Pareto, and Joseph Juran brought it to quality work as the "vital few and the useful many".
 
+## In plain words
+
+Most problems have many causes, but a few of them usually account for most of the trouble, like the few rooms that collect most of the dust in a house. A Pareto chart sorts the categories of a problem from the biggest to the smallest as bars, and adds a line that keeps a running total, so you can see at a glance which few to tackle first.
+
 ## When to use it
 
 - You have a list of defects, complaints, downtime reasons or scrap codes and need to decide where to start.
@@ -68,6 +72,12 @@ The cost of a reject is not the same for every defect, though. Short shots, sink
 ```
 
 ## How to read the results
+
+### In plain words
+
+Two of the six defects, short shots and flash, make up 73% of the rejected housings, and short shots alone are 45%. Counting cost instead of number changes the order: scratches are only 7% of the rejects but 41% of the money lost, because a scratched housing is scrapped after painting. Short shots rank high both ways, so they are a safe first project at the presses. Scratches deserve their own project in painting and packing. Next, break short shots down by press, mold or shift, and list their possible causes.
+
+### The details
 
 - **Look for the break.** In the count chart, the first two bars are tall and the rest are short. The cumulative line climbs steeply and then flattens. That break separates the vital few from the rest.
 - **Read the cumulative line at the break.** Two defects out of six cause 73.2% of the rejects. Eliminating short shots alone would remove 45.4%.

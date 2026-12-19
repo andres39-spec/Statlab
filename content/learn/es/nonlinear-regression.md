@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión no lineal** ajusta por mínimos cuadrados una ecuación cuyos parámetros entran de forma no lineal, como y = θ₁(1 − e^(−θ₂x)). Tú eliges la forma de la curva a partir de la física o de la experiencia; el ajuste encuentra los valores de los parámetros, sus errores estándar y la dispersión de los residuos. Los parámetros suelen tener un significado físico, como una resistencia final o una constante de velocidad, y esa es la razón principal para usarla en lugar de un polinomio.
 
+## En palabras sencillas
+
+Algunas relaciones siguen una curva cuya forma conoces por la física o la experiencia, como una resistencia que sube rápido al principio y luego se estabiliza hacia un techo. La regresión no lineal ajusta ese tipo de curva a tus datos y encuentra los números que la definen, como el techo y qué tan rápido se acerca a él. Esos números suelen tener un significado físico, y por eso son más útiles que una curva de uso general.
+
 ## Cuándo usarla
 
 - La respuesta sube o baja hacia una meseta: resistencia de un adhesivo durante el curado, temperatura de una pieza que se enfría al aire, pérdida de humedad en un secador.
@@ -77,6 +81,12 @@ S = 0.505 MPa con 10 grados de libertad (t = 2.228). Una recta por los mismos pu
 La pregunta de producción es cuándo se pueden manipular las piezas, al 90% de la resistencia total. Según el modelo, t₉₀ = ln(10)/θ₂ = 17.9 h. Al propagar la incertidumbre de los parámetros (el método delta) se obtiene un error estándar de 1.12 h y un intervalo aproximado del 95% de 15.4 a 20.4 h, así que la planta fija el tiempo de manipulación en 21 h.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El adhesivo va hacia una resistencia de curado completo de unos 18.6 MPa, a la que se acerca cerca de un 13% de lo que le falta por hora. La curva ajusta bien: los puntos quedan a unos 0.8 MPa de ella, tres veces más cerca que con una línea recta. La pregunta de producción era cuándo llegan las piezas al 90% de su resistencia completa: a unas 17.9 horas, posiblemente entre 15.4 y 20.4 horas, así que la planta fijó el tiempo de manejo en 21 horas. Los datos llegan hasta 18.0 MPa, así que el techo se asoma un poco más allá de ellos; tiempos de curado más largos en la prueba lo fijarían mejor.
+
+### Los detalles
 
 - **Lee los parámetros como física.** θ₁ = 18.6 MPa es la resistencia a la que se dirige el adhesivo; los datos llegan hasta 18.0 MPa, así que el ajuste extrapola un poco, y su intervalo (±0.94 MPa) muestra cuánto.
 - **Revisa los residuos.** Se quedan dentro de unos ±0.8 MPa sin una tendencia clara. Hay un tramo de cinco residuos negativos de 10 a 18 h, pero una [prueba de corridas](learn:runs-test) sobre los signos encuentra 5 corridas donde se esperan 7 (p ≈ 0.23), algo común por azar. Una corrida larga de positivos al principio y negativos al final indicaría que la curva verdadera tiene otra forma, como una curva en S con un arranque lento.

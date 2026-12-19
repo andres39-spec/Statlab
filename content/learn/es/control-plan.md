@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Un plan de control es una tabla que indica, para cada paso de un proceso, qué características del producto y del proceso se controlan, cómo se miden, con qué frecuencia, con qué método y qué hacer cuando algo sale mal.** Es la respuesta escrita a "¿cómo nos aseguramos de que este proceso siga haciendo piezas buenas?". Nace del [AMEF](learn:fmea-explained) de proceso, que identifica lo que puede fallar, y termina en el plan de reacción, que le dice al operador exactamente qué hacer con el proceso y con el producto cuando una verificación falla. En la industria automotriz se exige un plan de control para cada número de parte; en otras industrias es la forma habitual de cerrar la fase Controlar de un proyecto [DMAIC](learn:dmaic-explained).
 
+## En palabras sencillas
+
+Un plan de control es la respuesta escrita a una pregunta: ¿cómo nos aseguramos de que este proceso siga haciendo piezas buenas? Es una tabla que dice, para cada paso, qué se revisa, cómo se mide, cada cuánto y, sobre todo, qué hace exactamente el operador cuando una revisión sale mal. Convierte lo que el equipo aprendió sobre lo que puede fallar en una rutina diaria en el piso.
+
 ## Para qué sirve un plan de control
 
 Un plan de control cumple tres funciones:

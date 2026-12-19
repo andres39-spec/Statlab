@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de componentes principales** (PCA) reemplaza un conjunto de variables correlacionadas por unas pocas variables nuevas, los componentes principales, que no están correlacionadas entre sí y recogen la mayor parte de la variación. Cada componente es una suma ponderada de las variables originales. Cuando cinco pruebas de calidad de un material se mueven juntas por una o dos causas de fondo, el PCA muestra esas causas como uno o dos componentes, y puedes vigilar dos números en lugar de cinco.
 
+## En palabras sencillas
+
+Cuando sigues muchas mediciones que tienden a subir y bajar juntas, como cinco pruebas de laboratorio en cada lote de material, a menudo reflejan solo una o dos causas escondidas. Los componentes principales encuentran esas pocas direcciones de fondo y convierten las muchas mediciones en un par de puntuaciones resumen, así como la estatura y la complexión resumen casi todo lo que mide un sastre. Así puedes vigilar dos números en vez de cinco y detectar los lotes que son raros en conjunto.
+
 ## Cuándo usarlo
 
 - Mides muchas características correlacionadas en cada pieza, lote o batch y quieres ver los patrones principales.
@@ -82,6 +86,12 @@ Graficar las puntuaciones de cada lote en los dos componentes muestra todos los 
 Dos lotes se separan. El lote 10 (CP1 = 5.59) es el más rígido y frágil: densidad 0.9106 g/cm³, elongación 318% e impacto 2.92 kJ/m², contra promedios de 0.9051, 449% y 4.48. El lote 7 (CP2 = 4.29) tiene la mayor fluidez, MFI de 15.7 g/10 min contra un promedio de 12.0, con baja resistencia a la tensión. Ambos ameritan una llamada al proveedor.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dos puntuaciones resumen cargan 90% de las diferencias entre los 30 lotes; las otras tres añaden poco. La primera puntuación opone lotes rígidos, fuertes y densos contra lotes tenaces y elásticos, probablemente por cómo se cristalizó la resina. La segunda opone lotes que fluyen con facilidad contra lotes fuertes, probablemente por el largo de las moléculas del plástico. En la gráfica de las dos puntuaciones, el lote 10 se aparta como el más rígido y frágil, y el lote 7 como el más fluido y débil. Vale la pena llamar al proveedor por ambos. Recuerda que las puntuaciones son patrones en los datos; lo que las causa te toca confirmarlo a ti.
+
+### Los detalles
 
 - **Decide cuántos componentes conservar.** Reglas comunes: conservar los componentes con valor propio mayor que 1 (con matriz de correlación), buscar el codo en la gráfica de sedimentación, o conservar los suficientes para explicar de 80 a 90% de la variación. Aquí las tres apuntan a dos.
 - **Nombra los componentes por sus coeficientes grandes.** Busca variables con coeficientes grandes del mismo signo o de signo opuesto y pregúntate qué causa física las movería así.

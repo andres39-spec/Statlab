@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Engineers do not need all of statistics. Most day-to-day work in a plant or lab comes down to seven questions: what do my data look like, is the process stable, can it meet the specification, can I trust the measurement, did a change make a difference, what drives the output, and which settings are best. Each question has a standard tool: **descriptive statistics, control charts, capability analysis, measurement system analysis, hypothesis tests, regression and design of experiments**. This guide is a map of those tools, the order in which they usually come, and where to learn each one.
 
+## In plain words
+
+Engineers do not need all of statistics. Most everyday work in a plant or lab comes down to seven questions: what do my data look like, is the process steady, can it meet the specification, can I trust the measurement, did a change make a difference, what drives the result, and which settings are best. Each question has a standard tool, much as a toolbox has a tool for each kind of fastener. This guide matches each question to its tool and points to the article that teaches it.
+
 ## The map
 
 | Question | Tool | Start here |

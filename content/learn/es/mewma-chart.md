@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica MEWMA** (promedio móvil ponderado exponencialmente multivariado) hace con varias variables correlacionadas lo que la [gráfica EWMA](learn:ewma-chart) hace con una. Suaviza el vector de mediciones en el tiempo con un peso λ y luego reduce el vector suavizado a un solo número, una distancia T² al objetivo. Como el suavizado junta evidencia de muchas observaciones, detecta corrimientos pequeños y sostenidos del vector de medias mucho antes que la [gráfica T²](learn:t-squared-chart), que mira una observación a la vez.
 
+## En palabras sencillas
+
+Cuando dos o más mediciones de un producto normalmente se mueven juntas, una gráfica MEWMA las vigila como conjunto. Lleva un promedio móvil de cada medición en el que las muestras recientes pesan más y las viejas se desvanecen, y luego convierte en un solo número qué tanto se ha alejado ese conjunto de promedios de sus objetivos. Como el promedio móvil acumula evidencia de muchas muestras, detecta un corrimiento pequeño y duradero mucho antes que mirar una muestra a la vez.
+
 ## Cuándo usarla
 
 - Mides dos o más características correlacionadas en cada unidad o muestra, y los corrimientos que importan son pequeños: de unas 0.5 a 1.5 en la distancia multivariada que se define abajo.
@@ -66,6 +70,12 @@ Un secador por aspersión de una planta lechera produce leche descremada en polv
 La MEWMA cruza h en la muestra 15. Ninguna de las 15 muestras es inusual por sí sola: la mayor T² ordinaria es 6.45, muy abajo del límite de 11.83 de la gráfica T² con parámetros conocidos, y las gráficas de individuos de humedad y de densidad no muestran señal en ninguna de las ocho pruebas. Pero las muestras 9 a 15 promedian 3.567 % de humedad y 0.593 g/mL de densidad, más húmedas y más ligeras que el objetivo al mismo tiempo, un corrimiento de alrededor de δ = 1.2. Una limpieza del evaporador antes de la muestra 9 había dejado el concentrado con menos sólidos, así que el secador producía un polvo más húmedo y esponjoso. Se corrigieron los ajustes del evaporador.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La gráfica da la señal en la muestra 15. Ninguna muestra se veía rara por sí sola, y las gráficas de humedad y de densidad por separado no mostraban nada. Pero desde la muestra 9, el polvo salió más húmedo y más ligero que el objetivo al mismo tiempo, un patrón que las dos mediciones rara vez muestran juntas por casualidad. La causa fue una limpieza del evaporador antes de la muestra 9 que dejó el concentrado con menos sólidos. Para ver qué medición se movió, mira el promedio móvil de cada una; aquí la humedad subió mientras la densidad bajó. Después de corregir una causa, reinicia la gráfica desde el objetivo.
+
+### Los detalles
 
 - **Un punto arriba de h** indica que el vector de medias suavizado se movió. El corrimiento pudo empezar varias muestras antes; busca hacia atrás dónde empezó a subir T².
 - **Para ver qué variable se movió**, revisa los componentes de Zᵢ, o las EWMA individuales, divididos entre sus desviaciones estándar. En el ejemplo, el componente de humedad subió mientras el de densidad bajó.

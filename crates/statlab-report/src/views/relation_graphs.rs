@@ -276,7 +276,7 @@ pub fn scatter_view(result: &ScatterplotResult, regional: Regional, lang: Lang) 
         glossary.push(entry(t.t(results::relRsq), t.t(results::relGlossaryRsq)));
         glossary.push(entry("S".to_owned(), t.t(results::relGlossaryS)));
     }
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }
 
 // ——— Matrix plot ———
@@ -446,7 +446,7 @@ pub fn matrix_view(result: &MatrixPlotResult, regional: Regional, lang: Lang) ->
     if result.line {
         glossary.push(entry(t.t(results::relGlossaryLineTerm), t.t(results::relGlossaryLine)));
     }
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }
 
 // ——— Bubble plot ———
@@ -605,6 +605,8 @@ pub fn bubble_view(result: &BubblePlotResult, regional: Regional, lang: Lang) ->
         explain.push(t.t(results::bubbleExplainRead));
     }
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: vec![ViewTable {
             caption: Some(t.t(results::bubbleCaption)),
             table: table_data,

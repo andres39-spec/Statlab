@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para una prueba t de 2 muestras** es el número de unidades que debes tomar de cada uno de dos grupos para que una [prueba t de 2 muestras](learn:two-sample-t-test) detecte una diferencia dada entre sus medias con la potencia elegida. Depende del nivel de significancia, la potencia, la diferencia que importa y la desviación estándar dentro de cada grupo. La respuesta exacta usa la distribución t no central; una aproximación normal te deja a una o dos unidades.
 
+## En palabras sencillas
+
+Antes de comparar dos proveedores, dos máquinas o dos métodos, decide cuántas unidades tomar de cada uno. Este cálculo encuentra el número por grupo que da una buena probabilidad de notar una diferencia de promedios que te importa, dada una idea aproximada de cuánto se dispersan las unidades sueltas dentro de un grupo. Con muy pocas unidades, una diferencia real se pierde fácilmente en la dispersión, como tratar de distinguir a dos corredores por una sola carrera.
+
 ## Cuándo usarlo
 
 - Planeas comparar dos proveedores, máquinas, materiales o métodos en una característica medida.
@@ -51,6 +55,12 @@ Verificación por simulación: 200,000 pares de muestras de 39 barras, con media
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Treinta y nueve barras de cada acería dan 90% de probabilidad de notar una diferencia de 3 MPa en la resistencia promedio, si las barras suelen dispersarse unos 4 MPa dentro de una acería; una simulación de 200,000 comparaciones coincide. Son 78 pruebas en total. Con solo 10 barras por acería la probabilidad baja a cerca de 36%, así que lo más probable es que veas "sin diferencia" aunque sí la haya. Si 78 pruebas cuestan demasiado, confórmate con 80% de probabilidad con 29 barras por acería, y anota esa decisión en el plan.
+
+### Los detalles
 
 - **Cada curva es un tamaño de muestra.** Busca en el eje horizontal la diferencia que importa y lee la probabilidad de detectarla.
 - **Las muestras chicas solo encuentran diferencias grandes.** Con 10 barras por acería, una diferencia de 3 MPa se detecta solo 36% de las veces; lo más probable es que concluyas "no hay diferencia" aunque sí la haya.

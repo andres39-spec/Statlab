@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **reliability test plan** tells you how many units to test, for how long, and how many failures you can allow, to show with a stated confidence that a product meets a reliability goal. The most common is the **zero-failure (success-run) demonstration test**: test n units for a set time and pass if none fail. If you can assume a Weibull shape, you can trade units for test time: fewer units tested longer.
 
+## In plain words
+
+Before a new part goes into production, a customer may ask you to show that it lasts: for example, that at least 95 parts in 100 survive 1,000 hours. A reliability test plan tells you how many parts to test, for how long, and how many failures you can allow to make that claim with a stated level of certainty. The simplest plan is to test a set number of parts and pass only if none fail; testing longer lets you test fewer.
+
 ## When to use it
 
 - A customer or a design specification asks you to demonstrate "R = 95% at 1,000 hours with 90% confidence" or a B10 life.
@@ -78,6 +82,12 @@ Sample sizes for zero failures at different test lengths and assumed shapes:
 **For comparison, an MTBF test.** To show an MTBF of 5,000 hours at 90% confidence with zero failures needs T = 5,000 × 4.605 / 2 = 11,513 unit-hours; with one failure allowed, 5,000 × 7.779 / 2 = 19,449 unit-hours.
 
 ## How to read the results
+
+### In plain words
+
+To back the claim with 90% certainty and no failures allowed, test 45 bearings for 1,000 hours. If they wear out as earlier bearings did, 20 bearings tested for 1,500 hours, or 12 for 2,000 hours, back it just as well. That shortcut rests on the assumed wear pattern: if bearings actually wear out more slowly, 20 bearings for 1,500 hours give only about 85% certainty. Allowing one failure needs 77 bearings at 1,000 hours. A pass backs the goal at that certainty and nothing more; a failure means the plan fails, and the failed part shows what to fix.
+
+### The details
 
 - **A pass demonstrates the goal at the stated confidence, nothing more.** Zero failures in 45 units does not mean R = 1; it means you are 90% confident that R ≥ 0.95.
 - **A failure is information.** If a unit fails, analyze it. The plan fails, and the failure mode tells you what to fix.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **expanded gage R&R study** extends the standard parts-and-operators study to more sources of measurement variation: several gauges, fixtures, labs, shifts or test positions, in any combination of crossed and nested factors. It fits a general linear model with variance components, so it can also handle unbalanced data and missing cells. The question stays the same as in a [crossed gage R&R](learn:gage-rr-crossed): how much of the observed variation is measurement error, and where does it come from?
 
+## In plain words
+
+A standard gauge study looks at parts and operators. Real measuring often has more sources of difference: two gauges on two lines, several fixtures, labs or shifts. The expanded study includes any of these and splits the variation in the readings among all of them, so you can see which source adds the most noise. It also copes with studies where some combinations are missing.
+
 ## When to use it
 
 - More than one gauge or fixture of the same type is used in production, and you need to know whether they agree.
@@ -78,6 +82,12 @@ ndc = floor(1.41 × 0.03051 / 0.00626) = 6.
 ```
 
 ## How to read the results
+
+### In plain words
+
+The biggest measurement problem is the gauges: gauge 2 reads about 0.007 mm higher than gauge 1, on every one of the five housings, which is more than the gauges' own repeat scatter and far more than the operators' differences. A study with only one gauge would have rated this system good and missed the offset completely. A steady offset like this usually means the gauge was set to the wrong master, not that it is worn. Reset gauge 2 against its master, then check it again with a short study.
+
+### The details
 
 - **The gauges are the largest measurement problem.** Gauge 2 reads 0.007 mm higher on average (3.0095 against 3.0024), higher on all five housings. The gauge component (16% of study variation) is bigger than repeatability (12%) and dwarfs the operators (3%).
 - **A two-factor study would have missed it.** With one gauge, this system would look good: repeatability plus operators come to about 12% of study variation. The gauge-to-gauge offset only appears when both gauges are in the study.

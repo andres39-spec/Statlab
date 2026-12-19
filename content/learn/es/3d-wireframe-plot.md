@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de malla 3D** dibuja una superficie como una red de líneas: cada línea sigue la respuesta a lo largo de una fila o una columna de una cuadrícula sobre dos variables, y en conjunto las líneas delinean la forma. Es una [gráfica de superficie 3D](learn:3d-surface-plot) sin sombreado, así que puedes ver a través de ella las partes de atrás. Sirve para cuadrículas de valores medidos, como alturas a lo largo de una placa o temperaturas en un molde, y también para modelos ajustados.
 
+## En palabras sencillas
+
+Imagina que tiendes una red de pesca sobre una superficie y luego miras solo la red. Una gráfica de malla 3D hace eso con números: une con líneas las alturas medidas en una cuadrícula, así que la malla muestra la forma, un tazón, una cúpula o una torcedura, y puedes ver a través de ella hasta el fondo. Responde preguntas como qué tan plana está una placa o cómo se reparte el calor en un molde.
+
 ## Cuándo usarla
 
 - Tienes mediciones en una cuadrícula regular, por ejemplo de una máquina de medición por coordenadas (CMM), y quieres ver la forma general: arqueo, torsión, concavidad o escalón.
@@ -49,6 +53,12 @@ Los números detrás de la imagen:
 Una malla de los residuos, después de quitar el plano, muestra la torsión con más claridad todavía. Una torsión así suele venir de la sujeción durante el maquinado o de esfuerzos residuales liberados después del último corte, así que los siguientes pasos son revisar la secuencia de sujeción y considerar un relevado de esfuerzos antes del acabado.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La placa está torcida, no curvada como un tazón: dos esquinas opuestas quedan altas y las otras dos bajas, como una silla de montar. Al quitar la inclinación que tenía la placa sobre la mesa de medición, sus puntos más alto y más bajo quedan a unos 17 micrómetros, más que los 15 que permite el plano, así que la placa no pasa. Una torcedura así suele venir de cómo se sujetó la placa mientras se maquinaba, así que revisa primero la sujeción.
+
+### Los detalles
 
 - **Forma general.** Un tazón o una cúpula indican arqueo; esquinas opuestas arriba y abajo indican torsión; un escalón repentino en las líneas indica una ceja o un problema de medición.
 - **Inclinación contra forma.** Una superficie plana pero inclinada es un tema de montaje, no de forma. Quita el plano de mejor ajuste antes de juzgar la forma.

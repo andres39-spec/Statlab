@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **two-sample equivalence test** shows that two independent groups, such as a new and a current machine, a second-source and a first-source material, or a new and an old furnace, have means that differ by less than a margin you set in advance. It is the right tool for the claim "the new one is as good as the old one". A [2-sample t test](learn:two-sample-t-test) cannot make that claim: a non-significant result only means the data did not show a difference.
 
+## In plain words
+
+"The new furnace is as good as the old one" is a claim you have to prove, not assume. An ordinary comparison that finds no difference may only mean you tested too few parts. The equivalence test asks the data for evidence that the two averages differ by less than a margin set in advance. If the evidence is not there, the honest answer is "not shown yet", even when no difference was found.
+
 ## When to use it
 
 - Qualifying a second machine, line, furnace, mold cavity or supplier against the one already approved.
@@ -54,6 +58,12 @@ The means are 44.79 HRC (new) and 45.06 HRC (current), so d = −0.275 HRC. The 
 The 90% confidence interval for the difference is −0.275 ± 1.783 × 0.424, from **−1.03 to 0.48 HRC**. Its lower end is just outside −1.0, so equivalence is **not** shown (p = 0.057).
 
 ## How to read the results
+
+### In plain words
+
+Gears from the new furnace average 0.275 HRC softer. The range that catches the true difference 90 times out of every 100 runs from 1.03 softer to 0.48 harder, and its softer end pokes just past the margin of 1.0, so equivalence is not shown: the p-value, the chance of data like these if the new furnace were really 1.0 or more softer, is 0.057, above the usual cutoff of 0.05. An ordinary comparison finds no difference, but that only means the data are too few to tell. With 8 gears each, a study like this shows equivalence only about 37 times in 100; about 20 gears per furnace would raise that to about 84. Test more gears and keep the margin where it is.
+
+### The details
 
 - **No difference found, and no equivalence shown.** A 2-sample t test on the same data gives p = 0.53. Read as a qualification, that would pass the new furnace. The equivalence test says the data still allow the new furnace to be up to 1.03 HRC softer, which is outside the margin.
 - **The problem is the sample size, not necessarily the furnace.** The interval is wide because there are only eight gears per furnace and the new furnace's parts scatter more. Simulation with the observed standard deviations gives this design only about a 37% chance of showing equivalence even if the true difference is −0.275 HRC; about 20 gears per furnace would raise it to about 84%.

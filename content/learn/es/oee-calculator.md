@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **OEE (eficiencia general de los equipos, por sus siglas en inglés)** mide cuánto del tiempo de producción planeado de una máquina o línea se convierte en piezas buenas a la velocidad ideal. Es el producto de tres razones: **disponibilidad** (¿estaba funcionando?), **rendimiento** (¿funcionaba a toda velocidad?) y **calidad** (¿las piezas salieron buenas?). Un OEE de 75% significa que se perdió una cuarta parte del tiempo planeado, y el desglose de esa pérdida te dice dónde trabajar.
 
+## En palabras sencillas
+
+El OEE mide cuánto del tiempo planeado de una máquina se convierte en piezas buenas hechas a velocidad completa. Multiplica tres proporciones: cuánto del tiempo estuvo funcionando la máquina, qué tan cerca de la velocidad completa trabajó y cuántas de sus piezas salieron buenas. Un OEE de 75% significa que se perdió una cuarta parte del tiempo planeado, y repartir esa pérdida por causa te dice dónde trabajar primero.
+
 ## Cuándo usarla
 
 - Quieres un solo número para seguir la productividad de una máquina o línea cuello de botella a lo largo del tiempo.
@@ -74,6 +78,12 @@ El contador de la máquina registró 18 minutos de paros cortos de menos de 2 mi
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La máquina llegó a 74.7%: de 450 minutos planeados, 336 se convirtieron en cajas buenas a velocidad completa y 114 se perdieron. El atasco y el cambio de formato, las pérdidas que todos notan, costaron 47 minutos, y los rechazos 14. Pero la mayor pérdida individual es más callada: trabajar debajo de la velocidad completa costó 35 minutos, y otros 18 se fueron en paros cortos que ningún reporte de tiempo muerto muestra. Averigua por qué la máquina va lenta; un ajuste de velocidad bajado después de atascos pasados es una razón común. Recuperar solo eso añadiría casi 8 puntos de OEE. Sigue el OEE turno por turno para ver si las mejoras se sostienen.
+
+### Los detalles
 
 - **74.7% significa 114 minutos perdidos.** De 450 minutos planeados, 336 produjeron cajas buenas a velocidad ideal. Los otros 114 minutos son la oportunidad.
 - **La pérdida más grande está escondida.** La bitácora del operador menciona el atasco y el cambio de modelo, pero la pérdida individual más grande es trabajar lento: 35 minutos. Recuperarla sumaría 35 / 450 = 7.8 puntos de OEE. Averigua por qué la máquina trabaja por debajo de su velocidad ideal: una velocidad que se bajó después de atascos pasados es una razón común.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica EWMA** (promedio móvil ponderado exponencialmente) muestra un promedio acumulado en el que cada observación nueva recibe un peso λ y todos los datos anteriores juntos reciben un peso 1 − λ. Los valores viejos se desvanecen poco a poco en lugar de desaparecer de golpe. Como el estadístico graficado promedia muchas observaciones, sus límites son angostos, y la gráfica detecta corrimientos pequeños y sostenidos de la media mucho antes que una gráfica de individuos.
 
+## En palabras sencillas
+
+Una gráfica EWMA grafica un promedio móvil en el que cada nueva lectura cuenta un poco y las lecturas viejas se desvanecen poco a poco, como un recuerdo que se debilita con el tiempo. Como cada punto mezcla muchas lecturas, las subidas y bajadas ordinarias se cancelan en buena parte, y sus límites pueden quedar cerca del objetivo. Eso le permite detectar un corrimiento pequeño y duradero del promedio mucho antes que una gráfica de lecturas individuales.
+
 ## Cuándo usarla
 
 - Graficas valores individuales o medias de subgrupos y los corrimientos que importan son pequeños: de 0.5 a 1.5 desviaciones estándar.
@@ -58,6 +62,12 @@ Una línea de niquelado electrolítico mantiene su baño en 80.0 g/L de níquel.
 La EWMA cruza su límite inferior en el análisis 20. En una gráfica de individuos con límites de 76.4 a 83.6 g/L, ninguno de los 20 valores queda fuera, y ninguna de las ocho pruebas se ha activado. Los análisis 13 a 20 promedian 78.9 g/L, unas 0.9σ abajo del objetivo. Un diseño nuevo de racks introducido esa semana sacaba más solución del tanque en cada ciclo, y las adiciones de níquel no se habían aumentado en la misma medida. Se subió la tasa de reposición.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El promedio móvil cruzó su línea inferior en el análisis 20. Ninguno de los 20 análisis individuales se salió de lo ordinario por sí solo, y ninguna regla se activó en la gráfica de valores individuales. Los últimos ocho análisis promedian 78.9 g/L, unos 1.1 g/L debajo del objetivo de 80.0, un corrimiento pequeño que las lecturas individuales esconden. La causa fue un nuevo diseño de rack que sacaba más solución del tanque, así que se aumentaron las adiciones de níquel para compensar. Después de una corrección así, reinicia el promedio móvil en el objetivo para que las lecturas viejas dejen de jalarlo.
+
+### Los detalles
 
 - **Un punto fuera de los límites** indica que el promedio ponderado reciente se movió. El corrimiento pudo empezar varios puntos antes; busca hacia atrás dónde empezó la tendencia de la EWMA.
 - **La dirección de la EWMA dice mucho.** Una pendiente constante hacia un límite es una deriva; un salto seguido de una meseta es un cambio de nivel.

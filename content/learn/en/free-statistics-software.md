@@ -8,9 +8,11 @@ related: statistics-for-engineers, descriptive-statistics, project-files, import
 updated: 2026-12-07
 ---
 
-Good free statistics software for engineering work gives **results you can verify, methods you can see, and control over your data**. Before you rely on any tool, check six things: whether its results are validated against published reference values, whether it tells you exactly which formulas and defaults it uses, where your data go, whether it works offline, whether you can get data in and out in common formats, and whether it works in your language and number format. Price is the easy part; a wrong Cpk or a leaked production file costs far more than a license.
+Good free statistics software for engineering work gives **results you can verify, methods you can see, and control over your data**. Before you rely on any tool, check six things: whether its results are validated against published reference values, whether it tells you exactly which formulas and defaults it uses, where your data go, whether it works offline, whether you can get data in and out in common formats, and whether it works in your language and number format. Price is the easy part; a wrong Cpk or a leaked production file costs far more than a license. This guide explains each criterion, shows a simple accuracy test you can run on any tool, and describes how StatLab approaches each point.
 
-This guide explains each criterion, shows a simple accuracy test you can run on any tool, and describes how StatLab approaches each point.
+## In plain words
+
+A free program is only worth using if you can trust its numbers. Before you rely on one, ask six plain questions: has it been checked against published answers, does it say how it works out each result, where do your data go, does it work without internet, can you get your data in and out easily, and does it speak your language and write numbers your way. This guide explains each question and gives you a quick test you can run on any program yourself.
 
 ## Why "free" is not the main question
 

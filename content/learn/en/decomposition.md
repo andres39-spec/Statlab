@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Decomposition** splits a time series into a trend, a seasonal pattern that repeats every period (every 12 months, every 4 quarters, every 7 days) and an irregular part that is left over. It answers questions such as "how much higher is the fourth quarter than average?" and "is demand really growing once the season is taken out?". Putting the trend and the seasonal indices back together gives a forecast.
 
+## In plain words
+
+Many sales or production figures mix three things: a slow trend up or down, a pattern that repeats every year or every week, and leftover noise. Decomposition pulls them apart, like separating the tide from the waves. Once the season is set aside, you can see whether demand is really growing, and how much busier one quarter is than the average. Putting the trend and the season back together gives a forecast.
+
 ## When to use it
 
 - A [time series plot](learn:time-series-plot) shows a pattern that repeats with a known period, plus a trend.
@@ -80,6 +84,12 @@ The multiplicative fit has MAPE 1.13%, MAD 15.1 and MSD 493. The additive versio
 Forecasts for year 6 are the trend at t = 21 to 24 times each index: 1302.3, 1482.7, 1657.7 and 2219.8 pumps. For Q1: (1013.82 + 28.716 × 21) × 0.8054 = 1302.3.
 
 ## How to read the results
+
+### In plain words
+
+The fourth quarter runs 30% above the trend and the first quarter 19% below it, because pumps ship before winter. With the season taken out, shipments climb steadily, by about 29 pumps per quarter. The model that lets the seasonal swing grow with the level fits much better than one with a fixed swing: its forecasts missed by 1.1% on average, against 2.6%. Next year's forecasts are about 1,302, 1,483, 1,658 and 2,220 pumps for the four quarters, a basis for planning staff and materials.
+
+### The details
 
 - **Seasonal indices** read as percentages of the trend: 1.3035 means 30% above the trend level for that quarter.
 - **The seasonally adjusted series** shows the underlying direction. A drop in the raw data that disappears after adjustment is just the season.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Trend analysis** fits a smooth curve of time to a series, such as monthly orders or weekly scrap, and extends that curve to forecast the next periods. It is the simplest forecasting model: the whole history gets one equation, every point carries the same weight, and there is no seasonal pattern. Use it when the series moves steadily in one direction and you want a clear, explainable projection.
 
+## In plain words
+
+Trend analysis draws one smooth curve through a whole history, such as monthly orders, and extends it to forecast the next months, like extending the line of a child's growth chart. Every month counts the same and there is no seasonal pattern. It suits series that move steadily in one direction when you want a simple projection you can explain.
+
 ## When to use it
 
 - A [time series plot](learn:time-series-plot) shows a steady rise or fall without a repeating seasonal pattern.
@@ -77,6 +81,12 @@ Forecasts for the next six months:
 The curved models agree within a unit by month 30, and both sit about 57 orders above the straight line. The distributor plans warehouse staffing on the exponential forecast, because steady percentage growth is easier to defend than a quadratic, and it will check the forecast every month against actual orders.
 
 ## How to read the results
+
+### In plain words
+
+Orders are growing faster over time: the straight line misses low in the middle months and high in the last ones, so a curve fits better. The two curved models fit almost equally well; one reads as steady growth of about 2.6% a month. Both forecast about 896 orders by month 30, some 57 above the straight line. Small differences in their accuracy scores are noise; the 57-order gap between reasonable models is part of the uncertainty of the forecast. Plan on the curved forecast and compare it with real orders every month.
+
+### The details
 
 - **Compare the accuracy measures across models,** but do not chase small differences. A gap like 651 against 656 is noise.
 - **Look at the residuals over time.** A run of same-signed residuals means the model shape is wrong, as with the linear fit here.

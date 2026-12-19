@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **autocorrelación parcial** en el rezago k es la correlación entre yₜ y yₜ₋ₖ después de quitar el efecto de las observaciones intermedias (yₜ₋₁ a yₜ₋ₖ₊₁). La **función de autocorrelación parcial (PACF)** la reporta para los rezagos 1, 2, 3 y así sucesivamente. Mientras la [función de autocorrelación](learn:autocorrelation) mezcla vínculos directos e indirectos, la PACF conserva solo el directo, así que muestra cuántos valores pasados "recuerda" en realidad un proceso. Su uso principal es elegir el orden de un modelo autorregresivo (AR).
 
+## En palabras sencillas
+
+Las lecturas tomadas una tras otra a menudo hacen eco de su pasado reciente: un horno caliente sigue caliente un rato. Pero un eco puede ser directo, o solo transmitido, como un rumor que te llega por un amigo y no de la fuente. Esta herramienta mide qué tan fuerte está ligada cada lectura directamente a la lectura 1, 2, 3 o más pasos atrás, una vez que se toman en cuenta los pasos intermedios. El número de pasos con un lazo directo real te dice qué tan atrás recuerda de verdad el proceso.
+
 ## Cuándo usarla
 
 - Estás identificando un modelo [ARIMA](learn:arima) y necesitas el orden AR p.
@@ -66,6 +70,12 @@ El primer coeficiente, positivo, arrastra la temperatura hacia adelante; el segu
 Para el ingeniero de proceso, el resultado apunta a un lazo de control subamortiguado. Reducir la ganancia del controlador o agregar acción derivativa sería el siguiente experimento, comprobado al repetir la PACF con datos nuevos.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La temperatura del horno tiene un lazo directo con la lectura justo anterior y, en sentido contrario, con la anterior a esa; de tres pasos atrás en adelante, cada lazo es lo bastante pequeño para ser azar. Así que el proceso recuerda dos lecturas: la primera lleva la temperatura hacia adelante y la segunda la jala de regreso, lo que la hace oscilar alrededor del punto de ajuste en ciclos de unos 4 minutos. Un modelo construido con esos dos pasos no deja atrás más que ruido. Para el ingeniero esto apunta a un lazo de control que se pasa: prueba una ganancia menor en el controlador y luego repite la revisión con datos nuevos.
+
+### Los detalles
 
 - **Cuenta los rezagos significativos antes del corte.** Ese número es el orden AR candidato.
 - **Mira el signo.** Un φ₂₂ negativo después de un φ₁₁ positivo indica sobrepaso y corrección, típico de los lazos de retroalimentación.

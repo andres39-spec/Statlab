@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **pronóstico con el mejor ARIMA** ajusta un conjunto de modelos [ARIMA](learn:arima) candidatos a una serie, elige el que tiene el mejor criterio de información y pronostica con él. Sustituye la mayor parte del trabajo manual de leer la ACF y la PACF por una comparación sistemática, y conserva las mismas revisiones finales. Sirve cuando pronosticas muchas series o cuando la ACF y la PACF no apuntan con claridad a un solo modelo.
 
+## En palabras sencillas
+
+Hay muchas maneras de modelar una serie que deambula en el tiempo, y elegir una a mano requiere práctica. Esta herramienta prueba un conjunto de modelos candidatos con tus datos, califica cada uno por qué tan bien ajusta con una penalización por ser complicado, se queda con el mejor y pronostica con él. Es como probarse varias chamarras y quedarse con la que mejor queda sin bulto de más. Aun así revisas al ganador antes de confiar en él.
+
 ## Cuándo usarlo
 
 - La ACF y la [PACF](learn:partial-autocorrelation) sugieren más de un modelo posible.
@@ -90,6 +94,12 @@ con φ = 0.423 (EE 0.117). Pruebas de Ljung–Box de los residuos: Q(6) = 3.55 (
 El pronóstico se estabiliza en 28.33 °C, pero el intervalo sigue abriéndose, de ±0.8 °C mañana a unos ±3.4 °C a una semana. Ese es el mensaje honesto de una serie que deambula: el siguiente día o dos son predecibles, una semana no. El taller usa el modelo para planear el enfriador del día siguiente y vigila la temperatura real en lugar de confiar en pronósticos a una semana.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El mejor modelo dice que el cambio de cada día en la temperatura del tanque arrastra un poco del cambio del día anterior. Un modelo un poco distinto califica casi igual de bien, así que los datos no pueden distinguir con fuerza a los dos, pero pronostican casi lo mismo. El ganador no deja ningún patrón en sus errores. La temperatura de mañana se pronostica en 28.36 °C, con un margen de unos 0.8 °C; a una semana el pronóstico se estabiliza cerca de 28.3 °C, pero el rango se abre a unos 3.4 °C hacia cada lado. Usa el modelo para planear el enfriamiento de mañana, y vigila la temperatura real en lugar de confiar en pronósticos a una semana.
+
+### Los detalles
 
 - **La tabla de criterios** ordena los modelos; mira las diferencias, no solo al ganador.
 - **Los coeficientes y las revisiones de residuos del modelo elegido** confirman que el ganador es adecuado, no solo el mejor de un grupo débil.

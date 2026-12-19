@@ -176,6 +176,8 @@ pub fn normality_view(result: &NormalityResult, regional: Regional, lang: Lang) 
     }
 
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: vec![ViewTable {
             table,
             titles: Some(vec![

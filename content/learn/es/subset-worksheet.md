@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Sacar un **subconjunto** de la hoja de trabajo conserva solo las filas que quieres, o elimina las que no, en todas las columnas a la vez. Eliges las filas con una condición, como `Turno = "Noche"`, o con una lista de números de fila. Así reduces un conjunto de datos grande a una máquina, un turno o un lote antes de analizarlo, o quitas filas que no deberían estar, como tiros de prueba.
 
+## En palabras sencillas
+
+Hacer un subconjunto conserva solo las filas que quieres, o borra las que no, en todas las columnas a la vez, como sacar el contenido de un cajón de un archivero. Eliges las filas con una condición, como solo el turno de noche, o con una lista de números de fila. Reduce un conjunto grande de datos a una máquina, turno o lote antes de analizarlo, o quita filas que no deberían estar, como inyecciones de prueba.
+
 ## Cuándo usarlo
 
 - Quieres analizar un grupo por separado: una prensa, un proveedor, un producto.
@@ -80,6 +84,12 @@ Dos variantes con los mismos datos:
 - **Números de fila** `4, 7` con **Eliminar estas filas** quita exactamente esas dos filas y conserva ocho.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Antes de presionar Aceptar, el diálogo dice cuántas filas conserva la condición, aquí 4 de 10: las cinco piezas del turno de noche menos la que no tiene peso. Si el conteo está lejos de lo que esperabas, o es cero, la condición probablemente está mal, a menudo un valor de texto escrito o con mayúsculas distintas. Una fila con un valor faltante nunca se borra por una comparación, porque un peso faltante no se puede comparar con nada. Después, la línea de Resultados registra cuántas filas se conservaron, algo que puedes citar en un reporte. Guarda el proyecto antes, o usa deshacer, para recuperar los datos completos.
+
+### Los detalles
 
 - **Revisa el conteo antes de presionar Aceptar.** Si esperabas más o menos la mitad de las filas y el diálogo dice *Conserva 0 de 10 filas*, la condición está mal, muchas veces por una diferencia de escritura o de mayúsculas en un valor de texto.
 - **Lee el mensaje cuando la condición falla.** El diálogo dice qué está mal, como un nombre de columna que no conoce, o que la condición debe ser verdadera o falsa en cada fila.

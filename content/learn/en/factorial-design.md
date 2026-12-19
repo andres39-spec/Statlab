@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **factorial design** is an experiment that changes several factors at once and runs combinations of their levels, so you can estimate each factor's effect and how factors interact. In a **2-level** design every factor has a low and a high setting. A **full factorial** runs all 2ᵏ combinations of k factors; a **fractional factorial** runs a planned half, quarter or smaller fraction and accepts that some effects become mixed up (aliased) with others.
 
+## In plain words
+
+A factorial design is an experiment that changes several settings together and runs the combinations of their low and high values in a planned pattern. Every run then teaches you something about every setting, so you learn which settings matter, and whether the effect of one depends on another, with far fewer runs than changing one at a time. When there are many settings, running a planned half or quarter of the combinations saves more runs, at the price of some effects being mixed up with others.
+
 ## When to use it
 
 - You have two to about six factors that you believe matter, and you want their main effects and two-factor interactions.
@@ -76,6 +80,12 @@ The three center points have a mean of 50.60 N and a standard deviation of 0.70 
 ```
 
 ## How to read the results
+
+### In plain words
+
+Cure temperature matters most: raising it adds about 11.9 newtons of pull-off force. Cure time adds about 8.1 and a wider bead about 2.5. Clamp pressure makes no difference in this range, so set it for cost or cycle time. There is also an effect of about 5 newtons that is either temperature and time working together or pressure and bead width working together; this short design cannot tell those two apart, but in curing the first is far more likely. Runs at the middle settings show no bend in the response. With every helpful setting high, the model predicts about 63.5 newtons, as run 8 gave. Confirm with a few new runs, or run the other half of the design to separate the mixed-up pair.
+
+### The details
 
 - **Rank the effects.** Cure temperature and cure time dominate; clamp pressure does nothing in this range, so you can set it for cost or cycle time.
 - **Resolve aliases with process knowledge, then with data.** The AB + CD effect is most likely the temperature × time interaction, which is common in curing. To be sure, run the other half fraction (the eight runs with D = −ABC). Together the two halves form the full 2⁴ and separate every two-factor interaction.

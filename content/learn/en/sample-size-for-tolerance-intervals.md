@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for tolerance intervals** tells you how many units to test so that an interval built from them contains at least a stated proportion of all individual values (the coverage, such as 99%) with a stated confidence (such as 95%). For normal data, the interval is x̄ ± k·s and the sample size controls the factor k. Without a distribution assumption, the interval runs from the smallest to the largest value, and an exact binomial argument gives the sample size, which is where the familiar numbers 59 and 93 come from.
 
+## In plain words
+
+A customer may ask for proof that nearly all parts, say 99 in 100, fall inside the specification. A range built from a sample to cover that share of all parts needs enough units to be trusted. This calculation finds how many to test: tens of units if the values follow the familiar bell curve (most values near the middle, fewer far out), hundreds if you assume nothing about their shape, much as a tailor needs fewer fittings when the customer's build is a known standard size.
+
 ## When to use it
 
 - A customer, standard or validation protocol asks you to show that, say, 99% of parts fall inside the specification with 95% confidence.
@@ -72,6 +76,12 @@ With 18 shafts the study is close to a coin toss. If you want a 90% or better ch
 ```
 
 ## How to read the results
+
+### In plain words
+
+Eighteen shafts are the fewest that could ever show 99 in 100 shafts inside the 12.00 plus or minus 0.09 mm specification, but with 18 the range will fit only about half the time, even for a process exactly as planned, because the sample's average and spread wander. For a 90% chance of success, plan about 50 shafts. Without assuming a bell curve (most values near the middle, fewer far out), the same claim needs 473 shafts, every one inside the specification. Check the shape of the data before relying on the smaller numbers.
+
+### The details
 
 - **What StatLab prints.** Stat › Power and Sample Size › Sample size for tolerance intervals sets the question as Faulkenberry and Weeks do: the interval must cover at least the coverage with the confidence you choose, and also not be needlessly wide, covering more than a maximum percentage only with a small chance (5% by default). Give that maximum and it finds the smallest n for both methods; give sample sizes and it shows the maximum each allows, and the confidence the nonparametric interval reaches: for 95% coverage, 95.00% with 93 values two-sided and 95.15% with 59 one-sided (94.79% and 94.90% with one value fewer); for 99% coverage, 95.02% with 473.
 - **k falls fast up to about 30 and slowly after.** Most of the gain from more samples comes early.

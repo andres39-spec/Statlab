@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **potenciación del gradiente** (gradient boosting) construye una predicción como la suma de muchos [árboles de decisión](learn:decision-tree) chicos, cada uno ajustado a los errores que dejaron todos los árboles anteriores. Una tasa de aprendizaje reduce el aporte de cada árbol para que el modelo mejore en pasos chicos, y el número de árboles se elige donde el error en datos reservados deja de bajar. Bien ajustada, suele ser el método más exacto para datos de proceso en tabla; mal ajustada, memoriza los datos de entrenamiento.
 
+## En palabras sencillas
+
+El gradient boosting hace una predicción sumando muchos árboles de decisión pequeños, cada uno construido para corregir los errores que dejaron los árboles anteriores. Es como un equipo de editores, cada uno corrigiendo lo que se les pasó a los anteriores, con cada corrección pequeña para que nadie se exceda. Si paras muy pronto quedan errores; si sigues demasiado, el modelo empieza a memorizar las peculiaridades de los datos con los que aprendió en lugar del patrón real. Por eso el número de árboles se elige con piezas apartadas del aprendizaje.
+
 ## Cuándo usarla
 
 - Necesitas la mejor predicción posible a partir de datos de proceso, por ejemplo para predecir un resultado de laboratorio con mediciones en línea antes de que el laboratorio lo reporte.
@@ -60,6 +64,12 @@ Predecir cada pieza de validación con la media de entrenamiento da un RMSE de 0
 Con η = 0.1, el error de validación toca fondo en 0.086 mm cerca de 181 árboles y luego sube poco a poco hasta 0.092 mm con 500, mientras el error de entrenamiento sigue bajando, de 0.052 mm con 100 árboles a 0.019 mm con 500. Esa brecha es sobreajuste. η = 0.05 llega al mismo mínimo con cerca del doble de árboles y una curva más plana, así que el punto exacto de paro importa menos. η = 0.5 y 1.0 bajan rápido pero se quedan en un error peor. El mejor resultado, 0.086 mm, está cerca del piso de ruido de 0.08 mm: queda poco por encontrar.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+En las piezas apartadas, el error bajó de 0.263 mm, cuando cada pieza se predice simplemente con el promedio, a 0.086 mm con unos 181 árboles, cerca de un tercio. Más árboles después de eso hicieron que el error en las piezas apartadas subiera poco a poco mientras el error en las piezas de aprendizaje seguía bajando, la señal de que memoriza. Un paso más pequeño llegó al mismo error con el doble de árboles y una curva más plana, así que el punto de parada importó menos. El mejor error está cerca del ruido de medición conocido de 0.08 mm, así que queda poco por encontrar en estas entradas.
+
+### Los detalles
 
 - **Lee la curva de validación, no la de entrenamiento.** El error de entrenamiento siempre baja; el de validación tiene un mínimo.
 - **Un mínimo plano es buena señal.** Quiere decir que el resultado no depende del número exacto de árboles.

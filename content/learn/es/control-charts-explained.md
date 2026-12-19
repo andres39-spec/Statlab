@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de control** es una gráfica de datos del proceso en orden de tiempo con una línea central y dos límites de control calculados a partir del propio proceso. Mientras los puntos se queden entre los límites sin patrones inusuales, el proceso es estable y su variación viene de causas comunes. Un punto fuera de un límite, o un patrón como una corrida larga de un lado de la línea central, señala una causa especial que vale la pena investigar. Hay gráficas para mediciones, para conteos de defectos y de defectuosos, para desplazamientos pequeños y para varias características a la vez, pero todas funcionan de la misma manera.
 
+## En palabras sencillas
+
+Una gráfica de control muestra las mediciones en el orden en que se hicieron, con una línea central en el promedio y dos líneas arriba y abajo que marcan hasta dónde llega la variación ordinaria de todos los días. Esas líneas salen de los datos del propio proceso, no de la especificación. Mientras los puntos se quedan entre las líneas sin patrones raros, el proceso es estable y predecible. Un punto fuera de las líneas, o un patrón extraño como una racha larga de un lado, quiere decir que algo específico cambió y vale la pena encontrarlo.
+
 ## Lo que tiene toda gráfica de control
 
 - **El estadístico graficado**: una medición individual, el promedio de un subgrupo, el rango de un subgrupo, una proporción de defectuosos, un conteo de defectos o un promedio ponderado de los valores recientes.

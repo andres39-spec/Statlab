@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Correspondence analysis** turns a two-way table of counts, such as defect type by production line or complaint type by product, into a low-dimensional map. Rows and columns that are associated, meaning they occur together more often than independence would predict, plot close to each other. It is the picture behind a chi-square test: the test says whether there is an association, and correspondence analysis shows where it is.
 
+## In plain words
+
+A table of counts, such as defect types by production line, can hide its pattern among dozens of cells. Correspondence analysis draws the table as a map: a defect type and a line that turn up together more often than you would expect land close together, in the same direction from the center, and categories with nothing special about them sit near the center. It shows where the pattern is, once a test has told you there is one.
+
 ## When to use it
 
 - You have a table of counts with several rows and columns, and a [chi-square test](learn:cross-tabulation-chi-square) says rows and columns are related.
@@ -77,6 +81,12 @@ Reading the map:
 The standardized residuals of the chi-square test confirm the strongest cells: porosity in Cell D (+4.28; 41 observed against 21.3 expected) and cracks in Cell C (+3.92; 24 against 11.0). The plant now has two separate investigations: gas or venting in Cell D, and die temperature or ejection in Cell C, plus a handling question for scratches in Cells A and B.
 
 ## How to read the results
+
+### In plain words
+
+The defect mix really differs between cells. Two stories stand out on the map: porosity sits with Cell D, which had 41 porous housings where about 21 were expected, and cracks sit with Cell C, which had 24 where about 11 were expected. Scratches lean toward Cells A and B. Burrs sit near the center, spread over the cells in proportion to their output. So the plant has separate jobs: gas or venting in Cell D, die temperature or ejection in Cell C, and handling for the scratches in Cells A and B.
+
+### The details
 
 - **Check the inertia shares first.** If the first two dimensions show most of the inertia, the two-dimensional map is a faithful picture.
 - **Read directions from the origin.** A row and a column far from the origin in the same direction are associated; opposite directions mean they avoid each other.

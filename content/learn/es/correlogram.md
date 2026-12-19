@@ -8,9 +8,11 @@ related: correlation, matrix-plot, heatmap, principal-components, autocorrelatio
 updated: 2026-12-02
 ---
 
-Un **correlograma** muestra una matriz de correlación como una cuadrícula de celdas de color: una fila y una columna por variable, y en cada celda un color para la correlación de ese par. Las correlaciones positivas fuertes toman un tono, las negativas fuertes otro, y los valores cercanos a cero quedan pálidos, así que una tabla de 15, 45 o 100 correlaciones se revisa de un vistazo. Es una herramienta de filtrado: te dice qué pares mirar en una [gráfica de dispersión](learn:scatterplot) y qué variables se mueven juntas.
+Un **correlograma** muestra una matriz de correlación como una cuadrícula de celdas de color: una fila y una columna por variable, y en cada celda un color para la correlación de ese par. Las correlaciones positivas fuertes toman un tono, las negativas fuertes otro, y los valores cercanos a cero quedan pálidos, así que una tabla de 15, 45 o 100 correlaciones se revisa de un vistazo. Es una herramienta de filtrado: te dice qué pares mirar en una [gráfica de dispersión](learn:scatterplot) y qué variables se mueven juntas. En series de tiempo, "correlograma" también nombra otra gráfica: la [autocorrelación](learn:autocorrelation) de una serie con su propio pasado, por retraso. Este artículo trata la versión de matriz de correlación.
 
-En series de tiempo, "correlograma" también nombra otra gráfica: la [autocorrelación](learn:autocorrelation) de una serie con su propio pasado, por retraso. Este artículo trata la versión de matriz de correlación.
+## En palabras sencillas
+
+Cuando tienes muchas mediciones, revisar cómo sube y baja cada par significa decenas de números. Un correlograma los muestra todos como una cuadrícula de cuadros de colores, una fila y una columna por medición: un cuadro es oscuro de un color cuando el par sube junto, oscuro de otro color cuando uno sube mientras el otro baja, y pálido cuando no están ligados. Puedes recorrer toda la cuadrícula de un vistazo y escoger los pocos pares que merecen verse de cerca.
 
 ## Cuándo usarlo
 
@@ -58,6 +60,12 @@ El patrón sugiere dos historias separadas:
 Con 15 pares probados al 5%, cabe esperar unas 0.75 falsas alarmas solo por azar, así que el 0.38 limítrofe merece una gráfica de dispersión antes de que alguien actúe. Las correlaciones fuertes también: una sola corrida rara puede crear o esconder una correlación.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Aparecen dos historias separadas. Un taller más caliente adelgaza la pintura, la pintura más delgada da una capa más delgada, y las capas delgadas van con menor adherencia. La humedad, por su lado, tiene el vínculo más fuerte con la adherencia baja y casi no se liga con nada más, así que es una causa aparte que hay que investigar. El tiempo de curado no se liga con nada, al menos en el rango en que trabajó la línea. Con tantos pares, uno o dos vínculos pueden salir por suerte, así que mira una gráfica de dispersión de cada uno antes de actuar.
+
+### Los detalles
 
 - **La intensidad del color** muestra la fuerza; **el tono**, la dirección. Las celdas pálidas indican poca relación lineal.
 - **Bloques de color fuerte** entre variables vecinas marcan grupos que se mueven juntos.

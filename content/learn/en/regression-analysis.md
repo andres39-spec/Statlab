@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Regression analysis** fits an equation that predicts a response, such as surface roughness, from one or more predictors, such as feed rate and cutting speed. Each coefficient tells you how much the response changes when one predictor moves by one unit and the others stay put, and its p-value tells you whether that change is distinguishable from noise. With more than one predictor it is called multiple regression.
 
+## In plain words
+
+Regression fits an equation that predicts a result, such as the roughness of a machined surface, from the settings that might drive it, such as feed rate and cutting speed. Each number in the equation says how much the result moves when one setting moves by one unit and the others stay put, much as a recipe says how much sweeter a cake gets per spoonful of sugar. It also says which settings make a difference you can tell apart from noise.
+
 ## When to use it
 
 - You want to know which process settings drive a quality characteristic, and by how much.
@@ -100,6 +104,12 @@ with S = 0.0607 µm, R² = 98.82% and R²(adj) = 98.66%. Both criteria prefer th
 ```
 
 ## How to read the results
+
+### In plain words
+
+Feed rate drives roughness: each extra 0.01 mm per turn adds about 0.077 micrometers. Faster cutting smooths the surface a little: 100 m/min faster lowers it by about 0.15. Coolant strength makes no difference you can detect in this range, so the simpler equation without it predicts just as well. A prediction typically misses by about 0.06 micrometers; at 0.20 mm per turn and 200 m/min, a single part is expected between 1.51 and 1.77. The leftover errors look like plain noise. Use that range for a single part, not the narrower one for the average, when you compare with a specification.
+
+### The details
 
 - **Coefficients are rates.** Feed's 7.685 means each extra 0.01 mm/rev adds about 0.077 µm of Ra. Speed's −0.001505 means 100 m/min faster lowers Ra by about 0.15 µm. Compare predictors by their effect over the range you use, not by raw coefficient size.
 - **The p-value tests one term, given the others.** A large p-value means the data cannot separate that term's effect from zero, given the others; it does not mean the input never matters.

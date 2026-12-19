@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **multi-vari chart** shows how a measurement varies at several levels at once: within one part, from part to part, and from one time period to another. By plotting all three on one chart, it shows which **family of variation** is largest, and that tells you where to look for the cause. It is one of the first tools of a [dominant-cause search](learn:dominant-cause-search-explained), because it cuts the list of suspects without changing the process.
 
+## In plain words
+
+A multi-vari chart shows how a measurement varies at three levels at once: within one part, from one part to the next, and from one hour or shift to another. Seeing all three on one chart shows which kind of variation is biggest, and that tells you where to look for the cause, like a detective narrowing the suspects to one room before searching it. It needs no changes to the process, just careful sampling.
+
 ## When to use it
 
 - A process makes too many parts out of tolerance and you do not know where the variation comes from.
@@ -66,6 +70,12 @@ The three families:
 | Time-to-time | Range of the period averages (20.0045 to 20.0057) | 0.0012 |
 
 ## How to read the results
+
+### In plain words
+
+Most of the variation is within each shaft: every shaft is about 0.0135 mm larger at the headstock end than at the tailstock end, a taper built into each part. Shaft-to-shaft differences are much smaller, about 0.004 mm, and the hour-to-hour drift is tiny, about 0.001 mm. That explains why adjusting the tool offset after each reject never helped: an offset moves both ends together and cannot remove a taper. A steady taper on a lathe points to the tailstock being out of line with the spindle; it was, and once it was corrected the shafts fit the tolerance comfortably.
+
+### The details
 
 - **Within-piece variation dominates.** Every shaft is about 0.0135 mm larger at the headstock end than at the tailstock end. The two lines on the chart run parallel and never cross. That is a taper, built into each part.
 - **Time-to-time is small.** The period averages differ by only 0.0012 mm. Tool wear and warm-up, the reasons behind all those offset adjustments, are not the problem. Moving the offset shifts both ends together and cannot remove a taper.

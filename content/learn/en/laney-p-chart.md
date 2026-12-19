@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **Laney P′ chart** (read "P prime") is a P chart whose limits are adjusted for overdispersion: day-to-day variation in the true proportion that the binomial model does not include. With large samples, an ordinary [P chart](learn:p-chart) has very narrow limits and flags many points even when nothing special happened. The P′ chart measures how much the proportions actually vary from one sample to the next, using an individuals chart on their z-scores, and widens the limits by that amount. The method was published by David Laney in 2002.
 
+## In plain words
+
+A chart of proportions, such as the share of calls abandoned each day, normally sets its lines from counting chance alone. With thousands of calls a day those lines become very narrow, and ordinary day-to-day changes in conditions look like alarms. The Laney chart measures how much the daily proportions really vary from one day to the next and widens the lines to match, so only days that are unusual even by that standard stand out.
+
 ## When to use it
 
 - You chart proportions (defective items, abandoned calls, late shipments) with large samples, typically hundreds to thousands per point.
@@ -68,6 +72,12 @@ The P chart flags five days: 2, 10, 15, 17 and 18. The team checked staffing, ca
 Only day 15 remains outside: 302 of 2,785 calls (10.8%) against a P′ upper limit of 0.0980. That was the day a routing change sent one queue's calls to a team that was not logged in. The other four days were ordinary variation. After the routing fix, day 15 can be dropped from the baseline; recomputed without it, p̄ = 0.0607 and σ_z = 2.00.
 
 ## How to read the results
+
+### In plain words
+
+The ordinary chart flagged five days, but searching found a cause for only one. The daily proportions vary about two and a half times more than counting chance alone explains, and with the lines widened to match, only day 15 stays outside: 10.8% of calls abandoned, the day a routing change sent a queue's calls to a team that was not logged in. The other four days were ordinary variation and needed no hunt. After the routing fix, leave day 15 out and set new lines from the other days.
+
+### The details
 
 - **σ_z near 1:** the binomial model fits, and the P′ chart is essentially the P chart.
 - **σ_z well above 1:** there is real variation in the rate between samples. It is part of the process; the P′ limits show how much of it is routine.

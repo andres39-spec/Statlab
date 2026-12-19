@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **Z-MR chart** is an individuals and moving range chart for standardized values. Each measurement is converted to a z-score, the number of standard deviations it lies from its own product's mean, so that parts with different targets and different spreads can share one chart. It is the standard answer to short production runs, where no single product makes enough parts in a row to fill a chart of its own.
 
+## In plain words
+
+A line that makes several products in short runs never makes enough of one product in a row to fill a chart of its own. This chart puts them all on one chart by turning each measurement into a score: how far it sits from its own product's usual average, counted in that product's usual spread. A score of 0 is right on that product's usual value, and a score of 1 is one usual spread above it. It is like comparing runners of different ages by how they do against others their age rather than by raw times. A second chart below tracks the jumps between consecutive scores.
+
 ## When to use it
 
 - One machine or line makes several products in small batches: different bottle sizes, different part numbers, different recipes.
@@ -63,6 +67,12 @@ Sample 1 becomes z = (1005.6 − 1005.0) / 2.5 = 0.24; sample 7 becomes (252.0 �
 No point leaves the ±3 limits, and the MR chart is in control. But from sample 14 to sample 22, nine z-values in a row are above zero, across the change from 500 mL to 1 L bottles. Test 2 signals at sample 22. Neither product's own short run would have shown it: the 500 mL run had only six samples, and the second 1 L run had only three by then. Something common to the line was pushing all fills up. The maintenance log shows that the buffer-tank level sensor was replaced before sample 14 and the new level setpoint was too high; a time-pressure filler delivers more liquid when the head pressure rises.
 
 ## How to read the results
+
+### In plain words
+
+No score went past 3 either way, and the jumps between scores stayed ordinary. But from sample 14 to sample 22, nine scores in a row were above 0, across the change from 500 mL to 1 L bottles, a run a steady line would rarely make by chance. Neither product's own short run could have shown it, since the 500 mL run had only six samples. Something shared by the line was pushing every fill up: the buffer tank's level sensor had been replaced before sample 14 with its level set too high, which raises the pressure and the fill. Correct the level setting, and check each product's usual average and spread before blaming the line for a jump at a product change.
+
+### The details
 
 - **A z beyond ±3** is a single fill far from its own product's normal, whatever the product.
 - **Runs across product changes** (Tests 2, 5, 6) point to the shared equipment, not to one product's setup.

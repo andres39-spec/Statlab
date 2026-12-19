@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de 2 varianzas** revisa si dos grupos tienen desviaciones estándar distintas: dos máquinas, dos proveedores, dos ajustes. La consistencia suele importar tanto como el promedio, y un cambio que no mueve la media puede duplicar la dispersión. La **prueba F** clásica compara la razón de las dos varianzas muestrales; la **prueba de Levene** (en su forma de Brown–Forsythe) y el **método de Bonett** hacen lo mismo sin depender de datos normales.
 
+## En palabras sencillas
+
+Dos máquinas pueden hacer piezas con el mismo promedio mientras una se dispersa mucho más, y la dispersión es a menudo lo que causa defectos. Esta prueba compara la dispersión de dos grupos, la distancia típica de una pieza al promedio de su grupo, y dice si uno de verdad se dispersa más que el otro o si la diferencia es solo azar, como comparar a dos arqueros por qué tan juntas quedan sus flechas y no por dónde queda el grupo.
+
 ## Cuándo usarla
 
 - Comparar la consistencia de dos máquinas, líneas, operadores o lotes de material.
@@ -70,6 +74,12 @@ Prueba de H₀: σ_A = σ_B, bilateral, α = 0.05:
 Las pruebas de Anderson–Darling de cada inyectora dan p = 0.82 y p = 0.57, así que el supuesto de normalidad de la prueba F es razonable aquí, y se puede confiar en su valor p más pequeño.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los pesos de las piezas de la Prensa A se dispersan cerca del doble que los de la Prensa B, mientras sus promedios son casi iguales, así que una comparación de promedios no habría encontrado nada. El valor p, la probabilidad de dispersiones así de distintas si ambas prensas se dispersaran igual, es 0.011, y un segundo método que funciona con cualquier forma de datos coincide. La dispersión de la Prensa A probablemente está entre 1.2 y 3.6 veces la de la Prensa B, una diferencia real aun en el extremo bajo. En moldeo eso suele significar más piezas incompletas y rebaba: revisa el anillo de retención, el control de velocidad de inyección y el colchón de la prensa hidráulica antes de culpar al molde.
+
+### Los detalles
 
 - **Ambas pruebas rechazan H₀**: el peso de las piezas de la inyectora A varía más que el de la B. Las medias son casi iguales (24.596 contra 24.607 g), así que una prueba t no habría encontrado nada.
 - **El intervalo** dice que la desviación estándar de la inyectora A está entre unas 1.2 y 3.6 veces la de la B. Aun en el extremo bajo, es una diferencia real en la consistencia del llenado.

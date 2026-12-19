@@ -79,6 +79,8 @@ pub fn cause_effect_view(result: &CauseEffectResult, regional: Regional, lang: L
         .collect();
     let table = cells_table(head, &rows, vec![false, true, false]);
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: if result.branches.is_empty() {
             Vec::new()
         } else {

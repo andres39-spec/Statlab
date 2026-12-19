@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Regression with life data** models how the life of a product depends on predictors, such as supplier, material, load or temperature, when the response is a time to failure and some units have not failed yet. It works like ordinary [regression](learn:regression-analysis), but the errors follow a life distribution (Weibull, lognormal, exponential) and censored units enter the fit as "survived at least this long". The output tells you how much each factor stretches or shrinks life.
 
+## In plain words
+
+When you test how long products last, some fail during the test and some are still working when you stop; those survivors still tell you something, namely that they lasted at least that long. Regression with life data links life to the conditions that might shorten or stretch it, such as the supplier or the load, and uses the failures and the survivors together. Its answer is a life multiplier for each condition, like saying that a tire lasts twice as long when properly inflated.
+
 ## When to use it
 
 - You tested units under several conditions and want one model that covers them all.
@@ -66,6 +70,12 @@ Predicted B10 life (thousand cycles) from the model, B10 = η · (−ln 0.9)^σ:
 At 24 MPa, a pressure that was not tested, the model predicts a B10 of 69.5 thousand cycles for A and 150.5 thousand for B.
 
 ## How to read the results
+
+### In plain words
+
+Hoses from supplier B last about 2.2 times as long as supplier A's at the same pressure, and the range of likely values, 1.4 to 3.3 times, stays well above one. Pressure shortens life: each extra MPa cuts it by about 14%, so going from 21 to 28 MPa leaves about a third of the life. Both effects are far too strong to be luck. Failures grow more frequent with age, a wear-out pattern. The model's forecast for an untested middle pressure, 24 MPa, is that 1 in 10 of B's hoses would fail by about 150,000 cycles. Before relying on it, check that each group's failures follow the same pattern.
+
+### The details
 
 - **Start with the p-values of the terms.** Here both supplier and pressure matter. A term with a large p-value can usually be dropped and the model refitted.
 - **Translate coefficients into time ratios.** A ratio of 2.17 is easier to act on than a coefficient of 0.773, and it holds for B10, the median and every other percentile.

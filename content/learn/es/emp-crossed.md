@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **EMP**, siglas en inglés de Evaluating the Measurement Process (evaluar el proceso de medición), es el enfoque de Donald Wheeler para los estudios del sistema de medición. Usa los mismos datos cruzados que un [estudio R&R cruzado](learn:gage-rr-crossed), con cada operador midiendo cada pieza varias veces, pero los resume de otra manera. En lugar de porcentajes de desviaciones estándar, reporta el **error probable** de una sola lectura, revisa si las lecturas se registran en una unidad sensata y califica el sistema con la **correlación intraclase**: la fracción de la varianza de las lecturas que viene de las piezas. Esa fracción coloca al sistema en una de cuatro clases de monitor, que dicen qué tan bien pueden las lecturas seguir al proceso.
 
+## En palabras sencillas
+
+Antes de confiar en un instrumento, quieres saber cuánto de lo que muestra son las piezas y cuánto es el instrumento mismo. En este estudio cada inspector mide dos veces las mismas pocas piezas. El método responde luego tres preguntas sencillas: qué tanto puede desviarse una sola lectura, si las lecturas se registran en una unidad razonable y qué parte de la variación de las lecturas viene de diferencias reales entre las piezas. Esa parte califica al instrumento desde primera clase, donde ve con claridad los cambios del proceso, hasta cuarta clase, donde apenas los ve.
+
 ## Cuándo usarlo
 
 - Quieres saber si un sistema de medición sirve para vigilar y mejorar el proceso, no solo para aceptar piezas contra una tolerancia.
@@ -81,6 +85,12 @@ Una planta de sellos revisa un durómetro Shore A que se usa en anillos O moldea
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Una sola lectura del durómetro vale con unas 0.8 unidades Shore A: la mitad de todas las lecturas caen a 0.84 del valor que darían en promedio muchas repeticiones. Registrar unidades enteras está bien para un instrumento así. Los tres inspectores leen casi igual. Cerca de dos tercios de la variación de las lecturas viene de los sellos mismos, lo que lo hace un instrumento de segunda clase: un cambio real del proceso se vería en una gráfica a cerca del 81% de su tamaño verdadero. Eso basta para seguir el proceso, así que conserva el instrumento, y repite el estudio con sellos que abarquen la producción si necesitas una respuesta más precisa.
+
+### Los detalles
 
 - **Una sola lectura vale aproximadamente ±0.8 Shore A.** Eso dice el error probable: la mitad de las lecturas cae a menos de 0.84 del promedio que darían muchas repeticiones.
 - **El durómetro es un monitor de segunda clase.** Alrededor de dos tercios de la variación de las lecturas vienen de los sellos. Un cambio en el proceso se vería en una gráfica de control a cerca de 81% de su tamaño real.

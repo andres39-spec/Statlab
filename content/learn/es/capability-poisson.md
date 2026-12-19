@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **análisis de capacidad de Poisson** mide la capacidad de un proceso cuando cuentas defectos en lugar de medir una dimensión. Una unidad puede tener cero, uno o varios defectos, y el análisis estima el promedio de defectos por unidad (DPU), le da un intervalo de confianza y revisa con una gráfica U y una gráfica acumulada que el proceso haya sido estable y que la estimación se haya asentado. Es el equivalente, para conteos, de un análisis de capacidad para mediciones.
 
+## En palabras sencillas
+
+Cuando cuentas fallas, como soldaduras malas en una tarjeta, una unidad puede tener ninguna, una o varias. Un análisis de capacidad de Poisson juzga qué tan bien cabe un proceso así en su meta: calcula el número promedio de fallas por unidad, con un rango para el promedio real, y lo convierte en cifras de piso, como cuántas unidades salen sin ninguna falla. Primero revisa que la tasa de fallas se mantuvo estable de un día a otro y que se juntaron suficientes datos para que el promedio acumulado se asiente.
+
 ## Cuándo usarlo
 
 - Cuentas fallas en cada unidad o en cada área de inspección: defectos de soldadura por tarjeta, defectos de pintura por carrocería, nudos por metro cuadrado de tela, errores por factura.
@@ -76,6 +80,12 @@ Con C = 127 y N = 800, los cuantiles chi-cuadrada dan un intervalo del 95% de 0.
 | DPMO (120 uniones por tarjeta) | 1,323 | 1,103 a 1,574 |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las tarjetas promediaron 0.159 defectos cada una, 127 defectos en 800 tarjetas, y ningún día fue anormal. Incluso el extremo alto del rango para el promedio real, 0.189, está abajo de la meta del cliente de 0.20, así que la línea cumple la meta. En términos de piso, unas 85 tarjetas de cada 100 salen sin defectos de soldadura y unas 15 necesitan retoque. Para mejorar, separa los defectos por tipo y por ubicación; casi siempre unas cuantas soldaduras causan la mayoría.
+
+### Los detalles
 
 - **Proceso estable.** Ningún día cae fuera de los límites de la gráfica U, así que el DPU describe la línea tal como trabaja, no una mezcla de días buenos y malos.
 - **Se cumple la meta.** Todo el intervalo de confianza (hasta 0.189) queda por debajo de la meta de 0.20, así que estos datos respaldan la afirmación, no solo la estimación puntual.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de corridas del sistema de medición** grafica cada medición de un estudio R&R, agrupada por pieza, con las lecturas de cada operador en el orden en que se tomaron. Una línea horizontal marca la media general. No tiene pruebas ni porcentajes. Su trabajo es dejarte ver el sistema de medición antes de resumirlo: si los operadores coinciden, si las lecturas repetidas se mantienen juntas y si una lectura extraña está a punto de distorsionar los números de un [estudio R&R cruzado](learn:gage-rr-crossed).
 
+## En palabras sencillas
+
+Antes de reducir un estudio del instrumento a porcentajes, mira las lecturas tal cual. Una gráfica de corridas del instrumento grafica cada lectura, agrupada por pieza, con las lecturas de cada operador unidas por una línea, y una línea horizontal en el promedio general. De un vistazo ves si los operadores coinciden, si las lecturas repetidas se mantienen juntas y si una lectura rara está a punto de distorsionar los números.
+
 ## Cuándo usarla
 
 - Como primera mirada a los datos de cualquier estudio R&R, antes de leer la tabla ANOVA.
@@ -53,6 +57,12 @@ En la gráfica, cada línea une las lecturas de un operador, pieza por pieza y e
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las piezas se distinguen con claridad: sus promedios se reparten en 0.26 mm mientras que la mayoría de las lecturas repetidas difieren en menos de 0.01 mm. El operador C lee alto en todas las piezas, unos 0.016 mm arriba de A y B, lo que apunta a la técnica, como la forma de asentar la base del medidor o la fuerza con que presiona la punta. Un par de lecturas resalta: el operador B leyó la pieza 4 como 12.299 y luego 12.330 mm, una diferencia tres veces más ancha de lo que permiten las demás. Revisa el registro de esa lectura, una viruta en el barreno o un error al leer el indicador, antes de confiar en los números del estudio, y capacita a C en el método de medición.
+
+### Los detalles
 
 - **Las piezas están bien separadas.** Los promedios por pieza van de 12.0525 mm (pieza 5) a 12.3127 mm (pieza 4), una dispersión de 0.26 mm. La mayoría de las lecturas repetidas difieren menos de 0.01 mm. El medidor distingue claramente estas piezas.
 - **El operador C lee alto.** La línea de C queda por encima de A y B en las cinco piezas. Los promedios por operador son A 12.173, B 12.172 y C 12.188 mm, así que C lee unos 0.016 mm más. Una diferencia constante como esta suele venir de la técnica: cómo se asienta la base del medidor o con cuánta fuerza se presiona el palpador.

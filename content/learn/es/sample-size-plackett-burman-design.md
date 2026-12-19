@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **potencia y el tamaño de muestra para un diseño de Plackett-Burman** te dicen si un experimento de cribado con cierto número de corridas puede detectar efectos principales del tamaño que te importa. Los diseños de Plackett-Burman vienen en múltiplos de 4 corridas (12, 20, 24, 28, etc.) y estudian hasta N − 1 factores en N corridas. Las preguntas usuales al planear son qué tamaño de diseño elegir, cuántos factores meter y si agregar puntos centrales, todo decidido antes de hacer la primera pieza.
 
+## En palabras sencillas
+
+Un experimento de cribado prueba muchos factores candidatos en pocas corridas para encontrar los pocos que importan, como una probada rápida de una docena de especias para ver cuáles cambian un platillo. Este cálculo dice si un plan con cierto número de corridas tiene una buena probabilidad de notar un efecto del tamaño que te importa, y ayuda a elegir entre, por ejemplo, 12 y 20 corridas antes de hacer cualquier pieza.
+
 ## Cuándo usarlo
 
 - Estás planeando un [diseño de cribado](learn:screening-design) para 5 a 20 factores y quieres saber si bastan 12 corridas.
@@ -59,6 +63,12 @@ El diseño de 12 corridas solo no llega a 80%. Cuatro puntos centrales lo suben 
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Con siete factores candidatos, el plan simple de 12 corridas se queda corto de 80% de probabilidad de notar un efecto de 4 micrómetros. Añadir cuatro corridas al centro lo sube a 84% con 16 corridas, y además revisa la curvatura. Si también importan los efectos de 3 micrómetros, el plan de 20 corridas es la mejor compra, con 87% de probabilidad para los efectos de 4 micrómetros, y deja espacio para más factores después. Planea los cribados para efectos grandes: un factor con un efecto real pequeño a menudo parecerá inactivo en 12 corridas, así que "no se encontró efecto" solo significa algo al tamaño para el que planeaste.
+
+### Los detalles
 
 - **Un cribado de 12 corridas encuentra efectos grandes.** Planéalo para efectos de 2σ a 3σ, no para efectos de 1σ, que encuentra solo cerca de una de cada cuatro veces.
 - **El número de factores pesa tanto como el número de corridas.** Pasar de 7 a 9 factores en 12 corridas baja la potencia con 2σ de 74% a 47%.

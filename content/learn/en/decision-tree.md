@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **decision tree** predicts an outcome by asking a sequence of yes/no questions about the inputs, such as "is the seal temperature at or below 167 °C?". Each answer leads either to another question or to a leaf, which gives the prediction: the most common class for a pass/fail outcome, or the average for a measured one. Trees are easy to read and find interactions and thresholds without being told where to look. A single tree is also unstable, which is why a [random forest](learn:random-forest) and [gradient boosting](learn:gradient-boosting) combine many of them.
 
+## In plain words
+
+A decision tree works like a game of twenty questions. To predict whether a pouch will leak, it asks one yes-or-no question about the settings, such as "is the seal temperature 167 °C or lower?", then another question depending on the answer, until it reaches an end with its prediction. The computer picks each question so that the groups it makes are as pure as possible, all leaks on one side and all passes on the other. The result reads as a short list of plain rules.
+
 ## When to use it
 
 - You have process records with many candidate inputs and want readable rules, such as "leaks happen when the temperature is low or the dwell is short".
@@ -78,6 +82,12 @@ It misclassifies 2 of the 20 pouches: one that passed at 181 °C and 0.5 s, and 
 **Pruning.** The training error is 10/20 = 0.50 for the root alone, 5/20 = 0.25 for the one-split tree and 2/20 = 0.10 for the three-leaf tree. The three-leaf tree has the lowest cost while α < (0.25 − 0.10)/1 = 0.15; above that the one-split tree wins, and above 0.25 the root alone. With real data, choose α by cross-validation rather than by eye.
 
 ## How to read the results
+
+### In plain words
+
+Follow the tree from the top. Pouches sealed at 167 °C or lower all leaked, 5 of 5. Above that, the time the sealing jaws stay closed decides: at 0.55 seconds or less, 4 of 5 leaked; longer than that, 9 of 10 passed. So the rule is to keep the temperature above 167 °C and the closing time above 0.55 seconds. Notice that the closing time only matters once the temperature is high enough: the effect of one setting depends on the other, and the tree found that by itself. Each end holds only a handful of pouches, so confirm the rule with a planned trial before changing the line.
+
+### The details
 
 - **Follow a path from the top.** Each leaf is a rule: here, keep the temperature above 167 °C and the dwell above 0.55 s.
 - **The tree found an interaction.** Dwell matters only once the temperature is high enough. A tree shows this without anyone adding an interaction term.

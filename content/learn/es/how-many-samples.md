@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Cuántas muestras necesitas depende de la pregunta que haces.** Detectar una diferencia, estimar un valor con una precisión declarada, demostrar un requisito y construir una gráfica de control tienen cada uno su propia lógica, y cada uno necesita un número distinto. En todos los casos la respuesta depende de las mismas pocas cosas: cuánto varían las mediciones, qué tan chico es el efecto o qué tan estrecho el intervalo que te importa, y cuánto riesgo de equivocarte aceptas. Esta guía recorre cada tipo de pregunta con fórmulas, tablas y un ejemplo resuelto.
 
+## En palabras sencillas
+
+"¿Cuántas debo medir?" no tiene una sola respuesta, porque depende de lo que quieres aprender. Detectar una diferencia, fijar un valor con cierta precisión, demostrar que se cumple un requisito y armar una gráfica necesitan cada uno su propio número. En todos los casos lo mueven las mismas pocas cosas: cuánto varían las mediciones, qué tan pequeña es la diferencia o qué tan angosto el rango que te importa, y cuánto riesgo de una conclusión equivocada aceptas. Datos más ruidosos y preguntas más finas necesitan más muestras, como necesitar más cucharadas para juzgar una sopa salada de forma dispareja.
+
 ## Empieza por la pregunta
 
 | Pregunta | Qué eliges | Dónde buscar |

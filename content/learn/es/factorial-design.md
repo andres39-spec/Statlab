@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **diseño factorial** es un experimento que cambia varios factores a la vez y corre combinaciones de sus niveles, para estimar el efecto de cada factor y cómo interactúan. En un diseño de **2 niveles** cada factor tiene un ajuste bajo y uno alto. Un **factorial completo** corre las 2ᵏ combinaciones de k factores; un **factorial fraccionado** corre una mitad, un cuarto o una fracción menor planeada, y acepta que algunos efectos queden mezclados (confundidos como alias) con otros.
 
+## En palabras sencillas
+
+Un diseño factorial es un experimento que cambia varios ajustes juntos y corre las combinaciones de sus valores bajos y altos con un patrón planeado. Así cada corrida te enseña algo sobre cada ajuste, y aprendes qué ajustes importan, y si el efecto de uno depende de otro, con muchas menos corridas que cambiando uno a la vez. Cuando hay muchos ajustes, correr una mitad o una cuarta parte planeada de las combinaciones ahorra más corridas, a cambio de que algunos efectos queden mezclados con otros.
+
 ## Cuándo usarlo
 
 - Tienes de dos a unos seis factores que crees que importan y quieres sus efectos principales y sus interacciones de dos factores.
@@ -76,6 +80,12 @@ Los tres puntos centrales tienen media de 50.60 N y desviación estándar de 0.7
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La temperatura de curado es lo que más importa: subirla añade unos 11.9 newtons de fuerza de desprendimiento. El tiempo de curado añade unos 8.1 y un cordón más ancho unos 2.5. La presión de sujeción no hace diferencia en este rango, así que fíjala por costo o por tiempo de ciclo. También hay un efecto de unos 5 newtons que es o la temperatura y el tiempo actuando juntos o la presión y el ancho del cordón actuando juntos; este diseño corto no puede distinguirlos, pero en un curado el primero es mucho más probable. Las corridas con los ajustes en medio no muestran curvatura en la respuesta. Con todos los ajustes útiles en alto, el modelo predice unos 63.5 newtons, como dio la corrida 8. Confirma con unas cuantas corridas nuevas, o corre la otra mitad del diseño para separar el par mezclado.
+
+### Los detalles
 
 - **Ordena los efectos.** La temperatura y el tiempo de curado dominan; la presión de sujeción no hace nada en este rango, así que puedes fijarla por costo o tiempo de ciclo.
 - **Resuelve los alias con conocimiento del proceso y luego con datos.** El efecto AB + CD es muy probablemente la interacción temperatura × tiempo, común en un curado. Para estar seguro, corre la otra mitad de la fracción (las ocho corridas con D = −ABC). Juntas, las dos mitades forman el 2⁴ completo y separan todas las interacciones de dos factores.

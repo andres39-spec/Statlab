@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **Xbar-S chart** is a pair of control charts for measurements collected in subgroups. The top chart plots each subgroup's mean (x̄) to show where the process is centered; the bottom chart plots each subgroup's standard deviation (s) to show how much it varies within the subgroup. It does the same job as the [Xbar-R chart](learn:xbar-r-chart), but it measures spread with every value in the subgroup instead of only the largest and smallest, so it works better with larger subgroups.
 
+## In plain words
+
+When parts are measured in groups, this pair of charts watches both the center and the scatter. The top chart plots each group's average. The bottom chart plots each group's standard deviation, the typical distance of the group's parts from their own average, which uses every part rather than only the largest and smallest, so it suits larger groups. Each chart has lines showing the ordinary range its points keep to when nothing has changed. A group can have a perfectly normal average while its parts disagree wildly, like a class whose average grade looks fine because half the students aced the test and half failed it; the bottom chart catches that.
+
 ## When to use it
 
 - You measure a continuous characteristic in rational subgroups of 10 or more values, such as 10 tablets every half hour.
@@ -78,6 +82,12 @@ Over all 20 subgroups, x̄̄ = 249.843 mg and s̄ = 3.065 mg. With n = 10, A₃ 
 The Xbar chart shows nothing unusual, but subgroup 9 on the S chart has s = 9.030 mg, far above the upper limit. Its mean (251.24 mg) looks normal: tablets of 241 mg and 264 mg average out. The batch record shows the hopper ran low during that half hour, so the dies filled unevenly. After the cause is fixed, subgroup 9 comes out of the baseline: s̄ = 2.751 mg, x̄̄ = 249.769 mg, the Xbar limits become 247.088 to 252.451 mg, the S limits 0.781 to 4.720 mg, and σ̂ = 2.751 / 0.9727 = 2.828 mg.
 
 ## How to read the results
+
+### In plain words
+
+The averages showed nothing unusual, but the bottom chart flagged the half hour of group 9: its tablets' typical distance from their own average was 9.03 mg, far above the upper line of 5.26 mg. Its average, 251.24 mg, looked fine only because tablets of 241 mg and 264 mg cancelled out. The batch record showed the hopper ran low then, so the dies filled unevenly. With that fixed and group 9 taken out of the baseline, the lines become 247.088 to 252.451 mg for the averages and 0.781 to 4.720 mg for the scatter. Use these lines from now on, and keep the hopper level in the operator's checks.
+
+### The details
 
 - **Start with the S chart.** The Xbar limits are built from s̄, so an out-of-control S chart makes them unreliable.
 - **A high point on the S chart** means the parts in that subgroup disagreed with each other more than usual: uneven feeding, a loose fixture, mixed material.

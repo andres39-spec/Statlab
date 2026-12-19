@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Para arrancar el SPC en una línea de producción, elige una característica importante, asegúrate de poder medirla de forma confiable, decide cómo muestrearla, reúne de 20 a 25 subgrupos, calcula límites de control de prueba, elimina las causas especiales que puedas explicar, y después congela los límites y escribe lo que deben hacer los operadores cuando la gráfica dé una señal.** Las gráficas en sí toman una tarde. La mayor parte del esfuerzo está en las decisiones a su alrededor: qué medir, cómo muestrear y cómo reaccionar. Esta guía te lleva por once pasos, con un ejemplo resuelto de la fase I.
 
+## En palabras sencillas
+
+Vigilar un proceso con gráficas significa trazar una medición clave conforme se produce, con líneas que marcan su rango ordinario, para que un cambio real resalte del vaivén de todos los días, como una enfermera que registra la temperatura de un paciente. Dibujar las gráficas toma una tarde. El trabajo de verdad está en las decisiones alrededor de ellas: qué medición seguir, si se puede medir de forma confiable, cada cuándo y cuántas muestrear, y qué debe hacer un operador cuando la gráfica da una señal. Esta guía recorre esas decisiones en orden.
+
 ## Paso 1: elige el proceso y la característica
 
 Empieza con una característica en una línea, no con un despliegue en toda la planta. Buenas candidatas:

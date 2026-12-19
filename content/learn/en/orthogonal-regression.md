@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Orthogonal regression**, also called **Deming regression**, fits a straight line when both variables are measured with error. Its usual job in a plant or lab is a method comparison: you measure the same parts with two instruments and ask whether the new one agrees with the reference, has a constant offset, or reads proportionally high or low. Ordinary least squares is the wrong tool for that, because it assumes the x values are exact.
 
+## In plain words
+
+When you compare two instruments by measuring the same parts with both, neither reading is exact. Orthogonal regression fits the straight line that best links the two readings while allowing for the measuring error in each, instead of pretending one of them is perfect. Its line tells you whether the new instrument agrees with the reference, reads a fixed amount off, or reads high or low in proportion to the size of the part, like a bathroom scale that adds 2% to everyone.
+
 ## When to use it
 
 - You want to replace a reference instrument with a faster or cheaper one and need to show they agree.
@@ -71,6 +75,12 @@ The intercept interval contains 0, so there is no evidence of a constant offset.
 For comparison, ordinary least squares of handheld on microscope gives a slope of 1.0684, and the strict orthogonal fit (λ = 1) gives 1.0769. The differences are small here because the panels cover a range (standard deviation 19 µm) far wider than the measurement error. With panels from a narrow production range, the least-squares slope would fall further below the truth.
 
 ## How to read the results
+
+### In plain words
+
+The line's starting point is close to zero, and the range of likely values includes zero, so the handheld gauge has no fixed offset. Its slope is 1.072, and the range of likely values for it, 1.007 to 1.137, stays above 1, so the gauge reads about 7% high, more on thick coatings than on thin ones. At the 60 micrometer upper limit that is about 2.7 micrometers too high, enough to reject panels the microscope would pass. Recalibrate the gauge, or divide its readings by 1.072, then check how closely single readings agree, not just the line.
+
+### The details
 
 - **Intercept near 0 and slope near 1** means the methods agree over the range tested.
 - **Slope different from 1** means a proportional bias. Here, at the 60 µm upper specification limit, the gauge reads about 2.7 µm high, so panels near that limit would be rejected that the microscope would pass. A correction (divide by 1.072, after removing the intercept) or a new calibration fixes it.

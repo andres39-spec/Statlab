@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de bondad de ajuste de chi-cuadrada** revisa si los conteos en las categorías de una variable coinciden con un conjunto de proporciones que defines de antemano: partes iguales, proporciones históricas o proporciones de un modelo. Compara cada conteo observado con su conteo esperado y suma las diferencias al cuadrado. Un valor p pequeño dice que los conteos no siguen las proporciones declaradas.
 
+## En palabras sencillas
+
+Imagina un molde con cuatro cavidades que hacen el mismo número de piezas. Si los tiros cortos no tuvieran nada que ver con la cavidad, a cada una le tocaría más o menos una cuarta parte. La prueba de bondad de ajuste compara las cuentas que obtuviste en cada categoría con las que esperabas según proporciones fijadas de antemano, y te dice si la diferencia es más grande de lo que el azar explicaría.
+
 ## Cuándo usarla
 
 - Revisar si los defectos se reparten de forma pareja entre cavidades, boquillas, husillos, cabezales de llenado o turnos.
@@ -63,6 +67,12 @@ Las cuatro cavidades producen el mismo número de piezas, así que si las piezas
 | 4 | 17 | 20 | 0.45 |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La cavidad 3 tuvo 31 tiros cortos donde se esperaban unos 20, mientras que las otras tres quedaron cerca de su parte justa. El valor p, la probabilidad de cuentas así de disparejas si las cavidades llenaran igual de bien, es 0.037: unas 4 veces de cada 100. Es evidencia razonable de que la cavidad 3 llena mal, así que revisa primero su entrada y sus ventilas, pero no es abrumadora: confírmalo con otra semana de datos antes de sacar el molde.
+
+### Los detalles
 
 - **El valor p** de 0.037 está debajo de 0.05: las piezas incompletas no se reparten de forma pareja entre las cavidades.
 - **Las contribuciones muestran dónde.** La cavidad 3 sola aporta 6.05 de los 8.50, con 31 piezas incompletas contra 20 esperadas. Las otras tres cavidades están cerca de una parte igual; una prueba solo con las cavidades 1, 2 y 4 da χ² = 0.53 con p = 0.77.

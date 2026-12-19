@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **You can build a correct control chart in a spreadsheet, but most homemade charts contain at least one of a handful of mistakes that make them miss real signals.** The most damaging is computing the limits from the standard deviation of all the data, which makes the limits too wide whenever the process has shifted. Others are using specification limits as control limits, formulas whose limits move every time a row is added, wrong constants, sorted data and no run tests. This article shows each pitfall and the correct formula, with a worked example where the wrong limits hide a shift that the right ones catch.
 
+## In plain words
+
+A chart that tracks a process over time, with lines marking the range it ordinarily stays in, can be built in any spreadsheet. But homemade charts often hide a few easy mistakes that let real changes slip by unnoticed, like a smoke alarm with its battery half in. The worst is working out the lines from the spread of all the data at once, which makes them too wide whenever the process has shifted. This article shows each mistake, how to spot it, and the fix.
+
 ## Pitfall 1: limits from the overall standard deviation
 
 The most common spreadsheet chart sets the limits at the average plus and minus three times STDEV of the whole column. It looks reasonable, and it is wrong for a control chart.

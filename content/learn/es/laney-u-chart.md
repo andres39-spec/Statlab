@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica U′ de Laney** (se lee "U prima") es una gráfica U de defectos por unidad cuyos límites toman en cuenta la sobredispersión, la variación extra de la tasa real de defectos de una muestra a otra. Cuando cada muestra abarca muchísimo producto, los límites basados en Poisson de una [gráfica U](learn:u-chart) normal quedan tan angostos que los cambios normales de un día a otro parecen causas especiales. La gráfica U′ mide esa variación extra con una gráfica de individuos de los valores z y ensancha los límites en esa medida. Es la contraparte para defectos por unidad de la [gráfica P′ de Laney](learn:laney-p-chart).
 
+## En palabras sencillas
+
+Una gráfica de defectos por unidad, como los defectos de etiqueta por cada mil botellas, normalmente fija sus líneas solo con el azar del conteo. Cuando cada día abarca decenas de miles de botellas esas líneas se vuelven muy angostas, y los cambios ordinarios de las condiciones de un día a otro parecen alarmas. La gráfica de Laney mide cuánto varían de verdad las tasas diarias y ensancha las líneas en esa medida, así que solo resaltan los días que son raros incluso con ese criterio.
+
 ## Cuándo usarla
 
 - Graficas defectos por unidad (por cada 1,000 botellas, por km de cable, por cada 100 facturas) con muestras grandes, así que los conteos esperados por muestra son de decenas o cientos.
@@ -68,6 +72,12 @@ La gráfica U marca 7 de 20 días: 2, 10 y 12 arriba, y 1, 4, 13 y 14 abajo. Los
 Solo el día 12 sigue fuera: 239 defectos en 41,000 botellas, una tasa de 5.83 contra un límite superior U′ de 5.40. Ese día falló el controlador del calentador de pegamento de la etiquetadora y el pegamento salió frío, manchando las etiquetas. Los otros seis días eran parte de la variación rutinaria, que viene de cambios de lote de botellas y etiquetas, velocidades de línea y mezcla de productos. Después de la reparación, el día 12 sale de la base: ū = 2.981 y σ_z = 2.21.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La gráfica común marcó 7 de los 20 días, pero las tasas diarias varían casi tres veces más de lo que explica solo el azar del conteo. Con las líneas ensanchadas en esa medida, solo el día 12 queda fuera, con 5.8 defectos por cada mil botellas: el día en que falló el calentador del pegamento y el pegamento salió frío. Los otros seis días fueron parte de la variación de rutina que viene de cambios de lotes de botellas y etiquetas, de velocidad de la línea y de producto. Después de la reparación, fija nuevas líneas sin el día 12. La gran variación de un día a otro merece por sí misma un proyecto: encontrar qué condiciones suben la tasa de defectos la bajaría todos los días.
+
+### Los detalles
 
 - **Revisa primero σ_z.** Cerca de 1, el modelo de Poisson se ajusta y la gráfica U está bien. Muy por encima de 1, la gráfica U′ da los límites honestos.
 - **Los puntos fuera de los límites U′** son inusuales aun después de tomar en cuenta la variación rutinaria de un día a otro, así que investígalos.

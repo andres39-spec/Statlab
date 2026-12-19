@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de equivalencia de 2 muestras** demuestra que dos grupos independientes, como una máquina nueva y la actual, un material de segunda fuente y el de primera, o un horno nuevo y uno viejo, tienen medias que difieren menos que un margen fijado de antemano. Es la herramienta correcta para la afirmación "lo nuevo es tan bueno como lo viejo". Una [prueba t de 2 muestras](learn:two-sample-t-test) no puede sostener esa afirmación: un resultado no significativo solo quiere decir que los datos no mostraron una diferencia.
 
+## En palabras sencillas
+
+"El horno nuevo es igual de bueno que el viejo" es una afirmación que tienes que probar, no suponer. Una comparación común que no encuentra diferencia puede significar solo que probaste muy pocas piezas. La prueba de equivalencia pide a los datos evidencia de que los dos promedios difieren menos que un margen fijado de antemano. Si la evidencia no está, la respuesta honesta es "todavía no se demuestra", aunque no se haya encontrado diferencia.
+
 ## Cuándo usarla
 
 - Para calificar una segunda máquina, línea, horno, cavidad de molde o proveedor contra el que ya está aprobado.
@@ -54,6 +58,12 @@ Las medias son 44.79 HRC (nuevo) y 45.06 HRC (actual), así que d = −0.275 HRC
 El intervalo de confianza de 90% para la diferencia es −0.275 ± 1.783 × 0.424, de **−1.03 a 0.48 HRC**. Su extremo inferior queda apenas fuera de −1.0, así que la equivalencia **no** queda demostrada (p = 0.057).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los engranes del horno nuevo promedian 0.275 HRC más blandos. El rango que atrapa la diferencia verdadera 90 veces de cada 100 va de 1.03 más blandos a 0.48 más duros, y su extremo blando se asoma apenas más allá del margen de 1.0, así que la equivalencia no se demuestra: el valor p, la probabilidad de datos así si el horno nuevo en realidad diera 1.0 o más de blandura, es 0.057, arriba del umbral usual de 0.05. Una comparación común no encuentra diferencia, pero eso solo significa que los datos son muy pocos para saberlo. Con 8 engranes cada uno, un estudio así demuestra la equivalencia solo unas 37 veces de cada 100; unos 20 engranes por horno la subirían a cerca de 84. Prueba más engranes y deja el margen donde está.
+
+### Los detalles
 
 - **No se encontró diferencia, y tampoco se demostró equivalencia.** Una prueba t de 2 muestras con los mismos datos da p = 0.53. Leída como calificación, aprobaría el horno nuevo. La prueba de equivalencia dice que los datos todavía permiten que el horno nuevo sea hasta 1.03 HRC más suave, lo que queda fuera del margen.
 - **El problema es el tamaño de muestra, no necesariamente el horno.** El intervalo es ancho porque solo hay ocho engranes por horno y las piezas del horno nuevo se dispersan más. Una simulación con las desviaciones estándar observadas le da a este diseño solo cerca de 37% de probabilidad de demostrar equivalencia aunque la diferencia real sea −0.275 HRC; unos 20 engranes por horno la subirían a cerca de 84%.

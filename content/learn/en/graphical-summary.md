@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **graphical summary** puts everything you need to judge one column of data on a single page: the descriptive statistics, a histogram with a normal curve, a boxplot, an Anderson–Darling normality test, and 95% confidence intervals for the mean, the median and the standard deviation. It answers three questions at once: what do the data look like, could they be normal, and how precisely do they pin down the process center and spread?
 
+## In plain words
+
+A graphical summary puts everything you need to judge one column of numbers on a single page: the key figures, a histogram (bars that count the values in each range) with a smooth bell curve over it, a boxplot, a check of whether the values could come from a bell-shaped pattern where most values sit near the middle, and ranges for where the true center and spread probably lie. It answers three questions at once: what do the data look like, do they follow the bell shape, and how precisely do they pin down the process?
+
 ## When to use it
 
 - As the first look at a new column, before a capability study, a control chart or a hypothesis test.
@@ -85,6 +89,12 @@ Working through two of the intervals:
 ```
 
 ## How to read the results
+
+### In plain words
+
+The 25 bags fit the bell shape well: the check finds nothing unusual, with a 64% chance of a departure at least this large from bell-shaped data, where most values sit near the middle. The bags average 502.94 g, and the range that catches the true average 95 times out of every 100 runs from 502.35 to 503.52 g, which includes the 503 g aim, so the filler is on its setting. The standard deviation, the typical distance of a bag from the average, is about 1.4 g, which puts the 500 g label only about 2 of those distances below the average. That is why one bag weighed 499.7 g: some light bags are to be expected. To cut them, raise the aim a little or reduce the spread.
+
+### The details
 
 - **Start with the normality test.** A p-value of 0.637 gives no reason to doubt normality, so the mean, the t interval and the chi-square interval for σ are all trustworthy here.
 - **Read the mean interval against the target.** The interval 502.35 to 503.52 g contains the 503 g aim, so the data give no evidence that the filler is off its setting.

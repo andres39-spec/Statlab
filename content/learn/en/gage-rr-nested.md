@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **nested gage R&R study** evaluates a measurement system when the same part cannot be measured twice, as in destructive tests (tensile, peel, burst, chemical assay) or when the item changes during the test. Each operator tests a different set of parts, so parts are "nested" within operators. To estimate repeatability, each part is replaced by a small batch of specimens assumed to be identical, such as neighboring pieces cut from one coil. The analysis then splits the variation into repeatability, reproducibility and part-to-part, as a [crossed gage R&R](learn:gage-rr-crossed) does.
 
+## In plain words
+
+Some tests destroy the part, like pulling a wire until it breaks, so no one can measure the same piece twice. The nested study gets around this by cutting a few pieces side by side from the same source, assumed to be alike, and giving each operator their own sources. It then splits the variation in the results into the test not repeating itself, the operators differing, and real differences between sources. Because the "repeats" are really neighboring pieces, some real variation in the material ends up counted as test error.
+
 ## When to use it
 
 - The test destroys or changes the item: tensile and pull tests, hardness at one spot, burst pressure, titration of a sample.
@@ -87,6 +91,12 @@ Variance components: σ²_repeatability = 2.197; σ²_technician = (49.280 − 3
 ndc = floor(1.41 × 4.266 / 1.807) = floor(3.33) = 3.
 
 ## How to read the results
+
+### In plain words
+
+Against the 40 MPa tolerance, the test uses up about 27% of it, which is marginal but usable. Against the process it is weak: it can sort coils into only about three groups, too few to follow small changes in coil strength. Most of the test's error comes from the two specimens of a coil disagreeing, by up to 4.1 MPa, and part of that may be real variation along the wire rather than the tester. Technician B reads about 3.8 MPa higher, but with only five coils each that could easily be the coils. Test a uniform reference material on the tensile tester to see how much of the scatter is the instrument.
+
+### The details
 
 - **Against the tolerance, the test is marginal.** Gage R&R is 27% of the 40 MPa tolerance, inside the 10% to 30% band of the common automotive guidelines.
 - **Against the process, it is weak.** At 39% of study variation and ndc = 3, the test can sort coils into only about three groups. That limits its use for SPC on coil strength.

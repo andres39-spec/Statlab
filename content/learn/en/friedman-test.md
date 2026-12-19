@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **Friedman test** compares three or more treatments when each treatment is applied to the same set of blocks: the same machines, operators, batches of material or test panels. It ranks the treatments within each block, so differences between blocks drop out, and then asks whether some treatment consistently ranks higher than the others. It is the rank-based version of a two-way ANOVA without replication, and it extends the paired comparison of the [Wilcoxon signed-rank test](learn:wilcoxon-signed-rank-test) to more than two treatments.
 
+## In plain words
+
+When you try several treatments on the same machines, the machines themselves may differ so much that they hide the treatments' differences. The Friedman test compares the treatments within each machine: on every machine it ranks the treatments from worst to best, and then asks whether some treatment keeps ranking high across machines more than luck would explain. Because each machine is only compared with itself, the big differences between machines drop out.
+
 ## When to use it
 
 - Each of several treatments (fluids, tools, recipes, methods) is tried on each of several blocks, and the blocks differ a lot from each other.
@@ -84,6 +88,12 @@ Ranks within each lathe (1 = shortest life):
 For comparison, a Kruskal–Wallis test that ignores the lathes gives p = 0.84. The spread between lathes (from about 190 to 430 parts) hides the fluid effect completely unless each lathe is compared with itself.
 
 ## How to read the results
+
+### In plain words
+
+The fluids do not all give the same tool life: the p-value, the chance of rankings this consistent if every fluid were equally good, is 0.0022. Fluid D ranks first on five of the six lathes and fluid B second, while A and C trail. The lathes agree strongly on that order. With D, the median tool life, the middle value across lathes, is 303 parts per edge against about 276 for A and C, roughly a 10% gain. Ignoring the lathes would have hidden all of this, because they differ by more than 200 parts. Weigh the gain against fluid D's cost, and compare D with the current fluid lathe by lathe to size the gain.
+
+### The details
 
 - **The p-value** of 0.0022 says the fluids do not all give the same tool life.
 - **The rank sums show the order.** Fluid D ranks first on five of six lathes, fluid B second; fluids A and C are at the bottom.

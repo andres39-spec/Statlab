@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de caja**, o diagrama de caja y bigotes, resume un conjunto de valores con cinco números y señala los puntos inusuales. La caja va del primer cuartil al tercero, así que contiene la mitad central de los datos; una línea dentro marca la mediana; los bigotes llegan hasta los valores más extremos que no son atípicos, y los valores atípicos aparecen como símbolos aparte. Como cada caja es compacta, las gráficas de caja son la forma estándar de comparar el centro y la dispersión de varios grupos lado a lado.
 
+## En palabras sencillas
+
+Una gráfica de caja resume un grupo de valores en un dibujo pequeño: una caja que contiene la mitad central de los valores, una línea dentro en el valor del medio y bigotes que llegan al resto. Los valores lejos del resto se dibujan como puntos sueltos, para que llamen tu atención. Como cada caja es pequeña, puedes poner varios grupos lado a lado y ver de inmediato qué grupo va más alto, cuál está más disperso y cuál tiene valores raros.
+
 ## Cuándo usarla
 
 - Quieres comparar una medición entre grupos: máquinas, turnos, proveedores, cavidades, operadores.
@@ -58,6 +62,12 @@ Los tres turnos:
 La gráfica cuenta dos historias distintas. Toda la caja del Turno 3 está más abajo: su mediana de 39.5 queda 2.4 N/15 mm por debajo de los otros turnos, mientras que su RIC es casi el mismo. Es un cambio de nivel, que apunta a un ajuste (temperatura de la mordaza, tiempo de sellado o presión) distinto en ese turno. El Turno 2 se parece al Turno 1 salvo por una bolsa de 34.6, debajo del límite de especificación. Es un evento aislado; el laboratorio debe buscar el registro de esa bolsa antes de decidir algo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Toda la caja del Turno 3 está más abajo: su mediana, la resistencia del sello del medio, es 39.5, unos 2.4 menos que los otros dos turnos, mientras que su dispersión es más o menos la misma. Una caja entera que baja apunta a un ajuste distinto en ese turno, como la temperatura de la mordaza, el tiempo de contacto o la presión. El Turno 2 se parece al Turno 1 salvo por una bolsa con 34.6, dibujada como un punto suelto: un valor atípico, lejos del resto y abajo de la especificación. Busca el registro de esa bolsa antes de decidir nada.
+
+### Los detalles
 
 - **Medianas.** Compara las líneas dentro de las cajas. Una diferencia grande frente a la altura de las cajas probablemente es real; confírmala con una prueba como el [ANOVA de un factor](learn:one-way-anova) o [Kruskal-Wallis](learn:kruskal-wallis).
 - **Altura de las cajas.** Una caja más alta indica más dispersión en la mitad central de los datos.

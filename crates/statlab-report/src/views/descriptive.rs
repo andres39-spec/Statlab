@@ -127,6 +127,8 @@ pub fn descriptive_view(result: &DescriptiveResult, regional: Regional, lang: La
     let drawing = stack_drawings(&parts, &label);
     let titles = std::iter::once(None).chain(STATISTICS.iter().map(|s| header(s).1.map(|title| t.t(title)))).collect();
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: vec![ViewTable { table: descriptive_table(result, regional, lang), titles: Some(titles), caption: None }],
         graphs: drawing
             .map(|drawing| ViewGraph {

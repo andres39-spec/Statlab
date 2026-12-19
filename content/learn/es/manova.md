@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **MANOVA** (análisis de varianza multivariado) compara las medias de los grupos en dos o más respuestas al mismo tiempo. En lugar de preguntar "¿los grados difieren en resistencia?" y luego "¿difieren en elongación?", hace una sola pregunta: ¿los grados difieren en el par (resistencia, elongación)? Como usa la correlación entre las respuestas, puede detectar diferencias que ningún ANOVA de una sola respuesta ve, y controla la tasa global de falsas alarmas con una sola prueba.
 
+## En palabras sencillas
+
+A veces los grupos no difieren en una sola propiedad sino en el equilibrio entre dos. Esta prueba compara grupos en dos o más resultados a la vez, como la resistencia y el estiramiento, y hace una sola pregunta: ¿los grupos difieren en el par? Es como juzgar un platillo por su sabor y su textura juntos: dos platillos pueden calificar igual en cada uno por separado y aun así ser claramente distintos en cómo se combinan los dos. Una sola prueba combinada también mantiene bajo control el riesgo total de una falsa alarma.
+
 ## Cuándo usarlo
 
 - Cada unidad da varias mediciones relacionadas: resistencia y elongación, largo y ancho, dos dimensiones de la misma característica, varias propiedades de un lote.
@@ -72,6 +76,12 @@ La raíz más grande de Roy es 2.354 y concentra 99.5% de la separación, así q
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Vistos una propiedad a la vez, los tres grados parecen iguales en resistencia y en estiramiento. Vistos juntos, difieren con claridad, con solo cerca de 1 probabilidad en 1,000 de una diferencia así de clara por puro azar. Dentro de cada grado, las barras más resistentes también se estiran más, así que el equilibrio entre las dos propiedades varía poco dentro de un grado, y contra esa dispersión pequeña los grados se separan: el grado B es un poco más resistente pero se estira menos de lo que sugeriría su resistencia, y el grado C es al revés. La diferencia más clara está entre B y C. Para un broche de presión que podría agrietarse al ensamblarse, el estiramiento es lo que más importa, así que vigila el equilibrio del grado B.
+
+### Los detalles
 
 - **Los grados difieren, pero no en una sola propiedad.** Λ de Wilks = 0.294 (p = 0.001): los grados explican cerca de 70% de la varianza generalizada del par, mientras que cada ANOVA por su cuenta no ve nada.
 - **La diferencia está en el balance entre las dos propiedades.** El grado B es un poco más resistente y menos dúctil de lo que su resistencia haría esperar; el grado C es lo contrario. Como la resistencia y la elongación suben juntas de probeta a probeta, la diferencia entre ellas varía poco dentro de un grado: su desviación estándar combinada es 1.08, contra 1.81 MPa de la resistencia y 1.71% de la elongación por separado. Frente a esa dispersión pequeña, el compromiso entre grados resalta.

@@ -126,7 +126,7 @@ fn sample() -> ReportDoc {
             { "kind": "heading", "text": "Descriptive statistics", "level": 2 },
             { "kind": "table", "table": table(3, 2), "note": "Two rows | shown" },
             { "kind": "drawing", "drawing": drawing(), "parts": [drawing()], "name": "01-descriptive-statistics" },
-            { "kind": "heading", "text": "What these results say", "level": 3 },
+            { "kind": "heading", "text": "The details", "level": 3 },
             { "kind": "link", "lead": "Learn more:", "text": "Descriptive statistics", "url": "https://statlab.cc/learn/descriptive-statistics/" },
             { "kind": "code", "text": "import numpy as np\n```\nprint(1)", "name": "01-descriptive-statistics" },
             { "kind": "meta", "text": "Made with StatLab" },

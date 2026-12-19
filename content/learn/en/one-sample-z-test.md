@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **1-sample Z test** checks whether the mean of a process differs from a target value when the process standard deviation σ is already known. It compares the sample mean with the target in units of the standard error σ/√n and reads the p-value from the standard normal distribution. If σ is not known and must be estimated from the same sample, use the [1-sample t-test](learn:one-sample-t-test) instead.
 
+## In plain words
+
+This test checks whether a process average differs from a target when you already know how much the process varies, for example from a year of stable records. It compares how far the sample average is from the target with how much an average of that many parts would wobble by chance. If you do not know the process's spread and must judge it from the same sample, use the 1-sample t test instead.
+
 ## When to use it
 
 - A process has a long, stable history (for example a year on an [I-MR chart](learn:i-mr-chart)), so its standard deviation is well established, and you want to know whether a change moved the mean.
@@ -69,6 +73,12 @@ The engineer tests H₀: μ = 12.000 against the two-sided H₁: μ ≠ 12.000 a
 | 16 | 12.00606 | 0.008 | 0.002 | 3.03 | 0.0024 | (12.0021, 12.0100) |
 
 ## How to read the results
+
+### In plain words
+
+The 16 shafts average 12.006 mm against the 12.000 target. If the average were still 12.000, a sample this far off would turn up only about once in 400: that is the p-value, the chance of so large a gap from luck alone. So the tool change moved the diameter. The range that catches the true average 95 times out of every 100 runs from 12.002 to 12.010 mm, which leaves out 12.000. The shift eats into the margin to the upper limit, so adjust the lathe's offset by about 0.006 mm down to bring it back to center.
+
+### The details
 
 - **The p-value** of 0.0024 is far below 0.05. If the mean were still at 12.000 mm, a sample mean this far away would happen only about 1 time in 400. The engineer concludes the tool change moved the mean.
 - **The interval** says the new mean is somewhere between about 12.002 and 12.010 mm. It does not contain 12.000, which agrees with the test.

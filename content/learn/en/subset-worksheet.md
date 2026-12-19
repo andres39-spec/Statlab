@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Subsetting** a worksheet keeps only the rows you want, or deletes the ones you do not, across every column at once. You pick the rows with a condition, such as `Shift = "Night"`, or with a list of row numbers. It is how you narrow a large data set to one machine, one shift or one lot before you analyze it, or remove rows that should not be there, such as test shots.
 
+## In plain words
+
+Subsetting keeps only the rows you want, or deletes the ones you do not, across every column at once, like pulling one drawer's worth of folders out of a filing cabinet. You choose the rows with a condition, such as the night shift only, or with a list of row numbers. It narrows a large data set to one machine, shift or lot before you analyze it, or removes rows that should not be there, such as test shots.
+
 ## When to use it
 
 - You want to analyze one group on its own: one press, one supplier, one product.
@@ -80,6 +84,12 @@ Two variations on the same data:
 - **Row numbers** `4, 7` with **Delete these rows** removes exactly those two rows and keeps eight.
 
 ## How to read the results
+
+### In plain words
+
+Before you press OK, the dialog says how many rows the condition keeps, here 4 of 10: the five night-shift parts minus the one with no weight. If the count is far from what you expected, or zero, the condition is likely wrong, often a text value spelled or capitalized differently. A row with a missing value is never removed by a comparison, since a missing weight cannot be compared with anything. Afterwards, the Results line records how many rows were kept, which you can quote in a report. Save the project first, or use undo, to get the full data back.
+
+### The details
 
 - **Check the count before you press OK.** If you expected about half the rows and the dialog says *Keeps 0 of 10 rows*, the condition is wrong, often a spelling or capitalization difference in a text value.
 - **Read the message when the condition fails.** The dialog says what is wrong, such as a column name it does not know, or that the condition must be true or false for each row.

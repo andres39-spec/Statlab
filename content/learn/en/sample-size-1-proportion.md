@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for a 1-proportion test** is the number of units to inspect so that a [1-proportion test](learn:one-proportion-test) detects a given change in a proportion, such as a defective rate or a first-pass yield, with a chosen power. A normal approximation gives a quick answer. The exact binomial calculation is more honest for small proportions, and it shows a surprise: power does not always increase with n.
 
+## In plain words
+
+Before you inspect parts to show that a defect rate has dropped, you need to know how many to inspect. Too few, and a real improvement can hide behind luck; too many wastes time. This calculation finds the number of parts that gives a good chance of catching a given drop, for example from 5 in 100 to 2 in 100. Rates of rare defects need surprisingly many parts, because each part only says good or bad.
+
 ## When to use it
 
 - You want to show that a defective rate fell below a historical or contractual value after an improvement.
@@ -54,6 +58,12 @@ From 286 parts on, the power never drops below 0.80 again.
 ```
 
 ## How to read the results
+
+### In plain words
+
+StatLab's smooth calculation says to inspect about 253 parts for an 80% chance of catching a drop from 5% to 2%. Because defects come in whole numbers, the exact chance jumps up and down as you add parts, so check the exact chance at the number you pick: here 234 or 260 parts do better than 253. State the rule with the number, such as "inspect 260 parts and conclude the rate is below 5% if 7 or fewer are bad". Expect hundreds of parts for small rates; measuring a size or weight instead of pass or fail needs far fewer.
+
+### The details
 
 - **What StatLab prints.** Stat › Power and Sample Size › 1 proportion uses the normal approximation, the smooth curve, as most statistics software does: for this plan it gives 253 parts with power 0.802 (0.796 at 250, 0.875 at 300). Use it to size the study, then check the exact power at the n you choose with the binomial distribution (Graph › Distribution plot), and pick an n just after a step.
 - **Pick n just after a step.** At 234 or 260 parts the exact test uses almost all of its 5% α and has more power than at 253.

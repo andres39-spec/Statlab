@@ -984,7 +984,25 @@ words! {
 
 /// A text by its key, from this view's, the means tests' or the results' texts.
 pub fn word(key: &str) -> Option<Localized> {
-    WORDS.iter().chain(super::means_test::ALL).chain(super::result_strings::RESULTS).find(|(name, _)| *name == key).map(|(_, text)| *text)
+    WORDS
+        .iter()
+        .chain(super::means_test::ALL)
+        .chain(super::result_strings::RESULTS)
+        .chain(super::plain::all())
+        .find(|(name, _)| *name == key)
+        .map(|(_, text)| *text)
+}
+
+/// Messages (`{ key, values }`) written in one language, a paragraph each; a message whose key is
+/// unknown, or that is not a message, writes nothing. `decimals` are the data's, for `stat` and `data`.
+pub fn render(messages: &[Value], decimals: f64, regional: Regional, lang: Lang) -> Vec<String> {
+    let writer = Writer { say: Say(lang), regional, decimals };
+    messages
+        .iter()
+        .filter_map(|message| serde_json::from_value::<TestMessage>(message.clone()).ok())
+        .map(|message| writer.message(&message))
+        .filter(|text| !text.is_empty())
+        .collect()
 }
 
 /// Whether every message of a result names a text there is, so the view can write it.
@@ -1025,6 +1043,8 @@ pub fn known(result: &TestResult) -> bool {
                 && histogram.lines.iter().all(|line| message_known(&line.name))
         })
         && result.readings.iter().all(message_known)
+        && result.plain.iter().all(message_known)
+        && result.details.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
 }
 
@@ -1305,7 +1325,17 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
         .collect();
-    ResultView { tables, graphs, explain: if explain.is_empty() { Vec::new() } else { vec![explain.join(" ")] }, glossary }
+    let paragraphs = |messages: &[TestMessage]| -> Vec<String> {
+        messages.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect()
+    };
+    ResultView {
+        plain: paragraphs(&result.plain),
+        details: paragraphs(&result.details),
+        tables,
+        graphs,
+        explain: if explain.is_empty() { Vec::new() } else { vec![explain.join(" ")] },
+        glossary,
+    }
 }
 
 /// A message with no values, for readers building a result.

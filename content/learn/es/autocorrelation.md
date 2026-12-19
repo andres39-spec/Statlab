@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **autocorrelación** es la correlación de una serie de tiempo consigo misma desplazada k periodos (el rezago). La **función de autocorrelación (ACF)** la reporta para los rezagos 1, 2, 3 y así sucesivamente. Una autocorrelación grande en el rezago 1 significa que cada valor se parece al anterior, como en un baño químico, la temperatura de un horno o una herramienta que se desgasta poco a poco. La ACF responde dos preguntas: ¿las observaciones consecutivas son independientes, como suponen la mayoría de las gráficas de control y de las pruebas?, y si no lo son, ¿qué tipo de modelo de series de tiempo las describe?
 
+## En palabras sencillas
+
+Las lecturas tomadas cerca en el tiempo suelen parecerse: si un baño está un poco alto esta hora, es probable que también esté un poco alto la siguiente. La autocorrelación mide qué tanto cada lectura se mueve con la anterior, o con la de dos pasos antes, y así. Importa porque la mayoría de las gráficas de control, que grafican los valores en orden, y de las pruebas suponen que cada lectura es nueva e independiente. Cuando las lecturas se apoyan unas en otras, esas herramientas pueden dar falsas alarmas, y necesitas saberlo antes de confiar en ellas.
+
 ## Cuándo usarla
 
 - Antes de construir una gráfica de control o correr una prueba que supone observaciones independientes, sobre todo en procesos continuos que se muestrean seguido.
@@ -63,6 +67,12 @@ El límite es ±2/√50 = ±0.283. Los rezagos 1 y 2 lo rebasan con claridad, y 
 **Por qué importa.** Una [gráfica I-MR](learn:i-mr-chart) estima sigma con el rango móvil promedio: aquí 0.0973 / 1.128 = 0.086 g/L, mucho menor que la desviación estándar general de 0.148, porque las lecturas vecinas se parecen. Unos límites basados en 0.086 serían demasiado estrechos para el lento vaivén del baño, y la gráfica daría señales seguido sin una causa asignable. El equipo puede muestrear con menos frecuencia, graficar los residuos de un modelo de series de tiempo o usar una gráfica diseñada para datos autocorrelacionados. El artículo de [ARIMA](learn:arima) ajusta un modelo a esta misma serie.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cada lectura se parece mucho a la anterior: las vecinas se mueven juntas con fuerza, y el parecido se desvanece en dos o tres horas, que es como se comporta un baño que vaga despacio. Eso es un problema para una gráfica común de lecturas individuales, que juzga la variación por los saltos entre vecinas. Aquí esos saltos son pequeños, así que las líneas de la gráfica quedarían demasiado cerradas y daría muchas falsas alarmas. Toma lecturas con menos frecuencia, o grafica lo que un modelo de series de tiempo deja sin explicar.
+
+### Los detalles
 
 - **Un decaimiento lento y geométrico** sugiere un proceso autorregresivo, o una tendencia o un cambio de nivel si el decaimiento es muy lento.
 - **Un corte brusco después del rezago q** sugiere un proceso de promedio móvil de orden q.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **diseño de mezclas** es un experimento sobre una formulación, donde la respuesta depende de las proporciones de los ingredientes y esas proporciones deben sumar 1 (100%). Como subir un ingrediente obliga a bajar los demás, no puedes variar los componentes de forma independiente como en un [diseño factorial](learn:factorial-design). Los diseños de mezclas ponen las corridas sobre un **simplex** (un triángulo con tres componentes) y ajustan modelos hechos para esa restricción.
 
+## En palabras sencillas
+
+Cuando mezclas ingredientes, como tres grados de hule o las partes de una receta, las proporciones siempre deben sumar 100%: más de uno significa menos de los otros. Un diseño de mezclas planea qué mezclas probar, repartidas en todas las recetas posibles, y ajusta un modelo que respeta esa regla. Muestra qué da cada ingrediente puro, qué pares funcionan mejor juntos que cada uno solo y dónde está la mejor mezcla.
+
 ## Cuándo usarlo
 
 - Formulas algo a partir de componentes: mezclas de polímeros, adhesivos, pinturas, aleaciones, concreto, pastas de soldadura, soluciones de limpieza, recetas de alimentos.
@@ -65,6 +69,12 @@ El R² es 0.990 y la desviación estándar residual es de 8.6 puntos de elongaci
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Por sí solo, el grado B se estira más, cerca de 402%, y el grado C menos, cerca de 254%. Los grados A y B funcionan mejor juntos que separados: una mezcla mitad y mitad se estira unos 55 puntos más que el promedio simple de los dos. La mejor mezcla encontrada es de cerca de 29% de A y 71% de B sin C, con cerca de 421%, y cualquier proporción de 20% a 40% de A se mantiene arriba de 418%, lo que deja margen para ahorrar si B es el grado caro. Los pares que incluyen a C no quedan claramente resueltos con tan pocas corridas, pero no cambian la mejor región. Confirma la mezcla elegida con lotes nuevos antes de liberarla.
+
+### Los detalles
 
 - **Primero los componentes puros.** B solo da la mayor elongación (unos 402%) y C la menor (unos 254%).
 - **Luego los términos de mezcla.** El coeficiente AB de 221 significa que la mezcla A-B 50:50 queda 221/4 = 55 puntos arriba del promedio en línea recta de A y B. La gráfica muestra ese abultamiento.

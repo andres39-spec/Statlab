@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de concentración** registra dónde se encuentra cada defecto sobre un dibujo o una foto de la pieza. Después de algunas decenas de piezas, las marcas se reparten de forma pareja o se amontonan en una zona. Un agrupamiento apunta a lo que toca, calienta, sujeta o esfuerza la pieza en ese lugar, y muchas veces eso basta para nombrar la causa. También se le llama hoja de verificación de ubicación de defectos o mapa de defectos, y es una de las herramientas para generar pistas en una [búsqueda de causa dominante](learn:dominant-cause-search-explained).
 
+## En palabras sencillas
+
+Marca cada defecto en un dibujo de la pieza, una pieza tras otra. Después de unas cuantas decenas de piezas, las marcas o se reparten parejo o se amontonan en un lugar. Un montón apunta a lo que toca, calienta, sujeta o presiona la pieza justo ahí, y eso a menudo basta para nombrar la causa. Ese dibujo con sus marcas es una gráfica de concentración.
+
 ## Cuándo usarla
 
 - El defecto es visible y tiene una ubicación: rayones, golpes, inclusiones en la pintura, porosidad, huecos, puentes de soldadura, fugas.
@@ -49,6 +53,12 @@ Una planta de muebles metálicos aplica pintura en polvo a puertas de gabinete. 
 Hay 120 inclusiones en 12 zonas de igual área, así que una distribución pareja pondría 10 en cada zona. El estadístico chi-cuadrada es 114.0 con 11 grados de libertad. El valor crítico al 5% es 19.68, y el valor p queda muy por debajo de 0.001.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las motas están lejos de repartirse parejo: las dos zonas de arriba al centro tienen 62 de las 120, cerca de la mitad, en una sexta parte de la puerta. Motas que cayeran al azar casi nunca se amontonarían así. Las puertas cuelgan de dos ganchos justo arriba de esas zonas, y la pintura se desprende de los ganchos y cae sobre la puerta de abajo. Limpiar los ganchos y marcar las siguientes 40 puertas mostrará si el montón desaparece.
+
+### Los detalles
 
 - **Los defectos no son aleatorios.** Una chi-cuadrada de 114 contra un valor crítico de cerca de 20 no deja duda.
 - **El agrupamiento tiene forma.** Las dos zonas superiores del centro concentran 62 de las 120 inclusiones (52%) en una sexta parte del área. Los conteos bajan hacia la parte inferior de la puerta y hacia los lados.

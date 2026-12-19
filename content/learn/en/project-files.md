@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **project file** is a single file with the extension `.statlab` that holds your whole project: the worksheet (every value, column name and column type), the results and notes in the Output pane, and the project's title and description. You save it wherever you keep your work, open it again later on any computer with a browser, and send it to a coworker, who can add to it and send it back. It is the safe copy of your work; the copy the browser keeps on its own is only a convenience.
 
+## In plain words
+
+A project file is like a binder that holds everything about one piece of work: the data, the results with their notes, and the project's title and description, all in a single file ending in .statlab. You save it where you keep your work, open it later on any computer with a browser, and send it to a coworker who can add to it and send it back. It is your safe copy; what the browser keeps on its own is only a convenience.
+
 ## When to use it
 
 - You collected data today and want to continue tomorrow, possibly on another computer.
@@ -64,6 +68,12 @@ Her laptop uses Firefox, so each save downloads a new copy. She moves the newest
 On Wednesday she runs descriptive statistics on the torque, adds a note (*ST-5 reads higher; check the tool calibration*) and chooses **File › Download a copy to share** to email the file to the maintenance lead. He opens it at [statlab.cc](https://statlab.cc), adds a note that the tool was recalibrated, saves it and sends it back. When she opens his copy, his note is at the end of the output, signed with the name he wrote in **File › Project details…**.
 
 ## How to read the results
+
+### In plain words
+
+After opening, the Output pane says how many columns and rows came in; if that is not what you expected, you probably opened an older copy. The name at the top right is the file that Save writes to, and a dot beside it means the worksheet has changes the file does not have yet, so save before you leave. Notes from coworkers appear signed with the name each one entered in the project details. If a message says the file came from a newer version, reload the page and open it again.
+
+### The details
 
 - **The name in the top-right corner** is the file Save writes to. If it shows the wrong file, use **Save project as…**.
 - **The dot (•)** tells you the file is behind the worksheet. No dot means the file holds exactly what you see.

@@ -329,7 +329,9 @@ pub fn means_test_view(result: &MeansTestResult, regional: Regional, lang: Lang)
     // The reading.
     // α as the level gives it (0.05, 0.0001), and the p-value to 4 significant digits, or more
     // where 4 would print it as α.
-    let alpha = typed(js::number(&js::to_precision(1.0 - result.level, 12)), regional);
+    // α as the level gives it (1 − 0.95 is 0.05000000000000004), so an exact p of 0.05 is not below it.
+    let alpha_value = js::number(&js::to_precision(1.0 - result.level, 12));
+    let alpha = typed(alpha_value, regional);
     let h = result.hypothesized.map(|h| typed(h, regional)).unwrap_or_default();
     let mut sentences = Vec::new();
     if tested {
@@ -353,9 +355,9 @@ pub fn means_test_view(result: &MeansTestResult, regional: Regional, lang: Lang)
             _ => t.v(meansInterval, &vars),
         });
         if let (true, Some(p)) = (tested, estimate.p) {
-            let shown = typed(js::number(&js::to_precision(p, super::p_digits(p, 1.0 - result.level))), regional);
+            let shown = typed(js::number(&js::to_precision(p, super::p_digits(p, alpha_value))), regional);
             let vars = [("p", shown.as_str()), ("alpha", &alpha), ("symbol", &symbol), ("op", op), ("h", &h)];
-            let below = p < 1.0 - result.level;
+            let below = p < alpha_value;
             sentences.push(t.v(if below { meansEvidence } else { meansNoEvidence }, &vars));
             if !below && result.alternative == "not-equal" {
                 sentences.push(t.v(meansNotEqualShown, &vars));
@@ -392,7 +394,13 @@ pub fn means_test_view(result: &MeansTestResult, regional: Regional, lang: Lang)
     if tested {
         glossary.push(entry(t.t(meansPValue), t.t(glossaryMeansP)));
     }
-    ResultView { tables: vec![statistics, test_table], graphs: Vec::new(), explain: vec![sentences.join(" ")], glossary }
+    let row_names: Vec<String> = if result.test == "one-z" || result.test == "one-t" {
+        result.rows.iter().map(|row| row_name(&row.name, lang)).collect()
+    } else {
+        (0..2).map(|i| result.names.get(i).map_or_else(String::new, |name| row_name(&Some(name.clone()), lang))).collect()
+    };
+    let (plain, details) = super::plain::means::means_story(result, &row_names, regional, lang);
+    ResultView { plain, details, tables: vec![statistics, test_table], graphs: Vec::new(), explain: vec![sentences.join(" ")], glossary }
 }
 
 #[cfg(test)]

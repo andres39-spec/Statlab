@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Binary logistic regression** models the probability of a yes/no outcome, such as defective or good, pass or fail, as a function of one or more predictors. It fits a straight line on the log-odds scale, which keeps every predicted probability between 0 and 1. Each coefficient converts to an **odds ratio**: how many times the odds of the event multiply when the predictor rises by one unit.
 
+## In plain words
+
+Some results are yes or no: a board has a defect or it does not. Binary logistic regression finds how the chance of a yes changes with a setting, such as how the chance of a defective board falls as the oven runs hotter. It draws an S-shaped curve that always stays between never and always, and it tells you how strongly each setting pushes that chance up or down.
+
 ## When to use it
 
 - The response is binary: a part passes or fails a test, a joint has a void or not, a customer returns a unit or not.
@@ -78,6 +82,12 @@ The deviance drops from 39.09 for the constant-only model to 5.47.
 ```
 
 ## How to read the results
+
+### In plain words
+
+Hotter ovens give fewer defective boards. At 232 °C about 45 boards in 100 have a defect; at 252 °C about 3 in 100. Each extra degree cuts the odds of a defect, the defective boards for each good one, by about 15%, and every 5 degrees roughly halves them. The curve fits all six temperatures well. Getting down to 1 board in 100 would take about 260 °C, hotter than anything tested and close to what the parts may stand, so try it with confirmation runs before changing the profile.
+
+### The details
 
 - **The sign tells the direction.** The negative coefficient means hotter profiles give fewer defects.
 - **The odds ratio tells the size.** Each extra 1 °C multiplies the odds of a defective board by 0.854, a 15% cut in the odds. Over 5 °C the factor is e^(5 × −0.15833) = 0.453 (95% CI 0.334 to 0.614): the odds roughly halve.

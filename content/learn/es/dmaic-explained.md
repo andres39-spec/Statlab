@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **DMAIC es el método de solución de problemas de Six Sigma, en cinco fases: Definir el problema, Medir el desempeño actual, Analizar los datos para encontrar la causa raíz, Mejorar el proceso y demostrarlo, y Controlarlo para que la ganancia dure.** Cada fase termina con una revisión de fase (*tollgate*), en la que el patrocinador verifica que la fase entregó lo que debía antes de que el equipo avance. DMAIC está pensado para problemas de un proceso existente cuya causa todavía no se conoce. Toma más tiempo que una corrección rápida, y a cambio confirma la causa con datos antes de gastar dinero en una solución.
 
+## En palabras sencillas
+
+DMAIC es una receta de cinco pasos para resolver un problema que se repite en un proceso cuya causa nadie conoce todavía. Primero defines el problema y la meta, luego mides cómo están las cosas hoy, después buscas en los datos la causa real, luego cambias el proceso y pruebas que el cambio funciona, y al final pones controles para que la mejora no se pierda. Un patrocinador revisa cada paso antes de que el equipo avance, para que nadie salte a una solución antes de encontrar la causa.
+
 ## Las cinco fases de un vistazo
 
 | Fase | Propósito | Herramientas principales | Entregable de la revisión |

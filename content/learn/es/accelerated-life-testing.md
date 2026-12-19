@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **prueba de vida acelerada** (ALT, por sus siglas en inglés) somete las unidades a un esfuerzo mayor que el de uso, como más temperatura o más voltaje, para que fallen en semanas y no en años. Un modelo relaciona la vida con el esfuerzo; el análisis ajusta ese modelo a las fallas de la prueba y lo extrapola a la condición de uso. El resultado es una estimación de vida en uso, como la vida B10, que tardaría demasiado en medirse directamente.
 
+## En palabras sencillas
+
+Algunas piezas deben durar años, y nadie puede esperar años para saber si lo harán. Una prueba de vida acelerada pone unas cuantas piezas en condiciones más duras de las que verán nunca, como mucho más calor, para que se desgasten en semanas. Como el calor acelera el desgaste según una regla conocida, los resultados con calor se pueden llevar de vuelta para decir cuánto durarán las piezas en uso normal. La respuesta viene con un rango, y ese rango es más ancho cuanto más lejos está el uso normal de las condiciones de la prueba.
+
 ## Cuándo usarla
 
 - Las unidades duran años en condiciones normales y necesitas una estimación de vida en pocos meses.
@@ -76,6 +80,12 @@ así que una hora a 125 °C equivale a unas 16 horas a 55 °C. Desde 105 °C el 
 La vida B10 en uso, unas 5,800 horas, equivale a solo 0.66 años de operación continua. Si el variador trabaja día y noche y necesita 5 años de vida, este capacitor no alcanza, ni siquiera con el límite superior de confianza de 16,500 horas.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cada hora a 125 °C desgastó los capacitores más o menos como 16 horas a sus 55 °C normales. Con las 30 piezas de la prueba juntas, uno de cada diez capacitores fallaría hacia las 5,800 horas de uso normal, mucho menos de un año funcionando día y noche. Tomando en cuenta la incertidumbre de una prueba pequeña, esa cifra podría estar entre unas 2,050 y 16,500 horas. Aun el extremo optimista queda muy lejos de una vida de cinco años, así que este capacitor no sirve para el variador.
+
+### Los detalles
 
 - **Comprueba que la forma sea la misma en todos los esfuerzos.** Ajusta primero cada temperatura por separado; si las gráficas de probabilidad tienen pendientes claramente distintas, el mecanismo cambia con el esfuerzo y la extrapolación no es válida.
 - **Compara Eₐ con valores conocidos del mecanismo.** Si la estimación está muy lejos de lo que muestran piezas parecidas, busca un modo de falla nuevo en el esfuerzo más alto.

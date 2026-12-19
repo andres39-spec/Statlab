@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **zone chart** is a control chart for subgroup means that replaces the usual list of run rules with a single scoring system. The area around the center line is split into zones 1σ wide; each point earns a score depending on its zone, the scores add up while points stay on the same side of the center line, and the chart signals when the running total reaches 8. It packs several [tests for special causes](learn:special-cause-tests) into one number that operators can follow without memorizing rules.
 
+## In plain words
+
+Most charts of group averages come with a list of rules to remember about patterns. A zone chart replaces them with one score. The area around the center line is divided into bands; a point in a band farther out earns more points, the points add up while the averages stay on the same side of the center, and the total starts over when they cross to the other side. When the total reaches 8, something has probably changed. It works like penalty points on a driving license: one big offense or several small ones in a row add up to the same warning.
+
 ## When to use it
 
 - You chart subgroup means, as on an [Xbar-R chart](learn:xbar-r-chart), and want to catch moderate shifts sooner than Test 1 alone would.
@@ -61,6 +65,12 @@ The last eight subgroups, scored:
 No mean leaves the control limits, and none of the eight standard tests has fired by subgroup 20: subgroup 15 is the only point beyond 2σ, and only six points in a row sit above the center line. The zone score, however, reaches 8 at subgroup 20. The production log shows that a new flour lot, which absorbs more water, came into use just before subgroup 15. The loaves were running about 5 g heavier than before; the divider setting was adjusted.
 
 ## How to read the results
+
+### In plain words
+
+No loaf average left the ordinary range, and none of the usual pattern rules had fired by subgroup 20, the 20th small group of loaves measured together. Yet the score climbed: 4 points for subgroup 15's average of 509.25 g, far above center, then 2 more each for subgroups 19 and 20 in the second band, reaching 8 at subgroup 20, about 4.5 g above the center line. The production log showed a new flour lot, which absorbs more water, in use since just before subgroup 15, and the loaves were about 5 g heavier. Adjust the divider, and keep a chart of the spread beside this one, since the zone chart watches only the average.
+
+### The details
 
 - **A score of 8 or more** is the signal. Look at the points that built it: one far point, or several moderate ones on the same side.
 - **Scores that build slowly** in zone 2 point to a sustained shift of about 1 to 2σ̂_x̄.

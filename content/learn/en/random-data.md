@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Random data** are values drawn by the computer from a probability distribution you choose: 100 values from a normal distribution with mean 50 and standard deviation 2, say, or 30 counts from a Poisson distribution with mean 1.5. Because you know exactly what process produced them, they are the ideal test bed: you can see what pure chance looks like, check how often a method gives a false alarm, rehearse an analysis before the real data arrive, or teach a concept with as many samples as you like.
 
+## In plain words
+
+Random data are made-up values the computer draws from a pattern you choose, like dealing cards from a deck you built yourself. Because you know exactly what produced them, they show what pure chance looks like. You can use them to see how much a sample wanders from the truth, to rehearse an analysis before real data arrive, or to check how often a method raises an alarm when nothing has changed.
+
 ## When to use it
 
 - **Teaching and intuition.** Show how much a histogram, a mean or a standard deviation varies from sample to sample even when the process does not change.
@@ -55,6 +59,12 @@ Even from a perfectly normal process, the histogram is lumpy and the standard de
 **A simulation: false alarms on a control chart.** Draw 25 subgroups of 5 from a stable normal process (mean 50, standard deviation 2), build an Xbar chart with limits from the same data (x̿ ± A₂R̄, with A₂ = 0.577), and check whether any subgroup mean falls outside the limits. Repeated 100,000 times with a fixed seed, 6,562 charts, or 6.6%, showed at least one point beyond a limit, although nothing ever changed. Theory agrees: with known limits, each point has a 0.0027 chance of falling outside, so 25 points give 1 − (1 − 0.0027)²⁵ = 6.5%. About one stable chart in 15 will show a Test 1 signal, which is why a single point outside the limits calls for investigation, not panic.
 
 ## How to read the results
+
+### In plain words
+
+A hundred values drawn from a process centered at 50, with a typical distance of 2 from the center, came out with an average of 50.09 and a typical distance of 1.83, 8% below the truth, and a lumpy histogram, its bars counting the values in each range uneven. That is what chance alone does to a sample of 100, so do not read too much into the shape of 100 real measurements. The simulation of a steady process found at least one point outside the chart's lines on 6.6% of charts with 25 groups, though nothing ever changed: expect an occasional false alarm. Draw several samples, not one, to see how much results wander.
+
+### The details
 
 - **Compare sample statistics with the true parameters.** The gap is sampling error, the same error your real data carry.
 - **Look at many samples, not one.** Draw several and see how much histograms, means and standard deviations change.

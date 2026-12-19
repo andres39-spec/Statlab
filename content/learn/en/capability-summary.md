@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 A **capability summary** puts on one page everything you need to judge a capability study: control charts of the data, a plot of the most recent subgroups or values, a histogram against the specification limits, a normal probability plot, a capability plot comparing the process spread with the tolerance, and the capability indices. The indices are only trustworthy if the process is stable and roughly normal, and the summary lets you check both before you read the numbers.
 
+## In plain words
+
+A capability summary puts on one page every picture you need before trusting a capability score, which says how well the parts fit inside the specification. The charts show whether the process was steady, the histogram and a straight-line check show whether the values gather in a bell shape, and a bar compares the process's spread with the width allowed. Read them in order: the score means something only if the process is steady and the bell shape holds.
+
 ## When to use it
 
 - You are about to report Cpk or Ppk and want to confirm, in the same view, that the assumptions behind them hold.
@@ -63,6 +67,12 @@ A filling line puts 500 mL of cleaning liquid into each bottle. The specificatio
 | Specification | | 497 to 505 | | | |
 
 ## How to read the results
+
+### In plain words
+
+The filling line is steady: no hour falls outside the charts' lines, which mark the range of ordinary variation, and the values gather in a bell shape. Its spread would fit the specification with room to spare, a score of 1.67, but the average, 500.4 mL, sits 0.6 mL below the middle of the range from 497 to 505 mL, which lowers the score to 1.42 and leaves less room at the bottom. Raising the fill setting slightly would bring the score closer to 1.67. About 10 bottles per million would land outside the specification.
+
+### The details
 
 Read the panels in order, and stop at the first one that fails.
 

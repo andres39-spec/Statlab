@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica I-MR-R/S**, también llamada gráfica entre/dentro o de tres vías, vigila un proceso en el que cada subgrupo es un conjunto de lecturas que comparten una fuente de variación. Muestra tres cosas: las medias de los subgrupos en una gráfica de individuos (I), los rangos móviles de esas medias en una gráfica MR y la dispersión dentro de cada subgrupo en una gráfica R o S. Su propósito es dar límites realistas cuando las medias de los subgrupos varían más de lo que predice la dispersión dentro de los subgrupos.
 
+## En palabras sencillas
+
+A veces cada grupo de lecturas comparte una fuente de variación, como cinco lecturas de espesor a lo ancho de un rollo de película. Entonces los rollos difieren entre sí más que las lecturas dentro de un rollo, y una gráfica común de promedios da falsas alarmas todo el tiempo. Esta gráfica de tres partes lo corrige: grafica los promedios de los rollos con líneas basadas en cuánto varían de verdad los rollos, los saltos de un rollo a otro y la dispersión dentro de cada rollo, para que cada tipo de variación se juzgue en sus propios términos.
+
 ## Cuándo usarla
 
 - Cada subgrupo viene de una unidad de algo más grande: varias lecturas de espesor a lo ancho de un rollo, varios sitios de una oblea, varias botellas de un ciclo de un cabezal de llenado, varias mediciones de un lote.
@@ -74,6 +78,12 @@ Una gráfica Xbarra-R pondría los límites en 49.933 ± 0.577 × 2.25, es decir
 Las tres gráficas están en control. La variación de rollo a rollo es constante y predecible; simplemente es mayor que la variación a lo ancho de un rollo. Al dividirla: σ̂_dentro = 2.25 / 2.326 = 0.967 µm, σ̂_entre = √(1.658² − 0.967²/5) = 1.601 µm y σ̂_total = 1.870 µm. La mayor palanca para una película más pareja es el componente entre rollos, lo que apunta a cambios lentos en la temperatura de la masa fundida o en la velocidad de jalado más que a la abertura del dado.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las tres gráficas muestran solo variación ordinaria. Una gráfica común de promedios habría marcado 7 de los 20 rollos, todas falsas alarmas, porque juzga a los rollos por la dispersión mucho menor dentro de un rollo. La variación de un rollo a otro es estable y predecible; simplemente es mayor que la variación a lo ancho de un rollo. Eso dirige el trabajo de mejora a lo que cambia despacio de rollo a rollo, como la temperatura de la masa fundida o la velocidad de jalado, más que a la abertura del dado, que fija la dispersión a lo ancho.
+
+### Los detalles
 
 - **Gráfica I:** un punto fuera de los límites indica que el promedio de un rollo fue inusual aun tomando en cuenta la variación normal entre rollos.
 - **Gráfica MR:** un rango móvil grande señala un salto repentino entre dos subgrupos consecutivos.

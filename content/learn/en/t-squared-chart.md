@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **T² chart** (Hotelling's T²) monitors two or more correlated quality characteristics with a single statistic. For each part it measures how far the vector of measurements sits from the process mean, taking into account the spread of each variable and how they move together. A part can be inside the limits for every variable on its own and still be unusual as a combination; the T² chart catches that. This chart is not the [T chart for time between rare events](learn:t-chart-rare-events): there the "T" means time.
 
+## In plain words
+
+Some measurements naturally go together: when a molded part runs long, it usually runs wide too. Watching each one on its own chart can miss a part whose combination is odd, long but narrow, even though each size alone looks fine, like a person of ordinary height and ordinary weight who is still unusually thin for that height. This chart turns several measurements into one score of how unusual the combination is, with a line marking how high that score ordinarily gets.
+
 ## When to use it
 
 - You measure several characteristics on each unit, and they are correlated: length and width of a molded part, two diameters turned in one setup, temperature and pressure in a reactor.
@@ -79,6 +83,12 @@ For part 27, z₁ = (120.080 − 120.0135)/0.0485 = 1.37 and z₂ = (59.961 − 
 Part 27 is far above the Phase II limit. Yet on individuals charts built from the Phase I moving ranges, its length (limits 119.853 to 120.174 mm) and width (59.896 to 60.120 mm) are both in control. Compare part 25: it is further from the mean on each dimension (z of −2.30 and −1.88), but both are low together, as the correlation predicts, so its T² is only 5.33. Part 27 was long and narrow at the same time. An ejector pin had stuck on that shot and stretched the part as it left the mold; the pin was freed and the parts from that shot were quarantined.
 
 ## How to read the results
+
+### In plain words
+
+Part 27 scores 25, far above the line at 18.5, though its length and width each sit inside their own ordinary ranges. It was long and narrow at once, a combination this process does not produce, because length and width normally grow and shrink together. Part 25 sits further from the average on both sizes, but both small together, as usual, so its score is only 5.3. The chart says the part is unusual, not which size caused it; the opposite directions of its two sizes point to the cause, here an ejector pin that stuck and stretched the part.
+
+### The details
 
 - **A point above the UCL** says the observation is unusual as a whole. It does not say which variable caused it; look at the standardized values, the sign pattern and a scatter plot of the variables against the baseline.
 - **Same-sign deviations on positively correlated variables** usually give a modest T². Opposite signs break the correlation and give a large one.

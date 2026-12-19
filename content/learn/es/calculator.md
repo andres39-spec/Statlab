@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **calculadora** calcula una columna nueva con una fórmula, fila por fila: la desviación de cada pieza respecto al nominal, una marca para las piezas fuera de tolerancia, el cociente de dos columnas, una conversión de unidades, el tiempo entre dos fechas. Funciona como una fórmula de hoja de cálculo copiada hacia abajo en toda la columna, con dos diferencias que importan en estadística: los valores faltantes siguen faltando en lugar de volverse ceros, y la fórmula se escribe una vez y queda registrada, así siempre puedes ver cómo se hizo una columna.
 
+## En palabras sencillas
+
+La calculadora crea una columna nueva a partir de una fórmula, fila por fila, como arrastrar una fórmula de hoja de cálculo por toda una columna: la distancia de cada pieza a su medida nominal, una marca para las piezas fuera de tolerancia o un cambio de unidades. Dos cosas la hacen más segura que una hoja de cálculo: un valor faltante sigue faltando en lugar de volverse cero, y la fórmula queda escrita, así que cualquiera puede ver después cómo se hizo la columna.
+
 ## Cuándo usarla
 
 - Necesitas una medición derivada: desviación del nominal, planitud a partir de dos alturas, un cociente, un porcentaje.
@@ -99,6 +103,12 @@ Después:
 El soporte 6 es el único fuera de tolerancia, 0.056 mm arriba del nominal. El soporte 5 sigue faltante en todas las columnas nuevas: la calculadora no adivina.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El soporte 6 es el único fuera de tolerancia: mide 0.056 mm más que los 25.40 mm nominales, más allá de los 0.05 mm permitidos. El soporte 5, que estaba doblado y nunca se midió, queda vacío en todas las columnas nuevas, porque la calculadora no adivina. La línea de Resultados guarda cada fórmula, así que quien revise puede comprobar cómo se hizo cada columna.
+
+### Los detalles
 
 - **Lee la vista previa antes de Aceptar.** Muestra el tipo (números, texto o fechas) y los primeros valores. Un tipo equivocado, como texto donde esperabas números, suele indicar un valor entre comillas o una columna de texto en la fórmula.
 - **Revisa los resultados faltantes.** Un \* en una columna nueva significa que en esa fila faltaba un valor o el resultado no está definido. Cuéntalos con `NMISS` si son muchos.

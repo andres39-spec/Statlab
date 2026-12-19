@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Variable clustering** groups variables, not observations, so that variables in the same group are strongly correlated with each other and weakly correlated with variables in other groups. It works like [clustering observations](learn:cluster-observations), but the distance between two variables comes from their correlation. The result shows which measurements carry the same information, so you can pick one representative from each group for monitoring, modeling or a reduced test plan.
 
+## In plain words
+
+When a line records many signals, several of them often say the same thing: when one goes up, the others go up too. Variable clustering groups the signals so that those in the same group rise and fall together and those in different groups do not. You can then watch one signal from each group instead of all of them, without losing much information.
+
 ## When to use it
 
 - A machine logs dozens of signals and you want to know which are redundant.
@@ -80,6 +84,12 @@ For a daily dashboard, the team keeps one signal per cluster: melt temperature (
 Had the team used d = 1 − r, die pressure and screen age would have been 1.69 apart, the farthest pair in the table, and screen age would have joined last on its own: the strong opposite relationship would have been hidden.
 
 ## How to read the results
+
+### In plain words
+
+The eight signals fall into three groups: the three temperatures; the drive signals, screw speed, motor load and output rate; and the filter signals, die pressure and screen age. Die pressure falls as the screen gets older, so those two go in opposite directions, yet they belong together because each tells you about the other. For a daily dashboard the team watches one signal per group, melt temperature, output rate and die pressure, and keeps the rest for troubleshooting.
+
+### The details
 
 - **Read the groups, then the order.** Variables that join early are near duplicates; groups that join late carry different information.
 - **Pick representatives with a reason.** Choose the variable that is easiest to measure, closest to the customer requirement or most reliable.

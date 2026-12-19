@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **P chart** plots the proportion of defective (nonconforming) items in each sample over time. Each item is classified as good or bad, and the chart asks whether the fraction of bad items is stable. Its control limits come from the binomial distribution and get wider for small samples and narrower for large ones, so the P chart handles sample sizes that change from one period to the next.
 
+## In plain words
+
+Many checks end in a simple pass or fail: a part is good or defective, a form is complete or not. This chart plots, day by day, the share of items that failed, with lines showing how far that share ordinarily wanders on its own. The lines sit wider on days with few items and tighter on busy days, because a small count swings more by chance, like a few coin flips compared with many.
+
 ## When to use it
 
 - Each item either passes or fails: a leak test, a visual inspection, a rejected lab specimen, a late delivery.
@@ -63,6 +67,12 @@ In total, 267 of 7,931 specimens were hemolyzed: p̄ = 0.0337, or 3.37%.
 Day 14 is far above its upper limit. Most of that day's rejected specimens came from the emergency department, whose pneumatic tube line had been reset to a higher speed after maintenance. Once the speed was restored, day 14 is removed from the baseline: p̄ = 226/7,478 = 0.0302, and the limits are recomputed from that value.
 
 ## How to read the results
+
+### In plain words
+
+Over the 20 days, 3.37% of specimens arrived damaged, and almost every day stays inside its own ordinary range. Day 14 does not: 9.05% of its specimens were damaged, far above that day's upper line of 5.91%. The cause was found: the emergency department's tube line had been sped up after maintenance. With the speed restored and day 14 set aside, the usual rate is 3.02%. If that is still too high, single days will not fix it: change the system itself, such as how specimens are drawn and carried.
+
+### The details
 
 - **A point above the upper limit** means more defectives than chance explains for a sample of that size. Look for what was different that day.
 - **A point below the lower limit** means unusually few defectives. It is worth a look too: it can be a real improvement, or a change in how items were inspected or recorded.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **potencia y el tamaño de muestra para un diseño factorial de 2 niveles** te dicen cuántas réplicas (y puntos centrales) necesita un experimento para que un efecto de cierto tamaño, expresado en unidades de la desviación estándar entre corridas σ, salga significativo con la probabilidad elegida. En un [diseño factorial](learn:factorial-design), cada corrida aporta a todos los efectos, así que la respuesta depende del número total de corridas en las esquinas, no del número de factores, y de los grados de libertad que quedan para estimar el error.
 
+## En palabras sencillas
+
+Un experimento que prueba cada combinación de ajustes altos y bajos para unos cuantos factores debe ser lo bastante grande para ver los efectos que te importan a través de la dispersión ordinaria de una corrida a otra. Este cálculo dice cuántas veces repetir el juego de combinaciones para que un efecto de cierto tamaño tenga una buena probabilidad de destacar, como decidir cuántas vueltas cronometrar antes de confiar en que unas llantas nuevas hacen más rápido un auto.
+
 ## Cuándo usarlo
 
 - Estás planeando un factorial de 2 niveles completo o fraccionado y quieres saber si basta con una réplica.
@@ -65,6 +69,12 @@ Una sola réplica se queda muy corta. Dos réplicas se acercan, y los puntos cen
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Correr una sola vez cada una de las ocho combinaciones es demasiado poco para notar un cambio de 6 N en la resistencia de la unión. Repetir el juego tres veces, 24 corridas, da 93% de probabilidad de notarlo, más que añadir muchas corridas al centro, que ayudan poco a poco porque no dicen nada de los efectos mismos. Los efectos más pequeños salen caros: un efecto del mismo tamaño que la dispersión entre corridas necesita cinco repeticiones para tener 80% de probabilidad. El equipo corre tres repeticiones más 3 corridas al centro para revisar curvatura, 27 corridas en orden aleatorio a lo largo de tres días.
+
+### Los detalles
 
 - **Lee una fila para ver qué puede detectar un plan.** Dos réplicas de un 2³ detectan un efecto de 2σ casi seguro (94%) y uno de 1σ menos de la mitad de las veces (43%).
 - **Lee una columna para encontrar las réplicas que necesitas.** Para 80% de potencia: 2 réplicas con 2σ, 3 con 1.5σ y 5 con 1σ.

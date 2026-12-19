@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **S chart** plots the sample standard deviation of each subgroup over time, with a center line at the average standard deviation s̄ and control limits from the constants B₃ and B₄. It tells you whether the short-term spread of a process is stable, has grown or has shrunk. It is the bottom half of the [Xbar-S chart](learn:xbar-s-chart) and the counterpart of the [R chart](learn:r-chart) for larger subgroups.
 
+## In plain words
+
+Measure a dozen springs made in the same hour and they will differ a little. This chart plots, for each group, the typical distance of a spring from the group's own average, with lines marking how large that spread ordinarily gets. It watches consistency rather than size: whether parts made together stay as alike as usual, have grown more scattered, or have become more uniform. It suits groups of about ten or more parts.
+
 ## When to use it
 
 - You measure a continuous characteristic in rational subgroups of about 10 values or more. With that many values, the standard deviation uses the data much more efficiently than the range.
@@ -62,6 +66,12 @@ After subgroup 20, maintenance replaced the worn wire straightener rolls. The li
 Every subgroup from 21 to 30 is below the center line. Test 2 (9 in a row on one side) signals at subgroup 29. No point crossed the lower limit, but the run is strong evidence that the spread dropped: the average s over subgroups 21 to 30 is 0.0502 mm, which puts σ̂ at about 0.0513 mm, close to 40% less than before. Once 20 or more subgroups are available under the new rolls, the team will compute new limits.
 
 ## How to read the results
+
+### In plain words
+
+Before the repair, springs in the same hour typically sat about 0.08 mm from their group's average. After the worn rolls were replaced, every one of the next ten groups fell below the center line, and the rule for nine in a row on one side signals at group 29: the spread has dropped by about 40%, to around 0.05 mm. No single point crossed the lower line, but the long run is the evidence. Since the change was made on purpose, this is good news: once 20 groups are measured with the new rolls, work out new lines from them.
+
+### The details
 
 - **Points above the UCL** mean the values within a subgroup disagreed more than usual: a loose part, mixed material, an intermittent feed problem.
 - **Runs above the center line** mean spread has grown and stayed that way.

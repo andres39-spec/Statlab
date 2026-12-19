@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **1-sample bootstrap** estimates how much a statistic would vary from sample to sample by resampling the one sample you have. It draws many new samples of the same size from your data, with replacement, computes the statistic on each, and uses the spread of those results as its sampling distribution. The **percentile interval** takes the middle 95% of the resampled values as a 95% confidence interval. It works for statistics that have no simple formula, such as a median, a percentile or a trimmed mean, and it does not assume a normal distribution.
 
+## In plain words
+
+You have one sample, say 20 repair times, and you want to know how differently its result could have come out. The bootstrap answers by reusing what you have: it draws a new sample of 20 from your own values, picking at random and allowing repeats, works out the result again, and does this thousands of times. The spread of those thousands of answers shows how uncertain your result is, without assuming the data follow any particular shape.
+
 ## When to use it
 
 - You want a confidence interval for a median, a percentile, a ratio or another statistic without a standard formula.
@@ -62,6 +66,12 @@ The data are right-skewed: median 12.5 minutes, mean 16.0 minutes, standard devi
 Rerunning with seeds 7 and 99 gives the same median interval, 8.0 to 16.0 minutes, and mean intervals that differ only in the first decimal (10.7 to 22.5 and 10.7 to 22.6).
 
 ## How to read the results
+
+### In plain words
+
+The middle stop time is probably between 8 and 16 minutes: in 95 of every 100 of the 10,000 redrawn samples, the median, the middle stop time, landed in that range. Plan around that for an ordinary stop. The average stop is longer, 16.0 minutes, because a few long stops, such as one of 58 minutes, pull it up; its range, about 10.7 to 22.5 minutes, reaches further above than below for the same reason. Use the average for total downtime per shift and the middle stop time for a typical stop.
+
+### The details
 
 - **A typical stop lasts between 8 and 16 minutes.** That is the 95% interval for the median, the figure the team should plan around for an ordinary stop.
 - **The mean answers a different question.** The mean, 16.0 minutes, is pulled up by the long stops. It matters for total downtime per shift; the median matters for a typical stop.

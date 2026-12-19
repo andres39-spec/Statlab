@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Power and sample size for a 2-level factorial design** tells you how many replicates (and center points) an experiment needs so that an effect of a given size, stated in units of the run-to-run standard deviation σ, shows up as significant with a chosen probability. In a [factorial design](learn:factorial-design), every run contributes to every effect, so the answer depends on the total number of corner runs, not on the number of factors, plus the degrees of freedom left over to estimate the error.
 
+## In plain words
+
+An experiment that tries every combination of high and low settings for a few factors should be big enough to see the effects you care about through the ordinary run-to-run scatter. This calculation says how many times to repeat the set of combinations so that an effect of a given size has a good chance of standing out, like deciding how many laps to time before trusting that new tires make a car faster.
+
 ## When to use it
 
 - You are planning a full or fractional 2-level factorial and want to know whether one replicate is enough.
@@ -65,6 +69,12 @@ The single replicate is far short. Two replicates come close, and center points 
 ```
 
 ## How to read the results
+
+### In plain words
+
+Running each of the eight combinations once is far too little to notice a 6 N change in bond strength. Repeating the set three times, 24 runs, gives a 93% chance of noticing it, more than adding many center runs, which help only slowly because they say nothing about the effects themselves. Smaller effects are expensive: an effect as large as the run-to-run scatter needs five repeats for an 80% chance. The team runs three repeats plus 3 center runs to check for curvature, 27 runs in random order over three days.
+
+### The details
 
 - **Read across a row to see what a plan can detect.** Two replicates of a 2³ detect a 2σ effect almost surely (94%) and a 1σ effect less than half the time (43%).
 - **Read down a column to find the replicates you need.** For 80% power: 2 replicates at 2σ, 3 at 1.5σ and 5 at 1σ.

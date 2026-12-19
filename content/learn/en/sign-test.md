@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **1-sample sign test** checks whether the median of a population differs from a stated value. It only counts how many observations fall above and below that value, and under the null hypothesis each side is equally likely, so the count follows a binomial distribution with p = 0.5. Because it uses only the signs, it makes almost no assumptions about the shape of the data and is not disturbed by outliers.
 
+## In plain words
+
+The sign test checks whether the median, the middle value with half the data above it and half below, differs from a stated value. It simply counts how many values fall above and below that value, like counting heads and tails to judge whether a coin is fair. Because it uses only above or below, it does not care about the shape of the data or about a few extreme readings.
+
 ## When to use it
 
 - The data are clearly skewed or contain outliers, and the sample is too small for the [1-sample t-test](learn:one-sample-t-test) to be trusted.
@@ -62,6 +66,12 @@ Test H₀: η = 0.80 against H₁: η < 0.80 at α = 0.05.
 For comparison, a one-sided 1-sample t-test on the same data gives p = 0.080, and an Anderson–Darling test rejects normality (p = 0.016). The single reading of 1.24 µm inflates the standard deviation and weakens the t-test; the sign test only sees it as "above".
 
 ## How to read the results
+
+### In plain words
+
+Only 3 of the 15 parts that differ from 0.8 read above it, and 12 below. The p-value, the chance of so few above if the middle roughness were really 0.8, is 0.018, so the typical part with the new insert is smoother than 0.8 micrometers; the middle value is at most about 0.77 with roughly 96 out of every 100 such studies catching it. But 3 of 16 parts still read above 0.8. If the drawing limit applies to every part, the occasional rough reading is still a problem: look for its cause, such as chip control or the insert's edge.
+
+### The details
 
 - **The p-value** of 0.018 is below 0.05: the median roughness with the new insert is below Ra 0.8 µm.
 - **The upper bound** says the median is at most 0.77 µm with about 96% confidence. That is the claim the shop can make.

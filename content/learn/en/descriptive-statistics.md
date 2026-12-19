@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Descriptive statistics** summarize a column of data in a few numbers: how many values there are, where they center (mean and median), how much they spread (standard deviation and quartiles) and how far they reach (minimum and maximum). They are the first thing to look at before any test, chart or capability study, because they show at a glance whether the data make sense.
 
+## In plain words
+
+Descriptive statistics sum up a column of numbers in a few figures, the way a weather report sums up a day. They tell you how many values there are, where they sit, how much they spread and how far they reach. Look at them before anything else: they show at a glance whether the data make sense, and whether a value was mistyped or is missing.
+
 ## When to use it
 
 - You have just collected or imported measurements and want to check them before going further.
@@ -61,6 +65,12 @@ Working through the quartiles: with 14 values, Q1 sits at rank 15 × 0.25 = 3.75
 ```
 
 ## How to read the results
+
+### In plain words
+
+Fourteen bushings were measured and one is missing, the part that fell in the chip bin. The average bore is 25.0052 mm and the median, the middle value when the bores are sorted, is 25.005 mm; the two agree, so no few extreme parts pull the average. The standard deviation, the typical distance of a bore from the average, is about 0.010 mm, so most bores fall within about 0.03 mm of the average. Bores run from 24.99 to 25.02 mm, with nothing far from the rest. If the tolerance were 0.02 mm either way, this spread would be too wide to hold it, wherever the average sat.
+
+### The details
 
 - **Check N and N\* first.** If N\* is larger than you expected, find out why values are missing before you trust the rest. Parts that could not be measured are often the unusual ones.
 - **Compare the mean and the median.** Here they are 25.0052 and 25.005, almost the same, which fits a roughly symmetric spread. A mean well away from the median points to skewed data or a few extreme values.

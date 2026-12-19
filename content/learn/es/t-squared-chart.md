@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica T²** (T² de Hotelling) vigila dos o más características de calidad correlacionadas con un solo estadístico. Para cada pieza mide qué tan lejos queda el vector de mediciones de la media del proceso, tomando en cuenta la dispersión de cada variable y cómo se mueven juntas. Una pieza puede estar dentro de los límites de cada variable por separado y aun así ser inusual como combinación; la gráfica T² la detecta. Esta gráfica no es la [gráfica T de tiempo entre eventos raros](learn:t-chart-rare-events): ahí la "T" significa tiempo.
 
+## En palabras sencillas
+
+Algunas mediciones van naturalmente juntas: cuando una pieza moldeada sale larga, casi siempre sale ancha también. Vigilar cada una en su propia gráfica puede dejar pasar una pieza cuya combinación es rara, larga pero angosta, aunque cada medida sola se vea bien, como una persona de estatura y peso ordinarios que aun así es inusualmente delgada para su estatura. Esta gráfica convierte varias mediciones en una sola calificación de qué tan rara es la combinación, con una línea que marca qué tan alta suele ser esa calificación de forma ordinaria.
+
 ## Cuándo usarla
 
 - Mides varias características en cada unidad y están correlacionadas: largo y ancho de una pieza moldeada, dos diámetros torneados en el mismo montaje, temperatura y presión de un reactor.
@@ -79,6 +83,12 @@ Para la pieza 27, z₁ = (120.080 − 120.0135)/0.0485 = 1.37 y z₂ = (59.961 �
 La pieza 27 queda muy arriba del límite de fase II. Sin embargo, en gráficas de individuos construidas con los rangos móviles de la fase I, su largo (límites de 119.853 a 120.174 mm) y su ancho (de 59.896 a 60.120 mm) están en control. Compárala con la pieza 25: está más lejos de la media en cada dimensión (z de −2.30 y −1.88), pero las dos están bajas a la vez, como predice la correlación, así que su T² es apenas 5.33. La pieza 27 salió larga y angosta al mismo tiempo. Un perno expulsor se había atorado en ese disparo y estiró la pieza al salir del molde; se liberó el perno y se pusieron en cuarentena las piezas de ese disparo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La pieza 27 califica 25, muy por encima de la línea en 18.5, aunque su largo y su ancho quedan cada uno dentro de su propio rango ordinario. Salió larga y angosta a la vez, una combinación que este proceso no produce, porque el largo y el ancho normalmente crecen y se encogen juntos. La pieza 25 está más lejos del promedio en ambas medidas, pero las dos chicas juntas, como de costumbre, así que su calificación es solo 5.3. La gráfica dice que la pieza es rara, no qué medida lo causó; las direcciones opuestas de sus dos medidas apuntan a la causa, aquí un perno expulsor que se atoró y estiró la pieza.
+
+### Los detalles
 
 - **Un punto arriba del LCS** indica que la observación es inusual en conjunto. No dice qué variable lo causó; revisa los valores estandarizados, el patrón de signos y una gráfica de dispersión de las variables contra la base.
 - **Desviaciones del mismo signo en variables con correlación positiva** suelen dar una T² moderada. Los signos opuestos rompen la correlación y dan una grande.

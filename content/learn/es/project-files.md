@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **archivo de proyecto** es un solo archivo con extensión `.statlab` que guarda todo tu proyecto: la hoja de trabajo (cada valor, nombre y tipo de columna), los resultados y notas del panel Resultados, y el título y la descripción del proyecto. Lo guardas donde guardas tu trabajo, lo vuelves a abrir después en cualquier computadora con navegador y se lo puedes mandar a un compañero, que puede agregarle cosas y devolvértelo. Es la copia segura de tu trabajo; la copia que el navegador conserva por su cuenta es solo una comodidad.
 
+## En palabras sencillas
+
+Un archivo de proyecto es como una carpeta que guarda todo sobre un trabajo: los datos, los resultados con sus notas, y el título y la descripción del proyecto, todo en un solo archivo que termina en .statlab. Lo guardas donde guardas tu trabajo, lo abres después en cualquier computadora con navegador, y se lo mandas a un compañero que puede añadirle cosas y devolvértelo. Es tu copia segura; lo que el navegador guarda por su cuenta es solo una comodidad.
+
 ## Cuándo usarlo
 
 - Capturaste datos hoy y quieres seguir mañana, tal vez en otra computadora.
@@ -64,6 +68,12 @@ Su laptop usa Firefox, así que cada vez que guarda se descarga una copia nueva.
 El miércoles calcula la estadística descriptiva del torque, agrega una nota (*ST-5 lee más alto; revisar la calibración de la herramienta*) y elige **Archivo › Descargar una copia para compartir** para mandarle el archivo por correo al líder de mantenimiento. Él lo abre en [statlab.cc](https://statlab.cc), agrega una nota de que ya recalibró la herramienta, lo guarda y se lo regresa. Cuando ella abre la copia de él, su nota está al final de los resultados, firmada con el nombre que él escribió en **Archivo › Datos del proyecto…**.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Después de abrirlo, el panel de resultados dice cuántas columnas y filas entraron; si no es lo que esperabas, probablemente abriste una copia más vieja. El nombre arriba a la derecha es el archivo en el que escribe Guardar, y un punto junto a él significa que la hoja tiene cambios que el archivo todavía no tiene, así que guarda antes de irte. Las notas de tus compañeros aparecen firmadas con el nombre que cada uno puso en los detalles del proyecto. Si un mensaje dice que el archivo viene de una versión más nueva, recarga la página y ábrelo otra vez.
+
+### Los detalles
 
 - **El nombre en la esquina superior derecha** es el archivo donde escribe Guardar. Si es el archivo equivocado, usa **Guardar proyecto como…**.
 - **El punto (•)** te dice que el archivo va atrasado respecto a la hoja. Sin punto, el archivo tiene exactamente lo que ves.

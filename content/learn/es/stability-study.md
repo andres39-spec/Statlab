@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **estudio de estabilidad** mide un atributo del producto, como la valoración (contenido) de un fármaco, la viscosidad de un adhesivo o la resistencia de un sellador, en varios momentos del almacenamiento, y estima la **vida útil**: el tiempo hasta el cual puedes confiar en que el producto promedio todavía cumple su especificación. El método estándar ajusta una recta del atributo contra el tiempo y busca dónde el límite de confianza unilateral de 95% para la media cruza el límite de especificación. El enfoque sigue la guía ICH Q1E, "Evaluation of Stability Data", que se usa en farmacéutica y se ha copiado en muchas otras industrias.
 
+## En palabras sencillas
+
+Los productos cambian en el anaquel: un medicamento pierde fuerza poco a poco, un pegamento se espesa poco a poco. Un estudio de estabilidad prueba un producto a varias edades y calcula su vida de anaquel, el tiempo hasta el cual puedes estar seguro de que el producto promedio todavía cumple su especificación. Ajusta una línea a cómo envejece el producto y, para ir a lo seguro, usa la orilla pesimista del rango donde podría estar esa línea, no la línea misma, como un conductor cuidadoso que planea el viaje con la lectura más baja del indicador de gasolina.
+
 ## Cuándo usarlo
 
 - Debes fijar o confirmar una fecha de caducidad para un medicamento, un alimento, un reactivo, un adhesivo o un recubrimiento.
@@ -78,6 +82,12 @@ El lote 2 limita la vida útil a 23.0 meses. Por ejemplo, a los 24 meses la medi
 Los datos terminan a los 18 meses, así que 23 meses es una extrapolación. La Q1E limita cuánto se puede proponer más allá de los datos de largo plazo disponibles, y la declaración se confirma a medida que llegan los siguientes tiempos.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los tres lotes pierden concentración al mismo ritmo, unos 0.2 puntos porcentuales al mes, pero el lote 2 empezó más bajo, así que es el que fija la vida de anaquel: 23 meses. Todavía se espera que su promedio esté arriba de 95% a los 24 meses, pero la orilla cautelosa de su rango ya está debajo, así que no se pueden afirmar 24 meses. Juntar los lotes en una sola línea habría afirmado 24.4 meses y exagerado el lote más débil. Las pruebas llegan hasta 18 meses, así que 23 meses es un pronóstico más allá de los datos: confírmalo conforme lleguen las pruebas posteriores.
+
+### Los detalles
 
 - **Revisa primero las decisiones de combinación.** Deciden qué recta, o qué lote, fija la vida útil.
 - **Lee el límite de confianza, no la recta de la media.** La media cruza la especificación más tarde; la vida útil es donde la cruza el límite de confianza.

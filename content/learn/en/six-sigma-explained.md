@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Six Sigma is a method for improving processes by reducing variation and defects, using data and statistics to find causes and prove that solutions work.** The work is organized in projects, each led by a trained person (a Green Belt or Black Belt) and following five phases: Define, Measure, Analyze, Improve and Control, known as **DMAIC**. The name comes from its statistical goal: a process so consistent that six standard deviations fit between its mean and the nearest specification limit, which by convention means no more than 3.4 defects per million opportunities.
 
+## In plain words
+
+This is a way of running improvement projects that relies on data rather than opinion: measure how a process really behaves, find the causes of its defects with evidence, change what matters and prove the change worked. Each project follows five phases, Define, Measure, Analyze, Improve and Control, like a doctor who describes the complaint, runs tests, diagnoses, treats and then checks up. Its long-term aim is a process so consistent that defects become very rare, a few in every million chances.
+
 ## Where it comes from
 
 Six Sigma was developed at Motorola in the mid-1980s, building on statistical quality control, Deming's teaching and Japanese quality practice. It spread widely in the 1990s, when several large manufacturers adopted it company-wide and tied it to financial results. Since then it has been combined with lean manufacturing as **Lean Six Sigma**, and used well beyond manufacturing, in hospitals, banks and logistics. The international standard ISO 13053 describes the DMAIC method and its tools.

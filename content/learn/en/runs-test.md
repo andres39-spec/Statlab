@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **runs test** (also called the Wald–Wolfowitz runs test) checks whether a sequence of observations in time order looks random. It marks each value as above or below a reference line, usually the mean or the median, and counts the **runs**: unbroken stretches of values on the same side. Too few runs means the data cluster, as they do when a process drifts or cycles. Too many runs means the data alternate, as they do when two sources take turns or someone over-adjusts. Most tests assume independent observations; the runs test checks that assumption directly.
 
+## In plain words
+
+Readings taken in time order should look like a shuffled deck if nothing is pushing them around. The runs test marks each reading as above or below the middle and counts the unbroken stretches on one side, much as you might count streaks of heads and tails. Too few stretches mean the readings clump together, as when a process drifts or cycles; too many mean they take turns, as when two sources alternate or someone keeps overadjusting.
+
 ## When to use it
 
 - Checking a measurement system's repeated readings of a check standard for drift or cycles.
@@ -69,6 +73,12 @@ On an individuals chart, none of the eight tests for special causes fires: every
 The exact distribution of R gives a two-sided p-value of 0.031. The median is 0.60 mΩ, and since no value falls between the mean and the median, the runs about the median are the same and the result is identical.
 
 ## How to read the results
+
+### In plain words
+
+The check readings come in 9 stretches where about 15 would be expected, so they clump: the p-value, the chance of so few stretches if the order were random, is 0.021. Most stretches last 3 to 5 checks, 9 to 15 hours, which matches the day and night temperature swing in the test bay. The whole swing, about 5 milliohms, is small next to the resistors' tolerance, so the station is still fit for use. But readings close in time are alike, so a measurement study within a single shift would understate how much the station varies. Log the bay temperature with each check to confirm the cause.
+
+### The details
 
 - **The p-value** of 0.021 says the readings are not a random sequence. There are 6 fewer runs than expected: the readings cluster.
 - **The direction tells the story.** Too few runs means clustering. Most runs last 3 to 5 checks, or 9 to 15 hours, which matches a day and night temperature cycle in the test bay. The likely cause is the temperature coefficient of the check standard or the station's reference.

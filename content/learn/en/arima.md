@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **ARIMA model** describes a time series by how each value depends on its own past values and past random shocks. The name lists its three parts: **AR**, autoregressive terms (past values); **I**, integration (how many times the series is differenced to make it stationary); and **MA**, moving average terms (past shocks). A model is written ARIMA(p, d, q) with the order of each part. ARIMA models give forecasts with prediction intervals and describe autocorrelated processes that simple smoothing methods only approximate.
 
+## In plain words
+
+Many process readings remember their past: if a plating bath is a little high this hour, it is likely to be a little high next hour too. An ARIMA model describes that memory, how much each reading leans on the ones before it and on the random bumps that hit the process. Once it has learned the pattern, it forecasts the next readings with a range around each forecast, and it can take the memory out so that what is left can go on an ordinary control chart, which plots values in time order.
+
 ## When to use it
 
 - The series is autocorrelated, as shown by its [autocorrelation function](learn:autocorrelation), and you want a model of that dependence.
@@ -80,6 +84,12 @@ No evidence of remaining autocorrelation: the model captures the dependence.
 The interval widens from ±0.22 g/L one hour ahead to about ±0.29 g/L six hours ahead, approaching the spread of the process itself. The residuals, with σ̂ = 0.113 g/L, can now go on an individuals chart: they are close to independent, so the chart's limits will be valid where limits on the raw readings were too narrow.
 
 ## How to read the results
+
+### In plain words
+
+Each hour the bath keeps about two thirds of how far it was from its usual level of about 3.98 grams per liter. The last reading, 3.77, was low, so the forecasts climb back toward the usual level, starting at about 3.84 next hour. Each forecast comes with a range: about 0.22 either way one hour ahead, widening to about 0.29 six hours ahead, because the further ahead you look, the less you know. The checks on what the model leaves over found no memory left, so the model has caught the pattern.
+
+### The details
 
 - **Coefficients and their p-values** show which terms matter. A coefficient whose interval includes 0 is usually dropped.
 - **φ** measures persistence. Near 0, shocks vanish within one period; near 1, they linger and the series behaves almost like a random walk.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de 1 varianza** revisa si la desviación estándar (o la varianza) de un proceso difiere de un valor declarado. La versión clásica es la **prueba chi-cuadrada**, que compara la varianza de la muestra con la varianza objetivo y da un valor p y un intervalo exactos cuando los datos son normales. Como es sensible a los datos no normales, una buena herramienta también ofrece el **método de Bonett**, que sigue siendo confiable cuando la distribución tiene colas más pesadas o más ligeras que la normal.
 
+## En palabras sencillas
+
+A veces la pregunta no es dónde está centrado un proceso sino qué tan parejo es. Esta prueba revisa si la dispersión de un proceso, su desviación estándar, la distancia típica de un valor al promedio, difiere de un valor fijado, como la mayor dispersión que puede absorber una tolerancia. También da el rango donde probablemente está la dispersión verdadera. Un método supone datos en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él); otro, el de Bonett, sigue siendo confiable cuando no lo son.
+
 ## Cuándo usarla
 
 - Un proceso debe mantener una desviación estándar máxima, por ejemplo para alcanzar una meta de capacidad, y quieres evidencia de que lo logra.
@@ -70,6 +74,12 @@ La desviación estándar de la muestra es s = 1.439 µm. El ingeniero prueba H�
 Una prueba de Anderson–Darling da p = 0.71, así que el supuesto de normalidad del método chi-cuadrada es razonable con estos datos.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los 25 pernos tienen una desviación estándar, la distancia típica de un perno al promedio, de cerca de 1.44 micrómetros, debajo de los 2.0 que puede absorber la tolerancia. El valor p, la probabilidad de una dispersión así de pequeña si la dispersión verdadera fuera en realidad 2.0, es 0.025, debajo del umbral usual de 0.05, así que la rectificadora reconstruida cumple el requisito de uniformidad. El número a reportar es el límite superior: la dispersión verdadera muy probablemente es de 1.9 micrómetros o menos, lo que todavía deja al proceso holgadamente dentro de la tolerancia. Una muestra más grande acercaría ese límite a los 1.44 observados.
+
+### Los detalles
 
 - **El valor p** de 0.025 está debajo de 0.05, así que los datos respaldan que σ es menor que 2.0 µm. La rectificadora reconstruida cumple el requisito de consistencia.
 - **La cota superior es el número que hay que reportar.** Con 95% de confianza, σ es cuando mucho 1.895 µm. En términos de capacidad, un proceso centrado con esa σ tiene un Cp de al menos 16/(6 × 1.895) = 1.41.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **moving average forecast** predicts the next period as the average of the last k observations. Each new observation enters the average and the oldest one drops out, so the forecast follows the level of the series while smoothing out random ups and downs. It suits series that wander around a level without a clear trend or season, such as weekly demand for a spare part, and it is easy to explain to anyone who plans from it.
 
+## In plain words
+
+A moving average forecast predicts next week as the average of the last few weeks. Each new week enters the average and the oldest drops out, so the forecast follows the level of the series while smoothing out random ups and downs. It suits series that wander around a level without a clear trend or season, such as weekly use of a spare part, and it is easy to explain to anyone who plans from it.
+
 ## When to use it
 
 - The series has no strong trend or seasonal pattern on a [time series plot](learn:time-series-plot).
@@ -72,6 +76,12 @@ To choose the length, the storeroom compares several on the same weeks (7 to 20)
 Lengths 3 and 4 do about equally well. Length 2 chases noise, such as the dip in week 7, and length 6 is slow to follow the step up. The storeroom keeps k = 4 because it smooths a little more with almost the same accuracy, and sets the reorder point from the 131-kit forecast plus safety stock.
 
 ## How to read the results
+
+### In plain words
+
+Averaging the last four weeks, the forecast for next week, and every week after until new data arrive, is 131 kits. On past weeks the forecasts missed by about 5 kits on average, under 4%. The chart shows the method's weakness: when a second line started using the kit in week 13, use jumped by about 9 kits a week, and the forecast took about four weeks, one full window, to catch up. Averaging three weeks did about as well, two weeks chased noise and six weeks lagged. Set the reorder point from 131 kits plus safety stock, and watch for a run of misses on one side, the sign that the level has moved.
+
+### The details
 
 - **The forecast** is a flat line at the last moving average. It says "about this much per period", not "rising" or "falling".
 - **The accuracy measures** describe one-step-ahead errors on the past data. MAD in the data's units is often the easiest to use for safety stock.

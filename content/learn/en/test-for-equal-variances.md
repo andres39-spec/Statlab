@@ -10,6 +10,10 @@ updated: 2026-12-14
 
 A **test for equal variances** checks whether several groups have the same spread. In quality work the spread is often the real problem: four filling heads can share the same average fill while one of them scatters twice as much. The test also checks an assumption of [one-way ANOVA](learn:one-way-anova), which pools the variances of all groups. The common versions are Bartlett's test, Levene's test and its median-based form, the Brown–Forsythe test.
 
+## In plain words
+
+Four filling heads can share the same average fill while one of them scatters twice as much, and the scatter is what makes underfilled bottles. This test checks whether several groups have the same spread, the typical distance of a value from its group's average, and shows which groups differ. Comparing the averages of several groups often assumes equal spreads, so this test is also a check before that comparison.
+
 ## When to use it
 
 - You compare machines, heads, cavities, operators or suppliers on consistency rather than on average.
@@ -72,6 +76,12 @@ All three agree: the heads do not share one variance. (Levene's original test, w
 Head 3's interval misses those of heads 2 and 4, so head 3 scatters more than both. Head 1's interval is wide, since one low bottle (498.5 mL) gives its data heavy tails, and it overlaps all the others.
 
 ## How to read the results
+
+### In plain words
+
+The heads do not scatter alike: the p-value, the chance of spreads this different if all four heads scattered the same, is 0.004 by the method that works for any shape of data, and the other methods agree. Head 3 is the problem: it scatters about 3.5 times as much as head 4 and twice as much as head 2. Ten bottles cannot tell head 1 apart from the others, partly because of one low bottle. Inspect head 3 first, a worn valve seal or a dripping nozzle being typical causes, and when you compare the heads' averages, use the method that allows unequal spreads.
+
+### The details
 
 - **Start with the tests that hold for any shape.** The multiple comparisons test's p = 0.004 and Levene's p = 0.002 do not depend on normality, so the difference in spread is real.
 - **Bartlett agrees here.** When Bartlett rejects and the other two do not, suspect outliers or heavy tails before you suspect the variances.

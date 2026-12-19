@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de la mediana de Mood** compara las medianas de dos o más grupos independientes. Encuentra la mediana de todos los datos juntos, cuenta cuántos valores de cada grupo quedan arriba de ella y cuántos en ella o abajo, y hace una prueba chi-cuadrada con esa tabla. Como solo ve de qué lado de la mediana general cae cada valor, un atípico enorme cuenta igual que cualquier otro valor arriba de la mediana. Eso la hace muy robusta, a cambio de algo de potencia.
 
+## En palabras sencillas
+
+La prueba de la mediana de Mood compara la mediana, el valor de en medio, de dos o más grupos de una forma muy sencilla. Encuentra la mediana de todos los valores juntos, y cuenta cuántos valores de cada grupo caen arriba y cuántos abajo. Si un grupo sigue cayendo arriba y otro abajo, más de lo que explicaría el azar, los grupos difieren. Un valor desbocado cuenta solo como "arriba", así que los atípicos, valores lejos del resto, no pueden mover el resultado.
+
 ## Cuándo usarla
 
 - Comparar los valores típicos de varios grupos cuando los datos tienen atípicos o colas muy largas que distorsionarían las medias.
@@ -72,6 +76,12 @@ Dos lotes, de 95 minutos con la tela A y de 118 minutos con la tela C, traían u
 Como comparación, un ANOVA de un factor con los mismos datos da p = 0.73. Los dos lotes largos suben las medias de las telas A y C a 47.3 y 47.5 minutos, cerca de los 52.0 de la tela B, e inflan la variación dentro de los grupos. Kruskal–Wallis da p = 0.0034.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las telas no comparten el mismo tiempo de filtrado típico: el valor p, la probabilidad de cuentas así de disparejas si las tres telas fueran iguales, es 0.0018. La tela B puso 11 de sus 12 lotes arriba del punto medio general de 45.5 minutos, mientras que A y C pusieron la mayoría de los suyos abajo. La tela B es la lenta, unos 8 a 11 minutos más por lote, cerca de 20% a 27% más tiempo de prensa. Las telas A y C se ven iguales, así que elige entre ellas por precio y duración. Los dos lotes muy largos señalan un problema aparte con partículas finas en la suspensión, que conviene seguir por separado.
+
+### Los detalles
 
 - **El valor p** de 0.0018 dice que las telas no comparten una misma mediana de tiempo de filtración.
 - **La tabla muestra cómo.** La tela B pone 11 de sus 12 lotes arriba de la mediana general; las telas A y C ponen la mayoría de los suyos abajo. La tela B es la lenta, con una mediana de 8 a 11 minutos más larga que las otras.

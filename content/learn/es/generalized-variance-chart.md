@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de varianza generalizada** vigila la dispersión de varias variables correlacionadas a la vez. Para cada subgrupo calcula la matriz de covarianzas muestral S y grafica su determinante |S|, un solo número que crece cuando las variables se dispersan más o dejan de moverse juntas. Es la compañera multivariada de la [gráfica S](learn:s-chart), y por lo general se usa junto con una [gráfica T²](learn:t-squared-chart), que vigila el vector de medias.
 
+## En palabras sencillas
+
+Cuando una pieza tiene dos mediciones que normalmente se mueven juntas, como dos diámetros cortados por la misma herramienta, un problema puede aparecer como un cambio en cómo se mueven juntas y no en una sola de ellas. Esta gráfica vigila la dispersión conjunta de varias mediciones a la vez: para cada grupo pequeño de piezas resume en un solo número la dispersión de todas las mediciones y la forma en que se mueven juntas. Un punto arriba de la línea superior dice que las mediciones se han dispersado más como conjunto.
+
 ## Cuándo usarla
 
 - Mides dos o más características correlacionadas en cada unidad y las reúnes en subgrupos racionales de n unidades, con n mayor que el número de variables p.
@@ -81,6 +85,12 @@ Para el subgrupo 6, s₁² = 50.3, s₂² = 51.2 y s₁₂ = 42.4, así que |S| 
 El subgrupo 15 queda muy arriba del LCS, y también arriba del límite de probabilidad de 7.384 × 1521.0 = 11,231 µm⁴. Las gráficas S separadas, con la misma base, no lo habrían marcado: sus desviaciones estándar, 11.1 y 11.5 µm, están abajo de los límites de las gráficas S, 11.9 y 14.9 µm. Lo que cambió fue la combinación: los dos muñones se dispersaron más y dejaron de moverse juntos (r = −0.40 en este subgrupo, contra una correlación positiva en la base). El tornillo de sujeción del portaherramientas se había aflojado, así que el inserto se movía un poco entre cortes. Se apretó el tornillo con su par y se revisó en el siguiente cambio de herramienta.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El subgrupo 15, el grupo pequeño número 15 medido junto, queda muy arriba de la línea superior, mientras que el subgrupo 6 está holgadamente debajo de la línea central. Las gráficas de cada muñón por separado no habrían detectado el subgrupo 15: la dispersión de cada muñón era solo un poco más ancha de lo usual y seguía dentro de las líneas de su propia gráfica. Lo que cambió fue la combinación: los dos muñones se dispersaron más y dejaron de moverse juntos, uno subía cuando el otro bajaba. La causa fue un tornillo de sujeción flojo en el portaherramientas. Usa esta gráfica junto con una gráfica de los promedios, y lee primero esta.
+
+### Los detalles
 
 - **Un punto arriba del LCS** indica que la dispersión conjunta creció. Revisa la desviación estándar de cada variable y la correlación en ese subgrupo para ver si subió una varianza, cambió la correlación o ambas cosas.
 - **Puntos cerca de cero** aparecen cuando los puntos del subgrupo quedan casi sobre una línea o una variable casi no varía. Revisa si un medidor se atoró o si los valores se registraron con muy poca resolución.

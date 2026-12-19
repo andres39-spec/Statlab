@@ -485,7 +485,13 @@ pub fn tolerance_script(settings: &ToleranceSettings) -> Result<Built, String> {
 
 // ---- Reading the engine's results ---------------------------------------------------------------
 
-fn to_result(command: &str, tables: Vec<Value>, readings: Vec<Value>, terms: &[(&str, &str)]) -> Option<statlab_data::json::Js> {
+fn to_result(
+    command: &str,
+    tables: Vec<Value>,
+    readings: Vec<Value>,
+    terms: &[(&str, &str)],
+    (plain, details): (Vec<Value>, Vec<Value>),
+) -> Option<statlab_data::json::Js> {
     let result = json!({
         "kind": "test",
         "command": command,
@@ -493,6 +499,8 @@ fn to_result(command: &str, tables: Vec<Value>, readings: Vec<Value>, terms: &[(
         "tables": tables,
         "readings": readings,
         "glossary": glossary(terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)
@@ -569,6 +577,7 @@ pub fn read_estimation(meta: &statlab_data::json::Js, value: Option<&statlab_dat
         tables,
         readings,
         &[("ssMarginTerm", "glossarySsMargin"), ("ssPlanningTerm", "glossarySsPlanning"), ("ssConfidenceTerm", "glossarySsConfidence")],
+        crate::views::plain::sample_size::estimation_story(&meta, &value),
     )
 }
 
@@ -629,5 +638,6 @@ pub fn read_tolerance(meta: &statlab_data::json::Js, value: Option<&statlab_data
         tables,
         readings,
         &[("tiToleranceTerm", "glossaryTiTolerance"), ("tiNonparametricTerm", "glossaryTiNonparametric")],
+        crate::views::plain::sample_size::tolerance_story(&meta, &value),
     )
 }

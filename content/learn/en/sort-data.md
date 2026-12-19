@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sorting** puts the rows of a worksheet in order by the values of one or more columns: smallest to largest diameter, or by line and then by diameter within each line. In a statistics worksheet each row belongs to one part or one sample, so a correct sort moves every column of the row together. Sorting is a way to look at data, find extremes and group rows; it is not a step most analyses need.
 
+## In plain words
+
+Sorting puts the rows of a worksheet in order by one or more columns, such as smallest to largest diameter, or by line and then by diameter within each line, like arranging a deck of cards by suit and then by number. Each row belongs to one part, so a sort moves every column of the row together. It helps you look at the data and find the extremes; most analyses do not need it.
+
 ## When to use it
 
 - You want to see the largest and smallest values with the rows they came from: which part, which lot, which operator.
@@ -69,6 +73,12 @@ After:
 Three details to notice. *Line 10* comes after *Line 2*, because the number inside the text is compared by value. Within Line 10, the missing diameter is last even though the order is descending. And every diameter is still next to its own part number.
 
 ## How to read the results
+
+### In plain words
+
+Each line's parts now sit together, largest diameter first, and every diameter is still beside its own part number. The extremes are at the ends of each group: the largest diameter, 12.052 mm, is part 105 on Line 2. Line 10 comes after Line 2 because the number inside the name is compared as a number. Missing diameters sit at the bottom of their group, which makes it easy to count the parts not measured. The Results line names the columns that moved and the order used, so check it matches what you meant.
+
+### The details
 
 - **Read the top and bottom rows.** After sorting by a measurement, the extremes are at the ends, with their part, lot or operator beside them. Here the largest diameter, 12.052 mm, is part 105 on Line 2.
 - **Count the missing values at the end.** They are collected at the bottom of each group, which makes it easy to see how many parts in each group were not measured.

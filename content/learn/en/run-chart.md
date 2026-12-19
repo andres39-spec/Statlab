@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 A **run chart** plots measurements in the order they were made, with a center line at the median. It is the quickest way to see whether a process behaves the same over time. Two counts of runs turn the picture into a test: they tell you whether the pattern you see (clusters, mixtures, trends or oscillation) is more than chance. A run chart needs no control limits and assumes nothing about the shape of the distribution.
 
+## In plain words
+
+A run chart is the simplest picture of a process over time: the measurements in the order they were made, with a line through the middle value, the one with half the points above it and half below. Two quick counts of how the points line up tell you whether the pattern you see, such as a long stretch on one side or a steady climb, is more than the luck of the draw, the way too many heads in a row would make you suspect a coin.
+
 ## When to use it
 
 - You have data in time order and want a first look before anything else.
@@ -72,6 +76,12 @@ The median is 14.35 s, halfway between the 12th and 13th sorted values, so 12 da
 | Runs up or down | 16 | 15.67 | 1.986 | 0.17 | trends 0.567, oscillation 0.433 |
 
 ## How to read the results
+
+### In plain words
+
+Days 9 to 17 all sit above the middle line, a stretch of nine. Fewer stretches overall than chance usually gives, with a p-value, the chance of so few if nothing had changed, of 0.047, below the usual 0.05. The maintenance log explains it: the parts feeder was out for a rebuild those days, and a slower loaner took its place. There is no sign of a drift or of overadjusting. The finding that matters is the feeder, not the number: leave those days out of the baseline and mark the change on the chart.
+
+### The details
 
 - **Clustering, p = 0.047.** There are fewer runs than chance would usually give. The chart shows where: days 9 to 17 all sit above the median. The maintenance log explains it. The station's parts feeder was out for a rebuild during those days, and a slower loaner unit took its place.
 - **No mixtures.** The p-value for mixtures is 0.953, so the points do not cross the median more than expected.

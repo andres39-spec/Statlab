@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **descomposición** separa una serie de tiempo en una tendencia, un patrón estacional que se repite cada periodo (cada 12 meses, cada 4 trimestres, cada 7 días) y una parte irregular que sobra. Responde preguntas como "¿cuánto más alto es el cuarto trimestre que el promedio?" y "¿la demanda de verdad crece si quitamos la temporada?". Al juntar de nuevo la tendencia y los índices estacionales se obtiene un pronóstico.
 
+## En palabras sencillas
+
+Muchas cifras de ventas o de producción mezclan tres cosas: una tendencia lenta hacia arriba o hacia abajo, un patrón que se repite cada año o cada semana, y ruido sobrante. La descomposición las separa, como distinguir la marea de las olas. Con la temporada aparte, puedes ver si la demanda de verdad está creciendo y cuánto más cargado está un trimestre que el promedio. Volver a juntar la tendencia y la temporada da un pronóstico.
+
 ## Cuándo usarla
 
 - Una [gráfica de series de tiempo](learn:time-series-plot) muestra un patrón que se repite con un periodo conocido, además de una tendencia.
@@ -80,6 +84,12 @@ El ajuste multiplicativo tiene MAPE de 1.13%, MAD de 15.1 y MSD de 493. La versi
 Los pronósticos del año 6 son la tendencia en t = 21 a 24 por cada índice: 1302.3, 1482.7, 1657.7 y 2219.8 bombas. Para el T1: (1013.82 + 28.716 × 21) × 0.8054 = 1302.3.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El cuarto trimestre va 30% arriba de la tendencia y el primero 19% abajo, porque las bombas se envían antes del invierno. Sin la temporada, los envíos suben de forma constante, unas 29 bombas por trimestre. El modelo que deja crecer el vaivén de la temporada con el nivel ajusta mucho mejor que uno con un vaivén fijo: sus pronósticos fallaron 1.1% en promedio, contra 2.6%. Los pronósticos del próximo año son unas 1,302, 1,483, 1,658 y 2,220 bombas para los cuatro trimestres, una base para planear personal y materiales.
+
+### Los detalles
 
 - **Los índices estacionales** se leen como porcentajes de la tendencia: 1.3035 significa 30% arriba del nivel de tendencia en ese trimestre.
 - **La serie desestacionalizada** muestra la dirección de fondo. Una caída en los datos originales que desaparece después del ajuste es solo la temporada.

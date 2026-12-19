@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica G** vigila eventos raros graficando cuántas oportunidades pasan entre un evento y el siguiente: el número de cirugías entre dos infecciones del sitio quirúrgico, de soldaduras entre fugas, de envíos entre reclamaciones por daño. Cada evento agrega un punto. Cuando los eventos se vuelven más frecuentes, los conteos bajan; cuando se vuelven más raros, los conteos suben. Los conteos siguen una distribución geométrica, así que los límites y la línea central salen de esa distribución y no de una normal.
 
+## En palabras sencillas
+
+Cuando un evento malo es raro, como una infección después de una cirugía o una fuga en una soldadura, contar eventos por semana da casi puros ceros. Una gráfica G cuenta en cambio cuántos procedimientos, soldaduras o envíos pasaron entre un evento y el siguiente, un punto por evento. Los huecos largos son buenas noticias y los cortos son malas noticias. La gráfica muestra cuándo los huecos se han vuelto más cortos de lo que la tasa anterior daría de ordinario, lo que significa que los eventos se han vuelto más frecuentes.
+
 ## Cuándo usarla
 
 - El evento es raro, así que una [gráfica P](learn:p-chart) o una [gráfica C](learn:c-chart) por semana o por mes mostraría casi puros ceros y tendría un LCI de cero.
@@ -67,6 +71,12 @@ Las nueve infecciones siguientes llegaron tras intervalos de 25, 43, 38, 33, 11,
 Ningún punto queda fuera de los límites, pero las infecciones 21 a 29 son nueve seguidas abajo de la línea central, lo que activa la prueba 2 en la infección 29. Con la tasa de la base, nueve intervalos seguidos abajo de la mediana ocurrirían por azar con una probabilidad de alrededor de 0.002. Los nueve intervalos recientes promedian 28.4 procedimientos, unas 34 infecciones por cada 1,000 procedimientos. Una auditoría encontró que, después de un cambio en el flujo preoperatorio, el antibiótico profiláctico se aplicaba a menudo más de una hora antes de la incisión. El paso se regresó a la lista de verificación del quirófano.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+En los dos años de referencia pasaron unos 100 procedimientos entre infecciones, cerca de 10 infecciones por cada 1,000 procedimientos. Las nueve infecciones más recientes llegaron cada una tras un hueco más corto que el típico, nueve seguidas, algo que la tasa anterior daría solo unas 2 veces de cada 1,000. Esos huecos promedian 28 procedimientos, unas 34 infecciones por cada 1,000, más del triple de la tasa anterior. La auditoría lo rastreó a un cambio en el flujo de trabajo que daba el antibiótico preventivo demasiado pronto. Recuerda que en esta gráfica los puntos bajos son la alarma, al revés de casi todas las gráficas.
+
+### Los detalles
 
 - **Los intervalos cortos significan más eventos.** Los puntos bajos en una gráfica G son malas noticias; los altos son buenas noticias. Es lo contrario de una gráfica P o C.
 - **Una racha abajo de la línea central** es la señal principal de deterioro. Cuenta desde el primer intervalo corto para estimar cuándo empezó el cambio.

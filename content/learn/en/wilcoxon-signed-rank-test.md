@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **1-sample Wilcoxon signed-rank test** checks whether the median of a symmetric distribution differs from a stated value. It ranks the distances of the observations from that value and adds up the ranks of the values above it. It uses more information than the [sign test](learn:sign-test), because a value far above the hypothesized median counts more than one just above it, yet a single outlier can only get the top rank, so it cannot dominate the result the way it can dominate a mean.
 
+## In plain words
+
+This test asks whether the middle value of a set of measurements, the value with half above and half below, is a stated target. It looks at how far each value sits above or below the target and ranks those distances from smallest to largest, then checks whether the values above the target carry much bigger ranks than the ones below. Think of a tug of war where each person pulls according to their rank: a heavy puller counts more, but even the strongest one can only count as the top rank, so one wild value cannot drag the result the way it drags an average.
+
 ## When to use it
 
 - You want to test a center against a target, the sample is small, and the data have outliers or heavier tails than the normal.
@@ -70,6 +74,12 @@ Bottle 5 (1,019.6 mL) is far from the rest. Test H₀: η = 1005 against H₁: �
 For comparison, the 1-sample t-test gives t = 2.11 with p = 0.058. Bottle 5 raises the standard deviation from 1.8 mL (without it) to 4.2 mL, which widens the t interval to 1004.9 to 1010.2 mL. The sign test (9 above, 3 below) gives p = 0.146, because it ignores how far each bottle is from 1,005.
 
 ## How to read the results
+
+### In plain words
+
+The filler's middle volume is about 1,006.8 mL, almost 2 mL more than its setting. The p-value of 0.016 is the chance of seeing bottles this lopsided above 1,005 mL if the filler really were centered there: about 2 in 100, so the data give good reason to conclude that the filler overfills. The range from 1,005.4 to 1,008.9 mL catches the true middle volume in about 96 out of every 100 studies like this one, so the overfill is somewhere between less than half a milliliter and almost 4 mL a bottle. Bottle 5, at 1,019.6 mL, is far from the rest; the test kept it from pulling the answer up, but it still needs its own look, such as a double stroke or a sensor fault. Lower the setting by about 1.8 mL and check bottle 5's cause.
+
+### The details
 
 - **The p-value** of 0.016 says the filler's median volume is not 1,005 mL. The best estimate is about 1,006.8 mL, so it fills almost 2 mL more than its setting.
 - **The interval** of 1,005.4 to 1,008.9 mL says the overfill is between about 0.4 and 3.9 mL per bottle. At high volume, even 2 mL per bottle is a real cost in product given away; a setting adjustment of about −1.8 mL is the obvious next step.

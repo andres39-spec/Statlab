@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de burbujas** es una [gráfica de dispersión](learn:scatterplot) en la que cada punto es un círculo cuyo tamaño muestra una tercera variable. La posición da dos variables con precisión, y el tamaño añade una idea aproximada de una tercera, como volumen, costo o cantidad. Funciona con unas pocas decenas de elementos como máximo, donde cada burbuja es algo que puedes nombrar: una máquina, un producto, un proveedor o una línea.
 
+## En palabras sencillas
+
+Una gráfica de burbujas es una gráfica de dispersión donde cada punto es una burbuja cuyo tamaño muestra un tercer número. Dónde está la burbuja da dos números con precisión, como la edad de una máquina y su tiempo muerto, y su tamaño agrega una idea aproximada de un tercero, como cuánto produce la máquina. Funciona mejor con unas cuantas decenas de cosas que puedes nombrar, como máquinas, productos o proveedores.
+
 ## Cuándo usarla
 
 - Quieres ordenar o priorizar elementos que difieren en tres medidas a la vez, por ejemplo máquinas por antigüedad, tiempo muerto y producción.
@@ -53,6 +57,12 @@ Una gráfica de burbujas pone la antigüedad en el eje horizontal, el tiempo mue
 La escala importa. La producción va de 60 a 210 mil, una razón de 3.5. Con el área proporcional a la producción, la burbuja de P2 tiene un radio √3.5 = 1.87 veces el de P6 y se ve unas 3.5 veces más grande, que es lo correcto. Si el radio se hiciera proporcional a la producción, la burbuja de P2 cubriría 3.5² = 12.25 veces el área de la de P6 y exageraría la diferencia por un factor de 3.5.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las prensas más viejas pierden más horas: las burbujas suben de abajo a la izquierda hacia arriba a la derecha. Las prensas P6 y P7 tienen el mayor tiempo muerto, pero la burbuja de P7 es más del doble de grande, porque hace 140 mil piezas al mes contra 60 mil de P6, así que cada hora perdida en P7 cuesta más piezas. P7 es la primera prensa que hay que reparar. Usa el tamaño de las burbujas para ordenar y lee los números exactos en la tabla.
+
+### Los detalles
 
 - **Lee primero la posición.** Los dos ejes llevan la información precisa. El patrón de los centros de las burbujas es una gráfica de dispersión como cualquier otra.
 - **Usa el tamaño para ordenar, no para medir.** "P7 produce mucho más que P6" es una lectura segura; "P2 produce 3.5 veces lo de P6" se lee mejor en la tabla.

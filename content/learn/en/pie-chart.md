@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **pie chart** shows how a whole divides into parts: a circle split into slices, each with an angle proportional to its share of the total. It is good at one message, "this part is about half" or "these two make up two thirds", and poor at most others. With more than five or six slices, or when you need to compare similar shares, a [bar chart](learn:bar-chart) shows the same numbers more clearly.
 
+## In plain words
+
+A pie chart shows how a whole splits into parts, like a pizza cut into slices of different sizes. It is good at one message, such as "this part is about half" or "these two make up two thirds". It is poor at comparing slices of similar size, because eyes judge angles badly, so with more than five or six slices a bar chart usually shows the same numbers more clearly.
+
 ## When to use it
 
 - The parts add up to a meaningful whole: total scrap cost, total downtime, all complaints in a quarter.
@@ -60,6 +64,12 @@ Two changes make the chart honest:
 If the plant wanted to compare this quarter with the last, two pies side by side would be the worst choice: the slices move around the circle and their angles cannot be compared directly. Clustered bars or a small table with both quarters work far better.
 
 ## How to read the results
+
+### In plain words
+
+The pie's main message is clear: short shots and flash together take two thirds of the quarter's scrap cost, so that is where improvement work should start. The three thin slices for warp, burn marks and color streaks are hard to rank by eye, so read their printed percentages, or group them as "Other" at 10.6%. Check that the shares add to 100%, apart from rounding, and that a large "Other" slice hides nothing important. For ranking the defects or comparing quarters, draw the same numbers as sorted bars instead.
+
+### The details
 
 - **Read the labels, not the angles.** Use the slice sizes for the big picture and the printed percentages for the numbers.
 - **Look for the dominant share.** A slice near half the circle, or two slices that fill most of it, is the main message.

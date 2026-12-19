@@ -15,7 +15,7 @@ use statlab_data::regional::Regional;
 const VITAL: f64 = 80.0;
 
 /// `Number.isInteger`.
-pub(super) fn is_integer(value: f64) -> bool {
+pub(crate) fn is_integer(value: f64) -> bool {
     value.is_finite() && value.trunc() == value
 }
 
@@ -182,5 +182,5 @@ pub fn pareto_view(result: &ParetoResult, regional: Regional, lang: Lang) -> Res
     if other {
         glossary.push(entry(t.t(results::paOther), t.t(results::paGlossaryOther)));
     }
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }

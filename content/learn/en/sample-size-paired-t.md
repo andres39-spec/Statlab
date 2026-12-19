@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for a paired t test** is the number of pairs you need so that a [paired t test](learn:paired-t-test) detects a given mean difference with a chosen power. Each pair is two measurements on the same unit, such as before and after a treatment, or the same part on two gauges. The test works on the differences, so the calculation is the same as for a [1-sample t test](learn:sample-size-1-sample-t), with the standard deviation of the differences, σ_d, in place of σ.
 
+## In plain words
+
+When each unit can be measured twice, such as one part on two gauges, comparing each unit with itself removes the differences between units, and far fewer units are needed. This calculation finds how many pairs give a good chance of noticing an average difference that matters, using a rough idea of how much the within-pair differences scatter, like testing two thermometers in the same cup of water instead of in different cups.
+
 ## When to use it
 
 - Each unit can be measured under both conditions: two gauges, two operators, before and after a process step, left and right side of the same part.
@@ -53,6 +57,12 @@ Now compare with an unpaired design: measure one group of parts on the new gauge
 ```
 
 ## How to read the results
+
+### In plain words
+
+Sixteen parts, each measured on both gauges, give an 80% chance of noticing a 0.6 micrometer bias between them, if the differences typically scatter about 0.8 micrometers; a simulation of 200,000 sets agrees. Measuring different parts on each gauge would need 200 parts, because the parts' own sizes differ much more than the gauges do, and pairing cancels that out. A larger bias, 0.8 micrometers, is already caught with 10 parts. If the goal is to show the gauges agree rather than to find a difference, plan an equivalence test instead: not finding a bias does not prove there is none.
+
+### The details
 
 - **Sixteen parts measured on both gauges** give an 80% chance of detecting a 0.6 µm bias.
 - **The curves show the trade-off.** A 0.8 µm bias would already be found 80% of the time with 10 parts; a 0.4 µm bias needs about 30 parts for 75%.

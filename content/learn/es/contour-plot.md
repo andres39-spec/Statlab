@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de contorno** muestra cómo cambia una respuesta en función de dos variables, como un mapa topográfico. Las dos variables forman los ejes horizontal y vertical, y unas líneas (curvas de nivel) unen los puntos donde la respuesta tiene el mismo valor, a menudo con bandas de color entre ellas. Las colinas, valles, crestas y sillas de la respuesta se vuelven anillos, óvalos anidados y patrones cruzados que puedes leer directamente, con coordenadas exactas. Es la forma estándar de ver un modelo ajustado de un [diseño de superficie de respuesta](learn:response-surface-design).
 
+## En palabras sencillas
+
+Una gráfica de contorno es como un mapa de excursión. Dos ajustes que puedes cambiar, como la temperatura y el tiempo, van en los lados, y unas líneas unen los puntos donde el resultado, como el rendimiento, es el mismo, como las líneas de un mapa unen puntos de la misma altura. Los anillos marcan una cima, las líneas juntas quieren decir una pendiente fuerte, y las líneas separadas un terreno plano y tolerante donde pequeños cambios en los ajustes casi no importan.
+
 ## Cuándo usarla
 
 - Tienes un modelo, por lo general de un experimento diseñado, que predice una respuesta a partir de dos factores, y quieres encontrar los mejores ajustes.
@@ -56,6 +60,12 @@ Dibujada con contornos cada 2% (en una cuadrícula fina), la gráfica muestra ó
 Esa inclinación le sirve a la planta. Si el tiempo de ciclo importa más que la energía, puede operar más caliente y más corto perdiendo poco rendimiento. Un estudio de un factor a la vez, que cambia la temperatura con un tiempo fijo y luego el tiempo con una temperatura fija, fácilmente la habría pasado por alto.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El rendimiento llega a su máximo, cerca de 82.8%, alrededor de 175 °C y 44 minutos. En cualquier punto entre unos 168 y 182 °C y entre 36 y 53 minutos se queda a menos de 0.8 puntos del máximo, una ventana amplia y tolerante. Los anillos están inclinados, así que un reactor más caliente necesita un lote más corto: 180 °C por 35 minutos todavía da cerca de 81.8%. Si el tiempo de ciclo importa, la planta puede trabajar más caliente y más corto y perder poco rendimiento. El mapa solo es confiable dentro del rango que cubrió el experimento.
+
+### Los detalles
 
 - **Anillos cerrados** marcan un pico o un pozo; los rótulos de valor dicen cuál.
 - **El espaciado** muestra la pendiente: líneas juntas indican que la respuesta cambia rápido; separadas, que es plana y tolerante.

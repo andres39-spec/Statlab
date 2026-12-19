@@ -299,5 +299,5 @@ pub fn run_chart_view(result: &RunChartResult, regional: Regional, lang: Lang) -
         entry(t.t(results::rcGlossaryClusteringTerm), t.t(results::rcGlossaryClustering)),
         entry(t.t(results::rcGlossaryTrendsTerm), t.t(results::rcGlossaryTrends)),
     ];
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }

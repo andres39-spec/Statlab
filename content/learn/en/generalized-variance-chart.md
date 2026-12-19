@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **generalized variance chart** monitors the spread of several correlated variables at once. For each subgroup it computes the sample covariance matrix S and plots its determinant |S|, a single number that grows when the variables spread out more or stop moving together. It is the multivariate partner of the [S chart](learn:s-chart), and it is usually run alongside a [T² chart](learn:t-squared-chart), which watches the mean vector.
 
+## In plain words
+
+When a part has two measurements that normally move together, such as two diameters cut by the same tool, a problem can show up as a change in how they move together rather than in either one alone. This chart watches the joint spread of several measurements at once: for each small group of parts it boils the spread of all the measurements, and how they move together, down to one number. A point above the upper line says the measurements have become more scattered as a set.
+
 ## When to use it
 
 - You measure two or more correlated characteristics on each unit and collect them in rational subgroups of n units, with n larger than the number of variables p.
@@ -81,6 +85,12 @@ For subgroup 6, s₁² = 50.3, s₂² = 51.2 and s₁₂ = 42.4, so |S| = 50.3 �
 Subgroup 15 is far above the UCL, and above the probability limit of 7.384 × 1521.0 = 11,231 µm⁴ too. Separate S charts from the same baseline would not have flagged it: its standard deviations, 11.1 and 11.5 µm, are below the S chart limits of 11.9 and 14.9 µm. What changed is the combination: both journals spread more, and they stopped moving together (r = −0.40 in this subgroup, against a positive correlation in the baseline). The tool holder's clamping screw had worked loose, so the insert shifted slightly between cuts. The screw was torqued and checked at the next tool change.
 
 ## How to read the results
+
+### In plain words
+
+Subgroup 15, the 15th small group measured together, is far above the upper line, while subgroup 6 sits comfortably below the middle. Charts of each journal on its own would not have caught subgroup 15: each journal's spread was only a little wider than usual and still inside its own chart's lines. What changed was the combination: both journals spread more and they stopped moving together, one going up when the other went down. The cause was a loose clamping screw on the tool holder. Run this chart with a chart of the averages, and read this one first.
+
+### The details
 
 - **A point above the UCL** means the joint spread has grown. Look at each variable's standard deviation and at the correlation in that subgroup to see whether a variance rose, the correlation changed, or both.
 - **Points near zero** happen when the subgroup's points fall almost on a line or one variable barely varies. Check for a stuck gauge or values recorded too coarsely.

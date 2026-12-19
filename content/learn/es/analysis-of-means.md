@@ -10,6 +10,10 @@ updated: 2026-12-14
 
 El **análisis de medias (ANOM)** compara la media de cada grupo con la media general y grafica el resultado como una gráfica de control: una línea central en la media general y dos límites de decisión. Un grupo cuya media cae fuera de los límites difiere significativamente del promedio de todos los grupos. Responde la misma pregunta general que el [ANOVA de un factor](learn:one-way-anova), si los grupos difieren, pero además muestra de un vistazo qué grupos son los responsables y en qué dirección.
 
+## En palabras sencillas
+
+Imagina un molde con seis cavidades que hacen la misma pieza, y quieres saber si alguna hace piezas más pesadas o más ligeras que las demás. El análisis de medias compara el promedio de cada grupo con el promedio de todos los grupos y dibuja dos líneas alrededor, como barandales. Un grupo cuyo promedio cae fuera de los barandales sí es distinto del resto, por más de lo que el azar explicaría; un grupo dentro de los barandales no se puede distinguir del resto con los datos que tienes. Ves de inmediato qué grupos sobresalen y hacia qué lado.
+
 ## Cuándo usarlo
 
 - Comparas varias máquinas, cavidades, operadores, proveedores o lotes y quieres saber cuáles se apartan del resto.
@@ -64,6 +68,12 @@ LSD = 12.4766 g    LID = 12.3248 g
 La cavidad 3 (12.520 g) queda arriba del límite superior de decisión y la cavidad 5 (12.308 g) abajo del inferior. Las otras cuatro quedan dentro. Para comparar, un ANOVA de un factor con los mismos datos da F = 5.99 con 5 y 24 grados de libertad, p = 0.001: coincide en que las cavidades difieren, pero no dice cuáles.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La cavidad 3 hace las tapas pesadas, con un promedio de 12.520 gramos, arriba del barandal superior en 12.4766, y la cavidad 5 las hace ligeras, con 12.308, abajo del barandal inferior en 12.3248. Las otras cuatro cavidades quedan entre los barandales, así que cinco piezas de cada una no alcanzan para distinguirlas de la cavidad promedio. Busca qué tienen de distinto las cavidades 3 y 5, como la forma en que entra el plástico o cómo se enfrían. Estar dentro de los barandales no quiere decir que las piezas cumplan la especificación de peso; eso se revisa aparte.
+
+### Los detalles
 
 - **Los puntos fuera de los límites son los hallazgos.** La cavidad 3 llena pesado y la 5 llena ligero, en relación con la cavidad promedio. Las causas típicas son coladas desbalanceadas, una entrada parcialmente tapada o una diferencia de enfriamiento.
 - **Los puntos dentro de los límites no quedan demostrados iguales.** Las cavidades 1, 2, 4 y 6 no se distinguen del promedio con cinco piezas cada una.

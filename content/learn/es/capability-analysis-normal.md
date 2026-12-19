@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Un **análisis de capacidad normal** te dice si un proceso estable puede mantener su producción dentro de los límites de especificación. Ajusta una distribución normal a tus mediciones, compara su dispersión con la tolerancia y reporta índices de capacidad (Cp, Cpk, Pp, Ppk, Cpm) y las partes por millón (PPM) esperadas fuera de especificación. Supone que los datos vienen de un proceso estable y que siguen razonablemente bien una distribución normal.
 
+## En palabras sencillas
+
+Un análisis de capacidad pregunta si un proceso estable puede mantener sus piezas dentro de la especificación. Mide la dispersión del proceso, la compara con el ancho que permite la especificación y revisa qué tan cerca de cada límite está el promedio. La respuesta viene en índices, donde 1.33 o más es la meta usual, y en el número de piezas por millón que se esperan fuera de los límites. Supone que el proceso es estable y que sus mediciones se reúnen en forma de campana, la mayoría cerca del centro y menos más lejos.
+
 ## Cuándo usarlo
 
 - Necesitas demostrar a un cliente o en un proceso de aprobación que una característica es capaz, por lo general con Cpk o Ppk de al menos 1.33 o 1.67.
@@ -73,6 +77,12 @@ Con σ general = 0.006720, Pp = 1.49 y Ppk = 1.17. Para Cpm, la dispersión alre
 Ninguno de los 30 pernos está fuera de especificación, así que las PPM observadas son 0.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La dispersión de los pernos cabría con holgura en la especificación, un índice de 1.78, si el promedio estuviera en el objetivo, pero el promedio está 0.0065 mm arriba, hacia el límite superior, lo que baja el índice a 1.39. A lo largo del turno los promedios de cada hora además se mueven, así que el índice de largo plazo es 1.17, abajo de la meta usual de 1.33, con unos 235 pernos por millón esperados arriba del límite. Primero vuelve a centrar la herramienta y luego busca qué mueve el promedio de hora en hora, como el desgaste o el calentamiento.
+
+### Los detalles
 
 - **Cp contra Cpk.** Cp es 1.78 pero Cpk solo 1.39. La dispersión cabría con holgura en la tolerancia si el proceso estuviera centrado; la media está 0.0065 mm por encima del objetivo, hacia el LSE. Recentrar el ajuste de la herramienta es la ganancia más barata.
 - **Cpk contra Ppk.** Cpk (1.39) está claramente por encima de Ppk (1.17). La diferencia viene de que las medias de los subgrupos se mueven: el subgrupo 4 promedia 7.9996 y el subgrupo 2 promedia 8.0118. Dentro de una hora el proceso es capaz; a lo largo del turno no llega a 1.33. Busca la causa de los cambios de hora a hora (desgaste de herramienta, calentamiento, ajustes) en la [gráfica Xbarra-R](learn:xbar-r-chart), que el [resumen de capacidad](learn:capability-summary) dibuja junto a los índices.

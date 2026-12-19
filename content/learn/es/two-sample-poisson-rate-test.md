@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de tasa de Poisson de 2 muestras** revisa si dos procesos generan eventos a tasas distintas por unidad de exposición: reclamos de garantía por unidad-mes, defectos por metro cuadrado, paros por 1,000 horas. Como las exposiciones pueden ser distintas, compara tasas, no conteos brutos. La versión exacta se condiciona en el número total de eventos y usa la distribución binomial, así que funciona aun con conteos pequeños.
 
+## En palabras sencillas
+
+Esta prueba compara qué tan seguido ocurren eventos en dos procesos, como reclamos de garantía de dos plantas, cuando cada uno tuvo una exposición distinta, como más bombas o más meses en servicio. Comparar los conteos crudos sería injusto, así como comparar los accidentes de dos conductores dice poco sin saber cuántos kilómetros manejó cada uno. La prueba compara tasas por unidad de exposición y dice si la diferencia es más que azar.
+
 ## Cuándo usarla
 
 - Comparar las tasas de falla en campo de dos plantas, dos diseños o dos proveedores, cuando las unidades llevan tiempos totales de servicio distintos.
@@ -72,6 +76,12 @@ La tasa de la planta A es 1.91 veces la de la planta B. Prueba H₀: λ_A = λ_B
 La aproximación normal para la diferencia da z = 2.28 y p = 0.022, cerca del resultado exacto porque ambos conteos son razonablemente grandes.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las bombas de la Planta A generan reclamos de garantía a 1.9 veces la tasa de la Planta B por mes en servicio. El valor p, la probabilidad de una diferencia así de grande si ambas plantas tuvieran en realidad la misma tasa, es 0.029, así que los datos dan buenas razones para concluir que las bombas de la Planta A fallan más seguido en campo. El tamaño es incierto: la tasa de la Planta A probablemente está entre 1.06 y 3.55 veces la de la Planta B. A las tasas observadas, 10,000 bombas en servicio por un año traerían unos 50 reclamos extra de la fabricación de la Planta A. Desglosa los reclamos por tipo de falla y mes de fabricación para encontrar la causa.
+
+### Los detalles
 
 - **El valor p** de 0.029 está debajo de 0.05: las bombas de la planta A fallan en campo a una tasa mayor que las de la planta B.
 - **El intervalo de la razón** dice que la tasa de la planta A está entre unas 1.06 y 3.55 veces la de la planta B. El extremo inferior está cerca de 1, así que el tamaño de la brecha es incierto, pero la dirección es clara.

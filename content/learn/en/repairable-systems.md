@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Repairable systems analysis** studies the sequence of failures of a machine that is fixed and put back into service, such as a compressor, a press or a fleet of vehicles. The question is not "how long until it fails?" but "is the failure rate rising, falling or steady, and how many repairs should we expect next?". The usual tools are the **mean cumulative function (MCF)**, a nonparametric plot of repairs per system against age, and the **power-law process**, also known as the Crow-AMSAA model.
 
+## In plain words
+
+A machine that is repaired and put back to work, such as a compressor or a delivery van, fails again and again over its life. The question is not when it will fail, but whether its failures are coming faster, slower or at a steady pace, like an old car that visits the garage more each year. This analysis tracks the running count of repairs against age, shows the trend and forecasts how many repairs to expect next.
+
 ## When to use it
 
 - A machine or a fleet has a maintenance log with dates or operating hours of each repair.
@@ -66,6 +70,12 @@ The fitted curve λt^β follows the observed count closely:
 That supports an overhaul decision: compare the cost of about five repairs per 1,000 hours, and rising, with the cost of an overhaul or a replacement.
 
 ## How to read the results
+
+### In plain words
+
+The compressor is wearing out: repairs are coming faster as it ages, a trend too clear to be chance. It has averaged one repair every 400 hours since new, but it now fails about every 200 hours, twice as often, and about 5 repairs are expected in the next 1,000 hours, with more after that. Plan with the current pace, not the lifetime average, which looks better than the machine now is. Compare the cost of about five repairs per 1,000 hours, and rising, with the cost of an overhaul or a new compressor.
+
+### The details
 
 - **Read β first.** It tells you the direction: wearing out (β > 1), improving (β < 1) or steady (β ≈ 1). Check its confidence interval before acting.
 - **Use the current intensity, not the cumulative average.** For a deteriorating system, the average MTBF since new is optimistic.

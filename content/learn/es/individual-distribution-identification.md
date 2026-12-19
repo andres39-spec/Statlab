@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **identificación de distribución individual** ajusta varias distribuciones de probabilidad a una columna de datos y muestra qué tan bien ajusta cada una, para que elijas un modelo para un estudio de capacidad o un cálculo de confiabilidad. Para cada candidata da los parámetros estimados, un estadístico de bondad de ajuste de Anderson-Darling con su valor p y una gráfica de probabilidad. La mejor elección es una distribución que ajuste bien y que además tenga sentido físico.
 
+## En palabras sencillas
+
+No toda medición sigue la conocida curva de campana. La rugosidad, por ejemplo, nunca puede bajar de cero y tiene una cola larga hacia los valores altos. Esta herramienta prueba varias formas estándar con una columna de datos y muestra qué tan bien ajusta cada una, para que elijas un modelo razonable antes de estimar cuántas piezas caerán fuera de un límite. La mejor elección ajusta bien y además tiene sentido físico.
+
 ## Cuándo usarla
 
 - Una [prueba de normalidad](learn:normality-test) rechazó la distribución normal y necesitas otro modelo antes de hacer un [análisis de capacidad no normal](learn:capability-analysis-nonnormal).
@@ -58,6 +62,12 @@ Las gráficas de probabilidad muestran la diferencia entre las dos primeras fila
 Los puntajes normales son Φ⁻¹((i − 0.3)/(n + 0.4)) para el i-ésimo valor más pequeño, una elección común de posición de graficación.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La curva de campana y la forma exponencial claramente no ajustan estos 30 valores de rugosidad, y la forma de Weibull queda en el límite. Las formas lognormal y gamma ajustan bien las dos, y ambas sirven para una medición siempre positiva con una cola larga hacia arriba; la lognormal es la primera opción natural. Pero la elección importa muy lejos en la cola, donde está el límite de 0.40 micrómetros: la proporción esperada arriba de él va de unas 35 a 2,870 partes por millón según la forma. Treinta valores no pueden decidirlo, así que mide más barrenos antes de dar una cifra, o da la más cautelosa.
+
+### Los detalles
 
 - **Descarta los desajustes claros.** La exponencial (p < 0.001) y la normal (p = 0.022) no ajustan. La Weibull (p = 0.055) queda en el límite.
 - **Elige entre las que sí ajustan.** La lognormal tiene el A² más pequeño y la gamma también ajusta. Ambas son plausibles para la rugosidad, que es positiva y sesgada a la derecha. La lognormal es la primera opción natural aquí.

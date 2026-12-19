@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de concordancia de mediciones** revisa si un sistema de medición puede distinguir unas piezas de otras. Mides dos veces cada pieza de un conjunto, graficas la segunda lectura contra la primera y observas la nube de puntos alrededor de la línea de 45°. El largo de la nube a lo largo de la línea muestra cuánto difieren las piezas; su ancho a través de la línea muestra cuánto difiere la medición consigo misma. Si el largo es varias veces el ancho (una razón de 6 o más es una guía común), el instrumento sirve para estudiar el proceso. El método aparece en *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000) como la primera revisión de una [búsqueda de causa dominante](learn:dominant-cause-search-explained).
 
+## En palabras sencillas
+
+Antes de estudiar cómo varían las piezas, revisa que el instrumento pueda distinguirlas. Mide cada pieza dos veces y grafica la segunda lectura contra la primera. Si el instrumento es bueno, los puntos forman una banda larga y delgada a lo largo de la diagonal: larga porque las piezas de verdad difieren, delgada porque las dos lecturas de cada pieza coinciden. La razón entre el largo y el ancho de la banda dice si el instrumento es suficientemente bueno; una razón de 6 o más es una guía común.
+
 ## Cuándo usarla
 
 - Antes de cualquier estudio que dependa de mediciones, como una [gráfica multi-vari](learn:multi-vari-chart), comparaciones pareadas o un experimento. Si el instrumento no ve las diferencias, todas las herramientas posteriores fallan.
@@ -65,6 +69,12 @@ Los promedios de los pares van de 2.845 mm (tubo 4) a 3.215 mm (tubo 7), un rang
 En desviaciones estándar: medición 0.0159 mm, de pieza a pieza 0.118 mm. El error de medición es cerca del 13% de la desviación estándar total de una lectura individual.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El instrumento pasa: la banda es unas 12 veces más larga que ancha, el doble de la guía de 6. Las paredes de los tubos de verdad difieren, unos 0.37 mm de la más delgada a la más gruesa, mientras que las dos lecturas de un tubo difieren a lo más 0.03 mm. Las segundas lecturas no son más altas ni más bajas que las primeras en promedio, así que la banda queda justo sobre la diagonal. Por lo tanto, un estudio del espesor de pared estará estudiando la extrusora, no el instrumento. Si un punto hubiera quedado lejos de la banda, señalaría una mala lectura o un tubo que se movió, algo que conviene revisar antes de confiar en el resto.
+
+### Los detalles
 
 - **El instrumento pasa.** Una razón de largo a ancho de 12.3 es el doble de la guía de 6. El medidor puede distinguir estos tubos, así que un estudio de la variación del espesor estudiará el proceso, no el instrumento.
 - **No hay sesgo entre lecturas.** La diferencia promedio de 0.002 mm es mínima comparada con las propias diferencias, así que la banda queda sobre la línea de 45°.

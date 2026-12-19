@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **intervalo de tolerancia** es un rango que contiene al menos una proporción indicada de todos los valores individuales de un proceso, con una confianza indicada. Por ejemplo: "con 95% de confianza, al menos el 99% de las resistencias calefactoras miden entre 47.95 y 52.33 Ω". Responde una pregunta sobre piezas individuales, que es la pregunta que hace una especificación. Es más amplio que el conocido media ± 3s porque toma en cuenta la incertidumbre tanto de la media como de la desviación estándar de la muestra.
 
+## En palabras sencillas
+
+Una especificación trata de piezas individuales, no del promedio: cada resistencia calefactora debe caer dentro de ella. Un intervalo de tolerancia es un rango calculado a partir de una muestra que cubre al menos una proporción fijada de todas las piezas que hace un proceso, como 99 de cada 100, con un grado de certeza fijado. Es más ancho que el usual "promedio más o menos tres distancias típicas", porque una muestra de 20 deja algo de duda tanto sobre el promedio como sobre la dispersión, como un sastre que añade un poco más de tela cuando las medidas se tomaron con prisa.
+
 ## Cuándo usarlo
 
 - Quieres demostrar, a partir de una muestra, que casi todas las piezas cumplirán una especificación, por ejemplo en una validación o un reporte de primera pieza.
@@ -83,6 +87,12 @@ Para comparar, con los mismos datos:
 | Intervalo de tolerancia 95/99 (k₂ = 3.617) | 47.95 a 52.33 | Al menos el 99% de los valores, con 95% de confianza |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El rango de 47.95 a 52.33 ohms cubre al menos 99 de cada 100 resistencias, un rango que, construido así, contiene esa proporción en 95 de cada 100 muestras de 20. Queda dentro de la especificación de 47.5 a 52.5 ohms, así que el proveedor puede hacer la afirmación. Lee los dos porcentajes por separado: 99% es la proporción de resistencias cubiertas, 95% es qué tan seguro es el método. El extremo superior queda apenas 0.17 ohms dentro del límite, un margen delgado; con 50 resistencias en vez de 20, el rango se angostaría si la dispersión se mantiene igual.
+
+### Los detalles
 
 - **La declaración se cumple.** El intervalo 95/99, de 47.95 a 52.33 Ω, queda dentro de la especificación de 47.5 a 52.5 Ω. El proveedor puede afirmar con 95% de confianza que al menos el 99% de las resistencias están dentro de especificación.
 - **Lee los dos porcentajes por separado.** El 99% es cuánto de la población cubre el intervalo. El 95% es qué tan seguro estás de que de verdad cubre eso. Con otra muestra de 20, el intervalo se movería; cerca de 95 muestras de cada 100 darían intervalos que cubren al menos el 99% del proceso.

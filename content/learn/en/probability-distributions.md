@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 A **probability distribution** describes how likely each value of a random quantity is: the weight of the next bottle, the number of defective parts in a sample, the t statistic of a test. Three functions answer the questions engineers ask of it. The **PDF** gives the density at a value (for counts, the probability of exactly that count). The **CDF** gives the probability of a value at or below x. The **inverse CDF** turns a probability back into a value, such as a percentile or a critical value. Six distributions cover most quality work: normal, t, chi-square, F, binomial and Poisson.
 
+## In plain words
+
+No two bottles weigh exactly the same, and no two samples hold the same number of bad parts. A probability distribution describes how likely each possible value is, like a map of where the next value is likely to land. With it you can ask three things: how likely one exact value is, how likely a value at or below some level is, and which value marks off a given share, such as the weight that 99.9% of bottles stay under.
+
 ## When to use it
 
 - Estimate the share of parts outside a specification from the process mean and standard deviation.
@@ -73,6 +77,12 @@ A sample of 50 finds no defectives more than a third of the time even though 1 p
 **Poisson: defects per unit.** Painted panels average 1.5 surface defects each. The chance of a perfect panel is `POISSONPDF(0, 1.5)` = 0.223. The chance of 4 or more defects is `1 - POISSONCDF(3, 1.5)` = 0.066, about one panel in 15.
 
 ## How to read the results
+
+### In plain words
+
+The filler, centered at 500.4 g with a typical distance of 0.3 g from that center, puts about 5,180 bottles in a million outside the limits, most of them on the heavy side, so centering it would cut that number. An inspector checking 50 parts from a process with 2% bad finds none at all more than a third of the time, which is why a small clean sample cannot prove a low defect rate. Painted panels averaging 1.5 defects come out perfect about 22% of the time. Each answer depends on the right model: check that it fits your data before trusting its far ends.
+
+### The details
 
 - **CDF values are lower-tail probabilities.** Subtract from 1 for the upper tail, and double the smaller tail for a two-sided p-value of a symmetric statistic.
 - **Inverse CDF values are cut-offs.** TINV(0.975, df) leaves 2.5% above it; NORMINV(0.999, …) leaves 0.1% above.

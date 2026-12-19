@@ -48,13 +48,26 @@ Plain Markdown with `##` and `###` headings (the title is the page's only `#`). 
 follow this outline; topic guides may use their own.
 
 1. An opening paragraph that answers "what is it?" in two to four sentences.
-2. `## When to use it` (Spanish: `## Cuándo usarla` or `## Cuándo usarlo`)
-3. `## How it works` (`## Cómo funciona`)
-4. `## Example` (`## Ejemplo`): an original situation at a plant or lab, with data and worked numbers.
-5. `## How to read the results` (`## Cómo interpretar los resultados`)
-6. `## Common mistakes` (`## Errores comunes`)
-7. `## Frequently asked questions` (`## Preguntas frecuentes`): three to five `###` questions,
+2. `## In plain words` (`## En palabras sencillas`): what the tool is for, the question it answers
+   and how to read its answer, told through an everyday situation, for someone who has never
+   studied statistics. Every article has it, topic guides too, right after the opening paragraph.
+3. `## When to use it` (Spanish: `## Cuándo usarla` or `## Cuándo usarlo`)
+4. `## How it works` (`## Cómo funciona`)
+5. `## Example` (`## Ejemplo`): an original situation at a plant or lab, with data and worked numbers.
+6. `## How to read the results` (`## Cómo interpretar los resultados`), read twice: first
+   `### In plain words` (`### En palabras sencillas`), the example's own numbers and what to do
+   next, then `### The details` (`### Los detalles`), for the specialist.
+7. `## Common mistakes` (`## Errores comunes`)
+8. `## Frequently asked questions` (`## Preguntas frecuentes`): three to five `###` questions,
    each followed by its answer. Search engines read these as an FAQ.
+
+The plain words use short sentences, no formulas and no symbols (no Greek letters, ±, =, <,
+superscripts or subscripts: write units in words), and avoid the specialist's terms (hypothesis,
+null, variance, degrees of freedom, residual, parameter and the like). A term they need, such as
+p-value, confidence, standard deviation, median, control limit or power, is explained in the same
+sentence where it first appears in that section. `crates/statlab-site/src/plain_words.rs` checks
+all of this for every article in both languages, with the same rules as the results' In plain
+words (`statlab_report::views::plain`).
 
 Do not write an "In StatLab" section: the page adds one from the `tools` line.
 
@@ -142,8 +155,8 @@ be a number from -3 to 3 in steps of 0.1`).
 
 - Original words and data. Do not copy text, tables or datasets from books, manuals or other
   sites; examples are made-up situations with numbers you generate.
-- Check every number: compute it (Python with NumPy, or the functions in
-  `src/data/distributions.ts`) rather than writing it from memory.
+- Check every number: compute it (Python with NumPy, or StatLab itself) rather than writing it
+  from memory.
 - Plain, direct language: short sentences, second person, no hype. American English; Spanish
   for Latin America, with "tú", and the terms the app uses (gráfica de control, capacidad de
   proceso, sistema de medición).

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **estudio R&R cruzado del sistema de medición** mide qué parte de la variación que ves viene del sistema de medición y no de las piezas. Varios operadores miden cada uno las mismas piezas varias veces, en orden aleatorio. El análisis separa la variación en **repetibilidad** (el instrumento midiendo otra vez la misma pieza), **reproducibilidad** (diferencias entre operadores) y variación **de pieza a pieza**, y compara el error de medición con la variación total y con la tolerancia. "Cruzado" significa que cada operador mide cada pieza.
 
+## En palabras sencillas
+
+Cuando las piezas se ven distintas, quieres saber si de verdad lo son o si la medición está añadiendo ruido. En este estudio varios operadores miden cada uno las mismas piezas varias veces, en orden aleatorio. El análisis reparte la variación que ves en tres partes: el instrumento que no se repite a sí mismo, los operadores que leen distinto entre sí, y las diferencias reales entre piezas. Un buen sistema de medición deja casi toda la variación a las piezas.
+
 ## Cuándo usarlo
 
 - Antes de un estudio de capacidad, una gráfica de control o un experimento, para asegurarte de que el instrumento puede ver las diferencias que te importan.
@@ -87,6 +91,12 @@ ndc = piso(1.41 × 0.04245 / 0.00830) = piso(7.22) = 7.
 Para comparar, el método Xbarra-R con los mismos datos da R̄ = 0.00556, una σ de repetibilidad de 0.00556/1.128 = 0.00493, un R&R de 16.3% de la variación del estudio y de 14.9% de la tolerancia. Difiere del resultado ANOVA sobre todo porque el ANOVA también suma al error la pequeña interacción.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La medición representa cerca del 19% de la dispersión vista en este estudio y consume cerca del 17% de la tolerancia, una zona intermedia en la que el micrómetro se puede usar pero vale la pena mejorarlo. La mitad del problema de medición son los operadores: el operador B lee unos 0.01 mm más alto que A y C, así que revisa la técnica de B, como el uso del trinquete y en qué parte de la flecha toma la lectura. El micrómetro todavía separa las flechas en unos 7 grupos distintos, arriba del mínimo usual de 5. Un par de lecturas en la flecha 2 difiere más de lo esperado, así que revisa esa medición antes de confiar en el estudio.
+
+### Los detalles
 
 - **El veredicto es "marginal".** El R&R es 19.2% de la variación del estudio y 16.6% de la tolerancia, en la franja de 10% a 30%. El instrumento se puede usar para esta tolerancia, y vale la pena considerar mejorarlo si se usará para SPC en un proceso capaz.
 - **La reproducibilidad es la mitad del problema.** El operador B lee unos 0.01 mm más que A y C (p del operador < 0.001 en el modelo reducido). Revisa la técnica de B: uso del trinquete, en qué parte de la flecha toma la lectura, temperatura de las manos. Corregirlo dejaría sobre todo la repetibilidad, alrededor de 13% de la variación del estudio.

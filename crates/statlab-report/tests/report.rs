@@ -104,7 +104,7 @@ fn offers_the_cover_the_data_finished_analyses_with_their_parts_notes_and_saved_
         ]
     );
     let parts: Vec<(&str, bool)> = items[3].children.as_ref().unwrap().iter().map(|child| (child.key.as_str(), child.default_on)).collect();
-    assert_eq!(parts, [("a1#table", true), ("a1#graph", true), ("a1#explain", true), ("a1#code", false)]);
+    assert_eq!(parts, [("a1#table", true), ("a1#graph", true), ("a1#plain", true), ("a1#explain", true), ("a1#code", false)]);
 }
 
 #[test]
@@ -160,8 +160,13 @@ fn builds_the_default_report_in_output_order_without_the_code() {
         "table 11×1",
         "drawing 01-descriptive-statistics",
         "meta: Box from Q1 to Q3 with a line at the median; a diamond at the mean; whiskers to the minimum and maximum.",
-        "heading: What these results say",
+        "heading: In plain words",
+        "paragraph: You asked for a summary of Bore:",
+        "paragraph: Bore has 5 values. Their average is 20.0220,",
+        "paragraph: Next: a histogram, a chart of bars that count the values in each range,",
+        "heading: The details",
         "paragraph: Bore has 5 values. The mean (average) is 20.0220",
+        "paragraph: The mean is the sum of the values over N;",
         "link: Descriptive statistics",
         "heading: Note",
         "meta: by Luis",

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **R chart**, or range chart, plots the range of each subgroup (its largest value minus its smallest) over time. It watches the short-term spread of a process: whether parts made at the same time stay as consistent as they usually are. It is the bottom half of the [Xbar-R chart](learn:xbar-r-chart), and it should be read first, because the Xbar limits depend on it.
 
+## In plain words
+
+Measure a few parts made at the same moment and they will differ a little; the gap between the largest and the smallest is their range. This chart plots that range for each small group over time, with lines marking how large it ordinarily gets. It watches consistency, not the average: whether parts made together stay as alike as they usually are. Read it before the chart of averages, because that chart's lines are built from these ranges.
+
 ## When to use it
 
 - You measure a continuous characteristic in small rational subgroups (2 to 9 values made close together) and want to know whether the within-subgroup variation is stable.
@@ -62,6 +66,12 @@ R̄ = 184 / 20 = 9.2 µm. With n = 5, D₄ = 2.114 and D₃ = 0:
 Subgroup 16 has a range of 32 µm, well above the limit. Its five heights were 124, 119, 92, 120 and 118 µm: one board got far too little paste. The stencil under-wipe had been skipped for two cycles and the aperture was partly clogged. After the wipe interval was fixed, subgroup 16 leaves the baseline: R̄ = 8.0 µm, UCL = 16.91 µm, and σ̂ = 8.0 / 2.326 = 3.44 µm. One bad subgroup had inflated σ̂ by 15%.
 
 ## How to read the results
+
+### In plain words
+
+The typical range of paste height across five boards is 9.2 micrometers, and one group, number 16, jumps to 32, far above its upper line. Its raw values show why: one board got far too little paste, because a stencil wipe had been skipped and an opening was clogged. Once the wipe schedule was fixed, that group is left out and the lines are worked out again: the typical range is 8.0 micrometers. One bad group had made the process look 15% more scattered than it is. If ranges of zero keep appearing, check that the gauge reads finely enough.
+
+### The details
 
 - **A point above the UCL** means at least one value in that subgroup was far from the others. Look at the raw values: often a single part is the culprit, as here.
 - **A run of 9 above the center line** means the spread has grown in a sustained way: wear, a loose fixture, a new material source.

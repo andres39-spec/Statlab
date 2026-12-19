@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **histogram** shows how a column of measurements is distributed. It splits the range of the data into adjacent intervals of equal width, called bins, and draws a bar over each bin as tall as the number of values that fall in it. It answers questions that a mean and a standard deviation cannot: is the process centered on target, is the spread symmetric or skewed, is there one peak or two, and do any values sit far from the rest?
 
+## In plain words
+
+A histogram shows how a set of measurements is spread out, with bars that count the values in each range. It splits the range of values into equal slices and draws a bar over each slice, as tall as the number of values that fall in it. At a glance you see where the values pile up, how wide the pile is, whether it leans to one side, whether there are two piles instead of one, and whether any value sits far from the rest. An average alone cannot tell you any of that.
+
 ## When to use it
 
 - You have about 30 or more measurements of one continuous variable, such as a diameter, a weight or a cycle time. With fewer, a [dotplot](learn:dotplot) or an [individual value plot](learn:individual-value-plot) shows the data more honestly.
@@ -64,6 +68,12 @@ The same data in 4 equal bins from 24.85 to 25.32 g, about the width the Freedma
 Two peaks inflate the IQR and the standard deviation, so the spread-based rules ask for wide bins, which hide the peaks. The fix here is not to reduce the overall variation but to bring the two cavities to the same weight.
 
 ## How to read the results
+
+### In plain words
+
+With 10 bars, the clips form two separate piles, and no clip weighs between 25.06 and 25.13 g, exactly where the 25.10 g target sits. Splitting by cavity explains it: cavity 1 makes clips around 24.96 g and cavity 2 around 25.22 g, each one tightly grouped. The overall spread looks three times wider than either cavity's only because the two cavities are 0.26 g apart. With only 4 bars the two piles merge into a flat block and the problem disappears from view, so try more than one bar width. The fix is not to tighten the whole process but to bring the two cavities to the same weight.
+
+### The details
 
 - **Center.** Is the tallest part of the histogram on the target, or off to one side?
 - **Spread.** Compare the width of the bars with the distance between the limits. Bars close to a limit mean a capability problem even if no part is out yet.

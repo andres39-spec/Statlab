@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **I-MR chart** is a pair of control charts for data that come one value at a time: one measurement per batch, per day or per shift. The I (individuals) chart plots each value against limits three standard deviations from the mean. The MR (moving range) chart plots the difference between consecutive values, which shows the short-term variation and supplies the σ used for both charts. It is the most widely used chart for chemical batches, lab results and any process where subgroups do not make sense.
 
+## In plain words
+
+When a process gives one value at a time, such as one reading per batch or per day, an I-MR chart watches it. The top chart plots each value with two lines that mark how far ordinary batch-to-batch variation reaches. The bottom chart plots how much each value jumped from the one before. A point beyond a line, or a suspicious pattern, says something changed that is worth investigating; everything else is ordinary noise you should leave alone.
+
 ## When to use it
 
 - Each data point is a single measurement: one viscosity per batch, one assay per lot, one daily reading from a utility meter.
@@ -68,6 +72,12 @@ The mean is x̄ = 94.804 KU. The 24 moving ranges add up to 46.1, so MR̄ = 1.92
 Batch 17 (89.0 KU) is below the lower limit, and the moving range into it (6.9 KU) is above the MR limit. The batch record shows that one bag of thickener was missed during the charge. After the batch was corrected and the charging checklist changed, batch 17 is removed and the limits recomputed from the other 24 batches: x̄ = 95.046 KU, MR̄ = 1.509 KU, σ̂ = 1.337 KU, I-chart limits 91.03 to 99.06 KU, and MR UCL 4.93 KU.
 
 ## How to read the results
+
+### In plain words
+
+Batch 17, at 89.0 Krebs units, falls below the lower line, and the jump into it is also bigger than ordinary. The batch record showed a missed bag of thickener. Once the batch was corrected and the charging checklist changed, batch 17 was left out and the lines worked out again from the other 24 batches: ordinary batches now run from about 91.0 to 99.1 Krebs units around an average of 95.0, right on the 95 target. Use these new lines for the next batches, and investigate any point outside them or any long run on one side.
+
+### The details
 
 - **Read the MR chart first.** A moving range above its limit marks a sudden jump. One unusual value creates two large moving ranges, into it and out of it, as with batches 17 and 18 here.
 - **A point outside the I-chart limits** is a single unusual result. Check the record for that batch or day.

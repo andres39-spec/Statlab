@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **intervalo de confianza** es un rango, calculado con una muestra, que probablemente contiene el valor real de un parámetro del proceso, como su media, su desviación estándar o su tasa de defectos. Un intervalo de confianza de 95% sale de un método que atrapa el valor real en el 95% de las muestras. Su ancho dice qué tan bien fijan los datos ese valor: un intervalo angosto quiere decir que lo conoces bien, uno ancho que necesitas más datos. Para decisiones de ingeniería muchas veces es más útil que un valor p, porque muestra el tamaño de un efecto, no solo si existe.
 
+## En palabras sencillas
+
+Cualquier número calculado con una muestra, como un promedio, se aleja un poco del valor real que obtendrías midiéndolo todo. Un intervalo de confianza es un rango alrededor de ese número, construido para que atrape el valor real en 95 de cada 100 muestras. Su ancho te dice qué tan bien conoces el valor: un rango angosto quiere decir que lo conoces bien, uno ancho que necesitas más datos. A menudo es más útil que una respuesta de sí o no, porque muestra qué tan grande podría ser una diferencia.
+
 ## La idea en una imagen
 
 Toma una muestra de diez piezas y calcula la media. Toma otras diez y la media saldrá un poco distinta. El error estándar, s/√n, mide cuánto se mueven las medias de muestra. Un intervalo de confianza se extiende desde la media de la muestra unos cuantos errores estándar hacia cada lado, lo suficiente para atrapar la media real la mayoría de las veces:

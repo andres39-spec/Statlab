@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Importar** trae datos de un archivo a la hoja de trabajo: un CSV o un archivo de texto que exportó una máquina de medición, un registrador de datos o una hoja de cálculo, o un libro de Excel. Lo difícil no es leer el archivo sino leerlo bien: qué carácter separa las columnas, si `1,252` es uno y cuarto o mil doscientos cincuenta y dos, y si `09/11/2026` es de septiembre o de noviembre. StatLab lo deduce del archivo y te muestra una vista previa antes de cambiar nada.
 
+## En palabras sencillas
+
+Importar trae datos de un archivo a la hoja de trabajo: un archivo CSV o de texto de una máquina de medición, un registrador de datos o una hoja de cálculo, o un libro de Excel. Lo difícil es leerlo bien: qué carácter separa las columnas, si 1,252 significa uno y cuarto o mil doscientos cincuenta y dos, y si 09/11/2026 es en septiembre o en noviembre. StatLab lo deduce del archivo mismo y te muestra una vista previa antes de cambiar nada.
+
 ## Cuándo usarlo
 
 - Una máquina de medición por coordenadas, un calibrador o un equipo de prueba guarda sus resultados en un archivo CSV o TXT.
@@ -81,6 +85,12 @@ La vista previa muestra *6 filas × 3 columnas*: la línea vacía del final se i
 Si hubieras forzado las opciones equivocadas (punto decimal y mes/día/año), la vista previa te habría avisado: el espesor se leería 1252, 1248 y así, y la columna de fechas se volvería texto, porque `13/11/2026` no es una fecha válida que empiece por el mes.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+StatLab leyó bien el archivo español: encontró el punto y coma entre columnas, las comas decimales y las fechas con el día primero, porque 1,26 solo tiene sentido con coma decimal y 13/11/2026 no puede llevar el mes primero. La hoja recibió 3 columnas y 6 filas, con una columna de fechas, una de texto y una de números, y el espesor vacío se volvió un valor faltante y no un cero. Antes de analizar, revisa tres cosas: que el número de filas coincida con el origen, que un valor que conoces se lea bien (1.252 mm, no 1252) y que una columna de mediciones no esté marcada como texto, lo que significaría que alguna celda no se pudo leer como número.
+
+### Los detalles
 
 - **Revisa las etiquetas de columna.** C1-D es una columna de fechas, C2-T una de texto y una C3 sin terminación es numérica. Una columna de mediciones con -T significa que alguna celda no se pudo leer como número.
 - **Revisa el tamaño.** Compara el número de filas con lo que esperas del origen. Si salen muy pocas, puede ser que un delimitador equivocado juntó columnas o que se eligió la hoja equivocada.

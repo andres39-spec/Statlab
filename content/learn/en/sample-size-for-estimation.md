@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for estimation** answers a different question from a test: not "can I detect a change?" but "how many units do I need so that my estimate is within ±E of the true value, with 95% confidence?" You choose the margin of error E, the confidence level and a planning value for the spread, and the formula gives n. This page covers the three most common cases: a mean, a proportion and a standard deviation.
 
+## In plain words
+
+Sometimes the goal is not to prove a change but simply to know a number well: the average cycle time, the rework rate, the typical spread of a torque. This calculation finds how many units to measure so the estimate is likely to land within a chosen distance of the truth, like a poll that wants its answer within 3 points. It needs a rough guess of how much the values scatter; the better the guess, the better the plan.
+
 ## When to use it
 
 - You need a baseline number with known precision: mean cycle time of a new cell, first-pass yield of a line, standard deviation of a dimension.
@@ -67,6 +71,12 @@ A plant is launching a new assembly cell and wants three baseline figures, each 
 ```
 
 ## How to read the results
+
+### In plain words
+
+To pin the average cycle time down within about 1 second, plan 64 cycles, if cycles typically scatter 4 seconds. For the rework rate within 3 percentage points, 1,068 assemblies are needed if you know nothing beforehand, but only 385 if similar cells run near 10%, so a prior estimate pays off. Pinning down the spread itself is costly: 70 torque readings still leave it uncertain by about 15 to 20%. Halving the distance takes four times as many units, and a guess of the scatter that is too low makes the plan too small, so guess cautiously.
+
+### The details
 
 - **What StatLab prints.** Stat › Power and Sample Size › Sample size for estimation searches for the smallest n whose interval, the one StatLab reports for that parameter, is within the margin: t for a mean with σ estimated (64 cycles, a margin of 0.999 s, as above), the exact (Clopper-Pearson) interval for a proportion and the chi-square interval for a standard deviation (70 readings give −0.143σ and +0.1999σ). The exact interval is wider than the normal one, so for the rework rate it asks for 1,098 assemblies at p = 0.5 and 492 at p = 0.10, where the normal formula gives 1,068 and 385; in exchange the margin holds on both sides, even for rare events.
 - **Precision improves with √n.** Halving the margin of error takes four times the sample: from n = 25 to 100 cuts the margin of a mean from about 0.41σ to 0.20σ.

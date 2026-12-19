@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba t de 1 muestra** revisa si la media de un proceso difiere de un valor objetivo o de referencia, usando solo la muestra para estimar la dispersión. Divide la distancia entre la media de la muestra y el objetivo entre el error estándar estimado s/√n y lee el valor p de la distribución t con n − 1 grados de libertad. Es la prueba de todos los días para preguntar "¿este proceso está en el objetivo?".
 
+## En palabras sencillas
+
+Esta prueba revisa si el promedio de un proceso difiere de un objetivo, como una viscosidad de 450. Compara qué tan lejos está el promedio de tu muestra del objetivo con cuánto se movería el promedio por azar, juzgado por la dispersión de la propia muestra. Si la diferencia es mayor de lo que el azar daría de ordinario, el proceso probablemente se movió. También da el rango donde probablemente está el promedio verdadero.
+
 ## Cuándo usarla
 
 - Un lote, ajuste o proveedor nuevo debe dar un valor nominal y quieres saber si su media se desvió.
@@ -69,6 +73,12 @@ La pregunta: ¿la nueva materia prima alejó la viscosidad media de 450? La prue
 Una [prueba de normalidad](learn:normality-test) de Anderson–Darling con los 12 valores da p = 0.26, así que el supuesto de normalidad es razonable.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los 12 lotes promedian 457.3 contra el objetivo de 450. El valor p, la probabilidad de un promedio así de alejado si el promedio verdadero siguiera en 450, es 0.068, arriba del umbral usual de 0.05, así que los datos no muestran que la nueva materia prima haya movido la viscosidad. Eso no prueba que no la movió: el rango que atrapa el promedio verdadero 95 veces de cada 100 va de cerca de 449 a 465. Con 465, los lotes quedarían cerca del límite superior de 480 y algunos fallarían. La conclusión honesta es "no se demostró que sea distinto, ni que esté bien". Unos 40 lotes en total reducirían a la mitad el ancho de ese rango.
+
+### Los detalles
 
 - **El valor p** de 0.068 está arriba de 0.05. Los datos no dan evidencia suficiente de que la media se haya alejado de 450.
 - **Eso no prueba que la media sea 450.** El intervalo dice que la media real podría estar entre unos 449 y 465. Una media de 465 dejaría solo 15 mPa·s hasta el límite superior, unas 1.2 desviaciones estándar, lo que produciría lotes fuera de especificación con frecuencia.

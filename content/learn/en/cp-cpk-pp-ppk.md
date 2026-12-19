@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Cp and Cpk measure what a process can do in the short term, using the variation within subgroups; Pp and Ppk measure what it actually delivered over time, using the overall variation of all the data.** In each pair, the version without "k" (Cp, Pp) compares only the width of the spread with the tolerance, and the version with "k" (Cpk, Ppk) also accounts for how well the process is centered. When all four are close, the process is stable and centered. When they differ, the gaps tell you whether to work on centering, on stability, or on the spread itself.
 
+## In plain words
+
+These four scores all ask how well a process's parts fit inside the specification, each in a different way. Cp and Cpk look at the short term, the variation among parts made close together; Pp and Ppk look at everything the process delivered over time, drift included. The versions without the letter k compare only the width of the spread with the tolerance; the versions with k also count how far the average sits from the middle. When all four are close, the process is steady and centered; the gaps between them tell you what to fix.
+
 ## The four indices at a glance
 
 | Index | Standard deviation used | Accounts for centering? | Question it answers |

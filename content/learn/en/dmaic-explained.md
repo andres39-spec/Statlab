@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **DMAIC is the five-phase problem-solving method of Six Sigma: Define the problem, Measure the current performance, Analyze the data to find the root cause, Improve the process and prove it, and Control it so the gain lasts.** Each phase ends with a tollgate, a review where the sponsor checks that the phase delivered what it should before the team moves on. DMAIC is meant for problems in an existing process whose cause is not yet known. It takes longer than a quick fix, and in exchange it confirms the cause with data before money is spent on a solution.
 
+## In plain words
+
+DMAIC is a recipe in five steps for fixing a recurring problem in a process whose cause nobody knows yet. First you pin down the problem and the goal, then you measure how things stand today, then you dig through the data for the real cause, then you change the process and prove the change works, and finally you put checks in place so the gain does not fade. A sponsor reviews each step before the team moves on, so nobody jumps to a solution before the cause is found.
+
 ## The five phases at a glance
 
 | Phase | Purpose | Main tools | Tollgate output |

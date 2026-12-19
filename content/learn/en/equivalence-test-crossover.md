@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **2×2 crossover design** tests two treatments, a test (T) and a reference (R), on the same units in two periods. Half the units get R first and T second (sequence RT); the other half get T first and R second (sequence TR). Each unit acts as its own control, so the large differences between units drop out, and the balanced order lets the analysis separate the treatment effect from any change between periods. The **crossover equivalence test** applies TOST to the treatment difference estimated this way, to show that T and R give the same mean within a margin.
 
+## In plain words
+
+To show that a cheaper coolant works as well as the current one, you could run each on different machines, but machines differ so much that the comparison drowns in noise. A crossover trial runs both coolants on every machine, one after the other, with half the machines starting on each. Each machine is compared with itself, and the balanced order separates the coolant's effect from anything that changed between the two weeks. The test then asks for evidence that the difference is smaller than a margin agreed in advance, rather than merely failing to find one.
+
 ## When to use it
 
 - Units differ a lot from each other but each can receive both treatments: machines, presses, test vehicles, kilns, lines.
@@ -73,6 +77,12 @@ The mean of pd is −5.833 in sequence RT and −7.667 in sequence TR, and the p
 The 90% confidence interval for T − R is −1.83 ± 1.812 × 3.92, from **−8.9 to 5.3 parts**, well inside ±20. The cheaper coolant is equivalent in tool life (p < 0.001).
 
 ## How to read the results
+
+### In plain words
+
+The cheaper coolant gives about 1.8 fewer parts per insert edge, and the range that catches the true difference 90 times out of every 100 runs from 8.9 fewer to 5.3 more parts. Both ends sit well inside the margin of 20 parts either way, so the coolants are equivalent, with a chance below 1 in 1,000 of data like these if the difference were really 20 or more. Tool life rose by about 13.5 parts in the second week on both coolants, perhaps from a new insert lot; the balanced order cancels that out. Switch coolants, and keep draining and flushing the sumps between changes.
+
+### The details
 
 - **The coolants are equivalent.** The cheaper coolant may cost at most about 9 parts per edge, a little over 2%, and may even be slightly better.
 - **Something improved in week two.** After allowing for the coolant, tool life was about 13.5 parts higher in period 2, perhaps because of a new insert lot. Both lines in the chart rise. Because each coolant appears equally in each period, this shift cancels out of the treatment estimate.

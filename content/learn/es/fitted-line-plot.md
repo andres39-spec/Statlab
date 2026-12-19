@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de línea ajustada** dibuja tus datos como una gráfica de dispersión con la recta de regresión por mínimos cuadrados, y muestra a un lado la ecuación, S y R². Es la regresión lineal simple en imagen: un predictor, una respuesta y una recta (o una curva, si eliges un modelo cuadrático o cúbico) que puedes revisar a simple vista contra los puntos.
 
+## En palabras sencillas
+
+Una gráfica de línea ajustada dibuja tus datos como puntos, un ajuste contra un resultado, y traza entre ellos la línea recta que queda más cerca de todos los puntos a la vez. La ecuación de la línea te dice cuánto cambia el resultado por cada paso del ajuste, y la dispersión de los puntos alrededor de la línea te dice qué tanto puede alejarse de ella una sola pieza. Puedes revisar a simple vista si una línea recta de verdad ajusta.
+
 ## Cuándo usarla
 
 - Quieres saber cómo cambia una variable con otra: fuerza de sujeción con el par de apriete, dureza con la temperatura de revenido, deriva con el tiempo.
@@ -79,6 +83,12 @@ Con el par especificado de 40 N·m, la recta predice 19.78 kN. El intervalo de c
 Un modelo cuadrático da un coeficiente de Par² de −0.00374 con p = 0.161 y solo baja S a 1.153 kN, así que la recta basta.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cada newton-metro adicional de par de apriete añade unos 0.49 kilonewtons de fuerza de sujeción, y sin par la línea pasa cerca de fuerza cero, como debe. La línea explica el 96% de cómo varían las fuerzas de sujeción. Con los 40 newton-metros especificados, el tornillo promedio sujeta unos 19.8 kilonewtons, pero los tornillos individuales van de unos 17.1 a 22.4, porque la fricción varía de un tornillo a otro y ningún ajuste de par la elimina. La dispersión también crece con más par, así que ahí los tornillos individuales se alejan más de lo que sugiere ese rango. Si la fuerza de sujeción importa en cada tornillo, apretar solo por par no basta.
+
+### Los detalles
 
 - **La pendiente responde la mayoría de las preguntas.** Cada N·m adicional agrega unos 0.49 kN de fuerza de sujeción.
 - **S y la banda de predicción te dicen qué esperar de una pieza.** A 40 N·m, los tornillos individuales varían unos ±2.7 kN, cerca de ±13% de la media. Esa dispersión viene de la fricción, y ningún ajuste de par la elimina.

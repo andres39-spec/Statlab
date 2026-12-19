@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **3D surface plot** draws a response as a landscape over two variables: the two factors span the floor, the response is the height, and a shaded surface joins the heights over a grid. It gives an immediate feel for the shape of a relationship: a hill, a valley, a ridge or a saddle. It is most often used to picture a model fitted to a [response surface design](learn:response-surface-design), alongside a [contour plot](learn:contour-plot) that shows the same surface from above.
 
+## In plain words
+
+Picture a map of hills and valleys. A 3D surface plot draws one for your process: two settings you can change, such as temperature and time, run along the floor, and the height of the landscape is the result you get, such as how strong a seal is. One look shows where the result is highest, where the ground is flat and safe, and where a small change in a setting makes a big change in the result. The landscape comes from a formula fitted to an experiment, so it shows what the formula predicts, not every part you measured.
+
 ## When to use it
 
 - You want a first, intuitive look at how a response depends on two factors at once.
@@ -54,6 +58,12 @@ The curvatures confirm the picture: in the direction along the ridge the surface
 The practical message is a trade-off: the line can run hotter with a shorter dwell, and gain speed, with almost no loss in strength, as long as it stays on the ridge. The peak sits close to the 1.2 s edge of the region, so the engineer should not assume strength keeps rising with longer dwell beyond what was tested.
 
 ## How to read the results
+
+### In plain words
+
+The seal is weakest in the cold, short corner, at about 8.1, and climbs to a long, nearly flat ridge near 19. Along that ridge you can trade heat for time: running hotter with a shorter dwell keeps the seal almost as strong and makes the line faster. Across the ridge the strength falls quickly, so stay on it. The very top sits at the edge of what was tested, so do not assume a longer dwell would keep helping.
+
+### The details
 
 - **Overall shape first.** Is it a dome, a bowl, a ridge, a saddle, or a tilted plane?
 - **Where the surface is flat.** Flat areas near the top are robust settings: small drifts in the factors barely move the response.

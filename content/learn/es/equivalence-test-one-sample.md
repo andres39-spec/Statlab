@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de equivalencia de 1 muestra** demuestra que la media de un proceso está lo bastante cerca de un objetivo: dentro de un margen de equivalencia que fijas de antemano, como 500 ± 2 mL. Invierte la carga de la prueba habitual. Una [prueba t de 1 muestra](learn:one-sample-t-test) parte de suponer que la media es igual al objetivo y pide evidencia de una diferencia; la prueba de equivalencia parte de suponer que la media está fuera del margen y pide evidencia de que está dentro. El método estándar es **TOST**, dos pruebas unilaterales (*two one-sided tests*).
 
+## En palabras sencillas
+
+La mayoría de las pruebas empiezan suponiendo que no hay diferencia y buscan evidencia de una. Eso no puede probar que un proceso está en el objetivo: no encontrar una diferencia puede significar solo que revisaste muy pocas piezas. Una prueba de equivalencia le da la vuelta a la pregunta. Empieza suponiendo que el promedio está fuera de un margen fijado de antemano, como 2 mL hacia cada lado de 500 mL, y pide a los datos evidencia de que está dentro. Si los datos dan esa evidencia, puedes decir que el proceso está lo bastante cerca.
+
 ## Cuándo usarla
 
 - Necesitas demostrar que un proceso o material cumple un objetivo, no solo que no encontraste diferencia: después de mover una línea, cambiar un lote del proveedor o ajustar una llenadora.
@@ -57,6 +61,12 @@ Media x̄ = 500.70 mL, desviación estándar s = 1.188 mL, error estándar 0.306
 El intervalo de confianza de 90% para μ − 500 es 0.70 ± 1.761 × 0.3067, de **0.16 a 1.24 mL**, completo dentro de −2 a +2 mL. El llenado es equivalente al objetivo dentro del margen acordado (p = 0.0004).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las 15 botellas promedian 500.70 mL. El rango que atrapa el llenado promedio verdadero 90 veces de cada 100 va de 500.16 a 501.24 mL, completamente dentro de 498 a 502 mL, así que el llenado está en el objetivo dentro del margen acordado. El valor p, la probabilidad de datos así de cercanos si el promedio en realidad estuviera desviado 2 mL o más, es 0.0004. La línea sí llena unos 0.7 mL de más, una desviación real pero pequeña, que aún podrías recortar. Esto habla solo del promedio; las botellas individuales varían unos cuantos mL a su alrededor.
+
+### Los detalles
 
 - **Equivalente y distinto al mismo tiempo.** Una prueba t de 1 muestra de μ = 500 con los mismos datos da t = 2.28 y p = 0.039: la línea llena unos 0.7 mL de más, y ese corrimiento es real. También es pequeño frente al margen de 2 mL. Las dos afirmaciones son ciertas; la prueba de equivalencia responde la pregunta que hace el acuerdo de calidad.
 - **El intervalo cuenta la historia.** El intervalo de 90% muestra qué tan lejos del objetivo podría estar la media: a lo más 1.24 mL arriba. Si el margen hubiera sido de ±1 mL, los mismos datos no alcanzarían para demostrar equivalencia.

@@ -395,7 +395,7 @@ fn read_comparison(meta: &Value, value: &Value, comparison: &Value, tables: &mut
         rows.push(row);
         if let Some(pv) = pair["p"].as_f64() {
             tested += 1;
-            significant += usize::from(pv < 1.0 - level);
+            significant += usize::from(pv < crate::views::plain::alpha_of(level));
         }
     }
     let mut columns = vec![
@@ -538,7 +538,7 @@ pub fn read_anova(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         Some(pv) => {
             let values =
                 [("p", num(&format!("sig{}", crate::views::p_digits(pv, 1.0 - level)), &tested["p"])), ("alpha", num("number", &alpha))];
-            readings.push(m(if pv < 1.0 - level { "anovaEvidence" } else { "anovaNoEvidence" }, &values));
+            readings.push(m(if pv < crate::views::plain::alpha_of(level) { "anovaEvidence" } else { "anovaNoEvidence" }, &values));
         }
         None => readings.push(p("anovaNoTest")),
     }
@@ -553,6 +553,7 @@ pub fn read_anova(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         ("anovaR2", "glossaryAnovaR2"),
         ("anovaGrouping", "glossaryAnovaGrouping"),
     ];
+    let (plain, details) = crate::views::plain::anova::one_way_story(&meta, &value);
     let result = json!({
         "kind": "test",
         "command": "stat.anova.one-way",
@@ -560,6 +561,8 @@ pub fn read_anova(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         "tables": tables,
         "readings": readings,
         "glossary": glossary(&terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)

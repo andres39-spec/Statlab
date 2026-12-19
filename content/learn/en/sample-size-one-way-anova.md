@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for one-way ANOVA** is the number of units per group needed so that a [one-way ANOVA](learn:one-way-anova) detects a given difference among several group means, such as cavities, machines or suppliers, with a chosen power. The power comes from the **noncentral F distribution**. Because many patterns of means are possible, the usual planning value is the difference between the largest and smallest means, taken in the least favorable arrangement.
 
+## In plain words
+
+Before comparing several groups at once, such as the cavities of a mold or several suppliers, decide how many units to measure from each. This calculation finds the number per group that gives a good chance of noticing a gap of a given size between the highest and lowest group averages. It plans for the least helpful arrangement of the other groups, so the chance is at least what it promises, like packing for the worst weather the forecast allows.
+
 ## When to use it
 
 - You plan to compare three or more groups on a measured characteristic: mold cavities, spindles, operators, material lots.
@@ -49,6 +53,12 @@ The least favorable pattern is the pessimistic case. If the four cavity means we
 ```
 
 ## How to read the results
+
+### In plain words
+
+Eleven clips from each of the four cavities, 44 in all, give at least an 81% chance of noticing a 0.06 mm gap between the widest and narrowest cavity, if clips scatter about 0.04 mm within a cavity; a simulation of 200,000 experiments agrees. If the other cavities spread out evenly or sit at the extremes, the chance is higher. Smaller gaps cost much more: a 0.04 mm gap would need 23 clips per cavity. A positive result only says that some cavities differ, so plan now which follow-up comparisons will show which ones.
+
+### The details
 
 - **Eleven parts per cavity** give at least an 81% chance of detecting a 0.06 mm spread between cavities, whatever the other two cavities do.
 - **More groups need more per group.** For the same Δ/σ = 1.5, two groups need 9 per group, four need 11 and six need 13. The extra groups add little signal but use degrees of freedom and raise the critical F.

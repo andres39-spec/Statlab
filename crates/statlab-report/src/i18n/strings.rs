@@ -454,7 +454,8 @@ pub const rustLoadFailed: Localized = Localized {
     en: "This file couldn't be loaded. Connect to the internet and open it again.",
     es: "No se pudo cargar este archivo. Conéctate a internet y vuelve a abrirlo.",
 };
-pub const explainTitle: Localized = Localized { en: "What these results say", es: "Qué dicen estos resultados" };
+pub const explainTitle: Localized = Localized { en: "The details", es: "Los detalles" };
+pub const plainTitle: Localized = Localized { en: "In plain words", es: "En palabras sencillas" };
 pub const learnMore: Localized = Localized { en: "Learn more:", es: "Aprende más:" };
 pub const learnAboutTool: Localized = Localized { en: "Read about this tool:", es: "Lee sobre esta herramienta:" };
 pub const opensInNewTab: Localized = Localized { en: "(opens in a new tab)", es: "(se abre en una pestaña nueva)" };
@@ -1003,6 +1004,7 @@ pub const UI: &[(&str, Localized)] = &[
     ("rustLoading", rustLoading),
     ("rustLoadFailed", rustLoadFailed),
     ("explainTitle", explainTitle),
+    ("plainTitle", plainTitle),
     ("learnMore", learnMore),
     ("learnAboutTool", learnAboutTool),
     ("opensInNewTab", opensInNewTab),

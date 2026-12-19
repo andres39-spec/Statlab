@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **prueba de aleatorización**, también llamada prueba de permutación, pregunta si la diferencia entre dos grupos es mayor de lo que produciría por sí sola la asignación aleatoria de unidades a los grupos. Si el tratamiento no tuviera efecto, las etiquetas de grupo serían arbitrarias: cualquier otra división de los mismos valores en dos grupos habría sido igual de probable. La prueba calcula la diferencia para cada división posible, o para muchas al azar, y el **valor p de permutación** es la proporción de divisiones que dan una diferencia al menos tan grande como la observada. No necesita una distribución normal ni una fórmula para el error estándar.
 
+## En palabras sencillas
+
+Si un tratamiento nuevo no hiciera diferencia, las etiquetas "viejo" y "nuevo" en tus resultados serían arbitrarias, como si se hubieran repartido al azar. Una prueba de aleatorización toma esa idea al pie de la letra: vuelve a barajar las etiquetas sobre los mismos valores de todas las formas posibles, o de muchas formas al azar, y cuenta qué tan seguido los grupos barajados difieren tanto como los reales. Si eso es raro, las etiquetas, y por lo tanto el tratamiento, probablemente importan. No supone nada sobre la forma de los datos.
+
 ## Cuándo usarla
 
 - Las unidades se asignaron al azar a los dos tratamientos, como en una comparación diseñada de dos recubrimientos, ajustes o materiales.
@@ -60,6 +64,12 @@ Hay C(16, 8) = 12,870 formas de dividir los 16 valores en dos grupos de ocho, po
 La versión muestreada usó `numpy.random.default_rng(2026)`; su error estándar de Monte Carlo es de unos 0.002, así que coincide con el valor exacto. El valor p unilateral, para B menor que A, es exactamente la mitad: 253 divisiones, p = 0.020.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El recubrimiento nuevo perdió en promedio 2.9 mg menos. De las 12,870 formas de dividir las 16 probetas en dos grupos de ocho, solo 506 separan tanto a los grupos, así que el valor p, la probabilidad de una diferencia así de grande si el recubrimiento no hiciera diferencia, es 0.039. Eso queda debajo del umbral usual de 5%, pero no por mucho. Una probeta con el recubrimiento actual perdió 20.9 mg, mucho más que las demás; revísala por un problema de preparación. La prueba no dice qué tan grande podría ser el ahorro, así que antes de cambiar, haz una prueba más grande y estima el tamaño de la mejora.
+
+### Los detalles
 
 - **El recubrimiento nuevo se desgasta menos.** Solo 3.9% de las asignaciones aleatorias posibles dan una diferencia de 2.9 mg o más en cualquier dirección, así que el azar por sí solo es una explicación poco probable al nivel de 5%.
 - **La prueba t está menos segura aquí.** Su valor p, 0.056, sube por la probeta de 20.9 mg, que infla la desviación estándar del grupo A. La prueba de aleatorización usa la misma diferencia de medias pero toma su distribución de referencia de los propios datos.

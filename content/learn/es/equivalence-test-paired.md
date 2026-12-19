@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de equivalencia pareada** demuestra que dos tratamientos o métodos aplicados a las mismas unidades dan el mismo resultado medio dentro de un margen fijado de antemano. Los casos típicos son un medidor nuevo contra un método de referencia sobre las mismas piezas, o una pieza medida antes y después de un paso del proceso que no debería cambiarla. Trabaja con las diferencias dentro de cada par, así que la gran variación de pieza a pieza desaparece, y usa TOST, dos pruebas unilaterales, para poner la carga de la prueba en demostrar la coincidencia.
 
+## En palabras sencillas
+
+Para mostrar que un instrumento nuevo coincide con un método de referencia, mide las mismas piezas de las dos maneras y mira la diferencia en cada pieza. Como cada pieza se compara consigo misma, las grandes diferencias entre piezas se eliminan. La prueba de equivalencia pide entonces a los datos evidencia de que la diferencia promedio es menor que un margen fijado de antemano, en lugar de solo no encontrar una diferencia.
+
 ## Cuándo usarla
 
 - Un método de medición más rápido o más barato debe reemplazar a un método de referencia, y necesitas demostrar que el corrimiento medio es aceptablemente pequeño.
@@ -54,6 +58,12 @@ Diferencia media d̄ = 0.417 µm, s_d = 1.099 µm, error estándar 0.317 µm, 11
 El intervalo de confianza de 90% para la diferencia media es 0.417 ± 1.796 × 0.317, de **−0.15 a 0.99 µm**, dentro de ±1.5 µm. El medidor es equivalente en promedio al método de corte transversal (p = 0.003).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+En promedio el medidor magnético lee 0.42 micrómetros más grueso que el corte transversal. El rango que atrapa la diferencia promedio verdadera 90 veces de cada 100 va de 0.15 más delgado a 0.99 más grueso, dentro del margen de 1.5 micrómetros hacia cada lado, así que el medidor coincide con la referencia en promedio. El valor p, la probabilidad de datos así si el medidor en realidad estuviera desviado 1.5 o más, es 0.003. La desviación no cambia con el espesor del recubrimiento. Las lecturas individuales todavía se dispersan: la mayoría cae entre 1.7 micrómetros abajo y 2.6 arriba del valor del corte, así que revisa que eso sea suficiente antes de liberar piezas con una sola lectura.
+
+### Los detalles
 
 - **El corrimiento medio es pequeño y está bien acotado.** El medidor lee en promedio unos 0.4 µm de más, y los datos descartan un corrimiento mayor que alrededor de 1 µm en cualquier dirección.
 - **El pareo hizo posible la conclusión.** Los paneles van de 23.5 a 51.5 µm, una desviación estándar de unos 9.7 µm. Analizados como dos grupos independientes, los mismos datos dan un intervalo de 90% de −6.4 a 7.2 µm y ninguna equivalencia. La diferencia dentro de cada panel se dispersa solo 1.1 µm.

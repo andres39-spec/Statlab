@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **2-sample Poisson rate test** checks whether two processes produce events at different rates per unit of exposure: warranty claims per unit-month, defects per square meter, stops per 1,000 hours. Because the exposures can differ, it compares rates, not raw counts. The exact version conditions on the total number of events and uses the binomial distribution, so it works even with small counts.
 
+## In plain words
+
+This test compares how often events happen in two processes, such as warranty claims from two plants, when each had a different amount of exposure, like more pumps or more months in service. Comparing raw counts would be unfair, the way comparing two drivers' accidents means little without their miles driven. The test compares rates per unit of exposure and says whether the gap is more than chance.
+
 ## When to use it
 
 - Comparing field failure rates of two plants, two designs or two suppliers, where the units have been in service for different total times.
@@ -72,6 +76,12 @@ Plant A's rate is 1.91 times Plant B's. Test H₀: λ_A = λ_B, two-sided, α = 
 The normal approximation for the difference gives z = 2.28 and p = 0.022, close to the exact result because both counts are reasonably large.
 
 ## How to read the results
+
+### In plain words
+
+Plant A's pumps draw warranty claims at 1.9 times Plant B's rate per month in service. The p-value, the chance of a gap this large if both plants really had the same rate, is 0.029, so the data give good reason to conclude that Plant A's pumps fail more often in the field. The size is uncertain: Plant A's rate is likely between 1.06 and 3.55 times Plant B's. At the observed rates, 10,000 pumps in service for a year would bring about 50 extra claims from Plant A's build. Break the claims down by failure type and build month to find the cause.
+
+### The details
 
 - **The p-value** of 0.029 is below 0.05: Plant A's pumps fail in the field at a higher rate than Plant B's.
 - **The ratio interval** says Plant A's rate is between about 1.06 and 3.55 times Plant B's. The lower end is close to 1, so the size of the gap is uncertain, but the direction is clear.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Ordenar** acomoda las filas de una hoja de trabajo según los valores de una o varias columnas: del diámetro menor al mayor, o por línea y luego por diámetro dentro de cada línea. En una hoja de estadística cada fila pertenece a una pieza o una muestra, así que un ordenamiento correcto mueve juntas todas las columnas de la fila. Ordenar sirve para revisar los datos, encontrar extremos y agrupar filas; no es un paso que necesiten la mayoría de los análisis.
 
+## En palabras sencillas
+
+Ordenar pone las filas de una hoja en orden según una o más columnas, como del diámetro más chico al más grande, o por línea y luego por diámetro dentro de cada línea, como acomodar una baraja por palo y luego por número. Cada fila pertenece a una pieza, así que al ordenar se mueve junta toda la fila. Te ayuda a mirar los datos y encontrar los extremos; la mayoría de los análisis no lo necesitan.
+
 ## Cuándo usarlo
 
 - Quieres ver los valores más grandes y más chicos con las filas de donde salieron: qué pieza, qué lote, qué operador.
@@ -69,6 +73,12 @@ Después:
 Fíjate en tres detalles. *Línea 10* va después de *Línea 2*, porque el número dentro del texto se compara por su valor. Dentro de la Línea 10, el diámetro faltante queda al final aunque el orden sea descendente. Y cada diámetro sigue junto a su propio número de pieza.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las piezas de cada línea ahora están juntas, con el diámetro mayor primero, y cada diámetro sigue junto a su propio número de pieza. Los extremos quedan en las orillas de cada grupo: el diámetro mayor, 12.052 mm, es la pieza 105 de la Línea 2. La Línea 10 va después de la Línea 2 porque el número dentro del nombre se compara como número. Los diámetros faltantes quedan al fondo de su grupo, lo que facilita contar las piezas que no se midieron. La línea de Resultados nombra las columnas que se movieron y el orden usado, así que revisa que coincida con lo que querías.
+
+### Los detalles
 
 - **Lee las primeras y las últimas filas.** Después de ordenar por una medición, los extremos quedan en las puntas, con su pieza, lote u operador al lado. Aquí el diámetro más grande, 12.052 mm, es la pieza 105 de la Línea 2.
 - **Cuenta los faltantes del final.** Se juntan al final de cada grupo, así es fácil ver cuántas piezas de cada grupo no se midieron.

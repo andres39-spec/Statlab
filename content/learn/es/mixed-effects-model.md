@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **modelo de efectos mixtos** contiene factores fijos, cuyos niveles específicos elegiste y te importan (dos temperaturas de curado, tres ajustes de máquina), y factores aleatorios, cuyos niveles son una muestra de una población más grande (cinco lotes de todos los que el proveedor fabricará, seis operadores de toda la plantilla). Estima los efectos fijos, divide la variación en **componentes de varianza** para cada fuente aleatoria y, lo más importante, prueba los efectos fijos contra el término de error correcto.
 
+## En palabras sencillas
+
+Algunas cosas de un experimento las eliges a propósito, como dos temperaturas de curado. Otras son solo una muestra de muchas, como cinco lotes de todos los que un proveedor hará jamás. Un modelo de efectos mixtos trata distinto los dos tipos. Pregunta si los ajustes elegidos hacen una diferencia que se mantendrá también en los lotes futuros, no solo en los que tocó probar, y muestra cuánta de la variación viene de cada fuente al azar, como los lotes o los operadores.
+
 ## Cuándo usarlo
 
 - Algunos factores son muestras: lotes de material, cargas, piezas, operadores, días, sitios de prueba. Quieres conclusiones que valgan para los lotes u operadores futuros, no solo para los del estudio.
@@ -83,6 +87,12 @@ Componentes de varianza:
 La ganancia media de 150 a 170 °C es 1.39 MPa. Con el cuadrado medio de la interacción como término de error (4 grados de libertad, t = 2.776), su intervalo de confianza de 95% va de −0.46 a 3.24 MPa.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El curado más caliente subió la resistencia 1.39 MPa en promedio, pero la ganancia varió mucho de un lote a otro: de 2.55 MPa mejor a 1.10 MPa peor. El efecto de la temperatura depende del lote, así que con solo cinco lotes la ganancia promedio para los lotes futuros no está probada: podría estar razonablemente entre 0.46 MPa peor y 3.24 MPa mejor. Tratar los cinco lotes como si fueran los únicos habría afirmado una ganancia segura, lo cual engaña. Las diferencias de un lote a otro son por mucho la mayor fuente de variación, cerca del 82%, así que trabaja con el proveedor en la uniformidad de los lotes y averigua por qué el lote 5 se comporta distinto antes de cambiar el curado.
+
+### Los detalles
 
 - **La ganancia por temperatura no está demostrada para lotes futuros.** Va de +2.55 MPa (lote 1) a −1.10 MPa (lote 5). La interacción es grande y real, así que cinco lotes no alcanzan para fijar la ganancia promedio: p = 0.105.
 - **Un análisis de efectos fijos engañaría.** Probar la temperatura contra el error de probeta a probeta (CM = 0.1275, 10 grados de libertad) da F = 75.8 y p < 0.001, con un intervalo de 1.03 a 1.75 MPa. Esa respuesta habla solo de estos cinco lotes e ignora que el siguiente lote puede responder distinto.

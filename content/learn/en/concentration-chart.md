@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **concentration chart** records where each defect is found on a drawing or photo of the part. After a few dozen parts, the marks either spread evenly or pile up in one area. A cluster points to whatever touches, heats, holds or stresses the part at that spot, which is often enough to name the cause. It is also called a defect location check sheet or defect map, and it is one of the clue-generating tools of a [dominant-cause search](learn:dominant-cause-search-explained).
 
+## In plain words
+
+Mark every defect on a drawing of the part, one part after another. After a few dozen parts, the marks either spread evenly or pile up in one spot. A pile-up points to whatever touches, heats, holds or presses on the part right there, which is often enough to name the cause. That drawing with its marks is a concentration chart.
+
 ## When to use it
 
 - The defect is visible and has a location: scratches, dents, paint inclusions, porosity, voids, solder bridges, leaks.
@@ -49,6 +53,12 @@ A metal furniture plant powder-coats cabinet doors. Final inspection finds too m
 There are 120 inclusions in 12 zones of equal area, so an even spread would put 10 in each zone. The chi-square statistic is 114.0 with 11 degrees of freedom. The 5% critical value is 19.68, and the p-value is far below 0.001.
 
 ## How to read the results
+
+### In plain words
+
+The specks are far from even: the two top-center zones hold 62 of the 120, about half, in one sixth of the door. Specks falling at random would almost never pile up like that. The doors hang from two hooks right above those zones, and coating flakes off the hooks onto the door below. Cleaning the hooks and charting the next 40 doors will show whether the pile-up goes away.
+
+### The details
 
 - **The defects are not random.** A chi-square of 114 against a critical value of about 20 leaves no doubt.
 - **The cluster has a shape.** The two top-center zones hold 62 of the 120 inclusions (52%) in one sixth of the area. Counts fall off toward the bottom of the door and toward the sides.

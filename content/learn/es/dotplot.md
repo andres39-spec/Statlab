@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de puntos** (dotplot) coloca un punto por cada valor sobre una recta numérica y apila los puntos que caen en el mismo lugar. Muestra cada observación, así que ves de una vez el centro, la dispersión, los grupos, los huecos y los valores sueltos, sin nada escondido dentro de una barra. Funciona mejor con muestras pequeñas y medianas, de unos 10 a 100 valores.
 
+## En palabras sencillas
+
+Una gráfica de puntos pone un punto por cada valor sobre una recta numérica y apila los puntos que caen en el mismo lugar, como canicas que se acumulan en ranuras. Como cada valor queda a la vista, ves de inmediato dónde están la mayoría de los valores, qué tanto se dispersan y cualquier grupo, hueco o valor suelto. Funciona mejor con unos 10 a 100 valores.
+
 ## Cuándo usarla
 
 - Tienes muy pocos valores para un [histograma](learn:histogram) confiable, digamos menos de 30 a 50.
@@ -53,6 +57,12 @@ Las frecuencias por segundo son 3, 6, 8, 4 y 2 de 43 a 47 s, y luego un ciclo de
 Las estadísticas resumen desdibujan esta imagen. La media de los 25 ciclos es 45.64 s y la desviación estándar 3.15 s. Sin los dos ciclos largos, la media es 44.83 s y la desviación estándar solo 1.15 s. Los dos ciclos largos casi triplican la desviación estándar, así que un plan de capacidad basado en 3.15 s trataría los ciclos normales como mucho más variables de lo que son. La siguiente pregunta del supervisor no es "¿por qué varía la estación?", sino "¿qué pasó en los ciclos 14 y 23?". En este caso, el operador recordó que las dos veces se atascó el alimentador de tornillos.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La mayoría de los ciclos se acumulan entre 43 y 47 segundos, centrados en 45, holgadamente dentro del takt de 48 segundos. Dos ciclos, de 52 y 58 segundos, quedan aparte tras un hueco claro. Solo esos dos casi triplican la dispersión típica: con ellos la desviación estándar, la distancia típica de un ciclo al promedio, es de 3.15 segundos; sin ellos es de 1.15. Así que la pregunta útil no es por qué varía la estación, sino qué pasó en esos dos ciclos. Rastréalos en sus registros antes de planear la producción con la dispersión más ancha.
+
+### Los detalles
 
 - **Centro y dispersión del grupo principal.** ¿Dónde se amontona la mayoría de los puntos y qué tan ancho es el montón?
 - **Huecos.** Un tramo vacío entre grupos de puntos sugiere dos condiciones distintas, no un solo proceso con una cola larga.

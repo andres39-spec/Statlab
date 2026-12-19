@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **correlation coefficient** measures how strongly two variables move together in a straight line. Pearson's r runs from −1 (a perfect falling line) through 0 (no linear relation) to +1 (a perfect rising line). A test of r against 0 tells you whether the relation could be chance, and a confidence interval tells you how strong it plausibly is. Spearman's rho does the same job on ranks, for relations that are monotonic but not straight.
 
+## In plain words
+
+Correlation measures how closely two things move together in a straight line: when one goes up, does the other tend to go up too, or down? It runs from minus 1, a perfect falling line, through 0, no straight-line link, to plus 1, a perfect rising line. It comes with a check of whether the link could be luck and a range for how strong it really is. A strong link shows that two things move together, not that one causes the other.
+
 ## When to use it
 
 - You want to know whether a process input (temperature, pressure, speed) is related to an output (strength, dimension, yield).
@@ -70,6 +74,12 @@ Results:
 - The least-squares line has a slope of 0.030 N/15 mm per °C.
 
 ## How to read the results
+
+### In plain words
+
+Seal strength moves with jaw temperature: hotter jaws gave stronger seals, about 0.3 N per 15 mm more for every 10 degrees. The correlation, how closely the two move together, is 0.787, and the p-value, the chance of a link this strong if temperature and strength were unrelated, is 0.0005, so the data give good reason to conclude that the two are linked. With only 15 pouches, the true strength of the link could be anywhere from about 0.46 to 0.93. The coolest seals, near 140 °C, are at risk of failing, so control the jaw temperature.
+
+### The details
 
 - **The relation is real.** With p = 0.0005, a correlation this strong would be very unlikely if temperature and strength were unrelated.
 - **It is strong but not exact.** r² = 0.62 means temperature accounts for about 62% of the variation in seal strength in this sample; the rest comes from other sources (film thickness, dwell time, pressure, the test itself).

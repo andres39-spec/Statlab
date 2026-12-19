@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Pre-Control** is a simple way for an operator to run a process against its specification. The tolerance is split into zones: a **green** zone in the middle half, **yellow** zones in the outer quarters, and **red** outside the specification. The operator qualifies the process with five green pieces in a row, then checks two consecutive pieces at regular intervals and follows a short set of rules to continue, adjust or stop. It needs no calculations on the floor, which is its main appeal. Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000) presents it as the control step after a dominant cause has been found and its tolerance set.
 
+## In plain words
+
+Pre-Control lets an operator run a process straight from its tolerance, with no math on the floor. The tolerance is painted like a traffic light: green in the middle half, yellow in the outer quarters, red outside. The operator starts once five pieces in a row are green, then checks two pieces at regular times and follows a few simple rules: keep going, adjust or stop.
+
 ## When to use it
 
 - The process is already capable: its spread uses well under the tolerance (a Cp of about 1.33 or more).
@@ -78,6 +82,12 @@ A turning cell makes shafts with a diameter of 12.00 ± 0.06 mm. The tolerance i
 ```
 
 ## How to read the results
+
+### In plain words
+
+The rules caught the tool wear before any bad shaft. The diameter crept upward all morning, and at 9:30 two pieces in a row were yellow on the high side, so the operator adjusted while every shaft was still within the tolerance. A single yellow, as at 8:30, is not an alarm: in a well-centered process whose spread fills three quarters of the tolerance, about one piece in 22 lands there. Two yellows on opposite sides would mean something else, the spread itself had grown, and no adjustment would fix it. After each adjustment, five greens in a row show that it worked.
+
+### The details
 
 - **The rules caught the drift before a bad part.** The diameter crept upward through the morning as the tool wore. Two yellows on the same side at 9:30 triggered an adjustment while every part was still within specification.
 - **A single yellow is not an alarm.** At 8:30 one piece was yellow and its partner green. For a centered process with Cp = 1.33, about one piece in 22 is yellow, so a single yellow is expected now and then, and production continued.

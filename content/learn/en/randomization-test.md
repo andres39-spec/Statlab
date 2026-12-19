@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **randomization test**, also called a permutation test, asks whether the difference between two groups is larger than the random assignment of units to groups would produce on its own. If the treatment had no effect, the group labels would be arbitrary: any other split of the same values into two groups would have been just as likely. The test computes the difference for every possible split, or for many random ones, and the **permutation p-value** is the share of splits that give a difference at least as large as the one observed. It needs no normal distribution and no formula for a standard error.
 
+## In plain words
+
+If a new treatment made no difference, the labels "old" and "new" on your results would be arbitrary, as if they had been dealt out at random. A randomization test takes that idea literally: it reshuffles the labels across the same values in every possible way, or many random ways, and counts how often the shuffled groups differ by as much as the real ones. If that is rare, the labels, and so the treatment, probably matter. It makes no assumption about the shape of the data.
+
 ## When to use it
 
 - Units were assigned to the two treatments at random, as in a designed comparison of two coatings, settings or materials.
@@ -60,6 +64,12 @@ There are C(16, 8) = 12,870 ways to split the 16 values into two groups of eight
 The sampled version used `numpy.random.default_rng(2026)`; its Monte Carlo standard error is about 0.002, so it agrees with the exact value. The one-sided p-value, for B lower than A, is exactly half: 253 splits, p = 0.020.
 
 ## How to read the results
+
+### In plain words
+
+The new coating lost 2.9 mg less on average. Of all 12,870 ways to split the 16 coupons into two groups of eight, only 506 put the groups that far apart, so the p-value, the chance of a gap this large if the coating made no difference, is 0.039. That is below the usual 5% cutoff, but not by much. One current-coating coupon lost 20.9 mg, far more than the others; check it for a preparation problem. The test does not say how big the saving might be, so before switching, run a larger trial and estimate the size of the improvement.
+
+### The details
 
 - **The new coating wears less.** Only 3.9% of the possible random assignments give a difference as large as 2.9 mg in either direction, so chance alone is an unlikely explanation at the 5% level.
 - **The t test is less sure here.** Its p-value, 0.056, is pulled up by the 20.9 mg coupon, which inflates the standard deviation of group A. The randomization test uses the same mean difference but takes its reference distribution from the data themselves.

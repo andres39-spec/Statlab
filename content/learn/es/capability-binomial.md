@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **análisis de capacidad binomial** mide la capacidad de un proceso cuya producción se juzga como pasa o no pasa. Cada unidad es defectuosa o no lo es, y el análisis estima la proporción defectuosa, le da un intervalo de confianza y la convierte en partes por millón y en un valor Z del proceso. También revisa, con una gráfica P y una gráfica acumulada, que el proceso haya sido estable y que hayas juntado suficientes datos para que la estimación se asiente.
 
+## En palabras sencillas
+
+Cuando cada pieza se juzga simplemente buena o mala, la capacidad es qué tan pequeña es la parte de piezas malas que hace el proceso, qué tan seguido mantiene las piezas dentro de la especificación. Un análisis de capacidad binomial suma las piezas malas de muchos días y da la proporción de piezas malas con un rango para la proporción real. Antes revisa dos cosas: que la proporción se mantuvo estable de un día a otro y que se juntaron suficientes días para que el total acumulado se asiente.
+
 ## Cuándo usarlo
 
 - La inspección registra las unidades como buenas o defectuosas: revisiones visuales, calibradores pasa/no pasa, pruebas de fuga, pruebas funcionales.
@@ -70,6 +74,12 @@ El porcentaje defectuoso acumulado oscila al principio (1.8% después de dos dí
 | Z del proceso | 2.28 | 2.18 a 2.39 |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+En 20 días, 56 de 5,000 tapas salieron malas, una tasa de 1.12%. Ningún día fue anormalmente malo, y el total acumulado se asentó después de unos diez días, así que 1.12% describe bien la línea. La tasa real todavía podría estar entre cerca de 0.85% y 1.45%, así que estos datos no pueden mostrar que la línea cumple una meta de menos de 1%. Para bajar la tasa, ordena los defectos por tipo y empieza por el más común.
+
+### Los detalles
 
 - **Primero, estabilidad.** La gráfica P no muestra puntos fuera de los límites, así que 1.12% describe bien lo que hace esta línea día con día, no un promedio de periodos buenos y malos.
 - **Suficientes datos.** La curva acumulada ya se niveló, así que más días afinarían la estimación pero probablemente no la cambiarían mucho.

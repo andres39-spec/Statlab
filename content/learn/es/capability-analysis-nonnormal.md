@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **análisis de capacidad no normal** mide qué tan bien cumple un proceso su especificación cuando los datos no siguen una distribución normal. En lugar de la curva normal, ajusta una distribución que corresponda a la forma de los datos (lognormal, Weibull, gamma, exponencial y otras) y usa las áreas de las colas y los percentiles de esa distribución para calcular Pp, Ppk y las partes por millón esperadas fuera de especificación.
 
+## En palabras sencillas
+
+Un análisis de capacidad pregunta qué tan bien caben tus piezas dentro de la especificación. La versión usual supone que las mediciones forman una campana, la mayoría de los valores cerca del centro y menos más lejos, pero algunas mediciones, como la planitud o la redondez, no pueden bajar de cero y tienen una cola larga de valores grandes. Esta versión primero busca una curva que siga la forma real de tus datos y luego usa la cola de esa curva para predecir cuántas piezas quedarán fuera del límite. Con la forma equivocada el error puede ser de mil veces.
+
 ## Cuándo usarlo
 
 - La característica tiene un límite natural y los datos se amontonan contra él: planitud, descentramiento, redondez, conteo de partículas, tasa de fuga, tiempo para completar una tarea. Suelen estar sesgados a la derecha.
@@ -58,6 +62,12 @@ El histograma tiene una cola larga a la derecha. La media es 11.71 µm, la desvi
 PPU = (40 − 10.32) / (46.66 − 10.32) = 0.82. La fracción esperada por encima de 40 µm es 1 − Φ((ln 40 − 2.334) / 0.503) = 0.00353, unas 3,530 PPM. Con el método Z, Ppk = Φ⁻¹(1 − 0.00353) / 3 = 0.90.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Suponiendo una campana, solo unas 3 carcasas por millón pasarían del límite de planitud de 40 micrómetros, lo que parece excelente. Pero la planitud tiene una cola larga a la derecha, y una curva que la sigue predice unas 3,530 por millón, más o menos una carcasa de cada 280. Ninguna de las 30 carcasas medidas pasó del límite, y aun así el proceso no mantiene sus piezas dentro de la especificación con suficiente margen. Trabaja en lo que causa la carcasa mala ocasional, como la fuerza de sujeción o la temperatura de la pieza.
+
+### Los detalles
 
 - **La respuesta normal se equivocaba por un factor de mil.** Unas 3 PPM contra unas 3,530 PPM. Toda la diferencia está en la cola derecha, que la curva normal recorta.
 - **El proceso no es capaz.** Ppk es 0.82 por el método de percentiles y 0.90 por el método Z, ambos muy por debajo de 1.33. Ninguna de las 30 carcasas pasó de 40 µm, pero el modelo lognormal dice que más o menos una de cada 280 lo hará.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **recuento** cuenta cuántas veces aparece cada valor distinto en una columna. Para cada categoría puede mostrar el conteo, el conteo acumulado, el porcentaje y el porcentaje acumulado. Es la estadística descriptiva de los datos categóricos: tipos de defecto, códigos de motivo, turnos, proveedores o números enteros pequeños como defectos por unidad. No incluye ninguna prueba, pero suele ser el primer paso antes de un [diagrama de Pareto](learn:pareto-chart), una [prueba de bondad de ajuste de chi-cuadrada](learn:chi-square-goodness-of-fit-test) o una [tabulación cruzada](learn:cross-tabulation-chi-square).
 
+## En palabras sencillas
+
+Un conteo de frecuencias cuenta cuántas veces aparece cada valor distinto en una columna, como un maestro que cuenta las manos levantadas para cada respuesta. Para cada categoría también puede mostrar su proporción del total y un total acumulado. Es la primera mirada a categorías como tipos de defecto, códigos de motivo o proveedores, y a menudo el paso previo a una gráfica que las ordena por tamaño.
+
 ## Cuándo usarlo
 
 - Tienes una columna de categorías (códigos de texto o números) y necesitas saber con qué frecuencia aparece cada una.
@@ -60,6 +64,12 @@ En orden alfabético, las columnas acumuladas son solo una suma corrida. Si orde
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las quejas de batería encabezan con 21 de las 64 devoluciones que tienen motivo, cerca de un tercio, así que empieza ahí la búsqueda de causas: el cargador, el proveedor de baterías, el circuito de carga. El ruido del motor va segundo, y los dos juntos suman poco más de la mitad. Siete devoluciones, 11%, no mostraron falla, lo que a menudo apunta a instrucciones poco claras o a una prueba que no reproduce cómo usan el producto los clientes. Dos devoluciones no tienen motivo registrado. Antes de leer cualquier conteo, revisa la lista de categorías en busca de duplicados como mayúsculas distintas, y pondera los conteos por costo antes de fijar prioridades.
+
+### Los detalles
 
 - **Empieza por N\* y la lista de categorías.** Categorías inesperadas, formas casi iguales de escribir lo mismo y muchos faltantes son problemas de calidad de datos que hay que corregir antes de cualquier análisis.
 - **El conteo más grande es el primer objetivo.** Un tercio de todas las devoluciones son quejas de batería. Ahí es donde el trabajo de causa raíz rinde más: revisa el cargador, el proveedor de las baterías y el circuito de carga.

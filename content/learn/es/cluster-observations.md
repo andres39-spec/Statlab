@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de conglomerados de observaciones** agrupa elementos, como máquinas, lotes, proveedores o piezas, de modo que los del mismo grupo se parezcan en varias mediciones y los de grupos distintos no. El **conglomerado jerárquico aglomerativo** empieza con cada elemento como su propio grupo y en cada paso une los dos grupos más cercanos, hasta que queda uno solo. El registro de esas uniones, dibujado como dendrograma, te permite elegir cuántos grupos conservar.
 
+## En palabras sencillas
+
+Imagina que tienes ocho máquinas, cada una descrita por varias mediciones, y quieres saber cuáles se comportan parecido. El análisis de conglomerados agrupa los elementos de modo que los del mismo grupo se parezcan en todas las mediciones a la vez y los de grupos distintos no. Empieza con cada elemento solo, une los dos más parecidos, luego los dos siguientes y así, y un dibujo de árbol muestra el orden de las uniones para que elijas cuántos grupos conservar.
+
 ## Cuándo usarlo
 
 - Tienes varias mediciones de cada máquina, herramienta, lote o planta y quieres ver cuáles se comportan parecido.
@@ -76,6 +80,12 @@ La distancia sube despacio hasta 1.244 y luego salta a 2.041. Deteniéndose en t
 El grupo 1 reúne dados precisos y lisos con producción normal. El grupo 2 produce más rápido, pero con más desviación de pared, probablemente un ajuste de velocidad que conviene revisar. El grupo 3 es peor en las tres medidas: los dados desgastados, primeros en la fila para reacondicionar. Con enlace completo y enlace simple salen los mismos tres grupos con estos datos, lo que da más confianza.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los dados forman tres grupos. Tres dados son precisos y lisos con producción normal. Tres trabajan más rápido pero con paredes que varían más, lo que apunta a un ajuste de velocidad que conviene revisar. Los últimos dos, D4 y D8, son peores en las tres mediciones: son los dados gastados y los primeros para reacondicionar. Los grupos no cambiaron al cambiar la regla de unión, lo que los hace más creíbles.
+
+### Los detalles
 
 - **Busca el salto grande en la distancia de unión.** Marca el número natural de grupos.
 - **Describe cada grupo en unidades originales.** Las medias de cada variable por grupo convierten la agrupación en una historia de ingeniería.

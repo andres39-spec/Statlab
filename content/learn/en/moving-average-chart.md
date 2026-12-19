@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **moving average chart** plots, at each point in time, the average of the most recent w observations, called the span. Averaging smooths out point-to-point noise, so the chart's limits are tighter than those of an individuals chart and it detects small, sustained shifts in the mean sooner. Each plotted point shares w − 1 values with the one before it, which is why the chart reads differently from a Shewhart chart.
 
+## In plain words
+
+A moving average chart plots, at each point, the average of the last few readings, such as the last four batches. Averaging smooths out the ordinary ups and downs, so its lines can sit closer to the target than on a chart of single readings, and it notices a small, lasting shift sooner. Because each point shares most of its readings with the one before, neighboring points look alike, so judge it by points beyond the lines, not by runs.
+
 ## When to use it
 
 - You measure one value at a time (one result per batch, per hour or per day), and the shifts that matter are small, around 1 to 1.5σ.
@@ -64,6 +68,12 @@ The moving average crosses the upper limit at batch 20. For comparison, here are
 No single batch is beyond the individuals limits, and none of the eight tests has fired by batch 20. Yet batches 16 to 20 average 3.042%, about 1.4σ above target. The standardizer's density sensor had been recalibrated after batch 15 with a wrong reference value, so the line was leaving extra cream in the milk. The sensor was recalibrated again.
 
 ## How to read the results
+
+### In plain words
+
+The four-batch average crossed the upper line at batch 20, while no single batch was out of the ordinary on its own. Batches 16 to 20 average 3.042% fat, above the 3.00% target, a small shift that single readings hide. The cause was a density sensor recalibrated after batch 15 with a wrong reference value, so extra cream stayed in the milk; it was recalibrated again. Look back over the last four batches to see when a shift began, and keep an eye on the single values too, since a lone spike is diluted in the average.
+
+### The details
 
 - **A point beyond the limits** means the recent average has moved: a shift of the mean that started up to w points earlier. Look back over the last w observations for the start.
 - **Do not read runs.** Several consecutive points on one side are expected even with no change, because each point reuses the previous data.

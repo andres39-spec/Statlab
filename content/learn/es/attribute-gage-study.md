@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **estudio del sistema de medición por atributos** mide el sesgo y la repetibilidad de un instrumento que solo dice pasa o no pasa, como un calibre pasa/no pasa, un calibre de herradura, un probador de fugas con umbral fijo o una revisión por visión. Un instrumento así no cambia de veredicto de golpe en el límite de especificación. Cerca del límite, a veces acepta la misma pieza y otras veces la rechaza. El estudio mapea esa zona gris: dónde queda el punto de cambio al 50% del instrumento respecto al límite (sesgo) y qué tan ancha es la zona de veredictos inciertos (repetibilidad). El método que se describe aquí es el método analítico del manual de referencia de MSA automotriz.
 
+## En palabras sencillas
+
+Un calibre pasa/no pasa solo dice si la pieza pasa o no, así que no ves qué tan desviado está. Cerca del límite de especificación no cambia de forma limpia: la misma pieza puede pasar una vez y fallar la siguiente. Un estudio de calibre por atributos mide esa zona gris. Revisa muchas veces piezas de tamaño conocido y encuentra dos cosas: dónde cambia el calibre de rechazar casi siempre a aceptar casi siempre, comparado con el límite, y qué tan ancha es la zona de respuestas mezcladas.
+
 ## Cuándo usarlo
 
 - Un instrumento pasa/no pasa decide sobre piezas cercanas a un límite de especificación, y necesitas saber con qué frecuencia acepta piezas malas o rechaza piezas buenas.
@@ -69,6 +73,12 @@ La línea de mínimos cuadrados es z = −3850.68 + 385.88 × x (R² = 98.2%), a
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El calibre de herradura cambia cerca de 1.1 micrómetros abajo del tamaño mínimo permitido, así que deja pasar ejes un poco chicos: un eje justo en el límite pasa unas 66 veces de cada 100 en lugar de la mitad. La zona de respuestas mezcladas cubre cerca de un tercio de la tolerancia, y un eje 5 micrómetros más chico de lo permitido todavía pasa unas 6.5 veces de cada 100. Si los ejes chicos importan, mueve el punto de cambio del calibre arriba del límite o mide las piezas cercanas al límite con un instrumento que dé un número.
+
+### Los detalles
 
 - **El instrumento acepta flechas un poco abajo de medida.** Su punto de 50% está 1.1 µm abajo del límite. Una flecha exactamente en el LEI se acepta con probabilidad Φ(0.42) = 0.66, no el 0.5 que daría un instrumento centrado.
 - **El sesgo parece real.** Un bootstrap paramétrico de este ajuste (5,000 estudios simulados) da un intervalo de 95% para el sesgo de −0.0018 a −0.0004 mm, que excluye el cero. Un ajuste probit de máxima verosimilitud da un panorama parecido: μ = 9.9790 mm, σ = 0.0022 mm.

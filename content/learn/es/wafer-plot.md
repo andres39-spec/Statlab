@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de oblea**, o mapa de oblea, dibuja las mediciones en su posición física sobre una oblea de semiconductor. Cada sitio de medición, o cada dado, aparece en su ubicación x-y dentro del contorno de la oblea, coloreado o rotulado por su valor o por pasa y no pasa. Como muchos problemas del proceso dejan una huella espacial, como un centro grueso, una orilla delgada, un lado más caliente que el otro o un rayón a través de la superficie, el mapa suele apuntar directo a la causa que una tabla de números esconde.
 
+## En palabras sencillas
+
+Una gráfica de oblea dibuja cada medición en su posición real sobre una oblea de silicio, dentro del contorno de la oblea, como un mapa del clima que colorea cada ciudad según su temperatura. Muchos problemas del proceso dejan un patrón en la superficie, como un centro grueso, una orilla delgada, un lado más caliente que el otro o un rayón, y el mapa lo muestra de inmediato donde una tabla de números lo esconde.
+
 ## Cuándo usarla
 
 - Mides un espesor de película, una resistencia de hoja, un ancho de línea o una profundidad de grabado en varios sitios por oblea y quieres ver el patrón.
@@ -63,6 +67,12 @@ En el mapa se superponen dos patrones:
 Los dos patrones piden soluciones distintas. La cúpula tiene que ver con el balance centro-orilla del equipo; la inclinación izquierda-derecha sugiere una zona de calentamiento dispareja o una entrada de gas parcialmente tapada de un lado. Ninguno se ve en la media de 99.62 nm ni en el número de no uniformidad, que solo dicen "qué tan disparejo", no "dónde".
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La película promedia 99.62 nm, cerca de su objetivo de 100 nm, pero el mapa muestra dos patrones. Es más gruesa en el centro y se adelgaza hacia la orilla, un domo típico de un flujo de gas o un calor más fuerte en el centro. Y el lado izquierdo es más delgado que el derecho, por unos 1.3 nm en el anillo exterior, lo que sugiere una zona de calentador dispareja o una entrada de gas parcialmente tapada de un lado. Los dos piden arreglos distintos, y ninguno se ve en el promedio ni en un solo número de disparejo. Revisa si los mismos patrones se repiten en otras obleas, lo que apuntaría al equipo.
+
+### Los detalles
 
 - **Centro contra orilla:** una cúpula (centro grueso) o un plato (centro delgado) apuntan a efectos radiales de flujo de gas, temperatura o rotación.
 - **Un lado contra el otro:** un gradiente a través de la oblea sugiere un calentador, una entrada de gas o una cámara desnivelados. Anota su dirección respecto a la muesca.

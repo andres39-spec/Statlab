@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión ortogonal**, también llamada **regresión de Deming**, ajusta una recta cuando las dos variables se miden con error. Su uso habitual en planta o laboratorio es la comparación de métodos: mides las mismas piezas con dos instrumentos y preguntas si el nuevo concuerda con el de referencia, si tiene un desplazamiento constante o si lee proporcionalmente alto o bajo. Los mínimos cuadrados ordinarios no sirven para eso, porque suponen que los valores de x son exactos.
 
+## En palabras sencillas
+
+Cuando comparas dos instrumentos midiendo las mismas piezas con ambos, ninguna lectura es exacta. La regresión ortogonal ajusta la línea recta que mejor une las dos lecturas tomando en cuenta el error de medición de cada una, en lugar de fingir que una de ellas es perfecta. Su línea te dice si el instrumento nuevo concuerda con el de referencia, lee una cantidad fija de más o de menos, o lee alto o bajo en proporción al tamaño de la pieza, como una báscula de baño que le suma 2% a todos.
+
 ## Cuándo usarla
 
 - Quieres sustituir un instrumento de referencia por uno más rápido o barato y necesitas demostrar que concuerdan.
@@ -71,6 +75,12 @@ El intervalo de la ordenada al origen contiene el 0, así que no hay evidencia d
 Para comparar, los mínimos cuadrados ordinarios del portátil sobre el microscopio dan una pendiente de 1.0684, y el ajuste ortogonal estricto (λ = 1) da 1.0769. Las diferencias son pequeñas aquí porque los paneles cubren un rango (desviación estándar de 19 µm) mucho más amplio que el error de medición. Con paneles de un rango estrecho de producción, la pendiente de mínimos cuadrados quedaría todavía más abajo de la verdadera.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El punto de inicio de la línea está cerca de cero, y el rango de valores probables incluye el cero, así que el medidor portátil no tiene un desfase fijo. Su pendiente es 1.072, y el rango de valores probables para ella, de 1.007 a 1.137, queda arriba de 1, así que el medidor lee cerca de 7% alto, más en recubrimientos gruesos que en delgados. En el límite superior de 60 micrómetros eso es cerca de 2.7 micrómetros de más, suficiente para rechazar paneles que el microscopio aprobaría. Recalibra el medidor, o divide sus lecturas entre 1.072, y luego revisa qué tan cerca concuerdan las lecturas individuales, no solo la línea.
+
+### Los detalles
 
 - **Ordenada cerca de 0 y pendiente cerca de 1** significa que los métodos concuerdan en el rango probado.
 - **Pendiente distinta de 1** significa un sesgo proporcional. Aquí, en el límite superior de especificación de 60 µm, el medidor lee unos 2.7 µm alto, así que rechazaría paneles cerca de ese límite que el microscopio aprobaría. Una corrección (restar la ordenada y dividir entre 1.072) o una nueva calibración lo resuelve.

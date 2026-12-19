@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **Poisson capability analysis** measures the capability of a process when you count defects rather than measure a dimension. A unit can have zero, one or several defects, and the analysis estimates the mean defects per unit (DPU), gives it a confidence interval, and checks with a U chart and a cumulative plot that the process was stable and that the estimate has settled. It is the counterpart, for counts, of a capability analysis for measurements.
 
+## In plain words
+
+When you count flaws, such as bad solder joints on a board, a unit can have none, one or several. A Poisson capability analysis judges how well such a process fits inside its goal: it works out the average number of flaws per unit, with a range for the true average, and turns it into shop-floor figures such as how many units come out with no flaw at all. It first checks that the flaw rate stayed steady from day to day and that enough data were collected for the running average to settle.
+
 ## When to use it
 
 - You count flaws on each unit or each inspection area: solder defects per board, paint defects per car body, knots per square meter of fabric, errors per invoice.
@@ -76,6 +80,12 @@ With C = 127 and N = 800, the chi-square quantiles give a 95% interval of 0.132 
 | DPMO (120 joints per board) | 1,323 | 1,103 to 1,574 |
 
 ## How to read the results
+
+### In plain words
+
+The boards averaged 0.159 defects each, 127 defects on 800 boards, and no day was unusual. Even the high end of the range for the true average, 0.189, is below the customer's goal of 0.20, so the line meets the goal. In shop-floor terms, about 85 boards in 100 come out with no solder defect and about 15 need touch-up. To do better, sort the defects by type and by location; usually a few joints cause most of them.
+
+### The details
 
 - **Stable process.** No day falls outside the U chart limits, so the DPU describes the line as it runs, not a mixture of good and bad days.
 - **The goal is met.** The whole confidence interval (up to 0.189) lies below the goal of 0.20, so these data support the claim, not just the point estimate.

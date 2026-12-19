@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para una prueba de 2 varianzas** es el número de unidades por grupo necesario para que una [prueba de 2 varianzas](learn:two-variances-test) detecte una razón dada entre dos desviaciones estándar con la potencia elegida. Con datos normales, la razón de las varianzas muestrales sigue una distribución F, así que la potencia de la prueba F se calcula de forma exacta. Espera muestras grandes: detectar que un proceso varía 50% más que otro toma unas 50 unidades de cada uno.
 
+## En palabras sencillas
+
+Demostrar que un proceso se dispersa más que otro requiere muchas unidades de cada uno, porque la dispersión es difícil de precisar con pocos valores. Este cálculo encuentra cuántas unidades por grupo dan una buena probabilidad de notar que la distancia típica de un grupo a su promedio es cierto número de veces la del otro, como una vez y media.
+
 ## Cuándo usarlo
 
 - Sospechas que una máquina, cavidad, proveedor u operador produce más variación que otro y quieres una prueba justa.
@@ -50,6 +54,12 @@ Si solo importa la dirección "la máquina 2 varía más", una prueba unilateral
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cincuenta carcasas de cada máquina dan 80% de probabilidad de notar que la máquina 2 se dispersa 1.5 veces lo que la máquina 1; una simulación de 200,000 comparaciones coincide. La regla de decisión es simple: declara una diferencia si la dispersión medida de la máquina 2 es más de 1.33 veces la de la máquina 1, o menos de 0.75 veces. Si solo importa que "la máquina 2 se dispersa más", bastan 40 por máquina. Diez por máquina serían casi inútiles: hasta el doble de dispersión se notaría solo la mitad de las veces. Las mismas 50 piezas sirven también para comparar los promedios.
+
+### Los detalles
 
 - **Cincuenta piezas por máquina** dan 80% de probabilidad de detectar una razón de 1.5.
 - **Diez piezas por grupo casi no sirven para la variación.** Incluso que σ se duplique se detecta solo la mitad de las veces.

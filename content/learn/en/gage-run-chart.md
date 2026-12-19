@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **gage run chart** plots every measurement from a gage study, grouped by part, with each operator's readings shown in the order they were taken. A horizontal line marks the overall mean. It has no test and no percentages. Its job is to let you see the measurement system before you summarize it: whether operators agree, whether repeat readings stay together, and whether one odd reading is about to distort the numbers of a [crossed gage R&R](learn:gage-rr-crossed).
 
+## In plain words
+
+Before boiling a gauge study down to percentages, look at the raw readings. A gage run chart plots every reading, grouped by part, with each operator's readings joined by a line, and a horizontal line at the overall average. At a glance you see whether operators agree, whether repeat readings stay together, and whether one odd reading is about to distort the numbers.
+
 ## When to use it
 
 - As the first look at the data from any gage R&R study, before reading the ANOVA table.
@@ -53,6 +57,12 @@ In the chart, each line joins one operator's readings, part by part and trial by
 ```
 
 ## How to read the results
+
+### In plain words
+
+The parts are clearly told apart: their averages spread over 0.26 mm while most repeat readings differ by less than 0.01 mm. Operator C reads high on every part, about 0.016 mm above A and B, which points to technique, such as how the gauge base is seated or how hard the probe is pressed. One pair of readings stands out: operator B read part 4 as 12.299 and then 12.330 mm, a difference three times wider than the others allow. Check that reading's record, a chip in the bore or a misread dial, before trusting the study's numbers, and coach C on the measuring method.
+
+### The details
 
 - **The parts are well separated.** Part averages run from 12.0525 mm (part 5) to 12.3127 mm (part 4), a spread of 0.26 mm. Most repeat readings differ by less than 0.01 mm. The gauge can clearly tell these parts apart.
 - **Operator C reads high.** C's line sits above A and B on every one of the five parts. The operator averages are A 12.173, B 12.172 and C 12.188 mm, so C reads about 0.016 mm higher. A consistent offset like this usually comes from technique: how the gauge base is seated, or how hard the probe is pressed.

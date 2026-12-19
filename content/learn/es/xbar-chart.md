@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica Xbarra** muestra la media de cada subgrupo de mediciones a lo largo del tiempo, con una línea central y límites de control a tres errores estándar de distancia. Responde una sola pregunta: ¿se movió el promedio del proceso? Es la mitad superior de las gráficas [Xbarra-R](learn:xbar-r-chart) y [Xbarra-S](learn:xbar-s-chart), y se usa sola cuando quieres vigilar el centro y atender la dispersión de otra forma.
 
+## En palabras sencillas
+
+En lugar de graficar cada pieza, esta gráfica grafica el promedio de un grupo pequeño de piezas medidas juntas, un punto por grupo, a lo largo del tiempo. Una línea central muestra el promedio de costumbre, y dos líneas arriba y abajo muestran el rango ordinario que esos promedios mantienen cuando nada ha cambiado. Responde una sola pregunta: ¿se movió el promedio del proceso? Es como revisar la velocidad promedio de cada vuelta en lugar de cada segundo de un viaje: las subidas y bajadas chicas se cancelan, así que un cambio real de ritmo resalta.
+
 ## Cuándo usarla
 
 - Mides una característica continua en subgrupos racionales (2 o más valores tomados juntos) y lo que más te preocupa es la media del proceso: desgaste de herramienta, cambios de ajuste, lotes de material.
@@ -60,6 +64,12 @@ Los límites se quedan fijos mientras sigue la producción. Los subgrupos 21 a 3
 Ningún punto sale de los límites, pero los subgrupos 21 a 29 están todos arriba de la línea central. Son nueve seguidos del mismo lado, así que la prueba 2 da una señal en el subgrupo 29. El promedio de esos nueve subgrupos es 1.8572 mm, unos 0.006 mm arriba de x̄̄. El registro de materiales muestra que antes del subgrupo 21 se cargó un carrete nuevo de terminales, de otro lote del proveedor. Un corrimiento así en la altura de engarce cambia la fuerza de extracción, así que se aparta el carrete y se reajusta la prensa.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+En las primeras 20 horas las alturas de engarzado promediaron 1.8508 mm, y los promedios de cuatro engarzados se quedaron entre 1.8317 y 1.8699 mm, el rango ordinario que marcan esas líneas. De la hora 21 a la 30 ningún punto salió de ese rango, pero de la hora 21 a la 29 todos quedaron arriba de la línea central, nueve seguidos del mismo lado, algo que un proceso estable rara vez haría por casualidad. Esos nueve promediaron unos 0.006 mm más, y la bitácora mostró que justo antes se cargó un carrete nuevo de terminales de otro lote del proveedor. Aparta el carrete, reajusta la prensa y conserva las mismas líneas para las horas que siguen.
+
+### Los detalles
 
 - **Puntos fuera de los límites** (prueba 1) indican un cambio grande y repentino en la media.
 - **Rachas y tendencias** (pruebas 2, 3, 5 y 6) detectan corrimientos más pequeños y sostenidos que los puntos sueltos no muestran, como en este ejemplo.

@@ -8,9 +8,11 @@ related: correlation, matrix-plot, heatmap, principal-components, autocorrelatio
 updated: 2026-12-02
 ---
 
-A **correlogram** shows a correlation matrix as a grid of colored cells: one row and one column per variable, and in each cell a color for the correlation between that pair. Strong positive correlations take one hue, strong negative ones another, and values near zero stay pale, so a table of 15, 45 or 100 correlations can be scanned at a glance. It is a screening tool: it tells you which pairs to look at in a [scatterplot](learn:scatterplot) and which variables travel together.
+A **correlogram** shows a correlation matrix as a grid of colored cells: one row and one column per variable, and in each cell a color for the correlation between that pair. Strong positive correlations take one hue, strong negative ones another, and values near zero stay pale, so a table of 15, 45 or 100 correlations can be scanned at a glance. It is a screening tool: it tells you which pairs to look at in a [scatterplot](learn:scatterplot) and which variables travel together. In time series work, "correlogram" also names a different plot: the [autocorrelation](learn:autocorrelation) of one series against its own past, by lag. This article covers the correlation-matrix version.
 
-In time series work, "correlogram" also names a different plot: the [autocorrelation](learn:autocorrelation) of one series against its own past, by lag. This article covers the correlation-matrix version.
+## In plain words
+
+When you have many measurements, checking how each pair rises and falls together means dozens of numbers. A correlogram shows them all as a grid of colored squares, one row and one column per measurement: a square is dark in one color when the pair rises together, dark in another color when one rises as the other falls, and pale when the two are not linked. You can scan the whole grid at a glance and pick the few pairs worth a closer look.
 
 ## When to use it
 
@@ -58,6 +60,12 @@ The pattern suggests two separate stories:
 With 15 pairs tested at 5%, you would expect about 0.75 false alarms by chance alone, so the borderline 0.38 deserves a scatterplot before anyone acts on it. The strong correlations do too: a single odd run can create or hide a correlation.
 
 ## How to read the results
+
+### In plain words
+
+Two separate stories show up. A warmer shop thins the paint, thinner paint gives a thinner coat, and thinner coats go with weaker adhesion. Humidity, on its own, has the strongest link to weak adhesion and is barely linked to anything else, so it is a separate cause to look into. Cure time is linked to nothing, at least within the range the line ran. With this many pairs, one or two links can appear by luck, so look at a scatterplot of each before acting.
+
+### The details
 
 - **Color intensity** shows strength; **hue** shows direction. Pale cells mean little linear relationship.
 - **Blocks of strong color** among neighboring variables mark groups that move together.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de coordenadas paralelas** dibuja un eje vertical por variable, uno junto a otro, y representa cada fila de datos como una línea que cruza cada eje en el valor de esa fila. Un lote con cinco parámetros registrados se vuelve un zigzag a través de cinco ejes. Cuando las filas se colorean por resultado, como pasa y no pasa, ves de un vistazo qué variables separan a los grupos: las líneas buenas y las malas se agrupan aparte en esos ejes y se mezclan en los demás.
 
+## En palabras sencillas
+
+Cuando cada lote o pieza viene con muchos ajustes registrados, es difícil ver cuáles importan. Esta gráfica pone una escala vertical por ajuste, una junto a otra, y dibuja cada lote como una línea que zigzaguea entre ellas. Colorea los lotes buenos de una forma y los malos de otra, y los ajustes donde los dos colores se agrupan por separado son tus sospechosos, mientras que los ajustes donde se mezclan libremente probablemente son inocentes.
+
 ## Cuándo usarla
 
 - Cada elemento (un lote, una corrida, una pieza) tiene varias mediciones numéricas, y quieres comparar los elementos en todas a la vez.
@@ -58,6 +62,12 @@ Con los ejes en el orden de la tabla y los lotes que no pasaron en un color cont
 La gráfica reduce cuatro entradas candidatas a dos sospechosas: temperatura y pH. No puede decir cuál de las dos importa, porque en estos lotes se movieron juntas; un lote caliente siempre fue un lote de pH bajo. El siguiente paso es un pequeño experimento que las varíe de forma independiente, o una revisión de la química.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dos ajustes separan los lotes. Los tres lotes fallidos corrieron calientes, de 84 a 86 grados, y con lecturas de acidez bajas, pH de 6.0 a 6.2, mientras que cada lote aprobado corrió a 82 grados o menos y con pH de 6.5 o más. El tiempo de mezclado y el nivel de catalizador se mezclan en ambos grupos, así que probablemente no son la causa. La gráfica no puede decir si el culpable es el calor o el pH, porque en estos lotes los calientes siempre fueron los de pH bajo. Haz un pequeño experimento que cambie los dos por separado para averiguarlo.
+
+### Los detalles
 
 - **Separación en un eje** (líneas buenas en una zona, malas en otra) marca una variable relacionada con el resultado.
 - **Mezcla en un eje** indica que esa variable no distingue a los grupos en estos datos.

@@ -428,17 +428,16 @@ pub fn read_equal_variances(meta: &statlab_data::json::Js, value: Option<&statla
                     ("p", num(&format!("sig{}", crate::views::p_digits(x, 1.0 - level)), &pv)),
                     ("alpha", num("number", &alpha)),
                 ];
-                readings.push(m(if x < 1.0 - level { "evEvidence" } else { "evNoEvidence" }, &values));
+                readings.push(m(if x < crate::views::plain::alpha_of(level) { "evEvidence" } else { "evNoEvidence" }, &values));
             }
             None => readings.push(m("evNoP", &[("method", method)])),
         }
     }
-    if !normal {
-        let pairs = apart(names, rows);
-        if !pairs.is_empty() {
-            readings.push(m("evApart", &[("pairs", json!(pairs.join("; ")))]));
-        }
+    let pairs = if normal { Vec::new() } else { apart(names, rows) };
+    if !pairs.is_empty() {
+        readings.push(m("evApart", &[("pairs", json!(pairs.join("; ")))]));
     }
+    let (plain, details) = crate::views::plain::anova::equal_variances_story(&meta, &value, &pairs);
     let terms = [
         ("evBonferroniTerm", "glossaryEvBonferroni"),
         ("evMcTerm", "glossaryEvMc"),
@@ -451,6 +450,8 @@ pub fn read_equal_variances(meta: &statlab_data::json::Js, value: Option<&statla
     let result = json!({
         "kind": "test",
         "command": "stat.anova.equal-variances",
+        "plain": plain,
+        "details": details,
         "decimals": meta["decimals"],
         "tables": tables,
         "readings": readings,

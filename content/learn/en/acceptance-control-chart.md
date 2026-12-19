@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **acceptance control chart** plots subgroup means, like an [Xbar chart](learn:xbar-chart), but its limits come from the specification and from how much nonconforming output you are willing to accept, not from the process spread alone. It suits processes that are much more capable than the specification requires and whose mean is expected to move, such as a tool that wears steadily. The chart lets the mean wander inside a safe zone and signals only when it gets close enough to a specification limit that the fraction out of spec could become unacceptable.
 
+## In plain words
+
+Some processes are so precise that their parts fit inside the specification with plenty of room to spare, yet their average drifts on purpose, such as a tool that wears a little every hour. An ordinary chart would call for an adjustment every time the average moves. An acceptance control chart, which plots values in time order, draws its warning lines from the specification instead: it lets the average wander inside a safe zone and calls for action only when the average gets close enough to a limit that too many parts could fall outside. You choose how many bad parts you can live with, and the chart is built around that choice.
+
 ## When to use it
 
 - The process is highly capable: the within-subgroup spread is small compared with the tolerance (Cp of about 1.67 or more).
@@ -74,6 +78,12 @@ Subgroup means after a die change (mm):
 The mean at hour 23, 9.632 mm, is above the UACL, so the die was changed. Up to that point, the 23 subgroups had a steady spread (average s = 0.030 mm), and the product was well inside the specification: even at hour 23 a mean of 9.632 mm puts about 1.2% of heads above 9.70 mm. An ordinary Xbar chart centered on 9.50 mm, with limits 9.50 ± 3 × 0.01061 = 9.468 to 9.532 mm, would have flagged 16 of the 23 subgroups. Each of those signals is real, because the die is wearing, but acting on all of them would mean adjusting the machine almost every hour for no gain in quality.
 
 ## How to read the results
+
+### In plain words
+
+The rivet heads grew as the die wore, from about 9.43 mm after the die change to 9.632 mm at hour 23. That last average crossed the chart's upper line, so the die was changed just as about 1.2% of heads would have come out above the largest size allowed. Until then the heads were well inside the specification and the chart stayed quiet. An ordinary chart would have called for an adjustment at 16 of the 23 hours, each time for a drift that was real but harmless.
+
+### The details
 
 - **A mean beyond an acceptance control limit** says the process may be at or past the acceptable level: adjust, change the tool, or reset.
 - **Points inside the limits** say the product is acceptable, not that the process is stable. A steady climb, as in the example, is normal on this chart.

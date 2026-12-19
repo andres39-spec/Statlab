@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Partial least squares (PLS) regression** predicts a response from many predictors that are strongly correlated with each other, or that outnumber the observations. Instead of using the predictors directly, it builds a few new variables, called components, as weighted sums of the predictors chosen to explain the response, and regresses the response on those. You choose how many components to keep by checking how well the model predicts data it has not seen.
 
+## In plain words
+
+Sometimes you want to predict a result from many signals that all rise and fall together, such as five heater zones that always run hot or cold as a group. An ordinary fitted equation gets confused there and can give nonsense, like crediting one heater and blaming its neighbor. Partial least squares first combines the signals into a few summary scores, chosen because they help predict the result, and then predicts from those. You keep only as many scores as improve predictions on data the model has not seen.
+
 ## When to use it
 
 - Your predictors move together: zone temperatures along a barrel, readings from neighboring sensors, absorbances at nearby wavelengths in a spectrum.
@@ -84,6 +88,12 @@ Two components give the best predictions. Their standardized coefficients:
 The cross-validated prediction error, √(PRESS/n), is 0.365 g/10 min for the two-component model and 0.451 g/10 min for least squares.
 
 ## How to read the results
+
+### In plain words
+
+Two summary scores predict the melt flow best: a third or fourth score fits the 20 batches a little more closely but predicts new batches worse, because it starts fitting noise. The weights make physical sense: all five temperatures push the flow up by similar amounts, and the three load signals push it down, where the ordinary fitted equation had a hotter die lowering the flow. Its typical prediction error, tested on batches left out, is about 0.37 g/10 min, smaller than the ordinary equation's 0.45. That may be good enough to steer the line, but not to release product without the lab result.
+
+### The details
 
 - **Choose components by R²(pred), not R².** R² keeps rising with each component; R²(pred) peaks at two and then falls, as later components start to fit noise.
 - **Read the coefficients as a pattern.** All five temperatures get similar positive weights, and the three throughput signals get negative ones. The model says "hotter melt flows more, heavier load flows less", which matches the physics, instead of crediting one zone and penalizing its neighbor.

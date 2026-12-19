@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **nonnormal capability analysis** measures how well a process meets its specification when the data do not follow a normal distribution. Instead of the normal curve, it fits a distribution that matches the shape of the data (lognormal, Weibull, gamma, exponential and others), then reads the tail areas and percentiles of that distribution to compute Pp, Ppk and the expected parts per million out of specification.
 
+## In plain words
+
+A capability analysis asks how well your parts fit inside the specification. The usual version assumes the measurements form a bell shape, most values near the middle and fewer further out, but some measurements, such as flatness or roundness, cannot go below zero and have a long tail of large values. This version first finds a curve that matches the real shape of your data, then uses that curve's tail to predict how many parts will fall outside the limit. The wrong shape can be off by a factor of a thousand.
+
 ## When to use it
 
 - The characteristic has a natural boundary and the data pile up against it: flatness, runout, roundness, particle counts, leak rate, time to complete a task. These are often skewed to the right.
@@ -58,6 +62,12 @@ The histogram has a long right tail. The mean is 11.71 µm, the standard deviati
 PPU = (40 − 10.32) / (46.66 − 10.32) = 0.82. The expected fraction above 40 µm is 1 − Φ((ln 40 − 2.334) / 0.503) = 0.00353, or about 3,530 PPM. With the Z method, Ppk = Φ⁻¹(1 − 0.00353) / 3 = 0.90.
 
 ## How to read the results
+
+### In plain words
+
+Assuming a bell shape, only about 3 housings in a million would exceed the flatness limit of 40 micrometers, which looks excellent. But flatness has a long right tail, and a curve that matches it predicts about 3,530 in a million, roughly one housing in 280. None of the 30 measured housings was over the limit, yet the process does not keep its parts inside the specification with enough room to spare. Work on what causes the occasional bad housing, such as clamping force or part temperature.
+
+### The details
 
 - **The normal answer was wrong by a factor of a thousand.** About 3 PPM against about 3,530 PPM. The difference is entirely in the right tail, which the normal curve cuts short.
 - **The process is not capable.** Ppk is 0.82 by the percentile method and 0.90 by the Z method, both well under 1.33. None of the 30 housings exceeded 40 µm, but the lognormal model says roughly one in 280 will.

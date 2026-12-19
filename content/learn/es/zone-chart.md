@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de zonas** es una gráfica de control para medias de subgrupos que reemplaza la lista habitual de reglas de rachas con un solo sistema de puntaje. El área alrededor de la línea central se divide en zonas de 1σ de ancho; cada punto recibe un puntaje según su zona, los puntajes se suman mientras los puntos sigan del mismo lado de la línea central y la gráfica da una señal cuando el total acumulado llega a 8. Junta varias [pruebas de causas especiales](learn:special-cause-tests) en un número que los operadores pueden seguir sin memorizar reglas.
 
+## En palabras sencillas
+
+La mayoría de las gráficas de promedios de grupos vienen con una lista de reglas sobre patrones que hay que recordar. Una gráfica de zonas las cambia por una sola puntuación. El área alrededor de la línea central se divide en franjas; un punto en una franja más lejana gana más puntos, los puntos se suman mientras los promedios se quedan del mismo lado del centro, y el total vuelve a empezar cuando cruzan al otro lado. Cuando el total llega a 8, probablemente algo cambió. Funciona como los puntos de una licencia de manejo: una falta grande o varias chicas seguidas suman el mismo aviso.
+
 ## Cuándo usarla
 
 - Graficas medias de subgrupos, como en una [gráfica Xbarra-R](learn:xbar-r-chart), y quieres detectar corrimientos moderados antes que con la prueba 1 sola.
@@ -61,6 +65,12 @@ Los últimos ocho subgrupos, con su puntaje:
 Ninguna media sale de los límites de control, y ninguna de las ocho pruebas habituales se ha activado en el subgrupo 20: el subgrupo 15 es el único punto más allá de 2σ, y solo seis puntos seguidos quedan arriba de la línea central. Sin embargo, el puntaje de zonas llega a 8 en el subgrupo 20. La bitácora de producción muestra que justo antes del subgrupo 15 se empezó a usar un lote nuevo de harina, que absorbe más agua. Las hogazas salían unos 5 g más pesadas que antes; se ajustó la divisora.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Ningún promedio de hogazas salió del rango ordinario, y ninguna de las reglas de patrones de costumbre se había activado para el subgrupo 20, el grupo pequeño número 20 de hogazas medido junto. Aun así la puntuación subió: 4 puntos por el promedio del subgrupo 15, 509.25 g, muy arriba del centro, luego 2 más por cada uno de los subgrupos 19 y 20 en la segunda franja, para llegar a 8 en el subgrupo 20, unos 4.5 g arriba de la línea central. La bitácora de producción mostró un lote nuevo de harina, que absorbe más agua, en uso desde justo antes del subgrupo 15, y las hogazas pesaban unos 5 g más. Ajusta la divisora, y lleva una gráfica de la dispersión junto a esta, porque la gráfica de zonas solo vigila el promedio.
+
+### Los detalles
 
 - **Un puntaje de 8 o más** es la señal. Mira los puntos que lo formaron: un punto lejano o varios moderados del mismo lado.
 - **Puntajes que crecen despacio** en la zona 2 apuntan a un corrimiento sostenido de 1 a 2σ̂_x̄.

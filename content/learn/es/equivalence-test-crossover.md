@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **diseño cruzado 2×2** prueba dos tratamientos, uno de prueba (T) y uno de referencia (R), sobre las mismas unidades en dos periodos. La mitad de las unidades recibe R primero y T después (secuencia RT); la otra mitad recibe T primero y R después (secuencia TR). Cada unidad funciona como su propio control, así que las grandes diferencias entre unidades desaparecen, y el orden balanceado permite que el análisis separe el efecto del tratamiento de cualquier cambio entre periodos. La **prueba de equivalencia en diseño cruzado** aplica TOST a la diferencia entre tratamientos estimada de esta forma, para demostrar que T y R dan la misma media dentro de un margen.
 
+## En palabras sencillas
+
+Para mostrar que un refrigerante más barato funciona igual que el actual, podrías usar cada uno en máquinas distintas, pero las máquinas difieren tanto que la comparación se ahoga en ruido. Un ensayo cruzado usa los dos refrigerantes en cada máquina, uno después del otro, con la mitad de las máquinas empezando con cada uno. Cada máquina se compara consigo misma, y el orden equilibrado separa el efecto del refrigerante de cualquier cosa que haya cambiado entre las dos semanas. La prueba pide entonces evidencia de que la diferencia es menor que un margen acordado de antemano, en lugar de solo no encontrar una.
+
 ## Cuándo usarla
 
 - Las unidades difieren mucho entre sí, pero cada una puede recibir los dos tratamientos: máquinas, prensas, vehículos de prueba, hornos, líneas.
@@ -73,6 +77,12 @@ La media de pd es −5.833 en la secuencia RT y −7.667 en la secuencia TR, y l
 El intervalo de confianza de 90% para T − R es −1.83 ± 1.812 × 3.92, de **−8.9 a 5.3 piezas**, bien dentro de ±20. El refrigerante más barato es equivalente en vida de la herramienta (p < 0.001).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El refrigerante más barato da unas 1.8 piezas menos por filo de inserto, y el rango que atrapa la diferencia verdadera 90 veces de cada 100 va de 8.9 piezas menos a 5.3 más. Los dos extremos quedan muy dentro del margen de 20 piezas hacia cada lado, así que los refrigerantes son equivalentes, con una probabilidad menor a 1 en 1,000 de datos así si la diferencia en realidad fuera de 20 o más. La vida de la herramienta subió unas 13.5 piezas en la segunda semana con los dos refrigerantes, quizá por un nuevo lote de insertos; el orden equilibrado lo cancela. Cambia de refrigerante, y sigue drenando y enjuagando los depósitos entre cambios.
+
+### Los detalles
 
 - **Los refrigerantes son equivalentes.** El refrigerante más barato puede costar a lo más unas 9 piezas por filo, un poco más de 2%, y hasta podría ser ligeramente mejor.
 - **Algo mejoró en la segunda semana.** Descontando el refrigerante, la vida de la herramienta fue unas 13.5 piezas mayor en el periodo 2, quizá por un lote nuevo de insertos. Las dos líneas de la gráfica suben. Como cada refrigerante aparece igual en cada periodo, este corrimiento se cancela en la estimación del tratamiento.

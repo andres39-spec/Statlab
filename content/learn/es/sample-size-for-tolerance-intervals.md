@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para intervalos de tolerancia** te dice cuántas unidades probar para que un intervalo construido con ellas contenga al menos una proporción declarada de todos los valores individuales (la cobertura, como 99%) con una confianza declarada (como 95%). Con datos normales, el intervalo es x̄ ± k·s y el tamaño de muestra controla el factor k. Sin suponer una distribución, el intervalo va del valor más chico al más grande, y un argumento binomial exacto da el tamaño de muestra; de ahí salen los conocidos números 59 y 93.
 
+## En palabras sencillas
+
+Un cliente puede pedir pruebas de que casi todas las piezas, digamos 99 de cada 100, caen dentro de la especificación. Un rango construido a partir de una muestra para cubrir esa proporción de todas las piezas necesita suficientes unidades para ser confiable. Este cálculo encuentra cuántas probar: decenas de unidades si los valores siguen la conocida curva de campana, cientos si no supones nada sobre su forma, así como un sastre necesita menos pruebas cuando el cliente tiene una talla estándar conocida.
+
 ## Cuándo usarlo
 
 - Un cliente, una norma o un protocolo de validación te pide demostrar que, por ejemplo, 99% de las piezas cae dentro de la especificación con 95% de confianza.
@@ -72,6 +76,12 @@ Con 18 flechas el estudio es casi un volado. Si quieres 90% o más de probabilid
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dieciocho flechas son las mínimas que alguna vez podrían mostrar 99 de cada 100 flechas dentro de la especificación de 12.00 más o menos 0.09 mm, pero con 18 el rango cabrá solo cerca de la mitad de las veces, aun con un proceso exactamente como se planeó, porque el promedio y la dispersión de la muestra varían. Para tener 90% de probabilidad de éxito, planea unas 50 flechas. Sin suponer una curva de campana, la misma afirmación requiere 473 flechas, cada una dentro de la especificación. Revisa la forma de los datos antes de confiar en los números más pequeños.
+
+### Los detalles
 
 - **Lo que imprime StatLab.** Estadísticas › Potencia y tamaño de muestra › Tamaño de muestra para intervalos de tolerancia plantea la pregunta como Faulkenberry y Weeks: el intervalo debe cubrir al menos la cobertura con la confianza que elijas y, además, no ser innecesariamente ancho, cubriendo más de un porcentaje máximo solo con una probabilidad pequeña (5% por omisión). Dale ese máximo y encuentra la n más chica para los dos métodos; dale tamaños de muestra y muestra el máximo que permite cada uno y la confianza que alcanza el intervalo no paramétrico: para 95% de cobertura, 95.00% con 93 valores bilateral y 95.15% con 59 unilateral (94.79% y 94.90% con un valor menos); para 99% de cobertura, 95.02% con 473.
 - **k baja rápido hasta unos 30 y despacio después.** La mayor parte de la ganancia por más muestras llega al principio.

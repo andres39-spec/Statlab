@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Unstacking** splits one column of values into several columns, one per group, using a second column that says which group each value belongs to. It is the reverse of [stacking](learn:stack-columns): a column of weights with a cavity column beside it becomes *Weight_1*, *Weight_2*, *Weight_3*. Use it when a tool, a report or your own eyes need the groups side by side.
 
+## In plain words
+
+Unstacking splits one column of values into several, one per group, using a second column that says which group each value belongs to, like sorting a pile of mail into one pigeonhole per name. A column of weights with a cavity number beside each one becomes one column of weights per cavity. It is the reverse of stacking, and helps when a tool, a report or your own eyes need the groups side by side.
+
 ## When to use it
 
 - You want to see each group's values next to each other, for example to compare cavities or heads at a glance.
@@ -79,6 +83,12 @@ Side by side, the pattern is plain: cavity 2 clips average 18.63 g, against 18.4
 Cavity 2 deserves a look: a larger gate, a hotter zone or a worn insert would all make clips heavier.
 
 ## How to read the results
+
+### In plain words
+
+The weights now sit in one column per cavity: four for cavity 1, four for cavity 2, one of them missing, and three for cavity 3. The clip with an unreadable cavity number appears in none, since it cannot be assigned. Check that the number of new columns equals the number of cavities; an extra one usually means a group code written two ways. Side by side, cavity 2's clips are heavier, about 18.63 g against 18.43 and 18.37, so look at its gate, temperature and insert wear.
+
+### The details
 
 - **Check the number of new columns.** It equals the number of different group values. One more than expected usually means an inconsistent code in the groups column, such as `Cav 2` next to `2`.
 - **Add up the values.** The new columns together should hold every row that has a group. Here 4 + 4 + 3 = 11 of the 12 rows; the missing one has no cavity.

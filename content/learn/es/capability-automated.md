@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **análisis de capacidad automatizado** hace por ti el paso de elegir el modelo en un estudio de capacidad. Ajusta a tus datos la distribución normal, varias distribuciones no normales y las transformaciones de Box-Cox y de Johnson, descarta las que no ajustan, elige la mejor de las restantes con una regla declarada y reporta Ppk y las PPM esperadas fuera de especificación con ese modelo. Ahorra tiempo, pero no sustituye una mirada a los datos y a lo que dicen las candidatas sobre la cola.
 
+## En palabras sencillas
+
+Antes de que un análisis de capacidad diga qué tan bien caben las piezas dentro de la especificación, necesita una curva que siga la forma de los datos, y elegirla a mano lleva tiempo. La versión automática prueba muchas curvas a la vez, descarta las que no siguen los datos, elige la mejor de las demás con una regla declarada y reporta el resultado con ella. Ahorra tiempo, pero aun así conviene mirar los datos y cuánto discrepan las curvas candidatas sobre los valores grandes poco comunes.
+
 ## Cuándo usarlo
 
 - Haces muchos estudios de capacidad de características cuya forma no conoces de antemano, por ejemplo durante una aprobación de partes de producción con decenas de dimensiones.
@@ -52,6 +56,12 @@ La media es 18.38 µm y la desviación estándar 11.26 µm. Las candidatas (valo
 **Filtro:** la normal (p = 0.030) y la exponencial (p = 0.006) quedan fuera. **Elección:** quedan cinco candidatas. La gamma tiene el valor p más grande entre las distribuciones y es un modelo simple de dos parámetros para una magnitud positiva y sesgada a la derecha, así que es la elegida. Su resultado: Ppk = 0.85, con unas 5,300 PPM de soportes por encima de 60 µm.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La curva en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él) habría aprobado la prensa, con unos 85 soportes por millón arriba del límite, pero no sigue las alturas de rebaba, que tienen una cola larga a la derecha. Todas las curvas que sí las siguen dan una respuesta mucho peor, de unos 1,700 a 21,000 por millón; la elegida, la curva gamma, dice unos 5,300. La cifra exacta es incierta porque las curvas discrepan más allá de la rebaba más alta medida, pero todas coinciden en que la prensa no mantiene sus soportes dentro de la especificación con suficiente margen. Revisa cómo crece la rebaba con el desgaste del punzón.
+
+### Los detalles
 
 - **El modelo normal habría aprobado el proceso.** Con Ppk 1.25 y 85 PPM parece casi capaz. No pasa la prueba de ajuste, y todos los modelos que sí ajustan dan un Ppk mucho menor.
 - **La conclusión es sólida; los decimales, no.** Los cinco modelos aceptables dan Ppk de 0.68 a 0.98 y PPM de unas 1,700 a 21,000. Todos dicen que el proceso no es capaz a 1.33. Ese es el hallazgo; 0.85 es la mejor estimación única.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de distribución de confiabilidad** ajusta un modelo estadístico, por lo general una distribución Weibull, lognormal o exponencial, a los tiempos en que fallaron las unidades. El modelo ajustado convierte unos cuantos resultados de prueba en los números que necesitas: la vida a la que falla el 10% de las unidades (B10), la confiabilidad a un tiempo de misión y la tasa de riesgo. Maneja unidades **censuradas**, las que no habían fallado cuando terminó la prueba, así que no tienes que esperar a que todas se rompan.
 
+## En palabras sencillas
+
+Una prueba de vida rara vez corre hasta que se rompe cada unidad; la detienes, y algunas unidades siguen funcionando. El análisis de distribución de confiabilidad ajusta una curva a los tiempos de falla, contando a los sobrevivientes como "duraron por lo menos esto", y convierte un puñado de resultados en los números que necesitan los ingenieros: la edad en la que falla 1 de cada 10 unidades, la proporción que sigue funcionando a cierta edad, y si las fallas se aceleran con la edad, como llantas que se gastan, o llegan al azar, como piedras que estrellan un parabrisas.
+
 ## Cuándo usarlo
 
 - Hiciste una prueba de vida y algunas unidades sobrevivieron hasta el final (censura por la derecha).
@@ -85,6 +89,12 @@ El ajuste por máxima verosimilitud da un intervalo de confianza aproximado de 9
 Al comparar modelos por log-verosimilitud: Weibull −73.42, lognormal −73.16, exponencial −76.64. La exponencial ajusta claramente peor. Weibull y lognormal ajustan casi igual de bien, algo típico con nueve fallas; la B10 lognormal sería de 685 horas. Elige entre ellas según la física (la fatiga por contacto de rodadura suele modelarse con Weibull) y reporta la respuesta más conservadora cuando la decisión esté cerrada.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Estos rodamientos se desgastan: la tasa de fallas sube con la edad, así que reemplazarlos a una edad fija ayudaría. Se espera que falle un rodamiento de cada diez hacia las 650 horas, y cerca de una cuarta parte hacia las 1,000 horas. Nueve fallas dejan mucha incertidumbre, así que da el rango de valores probables junto con esos números, no solo la cifra suelta. Aquí dos tipos de curva se ajustan casi igual de bien; elige la que coincide con cómo fallan físicamente los rodamientos y reporta la respuesta más cautelosa. No te apoyes en las fallas más tempranas que predice la curva, como 1 de cada 100, porque ahí solo hay uno o dos resultados de prueba.
+
+### Los detalles
 
 - **Revisa primero la gráfica de probabilidad.** Puntos que se curvan lejos de la recta, o dos grupos con pendientes distintas, indican un modelo equivocado o modos de falla mezclados. Analiza cada modo por separado.
 - **Lee β para entender el mecanismo de falla.** Un β cercano a 1 dice que el reemplazo preventivo no ayuda; un β muy por arriba de 1 dice que reemplazar a una edad fija sí ayuda.

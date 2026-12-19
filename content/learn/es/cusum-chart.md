@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica CUSUM** (suma acumulada) va sumando las desviaciones de cada observación respecto a un objetivo, de modo que un corrimiento pequeño y persistente se convierte en una señal grande. La forma tabular lleva dos sumas: C⁺ junta evidencia de que la media subió y C⁻ de que bajó. Cada suma ignora las desviaciones menores que una holgura K y vuelve a cero cuando la evidencia desaparece. Cuando cualquiera de las dos supera el intervalo de decisión H, la gráfica da una señal.
 
+## En palabras sencillas
+
+Algunos cambios son demasiado pequeños para notarlos lectura por lectura, como un alambre que engrosa unos micrómetros conforme se gasta su dado. Una gráfica CUSUM lleva un total acumulado de qué tan arriba o abajo del objetivo cae cada lectura. Las subidas y bajadas ordinarias se cancelan, pero un cambio pequeño que persiste se sigue sumando hasta que el total cruza una línea y la gráfica avisa. Detecta corrimientos pequeños y constantes mucho antes que una gráfica común.
+
 ## Cuándo usarla
 
 - Necesitas detectar corrimientos pequeños de la media, de unas 0.5 a 2 desviaciones estándar, antes que con una gráfica de individuos o una Xbarra.
@@ -70,6 +74,12 @@ C⁺ supera H = 16 µm en la muestra 18. C⁻ nunca pasa de 5 µm. C⁺ valió c
 Se inspeccionó el dado de acabado y mostraba el desgaste temprano que agranda el orificio. Se cambió en el siguiente cambio de carrete, unas dos horas antes del cambio programado.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El total hacia arriba cruzó su línea en la muestra 18. La última vez que partió de cero fue en la muestra 12, así que el corrimiento probablemente empezó cerca de la muestra 13, y el alambre medía entonces unos 2.0055 mm, unos 5.5 micrómetros arriba del objetivo. Una gráfica común de las mismas lecturas no mostró nada. El dado tenía un desgaste incipiente y se cambió unas dos horas antes de su cambio programado.
+
+### Los detalles
 
 - **C⁺ arriba de H** indica que la media subió; **C⁻ arriba de H** indica que bajó.
 - **El inicio de la subida** (la última vez que la suma valió cero) marca cuándo empezó más probablemente el corrimiento.

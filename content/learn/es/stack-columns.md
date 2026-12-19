@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Apilar** pone varias columnas una debajo de otra en una sola columna nueva, y puede agregar una segunda columna que diga de qué columna original viene cada valor. Convierte datos *anchos*, con una columna por grupo (*Antes*, *Después*; *Proveedor A*, *Proveedor B*, *Proveedor C*), en datos *apilados*, con una columna de valores y una columna con el nombre del grupo. La mayoría de las herramientas estadísticas, desde una [gráfica de caja](learn:boxplot) por grupo hasta el [ANOVA de un factor](learn:one-way-anova), funcionan mejor con la forma apilada.
 
+## En palabras sencillas
+
+Los datos a menudo llegan con una columna por grupo, como una columna para el sujetador viejo y otra para el nuevo. La mayoría de los análisis los quieren apilados: una columna con todos los valores y una segunda columna que dice de qué grupo vino cada valor, como vaciar varios frascos etiquetados en un solo tazón conservando una etiqueta en cada cucharada. Apilar hace eso en un solo paso.
+
 ## Cuándo usarlo
 
 - Los datos llegan con una columna por máquina, cavidad, proveedor o condición, y quieres comparar los grupos en una gráfica o una prueba.
@@ -76,6 +80,12 @@ C3 tiene los once valores de cabeceo y C4 dice qué dispositivo produjo cada uno
 El cabeceo promedio con el dispositivo anterior es 0.415 mm y con el nuevo 0.308 mm, y los dos grupos no se traslapan. Una prueba formal diría qué tan seguro puedes estar, pero la gráfica ya indica dónde mirar.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La nueva columna de descentramiento contiene los once valores, y la columna de sujetador junto a ella dice qué sujetador hizo cada uno; el espacio en blanco al final de la columna del sujetador nuevo no se pasó. Revisa que el conteo cuadre, aquí 6 más 5 da 11, y que la columna de grupo muestre cada nombre en un solo bloque. Si la columna apilada aparece como texto, una de las columnas originales tenía texto: corrígelo ahí y vuelve a apilar. Los datos ya están listos para una gráfica de caja por sujetador, que ya muestra todos los descentramientos del sujetador nuevo más bajos que los del viejo.
+
+### Los detalles
 
 - **Cuenta las filas.** La columna apilada debe tener tantos valores como las columnas elegidas juntas (aquí 6 + 5 = 11). Si hay menos, alguna columna terminaba antes de lo que creías.
 - **Revisa la columna de grupos.** Debe mostrar cada nombre de grupo, cada uno en un bloque, en el orden de las columnas en la hoja.

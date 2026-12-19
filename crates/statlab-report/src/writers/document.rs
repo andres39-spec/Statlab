@@ -364,7 +364,10 @@ pub fn report_items(input: &ReportInput) -> Vec<ReportItem> {
                 let label = if view.graphs.len() > 1 { t(&ui::reportGraphs, lang, &[]) } else { view.graphs[0].title.clone() };
                 children.push(child("graph", label, true));
             }
-            if !view.explain.is_empty() {
+            if !view.plain.is_empty() {
+                children.push(child("plain", t(&ui::plainTitle, lang, &[]), true));
+            }
+            if !view.explain.is_empty() || !view.details.is_empty() {
                 children.push(child("explain", t(&ui::explainTitle, lang, &[]), true));
             }
             children.push(child("code", t(&ui::reportCode, lang, &[]), false));
@@ -562,9 +565,15 @@ pub fn build_report(input: &ReportInput, settings: &ReportSettings) -> ReportDoc
                         }
                     }
                 }
+                if !view.plain.is_empty() && on(&format!("{}#plain", analysis.id)) {
+                    blocks.push(Block::Heading { text: t(&ui::plainTitle, lang, &[]), level: 3 });
+                    for paragraph in &view.plain {
+                        blocks.push(Block::Paragraph { text: paragraph.clone() });
+                    }
+                }
                 if on(&format!("{}#explain", analysis.id)) {
                     blocks.push(Block::Heading { text: t(&ui::explainTitle, lang, &[]), level: 3 });
-                    for paragraph in &view.explain {
+                    for paragraph in view.explain.iter().chain(&view.details) {
                         blocks.push(Block::Paragraph { text: paragraph.clone() });
                     }
                     if let Some(link) = input.learn_link.and_then(|learn| learn(&analysis.analysis, lang)) {

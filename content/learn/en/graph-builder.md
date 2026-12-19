@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **graph builder** is an interactive way to make graphs: instead of choosing a graph type first and filling in a dialog, you assign variables to roles such as X, Y, color and panel, and the graph redraws at once. You can switch the same assignment between a boxplot, a dotplot, a scatterplot or a bar chart, split it by a factor, and add a table of summary statistics. It is built for exploration, when you do not yet know which picture will tell the story.
 
+## In plain words
+
+A graph builder lets you explore data by dragging columns into roles, such as the vertical axis, the horizontal axis, color or panels, and the graph redraws at once. You can switch the same choice between a boxplot, a dotplot, a scatterplot or a bar chart, and split it by a factor, in seconds. It is for exploring, when you do not yet know which picture will tell the story.
+
 ## When to use it
 
 - You have a new dataset with several columns and want to look at it from many angles quickly.
@@ -60,6 +64,12 @@ Line B's oven runs hotter, 186.3 °C on average against 182.0 °C, and thicker c
 Three views, a few minutes, and two concrete leads: bring line B's oven down toward line A's setting, and find out what shift 3 does differently on line B, such as the spray settings or the paint mixing.
 
 ## How to read the results
+
+### In plain words
+
+Three quick views gave two leads. First, line B coats thicker and less evenly than line A. Second, split by shift, line A is steady while line B's third shift runs about 2.8 micrometers thicker than its other shifts and holds all three panels above 55. Third, thicker coatings go with a hotter oven, about 0.5 micrometers more per degree, and line B's oven runs about 4 degrees hotter, which explains much of B's extra thickness but not its third shift. So bring line B's oven toward line A's setting, and find out what the third shift does differently, such as spray settings or paint mixing.
+
+### The details
 
 - **Start with Y alone,** then add one factor at a time and watch how much of the spread each one explains.
 - **Compare within-group and between-group variation.** A factor matters when its groups differ by more than the scatter inside them.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis discriminante** usa mediciones de observaciones cuyo grupo ya conoces, como lotes buenos y malos, para construir una regla que asigne observaciones nuevas a un grupo. El **análisis discriminante lineal** (LDA) supone que cada grupo se distribuye como una normal multivariada con la misma matriz de covarianza, y da una función lineal por grupo; una observación nueva va al grupo cuya función da el valor más alto. También muestra qué mediciones separan los grupos y qué tan bien.
 
+## En palabras sencillas
+
+El análisis discriminante aprende de casos pasados cuyo resultado ya conoces, como lotes de resina que corrieron bien y lotes que causaron piezas incompletas, y construye una regla que clasifica un caso nuevo en un grupo o en el otro a partir de sus mediciones. Es como un inspector con experiencia que, tras ver muchos lotes buenos y malos, sabe por la fluidez y la humedad de un lote hacia dónde va a ir probablemente. También muestra qué mediciones distinguen a los grupos.
+
 ## Cuándo usarlo
 
 - Sabes por experiencia qué lotes pasados corrieron bien y cuáles dieron problemas, y tienes resultados de inspección de entrada de todos.
@@ -79,6 +83,12 @@ La resustitución clasifica mal un lote bueno (11.6, 650), de fluidez baja, y un
 **Llega un lote nuevo** con MFI de 12.0 y humedad de 700 ppm. Sus valores son f_bueno = −171.53 + 27.680 × 12.0 − 0.00918 × 700 = 154.21 y f_corto = 154.04. Se clasifica como bueno, pero apenas: la probabilidad posterior de bueno es 0.54. La planta decide secar más tiempo este lote antes de usarlo en lugar de confiar en un volado.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los lotes buenos fluyen mejor y están más secos: en promedio 12.6 contra 11.4 de fluidez, y 592 contra 829 partes por millón de humedad. La regla clasifica bien 18 de los 20 lotes pasados, pero eso la favorece, porque se construyó con esos mismos lotes. Apartar cada lote por turno y clasificarlo con una regla construida con los demás da 17 de 20, así que espera acertar en cerca del 85% de los lotes nuevos. Un lote nuevo con fluidez 12.0 y humedad 700 sale bueno, pero solo con una probabilidad del 54%, casi un volado, así que la planta lo seca más tiempo antes de usarlo en lugar de confiar en la etiqueta.
+
+### Los detalles
 
 - **Usa la tasa de error con validación cruzada.** Es la estimación honesta de cómo le irá a la regla con lotes nuevos.
 - **Mira las probabilidades posteriores, no solo la clase.** Un lote con 0.54 y otro con 0.99 reciben la misma etiqueta, pero merecen acciones distintas.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de rango móvil**, o gráfica MR, muestra la diferencia absoluta entre cada valor y el anterior. Vigila la variación a corto plazo, de punto a punto, de un proceso que se mide un valor a la vez. Es la mitad inferior de la [gráfica I-MR](learn:i-mr-chart): cumple el mismo papel que la [gráfica R](learn:r-chart) para subgrupos, con cada "subgrupo" formado por dos valores consecutivos.
 
+## En palabras sencillas
+
+Una gráfica de rangos móviles muestra cuánto saltó cada valor respecto al anterior. Vigila la estabilidad de corto plazo, de un valor al siguiente, de un proceso que se mide un valor a la vez. Los saltos ordinarios quedan debajo de una línea; un salto arriba de ella significa que algo cambió de repente entre dos lecturas, y vale la pena revisarlo aunque cada valor se vea bien por sí mismo.
+
 ## Cuándo usarla
 
 - Graficas valores individuales y quieres saber si el proceso se volvió más errático, aunque el promedio no se haya movido.
@@ -60,6 +64,12 @@ Los 19 rangos móviles de la base suman 2.67 g, así que MR̄ = 0.1405 g.
 Todos los pesos quedan dentro de los límites de individuos, pero los rangos móviles que llegan a las muestras 26 (0.51 g) y 27 (0.52 g) superan el límite de la gráfica MR: el peso bajó medio gramo y regresó de inmediato. La bitácora del secador muestra una falla de la resistencia alrededor de la muestra 24. El nylon húmedo cambia su viscosidad de un disparo a otro, así que el colchón y el peso del disparo se volvieron erráticos. Se reparó el secador y se purgó el material húmedo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Cada peso de inyección se mantuvo dentro de su rango ordinario, pero los saltos hacia las muestras 26 y 27, de cerca de medio gramo cada uno, quedaron arriba de la línea: el peso bajó medio gramo y regresó de inmediato. La bitácora del secador mostró una falla del calentador cerca de la muestra 24; el nylon húmedo fluye distinto de una inyección a otra, así que el peso se volvió errático. Se reparó el secador y se purgó el material húmedo. Cuando la gráfica de saltos da una señal, mira los valores a su alrededor: dos saltos altos seguidos significan un valor raro, y un solo salto alto significa que el nivel se movió.
+
+### Los detalles
 
 - **Un punto arriba del LCS** marca un salto entre dos valores consecutivos. Un valor raro produce dos rangos móviles altos seguidos (el de entrada y el de salida); un cambio de nivel produce solo uno.
 - **Mira los valores individuales alrededor de la señal** para distinguir un pico aislado de un cambio de nivel.

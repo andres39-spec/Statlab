@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Process capability is a measure of how well the natural spread of a stable process fits inside its specification limits.** It compares the voice of the process (its mean and standard deviation) with the voice of the customer (the tolerance). The result is expressed as indices such as Cp and Cpk, where higher is better and 1.33 is a common minimum, and as the expected number of parts per million outside the specification. Capability only means something for a process that is stable, measured with a good gage, and described by the right distribution.
 
+## In plain words
+
+Every process scatters a little: no two shafts come out exactly the same size. The question here is whether that natural scatter fits inside the limits the customer allows, like a car that has to fit through a garage door. A narrow car fits easily if it is driven down the middle, but even a narrow car scrapes the frame if it drifts to one side. The indices in this article are scores for that fit, and the parts per million out of the limits say the same thing in plain counts. They only mean something for a steady process, measured well.
+
 ## Voice of the process, voice of the customer
 
 A specification says what the product must be: a diameter of 12.00 ± 0.05 mm, a fill weight of at least 495 g. A process, left alone, produces a spread of values around its mean. For roughly normal data, almost all of that spread (99.73%) falls within three standard deviations on each side of the mean, a width of 6σ often called the **natural tolerance** of the process.
@@ -87,6 +91,12 @@ Ppk = (12.05 − 12.0142) / (3 × 0.01272) = 0.94
 The expected fraction outside the specification, from the normal distribution with the overall σ, is about **2,435 PPM** (0.24%), almost all of it above the upper limit. The lower side contributes less than 1 PPM.
 
 ## How to read the results
+
+### In plain words
+
+The shafts' scatter alone would fit the tolerance with some room to spare, but the process runs 0.014 mm above the target, so its upper edge crosses the upper limit: about 2,435 shafts in a million are expected too large, and almost none too small. The fix is cheap: move the tool offset so the average sits at 12.000 mm, and the expected count falls to about 84 in a million, with no new machine. The short-term and long-term scores agree, so the process is steady. Thirty shafts leave a lot of uncertainty in these scores, so measure more before a decision close to a customer's target.
+
+### The details
 
 **Cp against Cpk: centering.** Cp of 1.30 says the spread would fit the tolerance with some room to spare. Cpk of 0.93 says it does not, because the mean sits 0.014 mm above nominal and the upper tail crosses the USL. The gap between them is entirely due to centering.
 

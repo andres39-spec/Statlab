@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **tabulación cruzada** cuenta cuántas veces ocurre cada combinación de dos variables categóricas, como tipo de defecto por turno o motivo de rechazo por área. La **prueba chi-cuadrada de independencia** pregunta entonces si las dos variables están relacionadas: si la mezcla de una variable cambia de un nivel de la otra al siguiente. Compara cada conteo observado con el conteo esperado si las variables fueran independientes.
 
+## En palabras sencillas
+
+Una tabulación cruzada cuenta qué tan seguido aparece cada combinación de dos tipos de categoría, como cada motivo de rechazo en cada ubicación. La prueba que la acompaña pregunta si las dos están relacionadas: ¿la mezcla de motivos cambia de una ubicación a otra más de lo que el azar explicaría? Compara cada cuenta con la que esperarías si la mezcla fuera igual en todas partes.
+
 ## Cuándo usarla
 
 - Quieres saber si el tipo de defecto depende del turno, la máquina, el proveedor o el producto.
@@ -72,6 +76,12 @@ Todos los conteos esperados son mayores que 5, así que la aproximación chi-cua
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La mezcla de motivos de rechazo no es la misma en todas partes: el valor p, la probabilidad de una mezcla así de dispareja si todas las ubicaciones tuvieran la misma mezcla, es 0.016, menos de 2 veces de cada 100. En urgencias el 68% de los rechazos son muestras de sangre dañadas, contra 54% en general, y en la consulta externa el 24% son errores de etiquetado, contra 13% en general. Esto apunta a dos soluciones distintas, una para la toma de sangre en urgencias y otra para el etiquetado en la recepción de la consulta. La prueba compara solo la mezcla de motivos, no qué tan seguido se rechazan las muestras de cada ubicación.
+
+### Los detalles
 
 - **El valor p** de 0.016 dice que la mezcla de motivos de rechazo no es la misma en todos lados. El lugar y el motivo están asociados.
 - **Los residuos y los porcentajes por fila muestran cómo.** En urgencias, 68% de los rechazos son muestras hemolizadas, contra 54% en general; en consulta externa, 24% son errores de etiquetado, contra 13% en general.

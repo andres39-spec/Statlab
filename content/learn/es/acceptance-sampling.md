@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **muestreo de aceptación** decide si se acepta o se rechaza un lote inspeccionando una muestra. El diseño más simple y más común es un **plan de muestreo simple por atributos**: toma n artículos al azar, cuenta los defectuosos y acepta el lote si hay c o menos. La **curva característica de operación (curva OC)** del plan muestra qué tan probable es aceptar un lote para cada fracción defectuosa posible, y es la única forma honesta de juzgar lo que hace un plan.
 
+## En palabras sencillas
+
+Cuando llega una entrega de miles de piezas, revisarlas todas cuesta demasiado, así que revisas unas cuantas y decides sobre todo el lote a partir de ellas. Un plan de muestreo dice cuántas revisar y cuántas malas puedes encontrar antes de rechazar el lote: por ejemplo, revisa 50 y acepta el lote si a lo más 1 está mala. Ningún plan es perfecto, porque una muestra pequeña puede tener buena o mala suerte. La curva del plan muestra, para cada porcentaje de piezas malas que podría tener un lote, qué tan seguido lo acepta el plan, así ves qué protección estás comprando de verdad.
+
 ## Cuándo usarlo
 
 - Recibes lotes de un proveedor y no tienes datos de su proceso, así que necesitas una regla de decisión en la inspección de recibo.
@@ -64,6 +68,12 @@ El mismo cálculo para varios valores de p da la curva OC. Al buscar el plan má
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El plan anterior, revisar 50 y permitir 1 pieza mala, no cumple ninguna de las dos metas: rechaza unos 9 de cada 100 lotes que solo tienen 1% de malas y deja pasar unos 28 de cada 100 lotes con 5% de malas. El plan nuevo revisa 132 piezas y permite 3 malas. Acepta unos 96 de cada 100 lotes con 1% de malas y solo unos 10 de cada 100 con 5%, así que cumple las dos metas. El precio es revisar más del doble de conectores en cada lote.
+
+### Los detalles
 
 - **El plan anterior no cumple ningún objetivo.** Rechaza el 8.9% de los lotes que solo tienen 1% de defectuosos, lo que molesta al proveedor, y acepta el 27.9% de los lotes con 5%, lo que deja pasar lotes malos.
 - **El plan nuevo cumple ambos.** n = 132, c = 3 acepta el 95.6% de los lotes con 1% (α = 4.4%) y el 9.9% de los lotes con 5% (β = 9.9%).

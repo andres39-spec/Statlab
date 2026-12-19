@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **precontrol** es una forma sencilla de que un operador controle un proceso contra su especificación. La tolerancia se divide en zonas: una zona **verde** en la mitad central, zonas **amarillas** en los cuartos externos y **rojo** fuera de la especificación. El operador califica el proceso con cinco piezas verdes seguidas, luego revisa dos piezas consecutivas a intervalos regulares y sigue un conjunto corto de reglas para continuar, ajustar o detenerse. No requiere cálculos en el piso, y ese es su principal atractivo. *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000) lo presenta como el paso de control después de encontrar una causa dominante y fijar su tolerancia.
 
+## En palabras sencillas
+
+El Pre-Control le permite a un operador correr un proceso directo desde su tolerancia, sin cuentas en el piso. La tolerancia se pinta como un semáforo: verde en la mitad central, amarillo en los cuartos exteriores, rojo afuera. El operador arranca cuando cinco piezas seguidas salen verdes, luego revisa dos piezas a intervalos regulares y sigue unas cuantas reglas simples: seguir, ajustar o parar.
+
 ## Cuándo usarlo
 
 - El proceso ya es capaz: su dispersión ocupa bastante menos que la tolerancia (un Cp de 1.33 o más, aproximadamente).
@@ -78,6 +82,12 @@ Una celda de torneado fabrica ejes con un diámetro de 12.00 ± 0.06 mm. La tole
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las reglas atraparon el desgaste de la herramienta antes de cualquier flecha mala. El diámetro subió poco a poco toda la mañana, y a las 9:30 dos piezas seguidas salieron amarillas del lado alto, así que el operador ajustó mientras cada flecha seguía dentro de la tolerancia. Un solo amarillo, como a las 8:30, no es alarma: en un proceso bien centrado cuya dispersión llena tres cuartos de la tolerancia, cerca de una pieza de cada 22 cae ahí. Dos amarillos en lados opuestos significarían otra cosa, que la dispersión misma creció, y ningún ajuste lo arreglaría. Después de cada ajuste, cinco verdes seguidos muestran que funcionó.
+
+### Los detalles
 
 - **Las reglas atraparon la deriva antes de una pieza mala.** El diámetro fue subiendo durante la mañana conforme se gastaba la herramienta. Dos amarillas del mismo lado a las 9:30 provocaron un ajuste cuando todas las piezas seguían dentro de especificación.
 - **Una sola amarilla no es una alarma.** A las 8:30 una pieza fue amarilla y su pareja verde. En un proceso centrado con Cp = 1.33, cerca de una pieza de cada 22 es amarilla, así que una amarilla aislada es de esperarse de vez en cuando, y la producción continuó.

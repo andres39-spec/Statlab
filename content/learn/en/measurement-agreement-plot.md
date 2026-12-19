@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **measurement agreement plot** checks whether a measurement system can tell parts apart. You measure each of a set of parts twice, plot the second reading against the first, and look at the cloud of points around the 45° line. The length of the cloud along the line shows how much the parts differ; its width across the line shows how much the measurement disagrees with itself. If the length is several times the width (a ratio of 6 or more is a common guide), the gage is good enough to study the process. The method appears in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000) as the first check of a [dominant-cause search](learn:dominant-cause-search-explained).
 
+## In plain words
+
+Before studying how parts vary, check that the gauge can tell them apart. Measure each part twice and plot the second reading against the first. If the gauge is good, the points form a long, thin band along the diagonal: long because the parts really differ, thin because the two readings of each part agree. The ratio of the band's length to its width says whether the gauge is good enough; a ratio of 6 or more is a common guide.
+
 ## When to use it
 
 - Before any study that depends on measurements, such as a [multi-vari chart](learn:multi-vari-chart), paired comparisons or an experiment. If the gage cannot see the differences, every later tool fails.
@@ -65,6 +69,12 @@ The averages of the pairs run from 2.845 mm (tube 4) to 3.215 mm (tube 7), a ran
 In standard deviations: measurement 0.0159 mm, part to part 0.118 mm. Measurement error is about 13% of the total standard deviation of a single reading.
 
 ## How to read the results
+
+### In plain words
+
+The gauge passes: the band is about 12 times longer than it is wide, twice the guide of 6. The tubes' walls really differ, by about 0.37 mm from thinnest to thickest, while the two readings of a tube differ by at most 0.03 mm. The second readings are not higher or lower than the first on average, so the band sits right on the diagonal. A study of wall thickness will therefore be studying the extruder, not the gauge. If one point had sat far off the band, it would point to a misread or a moved tube, worth checking before trusting the rest.
+
+### The details
 
 - **The gage passes.** A length-to-width ratio of 12.3 is twice the guide of 6. The gage can separate these tubes, so a study of wall-thickness variation will be studying the process, not the gage.
 - **No bias between readings.** The average difference of 0.002 mm is tiny compared with the differences themselves, so the band sits on the 45° line.

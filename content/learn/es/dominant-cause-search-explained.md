@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **búsqueda de causa dominante** es una estrategia para resolver problemas crónicos de calidad encontrando la variable, o las pocas variables, que causan la mayor parte de la variación de una salida. En lugar de hacer una lluvia de ideas con una lista larga de causas posibles y probarlas una por una, dejas que las piezas marquen el camino: comparas las mejores unidades con las peores, divides la variación en familias y eliminas grupos completos de sospechosos en cada paso hasta que solo queda la causa dominante. Luego la confirmas, le fijas una tolerancia realista y la aseguras. El enfoque se expone en *World Class Quality* de Keki y Adi Bhote (2.ª ed., 2000), y Stefan Steiner y Jock MacKay desarrollan un método muy parecido en *Statistical Engineering* (2005).
 
+## En palabras sencillas
+
+Cuando un problema lleva años, casi siempre lo impulsa una causa mucho mayor que las demás. La búsqueda de la causa dominante la encuentra como un detective que va descartando sospechosos: en lugar de hacer una lluvia de ideas con todas las causas posibles, compara las mejores piezas con las peores y deja que ellas señalen el camino. Cada paso descarta grupos enteros de sospechosos a la vez, como todo lo que cambia de pieza a pieza o todo lo que cambia de hora en hora, hasta que solo queda la causa principal. Luego la confirmas, fijas qué tan ajustada hay que mantenerla y la mantienes ahí.
+
 ## Por qué una causa suele dominar
 
 Las causas independientes de variación se suman a través de sus varianzas, no de sus desviaciones estándar. Ese hecho simple hace que la causa más grande sea mucho más importante de lo que parece.

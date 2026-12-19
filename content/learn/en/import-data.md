@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Importing** brings data from a file into the worksheet: a CSV or text file exported from a measuring machine, a data logger or a spreadsheet, or an Excel workbook. The hard part is not reading the file but reading it correctly: which character separates the columns, whether `1,252` means one and a quarter or one thousand two hundred, and whether `09/11/2026` is in September or November. StatLab works these out from the file and shows you a preview before anything changes.
 
+## In plain words
+
+Importing brings data from a file into the worksheet: a CSV or text file from a measuring machine, a data logger or a spreadsheet, or an Excel workbook. The hard part is reading it correctly: which character separates the columns, whether 1,252 means one and a quarter or one thousand two hundred fifty-two, and whether 09/11/2026 is in September or November. StatLab works these out from the file itself and shows you a preview before anything changes.
+
 ## When to use it
 
 - A coordinate measuring machine, gage or tester writes its results to a CSV or TXT file.
@@ -81,6 +85,12 @@ The preview shows *6 rows × 3 columns*: the blank line at the end is ignored. A
 Had you forced the wrong settings (decimal point and month/day/year), the preview would have warned you: thickness would read 1252, 1248 and so on, and the date column would turn into text, because `13/11/2026` is not a valid month-first date.
 
 ## How to read the results
+
+### In plain words
+
+StatLab read the Spanish file correctly: it found the semicolons between columns, the decimal commas and day-first dates, because 1,26 only makes sense with a decimal comma and 13/11/2026 cannot have the month first. The worksheet got 3 columns and 6 rows, with a date column, a text column and a number column, and the empty thickness became a missing value rather than a zero. Before you analyze, check three things: the row count matches the source, one value you know reads right (1.252 mm, not 1252), and a column of measurements is not marked as text, which would mean some cell could not be read as a number.
+
+### The details
 
 - **Check the column labels.** C1-D is a date column, C2-T a text column, and a plain C3 a numeric column. A column of measurements labelled -T means some cell could not be read as a number.
 - **Check the size.** Compare the row count with what you expect from the source. A count that is too low can mean the wrong delimiter merged columns or the wrong sheet was chosen.

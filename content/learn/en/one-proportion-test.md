@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **1 proportion test** checks whether the proportion of units with some attribute, such as defective, passing or late, differs from a target value. With n units inspected and x of them defective, the sample proportion is p̂ = x/n. The exact test computes the p-value directly from the binomial distribution, and the exact (Clopper–Pearson) interval gives the range of proportions consistent with the data.
 
+## In plain words
+
+When each unit either has a property or not, such as defective or good, this test checks whether the share that has it differs from a target, such as a supplier's promise of at most 1% defective. It works out exactly how likely your count would be if the share really were the target. It also gives the range of shares that fit your data, which shows how precisely the sample pins the rate down.
+
 ## When to use it
 
 - A supplier claims a defect rate of at most some value and you want to check it from an incoming sample.
@@ -74,6 +78,12 @@ The two-sided 95% intervals for p by each method:
 The normal-approximation test would give Z = 2.22 and p = 0.013, a much stronger result than the exact 0.041. With an expected count of only 2.5, the normal curve is a poor fit to the binomial, and the approximation overstates the evidence.
 
 ## How to read the results
+
+### In plain words
+
+Six of 250 packs leaked, 2.4%. If the lot really met the 1% promise, about 2 or 3 would leak, and 6 or more would turn up only about 4 times in 100: that is the p-value, the chance of a count this high if the promise held. It is below the usual cutoff of 5 in 100, so the lot is probably worse than promised, though not overwhelmingly so. The true rate could be anywhere from about 1% to 5%; six leakers cannot pin it down more closely. A larger sample or a talk with the supplier is a sensible next step rather than rejecting every lot.
+
+### The details
 
 - **The test answers the supplier question.** At the 5% level, the lot does not meet the 1% promise. The evidence is not overwhelming (p = 0.041), so a reasonable next step is a larger sample or a review with the supplier, not an immediate rejection of every lot.
 - **The interval says how bad it could be.** The true rate is plausibly anywhere from about 1% to 5%. Six defectives in 250 cannot pin a rate down closely.

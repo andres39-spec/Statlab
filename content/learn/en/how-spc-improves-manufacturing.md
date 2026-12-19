@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **SPC changes manufacturing by changing how people react to data.** Operators stop adjusting a machine after every reading, which on its own makes the output more consistent. Real shifts are caught while parts are still within specification, so they become a quick fix instead of a batch of scrap. Causes are found while the evidence is fresh, and meetings argue less about opinions because the chart says whether anything changed. This article shows each of those effects with small, clearly labeled illustrations.
 
+## In plain words
+
+Statistical process control is mostly about how people react to numbers. A chart of a process shows which ups and downs are ordinary and which ones mean something changed. Operators stop adjusting a machine after every reading, which by itself makes parts more consistent. Real changes are caught while the parts are still good, so they cost a quick fix instead of a bin of scrap. Causes are found while the evidence is fresh, and meetings argue less, because the chart shows whether anything changed.
+
 ## The shop floor before SPC
 
 Many plants without SPC run on a familiar loop. An operator measures a part, sees that it is a little above nominal and nudges the offset down. The next part is a little low, so the offset goes back up. When a customer complains, the plant adds an inspection step, and a sorting team goes through the warehouse. In the production meeting, one person says the new material is the problem, another blames the night shift, and the loudest opinion wins.

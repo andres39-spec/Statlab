@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Design of experiments (DOE)** is a way of learning how inputs affect an output by changing several inputs at once, in a planned pattern, and analyzing the results with statistics. A well-chosen design estimates the effect of every factor and their interactions with far fewer runs than testing one factor at a time, and it tells you how sure you can be of each conclusion. This guide explains the ideas, the main families of designs and how to plan an experiment from start to finish.
 
+## In plain words
+
+Changing one setting at a time and watching what happens is slow, and it misses cases where the best value of one setting depends on another. Design of experiments changes several settings at once in a planned pattern, so that each run teaches you about every setting together. It is like a well-planned tasting where every combination of ingredients appears in a balanced way: with few batches you learn which ingredients matter, which ones work together, and how sure you can be.
+
 ## Why not change one factor at a time?
 
 The intuitive way to experiment is to hold everything fixed, change one setting, see what happens, and move on to the next. It fails in two ways: it needs many runs for the information it gives, and it cannot see interactions, where the effect of one factor depends on the level of another.

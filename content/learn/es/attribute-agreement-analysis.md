@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de concordancia de atributos** evalúa un sistema de medición cuyo resultado es una categoría y no un número: pasa o no pasa, un tipo de defecto, una calificación de 1 a 5. Es la contraparte de un [estudio R&R cruzado](learn:gage-rr-crossed) para los juicios. Varios evaluadores califican el mismo conjunto de artículos más de una vez, sin saber cuál es cuál, y el análisis hace tres preguntas: ¿cada evaluador coincide consigo mismo?, ¿los evaluadores coinciden entre sí?, ¿coinciden con la respuesta correcta?
 
+## En palabras sencillas
+
+Algunas inspecciones terminan en un juicio, no en un número: pasa o no pasa, rayón o golpe. Para confiar en esos juicios deben cumplirse tres cosas: cada inspector da la misma respuesta cuando le enseñan otra vez la misma pieza, los inspectores coinciden entre sí y coinciden con la respuesta correcta. Un estudio de concordancia por atributos revisa las tres. Varios inspectores juzgan dos veces el mismo grupo de piezas, sin saber cuál es cuál, y el estudio cuenta qué tan seguido coinciden sus respuestas.
+
 ## Cuándo usarlo
 
 - Inspección visual: rayones, color, soldaduras, calidad de impresión, defectos cosméticos.
@@ -75,6 +79,12 @@ Para revisar la fórmula de kappa, toma el valor entre evaluadores: seis calific
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La inspectora C es constante pero se equivoca en una tapa: aprobó la tapa 5 las dos veces aunque debía rechazarse, así que su idea de una línea de flujo aceptable es más floja que el estándar. Hay que enseñarle las muestras del límite. El inspector B cambió de respuesta en dos tapas, lo que apunta a un defecto difícil de ver o a mala iluminación. El inspector A rechazó una tapa buena una vez, un costo más que un riesgo para el cliente. Pero con solo diez tapas, una coincidencia de 90% podría ser en realidad cualquier cosa entre cerca de 55% y casi 100%, así que un estudio real necesita muchas más piezas.
+
+### Los detalles
 
 - **El inspector C es consistente pero se equivoca en la tapa 5.** Calificar dos veces como buena la misma tapa que falla es un error sistemático, no aleatorio: la idea de C de una línea de flujo aceptable difiere del estándar. Ambas calificaciones son aceptaciones falsas, el tipo de error más costoso (B también aprobó la tapa 5 una vez). Muéstrale a C las muestras límite.
 - **El inspector B es inconsistente.** B cambió su veredicto en las tapas 3 y 5 (κ = 0.58 dentro). Eso apunta a un defecto límite difícil de ver, o a las condiciones de iluminación o de observación. Una distancia de inspección y un nivel de luz definidos suelen ayudar.

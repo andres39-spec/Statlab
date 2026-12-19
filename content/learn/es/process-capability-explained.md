@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **La capacidad de proceso mide qué tan bien cabe la dispersión natural de un proceso estable dentro de sus límites de especificación.** Compara la voz del proceso (su media y su desviación estándar) con la voz del cliente (la tolerancia). El resultado se expresa con índices como Cp y Cpk, donde más alto es mejor y 1.33 es un mínimo común, y como el número esperado de partes por millón fuera de especificación. La capacidad solo tiene sentido en un proceso estable, medido con un buen instrumento y descrito con la distribución correcta.
 
+## En palabras sencillas
+
+Todo proceso se dispersa un poco: no hay dos flechas que salgan exactamente del mismo tamaño. La pregunta aquí es si esa dispersión natural cabe dentro de los límites que permite el cliente, como un auto que tiene que pasar por la puerta de un garaje. Un auto angosto cabe con facilidad si va por el centro, pero hasta un auto angosto raspa el marco si se carga hacia un lado. Los índices de este artículo son calificaciones de ese ajuste, y las partes por millón fuera de los límites dicen lo mismo en conteos simples. Solo significan algo para un proceso estable, bien medido.
+
 ## Voz del proceso, voz del cliente
 
 Una especificación dice cómo debe ser el producto: un diámetro de 12.00 ± 0.05 mm, un peso de llenado de al menos 495 g. Un proceso, dejado a sí mismo, produce una dispersión de valores alrededor de su media. Con datos más o menos normales, casi toda esa dispersión (99.73%) cae a tres desviaciones estándar de cada lado de la media, un ancho de 6σ que a menudo se llama la **tolerancia natural** del proceso.
@@ -87,6 +91,12 @@ Ppk = (12.05 − 12.0142) / (3 × 0.01272) = 0.94
 La fracción esperada fuera de especificación, con la distribución normal y la σ global, es de unas **2,435 PPM** (0.24%), casi todas arriba del límite superior. El lado inferior aporta menos de 1 PPM.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La dispersión de las flechas por sí sola cabría en la tolerancia con algo de holgura, pero el proceso corre 0.014 mm arriba del objetivo, así que su orilla superior cruza el límite superior: se esperan unas 2,435 flechas por millón demasiado grandes, y casi ninguna demasiado chica. El arreglo es barato: mueve el ajuste de la herramienta para que el promedio quede en 12.000 mm, y el conteo esperado baja a unas 84 por millón, sin máquina nueva. Las calificaciones de corto y de largo plazo coinciden, así que el proceso es estable. Treinta flechas dejan mucha incertidumbre en estas calificaciones, así que mide más antes de una decisión cercana a la meta de un cliente.
+
+### Los detalles
 
 **Cp contra Cpk: el centrado.** Un Cp de 1.30 dice que la dispersión cabría en la tolerancia con algo de holgura. Un Cpk de 0.93 dice que no cabe, porque la media está 0.014 mm arriba del nominal y la cola superior cruza el LSE. La diferencia entre ambos se debe por completo al centrado.
 

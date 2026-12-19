@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **automated capability analysis** runs the model selection step of a capability study for you. It fits the normal distribution, several nonnormal distributions and the Box-Cox and Johnson transformations to your data, rules out the ones that do not fit, picks the best of the rest by a stated rule, and reports Ppk and the expected PPM out of specification with that model. It saves time, but it does not replace a look at the data and at what the candidates say about the tail.
 
+## In plain words
+
+Before a capability analysis can say how well parts fit inside the specification, it needs a curve that matches the shape of the data, and choosing that curve by hand takes time. The automated version tries many curves at once, sets aside those that do not match the data, picks the best of the rest by a stated rule, and reports the result with it. It saves time, but you should still look at the data and at how much the candidate curves disagree about rare large values.
+
 ## When to use it
 
 - You run many capability studies on characteristics whose shape you do not know in advance, for example during a production part approval with dozens of dimensions.
@@ -52,6 +56,12 @@ The mean is 18.38 µm and the standard deviation 11.26 µm. The candidates (dist
 **Screen:** the normal (p = 0.030) and the exponential (p = 0.006) are out. **Choose:** five candidates remain. The gamma has the largest p-value among the distributions and is a simple two-parameter model for a positive, right-skewed quantity, so it is the choice. Its result: Ppk = 0.85, with about 5,300 PPM of brackets above 60 µm.
 
 ## How to read the results
+
+### In plain words
+
+The bell-shaped curve (most values near the middle, fewer far out) would have passed the press, with about 85 brackets per million over the limit, but it does not match the burr heights, which have a long right tail. Every curve that does match gives a much worse answer, from about 1,700 to 21,000 per million; the chosen one, the gamma curve, says about 5,300. The exact figure is uncertain because the curves disagree beyond the largest burr measured, but they all agree the press does not keep its brackets inside the specification well enough. Check how burr height grows with punch wear.
+
+### The details
 
 - **The normal model would have passed the process.** With Ppk 1.25 and 85 PPM it looks nearly capable. It fails the fit test, and every model that does fit gives a much lower Ppk.
 - **The conclusion is robust, the decimals are not.** The five acceptable models give Ppk from 0.68 to 0.98 and PPM from about 1,700 to 21,000. All of them say the process is not capable at 1.33. That is the finding; 0.85 is the best single estimate.

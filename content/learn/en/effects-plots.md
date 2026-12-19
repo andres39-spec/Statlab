@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Effects plots** show which factors and interactions in a 2-level experiment matter. The **normal** and **half-normal plots** draw the estimated effects against the quantiles they would have if every effect were pure noise: inactive effects line up near zero, and real effects stand off the line. The **Pareto plot of effects** sorts the absolute effects as bars and adds a reference line for significance.
 
+## In plain words
+
+After an experiment that sets each factor at a low and a high level, effects plots show which factors really move the result. Most effects in a real process are tiny, just noise, and they line up neatly near zero; the few that matter stand apart from that line, like tall people in a crowd photo. The bar version sorts the effects from largest to smallest and draws a line that ordinary noise rarely crosses.
+
 ## When to use it
 
 - You ran an unreplicated factorial or [screening design](learn:screening-design) with no degrees of freedom left for error, so the usual t-tests are not available.
@@ -67,6 +71,12 @@ The half-normal plot tells the same story: four points sit on a shallow line nea
 ```
 
 ## How to read the results
+
+### In plain words
+
+Three effects stand apart from the noise: etchant temperature, spray pressure, and the two together. Raising the temperature removes about 5 more micrometers of copper, and raising the pressure about 2.9 more. The effect of temperature depends on the pressure: at low pressure it adds about 2.5 micrometers, at high pressure about 7.5. The supplier makes no real difference, so either can be used. The temperature and pressure pair only just clears the stricter line, so run a few confirmation boards at the chosen settings before changing the process.
+
+### The details
 
 - **A, C and AC exceed both ME (1.00) and SME (2.40).** Temperature and pressure matter, and so does their interaction. AC only just clears SME, so a confirmation run is worth the time.
 - **The supplier (B) and every interaction involving it are noise.** You can buy from either supplier as far as removal goes.

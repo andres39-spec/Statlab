@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Factor analysis** explains the correlations among many observed variables with a few unobserved **factors**. Each variable is modeled as a combination of the common factors plus a part unique to it. When six survey questions really measure two things, say product quality and service, factor analysis finds those two factors and shows which questions belong to each. A **rotation**, most often varimax, turns the solution so that each variable loads strongly on as few factors as possible, which makes the factors easy to name.
 
+## In plain words
+
+When people answer many survey questions, their answers usually come in bundles: someone happy with the product tends to rate all the product questions high. Factor analysis finds those bundles, the few hidden themes that drive the answers, and shows which questions belong to each theme. It is like noticing that a dozen symptoms come down to two underlying illnesses.
+
 ## When to use it
 
 - You have a questionnaire (customer, employee, supplier audit) and want to know which questions measure the same thing.
@@ -77,6 +81,12 @@ Before rotation, every item loads 0.65 or more on the first factor (a general sa
 The three points at the lower right are Q1 to Q3; the three at the upper left are Q4 to Q6. Q4 ("complaints answered quickly") has a small secondary loading on product quality (0.279), which makes sense: complaints usually concern product problems.
 
 ## How to read the results
+
+### In plain words
+
+Two themes explain about 71% of how the answers vary. The three questions about the parts, meeting the specification, consistent finish and lasting as long as expected, form one theme, product quality. The three about responses, support and notice of delivery changes form the other, service. The question about answering complaints leans slightly toward product quality too, which makes sense, since complaints are mostly about parts. The distributor can now track two scores instead of six answers, after checking that each group of questions is consistent.
+
+### The details
 
 - **Read rotated loadings.** Loadings above about 0.5 in absolute value usually define a factor; below 0.3 are usually ignored.
 - **Check communalities.** A variable with a low communality (say below 0.3) is not explained by the common factors and may measure something else.

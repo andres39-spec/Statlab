@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Un **reporte de proyecto** es tu trabajo escrito para alguien que lo va a leer, no a rehacer: el título y la descripción del proyecto, los datos y cada resultado con su tabla, su gráfica y su explicación, en el orden en que los hiciste. StatLab lo arma a partir del panel Resultados, así que no hay nada que copiar y pegar. Marcas lo que lleva, lo ves como se va a imprimir y lo descargas en PDF, como página web, como archivo Markdown o en un ZIP con todo en archivos separados.
 
+## En palabras sencillas
+
+Un reporte de proyecto es tu trabajo redactado para alguien que lo va a leer en vez de rehacerlo, como una libreta de laboratorio convertida en un documento ordenado. StatLab lo arma a partir de tus resultados en el orden en que los hiciste, cada uno con su tabla, gráfica y explicación, así que no hay nada que copiar y pegar. Marcas lo que entra, lo ves tal como se imprimirá, y lo descargas como PDF, página web, archivo Markdown o un solo paquete con todo.
+
 ## Cuándo usarlo
 
 - Un supervisor, un cliente o un auditor necesita los resultados, no el archivo de proyecto.
@@ -56,6 +60,12 @@ El ingeniero de procesos quiere revisar los números en Python, así que la téc
 Para la presentación semanal descarga solo la gráfica de resumen en PNG con el botón pequeño junto a **Gráfica de resumen**.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Lo que muestra la vista previa es lo que recibirá el lector, salvo los saltos de página, así que revísalo ahí. Cada nombre en la portada viene de los detalles del proyecto de quien añadió el trabajo; un nombre que falta significa que esa persona nunca los llenó. Los números siguen el formato de tu región, como la coma decimal en algunas regiones de habla hispana. Un resultado que falló o que sigue corriendo queda fuera, así que vuelve a correrlo antes de descargar.
+
+### Los detalles
 
 - **La vista previa es el reporte.** Lo que ves junto a la lista es lo que muestran el PDF, la página web y la impresión, salvo los saltos de página.
 - **Los nombres de la portada** salen de los resultados y notas del proyecto. Si falta un nombre, esa persona no llenó **Archivo › Datos del proyecto…** antes de agregar su trabajo.

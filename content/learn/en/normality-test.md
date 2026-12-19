@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 A **normality test** checks whether a column of data could plausibly come from a normal distribution. It pairs a **normal probability plot**, where normal data fall on a straight line, with a test statistic and a p-value. The null hypothesis is that the data are normal, so a small p-value (usually below 0.05) is evidence that they are not.
 
+## In plain words
+
+Many methods assume your values follow a bell-shaped pattern, where most values sit near the middle and fewer trail off evenly on both sides. This check asks whether your data could plausibly come from such a pattern. It plots the values so that bell-shaped data fall on a straight line, and gives a p-value: the chance of a departure at least this large if the data really were bell-shaped. A small chance, usually below 5 in 100, says they probably are not.
+
 ## When to use it
 
 - Before a capability study with normal-based Cp and Cpk, which are very sensitive to the tails.
@@ -70,6 +74,12 @@ The probability plot shows the problem. The points sit on a curve, and the three
 Trace impurities are often lognormal: their logarithms are normal. Taking the natural log of each value and testing again gives A² = 0.209 with p = 0.84, RJ = 0.989 and D = 0.098. The log data fit a normal distribution well, so the engineer can run the capability study on the log scale or use a lognormal fit.
 
 ## How to read the results
+
+### In plain words
+
+The iron results are not bell-shaped (most values near the middle, fewer far out): the chance of data this lopsided from a bell-shaped pattern is below 5 in 1,000. The plot shows how: the points bend into a curve, and the three highest batches sit far to the right of a straight line through the middle, a long tail toward high values. Impurities often behave like this, and taking the logarithm of each value gives a nearly perfect straight line. So for judging the iron against its 50 ppm limit, work on the log scale or use a lopsided model, rather than the bell curve, which would underestimate high batches.
+
+### The details
 
 - **p below 0.05**: the data are unlikely to be normal. Look at the probability plot to see how they depart: one tail, both tails, a gap between two groups, or a few outliers.
 - **p above 0.05**: the test found no evidence against normality. That is not proof of normality, especially with fewer than about 20 values.

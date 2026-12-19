@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión por mínimos cuadrados parciales (PLS)** predice una respuesta a partir de muchos predictores muy correlacionados entre sí, o que superan en número a las observaciones. En lugar de usar los predictores directamente, construye unas cuantas variables nuevas, llamadas componentes, como sumas ponderadas de los predictores elegidas para explicar la respuesta, y hace la regresión de la respuesta sobre ellas. Decides cuántos componentes conservar revisando qué tan bien predice el modelo datos que no ha visto.
 
+## En palabras sencillas
+
+A veces quieres predecir un resultado a partir de muchas señales que suben y bajan juntas, como cinco zonas de calentamiento que siempre van calientes o frías como grupo. Una ecuación ajustada común se confunde ahí y puede dar disparates, como darle el crédito a un calentador y culpar a su vecino. Los mínimos cuadrados parciales primero combinan las señales en unas cuantas puntuaciones resumen, elegidas porque ayudan a predecir el resultado, y luego predicen a partir de ellas. Conservas solo las puntuaciones que mejoran las predicciones en datos que el modelo no ha visto.
+
 ## Cuándo usarla
 
 - Tus predictores se mueven juntos: temperaturas de zona a lo largo de un cañón, lecturas de sensores vecinos, absorbancias en longitudes de onda cercanas de un espectro.
@@ -84,6 +88,12 @@ Dos componentes dan las mejores predicciones. Sus coeficientes estandarizados:
 El error de predicción con validación cruzada, √(PRESS/n), es de 0.365 g/10 min para el modelo de dos componentes y de 0.451 g/10 min para los mínimos cuadrados.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dos puntuaciones resumen predicen mejor el índice de fluidez: una tercera o cuarta ajusta un poco mejor los 20 lotes pero predice peor los lotes nuevos, porque empieza a ajustar ruido. Los pesos tienen sentido físico: las cinco temperaturas suben la fluidez en cantidades parecidas, y las tres señales de carga la bajan, mientras que la ecuación ajustada común tenía un dado más caliente bajando la fluidez. Su error típico de predicción, probado en lotes que se dejaron fuera, es de unos 0.37 g/10 min, menor que el 0.45 de la ecuación común. Eso puede bastar para dirigir la línea, pero no para liberar producto sin el resultado del laboratorio.
+
+### Los detalles
 
 - **Elige los componentes por el R² predicho, no por el R².** El R² sigue subiendo con cada componente; el R² predicho llega a su máximo con dos y luego baja, porque los componentes siguientes empiezan a ajustar ruido.
 - **Lee los coeficientes como un patrón.** Las cinco temperaturas reciben pesos positivos parecidos, y las tres señales de carga reciben pesos negativos. El modelo dice "el fundido más caliente fluye más, la carga más pesada fluye menos", lo que cuadra con la física, en lugar de premiar una zona y castigar a su vecina.

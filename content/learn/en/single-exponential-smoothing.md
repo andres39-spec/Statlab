@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Single exponential smoothing** forecasts the next period from a smoothed level that is updated every period: the new level is a weighted mix of the latest observation and the previous level. Recent data count the most, and older data fade out gradually instead of dropping off all at once. It suits series that wander around a slowly changing level with no steady trend or season, such as weekly consumption of tooling, fasteners or consumables.
 
+## In plain words
+
+To forecast next week from a series that wanders slowly, this method keeps a running level and nudges it toward each new value by a fixed share. Recent weeks count most and older weeks fade gradually, like a reputation that reflects recent behavior more than old history. It suits series with no steady climb and no seasonal pattern, such as weekly use of tools or supplies.
+
 ## When to use it
 
 - The series has no steady trend and no seasonal pattern, but its level drifts over time.
@@ -65,6 +69,12 @@ The level starts at L₁ = 218, so the forecast for week 2 is 218. With α = 0.3
 The level drifts down, from an average of 207.3 inserts a week in weeks 1 to 10 to 197.9 in weeks 11 to 20, which is why the best α is fairly large: a slow forecast (α = 0.2) stays too high and ends at 196.0, while α = 0.38 ends at 192.6. The cell orders against a forecast of about 193 inserts a week for the next few weeks and will revisit α after another quarter of data. The MAD of 7.4 inserts sets the scale for safety stock.
 
 ## How to read the results
+
+### In plain words
+
+Insert use has been drifting down, from about 207 a week in the first ten weeks to about 198 in the last ten, so the best weighting follows new data fairly quickly, moving the level about 38% of the way toward each new week. The forecast is about 193 inserts for week 21 and for every week after it, until new data move the level. Past forecasts missed by about 7 inserts on average, a fair guide to how much safety stock to keep, though forecasts further ahead will miss by more. Revisit the weighting after another quarter of data.
+
+### The details
 
 - **The forecast** is flat: about 193 inserts for week 21, week 22 and every week after, until new data update the level.
 - **α** says how much the method trusts the latest observation. An optimal α near 1 means the series behaves like a random walk; near 0, like noise around a fixed mean.

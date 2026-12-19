@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Exportar** escribe la hoja de trabajo en un archivo que otros programas pueden leer: un archivo CSV, que acepta casi cualquier programa, o un libro de Excel (.xlsx). Exportar hace una copia de tus datos para alguien o algo más. No cambia tu hoja ni tu proyecto, y no es la forma de guardar tu propio trabajo; para eso están los [archivos de proyecto](learn:project-files).
 
+## En palabras sencillas
+
+Exportar escribe una copia de tu hoja de trabajo en un archivo que otros programas pueden abrir: un archivo CSV, que casi cualquier programa lee, o un libro de Excel. Es como fotocopiar una página para dársela a alguien: tu hoja y tu proyecto quedan como estaban. Para guardar tu propio trabajo, guarda mejor el archivo del proyecto.
+
 ## Cuándo usarlo
 
 - Un colega, un cliente o un proveedor te pide los datos en Excel.
@@ -68,6 +72,12 @@ Cada archivo está escrito como espera leerlo Excel configurado en esa región. 
 Si exporta a Excel, el libro tiene las mismas cinco columnas en una hoja llamada *Data*, con el encabezado en negritas y fijo, las fechas como fechas de Excel y el torque como números.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El archivo tiene una fila de encabezado con los nombres de las columnas y luego una fila por cada fila de la hoja. Un valor faltante es una celda vacía, una columna sin nombre lleva su número como encabezado, por ejemplo C5, y una nota que contiene el separador va entre comillas para que quede en una sola celda. El separador y la marca decimal siguen tu región, como los lee Excel configurado para esa región: comas y puntos decimales en Estados Unidos o México, punto y coma y comas decimales en España. Abre el archivo una vez antes de enviarlo y revisa que las columnas, los decimales y las fechas hayan salido bien.
+
+### Los detalles
 
 - **Abre el archivo una vez antes de enviarlo.** Revisa que las columnas estén separadas, los decimales bien y las fechas sean fechas.
 - **Mira la fila de encabezados.** Una etiqueta como `C5` significa que una columna no tiene nombre; ponle nombre en la hoja y vuelve a exportar si quien lo recibe necesita saber qué es.

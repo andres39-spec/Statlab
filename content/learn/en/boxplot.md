@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **boxplot**, or box and whisker plot, summarizes a set of values with five numbers and flags unusual points. The box runs from the first quartile to the third, so it holds the middle half of the data; a line inside marks the median; whiskers reach out to the most extreme values that are not outliers; and outliers appear as separate symbols. Because each box is compact, boxplots are the standard way to compare the center and spread of several groups side by side.
 
+## In plain words
+
+A boxplot squeezes a set of values into a small picture: a box that holds the middle half of the values, a line inside it at the middle value, and whiskers that reach out to the rest. Values far from the rest are drawn as separate dots, so they catch your eye. Because each box is small, you can line up several groups side by side and see at once which group runs higher, which is more spread out, and which has odd values.
+
 ## When to use it
 
 - You want to compare a measurement across groups: machines, shifts, suppliers, cavities, operators.
@@ -58,6 +62,12 @@ All three shifts:
 The plot tells two separate stories. Shift 3's whole box sits lower: its median of 39.5 is 2.4 N/15 mm below the other shifts, while its IQR is about the same. That is a shift in level, which points to a setting (jaw temperature, dwell time or pressure) that differs on that shift. Shift 2 looks like Shift 1 except for one pouch at 34.6, below the specification limit. That is an isolated event; the lab should find that pouch's record before deciding anything.
 
 ## How to read the results
+
+### In plain words
+
+Shift 3's whole box sits lower: its median, the middle seal strength, is 39.5, about 2.4 below the other two shifts, while its spread is about the same. A whole box moving down points to a setting that differs on that shift, such as jaw temperature, dwell time or pressure. Shift 2 looks like Shift 1 except for one pouch at 34.6, drawn as a lone dot: an outlier, far from the rest and below the specification. Find that pouch's record before deciding anything.
+
+### The details
 
 - **Medians.** Compare the lines inside the boxes. A difference that is large compared with the box heights is likely real; confirm it with a test such as [one-way ANOVA](learn:one-way-anova) or [Kruskal-Wallis](learn:kruskal-wallis).
 - **Box heights.** A taller box means more spread in the middle half of the data.

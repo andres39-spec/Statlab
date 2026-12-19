@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para una prueba de 2 proporciones** es el número de unidades por grupo necesario para que una [prueba de 2 proporciones](learn:two-proportions-test) detecte una diferencia dada entre dos tasas, como el desperdicio antes y después de un cambio o el rendimiento de dos líneas, con la potencia elegida. La fórmula de planeación usual es una aproximación normal; una corrección por continuidad la acerca a las pruebas exactas y corregidas.
 
+## En palabras sencillas
+
+Comparar dos tasas, como la tasa de desperdicio antes y después de un cambio, requiere más piezas de lo que casi todos esperan, porque cada pieza solo dice desperdicio o no. Este cálculo encuentra cuántas piezas necesita cada grupo para tener una buena probabilidad de notar una diferencia dada entre las tasas, como un encuestador que calcula a cuántas personas preguntar antes de declarar una elección cerrada.
+
 ## Cuándo usarlo
 
 - Planeas comparar la tasa de defectuosos, el rendimiento o la tasa de fallas de dos grupos independientes: dos procesos, dos proveedores, método viejo contra nuevo.
@@ -53,6 +57,12 @@ Si la rutina nueva solo bajara el desperdicio a 4%, la misma fórmula pediría 1
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Para tener 80% de probabilidad de confirmar una baja del desperdicio de 6% a 3%, corre unas 750 piezas con cada rutina, o unas 815 si la comparación usará un método corregido más estricto; una simulación de 400,000 ensayos coincide. Una mejora más pequeña cuesta mucho más: de 6% a 4% requiere más de 1,800 piezas por rutina. Una prueba con solo 300 piezas de cada una tiene menos de mitad de probabilidad de notar la baja de 6% a 3%, así que un resultado de "sin diferencia" de ella dice poco. La información está en las piezas desperdiciadas, unas 45 y 22 aquí, así que planea según el número de eventos que esperas.
+
+### Los detalles
 
 - **Planea unas 750 piezas por rutina** para tener 80% de probabilidad de confirmar una baja de 6% a 3%, o unas 815 si el análisis usará una prueba corregida o exacta.
 - **Una mejora menor cuesta mucho más.** Reducir la diferencia a la mitad (de 6% a 4.5%) multiplica n por más de cuatro, a unas 3,470 por grupo; incluso de 6% a 4% se necesitan más de 1,800.

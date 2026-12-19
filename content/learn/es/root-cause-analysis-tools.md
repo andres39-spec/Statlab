@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Las herramientas de análisis de causa raíz te ayudan a pasar de un problema a la causa que, al eliminarla, hace que el problema desaparezca, y a comprobarlo con datos.** Ninguna herramienta hace todo el trabajo sola. Un [diagrama de Pareto](learn:pareto-chart) elige el problema que vale la pena resolver; un [diagrama de causa y efecto](learn:cause-and-effect-diagram) y los [5 porqués](learn:five-whys) generan causas posibles; una [gráfica multi-vari](learn:multi-vari-chart) y las herramientas de [búsqueda de la causa dominante](learn:dominant-cause-search-explained) acotan la búsqueda con datos; y las [pruebas de hipótesis](learn:hypothesis-testing-explained) y las pruebas de encender y apagar confirman la causa. Usadas en ese orden, forman un embudo que va de muchas posibilidades a una causa verificada.
 
+## En palabras sencillas
+
+Arreglar un síntoma hace que el problema regrese; quitar su causa raíz hace que desaparezca. Encontrar esa causa requiere varias herramientas usadas por turnos, como un detective que primero elige el caso, luego hace la lista de sospechosos, después los reduce y al final prueba quién fue. Este artículo muestra qué herramienta hace cada uno de esos trabajos: ordenar los problemas por tamaño, listar las posibles causas, reducirlas con datos y confirmar al culpable encendiéndolo y apagándolo.
+
 ## Qué cuenta como causa raíz
 
 Una causa raíz es una causa sobre la que puedes actuar y que, al eliminarla, evita que el problema vuelva. Dos pruebas ayudan:

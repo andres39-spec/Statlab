@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Las pruebas de causas especiales son ocho patrones que indican un cambio en el proceso aunque ningún punto haya cruzado un límite de control.** La prueba 1 es el conocido punto más allá de tres sigma. Las otras siete buscan corridas, tendencias, alternancias y agrupamientos que son muy poco probables en un proceso estable: nueve puntos seguidos de un lado de la línea central, seis puntos seguidos subiendo o bajando, y así sucesivamente. Cada prueba adicional hace la gráfica más sensible a los cambios reales, y cada una también agrega falsas alarmas, así que conviene elegirlas a propósito.
 
+## En palabras sencillas
+
+Una gráfica de un proceso dibuja líneas que marcan cuánto varía de forma ordinaria. Un punto fuera de ellas es la alarma obvia, pero un cambio también puede aparecer como un patrón dentro de ellas: nueve puntos seguidos de un lado del centro, seis puntos seguidos subiendo, puntos que zigzaguean arriba y abajo. Cada patrón es muy improbable en un proceso estable, como una moneda que cae águila nueve veces seguidas. Estas ocho pruebas atrapan esos patrones; cada una añade sensibilidad a los cambios reales, y también unas cuantas falsas alarmas más.
+
 ## Zonas en una gráfica de control
 
 La mayoría de las pruebas se refieren a bandas medidas en desviaciones estándar (σ) desde la línea central. Aquí σ es la misma que está detrás de los límites, así que los límites de control quedan en ±3σ:

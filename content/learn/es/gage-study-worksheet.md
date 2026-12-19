@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **hoja de trabajo para estudio R&R** es la hoja de corridas de un estudio del sistema de medición: una fila por medición, que indica qué operador mide qué pieza en qué ensayo, en orden aleatorio, con una columna vacía para el resultado. Planearla antes de que alguien tome el instrumento es lo que hace válido el análisis posterior. Un estudio mal planeado, con piezas medidas en orden fijo o piezas todas iguales, no se puede rescatar con ningún cálculo.
 
+## En palabras sencillas
+
+Una hoja de trabajo para un estudio del instrumento es la hoja de corridas que llenas antes de que alguien tome el instrumento: una fila por medición, que dice qué operador mide qué pieza en qué intento, en un orden revuelto, con una casilla vacía para la lectura. Planearla primero es lo que hace confiable el análisis posterior. Un estudio con piezas medidas en un orden fijo, o con piezas todas parecidas, no se puede rescatar con ningún cálculo después.
+
 ## Cuándo usarla
 
 - Antes de cada estudio [R&R cruzado](learn:gage-rr-crossed), [R&R anidado](learn:gage-rr-nested) o de [concordancia de atributos](learn:attribute-agreement-analysis).
@@ -67,6 +71,12 @@ El orden de las corridas: en el ensayo 1, el operador A mide las diez piezas en 
 Quien entrega las piezas lee la columna Código; el operador solo ve la pieza. El análisis usa las columnas Pieza y Operador, así que los códigos nunca llegan al cálculo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La hoja no da resultados propios; decide qué tan buenos pueden ser los resultados posteriores. Antes de empezar, revisa cuatro cosas. Cada combinación de pieza, operador e intento aparece exactamente una vez. Las piezas cubren todo el rango que hace el proceso. El orden está revuelto y se conserva, para que después puedas graficar las lecturas en el orden en que se tomaron y detectar un corrimiento. Y el instrumento se usa como se usa normalmente: calibrado, a su temperatura usual, con su dispositivo y su método habituales. Los códigos ocultos en las piezas evitan que los operadores recuerden lecturas anteriores.
+
+### Los detalles
 
 La hoja de trabajo no tiene resultados propios; decide qué tan buenos podrán ser los resultados posteriores. Antes de empezar, revisa cuatro cosas:
 

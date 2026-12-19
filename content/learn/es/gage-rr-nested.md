@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **estudio R&R anidado del sistema de medición** evalúa un sistema de medición cuando la misma pieza no se puede medir dos veces, como en las pruebas destructivas (tensión, desprendimiento, reventamiento, análisis químico) o cuando el objeto cambia durante la prueba. Cada operador prueba un conjunto distinto de piezas, así que las piezas están "anidadas" dentro de los operadores. Para estimar la repetibilidad, cada pieza se reemplaza por un pequeño grupo de probetas que se suponen idénticas, como trozos contiguos cortados de un mismo rollo. El análisis separa entonces la variación en repetibilidad, reproducibilidad y pieza a pieza, igual que un [estudio R&R cruzado](learn:gage-rr-crossed).
 
+## En palabras sencillas
+
+Algunas pruebas destruyen la pieza, como jalar un alambre hasta que se rompe, así que nadie puede medir la misma pieza dos veces. El estudio anidado lo resuelve cortando unas cuantas piezas lado a lado de la misma fuente, que se suponen iguales, y dándole a cada operador sus propias fuentes. Luego reparte la variación de los resultados entre la prueba que no se repite a sí misma, los operadores que difieren y las diferencias reales entre fuentes. Como las "repeticiones" en realidad son piezas vecinas, parte de la variación real del material termina contada como error de la prueba.
+
 ## Cuándo usarlo
 
 - La prueba destruye o cambia el objeto: pruebas de tensión y de arranque, dureza en un punto, presión de reventamiento, titulación de una muestra.
@@ -87,6 +91,12 @@ Componentes de varianza: σ²_repetibilidad = 2.197; σ²_técnico = (49.280 −
 ndc = piso(1.41 × 4.266 / 1.807) = piso(3.33) = 3.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Contra la tolerancia de 40 MPa, la prueba consume cerca del 27%, lo que es justo pero aceptable. Contra el proceso es débil: solo puede separar los rollos en unos tres grupos, muy pocos para seguir cambios pequeños en la resistencia de los rollos. La mayor parte del error de la prueba viene de que los dos especímenes de un rollo no coinciden, hasta por 4.1 MPa, y parte de eso puede ser variación real a lo largo del alambre y no del equipo. El técnico B lee unos 3.8 MPa más, pero con solo cinco rollos cada uno eso podría ser fácilmente por los rollos. Prueba un material de referencia uniforme en la máquina de tensión para ver cuánto de la dispersión es del instrumento.
+
+### Los detalles
 
 - **Contra la tolerancia, la prueba es marginal.** El R&R es 27% de la tolerancia de 40 MPa, dentro de la franja de 10% a 30% de las guías automotrices comunes.
 - **Contra el proceso, es débil.** Con 39% de la variación del estudio y ndc = 3, la prueba solo puede clasificar los rollos en unos tres grupos. Eso limita su uso para SPC de la resistencia del rollo.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **análisis de capacidad no paramétrico** estima la capacidad del proceso sin suponer ninguna distribución. En lugar de ajustar una curva normal u otra, lee el percentil 0.135, la mediana y el percentil 99.865 directamente de los datos ordenados y los usa en lugar de x̄ − 3σ, x̄ y x̄ + 3σ. Es el método de último recurso cuando ninguna distribución ajusta, y necesita una muestra grande para funcionar.
 
+## En palabras sencillas
+
+A veces ninguna curva sigue la forma de tus mediciones. Este tipo de análisis de capacidad, que revisa qué tan bien caben las piezas dentro de la especificación, lee entonces la respuesta directamente de los datos: ordena todos los valores, toma los del fondo, los del medio y los de hasta arriba, y compara ese tramo con el ancho que permite la especificación. Como los extremos de los datos deciden el resultado, necesita cientos de mediciones para ser confiable.
+
 ## Cuándo usarlo
 
 - Tienes muchas mediciones (varios cientos o más) de un proceso estable, y ni una distribución normal, ni una [distribución no normal](learn:capability-analysis-nonnormal) ajustada, ni una transformación las describen bien.
@@ -56,6 +60,12 @@ Los rangos de los tres percentiles son 801 × 0.00135 = 1.08, 801 × 0.5 = 400.5
 Ningún diámetro estuvo fuera de especificación, así que la fracción observada es 0, con una cota superior del 95% de 1 − 0.05^(1/800) = 0.0037 (3,700 PPM).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Ninguno de los 800 barrenos quedó fuera de especificación, y los extremos de los propios datos dan un índice de 1.45, mejor que el 1.20 que daría una curva en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él): el patrón de desgaste no deja valores rezagados, así que las colas reales son cortas. El límite inferior es el que hay que vigilar, porque el barreno sale más chico justo después de cada cambio de inserto. El resultado depende de los uno o dos barrenos más chicos: si el más chico hubiera medido 20.000 mm en lugar de 20.002, el índice bajaría a 1.30.
+
+### Los detalles
 
 - **El ajuste normal subestima este proceso.** Una distribución de cima plana tiene colas cortas; la curva normal, ajustada con la misma media y desviación estándar, las tiene más largas. Predice unas 170 PPM fuera de especificación y un Ppk de 1.20, mientras que los percentiles de los propios datos dan un Ppk de 1.45.
 - **El límite inferior es el que hay que vigilar.** PPL es el índice menor porque el diámetro queda más cerca del LEI justo después de cada cambio de inserto. Empezar cada inserto un poco más grande subiría PPL.

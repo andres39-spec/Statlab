@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **confidence interval** is a range, computed from a sample, that is likely to contain the true value of a process parameter such as its mean, standard deviation or defect rate. A 95% confidence interval comes from a method that captures the true value in 95% of samples. Its width tells you how precisely the data pin the value down: a narrow interval means you know it well, a wide one means you need more data. For engineering decisions it is often more useful than a p-value, because it shows the size of an effect, not just whether one exists.
 
+## In plain words
+
+Any number worked out from a sample, such as an average, is a little off from the true value you would get by measuring everything. A confidence interval is a range around that number, built so that it catches the true value in 95 out of every 100 samples. Its width tells you how well you know the value: a narrow range means you know it well, a wide one means you need more data. It is often more useful than a yes or no answer, because it shows how big a difference could be.
+
 ## The idea in one picture
 
 Take a sample of ten parts and compute the mean. Take another ten and the mean will be a little different. The standard error, s/√n, measures how much sample means wobble. A confidence interval reaches out from the sample mean by a few standard errors on each side, enough to catch the true mean most of the time:

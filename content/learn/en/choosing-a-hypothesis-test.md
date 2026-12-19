@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The right hypothesis test follows from four questions: **what kind of data** you have (measurements, pass/fail results or counts), **what you want to compare** (an average, the variation, a proportion), **how many groups** are involved (one against a target, two, or more), and **whether the samples are paired** (the same parts measured twice) or independent. For example, measurements from two independent groups compared on their means call for a two-sample t-test; the same parts measured two ways call for a paired t-test. Getting the last question wrong is the most common and most costly mistake, as the worked example below shows.
 
+## In plain words
+
+A test answers whether a difference you see in your data is real or could easily be luck. Which test to use follows from four plain questions: what kind of data you have, measurements, pass or fail results, or counts; what you want to compare, an average, the spread or a share; how many groups are involved; and whether the same items were measured twice. Each set of answers points to one test, and the wrong one can give a wrong answer.
+
 ## The four questions
 
 **1. What kind of data?**

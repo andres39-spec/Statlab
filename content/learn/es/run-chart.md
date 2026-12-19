@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Una **gráfica de corridas** muestra las mediciones en el orden en que se hicieron, con una línea central en la mediana. Es la forma más rápida de ver si un proceso se comporta igual a lo largo del tiempo. Dos conteos de corridas convierten la imagen en una prueba: te dicen si el patrón que ves (agrupamientos, mezclas, tendencias u oscilación) es más que casualidad. No necesita límites de control ni supone nada sobre la forma de la distribución.
 
+## En palabras sencillas
+
+Una gráfica de corridas es la imagen más simple de un proceso en el tiempo: las mediciones en el orden en que se hicieron, con una línea que pasa por el valor de en medio, el que tiene la mitad de los puntos arriba y la mitad abajo. Dos conteos rápidos de cómo se alinean los puntos te dicen si el patrón que ves, como un tramo largo de un lado o una subida constante, es más que la suerte del sorteo, así como demasiadas águilas seguidas te harían sospechar de una moneda.
+
 ## Cuándo usarla
 
 - Tienes datos en orden de tiempo y quieres un primer vistazo antes de cualquier otra cosa.
@@ -72,6 +76,12 @@ La mediana es 14.35 s, a la mitad entre el 12.º y el 13.er valor ordenado, así
 | Corridas hacia arriba o abajo | 16 | 15.67 | 1.986 | 0.17 | tendencias 0.567, oscilación 0.433 |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los días 9 a 17 quedan todos arriba de la línea de en medio, un tramo de nueve. Hay menos tramos en total de los que suele dar el azar, con un valor p, la probabilidad de tan pocos si nada hubiera cambiado, de 0.047, debajo del usual 0.05. La bitácora de mantenimiento lo explica: el alimentador de piezas estaba en reconstrucción esos días, y uno prestado más lento tomó su lugar. No hay señal de una deriva ni de ajustes de más. El hallazgo que importa es el alimentador, no el número: deja esos días fuera de la línea base y marca el cambio en la gráfica.
+
+### Los detalles
 
 - **Agrupamiento, p = 0.047.** Hay menos corridas de las que el azar suele dar. La gráfica muestra dónde: los días 9 a 17 están todos por encima de la mediana. La bitácora de mantenimiento lo explica. El alimentador de piezas de la estación estuvo en reconstrucción esos días y lo reemplazó una unidad prestada más lenta.
 - **Sin mezclas.** El valor p de mezclas es 0.953, así que los puntos no cruzan la mediana más de lo esperado.

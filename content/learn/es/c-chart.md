@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica C** muestra el número de defectos encontrados en cada unidad de inspección a lo largo del tiempo, cuando todas las unidades ofrecen la misma oportunidad de defectos: la misma pieza, la misma área, la misma longitud. A diferencia de un conteo de pasa/no pasa, una unidad puede tener muchos defectos. Los límites de la gráfica salen de la distribución de Poisson, cuya desviación estándar es la raíz cuadrada de su media.
 
+## En palabras sencillas
+
+Algunos artículos pueden tener muchos defectos a la vez: una puerta puede tener tres motas de polvo y un escurrimiento en la pintura. Una gráfica C muestra cuántos defectos tiene cada artículo, uno tras otro, cuando todos los artículos son del mismo tamaño y tipo. Sus líneas marcan el rango de cuentas que produce la variación ordinaria de todos los días, así que una cuenta fuera de ellas, o una racha larga de un lado del promedio, quiere decir que algo cambió.
+
 ## Cuándo usarla
 
 - Cuentas defectos (fallas, manchas, errores), y una unidad puede tener cualquier cantidad.
@@ -53,6 +57,12 @@ La auditoría sigue con los mismos límites. Las puertas 21 a 30 tienen 7, 6, 6,
 Ninguna puerta pasa de 10 defectos, así que la prueba 1 nunca se activa. Pero de la puerta 20 a la 28, nueve puertas seguidas quedan arriba de la línea central de 4.35, y la prueba 2 da una señal en la puerta 28. Las puertas 21 a 30 promedian 5.8 defectos, un tercio más que la base. La mayoría de los defectos de más eran grumos de polvo. El filtro de entrada de la cabina estaba casi tapado, así que la cabina había perdido la ligera presión positiva que mantiene fuera el polvo. Se cambió el filtro, y el auditor anotó la causa en la gráfica.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Ninguna puerta tuvo más de 10 defectos, la cuenta más alta que explica la variación ordinaria, pero de la puerta 20 a la 28 nueve puertas seguidas tuvieron más defectos que los 4.35 de siempre. Una racha así rara vez pasa por azar, y avisó que la tasa de defectos había subido: las puertas 21 a 30 promediaron 5.8 defectos, cerca de un tercio más. La mayoría de los defectos extra fueron polvo, y la causa fue un filtro de la cabina casi tapado, que se cambió.
+
+### Los detalles
 
 - **Un conteo arriba del LCS** indica muchos más defectos de lo normal en esa unidad: un evento de contaminación, un problema de material, un paso omitido.
 - **Una racha arriba de la línea central** indica que la tasa de defectos subió, como en el ejemplo, aunque ninguna unidad sola se vea alarmante.

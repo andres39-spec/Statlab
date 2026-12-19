@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **bosque aleatorio** es una colección de [árboles de decisión](learn:decision-tree), cada uno construido con una muestra bootstrap de las filas y obligado a elegir cada división entre solo un subconjunto aleatorio de las entradas. El bosque predice promediando los árboles (para un resultado medido) o por voto de mayoría (para una clase). Promediar cancela casi toda la inestabilidad de un solo árbol, y las filas que cada árbol no vio dan una estimación integrada del error de predicción, llamada error fuera de la bolsa (OOB, por sus siglas en inglés).
 
+## En palabras sencillas
+
+Un solo árbol de decisión, una cadena de preguntas de sí o no que lleva a una predicción, puede cambiar mucho si los datos cambian un poco. Un bosque aleatorio hace crecer cientos de árboles, cada uno con una selección un poco distinta de las filas y con unas cuantas entradas al azar para elegir en cada pregunta, y promedia sus respuestas, así como la adivinanza promedio de una multitud le gana a la mayoría de las adivinanzas sueltas. Las filas que cada árbol nunca vio dan una revisión honesta de qué tan bien predice.
+
 ## Cuándo usarlo
 
 - Tienes datos de proceso en tabla con varias o muchas entradas y quieres buenas predicciones con poco ajuste.
@@ -60,6 +64,12 @@ La importancia por permutación (aumento del error cuadrático medio OOB, mm²) 
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El bosque predice el alabeo con un error típico de 0.112 mm, juzgado solo con piezas que cada árbol nunca vio, frente a 0.27 mm de dispersión natural del alabeo, y mucho mejor que los 0.178 mm de un solo árbol. El error deja de mejorar después de unos 50 árboles, así que 300 sobran; dejar que cada pregunta elija entre 3 entradas funciona mejor. Las entradas que más importan son, en orden, el tiempo de enfriamiento, la presión de sostenimiento y la temperatura del molde, igual que el patrón verdadero detrás de estas piezas simuladas. Ese orden trata de predicción, no prueba causas: confirma las entradas principales con un experimento diseñado.
+
+### Los detalles
 
 - **El error OOB es el número honesto.** El error de entrenamiento de un bosque siempre es mucho menor y dice poco.
 - **Una curva OOB plana quiere decir que hay suficientes árboles.** Más árboles cuestan tiempo, nunca exactitud.

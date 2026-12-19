@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **I-MR-R/S chart**, also called a between/within or three-way chart, monitors a process in which each subgroup is a set of readings that share a source of variation. It plots three things: the subgroup means on an individuals (I) chart, the moving ranges of those means on an MR chart, and the spread within each subgroup on an R or S chart. Its purpose is to give realistic limits when the subgroup means vary more than the within-subgroup spread alone would predict.
 
+## In plain words
+
+Sometimes each group of readings shares a source of variation, like five thickness readings across one roll of film. The rolls then differ from each other more than the readings within a roll do, and an ordinary chart of averages raises false alarms all the time. This three-part chart fixes that: it charts the roll averages with lines based on how much the rolls really vary, the jumps from roll to roll, and the spread within each roll, so each kind of variation is judged on its own terms.
+
 ## When to use it
 
 - Each subgroup comes from one unit of something larger: several thickness readings across one roll, several sites on one wafer, several bottles from one filling head cycle, several measurements of one batch.
@@ -74,6 +78,12 @@ An Xbar-R chart would put the limits at 49.933 ± 0.577 × 2.25, that is 48.63 t
 All three charts are in control. The roll-to-roll variation is consistent and predictable; it is simply larger than the variation across a roll. Splitting it: σ̂_within = 2.25 / 2.326 = 0.967 µm, σ̂_between = √(1.658² − 0.967²/5) = 1.601 µm, and σ̂_total = 1.870 µm. The biggest lever for thinner, more even film is the roll-to-roll component, which points to slow changes in melt temperature or haul-off speed rather than to the die gap.
 
 ## How to read the results
+
+### In plain words
+
+All three charts show only ordinary variation. An ordinary chart of averages would have flagged 7 of the 20 rolls, all false alarms, because it judges the rolls by the much smaller spread within a roll. The roll-to-roll variation is steady and predictable; it is simply larger than the variation across a roll. That points improvement work at what changes slowly from roll to roll, such as melt temperature or haul-off speed, rather than at the die gap, which sets the spread across the web.
+
+### The details
 
 - **I chart:** a point outside the limits means one roll's average was unusual even allowing for normal roll-to-roll variation.
 - **MR chart:** a large moving range flags a sudden jump between two consecutive subgroups.

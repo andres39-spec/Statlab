@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **G chart** monitors rare events by plotting how many opportunities pass between one event and the next: the number of surgeries between two surgical-site infections, of welds between leaks, of shipments between damage claims. Each event adds one point. When events become more frequent, the counts get smaller; when they become rarer, the counts get larger. The counts follow a geometric distribution, so the limits and center line come from that distribution rather than from a normal one.
 
+## In plain words
+
+When a bad event is rare, such as an infection after surgery or a leak in a weld, counting events per week gives mostly zeros. A G chart instead counts how many procedures, welds or shipments went by between one event and the next, one point per event. Long gaps are good news and short gaps are bad news. The chart shows when the gaps have grown shorter than the old rate would ordinarily give, which means the events have become more frequent.
+
 ## When to use it
 
 - The event is rare, so a [P chart](learn:p-chart) or [C chart](learn:c-chart) for each week or month would show mostly zeros and have an LCL of zero.
@@ -67,6 +71,12 @@ The next nine infections came after gaps of 25, 43, 38, 33, 11, 21, 51, 4 and 30
 No point is beyond a limit, but infections 21 to 29 are nine in a row below the center line, which triggers Test 2 at infection 29. Under the baseline rate, nine gaps in a row below the median would happen by chance with a probability of about 0.002. The nine recent gaps average 28.4 procedures, roughly 34 infections per 1,000 procedures. An audit found that, after a change in the pre-operative workflow, the prophylactic antibiotic was often given more than an hour before incision. The timing step was moved back into the operating room checklist.
 
 ## How to read the results
+
+### In plain words
+
+Over the baseline two years, about 100 procedures passed between infections, roughly 10 infections per 1,000 procedures. The nine latest infections each came after a gap shorter than the typical one, nine in a row, which the old rate would produce only about 2 times in 1,000. Those gaps average 28 procedures, about 34 infections per 1,000, more than three times the old rate. The audit traced it to a workflow change that gave the preventive antibiotic too early. Remember that on this chart, low points are the warning, the opposite of most charts.
+
+### The details
 
 - **Short gaps mean more events.** Points falling low on a G chart are bad news; points high are good news. This is the opposite of a P or C chart.
 - **A run below the center line** is the main signal of deterioration. Count from the first short gap to estimate when the change began.

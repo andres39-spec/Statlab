@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Cada columna de la hoja de trabajo tiene un **tipo de datos**: números, texto, o fechas y horas. El tipo decide qué puedes hacer con la columna: solo las columnas numéricas se pueden promediar o graficar, y solo las de fechas se pueden separar en días de la semana y horas. **Cambiar tipo de datos** convierte una columna de un tipo a otro. Su uso más común es un rescate: una columna de mediciones que se volvió texto porque alguien escribió `n/a` en una celda.
 
+## En palabras sencillas
+
+Cada columna guarda un solo tipo de valor: números, texto, o fechas y horas. El tipo decide qué puedes hacer con ella: solo los números se pueden promediar o graficar. Cambiar tipo de datos convierte una columna de un tipo a otro. Su uso más común es un rescate: una columna de mediciones que se volvió texto porque alguien escribió una nota como n/a en una celda.
+
 ## Cuándo usarlo
 
 - Una columna numérica se volvió texto (su etiqueta termina en -T) por un valor equivocado como `n/a`, `<0.5`, `FDT` o un error de captura.
@@ -69,6 +73,12 @@ La etiqueta es ahora C2 sin -T, y la columna ya sirve para cálculos y gráficas
 Un segundo caso de la misma planta: una columna *Envío* tiene fechas con hora. Al convertirla a **Números**, `2026-12-02 12:00` se vuelve `46358.5` y `2026-12-01 18:30` se vuelve `46357.7708333` (la celda muestra 12 cifras significativas). La parte entera cuenta días en el sistema de Excel y la parte decimal es la fracción del día: las 18:30 son 0.7708333 de un día.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dos celdas no se pudieron leer como números y ahora están vacías, la cuenta que reporta la línea de Resultados. Una de ellas, n/a, sí era una medición faltante. La otra, una nota de que el torque estaba abajo de 12.0, tenía información real, así que la ingeniera la anotó antes de convertir. La etiqueta de la columna perdió su T y la columna vuelve a ser numérica, lista para cálculos y gráficas. Después de convertir fechas en números, o texto en fechas, compara algunos valores con la fuente.
+
+### Los detalles
 
 - **Lee el conteo en Resultados.** *2 valores no se pudieron leer* te dice exactamente cuántas celdas quedaron faltantes. Si el número es mayor de lo que esperabas, deshaz y revisa primero los valores de texto.
 - **Revisa la etiqueta.** C2 significa numérica, C2-T texto y C2-D fechas.

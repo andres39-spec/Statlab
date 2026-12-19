@@ -3,8 +3,10 @@
 //! glossary.
 
 use super::distribution_text::describe_distribution;
+use super::plain;
 use super::result_strings as results;
 use super::results::{DistributionCurve, DistributionPlotResult, DistributionShade};
+use super::test_result::render;
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, entry, numeric_column, text_column, with_mark,
 };
@@ -253,7 +255,31 @@ pub fn distribution_plot_view(result: &DistributionPlotResult, regional: Regiona
     if shade.is_some() {
         key.push(t.t(results::dpKeyShade));
     }
+    // In plain words and The details.
+    let s = serde_json::Value::String;
+    let mut plain = vec![plain::p("plainDpWhat")];
+    if result.curves.len() > 1 {
+        plain.push(plain::m("plainDpMany", &[("count", s(result.curves.len().to_string()))]));
+    }
+    if let Some(shade) = shade {
+        let chance = plain::chance(shade.probability);
+        let mut said = vec![if shade.probability > 0.99995 && shade.probability < 1.0 {
+            plain::m("plainDpShadeAll", &[("chance", chance)])
+        } else {
+            plain::m("plainDpShade", &[("p", s(format_probability(shade.probability, regional))), ("chance", chance)])
+        }];
+        if shade.by == "probability" {
+            let cuts: Vec<serde_json::Value> = shade.cuts.iter().map(|&cut| s(short_number(cut, regional))).collect();
+            said.push(plain::m("plainDpCut", &[("cuts", plain::list(cuts))]));
+        }
+        plain.push(plain::join(said));
+    }
+    plain.push(plain::p("plainDpNext"));
+    let plain = render(&plain, 0.0, regional, lang);
+    let details = render(&[plain::p("detailsDp")], 0.0, regional, lang);
     ResultView {
+        plain,
+        details,
         tables,
         graphs: vec![ViewGraph { title: t.t(results::dpPlotTitle), drawing, parts: Vec::new(), key: Some(key.join(" ")) }],
         explain: paragraphs,

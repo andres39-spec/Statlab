@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión con datos de vida** modela cómo depende la vida de un producto de predictores como el proveedor, el material, la carga o la temperatura, cuando la respuesta es un tiempo a la falla y algunas unidades todavía no fallan. Funciona como la [regresión](learn:regression-analysis) ordinaria, pero los errores siguen una distribución de vida (Weibull, lognormal, exponencial) y las unidades censuradas entran al ajuste como "sobrevivió por lo menos este tiempo". El resultado te dice cuánto alarga o acorta la vida cada factor.
 
+## En palabras sencillas
+
+Cuando pruebas cuánto duran los productos, unos fallan durante la prueba y otros siguen funcionando cuando la detienes; esos sobrevivientes también dicen algo, que duraron por lo menos ese tiempo. La regresión con datos de vida liga la vida con las condiciones que podrían acortarla o alargarla, como el proveedor o la carga, y usa juntas las fallas y los sobrevivientes. Su respuesta es un multiplicador de vida para cada condición, como decir que una llanta dura el doble cuando está bien inflada.
+
 ## Cuándo usarla
 
 - Probaste unidades en varias condiciones y quieres un solo modelo que las cubra todas.
@@ -66,6 +70,12 @@ Vida B10 pronosticada (miles de ciclos) con el modelo, B10 = η · (−ln 0.9)^�
 A 24 MPa, una presión que no se probó, el modelo pronostica una B10 de 69.5 mil ciclos para A y de 150.5 mil para B.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Las mangueras del proveedor B duran unas 2.2 veces lo que las del proveedor A a la misma presión, y el rango de valores probables, de 1.4 a 3.3 veces, queda bien arriba de uno. La presión acorta la vida: cada MPa extra la reduce cerca de 14%, así que pasar de 21 a 28 MPa deja como un tercio de la vida. Ambos efectos son demasiado fuertes para ser azar. Las fallas se vuelven más frecuentes con la edad, un patrón de desgaste. El pronóstico del modelo para una presión intermedia no probada, 24 MPa, es que 1 de cada 10 mangueras de B fallaría hacia los 150,000 ciclos. Antes de confiar en él, revisa que las fallas de cada grupo sigan el mismo patrón.
+
+### Los detalles
 
 - **Empieza por los valores p de los términos.** Aquí importan tanto el proveedor como la presión. Un término con valor p grande casi siempre se puede quitar y volver a ajustar el modelo.
 - **Traduce los coeficientes a razones de tiempo.** Una razón de 2.17 es más fácil de usar que un coeficiente de 0.773, y vale para la B10, la mediana y cualquier otro percentil.

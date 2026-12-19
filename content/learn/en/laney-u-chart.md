@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **Laney U′ chart** (read "U prime") is a U chart for defects per unit whose limits account for overdispersion, the extra variation in the true defect rate from one sample to the next. When each sample covers a very large amount of product, the Poisson-based limits of an ordinary [U chart](learn:u-chart) become so narrow that ordinary day-to-day changes look like special causes. The U′ chart measures that extra variation with an individuals chart of the z-scores and widens the limits to match. It is the defects-per-unit counterpart of the [Laney P′ chart](learn:laney-p-chart).
 
+## In plain words
+
+A chart of defects per unit, such as label defects per thousand bottles, normally sets its lines from counting chance alone. When each day covers tens of thousands of bottles those lines become very narrow, and ordinary changes in conditions from day to day look like alarms. The Laney chart measures how much the daily rates really vary and widens the lines to match, so only days that are unusual even by that standard stand out.
+
 ## When to use it
 
 - You chart defects per unit (per 1,000 bottles, per km of cable, per 100 invoices) with large samples, so expected counts per sample are in the dozens or hundreds.
@@ -68,6 +72,12 @@ The U chart flags 7 of 20 days: 2, 10 and 12 above, and 1, 4, 13 and 14 below. T
 Only day 12 stays outside: 239 defects in 41,000 bottles, a rate of 5.83 against a U′ upper limit of 5.40. That day the labeler's glue heater controller failed and the glue ran cold, smearing labels. The other six days were part of the routine variation, which comes from bottle and label lot changes, line speeds and product mix. After the repair, day 12 is dropped from the baseline: ū = 2.981 and σ_z = 2.21.
 
 ## How to read the results
+
+### In plain words
+
+The ordinary chart flagged 7 of the 20 days, but the daily rates vary almost three times more than counting chance alone explains. With the lines widened to match, only day 12 stays outside, at 5.8 defects per thousand bottles: the day the glue heater failed and the glue ran cold. The other six days were part of the routine variation that comes from changes of bottle and label lots, line speed and product. After the repair, set new lines without day 12. The large day-to-day variation is itself worth a project: finding which conditions raise the defect rate would lower it every day.
+
+### The details
 
 - **Check σ_z first.** Near 1, the Poisson model fits and the U chart is fine. Well above 1, the U′ chart gives the honest limits.
 - **Points outside the U′ limits** are unusual even after allowing for routine day-to-day variation, so investigate them.

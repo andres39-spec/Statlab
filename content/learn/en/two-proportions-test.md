@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **2 proportions test** checks whether two groups have different rates of some pass/fail outcome: defective or good, failed or passed, returned or kept. It compares the two sample proportions p̂₁ = x₁/n₁ and p̂₂ = x₂/n₂ and gives a p-value and a confidence interval for the difference. With large counts it uses a normal (z) approximation; with small counts, Fisher's exact test is the safer choice.
 
+## In plain words
+
+This test compares two groups on a pass-or-fail outcome: the share of boards that fail a test before and after a repair, or the defect rates of two lines. Even with no real difference, two samples rarely show exactly the same share, like two handfuls of mixed candy that never hold quite the same number of red ones. The test says whether the gap is bigger than such chance would usually give, and how big the real gap could be.
+
 ## When to use it
 
 - Comparing the defect rate before and after a process change, such as a new fixture, tool or supplier.
@@ -65,6 +69,12 @@ Test H₀: p_before = p_after, two-sided, α = 0.05:
 The expected counts of failures are about 31 and 30, so the normal approximation is reliable here, and the two tests agree.
 
 ## How to read the results
+
+### In plain words
+
+The fail rate dropped from 4.77% to 2.45% after the fixture rebuild. The p-value, the chance of a drop this large if the rebuild had changed nothing, is 0.012, so the data give good reason to conclude that the rebuild worked. The real drop is likely between 0.5 and 4.1 percentage points, roughly 5 to 35 fewer boards a week sent to troubleshooting. A 2.45% fail rate may still include false calls, so retest the failed boards and chart the rate to see that it holds. This before-and-after comparison assumes nothing else changed that week, such as the product mix or a component lot.
+
+### The details
 
 - **The p-value** of 0.012 says the drop in the fail rate is unlikely to be chance. The fixture rebuild worked.
 - **The interval** says the rebuild cut the fail rate by somewhere between 0.5 and 4.1 percentage points. At about 850 boards a week, that is roughly 5 to 35 fewer boards a week sent to troubleshooting.

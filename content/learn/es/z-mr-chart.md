@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica Z-MR** es una gráfica de individuos y rango móvil para valores estandarizados. Cada medición se convierte en un valor z, el número de desviaciones estándar que la separan de la media de su propio producto, para que piezas con objetivos y dispersiones distintas puedan compartir una gráfica. Es la respuesta estándar a las corridas cortas de producción, donde ningún producto hace suficientes piezas seguidas para llenar su propia gráfica.
 
+## En palabras sencillas
+
+Una línea que hace varios productos en corridas cortas nunca hace suficientes piezas seguidas de un solo producto para llenar una gráfica propia. Esta gráfica los pone todos en una sola convirtiendo cada medición en una puntuación: qué tan lejos queda del promedio de costumbre de su propio producto, contado en la dispersión de costumbre de ese producto. Una puntuación de 0 queda justo en el valor de costumbre del producto, y una de 1 queda una dispersión de costumbre arriba. Es como comparar corredores de distintas edades por cómo les va contra otros de su edad y no por sus tiempos sin más. Una segunda gráfica abajo sigue los saltos entre puntuaciones seguidas.
+
 ## Cuándo usarla
 
 - Una máquina o línea hace varios productos en lotes pequeños: distintos tamaños de botella, distintos números de parte, distintas recetas.
@@ -63,6 +67,12 @@ La muestra 1 se vuelve z = (1005.6 − 1005.0) / 2.5 = 0.24; la muestra 7, (252.
 Ningún punto sale de los límites de ±3, y la gráfica MR está en control. Pero de la muestra 14 a la 22, nueve valores z seguidos quedan arriba de cero, cruzando el cambio de botellas de 500 mL a 1 L. La prueba 2 da una señal en la muestra 22. La corrida corta de ningún producto lo habría mostrado: la de 500 mL tuvo solo seis muestras, y la segunda de 1 L llevaba solo tres en ese momento. Algo común a la línea empujaba hacia arriba todos los llenados. La bitácora de mantenimiento muestra que antes de la muestra 14 se cambió el sensor de nivel del tanque pulmón y el nuevo punto de ajuste quedó demasiado alto; una llenadora por tiempo y presión entrega más líquido cuando sube la presión de la columna.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Ninguna puntuación pasó de 3 para ningún lado, y los saltos entre puntuaciones se quedaron ordinarios. Pero de la muestra 14 a la 22, nueve puntuaciones seguidas quedaron arriba de 0, a través del cambio de botellas de 500 mL a 1 L, una racha que una línea estable rara vez haría por casualidad. La corrida corta de ningún producto lo habría mostrado, porque la de 500 mL tuvo solo seis muestras. Algo común a la línea empujaba todos los llenados hacia arriba: el sensor de nivel del tanque de reserva se cambió antes de la muestra 14 con su nivel ajustado demasiado alto, lo que sube la presión y el llenado. Corrige el ajuste del nivel, y revisa el promedio y la dispersión de costumbre de cada producto antes de culpar a la línea por un salto en un cambio de producto.
+
+### Los detalles
 
 - **Un z más allá de ±3** es un llenado lejos de lo normal para su propio producto, sea cual sea el producto.
 - **Rachas que cruzan cambios de producto** (pruebas 2, 5 y 6) apuntan al equipo compartido, no al ajuste de un producto.

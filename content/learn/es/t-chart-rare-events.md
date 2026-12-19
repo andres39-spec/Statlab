@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica T** vigila eventos raros graficando el tiempo que pasa entre un evento y el siguiente: horas entre paros de una máquina, días entre accidentes con días perdidos, horas entre alarmas de una línea. La "T" significa tiempo. No tiene relación con la [gráfica T² de Hotelling](learn:t-squared-chart), que vigila varias mediciones correlacionadas a la vez. Cada evento agrega un punto; los tiempos más cortos indican que los eventos llegan más seguido, y los más largos, que llegan menos.
 
+## En palabras sencillas
+
+Cuando los problemas son raros, como una falla de máquina cada pocas semanas, contarlos por día da una gráfica llena de ceros. Esta gráfica traza en cambio el tiempo entre un evento y el siguiente, con líneas que marcan qué tan corto o largo suele ser ese intervalo de forma ordinaria. Intervalos más cortos significan que los eventos llegan más seguido, más largos que llegan menos, como notar que la alarma de humo, que antes sonaba cada mes, ahora suena cada semana.
+
 ## Cuándo usarla
 
 - Los eventos son raros, así que contarlos por día o por semana en una [gráfica C](learn:c-chart) o una [gráfica U](learn:u-chart) da casi puros ceros y un LCI de cero.
@@ -64,6 +68,12 @@ Después de la rotura 22, mantenimiento cambió la boquilla del husillo, que dej
 La rotura 25 llegó 588.8 horas después de la anterior, arriba del LCS de 279.2 horas: la prueba 1 señala una mejora. El taller no tuvo que esperar esa rotura para saberlo: en cuanto el intervalo abierto pasó de 279.2 horas sin rotura, el intervalo ya estaba más allá del límite. Los tres intervalos desde el cambio de boquilla promedian 323.9 horas, contra 42.25 antes. El equipo agregó la revisión de la boquilla al mantenimiento semanal y planeó recalcular los límites cuando se acumularan suficientes roturas nuevas.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Antes de la reparación, una broca se rompía cada 42 horas de operación más o menos. Después de cambiar la boquilla del husillo, los intervalos crecieron a 214, 168 y luego 589 horas, arriba de la línea superior de 279 horas: un intervalo así de largo rara vez saldría por pura suerte, así que lo más probable es que la reparación ayudó. El taller no tuvo que esperar esa rotura: en cuanto el tiempo desde la última pasó de 279 horas, la señal ya estaba ahí. En esta gráfica los intervalos cortos son malas noticias y los largos buenas. Haz que la revisión de la boquilla sea parte del mantenimiento rutinario, y calcula líneas nuevas cuando se junten suficientes roturas en las nuevas condiciones.
+
+### Los detalles
 
 - **Los puntos bajos significan más eventos.** En una gráfica T, los tiempos cortos son malas noticias y los largos son buenas noticias, al revés que en una gráfica C.
 - **Vigila el intervalo abierto.** El tiempo desde el último evento sigue creciendo hasta el siguiente; si pasa el LCS, ya tienes una señal de mejora.

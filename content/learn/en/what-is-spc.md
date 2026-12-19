@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Statistical process control (SPC)** is a way of running a process by watching its data over time. You plot a key measurement on a control chart, and the chart's limits tell you whether the latest result is part of the process's normal, routine variation or a sign that something has changed. You act on real changes and leave the process alone the rest of the time. The goal is to catch problems while parts are still good, instead of sorting bad parts at final inspection.
 
+## In plain words
+
+Every process wobbles a little: no two shafts, fills or deliveries come out exactly the same. Most of that wobble is the everyday noise of a process running as it was set up, and chasing it only makes things worse. Now and then something real changes, such as a worn tool, a new batch of material or a loose fixture. SPC is the habit of plotting a key measurement over time, with lines that show the ordinary range the process keeps to when nothing has changed, so you can tell the two apart, much as a doctor tells a normal day's ups and downs in your temperature from a fever. You act when a point steps outside that ordinary range or forms an unusual pattern, and leave the process alone the rest of the time. The aim is to catch a change while the parts are still good, instead of sorting bad ones at the end.
+
 ## Where SPC comes from
 
 Walter Shewhart drew the first control chart in 1924, as an engineer working on the quality of telephone equipment in the Bell System, to keep products consistent from one batch to the next. W. Edwards Deming took the ideas further, taught them to Japanese manufacturers from 1950 on, and gave them the names most people use today: common causes and special causes. A century later the method is the same: plot the data in time order, compute limits from the process itself, and react only to signals.

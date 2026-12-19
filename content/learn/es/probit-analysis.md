@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis probit** modela la probabilidad de que una unidad falle en función del esfuerzo que se le aplica, cuando cada prueba solo da pasa o no pasa. No puedes ver el esfuerzo exacto al que habría fallado cada unidad, solo si sobrevivió al nivel que aplicaste. El análisis probit supone que esas resistencias ocultas siguen una distribución normal (u otra) y la estima, para que puedas leer el esfuerzo al que falla el 1%, el 10% o el 50% de las unidades.
 
+## En palabras sencillas
+
+Algunas pruebas solo te dicen pasa o no pasa: una carcasa que se deja caer se rompe o no. Nunca ves la altura exacta que habría roto cada unidad, solo si sobrevivió a la que elegiste. El análisis probit arma, a partir de muchos resultados de pasa o no pasa en varios niveles, cómo varía la resistencia de una unidad a otra, para que puedas decir a qué nivel fallarían 1, 10 o 50 unidades de cada 100.
+
 ## Cuándo usarlo
 
 - Pruebas de caída, impacto, reventamiento o choque en las que cada unidad se prueba una vez a un nivel fijo y registras pasa o no pasa.
@@ -76,6 +80,12 @@ Alturas para fracciones de falla bajas, con intervalos aproximados de 95% por la
 Para 10%: 1.184 − 1.282 × 0.283 = 0.821 m. Si el requisito es que no más del 5% de las carcasas se agriete en una caída de 0.75 m desde un mostrador, la estimación (0.718 m) se queda corta, y el límite inferior de confianza (0.54 m) muestra qué tan lejos del requisito podría estar el diseño.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La mitad de las carcasas se agrietaría en una caída de unos 1.18 m, y una de cada diez a unos 0.82 m. El modelo se ajusta bien a las grietas vistas en cada altura. El requisito, no más de 5 grietas de cada 100 desde 0.75 m, no se cumple: 5 de cada 100 se agrietarían desde unos 0.72 m, y tomando en cuenta la incertidumbre podría ser tan bajo como 0.54 m. Las alturas para proporciones pequeñas descansan en el extremo del modelo, así que llevan la mayor incertidumbre. Refuerza la carcasa y vuelve a probar con más caídas en las alturas bajas, donde importa la respuesta.
+
+### Los detalles
 
 - **Revisa primero la prueba de bondad de ajuste.** Un valor p pequeño indica que la curva normal no describe los datos; prueba con ln(esfuerzo) o con un modelo logístico.
 - **Reporta los percentiles con intervalos.** La altura al 1% depende de la cola del modelo, muy por debajo de la mayoría de los datos, y su intervalo es amplio.

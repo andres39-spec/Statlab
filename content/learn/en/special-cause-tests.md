@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **The tests for special causes are eight patterns that signal a change in a process even when no point has crossed a control limit.** Test 1 is the familiar point beyond three sigma. The other seven look for runs, trends, alternation and clustering that are very unlikely in a stable process: nine points in a row on one side of the center line, six points in a row rising or falling, and so on. Each extra test makes the chart more sensitive to real changes, and each one also adds false alarms, so you choose them on purpose.
 
+## In plain words
+
+A chart of a process draws lines that mark how far it ordinarily wanders. A point outside them is the obvious alarm, but a change can also show up as a pattern inside them: nine points in a row on one side of the center, six points in a row climbing, points that zigzag up and down. Each pattern is very unlikely in a steady process, like a coin landing heads nine times running. These eight tests catch such patterns; each one adds sensitivity to real changes, and also a few more false alarms.
+
 ## Zones on a control chart
 
 Most tests refer to bands measured in standard deviations (σ) from the center line. The σ here is the one behind the limits, so the control limits are at ±3σ:

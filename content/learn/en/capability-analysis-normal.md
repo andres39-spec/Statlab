@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 A **normal capability analysis** tells you whether a stable process can keep its output inside the specification limits. It fits a normal distribution to your measurements, compares its spread with the tolerance, and reports capability indices (Cp, Cpk, Pp, Ppk, Cpm) and the expected parts per million (PPM) out of specification. It assumes the data come from a stable process and follow a normal distribution reasonably well.
 
+## In plain words
+
+A capability analysis asks whether a steady process can keep its parts inside the specification. It measures the process's spread, compares it with the width the specification allows, and checks how close the average sits to each limit. The answer comes as scores, where 1.33 or more is the usual goal, and as the number of parts per million expected outside the limits. It assumes the process is steady and its measurements gather in a bell shape, most values near the middle and fewer further out.
+
 ## When to use it
 
 - You need to show a customer or an approval process that a characteristic is capable, usually with Cpk or Ppk of at least 1.33 or 1.67.
@@ -73,6 +77,12 @@ With overall σ = 0.006720, Pp = 1.49 and Ppk = 1.17. For Cpm, the spread around
 No pin of the 30 is out of specification, so the observed PPM is 0.
 
 ## How to read the results
+
+### In plain words
+
+The pins' spread would fit the specification comfortably, a score of 1.78, if the average were on target, but the average sits 0.0065 mm high, toward the upper limit, which drops the score to 1.39. Over the whole shift the hourly averages also wander, so the long-run score is 1.17, below the usual goal of 1.33, with about 235 pins per million expected above the limit. Re-center the tool first, then find what moves the average from hour to hour, such as tool wear or warm-up.
+
+### The details
 
 - **Cp against Cpk.** Cp is 1.78 but Cpk only 1.39. The spread would fit the tolerance comfortably if the process were centered; the mean sits 0.0065 mm above the target, toward the USL. Re-centering the tool offset is the cheapest gain.
 - **Cpk against Ppk.** Cpk (1.39) is clearly above Ppk (1.17). The difference comes from the subgroup means moving around: subgroup 4 averages 7.9996 and subgroup 2 averages 8.0118. Within an hour the process is capable; over the shift it is not quite at 1.33. Look for the cause of the hour-to-hour shifts (tool wear, warm-up, offsets) on the [Xbar-R chart](learn:xbar-r-chart), which the [capability summary](learn:capability-summary) draws next to the indices.

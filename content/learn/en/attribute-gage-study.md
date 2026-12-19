@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **attribute gage study** measures the bias and repeatability of a gauge that only says pass or fail, such as a go/no-go plug, a snap gauge, a leak tester with a fixed threshold or a vision check. Such a gauge does not switch sharply at the specification limit. Near the limit it accepts the same part sometimes and rejects it other times. The study maps that gray zone: where the gauge's 50% switch point sits relative to the limit (bias), and how wide the zone of uncertain verdicts is (repeatability). The method described here is the analytic method of the automotive MSA reference manual.
 
+## In plain words
+
+A go/no-go gauge only says pass or fail, so you cannot see how far off it is. Near the specification limit it does not switch cleanly: the same part may pass one time and fail the next. An attribute gage study measures that gray zone. It checks parts of known size many times each and finds two things: where the gauge switches from mostly failing to mostly passing, compared with the limit, and how wide the zone of mixed answers is.
+
 ## When to use it
 
 - A pass/fail gauge decides on parts near a specification limit, and you need to know how often it accepts bad parts or rejects good ones.
@@ -69,6 +73,12 @@ The least-squares line is z = −3850.68 + 385.88 × x (R² = 98.2%), so:
 ```
 
 ## How to read the results
+
+### In plain words
+
+The snap gauge switches about 1.1 micrometers below the smallest size allowed, so it lets slightly undersize shafts through: a shaft exactly at the limit passes about 66 times in 100 instead of half the time. The zone of mixed answers covers about a third of the tolerance, and a shaft 5 micrometers too small still passes about 6.5 times in 100. If undersize shafts matter, move the gauge's switch point above the limit, or measure parts near the limit with an instrument that gives a number.
+
+### The details
 
 - **The gauge accepts slightly undersize shafts.** Its 50% point is 1.1 µm below the limit. A shaft exactly at the LSL is accepted with probability Φ(0.42) = 0.66, not the 0.5 a centered gauge would give.
 - **The bias looks real.** A parametric bootstrap of this fit (5,000 simulated studies) gives a 95% interval for the bias of −0.0018 to −0.0004 mm, which excludes zero. A maximum likelihood probit fit gives a similar picture: μ = 9.9790 mm, σ = 0.0022 mm.

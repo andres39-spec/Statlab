@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de barras** compara un número entre categorías con una barra por categoría, de largo proporcional al valor. Las categorías pueden ser líneas, turnos, tipos de defecto, proveedores o meses; el valor suele ser un conteo, un total o una tasa. Como las personas comparan con mucha exactitud largos sobre una base común, la gráfica de barras es la forma más confiable de mostrar en qué difieren las categorías.
 
+## En palabras sencillas
+
+Una gráfica de barras le da a cada categoría, como una línea, un turno o un proveedor, una barra tan larga como su número, todas paradas sobre el mismo piso. Las personas comparan longitudes lado a lado muy bien, así que las barras dejan ver fácilmente qué categoría es la mayor y por cuánto. Revisa dos cosas antes de creerle a una gráfica de barras: si las barras empiezan en cero y qué cuentan exactamente.
+
 ## Cuándo usarla
 
 - Comparas conteos o totales entre categorías: desecho por línea, quejas por producto, tiempo muerto por causa.
@@ -55,6 +59,12 @@ L3 tiene la tasa más baja (4.12 por mil) y L4 la más alta (5.15), frente a una
 Ahora supón que alguien vuelve a dibujar la gráfica de conteos con el eje vertical empezando en 190 para "acercar". La barra de L3 mide 240 − 190 = 50 unidades y la de L1 198 − 190 = 8 unidades, así que L3 parece 6.25 veces peor que L1. La proporción real es 240 / 198 = 1.21. Las diferencias son moderadas, y una gráfica con base en cero las muestra así.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Por cantidad, la línea L3 desechó más que las demás, 240 unidades, pero también fue la que más produjo. Por cada mil unidades producidas, L3 es la mejor línea, con 4.12, y L4 la peor, con 5.15. Así que la gráfica correcta depende de la pregunta: para bajar el costo total del desperdicio, empieza por L3; para encontrar la línea que trabaja peor, mira L4. Y si las barras no empiezan en cero, L3 puede verse seis veces peor que L1 cuando solo es cerca de una quinta parte peor.
+
+### Los detalles
 
 - **Compara largos contra la base común.** Revisa que el eje empiece en cero antes de leer proporciones.
 - **Pregúntate qué cuentan las barras.** Unidades, costo, eventos y tasas pueden ordenar las mismas categorías de forma distinta.

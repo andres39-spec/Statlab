@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **distribución normal** es la curva simétrica en forma de campana que describe cómo se dispersan muchas mediciones alrededor de su promedio. La fijan dos números: la media μ, que define el centro, y la desviación estándar σ, que define el ancho. Cerca del 68% de los valores cae a menos de una desviación estándar de la media, el 95% a menos de dos y el 99.7% a menos de tres. Los ingenieros la usan para convertir una media y una desviación estándar en una predicción: cuántas piezas caerán fuera de un límite, dónde poner un objetivo, qué tan anchos deben ser los límites de control.
 
+## En palabras sencillas
+
+Muchas mediciones, como pesos de llenado o diámetros de flechas, se amontonan en una conocida forma de campana: la mayoría de los valores quedan cerca del promedio, menos quedan más lejos y muy pocos quedan muy lejos, por igual de los dos lados. Esa curva en forma de campana queda fijada por solo dos números, dónde está su centro y qué tan ancha es. Conociéndolos, puedes predecir qué proporción de piezas caerá más allá de un límite, así como conocer la temperatura usual de un pueblo y su vaivén te dice qué tan seguido hiela.
+
 ## La forma y sus dos números
 
 Todas las curvas normales tienen la misma forma; solo cambian su centro y su ancho. La altura de la curva en un valor x es:

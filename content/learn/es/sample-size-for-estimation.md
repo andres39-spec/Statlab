@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **tamaño de muestra para estimación** responde una pregunta distinta a la de una prueba: no "¿puedo detectar un cambio?", sino "¿cuántas unidades necesito para que mi estimación quede a ±E del valor real, con 95% de confianza?". Eliges el margen de error E, el nivel de confianza y un valor de planeación para la dispersión, y la fórmula da n. Esta página cubre los tres casos más comunes: una media, una proporción y una desviación estándar.
 
+## En palabras sencillas
+
+A veces la meta no es demostrar un cambio sino simplemente conocer bien un número: el tiempo de ciclo promedio, la tasa de retrabajo, la dispersión típica de un par de apriete. Este cálculo encuentra cuántas unidades medir para que la estimación probablemente quede a no más de una distancia elegida de la verdad, como una encuesta que quiere su respuesta a 3 puntos o menos. Necesita una estimación aproximada de cuánto se dispersan los valores; entre mejor sea, mejor el plan.
+
 ## Cuándo usarlo
 
 - Necesitas una cifra base con precisión conocida: el tiempo de ciclo medio de una celda nueva, el rendimiento a la primera de una línea, la desviación estándar de una dimensión.
@@ -67,6 +71,12 @@ Una planta arranca una celda de ensamble nueva y quiere tres cifras base, cada u
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Para precisar el tiempo de ciclo promedio a cerca de 1 segundo, planea 64 ciclos, si los ciclos suelen dispersarse 4 segundos. Para la tasa de retrabajo a 3 puntos porcentuales, se necesitan 1,068 ensambles si no sabes nada de antemano, pero solo 385 si celdas parecidas corren cerca de 10%, así que una estimación previa vale la pena. Precisar la dispersión misma sale caro: 70 lecturas de par todavía la dejan incierta por cerca de 15 a 20%. Reducir la distancia a la mitad requiere cuatro veces más unidades, y una estimación de la dispersión demasiado baja deja el plan corto, así que estima con cautela.
+
+### Los detalles
 
 - **Lo que imprime StatLab.** Estadísticas › Potencia y tamaño de muestra › Tamaño de muestra para estimación busca la n más chica cuyo intervalo, el que StatLab reporta para ese parámetro, queda dentro del margen: t para una media con σ estimada (64 ciclos, un margen de 0.999 s, como arriba), el intervalo exacto (Clopper-Pearson) para una proporción y el intervalo ji cuadrada para una desviación estándar (70 lecturas dan −0.143σ y +0.1999σ). El intervalo exacto es más ancho que el normal, así que para la tasa de retrabajo pide 1,098 ensambles con p = 0.5 y 492 con p = 0.10, donde la fórmula normal da 1,068 y 385; a cambio, el margen se cumple de los dos lados, incluso para eventos raros.
 - **La precisión mejora con √n.** Reducir el margen de error a la mitad cuesta cuatro veces la muestra: pasar de n = 25 a 100 baja el margen de una media de unos 0.41σ a 0.20σ.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Sample size for a 2-variances test** is the number of units per group needed so that a [2-variances test](learn:two-variances-test) detects a given ratio between two standard deviations with a chosen power. For normal data the ratio of sample variances follows an F distribution, so the power of the F test can be computed exactly. Expect large samples: detecting that one process varies 50% more than another takes about 50 units from each.
 
+## In plain words
+
+Showing that one process is more scattered than another takes many units from each, because spread is hard to pin down from a few values. This calculation finds how many units per group give a good chance of noticing that one group's typical distance from its average is a given number of times the other's, such as one and a half times.
+
 ## When to use it
 
 - You suspect one machine, cavity, supplier or operator produces more variation than another and want a fair test.
@@ -50,6 +54,12 @@ If only the direction "machine 2 varies more" matters, a one-sided test needs 40
 ```
 
 ## How to read the results
+
+### In plain words
+
+Fifty housings from each machine give an 80% chance of noticing that machine 2 scatters 1.5 times as much as machine 1; a simulation of 200,000 comparisons agrees. The decision rule is simple: declare a difference if machine 2's measured spread is more than 1.33 times machine 1's, or less than 0.75 times. If only "machine 2 scatters more" matters, 40 per machine are enough. Ten per machine would be nearly useless: even twice the spread would be noticed only half the time. The same 50 parts also serve a comparison of the averages.
+
+### The details
 
 - **Fifty parts per machine** give an 80% chance of detecting a 1.5 ratio.
 - **Ten parts per group are nearly useless for variation.** Even a doubling of σ is detected only half the time.

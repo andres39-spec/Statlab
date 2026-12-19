@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 **Chunky data** are measurements recorded in steps that are too large compared with the variation of the process. When most readings land on two or three values, a control chart's limits come out too tight, and the chart flags points that are perfectly normal. The **chunky-data check** compares the measurement increment with the range chart and tells you whether the data can support control limits at all.
 
+## In plain words
+
+If you measure to the nearest centimeter something that only varies by millimeters, most readings come out the same and the small, normal differences vanish. Data recorded in steps that are too coarse for the process are called chunky. On a control chart, which plots values in time order, they draw the warning lines too tight, so normal parts set off false alarms. The chunky-data check compares the recording step with the process's own variation and tells you whether the readings are fine enough for a chart at all.
+
 ## When to use it
 
 - Before you trust the limits of any [I-MR chart](learn:i-mr-chart), [Xbar-R chart](learn:xbar-r-chart) or capability study.
@@ -77,6 +81,12 @@ All 20 pins are inside the limits. Pin 18 was the largest pin, but not a signal.
 Wheeler shows the same effect with 27 subgroups of 5 rheostat knob measurements in his article "What is Chunky Data?". Recorded to 0.001 inch, 19 possible ranges lie within the range chart's limits, and the average and range chart shows a process in control. Rounded to 0.01 inch, the upper range limit falls to 0.0102 inch, only 2 possible ranges (0 and 0.01) lie within it, and the chart now shows 4 averages and 2 ranges outside their limits. The parts did not change; the chart lost its view of them.
 
 ## How to read the results
+
+### In plain words
+
+With the gage reading to 0.01 mm, 13 of the 19 jumps between neighboring pins were exactly zero, and pin 18 looked like an alarm, though nothing was wrong with the grinder. Measured again to 0.001 mm, the same 20 pins all fall within the chart's ordinary range, and pin 18 is simply the largest pin. A step of 0.01 mm was about 1.7 times the process's typical variation, too coarse for a chart. Fix the measurement, not the warning lines: use a finer gage, or record every digit it gives.
+
+### The details
 
 - **Chunky data make limits too tight.** Rounding to 0.01 mm turned most small differences into zero, so MR̄ shrank from 0.00658 to 0.00421 mm and the limits moved in. A normal pin then looked like a special cause.
 - **Compare the increment with σ̂.** Here the increment (0.01 mm) is about 1.7 times the process standard deviation measured with the fine gage (0.00583 mm). That is too coarse for a control chart.

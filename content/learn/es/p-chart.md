@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica P** muestra la proporción de artículos defectuosos (no conformes) de cada muestra a lo largo del tiempo. Cada artículo se clasifica como bueno o malo, y la gráfica pregunta si la fracción de artículos malos es estable. Sus límites de control salen de la distribución binomial y se ensanchan con muestras pequeñas y se angostan con muestras grandes, así que la gráfica P maneja tamaños de muestra que cambian de un periodo a otro.
 
+## En palabras sencillas
+
+Muchas revisiones terminan en un simple pasa o no pasa: una pieza está buena o defectuosa, un formulario está completo o no. Esta gráfica traza, día a día, la proporción de artículos que fallaron, con líneas que muestran cuánto varía esa proporción por sí sola de forma ordinaria. Las líneas quedan más abiertas en días con pocos artículos y más cerradas en días ocupados, porque un conteo pequeño se mueve más por azar, como unos cuantos volados comparados con muchos.
+
 ## Cuándo usarla
 
 - Cada artículo pasa o falla: una prueba de fugas, una inspección visual, una muestra de laboratorio rechazada, una entrega tardía.
@@ -63,6 +67,12 @@ En total, 267 de 7,931 muestras llegaron hemolizadas: p̄ = 0.0337, o 3.37%.
 El día 14 queda muy por encima de su límite superior. La mayoría de las muestras rechazadas ese día venían de urgencias, cuya línea de tubo neumático se había dejado a mayor velocidad después de un mantenimiento. Una vez restablecida la velocidad, el día 14 sale de la base: p̄ = 226/7,478 = 0.0302, y los límites se recalculan con ese valor.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+En los 20 días, 3.37% de las muestras llegaron dañadas, y casi todos los días quedan dentro de su propio rango ordinario. El día 14 no: 9.05% de sus muestras estaban dañadas, muy por encima de la línea superior de ese día, 5.91%. Se encontró la causa: la línea de tubo neumático de urgencias se había acelerado después de un mantenimiento. Con la velocidad restablecida y el día 14 apartado, la tasa usual es 3.02%. Si todavía es demasiado alta, reaccionar a días sueltos no lo arreglará: cambia el sistema mismo, como la forma de tomar y transportar las muestras.
+
+### Los detalles
 
 - **Un punto arriba del límite superior** indica más defectuosos de los que explica el azar para una muestra de ese tamaño. Busca qué fue distinto ese día.
 - **Un punto bajo el límite inferior** indica pocos defectuosos de forma inusual. También vale la pena revisarlo: puede ser una mejora real o un cambio en cómo se inspeccionó o registró.

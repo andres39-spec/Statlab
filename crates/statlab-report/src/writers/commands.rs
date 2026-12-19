@@ -82,7 +82,7 @@ struct ReportJson {
 
 /// A view with nothing in it, for an entry without one.
 fn empty_view() -> ResultView {
-    ResultView { tables: Vec::new(), graphs: Vec::new(), explain: Vec::new(), glossary: Vec::new() }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables: Vec::new(), graphs: Vec::new(), explain: Vec::new(), glossary: Vec::new() }
 }
 
 /// The view of an entry: the one given for it, found by where it is among the entries, or else
