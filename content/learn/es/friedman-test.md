@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de Friedman** compara tres o más tratamientos cuando cada tratamiento se aplica al mismo conjunto de bloques: las mismas máquinas, operadores, lotes de material o paneles de prueba. Asigna rangos a los tratamientos dentro de cada bloque, así que las diferencias entre bloques desaparecen, y luego pregunta si algún tratamiento queda de forma constante más alto que los demás. Es la versión por rangos de un ANOVA de dos factores sin réplicas, y extiende la comparación pareada de la [prueba de rangos con signo de Wilcoxon](learn:wilcoxon-signed-rank-test) a más de dos tratamientos.
 
+## En palabras sencillas
+
+Cuando pruebas varios tratamientos en las mismas máquinas, las máquinas mismas pueden diferir tanto que esconden las diferencias entre los tratamientos. La prueba de Friedman compara los tratamientos dentro de cada máquina: en cada máquina ordena los tratamientos del peor al mejor, y luego pregunta si algún tratamiento sigue quedando arriba en todas las máquinas más de lo que explicaría el azar. Como cada máquina solo se compara consigo misma, las grandes diferencias entre máquinas se eliminan.
+
 ## Cuándo usarla
 
 - Cada uno de varios tratamientos (fluidos, herramientas, recetas, métodos) se prueba en cada uno de varios bloques, y los bloques difieren mucho entre sí.
@@ -84,6 +88,12 @@ Rangos dentro de cada torno (1 = vida más corta):
 Como comparación, una prueba de Kruskal–Wallis que ignora los tornos da p = 0.84. La dispersión entre tornos (de unas 190 a 430 piezas) esconde por completo el efecto del fluido, a menos que cada torno se compare consigo mismo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los fluidos no dan todos la misma vida de herramienta: el valor p, la probabilidad de órdenes así de constantes si todos los fluidos fueran igual de buenos, es 0.0022. El fluido D queda primero en cinco de los seis tornos y el B segundo, mientras A y C van atrás. Los tornos coinciden mucho en ese orden. Con D, la mediana de la vida de herramienta, el valor de en medio entre los tornos, es de 303 piezas por filo contra unas 276 de A y C, una ganancia de cerca del 10%. Ignorar los tornos habría escondido todo esto, porque difieren en más de 200 piezas. Pondera la ganancia contra el costo del fluido D, y compara D con el fluido actual torno por torno para medir la ganancia.
+
+### Los detalles
 
 - **El valor p** de 0.0022 dice que los fluidos no dan todos la misma vida de herramienta.
 - **Las sumas de rangos muestran el orden.** El fluido D queda primero en cinco de seis tornos, y el B segundo; los fluidos A y C quedan abajo.

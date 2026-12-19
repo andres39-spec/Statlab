@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **dotplot** places one dot for each value along a number line and stacks dots that land on the same spot. It shows every observation, so you see the center, the spread, clusters, gaps and stray values at once, with nothing hidden inside a bar. It works best for small and medium samples, from about 10 to 100 values.
 
+## In plain words
+
+A dotplot puts one dot for each value along a number line and stacks dots that land on the same spot, like marbles piling up in slots. Because every value stays visible, you see at once where most values sit, how widely they spread, and any clusters, gaps or stray values. It works best with about 10 to 100 values.
+
 ## When to use it
 
 - You have too few values for a reliable [histogram](learn:histogram), say under 30 to 50.
@@ -53,6 +57,12 @@ The counts per second are 3, 6, 8, 4 and 2 for 43 to 47 s, then one cycle at 52 
 The summary statistics blur this picture. The mean of all 25 cycles is 45.64 s and the standard deviation 3.15 s. Without the two long cycles, the mean is 44.83 s and the standard deviation only 1.15 s. The two long cycles nearly triple the standard deviation, so a capacity plan based on 3.15 s would treat ordinary cycles as far more variable than they are. The supervisor's next question is not "why is the station variable?" but "what happened in cycles 14 and 23?" In this case the operator recalled a jammed screw feeder both times.
 
 ## How to read the results
+
+### In plain words
+
+Most cycles pile up between 43 and 47 seconds, centered at 45, comfortably inside the 48-second takt time. Two cycles, at 52 and 58 seconds, sit apart behind a clear gap. Those two alone nearly triple the typical spread: with them the standard deviation, the typical distance of a cycle from the average, is 3.15 seconds; without them it is 1.15. So the useful question is not why the station varies, but what happened in those two cycles. Trace them back to their records before planning capacity on the wider spread.
+
+### The details
 
 - **Center and spread of the main group.** Where do most dots pile up, and how wide is the pile?
 - **Gaps.** An empty stretch between groups of dots suggests two different conditions, not one process with a long tail.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Double exponential smoothing**, also called Holt's method, forecasts a series that has a trend. It keeps two smoothed quantities, the current level and the current slope, and updates both every period. Forecasts continue the latest slope in a straight line. Unlike a fitted trend line, the slope can change over time, so the forecast adapts when growth speeds up or slows down.
 
+## In plain words
+
+Double exponential smoothing forecasts a series that keeps growing or shrinking. It tracks two things as each new period arrives: where the series is now, and how fast it is climbing. Recent periods count more than old ones, so if growth speeds up or slows down, the forecast follows. The forecast simply continues the latest climb in a straight line, like extending the last stretch of a road.
+
 ## When to use it
 
 - The series grows or declines, with no seasonal pattern.
@@ -67,6 +71,12 @@ The slope starts low, because the first six months happen to be noisy, and climb
 For month 25: 399.40 + 4.51 = 403.9. The two weight pairs differ by less than 4 orders after six months, so the forecast is not sensitive to the exact weights. The distributor plans purchases of the fitting at about 404 to 426 a month over the next half year.
 
 ## How to read the results
+
+### In plain words
+
+At the end of the two years the orders stand at about 399 a month and are growing by about 4.5 orders a month. Continuing that climb gives forecasts of about 404 orders next month rising to about 426 in six months. One-step-ahead forecasts on the past data missed by about 2% on average. Trying other weights moved the six-month forecasts by fewer than 4 orders, so the result does not hinge on fine-tuning. Plan purchases at about 404 to 426 a month, and expect forecasts further ahead to miss by more.
+
+### The details
 
 - **The final level** is the smoothed current value of the series; **the final trend** is the current growth per period (4.5 orders a month here).
 - **The forecast** is a straight line from the final level with the final slope. It does not curve.

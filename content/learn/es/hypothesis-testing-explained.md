@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **prueba de hipótesis** es una forma ordenada de decidir si tus datos muestran un efecto real o podrían ser fácilmente azar. Empiezas suponiendo que nada cambió (la **hipótesis nula**), calculas qué tan sorprendentes serían tus datos bajo esa suposición (el **valor p**), y rechazas la suposición solo si los datos serían bastante sorprendentes, por lo general menos del 5% de las veces. Para un ingeniero responde preguntas como "¿la llenadora está fuera del objetivo?", "¿la herramienta nueva redujo la variación?" o "¿los dos proveedores son distintos?", con un riesgo de falsa alarma conocido y controlado.
 
+## En palabras sencillas
+
+Una prueba es una forma cuidadosa de decidir si tus datos muestran un cambio real o podrían ser fácilmente azar. Funciona como un juicio: empiezas presumiendo que nada ha cambiado, como se presume inocente a un acusado, y solo concluyes otra cosa si la evidencia sería muy sorprendente bajo esa presunción. El valor p es la probabilidad de datos al menos tan sorprendentes como los tuyos si nada hubiera cambiado en realidad. Cuando esa probabilidad está debajo de un umbral que eliges de antemano, por lo común 5 de cada 100, concluyes que el cambio es real. Una probabilidad grande no prueba que nada cambió; solo significa que los datos no lo mostraron.
+
 ## La lógica en palabras sencillas
 
 Toda muestra varía. Pesa diez botellas de una llenadora ajustada exactamente al objetivo y su promedio aun así no quedará exactamente en el objetivo. Así que cuando un promedio sale 1.3 g arriba, la pregunta real es: ¿1.3 g es más de lo que produciría el vaivén normal de una muestra a otra?

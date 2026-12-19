@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de Mann–Whitney** (también llamada prueba de la suma de rangos de Wilcoxon) compara dos grupos independientes sin suponer datos normales. Junta las dos muestras, asigna rangos a todos los valores y pregunta si los rangos de un grupo son sistemáticamente más altos que los del otro. Es la alternativa habitual a la [prueba t de 2 muestras](learn:two-sample-t-test) cuando los datos son asimétricos, tienen atípicos o solo son ordinales.
 
+## En palabras sencillas
+
+Para comparar dos grupos separados cuando los valores están cargados a un lado, tienen unos cuantos extremos o solo son posiciones, la prueba de Mann-Whitney pone todos los valores en una fila del menor al mayor y pregunta si los valores de un grupo siguen quedando más arriba en esa fila que los del otro, más de lo que explicaría el azar. Como trabaja con posiciones, unas cuantas demoras muy largas no pueden dominar la respuesta. También estima qué tan grande es la diferencia típica.
+
 ## Cuándo usarla
 
 - Comparar dos máquinas, turnos, proveedores o métodos en una medición asimétrica, como tiempos, conteos de partículas o rugosidad.
@@ -72,6 +76,12 @@ Los tiempos de respuesta son asimétricos a la derecha (unos cuantos retrasos la
 - En StatLab, con la noche como primera muestra, W = 186 (la suma de rangos de la noche) y el valor p ajustado es este 0.0010; también se imprime el valor p exacto dados los empates, 0.00037, que es el que toma la lectura.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los resultados urgentes sí tardan más de noche: el valor p, la probabilidad de una diferencia así de constante si los dos turnos en realidad fueran iguales, es 0.001, cerca de 1 en 1,000. La mediana, el tiempo de en medio, es de 40.5 minutos de día y de 50 de noche, y un resultado típico tarda unos 10 minutos más de noche, posiblemente entre 5 y 17 minutos más. Contra una meta de 45 minutos, el turno de día la cumple en 10 de 12 pruebas y el de noche solo en 2 de 11. El turno de noche también tiene las demoras más largas, así que mapea su flujo de trabajo, desde el transporte de la muestra hasta quién revisa los resultados.
+
+### Los detalles
 
 - **El valor p** de 0.001 dice que los tiempos de respuesta del turno de noche son sistemáticamente más largos. No es un patrón casual de una muestra pequeña.
 - **La estimación** dice que un resultado urgente de potasio típico tarda unos 10 minutos más de noche, y probablemente entre 5 y 17 minutos más.

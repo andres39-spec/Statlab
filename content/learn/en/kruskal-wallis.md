@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **Kruskal–Wallis test** compares three or more independent groups without assuming normal data. It ranks all the values together and asks whether the average rank differs between groups more than chance would allow. It is the rank-based alternative to [one-way ANOVA](learn:one-way-anova) and the extension of the [Mann–Whitney test](learn:mann-whitney-test) to more than two groups.
 
+## In plain words
+
+To compare three or more groups when the values are lopsided or have a few extreme ones, the Kruskal-Wallis test ranks all the values together from smallest to largest and asks whether some group's ranks sit higher than luck would explain. Working with ranks means a single extreme value counts only as "the largest", so it cannot dominate the result. It answers whether the groups differ, and follow-up comparisons show which pairs.
+
 ## When to use it
 
 - Comparing three or more suppliers, machines, lots or methods on a measurement that is skewed or has outliers.
@@ -79,6 +83,12 @@ Dunn's pairwise comparisons, Bonferroni-adjusted for 3 comparisons:
 | B vs C | −7.94 | −2.25 | 0.074 |
 
 ## How to read the results
+
+### In plain words
+
+The suppliers do not all give the same leakage: the p-value, the chance of ranks this far apart if all three suppliers were alike, is 0.0027. The pairwise comparisons show where: supplier C leaks clearly more than A, while B sits in between and is not clearly different from either with 8 parts each. All 24 parts pass the 10 microampere limit, but C's median, its middle value, is more than twice A's, and its worst part nearly reaches the limit. Higher leakage often means a weaker insulating layer inside the capacitor, so look closer at supplier C before approving it.
+
+### The details
 
 - **The p-value** of 0.0027 says the suppliers do not all give the same leakage current.
 - **The follow-up shows where.** Supplier C's capacitors leak clearly more than Supplier A's. Supplier B sits in between; the evidence that it differs from C is suggestive (adjusted p = 0.074) but not conclusive with 8 parts each.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica NP** muestra el número de artículos defectuosos encontrados en cada muestra, cuando todas las muestras tienen el mismo tamaño. Cada artículo se juzga bueno o malo, y la gráfica muestra si el conteo de artículos malos se mantiene dentro del rango que produciría el puro azar. Es la [gráfica P](learn:p-chart) en conteos en lugar de proporciones, lo que suele ser más fácil para la gente en planta: "26 tapas malas" les dice más que "0.052".
 
+## En palabras sencillas
+
+Una gráfica NP muestra cuántas piezas malas aparecen en cada muestra, cuando todas las muestras son del mismo tamaño, como 500 tapas por turno. Cada pieza es buena o mala, y la gráfica muestra si la cuenta de las malas se mantiene en el rango que el azar por sí solo daría de ordinario. Una cuenta fuera de ese rango dice que algo cambió en ese periodo y vale la pena investigarlo.
+
 ## Cuándo usarla
 
 - Los artículos se clasifican como defectuosos o no (pasa/no pasa).
@@ -56,6 +60,12 @@ El turno 16, con 26 tapas defectuosas, queda arriba del límite superior; todos 
 Fíjate en el límite inferior. Como está por encima de cero, un turno sin ninguna tapa defectuosa caería debajo de él. Valdría la pena revisarlo: una mejora real o un descuido en la inspección.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El turno 16, con 26 tapas malas, queda arriba de la línea superior; todos los demás turnos quedan en el rango ordinario de cerca de 1 a 20. El turno 16 fue el primero después de un paro de fin de semana, y el molde arrancó antes de estar caliente, lo que causó tiros cortos; la instrucción de arranque ahora exige revisar la temperatura. Sin el turno 16, el proceso hace cerca de 2% de tapas malas, unas 10 de cada 500, y esa tasa está metida en la forma en que corre el proceso: solo un cambio al proceso la bajará. Una gráfica de tipos de defecto ordenados por cuenta es un buen siguiente paso.
+
+### Los detalles
 
 - **Un conteo arriba del LCS** son más defectuosos de los que el proceso produce normalmente. Busca qué fue distinto en el periodo de esa muestra.
 - **Un conteo bajo el LCI** es inusualmente bueno. Confirma que la inspección se hizo como siempre antes de celebrar.

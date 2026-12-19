@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de individuos**, o gráfica I, muestra mediciones sueltas en orden de tiempo, con una línea central en su media y límites de control a tres desviaciones estándar. La desviación estándar sale del rango móvil promedio, la diferencia típica entre valores consecutivos, así que las derivas lentas y los corrimientos no la inflan. Es la mitad superior de la [gráfica I-MR](learn:i-mr-chart), mostrada sola cuando quieres una imagen simple y limpia.
 
+## En palabras sencillas
+
+Una gráfica de individuales muestra mediciones sueltas en orden de tiempo, con una línea central en su promedio y dos líneas que marcan hasta dónde llega la variación ordinaria de un punto a otro. Qué tan ancha es esa banda sale de la diferencia típica entre valores vecinos, así que un corrimiento lento no se esconde ensanchando las líneas. Los puntos más allá de una línea, o patrones como varios puntos de un mismo lado, señalan un cambio que vale la pena investigar.
+
 ## Cuándo usarla
 
 - Obtienes un valor a la vez: un resultado por corrida, por lote o por día, y no hay un subgrupo natural.
@@ -66,6 +70,12 @@ El día 21 se carga un lote nuevo de reactivo. Los cuatro resultados siguientes 
 Ninguno de los cuatro puntos cruza un límite de control, pero los cuatro están arriba de 102.20 mg/dL, más allá de 1σ del mismo lado. La prueba 6 (4 de 5 puntos más allá de 1σ) da una señal el día 24. El promedio de los días 21 a 24 es 103.6 mg/dL, unos 3 mg/dL arriba de la base. El laboratorio recalibra el método con el lote nuevo de reactivo y vuelve a correr las muestras de pacientes de esos días que estaban cerca de un nivel de decisión clínica.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Ningún resultado después del nuevo lote de reactivo cruzó una línea, pero los cuatro quedaron arriba de la banda donde caen la mayoría de los resultados ordinarios, del mismo lado. Ese patrón rara vez ocurre por casualidad y disparó un aviso el día 24. Los cuatro resultados promedian 103.6 mg/dL, unos 3 mg/dL arriba de la referencia: el nuevo lote de reactivo corrió los resultados. El laboratorio recalibró la prueba con el nuevo lote y repitió las muestras de pacientes cercanas a una decisión de tratamiento. Después de un cambio de lote, vigila corrimientos pequeños como este, que ningún punto aislado revela.
+
+### Los detalles
 
 - **Un punto fuera de los límites** es un cambio grande y repentino, o un error en esa medición. Repítela o revísala antes de actuar sobre el proceso.
 - **La prueba 2 o la prueba 6** suelen indicar un cambio de nivel, típico después de un lote nuevo, una recalibración o un mantenimiento.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **mixed effects model** contains both fixed factors, whose specific levels you chose and care about (two cure temperatures, three machine settings), and random factors, whose levels are a sample from a larger population (five batches out of all the batches the supplier will ever make, six operators out of the workforce). It estimates the fixed effects, splits the variation into **variance components** for each random source, and, most important, tests the fixed effects against the right error term.
 
+## In plain words
+
+Some things in an experiment you choose on purpose, like two cure temperatures. Others are just a sample of many, like five batches out of all the batches a supplier will ever make. A mixed effects model treats the two kinds differently. It asks whether the chosen settings make a difference that will hold for future batches too, not just the ones you happened to test, and it shows how much of the variation comes from each random source, such as batches or operators.
+
 ## When to use it
 
 - Some factors are samples: material lots, batches, parts, operators, days, test sites. You want conclusions that hold for future batches or operators, not just the ones in the study.
@@ -83,6 +87,12 @@ Variance components:
 The mean gain from 150 to 170 °C is 1.39 MPa. With the interaction mean square as the error term (4 degrees of freedom, t = 2.776), its 95% confidence interval is −0.46 to 3.24 MPa.
 
 ## How to read the results
+
+### In plain words
+
+The hotter cure raised strength by 1.39 MPa on average, but the gain varied a lot from batch to batch: from 2.55 MPa better to 1.10 MPa worse. The effect of temperature depends on the batch, so with only five batches the average gain for future batches is not proven: it could plausibly be anywhere from 0.46 MPa worse to 3.24 MPa better. Treating the five batches as if they were the only ones would have claimed a sure gain, which is misleading. Batch-to-batch differences are by far the largest source of variation, about 82% of it, so work with the supplier on batch consistency and find out why batch 5 behaves differently before changing the cure.
+
+### The details
 
 - **The temperature gain is not proven for future batches.** It ranges from +2.55 MPa (batch 1) to −1.10 MPa (batch 5). The interaction is large and real, so five batches cannot pin down the average gain: p = 0.105.
 - **A fixed-effects analysis would mislead.** Testing temperature against the coupon-to-coupon error (MS = 0.1275, 10 degrees of freedom) gives F = 75.8 and p < 0.001, with an interval of 1.03 to 1.75 MPa. That answer is about these five batches only, and it ignores that the next batch may respond differently.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **heatmap** shows a table of numbers as a grid of colored cells: rows for one category, columns for another, and a color for each value. Darker or more intense cells stand for larger values, so the eye finds the hot spots, the stripes and the blocks in seconds, even in a table too large to read cell by cell. It works for any two-way table: defect rate by machine and hour, downtime by line and week, or the correlations between many variables.
 
+## In plain words
+
+A heatmap turns a table of numbers into a grid of colored squares, darker for larger values, like a weather map of a table. The eye finds hot spots, stripes and blocks in seconds, even in a table too big to read cell by cell. It works for any table with one category down the side and another across the top, such as rejects by machine and weekday.
+
 ## When to use it
 
 - You have a value for every combination of two categories, such as press and weekday, and want to see where it is high.
@@ -50,6 +54,12 @@ Drawn as a heatmap with a sequential scale from 2 to 9, three features appear at
 The row means alone would have ranked P3 as the worst press (3.93). The heatmap shows that P3 is ordinary from Tuesday to Saturday, averaging 3.04, and that its whole problem is Monday. The useful questions are about P3's Monday startup, not about P3 in general.
 
 ## How to read the results
+
+### In plain words
+
+Three things jump out. One very dark cell: press P3 on Mondays, at 8.4 rejects per thousand, more than twice the plant average. A darker Monday column: every press does worse on Mondays, which points to restarting after the weekend, such as cold dies or dry lubrication. And one medium-dark cell: press P2 on Saturdays. Looking only at each press's average, P3 would seem the worst press overall, but from Tuesday to Saturday it is ordinary; its whole problem is Monday. So study P3's Monday start-up rather than the press in general, and check that each dark cell rests on enough parts before acting.
+
+### The details
 
 - **Single cells** that stand out point to a specific combination: one machine at one time.
 - **Full rows or columns** point to one factor acting everywhere: a machine that is always worse, or a time slot that is bad for all.

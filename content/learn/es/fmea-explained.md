@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **El AMEF (análisis de modo y efecto de falla, FMEA por sus siglas en inglés) es un método estructurado y en equipo para encontrar las formas en que un diseño o un proceso puede fallar, juzgar qué tan grave y qué tan probable es cada falla, y actuar antes de que llegue al cliente.** Un AMEF de diseño (AMEFD o DFMEA) analiza un producto; un AMEF de proceso (AMEFP o PFMEA) analiza los pasos con que se fabrica. Cada falla se califica en severidad, ocurrencia y detección, en escalas del 1 al 10. En el manual AIAG-VDA de 2019, usado en gran parte de la industria automotriz, esas tres calificaciones llevan a una **prioridad de acción** (AP) Alta, Media o Baja, que reemplazó al antiguo número de prioridad de riesgo (NPR o RPN).
 
+## En palabras sencillas
+
+Un AMEF es la lista ordenada que hace un equipo de todo lo que podría salir mal en un producto o en un paso del proceso, escrita antes de que salga mal. Para cada forma en que podría fallar, el equipo pregunta qué tan grave sería el resultado para el cliente, qué tan seguido podría ocurrir la causa y qué tan probable es atrapar el problema antes de que la pieza salga. Luego actúa primero donde el daño sería mayor, como una familia que revisa el gas y las alarmas de humo antes de preocuparse por una puerta que rechina.
+
 ## De dónde viene el AMEF
 
 El AMEF nació en procedimientos militares de Estados Unidos alrededor de 1950, pasó a la industria aeroespacial en los años sesenta y a la automotriz en los setenta. Durante décadas, las armadoras norteamericanas y las alemanas usaron manuales distintos. En 2019, el Automotive Industry Action Group (AIAG) y la Asociación Alemana de la Industria Automotriz (VDA) publicaron un manual conjunto con un método común de siete pasos, que es el que se describe aquí. Las ideas sirven en cualquier industria.

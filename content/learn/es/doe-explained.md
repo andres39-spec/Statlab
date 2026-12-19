@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **diseño de experimentos (DOE)** es una forma de aprender cómo afectan las entradas a una salida cambiando varias entradas a la vez, con un patrón planeado, y analizando los resultados con estadística. Un diseño bien elegido estima el efecto de cada factor y sus interacciones con muchas menos corridas que probar un factor a la vez, y te dice qué tan seguro puedes estar de cada conclusión. Esta guía explica las ideas, las principales familias de diseños y cómo planear un experimento de principio a fin.
 
+## En palabras sencillas
+
+Cambiar un ajuste a la vez y ver qué pasa es lento, y se pierde los casos en que el mejor valor de un ajuste depende de otro. El diseño de experimentos cambia varios ajustes a la vez con un patrón planeado, para que cada corrida te enseñe sobre todos los ajustes juntos. Es como una cata bien planeada donde cada combinación de ingredientes aparece de forma equilibrada: con pocas tandas aprendes qué ingredientes importan, cuáles funcionan juntos y qué tan seguro puedes estar.
+
 ## ¿Por qué no cambiar un factor a la vez?
 
 La forma intuitiva de experimentar es dejar todo fijo, cambiar un ajuste, ver qué pasa y seguir con el siguiente. Falla de dos maneras: necesita muchas corridas para la información que da, y no puede ver interacciones, donde el efecto de un factor depende del nivel de otro.

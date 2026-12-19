@@ -12,6 +12,10 @@ Good free statistics software for engineering work gives **results you can verif
 
 This guide explains each criterion, shows a simple accuracy test you can run on any tool, and describes how StatLab approaches each point.
 
+## In plain words
+
+A free program is only worth using if you can trust its numbers. Before you rely on one, ask six plain questions: has it been checked against published answers, does it say how it works out each result, where do your data go, does it work without internet, can you get your data in and out easily, and does it speak your language and write numbers your way. This guide explains each question and gives you a quick test you can run on any program yourself.
+
 ## Why "free" is not the main question
 
 Engineering decisions ride on statistical output: whether a process is released, whether a supplier's lot is accepted, whether a design change goes ahead. A tool that is free but quietly wrong, or that sends confidential process data to a server you know nothing about, is expensive in ways that do not show up on an invoice. So judge free software by the same standard as any other measuring instrument: is it accurate, is it traceable, and is it safe to use with real data?

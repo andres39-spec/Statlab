@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **EMP**, short for Evaluating the Measurement Process, is Donald Wheeler's approach to measurement system studies. It uses the same crossed data as a [crossed gage R&R](learn:gage-rr-crossed), with every operator measuring every part several times, but summarizes them differently. Instead of percentages of standard deviations, it reports the **probable error** of a single reading, checks whether readings are recorded in a sensible unit, and rates the system with the **intraclass correlation**: the share of the variance in the readings that comes from the parts. That share places the system in one of four monitor classes, which say how well the readings can track the process.
 
+## In plain words
+
+Before trusting a gauge, you want to know how much of what it shows is the parts and how much is the gauge itself. In this study each inspector measures the same few parts twice. The method then answers three plain questions: how far a single reading can stray, whether readings are recorded in a sensible unit, and what share of the variation in the readings comes from real differences between parts. That share rates the gauge from first class, where it sees changes in the process clearly, to fourth class, where it hardly sees them.
+
 ## When to use it
 
 - You want to know whether a measurement system is good enough for process monitoring and improvement, not only for accepting parts against a tolerance.
@@ -81,6 +85,12 @@ A seal plant checks a Shore A durometer used on molded O-rings. Five seals are e
 ```
 
 ## How to read the results
+
+### In plain words
+
+A single durometer reading is good to about 0.8 Shore A units: half of all readings land within 0.84 of the value many repeats would average to. Recording whole units is fine for a gauge this good. The three inspectors read about the same. About two thirds of the variation in the readings comes from the seals themselves, which makes this a second class gauge: a real change in the process would show on a chart at about 81% of its true size. That is good enough to track the process, so keep the gauge, and repeat the study with seals that span production if you need a sharper answer.
+
+### The details
 
 - **A single reading is good to about ±0.8 Shore A.** That is what the probable error says: half of all readings fall within 0.84 of the average that many repeats would give.
 - **The durometer is a second class monitor.** About two thirds of the variation in the readings comes from the seals. A shift in the process would show on a control chart at about 81% of its true size.

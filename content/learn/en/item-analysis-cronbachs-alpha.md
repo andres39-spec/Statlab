@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Item analysis** checks whether several questions (items) that are meant to measure the same thing, such as satisfaction with work instructions, hang together well enough to be added into one score. Its main statistic is **Cronbach's alpha**, a measure of internal consistency between 0 and 1 (it can even be negative when something is wrong). Alongside alpha, item analysis reports how each item correlates with the rest and what alpha would be without it, which points to items that do not belong or were scored the wrong way.
 
+## In plain words
+
+A survey often asks several questions meant to measure one thing, such as how good the work instructions are, and then adds the answers into one score. Item analysis checks whether those questions really pull together: if people who rate one question high also tend to rate the others high, the score is consistent. It gives one number between 0 and 1 for the whole set, and shows for each question whether it fits with the rest, which points to questions that are worded backward or measure something else.
+
 ## When to use it
 
 - You built a questionnaire, audit checklist or rating form and want to sum several items into one score.
@@ -83,6 +87,12 @@ Q5 correlates −0.82 with the rest, and alpha without it would be 0.845. Q5 is 
 The scale is now consistent (α = 0.889). Q2 is the weakest item: dropping it would raise alpha only to 0.893, a negligible gain, and it covers a different aspect (picture detail), so the team keeps it. With only eight respondents, these numbers are rough; the plant will repeat the analysis when the survey covers all cells.
 
 ## How to read the results
+
+### In plain words
+
+At first the questions did not pull together, with a consistency of only 0.34. The culprit was question 5, which is worded the other way round: agreeing with it is a bad sign. Once its answers were flipped, so that a 1 counts as a 5 and so on, consistency rose to 0.89, comfortably above the usual 0.7 threshold for comparing groups. Question 2 fits least well, but dropping it would barely help and it covers its own topic, so it stays. With only eight operators, treat these numbers as rough, and repeat the check when the survey covers more people.
+
+### The details
 
 - **Common rules of thumb:** alpha of 0.7 or more is usually acceptable for comparing groups, 0.8 or more for decisions about individuals. Treat them as conventions, not laws.
 - **Very high alpha (above about 0.95)** often means the items are near duplicates: you could ask fewer questions.

@@ -10,6 +10,10 @@ updated: 2026-12-14
 
 Esta página reúne las fórmulas que usa StatLab, una sección por grupo de herramientas, para que puedas comprobar un resultado a mano o ver exactamente qué significa un número. N es el número de valores, x̄ su media y s su desviación estándar muestral; x₍ᵢ₎ es el i-ésimo valor más pequeño; Φ es la distribución normal estándar acumulada y Φ⁻¹ su inversa. **Mostrar código**, debajo de cualquier resultado, da el mismo cálculo como Python ejecutable, con tus datos escritos.
 
+## En palabras sencillas
+
+Esta página es el recetario detrás de los números de StatLab. Para cada grupo de herramientas escribe cómo se calcula cada resultado, para que puedas rehacer un cálculo a mano o ver exactamente qué significa un número. No la necesitas para usar StatLab; es para cuando quieres comprobar un resultado o compararlo con otro programa. Mostrar código, debajo de cualquier resultado, da el mismo cálculo como un programa corto con tus propios datos.
+
 ## Estadísticas descriptivas
 
 ```formula

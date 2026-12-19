@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **paired equivalence test** shows that two treatments or methods applied to the same units give the same mean result within a margin you set in advance. Typical cases are a new gauge against a reference method on the same parts, or a part measured before and after a process step that should not change it. It works on the differences within each pair, so the large part-to-part variation drops out, and it uses TOST, two one-sided tests, to put the burden of proof on showing agreement.
 
+## In plain words
+
+To show that a new gauge agrees with a reference method, measure the same parts both ways and look at the difference on each part. Because each part is compared with itself, the large differences between parts drop out. The equivalence test then asks the data for evidence that the average difference is smaller than a margin set in advance, rather than merely failing to find a difference.
+
 ## When to use it
 
 - A faster or cheaper measurement method must replace a reference method, and you need to show the mean offset is acceptably small.
@@ -54,6 +58,12 @@ Mean difference d̄ = 0.417 µm, s_d = 1.099 µm, standard error 0.317 µm, 11 d
 The 90% confidence interval for the mean difference is 0.417 ± 1.796 × 0.317, from **−0.15 to 0.99 µm**, inside ±1.5 µm. The gauge is equivalent to the cross-section method on average (p = 0.003).
 
 ## How to read the results
+
+### In plain words
+
+On average the magnetic gauge reads 0.42 micrometers thicker than the cross-section. The range that catches the true average difference 90 times out of every 100 runs from 0.15 thinner to 0.99 thicker, inside the margin of 1.5 micrometers either way, so the gauge agrees with the reference on average. The p-value, the chance of data like these if the gauge were really off by 1.5 or more, is 0.003. The offset does not change with coating thickness. Single readings still scatter: most fall between 1.7 micrometers below and 2.6 above the cross-section value, so check that this is close enough before releasing parts on one reading.
+
+### The details
 
 - **The mean offset is small and well bounded.** The gauge reads about 0.4 µm high on average, and the data rule out an offset larger than about 1 µm in either direction.
 - **Pairing made the conclusion possible.** The panels range from 23.5 to 51.5 µm, a standard deviation of about 9.7 µm. Analyzed as two independent groups, the same data give a 90% interval of −6.4 to 7.2 µm and no equivalence. The difference within each panel scatters only 1.1 µm.

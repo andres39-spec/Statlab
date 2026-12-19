@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **transformación de Johnson** convierte datos no normales en datos aproximadamente normales eligiendo una de tres familias de curvas que propuso N. L. Johnson en 1949: SB para datos acotados por ambos lados, SL para datos tipo lognormal acotados por un lado y SU para datos no acotados con colas largas. Maneja formas que la transformación de Box-Cox no puede, como el sesgo a la izquierda, valores menores que cero y datos apretados contra un límite superior. Una vez que los datos son normales, puedes hacer un análisis de capacidad normal con los valores y los límites transformados.
 
+## En palabras sencillas
+
+Muchos métodos para juzgar un proceso suponen que los valores siguen la conocida curva de campana. Cuando no es así, por ejemplo cuando se amontonan contra un límite y se alargan hacia un lado, la transformación de Johnson los remodela con una curva bien elegida hasta que sí la siguen, como estirar un mapa arrugado hasta dejarlo plano. El límite se remodela de la misma manera, así que la proporción de valores más allá de él se calcula en la escala aplanada y vale también para los datos originales.
+
 ## Cuándo usarla
 
 - Los datos no son normales y la [transformación de Box-Cox](learn:box-cox-transformation) no se puede usar (ceros, valores negativos) o no produce datos normales.
@@ -65,6 +69,12 @@ La fracción esperada por debajo de 99.0% es de unas 8,400 PPM (0.84%).
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los valores de pureza se amontonan cerca del 100% y se alargan hacia el mínimo de 99.0%. Tratarlos como si tuvieran forma de campana habría predicho unos 700 lotes por millón debajo de 99.0%. Después de remodelarlos, la estimación es de unos 8,400 por millón, cerca de 1 lote de cada 120, porque la cola baja es más pesada de lo que permite una campana. Otras buenas curvas de remodelado dan entre unos 2,900 y 15,800 por millón, así que no des la cifra con mucha precisión a partir de 30 lotes: el mensaje honesto es que salen demasiados lotes bajos. El siguiente paso útil es encontrar qué tienen en común los cinco lotes debajo de 99.4%.
+
+### Los detalles
 
 - **La respuesta normal era demasiado amable.** En la escala original, PPL era 1.06, con unas 700 PPM. Después de la transformación, PPL es 0.80, con unas 8,400 PPM: la cola izquierda, donde está el límite, es más pesada de lo que permite una curva normal.
 - **La estimación de la cola es incierta.** Otros valores de z, de 0.33 a 0.61, también dan ajustes aceptables (p de 0.43 a 0.81), con PPM esperadas de entre 2,900 y 15,800 aproximadamente. Todos dicen que el proceso no es capaz, pero las PPM exactas no deben citarse con tres cifras a partir de 30 lotes.

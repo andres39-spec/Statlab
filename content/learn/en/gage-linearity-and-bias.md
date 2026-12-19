@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **gage linearity and bias study** checks whether a gauge reads the true value. **Bias** is the difference between the average reading and a reference value. **Linearity** is how that bias changes across the measuring range. A gauge can be perfectly repeatable and still read 2% high at the top of its range; a [crossed gage R&R](learn:gage-rr-crossed) will not show that, because it only compares readings with each other, never with a known value.
 
+## In plain words
+
+A gauge can give the same reading every time and still be wrong, like a bathroom scale that always shows two kilos too much. This study measures reference pieces whose true size is known, spread across the gauge's range. Bias is how far the average reading is from the true value; linearity is whether that error changes from small pieces to large ones. A gauge that is off by a fixed amount needs its zero reset; one whose error grows across the range needs a full recalibration.
+
 ## When to use it
 
 - When a gauge is used over a wide range of sizes, such as one coating gauge for several products.
@@ -73,6 +77,12 @@ The residual standard deviation is s = 0.577 µm and R² = 60.9%. Bias at each r
 The 95% confidence band of the fitted line contains zero at 20 µm (−0.72 to 0.03) and 40 µm (−0.12 to 0.41), but not from 60 µm up (0.42 to 0.85 at 60 µm, 1.25 to 1.99 at 100 µm).
 
 ## How to read the results
+
+### In plain words
+
+The gauge reads true on thin coatings and high on thick ones: its error grows by about 0.25 micrometers for every 10 micrometers of thickness. Near 20 to 40 micrometers the error is lost in the ordinary scatter of readings, but at 100 micrometers the gauge reads 1.65 micrometers high on average. The average error, 0.64 micrometers, hides this pattern, and resetting the zero by that amount would make thin coatings read low. Recalibrate the gauge at two points, such as 20 and 100 micrometers, then repeat the study.
+
+### The details
 
 - **The gauge has a linearity problem.** The slope is clearly not zero (p < 0.001): bias grows by about 0.25 µm for every 10 µm of thickness. Over the range from 20 to 100 µm, that is a change of about 2.0 µm.
 - **It reads true on thin coatings and high on thick ones.** Near 20 to 40 µm the bias is within the noise. At 100 µm the gauge reads 1.65 µm high on average.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **How many samples you need depends on the question you are asking.** Detecting a difference, estimating a value to a stated precision, demonstrating a requirement and building a control chart each have their own logic, and each needs a different number. In every case the answer is driven by the same few things: how much the measurements vary, how small an effect or how narrow an interval matters to you, and how much risk of being wrong you accept. This guide walks through each kind of question with formulas, tables and a worked example.
 
+## In plain words
+
+"How many should I measure?" has no single answer, because it depends on what you want to learn. Spotting a difference, pinning down a value to a given precision, proving a requirement is met and setting up a chart each need their own number. In every case the same few things drive it: how much the measurements vary, how small a difference or how narrow a range matters to you, and how much risk of a wrong conclusion you accept. Noisier data and finer questions need more samples, like needing more spoonfuls to judge a soup that is unevenly salted.
+
 ## Start with the question
 
 | Question | What you choose | Where to look |

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **generador de gráficas** es una forma interactiva de hacer gráficas: en lugar de elegir primero un tipo de gráfica y llenar un cuadro de diálogo, asignas variables a papeles como X, Y, color y panel, y la gráfica se vuelve a dibujar al instante. Puedes cambiar la misma asignación entre una gráfica de caja, una de puntos, una de dispersión o una de barras, dividirla por un factor y añadir una tabla de estadísticas resumen. Está pensado para explorar, cuando todavía no sabes qué imagen contará la historia.
 
+## En palabras sencillas
+
+Un constructor de gráficas te deja explorar los datos arrastrando columnas a papeles, como el eje vertical, el eje horizontal, el color o los paneles, y la gráfica se vuelve a dibujar al instante. Puedes cambiar la misma elección entre una gráfica de caja, una de puntos, una de dispersión o una de barras, y dividirla por un factor, en segundos. Es para explorar, cuando todavía no sabes qué imagen va a contar la historia.
+
 ## Cuándo usarlo
 
 - Tienes un conjunto de datos nuevo con varias columnas y quieres verlo rápido desde muchos ángulos.
@@ -60,6 +64,12 @@ El horno de la línea B trabaja más caliente, 186.3 °C en promedio contra 182.
 Tres vistas, unos minutos y dos pistas concretas: bajar el horno de la línea B hacia el ajuste de la línea A, y averiguar qué hace distinto el turno 3 en la línea B, como los ajustes de aspersión o la preparación de la pintura.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Tres vistas rápidas dieron dos pistas. Primero, la línea B recubre más grueso y menos parejo que la línea A. Segundo, dividida por turno, la línea A es estable mientras que el tercer turno de la línea B va unos 2.8 micrómetros más grueso que sus otros turnos y tiene los tres paneles arriba de 55. Tercero, los recubrimientos más gruesos van con un horno más caliente, unos 0.5 micrómetros más por grado, y el horno de la línea B trabaja unos 4 grados más caliente, lo que explica buena parte del grosor extra de B pero no su tercer turno. Así que lleva el horno de la línea B hacia el ajuste de la línea A, y averigua qué hace distinto el tercer turno, como los ajustes del rociado o la mezcla de la pintura.
+
+### Los detalles
 
 - **Empieza con Y sola,** luego añade un factor a la vez y observa cuánta dispersión explica cada uno.
 - **Compara la variación dentro de los grupos y entre ellos.** Un factor importa cuando sus grupos difieren más que la dispersión dentro de cada uno.

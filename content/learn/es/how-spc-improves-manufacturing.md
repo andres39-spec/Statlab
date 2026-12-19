@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **El SPC cambia la manufactura porque cambia la forma en que la gente reacciona a los datos.** Los operadores dejan de ajustar la máquina después de cada lectura, y eso por sí solo hace la producción más consistente. Los desplazamientos reales se detectan cuando las piezas todavía están dentro de especificación, así que se vuelven una corrección rápida en lugar de un lote de desperdicio. Las causas se encuentran mientras la evidencia está fresca, y en las juntas se discute menos de opiniones porque la gráfica dice si algo cambió o no. Este artículo muestra cada uno de esos efectos con ilustraciones pequeñas y claramente identificadas.
 
+## En palabras sencillas
+
+Controlar un proceso con datos trata sobre todo de cómo reacciona la gente a los números. Una gráfica de un proceso muestra qué subidas y bajadas son ordinarias y cuáles significan que algo cambió. Los operadores dejan de ajustar una máquina después de cada lectura, lo que por sí solo hace las piezas más parejas. Los cambios reales se detectan mientras las piezas todavía están bien, así que cuestan un ajuste rápido en lugar de un contenedor de desperdicio. Las causas se encuentran mientras la evidencia está fresca, y en las juntas se discute menos, porque la gráfica muestra si algo cambió.
+
 ## El piso de producción antes del SPC
 
 Muchas plantas sin SPC funcionan con un ciclo conocido. Un operador mide una pieza, ve que salió un poco arriba del nominal y baja el ajuste. La siguiente sale un poco baja, así que el ajuste vuelve a subir. Cuando un cliente se queja, la planta agrega un paso de inspección y un equipo de selección revisa el almacén. En la junta de producción, alguien dice que el problema es el material nuevo, otro culpa al turno de noche, y gana la opinión más fuerte.

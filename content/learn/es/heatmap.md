@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **mapa de calor** muestra una tabla de números como una cuadrícula de celdas de color: filas para una categoría, columnas para otra y un color para cada valor. Las celdas más oscuras o intensas representan valores mayores, así que el ojo encuentra los puntos calientes, las franjas y los bloques en segundos, incluso en una tabla demasiado grande para leerla celda por celda. Sirve para cualquier tabla de dos entradas: tasa de defectos por máquina y hora, tiempo muerto por línea y semana, o las correlaciones entre muchas variables.
 
+## En palabras sencillas
+
+Un mapa de calor convierte una tabla de números en una cuadrícula de cuadros de color, más oscuros para valores más grandes, como un mapa del clima de una tabla. El ojo encuentra en segundos los puntos calientes, las franjas y los bloques, incluso en una tabla demasiado grande para leerla celda por celda. Sirve para cualquier tabla con una categoría a un lado y otra arriba, como los rechazos por máquina y día de la semana.
+
 ## Cuándo usarlo
 
 - Tienes un valor para cada combinación de dos categorías, como prensa y día de la semana, y quieres ver dónde es alto.
@@ -50,6 +54,12 @@ Dibujado como mapa de calor con una escala secuencial de 2 a 9, aparecen tres ra
 Los promedios por fila, solos, habrían señalado a P3 como la peor prensa (3.93). El mapa de calor muestra que P3 es normal de martes a sábado, con un promedio de 3.04, y que todo su problema es el lunes. Las preguntas útiles son sobre el arranque de P3 los lunes, no sobre P3 en general.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Saltan a la vista tres cosas. Una celda muy oscura: la prensa P3 los lunes, con 8.4 rechazos por millar, más del doble del promedio de la planta. Una columna de lunes más oscura: todas las prensas salen peor los lunes, lo que apunta al arranque después del fin de semana, como troqueles fríos o lubricación seca. Y una celda medio oscura: la prensa P2 los sábados. Mirando solo el promedio de cada prensa, la P3 parecería la peor en general, pero de martes a sábado es normal; todo su problema es el lunes. Así que estudia el arranque de los lunes de la P3 en lugar de la prensa en general, y revisa que cada celda oscura se base en suficientes piezas antes de actuar.
+
+### Los detalles
 
 - **Celdas sueltas** que destacan apuntan a una combinación específica: una máquina en un momento.
 - **Filas o columnas completas** apuntan a un factor que actúa en todas partes: una máquina siempre peor, o un horario malo para todas.

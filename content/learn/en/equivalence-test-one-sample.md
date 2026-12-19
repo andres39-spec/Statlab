@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **one-sample equivalence test** shows that a process mean is close enough to a target: inside an equivalence margin you set in advance, such as 500 ± 2 mL. It reverses the usual burden of proof. A [1-sample t test](learn:one-sample-t-test) starts by assuming the mean equals the target and asks for evidence of a difference; the equivalence test starts by assuming the mean is outside the margin and asks for evidence that it is inside. The standard method is **TOST**, two one-sided tests.
 
+## In plain words
+
+Most tests start by assuming there is no difference and look for evidence of one. That cannot prove that a process is on target: failing to find a difference may only mean you looked at too few parts. An equivalence test turns the question around. It starts by assuming the average is outside a margin you set in advance, such as 2 mL either side of 500 mL, and asks the data for evidence that it is inside. If the data give that evidence, you can say the process is close enough.
+
 ## When to use it
 
 - You need to show that a process or material meets a target, not just that you failed to find a difference: after moving a line, changing a supplier lot or adjusting a filler.
@@ -57,6 +61,12 @@ Mean x̄ = 500.70 mL, standard deviation s = 1.188 mL, standard error 0.3067 mL,
 The 90% confidence interval for μ − 500 is 0.70 ± 1.761 × 0.3067, from **0.16 to 1.24 mL**, entirely inside −2 to +2 mL. The fill is equivalent to the target within the agreed margin (p = 0.0004).
 
 ## How to read the results
+
+### In plain words
+
+The 15 bottles average 500.70 mL. The range that catches the true average fill 90 times out of every 100 runs from 500.16 to 501.24 mL, entirely inside 498 to 502 mL, so the fill is on target within the agreed margin. The p-value, the chance of data this close if the average were really 2 mL or more off, is 0.0004. The line does fill about 0.7 mL high, a real but small offset, so you may still trim it. This speaks about the average only; individual bottles vary by a few mL around it.
+
+### The details
 
 - **Equivalent and different at the same time.** A 1-sample t test of μ = 500 on the same data gives t = 2.28 and p = 0.039: the line fills about 0.7 mL high, and that is a real offset. It is also small compared with the 2 mL margin. Both statements are true; the equivalence test answers the question the quality agreement asks.
 - **The interval carries the story.** The 90% interval shows how far the mean could plausibly be from the target: at most 1.24 mL high. If the margin had been ±1 mL, the same data would fail to show equivalence.

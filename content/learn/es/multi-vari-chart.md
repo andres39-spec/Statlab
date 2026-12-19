@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica multi-vari** muestra cómo varía una medición en varios niveles a la vez: dentro de una pieza, de pieza a pieza y de un periodo de tiempo a otro. Al graficar los tres niveles juntos, muestra cuál **familia de variación** es la mayor, y eso te dice dónde buscar la causa. Es una de las primeras herramientas de una [búsqueda de causa dominante](learn:dominant-cause-search-explained), porque reduce la lista de sospechosos sin modificar el proceso.
 
+## En palabras sencillas
+
+Una gráfica multi-vari muestra cómo varía una medición en tres niveles a la vez: dentro de una pieza, de una pieza a la siguiente, y de una hora o turno a otro. Ver los tres en una sola gráfica muestra qué tipo de variación es el mayor, y eso te dice dónde buscar la causa, como un detective que reduce los sospechosos a un cuarto antes de registrarlo. No requiere cambiar el proceso, solo un muestreo cuidadoso.
+
 ## Cuándo usarla
 
 - Un proceso produce demasiadas piezas fuera de tolerancia y no sabes de dónde viene la variación.
@@ -66,6 +70,12 @@ Las tres familias:
 | De tiempo a tiempo | Rango de los promedios de los periodos (de 20.0045 a 20.0057) | 0.0012 |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La mayor parte de la variación está dentro de cada flecha: cada flecha es unos 0.0135 mm más grande del lado del cabezal que del lado del contrapunto, una conicidad metida en cada pieza. Las diferencias de una flecha a otra son mucho menores, unos 0.004 mm, y el cambio de hora a hora es mínimo, cerca de 0.001 mm. Eso explica por qué ajustar el desplazamiento de la herramienta después de cada rechazo nunca ayudó: un ajuste mueve los dos extremos juntos y no puede quitar una conicidad. Una conicidad constante en un torno apunta a un contrapunto desalineado con el husillo; lo estaba, y una vez corregido las flechas quedaron holgadamente dentro de la tolerancia.
+
+### Los detalles
 
 - **Domina la variación dentro de la pieza.** Cada eje mide unos 0.0135 mm más en el extremo del cabezal que en el del contrapunto. Las dos líneas de la gráfica corren paralelas y nunca se cruzan. Es una conicidad, presente en cada pieza.
 - **La variación de tiempo a tiempo es pequeña.** Los promedios de los periodos difieren solo 0.0012 mm. El desgaste de la herramienta y el calentamiento, las razones detrás de tantos ajustes de compensación, no son el problema. Mover la compensación desplaza los dos extremos juntos y no puede eliminar una conicidad.

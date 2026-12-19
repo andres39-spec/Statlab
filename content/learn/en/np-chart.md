@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **NP chart** plots the number of defective items found in each sample, when every sample has the same size. Each item is judged good or bad, and the chart shows whether the count of bad items stays within the range that chance alone would produce. It is the [P chart](learn:p-chart) in counts instead of proportions, which is often easier for people on the floor: "26 bad caps" means more to them than "0.052".
 
+## In plain words
+
+An NP chart plots how many bad items turn up in each sample, when every sample is the same size, such as 500 caps per shift. Each item is either good or bad, and the chart shows whether the count of bad ones stays within the range that chance alone would ordinarily give. A count outside that range says something changed in that period and is worth investigating.
+
 ## When to use it
 
 - Items are classified as defective or not (pass/fail, go/no-go).
@@ -56,6 +60,12 @@ Shift 16, with 26 defective caps, is above the upper limit; every other shift is
 Note the lower limit. Since it is above zero, a shift with no defective caps at all would fall below it. That would deserve a look: a real improvement, or a lapse in inspection.
 
 ## How to read the results
+
+### In plain words
+
+Shift 16, with 26 bad caps, is above the upper line; every other shift is within the ordinary range of about 1 to 20. Shift 16 was the first after a weekend shutdown, and the mold had been started before it was warm, which caused short shots; the startup instruction now requires a temperature check. Without shift 16, the process makes about 2% bad caps, about 10 per 500, and that rate is built into how the process runs: only a change to the process will lower it. A chart of defect types sorted by count is a good next step.
+
+### The details
 
 - **A count above the UCL** is more defectives than the process normally produces. Find what was different in that sample's period.
 - **A count below the LCL** is unusually good. Confirm that the inspection was done the usual way before celebrating.

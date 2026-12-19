@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **regresión logística nominal**, también llamada regresión logística multinomial, modela una respuesta con tres o más categorías sin un orden natural, como el tipo de defecto de una pieza, en función de uno o más predictores. Elige una categoría como referencia y ajusta una ecuación logística separada para cada una de las demás contra ella. El resultado te dice cómo un predictor cambia la mezcla de categorías.
 
+## En palabras sencillas
+
+A veces el resultado que te importa es una categoría sin un orden natural, como el tipo de defecto de una pieza: rayón, abolladura o fractura. La regresión logística nominal muestra cómo un ajuste, como la velocidad de la prensa, cambia la mezcla de esas categorías. Elige una categoría como base y describe cómo cambia la probabilidad de cada una de las otras categorías, comparada con esa base, conforme cambia el ajuste.
+
 ## Cuándo usarla
 
 - La respuesta es una categoría sin orden: tipo de defecto (rayón, abolladura, fractura), modo de falla, proveedor elegido, máquina que marcó una falla.
@@ -71,6 +75,12 @@ Proporción ajustada de cada tipo de defecto:
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La velocidad de la prensa cambia la mezcla de defectos solo a través de las fracturas. Cada 5 golpes más por minuto hacen una fractura unas 3.6 veces más probable, comparada con un rayón, mientras que abolladuras y rayones mantienen el mismo equilibrio entre sí. Las fracturas pasan de cerca del 3% de los defectos a 20 golpes por minuto a cerca del 59% a 35; los rayones y las abolladuras bajan como proporción solo porque las fracturas los desplazan. Estos son solo piezas defectuosas, así que esto describe la mezcla, no si fallan más piezas en total. Las fracturas son desperdicio y pueden dañar el troquel, así que revisa la profundidad de embutido, la lubricación y la fuerza de sujeción a alta velocidad.
+
+### Los detalles
 
 - **Lee cada ecuación contra la referencia.** "Fractura vs Rayón" tiene una pendiente positiva fuerte: cada 5 golpes/min multiplican por 3.64 los momios de una fractura frente a un rayón. "Abolladura vs Rayón" es plana (p = 0.676): abolladuras y rayones mantienen la misma proporción entre sí al cambiar la velocidad.
 - **Usa las probabilidades ajustadas para contar la historia.** Las fracturas pasan de cerca de 3% de los defectos a 20 golpes/min a cerca de 59% a 35. Rayones y abolladuras bajan su proporción, pero solo porque las fracturas los desplazan.

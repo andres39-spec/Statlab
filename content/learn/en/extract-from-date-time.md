@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Extract from date/time** takes one part of every date in a date column and puts it in a new column: the year, quarter, month, day of the month, day of the week, ISO week number, hour, minute or second, or the date with its time removed. A timestamp on its own is hard to group; its hour or weekday is easy. This is how you ask questions such as "do defects cluster on Mondays?" or "are night-shift stops longer?".
 
+## In plain words
+
+A full timestamp is hard to group: every stop happens at a different moment. Pulling out one part of it, such as the hour, the weekday or the month, turns it into something you can count by. That is how you answer questions like "do stops cluster at night?" or "are Mondays worse?". The new part goes in a new column, and the original dates stay as they were.
+
 ## When to use it
 
 - You have timestamps of events (stops, alarms, defects, complaints) and want to see whether they depend on the hour, the weekday or the week.
@@ -80,6 +84,12 @@ The plant runs three shifts: 06:00 to 14:00, 14:00 to 22:00 and 22:00 to 06:00. 
 The night shift has six of the ten stops and 176 of the 211 minutes, 83% of the downtime. Ten stops are not proof, but they turn a hunch into a specific question for maintenance: what is different at night (staffing, temperature, material from the evening delivery)?
 
 ## How to read the results
+
+### In plain words
+
+With the hour pulled out and grouped into shifts, the night shift has 6 of the 10 stops and 176 of the 211 minutes of downtime, 83% of it. Ten stops are not proof, but they turn a hunch into a clear question for maintenance: what is different at night? Weekdays need care: the ten days include two Mondays, two Tuesdays and two Wednesdays, so compare stops per day rather than raw counts.
+
+### The details
 
 - **Weekday 1 is Monday and 7 is Sunday.** Four of the ten stops started on a Monday, but the ten days include two Mondays, two Tuesdays and two Wednesdays and only one of each other day, so compare stops per day, not raw counts.
 - **Hour is the clock hour, 0 to 23.** A stop at 23:50 has hour 23, and one at 01:25 has hour 1.

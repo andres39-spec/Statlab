@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Nonlinear regression** fits an equation whose parameters enter in a nonlinear way, such as y = θ₁(1 − e^(−θ₂x)), to data by least squares. You choose the form of the curve from physics or experience; the fit finds the parameter values, their standard errors and the residual spread. The parameters usually mean something physical, like an ultimate strength or a rate constant, which is the main reason to use it instead of a polynomial.
 
+## In plain words
+
+Some relationships follow a curve whose shape you know from physics or experience, such as strength that climbs quickly at first and then levels off toward a ceiling. Nonlinear regression fits that kind of curve to your data and finds the numbers in it, such as the ceiling and how fast it is approached. Those numbers usually mean something physical, which makes them more useful than a general-purpose curve.
+
 ## When to use it
 
 - The response rises or falls toward a plateau: adhesive strength while curing, temperature of a part cooling in air, moisture loss in a dryer.
@@ -77,6 +81,12 @@ S = 0.505 MPa with 10 degrees of freedom (t = 2.228). A straight line through th
 The production question is when parts can be handled at 90% of full strength. From the model, t₉₀ = ln(10)/θ₂ = 17.9 h. Propagating the parameter uncertainty (the delta method) gives a standard error of 1.12 h and an approximate 95% interval of 15.4 to 20.4 h, so the plant sets the handling time at 21 h.
 
 ## How to read the results
+
+### In plain words
+
+The adhesive is heading for a fully cured strength of about 18.6 MPa, approached at about 13% of the remaining gap per hour. The curve fits well: the points stay within about 0.8 MPa of it, three times closer than a straight line. The production question was when parts reach 90% of full strength: about 17.9 hours, plausibly anywhere from 15.4 to 20.4 hours, so the plant set the handling time at 21 hours. The data stop at 18.0 MPa, so the ceiling is a modest look beyond them; longer cure times in the test would pin it down better.
+
+### The details
 
 - **Read the parameters as physics.** θ₁ = 18.6 MPa is the strength the adhesive is heading for; the data stop at 18.0 MPa, so the fit extrapolates a little, and its interval (±0.94 MPa) shows by how much.
 - **Check the residuals.** They stay within about ±0.8 MPa with no clear trend. There is a stretch of five negative residuals from 10 to 18 h, but a [runs test](learn:runs-test) on the signs finds 5 runs where 7 are expected (p ≈ 0.23), which is common by chance. A long run of positives at the start and negatives at the end would mean the true curve has a different shape, such as an S-curve with a slow start.

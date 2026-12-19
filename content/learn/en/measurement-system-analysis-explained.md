@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Measurement system analysis (MSA)** is the set of studies that tell you how much of the variation in your data comes from the measurement rather than from the product, and whether the measurement is good enough for the job you give it. Every number on a control chart or in a capability study is a product value plus a measurement error. MSA estimates the size and the sources of that error (the gauge, the operators, the method, the environment), so that you know which decisions the data can support before you make them.
 
+## In plain words
+
+Every number you record is the true value of the part plus some error from measuring it. Measurement system analysis is the set of studies that tells you how big that error is and where it comes from: the gauge, the people using it, the method or the surroundings. Then you know which decisions your data can support, like checking that a ruler is fine enough before using it to sort parts that differ by a hair.
+
 ## Why measurement error matters
 
 Measurement error adds to the variation you see. If the product varies with standard deviation σ_p and the measurement adds independent error σ_m, the readings vary with

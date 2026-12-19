@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis de ítems** revisa si varias preguntas (ítems) que deben medir lo mismo, como la satisfacción con las instrucciones de trabajo, son lo bastante consistentes para sumarse en una sola puntuación. Su estadístico principal es el **alfa de Cronbach**, una medida de consistencia interna entre 0 y 1 (incluso puede ser negativa cuando algo está mal). Junto con el alfa, el análisis reporta cómo se correlaciona cada ítem con los demás y cuánto valdría el alfa sin él, lo que señala ítems que no encajan o que se calificaron al revés.
 
+## En palabras sencillas
+
+Una encuesta a menudo hace varias preguntas pensadas para medir una sola cosa, como qué tan buenas son las instrucciones de trabajo, y luego suma las respuestas en una calificación. El análisis de reactivos revisa si esas preguntas de verdad jalan juntas: si quienes califican alto una pregunta también tienden a calificar alto las demás, la calificación es congruente. Da un número entre 0 y 1 para todo el conjunto, y muestra para cada pregunta si encaja con las demás, lo que señala preguntas redactadas al revés o que miden otra cosa.
+
 ## Cuándo usarlo
 
 - Construiste un cuestionario, una lista de verificación de auditoría o un formato de evaluación y quieres sumar varios ítems en una puntuación.
@@ -83,6 +87,12 @@ P5 se correlaciona −0.82 con el resto, y el alfa sin ella sería 0.845. P5 no 
 Ahora la escala es consistente (α = 0.889). P2 es el ítem más débil: quitarlo apenas subiría el alfa a 0.893, una ganancia despreciable, y cubre otro aspecto (el detalle de las imágenes), así que el equipo lo conserva. Con solo ocho personas, estos números son aproximados; la planta repetirá el análisis cuando la encuesta cubra todas las celdas.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Al principio las preguntas no jalaban juntas, con una congruencia de apenas 0.34. La culpable era la pregunta 5, redactada al revés: estar de acuerdo con ella es mala señal. Una vez invertidas sus respuestas, para que un 1 cuente como 5 y así sucesivamente, la congruencia subió a 0.89, holgadamente arriba del umbral usual de 0.7 para comparar grupos. La pregunta 2 es la que encaja menos, pero quitarla apenas ayudaría y cubre su propio tema, así que se queda. Con solo ocho operadores, toma estos números como aproximados, y repite la revisión cuando la encuesta abarque a más gente.
+
+### Los detalles
 
 - **Reglas prácticas comunes:** un alfa de 0.7 o más suele aceptarse para comparar grupos, y de 0.8 o más para decisiones sobre personas. Tómalas como convenciones, no como leyes.
 - **Un alfa muy alto (más de unos 0.95)** suele indicar ítems casi duplicados: podrías hacer menos preguntas.

@@ -10,6 +10,10 @@ updated: 2026-12-14
 
 This page collects the formulas StatLab uses, one section per group of tools, so you can check a result by hand or see exactly what a number means. N is the number of values, x̄ their mean and s their sample standard deviation; x₍ᵢ₎ is the i-th smallest value; Φ is the standard normal cumulative distribution and Φ⁻¹ its inverse. **Show code** under any result gives the same calculation as runnable Python, with your data written in.
 
+## In plain words
+
+This page is the recipe book behind StatLab's numbers. For each group of tools it writes out how each result is worked out, so you can redo a calculation by hand or see exactly what a number means. You do not need it to use StatLab; it is for when you want to check a result or compare it with another program. Show code under any result gives the same calculation as a short program with your own data in it.
+
 ## Descriptive statistics
 
 ```formula

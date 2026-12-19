@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **individuals chart**, or I chart, plots single measurements in time order with a center line at their mean and control limits three standard deviations away. The standard deviation comes from the average moving range, the typical difference between consecutive values, so slow drifts and shifts do not inflate it. It is the top half of the [I-MR chart](learn:i-mr-chart), shown alone when you want a single, uncluttered picture.
 
+## In plain words
+
+An individuals chart plots single measurements in time order, with a center line at their average and two lines that mark how far ordinary point-to-point variation reaches. How wide that band is comes from the typical difference between neighboring values, so a slow drift does not hide itself by widening the lines. Points beyond a line, or patterns such as several points on one side, flag a change worth investigating.
+
 ## When to use it
 
 - You get one value at a time: one result per run, per batch or per day, and there is no natural subgroup.
@@ -66,6 +70,12 @@ On day 21, a new reagent lot is loaded. The next four results are 103.4, 103.5, 
 None of the four points crosses a control limit, but all four are above 102.20 mg/dL, beyond 1σ on the same side. Test 6 (4 of 5 points beyond 1σ) signals on day 24. The average of days 21 to 24 is 103.6 mg/dL, about 3 mg/dL above the baseline. The lab recalibrates the assay with the new reagent lot and reruns the patient samples from the affected days that were close to a clinical decision level.
 
 ## How to read the results
+
+### In plain words
+
+No result after the new reagent lot crossed a line, but all four sat above the band where most ordinary results fall, on the same side. That pattern rarely happens by chance and set off a warning on day 24. The four results average 103.6 mg/dL, about 3 mg/dL above the baseline: the new reagent lot shifted the results. The lab recalibrated the test with the new lot and reran the patient samples close to a treatment decision. After a lot change, watch for small shifts like this, which no single point reveals.
+
+### The details
 
 - **A point beyond the limits** is a large, sudden change, or an error in that one measurement. Rerun or recheck it before acting on the process.
 - **Test 2 or Test 6** often means a step change, typical after a new lot, a recalibration or a maintenance job.

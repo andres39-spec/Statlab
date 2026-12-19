@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Las **gráficas de efectos** muestran qué factores e interacciones de un experimento de 2 niveles importan. Las gráficas **normal** y **seminormal** dibujan los efectos estimados contra los cuantiles que tendrían si todos fueran puro ruido: los efectos inactivos se alinean cerca de cero y los reales se separan de la línea. La **gráfica de Pareto de efectos** ordena los efectos absolutos como barras y agrega una línea de referencia para la significancia.
 
+## En palabras sencillas
+
+Después de un experimento que pone cada factor en un nivel bajo y uno alto, las gráficas de efectos muestran qué factores mueven de verdad el resultado. La mayoría de los efectos en un proceso real son diminutos, puro ruido, y se alinean ordenadamente cerca de cero; los pocos que importan se separan de esa línea, como las personas altas en una foto de grupo. La versión de barras ordena los efectos del mayor al menor y dibuja una línea que el ruido ordinario rara vez cruza.
+
 ## Cuándo usarlas
 
 - Corriste un factorial o un [diseño de cribado](learn:screening-design) sin réplicas y sin grados de libertad para el error, así que las pruebas t habituales no están disponibles.
@@ -67,6 +71,12 @@ La gráfica seminormal cuenta la misma historia: cuatro puntos quedan en una lí
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Tres efectos se separan del ruido: la temperatura del grabador, la presión del rociado y las dos juntas. Subir la temperatura quita unos 5 micrómetros más de cobre, y subir la presión unos 2.9 más. El efecto de la temperatura depende de la presión: con presión baja añade unos 2.5 micrómetros, con presión alta unos 7.5. El proveedor no hace una diferencia real, así que se puede usar cualquiera. El par de temperatura y presión apenas pasa la línea más estricta, así que corre unas tarjetas de confirmación con los ajustes elegidos antes de cambiar el proceso.
+
+### Los detalles
 
 - **A, C y AC superan tanto ME (1.00) como SME (2.40).** La temperatura y la presión importan, y también su interacción. AC apenas pasa SME, así que vale la pena una corrida de confirmación.
 - **El proveedor (B) y todas las interacciones que lo incluyen son ruido.** En cuanto al cobre removido, puedes comprar a cualquiera de los dos.

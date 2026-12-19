@@ -10,6 +10,10 @@ updated: 2026-12-03
 
 Una **gráfica de valores individuales** muestra cada observación como un punto, en una columna vertical por grupo, sobre una escala común. No se resume nada: ves cuántos valores tiene cada grupo, dónde están, cómo se dispersan y si algún grupo se parte en dos o lleva un valor suelto. Es la gráfica más honesta para comparar grupos cuando cada uno tiene solo unos cuantos valores.
 
+## En palabras sencillas
+
+Una gráfica de valores individuales muestra cada medición como un punto, en una columna por grupo, en una escala común. No se promedia nada, así que ves cuántos valores tiene cada grupo, dónde se ubican, cómo se dispersan y si un grupo se divide en montones o trae un valor suelto. Es la forma más honesta de comparar grupos que tienen solo unos cuantos valores cada uno.
+
 ## Cuándo usarla
 
 - Comparas algunos grupos con muestras pequeñas, de unos 3 a 30 valores cada uno: corridas de prueba, proveedores, dispositivos, operadores.
@@ -53,6 +57,12 @@ Solo con los números, B y C parecen iguales: sus medias difieren en 0.04 MPa. L
 El laboratorio revisó los registros de las probetas: el proveedor C había enviado dos tambores, y las cuatro probetas débiles se pegaron todas con el segundo. El hallazgo regresa al proveedor como un problema de variación entre lotes; promediar los dos tambores lo habría escondido. Una gráfica de caja de C también lo habría escondido, con una caja ancha común de 10.6 a 13.0 MPa.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Por sus promedios, los proveedores B y C se ven iguales, pero los puntos cuentan otra historia. B es un solo grupo apretado. C son dos montones: cuatro probetas más resistentes que cualquiera de B, y cuatro debajo del requisito de 11.0 MPa, sin nada en medio. Los registros mostraron que las cuatro probetas débiles salieron todas del segundo tambor de C. Así que C tiene un problema de un tambor a otro que un promedio, o incluso una gráfica de caja, escondería. Devuelve el hallazgo al proveedor C, y busca montones ocultos como estos antes de promediar cualquier grupo.
+
+### Los detalles
 
 - **Cuenta los puntos.** Asegúrate de que cada grupo tenga la cantidad de valores que esperas; los resultados faltantes o duplicados se notan de inmediato.
 - **Compara centros y dispersiones.** ¿Los grupos se traslapan mucho, o uno queda claramente por encima de otro?

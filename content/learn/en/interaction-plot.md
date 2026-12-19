@@ -10,6 +10,10 @@ updated: 2026-12-14
 
 An **interaction plot** shows how the effect of one factor depends on the level of another. It puts one factor on the x-axis, draws a separate line for each level of the second factor, and plots the mean response at each combination. **Parallel lines** mean no interaction: each factor has the same effect whatever the other does. **Lines that diverge or cross** mean an interaction: you cannot describe one factor's effect without saying where the other is set.
 
+## In plain words
+
+An interaction plot shows whether the effect of one setting depends on another. It puts one setting along the bottom, draws a separate line for each level of the second setting, and plots the average result at each combination. Parallel lines mean each setting acts the same way whatever the other does. Lines that spread apart or cross mean they work together, the way salt matters more in some recipes than in others: you cannot say what one setting does without saying where the other is.
+
 ## When to use it
 
 - After a designed experiment, before you trust the [main effects plot](learn:main-effects-plot).
@@ -70,6 +74,12 @@ With the residual standard deviation of 0.180 kN from the full factorial model (
 Here the interaction effect is 0.099 kN (p = 0.305): the lines are close to parallel, and the force effect can be read on its own.
 
 ## How to read the results
+
+### In plain words
+
+Current and weld time work together: at 8 kA, a longer weld time adds almost nothing, because there is not enough heat to grow the weld, while at 10 kA six more cycles add about 1.05 kN of strength. The gap between those two lines is far too large to be luck. So the best combination is high current with a long weld time, and the average effect of weld time alone describes neither case. Electrode force is different: its lines are nearly parallel, so lower force helps by about the same amount at either current and can be set on its own.
+
+### The details
 
 - **Current and weld time work together.** At 8 kA, longer weld time does nothing useful: the nugget does not grow because there is not enough heat. At 10 kA, six more cycles add about 1.05 kN. The main effect of weld time, 0.54 kN, is an average that describes neither case.
 - **The best setting comes from the cells, not the main effects.** High current with long time is the best pair. If you were limited to 8 kA, extending the weld time would only cost cycle time.

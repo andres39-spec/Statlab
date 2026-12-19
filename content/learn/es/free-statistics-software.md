@@ -12,6 +12,10 @@ Un buen software de estadística gratuito para trabajo de ingeniería te da **re
 
 Esta guía explica cada criterio, muestra una prueba de exactitud sencilla que puedes hacer con cualquier herramienta y describe cómo aborda StatLab cada punto.
 
+## En palabras sencillas
+
+Un programa gratuito solo vale la pena si puedes confiar en sus números. Antes de depender de uno, hazte seis preguntas sencillas: ¿se ha comprobado contra respuestas publicadas?, ¿dice cómo calcula cada resultado?, ¿a dónde van tus datos?, ¿funciona sin internet?, ¿puedes meter y sacar tus datos con facilidad?, y ¿habla tu idioma y escribe los números a tu manera? Esta guía explica cada pregunta y te da una prueba rápida que puedes hacer tú mismo con cualquier programa.
+
 ## Por qué "gratis" no es la pregunta principal
 
 Las decisiones de ingeniería dependen de resultados estadísticos: si se libera un proceso, si se acepta el lote de un proveedor, si un cambio de diseño sigue adelante. Una herramienta gratuita pero silenciosamente equivocada, o que manda datos confidenciales del proceso a un servidor del que no sabes nada, sale cara de maneras que no aparecen en ninguna factura. Así que juzga el software gratuito con el mismo criterio que cualquier otro instrumento de medición: ¿es exacto, es trazable y es seguro usarlo con datos reales?

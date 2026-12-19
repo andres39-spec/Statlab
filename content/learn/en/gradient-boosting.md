@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Gradient boosting** builds a prediction as a sum of many small [decision trees](learn:decision-tree), each one fitted to the errors left by all the trees before it. A learning rate shrinks each tree's contribution so the model improves in small steps, and the number of trees is chosen where the error on held-out data stops falling. Tuned well, it is often the most accurate method for tabular process data; tuned badly, it memorizes the training data.
 
+## In plain words
+
+Gradient boosting makes a prediction by adding up many small decision trees, each one built to fix the mistakes the earlier trees left behind. It is like a team of editors, each correcting what the previous ones missed, with each correction kept small so nobody overdoes it. Stop too early and mistakes remain; keep going too long and the model starts memorizing the quirks of the data it learned from instead of the real pattern. So the number of trees is chosen on parts held back from the learning.
+
 ## When to use it
 
 - You need the best prediction you can get from process data, for example to predict a lab result from in-line measurements before the lab reports it.
@@ -60,6 +64,12 @@ Predicting every validation part with the training mean gives an RMSE of 0.263 m
 With η = 0.1, the validation error bottoms out at 0.086 mm near 181 trees and then creeps up to 0.092 mm at 500, while the training error keeps falling, from 0.052 mm at 100 trees to 0.019 mm at 500. That gap is overfitting. η = 0.05 reaches the same minimum with about twice the trees and a flatter curve, so the exact stopping point matters less. η = 0.5 and 1.0 drop fast but stop at a worse error. The best result, 0.086 mm, is close to the 0.08 mm noise floor: little is left to find.
 
 ## How to read the results
+
+### In plain words
+
+On the parts held back, the error fell from 0.263 mm, when every part is simply predicted at the average, to 0.086 mm at about 181 trees, roughly a third. More trees after that made the held-back error creep up while the error on the learning parts kept falling, the sign of memorizing. A smaller step size reached the same error with twice the trees and a flatter curve, so the stopping point mattered less. The best error is close to the known measurement noise of 0.08 mm, so there is little left to find in these inputs.
+
+### The details
 
 - **Read the validation curve, not the training curve.** Training error always falls; validation error has a minimum.
 - **A flat minimum is a good sign.** It means the result does not hinge on the exact number of trees.

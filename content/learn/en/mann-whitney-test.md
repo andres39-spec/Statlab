@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **Mann–Whitney test** (also called the Wilcoxon rank-sum test) compares two independent groups without assuming normal data. It pools the two samples, ranks all the values, and asks whether one group's ranks are systematically higher than the other's. It is the usual alternative to the [2-sample t-test](learn:two-sample-t-test) when the data are skewed, have outliers or are only ordinal.
 
+## In plain words
+
+To compare two separate groups when the values are lopsided, have a few extreme ones or are only rankings, the Mann-Whitney test puts all the values in one line from smallest to largest and asks whether one group's values keep landing higher in that line than the other's, more than luck would explain. Because it works with positions, a few very long delays cannot dominate the answer. It also estimates how big the typical difference is.
+
 ## When to use it
 
 - Comparing two machines, shifts, suppliers or methods on a measurement that is skewed, such as times, particle counts or roughness.
@@ -72,6 +76,12 @@ Turnaround times are skewed to the right (a few long delays), so the manager use
 - In StatLab, with night as the first sample, W = 186 (night's rank sum) and the adjusted p-value is this 0.0010; the exact p-value given the ties, 0.00037, is printed too, and the reading takes it.
 
 ## How to read the results
+
+### In plain words
+
+Urgent results do take longer at night: the p-value, the chance of a gap this consistent if both shifts were really alike, is 0.001, about 1 in 1,000. The median, the middle time, is 40.5 minutes by day and 50 by night, and a typical result takes about 10 minutes longer at night, plausibly anywhere from 5 to 17 minutes longer. Against a 45-minute target, the day shift meets it in 10 of 12 tests and the night shift in only 2 of 11. The night shift also has the longest delays, so map its workflow, from specimen transport to who checks results.
+
+### The details
 
 - **The p-value** of 0.001 says the night shift's turnaround times are systematically longer. This is not a chance pattern in a small sample.
 - **The estimate** says a typical urgent potassium result takes about 10 minutes longer at night, and plausibly 5 to 17 minutes longer.

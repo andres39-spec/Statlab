@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **pronóstico con promedio móvil** predice el siguiente periodo como el promedio de las últimas k observaciones. Cada observación nueva entra al promedio y la más antigua sale, así que el pronóstico sigue el nivel de la serie y suaviza las subidas y bajadas aleatorias. Sirve para series que oscilan alrededor de un nivel sin tendencia ni estacionalidad claras, como la demanda semanal de una refacción, y es fácil de explicar a quien planea con él.
 
+## En palabras sencillas
+
+Un pronóstico de promedio móvil predice la próxima semana como el promedio de las últimas semanas. Cada nueva semana entra al promedio y la más vieja sale, así que el pronóstico sigue el nivel de la serie mientras suaviza las subidas y bajadas al azar. Sirve para series que deambulan alrededor de un nivel sin una tendencia ni una temporada claras, como el uso semanal de una refacción, y es fácil de explicar a quien planea con él.
+
 ## Cuándo usarlo
 
 - La serie no muestra una tendencia ni un patrón estacional fuertes en una [gráfica de series de tiempo](learn:time-series-plot).
@@ -72,6 +76,12 @@ Para elegir la longitud, el almacén compara varias en las mismas semanas (7 a 2
 Las longitudes 3 y 4 funcionan casi igual. La longitud 2 persigue el ruido, como la baja de la semana 7, y la longitud 6 tarda en seguir el escalón. El almacén conserva k = 4 porque suaviza un poco más con casi la misma exactitud, y fija el punto de reorden con el pronóstico de 131 kits más un inventario de seguridad.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Promediando las últimas cuatro semanas, el pronóstico para la próxima semana, y para todas las siguientes hasta que lleguen datos nuevos, es de 131 juegos. En las semanas pasadas los pronósticos fallaron en promedio por unos 5 juegos, menos del 4%. La gráfica muestra la debilidad del método: cuando una segunda línea empezó a usar el juego en la semana 13, el uso subió unos 9 juegos por semana, y el pronóstico tardó unas cuatro semanas, una ventana completa, en alcanzarlo. Promediar tres semanas funcionó casi igual, dos semanas persiguieron el ruido y seis se rezagaron. Fija el punto de reorden en 131 juegos más el inventario de seguridad, y vigila una racha de fallas de un mismo lado, la señal de que el nivel se movió.
+
+### Los detalles
 
 - **El pronóstico** es una línea plana en el último promedio móvil. Dice "más o menos esto por periodo", no "sube" ni "baja".
 - **Las medidas de exactitud** describen los errores a un paso en los datos pasados. El MAD, en las unidades de los datos, suele ser el más fácil de usar para el inventario de seguridad.

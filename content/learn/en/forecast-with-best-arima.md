@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Forecasting with the best ARIMA** fits a set of candidate [ARIMA](learn:arima) models to a series and picks the one with the best information criterion, then forecasts with it. It replaces most of the hand work of reading the ACF and PACF with a systematic comparison, while keeping the same final checks. It is useful when you forecast many series, or when the ACF and PACF do not point clearly to one model.
 
+## In plain words
+
+There are many ways to model a series that wanders over time, and picking one by hand takes practice. This tool tries a set of candidate models on your data, scores each one on how well it fits with a penalty for being complicated, keeps the best, and forecasts with it. It is like trying on several jackets and keeping the one that fits best without extra bulk. You still check the winner before trusting it.
+
 ## When to use it
 
 - The ACF and [PACF](learn:partial-autocorrelation) suggest more than one plausible model.
@@ -90,6 +94,12 @@ with φ = 0.423 (SE 0.117). Residual Ljung–Box tests: Q(6) = 3.55 (df 5, p = 0
 The forecast levels off at 28.33 °C, but the interval keeps widening, from ±0.8 °C tomorrow to about ±3.4 °C a week out. That is the honest message of a wandering series: the next day or two are predictable, a week is not. The shop uses the model for next-day chiller planning and watches the actual temperature rather than relying on week-ahead forecasts.
 
 ## How to read the results
+
+### In plain words
+
+The best model says that each day's change in tank temperature carries over a little of the previous day's change. A slightly different model scores almost as well, so the data cannot strongly tell the two apart, but they forecast much the same. The winner leaves no pattern behind in its errors. Tomorrow's temperature is forecast at 28.36 °C, good to within about 0.8 °C; a week out the forecast levels off near 28.3 °C, but the range widens to about 3.4 °C either way. Use the model to plan tomorrow's chilling, and watch the real temperature rather than trusting forecasts a week ahead.
+
+### The details
 
 - **The criteria table** ranks models; look at the gaps, not only the winner.
 - **The chosen model's coefficients and residual checks** confirm that the winner is adequate, not just the best of a weak set.

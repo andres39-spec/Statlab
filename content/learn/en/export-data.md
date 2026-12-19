@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Exporting** writes the worksheet to a file that other programs can read: a CSV file, which almost every program accepts, or an Excel workbook (.xlsx). Export makes a copy of your data for someone or something else. It does not change your worksheet or your project, and it is not the way to save your own work; that is what [project files](learn:project-files) are for.
 
+## In plain words
+
+Exporting writes a copy of your worksheet to a file that other programs can open: a CSV file, which almost every program reads, or an Excel workbook. It is like photocopying a page to hand to someone: your worksheet and your project stay as they were. To keep your own work, save the project file instead.
+
 ## When to use it
 
 - A colleague, a customer or a supplier asks for the data in Excel.
@@ -68,6 +72,12 @@ Each file is written the way Excel set to that region expects to read it. Notice
 If she exports to Excel instead, the workbook has the same five columns on a sheet called *Data*, with the header in bold and frozen, the dates as Excel dates and the torque as numbers.
 
 ## How to read the results
+
+### In plain words
+
+The file has one header row with the column names and then one row per worksheet row. A missing value is an empty cell, a column without a name is headed with its number, such as C5, and a note containing the separator is put in quotes so it stays in one cell. The separator and decimal mark follow your region, the way Excel set to that region reads them: commas and decimal points in the United States or Mexico, semicolons and decimal commas in Spain. Open the file once before sending it, and check that the columns, decimals and dates came out right.
+
+### The details
 
 - **Open the file once before you send it.** Check that columns are separated, decimals are right and dates are dates.
 - **Look at the header row.** A label such as `C5` means a column has no name; name it in the worksheet and export again if the recipient needs to know what it is.

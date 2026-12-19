@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **moving range chart**, or MR chart, plots the absolute difference between each value and the one before it. It watches the short-term, point-to-point variation of a process measured one value at a time. It is the bottom half of the [I-MR chart](learn:i-mr-chart): the same role the [R chart](learn:r-chart) plays for subgroups, with each "subgroup" made of two consecutive values.
 
+## In plain words
+
+A moving range chart plots how much each value jumped from the one before. It watches the short-term, value-to-value steadiness of a process measured one value at a time. Ordinary jumps stay below a line; a jump above it means something changed suddenly between two readings, worth looking into even if every value itself looks fine.
+
 ## When to use it
 
 - You chart individual values and want to know whether the process has become more erratic, even if the average has not moved.
@@ -60,6 +64,12 @@ The 19 moving ranges of the baseline add up to 2.67 g, so MR̄ = 0.1405 g.
 Every shot weight stays inside the individuals limits, yet the moving ranges into samples 26 (0.51 g) and 27 (0.52 g) are above the MR limit: the weight dropped by half a gram and came straight back. The dryer log shows a heater fault around sample 24. Damp nylon changes its melt viscosity from shot to shot, so the cushion and the shot weight became erratic. The dryer was repaired and the damp material purged.
 
 ## How to read the results
+
+### In plain words
+
+Every shot weight stayed within its ordinary range, yet the jumps into samples 26 and 27, about half a gram each, were above the line: the weight dropped by half a gram and came straight back. The dryer log showed a heater fault around sample 24; damp nylon flows differently from shot to shot, so the shot weight turned erratic. The dryer was repaired and the damp material purged. When the jump chart signals, look at the values around it: two high jumps in a row mean one odd value, and a single high jump means the level moved.
+
+### The details
 
 - **A point above the UCL** marks a jump between two consecutive values. One odd value produces two high moving ranges in a row (into it and out of it); a step change produces only one.
 - **Look at the individual values around a signal** to tell a one-off spike from a level change.

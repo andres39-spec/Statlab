@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **crossed gage R&R study** measures how much of the variation you see comes from the measurement system rather than from the parts. Several operators each measure the same parts several times, in random order. The analysis splits the variation into **repeatability** (the gage measuring the same part again), **reproducibility** (differences between operators) and **part-to-part** variation, and compares the measurement error with the total variation and with the tolerance. "Crossed" means every operator measures every part.
 
+## In plain words
+
+When parts look different, you want to know whether they really are, or whether the measuring is adding noise. In this study several operators each measure the same parts several times, in random order. The analysis splits the variation you see into three shares: the gauge not repeating itself, the operators reading differently from each other, and real differences between parts. A good measurement system leaves almost all the variation to the parts.
+
 ## When to use it
 
 - Before a capability study, a control chart or an experiment, to make sure the gage can see the differences you care about.
@@ -87,6 +91,12 @@ ndc = floor(1.41 × 0.04245 / 0.00830) = floor(7.22) = 7.
 For comparison, the Xbar-R method on the same data gives R̄ = 0.00556, repeatability σ = 0.00556/1.128 = 0.00493, a gage R&R of 16.3% of study variation and 14.9% of tolerance. It differs from the ANOVA result mainly because ANOVA also folds the small interaction into the error.
 
 ## How to read the results
+
+### In plain words
+
+Measurement accounts for about 19% of the spread seen in this study and uses up about 17% of the tolerance, a middle zone where the micrometer is usable but worth improving. Half of the measurement problem is the operators: operator B reads about 0.01 mm higher than A and C, so check B's technique, such as how the ratchet is used and where on the shaft the reading is taken. The micrometer still tells the shafts apart into about 7 distinct groups, above the usual minimum of 5. One pair of readings on shaft 2 differs more than expected, so check that measurement before trusting the study.
+
+### The details
 
 - **The verdict is "marginal".** Gage R&R is 19.2% of study variation and 16.6% of tolerance, in the 10% to 30% band. The gage can be used for this tolerance, with improvement worth considering if it is used for SPC on a capable process.
 - **Reproducibility is half the problem.** Operator B reads about 0.01 mm higher than A and C (operator p < 0.001 in the reduced model). Check B's technique: ratchet use, where on the shaft the reading is taken, temperature of the hands. Fixing that would leave mostly repeatability, about 13% of study variation.

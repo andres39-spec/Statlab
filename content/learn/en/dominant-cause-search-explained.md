@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Dominant-cause search** is a strategy for solving chronic quality problems by finding the one variable, or the few, that cause most of the variation in an output. Instead of brainstorming a long list of possible causes and testing them one by one, you let the parts point the way: compare the best units with the worst, split the variation into families, and eliminate whole groups of suspects at each step until only the dominant cause is left. Then you confirm it, set a realistic tolerance for it and lock it in. The approach is laid out in Keki and Adi Bhote's *World Class Quality* (2nd ed., 2000), and Stefan Steiner and Jock MacKay develop a closely related method in *Statistical Engineering* (2005).
 
+## In plain words
+
+When a problem has gone on for years, it is usually driven by one cause much bigger than the rest. Dominant-cause search finds it like a detective narrowing down suspects: instead of brainstorming every possible cause, it compares the best parts with the worst and lets them point the way. Each step rules out whole groups of suspects at once, such as everything that changes from part to part or everything that changes from hour to hour, until only the main cause is left. Then you confirm it, set how tightly it must be held, and keep it there.
+
 ## Why one cause usually dominates
 
 Independent causes of variation add up through their variances, not their standard deviations. That simple fact makes the largest cause far more important than it looks.

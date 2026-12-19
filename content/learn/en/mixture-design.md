@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **mixture design** is an experiment on a blend, where the response depends on the proportions of the ingredients and the proportions must add up to 1 (100%). Because raising one ingredient forces the others down, you cannot vary the components independently as in a [factorial design](learn:factorial-design). Mixture designs place the runs on a **simplex** (a triangle for three components) and fit models built for that constraint.
 
+## In plain words
+
+When you blend ingredients, such as three grades of rubber or the parts of a recipe, the shares must always add up to 100%: more of one means less of the others. A mixture design plans which blends to try, spread over all the possible recipes, and fits a model that respects that rule. It shows what each pure ingredient gives, which pairs work better together than either alone, and where the best blend lies.
+
 ## When to use it
 
 - You formulate something from components: polymer blends, adhesives, paints, alloys, concrete, solder pastes, cleaning solutions, food recipes.
@@ -65,6 +69,12 @@ R² is 0.990, and the residual standard deviation is 8.6 points of elongation on
 ```
 
 ## How to read the results
+
+### In plain words
+
+On its own, grade B stretches the most, about 402%, and grade C the least, about 254%. Grades A and B work better together than apart: a half-and-half blend stretches about 55 points more than the plain average of the two. The best blend found is about 29% A and 71% B with no C, at about 421%, and anywhere from 20% to 40% A stays above 418%, which leaves room to save money if B is the costly grade. The pairs involving C are not clearly settled with this few runs, but they do not change the best region. Confirm the chosen blend with new batches before releasing it.
+
+### The details
 
 - **Pure components first.** B alone gives the highest elongation (about 402%), C the lowest (about 254%).
 - **Then the blending terms.** The AB coefficient of 221 means the 50:50 A-B blend runs 221/4 = 55 points above the straight-line average of A and B. The chart shows that bulge.

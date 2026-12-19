@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Inserting and deleting rows and columns** changes the shape of the worksheet: a row for a reading that was left out, no rows for setup parts that should never have been logged, a new column for the operator, no column for notes you no longer need. In a statistics worksheet each row is usually one part, one sample or one run, so these commands always act on whole rows across every column. That keeps each part's values together.
 
+## In plain words
+
+These commands change the shape of the worksheet: add a row for a reading that was left out, remove rows for setup pieces that should never have been logged, add a column for the operator, remove a column you no longer need. In a worksheet each row is usually one part or one sample, so rows are always inserted or deleted across every column at once. That keeps each part's values together, like removing a whole line from a form rather than one box.
+
 ## When to use it
 
 - Setup pieces, test shots or first-off parts were logged with production parts and must not count in a capability study.
@@ -66,6 +70,12 @@ After:
 Every reading is still next to its sample number, and the samples are in time order again.
 
 ## How to read the results
+
+### In plain words
+
+After the four steps, the setup pieces are gone, the missing reading is back in its place, the empty note column is removed and an empty column waits for the operator's initials. Every reading still sits next to its sample number, in time order. After each command, read the message in the Output pane to confirm which rows or columns changed. Column numbers shift when columns come and go, so refer to columns by name where you can. And fill or remove any inserted row you leave empty, or it will count as a missing value in later analyses.
+
+### The details
 
 - **Read the Output pane after each command.** It names the rows or columns that changed, so you can confirm you deleted rows 1 to 2 and not 1 to 20.
 - **Check the column labels.** After deleting or inserting columns, labels shift. A formula or a note that says "C3" may now mean a different column; refer to columns by name where you can.

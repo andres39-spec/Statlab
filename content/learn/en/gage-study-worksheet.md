@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **gage R&R study worksheet** is the run sheet for a measurement system study: one row per measurement, listing which operator measures which part in which trial, in a randomized order, with an empty column for the result. Planning it before anyone picks up the gage is what makes the later analysis valid. A badly planned study, with parts measured in a fixed order or parts that are all alike, cannot be rescued by any calculation.
 
+## In plain words
+
+A gauge study worksheet is the run sheet you fill in before anyone picks up the gauge: one row per measurement, saying which operator measures which part in which trial, in a shuffled order, with an empty box for the reading. Planning it first is what makes the later analysis trustworthy. A study with parts measured in a fixed order, or with parts that are all alike, cannot be rescued by any calculation afterward.
+
 ## When to use it
 
 - Before every [crossed gage R&R](learn:gage-rr-crossed), [nested gage R&R](learn:gage-rr-nested) or [attribute agreement](learn:attribute-agreement-analysis) study.
@@ -67,6 +71,12 @@ The run order: in trial 1, operator A measures all ten parts in one random order
 The person handing over parts reads the Code column; the operator sees only the part. The analysis uses the Part and Operator columns, so the codes never reach the calculation.
 
 ## How to read the results
+
+### In plain words
+
+The worksheet gives no results of its own; it decides how good the later results can be. Before starting, check four things. Every combination of part, operator and trial appears exactly once. The parts span the full range the process makes. The order is shuffled and kept, so you can later plot readings in the order they were taken and spot drift. And the gauge is used as it normally is: calibrated, at its usual temperature, with its usual fixture and method. Hidden codes on the parts keep operators from remembering earlier readings.
+
+### The details
 
 The worksheet has no results of its own; it decides how good the later results can be. Before you start, check four things:
 

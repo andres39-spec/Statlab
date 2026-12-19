@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 The **normal distribution** is the symmetric, bell-shaped curve that describes how many measurements scatter around their average. It is fixed by two numbers: the mean μ, which sets the center, and the standard deviation σ, which sets the width. About 68% of values fall within one standard deviation of the mean, 95% within two and 99.7% within three. Engineers use it to turn a mean and a standard deviation into a prediction: how many parts will fall outside a limit, where to set a target, how wide control limits should be.
 
+## In plain words
+
+Many measurements, such as fill weights or shaft diameters, pile up in a familiar bell shape: most values sit near the average, fewer sit farther out, and very few sit far away, evenly on both sides. That bell-shaped curve is pinned down by just two numbers, where its center is and how wide it is. Knowing them, you can predict what share of parts will fall beyond a limit, much as knowing a town's usual temperature and swing tells you how often it freezes.
+
 ## The shape and its two numbers
 
 Every normal curve has the same shape; only its center and width change. The height of the curve at a value x is:

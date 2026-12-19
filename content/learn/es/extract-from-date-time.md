@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Extraer de fecha/hora** toma una parte de cada fecha de una columna de fechas y la pone en una columna nueva: el año, el trimestre, el mes, el día del mes, el día de la semana, el número de semana ISO, la hora, el minuto o el segundo, o la fecha sin la hora. Una marca de tiempo sola es difícil de agrupar; su hora o su día de la semana, no. Así respondes preguntas como "¿los defectos se juntan en lunes?" o "¿los paros del turno de noche duran más?".
 
+## En palabras sencillas
+
+Una marca de tiempo completa es difícil de agrupar: cada paro ocurre en un momento distinto. Sacar una parte de ella, como la hora, el día de la semana o el mes, la convierte en algo por lo que puedes contar. Así respondes preguntas como "¿los paros se juntan de noche?" o "¿los lunes son peores?". La nueva parte va en una columna nueva, y las fechas originales quedan como estaban.
+
 ## Cuándo usarlo
 
 - Tienes marcas de tiempo de eventos (paros, alarmas, defectos, quejas) y quieres ver si dependen de la hora, del día de la semana o de la semana.
@@ -80,6 +84,12 @@ La planta trabaja tres turnos: de 06:00 a 14:00, de 14:00 a 22:00 y de 22:00 a 0
 El turno de noche tiene seis de los diez paros y 176 de los 211 minutos, el 83% del tiempo muerto. Diez paros no son una prueba, pero convierten una corazonada en una pregunta concreta para mantenimiento: ¿qué es distinto de noche (personal, temperatura, material de la entrega de la tarde)?
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Con la hora extraída y agrupada en turnos, el turno de noche tiene 6 de los 10 paros y 176 de los 211 minutos de tiempo muerto, el 83%. Diez paros no son una prueba, pero convierten una corazonada en una pregunta clara para mantenimiento: ¿qué es diferente de noche? Los días de la semana requieren cuidado: los diez días incluyen dos lunes, dos martes y dos miércoles, así que compara paros por día en lugar de cuentas brutas.
+
+### Los detalles
 
 - **El día 1 es lunes y el 7 es domingo.** Cuatro de los diez paros empezaron en lunes, pero los diez días incluyen dos lunes, dos martes y dos miércoles y solo uno de cada otro día, así que compara paros por día, no conteos crudos.
 - **La hora es la del reloj, de 0 a 23.** Un paro a las 23:50 tiene hora 23, y uno a la 01:25 tiene hora 1.

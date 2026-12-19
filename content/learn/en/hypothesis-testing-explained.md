@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **hypothesis test** is a structured way to decide whether your data show a real effect or could easily be chance. You start by assuming nothing has changed (the **null hypothesis**), work out how surprising your data would be under that assumption (the **p-value**), and reject the assumption only if the data would be quite surprising, usually rarer than 5% of the time. For engineers it answers questions like "is the filler off target?", "did the new tool reduce variation?" or "do the two suppliers differ?", with a known, controlled risk of a false alarm.
 
+## In plain words
+
+A test is a careful way to decide whether your data show a real change or could easily be luck. It works like a court trial: you start by presuming nothing has changed, the way a defendant is presumed innocent, and you only conclude otherwise if the evidence would be very surprising under that presumption. The p-value is the chance of data at least as surprising as yours if nothing had really changed. When that chance is below a cutoff you choose in advance, usually 5 in 100, you conclude the change is real. A large chance does not prove nothing changed; it only means the data did not show it.
+
 ## The logic in plain words
 
 Every sample varies. Weigh ten bottles from a filler set exactly on target and their average will still not be exactly on target. So when an average comes out 1.3 g high, the real question is: is 1.3 g more than the ordinary sample-to-sample wobble would produce?

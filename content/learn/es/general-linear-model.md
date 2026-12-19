@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **modelo lineal general (MLG)** es ANOVA y regresión en una sola herramienta. Ajusta por mínimos cuadrados una respuesta a cualquier mezcla de factores categóricos (proveedor, horno, turno), sus interacciones y covariables continuas (espesor, contenido, temperatura), y da pruebas correctas cuando los datos están desbalanceados: distinto número de observaciones por celda, que es como casi siempre se ven los datos reales de planta. Sus salidas clave son las sumas de cuadrados ajustadas y las medias ajustadas (de mínimos cuadrados).
 
+## En palabras sencillas
+
+Los datos reales de planta casi nunca están ordenados: algunos grupos tienen más resultados que otros, y una cantidad medida como el contenido de vidrio puede ser distinta entre grupos. El modelo lineal general compara grupos, como proveedores y hornos, tomando en cuenta esas cantidades medidas y los números desiguales. Sus promedios ajustados responden la pregunta justa: ¿qué daría cada grupo si todo lo demás fuera igual?
+
 ## Cuándo usarlo
 
 - Tienes dos o más factores y los tamaños de celda son desiguales, porque se perdieron corridas o porque los datos vienen de registros de producción.
@@ -82,6 +86,12 @@ Medias crudas y ajustadas (al contenido medio de vidrio de 29.29%, con los horno
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Mirar solo los promedios brutos engaña dos veces. El proveedor C parece el mejor, pero su material traía más vidrio, y con el vidrio igualado, el mejor es el proveedor B, luego C, luego A. Los dos hornos parecen iguales, pero el horno 2 recibió más del material fuerte de C, lo que escondía su debilidad: con proveedor y vidrio igualados, el horno 1 da piezas unos 3.7 MPa más resistentes, con solo cerca de 1 probabilidad en 1,000 de una diferencia así por puro azar. El contenido de vidrio es lo que más importa: cada punto porcentual adicional añade unos 3 MPa. Controlar el contenido de vidrio con el proveedor haría más que cambiar de proveedor, y el horno 2 merece una revisión.
+
+### Los detalles
 
 - **Las medias crudas engañan dos veces.** Por medias crudas, el proveedor C es el mejor por 6 MPa. Ajustado por su vidrio extra, que beneficiaría al material de cualquier proveedor, C queda detrás de B. La comparación de proveedores que le importa a la planta es B primero, luego C y luego A.
 - **El efecto del horno estaba oculto.** Los dos hornos tienen casi la misma media cruda (120.39 y 120.09 MPa), y la SC secuencial del horno, escrito primero, es apenas 0.41. Ajustado por la mezcla de proveedores y el contenido de vidrio, el horno 1 da 3.7 MPa más (p = 0.001). El horno 2 recibió más material del proveedor C, que es resistente, y eso tapó su debilidad.

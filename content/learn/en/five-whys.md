@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **The 5 Whys is a root cause method in which you ask "why did this happen?" about a problem, then ask why again about the answer, and keep going until you reach a cause you can act on that prevents the problem from coming back.** Five is a rule of thumb, not a requirement: some chains need three whys, some need seven. The method is fast and needs no software, which is also its weakness: it is easy to answer each why with a plausible guess and arrive at a confident, wrong conclusion. Used well, every answer is checked against facts, the chain branches where there is more than one cause, and it ends at a process or system cause, not at a person.
 
+## In plain words
+
+The 5 Whys finds the root of a problem by asking "why did this happen?", then asking why again about the answer, and repeating until you reach a cause you can fix so the problem does not come back. It is like a curious child who keeps asking why until the real reason comes out. Five is a rule of thumb, not a rule. The danger is answering each why with a plausible guess, so back every answer with evidence: a part, a photo, a measurement, a record.
+
 ## Where it comes from
 
 The 5 Whys is associated with the Toyota Production System, where it was used on the shop floor to get past the symptom of a problem to its cause. It spread with lean manufacturing and is now part of most problem-solving methods, including [8D](learn:8d-problem-solving), [PDCA](learn:pdca-cycle) and the Analyze phase of DMAIC.

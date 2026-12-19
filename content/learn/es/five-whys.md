@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Los 5 porqués son un método de causa raíz en el que preguntas "¿por qué pasó esto?" sobre un problema, luego vuelves a preguntar por qué sobre la respuesta, y sigues así hasta llegar a una causa sobre la que puedes actuar y que evita que el problema regrese.** Cinco es una regla práctica, no un requisito: algunas cadenas necesitan tres porqués y otras siete. El método es rápido y no necesita software, y esa también es su debilidad: es fácil responder cada porqué con una suposición creíble y llegar a una conclusión segura y equivocada. Bien usado, cada respuesta se comprueba con hechos, la cadena se ramifica donde hay más de una causa y termina en una causa de proceso o de sistema, no en una persona.
 
+## En palabras sencillas
+
+Los 5 porqués encuentran la raíz de un problema preguntando "¿por qué pasó esto?", luego preguntando otra vez por qué sobre la respuesta, y repitiendo hasta llegar a una causa que puedas corregir para que el problema no vuelva. Es como un niño curioso que sigue preguntando por qué hasta que sale la razón verdadera. Cinco es una costumbre, no una regla. El peligro es contestar cada porqué con una suposición creíble, así que respalda cada respuesta con evidencia: una pieza, una foto, una medición, un registro.
+
 ## De dónde vienen
 
 Los 5 porqués se asocian con el Sistema de Producción Toyota, donde se usaban en el piso para pasar del síntoma de un problema a su causa. Se difundieron con la manufactura esbelta y hoy forman parte de casi todos los métodos de solución de problemas, como la [metodología 8D](learn:8d-problem-solving), el [ciclo PDCA](learn:pdca-cycle) y la fase Analizar de DMAIC.

@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Un **estudio R&R ampliado del sistema de medición** extiende el estudio estándar de piezas y operadores a más fuentes de variación de la medición: varios instrumentos, dispositivos de sujeción, laboratorios, turnos o posiciones de prueba, en cualquier combinación de factores cruzados y anidados. Ajusta un modelo lineal general con componentes de varianza, así que también maneja datos desbalanceados y celdas faltantes. La pregunta es la misma que en un [estudio R&R cruzado](learn:gage-rr-crossed): qué parte de la variación observada es error de medición y de dónde viene.
 
+## En palabras sencillas
+
+Un estudio estándar del instrumento mira las piezas y los operadores. Medir en la práctica suele tener más fuentes de diferencia: dos instrumentos en dos líneas, varios dispositivos, laboratorios o turnos. El estudio ampliado incluye cualquiera de ellas y reparte la variación de las lecturas entre todas, para que veas qué fuente añade más ruido. También funciona con estudios a los que les faltan algunas combinaciones.
+
 ## Cuándo usarlo
 
 - En producción se usa más de un instrumento o dispositivo del mismo tipo, y necesitas saber si coinciden.
@@ -78,6 +82,12 @@ ndc = piso(1.41 × 0.03051 / 0.00626) = 6.
 ```
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El mayor problema de medición son los instrumentos: el medidor 2 lee unos 0.007 mm más que el medidor 1, en cada una de las cinco carcasas, lo que es más que la dispersión de repetición de los propios medidores y mucho más que las diferencias entre operadores. Un estudio con un solo medidor habría calificado bien este sistema y se habría perdido la desviación por completo. Una desviación constante así suele significar que el medidor se ajustó con el patrón equivocado, no que esté gastado. Reajusta el medidor 2 contra su patrón y vuelve a revisarlo con un estudio corto.
+
+### Los detalles
 
 - **Los medidores son el mayor problema de medición.** El medidor 2 lee en promedio 0.007 mm más (3.0095 contra 3.0024), y más en las cinco carcasas. El componente de medidores (16% de la variación del estudio) es mayor que la repetibilidad (12%) y supera por mucho a los operadores (3%).
 - **Un estudio de dos factores no lo habría visto.** Con un solo medidor, este sistema se vería bien: repetibilidad más operadores suman alrededor de 12% de la variación del estudio. La diferencia entre medidores solo aparece cuando ambos están en el estudio.

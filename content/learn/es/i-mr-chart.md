@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica I-MR** es un par de gráficas de control para datos que llegan de uno en uno: una medición por lote, por día o por turno. La gráfica I (de individuos) muestra cada valor contra límites a tres desviaciones estándar de la media. La gráfica MR (de rango móvil) muestra la diferencia entre valores consecutivos, lo que revela la variación a corto plazo y da la σ que usan ambas gráficas. Es la gráfica más usada para lotes químicos, resultados de laboratorio y cualquier proceso donde los subgrupos no tienen sentido.
 
+## En palabras sencillas
+
+Cuando un proceso da un valor a la vez, como una lectura por lote o por día, una gráfica I-MR lo vigila. La gráfica de arriba muestra cada valor con dos líneas que marcan hasta dónde llega la variación ordinaria de un lote a otro. La de abajo muestra cuánto saltó cada valor respecto al anterior. Un punto más allá de una línea, o un patrón sospechoso, dice que algo cambió y vale la pena investigarlo; todo lo demás es ruido ordinario que conviene dejar en paz.
+
 ## Cuándo usarla
 
 - Cada dato es una sola medición: una viscosidad por lote, un análisis por lote, una lectura diaria de un medidor de servicios.
@@ -68,6 +72,12 @@ La media es x̄ = 94.804 KU. Los 24 rangos móviles suman 46.1, así que MR̄ = 
 El lote 17 (89.0 KU) queda bajo el límite inferior, y el rango móvil que llega a él (6.9 KU) supera el límite de la gráfica MR. El registro del lote muestra que se omitió un saco de espesante durante la carga. Después de corregir el lote y cambiar la lista de verificación de carga, el lote 17 se quita y los límites se recalculan con los otros 24 lotes: x̄ = 95.046 KU, MR̄ = 1.509 KU, σ̂ = 1.337 KU, límites de la gráfica I de 91.03 a 99.06 KU y LCS de la gráfica MR de 4.93 KU.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El lote 17, con 89.0 unidades Krebs, cae debajo de la línea inferior, y el salto hacia él también es más grande de lo ordinario. El registro del lote mostró que faltó una bolsa de espesante. Una vez corregido el lote y cambiada la lista de verificación de carga, el lote 17 se dejó fuera y las líneas se calcularon de nuevo con los otros 24 lotes: los lotes ordinarios ahora van de unas 91.0 a 99.1 unidades Krebs alrededor de un promedio de 95.0, justo en el objetivo de 95. Usa estas nuevas líneas para los próximos lotes, e investiga cualquier punto fuera de ellas o cualquier racha larga de un lado.
+
+### Los detalles
 
 - **Lee primero la gráfica MR.** Un rango móvil arriba de su límite marca un salto repentino. Un valor inusual crea dos rangos móviles grandes, el de entrada y el de salida, como en los lotes 17 y 18 de este ejemplo.
 - **Un punto fuera de los límites de la gráfica I** es un resultado inusual aislado. Revisa el registro de ese lote o de ese día.

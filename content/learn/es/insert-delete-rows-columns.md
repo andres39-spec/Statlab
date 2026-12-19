@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Insertar y eliminar filas y columnas** cambia la forma de la hoja de trabajo: una fila para una lectura que faltó, ninguna fila para piezas de ajuste que nunca debieron registrarse, una columna nueva para el operador, ninguna columna para notas que ya no necesitas. En una hoja de estadística cada fila suele ser una pieza, una muestra o una corrida, así que estos comandos siempre actúan sobre filas completas en todas las columnas. Así los valores de cada pieza se mantienen juntos.
 
+## En palabras sencillas
+
+Estos comandos cambian la forma de la hoja de trabajo: añadir una fila para una lectura que faltó, quitar filas de piezas de arranque que nunca debieron registrarse, añadir una columna para el operador, quitar una columna que ya no necesitas. En una hoja cada fila suele ser una pieza o una muestra, así que las filas siempre se insertan o eliminan en todas las columnas a la vez. Eso mantiene juntos los valores de cada pieza, como quitar un renglón completo de un formulario en lugar de una sola casilla.
+
 ## Cuándo usarlo
 
 - Se registraron piezas de ajuste, tiros de prueba o primeras piezas junto con las de producción, y no deben contar en un estudio de capacidad.
@@ -66,6 +70,12 @@ Después:
 Cada lectura sigue junto a su número de muestra, y las muestras vuelven a estar en orden de tiempo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Después de los cuatro pasos, las piezas de arranque ya no están, la lectura faltante está de vuelta en su lugar, la columna de notas vacía se eliminó y una columna vacía espera las iniciales del operador. Cada lectura sigue junto a su número de muestra, en orden de tiempo. Después de cada comando, lee el mensaje en el panel de resultados para confirmar qué filas o columnas cambiaron. Los números de columna se recorren cuando entran y salen columnas, así que refiérete a las columnas por su nombre cuando puedas. Y llena o quita cualquier fila insertada que dejes vacía, o contará como valor faltante en análisis posteriores.
+
+### Los detalles
 
 - **Lee el panel Resultados después de cada comando.** Nombra las filas o columnas que cambiaron, así confirmas que eliminaste las filas 1 a 2 y no la 1 a la 20.
 - **Revisa las etiquetas de columna.** Después de eliminar o insertar columnas, las etiquetas se recorren. Una fórmula o una nota que dice "C3" puede referirse ahora a otra columna; usa los nombres de columna cuando puedas.

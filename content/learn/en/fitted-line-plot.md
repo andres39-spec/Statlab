@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **fitted line plot** draws your data as a scatterplot with the least-squares regression line through it, and prints the equation, S and R² beside it. It is simple linear regression as a picture: one predictor, one response, and a line (or a curve, if you choose a quadratic or cubic model) that you can check by eye against the points.
 
+## In plain words
+
+A fitted line plot draws your data as dots, one setting against one result, and puts through them the straight line that comes closest to all the dots at once. The line's equation tells you how much the result changes for each step in the setting, and the dots' scatter around the line tells you how far a single part can stray from it. You can check by eye whether a straight line really fits.
+
 ## When to use it
 
 - You want to know how one variable changes with another: clamp force with torque, hardness with tempering temperature, drift with time.
@@ -79,6 +83,12 @@ At the specified torque of 40 N·m the line predicts 19.78 kN. The 95% confidenc
 A quadratic model gives a Torque² coefficient of −0.00374 with p = 0.161 and lowers S only to 1.153 kN, so the straight line is enough.
 
 ## How to read the results
+
+### In plain words
+
+Each extra newton-meter of torque adds about 0.49 kilonewtons of clamp force, and with no torque the line passes close to zero force, as it should. The line accounts for 96% of how the clamp forces vary. At the specified 40 newton-meters, the average bolt clamps about 19.8 kilonewtons, but single bolts range from about 17.1 to 22.4, because friction varies from bolt to bolt and no torque setting removes it. The scatter also grows at higher torque, so single bolts there stray more than that range suggests. If clamp force matters for each bolt, tightening by torque alone is not enough.
+
+### The details
 
 - **The slope is the answer to most questions.** Each extra N·m adds about 0.49 kN of clamp force.
 - **S and the prediction band tell you what to expect for one part.** At 40 N·m, single bolts range over about ±2.7 kN, roughly ±13% of the mean. That scatter comes from friction, and no torque setting removes it.

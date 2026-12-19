@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **interval plot** shows, for each group, the mean as a symbol and a vertical bar around it. The bar is usually a 95% confidence interval for the mean, the range of process means that are consistent with the data; sometimes it is one standard error on each side instead. It answers "where is each group's average, and how precisely do we know it?" rather than "how much do individual parts vary?".
 
+## In plain words
+
+An interval plot shows each group's average as a dot with a bar around it. The bar shows how precisely the data pin down that average: it is the range that catches the true average 95 times out of every 100. So the plot answers "where is each group's average, and how sure are we?", not "how much do individual parts vary?". Short bars come from many or consistent values; long bars from few or scattered ones.
+
 ## When to use it
 
 - You compare the means of several groups, such as machines, furnaces, suppliers or settings, and want to show the uncertainty of each mean.
@@ -62,6 +66,12 @@ Drawn as a graph, each furnace gets a point at its mean and a bar spanning its 9
 If the spreads were treated as equal, the pooled standard deviation would be 0.702 with 20 degrees of freedom, and every furnace would get the same half-width: 2.086 × 0.702 / √6 = 0.598 HRC.
 
 ## How to read the results
+
+### In plain words
+
+Furnace F3 runs low: its whole bar, from 56.1 to 57.6 HRC, sits below the bars of F1 and F2, and its average is under the 57 HRC minimum, with three of its six pins below it. Furnace F4 has the right average but the longest bar, because its pins scatter widely: a consistency problem rather than a level problem. Bars that overlap do not prove two averages are equal, so compare a pair directly when it matters: F3 and F4 overlap a little, yet a direct comparison finds them different. Investigate F3's temperature and F4's uniformity.
+
+### The details
 
 - **Read the bars as uncertainty in the mean, not as the spread of parts.** Individual pins from F4 range much wider than its interval. For part-to-part spread, look at an [individual value plot](learn:individual-value-plot) or a [boxplot](learn:boxplot).
 - **Intervals that do not overlap** point to a real difference between those means.

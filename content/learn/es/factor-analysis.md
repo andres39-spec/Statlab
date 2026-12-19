@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 El **análisis factorial** explica las correlaciones entre muchas variables observadas con unos pocos **factores** no observados. Cada variable se modela como una combinación de los factores comunes más una parte única. Cuando seis preguntas de una encuesta en realidad miden dos cosas, por ejemplo la calidad del producto y el servicio, el análisis factorial encuentra esos dos factores y muestra qué preguntas pertenecen a cada uno. Una **rotación**, casi siempre varimax, gira la solución para que cada variable cargue fuerte en el menor número de factores posible, lo que facilita nombrarlos.
 
+## En palabras sencillas
+
+Cuando las personas responden muchas preguntas de una encuesta, sus respuestas suelen venir en paquetes: alguien contento con el producto tiende a calificar alto todas las preguntas sobre el producto. El análisis factorial encuentra esos paquetes, los pocos temas ocultos que mueven las respuestas, y muestra qué preguntas pertenecen a cada tema. Es como notar que una docena de síntomas se reduce a dos enfermedades de fondo.
+
 ## Cuándo usarlo
 
 - Tienes un cuestionario (de clientes, de empleados, de auditoría a proveedores) y quieres saber qué preguntas miden lo mismo.
@@ -77,6 +81,12 @@ Antes de rotar, todas las preguntas cargan 0.65 o más en el primer factor (un f
 Los tres puntos de abajo a la derecha son P1 a P3; los tres de arriba a la izquierda son P4 a P6. P4 ("las quejas se responden rápido") tiene una carga secundaria pequeña en calidad del producto (0.279), lo cual tiene sentido: las quejas suelen ser por problemas del producto.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Dos temas explican cerca del 71% de cómo varían las respuestas. Las tres preguntas sobre las piezas, cumplir la especificación, acabado uniforme y durar lo esperado, forman un tema, la calidad del producto. Las tres sobre respuestas, soporte y aviso de cambios en las entregas forman el otro, el servicio. La pregunta sobre responder quejas se inclina un poco también hacia la calidad del producto, lo cual tiene sentido, porque las quejas son sobre todo por las piezas. El distribuidor ahora puede seguir dos calificaciones en lugar de seis respuestas, después de revisar que cada grupo de preguntas sea congruente.
+
+### Los detalles
 
 - **Lee las cargas rotadas.** Las cargas mayores que unos 0.5 en valor absoluto suelen definir un factor; las menores que 0.3 por lo general se ignoran.
 - **Revisa las comunalidades.** Una variable con comunalidad baja (digamos menor que 0.3) no la explican los factores comunes y quizá mide otra cosa.

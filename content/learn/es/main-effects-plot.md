@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de efectos principales** muestra la respuesta media en cada nivel de cada factor, unida por líneas, con todos los factores en la misma escala vertical. Una línea empinada significa que cambiar el factor mueve mucho la respuesta; una línea plana, que el factor hace poco por sí solo. Suele ser la primera imagen que miras después de un experimento diseñado, porque ordena los factores de un vistazo.
 
+## En palabras sencillas
+
+Después de un experimento, una gráfica de efectos principales muestra el resultado promedio en cada nivel de cada ajuste, unido por líneas, todo en la misma escala. Una línea empinada significa que cambiar ese ajuste mueve mucho el resultado; una línea plana significa que hace poco por sí solo. Ordena los ajustes de un vistazo, y por eso es la primera imagen usual después de un experimento planeado.
+
 ## Cuándo usarla
 
 - Corriste un [diseño factorial](learn:factorial-design) u otro experimento y quieres ver qué factores mueven la respuesta, y en qué dirección.
@@ -63,6 +67,12 @@ Cada media de nivel promedia ocho soldaduras. La media general es 5.998 kN.
 El modelo factorial completo da una desviación estándar residual de 0.180 kN con 8 grados de libertad, así que cada efecto tiene un error estándar de 0.090 kN. Los tres efectos principales son claramente mayores (p ≤ 0.0004). También lo es una interacción, corriente × tiempo de soldadura, con un efecto de 0.511 kN (p = 0.0005).
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La corriente es lo que más importa: pasar de 8 a 10 kA añade en promedio unos 1.3 kN de resistencia de la soldadura. Un tiempo de soldadura más largo añade unos 0.5 kN, y más fuerza del electrodo quita unos 0.5 kN, porque una fuerza mayor baja el calor en la soldadura. La gráfica apunta a corriente alta, tiempo largo y fuerza baja, y la mejor combinación probada, con 7.36 kN, coincide. Pero el efecto del tiempo de soldadura depende de la corriente: a 8 kA casi no añade nada, a 10 kA cerca de 1 kN, así que mira la gráfica de interacción antes de decidir. Estos efectos valen solo dentro del rango probado; arriba de 10 kA, el metal fundido puede empezar a salpicar fuera de la soldadura.
+
+### Los detalles
 
 - **La corriente domina.** Su línea es la más empinada: pasar de 8 a 10 kA agrega 1.32 kN en promedio.
 - **El tiempo de soldadura y la fuerza del electrodo pesan casi lo mismo, en sentidos opuestos.** Más tiempo agrega 0.54 kN; más fuerza quita 0.52 kN, porque una fuerza mayor baja la resistencia de contacto y con ella el calor en la soldadura.

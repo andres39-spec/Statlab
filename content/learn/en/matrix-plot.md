@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **matrix plot**, also called a scatterplot matrix, draws a [scatterplot](learn:scatterplot) for every pair of variables in a grid. With four variables you get six distinct pairs on one page, all sharing consistent axes, so you can scan for relationships, curves, clusters and outliers before choosing what to model. It is the natural first look at a dataset with several process inputs and one or more outputs.
 
+## In plain words
+
+A matrix plot draws a scatterplot for every pair of columns, arranged in a grid, so with four columns you see all six pairs on one page. It is a quick first look at a table of process settings and results: which ones rise and fall together, which ones curve, where the clumps and stray points are. That tells you what is worth studying before you build any model.
+
 ## When to use it
 
 - You have process records with three to about eight numeric variables and want to see which ones move together.
@@ -63,6 +67,12 @@ Reading the panels:
 The third panel is the important one. Because temperature and pressure moved together in these records, part of the apparent temperature effect on weight may be the pressure effect showing through, or the reverse. The data cannot separate them. A small [factorial design](learn:factorial-design) that sets temperature and pressure independently would.
 
 ## How to read the results
+
+### In plain words
+
+Part weight rises in a tight, straight band with hold pressure, and more loosely with melt temperature. Cooling time shows no link with anything over the range used. The panel most people skip matters most here: hold pressure and melt temperature also rose together, probably because operators raised both when parts came out short. Because the two moved together in these records, the data cannot tell how much of the weight change is due to each. A small planned experiment that sets temperature and pressure independently would settle it.
+
+### The details
 
 - **Scan the row of the output first.** It shows which inputs relate to the response and in what shape.
 - **Then scan the panels among inputs.** Strong relations between inputs (collinearity) make their separate effects hard to estimate, in a regression or by eye.

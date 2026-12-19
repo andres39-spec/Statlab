@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de distribución** dibuja la curva de una distribución de probabilidad, como la normal, la t, la chi-cuadrada o la F, y puede sombrear el área bajo una parte de ella. El área sombreada es una probabilidad: la proporción de piezas por debajo de un límite, o la probabilidad de que un estadístico de prueba caiga más allá de un valor crítico. A diferencia de casi todas las gráficas, no dibuja tus datos sino un modelo, lo que la vuelve la imagen natural para explicar una probabilidad, un valor crítico o un valor p.
 
+## En palabras sencillas
+
+Una gráfica de distribución dibuja la curva suave que un modelo da para una medición, como la conocida curva de campana, y puede sombrear parte del área debajo de ella. El área sombreada es una probabilidad: la proporción de frascos más ligeros que la etiqueta, por ejemplo. A diferencia de casi todas las gráficas, no grafica tus datos; dibuja el modelo, y por eso es la forma natural de mostrar dónde queda un corte y cuánto cae más allá.
+
 ## Cuándo usarla
 
 - Quieres mostrar qué parte de un proceso queda fuera de una especificación, dadas su media y su desviación estándar.
@@ -55,6 +59,12 @@ En sentido inverso, la planta quiere como máximo un 1% de frascos por debajo de
 Sombrear ambas colas más allá de ±2 da 0.0455 bajo la normal, pero 0.116 bajo la t con 4 grados de libertad. Los valores de corte para el 2.5% en cada cola son 1.960 para la normal y 2.776 para la t con 4 gl (`TINV(0.975, 4)`). Por eso los intervalos de confianza de muestras pequeñas son más anchos: la curva t pone más probabilidad lejos del centro.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Con frascos que promedian 500.6 g y una distancia típica de 0.4 g a ese promedio, la cola sombreada debajo de 500 g contiene el 6.7% de los frascos, uno de cada quince bajo la etiqueta. Para dejar solo el 1% de los frascos bajo 500 g sin reducir la dispersión, el promedio tiene que subir a unos 500.93 g; la gráfica muestra la curva corriéndose a la derecha y la cola encogiéndose. La segunda gráfica muestra por qué las muestras pequeñas dan rangos más anchos: la curva que se usa para una muestra de 5 es más baja en el centro y más gruesa en las colas, así que el 11.6% de su área queda a más de 2 unidades del centro, contra el 4.6% bajo la curva de campana.
+
+### Los detalles
 
 - **Área sombreada = probabilidad.** Léela en el rótulo, no a ojo; las colas se ven delgadas aunque contengan varios por ciento.
 - **Los valores de corte** son donde empieza el sombreado. Un corte unilateral del 5% queda más cerca del centro que uno bilateral del 5%, que pone 2.5% en cada cola.

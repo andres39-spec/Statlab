@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **FMEA (failure mode and effects analysis) is a structured, team-based method for finding the ways a design or a process can fail, judging how serious and how likely each failure is, and acting before it reaches the customer.** A design FMEA (DFMEA) analyzes a product; a process FMEA (PFMEA) analyzes the steps that make it. Each failure is rated for severity, occurrence and detection on 1-to-10 scales. In the AIAG-VDA FMEA handbook of 2019, used across much of the automotive industry, those three ratings lead to an **action priority** of High, Medium or Low, which replaced the older risk priority number (RPN).
 
+## In plain words
+
+An FMEA is a team's organized list of everything that could go wrong with a product or a process step, written before it goes wrong. For each way it could fail, the team asks how bad the result would be for the customer, how often the cause might happen, and how likely the problem is to be caught before the part leaves. Then it acts first where the harm would be greatest, like a household checking the gas and the smoke alarms before worrying about a squeaky door.
+
 ## Where FMEA comes from
 
 FMEA started in US military procedures around 1950, spread to aerospace in the 1960s and to the automotive industry in the 1970s. For decades North American and German carmakers used different manuals. In 2019 the Automotive Industry Action Group (AIAG) and the German Association of the Automotive Industry (VDA) published a joint handbook with a common seven-step method, which is the approach described here. The ideas apply in any industry.

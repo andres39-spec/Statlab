@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **MEWMA chart** (multivariate exponentially weighted moving average) does for several correlated variables what the [EWMA chart](learn:ewma-chart) does for one. It smooths the vector of measurements over time with a weight λ, then reduces the smoothed vector to one number, a T² distance from the target. Because the smoothing builds up evidence from many observations, it detects small, sustained shifts in the mean vector much sooner than the [T² chart](learn:t-squared-chart), which looks at one observation at a time.
 
+## In plain words
+
+When two or more measurements of a product usually move together, a MEWMA chart watches them as a set. It keeps a running average of each measurement in which recent samples count more and older ones fade, and then turns how far that set of averages has wandered from its targets into one number. Because the running average builds up evidence over many samples, it catches a small, lasting shift much sooner than looking at one sample at a time.
+
 ## When to use it
 
 - You measure two or more correlated characteristics on each unit or sample, and the shifts that matter are small: about 0.5 to 1.5 in the multivariate distance defined below.
@@ -66,6 +70,12 @@ A dairy spray dryer makes skim milk powder. Each hour a sample is tested for moi
 The MEWMA crosses h at sample 15. None of the 15 samples is unusual alone: the largest ordinary T² is 6.45, far below the T² chart's limit of 11.83 for known parameters, and individuals charts of moisture and density show no signal on any of the eight tests. But samples 9 to 15 average 3.567 % moisture and 0.593 g/mL density, wetter and lighter than target at the same time, a shift of about δ = 1.2. An evaporator cleaning before sample 9 had left the concentrate with lower solids, so the dryer was making wetter, fluffier powder. The evaporator settings were corrected.
 
 ## How to read the results
+
+### In plain words
+
+The chart signals at sample 15. No single sample looked unusual, and charts of moisture and density on their own showed nothing. But from sample 9 on, the powder ran wetter and lighter than target at the same time, a pattern that the two measurements rarely show together by chance. The cause was an evaporator cleaning before sample 9 that left the concentrate with less solids. To see which measurement moved, look at each one's running average; here moisture rose while density fell. After fixing a cause, restart the chart from the target.
+
+### The details
 
 - **A point above h** means the smoothed mean vector has moved. The shift may have started several samples earlier; look back to where T² began to climb.
 - **To see which variable moved**, look at the components of Zᵢ, or at the individual EWMAs, divided by their standard deviations. In the example, the moisture component rose while the density component fell.

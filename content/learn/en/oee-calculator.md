@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **OEE (overall equipment effectiveness)** measures how much of the planned production time of a machine or line turns into good parts at the ideal speed. It is the product of three ratios: **availability** (was it running?), **performance** (was it running at full speed?) and **quality** (were the parts good?). An OEE of 75% means that a quarter of the planned time was lost, and the breakdown of that loss tells you where to work.
 
+## In plain words
+
+OEE measures how much of a machine's planned time turns into good parts made at full speed. It multiplies three shares: how much of the time the machine was running, how close to full speed it ran, and how many of its parts were good. An OEE of 75% means a quarter of the planned time was lost, and splitting that loss by cause tells you where to work first.
+
 ## When to use it
 
 - You want one number to track the productivity of a bottleneck machine or line over time.
@@ -74,6 +78,12 @@ The machine counter logged 18 minutes of short stops of less than 2 minutes each
 ```
 
 ## How to read the results
+
+### In plain words
+
+The machine reached 74.7%: of 450 planned minutes, 336 turned into good cartons at full speed and 114 were lost. The jam and the changeover, the losses everyone notices, cost 47 minutes, and rejects 14. But the biggest single loss is quieter: running below full speed cost 35 minutes, and 18 more went to short stops that no downtime report shows. Find out why the machine runs slow; a speed setting lowered after past jams is a common reason. Recovering that alone would add almost 8 points of OEE. Track OEE shift by shift to see whether improvements stick.
+
+### The details
 
 - **74.7% means 114 lost minutes.** Of 450 planned minutes, 336 produced good cartons at ideal speed. The other 114 minutes are the opportunity.
 - **The largest loss is hidden.** The operator's log mentions the jam and the changeover, but the biggest single loss is running slow: 35 minutes. Recovering it would add 35 / 450 = 7.8 points of OEE. Find out why the machine runs below its ideal rate: a speed setting lowered after past jams is a common reason.

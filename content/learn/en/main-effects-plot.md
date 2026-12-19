@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 A **main effects plot** shows the mean response at each level of each factor, joined by lines, with all factors on the same vertical scale. A steep line means that changing the factor moves the response a lot; a flat line means the factor does little on its own. It is usually the first picture you look at after a designed experiment, because it ranks the factors at a glance.
 
+## In plain words
+
+After an experiment, a main effects plot shows the average result at each level of each setting, joined by lines, all on the same scale. A steep line means changing that setting moves the result a lot; a flat line means it does little on its own. It ranks the settings at a glance, which makes it the usual first picture after a planned experiment.
+
 ## When to use it
 
 - You ran a [factorial design](learn:factorial-design) or another experiment and want to see which factors move the response, and in which direction.
@@ -63,6 +67,12 @@ Each level mean averages eight welds. The overall mean is 5.998 kN.
 The full factorial model gives a residual standard deviation of 0.180 kN with 8 degrees of freedom, so each effect has a standard error of 0.090 kN. All three main effects are clearly larger than that (p ≤ 0.0004). So is one interaction, current × weld time, with an effect of 0.511 kN (p = 0.0005).
 
 ## How to read the results
+
+### In plain words
+
+Current matters most: going from 8 to 10 kA adds about 1.3 kN of weld strength on average. Longer weld time adds about 0.5 kN, and more electrode force takes away about 0.5 kN, because higher force lowers the heat in the weld. The plot points to high current, long time and low force, and the best combination tested, at 7.36 kN, agrees. But the effect of weld time depends on the current: at 8 kA it adds almost nothing, at 10 kA about 1 kN, so look at the interaction plot before settling. These effects hold only inside the tested range; above 10 kA, molten metal may start to spatter out of the weld.
+
+### The details
 
 - **Current dominates.** Its line is the steepest: going from 8 to 10 kA adds 1.32 kN on average.
 - **Weld time and electrode force matter about equally, in opposite directions.** Longer time adds 0.54 kN; more force takes away 0.52 kN, because higher force lowers contact resistance and so the heat in the weld.

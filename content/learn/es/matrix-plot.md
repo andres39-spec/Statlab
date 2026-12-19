@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 Una **gráfica de matriz**, también llamada matriz de dispersión, dibuja una [gráfica de dispersión](learn:scatterplot) para cada par de variables en una cuadrícula. Con cuatro variables obtienes seis pares distintos en una sola página, con ejes consistentes, así que puedes buscar relaciones, curvas, grupos y valores atípicos antes de decidir qué modelar. Es la primera mirada natural a un conjunto de datos con varias entradas del proceso y una o más salidas.
 
+## En palabras sencillas
+
+Una gráfica matricial dibuja una gráfica de dispersión para cada par de columnas, acomodadas en una cuadrícula, así que con cuatro columnas ves los seis pares en una página. Es un primer vistazo rápido a una tabla de ajustes y resultados del proceso: cuáles suben y bajan juntos, cuáles se curvan, dónde están los montones y los puntos sueltos. Eso te dice qué vale la pena estudiar antes de construir cualquier modelo.
+
 ## Cuándo usarla
 
 - Tienes registros del proceso con tres a unas ocho variables numéricas y quieres ver cuáles se mueven juntas.
@@ -63,6 +67,12 @@ Cómo leer los paneles:
 El tercer panel es el importante. Como la temperatura y la presión se movieron juntas en estos registros, parte del aparente efecto de la temperatura sobre el peso puede ser el efecto de la presión que se asoma, o al revés. Los datos no pueden separarlos. Un pequeño [diseño factorial](learn:factorial-design) que fije la temperatura y la presión de forma independiente sí podría.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+El peso de la pieza sube en una banda recta y apretada con la presión de sostenimiento, y de forma más suelta con la temperatura de la masa fundida. El tiempo de enfriamiento no muestra relación con nada en el rango usado. El panel que casi todos se saltan es el que más importa aquí: la presión de sostenimiento y la temperatura también subieron juntas, probablemente porque los operadores subían ambas cuando las piezas salían incompletas. Como las dos se movieron juntas en estos registros, los datos no pueden decir cuánto del cambio de peso se debe a cada una. Un pequeño experimento planeado que fije la temperatura y la presión por separado lo resolvería.
+
+### Los detalles
 
 - **Revisa primero la fila de la salida.** Muestra qué entradas se relacionan con la respuesta y con qué forma.
 - **Luego revisa los paneles entre entradas.** Relaciones fuertes entre entradas (colinealidad) hacen difícil estimar sus efectos por separado, en una regresión o a simple vista.

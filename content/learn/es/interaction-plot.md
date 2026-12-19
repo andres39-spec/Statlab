@@ -10,6 +10,10 @@ updated: 2026-12-14
 
 Una **gráfica de interacción** muestra cómo el efecto de un factor depende del nivel de otro. Pone un factor en el eje x, dibuja una línea separada para cada nivel del segundo factor y grafica la respuesta media en cada combinación. **Líneas paralelas** significan que no hay interacción: cada factor tiene el mismo efecto sin importar lo que haga el otro. **Líneas que se separan o se cruzan** significan una interacción: no puedes describir el efecto de un factor sin decir dónde está el otro.
 
+## En palabras sencillas
+
+Una gráfica de interacción muestra si el efecto de un ajuste depende de otro. Pone un ajuste abajo, dibuja una línea distinta para cada nivel del segundo ajuste y grafica el resultado promedio en cada combinación. Las líneas paralelas significan que cada ajuste actúa igual sin importar lo que haga el otro. Las líneas que se separan o se cruzan significan que trabajan juntos, como la sal que importa más en unas recetas que en otras: no puedes decir qué hace un ajuste sin decir dónde está el otro.
+
 ## Cuándo usarla
 
 - Después de un experimento diseñado, antes de confiar en la [gráfica de efectos principales](learn:main-effects-plot).
@@ -70,6 +74,12 @@ Con la desviación estándar residual de 0.180 kN del modelo factorial completo 
 Aquí el efecto de interacción es 0.099 kN (p = 0.305): las líneas son casi paralelas y el efecto de la fuerza se puede leer por sí solo.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+La corriente y el tiempo de soldadura trabajan juntos: a 8 kA, un tiempo más largo casi no añade nada, porque no hay suficiente calor para hacer crecer la soldadura, mientras que a 10 kA seis ciclos más añaden unos 1.05 kN de resistencia. La diferencia entre esas dos líneas es demasiado grande para ser azar. Así que la mejor combinación es corriente alta con un tiempo largo, y el efecto promedio del tiempo por sí solo no describe ninguno de los dos casos. La fuerza del electrodo es distinta: sus líneas son casi paralelas, así que una fuerza menor ayuda más o menos lo mismo con cualquier corriente y se puede fijar por separado.
+
+### Los detalles
 
 - **La corriente y el tiempo de soldadura trabajan juntos.** A 8 kA, más tiempo de soldadura no sirve: la lenteja no crece porque no hay suficiente calor. A 10 kA, seis ciclos más agregan unos 1.05 kN. El efecto principal del tiempo, 0.54 kN, es un promedio que no describe ninguno de los dos casos.
 - **El mejor ajuste sale de las celdas, no de los efectos principales.** Corriente alta con tiempo largo es la mejor pareja. Si estuvieras limitado a 8 kA, alargar el tiempo de soldadura solo costaría tiempo de ciclo.

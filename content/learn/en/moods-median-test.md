@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Mood's median test** compares the medians of two or more independent groups. It finds the median of all the data combined, counts how many values in each group fall above it and how many at or below it, and runs a chi-square test on that table. Because it only looks at which side of the grand median each value falls on, a wild outlier counts the same as any other value above the median. That makes it very robust, at the cost of some power.
 
+## In plain words
+
+Mood's median test compares the median, the middle value, of two or more groups in a very simple way. It finds the median of all the values together, and counts how many values in each group fall above it and how many below. If one group keeps landing above and another below, more than luck would explain, the groups differ. A wild value counts only as "above", so outliers, values far from the rest, cannot sway the result.
+
 ## When to use it
 
 - Comparing typical values of several groups when the data contain outliers or very long tails that would distort means.
@@ -72,6 +76,12 @@ Two batches, 95 minutes on cloth A and 118 minutes on cloth C, had an unusual am
 For comparison, a one-way ANOVA on the same data gives p = 0.73. The two long batches raise the means of cloths A and C to 47.3 and 47.5 minutes, close to cloth B's 52.0, and inflate the within-group variation. Kruskal–Wallis gives p = 0.0034.
 
 ## How to read the results
+
+### In plain words
+
+The cloths do not share the same typical filtration time: the p-value, the chance of counts this lopsided if all three cloths were alike, is 0.0018. Cloth B put 11 of its 12 batches above the overall middle of 45.5 minutes, while A and C put most of theirs below. Cloth B is the slow one, about 8 to 11 minutes longer per batch, roughly 20% to 27% more press time. Cloths A and C look alike, so choose between them on price and life. The two very long batches point to a separate problem with fine particles in the slurry, worth tracking on its own.
+
+### The details
 
 - **The p-value** of 0.0018 says the cloths do not share one median filtration time.
 - **The table shows how.** Cloth B puts 11 of its 12 batches above the grand median; cloths A and C put most of theirs below. Cloth B is the slow one, with a median about 8 to 11 minutes longer than the others.

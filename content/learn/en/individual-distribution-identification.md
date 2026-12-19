@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **Individual distribution identification** fits several probability distributions to one column of data and shows how well each one fits, so you can choose a model for a capability study or a reliability calculation. For each candidate it gives the estimated parameters, an Anderson-Darling goodness-of-fit statistic with a p-value, and a probability plot. The best choice is a distribution that fits well and also makes physical sense.
 
+## In plain words
+
+Not every measurement follows the familiar bell curve. Roughness, for example, can never go below zero and has a long tail toward high values. This tool tries several standard shapes on one column of data and shows how well each fits, so you can pick a sensible model before estimating how many parts will fall outside a limit. The best choice fits well and also makes physical sense.
+
 ## When to use it
 
 - A [normality test](learn:normality-test) rejected the normal distribution and you need another model before running a [nonnormal capability analysis](learn:capability-analysis-nonnormal).
@@ -58,6 +62,12 @@ The probability plots show the difference between the first two rows. On the nor
 The normal scores are Φ⁻¹((i − 0.3)/(n + 0.4)) for the i-th smallest value, a common choice of plotting position.
 
 ## How to read the results
+
+### In plain words
+
+The bell curve and the exponential shape clearly do not fit these 30 roughness values, and the Weibull shape is borderline. The lognormal and gamma shapes both fit well, and both suit a measurement that is always positive with a long upper tail; the lognormal is the natural first pick. But the choice matters far out in the tail, where the 0.40 micrometer limit sits: the expected share above it ranges from about 35 to 2,870 parts per million depending on the shape. Thirty values cannot settle that, so measure more bores before quoting a figure, or quote the more cautious one.
+
+### The details
 
 - **Rule out the clear misfits.** The exponential (p < 0.001) and the normal (p = 0.022) do not fit. The Weibull (p = 0.055) is borderline.
 - **Choose among the ones that fit.** The lognormal has the smallest A² and the gamma also fits. Both are plausible for roughness, which is positive and right-skewed. The lognormal is the natural first choice here.

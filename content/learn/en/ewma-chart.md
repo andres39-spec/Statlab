@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 An **EWMA chart** (exponentially weighted moving average) plots a running average in which each new observation gets weight λ and all past data together get weight 1 − λ. Older values fade out gradually instead of dropping off all at once. Because the plotted statistic averages many observations, its limits are narrow, and the chart detects small, sustained shifts in the mean much sooner than an individuals chart.
 
+## In plain words
+
+An EWMA chart plots a running average in which each new reading counts a little and older readings fade away gradually, like a memory that weakens with time. Because each plotted point blends many readings, the ordinary ups and downs largely cancel out, and its limits can sit close to the target. That lets it catch a small, lasting shift in the average much sooner than a chart of single readings.
+
 ## When to use it
 
 - You chart individual values or subgroup means and the shifts that matter are small: 0.5 to 1.5 standard deviations.
@@ -58,6 +62,12 @@ A nickel electroplating line keeps its bath at 80.0 g/L of nickel. A technician 
 The EWMA crosses its lower limit at analysis 20. On an individuals chart with limits 76.4 to 83.6 g/L, none of the 20 values is out, and none of the eight tests has fired. Analyses 13 to 20 average 78.9 g/L, about 0.9σ below target. A new rack design introduced that week carried more solution out of the tank at each cycle, and the nickel additions had not been increased to match. The replenishment rate was raised.
 
 ## How to read the results
+
+### In plain words
+
+The running average crossed its lower line at analysis 20. None of the 20 single analyses was out of the ordinary on its own, and no rule fired on the chart of single values. The last eight analyses average 78.9 g/L, about 1.1 g/L below the 80.0 target, a small shift that single readings hide. The cause was a new rack design that carried more solution out of the tank, so the nickel additions were raised to match. After a fix like this, restart the running average at the target so old readings stop pulling on it.
+
+### The details
 
 - **A point beyond the limits** means the recent weighted average has moved. The shift may have started several points earlier; look back to where the EWMA began to trend.
 - **The EWMA's direction is informative.** A steady slope toward a limit is a drift; a jump followed by a plateau is a step change.

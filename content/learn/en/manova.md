@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 **MANOVA** (multivariate analysis of variance) compares group means on two or more responses at the same time. Instead of asking "do the grades differ in strength?" and then "do they differ in elongation?", it asks one question: do the grades differ in the pair (strength, elongation)? Because it uses the correlation between the responses, it can detect differences that no single-response ANOVA sees, and it controls the overall false-alarm rate with one test.
 
+## In plain words
+
+Sometimes groups differ not in any one property but in the balance between two. This test compares groups on two or more results at once, such as strength and stretch, and asks one question: do the groups differ in the pair? It is like judging a dish by taste and texture together: two dishes may score the same on each alone yet be clearly different in how the two combine. One combined test also keeps the overall risk of a false alarm in check.
+
 ## When to use it
 
 - Each unit gives several related measurements: strength and elongation, length and width, two dimensions of the same feature, several properties of one batch.
@@ -72,6 +76,12 @@ Roy's largest root is 2.354, and it carries 99.5% of the separation, so one comb
 ```
 
 ## How to read the results
+
+### In plain words
+
+Looked at one property at a time, the three grades seem the same in both strength and stretch. Looked at together, they clearly differ, with only about 1 chance in 1,000 of a difference this clear from luck alone. Within each grade, stronger bars also stretch more, so the balance between the two properties varies little within a grade, and against that small scatter the grades stand apart: grade B is a little stronger but stretches less than its strength would suggest, and grade C is the opposite. The clearest difference is between B and C. For a snap-fit clip that might crack during assembly, stretch matters most, so watch grade B's trade-off.
+
+### The details
 
 - **The grades differ, but not in either property alone.** Wilks' Λ = 0.294 (p = 0.001): the grades explain about 70% of the generalized variance of the pair, while each ANOVA alone sees nothing.
 - **The difference lies in the balance of the two properties.** Grade B is a little stronger and less ductile than its strength would suggest; grade C is the opposite. Since strength and elongation rise together from bar to bar, the difference between them scatters little within a grade: its pooled standard deviation is 1.08, against 1.81 MPa for strength and 1.71% for elongation alone. Against that small scatter, the trade-off between grades stands out.

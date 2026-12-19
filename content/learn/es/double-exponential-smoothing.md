@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **suavización exponencial doble**, también llamada método de Holt, pronostica una serie con tendencia. Mantiene dos cantidades suavizadas, el nivel actual y la pendiente actual, y actualiza ambas cada periodo. Los pronósticos continúan la última pendiente en línea recta. A diferencia de una recta de tendencia ajustada, la pendiente puede cambiar con el tiempo, así que el pronóstico se adapta cuando el crecimiento se acelera o se frena.
 
+## En palabras sencillas
+
+El suavizamiento exponencial doble pronostica una serie que sigue creciendo o bajando. Sigue dos cosas conforme llega cada nuevo periodo: dónde está la serie ahora y qué tan rápido está subiendo. Los periodos recientes pesan más que los viejos, así que si el crecimiento se acelera o se frena, el pronóstico lo sigue. El pronóstico continúa la subida más reciente en línea recta, como prolongar el último tramo de una carretera.
+
 ## Cuándo usarla
 
 - La serie crece o baja, sin patrón estacional.
@@ -67,6 +71,12 @@ La pendiente empieza baja, porque los primeros seis meses resultan ruidosos, y s
 Para el mes 25: 399.40 + 4.51 = 403.9. Los dos pares de pesos difieren en menos de 4 pedidos a seis meses, así que el pronóstico no es sensible a los pesos exactos. El distribuidor planea sus compras de la conexión en unos 404 a 426 por mes para el siguiente semestre.
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Al final de los dos años los pedidos están en unos 399 al mes y crecen unos 4.5 pedidos por mes. Continuar esa subida da pronósticos de unos 404 pedidos el próximo mes, hasta unos 426 en seis meses. Los pronósticos a un paso sobre los datos pasados fallaron en promedio cerca del 2%. Probar otros pesos movió los pronósticos a seis meses menos de 4 pedidos, así que el resultado no depende de un ajuste fino. Planea las compras en unos 404 a 426 al mes, y espera que los pronósticos más lejanos fallen más.
+
+### Los detalles
 
 - **El nivel final** es el valor actual suavizado de la serie; **la tendencia final** es el crecimiento actual por periodo (4.5 pedidos por mes aquí).
 - **El pronóstico** es una recta que parte del nivel final con la pendiente final. No se curva.

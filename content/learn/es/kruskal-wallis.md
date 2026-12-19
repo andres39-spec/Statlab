@@ -10,6 +10,10 @@ updated: 2026-12-02
 
 La **prueba de Kruskal–Wallis** compara tres o más grupos independientes sin suponer datos normales. Asigna rangos a todos los valores juntos y pregunta si el rango promedio difiere entre grupos más de lo que permitiría el azar. Es la alternativa por rangos al [ANOVA de un factor](learn:one-way-anova) y la extensión de la [prueba de Mann–Whitney](learn:mann-whitney-test) a más de dos grupos.
 
+## En palabras sencillas
+
+Para comparar tres o más grupos cuando los valores están cargados hacia un lado o tienen unos cuantos extremos, la prueba de Kruskal-Wallis ordena todos los valores juntos del menor al mayor y pregunta si las posiciones de algún grupo quedan más arriba de lo que explicaría el azar. Trabajar con posiciones significa que un solo valor extremo cuenta solo como "el mayor", así que no puede dominar el resultado. Responde si los grupos difieren, y comparaciones posteriores muestran qué pares.
+
 ## Cuándo usarla
 
 - Comparar tres o más proveedores, máquinas, lotes o métodos en una medición asimétrica o con atípicos.
@@ -79,6 +83,12 @@ Comparaciones por pares de Dunn, ajustadas con Bonferroni para 3 comparaciones:
 | B vs C | −7.94 | −2.25 | 0.074 |
 
 ## Cómo interpretar los resultados
+
+### En palabras sencillas
+
+Los proveedores no dan todos la misma fuga: el valor p, la probabilidad de posiciones así de separadas si los tres proveedores fueran iguales, es 0.0027. Las comparaciones por pares muestran dónde: el proveedor C fuga claramente más que A, mientras que B queda en medio y no es claramente distinto de ninguno con 8 piezas cada uno. Las 24 piezas pasan el límite de 10 microamperes, pero la mediana de C, su valor de en medio, es más del doble de la de A, y su peor pieza casi llega al límite. Más fuga a menudo significa una capa aislante más débil dentro del capacitor, así que revisa más de cerca al proveedor C antes de aprobarlo.
+
+### Los detalles
 
 - **El valor p** de 0.0027 dice que los proveedores no dan todos la misma corriente de fuga.
 - **El seguimiento muestra dónde.** Los capacitores del proveedor C fugan claramente más que los del A. El proveedor B queda en medio; la evidencia de que difiere de C es sugerente (p ajustado = 0.074) pero no concluyente con 8 piezas de cada uno.
