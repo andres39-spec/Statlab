@@ -12,7 +12,7 @@ The **normal distribution** is the symmetric, bell-shaped curve that describes h
 
 ## In plain words
 
-Many measurements, such as fill weights or shaft diameters, pile up in a familiar bell shape: most values sit near the average, fewer sit farther out, and very few sit far away, evenly on both sides. That bell-shaped curve is pinned down by just two numbers, where its center is and how wide it is. Knowing them, you can predict what share of parts will fall beyond a limit, much as knowing a town's usual temperature and swing tells you how often it freezes.
+Many measurements, such as fill weights or shaft diameters, pile up in a familiar bell shape: most values sit near the average, fewer sit farther out, and very few sit far away, evenly on both sides. That bell-shaped curve, with most values near the middle, is pinned down by just two numbers, where its center is and how wide it is. Knowing them, you can predict what share of parts will fall beyond a limit, much as knowing a town's usual temperature and swing tells you how often it freezes.
 
 ## The shape and its two numbers
 

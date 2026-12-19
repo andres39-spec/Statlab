@@ -77,7 +77,7 @@ Como comparación, la prueba t de 1 muestra da t = 2.11 con p = 0.058. La botell
 
 ### En palabras sencillas
 
-El volumen del medio de la llenadora es de unos 1,006.8 mL, casi 2 mL más que su ajuste. El valor p de 0.016 es la probabilidad de ver botellas así de cargadas arriba de 1,005 mL si la llenadora de verdad estuviera centrada ahí: cerca de 2 de cada 100, así que el sobrellenado es real. El rango de 1,005.4 a 1,008.9 mL atrapa el verdadero volumen del medio en cerca de 96 de cada 100 estudios como este, así que el sobrellenado está entre menos de medio mililitro y casi 4 mL por botella. La botella 5, con 1,019.6 mL, está lejos del resto; la prueba evitó que jalara la respuesta hacia arriba, pero aun así necesita su propia revisión, como un doble golpe o una falla del sensor. Baja el ajuste unos 1.8 mL y revisa la causa de la botella 5.
+El volumen del medio de la llenadora es de unos 1,006.8 mL, casi 2 mL más que su ajuste. El valor p de 0.016 es la probabilidad de ver botellas así de cargadas arriba de 1,005 mL si la llenadora de verdad estuviera centrada ahí: cerca de 2 de cada 100, así que los datos dan buenas razones para concluir que la llenadora sobrellena. El rango de 1,005.4 a 1,008.9 mL atrapa el verdadero volumen del medio en cerca de 96 de cada 100 estudios como este, así que el sobrellenado está entre menos de medio mililitro y casi 4 mL por botella. La botella 5, con 1,019.6 mL, está lejos del resto; la prueba evitó que jalara la respuesta hacia arriba, pero aun así necesita su propia revisión, como un doble golpe o una falla del sensor. Baja el ajuste unos 1.8 mL y revisa la causa de la botella 5.
 
 ### Los detalles
 

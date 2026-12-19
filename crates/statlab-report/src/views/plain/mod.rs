@@ -137,6 +137,17 @@ fn total(total: f64) -> Value {
     })
 }
 
+/// The same after "of every": "95 of every 100", "999 of every thousand".
+fn every(total: f64) -> Value {
+    p(match total as u64 {
+        100 => "plainTotal100",
+        1_000 => "plainEvery1000",
+        10_000 => "plainEvery10000",
+        100_000 => "plainEvery100000",
+        _ => "plainEvery1000000",
+    })
+}
+
 /// A chance as an everyday frequency: "about 3 times in 100", "about once in a thousand", "almost
 /// every time", "less than once in a million". Below 1 in 100 it counts in a thousand, and so on,
 /// so the count it gives is from 1 to 99 (or 100 at the top of a range).
@@ -177,7 +188,7 @@ pub fn share(level: f64) -> Value {
     while out_of < 1_000_000.0 && ((level * out_of).round() - level * out_of).abs() > 1e-9 {
         out_of *= 10.0;
     }
-    m("plainOfEvery", &[("count", num("number", (level * out_of).round())), ("total", total(out_of))])
+    m("plainOfEvery", &[("count", num("number", (level * out_of).round())), ("total", every(out_of))])
 }
 
 /// A p-value as a number a reader can find in the table, or "less than 0.001".
@@ -224,7 +235,7 @@ pub fn test_story(story: &TestStory) -> (Vec<Value>, Option<bool>) {
     opening.extend(story.seen.iter().cloned());
     let significant = match (&story.h, story.p) {
         (Some(h), Some(pv)) if pv.is_finite() => {
-            let below = pv < 1.0 - story.level;
+            let below = pv < alpha_of(story.level);
             let key = match (below, story.alternative) {
                 (true, "less") => "plainYesLess",
                 (true, "greater") => "plainYesGreater",
@@ -269,48 +280,78 @@ pub fn p_detail(p_value: Option<f64>, level: f64) -> Value {
 }
 
 /// A word that needs explaining where it first appears in plain words, in each language, with the
-/// words that explain it: the sentence of its first use must hold one of them.
+/// words that explain it: the sentence of its first use must hold one of them. A word is matched
+/// at the start of a word of the text, in any of its forms (plurals, feminines, other spellings).
 pub struct Term {
-    pub words: [&'static str; 2],
+    pub words: [&'static [&'static str]; 2],
     pub explained_by: [&'static [&'static str]; 2],
 }
 
-/// The statistical words plain words may use, each only where it is explained.
+/// The statistical words plain words may use, each only where it is explained: the glossary's
+/// (crates/statlab-site's `glossary.rs`) that plain words need, and a few more.
 pub const TERMS: &[Term] = &[
-    Term { words: ["p-value", "valor p"], explained_by: [&["chance"], &["probabilidad"]] },
-    Term { words: ["significance level", "nivel de significancia"], explained_by: [&["cutoff"], &["umbral"]] },
-    Term { words: ["confiden", "confianza"], explained_by: [&["catches", "out of every"], &["atrapa", "de cada"]] },
-    Term { words: ["standard deviation", "desviación estándar"], explained_by: [&["typical distance"], &["distancia típica"]] },
-    Term { words: ["median", "mediana"], explained_by: [&["middle"], &["en medio", "del medio"]] },
-    Term { words: ["outlier", "atípico"], explained_by: [&["far from the rest"], &["lejos del resto"]] },
+    Term { words: [&["p-value", "p value"], &["valor p", "valores p"]], explained_by: [&["chance"], &["probabilidad"]] },
     Term {
-        words: ["correlation", "correlación"],
+        words: [&["significance level", "level of significance"], &["nivel de significancia", "niveles de significancia"]],
+        explained_by: [&["cutoff"], &["umbral"]],
+    },
+    Term { words: [&["confiden"], &["confianza"]], explained_by: [&["catches", "out of every"], &["atrapa", "de cada"]] },
+    Term {
+        words: [&["standard deviation"], &["desviación estándar", "desviaciones estándar"]],
+        explained_by: [&["typical distance"], &["distancia típica", "distancias típicas"]],
+    },
+    Term { words: [&["median"], &["mediana"]], explained_by: [&["middle"], &["en medio", "del medio"]] },
+    Term { words: [&["outlier"], &["atípic"]], explained_by: [&["far from the rest"], &["lejos del resto"]] },
+    Term {
+        words: [&["correlat"], &["correlaci"]],
         explained_by: [&["move together", "moves together", "moves with"], &["se mueven junt", "se mueve junt", "se mueve con"]],
     },
     Term {
-        words: ["bell-shaped", "forma de campana"],
-        explained_by: [&["most values", "bell"], &["la mayoría de los valores", "campana"]],
+        words: [&["bell-shaped", "bell curve"], &["forma de campana"]],
+        explained_by: [&["most values", "most of the values"], &["la mayoría de los valores", "la mayoría cerca"]],
     },
-    Term { words: ["statistically significant", "estadísticamente significativ"], explained_by: [&["luck"], &["azar"]] },
+    Term { words: [&["statistically significant"], &["estadísticamente significativ"]], explained_by: [&["luck"], &["azar"]] },
     Term {
-        words: ["power", "potencia"],
+        words: [&["power"], &["potencia"]],
         explained_by: [&["chance of noticing", "chance of catching"], &["probabilidad de notar", "probabilidad de detectar"]],
     },
-    Term { words: ["margin of error", "margen de error"], explained_by: [&["within"], &["a no más de", "dentro de"]] },
-    Term { words: ["tolerance interval", "intervalo de tolerancia"], explained_by: [&["covers"], &["cubre"]] },
-    Term { words: ["control limit", "límite de control"], explained_by: [&["expected", "ordinary"], &["esperad", "ordinari"]] },
     Term {
-        words: ["capab", "capacidad"],
+        words: [&["margin of error", "margins of error"], &["margen de error", "márgenes de error"]],
+        explained_by: [&["within"], &["a no más de", "dentro de"]],
+    },
+    Term {
+        words: [&["tolerance interval"], &["intervalo de tolerancia", "intervalos de tolerancia"]],
+        explained_by: [&["covers"], &["cubre"]],
+    },
+    Term {
+        words: [&["control limit"], &["límite de control", "límites de control"]],
+        explained_by: [&["expected", "ordinary"], &["esperad", "ordinari"]],
+    },
+    Term {
+        words: [&["control chart"], &["gráfica de control", "gráficas de control"]],
         explained_by: [
-            &["fit", "inside the spec", "within the spec"],
+            &["over time", "in time order", "in the order", "one after another"],
+            &["a lo largo del tiempo", "en el orden", "en orden", "uno tras otro"],
+        ],
+    },
+    Term {
+        words: [&["subgroup"], &["subgrupo"]],
+        explained_by: [&["measured together", "taken together", "small group"], &["medid", "tomad", "grupo pequeño", "grupos pequeños"]],
+    },
+    Term { words: [&["histogram"], &["histograma"]], explained_by: [&["bar"], &["barra"]] },
+    Term {
+        words: [&["capab"], &["capacidad"]],
+        explained_by: [
+            &["fits inside", "fit inside", "inside the spec", "within the spec"],
             &["cabe", "dentro de la especificación", "dentro de las especificaciones"],
         ],
     },
-    Term { words: ["interaction", "interacción"], explained_by: [&["depends on"], &["depende de"]] },
-    Term { words: ["resampl", "remuestr"], explained_by: [&["draw", "reshuffl", "shuffl"], &["saca", "baraj", "revuelv"]] },
+    Term { words: [&["interaction"], &["interacci"]], explained_by: [&["depends on"], &["depende de"]] },
+    Term { words: [&["resampl"], &["remuestr"]], explained_by: [&["draw", "reshuffl", "shuffl"], &["saca", "baraj", "revuelv"]] },
 ];
 
-/// Words plain words never use: the reader would need a textbook for them.
+/// Words plain words never use: the reader would need a textbook for them. A word ending in a
+/// space must end where the text's word ends ("statistic" but not "statistics").
 pub const BANNED: [&[&str]; 2] = [
     &[
         "hypothes",
@@ -334,11 +375,14 @@ pub const BANNED: [&[&str]; 2] = [
         "residual",
         "estimator",
         "asymptotic",
+        "kurtosis",
+        "skewness",
     ],
     &[
         "hipótesis",
         "nula",
         "estadístico ",
+        "estadísticos ",
         "grados de libertad",
         "alfa",
         "sigma",
@@ -349,6 +393,7 @@ pub const BANNED: [&[&str]; 2] = [
         "prueba z",
         "prueba f",
         "error estándar",
+        "errores estándar",
         "normalidad",
         "no paramétric",
         "parámetro",
@@ -357,23 +402,37 @@ pub const BANNED: [&[&str]; 2] = [
         "residuo",
         "estimador",
         "asintótic",
+        "curtosis",
     ],
 ];
 
 /// Symbols plain words never use.
-pub const SYMBOLS: &[char] =
-    &['σ', 'μ', 'α', 'β', 'λ', 'ρ', 'χ', 'Σ', '±', '√', '≤', '≥', '≠', '=', '<', '>', '²', '³', '₀', '₁', '₂', '×', '÷', '∞', '̄'];
+pub const SYMBOLS: &[char] = &[
+    'σ', 'μ', 'α', 'β', 'γ', 'δ', 'Δ', 'ε', 'η', 'θ', 'κ', 'λ', 'ν', 'π', 'ρ', 'τ', 'φ', 'Φ', 'χ', 'ω', 'Ω', 'Σ', '∑', '±', '√', '≤', '≥',
+    '≠', '≈', '=', '<', '>', '+', '^', '*', '²', '³', '⁰', '¹', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹', 'ⁿ', '₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇',
+    '₈', '₉', 'ᵢ', 'ⱼ', 'ₙ', '×', '÷', '∞', '\u{0304}', '\u{0302}',
+];
 
-/// The sentences of a text: split after a full stop, question or exclamation mark followed by a
-/// space, so decimals stay whole.
+/// The sentences of a text: split after a full stop, question or exclamation mark, and any closing
+/// bracket or quote after it, followed by a space, so decimals stay whole.
 pub fn sentences(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
-    let bytes = text.as_bytes();
-    for (at, c) in text.char_indices() {
-        if matches!(c, '.' | '?' | '!') && bytes.get(at + 1) == Some(&b' ') {
-            out.push(&text[start..=at]);
-            start = at + 2;
+    let mut chars = text.char_indices().peekable();
+    while let Some((_, c)) = chars.next() {
+        if !matches!(c, '.' | '?' | '!') {
+            continue;
+        }
+        while let Some(&(_, close)) = chars.peek() {
+            if matches!(close, ')' | ']' | '"' | '”' | '’' | '»' | '\'') {
+                chars.next();
+            } else {
+                break;
+            }
+        }
+        if let Some(&(space, ' ')) = chars.peek() {
+            out.push(&text[start..space]);
+            start = space + 1;
         }
     }
     if start < text.len() {
@@ -382,14 +441,16 @@ pub fn sentences(text: &str) -> Vec<&str> {
     out
 }
 
-/// Whether a banned word starts a word of the text: a stem matches any ending ("hypothes" in
-/// "hypotheses"), but not inside another word ("variance" in "covariance"), and a last word of one
-/// letter must end there ("prueba t" is not "prueba tiende").
+/// Whether a word starts a word of the text: a stem matches any ending ("hypothes" in
+/// "hypotheses"), but not inside another word ("variance" in "covariance"); a word ending in a
+/// space, or whose last word is one letter, must end there ("prueba t" is not "prueba tiende").
 fn banned_in(text: &str, word: &str) -> bool {
-    let short_end = word.trim_end().rsplit(' ').next().is_some_and(|last| last.chars().count() == 1);
+    let whole = word.ends_with(' ');
+    let word = word.trim_end();
+    let short_end = word.rsplit(' ').next().is_some_and(|last| last.chars().count() == 1);
     text.match_indices(word).any(|(at, _)| {
         let starts = text[..at].chars().next_back().is_none_or(|c| !c.is_alphanumeric());
-        let ends = !short_end || text[at + word.len()..].chars().next().is_none_or(|c| !c.is_alphanumeric());
+        let ends = !(whole || short_end) || text[at + word.len()..].chars().next().is_none_or(|c| !c.is_alphanumeric());
         starts && ends
     })
 }
@@ -408,11 +469,11 @@ pub fn check(paragraphs: &[String], lang: Lang) -> Result<(), String> {
         return Err(format!("a word plain words don't use, \"{word}\", in: {text}"));
     }
     for term in TERMS {
-        let word = term.words[index];
-        if let Some(sentence) = sentences(&lower).into_iter().find(|sentence| sentence.contains(word))
+        let words = term.words[index];
+        if let Some(sentence) = sentences(&lower).into_iter().find(|sentence| words.iter().any(|word| banned_in(sentence, word)))
             && !term.explained_by[index].iter().any(|explanation| sentence.contains(explanation))
         {
-            return Err(format!("\"{word}\" is not explained where it first appears: {sentence}"));
+            return Err(format!("\"{}\" is not explained where it first appears: {sentence}", words[0]));
         }
     }
     Ok(())
@@ -444,6 +505,99 @@ mod tests {
         assert_eq!(written(&cutoff(0.01)), "1 in 100");
         assert_eq!(written(&cutoff(0.025)), "25 in a thousand");
         assert_eq!(written(&cutoff(0.001)), "1 in a thousand");
+    }
+
+    /// Every message of In plain words, in every family and both languages, keeps the rules by
+    /// itself, whatever branch a result takes; its values are left as a neutral word. A message
+    /// that uses a word explained by the message before it in every story that tells it is listed
+    /// in `EXPLAINED_BEFORE`.
+    #[test]
+    fn every_plain_message_keeps_the_rules_by_itself() {
+        const EXPLAINED_BEFORE: &[&str] = &[
+            // The p-value, by the story's answer before it.
+            "plainBasicExactDiffers",
+            // An outlier, by the question before it.
+            "plainAssocOutlierYes",
+            // The power, by plainPwIntro.
+            "plainPwPowerRow",
+            "plainPwSizeRow",
+            // The confidence, by plainTiIntro.
+            "plainTiShort",
+            "plainTiTargetNone",
+            // The median, by plainSumCenter, plainBoxWhat, plainBoxRow's story, plainDotRow or plainRcWhat.
+            "plainSumRight",
+            "plainSumLeft",
+            "plainGsMedian",
+            "plainBoxRow",
+            "plainBoxCompare",
+            "plainBoxNext",
+            "plainDotCompare",
+            "plainRcRow",
+            "plainRcRuns",
+            // The standard deviation, by plainSumSpread.
+            "plainGsIntervals",
+            // A bell curve, by plainBellQuestion.
+            "plainBellP",
+            "plainBellPBelow",
+            "plainBellPAbove",
+            "plainBellNot",
+            "plainBellFits",
+            "plainBellLarge",
+            "plainBellPlot",
+            // A histogram, by plainHistWhat.
+            "plainHistNext",
+            // The correlation, by plainScatterR.
+            "plainScatterRAgain",
+            "plainScatterNext",
+            // The control limits, by plainCcWhat.
+            "plainCcPanel",
+            "plainCcPanelUpper",
+        ];
+        let mut problems = Vec::new();
+        for (key, text) in all() {
+            if !key.starts_with("plain") || EXPLAINED_BEFORE.contains(key) {
+                continue;
+            }
+            for (lang, text) in [(Lang::En, text.en), (Lang::Es, text.es)] {
+                let mut neutral = String::new();
+                let mut rest = text;
+                while let Some(open) = rest.find('{') {
+                    let close = rest[open..].find('}').map_or(rest.len(), |at| open + at + 1);
+                    neutral.push_str(&rest[..open]);
+                    neutral.push('X');
+                    rest = &rest[close..];
+                }
+                neutral.push_str(rest);
+                if let Err(error) = check(&[neutral], lang) {
+                    problems.push(format!("{key} ({lang:?}): {error}"));
+                }
+            }
+        }
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
+    }
+
+    #[test]
+    fn says_a_share_of_every_hundred_or_thousand() {
+        assert_eq!(written(&share(0.95)), "95 of every 100");
+        assert_eq!(written(&share(0.999)), "999 of every thousand");
+        assert_eq!(written(&share(0.975)), "975 of every thousand");
+    }
+
+    #[test]
+    fn an_exact_p_at_the_cutoff_is_not_below_it() {
+        let story = TestStory {
+            subject: p("plainEmpty"),
+            seen: Vec::new(),
+            h: Some(num("number", 5.0)),
+            alternative: "not-equal",
+            level: 0.95,
+            p: Some(0.05),
+            nothing: p("plainEmpty"),
+            lower: None,
+            upper: None,
+        };
+        assert_eq!(test_story(&story).1, Some(false));
+        assert_eq!(test_story(&TestStory { p: Some(0.049_999), ..story }).1, Some(true));
     }
 
     #[test]

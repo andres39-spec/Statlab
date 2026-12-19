@@ -85,7 +85,7 @@ Tamaños de muestra sin fallas para distintas duraciones y formas supuestas:
 
 ### En palabras sencillas
 
-Para respaldar la afirmación con 90% de certeza y sin fallas permitidas, prueba 45 rodamientos por 1,000 horas. Si se desgastan como los rodamientos anteriores, 20 rodamientos probados por 1,500 horas, o 12 por 2,000 horas, demuestran lo mismo. Ese atajo descansa en el patrón de desgaste supuesto: si los rodamientos en realidad se desgastan más despacio, 20 rodamientos por 1,500 horas dan solo cerca de 85% de certeza. Permitir una falla requiere 77 rodamientos a 1,000 horas. Aprobar demuestra la meta con esa certeza y nada más; una falla significa que el plan no pasa, y la pieza que falló muestra qué arreglar.
+Para respaldar la afirmación con 90% de certeza y sin fallas permitidas, prueba 45 rodamientos por 1,000 horas. Si se desgastan como los rodamientos anteriores, 20 rodamientos probados por 1,500 horas, o 12 por 2,000 horas, la respaldan igual de bien. Ese atajo descansa en el patrón de desgaste supuesto: si los rodamientos en realidad se desgastan más despacio, 20 rodamientos por 1,500 horas dan solo cerca de 85% de certeza. Permitir una falla requiere 77 rodamientos a 1,000 horas. Aprobar respaldra la meta con esa certeza y nada más; una falla significa que el plan no pasa, y la pieza que falló muestra qué arreglar.
 
 ### Los detalles
 

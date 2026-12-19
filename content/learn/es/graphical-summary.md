@@ -12,7 +12,7 @@ Un **resumen gráfico** reúne en una sola página todo lo que necesitas para ju
 
 ## En palabras sencillas
 
-Un resumen gráfico pone en una sola página todo lo que necesitas para juzgar una columna de números: las cifras clave, un histograma con una curva de campana suave encima, una gráfica de caja, una revisión de si los valores podrían venir de un patrón en forma de campana donde la mayoría de los valores quedan cerca del centro, y rangos para dónde están probablemente el centro y la dispersión verdaderos. Responde tres preguntas a la vez: ¿cómo se ven los datos?, ¿siguen la forma de campana?, y ¿con qué precisión describen el proceso?
+Un resumen gráfico pone en una sola página todo lo que necesitas para juzgar una columna de números: las cifras clave, un histograma (barras que cuentan los valores en cada rango) con una curva de campana suave encima, una gráfica de caja, una revisión de si los valores podrían venir de un patrón en forma de campana donde la mayoría de los valores quedan cerca del centro, y rangos para dónde están probablemente el centro y la dispersión verdaderos. Responde tres preguntas a la vez: ¿cómo se ven los datos?, ¿siguen la forma de campana?, y ¿con qué precisión describen el proceso?
 
 ## Cuándo usarlo
 
@@ -92,7 +92,7 @@ Veamos dos de los intervalos:
 
 ### En palabras sencillas
 
-Las 25 bolsas siguen bien la forma de campana: la revisión no encuentra nada raro, con una probabilidad del 64% de un alejamiento al menos así de grande en datos con forma de campana. Las bolsas promedian 502.94 g, y el rango que atrapa el promedio verdadero 95 veces de cada 100 va de 502.35 a 503.52 g, que incluye la meta de 503 g, así que la llenadora está en su ajuste. La desviación estándar, la distancia típica de una bolsa al promedio, es de unos 1.4 g, lo que deja la etiqueta de 500 g a solo unas 2 de esas distancias debajo del promedio. Por eso una bolsa pesó 499.7 g: es de esperar que salgan algunas bolsas ligeras. Para reducirlas, sube un poco la meta o reduce la dispersión.
+Las 25 bolsas siguen bien la forma de campana: la revisión no encuentra nada raro, con una probabilidad del 64% de un alejamiento al menos así de grande en datos con forma de campana, donde la mayoría de los valores quedan cerca del centro. Las bolsas promedian 502.94 g, y el rango que atrapa el promedio verdadero 95 veces de cada 100 va de 502.35 a 503.52 g, que incluye la meta de 503 g, así que la llenadora está en su ajuste. La desviación estándar, la distancia típica de una bolsa al promedio, es de unos 1.4 g, lo que deja la etiqueta de 500 g a solo unas 2 de esas distancias debajo del promedio. Por eso una bolsa pesó 499.7 g: es de esperar que salgan algunas bolsas ligeras. Para reducirlas, sube un poco la meta o reduce la dispersión.
 
 ### Los detalles
 

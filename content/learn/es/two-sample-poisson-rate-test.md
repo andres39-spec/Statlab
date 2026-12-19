@@ -79,7 +79,7 @@ La aproximación normal para la diferencia da z = 2.28 y p = 0.022, cerca del re
 
 ### En palabras sencillas
 
-Las bombas de la Planta A generan reclamos de garantía a 1.9 veces la tasa de la Planta B por mes en servicio. El valor p, la probabilidad de una diferencia así de grande si ambas plantas tuvieran en realidad la misma tasa, es 0.029, así que las bombas de la Planta A fallan más seguido en campo. El tamaño es incierto: la tasa de la Planta A probablemente está entre 1.06 y 3.55 veces la de la Planta B. A las tasas observadas, 10,000 bombas en servicio por un año traerían unos 50 reclamos extra de la fabricación de la Planta A. Desglosa los reclamos por tipo de falla y mes de fabricación para encontrar la causa.
+Las bombas de la Planta A generan reclamos de garantía a 1.9 veces la tasa de la Planta B por mes en servicio. El valor p, la probabilidad de una diferencia así de grande si ambas plantas tuvieran en realidad la misma tasa, es 0.029, así que los datos dan buenas razones para concluir que las bombas de la Planta A fallan más seguido en campo. El tamaño es incierto: la tasa de la Planta A probablemente está entre 1.06 y 3.55 veces la de la Planta B. A las tasas observadas, 10,000 bombas en servicio por un año traerían unos 50 reclamos extra de la fabricación de la Planta A. Desglosa los reclamos por tipo de falla y mes de fabricación para encontrar la causa.
 
 ### Los detalles
 

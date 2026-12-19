@@ -62,7 +62,7 @@ Even from a perfectly normal process, the histogram is lumpy and the standard de
 
 ### In plain words
 
-A hundred values drawn from a process centered at 50, with a typical distance of 2 from the center, came out with an average of 50.09 and a typical distance of 1.83, 8% below the truth, and a lumpy histogram. That is what chance alone does to a sample of 100, so do not read too much into the shape of 100 real measurements. The simulation of a steady process found at least one point outside the chart's lines on 6.6% of charts with 25 groups, though nothing ever changed: expect an occasional false alarm. Draw several samples, not one, to see how much results wander.
+A hundred values drawn from a process centered at 50, with a typical distance of 2 from the center, came out with an average of 50.09 and a typical distance of 1.83, 8% below the truth, and a lumpy histogram, its bars counting the values in each range uneven. That is what chance alone does to a sample of 100, so do not read too much into the shape of 100 real measurements. The simulation of a steady process found at least one point outside the chart's lines on 6.6% of charts with 25 groups, though nothing ever changed: expect an occasional false alarm. Draw several samples, not one, to see how much results wander.
 
 ### The details
 

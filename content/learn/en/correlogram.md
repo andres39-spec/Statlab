@@ -8,9 +8,7 @@ related: correlation, matrix-plot, heatmap, principal-components, autocorrelatio
 updated: 2026-12-02
 ---
 
-A **correlogram** shows a correlation matrix as a grid of colored cells: one row and one column per variable, and in each cell a color for the correlation between that pair. Strong positive correlations take one hue, strong negative ones another, and values near zero stay pale, so a table of 15, 45 or 100 correlations can be scanned at a glance. It is a screening tool: it tells you which pairs to look at in a [scatterplot](learn:scatterplot) and which variables travel together.
-
-In time series work, "correlogram" also names a different plot: the [autocorrelation](learn:autocorrelation) of one series against its own past, by lag. This article covers the correlation-matrix version.
+A **correlogram** shows a correlation matrix as a grid of colored cells: one row and one column per variable, and in each cell a color for the correlation between that pair. Strong positive correlations take one hue, strong negative ones another, and values near zero stay pale, so a table of 15, 45 or 100 correlations can be scanned at a glance. It is a screening tool: it tells you which pairs to look at in a [scatterplot](learn:scatterplot) and which variables travel together. In time series work, "correlogram" also names a different plot: the [autocorrelation](learn:autocorrelation) of one series against its own past, by lag. This article covers the correlation-matrix version.
 
 ## In plain words
 

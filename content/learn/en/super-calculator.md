@@ -81,7 +81,7 @@ So the true average fill is most likely between 500.28 and 502.01 g.
 
 ### In plain words
 
-The twelve jars average 501.14 g, and the range worked out by hand puts the true average fill between about 500.28 and 502.01 g, a range that, built this way, catches the true average in 95 out of every 100 samples. If fill weights follow a bell curve with this average and spread, about 1,181 jars per million fall below 497 g, and the average sits only about one width of three typical distances above the limit, so the low end is close. Twelve jars cannot prove the shape of the low end, so treat that count as a model's estimate. Copy full answers with Copy rather than retyping them.
+The twelve jars average 501.14 g, and the range worked out by hand puts the true average fill between about 500.28 and 502.01 g, a range that, built this way, catches the true average in 95 out of every 100 samples. If fill weights follow a bell curve (most values near the middle, fewer far out) with this average and spread, about 1,181 jars per million fall below 497 g, and the average sits only about one width of three typical distances above the limit, so the low end is close. Twelve jars cannot prove the shape of the low end, so treat that count as a model's estimate. Copy full answers with Copy rather than retyping them.
 
 ### The details
 

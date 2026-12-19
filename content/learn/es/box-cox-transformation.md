@@ -74,7 +74,7 @@ Con la λ sin redondear, 0.433, se obtiene PPU = 1.01 y unas 1,260 PPM: la misma
 
 ### En palabras sencillas
 
-Con los números originales los capacitores parecían seguros, con solo unos 18 por millón esperados arriba del límite de 5.0 microamperes. Pero los valores originales tienen una cola larga a la derecha que una curva de campana ignora. Al sacar raíz cuadrada los valores quedan en forma de campana, y en esa escala unos 800 capacitores por millón tendrían más fuga que el límite. Así que la respuesta honesta es la peor, y el reporte debe decir qué cambio de escala se usó.
+Con los números originales los capacitores parecían seguros, con solo unos 18 por millón esperados arriba del límite de 5.0 microamperes. Pero los valores originales tienen una cola larga a la derecha que una curva de campana ignora. Al sacar raíz cuadrada los valores quedan en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él), y en esa escala unos 800 capacitores por millón tendrían más fuga que el límite. Así que la respuesta honesta es la peor, y el reporte debe decir qué cambio de escala se usó.
 
 ### Los detalles
 

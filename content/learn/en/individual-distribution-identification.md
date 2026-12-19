@@ -12,7 +12,7 @@ updated: 2026-12-02
 
 ## In plain words
 
-Not every measurement follows the familiar bell curve. Roughness, for example, can never go below zero and has a long tail toward high values. This tool tries several standard shapes on one column of data and shows how well each fits, so you can pick a sensible model before estimating how many parts will fall outside a limit. The best choice fits well and also makes physical sense.
+Not every measurement follows the familiar bell curve (most values near the middle, fewer far out). Roughness, for example, can never go below zero and has a long tail toward high values. This tool tries several standard shapes on one column of data and shows how well each fits, so you can pick a sensible model before estimating how many parts will fall outside a limit. The best choice fits well and also makes physical sense.
 
 ## When to use it
 
@@ -65,7 +65,7 @@ The normal scores are Φ⁻¹((i − 0.3)/(n + 0.4)) for the i-th smallest value
 
 ### In plain words
 
-The bell curve and the exponential shape clearly do not fit these 30 roughness values, and the Weibull shape is borderline. The lognormal and gamma shapes both fit well, and both suit a measurement that is always positive with a long upper tail; the lognormal is the natural first pick. But the choice matters far out in the tail, where the 0.40 micrometer limit sits: the expected share above it ranges from about 35 to 2,870 parts per million depending on the shape. Thirty values cannot settle that, so measure more bores before quoting a figure, or quote the more cautious one.
+The bell curve (most values near the middle, fewer far out) and the exponential shape clearly do not fit these 30 roughness values, and the Weibull shape is borderline. The lognormal and gamma shapes both fit well, and both suit a measurement that is always positive with a long upper tail; the lognormal is the natural first pick. But the choice matters far out in the tail, where the 0.40 micrometer limit sits: the expected share above it ranges from about 35 to 2,870 parts per million depending on the shape. Thirty values cannot settle that, so measure more bores before quoting a figure, or quote the more cautious one.
 
 ### The details
 

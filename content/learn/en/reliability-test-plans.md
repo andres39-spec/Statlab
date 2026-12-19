@@ -85,7 +85,7 @@ Sample sizes for zero failures at different test lengths and assumed shapes:
 
 ### In plain words
 
-To back the claim with 90% certainty and no failures allowed, test 45 bearings for 1,000 hours. If they wear out as earlier bearings did, 20 bearings tested for 1,500 hours, or 12 for 2,000 hours, prove the same. That shortcut rests on the assumed wear pattern: if bearings actually wear out more slowly, 20 bearings for 1,500 hours give only about 85% certainty. Allowing one failure needs 77 bearings at 1,000 hours. A pass proves the goal at that certainty and nothing more; a failure means the plan fails, and the failed part shows what to fix.
+To back the claim with 90% certainty and no failures allowed, test 45 bearings for 1,000 hours. If they wear out as earlier bearings did, 20 bearings tested for 1,500 hours, or 12 for 2,000 hours, back it just as well. That shortcut rests on the assumed wear pattern: if bearings actually wear out more slowly, 20 bearings for 1,500 hours give only about 85% certainty. Allowing one failure needs 77 bearings at 1,000 hours. A pass backs the goal at that certainty and nothing more; a failure means the plan fails, and the failed part shows what to fix.
 
 ### The details
 

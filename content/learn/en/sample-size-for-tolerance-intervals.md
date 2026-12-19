@@ -12,7 +12,7 @@ updated: 2026-12-02
 
 ## In plain words
 
-A customer may ask for proof that nearly all parts, say 99 in 100, fall inside the specification. A range built from a sample to cover that share of all parts needs enough units to be trusted. This calculation finds how many to test: tens of units if the values follow the familiar bell curve, hundreds if you assume nothing about their shape, much as a tailor needs fewer fittings when the customer's build is a known standard size.
+A customer may ask for proof that nearly all parts, say 99 in 100, fall inside the specification. A range built from a sample to cover that share of all parts needs enough units to be trusted. This calculation finds how many to test: tens of units if the values follow the familiar bell curve (most values near the middle, fewer far out), hundreds if you assume nothing about their shape, much as a tailor needs fewer fittings when the customer's build is a known standard size.
 
 ## When to use it
 
@@ -79,7 +79,7 @@ With 18 shafts the study is close to a coin toss. If you want a 90% or better ch
 
 ### In plain words
 
-Eighteen shafts are the fewest that could ever show 99 in 100 shafts inside the 12.00 plus or minus 0.09 mm specification, but with 18 the range will fit only about half the time, even for a process exactly as planned, because the sample's average and spread wander. For a 90% chance of success, plan about 50 shafts. Without assuming a bell curve, the same claim needs 473 shafts, every one inside the specification. Check the shape of the data before relying on the smaller numbers.
+Eighteen shafts are the fewest that could ever show 99 in 100 shafts inside the 12.00 plus or minus 0.09 mm specification, but with 18 the range will fit only about half the time, even for a process exactly as planned, because the sample's average and spread wander. For a 90% chance of success, plan about 50 shafts. Without assuming a bell curve (most values near the middle, fewer far out), the same claim needs 473 shafts, every one inside the specification. Check the shape of the data before relying on the smaller numbers.
 
 ### The details
 

@@ -12,7 +12,7 @@ Las **constantes de las gráficas de control** convierten el rango promedio o la
 
 ## En palabras sencillas
 
-Las gráficas de control necesitan unos cuantos números fijos, llamados constantes, para convertir la dispersión típica de muestras pequeñas en líneas de aviso. Una muestra de cinco piezas muestra un rango más chico del que tiene en realidad todo el proceso, y las constantes corrigen eso en una cantidad que depende solo de cuántas piezas tiene cada muestra. Por eso se calculan una vez y se guardan en una tabla, que lees según el tamaño de tu muestra.
+Las gráficas de control, que grafican los valores en orden, necesitan unos cuantos números fijos, llamados constantes, para convertir la dispersión típica de muestras pequeñas en líneas de aviso. Una muestra de cinco piezas muestra un rango más chico del que tiene en realidad todo el proceso, y las constantes corrigen eso en una cantidad que depende solo de cuántas piezas tiene cada muestra. Por eso se calculan una vez y se guardan en una tabla, que lees según el tamaño de tu muestra.
 
 ## Para qué sirve cada constante
 

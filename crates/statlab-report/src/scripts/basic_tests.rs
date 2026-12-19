@@ -1082,7 +1082,7 @@ impl Reading<'_> {
     /// The p-value's reading, by method or sample; `doubt` notes a p-value at or above α.
     pub(super) fn evidence(&self, method: Value, value: &Value, symbol: &str, h: f64, doubt: &mut bool) -> Value {
         let Some(pv) = value.as_f64() else { return p("testNoP") };
-        let below = pv < 1.0 - self.level;
+        let below = pv < crate::views::plain::alpha_of(self.level);
         *doubt |= !below;
         m(
             if below { "testMethodEvidence" } else { "testMethodNoEvidence" },

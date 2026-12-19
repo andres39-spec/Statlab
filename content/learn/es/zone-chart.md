@@ -68,7 +68,7 @@ Ninguna media sale de los límites de control, y ninguna de las ocho pruebas hab
 
 ### En palabras sencillas
 
-Ningún promedio de hogazas salió del rango ordinario, y ninguna de las reglas de patrones de costumbre se había activado para el subgrupo 20. Aun así la puntuación subió: 4 puntos por el promedio del subgrupo 15, 509.25 g, muy arriba del centro, luego 2 más por cada uno de los subgrupos 19 y 20 en la segunda franja, para llegar a 8 en el subgrupo 20, unos 4.5 g arriba de la línea central. La bitácora de producción mostró un lote nuevo de harina, que absorbe más agua, en uso desde justo antes del subgrupo 15, y las hogazas pesaban unos 5 g más. Ajusta la divisora, y lleva una gráfica de la dispersión junto a esta, porque la gráfica de zonas solo vigila el promedio.
+Ningún promedio de hogazas salió del rango ordinario, y ninguna de las reglas de patrones de costumbre se había activado para el subgrupo 20, el grupo pequeño número 20 de hogazas medido junto. Aun así la puntuación subió: 4 puntos por el promedio del subgrupo 15, 509.25 g, muy arriba del centro, luego 2 más por cada uno de los subgrupos 19 y 20 en la segunda franja, para llegar a 8 en el subgrupo 20, unos 4.5 g arriba de la línea central. La bitácora de producción mostró un lote nuevo de harina, que absorbe más agua, en uso desde justo antes del subgrupo 15, y las hogazas pesaban unos 5 g más. Ajusta la divisora, y lleva una gráfica de la dispersión junto a esta, porque la gráfica de zonas solo vigila el promedio.
 
 ### Los detalles
 

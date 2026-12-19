@@ -12,7 +12,7 @@ An **acceptance control chart** plots subgroup means, like an [Xbar chart](learn
 
 ## In plain words
 
-Some processes are so precise that their parts fit inside the specification with plenty of room to spare, yet their average drifts on purpose, such as a tool that wears a little every hour. An ordinary chart would call for an adjustment every time the average moves. An acceptance control chart draws its warning lines from the specification instead: it lets the average wander inside a safe zone and calls for action only when the average gets close enough to a limit that too many parts could fall outside. You choose how many bad parts you can live with, and the chart is built around that choice.
+Some processes are so precise that their parts fit inside the specification with plenty of room to spare, yet their average drifts on purpose, such as a tool that wears a little every hour. An ordinary chart would call for an adjustment every time the average moves. An acceptance control chart, which plots values in time order, draws its warning lines from the specification instead: it lets the average wander inside a safe zone and calls for action only when the average gets close enough to a limit that too many parts could fall outside. You choose how many bad parts you can live with, and the chart is built around that choice.
 
 ## When to use it
 

@@ -12,7 +12,7 @@ An **ARIMA model** describes a time series by how each value depends on its own 
 
 ## In plain words
 
-Many process readings remember their past: if a plating bath is a little high this hour, it is likely to be a little high next hour too. An ARIMA model describes that memory, how much each reading leans on the ones before it and on the random bumps that hit the process. Once it has learned the pattern, it forecasts the next readings with a range around each forecast, and it can take the memory out so that what is left can go on an ordinary control chart.
+Many process readings remember their past: if a plating bath is a little high this hour, it is likely to be a little high next hour too. An ARIMA model describes that memory, how much each reading leans on the ones before it and on the random bumps that hit the process. Once it has learned the pattern, it forecasts the next readings with a range around each forecast, and it can take the memory out so that what is left can go on an ordinary control chart, which plots values in time order.
 
 ## When to use it
 

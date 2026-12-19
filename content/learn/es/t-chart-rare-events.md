@@ -71,7 +71,7 @@ La rotura 25 llegó 588.8 horas después de la anterior, arriba del LCS de 279.2
 
 ### En palabras sencillas
 
-Antes de la reparación, una broca se rompía cada 42 horas de operación más o menos. Después de cambiar la boquilla del husillo, los intervalos crecieron a 214, 168 y luego 589 horas, arriba de la línea superior de 279 horas: una mejora real, no suerte. El taller no tuvo que esperar esa rotura: en cuanto el tiempo desde la última pasó de 279 horas, la señal ya estaba ahí. En esta gráfica los intervalos cortos son malas noticias y los largos buenas. Haz que la revisión de la boquilla sea parte del mantenimiento rutinario, y calcula líneas nuevas cuando se junten suficientes roturas en las nuevas condiciones.
+Antes de la reparación, una broca se rompía cada 42 horas de operación más o menos. Después de cambiar la boquilla del husillo, los intervalos crecieron a 214, 168 y luego 589 horas, arriba de la línea superior de 279 horas: un intervalo así de largo rara vez saldría por pura suerte, así que lo más probable es que la reparación ayudó. El taller no tuvo que esperar esa rotura: en cuanto el tiempo desde la última pasó de 279 horas, la señal ya estaba ahí. En esta gráfica los intervalos cortos son malas noticias y los largos buenas. Haz que la revisión de la boquilla sea parte del mantenimiento rutinario, y calcula líneas nuevas cuando se junten suficientes roturas en las nuevas condiciones.
 
 ### Los detalles
 

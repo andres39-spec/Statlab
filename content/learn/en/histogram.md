@@ -12,7 +12,7 @@ A **histogram** shows how a column of measurements is distributed. It splits the
 
 ## In plain words
 
-A histogram shows how a set of measurements is spread out. It splits the range of values into equal slices and draws a bar over each slice, as tall as the number of values that fall in it. At a glance you see where the values pile up, how wide the pile is, whether it leans to one side, whether there are two piles instead of one, and whether any value sits far from the rest. An average alone cannot tell you any of that.
+A histogram shows how a set of measurements is spread out, with bars that count the values in each range. It splits the range of values into equal slices and draws a bar over each slice, as tall as the number of values that fall in it. At a glance you see where the values pile up, how wide the pile is, whether it leans to one side, whether there are two piles instead of one, and whether any value sits far from the rest. An average alone cannot tell you any of that.
 
 ## When to use it
 

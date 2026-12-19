@@ -72,7 +72,7 @@ The expected counts of failures are about 31 and 30, so the normal approximation
 
 ### In plain words
 
-The fail rate dropped from 4.77% to 2.45% after the fixture rebuild. The p-value, the chance of a drop this large if the rebuild had changed nothing, is 0.012, so the rebuild worked. The real drop is likely between 0.5 and 4.1 percentage points, roughly 5 to 35 fewer boards a week sent to troubleshooting. A 2.45% fail rate may still include false calls, so retest the failed boards and chart the rate to see that it holds. This before-and-after comparison assumes nothing else changed that week, such as the product mix or a component lot.
+The fail rate dropped from 4.77% to 2.45% after the fixture rebuild. The p-value, the chance of a drop this large if the rebuild had changed nothing, is 0.012, so the data give good reason to conclude that the rebuild worked. The real drop is likely between 0.5 and 4.1 percentage points, roughly 5 to 35 fewer boards a week sent to troubleshooting. A 2.45% fail rate may still include false calls, so retest the failed boards and chart the rate to see that it holds. This before-and-after comparison assumes nothing else changed that week, such as the product mix or a component lot.
 
 ### The details
 

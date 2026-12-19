@@ -71,7 +71,7 @@ Reading the fitted normal (mean 410.8, standard deviation 7.51), the line crosse
 
 ### In plain words
 
-The 12 coupons follow the straight line closely, with no bend at either end, so a bell-shaped curve fits them; twelve points cannot prove it, but nothing argues against it. Read from that line, about 1.7% of the steel in this heat would fall below the 395 MPa minimum, even though every coupon passed. That share is a forecast from the curve, not something seen, but it is worth raising with the mill. If the points had bent away at one end, or formed two lines, the curve would not fit and its forecast of the weak end could not be trusted.
+The 12 coupons follow the straight line closely, with no bend at either end, so a bell-shaped curve (most values near the middle, fewer far out) fits them; twelve points cannot prove it, but nothing argues against it. Read from that line, about 1.7% of the steel in this heat would fall below the 395 MPa minimum, even though every coupon passed. That share is a forecast from the curve, not something seen, but it is worth raising with the mill. If the points had bent away at one end, or formed two lines, the curve would not fit and its forecast of the weak end could not be trusted.
 
 ### The details
 

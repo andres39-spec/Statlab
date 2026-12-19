@@ -71,7 +71,7 @@ Ordenadas de la mejor a la peor: 0.38 (B), 0.42 (B), 0.45 (B), 0.66 (C), 0.71 (C
 
 ### En palabras sencillas
 
-Los tres paneles hechos con el inserto nuevo se alabearon menos que los tres hechos con el actual: 0.38, 0.42 y 0.45 mm contra 0.66, 0.71 y 0.80 mm. Si el inserto no hiciera diferencia, una separación tan limpia saldría por suerte solo una vez de cada 20 intentos, así que la mejora es real. Tres paneles por lado dicen poco sobre el tamaño de la ganancia, cerca de 0.29 mm aquí, así que mide más paneles de producción si el tamaño importa, y compáralos con la especificación, no solo con el inserto anterior.
+Los tres paneles hechos con el inserto nuevo se alabearon menos que los tres hechos con el actual: 0.38, 0.42 y 0.45 mm contra 0.66, 0.71 y 0.80 mm. Si el inserto no hiciera diferencia, una separación tan limpia saldría por suerte solo una vez de cada 20 intentos, así que los datos dan buenas razones para concluir que el inserto ayuda. Tres paneles por lado dicen poco sobre el tamaño de la ganancia, cerca de 0.29 mm aquí, así que mide más paneles de producción si el tamaño importa, y compáralos con la especificación, no solo con el inserto anterior.
 
 ### Los detalles
 

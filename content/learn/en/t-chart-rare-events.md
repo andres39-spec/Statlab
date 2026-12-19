@@ -71,7 +71,7 @@ Breakage 25 came 588.8 hours after the one before, above the UCL of 279.2 hours:
 
 ### In plain words
 
-Before the repair, a drill broke about every 42 run hours. After the spindle collet was replaced, the gaps grew to 214, 168 and then 589 hours, above the upper line of 279 hours: a real improvement, not luck. The shop did not need to wait for that breakage: once the time since the last one passed 279 hours, the signal was already there. On this chart short gaps are bad news and long gaps good news. Make the collet check part of routine maintenance, and work out new lines once enough breakages have built up under the new conditions.
+Before the repair, a drill broke about every 42 run hours. After the spindle collet was replaced, the gaps grew to 214, 168 and then 589 hours, above the upper line of 279 hours: a gap that long would rarely come from luck alone, so the repair very probably helped. The shop did not need to wait for that breakage: once the time since the last one passed 279 hours, the signal was already there. On this chart short gaps are bad news and long gaps good news. Make the collet check part of routine maintenance, and work out new lines once enough breakages have built up under the new conditions.
 
 ### The details
 

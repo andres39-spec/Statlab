@@ -12,7 +12,7 @@ The **1 variance test** checks whether the standard deviation (or variance) of a
 
 ## In plain words
 
-Sometimes the question is not where a process is centered but how consistent it is. This test checks whether a process's spread, its standard deviation, the typical distance of a value from the average, differs from a stated value, such as the most spread a tolerance can absorb. It also gives the range where the true spread probably lies. One method assumes bell-shaped data; another, Bonett's, stays reliable when they are not.
+Sometimes the question is not where a process is centered but how consistent it is. This test checks whether a process's spread, its standard deviation, the typical distance of a value from the average, differs from a stated value, such as the most spread a tolerance can absorb. It also gives the range where the true spread probably lies. One method assumes bell-shaped data (most values near the middle, fewer far out); another, Bonett's, stays reliable when they are not.
 
 ## When to use it
 

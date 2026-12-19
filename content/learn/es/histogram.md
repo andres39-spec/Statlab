@@ -12,7 +12,7 @@ Un **histograma** muestra cómo se distribuye una columna de mediciones. Divide 
 
 ## En palabras sencillas
 
-Un histograma muestra cómo se reparten unas mediciones. Divide el rango de valores en rebanadas iguales y dibuja una barra sobre cada rebanada, tan alta como el número de valores que caen en ella. De un vistazo ves dónde se amontonan los valores, qué tan ancho es el montón, si se inclina hacia un lado, si hay dos montones en vez de uno y si algún valor queda lejos del resto. Un promedio solo no puede decirte nada de eso.
+Un histograma muestra cómo se reparten unas mediciones, con barras que cuentan los valores en cada rango. Divide el rango de valores en rebanadas iguales y dibuja una barra sobre cada rebanada, tan alta como el número de valores que caen en ella. De un vistazo ves dónde se amontonan los valores, qué tan ancho es el montón, si se inclina hacia un lado, si hay dos montones en vez de uno y si algún valor queda lejos del resto. Un promedio solo no puede decirte nada de eso.
 
 ## Cuándo usarlo
 

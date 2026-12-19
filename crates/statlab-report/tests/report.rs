@@ -163,7 +163,7 @@ fn builds_the_default_report_in_output_order_without_the_code() {
         "heading: In plain words",
         "paragraph: You asked for a summary of Bore:",
         "paragraph: Bore has 5 values. Their average is 20.0220,",
-        "paragraph: Next: a histogram shows the shape of the values,",
+        "paragraph: Next: a histogram, a chart of bars that count the values in each range,",
         "heading: The details",
         "paragraph: Bore has 5 values. The mean (average) is 20.0220",
         "paragraph: The mean is the sum of the values over N;",

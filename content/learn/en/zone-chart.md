@@ -68,7 +68,7 @@ No mean leaves the control limits, and none of the eight standard tests has fire
 
 ### In plain words
 
-No loaf average left the ordinary range, and none of the usual pattern rules had fired by subgroup 20. Yet the score climbed: 4 points for subgroup 15's average of 509.25 g, far above center, then 2 more each for subgroups 19 and 20 in the second band, reaching 8 at subgroup 20, about 4.5 g above the center line. The production log showed a new flour lot, which absorbs more water, in use since just before subgroup 15, and the loaves were about 5 g heavier. Adjust the divider, and keep a chart of the spread beside this one, since the zone chart watches only the average.
+No loaf average left the ordinary range, and none of the usual pattern rules had fired by subgroup 20, the 20th small group of loaves measured together. Yet the score climbed: 4 points for subgroup 15's average of 509.25 g, far above center, then 2 more each for subgroups 19 and 20 in the second band, reaching 8 at subgroup 20, about 4.5 g above the center line. The production log showed a new flour lot, which absorbs more water, in use since just before subgroup 15, and the loaves were about 5 g heavier. Adjust the divider, and keep a chart of the spread beside this one, since the zone chart watches only the average.
 
 ### The details
 

@@ -12,7 +12,7 @@ Un **resumen de capacidad** reúne en una página todo lo que necesitas para juz
 
 ## En palabras sencillas
 
-Un resumen de capacidad pone en una página todos los dibujos que necesitas antes de confiar en un índice de capacidad, que dice qué tan bien caben las piezas dentro de la especificación. Las gráficas muestran si el proceso fue estable, el histograma y una prueba de línea recta muestran si los valores se reúnen en forma de campana, y una barra compara la dispersión del proceso con el ancho permitido. Léelos en orden: el índice significa algo solo si el proceso es estable y la forma de campana se cumple.
+Un resumen de capacidad pone en una página todos los dibujos que necesitas antes de confiar en un índice de capacidad, que dice qué tan bien caben las piezas dentro de la especificación. Las gráficas muestran si el proceso fue estable, el histograma y una prueba de línea recta muestran si los valores se reúnen en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él), y una barra compara la dispersión del proceso con el ancho permitido. Léelos en orden: el índice significa algo solo si el proceso es estable y la forma de campana se cumple.
 
 ## Cuándo usarlo
 
@@ -70,7 +70,7 @@ Una línea de llenado pone 500 mL de líquido limpiador en cada botella. La espe
 
 ### En palabras sencillas
 
-La línea de llenado es estable: ninguna hora queda fuera de las líneas de las gráficas, que marcan el rango de la variación ordinaria, y los valores se reúnen en forma de campana. Su dispersión cabría en la especificación con espacio de sobra, un índice de 1.67, pero el promedio, 500.4 mL, está 0.6 mL abajo del centro del rango de 497 a 505 mL, lo que baja el índice a 1.42 y deja menos espacio abajo. Subir un poco el ajuste de llenado acercaría el índice a 1.67. Unas 10 botellas por millón quedarían fuera de la especificación.
+La línea de llenado es estable: ninguna hora queda fuera de las líneas de las gráficas, que marcan el rango de la variación ordinaria, y los valores se reúnen en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él). Su dispersión cabría en la especificación con espacio de sobra, un índice de 1.67, pero el promedio, 500.4 mL, está 0.6 mL abajo del centro del rango de 497 a 505 mL, lo que baja el índice a 1.42 y deja menos espacio abajo. Subir un poco el ajuste de llenado acercaría el índice a 1.67. Unas 10 botellas por millón quedarían fuera de la especificación.
 
 ### Los detalles
 

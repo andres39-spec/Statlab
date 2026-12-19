@@ -12,7 +12,7 @@ The **Johnson transformation** converts nonnormal data into approximately normal
 
 ## In plain words
 
-Many methods for judging a process assume the values follow the familiar bell curve. When they do not, for example when they bunch up against a limit and trail off to one side, the Johnson transformation reshapes them with a carefully chosen curve until they do, like stretching a crumpled map flat. The limit is reshaped the same way, so the share of values beyond it can be worked out on the flattened scale and holds for the original data too.
+Many methods for judging a process assume the values follow the familiar bell curve (most values near the middle, fewer far out). When they do not, for example when they bunch up against a limit and trail off to one side, the Johnson transformation reshapes them with a carefully chosen curve until they do, like stretching a crumpled map flat. The limit is reshaped the same way, so the share of values beyond it can be worked out on the flattened scale and holds for the original data too.
 
 ## When to use it
 
@@ -72,7 +72,7 @@ The expected fraction below 99.0% is about 8,400 PPM (0.84%).
 
 ### In plain words
 
-The purity values bunch near 100% and trail off toward the 99.0% minimum. Treating them as bell-shaped would have predicted about 700 lots in a million below 99.0%. After reshaping, the estimate is about 8,400 in a million, roughly 1 lot in 120, because the low tail is heavier than a bell curve allows. Other good reshaping curves give anywhere from about 2,900 to 15,800 in a million, so do not quote the figure too precisely from 30 lots: the honest message is that too many lots come out low. The useful next step is to find what the five lots below 99.4% have in common.
+The purity values bunch near 100% and trail off toward the 99.0% minimum. Treating them as bell-shaped (most values near the middle, fewer far out) would have predicted about 700 lots in a million below 99.0%. After reshaping, the estimate is about 8,400 in a million, roughly 1 lot in 120, because the low tail is heavier than a bell curve allows. Other good reshaping curves give anywhere from about 2,900 to 15,800 in a million, so do not quote the figure too precisely from 30 lots: the honest message is that too many lots come out low. The useful next step is to find what the five lots below 99.4% have in common.
 
 ### The details
 

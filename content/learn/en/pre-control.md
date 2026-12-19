@@ -85,7 +85,7 @@ A turning cell makes shafts with a diameter of 12.00 ± 0.06 mm. The tolerance i
 
 ### In plain words
 
-The rules caught the tool wear before any bad shaft. The diameter crept upward all morning, and at 9:30 two pieces in a row were yellow on the high side, so the operator adjusted while every shaft was still within the tolerance. A single yellow, as at 8:30, is not an alarm: in a well-centered process about one piece in 22 lands there. Two yellows on opposite sides would mean something else, the spread itself had grown, and no adjustment would fix it. After each adjustment, five greens in a row show that it worked.
+The rules caught the tool wear before any bad shaft. The diameter crept upward all morning, and at 9:30 two pieces in a row were yellow on the high side, so the operator adjusted while every shaft was still within the tolerance. A single yellow, as at 8:30, is not an alarm: in a well-centered process whose spread fills three quarters of the tolerance, about one piece in 22 lands there. Two yellows on opposite sides would mean something else, the spread itself had grown, and no adjustment would fix it. After each adjustment, five greens in a row show that it worked.
 
 ### The details
 

@@ -78,7 +78,7 @@ For comparison, the pooled test gives sₚ = 0.698, t = 2.50 with 20 df, p = 0.0
 
 ### In plain words
 
-Bonder B's bonds are weaker on average by about 0.75 gf. The p-value, the chance of a gap this large if both bonders really made equally strong bonds, is 0.017, so the difference is real. The real gap is likely between 0.15 and 1.34 gf, so its size is not well pinned down; more bonds would sharpen it. Bonder B also scatters more than twice as much as Bonder A, and its two weakest bonds are what threaten a minimum pull specification. Compare the two bonders' settings and maintenance records, then confirm a fix with a new sample.
+Bonder B's bonds are weaker on average by about 0.75 gf. The p-value, the chance of a gap this large if both bonders really made equally strong bonds, is 0.017, so the data give good reason to conclude that the bonders differ. The real gap is likely between 0.15 and 1.34 gf, so its size is not well pinned down; more bonds would sharpen it. Bonder B also scatters more than twice as much as Bonder A, and its two weakest bonds are what threaten a minimum pull specification. Compare the two bonders' settings and maintenance records, then confirm a fix with a new sample.
 
 ### The details
 

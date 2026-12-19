@@ -77,7 +77,7 @@ Las impurezas traza suelen ser lognormales: sus logaritmos son normales. Si saca
 
 ### En palabras sencillas
 
-Los resultados de hierro no tienen forma de campana: la probabilidad de datos así de cargados a un lado desde un patrón en forma de campana es menor que 5 de cada 1,000. La gráfica muestra cómo: los puntos se doblan en una curva, y los tres lotes más altos quedan muy a la derecha de una línea recta trazada por el centro, una cola larga hacia los valores altos. Las impurezas suelen comportarse así, y tomar el logaritmo de cada valor da una línea recta casi perfecta. Así que para juzgar el hierro contra su límite de 50 ppm, trabaja en la escala logarítmica o usa un modelo cargado a un lado, en lugar de la campana, que subestimaría los lotes altos.
+Los resultados de hierro no tienen forma de campana (la mayoría de los valores cerca del centro, menos lejos de él): la probabilidad de datos así de cargados a un lado desde un patrón en forma de campana es menor que 5 de cada 1,000. La gráfica muestra cómo: los puntos se doblan en una curva, y los tres lotes más altos quedan muy a la derecha de una línea recta trazada por el centro, una cola larga hacia los valores altos. Las impurezas suelen comportarse así, y tomar el logaritmo de cada valor da una línea recta casi perfecta. Así que para juzgar el hierro contra su límite de 50 ppm, trabaja en la escala logarítmica o usa un modelo cargado a un lado, en lugar de la campana, que subestimaría los lotes altos.
 
 ### Los detalles
 

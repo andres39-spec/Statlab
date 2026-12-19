@@ -12,7 +12,7 @@ updated: 2026-12-02
 
 ## En palabras sencillas
 
-Todo proceso varía un poco: no hay dos piezas exactamente iguales. La mayor parte de esa variación es por causas comunes, muchas fuentes pequeñas de todos los días que juntas dan una dispersión estable y predecible, como las pequeñas diferencias en tu trayecto al trabajo de un día a otro. La variación por causas especiales viene de algo específico y fuera de lo común, como una llanta ponchada: una herramienta rota o un lote malo de material. Una gráfica de control distingue las dos, y piden respuestas opuestas: busca y elimina una causa especial, pero deja el proceso en paz cuando solo ves variación por causas comunes, porque ajustarlo por ella solo empeora las cosas.
+Todo proceso varía un poco: no hay dos piezas exactamente iguales. La mayor parte de esa variación es por causas comunes, muchas fuentes pequeñas de todos los días que juntas dan una dispersión estable y predecible, como las pequeñas diferencias en tu trayecto al trabajo de un día a otro. La variación por causas especiales viene de algo específico y fuera de lo común, como una llanta ponchada: una herramienta rota o un lote malo de material. Una gráfica de control, que grafica los valores en el orden en que se tomaron, distingue las dos, y piden respuestas opuestas: busca y elimina una causa especial, pero deja el proceso en paz cuando solo ves variación por causas comunes, porque ajustarlo por ella solo empeora las cosas.
 
 ## Variación por causas comunes
 

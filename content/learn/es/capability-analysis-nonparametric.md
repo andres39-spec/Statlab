@@ -63,7 +63,7 @@ Ningún diámetro estuvo fuera de especificación, así que la fracción observa
 
 ### En palabras sencillas
 
-Ninguno de los 800 barrenos quedó fuera de especificación, y los extremos de los propios datos dan un índice de 1.45, mejor que el 1.20 que daría una curva en forma de campana: el patrón de desgaste no deja valores rezagados, así que las colas reales son cortas. El límite inferior es el que hay que vigilar, porque el barreno sale más chico justo después de cada cambio de inserto. El resultado depende de los uno o dos barrenos más chicos: si el más chico hubiera medido 20.000 mm en lugar de 20.002, el índice bajaría a 1.30.
+Ninguno de los 800 barrenos quedó fuera de especificación, y los extremos de los propios datos dan un índice de 1.45, mejor que el 1.20 que daría una curva en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él): el patrón de desgaste no deja valores rezagados, así que las colas reales son cortas. El límite inferior es el que hay que vigilar, porque el barreno sale más chico justo después de cada cambio de inserto. El resultado depende de los uno o dos barrenos más chicos: si el más chico hubiera medido 20.000 mm en lugar de 20.002, el índice bajaría a 1.30.
 
 ### Los detalles
 

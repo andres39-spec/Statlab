@@ -59,7 +59,7 @@ The mean is 18.38 µm and the standard deviation 11.26 µm. The candidates (dist
 
 ### In plain words
 
-The bell-shaped curve would have passed the press, with about 85 brackets per million over the limit, but it does not match the burr heights, which have a long right tail. Every curve that does match gives a much worse answer, from about 1,700 to 21,000 per million; the chosen one, the gamma curve, says about 5,300. The exact figure is uncertain because the curves disagree beyond the largest burr measured, but they all agree the press does not keep its brackets inside the specification well enough. Check how burr height grows with punch wear.
+The bell-shaped curve (most values near the middle, fewer far out) would have passed the press, with about 85 brackets per million over the limit, but it does not match the burr heights, which have a long right tail. Every curve that does match gives a much worse answer, from about 1,700 to 21,000 per million; the chosen one, the gamma curve, says about 5,300. The exact figure is uncertain because the curves disagree beyond the largest burr measured, but they all agree the press does not keep its brackets inside the specification well enough. Check how burr height grows with punch wear.
 
 ### The details
 

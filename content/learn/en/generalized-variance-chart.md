@@ -88,7 +88,7 @@ Subgroup 15 is far above the UCL, and above the probability limit of 7.384 × 15
 
 ### In plain words
 
-Subgroup 15 is far above the upper line, while subgroup 6 sits comfortably below the middle. Charts of each journal on its own would not have caught subgroup 15: each journal's spread was only a little wider than usual and still inside its own chart's lines. What changed was the combination: both journals spread more and they stopped moving together, one going up when the other went down. The cause was a loose clamping screw on the tool holder. Run this chart with a chart of the averages, and read this one first.
+Subgroup 15, the 15th small group measured together, is far above the upper line, while subgroup 6 sits comfortably below the middle. Charts of each journal on its own would not have caught subgroup 15: each journal's spread was only a little wider than usual and still inside its own chart's lines. What changed was the combination: both journals spread more and they stopped moving together, one going up when the other went down. The cause was a loose clamping screw on the tool holder. Run this chart with a chart of the averages, and read this one first.
 
 ### The details
 

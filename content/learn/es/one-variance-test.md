@@ -12,7 +12,7 @@ La **prueba de 1 varianza** revisa si la desviación estándar (o la varianza) d
 
 ## En palabras sencillas
 
-A veces la pregunta no es dónde está centrado un proceso sino qué tan parejo es. Esta prueba revisa si la dispersión de un proceso, su desviación estándar, la distancia típica de un valor al promedio, difiere de un valor fijado, como la mayor dispersión que puede absorber una tolerancia. También da el rango donde probablemente está la dispersión verdadera. Un método supone datos en forma de campana; otro, el de Bonett, sigue siendo confiable cuando no lo son.
+A veces la pregunta no es dónde está centrado un proceso sino qué tan parejo es. Esta prueba revisa si la dispersión de un proceso, su desviación estándar, la distancia típica de un valor al promedio, difiere de un valor fijado, como la mayor dispersión que puede absorber una tolerancia. También da el rango donde probablemente está la dispersión verdadera. Un método supone datos en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él); otro, el de Bonett, sigue siendo confiable cuando no lo son.
 
 ## Cuándo usarla
 

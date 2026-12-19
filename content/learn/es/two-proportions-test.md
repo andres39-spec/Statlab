@@ -72,7 +72,7 @@ Los conteos esperados de fallas son unos 31 y 30, así que la aproximación norm
 
 ### En palabras sencillas
 
-La tasa de fallas bajó de 4.77% a 2.45% después de reconstruir el accesorio de prueba. El valor p, la probabilidad de una baja así de grande si la reconstrucción no hubiera cambiado nada, es 0.012, así que la reconstrucción funcionó. La baja real probablemente está entre 0.5 y 4.1 puntos porcentuales, unas 5 a 35 tarjetas menos por semana enviadas a diagnóstico. Una tasa de fallas de 2.45% todavía puede incluir falsos rechazos, así que vuelve a probar las tarjetas que fallaron y grafica la tasa para ver que se mantenga. Esta comparación de antes y después supone que nada más cambió esa semana, como la mezcla de productos o un lote de componentes.
+La tasa de fallas bajó de 4.77% a 2.45% después de reconstruir el accesorio de prueba. El valor p, la probabilidad de una baja así de grande si la reconstrucción no hubiera cambiado nada, es 0.012, así que los datos dan buenas razones para concluir que la reconstrucción funcionó. La baja real probablemente está entre 0.5 y 4.1 puntos porcentuales, unas 5 a 35 tarjetas menos por semana enviadas a diagnóstico. Una tasa de fallas de 2.45% todavía puede incluir falsos rechazos, así que vuelve a probar las tarjetas que fallaron y grafica la tasa para ver que se mantenga. Esta comparación de antes y después supone que nada más cambió esa semana, como la mezcla de productos o un lote de componentes.
 
 ### Los detalles
 

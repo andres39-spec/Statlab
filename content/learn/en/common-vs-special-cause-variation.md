@@ -12,7 +12,7 @@ updated: 2026-12-02
 
 ## In plain words
 
-Every process varies a little: no two parts come out exactly alike. Most of that variation is common cause variation, many small everyday sources that together give a steady, predictable spread, like the small differences in your drive to work from one day to the next. Special cause variation comes from something specific and unusual, like a flat tire: a broken tool or a bad batch of material. A control chart tells the two apart, and they need opposite responses: chase down a special cause, but leave the process alone when you only see common cause variation, because adjusting for it only makes things worse.
+Every process varies a little: no two parts come out exactly alike. Most of that variation is common cause variation, many small everyday sources that together give a steady, predictable spread, like the small differences in your drive to work from one day to the next. Special cause variation comes from something specific and unusual, like a flat tire: a broken tool or a bad batch of material. A control chart, which plots values in time order, tells the two apart, and they need opposite responses: chase down a special cause, but leave the process alone when you only see common cause variation, because adjusting for it only makes things worse.
 
 ## Common cause variation
 

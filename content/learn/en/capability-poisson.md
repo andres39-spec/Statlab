@@ -12,7 +12,7 @@ A **Poisson capability analysis** measures the capability of a process when you 
 
 ## In plain words
 
-When you count flaws, such as bad solder joints on a board, a unit can have none, one or several. A Poisson capability analysis judges how well such a process fits its goal: it works out the average number of flaws per unit, with a range for the true average, and turns it into shop-floor figures such as how many units come out with no flaw at all. It first checks that the flaw rate stayed steady from day to day and that enough data were collected for the running average to settle.
+When you count flaws, such as bad solder joints on a board, a unit can have none, one or several. A Poisson capability analysis judges how well such a process fits inside its goal: it works out the average number of flaws per unit, with a range for the true average, and turns it into shop-floor figures such as how many units come out with no flaw at all. It first checks that the flaw rate stayed steady from day to day and that enough data were collected for the running average to settle.
 
 ## When to use it
 

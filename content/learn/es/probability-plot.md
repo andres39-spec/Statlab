@@ -71,7 +71,7 @@ Con la normal ajustada (media 410.8, desviación estándar 7.51), la recta cruza
 
 ### En palabras sencillas
 
-Las 12 probetas siguen de cerca la línea recta, sin curvarse en ningún extremo, así que una curva en forma de campana les queda; doce puntos no pueden probarlo, pero nada lo contradice. Leído de esa línea, cerca de 1.7% del acero de esta colada quedaría debajo del mínimo de 395 MPa, aunque todas las probetas pasaron. Esa proporción es un pronóstico de la curva, no algo observado, pero vale la pena comentarlo con la acería. Si los puntos se hubieran alejado en un extremo, o formado dos líneas, la curva no se ajustaría y no se podría confiar en su pronóstico del extremo débil.
+Las 12 probetas siguen de cerca la línea recta, sin curvarse en ningún extremo, así que una curva en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él) les queda; doce puntos no pueden probarlo, pero nada lo contradice. Leído de esa línea, cerca de 1.7% del acero de esta colada quedaría debajo del mínimo de 395 MPa, aunque todas las probetas pasaron. Esa proporción es un pronóstico de la curva, no algo observado, pero vale la pena comentarlo con la acería. Si los puntos se hubieran alejado en un extremo, o formado dos líneas, la curva no se ajustaría y no se podría confiar en su pronóstico del extremo débil.
 
 ### Los detalles
 

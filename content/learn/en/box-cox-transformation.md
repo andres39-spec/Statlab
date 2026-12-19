@@ -12,7 +12,7 @@ The **Box-Cox transformation** raises positive data to a power λ (lambda) chose
 
 ## In plain words
 
-Many tools assume measurements gather in a bell shape: most values near the middle and fewer the further out you go. Some measurements, such as leakage current or repair time, have a long tail of large values instead. The Box-Cox transformation looks for a simple change of scale, such as taking square roots, that makes the values bell-shaped, so the usual tools can work on the new scale. You then turn the answers back into the original units.
+Many tools assume measurements gather in a bell shape: most values near the middle and fewer the further out you go. Some measurements, such as leakage current or repair time, have a long tail of large values instead. The Box-Cox transformation looks for a simple change of scale, such as taking square roots, that makes the values bell-shaped (most values near the middle, fewer far out), so the usual tools can work on the new scale. You then turn the answers back into the original units.
 
 ## When to use it
 
@@ -74,7 +74,7 @@ Using the unrounded λ = 0.433 gives PPU = 1.01 and about 1,260 PPM: the same co
 
 ### In plain words
 
-On the raw numbers the capacitors looked safe, with only about 18 in a million expected above the limit of 5.0 microamperes. But the raw values have a long right tail that a bell curve ignores. Taking square roots makes the values bell-shaped, and on that scale about 800 in a million capacitors would leak more than the limit. So the honest answer is the worse one, and the report should say which change of scale was used.
+On the raw numbers the capacitors looked safe, with only about 18 in a million expected above the limit of 5.0 microamperes. But the raw values have a long right tail that a bell curve (most values near the middle, fewer far out) ignores. Taking square roots makes the values bell-shaped, and on that scale about 800 in a million capacitors would leak more than the limit. So the honest answer is the worse one, and the report should say which change of scale was used.
 
 ### The details
 

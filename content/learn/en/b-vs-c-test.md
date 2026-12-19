@@ -12,7 +12,7 @@ The **B vs C test** checks whether a proposed **better** process or design (B) r
 
 ## In plain words
 
-You changed something and you think the process is now better. How few parts can prove it? The B versus C test makes 3 parts the new way, B, and 3 the current way, C, in a shuffled order, then ranks all six from best to worst. If the three B parts take the three best places, the change works: if the two ways were really the same, that ranking would happen by luck only once in 20 tries. It tells you that B is better, not by how much.
+You changed something and you think the process is now better. How few parts can show it? The B versus C test makes 3 parts the new way, B, and 3 the current way, C, in a shuffled order, then ranks all six from best to worst. If the three B parts take the three best places, that is good evidence the change works: if the two ways were really the same, that ranking would happen by luck only once in 20 tries. It tells you that B is better, not by how much.
 
 ## When to use it
 
@@ -71,7 +71,7 @@ Ranked from best to worst: 0.38 (B), 0.42 (B), 0.45 (B), 0.66 (C), 0.71 (C), 0.8
 
 ### In plain words
 
-All three panels made with the new insert warped less than all three made with the current one: 0.38, 0.42 and 0.45 mm against 0.66, 0.71 and 0.80 mm. If the insert made no difference, this clean split would happen by luck only once in 20 tries, so the improvement is real. Three panels a side say little about the size of the gain, about 0.29 mm here, so measure more production panels if the size matters, and compare them with the specification, not only with the old insert.
+All three panels made with the new insert warped less than all three made with the current one: 0.38, 0.42 and 0.45 mm against 0.66, 0.71 and 0.80 mm. If the insert made no difference, this clean split would happen by luck only once in 20 tries, so the data give good reason to conclude that the insert helps. Three panels a side say little about the size of the gain, about 0.29 mm here, so measure more production panels if the size matters, and compare them with the specification, not only with the old insert.
 
 ### The details
 

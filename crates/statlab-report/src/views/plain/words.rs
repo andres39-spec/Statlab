@@ -13,6 +13,10 @@ words! {
     plainTotal10000: "ten thousand", "diez mil";
     plainTotal100000: "a hundred thousand", "cien mil";
     plainTotal1000000: "a million", "un millón";
+    plainEvery1000: "thousand", "mil";
+    plainEvery10000: "ten thousand", "diez mil";
+    plainEvery100000: "hundred thousand", "cien mil";
+    plainEvery1000000: "million", "millón";
     plainPIs: "{p}", "{p}";
     plainPBelow: "less than {p}", "menor que {p}";
     plainJoin: "{first} {second}", "{first} {second}";
@@ -27,9 +31,9 @@ words! {
     plainQLess: "You asked whether {subject} is below {h}.", "Preguntaste si {subject} está por debajo de {h}.";
     plainQGreater: "You asked whether {subject} is above {h}.", "Preguntaste si {subject} está por encima de {h}.";
     plainQRange: "You asked for a likely range for {subject}.", "Pediste un rango probable para {subject}.";
-    plainYesNotEqual: "So the answer is yes: {subject} is very likely not {h}.", "Así que la respuesta es sí: es muy probable que {subject} no sea {h}.";
-    plainYesLess: "So the answer is yes: {subject} is very likely below {h}.", "Así que la respuesta es sí: es muy probable que {subject} esté por debajo de {h}.";
-    plainYesGreater: "So the answer is yes: {subject} is very likely above {h}.", "Así que la respuesta es sí: es muy probable que {subject} esté por encima de {h}.";
+    plainYesNotEqual: "So the answer is yes: the data give good reason to conclude that {subject} is not {h}.", "Así que la respuesta es sí: los datos dan buenas razones para concluir que {subject} no es {h}.";
+    plainYesLess: "So the answer is yes: the data give good reason to conclude that {subject} is below {h}.", "Así que la respuesta es sí: los datos dan buenas razones para concluir que {subject} está por debajo de {h}.";
+    plainYesGreater: "So the answer is yes: the data give good reason to conclude that {subject} is above {h}.", "Así que la respuesta es sí: los datos dan buenas razones para concluir que {subject} está por encima de {h}.";
     plainNoNotEqual: "But these data can't tell whether {subject} really differs from {h}: a gap like this could come from luck alone.", "Pero estos datos no alcanzan para saber si {subject} de verdad se aleja de {h}: una diferencia así podría deberse solo al azar.";
     plainNoLess: "But these data can't show that {subject} is below {h}.", "Pero estos datos no alcanzan para mostrar que {subject} esté por debajo de {h}.";
     plainNoGreater: "But these data can't show that {subject} is above {h}.", "Pero estos datos no alcanzan para mostrar que {subject} esté por encima de {h}.";
@@ -44,8 +48,8 @@ words! {
     plainNoGap: "That does not prove there is no gap; it only means these data are not enough to tell.", "Eso no prueba que no haya diferencia; solo quiere decir que estos datos no alcanzan para saberlo.";
 
     // What a test leans on.
-    plainSmallBell: "With only {n} values, the answer leans on the values following a bell-shaped curve: most values near the average and fewer far from it. A histogram of them shows whether they do.", "Con solo {n} valores, la respuesta depende de que los valores sigan una curva en forma de campana: la mayoría de los valores cerca del promedio y menos lejos de él. Un histograma de ellos te muestra si es así.";
-    plainFairSample: "The answer also assumes the values are a fair sample, taken while the process ran steadily; a control chart shows whether it did.", "La respuesta también supone que los valores son una muestra justa, tomada mientras el proceso estaba estable; una gráfica de control te muestra si lo estaba.";
+    plainSmallBell: "With only {n} values, the answer leans on the values following a bell-shaped curve: most values near the average and fewer far from it. A histogram of them, a chart of bars that count the values in each range, shows whether they do.", "Con solo {n} valores, la respuesta depende de que los valores sigan una curva en forma de campana: la mayoría de los valores cerca del promedio y menos lejos de él. Un histograma de ellos, una gráfica de barras que cuenta los valores en cada rango, te muestra si es así.";
+    plainFairSample: "The answer also assumes the values are a fair sample, taken while the process ran steadily; a control chart, which plots the values in time order, shows whether it did.", "La respuesta también supone que los valores son una muestra justa, tomada mientras el proceso estaba estable; una gráfica de control, que grafica los valores en el orden en que se tomaron, te muestra si lo estaba.";
     plainNextMore: "Next: if a gap as big as the likely range allows would matter to you, measure more; more values make the range narrower. Stat › Power and Sample Size works out how many you need, from the power you want (the chance of noticing a gap of a size you choose).", "Siguiente paso: si una diferencia tan grande como la que permite el rango probable te importaría, mide más; con más valores el rango se angosta. Estadísticas › Potencia y tamaño de muestra calcula cuántos necesitas a partir de la potencia que quieras (la probabilidad de notar una diferencia del tamaño que elijas).";
     plainNextNarrow: "Next: if the range is too wide to be useful, measure more; more values make it narrower.", "Siguiente paso: si el rango es demasiado ancho para servirte, mide más; con más valores se angosta.";
 }

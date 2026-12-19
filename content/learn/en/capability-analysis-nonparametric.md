@@ -63,7 +63,7 @@ No bore was out of specification, so the observed fraction is 0, with a 95% uppe
 
 ### In plain words
 
-None of the 800 bores was out of specification, and the data's own ends give a score of 1.45, better than the 1.20 a bell-shaped curve would give: the wear pattern leaves no long stragglers, so the real tails are short. The lower limit is the one to watch, since the bore runs smallest right after each insert change. The result hangs on the smallest one or two bores: had the smallest measured 20.000 mm instead of 20.002, the score would drop to 1.30.
+None of the 800 bores was out of specification, and the data's own ends give a score of 1.45, better than the 1.20 a bell-shaped curve (most values near the middle, fewer far out) would give: the wear pattern leaves no long stragglers, so the real tails are short. The lower limit is the one to watch, since the bore runs smallest right after each insert change. The result hangs on the smallest one or two bores: had the smallest measured 20.000 mm instead of 20.002, the score would drop to 1.30.
 
 ### The details
 

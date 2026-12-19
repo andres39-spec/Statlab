@@ -88,7 +88,7 @@ El subgrupo 15 queda muy arriba del LCS, y también arriba del límite de probab
 
 ### En palabras sencillas
 
-El subgrupo 15 queda muy arriba de la línea superior, mientras que el subgrupo 6 está holgadamente debajo de la línea central. Las gráficas de cada muñón por separado no habrían detectado el subgrupo 15: la dispersión de cada muñón era solo un poco más ancha de lo usual y seguía dentro de las líneas de su propia gráfica. Lo que cambió fue la combinación: los dos muñones se dispersaron más y dejaron de moverse juntos, uno subía cuando el otro bajaba. La causa fue un tornillo de sujeción flojo en el portaherramientas. Usa esta gráfica junto con una gráfica de los promedios, y lee primero esta.
+El subgrupo 15, el grupo pequeño número 15 medido junto, queda muy arriba de la línea superior, mientras que el subgrupo 6 está holgadamente debajo de la línea central. Las gráficas de cada muñón por separado no habrían detectado el subgrupo 15: la dispersión de cada muñón era solo un poco más ancha de lo usual y seguía dentro de las líneas de su propia gráfica. Lo que cambió fue la combinación: los dos muñones se dispersaron más y dejaron de moverse juntos, uno subía cuando el otro bajaba. La causa fue un tornillo de sujeción flojo en el portaherramientas. Usa esta gráfica junto con una gráfica de los promedios, y lee primero esta.
 
 ### Los detalles
 

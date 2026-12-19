@@ -72,7 +72,7 @@ La fracción esperada por debajo de 99.0% es de unas 8,400 PPM (0.84%).
 
 ### En palabras sencillas
 
-Los valores de pureza se amontonan cerca del 100% y se alargan hacia el mínimo de 99.0%. Tratarlos como si tuvieran forma de campana habría predicho unos 700 lotes por millón debajo de 99.0%. Después de remodelarlos, la estimación es de unos 8,400 por millón, cerca de 1 lote de cada 120, porque la cola baja es más pesada de lo que permite una campana. Otras buenas curvas de remodelado dan entre unos 2,900 y 15,800 por millón, así que no des la cifra con mucha precisión a partir de 30 lotes: el mensaje honesto es que salen demasiados lotes bajos. El siguiente paso útil es encontrar qué tienen en común los cinco lotes debajo de 99.4%.
+Los valores de pureza se amontonan cerca del 100% y se alargan hacia el mínimo de 99.0%. Tratarlos como si tuvieran forma de campana (la mayoría de los valores cerca del centro, menos lejos de él) habría predicho unos 700 lotes por millón debajo de 99.0%. Después de remodelarlos, la estimación es de unos 8,400 por millón, cerca de 1 lote de cada 120, porque la cola baja es más pesada de lo que permite una campana. Otras buenas curvas de remodelado dan entre unos 2,900 y 15,800 por millón, así que no des la cifra con mucha precisión a partir de 30 lotes: el mensaje honesto es que salen demasiados lotes bajos. El siguiente paso útil es encontrar qué tienen en común los cinco lotes debajo de 99.4%.
 
 ### Los detalles
 

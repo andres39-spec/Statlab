@@ -85,7 +85,7 @@ Una celda de torneado fabrica ejes con un diámetro de 12.00 ± 0.06 mm. La tole
 
 ### En palabras sencillas
 
-Las reglas atraparon el desgaste de la herramienta antes de cualquier flecha mala. El diámetro subió poco a poco toda la mañana, y a las 9:30 dos piezas seguidas salieron amarillas del lado alto, así que el operador ajustó mientras cada flecha seguía dentro de la tolerancia. Un solo amarillo, como a las 8:30, no es alarma: en un proceso bien centrado cerca de una pieza de cada 22 cae ahí. Dos amarillos en lados opuestos significarían otra cosa, que la dispersión misma creció, y ningún ajuste lo arreglaría. Después de cada ajuste, cinco verdes seguidos muestran que funcionó.
+Las reglas atraparon el desgaste de la herramienta antes de cualquier flecha mala. El diámetro subió poco a poco toda la mañana, y a las 9:30 dos piezas seguidas salieron amarillas del lado alto, así que el operador ajustó mientras cada flecha seguía dentro de la tolerancia. Un solo amarillo, como a las 8:30, no es alarma: en un proceso bien centrado cuya dispersión llena tres cuartos de la tolerancia, cerca de una pieza de cada 22 cae ahí. Dos amarillos en lados opuestos significarían otra cosa, que la dispersión misma creció, y ningún ajuste lo arreglaría. Después de cada ajuste, cinco verdes seguidos muestran que funcionó.
 
 ### Los detalles
 

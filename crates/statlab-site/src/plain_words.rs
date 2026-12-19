@@ -165,7 +165,7 @@ mod tests {
         // Links read as their words, and a heading inside a code fence is not a section.
         let linked = problems(
             Lang::En,
-            "A boxplot.\n\n## In plain words\n\nSee the [histogram](learn:histogram).\n\n```formula\n## not a heading\n```\n",
+            "A boxplot.\n\n## In plain words\n\nSee the [dotplot](learn:dotplot).\n\n```formula\n## not a heading\n```\n",
         );
         assert_eq!(linked, Vec::<String>::new());
     }

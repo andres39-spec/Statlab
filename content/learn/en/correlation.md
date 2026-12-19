@@ -77,7 +77,7 @@ Results:
 
 ### In plain words
 
-Seal strength moves with jaw temperature: hotter jaws gave stronger seals, about 0.3 N per 15 mm more for every 10 degrees. The correlation, how closely the two move together, is 0.787, and the p-value, the chance of a link this strong if temperature and strength were unrelated, is 0.0005, so the link is real. With only 15 pouches, the true strength of the link could be anywhere from about 0.46 to 0.93. The coolest seals, near 140 °C, are at risk of failing, so control the jaw temperature.
+Seal strength moves with jaw temperature: hotter jaws gave stronger seals, about 0.3 N per 15 mm more for every 10 degrees. The correlation, how closely the two move together, is 0.787, and the p-value, the chance of a link this strong if temperature and strength were unrelated, is 0.0005, so the data give good reason to conclude that the two are linked. With only 15 pouches, the true strength of the link could be anywhere from about 0.46 to 0.93. The coolest seals, near 140 °C, are at risk of failing, so control the jaw temperature.
 
 ### The details
 

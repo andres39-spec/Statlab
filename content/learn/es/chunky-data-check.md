@@ -12,7 +12,7 @@ Los **datos con poca resolución** (en inglés, *chunky data*) son mediciones re
 
 ## En palabras sencillas
 
-Si mides al centímetro algo que solo varía por milímetros, la mayoría de las lecturas salen iguales y las diferencias pequeñas y normales desaparecen. Los datos registrados en pasos demasiado gruesos para el proceso se llaman datos en bloques. En una gráfica de control dibujan las líneas de aviso demasiado cerradas, así que piezas normales disparan falsas alarmas. La revisión de datos en bloques compara el paso de registro con la variación propia del proceso y te dice si las lecturas son lo bastante finas para una gráfica.
+Si mides al centímetro algo que solo varía por milímetros, la mayoría de las lecturas salen iguales y las diferencias pequeñas y normales desaparecen. Los datos registrados en pasos demasiado gruesos para el proceso se llaman datos en bloques. En una gráfica de control, que grafica los valores en el orden en que se tomaron, dibujan las líneas de aviso demasiado cerradas, así que piezas normales disparan falsas alarmas. La revisión de datos en bloques compara el paso de registro con la variación propia del proceso y te dice si las lecturas son lo bastante finas para una gráfica.
 
 ## Cuándo usarla
 

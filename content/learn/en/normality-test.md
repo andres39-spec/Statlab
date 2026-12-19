@@ -77,7 +77,7 @@ Trace impurities are often lognormal: their logarithms are normal. Taking the na
 
 ### In plain words
 
-The iron results are not bell-shaped: the chance of data this lopsided from a bell-shaped pattern is below 5 in 1,000. The plot shows how: the points bend into a curve, and the three highest batches sit far to the right of a straight line through the middle, a long tail toward high values. Impurities often behave like this, and taking the logarithm of each value gives a nearly perfect straight line. So for judging the iron against its 50 ppm limit, work on the log scale or use a lopsided model, rather than the bell curve, which would underestimate high batches.
+The iron results are not bell-shaped (most values near the middle, fewer far out): the chance of data this lopsided from a bell-shaped pattern is below 5 in 1,000. The plot shows how: the points bend into a curve, and the three highest batches sit far to the right of a straight line through the middle, a long tail toward high values. Impurities often behave like this, and taking the logarithm of each value gives a nearly perfect straight line. So for judging the iron against its 50 ppm limit, work on the log scale or use a lopsided model, rather than the bell curve, which would underestimate high batches.
 
 ### The details
 

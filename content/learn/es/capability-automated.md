@@ -59,7 +59,7 @@ La media es 18.38 µm y la desviación estándar 11.26 µm. Las candidatas (valo
 
 ### En palabras sencillas
 
-La curva en forma de campana habría aprobado la prensa, con unos 85 soportes por millón arriba del límite, pero no sigue las alturas de rebaba, que tienen una cola larga a la derecha. Todas las curvas que sí las siguen dan una respuesta mucho peor, de unos 1,700 a 21,000 por millón; la elegida, la curva gamma, dice unos 5,300. La cifra exacta es incierta porque las curvas discrepan más allá de la rebaba más alta medida, pero todas coinciden en que la prensa no mantiene sus soportes dentro de la especificación con suficiente margen. Revisa cómo crece la rebaba con el desgaste del punzón.
+La curva en forma de campana (la mayoría de los valores cerca del centro, menos lejos de él) habría aprobado la prensa, con unos 85 soportes por millón arriba del límite, pero no sigue las alturas de rebaba, que tienen una cola larga a la derecha. Todas las curvas que sí las siguen dan una respuesta mucho peor, de unos 1,700 a 21,000 por millón; la elegida, la curva gamma, dice unos 5,300. La cifra exacta es incierta porque las curvas discrepan más allá de la rebaba más alta medida, pero todas coinciden en que la prensa no mantiene sus soportes dentro de la especificación con suficiente margen. Revisa cómo crece la rebaba con el desgaste del punzón.
 
 ### Los detalles
 

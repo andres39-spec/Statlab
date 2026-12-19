@@ -12,7 +12,7 @@ A **graphical summary** puts everything you need to judge one column of data on 
 
 ## In plain words
 
-A graphical summary puts everything you need to judge one column of numbers on a single page: the key figures, a histogram with a smooth bell curve over it, a boxplot, a check of whether the values could come from a bell-shaped pattern where most values sit near the middle, and ranges for where the true center and spread probably lie. It answers three questions at once: what do the data look like, do they follow the bell shape, and how precisely do they pin down the process?
+A graphical summary puts everything you need to judge one column of numbers on a single page: the key figures, a histogram (bars that count the values in each range) with a smooth bell curve over it, a boxplot, a check of whether the values could come from a bell-shaped pattern where most values sit near the middle, and ranges for where the true center and spread probably lie. It answers three questions at once: what do the data look like, do they follow the bell shape, and how precisely do they pin down the process?
 
 ## When to use it
 
@@ -92,7 +92,7 @@ Working through two of the intervals:
 
 ### In plain words
 
-The 25 bags fit the bell shape well: the check finds nothing unusual, with a 64% chance of a departure at least this large from bell-shaped data. The bags average 502.94 g, and the range that catches the true average 95 times out of every 100 runs from 502.35 to 503.52 g, which includes the 503 g aim, so the filler is on its setting. The standard deviation, the typical distance of a bag from the average, is about 1.4 g, which puts the 500 g label only about 2 of those distances below the average. That is why one bag weighed 499.7 g: some light bags are to be expected. To cut them, raise the aim a little or reduce the spread.
+The 25 bags fit the bell shape well: the check finds nothing unusual, with a 64% chance of a departure at least this large from bell-shaped data, where most values sit near the middle. The bags average 502.94 g, and the range that catches the true average 95 times out of every 100 runs from 502.35 to 503.52 g, which includes the 503 g aim, so the filler is on its setting. The standard deviation, the typical distance of a bag from the average, is about 1.4 g, which puts the 500 g label only about 2 of those distances below the average. That is why one bag weighed 499.7 g: some light bags are to be expected. To cut them, raise the aim a little or reduce the spread.
 
 ### The details
 

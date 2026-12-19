@@ -12,7 +12,7 @@ Una **gráfica de control de aceptación** muestra medias de subgrupos, como una
 
 ## En palabras sencillas
 
-Algunos procesos son tan precisos que sus piezas caben dentro de la especificación con mucho espacio de sobra, pero su promedio se mueve a propósito, como una herramienta que se desgasta un poco cada hora. Una gráfica común pediría un ajuste cada vez que el promedio se mueve. Una gráfica de control de aceptación toma sus líneas de aviso de la especificación: deja que el promedio se pasee dentro de una zona segura y pide actuar solo cuando el promedio se acerca tanto a un límite que demasiadas piezas podrían quedar fuera. Tú eliges cuántas piezas malas puedes tolerar, y la gráfica se construye alrededor de esa decisión.
+Algunos procesos son tan precisos que sus piezas caben dentro de la especificación con mucho espacio de sobra, pero su promedio se mueve a propósito, como una herramienta que se desgasta un poco cada hora. Una gráfica común pediría un ajuste cada vez que el promedio se mueve. Una gráfica de control de aceptación, que grafica los valores en el orden en que se tomaron, toma sus líneas de aviso de la especificación: deja que el promedio se pasee dentro de una zona segura y pide actuar solo cuando el promedio se acerca tanto a un límite que demasiadas piezas podrían quedar fuera. Tú eliges cuántas piezas malas puedes tolerar, y la gráfica se construye alrededor de esa decisión.
 
 ## Cuándo usarla
 

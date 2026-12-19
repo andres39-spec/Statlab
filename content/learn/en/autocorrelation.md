@@ -12,7 +12,7 @@ updated: 2026-12-02
 
 ## In plain words
 
-Readings taken close together in time are often alike: if a bath is a little high this hour, it is likely to be a little high next hour too. Autocorrelation measures how much each reading moves with the one before it, or the one two steps before, and so on. It matters because most control charts and tests assume each reading is a fresh, independent draw. When readings lean on each other, those tools can raise false alarms, and you need to know before you trust them.
+Readings taken close together in time are often alike: if a bath is a little high this hour, it is likely to be a little high next hour too. Autocorrelation measures how much each reading moves with the one before it, or the one two steps before, and so on. It matters because most control charts, which plot values in time order, and tests assume each reading is a fresh, independent draw. When readings lean on each other, those tools can raise false alarms, and you need to know before you trust them.
 
 ## When to use it
 

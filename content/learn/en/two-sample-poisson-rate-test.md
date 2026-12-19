@@ -79,7 +79,7 @@ The normal approximation for the difference gives z = 2.28 and p = 0.022, close 
 
 ### In plain words
 
-Plant A's pumps draw warranty claims at 1.9 times Plant B's rate per month in service. The p-value, the chance of a gap this large if both plants really had the same rate, is 0.029, so Plant A's pumps fail more often in the field. The size is uncertain: Plant A's rate is likely between 1.06 and 3.55 times Plant B's. At the observed rates, 10,000 pumps in service for a year would bring about 50 extra claims from Plant A's build. Break the claims down by failure type and build month to find the cause.
+Plant A's pumps draw warranty claims at 1.9 times Plant B's rate per month in service. The p-value, the chance of a gap this large if both plants really had the same rate, is 0.029, so the data give good reason to conclude that Plant A's pumps fail more often in the field. The size is uncertain: Plant A's rate is likely between 1.06 and 3.55 times Plant B's. At the observed rates, 10,000 pumps in service for a year would bring about 50 extra claims from Plant A's build. Break the claims down by failure type and build month to find the cause.
 
 ### The details
 

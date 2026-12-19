@@ -8,9 +8,7 @@ related: statistics-for-engineers, descriptive-statistics, project-files, import
 updated: 2026-12-07
 ---
 
-Good free statistics software for engineering work gives **results you can verify, methods you can see, and control over your data**. Before you rely on any tool, check six things: whether its results are validated against published reference values, whether it tells you exactly which formulas and defaults it uses, where your data go, whether it works offline, whether you can get data in and out in common formats, and whether it works in your language and number format. Price is the easy part; a wrong Cpk or a leaked production file costs far more than a license.
-
-This guide explains each criterion, shows a simple accuracy test you can run on any tool, and describes how StatLab approaches each point.
+Good free statistics software for engineering work gives **results you can verify, methods you can see, and control over your data**. Before you rely on any tool, check six things: whether its results are validated against published reference values, whether it tells you exactly which formulas and defaults it uses, where your data go, whether it works offline, whether you can get data in and out in common formats, and whether it works in your language and number format. Price is the easy part; a wrong Cpk or a leaked production file costs far more than a license. This guide explains each criterion, shows a simple accuracy test you can run on any tool, and describes how StatLab approaches each point.
 
 ## In plain words
 

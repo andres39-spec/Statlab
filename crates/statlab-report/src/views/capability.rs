@@ -599,7 +599,7 @@ pub fn story(result: &CapabilityResult, regional: Regional, lang: Lang) -> (Vec<
         plain.push(m("plainCapNoSpread", &[("name", name())]));
         return rendered(&plain, &details);
     }
-    let cp = stat(&result.indices, "Cp");
+    let pp = stat(&result.indices, "Pp");
     let cpk = stat(&result.indices, "Cpk");
     let ppk = stat(&result.indices, "Ppk");
     let mut said = vec![m(
@@ -625,16 +625,18 @@ pub fn story(result: &CapabilityResult, regional: Regional, lang: Lang) -> (Vec<
         } else {
             "plainCapPoor"
         }));
-        if let (Some(lsl), Some(usl), Some(cp), Some(cpk), Some(mean)) = (result.lsl, result.usl, cp, cpk, mean_used(result)) {
+        // The score told is Ppk, so centered it would be Pp (Cp and Cpk tell the same of the
+        // within-subgroup spread, which can differ).
+        if let (Some(lsl), Some(usl), Some(pp), Some(mean)) = (result.lsl, result.usl, pp, mean_used(result)) {
             let middle = (lsl + usl) / 2.0;
-            if cp - cpk > js::max(0.05, 0.1 * cp) {
+            if pp - ppk > js::max(0.05, 0.1 * pp) {
                 off_center = true;
                 said.push(m(
                     "plainCapOffCenter",
                     &[
                         ("offset", data(Some((mean - middle).abs()))),
                         ("side", p(if mean > middle { "plainCapUpperEnd" } else { "plainCapLowerEnd" })),
-                        ("cp", index(Some(cp))),
+                        ("pp", index(Some(pp))),
                     ],
                 ));
             }
@@ -679,7 +681,12 @@ pub fn story(result: &CapabilityResult, regional: Regional, lang: Lang) -> (Vec<
     match &result.summary {
         Some(summary) => {
             if let Some(p_value) = &summary.normality.p {
-                said.push(if significant(p_value) { m("plainCapNotBell", &[("p", chance(p_value.value))]) } else { p("plainCapBell") });
+                said.push(if significant(p_value) {
+                    let key = if p_value.bound.as_deref() == Some("<") { "plainCapNotBellBelow" } else { "plainCapNotBell" };
+                    m(key, &[("chance", chance(p_value.value))])
+                } else {
+                    p("plainCapBell")
+                });
             }
             let fails = super::control_chart::failing_points(&summary.row);
             said.push(match fails {

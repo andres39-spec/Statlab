@@ -12,7 +12,7 @@ La **autocorrelación** es la correlación de una serie de tiempo consigo misma 
 
 ## En palabras sencillas
 
-Las lecturas tomadas cerca en el tiempo suelen parecerse: si un baño está un poco alto esta hora, es probable que también esté un poco alto la siguiente. La autocorrelación mide qué tanto cada lectura se mueve con la anterior, o con la de dos pasos antes, y así. Importa porque la mayoría de las gráficas de control y de las pruebas suponen que cada lectura es nueva e independiente. Cuando las lecturas se apoyan unas en otras, esas herramientas pueden dar falsas alarmas, y necesitas saberlo antes de confiar en ellas.
+Las lecturas tomadas cerca en el tiempo suelen parecerse: si un baño está un poco alto esta hora, es probable que también esté un poco alto la siguiente. La autocorrelación mide qué tanto cada lectura se mueve con la anterior, o con la de dos pasos antes, y así. Importa porque la mayoría de las gráficas de control, que grafican los valores en orden, y de las pruebas suponen que cada lectura es nueva e independiente. Cuando las lecturas se apoyan unas en otras, esas herramientas pueden dar falsas alarmas, y necesitas saberlo antes de confiar en ellas.
 
 ## Cuándo usarla
 

@@ -12,7 +12,7 @@ updated: 2026-12-03
 
 ## In plain words
 
-If you measure to the nearest centimeter something that only varies by millimeters, most readings come out the same and the small, normal differences vanish. Data recorded in steps that are too coarse for the process are called chunky. On a control chart they draw the warning lines too tight, so normal parts set off false alarms. The chunky-data check compares the recording step with the process's own variation and tells you whether the readings are fine enough for a chart at all.
+If you measure to the nearest centimeter something that only varies by millimeters, most readings come out the same and the small, normal differences vanish. Data recorded in steps that are too coarse for the process are called chunky. On a control chart, which plots values in time order, they draw the warning lines too tight, so normal parts set off false alarms. The chunky-data check compares the recording step with the process's own variation and tells you whether the readings are fine enough for a chart at all.
 
 ## When to use it
 

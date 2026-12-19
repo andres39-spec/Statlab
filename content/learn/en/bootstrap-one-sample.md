@@ -69,7 +69,7 @@ Rerunning with seeds 7 and 99 gives the same median interval, 8.0 to 16.0 minute
 
 ### In plain words
 
-A typical stop lasts between 8 and 16 minutes: in 95 of every 100 of the 10,000 redrawn samples, the median, the middle stop time, landed in that range. Plan around that for an ordinary stop. The average stop is longer, 16.0 minutes, because a few long stops, such as one of 58 minutes, pull it up; its range, about 10.7 to 22.5 minutes, reaches further above than below for the same reason. Use the average for total downtime per shift and the middle stop time for a typical stop.
+The middle stop time is probably between 8 and 16 minutes: in 95 of every 100 of the 10,000 redrawn samples, the median, the middle stop time, landed in that range. Plan around that for an ordinary stop. The average stop is longer, 16.0 minutes, because a few long stops, such as one of 58 minutes, pull it up; its range, about 10.7 to 22.5 minutes, reaches further above than below for the same reason. Use the average for total downtime per shift and the middle stop time for a typical stop.
 
 ### The details
 

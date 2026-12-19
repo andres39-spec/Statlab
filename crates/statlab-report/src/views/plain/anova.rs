@@ -10,7 +10,7 @@ words! {
     plainAnovaValues: "the values", "los valores";
     plainAnovaAsk: "You asked whether {groups} have the same true average of {response}.", "Preguntaste si {groups} tienen el mismo promedio verdadero de {response}.";
     plainAnovaSeen: "Their averages run from {low} ({lowName}) to {high} ({highName}).", "Sus promedios van de {low} ({lowName}) a {high} ({highName}).";
-    plainAnovaYes: "So the answer is no: at least one group's true average very likely differs from the rest.", "Así que la respuesta es no: es muy probable que el promedio verdadero de al menos un grupo sea diferente del de los demás.";
+    plainAnovaYes: "So the answer is no: the data give good reason to conclude that at least one group's true average differs from the rest.", "Así que la respuesta es no: los datos dan buenas razones para concluir que el promedio verdadero de al menos un grupo es diferente del de los demás.";
     plainAnovaNo: "These data can't show that the groups differ: gaps like these could come from luck alone.", "Estos datos no alcanzan para mostrar que los grupos sean diferentes: diferencias así podrían deberse solo al azar.";
     plainAnovaHowSure: "How sure is that? The p-value tells you: it is the chance of averages at least this far apart from luck alone, if every group had the same true average. Here it is {p}, so luck alone would give gaps like these {chance}.", "¿Qué tan seguro es eso? El valor p te lo dice: es la probabilidad de ver promedios al menos así de separados solo por azar, si todos los grupos tuvieran el mismo promedio verdadero. Aquí es {p}, así que el puro azar daría diferencias así {chance}.";
     plainAnovaShare: "The groups account for {share}% of the spread in {response}; the rest is variation within each group.", "Los grupos explican el {share}% de la dispersión de {response}; el resto es variación dentro de cada grupo.";
@@ -23,7 +23,7 @@ words! {
     plainAnovaWelch: "The answer leans on each group's values following a bell-shaped curve: most values near the average and fewer far from it. You chose the version that does not need the groups to spread out equally.", "La respuesta depende de que los valores de cada grupo sigan una curva en forma de campana: la mayoría de los valores cerca del promedio y menos lejos de él. Elegiste la versión que no necesita que los grupos tengan la misma dispersión.";
     plainAnovaNextYes: "Next: find what sets the differing groups apart (a supplier, a machine, a method) and confirm it with new data before acting.", "Siguiente paso: busca qué distingue a los grupos diferentes (un proveedor, una máquina, un método) y confírmalo con datos nuevos antes de actuar.";
 
-    plainAnomWhat: "Analysis of means puts each group's average on a chart beside decision limits around the overall average: a group outside them very likely differs from the overall average, not just by luck.", "El análisis de medias pone el promedio de cada grupo en una gráfica junto a límites de decisión alrededor del promedio general: un grupo fuera de ellos es muy probable que sea diferente del promedio general, y no solo por azar.";
+    plainAnomWhat: "Analysis of means puts each group's average on a chart beside decision limits around the overall average: a group outside them gives good reason to conclude that it differs from the overall average, not just by luck.", "El análisis de medias pone el promedio de cada grupo en una gráfica junto a límites de decisión alrededor del promedio general: un grupo fuera de ellos da buenas razones para concluir que es diferente del promedio general, y no solo por azar.";
     plainAnomNone: "On {chart}, every group stays inside the limits: none can be told apart from the overall average.", "En {chart}, todos los grupos quedan dentro de los límites: ninguno se distingue del promedio general.";
     plainAnomSome: "On {chart}, {names} fall outside the limits.", "En {chart}, {names} quedan fuera de los límites.";
     plainAnomOne: "On {chart}, {names} falls outside the limits.", "En {chart}, {names} queda fuera de los límites.";
@@ -33,20 +33,22 @@ words! {
 
     plainEvAsk: "You asked whether {groups} spread out equally: whether their values sit about the same typical distance from their own averages.", "Preguntaste si {groups} tienen la misma dispersión: si sus valores quedan más o menos a la misma distancia típica de sus propios promedios.";
     plainEvSeen: "Their standard deviations, each group's typical distance from its own average, run from {low} ({lowName}) to {high} ({highName}).", "Sus desviaciones estándar, la distancia típica de cada grupo a su propio promedio, van de {low} ({lowName}) a {high} ({highName}).";
-    plainEvYes: "So the answer is no: at least one group very likely spreads out more than another.", "Así que la respuesta es no: es muy probable que al menos un grupo tenga más dispersión que otro.";
+    plainEvYes: "So the answer is no: the data give good reason to conclude that at least one group spreads out more than another.", "Así que la respuesta es no: los datos dan buenas razones para concluir que al menos un grupo tiene más dispersión que otro.";
     plainEvNo: "These data can't show that the spreads differ: differences like these could come from luck alone.", "Estos datos no alcanzan para mostrar que las dispersiones sean diferentes: diferencias así podrían deberse solo al azar.";
     plainEvHowSure: "How sure is that? The p-value tells you: it is the chance of spreads at least this different from luck alone, if every group spread out equally. Here it is {p}, so luck alone would give it {chance}.", "¿Qué tan seguro es eso? El valor p te lo dice: es la probabilidad de ver dispersiones al menos así de distintas solo por azar, si todos los grupos tuvieran la misma dispersión. Aquí es {p}, así que el puro azar lo daría {chance}.";
     plainEvApart: "The comparison intervals show which pairs differ: {pairs}.", "Los intervalos de comparación muestran qué parejas son diferentes: {pairs}.";
     plainEvRobust: "The method you chose does not need the values to follow a bell-shaped curve (most values near the average, fewer far away), but small groups make it rough.", "El método que elegiste no necesita que los valores sigan una curva en forma de campana (la mayoría de los valores cerca del promedio y menos lejos), pero con grupos pequeños es tosco.";
     plainEvNextYes: "Next: find out why the wider group varies more (a worn tool, a less steady step, a mixed supply); when you compare the groups' averages, choose the option that does not assume equal spreads.", "Siguiente paso: averigua por qué el grupo más disperso varía más (una herramienta gastada, un paso menos estable, un suministro mezclado); cuando compares los promedios de los grupos, elige la opción que no supone dispersiones iguales.";
-    plainEvNextNo: "Next: equal spreads are what the usual comparison of group averages assumes, so it suits these groups.", "Siguiente paso: dispersiones iguales es lo que supone la comparación usual de promedios de grupos, así que esa comparación les queda a estos grupos.";
+    plainEvNextNo: "Next: these data show no sign that the spreads differ, though that is not proof they are equal. The usual comparison of group averages assumes equal spreads; if you are unsure, choose the option that does not.", "Siguiente paso: estos datos no muestran señales de que las dispersiones sean distintas, aunque eso no prueba que sean iguales. La comparación usual de promedios de grupos supone dispersiones iguales; si tienes dudas, elige la opción que no lo supone.";
+    plainGroupsNextMore: "Next: if a difference between the groups too small for these data to show would still matter to you, measure more in each group. Stat › Power and Sample Size works out how many you need, from the power you want (the chance of noticing a difference of a size you choose).", "Siguiente paso: si una diferencia entre los grupos demasiado chica para que estos datos la muestren aún te importaría, mide más en cada grupo. Estadísticas › Potencia y tamaño de muestra calcula cuántos necesitas a partir de la potencia que quieras (la probabilidad de notar una diferencia del tamaño que elijas).";
+    plainGroupsNextNone: "Next: with more values in each group, the comparison can say more.", "Siguiente paso: con más valores en cada grupo, la comparación puede decir más.";
 
     plainFpMainAsk: "You asked which factors move the average of {response} the most. The plot shows the average at each level of each factor; the steeper a line, the more that factor moves it.", "Preguntaste qué factores mueven más el promedio de {response}. La gráfica muestra el promedio en cada nivel de cada factor; entre más inclinada la línea, más lo mueve ese factor.";
     plainFpMainTop: "{factor} moves it the most: its level averages are {spread} apart.", "{factor} es el que más lo mueve: los promedios de sus niveles están a {spread} de distancia.";
     plainFpMainOne: "The averages of {factor}'s levels are {spread} apart.", "Los promedios de los niveles de {factor} están a {spread} de distancia.";
     plainFpOverall: "The dashed line is the overall average, {mean}.", "La línea punteada es el promedio general, {mean}.";
     plainFpPairAsk: "You asked whether factors work together on {response}: an interaction, where the effect of one factor depends on the level of another. On the plot that shows as lines that are not parallel.", "Preguntaste si los factores actúan juntos sobre {response}: una interacción, en la que el efecto de un factor depende del nivel de otro. En la gráfica se ve como líneas que no son paralelas.";
-    plainFpEffect: "For {first} and {second}, the interaction effect is {effect}: the farther from 0, the more the effect of {first} changes with {second}.", "Para {first} y {second}, el efecto de interacción es {effect}: entre más lejos de 0, más cambia el efecto de {first} con {second}.";
+    plainFpEffect: "For {first} and {second}, the interaction effect is {effect}: the farther from 0, the more the effect of {first} depends on {second}.", "Para {first} y {second}, el efecto de interacción es {effect}: entre más lejos de 0, más el efecto de {first} depende de {second}.";
     plainFpDeparture: "For {first} and {second}, the averages stray from parallel lines by up to {departure}.", "Para {first} y {second}, los promedios se apartan de líneas paralelas hasta en {departure}.";
     plainFpEmpty: "For {first} and {second}, some combinations were never run, so their lines have gaps.", "Para {first} y {second}, algunas combinaciones nunca se corrieron, así que sus líneas tienen huecos.";
     plainFpNoTest: "These plots show averages only, not whether a gap is more than luck: test a factor before acting on it.", "Estas gráficas solo muestran promedios, no si una diferencia es más que azar: prueba un factor antes de actuar.";
@@ -165,8 +167,8 @@ pub fn one_way_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     plain.push(join(vec![p(if equal { "plainAnovaBell" } else { "plainAnovaWelch" }), p("plainFairSample")]));
     plain.push(p(match found {
         Some(true) => "plainAnovaNextYes",
-        Some(false) => "plainNextMore",
-        None => "plainNextNarrow",
+        Some(false) => "plainGroupsNextMore",
+        None => "plainGroupsNextNone",
     }));
     let anova = &value["anova"];
     details.insert(
@@ -240,7 +242,7 @@ pub fn anom_story(meta: &Value, value: &Value, charts: &[AnomChart]) -> (Vec<Val
     plain.push(m("plainAnomCutoff", &[("cutoff", cutoff(alpha))]));
     plain.push(join(vec![p(if distribution == "normal" { "plainAnomBell" } else { "plainBasicIndependentItems" }), p("plainFairSample")]));
     let any = charts.iter().any(|chart| !chart.outside.is_empty());
-    plain.push(p(if any { "plainAnomNextYes" } else { "plainNextMore" }));
+    plain.push(p(if any { "plainAnomNextYes" } else { "plainGroupsNextMore" }));
     details.push(match distribution {
         "normal" => m("detailsAnomNormal", &[("s", n("sig6", &value["S"])), ("df", n("count", &value["DF"]))]),
         "binomial" => p("detailsAnomBinomial"),
@@ -280,7 +282,7 @@ pub fn equal_variances_story(meta: &Value, value: &Value, apart: &[String]) -> (
     plain.push(p(match found {
         Some(true) => "plainEvNextYes",
         Some(false) => "plainEvNextNo",
-        None => "plainNextNarrow",
+        None => "plainGroupsNextNone",
     }));
     let k = levels.iter().filter(|row| row["N"].as_u64().is_some_and(|n| n > 0)).count();
     let individual = statlab_data::js::number(&statlab_data::js::to_precision(1.0 - (1.0 - level) / k.max(1) as f64, 6));

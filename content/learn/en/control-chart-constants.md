@@ -12,7 +12,7 @@ updated: 2026-12-03
 
 ## In plain words
 
-Control charts need a few fixed numbers, called constants, to turn the typical spread of small samples into warning lines. A sample of five parts shows a smaller range than the whole process really has, and the constants correct for that by an amount that depends only on how many parts are in each sample. So they are worked out once and kept in a table, which you read by your sample size.
+Control charts, which plot values in time order, need a few fixed numbers, called constants, to turn the typical spread of small samples into warning lines. A sample of five parts shows a smaller range than the whole process really has, and the constants correct for that by an amount that depends only on how many parts are in each sample. So they are worked out once and kept in a table, which you read by your sample size.
 
 ## What each constant does
 

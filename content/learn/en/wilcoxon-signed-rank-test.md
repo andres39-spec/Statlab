@@ -77,7 +77,7 @@ For comparison, the 1-sample t-test gives t = 2.11 with p = 0.058. Bottle 5 rais
 
 ### In plain words
 
-The filler's middle volume is about 1,006.8 mL, almost 2 mL more than its setting. The p-value of 0.016 is the chance of seeing bottles this lopsided above 1,005 mL if the filler really were centered there: about 2 in 100, so the overfill is real. The range from 1,005.4 to 1,008.9 mL catches the true middle volume in about 96 out of every 100 studies like this one, so the overfill is somewhere between less than half a milliliter and almost 4 mL a bottle. Bottle 5, at 1,019.6 mL, is far from the rest; the test kept it from pulling the answer up, but it still needs its own look, such as a double stroke or a sensor fault. Lower the setting by about 1.8 mL and check bottle 5's cause.
+The filler's middle volume is about 1,006.8 mL, almost 2 mL more than its setting. The p-value of 0.016 is the chance of seeing bottles this lopsided above 1,005 mL if the filler really were centered there: about 2 in 100, so the data give good reason to conclude that the filler overfills. The range from 1,005.4 to 1,008.9 mL catches the true middle volume in about 96 out of every 100 studies like this one, so the overfill is somewhere between less than half a milliliter and almost 4 mL a bottle. Bottle 5, at 1,019.6 mL, is far from the rest; the test kept it from pulling the answer up, but it still needs its own look, such as a double stroke or a sensor fault. Lower the setting by about 1.8 mL and check bottle 5's cause.
 
 ### The details
 

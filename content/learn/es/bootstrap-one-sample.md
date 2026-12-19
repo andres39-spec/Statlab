@@ -69,7 +69,7 @@ Repetir la corrida con las semillas 7 y 99 da el mismo intervalo para la mediana
 
 ### En palabras sencillas
 
-Un paro típico dura entre 8 y 16 minutos: en 95 de cada 100 de las 10,000 muestras sacadas de nuevo, la mediana, el tiempo de paro del medio, cayó en ese rango. Planea con eso un paro ordinario. El paro promedio es más largo, 16.0 minutos, porque unos cuantos paros largos, como uno de 58 minutos, lo jalan hacia arriba; su rango, de cerca de 10.7 a 22.5 minutos, llega más lejos hacia arriba que hacia abajo por la misma razón. Usa el promedio para el tiempo muerto total por turno y el tiempo del medio para un paro típico.
+El tiempo de paro del medio probablemente está entre 8 y 16 minutos: en 95 de cada 100 de las 10,000 muestras sacadas de nuevo, la mediana, el tiempo de paro del medio, cayó en ese rango. Planea con eso un paro ordinario. El paro promedio es más largo, 16.0 minutos, porque unos cuantos paros largos, como uno de 58 minutos, lo jalan hacia arriba; su rango, de cerca de 10.7 a 22.5 minutos, llega más lejos hacia arriba que hacia abajo por la misma razón. Usa el promedio para el tiempo muerto total por turno y el tiempo del medio para un paro típico.
 
 ### Los detalles
 

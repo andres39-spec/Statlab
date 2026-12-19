@@ -12,7 +12,7 @@ A **distribution plot** draws the curve of a probability distribution, such as t
 
 ## In plain words
 
-A distribution plot draws the smooth curve that a model gives for a measurement, such as the familiar bell curve, and can shade part of the area under it. The shaded area is a chance: the share of jars lighter than the label, for instance. Unlike most graphs it does not plot your data; it pictures the model, which makes it the natural way to show where a cut-off lies and how much falls beyond it.
+A distribution plot draws the smooth curve that a model gives for a measurement, such as the familiar bell curve (most values near the middle, fewer far out), and can shade part of the area under it. The shaded area is a chance: the share of jars lighter than the label, for instance. Unlike most graphs it does not plot your data; it pictures the model, which makes it the natural way to show where a cut-off lies and how much falls beyond it.
 
 ## When to use it
 
@@ -62,7 +62,7 @@ Shading both tails beyond ±2 gives 0.0455 under the normal but 0.116 under t wi
 
 ### In plain words
 
-With jars averaging 500.6 g and a typical distance of 0.4 g from that average, the shaded tail below 500 g holds 6.7% of jars, about one in fifteen under the label. To leave only 1% of jars under 500 g without narrowing the spread, the average has to rise to about 500.93 g; the plot shows the curve sliding right and the tail shrinking. The second plot shows why small samples give wider ranges: the curve used for a sample of 5 is lower in the middle and fatter in the tails, so 11.6% of its area lies more than 2 units from the center, against 4.6% under the bell curve.
+With jars averaging 500.6 g and a typical distance of 0.4 g from that average, the shaded tail below 500 g holds 6.7% of jars, about one in fifteen under the label. To leave only 1% of jars under 500 g without narrowing the spread, the average has to rise to about 500.93 g; the plot shows the curve sliding right and the tail shrinking. The second plot shows why small samples give wider ranges: the curve used for a sample of 5 is lower in the middle and fatter in the tails, so 11.6% of its area lies more than 2 units from the center, against 4.6% under the bell curve (most values near the middle, fewer far out).
 
 ### The details
 

@@ -62,7 +62,7 @@ Aun viniendo de un proceso perfectamente normal, el histograma es irregular y la
 
 ### En palabras sencillas
 
-Cien valores sacados de un proceso centrado en 50, con una distancia típica de 2 al centro, salieron con un promedio de 50.09 y una distancia típica de 1.83, 8% debajo de la verdad, y un histograma disparejo. Eso es lo que el azar solo le hace a una muestra de 100, así que no le leas demasiado a la forma de 100 mediciones reales. La simulación de un proceso estable encontró al menos un punto fuera de las líneas de la gráfica en 6.6% de las gráficas con 25 grupos, aunque nada cambió nunca: espera una falsa alarma de vez en cuando. Saca varias muestras, no una, para ver cuánto varían los resultados.
+Cien valores sacados de un proceso centrado en 50, con una distancia típica de 2 al centro, salieron con un promedio de 50.09 y una distancia típica de 1.83, 8% debajo de la verdad, y un histograma disparejo, con sus barras, que cuentan los valores en cada rango, desiguales. Eso es lo que el azar solo le hace a una muestra de 100, así que no le leas demasiado a la forma de 100 mediciones reales. La simulación de un proceso estable encontró al menos un punto fuera de las líneas de la gráfica en 6.6% de las gráficas con 25 grupos, aunque nada cambió nunca: espera una falsa alarma de vez en cuando. Saca varias muestras, no una, para ver cuánto varían los resultados.
 
 ### Los detalles
 

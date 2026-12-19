@@ -8,9 +8,7 @@ related: correlation, matrix-plot, heatmap, principal-components, autocorrelatio
 updated: 2026-12-02
 ---
 
-Un **correlograma** muestra una matriz de correlación como una cuadrícula de celdas de color: una fila y una columna por variable, y en cada celda un color para la correlación de ese par. Las correlaciones positivas fuertes toman un tono, las negativas fuertes otro, y los valores cercanos a cero quedan pálidos, así que una tabla de 15, 45 o 100 correlaciones se revisa de un vistazo. Es una herramienta de filtrado: te dice qué pares mirar en una [gráfica de dispersión](learn:scatterplot) y qué variables se mueven juntas.
-
-En series de tiempo, "correlograma" también nombra otra gráfica: la [autocorrelación](learn:autocorrelation) de una serie con su propio pasado, por retraso. Este artículo trata la versión de matriz de correlación.
+Un **correlograma** muestra una matriz de correlación como una cuadrícula de celdas de color: una fila y una columna por variable, y en cada celda un color para la correlación de ese par. Las correlaciones positivas fuertes toman un tono, las negativas fuertes otro, y los valores cercanos a cero quedan pálidos, así que una tabla de 15, 45 o 100 correlaciones se revisa de un vistazo. Es una herramienta de filtrado: te dice qué pares mirar en una [gráfica de dispersión](learn:scatterplot) y qué variables se mueven juntas. En series de tiempo, "correlograma" también nombra otra gráfica: la [autocorrelación](learn:autocorrelation) de una serie con su propio pasado, por retraso. Este artículo trata la versión de matriz de correlación.
 
 ## En palabras sencillas
 

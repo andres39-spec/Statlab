@@ -12,7 +12,7 @@ Un **modelo ARIMA** describe una serie de tiempo según cómo depende cada valor
 
 ## En palabras sencillas
 
-Muchas lecturas de un proceso recuerdan su pasado: si un baño de niquelado está un poco alto esta hora, es probable que también esté un poco alto la siguiente. Un modelo ARIMA describe esa memoria, cuánto se apoya cada lectura en las anteriores y en los golpes al azar que recibe el proceso. Una vez que aprende el patrón, pronostica las siguientes lecturas con un rango alrededor de cada pronóstico, y puede quitar la memoria para que lo que queda vaya en una gráfica de control común.
+Muchas lecturas de un proceso recuerdan su pasado: si un baño de niquelado está un poco alto esta hora, es probable que también esté un poco alto la siguiente. Un modelo ARIMA describe esa memoria, cuánto se apoya cada lectura en las anteriores y en los golpes al azar que recibe el proceso. Una vez que aprende el patrón, pronostica las siguientes lecturas con un rango alrededor de cada pronóstico, y puede quitar la memoria para que lo que queda vaya en una gráfica de control común, que grafica los valores en el orden en que se tomaron.
 
 ## Cuándo usarlo
 

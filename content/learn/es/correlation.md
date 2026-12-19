@@ -77,7 +77,7 @@ Resultados:
 
 ### En palabras sencillas
 
-La resistencia del sello se mueve con la temperatura de las mordazas: mordazas más calientes dieron sellos más fuertes, cerca de 0.3 N por 15 mm más por cada 10 grados. La correlación, qué tan de cerca se mueven juntas las dos, es 0.787, y el valor p, la probabilidad de un vínculo así de fuerte si la temperatura y la resistencia no tuvieran relación, es 0.0005, así que el vínculo es real. Con solo 15 bolsas, la fuerza real del vínculo podría estar entre cerca de 0.46 y 0.93. Los sellos más fríos, cerca de 140 °C, corren riesgo de fallar, así que controla la temperatura de las mordazas.
+La resistencia del sello se mueve con la temperatura de las mordazas: mordazas más calientes dieron sellos más fuertes, cerca de 0.3 N por 15 mm más por cada 10 grados. La correlación, qué tan de cerca se mueven juntas las dos, es 0.787, y el valor p, la probabilidad de un vínculo así de fuerte si la temperatura y la resistencia no tuvieran relación, es 0.0005, así que los datos dan buenas razones para concluir que las dos están ligadas. Con solo 15 bolsas, la fuerza real del vínculo podría estar entre cerca de 0.46 y 0.93. Los sellos más fríos, cerca de 140 °C, corren riesgo de fallar, así que controla la temperatura de las mordazas.
 
 ### Los detalles
 

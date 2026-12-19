@@ -4,7 +4,7 @@
 
 use serde_json::{Value, json};
 
-use super::{TestStory, alpha_of, join, m, num, p, p_detail, test_story};
+use super::{TestStory, alpha_of, join, m, num, p, p_detail, p_value, test_story};
 
 words! {
     plainBasicSubjectShare: "the true share of {event} in {name}", "la proporción verdadera de {event} en {name}";
@@ -36,8 +36,9 @@ words! {
     plainBasicSeenRates: "{a} has a rate of {r1} over {n1} units and {b} {r2} over {n2}: a gap of {diff}.", "{a} tiene una tasa de {r1} en {n1} unidades y {b} de {r2} en {n2}: una diferencia de {diff}.";
     plainBasicSeenSpread: "The {n} values of {name} sit a typical distance of {sd} from their average; that distance, the standard deviation, is how spread is measured here.", "Los {n} valores de {name} quedan a una distancia típica de {sd} de su promedio; esa distancia, la desviación estándar, es como se mide aquí la dispersión.";
     plainBasicSeenSpreads: "The values of {a} sit a typical distance of {s1} from their average and those of {b} {s2}, so the first spread is {ratio} times the second.", "Los valores de {a} quedan a una distancia típica de {s1} de su promedio y los de {b} a {s2}, así que la primera dispersión es {ratio} veces la segunda.";
+    plainBasicExactDiffers: "The p-value above is from the exact test; the quicker approximate test, which the likely range comes from, gives {p}, on the other side of the cutoff, so treat the likely range as rough.", "El valor p de arriba es de la prueba exacta; la prueba aproximada, más rápida, de la que sale el rango probable, da {p}, del otro lado del umbral, así que toma el rango probable como aproximado.";
     plainBasicSmallCounts: "Some counts here are below 5, which makes this quick method rough; the exact method in the same dialog gives a better answer.", "Algunos conteos aquí son menores que 5, y eso vuelve tosco este método rápido; el método exacto del mismo cuadro de diálogo da una mejor respuesta.";
-    plainBasicSpreadBell: "This answer leans heavily on the values following a bell-shaped curve: most values near the average and fewer far from it. Spreads are thrown off by a few extreme values much more than averages are, so check a histogram first.", "Esta respuesta depende mucho de que los valores sigan una curva en forma de campana: la mayoría de los valores cerca del promedio y menos lejos de él. Unos cuantos valores extremos desvían la dispersión mucho más que el promedio, así que revisa antes un histograma.";
+    plainBasicSpreadBell: "This answer leans heavily on the values following a bell-shaped curve: most values near the average and fewer far from it. Spreads are thrown off by a few extreme values much more than averages are, so check a histogram first: a chart of bars that count the values in each range.", "Esta respuesta depende mucho de que los valores sigan una curva en forma de campana: la mayoría de los valores cerca del promedio y menos lejos de él. Unos cuantos valores extremos desvían la dispersión mucho más que el promedio, así que revisa antes un histograma: una gráfica de barras que cuenta los valores en cada rango.";
     plainBasicIndependentItems: "The answer assumes each item or unit was counted on its own, with nothing linking one to the next, and the process ran steadily while you counted.", "La respuesta supone que cada elemento o unidad se contó por separado, sin nada que una a uno con el siguiente, y que el proceso estuvo estable mientras contabas.";
     plainBasicNextShift: "Next: if {subject} should be {h}, look for what moved it (a setting, a material, a shift) and check again once it is fixed.", "Siguiente paso: si {subject} debería ser {h}, busca qué la movió (un ajuste, un material, un turno) y vuelve a revisar cuando lo corrijas.";
     plainBasicNextCause: "Next: find out what makes {a} and {b} differ before acting on it, and confirm it with new data.", "Siguiente paso: averigua qué hace diferentes a {a} y {b} antes de actuar, y confírmalo con datos nuevos.";
@@ -332,6 +333,14 @@ pub fn basic_story(test: &str, meta: &Value, value: &Value) -> (Vec<Value>, Vec<
             });
             plain.extend(story);
             let mut leans = Vec::new();
+            // The p-value told is the exact test's; when the quick approximate one, whose interval is
+            // the likely range, falls on the other side of the cutoff, say so.
+            if let (true, Some(exact_p), Some(quick_p)) = (proportion, exact.as_f64(), value["p"].as_f64()) {
+                let alpha = alpha_of(level);
+                if (exact_p < alpha) != (quick_p < alpha) {
+                    leans.push(m("plainBasicExactDiffers", &[("p", p_value(quick_p))]));
+                }
+            }
             if proportion
                 && exact.is_null()
                 && [first, second].iter().any(|row| {
