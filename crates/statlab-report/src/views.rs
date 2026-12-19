@@ -20,6 +20,7 @@ pub mod graphs;
 pub mod means_test;
 pub mod normality;
 pub mod pareto;
+pub mod plain;
 pub mod probability_plot;
 pub mod relation_graphs;
 pub mod result_strings;
@@ -83,13 +84,21 @@ pub struct GlossaryEntry {
     pub text: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ResultView {
     pub tables: Vec<ViewTable>,
     pub graphs: Vec<ViewGraph>,
-    /// The reading in words, a paragraph each.
+    /// The reading in words, a paragraph each: the first part of The details.
     pub explain: Vec<String>,
     pub glossary: Vec<GlossaryEntry>,
+    /// In plain words: the result told to someone who has never studied statistics, with its own
+    /// numbers, every statistical word explained where it first appears, and no formulas or symbols.
+    #[serde(default)]
+    pub plain: Vec<String>,
+    /// The rest of The details, after the reading: the method and its options, its assumptions and
+    /// whether these data meet them, the formulas with this result's numbers, and the reference.
+    #[serde(default)]
+    pub details: Vec<String>,
 }
 
 /// Helpers every view uses: text in the chosen language (v1's `say`).

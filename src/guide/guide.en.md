@@ -283,7 +283,7 @@ The first row holds the column names (or the label, such as C3, for a column wit
 
 - **Cover:** the title, the description, who prepared the work (the names that signed results and notes, and yours), the date and the project file's name.
 - **Data:** the worksheet as a table, at most its first 500 rows. It starts unticked when the worksheet has more than 1,000 cells.
-- **Each analysis,** with boxes for its table, its graph, the explanation in words and the Python code (unticked at first). Analyses that failed or are still running are left out.
+- **Each analysis,** with boxes for its table, its graph, **In plain words**, **The details** and the Python code (unticked at first). Untick either explanation to leave it out. Analyses that failed or are still running are left out.
 - **Notes** start ticked; **messages** such as imports start unticked.
 
 The small buttons next to an item download just that piece: the data or a table as **CSV** or **Excel**, a graph as **SVG** (sharp at any size) or **PNG** (for slides), and the code as a **.py** script or an **.ipynb** notebook.
@@ -645,7 +645,8 @@ Results show two more decimals than your data have; the code (below) gives every
 Under the table, each result helps you read it:
 
 - **Graphs.** Each analysis and graph draws its own (see each one below); point at a bar or a point to see its value, and read the line under the graph for what its marks mean. Descriptive statistics draws a summary plot: for each column, a box from Q1 to Q3 with a line at the median, whiskers out to the minimum and maximum, and a diamond (◆) at the mean. A box pushed to one side, or a mean far from the median, shows the data lean that way.
-- **What these results say.** The same numbers in plain words: how many values were used and left out, where the middle is, whether the data lean to one side (with 10 values or more), how spread out they are, whether the minimum or maximum is unusually far out (beyond 1.5 × IQR from the quartiles, Tukey's rule), and a 95% confidence interval for the mean, the mean ± t × SE Mean. Read the interval only if the values are a random sample from a stable process.
+- **In plain words.** The result told for someone who has never studied statistics, with its own numbers: the question you asked, the answer, how sure it is and why, what the answer leans on, and what to do next. Each statistical word it needs (such as p-value or confidence) is explained in the sentence where it first appears, with no formulas or symbols. It opens first. So far the 1-sample Z, the 1-sample t, the 2-sample t and the paired t have it; the other analyses gain it in the coming weeks, and a result saved before then gains it when you run it again.
+- **The details.** For specialists: the reading in technical terms, then the method and its options, the formulas with this result's numbers, the assumptions and whether these data meet them, and the reference the method follows. For descriptive statistics it gives the same numbers in words: how many values were used and left out, where the middle is, whether the data lean to one side (with 10 values or more), how spread out they are, whether the minimum or maximum is unusually far out (beyond 1.5 × IQR from the quartiles, Tukey's rule), and a 95% confidence interval for the mean, the mean ± t × SE Mean. Read the interval only if the values are a random sample from a stable process.
 - **What each statistic means.** A short definition of every column of the table.
 - **Learn more.** A link to the Learn article about the tool, with a worked example and common mistakes, and, for analyses with formulas of their own, **Formulas**: the section of the formulas page that gives them. Both open in a new tab.
 

@@ -728,6 +728,7 @@ pub fn read_power(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         "one-way" => terms.push(("pwNoncentralF", "glossaryPwNoncentralF")),
         _ => {}
     }
+    let (plain, details) = crate::views::plain::power::power_story(&meta, &value);
     let result = json!({
         "kind": "test",
         "command": format!("stat.power.{test}"),
@@ -736,6 +737,8 @@ pub fn read_power(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         "curves": curves,
         "readings": readings,
         "glossary": glossary(&terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)

@@ -1435,6 +1435,7 @@ pub fn read_basic_test(meta: &statlab_data::json::Js, value: Option<&statlab_dat
         }
         _ => return None,
     }
+    let (plain, details) = crate::views::plain::basic::basic_story(test, &meta, &value);
     let result = json!({
         "kind": "test",
         "command": format!("stat.basic.{test}"),
@@ -1442,6 +1443,8 @@ pub fn read_basic_test(meta: &statlab_data::json::Js, value: Option<&statlab_dat
         "tables": tables,
         "readings": readings,
         "glossary": glossary(&terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)

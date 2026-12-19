@@ -22,6 +22,8 @@ mod icons;
 mod learn_links;
 mod limits;
 mod notices;
+#[cfg(test)]
+mod plain_words;
 mod referee;
 #[cfg(test)]
 mod repo_checks;
@@ -116,9 +118,11 @@ const ENGINE_BUDGET: u64 = 975 * 1024;
 /// Python, readers, words and the examples' notes), and 3,646 KB with P2i's resampling (its engine
 /// with NumPy's generator, Show-code Python, readers, words and the examples' notes), and 3,666 KB
 /// with Show code's Rust, the stacked 2-sample t and Dixon's outlier tests (their distribution,
-/// Show-code Python, reader and words); raise it a little above each measurement as P2 adds
-/// commands and its gate review's fixes.
-const CLI_BUDGET: u64 = 3690 * 1024;
+/// Show-code Python, reader and words), and 3,675 KB with P2's gate review's fixes, and 3,909 KB
+/// with P3a's two explanations (In plain words and The details, which the command line's reports
+/// carry too) for every test so far; raise it a little above each measurement as P3a writes the
+/// rest.
+const CLI_BUDGET: u64 = 3930 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -157,9 +161,13 @@ const CLI_BUDGET: u64 = 3690 * 1024;
 /// with NumPy's generator and histogram bins, the histograms of resampled statistics, words, the AI
 /// guide's situations and the examples' notes), and 4,849 KB with Show code's Rust (the program
 /// written for each result, the source files' list and its words) and the 2-sample t from one column
-/// split by a column of groups. Raise it a little above each measurement as P2 adds commands; a
-/// later phase can load parts of it on first use.
-const INTERFACE_BUDGET: u64 = 4880 * 1024;
+/// split by a column of groups, and 4,901 KB with P3a's two explanations (the Output pane's and
+/// reports' In plain words and The details, their shared words and checks, and the tests of means'
+/// texts in both languages), and 5,098 KB with them for every test so far (the proportions, rates,
+/// spreads, association, ANOVA, tables, nonparametrics, equivalence, power, sample size and
+/// resampling). Raise it a little above each measurement as P3a writes the rest; a later phase can
+/// load parts of it on first use.
+const INTERFACE_BUDGET: u64 = 5120 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

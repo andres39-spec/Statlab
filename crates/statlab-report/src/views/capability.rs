@@ -568,5 +568,5 @@ pub fn capability_view(result: &CapabilityResult, regional: Regional, lang: Lang
         glossary.push(entry(t.t(results::ccGlossaryLimitsTerm), t.t(results::ccGlossaryLimits)));
         glossary.push(entry("A²".to_owned(), t.t(results::glossaryAd)));
     }
-    ResultView { tables: tables(result, regional, t), graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables: tables(result, regional, t), graphs, explain, glossary }
 }

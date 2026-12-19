@@ -183,6 +183,8 @@ pub fn histogram_view(result: &HistogramResult, regional: Regional, lang: Lang) 
     }
     glossary.push(entry(t.t(results::summarySkewness), t.t(results::glossarySkewness)));
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: vec![ViewTable {
             table: table_data,
             titles: Some(vec![
@@ -444,6 +446,8 @@ pub fn grouped_view(result: &GroupedResult, box_plot: bool, regional: Regional, 
     }
 
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: vec![ViewTable { table: table_data, titles: Some(titles), caption: None }],
         graphs,
         explain: grouped_explain(result, box_plot, regional, lang),
@@ -675,6 +679,8 @@ pub fn time_series_view(result: &TimeSeriesResult, regional: Regional, lang: Lan
         explain.push(t.t(results::tsExplainRead));
     }
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: vec![ViewTable {
             table: table_data,
             titles: Some(vec![

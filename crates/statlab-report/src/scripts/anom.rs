@@ -601,6 +601,7 @@ pub fn read_anom(meta: &statlab_data::json::Js, value: Option<&statlab_data::jso
         readings.push(p("anomInteractionEffects"));
     }
     let mut summary = Vec::new();
+    let mut told = Vec::new();
     for chart in value["charts"].as_array()? {
         let effect = chart["effect"].as_str()?;
         let points = chart["points"].as_array()?;
@@ -636,6 +637,13 @@ pub fn read_anom(meta: &statlab_data::json::Js, value: Option<&statlab_data::jso
         ]);
         tables.push(table(labels.title.clone(), &columns, rows));
         let h = num("sig6", &chart["h"]);
+        told.push(crate::views::plain::anova::AnomChart {
+            title: labels.title.clone(),
+            outside: beyond.clone(),
+            center: chart["center"].clone(),
+            h: chart["h"].clone(),
+            sidak: chart["method"] == "sidak",
+        });
         summary.push(vec![
             labels.title.clone(),
             chart["center"].clone(),
@@ -700,9 +708,12 @@ pub fn read_anom(meta: &statlab_data::json::Js, value: Option<&statlab_data::jso
         }
     }
     let terms = [("anomSummary", "glossaryAnomLimits"), ("anomH", "glossaryAnomH"), ("anomMethodSidak", "glossaryAnomSidak")];
+    let (plain, details) = crate::views::plain::anova::anom_story(&meta, &value, &told);
     let result = json!({
         "kind": "test",
         "command": "stat.anova.means",
+        "plain": plain,
+        "details": details,
         "decimals": meta["decimals"],
         "tables": tables,
         "charts": charts,

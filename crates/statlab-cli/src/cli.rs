@@ -582,7 +582,14 @@ impl<'a> Session<'a> {
         let view_of = |entry: &AnalysisEntry| -> ResultView {
             match entry.status.get("result").map(AnalysisResult::from_value) {
                 Some(Ok(result)) => result_view(&result, regional, lang),
-                _ => ResultView { tables: Vec::new(), graphs: Vec::new(), explain: Vec::new(), glossary: Vec::new() },
+                _ => ResultView {
+                    plain: Vec::new(),
+                    details: Vec::new(),
+                    tables: Vec::new(),
+                    graphs: Vec::new(),
+                    explain: Vec::new(),
+                    glossary: Vec::new(),
+                },
             }
         };
         let now = self.io.now();

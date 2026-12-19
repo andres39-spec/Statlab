@@ -182,5 +182,5 @@ pub fn pareto_view(result: &ParetoResult, regional: Regional, lang: Lang) -> Res
     if other {
         glossary.push(entry(t.t(results::paOther), t.t(results::paGlossaryOther)));
     }
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }

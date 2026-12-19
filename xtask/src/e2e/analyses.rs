@@ -149,7 +149,7 @@ fn descriptive_reads(site: &Site) -> Result<()> {
     for el in details {
         let summary = page.css_one(Some(el), "summary")?.ok_or("no summary")?;
         match page.text(summary)?.as_str() {
-            "What these results say" => reading = Some(el),
+            "The details" => reading = Some(el),
             "What each statistic means" => glossary = Some(el),
             _ => {}
         }

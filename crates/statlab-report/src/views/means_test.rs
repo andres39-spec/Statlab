@@ -392,7 +392,13 @@ pub fn means_test_view(result: &MeansTestResult, regional: Regional, lang: Lang)
     if tested {
         glossary.push(entry(t.t(meansPValue), t.t(glossaryMeansP)));
     }
-    ResultView { tables: vec![statistics, test_table], graphs: Vec::new(), explain: vec![sentences.join(" ")], glossary }
+    let row_names: Vec<String> = if result.test == "one-z" || result.test == "one-t" {
+        result.rows.iter().map(|row| row_name(&row.name, lang)).collect()
+    } else {
+        (0..2).map(|i| result.names.get(i).map_or_else(String::new, |name| row_name(&Some(name.clone()), lang))).collect()
+    };
+    let (plain, details) = super::plain::means::means_story(result, &row_names, regional, lang);
+    ResultView { plain, details, tables: vec![statistics, test_table], graphs: Vec::new(), explain: vec![sentences.join(" ")], glossary }
 }
 
 #[cfg(test)]

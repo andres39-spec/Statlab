@@ -254,6 +254,8 @@ pub fn distribution_plot_view(result: &DistributionPlotResult, regional: Regiona
         key.push(t.t(results::dpKeyShade));
     }
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables,
         graphs: vec![ViewGraph { title: t.t(results::dpPlotTitle), drawing, parts: Vec::new(), key: Some(key.join(" ")) }],
         explain: paragraphs,

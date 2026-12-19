@@ -78,7 +78,7 @@ struct Parts {
 fn view_of(entry: &AnalysisEntry, regional: Regional, lang: Lang) -> ResultView {
     match entry.status.get("result").map(AnalysisResult::from_value) {
         Some(Ok(result)) => result_view(&result, regional, lang),
-        _ => ResultView { tables: Vec::new(), graphs: Vec::new(), explain: Vec::new(), glossary: Vec::new() },
+        _ => ResultView::default(),
     }
 }
 

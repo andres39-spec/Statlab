@@ -841,6 +841,7 @@ pub fn read_equivalence(meta: &statlab_data::json::Js, value: Option<&statlab_da
     }
     terms.push(("testPValue", "glossaryTestP"));
     terms.push(("testDf", "glossaryTestDf"));
+    let (plain, details) = crate::views::plain::equivalence::equivalence_story(&meta, &value);
     let result = json!({
         "kind": "test",
         "command": format!("stat.equivalence.{test}"),
@@ -848,6 +849,8 @@ pub fn read_equivalence(meta: &statlab_data::json::Js, value: Option<&statlab_da
         "tables": tables,
         "readings": readings,
         "glossary": glossary(&terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)

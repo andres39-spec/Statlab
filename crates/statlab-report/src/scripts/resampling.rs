@@ -626,12 +626,14 @@ fn bootstrap_reading(name: Value, meta: &Value, statistic: &Value, bootstrap: &V
 
 fn to_result(
     meta: &Value,
+    value: &Value,
     tables: Vec<Value>,
     histograms: Vec<Value>,
     readings: Vec<Value>,
     terms: &[(&str, &str)],
 ) -> Option<statlab_data::json::Js> {
     let command = format!("stat.resampling.{}", meta["command"].as_str()?);
+    let (plain, details) = crate::views::plain::resampling::resampling_story(meta, value);
     let result = json!({
         "kind": "test",
         "command": command,
@@ -640,6 +642,8 @@ fn to_result(
         "histograms": histograms,
         "readings": readings,
         "glossary": glossary(terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)
@@ -709,7 +713,7 @@ pub fn read_resampling(meta: &statlab_data::json::Js, value: Option<&statlab_dat
                 .collect();
             readings.push(method_reading);
             readings.push(p("rsMethodPercentile"));
-            to_result(&meta, tables, histograms, readings, BOOTSTRAP_TERMS)
+            to_result(&meta, &value, tables, histograms, readings, BOOTSTRAP_TERMS)
         }
         "bootstrap-two" => {
             let difference = m("rsDifferenceName", &[("first", names[0].clone()), ("second", names[1].clone())]);
@@ -751,7 +755,7 @@ pub fn read_resampling(meta: &statlab_data::json::Js, value: Option<&statlab_dat
                 &[("seed", num("number", &meta["seed"])), ("resamples", num("count", &meta["resamples"]))],
             ));
             readings.push(p("rsMethodPercentile"));
-            to_result(&meta, tables, histograms, readings, BOOTSTRAP_TERMS)
+            to_result(&meta, &value, tables, histograms, readings, BOOTSTRAP_TERMS)
         }
         "randomization" => {
             let exact = value["method"].as_str() == Some("exact");
@@ -822,6 +826,7 @@ pub fn read_resampling(meta: &statlab_data::json::Js, value: Option<&statlab_dat
             readings.push(p("rsReadNull"));
             to_result(
                 &meta,
+                &value,
                 tables,
                 histograms,
                 readings,

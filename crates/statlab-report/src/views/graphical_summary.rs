@@ -295,6 +295,8 @@ pub fn graphical_summary_view(result: &GraphicalSummaryResult, regional: Regiona
         })
         .collect();
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: vec![ViewTable { table, titles: Some(titles), caption: None }],
         graphs,
         explain: result.rows.iter().map(|row| explain(row, result.confidence, regional, lang)).collect(),

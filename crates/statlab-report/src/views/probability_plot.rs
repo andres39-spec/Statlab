@@ -295,5 +295,5 @@ pub fn probability_plot_view(result: &ProbabilityPlotResult, regional: Regional,
 
     let mut tables = vec![fits];
     tables.extend(percentiles);
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }

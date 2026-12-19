@@ -553,6 +553,7 @@ pub fn read_anova(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         ("anovaR2", "glossaryAnovaR2"),
         ("anovaGrouping", "glossaryAnovaGrouping"),
     ];
+    let (plain, details) = crate::views::plain::anova::one_way_story(&meta, &value);
     let result = json!({
         "kind": "test",
         "command": "stat.anova.one-way",
@@ -560,6 +561,8 @@ pub fn read_anova(meta: &statlab_data::json::Js, value: Option<&statlab_data::js
         "tables": tables,
         "readings": readings,
         "glossary": glossary(&terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)

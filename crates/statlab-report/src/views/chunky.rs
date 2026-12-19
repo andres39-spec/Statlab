@@ -242,5 +242,5 @@ pub fn chunky_view(result: &ChunkyResult, regional: Regional, lang: Lang) -> Res
         entry(t.t(results::ckGlossaryChunkyTerm), t.t(results::ckGlossaryChunky)),
         entry(t.t(results::ckGlossaryValuesTerm), t.t(results::ckGlossaryValues)),
     ];
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }

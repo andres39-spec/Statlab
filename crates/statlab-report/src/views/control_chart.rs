@@ -546,5 +546,5 @@ pub fn control_chart_view(result: &ControlChartResult, regional: Regional, lang:
     if staged {
         glossary.push(entry(t.t(results::ccStage), t.t(results::ccGlossaryStage)));
     }
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }

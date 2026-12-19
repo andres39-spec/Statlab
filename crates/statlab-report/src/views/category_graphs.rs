@@ -369,7 +369,7 @@ pub fn bar_chart_view(result: &BarChartResult, regional: Regional, lang: Lang) -
     if result.percent == "category" {
         glossary.push(entry(t.t(results::bcGlossaryWithinTerm), t.t(results::bcGlossaryWithin)));
     }
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }
 
 // ——— Pie chart ———
@@ -543,5 +543,5 @@ pub fn pie_chart_view(result: &PieChartResult, regional: Regional, lang: Lang) -
     if other {
         glossary.push(entry(t.t(results::paOther), t.v(results::pcGlossaryOther, &[("max", &CATEGORY_FILLS.len().to_string())])));
     }
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }

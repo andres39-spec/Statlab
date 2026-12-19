@@ -347,6 +347,12 @@ pub struct TestResult {
     pub histograms: Vec<TestHistogram>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
+    /// In plain words, a paragraph a message (none in results saved before P3).
+    #[serde(default)]
+    pub plain: Vec<TestMessage>,
+    /// The details after the reading: method, assumptions, formulas and reference, a paragraph a message.
+    #[serde(default)]
+    pub details: Vec<TestMessage>,
 }
 
 // ---- Histogram, boxplot, individual value plot, time series plot ----

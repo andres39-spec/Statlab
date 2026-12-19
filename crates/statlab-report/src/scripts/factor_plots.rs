@@ -394,9 +394,12 @@ pub fn read_factor_plots(
     } else {
         &[("fpMainTerm", "glossaryFpMain"), ("fpSpread", "glossaryFpSpread"), ("fpOverallTerm", "glossaryFpOverall")]
     };
+    let (plain, details) = crate::views::plain::anova::factor_story(&meta, &value, pairs);
     let result = json!({
         "kind": "test",
         "command": if pairs { "stat.anova.interaction" } else { "stat.anova.main-effects" },
+        "plain": plain,
+        "details": details,
         "decimals": meta["decimals"],
         "tables": tables,
         "plots": plots,

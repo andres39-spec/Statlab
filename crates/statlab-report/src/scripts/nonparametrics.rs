@@ -1285,6 +1285,7 @@ pub fn read_nonparametric(
         "stat.nonparametrics.runs" => read_runs(&reading, &value, &mut tables, &mut readings)?,
         _ => return None,
     };
+    let (plain, details) = crate::views::plain::nonparametrics::nonparametric_story(command, &meta, &value);
     let result = json!({
         "kind": "test",
         "command": command,
@@ -1292,6 +1293,8 @@ pub fn read_nonparametric(
         "tables": tables,
         "readings": readings,
         "glossary": glossary(&terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)

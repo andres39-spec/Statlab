@@ -710,6 +710,7 @@ pub fn read_tables(command: &str, meta: &statlab_data::json::Js, value: Option<&
         "stat.tables.chi-square-fit" => read_fit(&meta, &value, &mut tables, &mut readings)?,
         _ => return None,
     };
+    let (plain, details) = crate::views::plain::tables::tables_story(command, &meta, &value);
     let result = json!({
         "kind": "test",
         "command": command,
@@ -717,6 +718,8 @@ pub fn read_tables(command: &str, meta: &statlab_data::json::Js, value: Option<&
         "tables": tables,
         "readings": readings,
         "glossary": glossary(&terms),
+        "plain": plain,
+        "details": details,
     });
     let result = statlab_data::json::from_serde(&result);
     statlab_data::results::test::is_test_result(Some(&result)).then_some(result)

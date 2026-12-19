@@ -269,6 +269,8 @@ pub fn dotplot_view(result: &DotplotResult, regional: Regional, lang: Lang) -> R
     let mut titles: Vec<Option<String>> = names.iter().map(|_| None).collect();
     titles.extend([Some(t.t(results::statNTitle)), Some(t.t(results::statNMissingTitle)), None, Some(t.t(results::statStDevTitle))]);
     ResultView {
+        plain: Vec::new(),
+        details: Vec::new(),
         tables: vec![ViewTable { table: table_data, titles: Some(titles), caption: None }],
         graphs,
         explain,
@@ -517,5 +519,5 @@ pub fn interval_view(result: &IntervalPlotResult, regional: Regional, lang: Lang
     if result.pooled.is_some() {
         glossary.push(entry(t.t(results::ipPooledStDev), t.t(results::ipGlossaryPooled)));
     }
-    ResultView { tables, graphs, explain, glossary }
+    ResultView { plain: Vec::new(), details: Vec::new(), tables, graphs, explain, glossary }
 }
