@@ -30,8 +30,9 @@ pub struct AnomSettings {
     pub alpha: f64,
 }
 
-/// The critical values, as statlab-core's `anom.rs` works them out.
-const CRITICAL: &str = r#"
+/// The critical values, as statlab-core's `anom.rs` works them out: `anom_isf(alpha, k, nu)`, with
+/// `math`, `np`, `integrate`, `optimize`, `special` and `stats`.
+pub(super) const CRITICAL: &str = r#"
 
 SQRT_2PI = math.sqrt(2 * math.pi)
 # Where the head integral ends and the asymptotic series takes over.
@@ -242,7 +243,10 @@ def anom_isf(alpha, k, nu):
         fitted = Fitted(k, min(top, 39.0))
         gap = lambda h: log_studentized(h, k, nu, fitted.log_q) - math.log(alpha)
     return optimize.brentq(gap, low, high, xtol=1e-300, rtol=4 * np.finfo(float).eps, maxiter=200)
+"#;
 
+/// The rest of the analysis of means' helpers: Šidák's bound, the means and the charts.
+const CHARTS: &str = r#"
 
 def sidak(m, nu):
     """Šidák's t for m effects: t with tail (1 − (1 − α)^(1/m))/2."""
@@ -504,6 +508,7 @@ pub fn anom_script(worksheet: &Worksheet, settings: &AnomSettings, regional: Reg
         }
     };
     code.push_str(CRITICAL);
+    code.push_str(CHARTS);
     code.push_str(body);
     let mut meta = json!({
         "distribution": settings.distribution,

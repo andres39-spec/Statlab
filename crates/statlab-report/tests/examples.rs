@@ -52,7 +52,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
                 output[0].get("id"),
                 Some(&Js::String(format!("e-example-{}-{}-01", example.id, if lang == Lang::En { "en" } else { "es" })))
             );
-            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2026-12-21T00:30:00.000Z".to_owned())));
+            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2026-12-21T01:00:00.000Z".to_owned())));
             // The data, which would open the report of a small worksheet (the resin's, not the
             // molding cell's or the shafts' with their gage study), stay in the project file; the resin example's message, which its
             // notes refer to, goes into the report.
@@ -401,8 +401,9 @@ fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet(
     assert!(section(&en, "Tests for special causes").contains("2. 9 points in a row on the same side of the center line"));
     assert!(section(&en, "Distributions").contains("- \"normal\": mean (any number), standard deviation (positive)"));
     assert!(section(&es, "Distribuciones").contains("- \"binomial\":"));
-    // Every P2 command is built, so the planned commands start with P3's.
-    assert!(section(&en, "Not in StatLab yet").contains(", phase P3: ") && !section(&en, "Not in StatLab yet").contains(", phase P2: "));
+    // Every P2 and P3 command is built, so the planned commands are later phases'.
+    let planned = section(&en, "Not in StatLab yet");
+    assert!(planned.contains(", phase P6: ") && !planned.contains(", phase P2: ") && !planned.contains(", phase P3: "));
     for (id, leaf) in all_leaves() {
         if leaf.phase.is_some() {
             assert!(!en.contains(&format!("`{id}`")), "{id}");

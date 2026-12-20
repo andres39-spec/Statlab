@@ -24,6 +24,7 @@ use super::control_charts::{ControlChartSettings, Historical, control_chart_scri
 use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
+use super::emp::{EmpSettings, emp_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
@@ -134,6 +135,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.gage.linearity-bias", "gage_linearity_bias.py"),
     ("stat.quality.gage.type-1", "gage_type_one.py"),
     ("stat.quality.gage.attribute", "attribute_gage_study.py"),
+    ("stat.quality.gage.emp", "emp_crossed.py"),
     ("stat.quality.attribute-agreement", "attribute_agreement_analysis.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
@@ -748,6 +750,18 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 method: text(s, "method")?,
             };
             attribute_gage_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.gage.emp" => {
+            let settings = EmpSettings {
+                part: column(s, "part")?,
+                operator: column(s, "operator")?,
+                column: column(s, "column")?,
+                method: text(s, "method")?,
+                alpha: number(s, "alpha")?,
+                decision: number(s, "decision")?,
+                increment: nullable(s, "increment")?,
+            };
+            emp_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

@@ -3,7 +3,8 @@
 //! reproducibility) and the parts', by ANOVA or by Xbar and R; and Gage R&R (nested), each operator
 //! measuring parts of their own, by the nested ANOVA; the Gage run chart, every reading by part;
 //! Gage linearity and bias and the Type 1 gage study, a gage against reference parts; the Attribute
-//! gage study, a pass or fail gauge against parts of known value; and Create
+//! gage study, a pass or fail gauge against parts of known value; EMP crossed, a crossed study
+//! judged by Wheeler's method; and Create
 //! gage R&R study worksheet, the run sheet of a crossed study.
 
 use std::rc::Rc;
@@ -184,6 +185,81 @@ fn study(tool: Tool, nested: bool) -> Form {
                     {number_field(dl::gageTolerance, tolerance_text, specs_error.into(), Some(dl::gageSpecsHint))}
                 </fieldset>
                 {number_field(dl::gageHistorical, historical_text, error_of(historical), Some(dl::gageHistoricalHint))}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// EMP crossed: a crossed study judged by Wheeler's method, with the method, the level for removing
+/// the interaction, the decision charts' chance of a false alarm and the measurement increment.
+pub(crate) fn emp(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
+    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
+    let part = RwSignal::new(-1i64);
+    let operator = RwSignal::new(-1i64);
+    let method = RwSignal::new("anova");
+    let alpha_text = RwSignal::new("0.05".to_owned());
+    let decision_text = RwSignal::new("0.05".to_owned());
+    let increment_text = RwSignal::new(String::new());
+    let level = |value: f64| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid);
+    let alpha = number_reader(tool, alpha_text, level);
+    let decision = number_reader(tool, decision_text, level);
+    let increment = number_reader(tool, increment_text, positive);
+    let anova = Signal::derive(move || method.get() == "anova");
+    let counts_ok = Memo::new(move |_| {
+        let sheet = &tool.worksheet().worksheet;
+        group_count(sheet, part.get()) <= MOST_PARTS && group_count(sheet, operator.get()) <= MOST_OPERATORS
+    });
+    let can_submit = Signal::derive(move || {
+        let (column, part, operator) = (column.get(), part.get(), operator.get());
+        column >= 0
+            && part >= 0
+            && operator >= 0
+            && part != column
+            && operator != column
+            && operator != part
+            && counts_ok.get()
+            && (!anova.get() || alpha.with(|(value, _)| value.is_some()))
+            && decision.with(|(value, _)| value.is_some())
+            && increment.with(|(_, error)| error.is_none())
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({
+                "part": part.get_untracked(),
+                "operator": operator.get_untracked(),
+                "column": column.get_untracked(),
+                "method": method.get_untracked(),
+                "alpha": alpha.get_untracked().0.unwrap_or(0.05),
+                "decision": decision.get_untracked().0.unwrap_or(0.05),
+                "increment": increment.get_untracked().0,
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let columns = Signal::stored(usable.clone());
+            let alpha_field =
+                move || anova.get().then(|| number_box(tool, dl::gageAlpha, alpha_text, required(tool, alpha, alpha_text), None));
+            let increment_error = Signal::derive(move || increment.with(|(_, error)| error.clone()));
+            view! {
+                {labelled_group_select(tool, dl::gagePart, move || vec![column.get(), operator.get()], part, MOST_PARTS, move || {
+                    tool.t(dl::gagePartHint)().to_owned()
+                })}
+                {labelled_group_select(tool, dl::gageOperatorNested, move || vec![column.get(), part.get()], operator, MOST_OPERATORS, move || {
+                    tool.t(dl::empOperatorHint)().to_owned()
+                })}
+                {column_choice(tool, words(tool, dl::gageMeasurement), columns, column.into(), move |chosen| column.set(chosen), false, None)}
+                {radios(tool, "emp-method", dl::gageMethod, &[("anova", dl::gageAnova), ("xbarR", dl::gageXbarR)], method)}
+                {alpha_field}
+                {number_box(tool, dl::empDecision, decision_text, required(tool, decision, decision_text), Some(dl::empDecisionHint))}
+                {number_box(tool, dl::empIncrement, increment_text, increment_error, Some(dl::empIncrementHint))}
             }
             .into_any()
         }),

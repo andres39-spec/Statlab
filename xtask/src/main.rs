@@ -99,8 +99,12 @@ use std::process::{Command, ExitCode};
 /// Patnaik's approximation, the charts by operator, and their serde types); 998.2 KB with P3c's
 /// nested gage R&R (the nested ANOVA and its serde types); 1008.2 KB with the gage run chart (its
 /// means and ranges by part, operator and trial); raised to 1100 KB for the rest of P3's measurement
-/// systems; raise it a little above each measurement, and as far as accuracy needs).
-const ENGINE_BUDGET: u64 = 1100 * 1024;
+/// systems: 1031.5 KB with P3d's gage linearity and bias and type 1 gage study, 1056.2 KB with P3e's
+/// attribute gage study, 1082.2 KB with its attribute agreement analysis, and 1099.7 KB with P3f's
+/// EMP crossed (the probable error, intraclass correlations, effective resolution, its four charts
+/// with the analysis of means' exact h and the beta form for mean ranges); raise it a little above
+/// each measurement, and as far as accuracy needs).
+const ENGINE_BUDGET: u64 = 1130 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -128,8 +132,10 @@ const ENGINE_BUDGET: u64 = 1100 * 1024;
 /// control charts, capability and quality tools), and 4,054 KB with P3a's gate review fixes, and
 /// 4,170 KB with P3b's crossed gage R&R (its engine, Show-code Python, reader, charts and both
 /// explanations), and 4,208 KB with P3c's nested gage R&R (the same for the nested study), and 4,259
-/// KB with the gage run chart; raised to 4,600 KB for the rest of P3's measurement systems.
-const CLI_BUDGET: u64 = 4600 * 1024;
+/// KB with the gage run chart; raised to 4,600 KB for the rest of P3's measurement systems: 4,370 KB
+/// with P3d's gage linearity and bias and type 1 gage study, 4,452 KB with P3e's attribute gage
+/// study, 4,550 KB with its attribute agreement analysis, and 4,655 KB with P3f's EMP crossed.
+const CLI_BUDGET: u64 = 4700 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -179,8 +185,12 @@ const CLI_BUDGET: u64 = 4600 * 1024;
 /// notes), and 5,395 KB with P3c's nested gage R&R (its dialog, reader, Show-code Python, both
 /// explanations and the examples' pull test study), and 5,443 KB with the gage run chart (its
 /// dialog, reader, chart, Show-code Python and both explanations); raised to 5,800 KB for the rest of
-/// P3's measurement systems. A later phase can load parts of it on first use.
-const INTERFACE_BUDGET: u64 = 5800 * 1024;
+/// P3's measurement systems: 5,580 KB with P3d's gage linearity and bias and type 1 gage study,
+/// 5,654 KB with P3e's attribute gage study, 5,740 KB with its attribute agreement analysis, and
+/// 5,838 KB with P3f's EMP crossed (its dialog, reader, four charts, Show-code Python, both
+/// explanations in both languages and the examples' note). A later phase can load parts of it on
+/// first use.
+const INTERFACE_BUDGET: u64 = 5900 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

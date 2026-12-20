@@ -655,6 +655,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.gage.worksheet", super::gage_dialogs::worksheet),
     ("stat.quality.gage.crossed", super::gage_dialogs::crossed),
     ("stat.quality.gage.nested", super::gage_dialogs::nested),
+    ("stat.quality.gage.emp", super::gage_dialogs::emp),
     ("stat.quality.gage.run-chart", super::gage_dialogs::run_chart),
     ("stat.quality.gage.linearity-bias", super::gage_dialogs::linearity),
     ("stat.quality.gage.type-1", super::gage_dialogs::type1),

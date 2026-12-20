@@ -273,6 +273,10 @@ pub fn shaft_diameters() -> Example {
                 ])
             }),
             N::gage,
+            step("stat.quality.gage.emp", |c, _| {
+                object([("part", text(c("gagePart"))), ("operator", text(c("operator"))), ("column", text(c("micrometer")))])
+            }),
+            N::gageEmp,
             step("stat.quality.gage.run-chart", |c, _| {
                 object([("part", text(c("gagePart"))), ("operator", text(c("operator"))), ("column", text(c("micrometer")))])
             }),

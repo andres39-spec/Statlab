@@ -39,7 +39,7 @@ pub struct GageSettings {
     pub historical: Option<f64>,
 }
 
-const HELPERS: &str = r#"
+pub(super) const HELPERS: &str = r#"
 
 ${RANGE_CONSTANTS}
 
@@ -96,7 +96,7 @@ def line(source, df, ss, test=None):
 
 "#;
 
-const CROSSED: &str = r#"a, b = len(cells), len(cells[0])
+pub(super) const CROSSED: &str = r#"a, b = len(cells), len(cells[0])
 n = len(cells[0][0])
 if a < 2:
     raise ValueError("A gage R&R study needs at least 2 parts.")
@@ -345,7 +345,7 @@ result = {
 "#;
 
 /// A number as Python reads it back exactly, or None.
-fn py_number(value: Option<f64>) -> String {
+pub(super) fn py_number(value: Option<f64>) -> String {
     value.filter(|v| v.is_finite()).map_or_else(|| "None".to_owned(), js::number_to_string)
 }
 
@@ -545,7 +545,7 @@ pub fn gage_script(worksheet: &Worksheet, settings: &GageSettings, regional: Reg
 // ---- Reading the engine's result ----------------------------------------------------------------
 
 /// A source of variation's name as a message: the part's and operator's columns by their names.
-fn source_name(source: &str, meta: &Value) -> Value {
+pub(super) fn source_name(source: &str, meta: &Value) -> Value {
     let part = meta["part"].as_str().unwrap_or_default();
     let operator = meta["operator"].as_str().unwrap_or_default();
     match source {
@@ -561,7 +561,7 @@ fn source_name(source: &str, meta: &Value) -> Value {
 }
 
 /// An ANOVA table's rows.
-fn anova_rows(rows: &[Value], meta: &Value) -> Option<Vec<Vec<Value>>> {
+pub(super) fn anova_rows(rows: &[Value], meta: &Value) -> Option<Vec<Vec<Value>>> {
     rows.iter()
         .map(|row| {
             let source = row["source"].as_str()?;
@@ -575,7 +575,7 @@ fn anova_rows(rows: &[Value], meta: &Value) -> Option<Vec<Vec<Value>>> {
         .collect()
 }
 
-fn anova_table(caption: Value, rows: Vec<Vec<Value>>) -> Value {
+pub(super) fn anova_table(caption: Value, rows: Vec<Vec<Value>>) -> Value {
     table(
         caption,
         &[
@@ -591,7 +591,7 @@ fn anova_table(caption: Value, rows: Vec<Vec<Value>>) -> Value {
 }
 
 /// A decision chart's lines named as a control chart's.
-fn control_lines(center: &str) -> Value {
+pub(super) fn control_lines(center: &str) -> Value {
     json!([p("gageUcl"), p(center), p("gageLcl")])
 }
 

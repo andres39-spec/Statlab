@@ -507,6 +507,22 @@ Pieza:             σ²(pieza) = (CM(pieza(operador)) − CM(error)) / n
 
 Una componente negativa vale 0. La variación del estudio, el %Var. del estudio, el %Contribución, el %Tolerancia, una σ histórica y el número de categorías distintas siguen las reglas del estudio cruzado de arriba. Consulta [R&R del sistema de medición (anidado)](learn:gage-rr-nested).
 
+## EMP cruzado
+
+El método EMP de Wheeler juzga un estudio cruzado (b operadores que miden cada uno a piezas n veces) por qué tan bien puede la medición seguir al proceso. Los componentes de varianza son los del estudio cruzado (ANOVA con la interacción combinada cuando su valor p es al menos α, o Xbarra y R), con σₑ la desviación estándar de prueba y reprueba (repetibilidad) con ν grados de libertad (los del error, o los de Patnaik para Xbarra y R):
+
+```formula
+Error probable:          EP = Φ⁻¹(0.75)·σₑ = 0.6745·σₑ
+Sin sesgo:               CCI = σ²(pieza) / (σ²(pieza) + σₑ²)
+Con sesgo:               CCI = σ²(pieza) / (σ²(pieza) + σₑ² + σ²(operador))
+Con interacción:         CCI = σ²(pieza) / (σ²(pieza) + σₑ² + σ²(operador) + σ²(pieza × operador))
+Atenuación:              1 − √CCI
+Clases:                  primera CCI ≥ 0.8, segunda ≥ 0.5, tercera ≥ 0.2, cuarta por debajo
+Incrementos efectivos:   0.1·EP, 0.22·EP (el más pequeño), 2.2·EP (el más grande)
+```
+
+El incremento recomendado es la potencia de diez igual o mayor que 0.22·EP; sin un incremento dado, el de los datos es una unidad del último lugar decimal que usan. La gráfica de repetibilidad marca el rango de cada operador en cada pieza entre D₃R̄ y D₄R̄ (o, desde 9 ensayos, la desviación estándar entre B₃s̄ y B₄s̄); la gráfica de señal a ruido marca los promedios frente a x̄ ± 3σ̂/√n, con σ̂ = R̄/d₂ o s̄/c₄. El análisis de efectos principales pone el promedio de cada operador frente a x̄ ± h·σₑ·√((b − 1)/(b·a·n)), con h el valor crítico exacto del análisis de medias (Nelson, 1983) para b operadores con ν grados de libertad; el análisis de rangos medios pone el rango medio de cada operador frente a los puntos α/(2b) y 1 − α/(2b) de Beta(ν′/2, (b − 1)ν′/2) para R̄ⱼ²/ΣR̄ᵢ² (Wludyka y Nelson, 1997), con ν′ los grados de libertad de Patnaik de los rangos de un operador (con dos operadores, α/2 en cada lado; desde 9 ensayos, s²ⱼ con a(n − 1) grados de libertad). Consulta [EMP cruzado](learn:emp-crossed).
+
 ## Gráfica de corridas del sistema de medición
 
 La gráfica pone cada lectura por pieza, las de cada operador en el orden en que se tomaron, alrededor de la media de las N lecturas. Con yᵢⱼₖ la k-ésima lectura de la pieza i por el operador j:

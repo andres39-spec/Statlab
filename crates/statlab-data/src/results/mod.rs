@@ -105,6 +105,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.gage.linearity-bias",
     "stat.quality.gage.type-1",
     "stat.quality.gage.attribute",
+    "stat.quality.gage.emp",
     "stat.quality.attribute-agreement",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",

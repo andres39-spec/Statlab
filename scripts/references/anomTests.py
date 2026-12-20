@@ -201,23 +201,6 @@ def t_sf(t, nu):
     return mp.betainc(nu / 2, mp.mpf(1) / 2, 0, nu / (nu + t * t), regularized=True) / 2
 
 
-mp.mp.dps = 20
-# The normal case, against the plane's integral with k = 3.
-NORMAL = []
-for e, k in [(0.3, 3), (1.0, 3), (1.7, 3), (2.5, 3), (4.0, 3), (6.0, 3),
-             (1.0, 4), (2.2, 4), (3.0, 5), (2.0, 6), (3.3, 10), (3.6, 20), (4.0, 30), (2.8, 7), (0.6, 8),
-             (8.0, 3), (9.0, 12), (0.02, 3), (7.0, 30)]:
-    print(f'normal {e} {k}', file=sys.stderr, flush=True)
-    value = q_normal(e, k)
-    if k == 3 and e < 7:
-        direct = q_three(e)
-        check(abs(value - direct) <= mp.mpf('1e-17') * max(direct, mp.mpf('1e-30')) + mp.mpf('1e-19'), f'Q3({e}) {value} {direct}')
-    # One coordinate's chance below it, Šidák's and Bonferroni's bounds above: each coordinate has
-    # variance (k − 1)/k.
-    one = 2 * (1 - mp.ncdf(e / mp.sqrt(mp.mpf(k - 1) / k)))
-    check(one - mp.mpf('1e-18') <= value <= min(1 - (1 - one) ** k, k * one) + mp.mpf('1e-18'), f'bounds {e} {k}')
-    NORMAL.append({'e': e, 'k': k, 'q': float(value)})
-
 # The studentized case at a few points near the usual critical values, and k = 2 against t.
 CASES = [(2.5, 3, 10), (2.9, 5, 20), (3.4, 4, 6), (2.2, 3, 60), (3.0, 10, 30), (3.9, 6, 12), (2.6, 2, 7), (2.0, 3, 2), (3.1, 20, 100)]
 
@@ -230,8 +213,31 @@ def studentized(case):
     return {'h': h, 'k': k, 'nu': nu, 'sf': float(value)}
 
 
-# Forked, so the workers start from this state rather than rerunning the script.
-with multiprocessing.get_context('fork').Pool(4) as pool:
-    STUDENTIZED = pool.map(studentized, CASES)
 
-print(json.dumps({'normal': NORMAL, 'studentized': STUDENTIZED}, indent=2))
+def main():
+    mp.mp.dps = 20
+    # The normal case, against the plane's integral with k = 3.
+    NORMAL = []
+    for e, k in [(0.3, 3), (1.0, 3), (1.7, 3), (2.5, 3), (4.0, 3), (6.0, 3),
+                 (1.0, 4), (2.2, 4), (3.0, 5), (2.0, 6), (3.3, 10), (3.6, 20), (4.0, 30), (2.8, 7), (0.6, 8),
+                 (8.0, 3), (9.0, 12), (0.02, 3), (7.0, 30)]:
+        print(f'normal {e} {k}', file=sys.stderr, flush=True)
+        value = q_normal(e, k)
+        if k == 3 and e < 7:
+            direct = q_three(e)
+            check(abs(value - direct) <= mp.mpf('1e-17') * max(direct, mp.mpf('1e-30')) + mp.mpf('1e-19'), f'Q3({e}) {value} {direct}')
+        # One coordinate's chance below it, Šidák's and Bonferroni's bounds above: each coordinate has
+        # variance (k − 1)/k.
+        one = 2 * (1 - mp.ncdf(e / mp.sqrt(mp.mpf(k - 1) / k)))
+        check(one - mp.mpf('1e-18') <= value <= min(1 - (1 - one) ** k, k * one) + mp.mpf('1e-18'), f'bounds {e} {k}')
+        NORMAL.append({'e': e, 'k': k, 'q': float(value)})
+
+    # Forked, so the workers start from this state rather than rerunning the script.
+    with multiprocessing.get_context('fork').Pool(4) as pool:
+        STUDENTIZED = pool.map(studentized, CASES)
+
+    print(json.dumps({'normal': NORMAL, 'studentized': STUDENTIZED}, indent=2))
+
+
+if __name__ == '__main__':
+    main()

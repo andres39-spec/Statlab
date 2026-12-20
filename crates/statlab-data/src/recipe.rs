@@ -638,6 +638,9 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.quality.gage.attribute" => {
             vec![("data", s("summarized")), ("trials", Js::Number(20.0)), ("accept", s("")), ("side", s("lower")), ("method", s("aiag"))]
         }
+        "stat.quality.gage.emp" => {
+            vec![("method", s("anova")), ("alpha", Js::Number(0.05)), ("decision", Js::Number(0.05)), ("increment", Js::Null)]
+        }
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![
             ("lower", Js::Null),

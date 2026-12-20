@@ -438,8 +438,9 @@ fn lists_the_tests_for_special_causes_and_the_distributions_parameters() {
 #[test]
 fn names_the_commands_that_are_not_built_yet_so_the_assistant_does_not_make_them_up() {
     let en = en();
-    // Every P2 command is built, so the planned commands start with P3's.
-    assert!(section(&en, "Not in StatLab yet").contains(", phase P3: ") && !section(&en, "Not in StatLab yet").contains(", phase P2: "));
+    // Every P2 and P3 command is built, so the planned commands are later phases'.
+    let planned = section(&en, "Not in StatLab yet");
+    assert!(planned.contains(", phase P6: ") && !planned.contains(", phase P2: ") && !planned.contains(", phase P3: "));
     for (id, leaf) in all_leaves() {
         if leaf.phase.is_some() {
             assert!(!en.contains(&format!("`{id}`")), "{id}");

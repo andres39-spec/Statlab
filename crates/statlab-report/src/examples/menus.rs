@@ -351,7 +351,7 @@ const STAT: MenuEntry = submenu(
                         command("linearity-bias", "Gage linearity and bias…", "Linealidad y sesgo del sistema de medición…"),
                         command("type-1", "Type 1 gage study…", "Estudio tipo 1 del sistema de medición…"),
                         command("attribute", "Attribute gage study…", "Estudio del sistema de medición por atributos…"),
-                        leaf("emp", "EMP crossed", "EMP cruzado", "P3"),
+                        command("emp", "EMP crossed…", "EMP cruzado…"),
                         SEP,
                         leaf("vda-5", "VDA 5 study", "Estudio VDA 5", "P8"),
                     ],

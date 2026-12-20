@@ -84,6 +84,8 @@ A seal plant checks a Shore A durometer used on molded O-rings. Five seals are e
 {"type": "control", "title": "Average chart of seal hardness by inspector and seal", "y": [68.0, 70.5, 69.0, 71.5, 72.5, 68.5, 73.0, 69.5, 72.0, 73.0, 67.5, 71.0, 69.5, 70.5, 72.5], "x": ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"], "center": 70.57, "ucl": 73.2, "lcl": 67.93, "xLabel": "Inspector and seal", "yLabel": "Average hardness (Shore A)"}
 ```
 
+In StatLab, **Stat › Quality Tools › Gage study › EMP crossed** takes the part, operator and reading columns. It estimates the variances from the two-way ANOVA (with the interaction, p = 0.916 here, pooled), as a crossed gage R&R does, rather than from the ranges of the averages, so its numbers differ a little from the hand calculation above: test-retest σ = 1.131 and PE = 0.763 Shore A, ρ = 0.693 with the operators' bias (0.719 without), a second class monitor with an attenuation of 16.8%. The **Xbar and R** method, from the ranges alone, gives PE = 0.821 and ρ = 0.687. Its effective increments run from 0.22 PE to 2.2 PE (0.168 to 1.68 here), so whole units are still right, and its analysis of main effects puts the inspectors' averages, 70.3, 71.2 and 70.2, inside the decision limits of 69.84 to 71.30. It prints the ANOVA, the components, the intraclass correlations with their classes, the effective resolution and the four charts: repeatability, signal to noise, main effects and mean ranges.
+
 ## How to read the results
 
 ### In plain words

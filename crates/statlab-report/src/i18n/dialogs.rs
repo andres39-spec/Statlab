@@ -711,6 +711,23 @@ pub const gageOperatorNestedHint: Localized = Localized {
     en: "The column naming who took each reading; a part name under two operators counts as two parts.",
     es: "La columna que nombra quién tomó cada lectura; un nombre de pieza con dos operadores cuenta como dos piezas.",
 };
+pub const empOperatorHint: Localized = Localized {
+    en: "The column naming who took each reading; 2 or more operators, each measuring every part 2 or more times.",
+    es: "La columna que nombra quién tomó cada lectura; 2 o más operadores, cada uno midiendo cada pieza 2 o más veces.",
+};
+pub const empDecision: Localized = Localized {
+    en: "Chance of a false alarm on the decision charts (α)",
+    es: "Probabilidad de una falsa alarma en las gráficas de decisión (α)",
+};
+pub const empDecisionHint: Localized = Localized {
+    en: "For the analysis of main effects (do the operators read alike?) and of mean ranges (do they repeat alike?).",
+    es: "Para el análisis de efectos principales (¿los operadores leen igual?) y de rangos medios (¿se repiten igual?).",
+};
+pub const empIncrement: Localized = Localized { en: "Measurement increment (optional)", es: "Incremento de medición (opcional)" };
+pub const empIncrementHint: Localized = Localized {
+    en: "The step the readings are recorded in, such as 0.001; leave it empty to take it from the data's decimals.",
+    es: "El paso en que se registran las lecturas, como 0.001; déjalo vacío para tomarlo de los decimales de los datos.",
+};
 pub const gageMeasurement: Localized = Localized { en: "Measurement data", es: "Datos de medición" };
 pub const gageMethod: Localized = Localized { en: "Method", es: "Método" };
 pub const gageAnova: Localized =
@@ -1562,6 +1579,11 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("gagePartNestedHint", gagePartNestedHint),
     ("gageOperatorNested", gageOperatorNested),
     ("gageOperatorNestedHint", gageOperatorNestedHint),
+    ("empOperatorHint", empOperatorHint),
+    ("empDecision", empDecision),
+    ("empDecisionHint", empDecisionHint),
+    ("empIncrement", empIncrement),
+    ("empIncrementHint", empIncrementHint),
     ("gageMeasurement", gageMeasurement),
     ("gageMethod", gageMethod),
     ("gageAnova", gageAnova),

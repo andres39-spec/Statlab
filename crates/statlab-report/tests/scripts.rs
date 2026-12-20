@@ -85,6 +85,9 @@ fn settings(id: &str) -> Value {
             "part": 2, "operator": 1, "column": 0, "multiplier": 5.15, "lower": 9, "upper": 12, "tolerance": null, "historical": null,
         }),
         "stat.quality.gage.run-chart" => json!({ "part": 2, "operator": 1, "column": 0 }),
+        "stat.quality.gage.emp" => {
+            json!({ "part": 2, "operator": 1, "column": 0, "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null })
+        }
         "stat.quality.gage.linearity-bias" => json!({ "reference": 2, "column": 0, "variation": null }),
         "stat.quality.gage.attribute" => json!({
             "part": 1, "reference": 0, "column": 2, "data": "summarized", "trials": 6, "accept": "", "side": "lower", "limit": 10.25, "method": "aiag",
@@ -205,7 +208,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 88);
+    assert_eq!(ANALYSES.len(), 89);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

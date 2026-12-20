@@ -507,6 +507,22 @@ Part:            σ²(part) = (MS(part(operator)) − MS(error)) / n
 
 A negative component is 0. Study variation, %Study Var, %Contribution, %Tolerance, a historical σ and the number of distinct categories follow the crossed study's rules above. See [gage R&R (nested)](learn:gage-rr-nested).
 
+## EMP crossed
+
+Wheeler's EMP method judges a crossed study (b operators each measuring a parts n times) by how well the measurement can follow the process. The variance components are the crossed study's (ANOVA with the interaction pooled when its p-value is at least α, or Xbar and R), with σₑ the test-retest (repeatability) standard deviation on ν degrees of freedom (the error's, or Patnaik's for Xbar and R):
+
+```formula
+Probable error:        PE = Φ⁻¹(0.75)·σₑ = 0.6745·σₑ
+No bias:               ICC = σ²(part) / (σ²(part) + σₑ²)
+With bias:             ICC = σ²(part) / (σ²(part) + σₑ² + σ²(operator))
+With interaction:      ICC = σ²(part) / (σ²(part) + σₑ² + σ²(operator) + σ²(part × operator))
+Attenuation:           1 − √ICC
+Classes:               first ICC ≥ 0.8, second ≥ 0.5, third ≥ 0.2, fourth below
+Effective increments:  0.1·PE, 0.22·PE (smallest), 2.2·PE (largest)
+```
+
+The recommended increment is the power of ten at or above 0.22·PE; without a given increment, the data's increment is one unit of the last decimal place they use. The repeatability chart plots each operator's range for each part between D₃R̄ and D₄R̄ (or, from 9 trials, the standard deviation between B₃s̄ and B₄s̄); the signal-to-noise chart plots the averages against x̄ ± 3σ̂/√n, with σ̂ = R̄/d₂ or s̄/c₄. The analysis of main effects puts each operator's average against x̄ ± h·σₑ·√((b − 1)/(b·a·n)), with h the exact critical value of the analysis of means (Nelson, 1983) for b operators on ν degrees of freedom; the analysis of mean ranges puts each operator's mean range against the α/(2b) and 1 − α/(2b) points of Beta(ν′/2, (b − 1)ν′/2) for R̄ⱼ²/ΣR̄ᵢ² (Wludyka and Nelson, 1997), with ν′ Patnaik's degrees of freedom of one operator's ranges (with two operators, α/2 on each side; from 9 trials, s²ⱼ on a(n − 1) degrees of freedom). See [EMP crossed](learn:emp-crossed).
+
 ## Gage run chart
 
 The chart plots each reading by part, each operator's in the order taken, about the mean of all N readings. With yᵢⱼₖ the k-th reading of part i by operator j:

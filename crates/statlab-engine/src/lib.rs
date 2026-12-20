@@ -25,6 +25,7 @@ pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
 pub mod distribution_plot;
+pub mod emp;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
@@ -156,6 +157,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.gage.linearity-bias",
     "stat.quality.gage.type-1",
     "stat.quality.gage.attribute",
+    "stat.quality.gage.emp",
     "stat.quality.attribute-agreement",
 ];
 
@@ -246,6 +248,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.gage.linearity-bias" => run_with(input, |input| gage_accuracy::gage_linearity(&input)),
         "stat.quality.gage.type-1" => run_with(input, |input| gage_accuracy::gage_type1(&input)),
         "stat.quality.gage.attribute" => run_with(input, |input| attribute_gage::attribute_gage(&input)),
+        "stat.quality.gage.emp" => run_with(input, |input| emp::emp_crossed(&input)),
         "stat.quality.attribute-agreement" => run_with(input, |input| attribute_agreement::attribute_agreement(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }

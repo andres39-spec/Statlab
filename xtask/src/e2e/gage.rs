@@ -1,6 +1,6 @@
 //! Stat › Quality Tools › Gage study › Gage R&R (crossed) (P3b), Gage R&R (nested) and the gage run
 //! chart (P3c), Gage linearity and bias and the Type 1 gage study (P3d), and the Attribute gage
-//! study and Attribute agreement analysis (P3e) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! study and Attribute agreement analysis (P3e), and EMP crossed (P3f) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -15,6 +15,7 @@ pub const TESTS: &[Test] = &[
     ("type 1 gage study: ten readings against limits", type1_run),
     ("attribute gage study: each check's answer for eight shafts", attribute_run),
     ("attribute agreement analysis: three inspectors rate ten covers twice", agreement_run),
+    ("EMP crossed: three parts by two inspectors", emp_run),
 ];
 
 fn crossed_runs(site: &Site) -> Result<()> {
@@ -320,6 +321,52 @@ fn agreement_run(site: &Site) -> Result<()> {
     // C agrees with themself on all ten, so its interval is one-sided: 0.05^(1/10) = 74.11%.
     let text = page.text(entry)?;
     for expected in ["Inspector", "70.00", "0.73208", "74.11", "100.00"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn emp_run(site: &Site) -> Result<()> {
+    // The crossed study's three parts about 10, 12 and 14, inspector B reading 0.2 above A.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Part", "type": "numeric", "values": [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3] },
+        { "name": "Inspector", "type": "text", "values": ["A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B"] },
+        { "name": "Reading", "type": "numeric", "values": [9.9, 10.1, 10.1, 10.3, 11.9, 12.1, 12.1, 12.3, 13.9, 14.1, 14.1, 14.3] },
+    ])))?;
+    page.wait_eq("1".to_owned(), |page| cell(page, 0, 0))?;
+    let path = ["Stat", "Quality Tools", "Gage study", "EMP crossed"];
+    let dialog = open_dialog(&mut page, &path, "EMP crossed")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let measurement = page.find(Some(dialog), "combobox", Name::Is("Measurement data"))?;
+    page.select(measurement, "2")?;
+    let part = page.find(Some(dialog), "combobox", Name::Is("Parts"))?;
+    page.select(part, "0")?;
+    // EMP needs its operators: OK waits for them.
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    let operator = page.find(Some(dialog), "combobox", Name::Is("Operators"))?;
+    page.select(operator, "1")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    // An increment of 0 is refused.
+    let increment = type_into(&mut page, dialog, "Measurement increment (optional)", "0")?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Enter a number above 0.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.fill(increment, "")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.quality.gage.emp");
+    assert_eq!(call["input"]["method"], "anova");
+    assert_eq!(call["input"]["decision"], json!(0.05));
+    assert_eq!(call["input"]["increment"], json!(null));
+    assert_eq!(call["input"]["cells"], json!([[[9.9, 10.1], [10.1, 10.3]], [[11.9, 12.1], [12.1, 12.3]], [[13.9, 14.1], [14.1, 14.3]]]));
+    // As in the crossed study: test-retest MS 0.015, inspector 0.0175, part 3.99625. The probable
+    // error 0.67449·√0.015 = 0.0826078; the intraclass correlation 3.99625/(3.99625 + 0.015) =
+    // 0.996261 without the bias and 3.99625/4.02875 = 0.991933 with it, first class; the increment
+    // 0.1 is between 0.22 and 2.2 probable errors, 0.0181737 and 0.181737. The inspectors' means 12
+    // and 12.2 about 12.1 lie outside 12.1 ± t(0.025, 8)·√0.015·√(1/12) = 12.1 ± 0.0815.
+    let text = page.text(entry)?;
+    for expected in ["0.0826078", "0.996261", "0.991933", "0.0181737", "0.181737", "99.19%", "first of four classes", "B run higher"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

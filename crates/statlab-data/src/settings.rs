@@ -938,6 +938,15 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
             ("historical", nullable(num_from(0.0, f64::INFINITY))),
         ]),
+        "stat.quality.gage.emp" => obj(vec![
+            ("part", Shape::Column),
+            ("operator", Shape::Column),
+            ("column", Shape::Column),
+            ("method", choice(GAGE_METHODS)),
+            ("alpha", num_from(0.0, 1.0)),
+            ("decision", num_from(0.0, 1.0)),
+            ("increment", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
         "stat.quality.gage.run-chart" => obj(vec![("part", Shape::Column), ("operator", Shape::OptionalColumn), ("column", Shape::Column)]),
         "stat.quality.gage.linearity-bias" => {
             obj(vec![("reference", Shape::Column), ("column", Shape::Column), ("variation", nullable(num_from(0.0, f64::INFINITY)))])
@@ -1037,6 +1046,16 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.quality.run-chart" | "stat.quality.chunky-data" => subgroups_ok(s, false),
         "stat.quality.gage.crossed" => gage_ok(s, false),
         "stat.quality.gage.nested" => gage_ok(s, true),
+        "stat.quality.gage.emp" => {
+            let (part, operator, column) = (n(s, "part"), n(s, "operator"), n(s, "column"));
+            part != column
+                && operator != part
+                && operator != column
+                && n(s, "alpha") > 0.0
+                && n(s, "decision") > 0.0
+                && n(s, "decision") < 1.0
+                && maybe(field(s, "increment")).is_none_or(|i| i > 0.0)
+        }
         "stat.quality.gage.run-chart" => {
             let (part, operator, column) = (n(s, "part"), n(s, "operator"), n(s, "column"));
             part != column && operator != part && operator != column

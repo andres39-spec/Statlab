@@ -22,6 +22,7 @@ pub mod control_data;
 pub mod control_python;
 pub mod descriptive;
 pub mod distribution_plot;
+pub mod emp;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;

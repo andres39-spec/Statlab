@@ -136,6 +136,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Gage R&R (nested)", es: "R&R del sistema de medición (anidado)" },
         tools: &["stat.quality.gage.nested"],
     },
+    FormulaSection { heading: Localized { en: "EMP crossed", es: "EMP cruzado" }, tools: &["stat.quality.gage.emp"] },
     FormulaSection {
         heading: Localized { en: "Gage run chart", es: "Gráfica de corridas del sistema de medición" },
         tools: &["stat.quality.gage.run-chart"],

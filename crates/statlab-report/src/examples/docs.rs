@@ -1829,6 +1829,54 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.quality.gage.emp" => vec![
+            (
+                "part",
+                n(
+                    "The column naming the part each reading is of; 2 or more parts, each measured by every operator the same number of times.",
+                    "La columna que nombra la pieza de cada lectura; 2 o más piezas, cada una medida por cada operador el mismo número de veces.",
+                ),
+            ),
+            (
+                "operator",
+                n("The column naming who measured; 2 or more operators.", "La columna que nombra quién midió; 2 o más operadores."),
+            ),
+            (
+                "column",
+                n(
+                    "The numeric column of readings, each part read 2 or more times by each operator.",
+                    "La columna numérica de lecturas, cada pieza leída 2 o más veces por cada operador.",
+                ),
+            ),
+            (
+                "method",
+                n(
+                    "\"anova\" (the variance components of the two-way ANOVA) or \"xbarR\" (from the ranges of the repeated readings).",
+                    "\"anova\" (los componentes de varianza del ANOVA de dos factores) o \"xbarR\" (de los rangos de las lecturas repetidas).",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The significance level for removing the part × operator interaction, such as 0.05 (ANOVA only).",
+                    "El nivel de significancia para quitar la interacción pieza × operador, como 0.05 (solo ANOVA).",
+                ),
+            ),
+            (
+                "decision",
+                n(
+                    "The chance of a false alarm on the analysis of main effects and of mean ranges, such as 0.05.",
+                    "La probabilidad de una falsa alarma en el análisis de efectos principales y de rangos medios, como 0.05.",
+                ),
+            ),
+            (
+                "increment",
+                n(
+                    "The measurement increment, such as 0.001; null to find it from the data's decimals.",
+                    "El incremento de medición, como 0.001; null para encontrarlo en los decimales de los datos.",
+                ),
+            ),
+        ],
         "stat.quality.gage.nested" => vec![
             (
                 "part",
@@ -2194,6 +2242,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.gage.crossed" => n(
             "The part, operator and readings are different columns; \"xbarR\" needs an operator column; the upper limit is above the lower; a tolerance is positive and given without limits; \"alpha\", \"multiplier\" and \"historical\" are positive.",
             "La pieza, el operador y las lecturas son columnas distintas; \"xbarR\" necesita una columna de operador; el límite superior está por encima del inferior; una tolerancia es positiva y se da sin límites; \"alpha\", \"multiplier\" e \"historical\" son positivos.",
+        ),
+        "stat.quality.gage.emp" => n(
+            "The part, operator and readings are different columns; \"alpha\" is positive; \"decision\" is between 0 and 1; \"increment\" is positive.",
+            "La pieza, el operador y las lecturas son columnas distintas; \"alpha\" es positivo; \"decision\" está entre 0 y 1; \"increment\" es positivo.",
         ),
         "stat.quality.gage.nested" => n(
             "The part, operator and readings are different columns; the upper limit is above the lower; a tolerance is positive and given without limits; \"multiplier\" and \"historical\" are positive.",
