@@ -131,6 +131,9 @@ fn sample(id: &str) -> Json {
         }),
         "stat.quality.gage.run-chart" => json!({ "part": 6, "operator": 2, "column": 0 }),
         "stat.quality.gage.linearity-bias" => json!({ "reference": 6, "column": 0, "variation": 12 }),
+        "stat.quality.gage.attribute" => json!({
+            "part": 1, "reference": 0, "column": 6, "data": "summarized", "trials": 3, "accept": "", "side": "upper", "limit": 10.5, "method": "regression",
+        }),
         "stat.quality.gage.type-1" => json!({
             "column": 0, "reference": 10.5, "lower": null, "upper": null, "tolerance": 4, "percent": 20, "multiplier": 6, "resolution": 0.1,
         }),
@@ -273,7 +276,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 86);
+    assert_eq!(ANALYSES.len(), 87);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

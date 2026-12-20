@@ -793,6 +793,43 @@ pub const gageT1Resolution: Localized = Localized { en: "Resolution (optional)",
 pub const gageT1ResolutionHint: Localized =
     Localized { en: "The gage's smallest step, for %Resolution.", es: "El paso más pequeño del instrumento, para el %Resolución." };
 
+pub const gageAgData: Localized = Localized { en: "Data", es: "Datos" };
+pub const gageAgSummarized: Localized =
+    Localized { en: "Acceptances of each part, one row a part", es: "Aceptaciones de cada pieza, una fila por pieza" };
+pub const gageAgRaw: Localized =
+    Localized { en: "Each check's answer, one row a check", es: "La respuesta de cada revisión, una fila por revisión" };
+pub const gageAgReference: Localized = Localized { en: "Reference values", es: "Valores de referencia" };
+pub const gageAgReferenceHint: Localized = Localized {
+    en: "Each part's true value, from a more precise measurement.",
+    es: "El valor verdadero de cada pieza, de una medición más precisa.",
+};
+pub const gageAgCounts: Localized = Localized { en: "Acceptances", es: "Aceptaciones" };
+pub const gageAgCountsHint: Localized =
+    Localized { en: "How many times the gauge accepted each part.", es: "Cuántas veces el calibre aceptó cada pieza." };
+pub const gageAgAnswers: Localized = Localized { en: "Answers", es: "Respuestas" };
+pub const gageAgAnswersHint: Localized = Localized {
+    en: "Two answers, such as Accept and Reject; a part's rows give its checks.",
+    es: "Dos respuestas, como Acepta y Rechaza; las filas de una pieza dan sus revisiones.",
+};
+pub const gageAgTrials: Localized = Localized { en: "Checks of each part", es: "Revisiones de cada pieza" };
+pub const gageAgTrialsHint: Localized =
+    Localized { en: "20 is usual, as the AIAG test needs.", es: "20 es lo usual, como lo necesita la prueba AIAG." };
+pub const gageAgTrialsInvalid: Localized =
+    Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
+pub const gageAgAccept: Localized = Localized { en: "Answer that means accepted", es: "Respuesta que significa aceptada" };
+pub const gageAgAcceptHint: Localized =
+    Localized { en: "Written as in the column; capitals do not matter.", es: "Escrita como en la columna; las mayúsculas no importan." };
+pub const gageAgAcceptMissing: Localized =
+    Localized { en: "Enter the answer that means accepted.", es: "Escribe la respuesta que significa aceptada." };
+pub const gageAgSide: Localized = Localized { en: "The gauge checks the", es: "El calibre revisa el" };
+pub const gageAgLowerSide: Localized = Localized { en: "Lower limit", es: "Límite inferior" };
+pub const gageAgUpperSide: Localized = Localized { en: "Upper limit", es: "Límite superior" };
+pub const gageAgLimit: Localized = Localized { en: "Specification limit", es: "Límite de especificación" };
+pub const gageAgLimitHint: Localized =
+    Localized { en: "The limit the gauge accepts or rejects parts at.", es: "El límite en que el calibre acepta o rechaza piezas." };
+pub const gageAgMethod: Localized = Localized { en: "Test of the bias", es: "Prueba del sesgo" };
+pub const gageAgAiag: Localized = Localized { en: "AIAG (20 checks of 8 parts)", es: "AIAG (20 revisiones de 8 piezas)" };
+pub const gageAgRegression: Localized = Localized { en: "Regression", es: "Regresión" };
 pub const tablesVariables: Localized = Localized { en: "Variables", es: "Variables" };
 pub const tablesVariablesHint: Localized = Localized {
     en: "Columns of categories, text or numbers; each is tallied on its own.",
@@ -1541,6 +1578,29 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("gageT1MultiplierHint", gageT1MultiplierHint),
     ("gageT1Resolution", gageT1Resolution),
     ("gageT1ResolutionHint", gageT1ResolutionHint),
+    ("gageAgData", gageAgData),
+    ("gageAgSummarized", gageAgSummarized),
+    ("gageAgRaw", gageAgRaw),
+    ("gageAgReference", gageAgReference),
+    ("gageAgReferenceHint", gageAgReferenceHint),
+    ("gageAgCounts", gageAgCounts),
+    ("gageAgCountsHint", gageAgCountsHint),
+    ("gageAgAnswers", gageAgAnswers),
+    ("gageAgAnswersHint", gageAgAnswersHint),
+    ("gageAgTrials", gageAgTrials),
+    ("gageAgTrialsHint", gageAgTrialsHint),
+    ("gageAgTrialsInvalid", gageAgTrialsInvalid),
+    ("gageAgAccept", gageAgAccept),
+    ("gageAgAcceptHint", gageAgAcceptHint),
+    ("gageAgAcceptMissing", gageAgAcceptMissing),
+    ("gageAgSide", gageAgSide),
+    ("gageAgLowerSide", gageAgLowerSide),
+    ("gageAgUpperSide", gageAgUpperSide),
+    ("gageAgLimit", gageAgLimit),
+    ("gageAgLimitHint", gageAgLimitHint),
+    ("gageAgMethod", gageAgMethod),
+    ("gageAgAiag", gageAgAiag),
+    ("gageAgRegression", gageAgRegression),
     ("tablesVariables", tablesVariables),
     ("tablesVariablesHint", tablesVariablesHint),
     ("tablesPercents", tablesPercents),

@@ -548,6 +548,22 @@ Cgk = (K/200·T − |x̄ − x_m|) / (L/2·s)
 
 A common rule asks for Cg and Cgk of at least 1.33 and a resolution of at most 5% of T. See the [type 1 gage study](learn:type-1-gage-study).
 
+## Attribute gage study
+
+Each part with true value xⱼ was accepted aⱼ times in mⱼ checks. Its share is moved half a count toward 0.5 and turned into a normal score, and a line is fitted by least squares over the K parts accepted some of the time and the nearest part never and always accepted:
+
+```formula
+Pa′ = (a + 0.5)/m if 2a < m,   (a − 0.5)/m if 2a > m,   0.5 if 2a = m
+z = Φ⁻¹(Pa′),   z = a₀ + b·x,   switch point x₅₀ = −a₀/b
+Bias = L − x₅₀   (L the limit)
+Width = (Φ⁻¹(0.995) − Φ⁻¹(0.005)) / |b|,   Repeatability = Width / 1.08
+AIAG test (20 checks, 6 parts between, one each never and always):   t = 31.3·|Bias| / Repeatability,   DF = 19
+Regression test:   t = (a₀ + b·L) / (s·√(1/K + (L − x̄)²/Sxx)),   DF = K − 2
+Performance curve:   P(accept at x) = Φ(a₀ + b·x)
+```
+
+A positive bias puts the switch point below the limit. See the [attribute gage study](learn:attribute-gage-study).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

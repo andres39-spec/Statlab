@@ -952,6 +952,17 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("multiplier", num_from(0.0, 100.0)),
             ("resolution", nullable(num_from(0.0, f64::INFINITY))),
         ]),
+        "stat.quality.gage.attribute" => obj(vec![
+            ("part", Shape::Column),
+            ("reference", Shape::Column),
+            ("column", Shape::Column),
+            ("data", choice(&["summarized", "raw"])),
+            ("trials", nullable(whole(1.0, 1e9))),
+            ("accept", Shape::Text(200)),
+            ("side", choice(&["lower", "upper"])),
+            ("limit", num()),
+            ("method", choice(&["aiag", "regression"])),
+        ]),
         "stat.quality.gage.nested" => obj(vec![
             ("part", Shape::Column),
             ("operator", Shape::Column),
@@ -1024,6 +1035,16 @@ pub fn valid(id: &str, s: &Js) -> bool {
         }
         "stat.quality.gage.linearity-bias" => n(s, "reference") != n(s, "column") && maybe(field(s, "variation")).is_none_or(|v| v > 0.0),
         "stat.quality.gage.type-1" => type1_ok(s),
+        "stat.quality.gage.attribute" => {
+            let (part, reference, column) = (n(s, "part"), n(s, "reference"), n(s, "column"));
+            let distinct = part != reference && part != column && reference != column;
+            let data_ok = if word(s, "data") == "raw" {
+                !crate::js::trim(word(s, "accept")).is_empty()
+            } else {
+                maybe(field(s, "trials")).is_some_and(|t| t >= 1.0)
+            };
+            distinct && data_ok
+        }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
         "stat.quality.cause-effect" => {
             let filled = |text: &str| !crate::js::trim(text).is_empty();

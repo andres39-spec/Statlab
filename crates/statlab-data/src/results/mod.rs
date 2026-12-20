@@ -104,6 +104,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.gage.run-chart",
     "stat.quality.gage.linearity-bias",
     "stat.quality.gage.type-1",
+    "stat.quality.gage.attribute",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
 ];

@@ -1,6 +1,6 @@
 //! Stat › Quality Tools › Gage study › Gage R&R (crossed) (P3b), Gage R&R (nested) and the gage run
-//! chart (P3c), and Gage linearity and bias and the Type 1 gage study (P3d) in the app, run in the
-//! engine's worker, with the numbers worked out by hand.
+//! chart (P3c), Gage linearity and bias and the Type 1 gage study (P3d), and the Attribute gage
+//! study (P3e) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -13,6 +13,7 @@ pub const TESTS: &[Test] = &[
     ("gage run chart: three parts by two inspectors", run_chart),
     ("gage linearity and bias: three references read twice", linearity_run),
     ("type 1 gage study: ten readings against limits", type1_run),
+    ("attribute gage study: each check's answer for eight shafts", attribute_run),
 ];
 
 fn crossed_runs(site: &Site) -> Result<()> {
@@ -222,6 +223,56 @@ fn type1_run(site: &Site) -> Result<()> {
     // = 0.41, so %Var 20/0.8165 = 24.5% and 20/0.4082 = 49.0%; the resolution is 5% of 0.2.
     let text = page.text(entry)?;
     for expected in ["Pin", "5.01", "0.82", "0.41", "24.5", "49.0"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn attribute_run(site: &Site) -> Result<()> {
+    // The Learn article's eight shafts at a 9.980 mm lower limit, each checked 20 times: a row a check.
+    let references = [9.9735, 9.975, 9.9765, 9.978, 9.9795, 9.981, 9.9825, 9.984];
+    let passes = [0, 1, 3, 7, 9, 17, 19, 20];
+    let (mut shafts, mut values, mut answers) = (Vec::new(), Vec::new(), Vec::new());
+    for (j, (&reference, &passed)) in references.iter().zip(&passes).enumerate() {
+        for check in 0..20 {
+            shafts.push(json!(format!("S{}", j + 1)));
+            values.push(json!(reference));
+            answers.push(json!(if check < passed { "OK" } else { "NG" }));
+        }
+    }
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Shaft", "type": "text", "values": shafts },
+        { "name": "True size", "type": "numeric", "values": values },
+        { "name": "Verdict", "type": "text", "values": answers },
+    ])))?;
+    page.wait_eq("S1".to_owned(), |page| cell(page, 0, 0))?;
+    let path = ["Stat", "Quality Tools", "Gage study", "Attribute gage study"];
+    let dialog = open_dialog(&mut page, &path, "Attribute gage study")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let parts = page.find(Some(dialog), "combobox", Name::Is("Parts"))?;
+    page.select(parts, "0")?;
+    let raw = page.find(Some(dialog), "radio", Name::Is("Each check's answer, one row a check"))?;
+    page.click(raw)?;
+    let answers = page.find(Some(dialog), "combobox", Name::Is("Answers"))?;
+    page.select(answers, "2")?;
+    type_into(&mut page, dialog, "Specification limit", "9.98")?;
+    // Raw answers need the one that means accepted.
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Enter the answer that means accepted.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    type_into(&mut page, dialog, "Answer that means accepted", "ok")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.quality.gage.attribute");
+    assert_eq!(call["input"]["accepted"], json!(passes));
+    assert_eq!(call["input"]["trials"], json!(vec![20; 8]));
+    assert_eq!(call["input"]["side"], "lower");
+    // The line through the six shafts accepted some of the time and the nearest never and always
+    // accepted, z = −3777.58 + 378.558·x, crosses 0 at 9.97888 mm: a bias of 9.98 − 9.97888, and the
+    // manual's t = 31.3·|bias|/repeatability = 2.792.
+    let text = page.text(entry)?;
+    for expected in ["Shaft", "S8", "9.97888", "378.558", "2.792", "AIAG"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

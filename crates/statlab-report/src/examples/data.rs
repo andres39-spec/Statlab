@@ -52,6 +52,13 @@ pub const SHAFT_BLOCK: &str = "
   24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04
 ";
 
+/// The snap gauge's attribute study: 8 shafts of known diameter around the 24.950 mm lower limit,
+/// mm, each checked 20 times with the go/no-go snap gauge.
+pub const SHAFT_SNAP_REFERENCE: &str = "24.938 24.941 24.944 24.947 24.95 24.953 24.956 24.959";
+
+/// How many of its 20 checks the snap gauge accepted each shaft, in the same order.
+pub const SHAFT_SNAP_ACCEPTED: &str = "0 3 7 11 14 17 19 20";
+
 /// The micrometer's readings of the gauge blocks, in the same order, mm.
 pub const SHAFT_BLOCK_READING: &str = "
   24.96 24.981 25.002 25.02 25.039 24.96 24.978 25 25.022 25.041 24.96 24.979 25 25.021 25.039 24.961 24.981

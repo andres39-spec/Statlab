@@ -658,6 +658,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.gage.run-chart", super::gage_dialogs::run_chart),
     ("stat.quality.gage.linearity-bias", super::gage_dialogs::linearity),
     ("stat.quality.gage.type-1", super::gage_dialogs::type1),
+    ("stat.quality.gage.attribute", super::gage_dialogs::attribute),
     ("stat.anova.equal-variances", super::equal_variances_dialogs::equal_variances),
     ("stat.anova.main-effects", super::factor_plots_dialogs::main_effects),
     ("stat.anova.interaction", super::factor_plots_dialogs::interaction),

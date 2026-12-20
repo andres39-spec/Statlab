@@ -148,6 +148,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Type 1 gage study", es: "Estudio tipo 1 del sistema de medición" },
         tools: &["stat.quality.gage.type-1"],
     },
+    FormulaSection {
+        heading: Localized { en: "Attribute gage study", es: "Estudio del sistema de medición por atributos" },
+        tools: &["stat.quality.gage.attribute"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

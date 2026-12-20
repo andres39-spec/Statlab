@@ -8,6 +8,7 @@ pub mod analyses;
 pub mod anom;
 pub mod anova;
 pub mod association;
+pub mod attribute_gage;
 pub mod basic_tests;
 pub mod capability;
 pub mod capability_python;

@@ -13,6 +13,7 @@ use statlab_data::worksheet::Worksheet;
 use super::anom::{AnomSettings, anom_script};
 use super::anova::{AnovaSettings, anova_script};
 use super::association::{AssociationSettings, association_script};
+use super::attribute_gage::{AttributeGageSettings, attribute_gage_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
@@ -131,6 +132,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.gage.run-chart", "gage_run_chart.py"),
     ("stat.quality.gage.linearity-bias", "gage_linearity_bias.py"),
     ("stat.quality.gage.type-1", "gage_type_one.py"),
+    ("stat.quality.gage.attribute", "attribute_gage_study.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -730,6 +732,20 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 resolution: nullable(s, "resolution")?,
             };
             type1_script(ws, &settings)?
+        }
+        "stat.quality.gage.attribute" => {
+            let settings = AttributeGageSettings {
+                part: column(s, "part")?,
+                reference: column(s, "reference")?,
+                column: column(s, "column")?,
+                data: text(s, "data")?,
+                trials: nullable(s, "trials")?,
+                accept: text(s, "accept")?,
+                side: text(s, "side")?,
+                limit: number(s, "limit")?,
+                method: text(s, "method")?,
+            };
+            attribute_gage_script(ws, &settings, regional, natural)?
         }
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => {
             let analysis = &id["stat.quality.capability.".len()..];

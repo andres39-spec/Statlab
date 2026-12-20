@@ -30,6 +30,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.quality.pareto" => "pareto",
         "stat.quality.gage.run-chart" => "gage_run",
         "stat.quality.gage.linearity-bias" | "stat.quality.gage.type-1" => "gage_accuracy",
+        "stat.quality.gage.attribute" => "attribute_gage",
         _ if command.starts_with("stat.quality.gage.") => "gage",
         _ if command.starts_with("stat.basic.") => "basic_tests",
         _ if command.starts_with("stat.tables.") => "tables",

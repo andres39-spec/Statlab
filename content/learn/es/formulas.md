@@ -548,6 +548,22 @@ Cgk = (K/200·T − |x̄ − x_m|) / (L/2·s)
 
 Una regla común pide Cg y Cgk de al menos 1.33 y una resolución de no más del 5% de T. Consulta el [estudio tipo 1 del sistema de medición](learn:type-1-gage-study).
 
+## Estudio del sistema de medición por atributos
+
+Cada pieza de valor verdadero xⱼ se aceptó aⱼ veces en mⱼ revisiones. Su proporción se mueve media cuenta hacia 0.5 y se convierte en una puntuación normal, y se ajusta una recta por mínimos cuadrados sobre las K piezas aceptadas algunas veces y la pieza nunca y la siempre aceptada más cercanas:
+
+```formula
+Pa′ = (a + 0.5)/m si 2a < m,   (a − 0.5)/m si 2a > m,   0.5 si 2a = m
+z = Φ⁻¹(Pa′),   z = a₀ + b·x,   punto de cambio x₅₀ = −a₀/b
+Sesgo = L − x₅₀   (L el límite)
+Ancho = (Φ⁻¹(0.995) − Φ⁻¹(0.005)) / |b|,   Repetibilidad = Ancho / 1.08
+Prueba AIAG (20 revisiones, 6 piezas en medio, una nunca y otra siempre):   t = 31.3·|Sesgo| / Repetibilidad,   GL = 19
+Prueba de regresión:   t = (a₀ + b·L) / (s·√(1/K + (L − x̄)²/Sxx)),   GL = K − 2
+Curva de desempeño:   P(aceptar en x) = Φ(a₀ + b·x)
+```
+
+Un sesgo positivo pone el punto de cambio debajo del límite. Consulta el [estudio del sistema de medición por atributos](learn:attribute-gage-study).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

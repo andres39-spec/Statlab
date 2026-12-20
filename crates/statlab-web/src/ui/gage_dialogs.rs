@@ -2,7 +2,8 @@
 //! times by each operator, its variation split into the gage's (repeatability and
 //! reproducibility) and the parts', by ANOVA or by Xbar and R; and Gage R&R (nested), each operator
 //! measuring parts of their own, by the nested ANOVA; the Gage run chart, every reading by part;
-//! Gage linearity and bias and the Type 1 gage study, a gage against reference parts; and Create
+//! Gage linearity and bias and the Type 1 gage study, a gage against reference parts; the Attribute
+//! gage study, a pass or fail gauge against parts of known value; and Create
 //! gage R&R study worksheet, the run sheet of a crossed study.
 
 use std::rc::Rc;
@@ -12,6 +13,7 @@ use serde_json::json;
 use statlab_data::js::trim;
 use statlab_report::i18n::Localized;
 use statlab_report::i18n::dialogs as dl;
+use statlab_report::scripts::attribute_gage::MOST_PARTS as MOST_PARTS_ATTRIBUTE;
 use statlab_report::scripts::gage::{MOST_OPERATORS, MOST_PARTS};
 
 use super::analyses::{group_count, labelled_group_select, number, numeric_columns, words};
@@ -384,6 +386,100 @@ pub(crate) fn type1(tool: Tool) -> Form {
                 {number_box(tool, dl::gageT1Percent, percent_text, required(tool, percent, percent_text), Some(dl::gageT1PercentHint))}
                 {number_box(tool, dl::gageT1Multiplier, multiplier_text, required(tool, multiplier, multiplier_text), Some(dl::gageT1MultiplierHint))}
                 {number_box(tool, dl::gageT1Resolution, resolution_text, error_of(resolution), Some(dl::gageT1ResolutionHint))}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// Attribute gage study: each part's reference value and its acceptances (one row a part) or each
+/// check's answer (one row a check), the limit the gauge checks and its side, and the bias test.
+pub(crate) fn attribute(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let part = RwSignal::new(-1i64);
+    let reference = RwSignal::new(usable.first().map_or(-1, |&index| index as i64));
+    let counts = RwSignal::new(usable.get(1).map_or(-1, |&index| index as i64));
+    let answers = RwSignal::new(-1i64);
+    let data = RwSignal::new("summarized");
+    let side = RwSignal::new("lower");
+    let method = RwSignal::new("aiag");
+    let trials_text = RwSignal::new("20".to_owned());
+    let accept_text = RwSignal::new(String::new());
+    let limit_text = RwSignal::new(String::new());
+    let whole = |value: f64| (!(value >= 1.0 && value.fract() == 0.0 && value <= 1e9)).then_some(dl::gageAgTrialsInvalid);
+    let trials = number_reader(tool, trials_text, whole);
+    let limit = number_reader(tool, limit_text, |_| None);
+    let raw = Signal::derive(move || data.get() == "raw");
+    let column = Signal::derive(move || if raw.get() { answers.get() } else { counts.get() });
+    let accept_missing = Signal::derive(move || raw.get() && accept_text.with(|text| trim(text).is_empty()));
+    let can_submit = Signal::derive(move || {
+        let (part, reference, column) = (part.get(), reference.get(), column.get());
+        part >= 0
+            && reference >= 0
+            && column >= 0
+            && part != reference
+            && part != column
+            && reference != column
+            && limit.with(|(value, _)| value.is_some())
+            && (raw.get() || trials.with(|(value, _)| value.is_some()))
+            && !accept_missing.get()
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            let raw = raw.get_untracked();
+            tool.run(json!({
+                "part": part.get_untracked(),
+                "reference": reference.get_untracked(),
+                "column": if raw { answers.get_untracked() } else { counts.get_untracked() },
+                "data": data.get_untracked(),
+                "trials": if raw { None } else { trials.get_untracked().0 },
+                "accept": if raw { trim(&accept_text.get_untracked()).to_owned() } else { String::new() },
+                "side": side.get_untracked(),
+                "limit": limit.get_untracked().0,
+                "method": method.get_untracked(),
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let columns = Signal::stored(usable.clone());
+            let hint = move |text: Localized| -> super::tools::Hint { Some(Box::new(move || tool.t(text)().to_owned())) };
+            let counts_field = move || {
+                (!raw.get()).then(|| {
+                    view! {
+                        {column_choice(tool, words(tool, dl::gageAgCounts), columns, counts.into(), move |chosen| counts.set(chosen), false, hint(dl::gageAgCountsHint))}
+                        {number_box(tool, dl::gageAgTrials, trials_text, required(tool, trials, trials_text), Some(dl::gageAgTrialsHint))}
+                    }
+                })
+            };
+            let answers_field = move || {
+                raw.get().then(|| {
+                    let accept_error = Signal::derive(move || accept_missing.get().then(|| tool.t(dl::gageAgAcceptMissing)().to_owned()));
+                    let bad = Signal::derive(move || accept_error.with(Option::is_some));
+                    let shown = move || accept_error.get().or_else(|| Some(tool.t(dl::gageAgAcceptHint)().to_owned()));
+                    view! {
+                        {labelled_group_select(tool, dl::gageAgAnswers, move || vec![part.get(), reference.get()], answers, 2, move || {
+                            tool.t(dl::gageAgAnswersHint)().to_owned()
+                        })}
+                        {text_box(tool, words(tool, dl::gageAgAccept), accept_text, shown, bad, marked(false, bad), None)}
+                    }
+                })
+            };
+            view! {
+                {labelled_group_select(tool, dl::gagePart, move || vec![reference.get(), column.get()], part, MOST_PARTS_ATTRIBUTE, move || {
+                    tool.t(dl::gagePartHint)().to_owned()
+                })}
+                {column_choice(tool, words(tool, dl::gageAgReference), columns, reference.into(), move |chosen| reference.set(chosen), false, hint(dl::gageAgReferenceHint))}
+                {radios(tool, "gage-attribute-data", dl::gageAgData, &[("summarized", dl::gageAgSummarized), ("raw", dl::gageAgRaw)], data)}
+                {counts_field}
+                {answers_field}
+                {radios(tool, "gage-attribute-side", dl::gageAgSide, &[("lower", dl::gageAgLowerSide), ("upper", dl::gageAgUpperSide)], side)}
+                {number_box(tool, dl::gageAgLimit, limit_text, required(tool, limit, limit_text), Some(dl::gageAgLimitHint))}
+                {radios(tool, "gage-attribute-method", dl::gageAgMethod, &[("aiag", dl::gageAgAiag), ("regression", dl::gageAgRegression)], method)}
             }
             .into_any()
         }),

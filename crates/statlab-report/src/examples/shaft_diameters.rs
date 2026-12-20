@@ -1,12 +1,16 @@
 //! Example 1 (v1's `src/examples/shaftDiameters.ts`): is a CNC lathe stable and capable?
 //! Descriptive statistics, normality, a sign test, graphs over time, variables control charts, a run
 //! chart, a runs test, the
-//! chunky-data check, a gage R&R study of the micrometer and capability analysis.
+//! chunky-data check, a gage R&R study of the micrometer, an attribute study of the snap gauge and
+//! capability analysis.
 
 use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
 
-use super::data::{SHAFT_BLOCK, SHAFT_BLOCK_READING, SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_GAGE, SHAFT_RING, numbers};
+use super::data::{
+    SHAFT_BLOCK, SHAFT_BLOCK_READING, SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_GAGE, SHAFT_RING, SHAFT_SNAP_ACCEPTED,
+    SHAFT_SNAP_REFERENCE, numbers,
+};
 use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
 use super::notes::shaft as N;
 use crate::i18n::Localized;
@@ -139,6 +143,27 @@ pub fn shaft_diameters() -> Example {
                 values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_BLOCK_READING)))),
                 formula: None,
             },
+            ExampleColumn {
+                key: "snapShaft",
+                name: named("Snap gauge shaft", "Eje del calibre de herradura"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells((1..=8).map(f64::from)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "snapReference",
+                name: named("True diameter", "Diámetro verdadero"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_SNAP_REFERENCE)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "snapAccepted",
+                name: named("Snap gauge passes", "Pases del calibre"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_SNAP_ACCEPTED)))),
+                formula: None,
+            },
         ],
         givens: &["25.000", "0.050", "0.003"],
         items: vec![
@@ -266,6 +291,17 @@ pub fn shaft_diameters() -> Example {
                 object([("reference", text(c("block"))), ("column", text(c("blockReading"))), ("variation", number(0.072))])
             }),
             N::gageLinearity,
+            step("stat.quality.gage.attribute", |c, _| {
+                object([
+                    ("part", text(c("snapShaft"))),
+                    ("reference", text(c("snapReference"))),
+                    ("column", text(c("snapAccepted"))),
+                    ("trials", number(20.0)),
+                    ("side", text("lower")),
+                    ("limit", number(24.95)),
+                ])
+            }),
+            N::gageAttribute,
             step("stat.quality.capability.normal", |c, _| {
                 let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
                 object([

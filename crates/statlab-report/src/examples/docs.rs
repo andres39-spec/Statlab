@@ -1970,6 +1970,53 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.quality.gage.attribute" => vec![
+            ("part", n("The column naming each part.", "La columna que nombra cada pieza.")),
+            (
+                "reference",
+                n(
+                    "The numeric column of each part's true value, from a more precise measurement (the same on every row of a part).",
+                    "La columna numérica del valor verdadero de cada pieza, de una medición más precisa (el mismo en cada fila de una pieza).",
+                ),
+            ),
+            (
+                "column",
+                n(
+                    "With \"data\": \"summarized\", the numeric column of how many times each part was accepted, one row a part; with \"raw\", each check's answer, one row a check, two values in all.",
+                    "Con \"data\": \"summarized\", la columna numérica de cuántas veces se aceptó cada pieza, una fila por pieza; con \"raw\", la respuesta de cada revisión, una fila por revisión, dos valores en total.",
+                ),
+            ),
+            ("data", n("\"summarized\" (the default) or \"raw\".", "\"summarized\" (por omisión) o \"raw\".")),
+            (
+                "trials",
+                n(
+                    "How many times each part was checked, for summarized data (20 by default, as the AIAG test needs).",
+                    "Cuántas veces se revisó cada pieza, para datos resumidos (20 por omisión, como lo necesita la prueba AIAG).",
+                ),
+            ),
+            (
+                "accept",
+                n(
+                    "For raw data, the answer that means accepted, as written in the column (capitals do not matter).",
+                    "Para datos sin resumir, la respuesta que significa aceptada, como está escrita en la columna (las mayúsculas no importan).",
+                ),
+            ),
+            (
+                "side",
+                n(
+                    "\"lower\" (the default) when the gauge checks a lower limit, parts below it rejected; \"upper\" for an upper one.",
+                    "\"lower\" (por omisión) cuando el calibre revisa un límite inferior, las piezas debajo de él rechazadas; \"upper\" para uno superior.",
+                ),
+            ),
+            ("limit", n("The specification limit the gauge checks.", "El límite de especificación que revisa el calibre.")),
+            (
+                "method",
+                n(
+                    "The bias test: \"aiag\" (the default, the manual's t test, for 8 parts of 20 checks with 6 accepted 1 to 19 times) or \"regression\" (the fitted line's own test, for any layout).",
+                    "La prueba del sesgo: \"aiag\" (por omisión, la prueba t del manual, para 8 piezas de 20 revisiones con 6 aceptadas de 1 a 19 veces) o \"regression\" (la prueba de la propia recta ajustada, para cualquier diseño).",
+                ),
+            ),
+        ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability(),
         _ => Vec::new(),
     }
@@ -2127,6 +2174,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.gage.type-1" => n(
             "Either a positive tolerance or both limits, the upper above the lower; \"percent\", \"multiplier\" and \"resolution\" are positive.",
             "Una tolerancia positiva o ambos límites, el superior por encima del inferior; \"percent\", \"multiplier\" y \"resolution\" son positivos.",
+        ),
+        "stat.quality.gage.attribute" => n(
+            "The part, reference and acceptance columns are different; summarized data need \"trials\" of 1 or more, raw data an \"accept\" answer.",
+            "Las columnas de pieza, referencia y aceptaciones son distintas; los datos resumidos necesitan \"trials\" de 1 o más, y los datos sin resumir una respuesta \"accept\".",
         ),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability_rules(),
         _ => return None,
