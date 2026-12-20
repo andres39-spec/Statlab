@@ -626,6 +626,28 @@ rᵢ = eᵢ / (S·√(1 − hᵢ))
 
 Una fila se marca R cuando |rᵢ| > 2 y X cuando hᵢ > 3p/n. StatLab resuelve el ajuste por QR de Householder en aritmética doble-doble, con x centrada y escalada por una potencia de dos, lo que reproduce los valores certificados de los conjuntos de regresión lineal de NIST con al menos 13 dígitos. Consulta la [gráfica de línea ajustada](learn:fitted-line-plot).
 
+## Ajustar modelo de regresión
+
+Un modelo lineal en k predictores ajustado por mínimos cuadrados a las n filas donde la respuesta, cada predictor y el peso tienen un valor. Un predictor categórico con niveles L₁…L_m entra como m − 1 columnas, indicadores (1, 0) de L₂…L_m contra L₁; los cuadrados y productos se toman de los predictores tal como se registraron, y un producto con un predictor categórico multiplica por cada una de sus columnas indicadoras. Con pesos wᵢ (W = diag(w)) y p los coeficientes que se conservan:
+
+```formula
+b = (XᵀWX)⁻¹XᵀWy,   SCE = Σwᵢ(yᵢ − ŷᵢ)²,   SCT = Σwᵢ(yᵢ − ȳ_w)²
+S = √(SCE / (n − p)),   R² = 1 − SCE / SCT,   R²(ajust.) = 1 − (SCE / (n − p)) / (SCT / (n − 1))
+EE(bⱼ) = S·√[(XᵀWX)⁻¹]ⱼⱼ,   t = bⱼ / EE(bⱼ),   FIVⱼ = [(XᵀWX)⁻¹]ⱼⱼ·Σwᵢ(xᵢⱼ − x̄ⱼ)²
+SC ajust.(término) = SCE(sin las columnas del término) − SCE = b_Jᵀ[(XᵀWX)⁻¹]_JJ⁻¹ b_J,   F = MC ajust. / MCE
+```
+
+Una columna que, a menos de 1e-9 de su dispersión, es combinación de las columnas anteriores es un alias y se excluye. Cuando hay filas que repiten los valores de todos los predictores del modelo, los m valores distintos dividen la SCE en error puro y falta de ajuste:
+
+```formula
+SCEP = Σwᵢ(yᵢ − ȳ_valor)²,  GL = n − m;   SCFA = SCE − SCEP,  GL = m − p;   F = MC(FA) / MC(EP)
+−2 ln L = n·ln(SCE / n) + n + n·ln 2π − Σ ln wᵢ
+AICc = −2 ln L + 2(p + 1) + 2(p + 1)(p + 2)/(n − p − 2),   BIC = −2 ln L + (p + 1)·ln n
+PRESS = Σwᵢ(eᵢ / (1 − hᵢ))²,   R²(pred.) = 1 − PRESS / SCT,   rᵢ = √wᵢ·eᵢ / (S·√(1 − hᵢ))
+```
+
+Una fila se marca R cuando |rᵢ| > 2 y X cuando hᵢ > 3p/n. StatLab resuelve el ajuste por QR de Householder en aritmética doble-doble, cada columna escalada por una potencia de dos. Consulta el [análisis de regresión](learn:regression-analysis).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

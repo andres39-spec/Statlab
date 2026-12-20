@@ -649,6 +649,13 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("showPi", Js::Bool(true)),
             ("residuals", Js::Bool(true)),
         ],
+        "stat.regression.fit" => vec![
+            ("continuous", Js::Array(Vec::new())),
+            ("categorical", Js::Array(Vec::new())),
+            ("model", s("linear")),
+            ("weights", Js::Null),
+            ("residuals", Js::Bool(true)),
+        ],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![
             ("lower", Js::Null),

@@ -324,6 +324,68 @@ fn histogram(values: &[f64]) -> Option<(Vec<f64>, Vec<f64>)> {
     Some((edges, counts))
 }
 
+/// The four plots of a regression's residuals, from its `fits` and `residuals`: a normal
+/// probability plot, against the fits, in the data's order, and a histogram.
+pub(crate) fn residual_plots(value: &Value) -> (Vec<Value>, Vec<Value>) {
+    let mut curves = Vec::new();
+    let mut histograms = Vec::new();
+    let residuals: Vec<Option<f64>> = value["residuals"].as_array().map(|r| r.iter().map(Value::as_f64).collect()).unwrap_or_default();
+    let fits: Vec<Option<f64>> = value["fits"].as_array().map(|r| r.iter().map(Value::as_f64).collect()).unwrap_or_default();
+    let present: Vec<f64> = residuals.iter().flatten().copied().collect();
+    if present.len() >= 2 {
+        // The normal probability plot, with the line of a normal distribution of the residuals' mean and spread.
+        let mut sorted = present.clone();
+        sorted.sort_by(f64::total_cmp);
+        let scores = normal_scores(sorted.len());
+        let count = sorted.len() as f64;
+        let mean = sorted.iter().sum::<f64>() / count;
+        let sd = (sorted.iter().map(|r| (r - mean).powi(2)).sum::<f64>() / (count - 1.0)).sqrt();
+        let normal_marks: Vec<Value> = sorted.iter().zip(&scores).map(|(r, z)| json!([r, z])).collect();
+        let mut normal = json!({
+            "title": p("regNormalTitle"),
+            "xTitle": p("regResid"),
+            "yTitle": p("regScore"),
+            "series": [],
+            "marks": normal_marks,
+            "fitY": true,
+            "key": p("regNormalKey"),
+        });
+        if sd > 0.0 && sd.is_finite() {
+            let (lo, hi) = (sorted[0], sorted[sorted.len() - 1]);
+            normal["series"] = json!([{ "name": "", "xs": [lo, hi], "ys": [(lo - mean) / sd, (hi - mean) / sd], "color": 1 }]);
+        }
+        curves.push(normal);
+        // Against the fits.
+        let versus: Vec<Value> = fits.iter().zip(&residuals).filter_map(|(f, r)| Some(json!([(*f)?, (*r)?]))).collect();
+        curves.push(json!({
+            "title": p("regVersusFitsTitle"),
+            "xTitle": p("regFittedValue"),
+            "yTitle": p("regResid"),
+            "series": [],
+            "marks": versus,
+            "fitY": true,
+            "reference": 0,
+            "key": p("regVersusFitsKey"),
+        }));
+        // In the order of the data.
+        let order: Vec<(f64, f64)> = residuals.iter().enumerate().filter_map(|(i, r)| Some(((i + 1) as f64, (*r)?))).collect();
+        curves.push(json!({
+            "title": p("regOrderTitle"),
+            "xTitle": p("regOrder"),
+            "yTitle": p("regResid"),
+            "series": [{ "name": "", "xs": order.iter().map(|(i, _)| *i).collect::<Vec<_>>(), "ys": order.iter().map(|(_, r)| *r).collect::<Vec<_>>() }],
+            "marks": order.iter().map(|(i, r)| json!([i, r])).collect::<Vec<_>>(),
+            "fitY": true,
+            "reference": 0,
+            "key": p("regOrderKey"),
+        }));
+        if let Some((edges, counts)) = histogram(&present) {
+            histograms.push(json!({ "title": p("regHistogramTitle"), "xTitle": p("regResid"), "yTitle": p("regFrequency"), "edges": edges, "counts": counts, "lines": [] }));
+        }
+    }
+    (curves, histograms)
+}
+
 /// A fitted line plot's result, from the engine's output and the builder's meta.
 pub fn read_fitted_line(meta: &statlab_data::json::Js, value: Option<&statlab_data::json::Js>) -> Option<statlab_data::json::Js> {
     use crate::views::plain::regression::ALPHA;
@@ -504,60 +566,9 @@ pub fn read_fitted_line(meta: &statlab_data::json::Js, value: Option<&statlab_da
     // The four plots of the residuals.
     let mut histograms = Vec::new();
     if meta["residuals"].as_bool() != Some(false) {
-        let residuals: Vec<Option<f64>> = value["residuals"].as_array().map(|r| r.iter().map(Value::as_f64).collect()).unwrap_or_default();
-        let fits: Vec<Option<f64>> = value["fits"].as_array().map(|r| r.iter().map(Value::as_f64).collect()).unwrap_or_default();
-        let present: Vec<f64> = residuals.iter().flatten().copied().collect();
-        if present.len() >= 2 {
-            // The normal probability plot, with the line of a normal distribution of the residuals' mean and spread.
-            let mut sorted = present.clone();
-            sorted.sort_by(f64::total_cmp);
-            let scores = normal_scores(sorted.len());
-            let count = sorted.len() as f64;
-            let mean = sorted.iter().sum::<f64>() / count;
-            let sd = (sorted.iter().map(|r| (r - mean).powi(2)).sum::<f64>() / (count - 1.0)).sqrt();
-            let normal_marks: Vec<Value> = sorted.iter().zip(&scores).map(|(r, z)| json!([r, z])).collect();
-            let mut normal = json!({
-                "title": p("regNormalTitle"),
-                "xTitle": p("regResid"),
-                "yTitle": p("regScore"),
-                "series": [],
-                "marks": normal_marks,
-                "fitY": true,
-                "key": p("regNormalKey"),
-            });
-            if sd > 0.0 && sd.is_finite() {
-                let (lo, hi) = (sorted[0], sorted[sorted.len() - 1]);
-                normal["series"] = json!([{ "name": "", "xs": [lo, hi], "ys": [(lo - mean) / sd, (hi - mean) / sd], "color": 1 }]);
-            }
-            curves.push(normal);
-            // Against the fits.
-            let versus: Vec<Value> = fits.iter().zip(&residuals).filter_map(|(f, r)| Some(json!([(*f)?, (*r)?]))).collect();
-            curves.push(json!({
-                "title": p("regVersusFitsTitle"),
-                "xTitle": p("regFittedValue"),
-                "yTitle": p("regResid"),
-                "series": [],
-                "marks": versus,
-                "fitY": true,
-                "reference": 0,
-                "key": p("regVersusFitsKey"),
-            }));
-            // In the order of the data.
-            let order: Vec<(f64, f64)> = residuals.iter().enumerate().filter_map(|(i, r)| Some(((i + 1) as f64, (*r)?))).collect();
-            curves.push(json!({
-                "title": p("regOrderTitle"),
-                "xTitle": p("regOrder"),
-                "yTitle": p("regResid"),
-                "series": [{ "name": "", "xs": order.iter().map(|(i, _)| *i).collect::<Vec<_>>(), "ys": order.iter().map(|(_, r)| *r).collect::<Vec<_>>() }],
-                "marks": order.iter().map(|(i, r)| json!([i, r])).collect::<Vec<_>>(),
-                "fitY": true,
-                "reference": 0,
-                "key": p("regOrderKey"),
-            }));
-            if let Some((edges, counts)) = histogram(&present) {
-                histograms.push(json!({ "title": p("regHistogramTitle"), "xTitle": p("regResid"), "yTitle": p("regFrequency"), "edges": edges, "counts": counts, "lines": [] }));
-            }
-        }
+        let (more, bars) = residual_plots(&value);
+        curves.extend(more);
+        histograms.extend(bars);
     }
     let (plain, details) = crate::views::plain::regression::fitted_line_story(&meta, &value);
     finish(json!({

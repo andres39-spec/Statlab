@@ -1241,6 +1241,36 @@ pub const flResiduals: Localized = Localized {
 };
 pub const flSameColumns: Localized =
     Localized { en: "Choose a predictor other than the response.", es: "Elige un predictor distinto de la respuesta." };
+pub const frResponseHint: Localized =
+    Localized { en: "The numeric column the model predicts.", es: "La columna numérica que predice el modelo." };
+pub const frContinuous: Localized = Localized { en: "Continuous predictors", es: "Predictores continuos" };
+pub const frContinuousHint: Localized = Localized {
+    en: "Numeric columns taken as measured. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Columnas numéricas tomadas como se midieron. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const frCategorical: Localized = Localized { en: "Categorical predictors", es: "Predictores categóricos" };
+pub const frCategoricalHint: Localized = Localized {
+    en: "Columns whose values are groups, such as a supplier or a machine; each is compared with its first level.",
+    es: "Columnas cuyos valores son grupos, como un proveedor o una máquina; cada una se compara con su primer nivel.",
+};
+pub const frNoPredictor: Localized =
+    Localized { en: "Choose at least one continuous or categorical predictor.", es: "Elige al menos un predictor continuo o categórico." };
+pub const frTooManyLevels: Localized = Localized {
+    en: "{name} has {count} levels; a categorical predictor may have at most {max}.",
+    es: "{name} tiene {count} niveles; un predictor categórico puede tener como máximo {max}.",
+};
+pub const frLinear: Localized = Localized { en: "Linear: each predictor's own effect", es: "Lineal: el efecto propio de cada predictor" };
+pub const frInteractions: Localized =
+    Localized { en: "With interactions: every pair of predictors too", es: "Con interacciones: también cada par de predictores" };
+pub const frQuadratic: Localized = Localized {
+    en: "Quadratic: interactions and the continuous predictors' squares",
+    es: "Cuadrático: interacciones y los cuadrados de los predictores continuos",
+};
+pub const frWeights: Localized = Localized { en: "Weights", es: "Pesos" };
+pub const frWeightsHint: Localized = Localized {
+    en: "Optional: a numeric column of weights of at least 0, for weighted least squares.",
+    es: "Opcional: una columna numérica de pesos de al menos 0, para mínimos cuadrados ponderados.",
+};
 
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
@@ -1885,4 +1915,16 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("flShowPi", flShowPi),
     ("flResiduals", flResiduals),
     ("flSameColumns", flSameColumns),
+    ("frResponseHint", frResponseHint),
+    ("frContinuous", frContinuous),
+    ("frContinuousHint", frContinuousHint),
+    ("frCategorical", frCategorical),
+    ("frCategoricalHint", frCategoricalHint),
+    ("frNoPredictor", frNoPredictor),
+    ("frTooManyLevels", frTooManyLevels),
+    ("frLinear", frLinear),
+    ("frInteractions", frInteractions),
+    ("frQuadratic", frQuadratic),
+    ("frWeights", frWeights),
+    ("frWeightsHint", frWeightsHint),
 ];

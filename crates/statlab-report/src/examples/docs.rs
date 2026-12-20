@@ -1875,6 +1875,44 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.regression.fit" => vec![
+            ("response", n("The numeric column to predict.", "La columna numérica que se predice.")),
+            (
+                "continuous",
+                n(
+                    "The numeric columns it is predicted from, taken as measured; [] for none.",
+                    "Las columnas numéricas a partir de las cuales se predice, tomadas como se midieron; [] para ninguna.",
+                ),
+            ),
+            (
+                "categorical",
+                n(
+                    "Columns whose values are groups (text or numbers), each coded against its first level; [] for none. At least one predictor is needed.",
+                    "Columnas cuyos valores son grupos (texto o números), cada una codificada contra su primer nivel; [] para ninguna. Se necesita al menos un predictor.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"linear\" for the predictors' main effects, \"interactions\" adds every product of two predictors, \"quadratic\" adds those and the squares of the continuous ones.",
+                    "\"linear\" para los efectos principales de los predictores, \"interactions\" agrega cada producto de dos predictores, \"quadratic\" agrega esos y los cuadrados de los continuos.",
+                ),
+            ),
+            (
+                "weights",
+                n(
+                    "A column of weights of at least 0 for weighted least squares, or null.",
+                    "Una columna de pesos de al menos 0 para mínimos cuadrados ponderados, o null.",
+                ),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
         "stat.quality.gage.emp" => vec![
             (
                 "part",
@@ -2299,6 +2337,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.regression.fitted-line" => {
             n("The response and the predictor are different columns.", "La respuesta y el predictor son columnas distintas.")
         }
+        "stat.regression.fit" => n(
+            "At least one predictor; no column is a predictor twice; the response and the weights are not predictors, and differ.",
+            "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos.",
+        ),
         "stat.quality.gage.emp" => n(
             "The part, operator and readings are different columns; \"alpha\" is positive; \"decision\" is between 0 and 1; \"increment\" is positive.",
             "La pieza, el operador y las lecturas son columnas distintas; \"alpha\" es positivo; \"decision\" está entre 0 y 1; \"increment\" es positivo.",

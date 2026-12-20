@@ -1,0 +1,672 @@
+//! Stat › Regression › Fit regression model: the Show-code Python that fits the same model by
+//! least squares exactly, in Python's fractions, and rounds each result once (statlab-engine's
+//! `fit_regression.rs` fits it in double-double arithmetic), the same data for the engine, and the
+//! reader that turns the engine's output into a "test" result: the categorical predictors' levels,
+//! the coefficients, the model summary, the analysis of variance with its lack of fit, the
+//! equations, the unusual observations and the four plots of the residuals.
+
+use serde_json::{Value, json};
+use statlab_data::js;
+use statlab_data::regional::Regional;
+use statlab_data::worksheet::Worksheet;
+
+use super::basic_tests::{glossary, m, num, p, table};
+use super::descriptive::{data_decimals, variable_name};
+use super::graphs::group_index;
+use super::regression::residual_plots;
+use super::{Built, Natural, PythonScript, finite, json_text, json_texts, values_of};
+
+/// The settings of Fit regression model as the builder takes them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FitRegressionSettings {
+    pub response: usize,
+    pub continuous: Vec<usize>,
+    pub categorical: Vec<usize>,
+    /// "linear" (the predictors), "interactions" (and every two-way product) or "quadratic" (and
+    /// the continuous predictors' squares).
+    pub model: String,
+    pub weights: Option<usize>,
+    /// Draw the four plots of the residuals.
+    pub residuals: bool,
+}
+
+/// The most levels a categorical predictor may have.
+pub const MOST_LEVELS: usize = 50;
+
+/// The model's terms, as lists of predictors (the continuous ones first, then the categorical):
+/// the predictors; then, for a quadratic model, the continuous ones' squares; then, for an
+/// interaction or quadratic model, every pair's product.
+pub fn model_terms(model: &str, continuous: usize, categorical: usize) -> Option<Vec<Vec<usize>>> {
+    let k = continuous + categorical;
+    let mut terms: Vec<Vec<usize>> = (0..k).map(|f| vec![f]).collect();
+    match model {
+        "linear" => {}
+        "interactions" => terms.extend((0..k).flat_map(|a| (a + 1..k).map(move |b| vec![a, b]))),
+        "quadratic" => {
+            terms.extend((0..continuous).map(|f| vec![f, f]));
+            terms.extend((0..k).flat_map(|a| (a + 1..k).map(move |b| vec![a, b])));
+        }
+        _ => return None,
+    }
+    Some(terms)
+}
+
+const SCRIPT: &str = r#"
+EPS = Fraction(1, 2**52)
+ROUNDING = (8 * EPS) ** 2
+ALIAS = Fraction(1, 10**18)  # (1e-9)^2: a column is aliased when what is left of it is this share of its spread
+MOST_EQUATIONS = 64
+
+
+def to_float(v):
+    """A fraction rounded once to the nearest double, or None past the largest."""
+    try:
+        f = float(v)
+    except OverflowError:
+        return None
+    return f if math.isfinite(f) else None
+
+
+def root(v):
+    """The square root of a fraction (at least 0), to the doubles' last bits, or None past the largest."""
+    if v == 0:
+        return 0.0
+    e = (v.numerator.bit_length() - v.denominator.bit_length()) // 2
+    try:
+        f = math.ldexp(math.sqrt(float(v / Fraction(4) ** e)), e)
+    except OverflowError:
+        return None
+    return f if math.isfinite(f) else None
+
+
+def signed_root(sign, v):
+    r = root(v)
+    return None if r is None else r if sign > 0 else -r if sign < 0 else 0.0
+
+
+def ln(v):
+    """The natural logarithm of a positive fraction, of any size."""
+    return math.log(v.numerator) - math.log(v.denominator)
+
+
+def solve(a, b):
+    """a·c = b by Gauss-Jordan elimination in exact fractions; with b the identity's columns, the inverse."""
+    k = len(a)
+    rows = [list(a[i]) + list(b[i]) for i in range(k)]
+    for col in range(k):
+        pivot = next(r for r in range(col, k) if rows[r][col] != 0)
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        lead = rows[col][col]
+        rows[col] = [v / lead for v in rows[col]]
+        for r in range(k):
+            if r != col and rows[r][col] != 0:
+                factor = rows[r][col]
+                rows[r] = [v - factor * w for v, w in zip(rows[r], rows[col])]
+    return [row[k:] for row in rows]
+
+
+def spread(values, w):
+    """The weighted sum of squares about the weighted mean, Σw(v - v̄)²."""
+    total = sum(w)
+    mean = sum(wi * v for wi, v in zip(w, values)) / total
+    return sum(wi * (v - mean) ** 2 for wi, v in zip(w, values))
+
+
+def fit(keep, target):
+    """Weighted least squares of target on the kept columns: the coefficients, (X'WX)^-1 and the residuals."""
+    if not keep:
+        return [], [], list(target)
+    k = len(keep)
+    xtx = [[sum(wi * X[a][i] * X[b][i] for i, wi in enumerate(W)) for b in keep] for a in keep]
+    xty = [[sum(wi * X[a][i] * target[i] for i, wi in enumerate(W))] for a in keep]
+    inverse = solve(xtx, [[Fraction(int(i == j)) for j in range(k)] for i in range(k)])
+    b = [sum(inverse[i][j] * xty[j][0] for j in range(k)) for i in range(k)]
+    e = [target[i] - sum(b[a] * X[keep[a]][i] for a in range(k)) for i in range(len(target))]
+    return b, inverse, e
+
+
+if not terms:
+    raise ValueError("The model needs at least one term.")
+c, k = len(continuous), len(categorical)
+# The rows of weight above 0, every value exactly as the double it is.
+use = [i for i in range(len(y)) if weights is None or weights[i] > 0]
+if weights is not None and any(not (math.isfinite(v) and v >= 0) for v in weights):
+    raise ValueError("The weights must be numbers of at least 0.")
+n = len(use)
+Y = [Fraction(y[i]) for i in use]
+W = [Fraction(1) if weights is None else Fraction(weights[i]) for i in use]
+values = [[Fraction(col["values"][i]) for i in use] for col in continuous]
+codes = [[cat["codes"][i] for i in use] for cat in categorical]
+
+# The design matrix: the constant, then each term's columns (a categorical predictor's levels past
+# its first as (1, 0) indicators, times the term's continuous values).
+X = [[Fraction(1)] * n]
+meta = [(None, [], [], [])]  # each column's term, levels, continuous and categorical predictors
+for t, term in enumerate(terms):
+    conts = [f for f in term if f < c]
+    cats = [f - c for f in term if f >= c]
+    for levels in itertools.product(*[range(1, len(categorical[g]["levels"])) for g in cats]):
+        column = []
+        for i in range(n):
+            v = Fraction(1)
+            for f in conts:
+                v *= values[f][i]
+            if any(codes[g][i] != level for g, level in zip(cats, levels)):
+                v = Fraction(0)
+            column.append(v)
+        X.append(column)
+        meta.append((t, list(levels), conts, cats))
+
+# Aliased columns, in order: what is left of each after the ones kept before it.
+keep, aliased = [], []
+for j, column in enumerate(X):
+    size = sum(W) if j == 0 else spread(column, W)
+    if len(keep) >= n or size == 0:
+        aliased.append(True)
+        continue
+    left = fit(keep, column)[2]
+    if sum(wi * v * v for wi, v in zip(W, left)) <= ALIAS * size:
+        aliased.append(True)
+        continue
+    aliased.append(False)
+    keep.append(j)
+p = len(keep)
+if p <= 1:
+    raise ValueError("None of the terms can be estimated from these data.")
+if n <= p:
+    raise ValueError(f"A model with {p} coefficients needs at least {p + 1} rows.")
+
+b, inverse, e = fit(keep, Y)
+sse_raw = sum(wi * v * v for wi, v in zip(W, e))
+sst = spread(Y, W)
+sse = Fraction(0) if sse_raw <= ROUNDING * sst or sst == 0 else sse_raw
+df = n - p
+mse = sse / df
+s = root(mse)
+
+# The coefficients, with their standard errors, t, two-sided p and VIF.
+coefficients = []
+for j, (t, levels, conts, cats) in enumerate(meta):
+    entry = {"term": t, "levels": levels}
+    if aliased[j]:
+        entry.update({"coef": None, "se": None, "t": None, "p": None, "vif": None, "aliased": True})
+    else:
+        a = keep.index(j)
+        variance = mse * inverse[a][a]
+        tv = signed_root(b[a], b[a] * b[a] / variance) if variance > 0 else None
+        entry.update({
+            "coef": to_float(b[a]), "se": root(variance), "t": tv, "p": None if tv is None else 2 * stats.t.sf(abs(tv), df),
+            "vif": None if j == 0 else to_float(inverse[a][a] * spread(X[j], W)), "aliased": False,
+        })
+    coefficients.append(entry)
+
+
+def line(df_, ss):
+    return {"df": df_, "ss": None if ss is None else to_float(ss), "ms": None if ss is None or df_ == 0 else to_float(ss / df_), "f": None, "p": None}
+
+
+def test(df_, ss):
+    if df_ == 0:
+        return line(0, None)
+    out = line(df_, ss)
+    if mse > 0:
+        out["f"] = to_float(ss / df_ / mse)
+        out["p"] = None if out["f"] is None else stats.f.sf(out["f"], df_, df)
+    return out
+
+
+# The analysis of variance: each term's adjusted sum of squares is what the error grows by without its columns.
+regression = test(p - 1, sst - sse_raw)
+term_tests = []
+for t in range(len(terms)):
+    own = [j for j in keep if meta[j][0] == t]
+    if not own:
+        term_tests.append(line(0, None))
+        continue
+    reduced = fit([j for j in keep if meta[j][0] != t], Y)[2]
+    term_tests.append(test(len(own), sum(wi * v * v for wi, v in zip(W, reduced)) - sse_raw))
+
+# Lack of fit, from the rows that share every predictor's value.
+in_model = sorted({f for term in terms for f in term})
+settings = {}
+for i in range(n):
+    settings.setdefault(tuple(values[f][i] if f < c else codes[f - c][i] for f in in_model), []).append(i)
+m = len(settings)
+lack_of_fit = pure_error = None
+if n > m > p:
+    sspe = sum(spread([Y[i] for i in g], [W[i] for i in g]) for g in settings.values() if len(g) > 1)
+    if sspe <= ROUNDING * sst or sst == 0:
+        sspe = Fraction(0)
+    sslof = max(sse - sspe, Fraction(0))
+    lack_of_fit = line(m - p, sslof)
+    if sspe > 0:
+        lack_of_fit["f"] = to_float((sslof / (m - p)) / (sspe / (n - m)))
+        lack_of_fit["p"] = None if lack_of_fit["f"] is None else stats.f.sf(lack_of_fit["f"], m - p, n - m)
+    pure_error = line(n - m, sspe)
+
+# Leverages, PRESS, R-squared and the information criteria.
+rows_x = [[X[j][i] for j in keep] for i in range(n)]
+leverage = [W[i] * sum(rows_x[i][a] * inverse[a][bb] * rows_x[i][bb] for a in range(p) for bb in range(p)) for i in range(n)]
+fixed = any(1 - h <= Fraction(1, 10**12) for h in leverage)
+press = None if fixed else Fraction(0) if sse == 0 else sum(wi * (ei / (1 - h)) ** 2 for wi, ei, h in zip(W, e, leverage))
+if sse > 0:
+    minus_two_ln_l = n * (ln(sse) - math.log(n)) + n + n * math.log(2 * math.pi) - sum(ln(v) for v in W)
+    aicc = minus_two_ln_l + 2 * (p + 1) + 2 * (p + 1) * (p + 2) / (n - p - 2) if n - p - 2 > 0 else None
+    bic = minus_two_ln_l + (p + 1) * math.log(n)
+else:
+    aicc = bic = None
+
+# The equation at each combination of the categorical predictors' levels.
+equations = []
+if math.prod(len(cat["levels"]) for cat in categorical) <= MOST_EQUATIONS:
+    monomials = []
+    for t, levels, conts, cats in meta:
+        if sorted(conts) not in monomials:
+            monomials.append(sorted(conts))
+    for combo in itertools.product(*[range(len(cat["levels"])) for cat in categorical]):
+        parts = [Fraction(0)] * len(monomials)
+        for j, (t, levels, conts, cats) in enumerate(meta):
+            if not aliased[j] and all(combo[g] == level for g, level in zip(cats, levels)):
+                parts[monomials.index(sorted(conts))] += b[keep.index(j)]
+        equations.append({"levels": list(combo), "terms": [{"monomial": mono, "coef": to_float(v)} for mono, v in zip(monomials, parts)]})
+
+# Each row's standardized residual, and the unusual rows.
+standardized = [
+    signed_root(ei, wi * ei * ei / (mse * (1 - h))) if mse > 0 and 1 - h > Fraction(1, 10**12) else None
+    for wi, ei, h in zip(W, e, leverage)
+]
+high_leverage = min(3 * p / n, 0.99)
+unusual = []
+for i in range(n):
+    large = standardized[i] is not None and abs(standardized[i]) > 2
+    far = float(leverage[i]) > high_leverage
+    if large or far:
+        unusual.append({
+            "row": rows[use[i]], "y": y[use[i]], "fit": to_float(Y[i] - e[i]), "residual": to_float(e[i]),
+            "standardized": standardized[i], "largeResidual": large, "unusualX": far,
+        })
+
+result = {
+    "n": n, "rank": p, "coefficients": coefficients, "s": s,
+    "rSquared": to_float(1 - sse / sst) if sst > 0 else None,
+    "rSquaredAdj": to_float(1 - mse / (sst / (n - 1))) if sst > 0 else None,
+    "rSquaredPred": to_float(1 - press / sst) if press is not None and sst > 0 else None,
+    "press": None if press is None else to_float(press), "aicc": aicc, "bic": bic,
+    "regression": regression, "terms": term_tests, "error": line(df, sse),
+    "lackOfFit": lack_of_fit, "pureError": pure_error, "total": {"df": n - 1, "ss": to_float(sst), "ms": None, "f": None, "p": None},
+    "equations": equations,
+    "fits": [to_float(v - ei) for v, ei in zip(Y, e)], "residuals": [to_float(ei) for ei in e],
+    "standardized": standardized, "leverage": [float(h) for h in leverage], "unusual": unusual,
+}
+
+names = [col["name"] for col in continuous] + [cat["name"] for cat in categorical]
+for entry in coefficients:
+    label = "Constant" if entry["term"] is None else "*".join(names[f] for f in terms[entry["term"]])
+    if entry["levels"]:
+        label += " (" + ", ".join(categorical[g]["levels"][lv] for g, lv in zip(meta[coefficients.index(entry)][3], entry["levels"])) + ")"
+    shown = "aliased" if entry["aliased"] else "beyond the doubles" if entry["coef"] is None else format(entry["coef"], ".6g")
+    print(f"{label}: {shown}")
+if s is not None and result["rSquared"] is not None:
+    print(f"S = {s:.6g}, R-sq = {100 * result['rSquared']:.2f}%")
+if regression["p"] is not None:
+    print(f"Regression: F = {regression['f']:.6g}, p = {regression['p']:.4g}")
+"#;
+
+fn py_list(values: &[f64]) -> String {
+    format!("[{}]", values.iter().map(|v| js::number_to_string(*v)).collect::<Vec<_>>().join(", "))
+}
+
+/// A categorical predictor's levels in the rows used, in the column's natural order, and each
+/// row's level.
+struct Factor {
+    name: String,
+    levels: Vec<String>,
+    codes: Vec<usize>,
+}
+
+/// The rows where the response, every predictor and the weight have a value: the response, the
+/// continuous predictors, the categorical ones, the weights and the rows' numbers.
+type Observations = (Vec<f64>, Vec<Vec<f64>>, Vec<Factor>, Option<Vec<f64>>, Vec<usize>);
+
+fn observations(
+    worksheet: &Worksheet,
+    settings: &FitRegressionSettings,
+    regional: Regional,
+    natural: Natural,
+) -> Result<Observations, String> {
+    let response = values_of(worksheet, settings.response);
+    let continuous: Vec<_> = settings.continuous.iter().map(|&column| values_of(worksheet, column)).collect();
+    let groups: Vec<_> = settings
+        .categorical
+        .iter()
+        .map(|&column| group_index(worksheet, Some(column), regional, natural).ok_or("A categorical predictor is not in the worksheet."))
+        .collect::<Result<_, _>>()?;
+    let weights = settings.weights.map(|column| values_of(worksheet, column));
+    let rows_in = response.len();
+    let mut used = Vec::new();
+    'rows: for i in 0..rows_in {
+        if response.get(i).and_then(finite).is_none() || weights.is_some_and(|w| w.get(i).and_then(finite).is_none()) {
+            continue;
+        }
+        for column in &continuous {
+            if column.get(i).and_then(finite).is_none() {
+                continue 'rows;
+            }
+        }
+        for group in &groups {
+            if group.of.get(i).copied().flatten().is_none() {
+                continue 'rows;
+            }
+        }
+        used.push(i);
+    }
+    let y = used.iter().filter_map(|&i| finite(&response[i])).collect();
+    let x = continuous.iter().map(|column| used.iter().filter_map(|&i| finite(&column[i])).collect()).collect();
+    let factors = groups
+        .into_iter()
+        .map(|group| {
+            // The levels seen in the rows used, in the column's order.
+            let mut present: Vec<usize> = used.iter().filter_map(|&i| group.of[i]).collect();
+            present.sort_unstable();
+            present.dedup();
+            if present.len() > MOST_LEVELS {
+                return Err(format!("A categorical predictor may have at most {MOST_LEVELS} levels."));
+            }
+            Ok(Factor {
+                name: group.name.clone(),
+                levels: present.iter().map(|&g| group.labels[g].clone()).collect(),
+                codes: used.iter().filter_map(|&i| group.of[i]).map(|g| present.iter().position(|&q| q == g).unwrap_or(0)).collect(),
+            })
+        })
+        .collect::<Result<_, String>>()?;
+    let w = weights.map(|column| used.iter().filter_map(|&i| finite(&column[i])).collect());
+    Ok((y, x, factors, w, used.iter().map(|i| i + 1).collect()))
+}
+
+/// The run of Fit regression model: its Python, its meta and the engine's input.
+pub fn fit_regression_script(
+    worksheet: &Worksheet,
+    settings: &FitRegressionSettings,
+    regional: Regional,
+    natural: Natural,
+) -> Result<Built, String> {
+    let terms = model_terms(&settings.model, settings.continuous.len(), settings.categorical.len())
+        .ok_or("The model must be linear, with interactions or quadratic.")?;
+    let (y, x, factors, weights, rows) = observations(worksheet, settings, regional, natural)?;
+    let response = variable_name(worksheet, settings.response);
+    let continuous_names: Vec<String> = settings.continuous.iter().map(|&column| variable_name(worksheet, column)).collect();
+    let weights_name = settings.weights.map(|column| variable_name(worksheet, column));
+    let continuous_py: Vec<String> = continuous_names
+        .iter()
+        .zip(&x)
+        .map(|(name, values)| format!("    {{\"name\": {}, \"values\": {}}},", json_text(name), py_list(values)))
+        .collect();
+    let categorical_py: Vec<String> = factors
+        .iter()
+        .map(|f| {
+            format!(
+                "    {{\"name\": {}, \"levels\": {}, \"codes\": [{}]}},",
+                json_text(&f.name),
+                json_texts(&f.levels),
+                f.codes.iter().map(usize::to_string).collect::<Vec<_>>().join(", ")
+            )
+        })
+        .collect();
+    let mut code = format!(
+        "# Fit regression model of {response}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport itertools\nimport math\nfrom fractions import Fraction\n\nfrom scipy import stats\n\n# The response ({response}) in the rows where every value is present.\ny = {}\n# The continuous predictors.\ncontinuous = [\n{}\n]\n# The categorical predictors: their levels (the first the reference) and each row's level.\ncategorical = [\n{}\n]\n# The terms: each a list of predictors, the continuous first (0, 1, ...), then the categorical.\nterms = {}\nweights = {}\nrows = [{}]  # each row's place in the worksheet\n",
+        py_list(&y),
+        continuous_py.join("\n"),
+        categorical_py.join("\n"),
+        serde_json::to_string(&terms).unwrap_or_default(),
+        weights.as_ref().map_or_else(|| "None".to_owned(), |w| py_list(w)),
+        rows.iter().map(usize::to_string).collect::<Vec<_>>().join(", "),
+    );
+    code.push_str(SCRIPT);
+    let meta = json!({
+        "response": response,
+        "continuous": continuous_names,
+        // Each continuous predictor's smallest and largest value, for the step plain words take.
+        "ranges": x.iter().map(|values: &Vec<f64>| {
+            let low = values.iter().copied().fold(f64::INFINITY, f64::min);
+            let high = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            json!([low, high])
+        }).collect::<Vec<_>>(),
+        "categorical": factors.iter().map(|f| json!({ "name": f.name, "levels": f.levels })).collect::<Vec<_>>(),
+        "terms": terms,
+        "model": settings.model,
+        "weights": weights_name,
+        "residuals": settings.residuals,
+        "decimals": data_decimals(values_of(worksheet, settings.response).iter()),
+    });
+    let input = json!({
+        "y": y,
+        "continuous": x,
+        "categorical": factors.iter().map(|f| json!({ "levels": f.levels, "codes": f.codes })).collect::<Vec<_>>(),
+        "terms": terms,
+        "weights": weights,
+        "rows": rows,
+    });
+    Ok(Built { script: PythonScript { code, packages: vec!["scipy"] }, meta, input })
+}
+
+// ---- Reading the engine's results ---------------------------------------------------------------
+
+fn finish(result: Value) -> Option<statlab_data::json::Js> {
+    let result = statlab_data::json::from_serde(&result);
+    statlab_data::results::test::is_test_result(Some(&result)).then_some(result)
+}
+
+/// The names of the predictors (the continuous first) from the meta.
+pub fn predictor_names(meta: &Value) -> Vec<String> {
+    let continuous = meta["continuous"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(str::to_owned));
+    let categorical = meta["categorical"].as_array().into_iter().flatten().filter_map(|v| v["name"].as_str().map(str::to_owned));
+    continuous.chain(categorical).collect()
+}
+
+/// A term's name: its predictors joined by "*", as "Conc*Ratio" or "Temp*Temp".
+pub fn term_name(names: &[String], term: &[usize]) -> String {
+    term.iter().map(|&f| names.get(f).cloned().unwrap_or_default()).collect::<Vec<_>>().join("*")
+}
+
+/// A coefficient's name: its term, with the levels of its categorical predictors.
+pub fn coefficient_name(meta: &Value, coefficient: &Value) -> Value {
+    let Some(t) = coefficient["term"].as_u64() else { return p("regConstant") };
+    let names = predictor_names(meta);
+    let continuous = meta["continuous"].as_array().map_or(0, Vec::len);
+    let term: Vec<usize> =
+        meta["terms"][t as usize].as_array().into_iter().flatten().filter_map(|v| v.as_u64().map(|v| v as usize)).collect();
+    let mut name = term_name(&names, &term);
+    let levels: Vec<String> = term
+        .iter()
+        .filter(|&&f| f >= continuous)
+        .zip(coefficient["levels"].as_array().into_iter().flatten())
+        .map(|(&f, level)| {
+            meta["categorical"][f - continuous]["levels"][level.as_u64().unwrap_or(0) as usize].as_str().unwrap_or_default().to_owned()
+        })
+        .collect();
+    if !levels.is_empty() {
+        name = format!("{name} ({})", levels.join(", "));
+    }
+    json!(name)
+}
+
+/// Fit regression model's result, from the engine's output and the builder's meta.
+pub fn read_fit_regression(meta: &statlab_data::json::Js, value: Option<&statlab_data::json::Js>) -> Option<statlab_data::json::Js> {
+    use crate::views::plain::fit_regression as words;
+    let meta = statlab_data::json::to_serde(meta);
+    let value = statlab_data::json::to_serde(value?);
+    let coefficients = value["coefficients"].as_array()?;
+    let term_tests = value["terms"].as_array()?;
+    let terms = meta["terms"].as_array()?;
+    if coefficients.is_empty() || term_tests.len() != terms.len() {
+        return None;
+    }
+    let names = predictor_names(&meta);
+    let response = json!(meta["response"].as_str().unwrap_or_default());
+    let mut tables = Vec::new();
+    // The categorical predictors' levels.
+    let factors = meta["categorical"].as_array().cloned().unwrap_or_default();
+    if !factors.is_empty() {
+        tables.push(table(
+            p("fitFactorCaption"),
+            &[(p("fitFactor"), "text"), (p("fitLevels"), "count"), (p("fitValues"), "text")],
+            factors
+                .iter()
+                .map(|f| {
+                    let levels: Vec<String> =
+                        f["levels"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(str::to_owned)).collect();
+                    vec![f["name"].clone(), json!(levels.len()), json!(levels.join(", "))]
+                })
+                .collect(),
+        ));
+    }
+    // The coefficients.
+    tables.push(table(
+        p("regCoefCaption"),
+        &[
+            (p("regTerm"), "text"),
+            (p("regCoef"), "sig6"),
+            (p("regSeCoef"), "sig4"),
+            (p("regT"), "fixed2"),
+            (p("regP"), "p"),
+            (p("fitVif"), "fixed2"),
+        ],
+        coefficients
+            .iter()
+            .map(|c| vec![coefficient_name(&meta, c), c["coef"].clone(), c["se"].clone(), c["t"].clone(), c["p"].clone(), c["vif"].clone()])
+            .collect(),
+    ));
+    // The model summary.
+    let pct = |key: &str| value[key].as_f64().map_or(Value::Null, |r| json!(100.0 * r));
+    tables.push(table(
+        p("regSummaryCaption"),
+        &[
+            (p("regS"), "sig6"),
+            (p("regRsq"), "fixed2"),
+            (p("regRsqAdj"), "fixed2"),
+            (p("regRsqPred"), "fixed2"),
+            (p("fitAicc"), "fixed2"),
+            (p("fitBic"), "fixed2"),
+        ],
+        vec![vec![
+            value["s"].clone(),
+            pct("rSquared"),
+            pct("rSquaredAdj"),
+            pct("rSquaredPred"),
+            value["aicc"].clone(),
+            value["bic"].clone(),
+        ]],
+    ));
+    // The analysis of variance, each term's line its adjusted sums of squares.
+    let line = |name: Value, line: &Value| {
+        vec![name, line["df"].clone(), line["ss"].clone(), line["ms"].clone(), line["f"].clone(), line["p"].clone()]
+    };
+    let mut anova = vec![line(p("regRegression"), &value["regression"])];
+    for (term, test) in terms.iter().zip(term_tests) {
+        let term: Vec<usize> = term.as_array().into_iter().flatten().filter_map(|v| v.as_u64().map(|v| v as usize)).collect();
+        anova.push(line(m("fitIndent", &[("name", json!(term_name(&names, &term)))]), test));
+    }
+    anova.push(line(p("regError"), &value["error"]));
+    if value["lackOfFit"].is_object() && value["pureError"].is_object() {
+        anova.push(line(p("fitLackOfFit"), &value["lackOfFit"]));
+        anova.push(line(p("fitPureError"), &value["pureError"]));
+    }
+    anova.push(line(p("regTotal"), &value["total"]));
+    tables.push(table(
+        p("regAnovaCaption"),
+        &[
+            (p("regSource"), "text"),
+            (p("regDf"), "count"),
+            (p("fitAdjSs"), "sig6"),
+            (p("fitAdjMs"), "sig6"),
+            (p("regF"), "fixed2"),
+            (p("regP"), "p"),
+        ],
+        anova,
+    ));
+    // The unusual observations.
+    let unusual = value["unusual"].as_array().cloned().unwrap_or_default();
+    if !unusual.is_empty() {
+        tables.push(table(
+            p("regUnusualCaption"),
+            &[
+                (p("regObs"), "count"),
+                (m("regName", &[("name", response.clone())]), "sig6"),
+                (p("regFit"), "sig6"),
+                (p("regResid"), "sig4"),
+                (p("regStdResid"), "fixed2"),
+                (p("regNote"), "text"),
+            ],
+            unusual
+                .iter()
+                .map(|u| {
+                    let note = match (u["largeResidual"].as_bool() == Some(true), u["unusualX"].as_bool() == Some(true)) {
+                        (true, true) => "regNoteBoth",
+                        (true, false) => "regNoteR",
+                        _ => "regNoteX",
+                    };
+                    vec![u["row"].clone(), u["y"].clone(), u["fit"].clone(), u["residual"].clone(), u["standardized"].clone(), p(note)]
+                })
+                .collect(),
+        ));
+    }
+    // The readings: the equations, the model's and the terms' tests, R-sq and what was left out.
+    let mut readings = words::equations(&meta, &value);
+    if let Some(p_value) = value["regression"]["p"].as_f64() {
+        readings.push(m(
+            if p_value < words::ALPHA { "fitModelShown" } else { "fitModelNone" },
+            &[("p", num("p", &json!(p_value))), ("response", response.clone())],
+        ));
+    }
+    let significant: Vec<Value> = terms
+        .iter()
+        .zip(term_tests)
+        .filter(|(_, test)| test["p"].as_f64().is_some_and(|p_value| p_value < words::ALPHA))
+        .map(|(term, _)| {
+            let term: Vec<usize> = term.as_array().into_iter().flatten().filter_map(|v| v.as_u64().map(|v| v as usize)).collect();
+            json!(term_name(&names, &term))
+        })
+        .collect();
+    if value["regression"]["p"].is_number() {
+        readings.push(if significant.is_empty() {
+            p("fitTermsNone")
+        } else {
+            m("fitTermsShown", &[("terms", crate::views::plain::list(significant))])
+        });
+    }
+    if let Some(r2) = value["rSquared"].as_f64() {
+        readings.push(m("regRsqReading", &[("rsq", num("fixed2", &json!(100.0 * r2))), ("response", response.clone())]));
+    }
+    if let Some(p_value) = value["lackOfFit"]["p"].as_f64() {
+        readings.push(m(if p_value < words::ALPHA { "fitLackShown" } else { "fitLackNone" }, &[("p", num("p", &json!(p_value)))]));
+    }
+    let aliased: Vec<Value> =
+        coefficients.iter().filter(|c| c["aliased"].as_bool() == Some(true)).map(|c| coefficient_name(&meta, c)).collect();
+    if !aliased.is_empty() {
+        readings.push(m("fitAliasedReading", &[("terms", crate::views::plain::list(aliased))]));
+    }
+    if !unusual.is_empty() {
+        readings.push(m("regUnusualReading", &[("count", num("count", &json!(unusual.len())))]));
+    }
+    // The four plots of the residuals.
+    let (curves, histograms) = if meta["residuals"].as_bool() != Some(false) { residual_plots(&value) } else { (Vec::new(), Vec::new()) };
+    let (plain, details) = words::fit_regression_story(&meta, &value);
+    finish(json!({
+        "kind": "test",
+        "command": "stat.regression.fit",
+        "plain": plain,
+        "details": details,
+        "decimals": meta["decimals"],
+        "tables": tables,
+        "curves": curves,
+        "histograms": histograms,
+        "readings": readings,
+        "glossary": glossary(&[
+            ("regRsqTerm", "glossaryRegRsq"),
+            ("regSTerm", "glossaryRegS"),
+            ("fitVifTerm", "glossaryFitVif"),
+            ("fitLackTerm", "glossaryFitLack"),
+            ("regResidTerm", "glossaryRegResid"),
+        ]),
+    }))
+}

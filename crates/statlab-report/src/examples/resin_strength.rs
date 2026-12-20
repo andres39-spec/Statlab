@@ -34,8 +34,8 @@ pub fn resin_strength() -> Example {
         file: named("resin-strength", "resistencia-de-resina"),
         title: named("Choosing a resin supplier in the lab", "Elegir proveedor de resina en el laboratorio"),
         summary: named(
-            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, an interval plot, a one-way ANOVA with Tukey’s comparisons, a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatter, matrix and bubble plots, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, and I and MR charts of incoming lots.",
-            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, una gráfica de intervalos, un ANOVA de un factor con las comparaciones de Tukey, una prueba de varianzas iguales, las pruebas de Kruskal-Wallis y de la mediana de Mood, gráficas de dispersión, de matriz y de burbujas, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull y gráficas I y MR de los lotes que llegan.",
+            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, an interval plot, a one-way ANOVA with Tukey’s comparisons, a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatter, matrix and bubble plots, a regression of strength on mold temperature, moisture and supplier, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, and I and MR charts of incoming lots.",
+            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, una gráfica de intervalos, un ANOVA de un factor con las comparaciones de Tukey, una prueba de varianzas iguales, las pruebas de Kruskal-Wallis y de la mediana de Mood, gráficas de dispersión, de matriz y de burbujas, una regresión de la resistencia sobre la temperatura del molde, la humedad y el proveedor, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull y gráficas I y MR de los lotes que llegan.",
         ),
         columns: vec![
             ExampleColumn {
@@ -155,6 +155,16 @@ pub fn resin_strength() -> Example {
                 ])
             }),
             N::fitted_line,
+            step("stat.regression.fit", |c, _| {
+                object([
+                    ("response", text(c("strength"))),
+                    ("continuous", names(c, ["temperature", "moisture"])),
+                    ("categorical", names(c, ["supplier"])),
+                    ("model", text("linear")),
+                    ("residuals", Js::Bool(true)),
+                ])
+            }),
+            N::fit_regression,
             step("graph.bubble", |c, _| {
                 object([
                     ("y", text(c("strength"))),

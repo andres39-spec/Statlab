@@ -1,5 +1,7 @@
 //! Stat › Regression › Fitted line plot: a response, a predictor, a linear, quadratic or cubic
-//! model, the confidence level, values of X to predict at, and which bands and plots to draw.
+//! model, the confidence level, values of X to predict at, and which bands and plots to draw. And
+//! Fit regression model: a response, continuous and categorical predictors, the model's terms,
+//! weights and the residual plots.
 
 use std::rc::Rc;
 
@@ -7,10 +9,12 @@ use leptos::prelude::*;
 use serde_json::json;
 use statlab_report::i18n::dialogs as dl;
 
-use super::analyses::{hint, initial_columns, numeric_columns, words};
+use statlab_report::scripts::fit_regression::MOST_LEVELS;
+
+use super::analyses::{group_count, hint, initial_columns, numeric_columns, words};
 use super::association_dialogs::{field_of, level_of};
 use super::power_dialogs::{field, read_list};
-use super::tools::{Form, Tool, check, column_choice, empty, radios};
+use super::tools::{Form, Tool, check, column_choice, column_picks, empty, radios};
 
 pub(crate) fn fitted_line(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
@@ -66,6 +70,113 @@ pub(crate) fn fitted_line(tool: Tool) -> Form {
                 {field(tool, dl::flPredict, predict_text, predict_problem, Some(dl::flPredictHint))}
                 {check(tool, dl::flShowCi, show_ci)}
                 {check(tool, dl::flShowPi, show_pi)}
+                {check(tool, dl::flResiduals, residuals)}
+            }
+            .into_any()
+        }),
+    }
+}
+
+pub(crate) fn fit_regression(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let all: Vec<usize> = {
+        let worksheet = &tool.worksheet().worksheet;
+        worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
+    };
+    let initial = initial_columns(&usable, tool);
+    // The first column chosen is the response and the rest the continuous predictors.
+    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let continuous = RwSignal::new(initial.iter().skip(1).copied().collect::<Vec<_>>());
+    let categorical = RwSignal::new(Vec::<usize>::new());
+    let model = RwSignal::new("linear");
+    let weights = RwSignal::new(-1_i64);
+    let residuals = RwSignal::new(true);
+    // A categorical predictor with too many levels: its name and how many it has.
+    let too_many = Memo::new(move |_| {
+        let worksheet = &tool.worksheet().worksheet;
+        categorical.with(|factors| {
+            factors.iter().find_map(|&column| {
+                let count = group_count(worksheet, column as i64);
+                (count > MOST_LEVELS).then(|| (worksheet.columns[column].name.clone(), count))
+            })
+        })
+    });
+    let none = Signal::derive(move || continuous.with(Vec::is_empty) && categorical.with(Vec::is_empty));
+    let can_submit = Signal::derive(move || response.get() >= 0 && !none.get() && too_many.get().is_none());
+    // A column chosen in one place leaves the others.
+    Effect::new(move |_| {
+        let chosen = response.get();
+        if chosen >= 0 {
+            let chosen = chosen as usize;
+            continuous.update(|picked| picked.retain(|&column| column != chosen));
+            categorical.update(|picked| picked.retain(|&column| column != chosen));
+            if weights.get_untracked() == chosen as i64 {
+                weights.set(-1);
+            }
+        }
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({
+                "response": response.get_untracked(),
+                "continuous": continuous.get_untracked(),
+                "categorical": categorical.get_untracked(),
+                "model": model.get_untracked(),
+                "weights": weights.get_untracked(),
+                "residuals": residuals.get_untracked(),
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let responses = Signal::stored(usable.clone());
+            let numeric = usable.clone();
+            let continuous_columns = Signal::derive(move || {
+                let response = response.get();
+                categorical.with(|categorical| {
+                    numeric.iter().copied().filter(|&index| index as i64 != response && !categorical.contains(&index)).collect::<Vec<_>>()
+                })
+            });
+            let categorical_columns = Signal::derive({
+                let all = all.clone();
+                move || {
+                    let response = response.get();
+                    continuous.with(|continuous| {
+                        all.iter().copied().filter(|&index| index as i64 != response && !continuous.contains(&index)).collect::<Vec<_>>()
+                    })
+                }
+            });
+            let weighable = usable.clone();
+            let weight_columns = Signal::derive(move || {
+                let response = response.get();
+                let (continuous, categorical) = (continuous.get(), categorical.get());
+                weighable
+                    .iter()
+                    .copied()
+                    .filter(|&index| index as i64 != response && !continuous.contains(&index) && !categorical.contains(&index))
+                    .collect::<Vec<_>>()
+            });
+            let continuous_hint: Option<Box<dyn Fn() -> String + Send + Sync>> =
+                Some(Box::new(move || tool.t(if none.get() { dl::frNoPredictor } else { dl::frContinuousHint })().to_owned()));
+            let categorical_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                too_many.get().map_or_else(
+                    || tool.t(dl::frCategoricalHint)().to_owned(),
+                    |(name, count)| {
+                        tool.say(dl::frTooManyLevels, &[("name", &name), ("count", &count.to_string()), ("max", &MOST_LEVELS.to_string())])
+                    },
+                )
+            }));
+            let bad_categorical = Signal::derive(move || too_many.get().is_some());
+            view! {
+                {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, dl::frResponseHint))}
+                {column_picks(tool, words(tool, dl::frContinuous), continuous_columns, continuous.into(), move |picked| continuous.set(picked), continuous_hint, none)}
+                {column_picks(tool, words(tool, dl::frCategorical), categorical_columns, categorical.into(), move |picked| categorical.set(picked), categorical_hint, bad_categorical)}
+                {radios(tool, "fit-regression-model", dl::flModel, &[("linear", dl::frLinear), ("interactions", dl::frInteractions), ("quadratic", dl::frQuadratic)], model)}
+                {column_choice(tool, words(tool, dl::frWeights), weight_columns, weights.into(), move |chosen| weights.set(chosen), true, hint(tool, dl::frWeightsHint))}
                 {check(tool, dl::flResiduals, residuals)}
             }
             .into_any()

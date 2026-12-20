@@ -108,6 +108,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.gage.emp",
     "stat.quality.attribute-agreement",
     "stat.regression.fitted-line",
+    "stat.regression.fit",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
 ];

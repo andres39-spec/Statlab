@@ -1,0 +1,435 @@
+"""
+Reference values for StatLab's Stat › Regression › Fit regression model
+(crates/statlab-engine/src/fit_regression.rs), worked out with mpmath at 100
+significant digits from the methods Minitab 22.6's help describes:
+
+- The design matrix: a constant, then each term's columns in order. A
+  continuous predictor is its values; its square, and a product of two
+  predictors, the products of their values; a categorical predictor of k
+  levels is k − 1 columns of (1, 0) indicators, its first level the
+  reference; a term with categorical predictors has a column for each
+  combination of their levels past the first (the first factor's level
+  varying slowest), times the term's continuous values.
+- Weights wᵢ > 0 (rows of weight 0 are left out): b = (XᵀWX)⁻¹XᵀWy. A column
+  is aliased, and left out, when what is left of it after the columns kept
+  before it is at most 1e-9 of its weighted spread about its mean (the
+  constant's: its weighted length), as statlab-core's least_squares decides.
+- SE(bⱼ) = √(MSE·[(XᵀWX)⁻¹]ⱼⱼ), t and its two-sided p on n − p degrees of
+  freedom (p the coefficients kept, the constant among them); each column's
+  VIF = [(XᵀWX)⁻¹]ⱼⱼ·Σwᵢ(xᵢⱼ − x̄ⱼ)².
+- S = √MSE, R² = 1 − SSE/SST, R²(adj) = 1 − MSE/(SST/(n − 1)),
+  PRESS = Σwᵢ(eᵢ/(1 − hᵢ))² with hᵢ = wᵢxᵢᵀ(XᵀWX)⁻¹xᵢ (none when a leverage is
+  1), R²(pred) = 1 − PRESS/SST; −2 ln L = n ln(SSE/n) + n + n ln 2π − Σ ln wᵢ,
+  AICc = −2 ln L + 2(p + 1) + 2(p + 1)(p + 2)/(n − p − 2) (none when
+  n − p − 2 ≤ 0) and BIC = −2 ln L + (p + 1) ln n (none when SSE is 0).
+- The analysis of variance: the regression's SS = SST − SSE on p − 1; each
+  term's adjusted SS, the error the model would have without that term's
+  columns less its own, on as many degrees of freedom as columns it keeps;
+  F = MS/MSE; the error; and, when some rows share every predictor's value
+  (m distinct settings, n − m > 0 and m − p > 0), the pure error
+  Σwᵢ(yᵢ − ȳ_setting)² on n − m and the lack of fit SSE − SSPE on m − p,
+  F = MS(lack of fit)/MS(pure error).
+- An error sum of squares within (8ε)² of SST, ε = 2⁻⁵², is the doubles'
+  rounding of an exact fit, and 0; likewise the pure error.
+- The regression equation for each combination of the categorical
+  predictors' levels (up to 64): the coefficients of each product of
+  continuous predictors summed over the columns that apply there.
+- Each row's fit, residual, leverage and standardized residual
+  √wᵢ·eᵢ/(S√(1 − hᵢ)); unusual when |standardized| > 2 or
+  hᵢ > min(3p/n, 0.99).
+
+The published checks: the wrinkle resistance study Minitab 22.6's help works
+for Fit Regression Model (32 cotton fabric samples: rating on concentration,
+ratio, temperature and time), to every digit it prints (the equation, each
+coefficient's SE, T, P and VIF, S, R-sq, R-sq(adj), R-sq(pred), the analysis
+of variance with its lack of fit, and observation 9's fit, residual and
+standardized residual); and NIST StRD's certified Longley fit, to 12 of its
+15 digits.
+
+The output is src/analyses/references/fit-regression.json. Run from the
+repository root:
+
+    python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
+    /tmp/refenv/bin/python scripts/references/fitRegression.py > src/analyses/references/fit-regression.json
+"""
+import itertools, json, math, sys
+import mpmath as mp
+import numpy as np
+
+mp.mp.dps = 100
+NIST = 'src/analyses/references/nist/regression'
+ROUNDING = (8 * mp.mpf(2) ** -52) ** 2
+ALIAS = mp.mpf('1e-9')
+MOST_EQUATIONS = 64
+
+
+def number(x):
+    """A double for JSON, or None when it is past the doubles."""
+    if x is None:
+        return None
+    v = float(x)
+    return v if math.isfinite(v) else None
+
+
+def t_sf(t, df):
+    t, df = mp.mpf(t), mp.mpf(df)
+    tail = mp.betainc(df / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True) / 2
+    return tail if t >= 0 else 1 - tail
+
+
+def f_sf(f, d1, d2):
+    f, d1, d2 = mp.mpf(f), mp.mpf(d1), mp.mpf(d2)
+    return mp.betainc(d2 / 2, d1 / 2, 0, d2 / (d2 + d1 * f), regularized=True)
+
+
+def design(inp):
+    """The columns of the design matrix, each with its term and its categorical levels."""
+    continuous = inp['continuous']
+    categorical = inp['categorical']
+    c = len(continuous)
+    n = len(inp['y'])
+    columns = [([mp.mpf(1)] * n, None, [])]
+    for t, term in enumerate(inp['terms']):
+        cats = [f - c for f in term if f >= c]
+        conts = [f for f in term if f < c]
+        ranges = [range(1, len(categorical[k]['levels'])) for k in cats]
+        for levels in itertools.product(*ranges):
+            values = []
+            for i in range(n):
+                v = mp.mpf(1)
+                for f in conts:
+                    v *= mp.mpf(continuous[f][i])
+                for k, level in zip(cats, levels):
+                    v *= 1 if categorical[k]['codes'][i] == level else 0
+                values.append(v)
+            columns.append((values, t, list(levels)))
+    return columns
+
+
+def solve_fit(X, y, w, keep):
+    """b, (XᵀWX)⁻¹ and the residuals on the kept columns."""
+    n = len(y)
+    if not keep:
+        return [], None, [mp.mpf(v) for v in y]
+    # Each column in units of a power of two near its size, so mpmath's LU sees no tiny pivot when
+    # the columns are near 1e±200; then b and the inverse in the columns' own units.
+    scale = [mp.mpf(2) ** -mp.mag(max(abs(v) for v in X[a])) for a in keep]
+    A = mp.matrix([[mp.fsum(w[i] * X[a][i] * X[b][i] for i in range(n)) * sa * sb for b, sb in zip(keep, scale)] for a, sa in zip(keep, scale)])
+    r = mp.matrix([mp.fsum(w[i] * X[a][i] * y[i] for i in range(n)) * sa for a, sa in zip(keep, scale)])
+    inverse = A ** -1
+    b = inverse * r
+    k = len(keep)
+    for a in range(k):
+        b[a] *= scale[a]
+        for c in range(k):
+            inverse[a, c] *= scale[a] * scale[c]
+    e = [mp.mpf(y[i]) - mp.fsum(b[k] * X[keep[k]][i] for k in range(len(keep))) for i in range(n)]
+    return b, inverse, e
+
+
+def wss(values, w):
+    """Σw(v − v̄_w)²."""
+    total = mp.fsum(w)
+    mean = mp.fsum(wi * v for wi, v in zip(w, values)) / total
+    return mp.fsum(wi * (v - mean) ** 2 for wi, v in zip(w, values))
+
+
+def fit_regression(inp):
+    y_all = inp['y']
+    weights = inp.get('weights')
+    rows_all = inp.get('rows') or list(range(1, len(y_all) + 1))
+    use = [i for i in range(len(y_all)) if weights is None or weights[i] > 0]
+    sub = {
+        'y': [y_all[i] for i in use],
+        'continuous': [[col[i] for i in use] for col in inp['continuous']],
+        'categorical': [{'levels': cat['levels'], 'codes': [cat['codes'][i] for i in use]} for cat in inp['categorical']],
+        'terms': inp['terms'],
+    }
+    rows = [rows_all[i] for i in use]
+    n = len(use)
+    y = [mp.mpf(v) for v in sub['y']]
+    w = [mp.mpf(1)] * n if weights is None else [mp.mpf(weights[i]) for i in use]
+    columns = design(sub)
+    X = [col for col, _, _ in columns]
+    P = len(columns)
+
+    # Aliased columns, in order.
+    keep = []
+    aliased = []
+    for j in range(P):
+        size = mp.sqrt(mp.fsum(w)) if j == 0 else mp.sqrt(wss(X[j], w))
+        if len(keep) >= n or size == 0:
+            aliased.append(True)
+            continue
+        _, _, r = solve_fit(X, X[j], w, keep)
+        left = mp.sqrt(mp.fsum(wi * v * v for wi, v in zip(w, r)))
+        if left <= ALIAS * size:
+            aliased.append(True)
+            continue
+        aliased.append(False)
+        keep.append(j)
+    p = len(keep)
+    b, inverse, e = solve_fit(X, y, w, keep)
+    sse_raw = mp.fsum(wi * v * v for wi, v in zip(w, e))
+    sst = wss(y, w)
+    sse = mp.mpf(0) if sse_raw <= ROUNDING * sst else sse_raw
+    df = n - p
+    mse = sse / df
+    s = mp.sqrt(mse)
+
+    coefficients = []
+    for j, (col, term, levels) in enumerate(columns):
+        entry = {'term': term, 'levels': levels}
+        if aliased[j]:
+            entry.update({'coef': None, 'se': None, 't': None, 'p': None, 'vif': None, 'aliased': True})
+        else:
+            k = keep.index(j)
+            se = mp.sqrt(mse * inverse[k, k])
+            t = b[k] / se if se > 0 else None
+            vif = None if j == 0 else inverse[k, k] * wss(col, w)
+            entry.update({'coef': number(b[k]), 'se': number(se), 't': number(t), 'p': number(2 * t_sf(abs(t), df)) if t is not None else None,
+                          'vif': number(vif), 'aliased': False})
+        coefficients.append(entry)
+
+    def line(df_, ss, f=None, pv=None):
+        return {'df': df_, 'ss': number(ss), 'ms': number(ss / df_) if df_ > 0 and ss is not None else None, 'f': number(f), 'p': number(pv)}
+
+    def test(df_, ss):
+        if df_ == 0:
+            return line(0, None)
+        f = (ss / df_) / mse if mse > 0 else None
+        return line(df_, ss, f, f_sf(f, df_, df) if f is not None else None)
+
+    ssr = sst - sse_raw
+    regression = test(p - 1, ssr)
+    terms = []
+    for t in range(len(inp['terms'])):
+        own = [j for j in keep if columns[j][1] == t]
+        if not own:
+            terms.append(line(0, None))
+            continue
+        rest = [j for j in keep if columns[j][1] != t]
+        _, _, er = solve_fit(X, y, w, rest)
+        terms.append(test(len(own), mp.fsum(wi * v * v for wi, v in zip(w, er)) - sse_raw))
+
+    # Lack of fit from rows that share every predictor's value.
+    used = sorted({f for term in inp['terms'] for f in term})
+    c = len(inp['continuous'])
+
+    def key(i):
+        return tuple(sub['continuous'][f][i] if f < c else sub['categorical'][f - c]['codes'][i] for f in used)
+
+    settings = {}
+    for i in range(n):
+        settings.setdefault(key(i), []).append(i)
+    m = len(settings)
+    lack, pure = None, None
+    if n - m > 0 and m - p > 0:
+        sspe = mp.fsum(wss([y[i] for i in group], [w[i] for i in group]) for group in settings.values() if len(group) > 1)
+        if sspe <= ROUNDING * sst:
+            sspe = mp.mpf(0)
+        sslof = max(sse - sspe, mp.mpf(0))
+        mspe = sspe / (n - m)
+        f = (sslof / (m - p)) / mspe if mspe > 0 else None
+        lack = line(m - p, sslof, f, f_sf(f, m - p, n - m) if f is not None else None)
+        pure = line(n - m, sspe)
+
+    # Leverages, PRESS and the information criteria.
+    keptX = [[X[j][i] for j in keep] for i in range(n)]
+    h = [w[i] * mp.fsum(keptX[i][a] * inverse[a, bb] * keptX[i][bb] for a in range(p) for bb in range(p)) for i in range(n)]
+    fixed = any(1 - v <= mp.mpf('1e-12') for v in h)
+    press = None if fixed else mp.mpf(0) if sse == 0 else mp.fsum(wi * (ei / (1 - hi)) ** 2 for wi, ei, hi in zip(w, e, h))
+    if sse > 0:
+        lnl2 = n * mp.log(sse / n) + n + n * mp.log(2 * mp.pi) - mp.fsum(mp.log(v) for v in w)
+        aicc = lnl2 + 2 * (p + 1) + 2 * (p + 1) * (p + 2) / mp.mpf(n - p - 2) if n - p - 2 > 0 else None
+        bic = lnl2 + (p + 1) * mp.log(n)
+    else:
+        aicc = bic = None
+
+    # The equations.
+    cats = inp['categorical']
+    combos = 1
+    for cat in cats:
+        combos *= len(cat['levels'])
+    equations = []
+    if combos <= MOST_EQUATIONS:
+        for levels in itertools.product(*[range(len(cat['levels'])) for cat in cats]):
+            monomials = {}
+            order = []
+            for j, (col, term, lv) in enumerate(columns):
+                factors = [] if term is None else inp['terms'][term]
+                conts = sorted(f for f in factors if f < c)
+                applies = all(levels[f - c] == level for f, level in zip([f for f in factors if f >= c], lv))
+                mono = tuple(conts)
+                if mono not in monomials:
+                    monomials[mono] = mp.mpf(0)
+                    order.append(mono)
+                if applies and not aliased[j]:
+                    monomials[mono] += b[keep.index(j)]
+            equations.append({'levels': list(levels), 'terms': [{'monomial': list(mono), 'coef': number(monomials[mono])} for mono in order]})
+
+    standardized = [number(mp.sqrt(wi) * ei / (s * mp.sqrt(1 - hi))) if s > 0 and 1 - hi > mp.mpf('1e-12') else None for wi, ei, hi in zip(w, e, h)]
+    limit = min(3 * p / n, 0.99)
+    unusual = []
+    for i in range(n):
+        large = standardized[i] is not None and abs(standardized[i]) > 2
+        far = h[i] > limit
+        if large or far:
+            unusual.append({'row': rows[i], 'y': sub['y'][i], 'fit': number(y[i] - e[i]), 'residual': number(e[i]),
+                            'standardized': standardized[i], 'largeResidual': large, 'unusualX': bool(far)})
+    return {
+        'n': n, 'rank': p, 'coefficients': coefficients,
+        's': number(s), 'rSquared': number(1 - sse / sst) if sst > 0 else None,
+        'rSquaredAdj': number(1 - mse / (sst / (n - 1))) if sst > 0 else None,
+        'rSquaredPred': number(1 - press / sst) if press is not None and sst > 0 else None,
+        'press': number(press), 'aicc': number(aicc), 'bic': number(bic),
+        'regression': regression, 'terms': terms,
+        'error': line(df, sse), 'lackOfFit': lack, 'pureError': pure,
+        'total': {'df': n - 1, 'ss': number(sst), 'ms': None, 'f': None, 'p': None},
+        'equations': equations,
+        'fits': [number(yi - ei) for yi, ei in zip(y, e)], 'residuals': [number(v) for v in e],
+        'standardized': standardized, 'leverage': [number(v) for v in h], 'unusual': unusual,
+    }
+
+
+CASES = []
+
+
+def case(name, y, continuous=(), categorical=(), terms=None, weights=None):
+    continuous = [list(map(float, col)) for col in continuous]
+    categorical = [{'levels': list(levels), 'codes': list(codes)} for levels, codes in categorical]
+    if terms is None:
+        terms = [[f] for f in range(len(continuous) + len(categorical))]
+    inp = {'y': [float(v) for v in y], 'continuous': continuous, 'categorical': categorical, 'terms': terms,
+           'weights': None if weights is None else [float(v) for v in weights], 'rows': list(range(1, len(y) + 1))}
+    out = fit_regression(inp)
+    CASES.append({'name': name, 'input': inp, 'output': out})
+    return out
+
+
+def printed(value, shown, places):
+    return abs(value - shown) <= 10 ** -places / 2 * (1 + 1e-9)
+
+
+def sig(value, shown, digits):
+    """value to `digits` significant digits is `shown`."""
+    return float(f'{value:.{digits}g}') == shown
+
+
+def interactions(k):
+    return [[f] for f in range(k)] + [[a, b] for a in range(k) for b in range(a + 1, k)]
+
+
+def quadratic(c, k=0):
+    """Main effects, squares of the c continuous ones, and every two-way interaction."""
+    return [[f] for f in range(c + k)] + [[f, f] for f in range(c)] + [[a, b] for a in range(c + k) for b in range(a + 1, c + k)]
+
+
+# The wrinkle resistance study Minitab 22.6's help works: rating on four process settings.
+CONC = [8, 2, 7, 10, 7, 7, 7, 5, 4, 5, 8, 2, 4, 6, 10, 4, 4, 10, 5, 8, 10, 2, 6, 7, 5, 8, 4, 6, 4, 7, 4, 4]
+RATIO = [4, 4, 4, 7, 4, 7, 13, 4, 7, 1, 10, 4, 10, 7, 13, 10, 13, 10, 4, 13, 1, 13, 13, 1, 13, 1, 1, 1, 1, 10, 1, 1]
+TEMP = [100, 180, 180, 120, 180, 180, 140, 160, 140, 100, 140, 100, 180, 120, 180, 160, 100, 120, 100, 140, 180, 140, 180, 120, 140, 160, 180, 160, 100, 100, 100, 100]
+TIME = [1, 7, 1, 5, 5, 1, 1, 7, 3, 7, 3, 3, 3, 7, 3, 5, 7, 7, 1, 1, 1, 1, 7, 7, 1, 7, 7, 1, 1, 7, 1, 1]
+RATING = [1.4, 2.25, 4.6, 4.9, 4.6, 4.75, 4.6, 4.5, 4.8, 1.4, 4.7, 1.6, 4.5, 4.7, 4.8, 4.6, 4.3, 4.9, 1.7, 4.6, 2.6, 3.1, 4.7, 2.5, 4.5, 2.0, 1.8, 1.5, 1.3, 4.6, 1.4, 1.45]
+wr = case('Wrinkle resistance (the help\'s worked example)', RATING, [CONC, RATIO, TEMP, TIME])
+co = wr['coefficients']
+for k, (coef, coef_digits, se, t, pv, vif) in enumerate([
+    (-0.756, 3, 0.736, -1.03, 0.314, None), (0.1545, 4, 0.0633, 2.44, 0.022, 1.03), (0.2171, 4, 0.0316, 6.86, 0.000, 1.02),
+    (0.01081, 4, 0.00462, 2.34, 0.027, 1.04), (0.0946, 3, 0.0546, 1.73, 0.094, 1.00),
+]):
+    assert sig(co[k]['coef'], coef, coef_digits), k
+    assert sig(co[k]['se'], se, 3) and printed(co[k]['t'], t, 2) and printed(co[k]['p'], pv, 3), k
+    assert vif is None or printed(co[k]['vif'], vif, 2), k
+assert printed(wr['s'], 0.811840, 6) and printed(100 * wr['rSquared'], 72.92, 2) and printed(100 * wr['rSquaredAdj'], 68.90, 2)
+assert printed(100 * wr['rSquaredPred'], 62.81, 2)
+assert wr['regression']['df'] == 4 and printed(wr['regression']['ss'], 47.9096, 4) and printed(wr['regression']['ms'], 11.9774, 4)
+assert printed(wr['regression']['f'], 18.17, 2) and printed(wr['regression']['p'], 0.000, 3)
+for k, (ss, f, pv) in enumerate([(3.9232, 5.95, 0.022), (31.0216, 47.07, 0.000), (3.6031, 5.47, 0.027), (1.9839, 3.01, 0.094)]):
+    assert printed(wr['terms'][k]['ss'], ss, 4) and printed(wr['terms'][k]['f'], f, 2) and printed(wr['terms'][k]['p'], pv, 3), k
+assert wr['error']['df'] == 27 and printed(wr['error']['ss'], 17.7953, 4) and printed(wr['error']['ms'], 0.6591, 4)
+assert wr['lackOfFit']['df'] == 25 and printed(wr['lackOfFit']['ss'], 17.7836, 4) and printed(wr['lackOfFit']['ms'], 0.7113, 4)
+assert printed(wr['lackOfFit']['f'], 121.94, 2) and printed(wr['lackOfFit']['p'], 0.008, 3)
+assert wr['pureError']['df'] == 2 and printed(wr['pureError']['ss'], 0.0117, 4) and printed(wr['pureError']['ms'], 0.0058, 4)
+assert wr['total']['df'] == 31 and printed(wr['total']['ss'], 65.7049, 4)
+nine = [u for u in wr['unusual'] if u['row'] == 9]
+assert len(wr['unusual']) == 1 and nine and printed(nine[0]['fit'], 3.178, 3) and printed(nine[0]['residual'], 1.622, 3)
+assert printed(nine[0]['standardized'], 2.06, 2) and nine[0]['largeResidual'] and not nine[0]['unusualX']
+assert printed(wr['aicc'], 87.3944, 4) and printed(wr['bic'], 92.8288, 4)
+case('Wrinkle resistance with every two-way interaction', RATING, [CONC, RATIO, TEMP, TIME], terms=interactions(4))
+case('Wrinkle resistance, full quadratic', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4))
+
+# NIST StRD's Longley: six predictors, certified to 15 digits.
+lines = open(f'{NIST}/Longley.dat').read().splitlines()
+certified = {}
+for text in lines[:60]:
+    words = text.split()
+    if len(words) >= 3 and words[0] in {f'B{k}' for k in range(7)}:
+        certified[words[0]] = (float(words[1]), float(words[2]))
+    elif words[:1] == ['Standard'] and 'Deviation' in words and len(words) == 3:
+        certified['s'] = float(words[2])
+    elif words[:1] == ['R-Squared']:
+        certified['r2'] = float(words[1])
+data = [list(map(float, text.split())) for text in lines[60:] if text.split()]
+longley = case('NIST Longley', [r[0] for r in data], [[r[k] for r in data] for k in range(1, 7)])
+for k in range(7):
+    estimate, sd = certified[f'B{k}']
+    assert abs(longley['coefficients'][k]['coef'] - estimate) <= 1e-12 * abs(estimate), k
+    assert abs(longley['coefficients'][k]['se'] - sd) <= 1e-12 * abs(sd), k
+assert abs(longley['s'] - certified['s']) <= 1e-12 * certified['s'] and abs(longley['rSquared'] - certified['r2']) <= 1e-12
+
+# Seeded data with categorical predictors.
+rng = np.random.default_rng(20261223)
+
+
+def seeded(n, levels, spread, decimals):
+    x = [round(float(v), 2) for v in rng.uniform(0, 10, n)]
+    codes = [int(v) for v in rng.integers(0, len(levels), n)]
+    shifts = [0.0, 2.5, -1.2, 4.0, 0.7][: len(levels)]
+    slopes = [1.0, 0.6, 1.4, 0.9, 1.1][: len(levels)]
+    y = [round(3 + slopes[c] * v + shifts[c] + spread * float(rng.standard_normal()), decimals) for v, c in zip(x, codes)]
+    return x, codes, y
+
+
+x, codes, y = seeded(30, ['A', 'B', 'C'], 0.8, 2)
+case('A line for each of three machines', y, [x], [(['A', 'B', 'C'], codes)])
+case('Three machines with their own slopes', y, [x], [(['A', 'B', 'C'], codes)], terms=[[0], [1], [0, 1]])
+x, codes, y = seeded(60, ['North', 'South', 'East', 'West', 'Central'], 1.5, 1)
+x2 = [round(float(v), 1) for v in rng.uniform(-5, 5, 60)]
+case('Two predictors and five sites, full quadratic', [v + 0.3 * u * u for v, u in zip(y, x2)], [x, x2], [(['Central', 'East', 'North', 'South', 'West'], codes)],
+     terms=quadratic(2, 1))
+# Two categorical predictors and their interaction, with replicates (two of each of six cells, and a third in four).
+shift_codes = [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1]
+line_codes = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0, 1, 2, 2]
+temp = [20.0, 22.0, 21.0, 23.0, 20.0, 22.0, 21.0, 23.0, 20.0, 22.0, 21.0, 23.0, 20.0, 21.0, 22.0, 23.0]
+out = [round(10 + 2 * s + [0, 1.5, -0.5][l] + 0.8 * s * l + 0.1 * t + 0.3 * float(rng.standard_normal()), 2) for s, l, t in zip(shift_codes, line_codes, temp)]
+case('Shifts by lines with their interaction', out, [], [(['Day', 'Night'], shift_codes), (['1', '2', '3'], line_codes)], terms=[[0], [1], [0, 1]])
+case('Shifts by lines and temperature, with replicates', out, [temp], [(['Day', 'Night'], shift_codes), (['1', '2', '3'], line_codes)],
+     terms=[[0], [1], [2], [1, 2]])
+
+# Weights, and a row of weight 0 left out.
+weights = [1.0, 2.0, 0.5, 4.0, 1.0, 1.0, 3.0, 0.25, 2.0, 1.0, 0.0, 1.5]
+xw = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0]
+yw = [2.3, 4.1, 6.4, 7.9, 10.4, 11.6, 14.5, 15.8, 18.1, 20.6, 99.0, 24.2]
+case('Weighted, one row of weight 0', yw, [xw, [v * v for v in xw]], weights=weights)
+case('Weighted with replicates', [2.1, 2.5, 3.9, 4.4, 6.2, 5.8, 8.1, 7.7], [[1, 1, 2, 2, 3, 3, 4, 4]], weights=[1, 3, 2, 2, 1, 4, 2, 1])
+
+# An aliased predictor: the third is the sum of the first two.
+a1 = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
+a2 = [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0, 5.0, 3.0]
+ya = [5.2, 4.9, 9.1, 8.0, 12.3, 18.8, 11.7, 18.1, 18.0, 16.2]
+case('An aliased predictor', ya, [a1, a2, [u + v for u, v in zip(a1, a2)]])
+# A level that never meets another factor's level: their interaction column is all 0, aliased.
+case('An empty cell', [3.0, 3.4, 5.1, 5.5, 4.2, 4.0, 2.9, 6.0], [], [(['a', 'b'], [0, 0, 1, 1, 0, 0, 1, 0]), (['x', 'y', 'z'], [0, 0, 0, 0, 1, 1, 2, 2])],
+     terms=[[0], [1], [0, 1]])
+
+# Values near 1e200 and 1e-200 (a power of two apart from the wrinkle study).
+case('Predictors near 1e200, response near 1e-200', [math.ldexp(v, -664) for v in RATING],
+     [[math.ldexp(v, 664) for v in CONC], [math.ldexp(v, -664) for v in RATIO], TEMP, TIME], terms=[[0], [1], [2], [3], [0, 1], [2, 2]])
+case('Response near 1e200', [math.ldexp(v, 664) for v in RATING], [CONC, RATIO], terms=[[0], [1], [0, 1]])
+# Exact fits, replicates without lack of fit, a point of leverage 1 and the fewest rows.
+case('An exact plane', [1 + 2 * u - 3 * v for u, v in zip(a1, a2)], [a1, a2])
+case('A point of leverage 1', [1.0, 1.4, 2.0, 2.6, 5.0], [], [(['p', 'q', 'r'], [0, 0, 1, 1, 2])])
+case('One more row than coefficients', [1.0, 3.0, 2.5, 4.0], [[1.0, 2.0, 4.0, 5.0], [0.0, 1.0, 1.0, 3.0]])
+case('A flat response', [4.0] * 6, [[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]])
+
+json.dump({'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)

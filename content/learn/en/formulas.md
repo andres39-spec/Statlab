@@ -626,6 +626,28 @@ rᵢ = eᵢ / (S·√(1 − hᵢ))
 
 A row is flagged R when |rᵢ| > 2 and X when hᵢ > 3p/n. StatLab solves the fit by Householder QR in double-double arithmetic on x centred and scaled by a power of two, which reproduces the certified values of NIST's linear regression datasets to at least 13 digits. See [fitted line plot](learn:fitted-line-plot).
 
+## Fit regression model
+
+A linear model in k predictors fitted by least squares to the n rows where the response, every predictor and the weight have a value. A categorical predictor with levels L₁…L_m enters as m − 1 columns, (1, 0) indicators of L₂…L_m against L₁; squares and products are taken of the predictors as recorded, and a product with a categorical predictor multiplies by each of its indicator columns. With weights wᵢ (W = diag(w)) and p the coefficients kept:
+
+```formula
+b = (XᵀWX)⁻¹XᵀWy,   SSE = Σwᵢ(yᵢ − ŷᵢ)²,   SST = Σwᵢ(yᵢ − ȳ_w)²
+S = √(SSE / (n − p)),   R² = 1 − SSE / SST,   R²(adj) = 1 − (SSE / (n − p)) / (SST / (n − 1))
+SE(bⱼ) = S·√[(XᵀWX)⁻¹]ⱼⱼ,   t = bⱼ / SE(bⱼ),   VIFⱼ = [(XᵀWX)⁻¹]ⱼⱼ·Σwᵢ(xᵢⱼ − x̄ⱼ)²
+Adj SS(term) = SSE(without the term's columns) − SSE = b_Jᵀ[(XᵀWX)⁻¹]_JJ⁻¹ b_J,   F = Adj MS / MSE
+```
+
+A column that, within 1e-9 of its spread, is a combination of the columns before it is aliased and left out. When rows repeat a setting of every predictor in the model, the m distinct settings split SSE into pure error and lack of fit:
+
+```formula
+SSPE = Σwᵢ(yᵢ − ȳ_setting)²,  DF = n − m;   SSLOF = SSE − SSPE,  DF = m − p;   F = MS(LOF) / MS(PE)
+−2 ln L = n·ln(SSE / n) + n + n·ln 2π − Σ ln wᵢ
+AICc = −2 ln L + 2(p + 1) + 2(p + 1)(p + 2)/(n − p − 2),   BIC = −2 ln L + (p + 1)·ln n
+PRESS = Σwᵢ(eᵢ / (1 − hᵢ))²,   R²(pred) = 1 − PRESS / SST,   rᵢ = √wᵢ·eᵢ / (S·√(1 − hᵢ))
+```
+
+A row is flagged R when |rᵢ| > 2 and X when hᵢ > 3p/n. StatLab solves the fit by Householder QR in double-double arithmetic, each column scaled by a power of two. See [regression analysis](learn:regression-analysis).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

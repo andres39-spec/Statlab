@@ -47,6 +47,9 @@ pub const FIT_TESTS: &[&str] = &["equal", "specific", "historical"];
 pub const GAGE_METHODS: &[&str] = &["anova", "xbarR"];
 /// How gage linearity and bias estimates the repeatability behind its bias tests.
 pub const LINEARITY_METHODS: &[&str] = &["range", "sd"];
+/// The terms of a regression model: the predictors, with every two-way interaction, and with the
+/// continuous predictors' squares too.
+pub const REGRESSION_MODELS: &[&str] = &["linear", "interactions", "quadratic"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -987,6 +990,14 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("showPi", Shape::Bool),
             ("residuals", Shape::Bool),
         ]),
+        "stat.regression.fit" => obj(vec![
+            ("response", Shape::Column),
+            ("continuous", columns(0, MANY)),
+            ("categorical", columns(0, MANY)),
+            ("model", choice(REGRESSION_MODELS)),
+            ("weights", Shape::OptionalColumn),
+            ("residuals", Shape::Bool),
+        ]),
         "stat.quality.attribute-agreement" => obj(vec![
             ("rating", Shape::Column),
             ("sample", Shape::Column),
@@ -1088,6 +1099,18 @@ pub fn valid(id: &str, s: &Js) -> bool {
             distinct && data_ok
         }
         "stat.regression.fitted-line" => n(s, "response") != n(s, "predictor"),
+        "stat.regression.fit" => {
+            let mut predictors: Vec<f64> = items(s, "continuous").iter().chain(items(s, "categorical")).filter_map(maybe).collect();
+            let count = predictors.len();
+            predictors.sort_by(f64::total_cmp);
+            predictors.dedup();
+            let (response, weights) = (n(s, "response"), n(s, "weights"));
+            count > 0
+                && predictors.len() == count
+                && !predictors.contains(&response)
+                && weights != response
+                && !predictors.contains(&weights)
+        }
         "stat.quality.attribute-agreement" => {
             let (rating, sample, appraiser, standard) = (n(s, "rating"), n(s, "sample"), n(s, "appraiser"), n(s, "standard"));
             rating != sample

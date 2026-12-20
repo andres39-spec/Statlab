@@ -29,6 +29,7 @@ pub mod basic;
 pub mod control;
 pub mod emp;
 pub mod equivalence;
+pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
@@ -75,6 +76,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(attribute_agreement::WORDS)
         .chain(emp::WORDS)
         .chain(regression::WORDS)
+        .chain(fit_regression::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

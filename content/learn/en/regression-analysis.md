@@ -58,6 +58,8 @@ AICc = n·ln(SSE/n) + 2p + 2p(p + 1)/(n − p − 1)        BIC = n·ln(SSE/n) +
 
 Lower is better. BIC penalizes extra terms more than AICc, so it tends to pick smaller models. To compare every possible model at once, use [best subsets](learn:best-subsets).
 
+**In StatLab**, **Stat › Regression › Fit regression model…** takes the response, the continuous predictors, any categorical ones (each compared with its first level) and the model: each predictor's own effect, every pair's interaction too, or those and the continuous predictors' squares. It gives the equation (one for each group), the coefficients with their tests and VIF, S, R², R²(adj), R²(pred), AICc and BIC, the analysis of variance with each term's adjusted sum of squares, a lack-of-fit test when settings repeat, and the unusual rows. Its AICc and BIC keep the full likelihood and count the error's standard deviation as a parameter (−2 ln L = n·ln(SSE/n) + n + n·ln 2π, with p + 1 parameters), so for the example below it prints AICc −38.22 and BIC −38.77 for the full model and −41.97 and −41.49 without coolant: other numbers than the forms above, the same choice.
+
 ## Example
 
 A turning cell wants to predict surface roughness Ra (µm) on a shaft. An engineer runs 18 parts at different feed rates (mm/rev), cutting speeds (m/min) and coolant concentrations (%):

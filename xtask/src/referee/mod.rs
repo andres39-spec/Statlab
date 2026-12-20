@@ -26,6 +26,7 @@ mod equal_variances;
 mod equivalence;
 mod examples;
 mod factor_plots;
+mod fit_regression;
 mod gage;
 mod gage_accuracy;
 mod graphical_summary;
@@ -456,6 +457,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(attribute_agreement::TESTS);
     tests.extend_from_slice(emp::TESTS);
     tests.extend_from_slice(regression::TESTS);
+    tests.extend_from_slice(fit_regression::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

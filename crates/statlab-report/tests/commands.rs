@@ -133,6 +133,9 @@ fn sample(id: &str) -> Json {
         "stat.regression.fitted-line" => json!({
             "response": 0, "predictor": 1, "model": "linear", "level": 0.9, "predict": [181], "showCi": true, "showPi": false, "residuals": true,
         }),
+        "stat.regression.fit" => json!({
+            "response": 0, "continuous": [1], "categorical": [2], "model": "interactions", "weights": -1, "residuals": true,
+        }),
         "stat.quality.gage.emp" => {
             json!({ "part": 6, "operator": 2, "column": 0, "method": "xbarR", "alpha": 0.1, "decision": 0.01, "increment": 0.1 })
         }
@@ -285,7 +288,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 90);
+    assert_eq!(ANALYSES.len(), 91);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

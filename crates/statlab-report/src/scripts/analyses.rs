@@ -28,6 +28,7 @@ use super::emp::{EmpSettings, emp_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
+use super::fit_regression::{FitRegressionSettings, fit_regression_script};
 use super::gage::{GageSettings, gage_script};
 use super::gage_accuracy::{LinearitySettings, Type1Settings, linearity_script, type1_script};
 use super::gage_run::{GageRunSettings, gage_run_script};
@@ -139,6 +140,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.gage.emp", "emp_crossed.py"),
     ("stat.quality.attribute-agreement", "attribute_agreement_analysis.py"),
     ("stat.regression.fitted-line", "fitted_line_plot.py"),
+    ("stat.regression.fit", "fit_regression.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -778,6 +780,17 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 residuals: flag(s, "residuals")?,
             };
             fitted_line_script(ws, &settings)?
+        }
+        "stat.regression.fit" => {
+            let settings = FitRegressionSettings {
+                response: column(s, "response")?,
+                continuous: columns(s, "continuous")?,
+                categorical: columns(s, "categorical")?,
+                model: text(s, "model")?,
+                weights: optional_column(s, "weights")?,
+                residuals: flag(s, "residuals")?,
+            };
+            fit_regression_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

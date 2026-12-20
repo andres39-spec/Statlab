@@ -161,6 +161,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Fitted line plot", es: "Gráfica de línea ajustada" },
         tools: &["stat.regression.fitted-line"],
     },
+    FormulaSection {
+        heading: Localized { en: "Fit regression model", es: "Ajustar modelo de regresión" },
+        tools: &["stat.regression.fit"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

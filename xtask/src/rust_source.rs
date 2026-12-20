@@ -34,6 +34,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.quality.gage.emp" => "emp",
         "stat.quality.attribute-agreement" => "attribute_agreement",
         "stat.regression.fitted-line" => "regression",
+        "stat.regression.fit" => "fit_regression",
         _ if command.starts_with("stat.quality.gage.") => "gage",
         _ if command.starts_with("stat.basic.") => "basic_tests",
         _ if command.starts_with("stat.tables.") => "tables",

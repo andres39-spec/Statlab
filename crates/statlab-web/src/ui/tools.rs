@@ -662,6 +662,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.gage.attribute", super::gage_dialogs::attribute),
     ("stat.quality.attribute-agreement", super::gage_dialogs::agreement),
     ("stat.regression.fitted-line", super::regression_dialogs::fitted_line),
+    ("stat.regression.fit", super::regression_dialogs::fit_regression),
     ("stat.anova.equal-variances", super::equal_variances_dialogs::equal_variances),
     ("stat.anova.main-effects", super::factor_plots_dialogs::main_effects),
     ("stat.anova.interaction", super::factor_plots_dialogs::interaction),

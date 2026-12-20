@@ -1,0 +1,201 @@
+//! Fit regression model against the reference values of scripts/references/fitRegression.py
+//! (mpmath to 100 digits): the help's wrinkle resistance study with main effects, interactions and
+//! a full quadratic, NIST's Longley, categorical predictors with their own lines and slopes, two
+//! factors and their interaction, weights, an aliased predictor, an empty cell, values near 1e±200,
+//! an exact plane, a point of leverage 1, the fewest rows and a flat response; and its refusals.
+
+use serde_json::{Value, json};
+use statlab_engine::run;
+
+fn references() -> Value {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../src/analyses/references/fit-regression.json");
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn fitted(input: &Value) -> Result<Value, String> {
+    run("stat.regression.fit", &input.to_string()).map(|out| serde_json::from_str(&out).unwrap()).map_err(|e| e.to_string())
+}
+
+/// Values in the response's units, whose error is measured against the response's size.
+const RESPONSE_UNITS: [&str; 4] = ["fit", "fits", "residuals", "residual"];
+
+/// Every number within 1e-11 of the reference (relative), or of the response's size for values
+/// in its units, which cancel near a fit's points.
+fn agree(rust: &Value, reference: &Value, path: &str, scale: f64, units: bool) {
+    match (rust, reference) {
+        (Value::Number(a), Value::Number(b)) => {
+            let (a, b) = (a.as_f64().unwrap(), b.as_f64().unwrap());
+            // An exact 0 (a flat response's slope) is the doubles' rounding of one.
+            let floor = if units {
+                1e-13 * scale
+            } else if b == 0.0 {
+                1e-25 * scale
+            } else {
+                0.0
+            };
+            assert!((a - b).abs() <= 1e-11 * b.abs() + floor, "{path}: Rust {a}, reference {b}");
+        }
+        (Value::Array(a), Value::Array(b)) => {
+            assert_eq!(a.len(), b.len(), "{path}: length");
+            for (i, (a, b)) in a.iter().zip(b).enumerate() {
+                agree(a, b, &format!("{path}[{i}]"), scale, units);
+            }
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            assert_eq!(a.len(), b.len(), "{path}: keys {:?} against {:?}", a.keys().collect::<Vec<_>>(), b.keys().collect::<Vec<_>>());
+            for (key, b) in b {
+                let a = a.get(key).unwrap_or_else(|| panic!("{path}.{key}: missing"));
+                agree(a, b, &format!("{path}.{key}"), scale, units || RESPONSE_UNITS.contains(&key.as_str()));
+            }
+        }
+        _ => assert_eq!(rust, reference, "{path}"),
+    }
+}
+
+#[test]
+fn reproduce_the_reference_cases() {
+    for case in references()["cases"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        let out = fitted(&case["input"]).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let scale = case["input"]["y"].as_array().unwrap().iter().fold(0.0f64, |m, v| m.max(v.as_f64().unwrap().abs()));
+        agree(&out, &case["output"], name, scale, false);
+    }
+}
+
+#[test]
+fn reproduce_the_wrinkle_study() {
+    let conc = [8, 2, 7, 10, 7, 7, 7, 5, 4, 5, 8, 2, 4, 6, 10, 4, 4, 10, 5, 8, 10, 2, 6, 7, 5, 8, 4, 6, 4, 7, 4, 4];
+    let ratio = [4, 4, 4, 7, 4, 7, 13, 4, 7, 1, 10, 4, 10, 7, 13, 10, 13, 10, 4, 13, 1, 13, 13, 1, 13, 1, 1, 1, 1, 10, 1, 1];
+    let temp = [
+        100, 180, 180, 120, 180, 180, 140, 160, 140, 100, 140, 100, 180, 120, 180, 160, 100, 120, 100, 140, 180, 140, 180, 120, 140, 160,
+        180, 160, 100, 100, 100, 100,
+    ];
+    let time = [1, 7, 1, 5, 5, 1, 1, 7, 3, 7, 3, 3, 3, 7, 3, 5, 7, 7, 1, 1, 1, 1, 7, 7, 1, 7, 7, 1, 1, 7, 1, 1];
+    let rating = [
+        1.4, 2.25, 4.6, 4.9, 4.6, 4.75, 4.6, 4.5, 4.8, 1.4, 4.7, 1.6, 4.5, 4.7, 4.8, 4.6, 4.3, 4.9, 1.7, 4.6, 2.6, 3.1, 4.7, 2.5, 4.5, 2.0,
+        1.8, 1.5, 1.3, 4.6, 1.4, 1.45,
+    ];
+    let out = fitted(&json!({"y": rating, "continuous": [conc, ratio, temp, time], "terms": [[0], [1], [2], [3]]})).unwrap();
+    let printed = |value: &Value, shown: f64, places: i32| {
+        let value = value.as_f64().unwrap();
+        assert!((value - shown).abs() <= 10f64.powi(-places) / 2.0 * (1.0 + 1e-9), "{value} against {shown}");
+    };
+    printed(&out["coefficients"][1]["coef"], 0.1545, 4);
+    printed(&out["coefficients"][2]["t"], 6.86, 2);
+    printed(&out["coefficients"][3]["vif"], 1.04, 2);
+    printed(&out["s"], 0.811840, 6);
+    printed(&json!(100.0 * out["rSquaredPred"].as_f64().unwrap()), 62.81, 2);
+    printed(&out["terms"][1]["ss"], 31.0216, 4);
+    printed(&out["lackOfFit"]["f"], 121.94, 2);
+    printed(&out["pureError"]["ss"], 0.0117, 4);
+    printed(&out["aicc"], 87.3944, 4);
+    assert_eq!(out["unusual"][0]["row"], 9);
+}
+
+/// The Learn article's surface roughness on 18 turned shafts (content/learn/en/regression-analysis.md),
+/// to every digit it prints, with coolant and without.
+#[test]
+fn reproduce_the_learn_article() {
+    let feed = [0.10, 0.15, 0.20, 0.25, 0.30, 0.10, 0.15, 0.20, 0.25, 0.30, 0.10, 0.15, 0.20, 0.25, 0.30, 0.15, 0.20, 0.25];
+    let speed = [150, 200, 250, 150, 200, 250, 200, 250, 150, 250, 150, 200, 250, 150, 200, 150, 200, 250];
+    let coolant = [4, 6, 8, 6, 8, 4, 8, 4, 6, 6, 8, 4, 6, 8, 4, 6, 4, 8];
+    let ra = [0.93, 1.28, 1.56, 2.05, 2.42, 0.68, 1.27, 1.69, 2.09, 2.32, 0.99, 1.28, 1.58, 2.06, 2.44, 1.40, 1.53, 1.94];
+    let printed = |value: &Value, shown: f64, places: i32| {
+        let value = value.as_f64().unwrap();
+        assert!((value - shown).abs() <= 10f64.powi(-places) / 2.0 * (1.0 + 1e-9), "{value} against {shown}");
+    };
+    let percent = |value: &Value| json!(100.0 * value.as_f64().unwrap());
+    let full = fitted(&json!({"y": ra, "continuous": [feed, speed, coolant], "terms": [[0], [1], [2]]})).unwrap();
+    let coefficients = &full["coefficients"];
+    printed(&coefficients[0]["coef"], 0.3833, 4);
+    printed(&coefficients[0]["se"], 0.0976, 4);
+    printed(&coefficients[0]["t"], 3.93, 2);
+    printed(&coefficients[0]["p"], 0.002, 3);
+    printed(&coefficients[1]["coef"], 7.666, 3);
+    printed(&coefficients[1]["se"], 0.229, 3);
+    printed(&coefficients[1]["t"], 33.41, 2);
+    printed(&coefficients[1]["vif"], 1.08, 2);
+    printed(&coefficients[2]["coef"], -0.001488, 6);
+    printed(&coefficients[2]["se"], 0.000368, 6);
+    printed(&coefficients[2]["t"], -4.04, 2);
+    printed(&coefficients[2]["p"], 0.001, 3);
+    printed(&coefficients[2]["vif"], 1.04, 2);
+    printed(&coefficients[3]["coef"], 0.0034, 4);
+    printed(&coefficients[3]["se"], 0.0093, 4);
+    printed(&coefficients[3]["t"], 0.37, 2);
+    printed(&coefficients[3]["p"], 0.717, 3);
+    printed(&coefficients[3]["vif"], 1.06, 2);
+    printed(&full["s"], 0.0626, 4);
+    printed(&percent(&full["rSquared"]), 98.83, 2);
+    printed(&percent(&full["rSquaredAdj"]), 98.58, 2);
+    printed(&full["regression"]["ss"], 4.6195, 4);
+    printed(&full["regression"]["ms"], 1.5398, 4);
+    printed(&full["regression"]["f"], 393.46, 2);
+    printed(&full["error"]["ss"], 0.0548, 4);
+    printed(&full["error"]["ms"], 0.00391, 5);
+    printed(&full["total"]["ss"], 4.6743, 4);
+    // StatLab's criteria, which keep the full likelihood (the article's note).
+    printed(&full["aicc"], -38.22, 2);
+    printed(&full["bic"], -38.77, 2);
+    let reduced = fitted(&json!({"y": ra, "continuous": [feed, speed], "terms": [[0], [1]]})).unwrap();
+    printed(&reduced["coefficients"][0]["coef"], 0.4034, 4);
+    printed(&reduced["coefficients"][1]["coef"], 7.685, 3);
+    printed(&reduced["coefficients"][2]["coef"], -0.001505, 6);
+    printed(&reduced["s"], 0.0607, 4);
+    printed(&percent(&reduced["rSquared"]), 98.82, 2);
+    printed(&percent(&reduced["rSquaredAdj"]), 98.66, 2);
+    printed(&reduced["aicc"], -41.97, 2);
+    printed(&reduced["bic"], -41.49, 2);
+    // Runs 6 and 8 are the two standardized residuals past ±2.
+    let unusual = reduced["unusual"].as_array().unwrap();
+    assert_eq!(unusual.iter().map(|u| u["row"].as_u64().unwrap()).collect::<Vec<_>>(), [6, 8]);
+    printed(&unusual[0]["standardized"], -2.28, 2);
+    printed(&unusual[1]["standardized"], 2.23, 2);
+}
+
+#[test]
+fn refuses_what_it_cannot_fit() {
+    let bad = [
+        (json!({"y": [1, 2, 3], "continuous": [[1, 2]], "terms": [[0]]}), "same number"),
+        (json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": []}), "at least one term"),
+        (json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[0], [0]]}), "twice"),
+        (json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[1]]}), "Each term"),
+        (json!({"y": [1, 2, 3, 4], "categorical": [{"levels": ["a", "b"], "codes": [0, 1, 0, 1]}], "terms": [[0, 0]]}), "Each term"),
+        (json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[0, 0, 0]]}), "Each term"),
+        (json!({"y": [1, 2, 3, 4], "categorical": [{"levels": ["a"], "codes": [0, 0, 0, 0]}], "terms": [[0]]}), "two levels"),
+        (json!({"y": [1, 2, 3, 4], "categorical": [{"levels": ["a", "b"], "codes": [0, 2, 0, 1]}], "terms": [[0]]}), "levels"),
+        (json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[0]], "weights": [1, -1, 1, 1]}), "weights"),
+        (json!({"y": [1, 2, 3, 4], "continuous": [[5, 5, 5, 5]], "terms": [[0]]}), "None of the terms"),
+        (json!({"y": [1, 2], "continuous": [[1, 2]], "terms": [[0]]}), "at least 3 rows"),
+        (json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[0]], "weights": [0, 0, 1, 1]}), "at least 3 rows"),
+    ];
+    for (input, words) in bad {
+        let error = fitted(&input).unwrap_err();
+        assert!(error.contains(words), "{input}: {error}");
+    }
+}
+
+#[test]
+fn keep_their_digits_far_from_one() {
+    // The same fit with every value 2^±600 off gives the same t, F, R² and VIF.
+    let x1 = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+    let x2 = [2.0, 1.0, 4.0, 3.0, 6.0, 5.0, 8.0, 9.0];
+    let y = [3.1, 3.9, 7.2, 7.0, 11.4, 10.8, 15.1, 16.4];
+    let base = fitted(&json!({"y": y, "continuous": [x1, x2], "terms": [[0], [1], [0, 1]]})).unwrap();
+    for (sx, sy) in [(600, -600), (-600, 600)] {
+        let scale = |v: &[f64], s: i32| v.iter().map(|v| v * 2f64.powi(s)).collect::<Vec<_>>();
+        let far =
+            fitted(&json!({"y": scale(&y, sy), "continuous": [scale(&x1, sx), scale(&x2, sx)], "terms": [[0], [1], [0, 1]]})).unwrap();
+        for key in ["rSquared", "rSquaredAdj", "rSquaredPred", "aicc", "bic"] {
+            let (a, b) = (far[key].as_f64().unwrap(), base[key].as_f64().unwrap());
+            let shift = if key == "aicc" || key == "bic" { 16.0 * sy as f64 * std::f64::consts::LN_2 } else { 0.0 };
+            assert!((a - b - shift).abs() <= 1e-12 * b.abs().max(1.0) * 100.0, "{key}: {a} against {b}");
+        }
+        for j in 1..4 {
+            for key in ["t", "vif"] {
+                let (a, b) = (far["coefficients"][j][key].as_f64().unwrap(), base["coefficients"][j][key].as_f64().unwrap());
+                assert!((a - b).abs() <= 1e-12 * b.abs(), "{key} {j}: {a} against {b}");
+            }
+        }
+    }
+}

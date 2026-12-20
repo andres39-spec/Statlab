@@ -104,8 +104,9 @@ use std::process::{Command, ExitCode};
 /// EMP crossed (the probable error, intraclass correlations, effective resolution, its four charts
 /// with the analysis of means' exact h and the beta form for mean ranges); raise it a little above
 /// each measurement, and as far as accuracy needs). Raised to 1200 KB for P6's regression: 1130.6 KB
-/// with the fitted line plot and its least squares in double-double arithmetic.
-const ENGINE_BUDGET: u64 = 1200 * 1024;
+/// with the fitted line plot and its least squares in double-double arithmetic, 1175.6 KB with Fit
+/// regression model; raised to 1300 KB for the rest of P6.
+const ENGINE_BUDGET: u64 = 1300 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -136,8 +137,9 @@ const ENGINE_BUDGET: u64 = 1200 * 1024;
 /// KB with the gage run chart; raised to 4,600 KB for the rest of P3's measurement systems: 4,370 KB
 /// with P3d's gage linearity and bias and type 1 gage study, 4,452 KB with P3e's attribute gage
 /// study, 4,550 KB with its attribute agreement analysis, and 4,655 KB with P3f's EMP crossed. Raised to
-/// 4,900 KB for P6's regression: 4,768 KB with the fitted line plot.
-const CLI_BUDGET: u64 = 4900 * 1024;
+/// 4,900 KB for P6's regression: 4,768 KB with the fitted line plot, 4,899 KB with Fit regression
+/// model; raised to 5,300 KB for the rest of P6.
+const CLI_BUDGET: u64 = 5300 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -192,8 +194,9 @@ const CLI_BUDGET: u64 = 4900 * 1024;
 /// 5,838 KB with P3f's EMP crossed (its dialog, reader, four charts, Show-code Python, both
 /// explanations in both languages and the examples' note). A later phase can load parts of it on
 /// first use. Raised to 6,100 KB for P6's regression: 5,937 KB with the fitted line plot (its dialog,
-/// reader, plots, Show-code Python and both explanations in both languages).
-const INTERFACE_BUDGET: u64 = 6100 * 1024;
+/// reader, plots, Show-code Python and both explanations in both languages), 6,039 KB with Fit
+/// regression model; raised to 6,500 KB for the rest of P6.
+const INTERFACE_BUDGET: u64 = 6500 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;
