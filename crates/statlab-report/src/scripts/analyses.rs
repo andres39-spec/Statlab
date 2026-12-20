@@ -721,6 +721,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 reference: column(s, "reference")?,
                 column: column(s, "column")?,
                 variation: nullable(s, "variation")?,
+                method: text(s, "method")?,
             };
             linearity_script(ws, &settings)
         }

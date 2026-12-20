@@ -265,8 +265,10 @@ if lower is not None and upper is not None:
 elif tolerance is not None:
     width = tolerance
 elif lower is not None or upper is not None:
-    # One limit: twice the distance from the overall mean to it.
-    width = 2 * abs((lower if lower is not None else upper) - grand[0] - grand[1])
+    # One limit: twice the distance from the overall mean to it; a limit within rounding of the mean gives none.
+    limit = lower if lower is not None else upper
+    distance = abs(limit - grand[0] - grand[1])
+    width = 0.0 if distance <= 4 * sys.float_info.epsilon * max(abs(limit), abs(grand[0])) else 2 * distance
 else:
     width = None
 rows = []
@@ -424,7 +426,7 @@ pub fn gage_script(worksheet: &Worksheet, settings: &GageSettings, regional: Reg
     let data =
         if nested { nested_data(worksheet, settings, regional, natural)? } else { gage_data(worksheet, settings, regional, natural)? };
     let mut code = format!(
-        "# Gage R&R study ({}), as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport functools\nimport math\n\nimport numpy as np\nfrom scipy import stats\n",
+        "# Gage R&R study ({}), as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport functools\nimport math\nimport sys\n\nimport numpy as np\nfrom scipy import stats\n",
         if nested { "nested" } else { "crossed" }
     );
     if nested {

@@ -1965,6 +1965,13 @@ pub fn notes(id: &str) -> Notes {
                     "La variación del proceso, 6 desviaciones estándar del proceso, para %linealidad y %sesgo; null para ninguna.",
                 ),
             ),
+            (
+                "method",
+                n(
+                    "How the repeatability behind the bias tests is estimated: \"range\" (each reference's range over d2*, as the AIAG manual does; the default) or \"sd\" (each reference's standard deviation).",
+                    "Cómo se estima la repetibilidad de las pruebas del sesgo: \"range\" (el rango de cada referencia entre d2*, como el manual de AIAG; por omisión) o \"sd\" (la desviación estándar de cada referencia).",
+                ),
+            ),
         ],
         "stat.quality.gage.type-1" => vec![
             (

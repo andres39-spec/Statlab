@@ -346,7 +346,12 @@ fn evaluate(
     let tolerance: Option<f64> = match (spec.lower, spec.upper, spec.tolerance) {
         (Some(lower), Some(upper), _) => Some(upper - lower),
         (_, _, Some(width)) => Some(width),
-        (Some(limit), None, None) | (None, Some(limit), None) => Some(2.0 * (limit - grand.value - grand.left).abs()),
+        // Twice the distance from the overall mean to the one limit; a limit within rounding of the
+        // mean (as printed) gives none, rather than a rounding remainder.
+        (Some(limit), None, None) | (None, Some(limit), None) => {
+            let distance = (limit - grand.value - grand.left).abs();
+            Some(if distance <= 4.0 * f64::EPSILON * limit.abs().max(grand.value.abs()) { 0.0 } else { 2.0 * distance })
+        }
         _ => None,
     };
     let rows: Vec<ComponentRow> = order

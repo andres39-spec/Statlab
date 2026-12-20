@@ -543,6 +543,10 @@ Cada una de las n lecturas yᵢ de una pieza de referencia de valor xᵢ tiene u
 ```formula
 Línea:            d = a + b·x,   s = √(SSE / (n − 2)),   t = b / EE(b) y a / EE(a),  GL = n − 2
 Banda (95%):      a + b·x ± t(0.975, n − 2)·s·√(1/n + (x − x̄)²/Sxx)
+Método del rango (por defecto, para k referencias de m lecturas cada una):
+Nivel j:          d̄ⱼ = media de sus m sesgos,    t = d̄ⱼ / ((Rⱼ/d₂*(1, m))/√m),   GL = ν(1, m) de Patnaik
+Sesgo promedio:   d̄ = media de los n sesgos,     t = d̄ / (s_r/√n),    s_r = R̄/d₂*(k, m),   GL = ν(k, m)
+Método de la desviación estándar (y el promedio cuando los conteos difieren):
 Nivel j:          d̄ⱼ = media de sus mⱼ sesgos,   t = d̄ⱼ / (sⱼ/√mⱼ),   GL = mⱼ − 1
 Sesgo promedio:   d̄ = media de los n sesgos,     t = d̄ / (s_r/√n),    s_r² = ΣΣ(dᵢⱼ − d̄ⱼ)² / (n − k)
 Con la variación del proceso VP:  linealidad = |b|·VP,   %linealidad = 100·|b|,   %sesgo = 100·|d̄|/VP
@@ -597,7 +601,7 @@ Dentro de un evaluador las m calificaciones son sus ensayos; entre evaluadores c
 W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n − 1)·W,   GL = n − 1
 ```
 
-y contra el estándar la tau-b de Kendall de cada ensayo, promediada en los J ensayos, con z = τ̄/EE después de mover τ̄ 2/(Jn(n − 1)) hacia 0, y EE = √(2(2n + 5)) / (3√(Jn(n − 1))). Consulta el [análisis de concordancia de atributos](learn:attribute-agreement-analysis).
+y contra el estándar la tau-b de Kendall de cada ensayo, promediada en los J ensayos, con z = τ̄/EE después de mover τ̄ 2/(Jn(n − 1)) hacia 0 (sin pasarlo), su valor p unilateral, P(Z ≥ z), y EE = √(2(2n + 5)) / (3√(Jn(n − 1))). Consulta el [análisis de concordancia de atributos](learn:attribute-agreement-analysis).
 
 ## Gráficas de probabilidad
 

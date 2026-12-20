@@ -139,7 +139,7 @@ def correlation(trials):
     coef = math.fsum(taus) / judges
     pairs = judges * N * (N - 1)
     se = math.sqrt(2 * (2 * N + 5)) / (3 * math.sqrt(pairs))
-    z = (coef - 2 / pairs if coef > 0 else coef + 2 / pairs) / se
+    z = (max(coef - 2 / pairs, 0.0) if coef > 0 else min(coef + 2 / pairs, 0.0)) / se
     return {"coef": coef, "se": se, "z": z, "p": float(special.ndtr(-z))}
 
 

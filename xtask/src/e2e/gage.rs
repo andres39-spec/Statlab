@@ -179,12 +179,16 @@ fn linearity_run(site: &Site) -> Result<()> {
     page.wait_eq(json!(true), |page| page.prop(ok, "disabled"))?;
     page.fill(variation, "10")?;
     page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    // The bias tests' repeatability: the sample range by default, the standard deviation here.
+    let sd = page.find(Some(dialog), "radio", Name::Is("Sample standard deviation"))?;
+    page.click(sd)?;
     press_button(&mut page, Some(dialog), "OK")?;
     let entry = finished_entry(&mut page)?;
     let call = last_call(&mut page)?;
     assert_eq!(call["command"], "stat.quality.gage.linearity-bias");
     assert_eq!(call["input"]["references"], json!([2, 2, 4, 4, 6, 6]));
     assert_eq!(call["input"]["variation"], json!(10));
+    assert_eq!(call["input"]["method"], json!("sd"));
     // The biases about their mean 0.2: Sxy = 0.8 over Sxx = 16 gives the slope 0.05 through 0 at
     // 0, each residual ±0.1, so s = √(0.06/4) = 0.1225. Linearity 0.05·10 = 0.5, %linearity 5, and
     // the average bias 0.2 is 2% of the process variation.

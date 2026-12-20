@@ -44,16 +44,16 @@ words! {
     plainGageRunHidden: "That is as large as the differences between the parts' averages, so the measuring hides the differences between the parts.", "Eso es tan grande como las diferencias entre los promedios de las piezas, así que la medición oculta las diferencias entre las piezas.";
     plainGageRunOnce: "Each part was read only once by each operator, so the chart can't show how far readings of the same part disagree.", "Cada operador leyó cada pieza una sola vez, así que la gráfica no puede mostrar cuánto difieren las lecturas de la misma pieza.";
     plainGageRunOperators: "The operators' averages run from {low} to {high}.", "Los promedios de los operadores van de {low} a {high}.";
-    plainGageRunOperatorsApart: "That gap is larger than readings of the same part differ on average, so the operators may measure differently; a gage R&R study tells how much that matters.", "Esa diferencia es mayor que lo que difieren en promedio las lecturas de la misma pieza, así que los operadores pueden medir de forma distinta; un estudio R&R dice cuánto importa eso.";
+    plainGageRunOperatorsApart: "Each of those averages takes in {count} readings, and that gap is more than the scatter of repeated readings would give by luck alone, so the operators may measure differently; a gage R&R study tells how much that matters.", "Cada uno de esos promedios reúne {count} lecturas, y esa diferencia es mayor de lo que la dispersión de las lecturas repetidas daría solo por suerte, así que los operadores pueden medir de forma distinta; un estudio R&R dice cuánto importa eso.";
     plainGageRunOperatorsMixed: "Not every operator measured every part, so the gap between their averages mixes the operators with the parts they happened to measure.", "No todos los operadores midieron todas las piezas, así que la diferencia entre sus promedios mezcla a los operadores con las piezas que les tocó medir.";
-    plainGageRunOperatorsAgree: "That gap is no larger than readings of the same part differ on average, so the operators seem to agree.", "Esa diferencia no es mayor que lo que difieren en promedio las lecturas de la misma pieza, así que los operadores parecen coincidir.";
+    plainGageRunOperatorsAgree: "Each of those averages takes in {count} readings, and that gap is within what the scatter of repeated readings gives by luck alone, so there is no sign that the operators measure differently, though that is not proof.", "Cada uno de esos promedios reúne {count} lecturas, y esa diferencia cabe en lo que la dispersión de las lecturas repetidas da solo por suerte, así que no hay señal de que los operadores midan de forma distinta, aunque eso no es una prueba.";
     plainGageRunNoFlag: "No operator's readings of one part disagreed more than the rest of the study would lead you to expect.", "Las lecturas de ningún operador en una pieza difirieron más de lo que el resto del estudio haría esperar.";
     plainGageRunFlaggedOne: "Once, one operator's readings of one part disagreed more than the rest of the study would lead you to expect: {list}. Check what happened with those readings: a slip in reading, in writing them down or in setting up the part.", "Una vez, las lecturas de un operador en una pieza difirieron más de lo que el resto del estudio haría esperar: {list}. Revisa qué pasó con esas lecturas: un error al leer, al anotarlas o al colocar la pieza.";
     plainGageRunFlagged: "{count} times, one operator's readings of one part disagreed more than the rest of the study would lead you to expect: {list}. Check what happened with those readings: a slip in reading, in writing them down or in setting up the part.", "{count} veces, las lecturas de un operador en una pieza difirieron más de lo que el resto del estudio haría esperar: {list}. Revisa qué pasó con esas lecturas: un error al leer, al anotarlas o al colocar la pieza.";
     plainGageRunMore: "{list} and {count} more", "{list} y {count} más";
     plainGageRunDrift: "The first readings of each part averaged {first} and the last ones {last}.", "Las primeras lecturas de cada pieza promediaron {first} y las últimas {last}.";
-    plainGageRunDrifted: "That shift is as large as readings of the same part differ on average, so something may have changed during the study: the gage warming up or wearing, or the parts themselves.", "Ese cambio es tan grande como lo que difieren en promedio las lecturas de la misma pieza, así que algo pudo cambiar durante el estudio: el instrumento al calentarse o desgastarse, o las piezas mismas.";
-    plainGageRunSteady: "That shift is small next to how far readings of the same part differ, so there is no sign that anything changed during the study.", "Ese cambio es pequeño junto a lo que difieren las lecturas de la misma pieza, así que no hay señal de que algo cambiara durante el estudio.";
+    plainGageRunDrifted: "Each of those averages takes in {count} readings, and that shift is more than the scatter of repeated readings would give by luck alone, so something may have changed during the study: the gage warming up or wearing, or the parts themselves.", "Cada uno de esos promedios reúne {count} lecturas, y ese cambio es mayor de lo que la dispersión de las lecturas repetidas daría solo por suerte, así que algo pudo cambiar durante el estudio: el instrumento al calentarse o desgastarse, o las piezas mismas.";
+    plainGageRunSteady: "Each of those averages takes in {count} readings, and that shift is within what the scatter of repeated readings gives by luck alone, so there is no sign that anything changed during the study, though that is not proof.", "Cada uno de esos promedios reúne {count} lecturas, y ese cambio cabe en lo que la dispersión de las lecturas repetidas da solo por suerte, así que no hay señal de que algo cambiara durante el estudio, aunque eso no es una prueba.";
     plainGageRunNext: "Next: to put numbers on how much of the scatter comes from the measuring, run a gage R&R study on these same readings, crossed if every operator measured every part, nested if each measured parts of their own.", "Siguiente paso: para poner números a cuánto de la dispersión viene de la medición, haz un estudio R&R con estas mismas lecturas, cruzado si cada operador midió todas las piezas, anidado si cada uno midió piezas propias.";
 
     // The details.
@@ -63,6 +63,7 @@ words! {
     detailsGageRunNoLimit: "The operators did not read every part the same number of times, so no single D₄ applies and no limit is given.", "Los operadores no leyeron cada pieza el mismo número de veces, así que no aplica un solo D₄ y no se da límite.";
     detailsGageRunSpread: "The part means span {partSpread} and the operator means {operatorSpread}, against R̄ = {rbar}.", "Las medias de las piezas abarcan {partSpread} y las de los operadores {operatorSpread}, frente a R̄ = {rbar}.";
     detailsGageRunTrials: "The k-th readings of every part by every operator average {first} for the first and {last} for the last, a change of {change}.", "Las k-ésimas lecturas de cada pieza por cada operador promedian {first} la primera y {last} la última, un cambio de {change}.";
+    detailsGageRunCheck: "In plain words judges the gap between the operators' means and the change from the first to the last trial against σ̂ = R̄/d₂ = {sigma}: a gap counts when the range of those k means, in units of σ̂/√c with c readings in each mean, is past the 95th percentile of the range of k standard normal values (2.772 for two), so its chance under no difference is below 5%; operator by part interaction and the parts' order are left to a gage R&R study.", "En palabras sencillas juzga la diferencia entre las medias de los operadores y el cambio del primer al último ensayo frente a σ̂ = R̄/d₂ = {sigma}: una diferencia cuenta cuando el rango de esas k medias, en unidades de σ̂/√c con c lecturas en cada media, pasa el percentil 95 del rango de k valores normales estándar (2.772 para dos), así que su probabilidad sin diferencia es menor que 5%; la interacción operador por pieza y el orden de las piezas se dejan a un estudio R&R.";
     detailsGageRunReference: "The run chart follows AIAG's Measurement Systems Analysis (4th ed., 2010), which plots each reading by part and operator to look for outliers, operator differences and drift before working out the gage R&R; D₄ takes the exact d₂ and d₃ of the range of m normal values.", "La gráfica de corridas sigue el manual Measurement Systems Analysis de AIAG (4.ª ed., 2010), que grafica cada lectura por pieza y operador para buscar valores atípicos, diferencias entre operadores y deriva antes de calcular el R&R; D₄ toma los d₂ y d₃ exactos del rango de m valores normales.";
 }
 
@@ -72,6 +73,13 @@ fn ends(values: &Value) -> Option<(f64, f64)> {
     let least = numbers.iter().copied().reduce(f64::min)?;
     let most = numbers.iter().copied().reduce(f64::max)?;
     Some((least, most))
+}
+
+/// Whether k means of `each` readings, whose largest less smallest is `gap`, stand apart beyond the
+/// repeat scatter σ̂: the range of k normal means of spread σ̂/√each passes it with a chance below 5%.
+fn apart(gap: f64, sigma: f64, each: usize, k: usize) -> bool {
+    let w = gap / (sigma / (each as f64).sqrt());
+    w.is_finite() && k >= 2 && statlab_core::range::normal_range_sf(w, k as f64) < 0.05
 }
 
 /// The most flagged pairs In plain words names before "and n more".
@@ -88,6 +96,9 @@ pub fn run_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let n = value["n"].as_u64().unwrap_or(0) as usize;
     let mean = value["mean"].as_f64().unwrap_or(f64::NAN);
     let r_bar = value["rBar"].as_f64();
+    // Every cell's readings the same number of times, and the repeat scatter's σ̂ = R̄/d₂ from them.
+    let trials = value["trials"].as_u64().map(|t| t as usize).filter(|&t| t >= 2);
+    let sigma = r_bar.zip(trials).map(|(r_bar, t)| r_bar / range_constants(t as u32).0).filter(|s| s.is_finite() && *s > 0.0);
     let (mut plain, mut details) = (Vec::new(), Vec::new());
     // The question and the study.
     plain.push(if operators.is_empty() {
@@ -141,8 +152,11 @@ pub fn run_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
             .all(|row| row.as_array().into_iter().flatten().all(|trials| trials.as_array().is_some_and(|trials| !trials.is_empty())));
         if !crossed {
             said.push(p("plainGageRunOperatorsMixed"));
-        } else if let Some(r_bar) = r_bar {
-            said.push(p(if high - low > r_bar { "plainGageRunOperatorsApart" } else { "plainGageRunOperatorsAgree" }));
+        } else if let (Some(sigma), Some(trials)) = (sigma, trials) {
+            let each = parts.len() * trials;
+            let key =
+                if apart(high - low, sigma, each, operators.len()) { "plainGageRunOperatorsApart" } else { "plainGageRunOperatorsAgree" };
+            said.push(m(key, &[("count", count(each))]));
         }
         plain.push(join(said));
     }
@@ -180,8 +194,10 @@ pub fn run_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let drift = (balanced && trial_means.len() >= 2).then(|| (trial_means[0], trial_means[trial_means.len() - 1]));
     if let Some((first, last)) = drift {
         let mut said = vec![m("plainGageRunDrift", &[("first", stat(first)), ("last", stat(last))])];
-        if let Some(r_bar) = r_bar {
-            said.push(p(if (last - first).abs() >= r_bar { "plainGageRunDrifted" } else { "plainGageRunSteady" }));
+        if let Some(sigma) = sigma {
+            let each = parts.len() * operators.len().max(1);
+            let key = if apart((last - first).abs(), sigma, each, 2) { "plainGageRunDrifted" } else { "plainGageRunSteady" };
+            said.push(m(key, &[("count", count(each))]));
         }
         plain.push(join(said));
     }
@@ -229,9 +245,33 @@ pub fn run_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     if let Some((first, last)) = drift {
         spreads.push(m("detailsGageRunTrials", &[("first", sig(first)), ("last", sig(last)), ("change", sig(last - first))]));
     }
+    if let Some(sigma) = sigma.filter(|_| drift.is_some() || (operators.len() > 1 && operator_ends.is_some())) {
+        spreads.push(m("detailsGageRunCheck", &[("sigma", sig(sigma))]));
+    }
     if !spreads.is_empty() {
         details.push(join(spreads));
     }
     details.push(p("detailsGageRunReference"));
     (plain, details)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::apart;
+
+    /// Averages are told apart only past the 95th percentile of the range of k normal averages,
+    /// each of `each` readings: 2.772 standard errors for two and 3.314 for three, so the same gap
+    /// counts with 30 readings an average and not with one (the gate review found the verdicts
+    /// ignored how many readings each average holds).
+    #[test]
+    fn apart_takes_the_number_of_readings_into_account() {
+        assert!(!apart(2.75, 1.0, 1, 2));
+        assert!(apart(2.8, 1.0, 1, 2));
+        assert!(!apart(3.3, 1.0, 1, 3));
+        assert!(apart(3.35, 1.0, 1, 3));
+        assert!(!apart(0.4, 1.0, 30, 2));
+        assert!(apart(0.6, 1.0, 30, 2));
+        assert!(!apart(1.0, 0.0, 30, 2), "no spread: no verdict");
+        assert!(!apart(1.0, 1.0, 30, 1), "one average: nothing to compare");
+    }
 }

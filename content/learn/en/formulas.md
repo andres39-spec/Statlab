@@ -543,6 +543,10 @@ Each of n readings yᵢ of a reference part with value xᵢ has a bias dᵢ = y�
 ```formula
 Line:          d = a + b·x,   s = √(SSE / (n − 2)),   t = b / SE(b) and a / SE(a),  DF = n − 2
 Band (95%):    a + b·x ± t(0.975, n − 2)·s·√(1/n + (x − x̄)²/Sxx)
+Range method (the default, for k references of m readings each):
+Level j:       d̄ⱼ = mean of its m biases,    t = d̄ⱼ / ((Rⱼ/d₂*(1, m))/√m),   DF = Patnaik's ν(1, m)
+Average bias:  d̄ = mean of all n biases,     t = d̄ / (s_r/√n),    s_r = R̄/d₂*(k, m),   DF = ν(k, m)
+Standard deviation method (and the average when the counts differ):
 Level j:       d̄ⱼ = mean of its mⱼ biases,   t = d̄ⱼ / (sⱼ/√mⱼ),   DF = mⱼ − 1
 Average bias:  d̄ = mean of all n biases,     t = d̄ / (s_r/√n),    s_r² = ΣΣ(dᵢⱼ − d̄ⱼ)² / (n − k)
 With the process variation PV:  linearity = |b|·PV,   %linearity = 100·|b|,   %bias = 100·|d̄|/PV
@@ -597,7 +601,7 @@ Within an appraiser the m ratings are their trials; between appraisers every rat
 W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n − 1)·W,   DF = n − 1
 ```
 
-and against the standard each trial's Kendall's tau-b, averaged over the J trials, with z = τ̄/SE after τ̄ is moved 2/(Jn(n − 1)) toward 0, and SE = √(2(2n + 5)) / (3√(Jn(n − 1))). See [attribute agreement analysis](learn:attribute-agreement-analysis).
+and against the standard each trial's Kendall's tau-b, averaged over the J trials, with z = τ̄/SE after τ̄ is moved 2/(Jn(n − 1)) toward 0 (but not past it), its p-value one-sided, P(Z ≥ z), and SE = √(2(2n + 5)) / (3√(Jn(n − 1))). See [attribute agreement analysis](learn:attribute-agreement-analysis).
 
 ## Probability plots
 

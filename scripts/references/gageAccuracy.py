@@ -17,7 +17,12 @@ mpmath at 40 significant digits:
   own readings, t = average/(sᵢ/√nᵢ) on nᵢ − 1 degrees of freedom; the
   average bias of every reading by the pooled repeatability, the readings'
   standard deviation about their own reference's mean,
-  s_r = √(Σ(nᵢ − 1)sᵢ²/Σ(nᵢ − 1)), t = average/(s_r/√n) on Σ(nᵢ − 1). With
+  s_r = √(Σ(nᵢ − 1)sᵢ²/Σ(nᵢ − 1)), t = average/(s_r/√n) on Σ(nᵢ − 1). That
+  is the "sd" method; the default, "range", is the AIAG manual's sample-range
+  method, which Minitab's help gives by default: each reference's
+  repeatability is its range over Duncan's d₂*(1, m) on Patnaik's degrees of
+  freedom, and the average's R̄/d₂*(g, m) on Patnaik's ν for g ranges of m
+  (the pooled standard deviation when the references were read unequally). With
   a process variation PV (6 times the process's standard deviation):
   linearity = |b|·PV, %linearity = 100|b|, and each %bias = 100|bias|/PV.
 - Type 1 gage study: one reference part of value x_m read n times, with a
@@ -29,7 +34,9 @@ mpmath at 40 significant digits:
   freedom; the reference lines x_m ± K/200·T; and the resolution, when
   given, as a percentage of T.
 
-The published examples: StatLab's Learn article on gage linearity and bias,
+The published examples: the AIAG manual's linearity study (five parts read
+twelve times each, process variation 14.1941) as Minitab's help works it,
+every number it prints, by the range method; StatLab's Learn article on gage linearity and bias,
 a coating gauge read six times on each of five reference foils, whose
 regression, biases, t values, band and %linearity are checked against the
 digits it prints; and its article on the type 1 gage study, an air gauge
@@ -42,10 +49,12 @@ repository root:
     python3 -m venv /tmp/refenv && /tmp/refenv/bin/pip install -r scripts/references/requirements.txt
     /tmp/refenv/bin/python scripts/references/gageAccuracy.py > src/analyses/references/gage-accuracy.json
 """
-import json, sys
+import json, math, sys
 from fractions import Fraction
 import mpmath as mp
 import numpy as np
+from scipy import integrate
+from scipy.stats import norm
 
 mp.mp.dps = 40
 
@@ -79,7 +88,42 @@ def t_quantile(p, df):
     return mp.findroot(lambda t: t_two_sided(t, df) - tail, mp.mpf(2))
 
 
-def linearity(references, readings, variation=None, band_points=21):
+def d2_quad(m):
+    return integrate.quad(lambda x: 1 - norm.cdf(x) ** m - norm.sf(x) ** m, -np.inf, np.inf, epsabs=1e-14, epsrel=1e-14, limit=400)[0]
+
+
+def d3_quad(m, d2):
+    f = lambda w, x: 1 - norm.cdf(x + w) ** m - norm.sf(x) ** m + (norm.cdf(x + w) - norm.cdf(x)) ** m
+    ew2 = 2 * integrate.dblquad(f, -13, 13, 0, 26, epsabs=1e-13, epsrel=1e-13)[0]
+    return math.sqrt(ew2 - d2 * d2)
+
+
+CONSTANTS = {}
+
+
+def constants(m):
+    if m not in CONSTANTS:
+        d2 = d2_quad(m)
+        CONSTANTS[m] = (mp.mpf(d2), mp.mpf(d3_quad(m, d2)))
+    return CONSTANTS[m]
+
+
+def d2_star(g, m):
+    """Duncan's d₂* by Patnaik's approximation, d₂ itself past 20 ranges (as the MSA manual)."""
+    d2, d3 = constants(m)
+    return d2 if g > 20 else mp.sqrt(d2 ** 2 + d3 ** 2 / g)
+
+
+def patnaik(g, m):
+    """ν with (E[χ_ν]/√ν)² = d₂²/(d₂² + d₃²/g)."""
+    d2, d3 = constants(m)
+    target = d2 ** 2 / (d2 ** 2 + d3 ** 2 / g)
+    e2 = lambda nu: 2 / nu * mp.exp(2 * (mp.loggamma((nu + 1) / 2) - mp.loggamma(nu / 2)))
+    guess = 1 / (2 * (1 - target))
+    return mp.findroot(lambda nu: mp.log(e2(nu)) - mp.log(target), (guess * 0.9, guess * 1.1), solver='anderson')
+
+
+def linearity(references, readings, variation=None, method='range', band_points=21):
     x = [mp.mpf(r) for r in references]
     y = [written_difference(v, r) for r, v in zip(references, readings)]
     n = len(x)
@@ -90,6 +134,8 @@ def linearity(references, readings, variation=None, band_points=21):
     b = sxy / sxx
     a = ybar - b * xbar
     sse = mp.fsum((yi - a - b * xi) ** 2 for xi, yi in zip(x, y))
+    if sse <= (8 * mp.mpf(sys.float_info.epsilon)) ** 2 * syy:
+        sse = mp.mpf(0)  # on a line, to the doubles' rounding, as the engine reads it
     df = n - 2
     s = mp.sqrt(sse / df)
     se_b = s / mp.sqrt(sxx)
@@ -102,31 +148,43 @@ def linearity(references, readings, variation=None, band_points=21):
         's': number(s), 'rSquared': number(1 - sse / syy) if syy > 0 else None, 'df': df,
     }
     levels = []
-    pooled_ss, pooled_df = mp.mpf(0), 0
+    pooled_ss, pooled_df, ranges, counts = mp.mpf(0), 0, [], set()
     for r in sorted(set(references)):
         biases = [yi for xi, yi in zip(x, y) if xi == mp.mpf(r)]
         m = len(biases)
+        counts.add(m)
         avg = mean(biases)
-        level = {'reference': number(r), 'n': m, 'bias': number(avg), 'sd': None, 't': None, 'p': None,
+        level = {'reference': number(r), 'n': m, 'bias': number(avg), 'sd': None, 'df': None, 't': None, 'p': None,
                  'percentBias': number(100 * abs(avg) / variation) if variation else None}
         if m >= 2:
             ss = mp.fsum((bi - avg) ** 2 for bi in biases)
             pooled_ss += ss
             pooled_df += m - 1
-            sd = mp.sqrt(ss / (m - 1))
-            level['sd'] = number(sd)
+            ranges.append(max(biases) - min(biases))
+            if method == 'range':
+                sd, nu = ranges[-1] / d2_star(1, m), patnaik(1, m)
+            else:
+                sd, nu = mp.sqrt(ss / (m - 1)), m - 1
+            level['sd'], level['df'] = number(sd), number(nu)
             if sd > 0:
                 t = avg / (sd / mp.sqrt(m))
-                level['t'], level['p'] = number(t), number(t_two_sided(t, m - 1))
+                level['t'], level['p'] = number(t), number(t_two_sided(t, nu))
         levels.append(level)
-    average = {'bias': number(ybar), 'sd': None, 'df': pooled_df, 't': None, 'p': None,
+    average = {'bias': number(ybar), 'method': 'sd', 'sd': None, 'df': pooled_df, 't': None, 'p': None,
                'percentBias': number(100 * abs(ybar) / variation) if variation else None}
-    if pooled_df > 0:
-        sr = mp.sqrt(pooled_ss / pooled_df)
-        average['sd'] = number(sr)
+    estimate = None
+    if method == 'range' and len(counts) == 1 and min(counts) >= 2:
+        m = min(counts)
+        average['method'] = 'range'
+        estimate = (mp.fsum(ranges) / len(ranges) / d2_star(len(ranges), m), patnaik(len(ranges), m))
+    elif pooled_df > 0:
+        estimate = (mp.sqrt(pooled_ss / pooled_df), pooled_df)
+    if estimate is not None:
+        sr, nu = estimate
+        average['sd'], average['df'] = number(sr), number(nu)
         if sr > 0:
             t = ybar / (sr / mp.sqrt(n))
-            average['t'], average['p'] = number(t), number(t_two_sided(t, pooled_df))
+            average['t'], average['p'] = number(t), number(t_two_sided(t, nu))
     q = t_quantile(mp.mpf('0.975'), df)
     lo, hi = min(x), max(x)
     band = []
@@ -135,7 +193,7 @@ def linearity(references, readings, variation=None, band_points=21):
         fitted = a + b * xk
         half = q * s * mp.sqrt(1 / mp.mpf(n) + (xk - xbar) ** 2 / sxx)
         band.append({'reference': number(xk), 'fit': number(fitted), 'lower': number(fitted - half), 'upper': number(fitted + half)})
-    out = {'n': n, 'fit': fit, 'levels': levels, 'average': average, 'band': band,
+    out = {'n': n, 'method': method, 'fit': fit, 'levels': levels, 'average': average, 'band': band,
            'linearity': number(abs(b) * variation) if variation else None,
            'percentLinearity': number(100 * abs(b)) if variation else None}
     return out
@@ -170,9 +228,10 @@ LINEARITY = []
 TYPE1 = []
 
 
-def linearity_case(name, references, readings, variation=None):
-    expected = linearity(references, readings, variation)
-    LINEARITY.append({'name': name, 'input': {'references': references, 'readings': readings, 'variation': variation}, 'expected': expected})
+def linearity_case(name, references, readings, variation=None, method='range'):
+    expected = linearity(references, readings, variation, method)
+    LINEARITY.append({'name': name, 'input': {'references': references, 'readings': readings, 'variation': variation, 'method': method},
+                      'expected': expected})
     return expected
 
 
@@ -188,7 +247,7 @@ FOILS = {20: [20.8, 18.5, 20.0, 19.5, 19.6, 19.7], 40: [39.2, 40.1, 39.8, 41.9, 
          80: [81.5, 80.9, 81.0, 81.8, 81.3, 80.7], 100: [101.3, 101.7, 102.4, 101.3, 101.3, 101.9]}
 refs = [r for r, vs in FOILS.items() for _ in vs]
 reads = [v for vs in FOILS.values() for v in vs]
-foils = linearity_case('The Learn article: a coating gauge on five foils', refs, reads, 24)
+foils = linearity_case('The Learn article: a coating gauge on five foils', refs, reads, 24, method='sd')
 f = foils['fit']
 assert printed(f['intercept'], -0.838, 3) and printed(f['seIntercept'], 0.247, 3) and printed(f['tIntercept'], -3.39, 2)
 assert printed(f['pIntercept'], 0.002, 3)
@@ -207,6 +266,28 @@ for at, lo, hi in [(20, -0.72, 0.03), (40, -0.12, 0.41), (60, 0.42, 0.85), (100,
     assert printed(band[at]['lower'], lo, 2) and printed(band[at]['upper'], hi, 2), (at, band[at])
 
 linearity_case('No process variation', refs, reads)
+linearity_case('The coating foils by the standard deviation, without a process variation', refs, reads, method='sd')
+
+# The AIAG manual's linearity study as Minitab's help works it: five parts read twelve times each,
+# by the sample-range method, against everything the help prints.
+AIAG = {2: [2.7, 2.5, 2.4, 2.5, 2.7, 2.3, 2.5, 2.5, 2.4, 2.4, 2.6, 2.4], 4: [5.1, 3.9, 4.2, 5.0, 3.8, 3.9, 3.9, 3.9, 3.9, 4.0, 4.1, 3.8],
+        6: [5.8, 5.7, 5.9, 5.9, 6.0, 6.1, 6.0, 6.1, 6.4, 6.3, 6.0, 6.1], 8: [7.6, 7.7, 7.8, 7.7, 7.8, 7.8, 7.8, 7.7, 7.8, 7.5, 7.6, 7.7],
+        10: [9.1, 9.3, 9.5, 9.3, 9.4, 9.5, 9.5, 9.5, 9.6, 9.2, 9.3, 9.4]}
+aiag_refs = [r for r, vs in AIAG.items() for _ in vs]
+aiag_reads = [v for vs in AIAG.values() for v in vs]
+aiag = linearity_case("The AIAG manual's study by the sample range", aiag_refs, aiag_reads, 14.1941)
+f = aiag['fit']
+assert printed(f['intercept'], 0.736667, 6) and printed(f['seIntercept'], 0.07252, 5) and printed(f['slope'], -0.131667, 6)
+assert printed(f['seSlope'], 0.01093, 5) and f['pIntercept'] < 0.0005 and f['pSlope'] < 0.0005
+assert printed(f['s'], 0.239540, 6) and printed(100 * f['rSquared'], 71.4, 1)
+assert printed(aiag['linearity'], 1.86889, 5) and printed(aiag['percentLinearity'], 13.2, 1)
+for level, (bias, percent, p) in zip(aiag['levels'], [(0.491667, 3.5, None), (0.125, 0.9, 0.293), (0.025, 0.2, 0.688),
+                                                    (-0.291667, 2.1, None), (-0.616667, 4.3, None)]):
+    assert printed(level['bias'], bias, 6) and printed(level['percentBias'], percent, 1), level
+    assert (p is None and level['p'] < 0.0005) or printed(level['p'], p, 3), level
+assert aiag['average']['method'] == 'range' and printed(aiag['average']['bias'], -0.053333, 6)
+assert printed(aiag['average']['percentBias'], 0.4, 1) and printed(aiag['average']['p'], 0.040, 3)
+linearity_case("The AIAG manual's study by the standard deviation", aiag_refs, aiag_reads, 14.1941, method='sd')
 
 
 def made_up(seed, references, per, slope, offset, sd, decimals, centre=0):
@@ -233,6 +314,8 @@ for name, args, variation in [
     linearity_case(name, rs, vs, variation)
 # One reading at some references: no SD or test there.
 linearity_case('Single readings at two references', [1, 2, 2, 3, 3, 3, 4], [1.01, 2.03, 1.99, 3.02, 3.04, 3.0, 4.05], 1)
+linearity_case('Single readings at two references, by the standard deviation', [1, 2, 2, 3, 3, 3, 4],
+               [1.01, 2.03, 1.99, 3.02, 3.04, 3.0, 4.05], 1, method='sd')
 # Readings that equal their references: no bias anywhere, no scatter.
 linearity_case('Readings exactly on a line', [1, 1, 2, 2, 3, 3], [1.1, 1.3, 2.2, 2.4, 3.3, 3.5], None)
 

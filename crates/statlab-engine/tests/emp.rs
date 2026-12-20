@@ -119,3 +119,92 @@ fn the_learn_articles_seals() {
     printed(&out["probableError"], 0.821, 3);
     printed(&out["intraclass"][1]["value"], 0.687, 3);
 }
+
+fn references() -> Value {
+    let path = format!("{}/../../src/analyses/references/emp-crossed.json", env!("CARGO_MANIFEST_DIR"));
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn agree(actual: &Value, expected: &Value, path: &str, tolerance: f64) {
+    match (actual, expected) {
+        (Value::Number(a), Value::Number(e)) => {
+            let (a, e) = (a.as_f64().unwrap(), e.as_f64().unwrap());
+            assert!((a - e).abs() <= tolerance * e.abs().max(1e-300), "{path}: {a} against {e}");
+        }
+        (Value::Array(a), Value::Array(e)) => {
+            assert_eq!(a.len(), e.len(), "{path}");
+            for (i, (a, e)) in a.iter().zip(e).enumerate() {
+                agree(a, e, &format!("{path}[{i}]"), tolerance);
+            }
+        }
+        (Value::Object(_), Value::Object(e)) => {
+            for (key, e) in e {
+                agree(&actual[key], e, &format!("{path}.{key}"), tolerance);
+            }
+        }
+        _ => assert_eq!(actual, expected, "{path}"),
+    }
+}
+
+/// Every case of scripts/references/empCrossed.py (mpmath to 40 digits): to 1e-12 for the ANOVA
+/// method, and to 1e-11 for Xbar and R, whose d₂ and d₃ the engine and the script each work out
+/// by their own quadratures to about 12 and 13 digits.
+#[test]
+fn reproduce_the_reference_cases() {
+    let refs = references();
+    let cases = refs["cases"].as_array().unwrap();
+    assert!(cases.len() >= 10);
+    for case in cases {
+        let name = case["name"].as_str().unwrap();
+        let tolerance = if case["input"]["method"] == "xbarR" { 1e-11 } else { 1e-12 };
+        let mut input = case["input"].clone();
+        if let Some(dataset) = input["cells"].as_str() {
+            input["cells"] = refs["datasets"][dataset].clone();
+        }
+        let out = emp(&input).unwrap_or_else(|e| panic!("{name}: {e}"));
+        agree(&out, &case["expected"], name, tolerance);
+    }
+}
+
+#[test]
+fn refuses_studies_it_cannot_analyse() {
+    let base = json!({"cells": gage_data(), "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null});
+    let mut one_operator = base.clone();
+    one_operator["cells"] = json!([[[1.0, 1.1]], [[2.0, 2.2]], [[3.0, 2.9]]]);
+    assert!(emp(&one_operator).unwrap_err().contains("at least 2 operators"));
+    for decision in [0.0, 1.0, -0.1] {
+        let mut wrong = base.clone();
+        wrong["decision"] = json!(decision);
+        assert!(emp(&wrong).unwrap_err().contains("false alarm"), "{decision}");
+    }
+    for increment in [0.0, -0.01] {
+        let mut wrong = base.clone();
+        wrong["increment"] = json!(increment);
+        assert!(emp(&wrong).unwrap_err().contains("increment"), "{increment}");
+    }
+}
+
+/// The help's study scaled by 2^±600 keeps every share and class, and its spreads scale with it.
+#[test]
+fn keeps_far_magnitudes() {
+    let input = |factor: f64| {
+        let cells: Vec<Vec<Vec<f64>>> = (0..10)
+            .map(|i| [A, B, C].iter().map(|operator| operator[3 * i..3 * i + 3].iter().map(|y| y * factor).collect()).collect())
+            .collect();
+        json!({"cells": cells, "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null})
+    };
+    let base = emp(&input(1.0)).unwrap();
+    for factor in [2f64.powi(600), 2f64.powi(-600)] {
+        let out = emp(&input(factor)).unwrap();
+        for (a, b) in out["components"].as_array().unwrap().iter().zip(base["components"].as_array().unwrap()) {
+            assert!((a["percent"].as_f64().unwrap() / b["percent"].as_f64().unwrap() - 1.0).abs() < 1e-13, "{a} against {b}");
+            assert!((a["stdev"].as_f64().unwrap() / (b["stdev"].as_f64().unwrap() * factor) - 1.0).abs() < 1e-13, "{a} against {b}");
+        }
+        for (a, b) in out["intraclass"].as_array().unwrap().iter().zip(base["intraclass"].as_array().unwrap()) {
+            assert!((a["value"].as_f64().unwrap() - b["value"].as_f64().unwrap()).abs() < 1e-13);
+            assert_eq!(a["class"], b["class"]);
+        }
+        let pe = out["probableError"].as_f64().unwrap() / (base["probableError"].as_f64().unwrap() * factor);
+        assert!((pe - 1.0).abs() < 1e-13, "{pe}");
+    }
+}

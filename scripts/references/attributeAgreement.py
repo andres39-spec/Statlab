@@ -189,7 +189,8 @@ def correlation(trials, standard):
     tc = mp.fsum(taus) / k
     se = mp.sqrt(2 * (2 * N + 5)) / (3 * mp.sqrt(k * N * (N - 1)))
     shift = mp.mpf(2) / (k * N * (N - 1))
-    z = (tc - shift if tc > 0 else tc + shift) / se
+    # The continuity correction moves tau toward 0 and stops there; the test is one-sided.
+    z = (max(tc - shift, 0) if tc > 0 else min(tc + shift, 0)) / se
     return {'coef': number(tc), 'se': number(se), 'z': number(z), 'p': number(upper_normal(z))}
 
 

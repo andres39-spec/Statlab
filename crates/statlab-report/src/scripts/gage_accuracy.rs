@@ -9,6 +9,7 @@ use statlab_data::js;
 use statlab_data::worksheet::{CellValue, Worksheet};
 
 use super::basic_tests::{glossary, m, num, p, table};
+use super::control_python::RANGE_CONSTANTS;
 use super::descriptive::{data_decimals, variable_name};
 use super::{Built, PythonScript, finite, values_of};
 
@@ -19,6 +20,8 @@ pub struct LinearitySettings {
     pub column: usize,
     /// The process variation (6σ of the process), for %linearity and %bias.
     pub variation: Option<f64>,
+    /// "range" (each reference's range over d₂*, the default) or "sd".
+    pub method: String,
 }
 
 /// The settings of a type 1 gage study as the builder takes them.
@@ -71,7 +74,37 @@ def difference(a, b):
     return float(Fraction(repr(a)) - Fraction(repr(b)))
 "#;
 
+/// The range method's constants, for gage linearity and bias.
+const RANGE_HELPERS: &str = r#"
+
+def d2_star(g, m):
+    """Duncan's d2*: the mean of the average of g ranges of m values, over the standard deviation,
+    by Patnaik's approximation sqrt(d2^2 + d3^2/g); d2 itself past 20 ranges."""
+    d2, d3 = range_constants(m)
+    return d2 if g > 20 else math.sqrt(d2 * d2 + d3 * d3 / g)
+
+
+def ln_chi_mean_squared(nu):
+    """ln of (E[chi_nu]/sqrt(nu))^2; from nu = 20 on by its series in a = nu/2, where the log-gammas cancel."""
+    a = nu / 2
+    if a < 10:
+        return 2 * (math.lgamma(a + 0.5) - math.lgamma(a)) - math.log(a)
+    w = 1 / (a * a)
+    return 2 * (-1 / 8 + w * (1 / 192 + w * (-1 / 640 + w * (17 / 14336 + w * (-31 / 18432 + w * (691 / 180224)))))) / a
+
+
+def patnaik(g, m):
+    """Patnaik's degrees of freedom for the average of g ranges of m values: the nu with
+    (E[chi_nu]/sqrt(nu))^2 = d2^2/(d2^2 + d3^2/g)."""
+    d2, d3 = range_constants(m)
+    c = d3 * d3 / (g * d2 * d2)
+    target = -math.log1p(c)
+    return optimize.brentq(lambda nu: ln_chi_mean_squared(nu) - target, 1e-3, 10 / c + 10, xtol=1e-300, rtol=4 * np.finfo(float).eps, maxiter=300)
+"#;
+
 const LINEARITY: &str = r#"
+if method not in ("range", "sd"):
+    raise ValueError('The method must be "range" or "sd".')
 n = len(readings)
 if len(set(references)) < 2 or n < 3:
     raise ValueError("A gage linearity study needs at least 2 reference values and 3 readings.")
@@ -93,6 +126,8 @@ a = ybar - b * xbar
 e = [q - b * p for p, q in zip(dx, dy)]
 total = math.fsum(e)
 sse = max(math.fsum(v * v for v in e) - total * total / n, 0.0)
+if sse <= (8 * sys.float_info.epsilon) ** 2 * syy:
+    sse = 0.0  # biases on a line, to the doubles' rounding
 df = n - 2
 s = math.sqrt(sse / df)
 se_b = s / math.sqrt(sxx)
@@ -108,30 +143,48 @@ def test(estimate, se):
 
 t_a, p_a = test(a, se_a)
 t_b, p_b = test(b, se_b)
+if not math.isfinite(math.ldexp(b, sx - sy)):
+    t_b, p_b = None, None  # no slope in the data's units, so no test of it
 
-# Each reference value's average bias, tested by its own readings; the spread pooled for the average.
-levels, pooled_ss, pooled_df = [], [], 0
+# Each reference value's average bias, tested by its own readings: by its range over d2*(1, m) with
+# Patnaik's degrees of freedom (method "range"), or by its standard deviation on m - 1 ("sd").
+levels, pooled_ss, pooled_df, ranges = [], [], 0, []
 for reference in sorted(set(x)):
     group = [q for p, q in zip(x, y) if p == reference]
     k = len(group)
     mean, ss = centred(group)
-    level = {"reference": reference, "n": k, "bias": mean, "sd": None, "t": None, "p": None, "percentBias": None}
+    level = {"reference": reference, "n": k, "bias": mean, "sd": None, "df": None, "t": None, "p": None, "percentBias": None}
     if k >= 2:
         pooled_ss.append(ss)
         pooled_df += k - 1
-        sd = math.sqrt(ss / (k - 1))
-        level["sd"] = sd
+        ranges.append(max(group) - min(group))
+        if method == "range":
+            sd, nu = ranges[-1] / d2_star(1, k), patnaik(1, k)
+        else:
+            sd, nu = math.sqrt(ss / (k - 1)), k - 1
+        level["sd"], level["df"] = sd, nu
         if sd > 0:
             level["t"] = mean / (sd / math.sqrt(k))
-            level["p"] = two_sided(level["t"], k - 1)
+            level["p"] = two_sided(level["t"], nu)
     levels.append(level)
-average = {"bias": ybar, "sd": None, "df": pooled_df, "t": None, "p": None, "percentBias": None}
-if pooled_df > 0:
-    sr = math.sqrt(math.fsum(pooled_ss) / pooled_df)
-    average["sd"] = sr
+
+# The average bias: R-bar over d2*(g, m) when every reference was read the same m >= 2 times,
+# else the pooled standard deviation.
+counts = {level["n"] for level in levels}
+average = {"bias": ybar, "method": "sd", "sd": None, "df": pooled_df, "t": None, "p": None, "percentBias": None}
+estimate = None
+if method == "range" and len(counts) == 1 and min(counts) >= 2:
+    m = min(counts)
+    average["method"] = "range"
+    estimate = (math.fsum(ranges) / len(ranges) / d2_star(len(ranges), m), patnaik(len(ranges), m))
+elif pooled_df > 0:
+    estimate = (math.sqrt(math.fsum(pooled_ss) / pooled_df), pooled_df)
+if estimate is not None:
+    sr, nu = estimate
+    average["sd"], average["df"] = sr, nu
     if sr > 0:
         average["t"] = ybar / (sr / math.sqrt(n))
-        average["p"] = two_sided(average["t"], pooled_df)
+        average["p"] = two_sided(average["t"], nu)
 
 # The 95% confidence band of the line, at 21 points across the reference values.
 q = stats.t.ppf(0.975, df)
@@ -157,6 +210,7 @@ def xs(v):
 slope = math.ldexp(b, sx - sy)
 result = {
     "n": n,
+    "method": method,
     "fit": {
         "intercept": ys(a), "slope": slope, "seIntercept": ys(se_a), "seSlope": math.ldexp(se_b, sx - sy),
         "tIntercept": t_a, "tSlope": t_b, "pIntercept": p_a, "pSlope": p_b,
@@ -194,9 +248,11 @@ mean, ss = centred([math.ldexp(d, shift) for d in deviations])
 bias = math.ldexp(mean, -shift)
 sd = math.ldexp(math.sqrt(ss / (n - 1)), -shift)
 share = percent / 100 * tolerance  # K% of the tolerance
+value_shift = unit_shift(values)
+own_mean = math.ldexp(centred([math.ldexp(v, value_shift) for v in values])[0], -value_shift)
 
 result = {
-    "n": n, "mean": reference + bias, "sd": sd, "bias": bias, "df": n - 1,
+    "n": n, "mean": own_mean, "sd": sd, "bias": bias, "df": n - 1,
     "t": None, "p": None, "cg": None, "cgk": None,
     "percentRepeatability": None, "percentRepeatabilityBias": None,
     "lower": reference - share / 2, "upper": reference + share / 2,
@@ -228,7 +284,7 @@ fn py_list(values: &[f64]) -> String {
 
 fn header(title: &str) -> String {
     format!(
-        "# {title}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom fractions import Fraction\n\nimport numpy as np\nfrom scipy import stats\n"
+        "# {title}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nimport sys\nfrom fractions import Fraction\n\nimport numpy as np\nfrom scipy import optimize, stats\n"
     )
 }
 
@@ -252,12 +308,17 @@ pub fn linearity_script(worksheet: &Worksheet, settings: &LinearitySettings) -> 
     let (references, readings, cells) = pairs(worksheet, settings);
     let mut code = header("Gage linearity and bias");
     code.push_str(&format!(
-        "\n# Each row's reference value and reading (rows where both are numbers).\nreferences = {}\nreadings = {}\n# The process variation (6 standard deviations of the process), or None.\nvariation = {}\n",
+        "\n# Each row's reference value and reading (rows where both are numbers).\nreferences = {}\nreadings = {}\n# The process variation (6 standard deviations of the process), or None.\nvariation = {}\n# The repeatability behind the bias tests: \"range\" (each range over d2*) or \"sd\".\nmethod = {:?}\n",
         py_list(&references),
         py_list(&readings),
-        py_number(settings.variation)
+        py_number(settings.variation),
+        settings.method
     ));
     code.push_str(HELPERS);
+    code.push('\n');
+    code.push_str(RANGE_CONSTANTS);
+    code.push('\n');
+    code.push_str(RANGE_HELPERS);
     code.push_str(LINEARITY);
     let points: Vec<Value> = references.iter().zip(&readings).map(|(x, y)| json!([x, y - x])).collect();
     let meta = json!({
@@ -267,7 +328,7 @@ pub fn linearity_script(worksheet: &Worksheet, settings: &LinearitySettings) -> 
         "points": points,
         "decimals": data_decimals(cells.iter()),
     });
-    let input = json!({ "references": references, "readings": readings, "variation": settings.variation });
+    let input = json!({ "references": references, "readings": readings, "variation": settings.variation, "method": settings.method });
     Built { script: PythonScript { code, packages: vec!["numpy", "scipy"] }, meta, input }
 }
 

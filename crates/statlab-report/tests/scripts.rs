@@ -88,7 +88,7 @@ fn settings(id: &str) -> Value {
         "stat.quality.gage.emp" => {
             json!({ "part": 2, "operator": 1, "column": 0, "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null })
         }
-        "stat.quality.gage.linearity-bias" => json!({ "reference": 2, "column": 0, "variation": null }),
+        "stat.quality.gage.linearity-bias" => json!({ "reference": 2, "column": 0, "variation": null, "method": "range" }),
         "stat.quality.gage.attribute" => json!({
             "part": 1, "reference": 0, "column": 2, "data": "summarized", "trials": 6, "accept": "", "side": "lower", "limit": 10.25, "method": "aiag",
         }),

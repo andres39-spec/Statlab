@@ -89,7 +89,9 @@ words! {
     plainGageOneOperator: "All of that scatter comes from measuring the same part again, with a typical size of {repeat}; with one operator, differences between people can't show.", "Toda esa dispersión viene de medir la misma pieza otra vez, con un tamaño típico de {repeat}; con un solo operador, las diferencias entre personas no pueden verse.";
     plainGageNdc: "In practice, the system sorts these parts into about {ndc} groups it can reliably tell apart; 5 or more is the usual mark.", "En la práctica, el sistema separa estas piezas en unos {ndc} grupos que puede distinguir con seguridad; 5 o más es la marca usual.";
     plainGageNdcFew: "In practice, the system sorts these parts into only about {ndc} groups it can reliably tell apart, fewer than the usual 5, so it can't sort parts finely.", "En la práctica, el sistema separa estas piezas en solo unos {ndc} grupos que puede distinguir con seguridad, menos que los 5 usuales, así que no puede clasificar piezas con finura.";
-    plainGageNdcOne: "In practice, the system can't reliably tell these parts apart at all.", "En la práctica, el sistema no puede distinguir estas piezas con seguridad.";
+    plainGageNdcProcess: "In practice, the system sorts parts from your whole process into about {ndc} groups it can reliably tell apart; 5 or more is the usual mark.", "En la práctica, el sistema separa las piezas de todo tu proceso en unos {ndc} grupos que puede distinguir con seguridad; 5 o más es la marca usual.";
+    plainGageNdcProcessFew: "In practice, the system sorts parts from your whole process into only about {ndc} groups it can reliably tell apart, fewer than the usual 5, so it can't sort parts finely.", "En la práctica, el sistema separa las piezas de todo tu proceso en solo unos {ndc} grupos que puede distinguir con seguridad, menos que los 5 usuales, así que no puede clasificar piezas con finura.";
+    plainGageNdcOne: "In practice, the system can't reliably tell parts apart at all.", "En la práctica, el sistema no puede distinguir piezas con seguridad.";
     plainGageNoError: "Every repeated reading came out exactly the same, so the measuring adds no scatter here; check that the gage shows enough decimals to see real differences.", "Cada lectura repetida salió exactamente igual, así que la medición no agrega dispersión aquí; revisa que el instrumento muestre suficientes decimales para ver diferencias reales.";
     plainGageSample: "These percentages lean on the parts covering the range the process really makes: parts picked too much alike make the measuring look worse than it is, and parts picked too far apart make it look better.", "Estos porcentajes dependen de que las piezas cubran el rango que el proceso realmente produce: piezas demasiado parecidas hacen ver peor la medición de lo que es, y piezas demasiado distintas la hacen ver mejor.";
     plainGageHistory: "You gave the process's usual spread from its history, so the comparison is against that rather than against these parts.", "Diste la dispersión usual del proceso según su historial, así que la comparación es contra eso y no contra estas piezas.";
@@ -228,7 +230,16 @@ pub fn crossed_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     plain.push(match value["ndc"].as_u64() {
         None => p("plainGageNoError"),
         Some(1) => p("plainGageNdcOne"),
-        Some(ndc) => m(if ndc >= 5 { "plainGageNdc" } else { "plainGageNdcFew" }, &[("ndc", count(ndc as usize))]),
+        Some(ndc) => {
+            let process = value["historicalUsed"] == json!(true);
+            let key = match (process, ndc >= 5) {
+                (false, true) => "plainGageNdc",
+                (false, false) => "plainGageNdcFew",
+                (true, true) => "plainGageNdcProcess",
+                (true, false) => "plainGageNdcProcessFew",
+            };
+            m(key, &[("ndc", count(ndc as usize))])
+        }
     });
     plain.push(p(if value["historicalUsed"] == json!(true) { "plainGageHistory" } else { "plainGageSample" }));
     let worst = if tolerance.is_finite() { study.max(tolerance) } else { study };

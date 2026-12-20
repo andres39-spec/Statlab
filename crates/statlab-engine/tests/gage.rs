@@ -284,3 +284,25 @@ fn run_chart_refuses_what_it_cannot_plot_and_keeps_far_magnitudes() {
         }
     }
 }
+
+/// A one-sided limit exactly at the readings' mean leaves no room on that side: no %Tolerance
+/// (the gate review found 1.8e15% where 2·|mean − limit| rounded to a few units in the last
+/// place); a limit a little away gives a finite one.
+#[test]
+fn a_one_sided_limit_at_the_mean_gives_no_tolerance_percent() {
+    let cells = json!([[[1.0, 1.25], [1.5, 1.0]], [[2.0, 2.5], [2.25, 2.0]], [[3.0, 3.25], [3.0, 3.5]]]);
+    let readings = [1.0, 1.25, 1.5, 1.0, 2.0, 2.5, 2.25, 2.0, 3.0, 3.25, 3.0, 3.5];
+    let mean = readings.iter().sum::<f64>() / 12.0;
+    for side in ["lower", "upper"] {
+        let mut input = study(cells.clone());
+        input[side] = json!(mean);
+        let out = gage(&input).unwrap();
+        for row in out["components"].as_array().unwrap() {
+            assert!(row["tolerancePercent"].is_null(), "{side}: {row}");
+        }
+        input[side] = json!(if side == "lower" { mean - 1.0 } else { mean + 1.0 });
+        let out = gage(&input).unwrap();
+        let total = out["components"].as_array().unwrap().iter().find(|row| row["source"] == "total").unwrap();
+        assert!(total["tolerancePercent"].as_f64().is_some_and(|p| p.is_finite() && p > 0.0), "{side}: {total}");
+    }
+}

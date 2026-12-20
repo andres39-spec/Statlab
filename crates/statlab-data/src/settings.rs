@@ -45,6 +45,8 @@ pub const TABLE_PERCENTS: &[&str] = &["none", "row", "column", "total"];
 pub const FIT_TESTS: &[&str] = &["equal", "specific", "historical"];
 /// Gage R&R's methods of analysis.
 pub const GAGE_METHODS: &[&str] = &["anova", "xbarR"];
+/// How gage linearity and bias estimates the repeatability behind its bias tests.
+pub const LINEARITY_METHODS: &[&str] = &["range", "sd"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -948,9 +950,12 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("increment", nullable(num_from(0.0, f64::INFINITY))),
         ]),
         "stat.quality.gage.run-chart" => obj(vec![("part", Shape::Column), ("operator", Shape::OptionalColumn), ("column", Shape::Column)]),
-        "stat.quality.gage.linearity-bias" => {
-            obj(vec![("reference", Shape::Column), ("column", Shape::Column), ("variation", nullable(num_from(0.0, f64::INFINITY)))])
-        }
+        "stat.quality.gage.linearity-bias" => obj(vec![
+            ("reference", Shape::Column),
+            ("column", Shape::Column),
+            ("variation", nullable(num_from(0.0, f64::INFINITY))),
+            ("method", choice(LINEARITY_METHODS)),
+        ]),
         "stat.quality.gage.type-1" => obj(vec![
             ("column", Shape::Column),
             ("reference", num()),

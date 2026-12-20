@@ -311,8 +311,11 @@ fn correlation(trials: &[Vec<usize>], standard: &[usize], k: usize) -> Option<Ke
     let coef = fsum(taus?) / judges;
     let pairs = judges * n * (n - 1.0);
     let se = (2.0 * (2.0 * n + 5.0)).sqrt() / (3.0 * pairs.sqrt());
+    // The continuity correction moves the coefficient toward 0 and stops there, so a coefficient
+    // within 2/pairs of 0 gives z = 0 rather than one of the other sign. The test is one-sided:
+    // the alternative is that the appraisers agree with the standard better than chance.
     let shift = 2.0 / pairs;
-    let z = (if coef > 0.0 { coef - shift } else { coef + shift }) / se;
+    let z = (if coef > 0.0 { (coef - shift).max(0.0) } else { (coef + shift).min(0.0) }) / se;
     Some(Kendall::Correlation { coef, se, z, p: ndtr(-z) })
 }
 

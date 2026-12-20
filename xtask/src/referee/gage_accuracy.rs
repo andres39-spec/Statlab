@@ -46,10 +46,29 @@ fn linearity(
     references: Vec<Option<f64>>,
     readings: Vec<Option<f64>>,
     variation: Value,
+    method: &str,
     label: &str,
 ) -> Result<bool> {
     let columns = vec![numeric("Reference", references), numeric("Reading", readings)];
-    agree(referee, "stat.quality.gage.linearity-bias", columns, &json!({ "reference": 0, "column": 1, "variation": variation }), label)
+    let settings = json!({ "reference": 0, "column": 1, "variation": variation, "method": method });
+    let worksheet = sheet(columns);
+    match referee.verdict("stat.quality.gage.linearity-bias", &worksheet, &settings).map_err(|error| format!("{label}: {error}"))? {
+        Verdict::Differ(found) => {
+            // By the range method each repeatability is R/d₂* on Patnaik's degrees of freedom, and
+            // the engine and the Python each work d₂* and ν out by their own quadratures, to about
+            // 12 and 13 digits; a p-value far in the tail multiplies that relative error by about
+            // t²·(ν + 1)/(ν + t²) (1.6e-12 of a p of 1.4e-10 at t ≈ 9), so p-values agree to 1e-10.
+            let found: Vec<_> = found
+                .into_iter()
+                .filter(|d| {
+                    let loose = method == "range" && d.path.ends_with(".p");
+                    !(loose && matches!((d.python.as_f64(), d.rust.as_f64()), (Some(a), Some(b)) if super::agree(a, b, 10)))
+                })
+                .collect();
+            none(&found, label).map(|()| true)
+        }
+        Verdict::BothRefused => Ok(false),
+    }
 }
 
 fn type1(referee: &mut Referee, values: Vec<Option<f64>>, settings: Value, label: &str) -> Result<bool> {
@@ -73,7 +92,8 @@ fn linearity_references(referee: &mut Referee) -> Result<()> {
     for case in refs["linearity"].as_array().ok_or("no linearity cases")? {
         let label = case["name"].as_str().unwrap_or_default();
         let input = &case["input"];
-        if !linearity(referee, floats(&input["references"]), floats(&input["readings"]), input["variation"].clone(), label)? {
+        let method = input["method"].as_str().unwrap_or("range");
+        if !linearity(referee, floats(&input["references"]), floats(&input["readings"]), input["variation"].clone(), method, label)? {
             return Err(format!("{label}: both engines refused it"));
         }
     }
@@ -106,7 +126,8 @@ fn linearity_random(referee: &mut Referee) -> Result<()> {
         let variation = if k % 2 == 0 { json!(round(step * levels as f64 * (0.5 + random.next()))) } else { Value::Null };
         let label = format!("random linearity {k}");
         let (references, readings) = rows.iter().map(|&(r, v)| (Some(r), Some(v))).unzip();
-        if !linearity(referee, references, readings, variation, &label)? {
+        let method = if k % 5 == 3 { "sd" } else { "range" };
+        if !linearity(referee, references, readings, variation, method, &label)? {
             return Err(format!("{label}: both engines refused it"));
         }
     }
@@ -137,9 +158,16 @@ fn linearity_edges(referee: &mut Referee) -> Result<()> {
         ("negative references", (references.iter().map(|&v| Some(-v)).collect(), readings.iter().map(|&v| Some(-v)).collect()), json!(6)),
     ];
     for (label, (references, readings), variation) in cases {
-        if !linearity(referee, references, readings, variation, label)? {
-            return Err(format!("{label}: both engines refused it"));
+        for method in ["range", "sd"] {
+            if !linearity(referee, references.clone(), readings.clone(), variation.clone(), method, label)? {
+                return Err(format!("{label} ({method}): both engines refused it"));
+            }
         }
+    }
+    // References a subnormal apart: no slope in the data's units, so no test of it.
+    let subnormal = (some(&[0.0, 0.0, 0.0, 5e-324]), some(&[0.0, 1e-300, 2e-300, 5e-324]));
+    if !linearity(referee, subnormal.0, subnormal.1, Value::Null, "range", "references a subnormal apart")? {
+        return Err("references a subnormal apart: both engines refused it".to_owned());
     }
     Ok(())
 }

@@ -781,6 +781,12 @@ pub const gageVariationHint: Localized = Localized {
     en: "6 standard deviations of the process, for %Linearity and %Bias.",
     es: "6 desviaciones estándar del proceso, para el %Linealidad y el %Sesgo.",
 };
+pub const gageLinMethod: Localized = Localized { en: "Repeatability for the bias tests", es: "Repetibilidad para las pruebas del sesgo" };
+pub const gageLinMethodRange: Localized = Localized {
+    en: "Sample range (each range over d₂*, as the AIAG manual)",
+    es: "Rango muestral (cada rango entre d₂*, como el manual de AIAG)",
+};
+pub const gageLinMethodSd: Localized = Localized { en: "Sample standard deviation", es: "Desviación estándar muestral" };
 pub const gageT1Readings: Localized = Localized { en: "Readings of the reference part", es: "Lecturas de la pieza de referencia" };
 pub const gageT1ReadingsHint: Localized = Localized {
     en: "One reference part measured many times in a row (25 to 50 is usual).",
@@ -1610,6 +1616,9 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("gageLinReadingsHint", gageLinReadingsHint),
     ("gageVariation", gageVariation),
     ("gageVariationHint", gageVariationHint),
+    ("gageLinMethod", gageLinMethod),
+    ("gageLinMethodRange", gageLinMethodRange),
+    ("gageLinMethodSd", gageLinMethodSd),
     ("gageT1Readings", gageT1Readings),
     ("gageT1ReadingsHint", gageT1ReadingsHint),
     ("gageT1Reference", gageT1Reference),

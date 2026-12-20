@@ -110,7 +110,9 @@ words! {
     detailsLinFit: "Gage linearity and bias: bias = reading − reference for each of {n} readings at {refs} reference values, regressed on the reference by least squares: bias = {a} + {b} × reference, S = {s}, R² = {r2}%. The slope's t = {t} on {df} degrees of freedom gives p = {p}.", "Linealidad y sesgo del sistema de medición: sesgo = lectura − referencia para cada una de {n} lecturas en {refs} valores de referencia, en regresión sobre la referencia por mínimos cuadrados: sesgo = {a} + {b} × referencia, S = {s}, R² = {r2}%. La t de la pendiente = {t} con {df} grados de libertad da p = {p}.";
     detailsLinFitFlat: "Gage linearity and bias: bias = reading − reference for each of {n} readings at {refs} reference values, regressed on the reference by least squares: bias = {a} + {b} × reference, S = {s}; the biases fall on the line exactly, so the slope has no test.", "Linealidad y sesgo del sistema de medición: sesgo = lectura − referencia para cada una de {n} lecturas en {refs} valores de referencia, en regresión sobre la referencia por mínimos cuadrados: sesgo = {a} + {b} × referencia, S = {s}; los sesgos caen exactamente sobre la recta, así que la pendiente no tiene prueba.";
     detailsLinEnds: "The fitted bias is {lowFit} at {low} and {highFit} at {high}; the 95% confidence band of the line is a + b·x ± t(0.975, {df})·S·√(1/n + (x − x̄)²/Sxx).", "El sesgo ajustado es {lowFit} en {low} y {highFit} en {high}; la banda de confianza del 95% de la recta es a + b·x ± t(0.975, {df})·S·√(1/n + (x − x̄)²/Sxx).";
-    detailsLinAverage: "Each reference's average bias is tested against 0 by a 1-sample t test on its own readings; the average bias of all readings, {bias}, by the pooled repeatability s_r = {sr} on {df} degrees of freedom: t = {t}, p = {p}.", "El sesgo promedio de cada referencia se prueba contra 0 con una prueba t de 1 muestra sobre sus propias lecturas; el sesgo promedio de todas las lecturas, {bias}, con la repetibilidad combinada s_r = {sr} con {df} grados de libertad: t = {t}, p = {p}.";
+    detailsLinAverage: "Each reference's average bias is tested against 0 by a 1-sample t test on its own readings, its standard deviation on m − 1 degrees of freedom; the average bias of all readings, {bias}, by the pooled repeatability s_r = {sr} on {df} degrees of freedom: t = {t}, p = {p}.", "El sesgo promedio de cada referencia se prueba contra 0 con una prueba t de 1 muestra sobre sus propias lecturas, su desviación estándar con m − 1 grados de libertad; el sesgo promedio de todas las lecturas, {bias}, con la repetibilidad combinada s_r = {sr} con {df} grados de libertad: t = {t}, p = {p}.";
+    detailsLinAverageRange: "By the sample-range method of the AIAG manual, each reference's repeatability is its range over Duncan's d₂*(1, m), R/d₂*, on Patnaik's degrees of freedom, and its average bias is tested against 0 by t = bias·√m/(R/d₂*); the average bias of all readings, {bias}, by s_r = R̄/d₂*(g, m) = {sr} on {df} degrees of freedom: t = {t}, p = {p}.", "Por el método del rango muestral del manual de AIAG, la repetibilidad de cada referencia es su rango entre el d₂*(1, m) de Duncan, R/d₂*, con los grados de libertad de Patnaik, y su sesgo promedio se prueba contra 0 con t = sesgo·√m/(R/d₂*); el sesgo promedio de todas las lecturas, {bias}, con s_r = R̄/d₂*(g, m) = {sr} con {df} grados de libertad: t = {t}, p = {p}.";
+    detailsLinAverageMixed: "By the sample-range method of the AIAG manual, each reference's repeatability is its range over Duncan's d₂*(1, m), on Patnaik's degrees of freedom; the references were not all read the same number of times, so no single d₂*(g, m) applies, and the average bias of all readings, {bias}, is tested by the pooled standard deviation s_r = {sr} on {df} degrees of freedom: t = {t}, p = {p}.", "Por el método del rango muestral del manual de AIAG, la repetibilidad de cada referencia es su rango entre el d₂*(1, m) de Duncan, con los grados de libertad de Patnaik; las referencias no se leyeron todas el mismo número de veces, así que no aplica un solo d₂*(g, m), y el sesgo promedio de todas las lecturas, {bias}, se prueba con la desviación estándar combinada s_r = {sr} con {df} grados de libertad: t = {t}, p = {p}.";
     detailsLinAverageUntested: "No reference value has two readings, so no bias has a test.", "Ningún valor de referencia tiene dos lecturas, así que ningún sesgo tiene prueba.";
     detailsLinVariation: "With process variation PV = {pv}: linearity = |b| × PV = {linearity}, %linearity = 100|b| = {percent}%, and %bias = 100|bias|/PV = {bias}% on average.", "Con variación del proceso PV = {pv}: linealidad = |b| × PV = {linearity}, %linealidad = 100|b| = {percent}%, y %sesgo = 100|sesgo|/PV = {bias}% en promedio.";
     detailsLinReference: "The method follows AIAG's Measurement Systems Analysis (4th ed., 2010), chapter III, section B: the slope's t test checks linearity and the t tests check bias, each at the 5% level; the gage is accepted as linear and unbiased where the band holds bias = 0.", "El método sigue el manual Measurement Systems Analysis de AIAG (4.ª ed., 2010), capítulo III, sección B: la prueba t de la pendiente revisa la linealidad y las pruebas t revisan el sesgo, cada una al 5%; el sistema se acepta como lineal y sin sesgo donde la banda contiene sesgo = 0.";
@@ -256,11 +258,18 @@ pub fn linearity_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
     details.push(join(first));
     details.push(match (f(&average["sd"]), f(&average["t"]), bias_p) {
         (Some(sr), Some(t), Some(p_value)) => m(
-            "detailsLinAverage",
+            match (value["method"].as_str(), average["method"].as_str()) {
+                (Some("range"), Some("range")) => "detailsLinAverageRange",
+                (Some("range"), _) => "detailsLinAverageMixed",
+                _ => "detailsLinAverage",
+            },
             &[
                 ("bias", sig(bias)),
                 ("sr", sig(sr)),
-                ("df", count(average["df"].as_u64().unwrap_or(0) as usize)),
+                ("df", {
+                    let df = average["df"].as_f64().unwrap_or(0.0);
+                    if df.fract() == 0.0 { count(df as usize) } else { num("fixed2", df) }
+                }),
                 ("t", num("fixed2", t)),
                 ("p", pv(p_value)),
             ],

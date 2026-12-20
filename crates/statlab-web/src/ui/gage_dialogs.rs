@@ -354,6 +354,7 @@ pub(crate) fn linearity(tool: Tool) -> Form {
     let column = RwSignal::new(usable.get(1).map_or(-1, |&index| index as i64));
     let variation_text = RwSignal::new(String::new());
     let variation = number_reader(tool, variation_text, positive);
+    let method = RwSignal::new("range");
     let can_submit = Signal::derive(move || {
         let (reference, column) = (reference.get(), column.get());
         reference >= 0 && column >= 0 && reference != column && variation.with(|(_, error)| error.is_none())
@@ -366,6 +367,7 @@ pub(crate) fn linearity(tool: Tool) -> Form {
                 "reference": reference.get_untracked(),
                 "column": column.get_untracked(),
                 "variation": variation.get_untracked().0,
+                "method": method.get_untracked(),
             }));
         }),
         submit_label: None,
@@ -379,6 +381,7 @@ pub(crate) fn linearity(tool: Tool) -> Form {
                 {column_choice(tool, words(tool, dl::gageLinReference), columns, reference.into(), move |chosen| reference.set(chosen), false, hint(dl::gageLinReferenceHint))}
                 {column_choice(tool, words(tool, dl::gageLinReadings), columns, column.into(), move |chosen| column.set(chosen), false, hint(dl::gageLinReadingsHint))}
                 {number_box(tool, dl::gageVariation, variation_text, Signal::derive(move || variation.with(|(_, error)| error.clone())), Some(dl::gageVariationHint))}
+                {radios(tool, "linearity-method", dl::gageLinMethod, &[("range", dl::gageLinMethodRange), ("sd", dl::gageLinMethodSd)], method)}
             }
             .into_any()
         }),

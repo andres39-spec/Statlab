@@ -252,7 +252,9 @@ def evaluate(out, components, order, grand, multiplier, lower, upper, tolerance,
         tol = lambda s: multiplier * s / mp.mpf(tolerance)
     elif lower is not None or upper is not None:
         limit = mp.mpf(lower if lower is not None else upper)
-        tol = lambda s: multiplier * s / 2 / abs(limit - grand)
+        # A limit within rounding of the mean gives no %Tolerance, as the engine reads it.
+        near = abs(limit - grand) <= 4 * mp.mpf(sys.float_info.epsilon) * max(abs(limit), abs(grand))
+        tol = None if near else (lambda s: multiplier * s / 2 / abs(limit - grand))
     else:
         tol = None
     rows = []

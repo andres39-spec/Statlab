@@ -634,7 +634,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("historical", Js::Null),
         ],
         "stat.quality.gage.run-chart" => vec![("operator", Js::Null)],
-        "stat.quality.gage.linearity-bias" => vec![("variation", Js::Null)],
+        "stat.quality.gage.linearity-bias" => vec![("variation", Js::Null), ("method", s("range"))],
         "stat.quality.gage.attribute" => {
             vec![("data", s("summarized")), ("trials", Js::Number(20.0)), ("accept", s("")), ("side", s("lower")), ("method", s("aiag"))]
         }

@@ -133,7 +133,7 @@ fn sample(id: &str) -> Json {
         "stat.quality.gage.emp" => {
             json!({ "part": 6, "operator": 2, "column": 0, "method": "xbarR", "alpha": 0.1, "decision": 0.01, "increment": 0.1 })
         }
-        "stat.quality.gage.linearity-bias" => json!({ "reference": 6, "column": 0, "variation": 12 }),
+        "stat.quality.gage.linearity-bias" => json!({ "reference": 6, "column": 0, "variation": 12, "method": "range" }),
         "stat.quality.gage.attribute" => json!({
             "part": 1, "reference": 0, "column": 6, "data": "summarized", "trials": 3, "accept": "", "side": "upper", "limit": 10.5, "method": "regression",
         }),
