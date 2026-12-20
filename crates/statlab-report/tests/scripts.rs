@@ -89,6 +89,9 @@ fn settings(id: &str) -> Value {
         "stat.quality.gage.attribute" => json!({
             "part": 1, "reference": 0, "column": 2, "data": "summarized", "trials": 6, "accept": "", "side": "lower", "limit": 10.25, "method": "aiag",
         }),
+        "stat.quality.attribute-agreement" => {
+            json!({ "rating": 2, "sample": 3, "appraiser": 1, "standard": -1, "ordered": true, "level": 0.9 })
+        }
         "stat.quality.gage.type-1" => json!({
             "column": 0, "reference": 10.2, "lower": 9, "upper": 12, "tolerance": null, "percent": 15, "multiplier": 4, "resolution": null,
         }),
@@ -202,7 +205,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 87);
+    assert_eq!(ANALYSES.len(), 88);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

@@ -13,6 +13,7 @@ use statlab_data::worksheet::Worksheet;
 use super::anom::{AnomSettings, anom_script};
 use super::anova::{AnovaSettings, anova_script};
 use super::association::{AssociationSettings, association_script};
+use super::attribute_agreement::{AttributeAgreementSettings, attribute_agreement_script};
 use super::attribute_gage::{AttributeGageSettings, attribute_gage_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
@@ -133,6 +134,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.gage.linearity-bias", "gage_linearity_bias.py"),
     ("stat.quality.gage.type-1", "gage_type_one.py"),
     ("stat.quality.gage.attribute", "attribute_gage_study.py"),
+    ("stat.quality.attribute-agreement", "attribute_agreement_analysis.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -746,6 +748,17 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 method: text(s, "method")?,
             };
             attribute_gage_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.attribute-agreement" => {
+            let settings = AttributeAgreementSettings {
+                rating: column(s, "rating")?,
+                sample: column(s, "sample")?,
+                appraiser: column(s, "appraiser")?,
+                standard: optional_column(s, "standard")?,
+                ordered: flag(s, "ordered")?,
+                level: number(s, "level")?,
+            };
+            attribute_agreement_script(ws, &settings, regional, natural)?
         }
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => {
             let analysis = &id["stat.quality.capability.".len()..];

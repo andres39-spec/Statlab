@@ -1,6 +1,6 @@
 //! Example 2 (v1's `src/examples/moldingDefects.ts`): where do an injection-molding cell's defects
 //! come from? Attributes control charts, Pareto charts by count and by cost, bar and pie charts, a
-//! cause-and-effect diagram, Xbar-S charts and a dotplot of cap weights by mold cavity, and the
+//! cause-and-effect diagram, an attribute agreement study of three inspectors, Xbar-S charts and a dotplot of cap weights by mold cavity, and the
 //! tests of a proportion defective, of two inspections' proportions, of a rate of blemishes and of
 //! two shifts' rates of short shots, a tally of one shift's rejects, and chi-square tests of the
 //! week's mix of defects and of the defect type's link to the shift.
@@ -43,6 +43,31 @@ const DEFECTS: [Defect; 7] = [
 /// logged them: 14 short shots, 6 flash, 4 sink marks, 3 black specks, 2 warps, 2 color streaks
 /// and a bubble.
 const LAST_SHIFT: [usize; 32] = [0, 1, 0, 2, 0, 3, 0, 1, 4, 0, 5, 0, 2, 0, 1, 3, 0, 6, 0, 1, 2, 0, 4, 0, 5, 1, 0, 3, 2, 0, 1, 0];
+
+/// The inspectors' study: 20 caps, the lab's verdict on each (F for fail), and each inspector's
+/// two blind rounds over them, cap 1 to 20.
+const LAB: &str = "PPFPPFFPPPFPPFFPPFPF";
+const INSPECTORS: [(&str, [&str; 2]); 3] = [
+    ("Ana", ["PPFPPFFPPPFPPFFPPFPF", "PPFPPFFPPPFPPFPPPFPF"]),
+    ("Luis", ["PPFPPFPPPPFPPFFFPFPF", "PPFPPFFPFPFPPFFFPFPF"]),
+    ("Marta", ["PPFPPFPPFPPPPFPPPFPF", "PPPPPFFPPPPPPFFFPFPF"]),
+];
+
+fn verdict(letter: u8, lang: Lang) -> &'static str {
+    match (letter == b'P', lang) {
+        (true, Lang::En) => "Pass",
+        (false, Lang::En) => "Fail",
+        (true, _) => "Pasa",
+        (false, _) => "Rechaza",
+    }
+}
+
+/// The study's rows: each round, each inspector, caps 1 to 20.
+fn study_rows() -> impl Iterator<Item = (usize, &'static str, u8)> {
+    (0..2).flat_map(|round| {
+        INSPECTORS.iter().flat_map(move |(name, rounds)| rounds[round].bytes().enumerate().map(move |(cap, letter)| (cap, *name, letter)))
+    })
+}
 
 /// The defects found in the week after the 25 days, in the order of `DEFECTS`.
 const THIS_WEEK: [f64; 7] = [70.0, 22.0, 14.0, 10.0, 6.0, 6.0, 3.0];
@@ -197,6 +222,28 @@ pub fn molding_defects() -> Example {
         formula: None,
     });
     columns.push(numeric("defects", named("Defects", "Defectos"), DEFECTS.iter().flat_map(|defect| defect.shifts).collect()));
+    columns.push(numeric("cap", named("Cap", "Tapa"), study_rows().map(|(cap, _, _)| (cap + 1) as f64).collect()));
+    columns.push(ExampleColumn {
+        key: "inspector",
+        name: named("Inspector", "Inspector"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::Same(text_cells(study_rows().map(|(_, name, _)| name)))),
+        formula: None,
+    });
+    columns.push(ExampleColumn {
+        key: "verdict",
+        name: named("Verdict", "Veredicto"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::ByLang(Box::new(|lang| text_cells(study_rows().map(|(_, _, letter)| verdict(letter, lang)))))),
+        formula: None,
+    });
+    columns.push(ExampleColumn {
+        key: "lab",
+        name: named("Lab verdict", "Veredicto laboratorio"),
+        kind: ColumnType::Text,
+        values: Some(ColumnValues::ByLang(Box::new(|lang| text_cells(study_rows().map(|(cap, _, _)| verdict(LAB.as_bytes()[cap], lang)))))),
+        formula: None,
+    });
     let cavity = (0..weight.len()).map(|i| (i % 4 + 1) as f64).collect();
     columns.push(numeric("weight", named("Weight", "Peso"), weight));
     columns.push(numeric("cavity", named("Cavity", "Cavidad"), cavity));
@@ -206,8 +253,8 @@ pub fn molding_defects() -> Example {
         file: named("molding-defects", "defectos-de-moldeo"),
         title: named("Defects in an injection-molding cell", "Defectos en una celda de moldeo por inyección"),
         summary: named(
-            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, and cap weights by mold cavity.",
-            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto y el peso de las tapas por cavidad.",
+            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, an agreement study of the cap inspectors against the lab, and cap weights by mold cavity.",
+            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto, un estudio de concordancia de los inspectores de tapas frente al laboratorio y el peso de las tapas por cavidad.",
         ),
         columns,
         givens: &["4.2", "500", "610", "200", "1.10", "0.42"],
@@ -332,6 +379,15 @@ pub fn molding_defects() -> Example {
                 ])
             }),
             N::causeEffect,
+            step("stat.quality.attribute-agreement", |c, _| {
+                object([
+                    ("rating", text(c("verdict"))),
+                    ("sample", text(c("cap"))),
+                    ("appraiser", text(c("inspector"))),
+                    ("standard", text(c("lab"))),
+                ])
+            }),
+            N::agreement,
             step("stat.control-charts.subgroups.xbar-s", |c, _| {
                 object([("columns", names(c, ["weight"])), ("subgroup", fixed_size(10.0))])
             }),

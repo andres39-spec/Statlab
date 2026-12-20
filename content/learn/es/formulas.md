@@ -564,6 +564,25 @@ Curva de desempeño:   P(aceptar en x) = Φ(a₀ + b·x)
 
 Un sesgo positivo pone el punto de cambio debajo del límite. Consulta el [estudio del sistema de medición por atributos](learn:attribute-gage-study).
 
+## Análisis de concordancia de atributos
+
+Cada evaluador califica cada una de n muestras m veces en k categorías. Para un conjunto de n muestras calificadas m veces cada una, sea x_sj el número de calificaciones de la muestra s en la categoría j y S_j = Σ_s x_sj. La kappa de Fleiss de la categoría j y la global, con el error estándar cuando no hay concordancia más allá del azar:
+
+```formula
+κ_j = 1 − Σ_s x_sj(m − x_sj) / (nm(m − 1)·p_j(1 − p_j)),   p_j = S_j / (nm)
+κ = 1 − Σ_s Σ_j x_sj(m − x_sj) / (nm(m − 1)·Σ_j p_j(1 − p_j))
+EE(κ_j) = √(2/(nm(m − 1))),   EE(κ) = √(2/(nm(m − 1))·[(Σ p_j q_j)² − Σ p_j q_j(q_j − p_j)]) / Σ p_j q_j,   q_j = 1 − p_j
+z = κ / EE(κ),   p = P(Z > z)
+```
+
+Dentro de un evaluador las m calificaciones son sus ensayos; entre evaluadores cuenta cada calificación de cada evaluador. Contra el estándar, cada ensayo se empareja con el estándar como dos calificaciones (m = 2) y se promedian las kappas de los T ensayos, Var = Σ Var / T². El porcentaje de muestras que coinciden lleva el intervalo de Clopper y Pearson, unilateral cuando coinciden todas o ninguna (entonces la cota inferior en 100% es α^(1/n)). Para categorías con orden, el coeficiente de concordancia de Kendall de los ensayos, con Rᵢ la suma de los rangos medios de una muestra en los J ensayos y T el Σ(t³ − t) de los empates:
+
+```formula
+W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n − 1)·W,   GL = n − 1
+```
+
+y contra el estándar la tau-b de Kendall de cada ensayo, promediada en los J ensayos, con z = τ̄/EE después de mover τ̄ 2/(Jn(n − 1)) hacia 0, y EE = √(2(2n + 5)) / (3√(Jn(n − 1))). Consulta el [análisis de concordancia de atributos](learn:attribute-agreement-analysis).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

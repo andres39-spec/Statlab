@@ -13,11 +13,12 @@ use serde_json::json;
 use statlab_data::js::trim;
 use statlab_report::i18n::Localized;
 use statlab_report::i18n::dialogs as dl;
+use statlab_report::scripts::attribute_agreement::{MOST_CATEGORIES, MOST_RATINGS, MOST_SAMPLES};
 use statlab_report::scripts::attribute_gage::MOST_PARTS as MOST_PARTS_ATTRIBUTE;
 use statlab_report::scripts::gage::{MOST_OPERATORS, MOST_PARTS};
 
 use super::analyses::{group_count, labelled_group_select, number, numeric_columns, words};
-use super::tools::{Form, Tool, column_choice, empty, marked, radios, text_box};
+use super::tools::{Form, Tool, check, column_choice, empty, marked, radios, text_box};
 
 /// A number field's value and its problem: empty is none.
 type Read = (Option<f64>, Option<String>);
@@ -480,6 +481,75 @@ pub(crate) fn attribute(tool: Tool) -> Form {
                 {radios(tool, "gage-attribute-side", dl::gageAgSide, &[("lower", dl::gageAgLowerSide), ("upper", dl::gageAgUpperSide)], side)}
                 {number_box(tool, dl::gageAgLimit, limit_text, required(tool, limit, limit_text), Some(dl::gageAgLimitHint))}
                 {radios(tool, "gage-attribute-method", dl::gageAgMethod, &[("aiag", dl::gageAgAiag), ("regression", dl::gageAgRegression)], method)}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// Attribute agreement analysis: the ratings, the samples, the appraisers and, if known, each
+/// sample's standard rating, with whether the categories are ordered and the confidence level.
+pub(crate) fn agreement(tool: Tool) -> Form {
+    use super::association_dialogs::{field_of, level_of};
+
+    let rating = RwSignal::new(-1i64);
+    let sample = RwSignal::new(-1i64);
+    let appraiser = RwSignal::new(-1i64);
+    let standard = RwSignal::new(-1i64);
+    let ordered = RwSignal::new(false);
+    let (level_text, level) = level_of(tool);
+    let counts_ok = Memo::new(move |_| {
+        let sheet = &tool.worksheet().worksheet;
+        group_count(sheet, rating.get()) <= MOST_CATEGORIES
+            && group_count(sheet, sample.get()) <= MOST_SAMPLES
+            && group_count(sheet, appraiser.get()) <= MOST_RATINGS
+            && (standard.get() < 0 || group_count(sheet, standard.get()) <= MOST_CATEGORIES)
+    });
+    let can_submit = Signal::derive(move || {
+        let (rating, sample, appraiser, standard) = (rating.get(), sample.get(), appraiser.get(), standard.get());
+        rating >= 0
+            && sample >= 0
+            && appraiser >= 0
+            && rating != sample
+            && rating != appraiser
+            && sample != appraiser
+            && (standard < 0 || ![rating, sample, appraiser].contains(&standard))
+            && level.with(|(value, _)| value.is_some())
+            && counts_ok.get()
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({
+                "rating": rating.get_untracked(),
+                "sample": sample.get_untracked(),
+                "appraiser": appraiser.get_untracked(),
+                "standard": standard.get_untracked(),
+                "ordered": ordered.get_untracked(),
+                "level": level.get_untracked().0.unwrap_or(95.0) / 100.0,
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if statlab_data::worksheet::used_column_count(&tool.worksheet().worksheet) == 0 {
+                return empty(tool, dl::qtNoColumns);
+            }
+            view! {
+                {labelled_group_select(tool, dl::agreeRating, move || vec![sample.get(), appraiser.get(), standard.get()], rating, MOST_CATEGORIES, move || {
+                    tool.t(dl::agreeRatingHint)().to_owned()
+                })}
+                {labelled_group_select(tool, dl::agreeSample, move || vec![rating.get(), appraiser.get(), standard.get()], sample, MOST_SAMPLES, move || {
+                    tool.t(dl::agreeSampleHint)().to_owned()
+                })}
+                {labelled_group_select(tool, dl::agreeAppraiser, move || vec![rating.get(), sample.get(), standard.get()], appraiser, MOST_RATINGS, move || {
+                    tool.t(dl::agreeAppraiserHint)().to_owned()
+                })}
+                {labelled_group_select(tool, dl::agreeStandard, move || vec![rating.get(), sample.get(), appraiser.get()], standard, MOST_CATEGORIES, move || {
+                    tool.t(dl::agreeStandardHint)().to_owned()
+                })}
+                {check(tool, dl::agreeOrdered, ordered)}
+                {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
             }
             .into_any()
         }),

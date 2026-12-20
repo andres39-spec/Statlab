@@ -564,6 +564,25 @@ Performance curve:   P(accept at x) = Φ(a₀ + b·x)
 
 A positive bias puts the switch point below the limit. See the [attribute gage study](learn:attribute-gage-study).
 
+## Attribute agreement analysis
+
+Each of the appraisers rates each of n samples m times into k categories. For a set of n samples each rated m times, let x_sj be the ratings of sample s in category j and S_j = Σ_s x_sj. Fleiss' kappa for category j and overall, with the standard error under no agreement beyond chance:
+
+```formula
+κ_j = 1 − Σ_s x_sj(m − x_sj) / (nm(m − 1)·p_j(1 − p_j)),   p_j = S_j / (nm)
+κ = 1 − Σ_s Σ_j x_sj(m − x_sj) / (nm(m − 1)·Σ_j p_j(1 − p_j))
+SE(κ_j) = √(2/(nm(m − 1))),   SE(κ) = √(2/(nm(m − 1))·[(Σ p_j q_j)² − Σ p_j q_j(q_j − p_j)]) / Σ p_j q_j,   q_j = 1 − p_j
+z = κ / SE(κ),   p = P(Z > z)
+```
+
+Within an appraiser the m ratings are their trials; between appraisers every rating of every appraiser counts. Against the standard, each trial is paired with the standard as two ratings (m = 2), and the kappas of the T trials averaged, Var = Σ Var / T². The percent of samples matched comes with Clopper and Pearson's interval, one-sided when every sample or none matched (then the lower bound at 100% is α^(1/n)). For ordered categories, Kendall's coefficient of concordance of the trials, with Rᵢ the sum of a sample's mid-ranks over the J trials and T the ties' Σ(t³ − t):
+
+```formula
+W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n − 1)·W,   DF = n − 1
+```
+
+and against the standard each trial's Kendall's tau-b, averaged over the J trials, with z = τ̄/SE after τ̄ is moved 2/(Jn(n − 1)) toward 0, and SE = √(2(2n + 5)) / (3√(Jn(n − 1))). See [attribute agreement analysis](learn:attribute-agreement-analysis).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

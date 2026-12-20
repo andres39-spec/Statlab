@@ -152,6 +152,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Attribute gage study", es: "Estudio del sistema de medición por atributos" },
         tools: &["stat.quality.gage.attribute"],
     },
+    FormulaSection {
+        heading: Localized { en: "Attribute agreement analysis", es: "Análisis de concordancia de atributos" },
+        tools: &["stat.quality.attribute-agreement"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

@@ -356,7 +356,7 @@ const STAT: MenuEntry = submenu(
                         leaf("vda-5", "VDA 5 study", "Estudio VDA 5", "P8"),
                     ],
                 ),
-                leaf("attribute-agreement", "Attribute agreement analysis", "Análisis de concordancia de atributos", "P3"),
+                command("attribute-agreement", "Attribute agreement analysis…", "Análisis de concordancia de atributos…"),
                 SEP,
                 leaf("multi-vari", "Multi-vari chart", "Gráfica multi-vari", "P5"),
                 leaf("variability", "Variability chart", "Gráfica de variabilidad", "P5"),

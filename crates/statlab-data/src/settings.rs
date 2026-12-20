@@ -963,6 +963,14 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("limit", num()),
             ("method", choice(&["aiag", "regression"])),
         ]),
+        "stat.quality.attribute-agreement" => obj(vec![
+            ("rating", Shape::Column),
+            ("sample", Shape::Column),
+            ("appraiser", Shape::Column),
+            ("standard", Shape::OptionalColumn),
+            ("ordered", Shape::Bool),
+            ("level", means_level()),
+        ]),
         "stat.quality.gage.nested" => obj(vec![
             ("part", Shape::Column),
             ("operator", Shape::Column),
@@ -1044,6 +1052,13 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 maybe(field(s, "trials")).is_some_and(|t| t >= 1.0)
             };
             distinct && data_ok
+        }
+        "stat.quality.attribute-agreement" => {
+            let (rating, sample, appraiser, standard) = (n(s, "rating"), n(s, "sample"), n(s, "appraiser"), n(s, "standard"));
+            rating != sample
+                && rating != appraiser
+                && sample != appraiser
+                && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
         }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
         "stat.quality.cause-effect" => {

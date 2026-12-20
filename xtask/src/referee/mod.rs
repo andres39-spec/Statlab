@@ -13,6 +13,7 @@
 mod anom;
 mod anova;
 mod association;
+mod attribute_agreement;
 mod attribute_gage;
 mod basic_tests;
 mod capability;
@@ -450,6 +451,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(gage::TESTS);
     tests.extend_from_slice(gage_accuracy::TESTS);
     tests.extend_from_slice(attribute_gage::TESTS);
+    tests.extend_from_slice(attribute_agreement::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

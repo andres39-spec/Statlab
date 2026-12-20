@@ -830,6 +830,30 @@ pub const gageAgLimitHint: Localized =
 pub const gageAgMethod: Localized = Localized { en: "Test of the bias", es: "Prueba del sesgo" };
 pub const gageAgAiag: Localized = Localized { en: "AIAG (20 checks of 8 parts)", es: "AIAG (20 revisiones de 8 piezas)" };
 pub const gageAgRegression: Localized = Localized { en: "Regression", es: "Regresión" };
+pub const agreeRating: Localized = Localized { en: "Ratings", es: "Calificaciones" };
+pub const agreeRatingHint: Localized = Localized {
+    en: "Each rating, one row a rating: text or numbers, such as pass and fail or a grade.",
+    es: "Cada calificación, una fila por calificación: texto o números, como pasa y rechaza o un grado.",
+};
+pub const agreeSample: Localized = Localized { en: "Samples", es: "Muestras" };
+pub const agreeSampleHint: Localized = Localized {
+    en: "The column naming the sample (part, item) each rating is of.",
+    es: "La columna que nombra la muestra (pieza, artículo) de cada calificación.",
+};
+pub const agreeAppraiser: Localized = Localized { en: "Appraisers", es: "Evaluadores" };
+pub const agreeAppraiserHint: Localized = Localized {
+    en: "Who gave each rating; each appraiser rates every sample the same number of times.",
+    es: "Quién dio cada calificación; cada evaluador califica cada muestra el mismo número de veces.",
+};
+pub const agreeStandard: Localized = Localized { en: "Known standard (optional)", es: "Estándar conocido (opcional)" };
+pub const agreeStandardHint: Localized = Localized {
+    en: "Each sample's correct rating, the same on every row of a sample; leave it empty if no one knows it.",
+    es: "La calificación correcta de cada muestra, la misma en cada fila de una muestra; déjala vacía si nadie la conoce.",
+};
+pub const agreeOrdered: Localized = Localized {
+    en: "The categories are ordered (grades), so add Kendall's coefficients",
+    es: "Las categorías tienen orden (grados), así que agrega los coeficientes de Kendall",
+};
 pub const tablesVariables: Localized = Localized { en: "Variables", es: "Variables" };
 pub const tablesVariablesHint: Localized = Localized {
     en: "Columns of categories, text or numbers; each is tallied on its own.",
@@ -1601,6 +1625,15 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("gageAgMethod", gageAgMethod),
     ("gageAgAiag", gageAgAiag),
     ("gageAgRegression", gageAgRegression),
+    ("agreeRating", agreeRating),
+    ("agreeRatingHint", agreeRatingHint),
+    ("agreeSample", agreeSample),
+    ("agreeSampleHint", agreeSampleHint),
+    ("agreeAppraiser", agreeAppraiser),
+    ("agreeAppraiserHint", agreeAppraiserHint),
+    ("agreeStandard", agreeStandard),
+    ("agreeStandardHint", agreeStandardHint),
+    ("agreeOrdered", agreeOrdered),
     ("tablesVariables", tablesVariables),
     ("tablesVariablesHint", tablesVariablesHint),
     ("tablesPercents", tablesPercents),

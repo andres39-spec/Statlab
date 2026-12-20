@@ -127,7 +127,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.quality.gage.attribute", None),
     ("stat.quality.gage.emp", Some("P3")),
     ("stat.quality.gage.vda-5", Some("P8")),
-    ("stat.quality.attribute-agreement", Some("P3")),
+    ("stat.quality.attribute-agreement", None),
     ("stat.quality.multi-vari", Some("P5")),
     ("stat.quality.variability", Some("P5")),
     ("stat.quality.tolerance-intervals", Some("P8")),

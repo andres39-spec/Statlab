@@ -23,6 +23,7 @@ macro_rules! words {
 
 pub mod anova;
 pub mod association;
+pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic;
 pub mod control;
@@ -69,6 +70,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(gage_run::WORDS)
         .chain(gage_accuracy::WORDS)
         .chain(attribute_gage::WORDS)
+        .chain(attribute_agreement::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

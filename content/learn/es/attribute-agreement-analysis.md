@@ -5,7 +5,7 @@ slug: analisis-de-concordancia-de-atributos
 category: msa
 tools: stat.quality.attribute-agreement
 related: attribute-gage-study, gage-study-worksheet, measurement-system-analysis-explained, cross-tabulation-chi-square, gage-rr-crossed
-updated: 2026-12-02
+updated: 2026-12-21
 ---
 
 El **análisis de concordancia de atributos** evalúa un sistema de medición cuyo resultado es una categoría y no un número: pasa o no pasa, un tipo de defecto, una calificación de 1 a 5. Es la contraparte de un [estudio R&R cruzado](learn:gage-rr-crossed) para los juicios. Varios evaluadores califican el mismo conjunto de artículos más de una vez, sin saber cuál es cuál, y el análisis hace tres preguntas: ¿cada evaluador coincide consigo mismo?, ¿los evaluadores coinciden entre sí?, ¿coinciden con la respuesta correcta?
@@ -65,18 +65,22 @@ Una planta de plásticos inspecciona tapas moldeadas buscando líneas de flujo. 
 | --- | --- | --- | --- | --- |
 | Dentro de A | 9 de 10 | 90% | 55.5% a 99.7% | 0.80 |
 | Dentro de B | 8 de 10 | 80% | 44.4% a 97.5% | 0.58 |
-| Dentro de C | 10 de 10 | 100% | 69.2% a 100% | 1.00 |
+| Dentro de C | 10 de 10 | 100% | 74.1% a 100% | 1.00 |
 | A contra el estándar | 9 de 10 | 90% | 55.5% a 99.7% | 0.90 |
 | B contra el estándar | 8 de 10 | 80% | 44.4% a 97.5% | 0.79 |
 | C contra el estándar | 9 de 10 | 90% | 55.5% a 99.7% | 0.78 |
 | Entre evaluadores | 7 de 10 | 70% | 34.8% a 93.3% | 0.73 |
-| Todos contra el estándar | 7 de 10 | 70% | 34.8% a 93.3% | |
+| Todos contra el estándar | 7 de 10 | 70% | 34.8% a 93.3% | 0.82 |
 
 Para revisar la fórmula de kappa, toma el valor entre evaluadores: seis calificaciones por tapa, así que P_i = 1 para las siete tapas en las que todos coinciden, y para la tapa 3 (cinco P, una F) P_i = (5×4 + 1×0)/(6×5) = 0.667; las tapas 5 (tres P, tres F) y 8 dan 0.400 y 0.667. Entonces P̄ = 0.873, p_P = 37/60 = 0.617, p_F = 0.383, P̄_e = 0.617² + 0.383² = 0.527 y κ = (0.873 − 0.527)/(1 − 0.527) = 0.73.
 
 ```chart
 {"type": "bar", "title": "Porcentaje de tapas calificadas en total concordancia con el estándar", "categories": ["Inspector A", "Inspector B", "Inspector C", "Todos los inspectores"], "values": [90, 80, 90, 70], "yLabel": "% de concordancia con el estándar"}
 ```
+
+Cuando todas las muestras coinciden (el inspector C consigo mismo), el intervalo solo tiene extremo inferior: 74.1% es la cota unilateral de 95%, 0.05 elevado a 1/10, porque un 100% no puede equivocarse por arriba. La kappa de todas las calificaciones contra el estándar, 0.82, empareja cada uno de los seis ensayos (las calificaciones de un inspector a las diez tapas en un intento) con el estándar como si fueran dos evaluadores, calcula la kappa de Fleiss de cada par y promedia las seis.
+
+En StatLab, **Estadísticas › Herramientas de calidad › Análisis de concordancia de atributos** toma las calificaciones, las muestras y los evaluadores en tres columnas, una calificación por fila, con el estándar en una cuarta columna si se conoce; imprime cada tabla de arriba con su intervalo y la kappa de Fleiss, los coeficientes de Kendall cuando las categorías están ordenadas, y la gráfica de la concordancia de cada evaluador con su intervalo.
 
 ## Cómo interpretar los resultados
 

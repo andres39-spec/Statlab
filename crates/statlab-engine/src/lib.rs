@@ -16,6 +16,7 @@ use serde::de::DeserializeOwned;
 pub mod anom;
 pub mod anova;
 pub mod association;
+pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic_tests;
 pub mod calc;
@@ -155,6 +156,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.gage.linearity-bias",
     "stat.quality.gage.type-1",
     "stat.quality.gage.attribute",
+    "stat.quality.attribute-agreement",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -244,6 +246,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.gage.linearity-bias" => run_with(input, |input| gage_accuracy::gage_linearity(&input)),
         "stat.quality.gage.type-1" => run_with(input, |input| gage_accuracy::gage_type1(&input)),
         "stat.quality.gage.attribute" => run_with(input, |input| attribute_gage::attribute_gage(&input)),
+        "stat.quality.attribute-agreement" => run_with(input, |input| attribute_agreement::attribute_agreement(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

@@ -1970,6 +1970,41 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.quality.attribute-agreement" => vec![
+            (
+                "rating",
+                n(
+                    "Each rating, one row a rating: text or numbers, such as pass and fail or a grade from 1 to 5.",
+                    "Cada calificación, una fila por calificación: texto o números, como pasa y rechaza o un grado de 1 a 5.",
+                ),
+            ),
+            (
+                "sample",
+                n("The column naming each sample (part, item) rated.", "La columna que nombra cada muestra (pieza, artículo) calificada."),
+            ),
+            (
+                "appraiser",
+                n(
+                    "The column naming each appraiser (inspector); every appraiser rates every sample the same number of times.",
+                    "La columna que nombra a cada evaluador (inspector); cada evaluador califica cada muestra el mismo número de veces.",
+                ),
+            ),
+            (
+                "standard",
+                n(
+                    "The column of each sample's known, correct rating (the same on every row of a sample), or null for none.",
+                    "La columna de la calificación conocida y correcta de cada muestra (la misma en cada fila de una muestra), o null para ninguna.",
+                ),
+            ),
+            (
+                "ordered",
+                n(
+                    "true when the categories have an order (grades 1 to 5), which adds Kendall's coefficients; false (the default) otherwise.",
+                    "true cuando las categorías tienen un orden (grados 1 a 5), lo que agrega los coeficientes de Kendall; false (por omisión) si no.",
+                ),
+            ),
+            ("level", n("The confidence level in percent (95 by default).", "El nivel de confianza en porcentaje (95 por omisión).")),
+        ],
         "stat.quality.gage.attribute" => vec![
             ("part", n("The column naming each part.", "La columna que nombra cada pieza.")),
             (
@@ -2174,6 +2209,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.gage.type-1" => n(
             "Either a positive tolerance or both limits, the upper above the lower; \"percent\", \"multiplier\" and \"resolution\" are positive.",
             "Una tolerancia positiva o ambos límites, el superior por encima del inferior; \"percent\", \"multiplier\" y \"resolution\" son positivos.",
+        ),
+        "stat.quality.attribute-agreement" => n(
+            "The rating, sample, appraiser and standard columns are different.",
+            "Las columnas de calificación, muestra, evaluador y estándar son distintas.",
         ),
         "stat.quality.gage.attribute" => n(
             "The part, reference and acceptance columns are different; summarized data need \"trials\" of 1 or more, raw data an \"accept\" answer.",

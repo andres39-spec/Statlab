@@ -5,7 +5,7 @@ slug: attribute-agreement-analysis
 category: msa
 tools: stat.quality.attribute-agreement
 related: attribute-gage-study, gage-study-worksheet, measurement-system-analysis-explained, cross-tabulation-chi-square, gage-rr-crossed
-updated: 2026-12-02
+updated: 2026-12-21
 ---
 
 **Attribute agreement analysis** evaluates a measurement system whose result is a category rather than a number: pass or fail, a defect type, a grade from 1 to 5. It is the counterpart of a [crossed gage R&R](learn:gage-rr-crossed) for judgments. Several appraisers rate the same set of items more than once, without knowing which item is which, and the analysis asks three questions: does each appraiser agree with themselves, do the appraisers agree with each other, and do they agree with the correct answer?
@@ -65,18 +65,22 @@ A plastics plant inspects molded covers for flow lines. A quality engineer sets 
 | --- | --- | --- | --- | --- |
 | Within A | 9 of 10 | 90% | 55.5% to 99.7% | 0.80 |
 | Within B | 8 of 10 | 80% | 44.4% to 97.5% | 0.58 |
-| Within C | 10 of 10 | 100% | 69.2% to 100% | 1.00 |
+| Within C | 10 of 10 | 100% | 74.1% to 100% | 1.00 |
 | A versus standard | 9 of 10 | 90% | 55.5% to 99.7% | 0.90 |
 | B versus standard | 8 of 10 | 80% | 44.4% to 97.5% | 0.79 |
 | C versus standard | 9 of 10 | 90% | 55.5% to 99.7% | 0.78 |
 | Between appraisers | 7 of 10 | 70% | 34.8% to 93.3% | 0.73 |
-| All versus standard | 7 of 10 | 70% | 34.8% to 93.3% | |
+| All versus standard | 7 of 10 | 70% | 34.8% to 93.3% | 0.82 |
 
 As a check of the kappa formula, take the between-appraisers value: six ratings per cover, so P_i = 1 for the seven covers where all agree, and for cover 3 (five P, one F) P_i = (5×4 + 1×0)/(6×5) = 0.667; covers 5 (three P, three F) and 8 give 0.400 and 0.667. Then P̄ = 0.873, p_P = 37/60 = 0.617, p_F = 0.383, P̄_e = 0.617² + 0.383² = 0.527 and κ = (0.873 − 0.527)/(1 − 0.527) = 0.73.
 
 ```chart
 {"type": "bar", "title": "Percent of covers rated in full agreement with the standard", "categories": ["Inspector A", "Inspector B", "Inspector C", "All inspectors"], "values": [90, 80, 90, 70], "yLabel": "% agreement with standard"}
 ```
+
+Where every sample agrees (inspector C with themself), the interval has only a lower end: 74.1% is the one-sided 95% bound, 0.05 to the power 1/10, since a 100% can't be wrong on the high side. The kappa of all the ratings against the standard, 0.82, pairs each of the six trials (one inspector's ratings of all ten covers on one try) with the standard as if they were two raters, works out Fleiss' kappa for each pair and averages the six.
+
+In StatLab, **Stat › Quality Tools › Attribute agreement analysis** takes the ratings, the samples and the appraisers in three columns, one rating a row, with the standard in a fourth column if it is known; it prints each table above with its interval and Fleiss' kappa, Kendall's coefficients when the categories are ordered, and the chart of each appraiser's agreement with its interval.
 
 ## How to read the results
 

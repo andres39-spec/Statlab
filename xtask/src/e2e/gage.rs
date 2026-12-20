@@ -1,6 +1,6 @@
 //! Stat › Quality Tools › Gage study › Gage R&R (crossed) (P3b), Gage R&R (nested) and the gage run
 //! chart (P3c), Gage linearity and bias and the Type 1 gage study (P3d), and the Attribute gage
-//! study (P3e) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! study and Attribute agreement analysis (P3e) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -14,6 +14,7 @@ pub const TESTS: &[Test] = &[
     ("gage linearity and bias: three references read twice", linearity_run),
     ("type 1 gage study: ten readings against limits", type1_run),
     ("attribute gage study: each check's answer for eight shafts", attribute_run),
+    ("attribute agreement analysis: three inspectors rate ten covers twice", agreement_run),
 ];
 
 fn crossed_runs(site: &Site) -> Result<()> {
@@ -273,6 +274,52 @@ fn attribute_run(site: &Site) -> Result<()> {
     // manual's t = 31.3·|bias|/repeatability = 2.792.
     let text = page.text(entry)?;
     for expected in ["Shaft", "S8", "9.97888", "378.558", "2.792", "AIAG"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn agreement_run(site: &Site) -> Result<()> {
+    // The Learn article's ten covers, rated twice by inspectors A, B and C, with the standard.
+    let standard = "PFPPFPFPPF";
+    let trials = [("A", ["PFPPFPFPPF", "PFPPFPFFPF"]), ("B", ["PFPPFPFPPF", "PFFPPPFPPF"]), ("C", ["PFPPPPFPPF", "PFPPPPFPPF"])];
+    let (mut covers, mut inspectors, mut ratings, mut standards) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    for (inspector, tries) in trials {
+        for ratings_of in tries {
+            for (cover, (rating, known)) in ratings_of.chars().zip(standard.chars()).enumerate() {
+                covers.push(json!(cover + 1));
+                inspectors.push(json!(inspector));
+                ratings.push(json!(rating.to_string()));
+                standards.push(json!(known.to_string()));
+            }
+        }
+    }
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Cover", "type": "numeric", "values": covers },
+        { "name": "Inspector", "type": "text", "values": inspectors },
+        { "name": "Rating", "type": "text", "values": ratings },
+        { "name": "Standard", "type": "text", "values": standards },
+    ])))?;
+    page.wait_eq("1".to_owned(), |page| cell(page, 0, 0))?;
+    let path = ["Stat", "Quality Tools", "Attribute agreement analysis"];
+    let dialog = open_dialog(&mut page, &path, "Attribute agreement analysis")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    for (label, column) in [("Ratings", "2"), ("Samples", "0"), ("Appraisers", "1"), ("Known standard (optional)", "3")] {
+        let select = page.find(Some(dialog), "combobox", Name::Is(label))?;
+        page.select(select, column)?;
+    }
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.quality.attribute-agreement");
+    assert_eq!(call["input"]["categories"], 2);
+    assert_eq!(call["input"]["ratings"].as_array().map(Vec::len), Some(3));
+    // Between appraisers 7 of 10 covers agree, κ = (0.87333 − 0.52722)/(1 − 0.52722) = 0.73208;
+    // C agrees with themself on all ten, so its interval is one-sided: 0.05^(1/10) = 74.11%.
+    let text = page.text(entry)?;
+    for expected in ["Inspector", "70.00", "0.73208", "74.11", "100.00"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

@@ -1411,6 +1411,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.quality.gage.linearity-bias" => super::gage_accuracy::read_linearity(meta, value),
         "stat.quality.gage.type-1" => super::gage_accuracy::read_type1(meta, value),
         "stat.quality.gage.attribute" => super::attribute_gage::read_attribute_gage(meta, value),
+        "stat.quality.attribute-agreement" => super::attribute_agreement::read_attribute_agreement(meta, value),
         "stat.anova.main-effects" => super::factor_plots::read_factor_plots(meta, value, false),
         "stat.anova.interaction" => super::factor_plots::read_factor_plots(meta, value, true),
         "stat.tables.tally" | "stat.tables.cross-tabulation" | "stat.tables.chi-square-fit" => super::tables::read_tables(id, meta, value),
