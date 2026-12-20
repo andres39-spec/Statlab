@@ -603,6 +603,29 @@ W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n
 
 and against the standard each trial's Kendall's tau-b, averaged over the J trials, with z = τ̄/SE after τ̄ is moved 2/(Jn(n − 1)) toward 0 (but not past it), its p-value one-sided, P(Z ≥ z), and SE = √(2(2n + 5)) / (3√(Jn(n − 1))). See [attribute agreement analysis](learn:attribute-agreement-analysis).
 
+## Fitted line plot
+
+A polynomial of degree d = 1, 2 or 3 in x fitted by least squares to the n rows where both columns have a number, with p = d + 1 coefficients:
+
+```formula
+ŷ = b₀ + b₁x + … + b_d x^d,   b = (XᵀX)⁻¹Xᵀy
+SSE = Σ(yᵢ − ŷᵢ)²,   SST = Σ(yᵢ − ȳ)²,   SSR = SST − SSE
+S = √(SSE / (n − p)),   R² = SSR / SST,   R²(adj) = 1 − (SSE / (n − p)) / (SST / (n − 1))
+F = (SSR / d) / (SSE / (n − p)),   DF = d and n − p
+SE(bₖ) = S·√[(XᵀX)⁻¹]ₖₖ,   t = bₖ / SE(bₖ),   DF = n − p
+```
+
+The sequential analysis of variance adds the powers one at a time, each term's F its drop in SSE over the error mean square of the fit it completes. With hᵢ the leverage of row i, the diagonal of X(XᵀX)⁻¹Xᵀ:
+
+```formula
+PRESS = Σ(eᵢ / (1 − hᵢ))²,   R²(pred) = 1 − PRESS / SST
+rᵢ = eᵢ / (S·√(1 − hᵢ))
+ŷ(x₀) ± t(1 − α/2, n − p)·S·√h₀   (the mean response)
+ŷ(x₀) ± t(1 − α/2, n − p)·S·√(1 + h₀)   (one new observation),   h₀ = x₀ᵀ(XᵀX)⁻¹x₀
+```
+
+A row is flagged R when |rᵢ| > 2 and X when hᵢ > 3p/n. StatLab solves the fit by Householder QR in double-double arithmetic on x centred and scaled by a power of two, which reproduces the certified values of NIST's linear regression datasets to at least 13 digits. See [fitted line plot](learn:fitted-line-plot).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

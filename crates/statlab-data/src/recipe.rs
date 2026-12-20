@@ -641,6 +641,14 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.quality.gage.emp" => {
             vec![("method", s("anova")), ("alpha", Js::Number(0.05)), ("decision", Js::Number(0.05)), ("increment", Js::Null)]
         }
+        "stat.regression.fitted-line" => vec![
+            ("model", s("linear")),
+            ("level", Js::Number(95.0)),
+            ("predict", Js::Array(Vec::new())),
+            ("showCi", Js::Bool(true)),
+            ("showPi", Js::Bool(true)),
+            ("residuals", Js::Bool(true)),
+        ],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![
             ("lower", Js::Null),

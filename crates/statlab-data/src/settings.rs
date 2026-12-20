@@ -977,6 +977,16 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("limit", num()),
             ("method", choice(&["aiag", "regression"])),
         ]),
+        "stat.regression.fitted-line" => obj(vec![
+            ("response", Shape::Column),
+            ("predictor", Shape::Column),
+            ("model", choice(&["linear", "quadratic", "cubic"])),
+            ("level", means_level()),
+            ("predict", list(num(), 0, 100)),
+            ("showCi", Shape::Bool),
+            ("showPi", Shape::Bool),
+            ("residuals", Shape::Bool),
+        ]),
         "stat.quality.attribute-agreement" => obj(vec![
             ("rating", Shape::Column),
             ("sample", Shape::Column),
@@ -1077,6 +1087,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
             };
             distinct && data_ok
         }
+        "stat.regression.fitted-line" => n(s, "response") != n(s, "predictor"),
         "stat.quality.attribute-agreement" => {
             let (rating, sample, appraiser, standard) = (n(s, "rating"), n(s, "sample"), n(s, "appraiser"), n(s, "standard"));
             rating != sample

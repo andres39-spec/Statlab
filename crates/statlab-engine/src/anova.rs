@@ -190,7 +190,7 @@ pub(crate) fn shifted(levels: &[Vec<Option<f64>>], shift: i32) -> Vec<Vec<Option
 }
 
 /// P(F > f) on d1 and d2 degrees of freedom.
-fn f_sf(f: f64, d1: f64, d2: f64) -> f64 {
+pub(crate) fn f_sf(f: f64, d1: f64, d2: f64) -> f64 {
     if f.is_nan() {
         return f64::NAN;
     }
@@ -202,7 +202,7 @@ fn f_sf(f: f64, d1: f64, d2: f64) -> f64 {
 }
 
 /// P(T > t) for t ≥ 0, and P(|T| > |t|) as `two_sided`.
-fn t_two_sided(t: f64, nu: f64) -> f64 {
+pub(crate) fn t_two_sided(t: f64, nu: f64) -> f64 {
     2.0 * t_upper_tail(t.abs(), nu)
 }
 

@@ -1829,6 +1829,52 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.regression.fitted-line" => vec![
+            (
+                "response",
+                n("The numeric column to predict (on the vertical axis).", "La columna numérica que se predice (en el eje vertical)."),
+            ),
+            (
+                "predictor",
+                n(
+                    "The numeric column it is predicted from (on the horizontal axis).",
+                    "La columna numérica a partir de la cual se predice (en el eje horizontal).",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"linear\" for a straight line, \"quadratic\" for a curve with one bend, \"cubic\" for one that can bend twice.",
+                    "\"linear\" para una línea recta, \"quadratic\" para una curva con una vuelta, \"cubic\" para una que puede dar dos.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the bands and of the predictions' intervals, in percent.",
+                    "El nivel de confianza de las bandas y de los intervalos de las predicciones, en porcentaje.",
+                ),
+            ),
+            (
+                "predict",
+                n(
+                    "Values of the predictor to predict the response at, with their intervals; [] for none.",
+                    "Valores del predictor en los que se predice la respuesta, con sus intervalos; [] para ninguno.",
+                ),
+            ),
+            ("showCi", n("Draw the confidence band of the fitted line.", "Dibuja la banda de confianza de la línea ajustada.")),
+            (
+                "showPi",
+                n("Draw the prediction band for single new observations.", "Dibuja la banda de predicción para observaciones nuevas."),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
         "stat.quality.gage.emp" => vec![
             (
                 "part",
@@ -2250,6 +2296,9 @@ pub fn rules(id: &str) -> Option<Text> {
             "The part, operator and readings are different columns; \"xbarR\" needs an operator column; the upper limit is above the lower; a tolerance is positive and given without limits; \"alpha\", \"multiplier\" and \"historical\" are positive.",
             "La pieza, el operador y las lecturas son columnas distintas; \"xbarR\" necesita una columna de operador; el límite superior está por encima del inferior; una tolerancia es positiva y se da sin límites; \"alpha\", \"multiplier\" e \"historical\" son positivos.",
         ),
+        "stat.regression.fitted-line" => {
+            n("The response and the predictor are different columns.", "La respuesta y el predictor son columnas distintas.")
+        }
         "stat.quality.gage.emp" => n(
             "The part, operator and readings are different columns; \"alpha\" is positive; \"decision\" is between 0 and 1; \"increment\" is positive.",
             "La pieza, el operador y las lecturas son columnas distintas; \"alpha\" es positivo; \"decision\" está entre 0 y 1; \"increment\" es positivo.",

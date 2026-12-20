@@ -51,7 +51,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.basic.poisson-fit", None),
     ("stat.regression.fit", Some("P6")),
     ("stat.regression.best-subsets", Some("P6")),
-    ("stat.regression.fitted-line", Some("P6")),
+    ("stat.regression.fitted-line", None),
     ("stat.regression.optimizer", Some("P6")),
     ("stat.regression.nonlinear", Some("P11")),
     ("stat.regression.orthogonal", Some("P11")),

@@ -1216,6 +1216,32 @@ pub const rsAuto: Localized = Localized {
 };
 pub const rsSampled: Localized = Localized { en: "Shuffles", es: "Mezclas al azar" };
 
+pub const flResponse: Localized = Localized { en: "Response (Y)", es: "Respuesta (Y)" };
+pub const flResponseHint: Localized =
+    Localized { en: "The numeric column the line predicts.", es: "La columna numérica que predice la línea." };
+pub const flPredictor: Localized = Localized { en: "Predictor (X)", es: "Predictor (X)" };
+pub const flPredictorHint: Localized = Localized {
+    en: "The numeric column it is predicted from. Rows missing either value are left out.",
+    es: "La columna numérica a partir de la cual se predice. Se omiten las filas a las que les falta un valor.",
+};
+pub const flModel: Localized = Localized { en: "Type of regression model", es: "Tipo de modelo de regresión" };
+pub const flLinear: Localized = Localized { en: "Linear", es: "Lineal" };
+pub const flQuadratic: Localized = Localized { en: "Quadratic", es: "Cuadrático" };
+pub const flCubic: Localized = Localized { en: "Cubic", es: "Cúbico" };
+pub const flPredict: Localized = Localized { en: "Predict at these values of X", es: "Predecir en estos valores de X" };
+pub const flPredictHint: Localized = Localized {
+    en: "Optional: numbers separated by spaces, each with its fit, confidence interval and prediction interval.",
+    es: "Opcional: números separados por espacios, cada uno con su ajuste, intervalo de confianza e intervalo de predicción.",
+};
+pub const flShowCi: Localized = Localized { en: "Draw the confidence interval", es: "Trazar el intervalo de confianza" };
+pub const flShowPi: Localized = Localized { en: "Draw the prediction interval", es: "Trazar el intervalo de predicción" };
+pub const flResiduals: Localized = Localized {
+    en: "Residual plots (normal probability, versus fits, versus order, histogram)",
+    es: "Gráficas de residuos (probabilidad normal, contra ajustes, contra orden, histograma)",
+};
+pub const flSameColumns: Localized =
+    Localized { en: "Choose a predictor other than the response.", es: "Elige un predictor distinto de la respuesta." };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1845,4 +1871,18 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("rsMethod", rsMethod),
     ("rsAuto", rsAuto),
     ("rsSampled", rsSampled),
+    ("flResponse", flResponse),
+    ("flResponseHint", flResponseHint),
+    ("flPredictor", flPredictor),
+    ("flPredictorHint", flPredictorHint),
+    ("flModel", flModel),
+    ("flLinear", flLinear),
+    ("flQuadratic", flQuadratic),
+    ("flCubic", flCubic),
+    ("flPredict", flPredict),
+    ("flPredictHint", flPredictHint),
+    ("flShowCi", flShowCi),
+    ("flShowPi", flShowPi),
+    ("flResiduals", flResiduals),
+    ("flSameColumns", flSameColumns),
 ];

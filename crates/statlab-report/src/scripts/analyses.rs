@@ -40,6 +40,7 @@ use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::probability_plot::probability_plot_script;
 use super::readers::{finished_status, read};
+use super::regression::{FittedLineSettings, fitted_line_script};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
 use super::resampling::{ResamplingSettings, resampling_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
@@ -137,6 +138,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.gage.attribute", "attribute_gage_study.py"),
     ("stat.quality.gage.emp", "emp_crossed.py"),
     ("stat.quality.attribute-agreement", "attribute_agreement_analysis.py"),
+    ("stat.regression.fitted-line", "fitted_line_plot.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -763,6 +765,19 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 increment: nullable(s, "increment")?,
             };
             emp_script(ws, &settings, regional, natural)?
+        }
+        "stat.regression.fitted-line" => {
+            let settings = FittedLineSettings {
+                response: column(s, "response")?,
+                predictor: column(s, "predictor")?,
+                model: text(s, "model")?,
+                level: number(s, "level")?,
+                predict: numbers(s, "predict")?,
+                show_ci: flag(s, "showCi")?,
+                show_pi: flag(s, "showPi")?,
+                residuals: flag(s, "residuals")?,
+            };
+            fitted_line_script(ws, &settings)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

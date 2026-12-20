@@ -42,6 +42,7 @@ pub mod parts;
 pub mod power;
 pub mod probability_plot;
 pub mod quality_tools;
+pub mod regression;
 pub mod relation_graphs;
 pub mod resampling;
 pub mod sample_size;
@@ -159,6 +160,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.gage.attribute",
     "stat.quality.gage.emp",
     "stat.quality.attribute-agreement",
+    "stat.regression.fitted-line",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -250,6 +252,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.gage.attribute" => run_with(input, |input| attribute_gage::attribute_gage(&input)),
         "stat.quality.gage.emp" => run_with(input, |input| emp::emp_crossed(&input)),
         "stat.quality.attribute-agreement" => run_with(input, |input| attribute_agreement::attribute_agreement(&input)),
+        "stat.regression.fitted-line" => run_with(input, |input| regression::fitted_line(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

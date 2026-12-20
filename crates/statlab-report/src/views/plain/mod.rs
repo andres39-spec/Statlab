@@ -38,6 +38,7 @@ pub mod nonparametrics;
 pub mod plots;
 pub mod power;
 pub mod quality;
+pub mod regression;
 pub mod resampling;
 pub mod sample_size;
 pub mod summaries;
@@ -73,6 +74,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(attribute_gage::WORDS)
         .chain(attribute_agreement::WORDS)
         .chain(emp::WORDS)
+        .chain(regression::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

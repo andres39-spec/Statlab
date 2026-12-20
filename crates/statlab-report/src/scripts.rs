@@ -39,6 +39,7 @@ pub mod power;
 pub mod probability_plot;
 pub mod python_parts;
 pub mod readers;
+pub mod regression;
 pub mod relation_graphs;
 pub mod resampling;
 pub mod run_chart;

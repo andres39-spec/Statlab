@@ -142,6 +142,19 @@ pub fn resin_strength() -> Example {
             N::correlation,
             step("stat.basic.covariance", |c, _| object([("columns", names(c, ["strength", "moisture"]))])),
             N::covariance,
+            step("stat.regression.fitted-line", |c, _| {
+                object([
+                    ("response", text(c("strength"))),
+                    ("predictor", text(c("moisture"))),
+                    ("model", text("linear")),
+                    ("level", number(95.0)),
+                    ("predict", list([number(0.05), number(0.15)])),
+                    ("showCi", Js::Bool(true)),
+                    ("showPi", Js::Bool(true)),
+                    ("residuals", Js::Bool(true)),
+                ])
+            }),
+            N::fitted_line,
             step("graph.bubble", |c, _| {
                 object([
                     ("y", text(c("strength"))),

@@ -38,6 +38,7 @@ mod power;
 mod probability_plot;
 mod quality_tools;
 mod references;
+mod regression;
 mod relation_graphs;
 mod resampling;
 mod sample_size;
@@ -454,6 +455,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(attribute_gage::TESTS);
     tests.extend_from_slice(attribute_agreement::TESTS);
     tests.extend_from_slice(emp::TESTS);
+    tests.extend_from_slice(regression::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

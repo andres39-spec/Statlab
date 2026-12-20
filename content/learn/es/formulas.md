@@ -603,6 +603,29 @@ W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n
 
 y contra el estándar la tau-b de Kendall de cada ensayo, promediada en los J ensayos, con z = τ̄/EE después de mover τ̄ 2/(Jn(n − 1)) hacia 0 (sin pasarlo), su valor p unilateral, P(Z ≥ z), y EE = √(2(2n + 5)) / (3√(Jn(n − 1))). Consulta el [análisis de concordancia de atributos](learn:attribute-agreement-analysis).
 
+## Gráfica de línea ajustada
+
+Un polinomio de grado d = 1, 2 o 3 en x ajustado por mínimos cuadrados a las n filas donde las dos columnas tienen un número, con p = d + 1 coeficientes:
+
+```formula
+ŷ = b₀ + b₁x + … + b_d x^d,   b = (XᵀX)⁻¹Xᵀy
+SCE = Σ(yᵢ − ŷᵢ)²,   SCT = Σ(yᵢ − ȳ)²,   SCR = SCT − SCE
+S = √(SCE / (n − p)),   R² = SCR / SCT,   R²(ajust.) = 1 − (SCE / (n − p)) / (SCT / (n − 1))
+F = (SCR / d) / (SCE / (n − p)),   GL = d y n − p
+EE(bₖ) = S·√[(XᵀX)⁻¹]ₖₖ,   t = bₖ / EE(bₖ),   GL = n − p
+```
+
+El análisis de varianza secuencial agrega las potencias de una en una, y la F de cada término es lo que baja la SCE sobre el cuadrado medio del error del ajuste que completa. Con hᵢ la influencia de la fila i, la diagonal de X(XᵀX)⁻¹Xᵀ:
+
+```formula
+PRESS = Σ(eᵢ / (1 − hᵢ))²,   R²(pred.) = 1 − PRESS / SCT
+rᵢ = eᵢ / (S·√(1 − hᵢ))
+ŷ(x₀) ± t(1 − α/2, n − p)·S·√h₀   (la respuesta media)
+ŷ(x₀) ± t(1 − α/2, n − p)·S·√(1 + h₀)   (una observación nueva),   h₀ = x₀ᵀ(XᵀX)⁻¹x₀
+```
+
+Una fila se marca R cuando |rᵢ| > 2 y X cuando hᵢ > 3p/n. StatLab resuelve el ajuste por QR de Householder en aritmética doble-doble, con x centrada y escalada por una potencia de dos, lo que reproduce los valores certificados de los conjuntos de regresión lineal de NIST con al menos 13 dígitos. Consulta la [gráfica de línea ajustada](learn:fitted-line-plot).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

@@ -185,7 +185,7 @@ const STAT: MenuEntry = submenu(
             &[
                 leaf("fit", "Fit regression model", "Ajustar modelo de regresión", "P6"),
                 leaf("best-subsets", "Best subsets", "Mejores subconjuntos", "P6"),
-                leaf("fitted-line", "Fitted line plot", "Gráfica de línea ajustada", "P6"),
+                command("fitted-line", "Fitted line plot…", "Gráfica de línea ajustada…"),
                 leaf("optimizer", "Response optimizer", "Optimizador de respuesta", "P6"),
                 SEP,
                 leaf("nonlinear", "Nonlinear regression", "Regresión no lineal", "P11"),
