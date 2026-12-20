@@ -45,6 +45,8 @@ Two more checks belong to the study:
 
 A run chart of the readings with a line at x_m shows drift, steps or outliers during the study.
 
+**In StatLab**, **Stat › Quality Tools › Gage study › Type 1 gage study…** takes the column of readings in the order taken, the reference value, the tolerance (or both specification limits), K (20% by default), L (6 by default) and, optionally, the gauge's resolution. It gives the mean, s, the bias with its t-test, Cg and Cgk, both %Var values and the resolution as a percent of the tolerance, with the run chart of the readings between the lines x_m ± K/2 of the tolerance. Each reading's bias is worked as the values are written, so a reading equal to x_m has a bias of exactly 0.
+
 ## Example
 
 A transmission plant checks a new air gauge for a bore of 25.000 ± 0.020 mm (T = 0.040 mm). A setting master with a reference value of x_m = 25.0020 mm, measured by the calibration lab, is placed in the gauge 30 times. The gauge resolution is 0.0005 mm, 1.25% of the tolerance.

@@ -27,6 +27,8 @@ pub mod basic;
 pub mod control;
 pub mod equivalence;
 pub mod gage;
+pub mod gage_accuracy;
+pub mod gage_run;
 pub mod graphs;
 pub mod means;
 pub mod nonparametrics;
@@ -63,6 +65,8 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(control::WORDS)
         .chain(quality::WORDS)
         .chain(gage::WORDS)
+        .chain(gage_run::WORDS)
+        .chain(gage_accuracy::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

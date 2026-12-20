@@ -5,7 +5,7 @@ slug: gage-study-worksheet
 category: msa
 tools: stat.quality.gage.worksheet
 related: gage-rr-crossed, gage-rr-nested, measurement-system-analysis-explained, gage-run-chart, attribute-agreement-analysis
-updated: 2026-12-02
+updated: 2026-12-20
 ---
 
 A **gage R&R study worksheet** is the run sheet for a measurement system study: one row per measurement, listing which operator measures which part in which trial, in a randomized order, with an empty column for the result. Planning it before anyone picks up the gage is what makes the later analysis valid. A badly planned study, with parts measured in a fixed order or parts that are all alike, cannot be rescued by any calculation.
@@ -44,6 +44,8 @@ The design fixes the degrees of freedom available for each estimate. For a cross
 | 5 × 3 × 2 | 30 | 4 | 2 | 8 | 15 |
 
 Repeatability has DF = p·o·(r − 1); operators have only o − 1. Reproducibility is always estimated from very few degrees of freedom, which is one reason the operator component varies so much from one study to the next.
+
+**In StatLab**, **Stat › Quality Tools › Gage study › Create gage R&R study worksheet…** writes this sheet for a crossed study: the run order, the standard order, the part (numbered 1, 2, 3…), the operator (by name, or A, B, C), the trial and an empty column for the readings. By default it shuffles the parts within each operator and trial, as step 4 recommends; it can also shuffle every run, or keep the standard order. A seed gives the same sheet again. Blind codes are not written: add a column of them yourself if you use them.
 
 ## Example
 

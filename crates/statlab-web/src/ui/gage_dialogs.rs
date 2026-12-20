@@ -1,7 +1,9 @@
 //! Stat › Quality Tools › Gage study › Gage R&R (crossed): each part measured the same number of
 //! times by each operator, its variation split into the gage's (repeatability and
 //! reproducibility) and the parts', by ANOVA or by Xbar and R; and Gage R&R (nested), each operator
-//! measuring parts of their own, by the nested ANOVA.
+//! measuring parts of their own, by the nested ANOVA; the Gage run chart, every reading by part;
+//! Gage linearity and bias and the Type 1 gage study, a gage against reference parts; and Create
+//! gage R&R study worksheet, the run sheet of a crossed study.
 
 use std::rc::Rc;
 
@@ -179,6 +181,356 @@ fn study(tool: Tool, nested: bool) -> Form {
                     {number_field(dl::gageTolerance, tolerance_text, specs_error.into(), Some(dl::gageSpecsHint))}
                 </fieldset>
                 {number_field(dl::gageHistorical, historical_text, error_of(historical), Some(dl::gageHistoricalHint))}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// The Gage run chart: a part column, an optional operator column and the readings.
+pub(crate) fn run_chart(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
+    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
+    let part = RwSignal::new(-1i64);
+    let operator = RwSignal::new(-1i64);
+    let counts_ok = Memo::new(move |_| {
+        let sheet = &tool.worksheet().worksheet;
+        group_count(sheet, part.get()) <= MOST_PARTS && (operator.get() < 0 || group_count(sheet, operator.get()) <= MOST_OPERATORS)
+    });
+    let can_submit = Signal::derive(move || {
+        let (column, part, operator) = (column.get(), part.get(), operator.get());
+        column >= 0 && part >= 0 && part != column && (operator < 0 || (operator != column && operator != part)) && counts_ok.get()
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({ "part": part.get_untracked(), "operator": operator.get_untracked(), "column": column.get_untracked() }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let columns = Signal::stored(usable.clone());
+            view! {
+                {labelled_group_select(tool, dl::gagePart, move || vec![column.get(), operator.get()], part, MOST_PARTS, move || {
+                    tool.t(dl::gageRunPartHint)().to_owned()
+                })}
+                {labelled_group_select(tool, dl::gageOperator, move || vec![column.get(), part.get()], operator, MOST_OPERATORS, move || {
+                    tool.t(dl::gageOperatorHint)().to_owned()
+                })}
+                {column_choice(tool, words(tool, dl::gageMeasurement), columns, column.into(), move |chosen| column.set(chosen), false, None)}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// A number field read on each change: empty is none, a number that fails `check` its problem.
+fn number_reader(tool: Tool, text: RwSignal<String>, check: fn(f64) -> Option<Localized>) -> Memo<Read> {
+    Memo::new(move |_| -> Read {
+        text.with(|text| {
+            if trim(text).is_empty() {
+                return (None, None);
+            }
+            let lang = tool.lang.get();
+            match number(tool, text) {
+                None => (None, Some(dl::gageNumberInvalid.get(lang).to_owned())),
+                Some(value) => match check(value) {
+                    Some(problem) => (None, Some(problem.get(lang).to_owned())),
+                    None => (Some(value), None),
+                },
+            }
+        })
+    })
+}
+
+/// A labelled number field with its problem, or its hint when it has none.
+fn number_box(tool: Tool, label: Localized, text: RwSignal<String>, error: Signal<Option<String>>, hint: Option<Localized>) -> AnyView {
+    let bad = Signal::derive(move || error.with(Option::is_some));
+    let shown = move || error.get().or_else(|| hint.map(|hint| tool.t(hint)().to_owned()));
+    text_box(tool, words(tool, label), text, shown, bad, marked(false, bad), Some("decimal")).into_any()
+}
+
+/// A field's problem, or "Enter a number." when it is required and empty.
+fn required(tool: Tool, field: Memo<Read>, text: RwSignal<String>) -> Signal<Option<String>> {
+    Signal::derive(move || {
+        field
+            .with(|(_, error)| error.clone())
+            .or_else(|| text.with(|text| trim(text).is_empty()).then(|| tool.t(dl::gageNumberInvalid)().to_owned()))
+    })
+}
+
+fn positive(value: f64) -> Option<Localized> {
+    (value <= 0.0).then_some(dl::gagePositive)
+}
+
+/// Gage linearity and bias: a column of reference values, a column of readings, and the process
+/// variation if known.
+pub(crate) fn linearity(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let reference = RwSignal::new(usable.first().map_or(-1, |&index| index as i64));
+    let column = RwSignal::new(usable.get(1).map_or(-1, |&index| index as i64));
+    let variation_text = RwSignal::new(String::new());
+    let variation = number_reader(tool, variation_text, positive);
+    let can_submit = Signal::derive(move || {
+        let (reference, column) = (reference.get(), column.get());
+        reference >= 0 && column >= 0 && reference != column && variation.with(|(_, error)| error.is_none())
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({
+                "reference": reference.get_untracked(),
+                "column": column.get_untracked(),
+                "variation": variation.get_untracked().0,
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.len() < 2 {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let columns = Signal::stored(usable.clone());
+            let hint = |text: Localized| -> super::tools::Hint { Some(Box::new(move || tool.t(text)().to_owned())) };
+            view! {
+                {column_choice(tool, words(tool, dl::gageLinReference), columns, reference.into(), move |chosen| reference.set(chosen), false, hint(dl::gageLinReferenceHint))}
+                {column_choice(tool, words(tool, dl::gageLinReadings), columns, column.into(), move |chosen| column.set(chosen), false, hint(dl::gageLinReadingsHint))}
+                {number_box(tool, dl::gageVariation, variation_text, Signal::derive(move || variation.with(|(_, error)| error.clone())), Some(dl::gageVariationHint))}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// Type 1 gage study: the readings of one reference part, its true value, the tolerance (both
+/// limits or its width), K and L, and the gage's resolution if known.
+pub(crate) fn type1(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let first = usable.iter().copied().find(|&index| super::analyses::selected(tool, index)).or_else(|| usable.first().copied());
+    let column = RwSignal::new(first.map_or(-1, |index| index as i64));
+    let reference_text = RwSignal::new(String::new());
+    let lower_text = RwSignal::new(String::new());
+    let upper_text = RwSignal::new(String::new());
+    let tolerance_text = RwSignal::new(String::new());
+    let percent_text = RwSignal::new("20".to_owned());
+    let multiplier_text = RwSignal::new("6".to_owned());
+    let resolution_text = RwSignal::new(String::new());
+    let any = |_: f64| None;
+    let reference = number_reader(tool, reference_text, any);
+    let lower = number_reader(tool, lower_text, any);
+    let upper = number_reader(tool, upper_text, any);
+    let tolerance = number_reader(tool, tolerance_text, positive);
+    let percent = number_reader(tool, percent_text, |value| (!(value > 0.0 && value <= 100.0)).then_some(dl::gageT1PercentInvalid));
+    let multiplier = number_reader(tool, multiplier_text, positive);
+    let resolution = number_reader(tool, resolution_text, positive);
+    // The limits' and the tolerance's problems together, shown under the tolerance.
+    let specs_error = Memo::new(move |_| {
+        let ((lower, lower_error), (upper, upper_error), (tolerance, tolerance_error)) = (lower.get(), upper.get(), tolerance.get());
+        if tolerance_error.is_some() || lower_error.is_some() || upper_error.is_some() {
+            return tolerance_error.or(lower_error).or(upper_error);
+        }
+        match (lower, upper, tolerance) {
+            (Some(lower), Some(upper), None) if upper <= lower => Some(tool.t(dl::gageSpecsOrder)().to_owned()),
+            (Some(_), Some(_), None) | (None, None, Some(_)) => None,
+            (None, None, None) | (Some(_), None, None) | (None, Some(_), None) => Some(tool.t(dl::gageT1NeedsTolerance)().to_owned()),
+            _ => Some(tool.t(dl::gageToleranceAndLimits)().to_owned()),
+        }
+    });
+    let can_submit = Signal::derive(move || {
+        column.get() >= 0
+            && reference.with(|(value, _)| value.is_some())
+            && percent.with(|(value, _)| value.is_some())
+            && multiplier.with(|(value, _)| value.is_some())
+            && resolution.with(|(_, error)| error.is_none())
+            && specs_error.with(Option::is_none)
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            let value = |field: Memo<Read>| field.get_untracked().0;
+            tool.run(json!({
+                "column": column.get_untracked(),
+                "reference": value(reference),
+                "lower": value(lower),
+                "upper": value(upper),
+                "tolerance": value(tolerance),
+                "percent": value(percent).unwrap_or(20.0),
+                "multiplier": value(multiplier).unwrap_or(6.0),
+                "resolution": value(resolution),
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let columns = Signal::stored(usable.clone());
+            let hint: super::tools::Hint = Some(Box::new(move || tool.t(dl::gageT1ReadingsHint)().to_owned()));
+            let error_of = |field: Memo<Read>| Signal::derive(move || field.with(|(_, error)| error.clone()));
+            view! {
+                {column_choice(tool, words(tool, dl::gageT1Readings), columns, column.into(), move |chosen| column.set(chosen), false, hint)}
+                {number_box(tool, dl::gageT1Reference, reference_text, required(tool, reference, reference_text), Some(dl::gageT1ReferenceHint))}
+                <fieldset class="field field--radios">
+                    <legend class="field__label">{tool.t(dl::gageT1Specs)}</legend>
+                    {number_box(tool, dl::gageLower, lower_text, Signal::derive(|| None), None)}
+                    {number_box(tool, dl::gageUpper, upper_text, Signal::derive(|| None), None)}
+                    {number_box(tool, dl::gageTolerance, tolerance_text, specs_error.into(), Some(dl::gageT1SpecsHint))}
+                </fieldset>
+                {number_box(tool, dl::gageT1Percent, percent_text, required(tool, percent, percent_text), Some(dl::gageT1PercentHint))}
+                {number_box(tool, dl::gageT1Multiplier, multiplier_text, required(tool, multiplier, multiplier_text), Some(dl::gageT1MultiplierHint))}
+                {number_box(tool, dl::gageT1Resolution, resolution_text, error_of(resolution), Some(dl::gageT1ResolutionHint))}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// Create gage R&R study worksheet: the run sheet of a crossed study, written into six new columns.
+pub(crate) fn worksheet(tool: Tool) -> Form {
+    use statlab_core::random::{MAX_SEED, is_seed};
+    use statlab_data::format::column_label;
+    use statlab_data::gage_worksheet::{
+        GageColumnNames, MOST_OPERATORS as MOST_OPERATORS_HERE, MOST_PARTS as MOST_PARTS_HERE, MOST_RUNS, MOST_TRIALS, RunOrder,
+        add_gage_worksheet, gage_runs, operator_letters, study_size_ok,
+    };
+    use statlab_data::parse::parse_number;
+    use statlab_data::worksheet::used_column_count;
+    use statlab_report::i18n::{Lang, strings as ui};
+
+    use super::calc_tools::{count_all, fill_all, new_seed, same};
+
+    let regional = tool.regional;
+    let parts_text = RwSignal::new("10".to_owned());
+    let operators_text = RwSignal::new("3".to_owned());
+    let trials_text = RwSignal::new("2".to_owned());
+    let names_text = RwSignal::new(String::new());
+    let measurement = RwSignal::new(dl::gageWsMeasurementDefault.get(tool.lang.get_untracked()).to_owned());
+    let order = RwSignal::new(RunOrder::WithinOperators);
+    let seed_text = RwSignal::new(new_seed().to_string());
+    let whole = move |text: RwSignal<String>| {
+        Memo::new(move |_| {
+            text.with(|text| parse_number(trim(text), regional.decimal))
+                .filter(|value| value.fract() == 0.0 && *value >= 0.0 && *value <= 1e9)
+        })
+    };
+    let (parts, operators, trials) = (whole(parts_text), whole(operators_text), whole(trials_text));
+    let size = Memo::new(move |_| {
+        let (parts, operators, trials) = (parts.get()? as usize, operators.get()? as usize, trials.get()? as usize);
+        study_size_ok(parts, operators, trials).then_some((parts, operators, trials))
+    });
+    // The operators' names: as many as there are operators, or A, B, C and on when none are given.
+    let names = Memo::new(move |_| -> Option<Vec<String>> {
+        let operators = operators.get()? as usize;
+        let given: Vec<String> =
+            names_text.with(|text| text.split(',').map(|name| trim(name).to_owned()).filter(|name| !name.is_empty()).collect());
+        if given.is_empty() { Some(operator_letters(operators)) } else { (given.len() == operators).then_some(given) }
+    });
+    let seed = Memo::new(move |_| seed_text.with(|text| parse_number(trim(text), regional.decimal)).filter(|seed| is_seed(*seed)));
+    let ready = Memo::new(move |_| Some((size.get()?, names.get()?, seed.get()? as u32)));
+    let problem = Memo::new(move |_| {
+        let lang = tool.lang.get();
+        if size.get().is_none() {
+            let vars = [
+                ("parts", MOST_PARTS_HERE.to_string()),
+                ("operators", MOST_OPERATORS_HERE.to_string()),
+                ("trials", MOST_TRIALS.to_string()),
+                ("runs", tool.count(MOST_RUNS as f64)),
+            ];
+            let vars: Vec<(&str, &str)> = vars.iter().map(|(name, value)| (*name, value.as_str())).collect();
+            Some(translate_in(dl::gageWsSizeInvalid, lang, &vars))
+        } else if names.get().is_none() {
+            let count = operators.get().unwrap_or_default().to_string();
+            Some(translate_in(dl::gageWsNamesCount, lang, &[("count", &count)]))
+        } else if seed.get().is_none() {
+            Some(translate_in(ui::randomSeedInvalid, lang, &[("max", &(MAX_SEED as u64).to_string())]))
+        } else {
+            None
+        }
+    });
+    fn translate_in(text: Localized, lang: Lang, vars: &[(&str, &str)]) -> String {
+        statlab_report::i18n::translate(&text, lang, vars)
+    }
+    Form {
+        wide: false,
+        can_submit: Signal::derive(move || ready.with(Option::is_some)),
+        submit: Rc::new(move || {
+            let Some(((parts, operators, trials), names, seed)) = ready.get_untracked() else { return };
+            let runs = gage_runs(parts, operators, trials, order.get_untracked(), seed);
+            let lang = tool.lang.get_untracked();
+            let target = used_column_count(&tool.worksheet().worksheet);
+            let measurement = trim(&measurement.get_untracked()).to_owned();
+            let measurement = if measurement.is_empty() { dl::gageWsMeasurementDefault.get(lang).to_owned() } else { measurement };
+            let log = fill_all(
+                dl::gageWsLog,
+                &[
+                    ("parts", count_all(parts as f64)),
+                    ("operators", count_all(operators as f64)),
+                    ("trials", count_all(trials as f64)),
+                    ("runs", count_all(runs.len() as f64)),
+                    ("first", same(column_label(target, None))),
+                    ("last", same(column_label(target + 5, None))),
+                    ("seed", same(seed.to_string())),
+                ],
+            );
+            tool.apply(
+                move |worksheet| {
+                    let column_names = GageColumnNames {
+                        run: dl::gageWsColumnRun.get(lang),
+                        standard: dl::gageWsColumnStandard.get(lang),
+                        part: dl::gageWsColumnPart.get(lang),
+                        operator: dl::gageWsColumnOperator.get(lang),
+                        trial: dl::gageWsColumnTrial.get(lang),
+                        measurement: &measurement,
+                    };
+                    add_gage_worksheet(worksheet, &runs, &names, &column_names)
+                },
+                log,
+            );
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            let number_field = move |label: Localized, text: RwSignal<String>, value: Memo<Option<f64>>, hint: Option<Localized>| {
+                let bad = Signal::derive(move || value.with(Option::is_none) || size.with(Option::is_none));
+                let shown = move || hint.map(|hint| tool.t(hint)().to_owned());
+                text_box(tool, words(tool, label), text, shown, bad, marked(false, bad), Some("numeric"))
+            };
+            let names_bad = Signal::derive(move || names.with(Option::is_none));
+            let seed_bad = Signal::derive(move || seed.with(Option::is_none));
+            let preview = move || {
+                problem.get().unwrap_or_else(|| {
+                    let Some(((parts, operators, trials), names, seed)) = ready.get() else { return String::new() };
+                    let runs = gage_runs(parts, operators, trials, order.get(), seed);
+                    let first: Vec<String> = runs
+                        .iter()
+                        .take(3)
+                        .map(|run| {
+                            let (part, trial) = ((run.part + 1).to_string(), (run.trial + 1).to_string());
+                            tool.say(dl::gageWsPreviewRun, &[("operator", &names[run.operator]), ("part", &part), ("trial", &trial)])
+                        })
+                        .collect();
+                    let first = first.join("; ") + if runs.len() > 3 { "; …" } else { "" };
+                    tool.say(dl::gageWsPreview, &[("runs", &tool.count(runs.len() as f64)), ("first", &first)])
+                })
+            };
+            view! {
+                {number_field(dl::gageWsParts, parts_text, parts, Some(dl::gageWsPartsHint))}
+                {number_field(dl::gageWsOperators, operators_text, operators, None)}
+                {number_field(dl::gageWsTrials, trials_text, trials, Some(dl::gageWsTrialsHint))}
+                {text_box(tool, words(tool, dl::gageWsNames), names_text, move || Some(tool.t(dl::gageWsNamesHint)().to_owned()), names_bad, marked(false, names_bad), None)}
+                {text_box(tool, words(tool, dl::gageWsMeasurement), measurement, || None, Signal::stored(false), marked(false, Signal::stored(false)), None)}
+                {radios(tool, "gage-ws-order", dl::gageWsOrder, &[(RunOrder::WithinOperators, dl::gageWsWithin), (RunOrder::All, dl::gageWsAll), (RunOrder::Standard, dl::gageWsStandard)], order)}
+                {text_box(tool, words(tool, ui::randomSeed), seed_text, move || Some(tool.t(ui::randomSeedHint)().to_owned()), seed_bad, marked(false, seed_bad), Some("numeric"))}
+                <div class="tool__preview-box">
+                    <span class="field__label">{tool.t(ui::preview)}</span>
+                    <p class=move || if problem.with(Option::is_some) { "tool__preview tool__preview--error" } else { "tool__preview" } role="status">
+                        {preview}
+                    </p>
+                </div>
             }
             .into_any()
         }),

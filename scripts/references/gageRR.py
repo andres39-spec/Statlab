@@ -1,6 +1,7 @@
 """
 Reference values for StatLab's Stat › Quality Tools › Gage Study › Gage R&R
-(crossed) and Gage R&R (nested) (crates/statlab-engine/src/gage.rs).
+(crossed), Gage R&R (nested) (crates/statlab-engine/src/gage.rs) and Gage run
+chart (gage_run.rs).
 
 Each case is worked out from the methods Minitab 22.6's help describes, with
 mpmath at 40 significant digits, from a balanced study of a parts, b
@@ -57,6 +58,12 @@ operators and n trials (every operator measures every part n times):
   (MS_operator − MS_part(operator))/(pn) and part
   (MS_part(operator) − MS_repeatability)/n, a negative one 0, evaluated as
   the crossed study's are.
+- The gage run chart (crates/statlab-engine/src/gage_run.rs): the mean of
+  every reading, of each part's, each operator's and each trial's (the k-th
+  reading of each part by each operator), each operator's range on each part
+  (with at least 2 readings), their average R̄ and, when every part an
+  operator measured has the same number m ≥ 2 of readings, D₄R̄ =
+  (1 + 3d₃/d₂)R̄. The study may be unbalanced or nested.
 
 The constants d₂ and d₃ are worked out here by SciPy's quadrature to about
 13 digits (as controlCharts.py does); the engine's own are held to 12, so
@@ -67,7 +74,10 @@ shafts by three operators in two trials, whose ANOVA tables, variance
 components and ndc = 7 are checked against the digits it prints; and its
 article on the nested gage R&R, the tensile strength of 15 aluminium wire
 coils, five to each of three technicians, two specimens a coil, whose nested
-ANOVA, variance components and ndc = 3 are checked the same way.
+ANOVA, variance components and ndc = 3 are checked the same way; and its
+article on the gage run chart, a depth gauge's readings of five bores by
+three operators, whose part, operator and trial means, R̄, D₄R̄ and the one
+range past it are checked the same way.
 
 The output is src/analyses/references/gage-rr.json. Run from the
 repository root:
@@ -496,4 +506,67 @@ assert exact['anova'][1]['F'] is None and exact['ndc'] == 3, exact
 none = nested_case('No measurement error at all', 'noError', tolerance=2)
 assert none['ndc'] is None and none['components'][0]['variance'] == 0, none
 
-json.dump({'datasets': DATASETS, 'cases': CASES, 'nestedDatasets': NESTED_DATASETS, 'nestedCases': NESTED_CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)
+# The gage run chart: each part's, operator's and trial's mean, each operator's range on each part,
+# R̄ and, with one number of readings everywhere, D₄R̄; the study need not be balanced or crossed.
+RUN_CASES = []
+
+
+def run_chart(cells):
+    operators = len(cells[0])
+    every = [mp.mpf(y) for part in cells for trials in part for y in trials]
+    ranges = [[number(mp.mpf(max(t)) - mp.mpf(min(t))) if len(t) >= 2 else None for t in part] for part in cells]
+    found = [mp.mpf(r) for part in ranges for r in part if r is not None]
+    r_bar = mean(found) if found else None
+    counts = [len(t) for part in cells for t in part if t]
+    trials = counts[0] if counts and counts[0] >= 2 and all(c == counts[0] for c in counts) else None
+    r_upper = None
+    if trials is not None and r_bar is not None:
+        d2, d3 = constants(trials)
+        r_upper = (1 + 3 * mp.mpf(d3) / mp.mpf(d2)) * r_bar
+    most = max(len(t) for part in cells for t in part)
+    by_trial = [[mp.mpf(t[k]) for part in cells for t in part if len(t) > k] for k in range(most)]
+    part_values = [[mp.mpf(y) for t in part for y in t] for part in cells]
+    operator_values = [[mp.mpf(y) for part in cells for y in part[j]] for j in range(operators)]
+    return {
+        'n': len(every), 'mean': number(mean(every)),
+        'partCounts': [len(v) for v in part_values], 'partMeans': [number(mean(v)) if v else None for v in part_values],
+        'operatorCounts': [len(v) for v in operator_values], 'operatorMeans': [number(mean(v)) if v else None for v in operator_values],
+        'ranges': ranges, 'rBar': number(r_bar), 'trials': trials, 'rUpper': number(r_upper),
+        'trialMeans': [number(mean(v)) for v in by_trial], 'trialCounts': [len(v) for v in by_trial],
+    }
+
+
+def run_case(name, cells):
+    expected = run_chart(cells)
+    RUN_CASES.append({'name': name, 'cells': cells, 'expected': expected})
+    return expected
+
+
+# The Learn article's bore depths: five parts, operators A, B and C, two trials each.
+BORE_ROWS = [
+    [12.100, 12.102, 12.098, 12.095, 12.113, 12.110],
+    [12.240, 12.248, 12.237, 12.236, 12.259, 12.258],
+    [12.171, 12.164, 12.170, 12.174, 12.178, 12.183],
+    [12.299, 12.302, 12.299, 12.330, 12.318, 12.328],
+    [12.051, 12.049, 12.035, 12.047, 12.066, 12.067],
+]
+bore = run_case('Bore depths, five parts by three operators', [[r[0:2], r[2:4], r[4:6]] for r in BORE_ROWS])
+assert printed(bore['mean'], 12.178, 3), bore['mean']
+assert printed(bore['partMeans'][4], 12.0525, 4) and printed(bore['partMeans'][3], 12.3127, 4), bore['partMeans']
+for got, shown in zip(bore['operatorMeans'], [12.173, 12.172, 12.188]):
+    assert printed(got, shown, 3), bore['operatorMeans']
+assert printed(bore['rBar'], 0.0062, 4) and printed(bore['rUpper'], 0.020, 3), (bore['rBar'], bore['rUpper'])
+assert printed(bore['ranges'][3][1], 0.031, 3) and bore['ranges'][3][1] > bore['rUpper']
+assert sum(r > bore['rUpper'] for part in bore['ranges'] for r in part) == 1
+assert printed(bore['trialMeans'][0], 12.176, 3) and printed(bore['trialMeans'][1], 12.180, 3), bore['trialMeans']
+run_case('The shafts, three trials apart', SHAFTS)
+run_case('Bearings with an interaction', DATASETS['bearings'])
+run_case('One operator', [[t[:1][0]] for t in SHAFTS])
+run_case('Unbalanced: a third reading and a missing cell', [[[1.2, 1.3, 1.25], [1.25]], [[2.4, 2.45], []], [[3.1, 3.2], [3.15, 3.1]]])
+run_case('A nested study: each operator\'s own parts', [[[5.1, 5.2], []], [[5.4, 5.5], []], [[], [4.9, 5.0]], [[], [5.3, 5.2]]])
+run_case('Single readings: no ranges', [[[1.0], [1.1]], [[2.0], [2.2]]])
+run_case('Five trials', made_up(20261221, 4, 2, 5, 1.0, 0.1, 0.0, 0.05, 30.0, 3))
+run_case('Values a billion off', [[[v + 1e9 for v in t] for t in part] for part in SHAFTS])
+run_case('Values near 1e200', [[[v * 1e200 for v in t] for t in part] for part in SHAFTS])
+
+json.dump({'datasets': DATASETS, 'cases': CASES, 'nestedDatasets': NESTED_DATASETS, 'nestedCases': NESTED_CASES, 'runCases': RUN_CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)

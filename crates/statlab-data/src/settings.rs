@@ -445,6 +445,19 @@ fn gage_ok(s: &Js, nested: bool) -> bool {
     columns_ok && method_ok && alpha_ok && n(s, "multiplier") > 0.0 && limits_ok && tolerance_ok && historical_ok
 }
 
+/// Whether a type 1 gage study has its tolerance: a width above 0, or both limits with the upper
+/// above the lower, never both; and a share of it and a spread above 0.
+fn type1_ok(s: &Js) -> bool {
+    let (lower, upper, tolerance) = (maybe(field(s, "lower")), maybe(field(s, "upper")), maybe(field(s, "tolerance")));
+    let tolerance_ok = match (lower, upper, tolerance) {
+        (None, None, Some(t)) => t > 0.0,
+        (Some(lower), Some(upper), None) => upper > lower,
+        _ => false,
+    };
+    let resolution_ok = maybe(field(s, "resolution")).is_none_or(|r| r > 0.0);
+    tolerance_ok && resolution_ok && n(s, "percent") > 0.0 && n(s, "multiplier") > 0.0
+}
+
 /// Whether the main effects and interaction plots' factors are each named once, none of them a
 /// response.
 fn factor_plots_ok(s: &Js) -> bool {
@@ -925,6 +938,20 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
             ("historical", nullable(num_from(0.0, f64::INFINITY))),
         ]),
+        "stat.quality.gage.run-chart" => obj(vec![("part", Shape::Column), ("operator", Shape::OptionalColumn), ("column", Shape::Column)]),
+        "stat.quality.gage.linearity-bias" => {
+            obj(vec![("reference", Shape::Column), ("column", Shape::Column), ("variation", nullable(num_from(0.0, f64::INFINITY)))])
+        }
+        "stat.quality.gage.type-1" => obj(vec![
+            ("column", Shape::Column),
+            ("reference", num()),
+            ("lower", nullable(num())),
+            ("upper", nullable(num())),
+            ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
+            ("percent", num_from(0.0, 100.0)),
+            ("multiplier", num_from(0.0, 100.0)),
+            ("resolution", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
         "stat.quality.gage.nested" => obj(vec![
             ("part", Shape::Column),
             ("operator", Shape::Column),
@@ -991,6 +1018,12 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "stat.quality.run-chart" | "stat.quality.chunky-data" => subgroups_ok(s, false),
         "stat.quality.gage.crossed" => gage_ok(s, false),
         "stat.quality.gage.nested" => gage_ok(s, true),
+        "stat.quality.gage.run-chart" => {
+            let (part, operator, column) = (n(s, "part"), n(s, "operator"), n(s, "column"));
+            part != column && operator != part && operator != column
+        }
+        "stat.quality.gage.linearity-bias" => n(s, "reference") != n(s, "column") && maybe(field(s, "variation")).is_none_or(|v| v > 0.0),
+        "stat.quality.gage.type-1" => type1_ok(s),
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
         "stat.quality.cause-effect" => {
             let filled = |text: &str| !crate::js::trim(text).is_empty();

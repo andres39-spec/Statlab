@@ -27,6 +27,8 @@ pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
 pub mod gage;
+pub mod gage_accuracy;
+pub mod gage_run;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
@@ -148,6 +150,9 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.run-chart",
     "stat.quality.gage.crossed",
     "stat.quality.gage.nested",
+    "stat.quality.gage.run-chart",
+    "stat.quality.gage.linearity-bias",
+    "stat.quality.gage.type-1",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -233,6 +238,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.run-chart" => run_with(input, |input| quality_tools::run_chart(&input)),
         "stat.quality.gage.crossed" => run_with(input, |input| gage::gage_crossed(&input)),
         "stat.quality.gage.nested" => run_with(input, |input| gage::gage_nested(&input)),
+        "stat.quality.gage.run-chart" => run_with(input, |input| gage_run::gage_run_chart(&input)),
+        "stat.quality.gage.linearity-bias" => run_with(input, |input| gage_accuracy::gage_linearity(&input)),
+        "stat.quality.gage.type-1" => run_with(input, |input| gage_accuracy::gage_type1(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

@@ -359,22 +359,18 @@ pub struct GageData {
 
 /// The rows with a part, an operator (if any) and a measurement, gathered by part and operator.
 pub fn gage_data(worksheet: &Worksheet, settings: &GageSettings, regional: Regional, natural: Natural) -> Result<GageData, String> {
-    let parts = group_index(worksheet, Some(settings.part), regional, natural).ok_or("A gage R&R study needs its part column.")?;
+    let parts = group_index(worksheet, Some(settings.part), regional, natural).ok_or("A gage study needs its part column.")?;
     let operators = match settings.operator {
         Some(column) => Some(group_index(worksheet, Some(column), regional, natural).ok_or("The operator column is missing.")?),
         None => None,
     };
     if parts.labels.len() > MOST_PARTS {
-        return Err(format!("A gage R&R study takes at most {MOST_PARTS} parts; {} has {}.", parts.name, parts.labels.len()));
+        return Err(format!("A gage study takes at most {MOST_PARTS} parts; {} has {}.", parts.name, parts.labels.len()));
     }
     if let Some(operators) = &operators
         && operators.labels.len() > MOST_OPERATORS
     {
-        return Err(format!(
-            "A gage R&R study takes at most {MOST_OPERATORS} operators; {} has {}.",
-            operators.name,
-            operators.labels.len()
-        ));
+        return Err(format!("A gage study takes at most {MOST_OPERATORS} operators; {} has {}.", operators.name, operators.labels.len()));
     }
     let b = operators.as_ref().map_or(1, |operators| operators.labels.len());
     let mut cells = vec![vec![Vec::new(); b]; parts.labels.len()];

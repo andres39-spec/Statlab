@@ -40,6 +40,8 @@ Each reference level's average bias is also tested with a [1-sample t-test](lear
 
 The manual's graphical check is a 95% confidence band around the fitted line: if the line "bias = 0" falls inside the band over the whole range, the gauge is accepted as linear and unbiased. Common summaries are linearity = |b| × process variation, %linearity = |b| × 100, and %bias = |average bias| / process variation × 100.
 
+**In StatLab**, **Stat › Quality Tools › Gage study › Gage linearity and bias…** takes a column of reference values and a column of readings, one reading a row, and optionally the process variation. It gives the regression of bias on reference with its tests, s and R², each reference's average bias tested with that level's own s, the average bias of all readings tested with the pooled repeatability, and, with the process variation, linearity, %linearity and each %bias; the chart shows every bias, each level's average, the fitted line and its 95% band, and the line of no bias. Each bias is worked as the values are written, so 24.981 − 24.98 is exactly 0.001.
+
 ## Example
 
 A finishing line checks a magnetic coating-thickness gauge with five certified reference foils (20, 40, 60, 80 and 100 µm). One technician places each foil six times on the reference block, in random order:

@@ -84,6 +84,11 @@ fn settings(id: &str) -> Value {
         "stat.quality.gage.nested" => json!({
             "part": 2, "operator": 1, "column": 0, "multiplier": 5.15, "lower": 9, "upper": 12, "tolerance": null, "historical": null,
         }),
+        "stat.quality.gage.run-chart" => json!({ "part": 2, "operator": 1, "column": 0 }),
+        "stat.quality.gage.linearity-bias" => json!({ "reference": 2, "column": 0, "variation": null }),
+        "stat.quality.gage.type-1" => json!({
+            "column": 0, "reference": 10.2, "lower": 9, "upper": 12, "tolerance": null, "percent": 15, "multiplier": 4, "resolution": null,
+        }),
         "stat.anova.main-effects" => json!({ "columns": [0, 3], "factors": [1, 2] }),
         "stat.anova.interaction" => json!({ "columns": [0], "factors": [1, 2], "full": false }),
         "stat.tables.tally" => json!({ "columns": [1, 2], "percents": true, "cumulative": false }),
@@ -194,7 +199,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 83);
+    assert_eq!(ANALYSES.len(), 86);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

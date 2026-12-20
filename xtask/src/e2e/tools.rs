@@ -35,6 +35,8 @@ pub const TESTS: &[Test] = &[
     ("distributions: gives the smallest count that reaches a probability", distributions_discrete),
     ("distributions: refuses probabilities outside 0 to 1 for the inverse", distributions_range),
     ("distributions: stores the density of every value in a column in a new column", distributions_density),
+    ("gage worksheet: writes a crossed study's runs in the standard order, with the operators' names", gage_worksheet_standard),
+    ("gage worksheet: shuffles the parts within each operator and trial, and refuses what it cannot write", gage_worksheet_shuffled),
     ("tools: each links to its Learn article, in a new tab", learn_links),
 ];
 
@@ -631,4 +633,71 @@ fn learn_links(site: &Site) -> Result<()> {
         tool.page.no_errors()?;
     }
     Ok(())
+}
+
+const GAGE_WORKSHEET: [&str; 4] = ["Stat", "Quality Tools", "Gage study", "Create gage R&R study worksheet"];
+
+fn gage_worksheet_standard(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &GAGE_WORKSHEET)?;
+    assert_eq!(tool.value("textbox", "Number of parts")?, "10");
+    tool.fill("Number of parts", "3")?;
+    tool.fill("Number of operators", "2")?;
+    tool.fill("Number of trials", "2")?;
+    tool.fill("Operators' names (optional)", "Ana, Luis")?;
+    tool.fill("Name of the readings' column", "Bore")?;
+    tool.click("radio", "Keep the standard order (no shuffling)")?;
+    tool.fill("Seed", "7")?;
+    tool.wait_status("12 runs. The first: Ana measures part 1 (trial 1); Ana measures part 2 (trial 1); Ana measures part 3 (trial 1); …")?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(log, "Created a gage R&R study worksheet: 3 parts × 2 operators × 2 trials, 12 runs in columns C4 to C9 (seed 7).");
+    let names: Vec<&Value> = (3..9).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(names, [&json!("Run order"), &json!("Std order"), &json!("Part"), &json!("Operator"), &json!("Trial"), &json!("Bore")]);
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[3]["values"]), numbers(&[1., 2., 3., 4., 5., 6., 7., 8., 9., 10., 11., 12.]));
+    assert_eq!(norm(&worksheet[4]["values"]), numbers(&[1., 2., 3., 4., 5., 6., 7., 8., 9., 10., 11., 12.]));
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1., 2., 3., 1., 2., 3., 1., 2., 3., 1., 2., 3.]));
+    assert_eq!(worksheet[6]["values"], json!(["Ana", "Ana", "Ana", "Luis", "Luis", "Luis", "Ana", "Ana", "Ana", "Luis", "Luis", "Luis"]));
+    assert_eq!(worksheet[6]["type"], json!("text"));
+    assert_eq!(norm(&worksheet[7]["values"]), numbers(&[1., 1., 1., 1., 1., 1., 2., 2., 2., 2., 2., 2.]));
+    assert_eq!(worksheet[8]["type"], json!("numeric"));
+    assert!(worksheet[8]["values"].as_array().is_none_or(|values| values.iter().all(Value::is_null)));
+    tool.page.no_errors()
+}
+
+fn gage_worksheet_shuffled(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &GAGE_WORKSHEET)?;
+    // Too few parts, names that do not match the operators, a seed out of range: OK waits.
+    tool.fill("Number of parts", "1")?;
+    tool.wait_status("Give at least 2 parts, 1 operator and 1 trial (at most 500 parts, 50 operators, 20 trials and 100,000 runs).")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Number of parts", "10")?;
+    tool.fill("Operators' names (optional)", "Ana, Luis")?;
+    tool.wait_status("Give 3 names, one for each operator, or none.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Operators' names (optional)", "")?;
+    tool.fill("Seed", "0")?;
+    tool.wait_status("The seed is a whole number from 1 to 4294967295.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Seed", "2026")?;
+    let dialog = tool.dialog;
+    tool.page.wait_for("the preview", |page| {
+        let status = page.find(Some(dialog), "status", Name::Any)?;
+        Ok(page.text(status)?.starts_with("60 runs. The first: A measures part "))
+    })?;
+    tool.ok()?;
+    let (worksheet, _) = tool.applied()?;
+    // Each operator and trial a block of the ten parts in a shuffled order, A, B, C in turn.
+    let parts: Vec<i64> =
+        worksheet[5]["values"].as_array().into_iter().flatten().filter_map(|value| value.as_f64().map(|x| x as i64)).collect();
+    let operators: Vec<&str> = worksheet[6]["values"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    assert_eq!((parts.len(), operators.len()), (60, 60));
+    for (k, block) in parts.chunks(10).enumerate() {
+        let mut sorted = block.to_vec();
+        sorted.sort_unstable();
+        assert_eq!(sorted, (1..=10).collect::<Vec<i64>>());
+        assert!(operators[k * 10..(k + 1) * 10].iter().all(|name| *name == ["A", "B", "C"][k % 3]));
+    }
+    assert!(parts.chunks(10).any(|block| block != (1..=10).collect::<Vec<i64>>()));
+    tool.page.no_errors()
 }

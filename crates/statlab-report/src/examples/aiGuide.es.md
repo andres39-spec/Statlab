@@ -249,8 +249,14 @@ Pregunta: los límites de especificación inferior y superior (o solo uno), el o
 
 Pregunta: la pieza de cada lectura, quién la midió, las lecturas, los límites de especificación (o el ancho de la tolerancia) y la desviación estándar del proceso si la conocen. Cada operador debe medir cada pieza el mismo número de veces.
 
+- `stat.quality.gage.run-chart` primero, con las mismas columnas (el operador puede ser null): cada lectura por pieza, las de cada operador en el orden en que se tomaron. No tiene prueba; léela para ver operadores que se separan, una repetición que difiere más que las demás (un rango sobre D₄R̄) y deriva entre rondas, y luego haz el estudio.
 - `stat.quality.gage.crossed` con `"method": "anova"` (el predeterminado; además prueba si los operadores miden distinto algunas piezas) o `"xbarR"`. Menos de 10% de la variación del estudio o de la tolerancia es bueno, de 10% a 30% puede servir, más de 30% pide una medición mejor; se buscan al menos 5 categorías distintas.
 - `stat.quality.gage.nested` cuando la prueba destruye la pieza: cada operador mide piezas propias (el mismo número cada uno) y las repeticiones de cada pieza son especímenes tomados lado a lado, que se suponen iguales. Léelo como el estudio cruzado, sabiendo que cualquier diferencia real entre los especímenes cuenta en contra de la medición.
+
+Antes de un estudio R&R, o cuando dudan de si el instrumento mide bien:
+
+- `stat.quality.gage.type-1` cuando una pieza de referencia de valor conocido se midió muchas veces (25 a 50) seguidas por una persona: su valor `"reference"`, la tolerancia (`"tolerance"`, o `"lower"` y `"upper"`) y la `"resolution"` del instrumento si la conocen. Cg y Cgk de al menos 1.33 pasan; Cg que pasa con Cgk que falla indica un sesgo que ajustar, Cg que falla indica demasiada dispersión para la tolerancia. `"percent"` (20) y `"multiplier"` (6) siguen la regla de la empresa si tiene otra.
+- `stat.quality.gage.linearity-bias` cuando se midieron piezas de valor conocido repartidas en el rango del instrumento (5 o más, cada una unas 10 veces): una columna de valores de referencia junto a las lecturas, y la variación del proceso (6 desviaciones estándar del proceso) en `"variation"` si la conocen. Una pendiente con p menor que 0.05 indica que el sesgo cambia a lo largo del rango (recalibrar o reparar); un sesgo promedio con p menor que 0.05 solo es un desplazamiento constante.
 
 ### Encontrar qué problemas importan más
 

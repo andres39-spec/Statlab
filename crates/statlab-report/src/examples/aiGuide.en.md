@@ -249,8 +249,14 @@ Ask: the lower and upper specification limits (or just one), the target if there
 
 Ask: the part each reading is of, who measured it, the readings, the specification limits (or the tolerance's width), and the process's standard deviation if they know it. Every operator must measure every part the same number of times.
 
+- `stat.quality.gage.run-chart` first, on the same columns (the operator may be null): every reading by part, each operator's in the order taken. It has no test; read it for operators who sit apart, a repeat that disagrees more than the rest (a range above D₄R̄) and drift between rounds, then run the study.
 - `stat.quality.gage.crossed` with `"method": "anova"` (the default; it also tests whether operators measure some parts differently) or `"xbarR"`. Under 10% of the study variation or of the tolerance is good, 10% to 30% may do, over 30% needs a better measurement; at least 5 distinct categories are wanted.
 - `stat.quality.gage.nested` when the test destroys the part: each operator measures parts of their own (the same number each), and each part's repeats are pieces taken side by side, assumed alike. Read it as the crossed study, knowing that any real difference between the pieces counts against the measurement.
+
+Before a gage R&R study, or when they doubt whether the gauge reads true:
+
+- `stat.quality.gage.type-1` when one reference part of known value was measured many times (25 to 50) in a row by one person: its `"reference"` value, the tolerance (`"tolerance"`, or `"lower"` and `"upper"`), and the gauge's `"resolution"` if known. Cg and Cgk of at least 1.33 pass; Cg passing with Cgk failing means a bias to reset, Cg failing means too much scatter for the tolerance. `"percent"` (20) and `"multiplier"` (6) follow the company's rule if it has another.
+- `stat.quality.gage.linearity-bias` when parts of known value spread across the gauge's range (5 or more, each measured about 10 times) were measured: a column of reference values beside the readings, and the process variation (6 standard deviations of the process) in `"variation"` if they know it. A slope with p below 0.05 means the bias changes across the range (recalibrate or repair); an average bias with p below 0.05 alone is a steady offset.
 
 ### Find which problems matter most
 

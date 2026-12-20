@@ -421,7 +421,7 @@ fn describe_all(id: DistributionId, values: &[f64], regional: Regional) -> [Stri
 }
 
 /// A template filled in every language (`fillAll`); a value may differ by language.
-fn fill_all(template: Localized, vars: &[(&str, [String; 2])]) -> LogText {
+pub(crate) fn fill_all(template: Localized, vars: &[(&str, [String; 2])]) -> LogText {
     let [en, es] = [0, 1].map(|i| {
         let vars: Vec<(&str, &str)> = vars.iter().map(|(name, values)| (*name, values[i].as_str())).collect();
         translate(&template, LANGS[i], &vars)
@@ -429,11 +429,11 @@ fn fill_all(template: Localized, vars: &[(&str, [String; 2])]) -> LogText {
     LogText::Filled(en, es)
 }
 
-fn same(text: String) -> [String; 2] {
+pub(crate) fn same(text: String) -> [String; 2] {
     [text.clone(), text]
 }
 
-fn count_all(n: f64) -> [String; 2] {
+pub(crate) fn count_all(n: f64) -> [String; 2] {
     LANGS.map(|lang| count_in(n, lang))
 }
 
@@ -444,7 +444,7 @@ const MAX_RANDOM_VALUES: f64 = 1_000_000.0;
 
 /// A whole number from 1 to MAX_SEED, from the browser's cryptographic generator when it has one
 /// (`newSeed`).
-fn new_seed() -> u32 {
+pub(crate) fn new_seed() -> u32 {
     let crypto =
         web_sys::window().and_then(|window| js_sys::Reflect::get(&window, &"crypto".into()).ok()).filter(|crypto| crypto.is_object());
     if let Some(crypto) = crypto

@@ -40,6 +40,24 @@ pub const SHAFT_GAGE: &str = "
   25.021 25.011 24.994 24.996 25.005 24.984 25.031 24.997 25.034 24.995 25.022 25.007 24.991 24.995 25.005
 ";
 
+/// The micrometer's type 1 study: a 25.000 mm setting ring measured 25 times in a row, mm.
+pub const SHAFT_RING: &str = "
+  24.999 25 25.004 25.003 25 25 24.999 25.002 24.999 25 25 24.997 25.002 25.003 24.999 25.001 25.001 25.002 25
+  25.002 25 25 25.001 25 25.002
+";
+
+/// The micrometer's linearity study: gauge blocks of 24.96 to 25.04 mm, each measured 6 times, mm.
+pub const SHAFT_BLOCK: &str = "
+  24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04
+  24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04
+";
+
+/// The micrometer's readings of the gauge blocks, in the same order, mm.
+pub const SHAFT_BLOCK_READING: &str = "
+  24.96 24.981 25.002 25.02 25.039 24.96 24.978 25 25.022 25.041 24.96 24.979 25 25.021 25.039 24.961 24.981
+  25.002 25.022 25.041 24.961 24.981 25.003 25.019 25.041 24.961 24.98 25.002 25.022 25.041
+";
+
 /// Coolant temperature at each hourly check, °C.
 pub const SHAFT_COOLANT: &str = "
   21 21.2 20.9 21.1 20.8 21.1 21.1 21.5 20.9 20.8 21 21.3 21.4 21.1 20.9 20.8 20.9 20.6 21.2 21.3

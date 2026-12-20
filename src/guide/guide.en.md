@@ -1026,6 +1026,18 @@ A range is the difference of two recorded values, so it can only be 0, 1, 2… t
 
 A count below 3 (or 4) is reported as severely chunky. The tables also give the increment, the number of distinct values, σ within and the number of zero ranges. When the data are chunky, record one more decimal or measure with a finer gage before trusting control limits or capability indices.
 
+### Gage R&R study worksheet {#gage-worksheet}
+
+Plan a gage study before anyone picks up the gage. **Stat › Quality Tools › Gage study › Create gage R&R study worksheet…** writes the run sheet of a crossed study into six new columns after your last one: **Run order**, **Std order** (the run's place in the standard order: trial by trial, each operator in turn, each part in turn), **Part** (numbered 1, 2, 3…), **Operator**, **Trial** and an empty column for the readings. Choose:
+
+- **Number of parts**, **Number of operators** and **Number of trials** (how many times each operator measures each part): at least 2 parts, 1 operator and 1 trial, and at most 100,000 runs.
+- **Operators' names (optional)**, separated by commas, one for each operator; left empty, they are A, B, C and on.
+- **Name of the readings' column**.
+- **Run order**: shuffle the parts within each operator and trial (each operator still measures every part in turn, but no one can tell which part comes next; the usual choice), shuffle every run, or keep the standard order.
+- **Seed**: the same seed gives the same sheet again.
+
+The preview shows the first runs. Take the readings in the run order and type each one in its row; then run the [crossed study](#gage-rr) or the [gage run chart](#gage-run-chart) on the Part, Operator and readings columns. Keep the parts' numbers hidden from the operators if you can. The [Learn article](https://statlab.cc/learn/gage-study-worksheet/) says how to choose the parts and keep the study blind.
+
 ### Gage R&R (crossed) {#gage-rr}
 
 Before you trust a chart or a capability index, check that the measurements themselves are good enough: a gage R&R study tells you how much of the variation you see comes from the measuring system (the instrument and the people using it) rather than from the parts. In a crossed study several operators each measure the same parts, usually 10 parts, 3 operators and 2 or 3 readings each, in random order.
@@ -1054,6 +1066,39 @@ When measuring destroys the part, such as a tensile, pull or burst test, no oper
 - **Study variation**, **Specification (optional)** and **Historical standard deviation (optional)**: as in the [crossed study](#gage-rr).
 
 The result gives the nested ANOVA table (operators tested over the parts within operators, the parts over repeatability, and no interaction, since no part is tested by two operators), the variance components and the gage evaluation with the number of distinct categories, read as in the crossed study, and the same charts, the parts labelled with their operator. Repeatability holds any real difference between the pieces of one part too, so make them as alike as you can: the gage itself scatters at most that much. The [Learn article](https://statlab.cc/learn/gage-rr-nested/) works an example step by step.
+
+### Gage run chart {#gage-run-chart}
+
+Before the numbers of a gage study, look at its readings. **Stat › Quality Tools › Gage study › Gage run chart…** plots every reading by part, each operator's in the order taken (the order of the rows), one line for each operator, with a gap between parts and a dashed line at the mean of all the readings. It takes the same columns as the studies above:
+
+- **Parts**: the column naming the part each reading is of.
+- **Operators (optional)**: the column naming who took each reading; leave it empty when one person took them all.
+- **Measurement data**: the readings.
+
+The study need not be balanced or crossed, so a nested study's data plot too. The result gives each part's number of readings, mean and each operator's range on it (the largest of their readings of it less the smallest), each operator's and each round's mean, and R̄, the average range. When every part was read the same number of times by every operator, it also gives the range chart's upper limit D₄R̄ and names any operator and part whose range is above it: a repeat that disagrees more than the rest of the study explains, so check that reading's record. It has no test: read it for parts well apart compared with the repeat scatter, operators who sit apart, and a drift between the first and last rounds, then run the [crossed](#gage-rr) or [nested](#gage-rr-nested) study to put numbers on them. The [Learn article](https://statlab.cc/learn/gage-run-chart/) reads an example.
+
+### Gage linearity and bias {#gage-linearity}
+
+A gage can repeat well and still read wrong. **Stat › Quality Tools › Gage study › Gage linearity and bias…** checks a gage against reference parts whose true values are known (certified standards, or parts measured in a calibration lab), usually five or more spanning the range the gage is used for, each read several times in random order. One reading a row:
+
+- **Reference values**: each reading's reference value.
+- **Readings**: what the gage read.
+- **Process variation (optional)**: six standard deviations of your process, for linearity, %linearity and %bias.
+
+Each reading's bias is the reading less its reference, worked as the values are written (so a reading equal to its reference has a bias of exactly 0). The result fits a line of bias against reference value: a slope that differs from 0 means the bias changes over the range (the gage's **linearity**), usually a span or gain error; an intercept with a flat slope means a constant offset, usually a zero error. It tests each reference's average bias against 0 with that level's own readings, and the average bias of all readings with the pooled repeatability. The chart shows every bias, each reference's average, the fitted line with its 95% band, and the line of no bias: if that line stays inside the band over the whole range, the gage reads true. The [Learn article](https://statlab.cc/learn/gage-linearity-and-bias/) works an example.
+
+### Type 1 gage study {#gage-type-1}
+
+The simplest check of a gage, before a gage R&R study: one operator reads a single reference part of known value many times, usually 25 or 50, taking it out and putting it back each time. **Stat › Quality Tools › Gage study › Type 1 gage study…** takes:
+
+- **Readings of the reference part**: the readings, in the order taken.
+- **Reference value**: the part's true value.
+- **Tolerance**: the tolerance's width, or both specification limits.
+- **Share of the tolerance, percent (K)**: 20 by default; some company rules take 15.
+- **Gage spread (number of standard deviations, L)**: 6 by default; some company rules take 4.
+- **Resolution (optional)**: the gage's smallest step.
+
+The result gives the mean, the standard deviation s, the bias (the mean less the reference value) with a t-test of it, **Cg** = (K% of the tolerance)/(L·s), which compares the gage's scatter with its share of the tolerance, and **Cgk**, which takes the bias off that share too, with %Var = K/Cg and K/Cgk and the resolution as a percent of the tolerance. A common rule asks for Cg and Cgk of at least 1.33 and a resolution of at most 5% of the tolerance. The run chart shows the readings in order between the lines reference ± K/2 of the tolerance, to show drift, steps or outliers during the study. A passing Cg with a failing Cgk calls for resetting the gage against its master, not a new gage. The [Learn article](https://statlab.cc/learn/type-1-gage-study/) works an example.
 
 ### Show the code {#show-code}
 

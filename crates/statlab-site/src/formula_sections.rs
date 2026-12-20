@@ -136,6 +136,18 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Gage R&R (nested)", es: "R&R del sistema de medición (anidado)" },
         tools: &["stat.quality.gage.nested"],
     },
+    FormulaSection {
+        heading: Localized { en: "Gage run chart", es: "Gráfica de corridas del sistema de medición" },
+        tools: &["stat.quality.gage.run-chart"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Gage linearity and bias", es: "Linealidad y sesgo del sistema de medición" },
+        tools: &["stat.quality.gage.linearity-bias"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Type 1 gage study", es: "Estudio tipo 1 del sistema de medición" },
+        tools: &["stat.quality.gage.type-1"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

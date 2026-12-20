@@ -2,7 +2,9 @@
 //! cases, seeded random studies (both methods, one to four operators, with specification limits, a
 //! tolerance or a historical standard deviation, rows in any order; nested ones with two to five
 //! operators, parts numbered through or again for each operator) and the edges: an unbalanced
-//! study, one part, a gage with no error, and values far from 0.
+//! study, one part, a gage with no error, and values far from 0. The gage run chart likewise, on
+//! its reference cases, seeded random studies (unbalanced ones and missing cells among them) and
+//! its edges.
 
 use serde_json::{Value, json};
 use statlab_core::random::{Random, create_random};
@@ -18,6 +20,9 @@ pub const TESTS: &[Test] = &[
     ("gage R&R (nested): the reference cases", nested_references),
     ("gage R&R (nested): 40 seeded random studies", nested_random),
     ("gage R&R (nested): unbalanced, one operator, no gage error, values far from 0", nested_edges),
+    ("gage run chart: the reference cases", run_references),
+    ("gage run chart: 40 seeded random studies, balanced or not", run_random),
+    ("gage run chart: one part, single readings, no spread, values far from 0", run_edges),
 ];
 
 /// A study: each part's readings by each operator, in trial order.
@@ -343,6 +348,104 @@ fn nested_edges(referee: &mut Referee) -> Result<()> {
                 &input,
                 &format!("{label}, parts numbered {}", if through { "through" } else { "again" }),
             )?;
+        }
+    }
+    Ok(())
+}
+
+/// Whether both gave the same run chart; an error if they disagree.
+fn run_same(referee: &mut Referee, cells: &Cells, order: &[usize], label: &str) -> Result<bool> {
+    let operators = cells.first().map_or(0, Vec::len);
+    let worksheet = sheet(columns(cells, order));
+    let one = operators <= 1;
+    let settings = json!({ "part": 0, "operator": if one { -1 } else { 1 }, "column": if one { 1 } else { 2 } });
+    match referee.verdict("stat.quality.gage.run-chart", &worksheet, &settings).map_err(|error| format!("{label}: {error}"))? {
+        Verdict::Differ(found) => none(&found, label).map(|()| true),
+        Verdict::BothRefused => Ok(false),
+    }
+}
+
+fn run_references(referee: &mut Referee) -> Result<()> {
+    let refs = reference("gage-rr.json")?;
+    for case in refs["runCases"].as_array().ok_or("no run chart cases")? {
+        let label = case["name"].as_str().unwrap_or_default();
+        let cells = cells_of(&case["cells"])?;
+        let order: Vec<usize> = (0..count(&cells)).collect();
+        if !run_same(referee, &cells, &order, label)? {
+            return Err(format!("{label}: both engines refused it"));
+        }
+    }
+    Ok(())
+}
+
+fn run_random(referee: &mut Referee) -> Result<()> {
+    let mut random = create_random(20261221);
+    for k in 0..40 {
+        let parts = 1 + (random.next() * 12.0).floor() as usize;
+        let operators = 1 + (random.next() * 4.0).floor() as usize;
+        let trials = 1 + (random.next() * 4.0).floor() as usize;
+        let centre = if random.next() < 0.2 { 10f64.powi((random.next() * 9.0).floor() as i32) } else { 10.0 };
+        let decimals = [1, 2, 3, 6][(random.next() * 4.0).floor() as usize];
+        let round = |value: f64| (value * 10f64.powi(decimals)).round() / 10f64.powi(decimals);
+        let (part_sd, operator_sd, repeat_sd) = (random.next() * 2.0, random.next() * 0.3, 0.02 + random.next() * 0.3);
+        let operator_effects: Vec<f64> = (0..operators).map(|_| operator_sd * normal(&mut random)).collect();
+        let mut cells: Cells = (0..parts)
+            .map(|_| {
+                let p = part_sd * normal(&mut random);
+                operator_effects
+                    .iter()
+                    .map(|&o| (0..trials).map(|_| round(centre + p + o + repeat_sd * normal(&mut random))).collect())
+                    .collect()
+            })
+            .collect();
+        // Every third study unbalanced: a reading more here, one fewer there.
+        if k % 3 == 2 {
+            for row in &mut cells {
+                for trials in row.iter_mut() {
+                    if random.next() < 0.3 {
+                        trials.push(round(centre + repeat_sd * normal(&mut random)));
+                    } else if random.next() < 0.2 && trials.len() > 1 {
+                        trials.pop();
+                    }
+                }
+            }
+        }
+        let mut order: Vec<usize> = (0..count(&cells)).collect();
+        if k % 4 == 1 {
+            let mut keyed: Vec<(f64, usize)> = order.iter().map(|&index| (random.next(), index)).collect();
+            keyed.sort_by(|a, b| a.0.total_cmp(&b.0));
+            order = keyed.into_iter().map(|(_, index)| index).collect();
+        }
+        if !run_same(referee, &cells, &order, &format!("random run chart {k}"))? {
+            return Err(format!("random run chart {k}: both engines refused it"));
+        }
+    }
+    Ok(())
+}
+
+fn run_edges(referee: &mut Referee) -> Result<()> {
+    let base: Cells = vec![
+        vec![vec![1.2, 1.3], vec![1.25, 1.2], vec![1.3, 1.35]],
+        vec![vec![2.4, 2.45], vec![2.5, 2.4], vec![2.45, 2.5]],
+        vec![vec![3.1, 3.2], vec![3.15, 3.1], vec![3.3, 3.2]],
+    ];
+    let map =
+        |f: &dyn Fn(f64) -> f64| -> Cells { base.iter().map(|o| o.iter().map(|p| p.iter().map(|&v| f(v)).collect()).collect()).collect() };
+    let cases: Vec<(&str, Cells)> = vec![
+        ("one part", vec![base[0].clone()]),
+        ("one reading", vec![vec![vec![4.2]]]),
+        ("single readings", base.iter().map(|o| o.iter().map(|p| vec![p[0]]).collect()).collect()),
+        ("no spread", vec![vec![vec![5.0, 5.0], vec![5.0, 5.0]], vec![vec![5.0, 5.0], vec![5.0, 5.0]]]),
+        ("one operator", base.iter().map(|o| vec![o[0].clone()]).collect()),
+        ("values near 1e160", map(&|v| v * 1e160)),
+        ("values near 1e-170", map(&|v| v * 1e-170)),
+        ("values a billion off", map(&|v| v + 1e9)),
+        ("negative values", map(&|v| -v)),
+    ];
+    for (label, cells) in cases {
+        let order: Vec<usize> = (0..count(&cells)).collect();
+        if !run_same(referee, &cells, &order, label)? {
+            return Err(format!("{label}: both engines refused it"));
         }
     }
     Ok(())

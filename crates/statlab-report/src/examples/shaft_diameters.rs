@@ -6,7 +6,7 @@
 use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
 
-use super::data::{SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_GAGE, numbers};
+use super::data::{SHAFT_BLOCK, SHAFT_BLOCK_READING, SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_GAGE, SHAFT_RING, numbers};
 use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
 use super::notes::shaft as N;
 use crate::i18n::Localized;
@@ -118,6 +118,27 @@ pub fn shaft_diameters() -> Example {
                 values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_GAGE)))),
                 formula: None,
             },
+            ExampleColumn {
+                key: "ring",
+                name: named("Setting ring", "Anillo patrón"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_RING)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "block",
+                name: named("Gauge block", "Bloque patrón"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_BLOCK)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "blockReading",
+                name: named("Block reading", "Lectura del bloque"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_BLOCK_READING)))),
+                formula: None,
+            },
         ],
         givens: &["25.000", "0.050", "0.003"],
         items: vec![
@@ -227,6 +248,24 @@ pub fn shaft_diameters() -> Example {
                 ])
             }),
             N::gage,
+            step("stat.quality.gage.run-chart", |c, _| {
+                object([("part", text(c("gagePart"))), ("operator", text(c("operator"))), ("column", text(c("micrometer")))])
+            }),
+            N::gageRun,
+            step("stat.quality.gage.type-1", |c, _| {
+                object([
+                    ("column", text(c("ring"))),
+                    ("reference", number(25.0)),
+                    ("lower", number(24.95)),
+                    ("upper", number(25.05)),
+                    ("resolution", number(0.001)),
+                ])
+            }),
+            N::gageType1,
+            step("stat.quality.gage.linearity-bias", |c, _| {
+                object([("reference", text(c("block"))), ("column", text(c("blockReading"))), ("variation", number(0.072))])
+            }),
+            N::gageLinearity,
             step("stat.quality.capability.normal", |c, _| {
                 let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
                 object([

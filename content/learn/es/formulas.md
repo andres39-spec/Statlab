@@ -507,6 +507,47 @@ Pieza:             σ²(pieza) = (CM(pieza(operador)) − CM(error)) / n
 
 Una componente negativa vale 0. La variación del estudio, el %Var. del estudio, el %Contribución, el %Tolerancia, una σ histórica y el número de categorías distintas siguen las reglas del estudio cruzado de arriba. Consulta [R&R del sistema de medición (anidado)](learn:gage-rr-nested).
 
+## Gráfica de corridas del sistema de medición
+
+La gráfica pone cada lectura por pieza, las de cada operador en el orden en que se tomaron, alrededor de la media de las N lecturas. Con yᵢⱼₖ la k-ésima lectura de la pieza i por el operador j:
+
+```formula
+Rango:            Rᵢⱼ = máx_k yᵢⱼₖ − mín_k yᵢⱼₖ     (2 o más lecturas)
+Promedio:         R̄ = media de los Rᵢⱼ
+Límite superior:  D₄R̄,  D₄ = 1 + 3·d₃(m)/d₂(m)      (m lecturas de cada pieza por cada operador)
+Media del ensayo: media sobre i y j de yᵢⱼₖ, para cada k
+```
+
+Un rango sobre D₄R̄ es una repetición que difiere más de lo que explica el resto del estudio. No hay prueba. Consulta la [gráfica de corridas del sistema de medición](learn:gage-run-chart).
+
+## Linealidad y sesgo del sistema de medición
+
+Cada una de las n lecturas yᵢ de una pieza de referencia de valor xᵢ tiene un sesgo dᵢ = yᵢ − xᵢ, calculado en decimal tal como están escritos los valores. Los sesgos se ajustan contra las referencias por mínimos cuadrados:
+
+```formula
+Línea:            d = a + b·x,   s = √(SSE / (n − 2)),   t = b / EE(b) y a / EE(a),  GL = n − 2
+Banda (95%):      a + b·x ± t(0.975, n − 2)·s·√(1/n + (x − x̄)²/Sxx)
+Nivel j:          d̄ⱼ = media de sus mⱼ sesgos,   t = d̄ⱼ / (sⱼ/√mⱼ),   GL = mⱼ − 1
+Sesgo promedio:   d̄ = media de los n sesgos,     t = d̄ / (s_r/√n),    s_r² = ΣΣ(dᵢⱼ − d̄ⱼ)² / (n − k)
+Con la variación del proceso VP:  linealidad = |b|·VP,   %linealidad = 100·|b|,   %sesgo = 100·|d̄|/VP
+```
+
+Una pendiente distinta de 0 significa que el sesgo cambia a lo largo del rango. Consulta [linealidad y sesgo del sistema de medición](learn:gage-linearity-and-bias).
+
+## Estudio tipo 1 del sistema de medición
+
+A partir de n lecturas de una pieza de referencia de valor x_m, su media x̄ y su desviación estándar s, una tolerancia T, una parte K por ciento de ella (20 de forma predeterminada) y una dispersión de L desviaciones estándar (6 de forma predeterminada):
+
+```formula
+Sesgo:    x̄ − x_m,   t = (x̄ − x_m) / (s/√n),   GL = n − 1
+Cg  = (K/100·T) / (L·s)
+Cgk = (K/200·T − |x̄ − x_m|) / (L/2·s)
+%Var(repetibilidad) = K / Cg,   %Var(repetibilidad y sesgo) = K / Cgk
+%Resolución = 100·resolución / T
+```
+
+Una regla común pide Cg y Cgk de al menos 1.33 y una resolución de no más del 5% de T. Consulta el [estudio tipo 1 del sistema de medición](learn:type-1-gage-study).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

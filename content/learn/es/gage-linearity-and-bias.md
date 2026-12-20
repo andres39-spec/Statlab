@@ -40,6 +40,8 @@ El sesgo promedio de cada nivel de referencia también se prueba con una [prueba
 
 La revisión gráfica del manual es una banda de confianza de 95% alrededor de la línea ajustada: si la línea "sesgo = 0" queda dentro de la banda en todo el rango, el instrumento se acepta como lineal y sin sesgo. Los resúmenes comunes son linealidad = |b| × variación del proceso, %linealidad = |b| × 100 y %sesgo = |sesgo promedio| / variación del proceso × 100.
 
+**En StatLab**, **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Linealidad y sesgo del sistema de medición…** toma una columna de valores de referencia y una de lecturas, una lectura por fila, y si quieres la variación del proceso. Da la regresión del sesgo sobre la referencia con sus pruebas, s y R², el sesgo promedio de cada referencia probado con la s de ese nivel, el sesgo promedio de todas las lecturas probado con la repetibilidad combinada y, con la variación del proceso, la linealidad, el %linealidad y cada %sesgo; la gráfica muestra cada sesgo, el promedio de cada nivel, la línea ajustada con su banda de 95% y la línea sin sesgo. Cada sesgo se calcula tal como están escritos los valores, así que 24.981 − 24.98 es exactamente 0.001.
+
 ## Ejemplo
 
 Una línea de acabado revisa un medidor magnético de espesor de recubrimiento con cinco láminas de referencia certificadas (20, 40, 60, 80 y 100 µm). Un técnico coloca cada lámina seis veces sobre el bloque de referencia, en orden aleatorio:

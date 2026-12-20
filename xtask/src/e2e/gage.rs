@@ -1,5 +1,6 @@
-//! Stat › Quality Tools › Gage study › Gage R&R (crossed) (P3b) and Gage R&R (nested) (P3c) in the
-//! app, run in the engine's worker, with the numbers worked out by hand.
+//! Stat › Quality Tools › Gage study › Gage R&R (crossed) (P3b), Gage R&R (nested) and the gage run
+//! chart (P3c), and Gage linearity and bias and the Type 1 gage study (P3d) in the app, run in the
+//! engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -9,6 +10,9 @@ use crate::Result;
 pub const TESTS: &[Test] = &[
     ("gage R&R (crossed): three parts by two inspectors, both methods", crossed_runs),
     ("gage R&R (nested): two parts for each of two testers", nested_run),
+    ("gage run chart: three parts by two inspectors", run_chart),
+    ("gage linearity and bias: three references read twice", linearity_run),
+    ("type 1 gage study: ten readings against limits", type1_run),
 ];
 
 fn crossed_runs(site: &Site) -> Result<()> {
@@ -112,6 +116,112 @@ fn nested_run(site: &Site) -> Result<()> {
     // 6·√0.02/4 = 21.21%, and ndc ⌊1.41·√1.99/√0.02⌋ = ⌊14.06⌋ = 14.
     let text = page.text(entry)?;
     for expected in ["Part (Tester)", "200", "1.99", "9.98", "21.21", "14"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn run_chart(site: &Site) -> Result<()> {
+    // Three parts about 10, 12 and 14, inspector B reading 0.2 above A, each pair of trials 0.2 apart.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Part", "type": "numeric", "values": [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3] },
+        { "name": "Inspector", "type": "text", "values": ["A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B"] },
+        { "name": "Reading", "type": "numeric", "values": [9.9, 10.1, 10.1, 10.3, 11.9, 12.1, 12.1, 12.3, 13.9, 14.1, 14.1, 14.3] },
+    ])))?;
+    page.wait_eq("1".to_owned(), |page| cell(page, 0, 0))?;
+    let path = ["Stat", "Quality Tools", "Gage study", "Gage run chart"];
+    let dialog = open_dialog(&mut page, &path, "Gage run chart")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let measurement = page.find(Some(dialog), "combobox", Name::Is("Measurement data"))?;
+    page.select(measurement, "2")?;
+    // The parts are needed; the operators are not.
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    let part = page.find(Some(dialog), "combobox", Name::Is("Parts"))?;
+    page.select(part, "0")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    let operator = page.find(Some(dialog), "combobox", Name::Is("Operators (optional)"))?;
+    page.select(operator, "1")?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.quality.gage.run-chart");
+    assert_eq!(call["input"]["cells"], json!([[[9.9, 10.1], [10.1, 10.3]], [[11.9, 12.1], [12.1, 12.3]], [[13.9, 14.1], [14.1, 14.3]]]));
+    // The parts' means 10.1, 12.1 and 14.1 about 12.1; the inspectors' 12 and 12.2; every pair of
+    // trials 0.2 apart, so R̄ = 0.2 and no range passes (1 + 3·d₃/d₂)·R̄ = 3.2665·0.2 = 0.6533.
+    let text = page.text(entry)?;
+    for expected in ["Inspector", "10.1", "14.1", "12.2", "0.2", "0.6533"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn linearity_run(site: &Site) -> Result<()> {
+    // Three reference blocks, 2, 4 and 6, each read twice: biases 0 and 0.2, 0.1 and 0.3, 0.2 and 0.4.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Block", "type": "numeric", "values": [2, 2, 4, 4, 6, 6] },
+        { "name": "Reading", "type": "numeric", "values": [2.0, 2.2, 4.1, 4.3, 6.2, 6.4] },
+    ])))?;
+    page.wait_eq("2".to_owned(), |page| cell(page, 0, 0))?;
+    let path = ["Stat", "Quality Tools", "Gage study", "Gage linearity and bias"];
+    let dialog = open_dialog(&mut page, &path, "Gage linearity and bias")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    // The first two numeric columns are chosen to start with.
+    assert_eq!(page.prop(ok, "disabled")?, false);
+    let reference = page.find(Some(dialog), "combobox", Name::Is("Reference values"))?;
+    page.select(reference, "0")?;
+    let readings = page.find(Some(dialog), "combobox", Name::Is("Readings"))?;
+    page.select(readings, "1")?;
+    // A process variation of 0 is refused.
+    let variation = type_into(&mut page, dialog, "Process variation (optional)", "0")?;
+    page.wait_eq(json!(true), |page| page.prop(ok, "disabled"))?;
+    page.fill(variation, "10")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.quality.gage.linearity-bias");
+    assert_eq!(call["input"]["references"], json!([2, 2, 4, 4, 6, 6]));
+    assert_eq!(call["input"]["variation"], json!(10));
+    // The biases about their mean 0.2: Sxy = 0.8 over Sxx = 16 gives the slope 0.05 through 0 at
+    // 0, each residual ±0.1, so s = √(0.06/4) = 0.1225. Linearity 0.05·10 = 0.5, %linearity 5, and
+    // the average bias 0.2 is 2% of the process variation.
+    let text = page.text(entry)?;
+    for expected in ["Block", "0.05", "0.1225", "0.5", "2.0"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn type1_run(site: &Site) -> Result<()> {
+    // A 5 mm part read ten times, at 5.00, 5.01 and 5.02: mean 5.01, so a bias of 0.01.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Pin", "type": "numeric", "values": [5.01, 5.02, 5.0, 5.01, 5.02, 5.01, 5.0, 5.01, 5.02, 5.0] },
+    ])))?;
+    page.wait_eq("5.01".to_owned(), |page| cell(page, 0, 0))?;
+    let path = ["Stat", "Quality Tools", "Gage study", "Type 1 gage study"];
+    let dialog = open_dialog(&mut page, &path, "Type 1 gage study")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let readings = page.find(Some(dialog), "combobox", Name::Is("Readings of the reference part"))?;
+    page.select(readings, "0")?;
+    type_into(&mut page, dialog, "Reference value", "5")?;
+    // The tolerance is needed.
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Give both limits or the tolerance's width.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    type_into(&mut page, dialog, "Lower specification limit", "4.9")?;
+    type_into(&mut page, dialog, "Upper specification limit", "5.1")?;
+    type_into(&mut page, dialog, "Resolution (optional)", "0.01")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.quality.gage.type-1");
+    // The limits' width as written, 5.1 − 4.9 = 0.2, not 0.1999…
+    assert_eq!(call["input"]["tolerance"], json!(0.2));
+    assert_eq!(call["input"]["percent"], json!(20));
+    // s = √(0.0006/9) = 0.008165: Cg = 0.04/(6·0.008165) = 0.82 and Cgk = (0.02 − 0.01)/(3·0.008165)
+    // = 0.41, so %Var 20/0.8165 = 24.5% and 20/0.4082 = 49.0%; the resolution is 5% of 0.2.
+    let text = page.text(entry)?;
+    for expected in ["Pin", "5.01", "0.82", "0.41", "24.5", "49.0"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

@@ -129,6 +129,11 @@ fn sample(id: &str) -> Json {
         "stat.quality.gage.nested" => json!({
             "part": 6, "operator": 2, "column": 0, "multiplier": 6, "lower": null, "upper": null, "tolerance": 4, "historical": null,
         }),
+        "stat.quality.gage.run-chart" => json!({ "part": 6, "operator": 2, "column": 0 }),
+        "stat.quality.gage.linearity-bias" => json!({ "reference": 6, "column": 0, "variation": 12 }),
+        "stat.quality.gage.type-1" => json!({
+            "column": 0, "reference": 10.5, "lower": null, "upper": null, "tolerance": 4, "percent": 20, "multiplier": 6, "resolution": 0.1,
+        }),
         "stat.anova.main-effects" => json!({ "columns": [0, 1], "factors": [2, 5] }),
         "stat.anova.interaction" => json!({ "columns": [0], "factors": [2, 5], "full": true }),
         "stat.tables.tally" => json!({ "columns": [2, 5], "percents": true, "cumulative": true }),
@@ -268,7 +273,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 83);
+    assert_eq!(ANALYSES.len(), 86);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

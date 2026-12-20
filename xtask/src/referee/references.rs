@@ -36,6 +36,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("gammaAsymptotic.py", "src/data/references/gamma-asymptotic.json"),
     ("resampling.py", "src/analyses/references/resampling.json"),
     ("gageRR.py", "src/analyses/references/gage-rr.json"),
+    ("gageAccuracy.py", "src/analyses/references/gage-accuracy.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -99,5 +100,6 @@ scripts!(
     "anovaTests.py",
     "gammaAsymptotic.py",
     "resampling.py",
-    "gageRR.py"
+    "gageRR.py",
+    "gageAccuracy.py"
 );

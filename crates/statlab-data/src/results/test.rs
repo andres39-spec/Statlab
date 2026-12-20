@@ -154,18 +154,25 @@ fn is_curve(curve: Option<&Js>) -> bool {
         let line = Some(line);
         let width = array(get(line, "xs")).map_or(0, <[Js]>::len);
         is_object(line)
-            && is_text(get(line, "name"))
+            && (is_text(get(line, "name")) || is_message(get(line, "name"), 0))
             && width > 0
             && every(get(line, "xs"), is_number)
             && array(get(line, "ys")).is_some_and(|ys| ys.len() == width)
             && every(get(line, "ys"), is_stat)
+            && (get(line, "dashed").is_none() || matches!(get(line, "dashed"), Some(Js::Bool(_))))
+            && (get(line, "color").is_none() || number(get(line, "color")).is_some_and(|k| k >= 0.0 && k.fract() == 0.0 && k < 64.0))
     };
+    let optional_message = |key| get(curve, key).is_none() || is_message(get(curve, key), 0);
     is_object(curve)
         && is_message(get(curve, "title"), 0)
         && is_message(get(curve, "xTitle"), 0)
         && is_message(get(curve, "yTitle"), 0)
         && array(get(curve, "series")).is_some_and(|series| !series.is_empty() && series.iter().all(is_line))
         && every(get(curve, "marks"), |mark| array(mark).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|v| is_number(Some(v)))))
+        && (get(curve, "fitY").is_none() || matches!(get(curve, "fitY"), Some(Js::Bool(_))))
+        && (get(curve, "reference").is_none() || is_number(get(curve, "reference")))
+        && optional_message("referenceName")
+        && optional_message("key")
 }
 
 /// A histogram of resampled statistics (bootstrapping and the randomization test): bars over

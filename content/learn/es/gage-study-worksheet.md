@@ -5,7 +5,7 @@ slug: hoja-de-trabajo-estudio-rr
 category: msa
 tools: stat.quality.gage.worksheet
 related: gage-rr-crossed, gage-rr-nested, measurement-system-analysis-explained, gage-run-chart, attribute-agreement-analysis
-updated: 2026-12-02
+updated: 2026-12-20
 ---
 
 Una **hoja de trabajo para estudio R&R** es la hoja de corridas de un estudio del sistema de medición: una fila por medición, que indica qué operador mide qué pieza en qué ensayo, en orden aleatorio, con una columna vacía para el resultado. Planearla antes de que alguien tome el instrumento es lo que hace válido el análisis posterior. Un estudio mal planeado, con piezas medidas en orden fijo o piezas todas iguales, no se puede rescatar con ningún cálculo.
@@ -44,6 +44,8 @@ El diseño fija los grados de libertad disponibles para cada estimación. En un 
 | 5 × 3 × 2 | 30 | 4 | 2 | 8 | 15 |
 
 La repetibilidad tiene GL = p·o·(r − 1); los operadores solo o − 1. La reproducibilidad siempre se estima con muy pocos grados de libertad, una de las razones por las que el componente de operadores varía tanto de un estudio a otro.
+
+**En StatLab**, **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Crear hoja de trabajo para estudio R&R…** escribe esta hoja para un estudio cruzado: el orden de corrida, el orden estándar, la pieza (numerada 1, 2, 3…), el operador (por nombre, o A, B, C), el ensayo y una columna vacía para las lecturas. De forma predeterminada baraja las piezas dentro de cada operador y ensayo, como recomienda el paso 4; también puede barajar todas las corridas o mantener el orden estándar. Una semilla da de nuevo la misma hoja. No escribe códigos ciegos: si los usas, agrega tú una columna con ellos.
 
 ## Ejemplo
 

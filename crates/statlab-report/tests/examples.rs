@@ -52,7 +52,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
                 output[0].get("id"),
                 Some(&Js::String(format!("e-example-{}-{}-01", example.id, if lang == Lang::En { "en" } else { "es" })))
             );
-            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2026-12-19T23:57:00.000Z".to_owned())));
+            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2026-12-20T23:58:00.000Z".to_owned())));
             // The data, which would open the report of a small worksheet (the resin's, not the
             // molding cell's or the shafts' with their gage study), stay in the project file; the resin example's message, which its
             // notes refer to, goes into the report.
@@ -199,7 +199,7 @@ fn command_ids(text: &str) -> Vec<String> {
             let mut parts = word.split('.');
             parts.next().is_some_and(|first| !first.is_empty() && first.bytes().all(|b| b.is_ascii_lowercase()))
                 && word.contains('.')
-                && parts.all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b == b'-'))
+                && parts.all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'))
         })
         .map(str::to_owned)
         .collect()

@@ -1872,6 +1872,104 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.quality.gage.run-chart" => vec![
+            (
+                "part",
+                n(
+                    "The column naming the part each reading is of (500 parts at most).",
+                    "La columna que nombra la pieza de cada lectura (500 piezas como máximo).",
+                ),
+            ),
+            (
+                "operator",
+                n(
+                    "The column naming who measured, or null when one person took every reading.",
+                    "La columna que nombra quién midió, o null cuando una sola persona tomó todas las lecturas.",
+                ),
+            ),
+            (
+                "column",
+                n(
+                    "The numeric column of readings, each operator's in the order taken (10,000 at most).",
+                    "La columna numérica de lecturas, las de cada operador en el orden en que se tomaron (10,000 como máximo).",
+                ),
+            ),
+        ],
+        "stat.quality.gage.linearity-bias" => vec![
+            (
+                "reference",
+                n(
+                    "The numeric column of each reading's reference value: the part's true value, from a more precise measurement (2 values at least, ideally 5 or more across the gauge's range).",
+                    "La columna numérica con el valor de referencia de cada lectura: el valor verdadero de la pieza, de una medición más precisa (2 valores al menos, idealmente 5 o más a lo largo del rango del instrumento).",
+                ),
+            ),
+            (
+                "column",
+                n(
+                    "The numeric column of readings, beside their reference values (rows missing either are left out).",
+                    "La columna numérica de lecturas, junto a sus valores de referencia (se omiten las filas a las que les falte alguno).",
+                ),
+            ),
+            (
+                "variation",
+                n(
+                    "The process variation, 6 standard deviations of the process, for %linearity and %bias; null for none.",
+                    "La variación del proceso, 6 desviaciones estándar del proceso, para %linealidad y %sesgo; null para ninguna.",
+                ),
+            ),
+        ],
+        "stat.quality.gage.type-1" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of readings of the one reference part, in the order taken (25 to 50 is usual).",
+                    "La columna numérica de lecturas de la única pieza de referencia, en el orden en que se tomaron (25 a 50 es lo usual).",
+                ),
+            ),
+            ("reference", n("The reference part's true value.", "El valor verdadero de la pieza de referencia.")),
+            (
+                "lower",
+                n(
+                    "The lower specification limit, with the upper; or null.",
+                    "El límite inferior de especificación, con el superior; o null.",
+                ),
+            ),
+            (
+                "upper",
+                n(
+                    "The upper specification limit, with the lower; or null.",
+                    "El límite superior de especificación, con el inferior; o null.",
+                ),
+            ),
+            (
+                "tolerance",
+                n(
+                    "The tolerance's width, when the limits are not given; or null.",
+                    "El ancho de la tolerancia, cuando no se dan los límites; o null.",
+                ),
+            ),
+            (
+                "percent",
+                n(
+                    "K, the share of the tolerance the gauge may take, in percent (20 by default).",
+                    "K, la parte de la tolerancia que puede ocupar el instrumento, en porcentaje (20 por omisión).",
+                ),
+            ),
+            (
+                "multiplier",
+                n(
+                    "L, the standard deviations the gauge's spread spans (6 by default).",
+                    "L, las desviaciones estándar que abarca la dispersión del instrumento (6 por omisión).",
+                ),
+            ),
+            (
+                "resolution",
+                n(
+                    "The gauge's smallest step, for %resolution; null for none.",
+                    "El paso más pequeño del instrumento, para %resolución; null para ninguno.",
+                ),
+            ),
+        ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability(),
         _ => Vec::new(),
     }
@@ -2018,6 +2116,17 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.gage.nested" => n(
             "The part, operator and readings are different columns; the upper limit is above the lower; a tolerance is positive and given without limits; \"multiplier\" and \"historical\" are positive.",
             "La pieza, el operador y las lecturas son columnas distintas; el límite superior está por encima del inferior; una tolerancia es positiva y se da sin límites; \"multiplier\" e \"historical\" son positivos.",
+        ),
+        "stat.quality.gage.run-chart" => {
+            n("The part, operator and readings are different columns.", "La pieza, el operador y las lecturas son columnas distintas.")
+        }
+        "stat.quality.gage.linearity-bias" => n(
+            "The reference values and readings are different columns; \"variation\" is positive.",
+            "Los valores de referencia y las lecturas son columnas distintas; \"variation\" es positiva.",
+        ),
+        "stat.quality.gage.type-1" => n(
+            "Either a positive tolerance or both limits, the upper above the lower; \"percent\", \"multiplier\" and \"resolution\" are positive.",
+            "Una tolerancia positiva o ambos límites, el superior por encima del inferior; \"percent\", \"multiplier\" y \"resolution\" son positivos.",
         ),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability_rules(),
         _ => return None,

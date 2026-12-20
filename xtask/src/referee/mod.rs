@@ -24,6 +24,7 @@ mod equivalence;
 mod examples;
 mod factor_plots;
 mod gage;
+mod gage_accuracy;
 mod graphical_summary;
 mod graphs;
 mod means_tests;
@@ -446,6 +447,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(sample_size::TESTS);
     tests.extend_from_slice(resampling::TESTS);
     tests.extend_from_slice(gage::TESTS);
+    tests.extend_from_slice(gage_accuracy::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);

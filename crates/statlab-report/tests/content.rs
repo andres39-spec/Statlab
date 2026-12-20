@@ -226,7 +226,9 @@ fn command_ids(text: &str) -> Vec<String> {
         let mut parts = id.split('.');
         let first = parts.next().is_some_and(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase()));
         let rest: Vec<&str> = parts.collect();
-        first && !rest.is_empty() && rest.iter().all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b == b'-'))
+        first
+            && !rest.is_empty()
+            && rest.iter().all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'))
     };
     let mut ids = Vec::new();
     let mut at = 0;

@@ -507,6 +507,47 @@ Part:            σ²(part) = (MS(part(operator)) − MS(error)) / n
 
 A negative component is 0. Study variation, %Study Var, %Contribution, %Tolerance, a historical σ and the number of distinct categories follow the crossed study's rules above. See [gage R&R (nested)](learn:gage-rr-nested).
 
+## Gage run chart
+
+The chart plots each reading by part, each operator's in the order taken, about the mean of all N readings. With yᵢⱼₖ the k-th reading of part i by operator j:
+
+```formula
+Range:        Rᵢⱼ = max_k yᵢⱼₖ − min_k yᵢⱼₖ     (2 or more readings)
+Average:      R̄ = mean of the Rᵢⱼ
+Upper limit:  D₄R̄,  D₄ = 1 + 3·d₃(m)/d₂(m)      (m readings of every part by every operator)
+Trial mean:   mean over i and j of yᵢⱼₖ, for each k
+```
+
+A range above D₄R̄ is a repeat that disagrees more than the rest of the study explains. There is no test. See the [gage run chart](learn:gage-run-chart).
+
+## Gage linearity and bias
+
+Each of n readings yᵢ of a reference part with value xᵢ has a bias dᵢ = yᵢ − xᵢ, worked in decimal as the values are written. The biases are regressed on the references by least squares:
+
+```formula
+Line:          d = a + b·x,   s = √(SSE / (n − 2)),   t = b / SE(b) and a / SE(a),  DF = n − 2
+Band (95%):    a + b·x ± t(0.975, n − 2)·s·√(1/n + (x − x̄)²/Sxx)
+Level j:       d̄ⱼ = mean of its mⱼ biases,   t = d̄ⱼ / (sⱼ/√mⱼ),   DF = mⱼ − 1
+Average bias:  d̄ = mean of all n biases,     t = d̄ / (s_r/√n),    s_r² = ΣΣ(dᵢⱼ − d̄ⱼ)² / (n − k)
+With the process variation PV:  linearity = |b|·PV,   %linearity = 100·|b|,   %bias = 100·|d̄|/PV
+```
+
+A slope that differs from 0 means the bias changes over the range. See [gage linearity and bias](learn:gage-linearity-and-bias).
+
+## Type 1 gage study
+
+From n readings of one reference part with value x_m, their mean x̄ and standard deviation s, a tolerance T, a share K percent of it (20 by default) and a spread of L standard deviations (6 by default):
+
+```formula
+Bias:     x̄ − x_m,   t = (x̄ − x_m) / (s/√n),   DF = n − 1
+Cg  = (K/100·T) / (L·s)
+Cgk = (K/200·T − |x̄ − x_m|) / (L/2·s)
+%Var(repeatability) = K / Cg,   %Var(repeatability and bias) = K / Cgk
+%Resolution = 100·resolution / T
+```
+
+A common rule asks for Cg and Cgk of at least 1.33 and a resolution of at most 5% of T. See the [type 1 gage study](learn:type-1-gage-study).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

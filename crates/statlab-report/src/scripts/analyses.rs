@@ -26,6 +26,8 @@ use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
 use super::gage::{GageSettings, gage_script};
+use super::gage_accuracy::{LinearitySettings, Type1Settings, linearity_script, type1_script};
+use super::gage_run::{GageRunSettings, gage_run_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
@@ -126,6 +128,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.chunky-data", "chunky_data_check.py"),
     ("stat.quality.gage.crossed", "gage_rr_crossed.py"),
     ("stat.quality.gage.nested", "gage_rr_nested.py"),
+    ("stat.quality.gage.run-chart", "gage_run_chart.py"),
+    ("stat.quality.gage.linearity-bias", "gage_linearity_bias.py"),
+    ("stat.quality.gage.type-1", "gage_type_one.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -699,6 +704,32 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 historical: nullable(s, "historical")?,
             };
             gage_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.gage.run-chart" => {
+            let settings =
+                GageRunSettings { part: column(s, "part")?, operator: optional_column(s, "operator")?, column: column(s, "column")? };
+            gage_run_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.gage.linearity-bias" => {
+            let settings = LinearitySettings {
+                reference: column(s, "reference")?,
+                column: column(s, "column")?,
+                variation: nullable(s, "variation")?,
+            };
+            linearity_script(ws, &settings)
+        }
+        "stat.quality.gage.type-1" => {
+            let settings = Type1Settings {
+                column: column(s, "column")?,
+                reference: number(s, "reference")?,
+                lower: nullable(s, "lower")?,
+                upper: nullable(s, "upper")?,
+                tolerance: nullable(s, "tolerance")?,
+                percent: number(s, "percent")?,
+                multiplier: number(s, "multiplier")?,
+                resolution: nullable(s, "resolution")?,
+            };
+            type1_script(ws, &settings)?
         }
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => {
             let analysis = &id["stat.quality.capability.".len()..];

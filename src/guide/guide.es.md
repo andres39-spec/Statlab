@@ -1028,6 +1028,18 @@ Un rango es la diferencia de dos valores registrados, así que solo puede ser 0,
 
 Un conteo menor que 3 (o 4) se reporta como muy poca resolución. Las tablas también dan el incremento, el número de valores distintos, σ dentro y el número de rangos cero. Si los datos tienen poca resolución, registra un decimal más o mide con un instrumento más fino antes de confiar en límites de control o índices de capacidad.
 
+### Hoja de trabajo para estudio R&R {#gage-worksheet}
+
+Planea el estudio del sistema de medición antes de que alguien tome el instrumento. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Crear hoja de trabajo para estudio R&R…** escribe la hoja de corridas de un estudio cruzado en seis columnas nuevas después de tu última columna: **Orden de corrida**, **Orden estándar** (el lugar de la corrida en el orden estándar: ensayo por ensayo, cada operador a su turno, cada pieza a su turno), **Pieza** (numeradas 1, 2, 3…), **Operador**, **Ensayo** y una columna vacía para las lecturas. Elige:
+
+- **Número de piezas**, **Número de operadores** y **Número de ensayos** (cuántas veces mide cada operador cada pieza): al menos 2 piezas, 1 operador y 1 ensayo, y como máximo 100,000 corridas.
+- **Nombres de los operadores (opcional)**, separados por comas, uno por operador; si lo dejas vacío, son A, B, C y así.
+- **Nombre de la columna de lecturas**.
+- **Orden de las corridas**: barajar las piezas dentro de cada operador y ensayo (cada operador sigue midiendo todas las piezas a su turno, pero nadie puede saber qué pieza sigue; la opción habitual), barajar todas las corridas o mantener el orden estándar.
+- **Semilla**: la misma semilla da de nuevo la misma hoja.
+
+La vista previa muestra las primeras corridas. Toma las lecturas en el orden de corrida y escribe cada una en su fila; después ejecuta el [estudio cruzado](#gage-rr) o la [gráfica de corridas](#gage-run-chart) con las columnas Pieza, Operador y la de lecturas. Si puedes, oculta a los operadores el número de cada pieza. El [artículo de Aprende](https://statlab.cc/es/aprende/hoja-de-trabajo-estudio-rr/) dice cómo elegir las piezas y mantener el estudio ciego.
+
 ### R&R del sistema de medición (cruzado) {#gage-rr}
 
 Antes de confiar en una gráfica o en un índice de capacidad, revisa que las mediciones mismas sean lo bastante buenas: un estudio R&R te dice cuánta de la variación que ves viene del sistema de medición (el instrumento y las personas que lo usan) y no de las piezas. En un estudio cruzado varios operadores miden las mismas piezas, por lo común 10 piezas, 3 operadores y 2 o 3 lecturas cada uno, en orden aleatorio.
@@ -1056,6 +1068,39 @@ Cuando medir destruye la pieza, como en una prueba de tensión, de jalón o de r
 - **Variación del estudio**, **Especificación (opcional)** y **Desviación estándar histórica (opcional)**: como en el [estudio cruzado](#gage-rr).
 
 El resultado da la tabla de ANOVA anidado (los operadores probados sobre las piezas dentro de los operadores, las piezas sobre la repetibilidad, y sin interacción, porque ninguna pieza la prueban dos operadores), las componentes de varianza y la evaluación del sistema con el número de categorías distintas, que se leen como en el estudio cruzado, y las mismas gráficas, con las piezas etiquetadas con su operador. La repetibilidad incluye también cualquier diferencia real entre los especímenes de una pieza, así que hazlos tan iguales como puedas: el sistema mismo dispersa a lo sumo eso. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-rr-anidado/) resuelve un ejemplo paso a paso.
+
+### Gráfica de corridas del sistema de medición {#gage-run-chart}
+
+Antes de los números de un estudio del sistema de medición, mira sus lecturas. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Gráfica de corridas del sistema de medición…** grafica cada lectura por pieza, las de cada operador en el orden en que se tomaron (el orden de las filas), una línea por operador, con un espacio entre piezas y una línea punteada en la media de todas las lecturas. Toma las mismas columnas que los estudios de arriba:
+
+- **Piezas**: la columna que nombra la pieza de cada lectura.
+- **Operadores (opcional)**: la columna que nombra quién tomó cada lectura; déjala vacía cuando una sola persona las tomó todas.
+- **Datos de medición**: las lecturas.
+
+El estudio no tiene que estar balanceado ni ser cruzado, así que los datos de un estudio anidado también se grafican. El resultado da el número de lecturas de cada pieza, su media y el rango de cada operador en ella (la mayor de sus lecturas de ella menos la menor), la media de cada operador y de cada ronda, y R̄, el rango promedio. Cuando cada operador leyó cada pieza el mismo número de veces, también da el límite superior D₄R̄ de la gráfica de rangos y nombra a cualquier operador y pieza cuyo rango esté sobre él: una repetición que difiere más de lo que explica el resto del estudio, así que revisa el registro de esa lectura. No tiene prueba: léela para ver piezas bien separadas frente a la dispersión de las repeticiones, operadores que se separan y una deriva entre la primera y la última ronda, y luego haz el estudio [cruzado](#gage-rr) o [anidado](#gage-rr-nested) para ponerles números. El [artículo de Aprende](https://statlab.cc/es/aprende/grafica-de-corridas-del-sistema-de-medicion/) lee un ejemplo.
+
+### Linealidad y sesgo del sistema de medición {#gage-linearity}
+
+Un instrumento puede repetir bien y aun así leer mal. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Linealidad y sesgo del sistema de medición…** revisa un instrumento contra piezas de referencia cuyos valores verdaderos se conocen (patrones certificados, o piezas medidas en un laboratorio de calibración), por lo general cinco o más que cubran el rango en que se usa el instrumento, cada una leída varias veces en orden aleatorio. Una lectura por fila:
+
+- **Valores de referencia**: el valor de referencia de cada lectura.
+- **Lecturas**: lo que leyó el instrumento.
+- **Variación del proceso (opcional)**: seis desviaciones estándar de tu proceso, para la linealidad, el %linealidad y el %sesgo.
+
+El sesgo de cada lectura es la lectura menos su referencia, calculado tal como están escritos los valores (así una lectura igual a su referencia tiene un sesgo de exactamente 0). El resultado ajusta una línea del sesgo contra el valor de referencia: una pendiente distinta de 0 significa que el sesgo cambia a lo largo del rango (la **linealidad** del instrumento), por lo general un error de escala o de ganancia; una ordenada con pendiente plana significa una diferencia constante, por lo general un error de cero. Prueba el sesgo promedio de cada referencia contra 0 con las lecturas de ese nivel, y el sesgo promedio de todas las lecturas con la repetibilidad combinada. La gráfica muestra cada sesgo, el promedio de cada referencia, la línea ajustada con su banda de 95% y la línea sin sesgo: si esa línea queda dentro de la banda en todo el rango, el instrumento lee el valor verdadero. El [artículo de Aprende](https://statlab.cc/es/aprende/linealidad-y-sesgo-del-sistema-de-medicion/) desarrolla un ejemplo.
+
+### Estudio tipo 1 del sistema de medición {#gage-type-1}
+
+La revisión más sencilla de un instrumento, antes de un estudio R&R: un operador lee muchas veces una sola pieza de referencia de valor conocido, por lo general 25 o 50, sacándola y volviéndola a poner cada vez. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Estudio tipo 1 del sistema de medición…** toma:
+
+- **Lecturas de la pieza de referencia**: las lecturas, en el orden en que se tomaron.
+- **Valor de referencia**: el valor verdadero de la pieza.
+- **Tolerancia**: el ancho de la tolerancia, o ambos límites de especificación.
+- **Parte de la tolerancia, porcentaje (K)**: 20 de forma predeterminada; algunas reglas de empresa toman 15.
+- **Dispersión del instrumento (número de desviaciones estándar, L)**: 6 de forma predeterminada; algunas reglas de empresa toman 4.
+- **Resolución (opcional)**: el paso más pequeño del instrumento.
+
+El resultado da la media, la desviación estándar s, el sesgo (la media menos el valor de referencia) con una prueba t, **Cg** = (K% de la tolerancia)/(L·s), que compara la dispersión del instrumento con su parte de la tolerancia, y **Cgk**, que además le quita el sesgo a esa parte, con %Var = K/Cg y K/Cgk y la resolución como porcentaje de la tolerancia. Una regla común pide Cg y Cgk de al menos 1.33 y una resolución de no más del 5% de la tolerancia. La gráfica de corridas muestra las lecturas en orden entre las líneas referencia ± K/2 de la tolerancia, para ver derivas, saltos o atípicos durante el estudio. Un Cg que pasa con un Cgk que no pasa pide ajustar el instrumento contra su patrón, no un instrumento nuevo. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-tipo-1-del-sistema-de-medicion/) desarrolla un ejemplo.
 
 ### Ver el código {#show-code}
 

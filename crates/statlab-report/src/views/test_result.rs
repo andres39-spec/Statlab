@@ -28,7 +28,7 @@
 use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
-use super::results::{CurvePlot, MeansPlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable};
+use super::results::{CurveName, CurvePlot, MeansPlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
@@ -1041,20 +1041,26 @@ pub fn known(result: &TestResult) -> bool {
         message_known(&plot.title)
             && message_known(&plot.y_title)
             && plot.panels.iter().all(|panel| message_known(&panel.title) && message_known(&panel.x_title))
-    }) && result.curves.iter().all(|curve| message_known(&curve.title) && message_known(&curve.x_title) && message_known(&curve.y_title))
-        && result.histograms.iter().all(|histogram| {
-            message_known(&histogram.title)
-                && message_known(&histogram.x_title)
-                && message_known(&histogram.y_title)
-                && histogram.lines.iter().all(|line| message_known(&line.name))
-        })
-        && result.bars.iter().all(|bars| {
-            message_known(&bars.title)
-                && message_known(&bars.y_title)
-                && bars.categories.iter().all(message_known)
-                && bars.series.iter().all(|line| message_known(&line.name))
-        })
-        && result.readings.iter().all(message_known)
+    }) && result.curves.iter().all(|curve| {
+        message_known(&curve.title)
+            && message_known(&curve.x_title)
+            && message_known(&curve.y_title)
+            && curve.key.iter().chain(&curve.reference_name).all(message_known)
+            && curve.series.iter().all(|line| match &line.name {
+                CurveName::Message(name) => message_known(name),
+                CurveName::Text(_) => true,
+            })
+    }) && result.histograms.iter().all(|histogram| {
+        message_known(&histogram.title)
+            && message_known(&histogram.x_title)
+            && message_known(&histogram.y_title)
+            && histogram.lines.iter().all(|line| message_known(&line.name))
+    }) && result.bars.iter().all(|bars| {
+        message_known(&bars.title)
+            && message_known(&bars.y_title)
+            && bars.categories.iter().all(message_known)
+            && bars.series.iter().all(|line| message_known(&line.name))
+    }) && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
@@ -1276,11 +1282,18 @@ fn plot_view(writer: &Writer, plot: &MeansPlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts, key: None })
 }
 
-/// A plot of power curves, with the table's points marked.
+/// A plot of curves (power curves, a gage's bias against its references, a type 1 study's
+/// readings), with the table's points marked.
 fn curve_view(writer: &Writer, curve: &CurvePlot) -> Option<ViewGraph> {
     let title = writer.message(&curve.title);
     let (x_title, y_title) = (writer.message(&curve.x_title), writer.message(&curve.y_title));
-    let tip = |x: f64, y: f64| format!("{x_title} = {}, {y_title} = {}", writer.number("sig6", Some(x)), writer.number("fixed4", Some(y)));
+    let y_format = if curve.fit_y { "sig6" } else { "fixed4" };
+    let tip = |x: f64, y: f64| format!("{x_title} = {}, {y_title} = {}", writer.number("sig6", Some(x)), writer.number(y_format, Some(y)));
+    let reference = curve.reference.map(|at| {
+        let name = curve.reference_name.as_ref().map(|name| writer.message(name)).unwrap_or_default();
+        let value = writer.number("sig6", Some(at));
+        (at, if name.is_empty() { value } else { format!("{name} = {value}") })
+    });
     let drawing = power_curve_drawing(&PowerCurveInput {
         title: title.clone(),
         x_title: x_title.clone(),
@@ -1289,13 +1302,28 @@ fn curve_view(writer: &Writer, curve: &CurvePlot) -> Option<ViewGraph> {
         lines: curve
             .series
             .iter()
-            .map(|line| CurveLineInput { name: line.name.clone(), xs: line.xs.clone(), ys: line.ys.clone() })
+            .map(|line| CurveLineInput {
+                name: match &line.name {
+                    CurveName::Text(name) => name.clone(),
+                    CurveName::Message(name) => writer.message(name),
+                },
+                xs: line.xs.clone(),
+                ys: line.ys.clone(),
+                dashed: line.dashed,
+                color: line.color,
+            })
             .collect(),
         marks: curve.marks.clone(),
+        fit_y: curve.fit_y,
+        reference,
         decimal: chart_decimal(writer.regional),
         tip: &tip,
     });
-    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.say.t(pwCurveKey).to_owned()) })
+    let key = match &curve.key {
+        Some(key) => writer.message(key),
+        None => writer.say.t(pwCurveKey).to_owned(),
+    };
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
 }
 
 /// A histogram of resampled statistics, with a dashed line at each named value.

@@ -633,6 +633,16 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("tolerance", Js::Null),
             ("historical", Js::Null),
         ],
+        "stat.quality.gage.run-chart" => vec![("operator", Js::Null)],
+        "stat.quality.gage.linearity-bias" => vec![("variation", Js::Null)],
+        "stat.quality.gage.type-1" => vec![
+            ("lower", Js::Null),
+            ("upper", Js::Null),
+            ("tolerance", Js::Null),
+            ("percent", Js::Number(20.0)),
+            ("multiplier", Js::Number(6.0)),
+            ("resolution", Js::Null),
+        ],
         "stat.quality.gage.nested" => vec![
             ("multiplier", Js::Number(6.0)),
             ("lower", Js::Null),

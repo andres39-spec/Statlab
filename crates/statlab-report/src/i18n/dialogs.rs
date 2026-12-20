@@ -646,10 +646,56 @@ pub const anomAlpha: Localized = Localized { en: "Significance level (α)", es: 
 pub const anomAlphaInvalid: Localized =
     Localized { en: "Enter a number from 0.000001 to 0.5.", es: "Escribe un número de 0.000001 a 0.5." };
 
+pub const gageWsParts: Localized = Localized { en: "Number of parts", es: "Número de piezas" };
+pub const gageWsPartsHint: Localized = Localized {
+    en: "Parts that cover the range the process makes, numbered 1, 2, 3 and on; usually 10.",
+    es: "Piezas que cubran el rango que hace el proceso, numeradas 1, 2, 3 y así; por lo común 10.",
+};
+pub const gageWsOperators: Localized = Localized { en: "Number of operators", es: "Número de operadores" };
+pub const gageWsTrials: Localized = Localized { en: "Number of trials", es: "Número de ensayos" };
+pub const gageWsTrialsHint: Localized = Localized {
+    en: "How many times each operator measures each part; usually 2 or 3.",
+    es: "Cuántas veces mide cada operador cada pieza; por lo común 2 o 3.",
+};
+pub const gageWsNames: Localized = Localized { en: "Operators' names (optional)", es: "Nombres de los operadores (opcional)" };
+pub const gageWsNamesHint: Localized = Localized {
+    en: "Separated by commas; left empty, the operators are A, B, C and on.",
+    es: "Separados por comas; si lo dejas vacío, los operadores son A, B, C y así.",
+};
+pub const gageWsNamesCount: Localized =
+    Localized { en: "Give {count} names, one for each operator, or none.", es: "Escribe {count} nombres, uno por operador, o ninguno." };
+pub const gageWsMeasurement: Localized = Localized { en: "Name of the readings' column", es: "Nombre de la columna de lecturas" };
+pub const gageWsMeasurementDefault: Localized = Localized { en: "Measurement", es: "Medición" };
+pub const gageWsOrder: Localized = Localized { en: "Run order", es: "Orden de las corridas" };
+pub const gageWsWithin: Localized =
+    Localized { en: "Shuffle the parts within each operator and trial", es: "Barajar las piezas dentro de cada operador y ensayo" };
+pub const gageWsAll: Localized = Localized { en: "Shuffle every run", es: "Barajar todas las corridas" };
+pub const gageWsStandard: Localized =
+    Localized { en: "Keep the standard order (no shuffling)", es: "Mantener el orden estándar (sin barajar)" };
+pub const gageWsSizeInvalid: Localized = Localized {
+    en: "Give at least 2 parts, 1 operator and 1 trial (at most {parts} parts, {operators} operators, {trials} trials and {runs} runs).",
+    es: "Indica al menos 2 piezas, 1 operador y 1 ensayo (como máximo {parts} piezas, {operators} operadores, {trials} ensayos y {runs} corridas).",
+};
+pub const gageWsPreview: Localized = Localized { en: "{runs} runs. The first: {first}", es: "{runs} corridas. Las primeras: {first}" };
+pub const gageWsPreviewRun: Localized =
+    Localized { en: "{operator} measures part {part} (trial {trial})", es: "{operator} mide la pieza {part} (ensayo {trial})" };
+pub const gageWsColumnRun: Localized = Localized { en: "Run order", es: "Orden de corrida" };
+pub const gageWsColumnStandard: Localized = Localized { en: "Std order", es: "Orden estándar" };
+pub const gageWsColumnPart: Localized = Localized { en: "Part", es: "Pieza" };
+pub const gageWsColumnOperator: Localized = Localized { en: "Operator", es: "Operador" };
+pub const gageWsColumnTrial: Localized = Localized { en: "Trial", es: "Ensayo" };
+pub const gageWsLog: Localized = Localized {
+    en: "Created a gage R&R study worksheet: {parts} parts × {operators} operators × {trials} trials, {runs} runs in columns {first} to {last} (seed {seed}).",
+    es: "Se creó la hoja de un estudio R&R: {parts} piezas × {operators} operadores × {trials} ensayos, {runs} corridas en las columnas {first} a {last} (semilla {seed}).",
+};
 pub const gagePart: Localized = Localized { en: "Parts", es: "Piezas" };
 pub const gagePartHint: Localized = Localized {
     en: "The column naming the part each reading is of; every part measured the same number of times by each operator.",
     es: "La columna que nombra la pieza de cada lectura; cada pieza medida el mismo número de veces por cada operador.",
+};
+pub const gageRunPartHint: Localized = Localized {
+    en: "The column naming the part each reading is of; the readings plot by part, each operator's in the order of the rows.",
+    es: "La columna que nombra la pieza de cada lectura; las lecturas se grafican por pieza, las de cada operador en el orden de las filas.",
 };
 pub const gageOperator: Localized = Localized { en: "Operators (optional)", es: "Operadores (opcional)" };
 pub const gageOperatorHint: Localized = Localized {
@@ -703,6 +749,49 @@ pub const gageHistoricalHint: Localized = Localized {
 };
 pub const gageNumberInvalid: Localized = Localized { en: "Enter a number.", es: "Escribe un número." };
 pub const gagePositive: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const gageLinReference: Localized = Localized { en: "Reference values", es: "Valores de referencia" };
+pub const gageLinReferenceHint: Localized = Localized {
+    en: "Each reading's true value, from a more precise measurement; ideally 5 or more parts across the gage's range.",
+    es: "El valor verdadero de cada lectura, de una medición más precisa; idealmente 5 o más piezas a lo largo del rango del instrumento.",
+};
+pub const gageLinReadings: Localized = Localized { en: "Readings", es: "Lecturas" };
+pub const gageLinReadingsHint: Localized = Localized {
+    en: "The gage's reading of each part, beside its reference value.",
+    es: "La lectura del instrumento de cada pieza, junto a su valor de referencia.",
+};
+pub const gageVariation: Localized = Localized { en: "Process variation (optional)", es: "Variación del proceso (opcional)" };
+pub const gageVariationHint: Localized = Localized {
+    en: "6 standard deviations of the process, for %Linearity and %Bias.",
+    es: "6 desviaciones estándar del proceso, para el %Linealidad y el %Sesgo.",
+};
+pub const gageT1Readings: Localized = Localized { en: "Readings of the reference part", es: "Lecturas de la pieza de referencia" };
+pub const gageT1ReadingsHint: Localized = Localized {
+    en: "One reference part measured many times in a row (25 to 50 is usual).",
+    es: "Una pieza de referencia medida muchas veces seguidas (25 a 50 es lo usual).",
+};
+pub const gageT1Reference: Localized = Localized { en: "Reference value", es: "Valor de referencia" };
+pub const gageT1ReferenceHint: Localized = Localized { en: "The part's true value.", es: "El valor verdadero de la pieza." };
+pub const gageT1Specs: Localized = Localized { en: "Tolerance", es: "Tolerancia" };
+pub const gageT1SpecsHint: Localized =
+    Localized { en: "Give both limits or the tolerance's width.", es: "Da ambos límites o el ancho de la tolerancia." };
+pub const gageT1NeedsTolerance: Localized =
+    Localized { en: "Give both limits or the tolerance's width.", es: "Da ambos límites o el ancho de la tolerancia." };
+pub const gageT1Percent: Localized = Localized { en: "Share of the tolerance, percent (K)", es: "Parte de la tolerancia, porcentaje (K)" };
+pub const gageT1PercentHint: Localized = Localized {
+    en: "20 is usual; Cg and Cgk compare the gage's spread with this share.",
+    es: "20 es lo usual; Cg y Cgk comparan la dispersión del instrumento con esta parte.",
+};
+pub const gageT1PercentInvalid: Localized =
+    Localized { en: "Enter a number above 0 and at most 100.", es: "Escribe un número mayor que 0 y de a lo más 100." };
+pub const gageT1Multiplier: Localized = Localized {
+    en: "Gage spread (number of standard deviations, L)",
+    es: "Dispersión del instrumento (número de desviaciones estándar, L)",
+};
+pub const gageT1MultiplierHint: Localized =
+    Localized { en: "6 is usual; some company rules take 4.", es: "6 es lo usual; algunas reglas de empresa toman 4." };
+pub const gageT1Resolution: Localized = Localized { en: "Resolution (optional)", es: "Resolución (opcional)" };
+pub const gageT1ResolutionHint: Localized =
+    Localized { en: "The gage's smallest step, for %Resolution.", es: "El paso más pequeño del instrumento, para el %Resolución." };
 
 pub const tablesVariables: Localized = Localized { en: "Variables", es: "Variables" };
 pub const tablesVariablesHint: Localized = Localized {
@@ -1381,8 +1470,32 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("anomSizeInvalid", anomSizeInvalid),
     ("anomAlpha", anomAlpha),
     ("anomAlphaInvalid", anomAlphaInvalid),
+    ("gageWsParts", gageWsParts),
+    ("gageWsPartsHint", gageWsPartsHint),
+    ("gageWsOperators", gageWsOperators),
+    ("gageWsTrials", gageWsTrials),
+    ("gageWsTrialsHint", gageWsTrialsHint),
+    ("gageWsNames", gageWsNames),
+    ("gageWsNamesHint", gageWsNamesHint),
+    ("gageWsNamesCount", gageWsNamesCount),
+    ("gageWsMeasurement", gageWsMeasurement),
+    ("gageWsMeasurementDefault", gageWsMeasurementDefault),
+    ("gageWsOrder", gageWsOrder),
+    ("gageWsWithin", gageWsWithin),
+    ("gageWsAll", gageWsAll),
+    ("gageWsStandard", gageWsStandard),
+    ("gageWsSizeInvalid", gageWsSizeInvalid),
+    ("gageWsPreview", gageWsPreview),
+    ("gageWsPreviewRun", gageWsPreviewRun),
+    ("gageWsColumnRun", gageWsColumnRun),
+    ("gageWsColumnStandard", gageWsColumnStandard),
+    ("gageWsColumnPart", gageWsColumnPart),
+    ("gageWsColumnOperator", gageWsColumnOperator),
+    ("gageWsColumnTrial", gageWsColumnTrial),
+    ("gageWsLog", gageWsLog),
     ("gagePart", gagePart),
     ("gagePartHint", gagePartHint),
+    ("gageRunPartHint", gageRunPartHint),
     ("gageOperator", gageOperator),
     ("gageOperatorHint", gageOperatorHint),
     ("gagePartNestedHint", gagePartNestedHint),
@@ -1408,6 +1521,26 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("gageHistoricalHint", gageHistoricalHint),
     ("gageNumberInvalid", gageNumberInvalid),
     ("gagePositive", gagePositive),
+    ("gageLinReference", gageLinReference),
+    ("gageLinReferenceHint", gageLinReferenceHint),
+    ("gageLinReadings", gageLinReadings),
+    ("gageLinReadingsHint", gageLinReadingsHint),
+    ("gageVariation", gageVariation),
+    ("gageVariationHint", gageVariationHint),
+    ("gageT1Readings", gageT1Readings),
+    ("gageT1ReadingsHint", gageT1ReadingsHint),
+    ("gageT1Reference", gageT1Reference),
+    ("gageT1ReferenceHint", gageT1ReferenceHint),
+    ("gageT1Specs", gageT1Specs),
+    ("gageT1SpecsHint", gageT1SpecsHint),
+    ("gageT1NeedsTolerance", gageT1NeedsTolerance),
+    ("gageT1Percent", gageT1Percent),
+    ("gageT1PercentHint", gageT1PercentHint),
+    ("gageT1PercentInvalid", gageT1PercentInvalid),
+    ("gageT1Multiplier", gageT1Multiplier),
+    ("gageT1MultiplierHint", gageT1MultiplierHint),
+    ("gageT1Resolution", gageT1Resolution),
+    ("gageT1ResolutionHint", gageT1ResolutionHint),
     ("tablesVariables", tablesVariables),
     ("tablesVariablesHint", tablesVariablesHint),
     ("tablesPercents", tablesPercents),

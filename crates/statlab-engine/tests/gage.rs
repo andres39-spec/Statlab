@@ -1,4 +1,4 @@
-//! Gage R&R (crossed and nested) against the reference values of scripts/references/gageRR.py
+//! Gage R&R (crossed and nested) and the gage run chart against the reference values of scripts/references/gageRR.py
 //! (mpmath to 40 digits, checked there against the Learn articles' shafts and tensile test): to 1e-12
 //! of each value for the ANOVA methods, and to 1e-11 for Xbar and R, whose d₂ and d₃ the engine and
 //! the script work out by their own quadratures to about 12 and 13 digits.
@@ -208,6 +208,79 @@ fn nested_keeps_far_magnitudes() {
         for (a, b) in out["components"].as_array().unwrap().iter().zip(base["components"].as_array().unwrap()) {
             assert_eq!(a["studyPercent"], b["studyPercent"]);
             assert_eq!(a["stdev"].as_f64().unwrap(), b["stdev"].as_f64().unwrap() * factor);
+        }
+    }
+}
+
+fn run_chart(cells: &Value) -> Result<Value, String> {
+    run("stat.quality.gage.run-chart", &json!({ "cells": cells }).to_string())
+        .map(|out| serde_json::from_str(&out).unwrap())
+        .map_err(|e| e.to_string())
+}
+
+/// The gage run chart's numbers, to 1e-12 (D₄R̄ to 1e-11, from the two quadratures' d₂ and d₃).
+#[test]
+fn reproduce_the_run_chart_reference_cases() {
+    let refs = references();
+    let cases = refs["runCases"].as_array().unwrap();
+    assert_eq!(cases.len(), 10);
+    for case in cases {
+        let output = run_chart(&case["cells"]).unwrap();
+        let name = case["name"].as_str().unwrap();
+        let mut expected = case["expected"].clone();
+        agree(&output["rUpper"], &expected["rUpper"], name, 1e-11);
+        expected["rUpper"] = output["rUpper"].clone();
+        agree(&output, &expected, name, 1e-12);
+    }
+}
+
+/// The Learn article's bore depths, to the digits it prints.
+#[test]
+fn reproduce_the_run_chart_learn_articles_bore_depths() {
+    let refs = references();
+    let output = run_chart(&refs["runCases"][0]["cells"]).unwrap();
+    let shown = |value: &Value, places: i32| (value.as_f64().unwrap() * 10f64.powi(places)).round() / 10f64.powi(places);
+    assert_eq!(shown(&output["mean"], 3), 12.178);
+    assert_eq!(shown(&output["partMeans"][4], 4), 12.0525);
+    assert_eq!(shown(&output["partMeans"][3], 4), 12.3127);
+    let operators: Vec<f64> = (0..3).map(|j| shown(&output["operatorMeans"][j], 3)).collect();
+    assert_eq!(operators, [12.173, 12.172, 12.188]);
+    assert_eq!(shown(&output["rBar"], 4), 0.0062);
+    assert_eq!(shown(&output["rUpper"], 3), 0.020);
+    assert_eq!(output["trials"], 2);
+    // Only B's readings of part 4, 0.031 apart, pass the limit.
+    let limit = output["rUpper"].as_f64().unwrap();
+    let past: Vec<(usize, usize)> = (0..5)
+        .flat_map(|i| (0..3).map(move |j| (i, j)))
+        .filter(|&(i, j)| output["ranges"][i][j].as_f64().is_some_and(|r| r > limit))
+        .collect();
+    assert_eq!(past, [(3, 1)]);
+    assert_eq!(shown(&output["trialMeans"][0], 3), 12.176);
+    assert_eq!(shown(&output["trialMeans"][1], 3), 12.180);
+}
+
+#[test]
+fn run_chart_refuses_what_it_cannot_plot_and_keeps_far_magnitudes() {
+    assert!(run_chart(&json!([])).unwrap_err().contains("at least one measurement"));
+    assert!(run_chart(&json!([[[]], [[]]])).unwrap_err().contains("at least one measurement"));
+    assert!(run_chart(&json!([[[1.0], [2.0]], [[3.0]]])).unwrap_err().contains("each operator"));
+    // Unequal numbers of readings: R̄ but no limit.
+    let uneven = run_chart(&json!([[[1.0, 1.2, 1.1]], [[2.0, 2.1]]])).unwrap();
+    assert_eq!(uneven["trials"], Value::Null);
+    assert_eq!(uneven["rUpper"], Value::Null);
+    assert!((uneven["rBar"].as_f64().unwrap() - 0.15).abs() < 1e-15);
+    let base = json!([[[1.25, 1.5], [1.75, 1.5]], [[3.0, 3.5], [2.75, 3.25]]]);
+    let reference = run_chart(&base).unwrap();
+    for shift in [660, -660] {
+        let scale = 2f64.powi(shift);
+        let cells: Vec<Vec<Vec<f64>>> = serde_json::from_value::<Vec<Vec<Vec<f64>>>>(base.clone())
+            .unwrap()
+            .into_iter()
+            .map(|p| p.into_iter().map(|o| o.into_iter().map(|v| v * scale).collect()).collect())
+            .collect();
+        let far = run_chart(&json!(cells)).unwrap();
+        for key in ["mean", "rBar", "rUpper"] {
+            assert_eq!(far[key].as_f64().unwrap(), reference[key].as_f64().unwrap() * scale, "{key} at 2^{shift}");
         }
     }
 }

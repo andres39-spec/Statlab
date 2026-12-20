@@ -45,6 +45,8 @@ Dos revisiones más forman parte del estudio:
 
 Una gráfica de corridas de las lecturas con una línea en x_m muestra derivas, saltos o atípicos durante el estudio.
 
+**En StatLab**, **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Estudio tipo 1 del sistema de medición…** toma la columna de lecturas en el orden en que se tomaron, el valor de referencia, la tolerancia (o ambos límites de especificación), K (20% de forma predeterminada), L (6 de forma predeterminada) y, si quieres, la resolución del instrumento. Da la media, s, el sesgo con su prueba t, Cg y Cgk, los dos %Var y la resolución como porcentaje de la tolerancia, con la gráfica de corridas de las lecturas entre las líneas x_m ± K/2 de la tolerancia. El sesgo de cada lectura se calcula tal como están escritos los valores, así que una lectura igual a x_m tiene un sesgo de exactamente 0.
+
 ## Ejemplo
 
 Una planta de transmisiones revisa un medidor neumático nuevo para un barreno de 25.000 ± 0.020 mm (T = 0.040 mm). Un patrón de ajuste con valor de referencia x_m = 25.0020 mm, medido por el laboratorio de calibración, se coloca en el medidor 30 veces. La resolución del medidor es 0.0005 mm, 1.25% de la tolerancia.
