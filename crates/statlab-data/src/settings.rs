@@ -997,6 +997,10 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("model", choice(REGRESSION_MODELS)),
             ("weights", Shape::OptionalColumn),
             ("residuals", Shape::Bool),
+            ("selection", choice(&["none", "stepwise", "forward", "backward", "forwardAicc", "forwardBic"])),
+            ("alphaEnter", nullable(num_from(0.0, 1.0))),
+            ("alphaRemove", nullable(num_from(0.0, 1.0))),
+            ("hierarchical", Shape::Bool),
         ]),
         "stat.quality.attribute-agreement" => obj(vec![
             ("rating", Shape::Column),
@@ -1105,11 +1109,16 @@ pub fn valid(id: &str, s: &Js) -> bool {
             predictors.sort_by(f64::total_cmp);
             predictors.dedup();
             let (response, weights) = (n(s, "response"), n(s, "weights"));
+            // An alpha above 0; to enter at most to remove, when stepwise uses both.
+            let alpha = |key: &str| maybe(field(s, key));
+            let alphas = [alpha("alphaEnter"), alpha("alphaRemove")].iter().flatten().all(|a| *a > 0.0)
+                && (word(s, "selection") != "stepwise" || alpha("alphaEnter").unwrap_or(0.15) <= alpha("alphaRemove").unwrap_or(0.15));
             count > 0
                 && predictors.len() == count
                 && !predictors.contains(&response)
                 && weights != response
                 && !predictors.contains(&weights)
+                && alphas
         }
         "stat.quality.attribute-agreement" => {
             let (rating, sample, appraiser, standard) = (n(s, "rating"), n(s, "sample"), n(s, "appraiser"), n(s, "standard"));

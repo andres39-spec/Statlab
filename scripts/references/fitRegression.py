@@ -82,14 +82,15 @@ def f_sf(f, d1, d2):
     return mp.betainc(d2 / 2, d1 / 2, 0, d2 / (d2 + d1 * f), regularized=True)
 
 
-def design(inp):
-    """The columns of the design matrix, each with its term and its categorical levels."""
+def design(inp, model):
+    """The columns of the design matrix for the model's terms, each with its term and its categorical levels."""
     continuous = inp['continuous']
     categorical = inp['categorical']
     c = len(continuous)
     n = len(inp['y'])
     columns = [([mp.mpf(1)] * n, None, [])]
-    for t, term in enumerate(inp['terms']):
+    for t in model:
+        term = inp['terms'][t]
         cats = [f - c for f in term if f >= c]
         conts = [f for f in term if f < c]
         ranges = [range(1, len(categorical[k]['levels'])) for k in cats]
@@ -134,7 +135,8 @@ def wss(values, w):
     return mp.fsum(wi * (v - mean) ** 2 for wi, v in zip(w, values))
 
 
-def fit_regression(inp):
+def prepare(inp):
+    """The rows of weight above 0, which every model is fitted to."""
     y_all = inp['y']
     weights = inp.get('weights')
     rows_all = inp.get('rows') or list(range(1, len(y_all) + 1))
@@ -145,11 +147,18 @@ def fit_regression(inp):
         'categorical': [{'levels': cat['levels'], 'codes': [cat['codes'][i] for i in use]} for cat in inp['categorical']],
         'terms': inp['terms'],
     }
-    rows = [rows_all[i] for i in use]
     n = len(use)
-    y = [mp.mpf(v) for v in sub['y']]
-    w = [mp.mpf(1)] * n if weights is None else [mp.mpf(weights[i]) for i in use]
-    columns = design(sub)
+    return {
+        'sub': sub, 'rows': [rows_all[i] for i in use], 'n': n, 'y': [mp.mpf(v) for v in sub['y']],
+        'w': [mp.mpf(1)] * n if weights is None else [mp.mpf(weights[i]) for i in use], 'inp': inp,
+    }
+
+
+def fit_model(D, model, full=True):
+    """The model of these terms (by their places among the terms given): everything Fit regression
+    model reports, or, when not full, what a step of the selection needs; None when it cannot be fitted."""
+    inp, sub, n, y, w, rows = D['inp'], D['sub'], D['n'], D['y'], D['w'], D['rows']
+    columns = design(sub, model)
     X = [col for col, _, _ in columns]
     P = len(columns)
 
@@ -169,6 +178,8 @@ def fit_regression(inp):
         aliased.append(False)
         keep.append(j)
     p = len(keep)
+    if (p <= 1 and model) or n <= p:
+        return None
     b, inverse, e = solve_fit(X, y, w, keep)
     sse_raw = mp.fsum(wi * v * v for wi, v in zip(w, e))
     sst = wss(y, w)
@@ -176,6 +187,45 @@ def fit_regression(inp):
     df = n - p
     mse = sse / df
     s = mp.sqrt(mse)
+
+    def line(df_, ss, f=None, pv=None):
+        return {'df': df_, 'ss': number(ss), 'ms': number(ss / df_) if df_ > 0 and ss is not None else None, 'f': number(f), 'p': number(pv)}
+
+    def test(df_, ss):
+        if df_ == 0:
+            return line(0, None)
+        f = (ss / df_) / mse if mse > 0 else None
+        return line(df_, ss, f, f_sf(f, df_, df) if f is not None else None)
+
+    terms = []
+    for t in model:
+        own = [j for j in keep if columns[j][1] == t]
+        if not own:
+            terms.append(line(0, None))
+            continue
+        rest = [j for j in keep if columns[j][1] != t]
+        _, _, er = solve_fit(X, y, w, rest)
+        terms.append(test(len(own), mp.fsum(wi * v * v for wi, v in zip(w, er)) - sse_raw))
+
+    # Leverages, PRESS and the information criteria.
+    keptX = [[X[j][i] for j in keep] for i in range(n)]
+    h = [w[i] * mp.fsum(keptX[i][a] * inverse[a, bb] * keptX[i][bb] for a in range(p) for bb in range(p)) for i in range(n)]
+    fixed = any(1 - v <= mp.mpf('1e-12') for v in h)
+    press = None if fixed else mp.mpf(0) if sse == 0 else mp.fsum(wi * (ei / (1 - hi)) ** 2 for wi, ei, hi in zip(w, e, h))
+    if sse > 0:
+        lnl2 = n * mp.log(sse / n) + n + n * mp.log(2 * mp.pi) - mp.fsum(mp.log(v) for v in w)
+        aicc = lnl2 + 2 * (p + 1) + 2 * (p + 1) * (p + 2) / mp.mpf(n - p - 2) if n - p - 2 > 0 else None
+        bic = lnl2 + (p + 1) * mp.log(n)
+    else:
+        aicc = bic = None
+    summary = {
+        's': number(s), 'rSquared': number(1 - sse / sst) if sst > 0 else None,
+        'rSquaredAdj': number(1 - mse / (sst / (n - 1))) if sst > 0 else None,
+        'rSquaredPred': number(1 - press / sst) if press is not None and sst > 0 else None,
+        'aicc': number(aicc), 'bic': number(bic),
+    }
+    if not full:
+        return {'p': p, 'sse': sse, 'tests': [line_['p'] for line_ in terms], **summary}
 
     coefficients = []
     for j, (col, term, levels) in enumerate(columns):
@@ -191,29 +241,11 @@ def fit_regression(inp):
                           'vif': number(vif), 'aliased': False})
         coefficients.append(entry)
 
-    def line(df_, ss, f=None, pv=None):
-        return {'df': df_, 'ss': number(ss), 'ms': number(ss / df_) if df_ > 0 and ss is not None else None, 'f': number(f), 'p': number(pv)}
-
-    def test(df_, ss):
-        if df_ == 0:
-            return line(0, None)
-        f = (ss / df_) / mse if mse > 0 else None
-        return line(df_, ss, f, f_sf(f, df_, df) if f is not None else None)
-
     ssr = sst - sse_raw
     regression = test(p - 1, ssr)
-    terms = []
-    for t in range(len(inp['terms'])):
-        own = [j for j in keep if columns[j][1] == t]
-        if not own:
-            terms.append(line(0, None))
-            continue
-        rest = [j for j in keep if columns[j][1] != t]
-        _, _, er = solve_fit(X, y, w, rest)
-        terms.append(test(len(own), mp.fsum(wi * v * v for wi, v in zip(w, er)) - sse_raw))
 
     # Lack of fit from rows that share every predictor's value.
-    used = sorted({f for term in inp['terms'] for f in term})
+    used = sorted({f for t in model for f in inp['terms'][t]})
     c = len(inp['continuous'])
 
     def key(i):
@@ -234,26 +266,18 @@ def fit_regression(inp):
         lack = line(m - p, sslof, f, f_sf(f, m - p, n - m) if f is not None else None)
         pure = line(n - m, sspe)
 
-    # Leverages, PRESS and the information criteria.
-    keptX = [[X[j][i] for j in keep] for i in range(n)]
-    h = [w[i] * mp.fsum(keptX[i][a] * inverse[a, bb] * keptX[i][bb] for a in range(p) for bb in range(p)) for i in range(n)]
-    fixed = any(1 - v <= mp.mpf('1e-12') for v in h)
-    press = None if fixed else mp.mpf(0) if sse == 0 else mp.fsum(wi * (ei / (1 - hi)) ** 2 for wi, ei, hi in zip(w, e, h))
-    if sse > 0:
-        lnl2 = n * mp.log(sse / n) + n + n * mp.log(2 * mp.pi) - mp.fsum(mp.log(v) for v in w)
-        aicc = lnl2 + 2 * (p + 1) + 2 * (p + 1) * (p + 2) / mp.mpf(n - p - 2) if n - p - 2 > 0 else None
-        bic = lnl2 + (p + 1) * mp.log(n)
-    else:
-        aicc = bic = None
-
-    # The equations.
+    # The equations, one for each combination of the levels of the categorical predictors in the model.
     cats = inp['categorical']
+    present = [g for g in range(len(cats)) if c + g in used]
     combos = 1
-    for cat in cats:
-        combos *= len(cat['levels'])
+    for g in present:
+        combos *= len(cats[g]['levels'])
     equations = []
     if combos <= MOST_EQUATIONS:
-        for levels in itertools.product(*[range(len(cat['levels'])) for cat in cats]):
+        for chosen in itertools.product(*[range(len(cats[g]['levels'])) for g in present]):
+            levels = [None] * len(cats)
+            for g, level in zip(present, chosen):
+                levels[g] = level
             monomials = {}
             order = []
             for j, (col, term, lv) in enumerate(columns):
@@ -266,7 +290,7 @@ def fit_regression(inp):
                     order.append(mono)
                 if applies and not aliased[j]:
                     monomials[mono] += b[keep.index(j)]
-            equations.append({'levels': list(levels), 'terms': [{'monomial': list(mono), 'coef': number(monomials[mono])} for mono in order]})
+            equations.append({'levels': levels, 'terms': [{'monomial': list(mono), 'coef': number(monomials[mono])} for mono in order]})
 
     standardized = [number(mp.sqrt(wi) * ei / (s * mp.sqrt(1 - hi))) if s > 0 and 1 - hi > mp.mpf('1e-12') else None for wi, ei, hi in zip(w, e, h)]
     limit = min(3 * p / n, 0.99)
@@ -278,30 +302,148 @@ def fit_regression(inp):
             unusual.append({'row': rows[i], 'y': sub['y'][i], 'fit': number(y[i] - e[i]), 'residual': number(e[i]),
                             'standardized': standardized[i], 'largeResidual': large, 'unusualX': bool(far)})
     return {
-        'n': n, 'rank': p, 'coefficients': coefficients,
-        's': number(s), 'rSquared': number(1 - sse / sst) if sst > 0 else None,
-        'rSquaredAdj': number(1 - mse / (sst / (n - 1))) if sst > 0 else None,
-        'rSquaredPred': number(1 - press / sst) if press is not None and sst > 0 else None,
-        'press': number(press), 'aicc': number(aicc), 'bic': number(bic),
+        'n': n, 'rank': p, 'model': list(model), 'coefficients': coefficients,
+        **{key_: summary[key_] for key_ in ('s', 'rSquared', 'rSquaredAdj', 'rSquaredPred')},
+        'press': number(press), 'aicc': summary['aicc'], 'bic': summary['bic'],
         'regression': regression, 'terms': terms,
         'error': line(df, sse), 'lackOfFit': lack, 'pureError': pure,
         'total': {'df': n - 1, 'ss': number(sst), 'ms': None, 'f': None, 'p': None},
         'equations': equations,
         'fits': [number(yi - ei) for yi, ei in zip(y, e)], 'residuals': [number(v) for v in e],
         'standardized': standardized, 'leverage': [number(v) for v in h], 'unusual': unusual,
+        'selection': None,
     }
+
+
+DEFAULT_ALPHAS = {'stepwise': (0.15, 0.15), 'forward': (0.25, None), 'backward': (None, 0.1), 'forwardAicc': (None, None), 'forwardBic': (None, None)}
+
+
+def select(D, selection):
+    """The steps of the selection and the model it keeps.
+
+    Stepwise starts from no term and, at each step, first removes the term in the model whose
+    adjusted F test has the largest p-value when that is above α to remove, and otherwise adds the
+    term not in it whose F test, in the model with it, has the smallest p-value when that is at most
+    α to enter. Forward selection only adds, backward elimination starts from every term and only
+    removes, and forward by AICc or BIC adds the term with the smallest p-value until none can enter,
+    then keeps the step whose model has the smallest criterion. With the hierarchy, a square or
+    product enters only when its predictors are in, and a predictor leaves only when no square or
+    product of it is in. A p-value that cannot be worked out (no error left) decides nothing."""
+    terms = D['inp']['terms']
+    method = selection['method']
+    enter, remove = DEFAULT_ALPHAS[method]
+    alpha_enter = None if enter is None else (selection.get('alphaEnter') or enter)
+    alpha_remove = None if remove is None else (selection.get('alphaRemove') or remove)
+    hierarchy = selection.get('hierarchical', True)
+    information = method in ('forwardAicc', 'forwardBic')
+    crit = 'aicc' if method == 'forwardAicc' else 'bic'
+    sorted_terms = [sorted(t) for t in terms]
+
+    def parts(t):
+        a = sorted_terms[t]
+        if len(a) == 2:
+            pieces = [[a[0]]] if a[0] == a[1] else [[a[0]], [a[1]]]
+            return [sorted_terms.index(q) for q in pieces if q in sorted_terms]
+        return []
+
+    held = [parts(t) for t in range(len(terms))]
+    n = D['n']
+    full = fit_model(D, list(range(len(terms))), full=False)
+    mse_full = full['sse'] / (n - full['p']) if full is not None and full['sse'] > 0 else None
+
+    def step(action, term, pv, model, fit):
+        return {
+            'action': action, 'term': term, 'p': pv, 'model': list(model), 'tests': fit['tests'],
+            's': fit['s'], 'rSquared': fit['rSquared'], 'rSquaredAdj': fit['rSquaredAdj'], 'rSquaredPred': fit['rSquaredPred'],
+            'cp': number(fit['sse'] / mse_full - n + 2 * fit['p']) if mse_full is not None else None,
+            'aicc': fit['aicc'], 'bic': fit['bic'],
+        }
+
+    model = list(range(len(terms))) if method == 'backward' else []
+    current = fit_model(D, model, full=False)
+    steps = []
+    if method == 'backward':
+        steps.append(step(None, None, None, model, current))
+    seen = [list(model)]
+    best, stale = math.inf, 0
+    while len(steps) <= 4 * len(terms) + 4:
+        if alpha_remove is not None:
+            worst = None
+            for place, t in enumerate(model):
+                pv = current['tests'][place]
+                if pv is None or (hierarchy and any(t in held[u] for u in model)):
+                    continue
+                if worst is None or pv > worst[1]:
+                    worst = (t, pv)
+            if worst is not None and worst[1] > alpha_remove:
+                model = [u for u in model if u != worst[0]]
+                current = fit_model(D, model, full=False)
+                seen.append(list(model))
+                steps.append(step('remove', worst[0], worst[1], model, current))
+                continue
+        if method == 'backward':
+            break
+        strongest = None
+        for t in range(len(terms)):
+            if t in model or (hierarchy and not all(u in model for u in held[t])):
+                continue
+            trial = sorted(model + [t])
+            fit = fit_model(D, trial, full=False)
+            if fit is None:
+                continue
+            pv = fit['tests'][trial.index(t)]
+            if pv is not None and (strongest is None or pv < strongest[1]):
+                strongest = (t, pv, trial, fit)
+        if strongest is None:
+            break
+        t, pv, trial, fit = strongest
+        if not (information or pv <= alpha_enter) or trial in seen:
+            break
+        model, current = trial, fit
+        seen.append(list(model))
+        steps.append(step('enter', t, pv, model, current))
+        if information:
+            value = current[crit]
+            if value is not None and value < best:
+                best, stale = value, 0
+            else:
+                stale += 1
+            if not hierarchy and stale >= 8:
+                break
+    if information:
+        values = [(s_[crit], i) for i, s_ in enumerate(steps) if s_[crit] is not None]
+        chosen = min(values)[1] if values else None
+        if chosen is None:
+            raise ValueError('no step has the criterion')
+        model = steps[chosen]['model']
+    else:
+        chosen = len(steps) - 1 if steps else None
+    return {'method': method, 'alphaEnter': alpha_enter, 'alphaRemove': alpha_remove, 'hierarchical': hierarchy,
+            'steps': steps, 'chosen': chosen}, model
+
+
+def fit_regression(inp):
+    D = prepare(inp)
+    if inp.get('selection') is None:
+        return fit_model(D, list(range(len(inp['terms']))))
+    selection, model = select(D, inp['selection'])
+    out = fit_model(D, model)
+    out['selection'] = selection
+    return out
 
 
 CASES = []
 
 
-def case(name, y, continuous=(), categorical=(), terms=None, weights=None):
+def case(name, y, continuous=(), categorical=(), terms=None, weights=None, selection=None):
     continuous = [list(map(float, col)) for col in continuous]
     categorical = [{'levels': list(levels), 'codes': list(codes)} for levels, codes in categorical]
     if terms is None:
         terms = [[f] for f in range(len(continuous) + len(categorical))]
     inp = {'y': [float(v) for v in y], 'continuous': continuous, 'categorical': categorical, 'terms': terms,
            'weights': None if weights is None else [float(v) for v in weights], 'rows': list(range(1, len(y) + 1))}
+    if selection is not None:
+        inp['selection'] = selection
     out = fit_regression(inp)
     CASES.append({'name': name, 'input': inp, 'output': out})
     return out
@@ -431,5 +573,46 @@ case('An exact plane', [1 + 2 * u - 3 * v for u, v in zip(a1, a2)], [a1, a2])
 case('A point of leverage 1', [1.0, 1.4, 2.0, 2.6, 5.0], [], [(['p', 'q', 'r'], [0, 0, 1, 1, 2])])
 case('One more row than coefficients', [1.0, 3.0, 2.5, 4.0], [[1.0, 2.0, 4.0, 5.0], [0.0, 1.0, 1.0, 3.0]])
 case('A flat response', [4.0] * 6, [[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]])
+
+# Stepwise selection on Hald's cement (Woods, Steinour and Starke, 1932): the heat evolved on
+# hardening against four ingredients, as Draper and Smith (Applied Regression Analysis, 3rd ed.,
+# section 15.2) and Montgomery, Peck and Vining (Introduction to Linear Regression Analysis, 5th ed.,
+# Example 10.2) work it.
+HALD_Y = [78.5, 74.3, 104.3, 87.6, 95.9, 109.2, 102.7, 72.5, 93.1, 115.9, 83.8, 113.3, 109.4]
+HALD_X = [
+    [7, 1, 11, 11, 7, 11, 3, 1, 2, 21, 1, 11, 10],
+    [26, 29, 56, 31, 52, 55, 71, 31, 54, 47, 40, 66, 68],
+    [6, 15, 8, 8, 6, 9, 17, 22, 18, 4, 23, 9, 8],
+    [60, 52, 20, 47, 33, 22, 6, 44, 22, 26, 34, 12, 12],
+]
+hald = case('Hald cement, stepwise', HALD_Y, HALD_X, selection={'method': 'stepwise'})
+steps = hald['selection']['steps']
+# x4 enters, then x1 and x2 (p 0.052), and x4 leaves (p 0.205): heat = 52.58 + 1.468 x1 + 0.6623 x2.
+assert [(s_['action'], s_['term']) for s_ in steps] == [('enter', 3), ('enter', 0), ('enter', 1), ('remove', 3)]
+assert printed(steps[2]['p'], 0.052, 3) and printed(steps[3]['p'], 0.205, 3)
+for s_, (sv, r2) in zip(steps, [(8.96, 67.45), (2.73, 97.25), (2.31, 98.23), (2.41, 97.87)]):
+    assert printed(s_['s'], sv, 2) and printed(100 * s_['rSquared'], r2, 2)
+assert hald['model'] == [0, 1] and sig(hald['coefficients'][0]['coef'], 52.58, 4) and sig(hald['coefficients'][1]['coef'], 1.468, 4)
+assert sig(hald['coefficients'][2]['coef'], 0.6623, 4) and printed(steps[3]['cp'], 2.68, 2)
+forward = case('Hald cement, forward selection', HALD_Y, HALD_X, selection={'method': 'forward'})
+assert forward['model'] == [0, 1, 3] and len(forward['selection']['steps']) == 3
+backward = case('Hald cement, backward elimination', HALD_Y, HALD_X, selection={'method': 'backward'})
+# x3 leaves (p 0.896), then x4 (p 0.205).
+bsteps = backward['selection']['steps']
+assert [(s_['action'], s_['term']) for s_ in bsteps] == [(None, None), ('remove', 2), ('remove', 3)] and backward['model'] == [0, 1]
+assert printed(bsteps[1]['p'], 0.896, 3) and printed(bsteps[1]['cp'], 3.02, 2)
+case('Hald cement, forward by AICc', HALD_Y, HALD_X, selection={'method': 'forwardAicc'})
+case('Hald cement, forward by BIC', HALD_Y, HALD_X, selection={'method': 'forwardBic'})
+case('Hald cement, stepwise at 0.05', HALD_Y, HALD_X, selection={'method': 'stepwise', 'alphaEnter': 0.05, 'alphaRemove': 0.05})
+case('Hald cement, no term enters', HALD_Y, HALD_X, selection={'method': 'forward', 'alphaEnter': 0.0001})
+# A full quadratic chosen with and without the hierarchy, and categorical terms among the candidates.
+case('Wrinkle resistance, stepwise over the full quadratic', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4), selection={'method': 'stepwise'})
+case('Wrinkle resistance, stepwise without the hierarchy', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4),
+     selection={'method': 'stepwise', 'hierarchical': False})
+case('Wrinkle resistance, backward over the interactions', RATING, [CONC, RATIO, TEMP, TIME], terms=interactions(4), selection={'method': 'backward'})
+case('Wrinkle resistance, forward by AICc without the hierarchy', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4),
+     selection={'method': 'forwardAicc', 'hierarchical': False})
+case('Shifts by lines and temperature, stepwise', out, [temp], [(['Day', 'Night'], shift_codes), (['1', '2', '3'], line_codes)],
+     terms=[[0], [1], [2], [0, 1], [0, 2], [1, 2]], selection={'method': 'stepwise', 'alphaEnter': 0.1, 'alphaRemove': 0.1})
 
 json.dump({'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)

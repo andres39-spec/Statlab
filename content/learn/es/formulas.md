@@ -648,6 +648,13 @@ PRESS = Σwᵢ(eᵢ / (1 − hᵢ))²,   R²(pred.) = 1 − PRESS / SCT,   rᵢ 
 
 Una fila se marca R cuando |rᵢ| > 2 y X cuando hᵢ > 3p/n. StatLab resuelve el ajuste por QR de Householder en aritmética doble-doble, cada columna escalada por una potencia de dos. Consulta el [análisis de regresión](learn:regression-analysis).
 
+La selección por pasos (el método de Efroymson) prueba cada término del modelo actual por su F ajustada y cada candidato por la F del modelo que lo incluye; cada paso quita el término con el mayor valor p cuando está por encima de α para salir, o si no agrega el candidato con el menor valor p cuando es a lo sumo α para entrar (0.15 y 0.15; la selección hacia adelante solo agrega, con 0.25, y la eliminación hacia atrás solo quita, desde todos los términos, con 0.1). Con el modelo jerárquico, un producto o cuadrado entra solo después de sus predictores y un predictor sale solo después de sus productos y cuadrados. La selección hacia adelante por AICc o BIC agrega el candidato que más baja el criterio, hasta el último paso, y se queda con el paso de menor valor. El modelo de cada paso reporta:
+
+```formula
+F(entrar) = (SSE(sin) − SSE(con)) / gl_término / MSE(con),   F(salir) = MC ajust.(término) / MSE
+Cp = SSE / MSE(todos los candidatos) − n + 2p
+```
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

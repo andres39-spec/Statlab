@@ -3,7 +3,9 @@
 //! dialog's models, seeded random data (one to three continuous predictors, none to two
 //! categorical ones, every model, weights, replicates, missing cells) and the edges: an exact
 //! plane, a flat response, one row more than coefficients, an aliased predictor, an empty cell, a
-//! row of leverage 1 and values near 1e±200.
+//! row of leverage 1 and values near 1e±200; and stepwise selection by every method, with and
+//! without the hierarchy, on the reference cases that carry one (Hald's cement and the wrinkle
+//! study) and on the random data sets with few terms.
 
 use serde_json::{Value, json};
 use statlab_core::random::{Random, create_random};
@@ -20,6 +22,9 @@ pub const TESTS: &[super::Test] = &[
 ];
 
 const COMMAND: &str = "stat.regression.fit";
+
+/// No selection: every term is in the model.
+const NONE: Value = Value::Null;
 
 /// One data set: the response, the continuous predictors, the categorical ones (each row's level
 /// by name) and the weights.
@@ -41,7 +46,7 @@ fn in_response_units(path: &str) -> bool {
 /// The Python works in exact fractions rounded once and the Rust in double-double, so a value in
 /// the response's units that cancels toward 0 is held to 1e-13 of the largest response rather than
 /// to 12 digits of itself, and a standardized residual to 1e-10.
-fn fit(referee: &mut Referee, data: &Data, model: &str, label: &str) -> Result<bool> {
+fn fit(referee: &mut Referee, data: &Data, model: &str, selection: &Value, label: &str) -> Result<bool> {
     let scale = data.y.iter().flatten().fold(0.0f64, |most, v| most.max(v.abs()));
     let mut columns: Vec<Column> = vec![numeric("Y", data.y.clone())];
     let continuous: Vec<usize> = (0..data.continuous.len()).map(|i| 1 + i).collect();
@@ -59,6 +64,10 @@ fn fit(referee: &mut Referee, data: &Data, model: &str, label: &str) -> Result<b
         "model": model,
         "weights": weights.map_or(-1, |w| w as i64),
         "residuals": true,
+        "selection": selection.get("method").cloned().unwrap_or(json!("none")),
+        "alphaEnter": selection.get("alphaEnter").cloned().unwrap_or(Value::Null),
+        "alphaRemove": selection.get("alphaRemove").cloned().unwrap_or(Value::Null),
+        "hierarchical": selection.get("hierarchical").cloned().unwrap_or(json!(true)),
     });
     match referee.verdict(COMMAND, &sheet(columns), &settings).map_err(|error| format!("{label}: {error}"))? {
         Verdict::Differ(found) => {
@@ -120,7 +129,7 @@ fn references(referee: &mut Referee) -> Result<()> {
             categorical,
             weights: input["weights"].is_array().then(|| floats(&input["weights"])),
         };
-        if !fit(referee, &data, model, label)? {
+        if !fit(referee, &data, model, &input["selection"], label)? {
             return Err(format!("{label}: both engines refused it"));
         }
         checked += 1;
@@ -194,8 +203,15 @@ fn random(referee: &mut Referee) -> Result<()> {
                 }
             }
         }
-        let label = format!("random fit {k} ({model}, {c} continuous, {g} categorical)");
-        if !fit(referee, &data, model, &label)? {
+        // A selection on the data sets with few terms, since the Python refits every candidate at each step in fractions.
+        let methods = ["stepwise", "forward", "backward", "forwardAicc", "forwardBic"];
+        let selection = if terms.len() <= 6 && k % 2 == 0 {
+            json!({"method": methods[(k / 2) % methods.len()], "hierarchical": k % 4 == 0})
+        } else {
+            Value::Null
+        };
+        let label = format!("random fit {k} ({model}, {c} continuous, {g} categorical, selection {})", selection["method"]);
+        if !fit(referee, &data, model, &selection, &label)? {
             return Err(format!("{label}: both engines refused it"));
         }
     }
@@ -210,23 +226,31 @@ fn edges(referee: &mut Referee) -> Result<()> {
     // Rows exactly on a plane: no scatter, so S is 0 and the tests have nothing to divide by.
     let plane: Vec<f64> = x1.iter().zip(&x2).map(|(a, b)| 3.0 + 2.0 * a - 0.5 * b).collect();
     let data = Data { y: some(&plane), continuous: vec![some(&x1), some(&x2)], categorical: vec![], weights: None };
-    fit(referee, &data, "linear", "an exact plane")?;
+    fit(referee, &data, "linear", &NONE, "an exact plane")?;
+    // Backward elimination has no error to test the full model's terms against.
+    if fit(referee, &data, "linear", &json!({"method": "backward"}), "backward on an exact plane")? {
+        return Err("backward on an exact plane: a selection with no error to test against was not refused".to_owned());
+    }
     // A response that never changes.
     let data = Data { y: some(&[5.0; 8]), continuous: vec![some(&x1)], categorical: vec![], weights: None };
-    fit(referee, &data, "linear", "a flat response")?;
+    fit(referee, &data, "linear", &NONE, "a flat response")?;
     // One row more than coefficients, and as many: the second is refused.
     let data =
         Data { y: some(&[1.0, 3.0, 2.0, 5.0]), continuous: vec![some(&x1[..4]), some(&x2[..4])], categorical: vec![], weights: None };
-    fit(referee, &data, "linear", "one row more than coefficients")?;
+    fit(referee, &data, "linear", &NONE, "one row more than coefficients")?;
     let data = Data { y: some(&[1.0, 3.0, 2.0]), continuous: vec![some(&x1[..3]), some(&x2[..3])], categorical: vec![], weights: None };
-    if fit(referee, &data, "linear", "as many rows as coefficients")? {
+    if fit(referee, &data, "linear", &NONE, "as many rows as coefficients")? {
         return Err("as many rows as coefficients: a fit with no error degrees of freedom was not refused".to_owned());
     }
     // A predictor that is the sum of two others is left out.
     let sum: Vec<f64> = x1.iter().zip(&x2).map(|(a, b)| a + b).collect();
     let y = [3.1, 4.2, 6.8, 7.1, 9.9, 10.2, 13.0, 15.1];
     let data = Data { y: some(&y), continuous: vec![some(&x1), some(&x2), some(&sum)], categorical: vec![], weights: None };
-    fit(referee, &data, "linear", "an aliased predictor")?;
+    fit(referee, &data, "linear", &NONE, "an aliased predictor")?;
+    fit(referee, &data, "linear", &json!({"method": "stepwise"}), "stepwise with an aliased candidate")?;
+    fit(referee, &data, "interactions", &json!({"method": "forwardBic", "hierarchical": false}), "forward by BIC, aliased candidates")?;
+    // Nothing enters: the model is the constant alone.
+    fit(referee, &data, "linear", &json!({"method": "forward", "alphaEnter": 1e-9}), "forward selection where nothing enters")?;
     // Two factors with one combination never run: its interaction column is aliased.
     let shift = names(&["Day", "Day", "Day", "Day", "Night", "Night", "Night", "Night", "Day", "Night"]);
     let line = names(&["L1", "L2", "L3", "L1", "L1", "L2", "L1", "L2", "L2", "L1"]);
@@ -236,11 +260,11 @@ fn edges(referee: &mut Referee) -> Result<()> {
         categorical: vec![shift, line],
         weights: None,
     };
-    fit(referee, &data, "interactions", "an empty cell")?;
+    fit(referee, &data, "interactions", &NONE, "an empty cell")?;
     // A level seen once fixes its own coefficient: that row has leverage 1.
     let groups = names(&["A", "A", "A", "B", "B", "B", "C"]);
     let data = Data { y: some(&[2.0, 2.4, 2.1, 3.9, 4.3, 4.0, 9.0]), continuous: vec![], categorical: vec![groups], weights: None };
-    fit(referee, &data, "linear", "leverage 1")?;
+    fit(referee, &data, "linear", &NONE, "leverage 1")?;
     // Weights with a 0, and missing cells.
     let data = Data {
         y: vec![Some(2.1), Some(3.0), None, Some(8.2), Some(9.9), Some(12.3), Some(13.8), Some(16.4)],
@@ -248,14 +272,14 @@ fn edges(referee: &mut Referee) -> Result<()> {
         categorical: vec![],
         weights: Some(some(&[1.0, 2.0, 1.0, 0.0, 3.0, 1.0, 2.0, 1.0])),
     };
-    fit(referee, &data, "quadratic", "weights with a 0 and missing cells")?;
+    fit(referee, &data, "quadratic", &NONE, "weights with a 0 and missing cells")?;
     // Values near 1e±200.
     let tiny: Vec<f64> = (0..12).map(|i| 1e-200 * (1.0 + f64::from(i))).collect();
     let other: Vec<f64> = (0..12).map(|i| 1e-200 * (f64::from((i * 5) % 7) + 0.5)).collect();
     let huge: Vec<f64> = (0..12).map(|i| 1e200 * (3.0 + 2.0 * f64::from(i) + f64::from((i * 3) % 4) * 0.1)).collect();
     let data = Data { y: some(&huge), continuous: vec![some(&tiny), some(&other)], categorical: vec![], weights: None };
-    fit(referee, &data, "interactions", "predictors near 1e-200, response near 1e200")?;
+    fit(referee, &data, "interactions", &NONE, "predictors near 1e-200, response near 1e200")?;
     let data = Data { y: some(&tiny), continuous: vec![some(&huge), some(&other)], categorical: vec![], weights: None };
-    fit(referee, &data, "quadratic", "a predictor near 1e200, response near 1e-200")?;
+    fit(referee, &data, "quadratic", &NONE, "a predictor near 1e200, response near 1e-200")?;
     Ok(())
 }

@@ -199,3 +199,73 @@ fn keep_their_digits_far_from_one() {
         }
     }
 }
+
+fn hald(selection: Value) -> Result<Value, String> {
+    let y = [78.5, 74.3, 104.3, 87.6, 95.9, 109.2, 102.7, 72.5, 93.1, 115.9, 83.8, 113.3, 109.4];
+    let x = [
+        [7, 1, 11, 11, 7, 11, 3, 1, 2, 21, 1, 11, 10],
+        [26, 29, 56, 31, 52, 55, 71, 31, 54, 47, 40, 66, 68],
+        [6, 15, 8, 8, 6, 9, 17, 22, 18, 4, 23, 9, 8],
+        [60, 52, 20, 47, 33, 22, 6, 44, 22, 26, 34, 12, 12],
+    ];
+    fitted(&json!({"y": y, "continuous": x, "terms": [[0], [1], [2], [3]], "selection": selection}))
+}
+
+/// Hald's cement as Draper and Smith (Applied Regression Analysis, 3rd ed., section 15.2) and
+/// Montgomery, Peck and Vining (Introduction to Linear Regression Analysis, 5th ed., Example 10.2)
+/// work its stepwise selection.
+#[test]
+fn select_hald_cement_as_the_textbooks() {
+    let printed = |value: &Value, shown: f64, places: i32| {
+        let value = value.as_f64().unwrap();
+        assert!((value - shown).abs() <= 0.5 * 10f64.powi(-places) * (1.0 + 1e-9), "{value} against {shown}");
+    };
+    let out = hald(json!({"method": "stepwise"})).unwrap();
+    let steps = out["selection"]["steps"].as_array().unwrap();
+    let moves: Vec<(Value, Value)> = steps.iter().map(|s| (s["action"].clone(), s["term"].clone())).collect();
+    assert_eq!(moves, [(json!("enter"), json!(3)), (json!("enter"), json!(0)), (json!("enter"), json!(1)), (json!("remove"), json!(3))]);
+    printed(&steps[2]["p"], 0.052, 3);
+    printed(&steps[3]["p"], 0.205, 3);
+    for (step, (s, r2)) in steps.iter().zip([(8.96, 67.45), (2.73, 97.25), (2.31, 98.23), (2.41, 97.87)]) {
+        printed(&step["s"], s, 2);
+        printed(&json!(100.0 * step["rSquared"].as_f64().unwrap()), r2, 2);
+    }
+    printed(&steps[3]["cp"], 2.68, 2);
+    assert_eq!(out["model"], json!([0, 1]));
+    assert_eq!(out["selection"]["alphaEnter"], json!(0.15));
+    printed(&out["coefficients"][0]["coef"], 52.5773, 4);
+    printed(&out["coefficients"][1]["coef"], 1.4683, 4);
+    printed(&out["coefficients"][2]["coef"], 0.66225, 5);
+
+    let backward = hald(json!({"method": "backward"})).unwrap();
+    assert_eq!(backward["model"], json!([0, 1]));
+    assert_eq!(backward["selection"]["alphaRemove"], json!(0.1));
+    assert_eq!(backward["selection"]["alphaEnter"], Value::Null);
+    printed(&backward["selection"]["steps"][1]["p"], 0.896, 3);
+    let forward = hald(json!({"method": "forward"})).unwrap();
+    assert_eq!(forward["model"], json!([0, 1, 3]));
+    // Nothing enters at α 0.0001: the model is the constant alone.
+    let none = hald(json!({"method": "forward", "alphaEnter": 0.0001})).unwrap();
+    assert_eq!(none["model"], json!([]));
+    assert_eq!(none["rank"], json!(1));
+    assert_eq!(none["selection"]["chosen"], Value::Null);
+    assert_eq!(none["regression"]["df"], json!(0.0));
+}
+
+#[test]
+fn refuse_a_selection_it_cannot_make() {
+    for (selection, message) in [
+        (json!({"method": "sideways"}), "The selection must be"),
+        (json!({"method": "stepwise", "alphaEnter": 0.2, "alphaRemove": 0.1}), "at most the alpha to remove"),
+        (json!({"method": "forward", "alphaEnter": 0.0}), "above 0 and at most 1"),
+        (json!({"method": "backward", "alphaRemove": 1.5}), "above 0 and at most 1"),
+    ] {
+        let error = hald(selection).unwrap_err();
+        assert!(error.contains(message), "{error}");
+    }
+    // Backward elimination needs an error to test the full model's terms against: an exact plane has none.
+    let error = fitted(&json!({"y": [2.0, 4.0, 5.0, 8.0], "continuous": [[1.0, 2.0, 3.0, 4.0], [0.0, 1.0, 1.0, 3.0]], "terms": [[0], [1]],
+        "selection": {"method": "backward"}}))
+    .unwrap_err();
+    assert!(error.contains("Backward elimination needs"), "{error}");
+}

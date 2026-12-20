@@ -27,6 +27,18 @@
 //! - Each row's fit, residual, leverage hᵢ and standardized residual √wᵢ·eᵢ/(S√(1 − hᵢ)); unusual
 //!   for its residual beyond ±2, or for its predictors when hᵢ > min(3p/n, 0.99).
 //!
+//! - Stepwise selection (optional): the terms given are the candidates. Each step adds the term
+//!   whose adjusted F test, in the model with it, has the smallest p-value, when that p-value is at
+//!   most α to enter, or removes the term with the largest p-value in the model, when it is above α
+//!   to remove: stepwise (from no term, a removal checked before each entry, α 0.15 and 0.15),
+//!   forward selection (α to enter 0.25), backward elimination (from every term, α to remove 0.1),
+//!   or forward by information criterion, which adds the term with the smallest p-value until every
+//!   term is in or no term can enter, and keeps the step whose model has the smallest AICc or BIC
+//!   (without the hierarchy, it stops after 8 steps that do not improve it). With the hierarchy
+//!   (the default), a square or product enters only after its predictors, and a predictor leaves
+//!   only after every square and product it is in. Each step reports its terms' p-values, S, R²,
+//!   R²(adj), R²(pred), Mallows' Cp = SSE/MSE(all candidates) − n + 2p, AICc and BIC.
+//!
 //! The response and each continuous predictor past 2¹²⁸ or below 2⁻¹²⁸ in size are worked in units
 //! of a power of two, exactly. The Show-code Python (statlab-report's `scripts/fit_regression.rs`)
 //! solves the same least squares exactly in Python's fractions, and
@@ -37,7 +49,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use statlab_core::double_double::{Dd, sum};
-use statlab_core::least_squares::least_squares;
+use statlab_core::least_squares::{LeastSquares, least_squares};
 use statlab_core::pymath::ldexp;
 
 use crate::EngineError;
@@ -81,6 +93,63 @@ pub struct FitRegressionInput {
     /// Each row's place in the worksheet (1, 2, … when left out).
     #[serde(default)]
     pub rows: Vec<usize>,
+    /// Stepwise selection of the terms, which are then the candidates.
+    #[serde(default)]
+    pub selection: Option<Selection>,
+}
+
+/// How the terms are chosen: "stepwise", "forward", "backward", "forwardAicc" or "forwardBic", with
+/// the p-values to enter and to remove (by default 0.15 and 0.15 for stepwise, 0.25 to enter
+/// forward and 0.1 to remove backward), and whether every step's model keeps a term's parts (a
+/// predictor before its square or its products).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Selection {
+    pub method: String,
+    #[serde(default)]
+    pub alpha_enter: Option<f64>,
+    #[serde(default)]
+    pub alpha_remove: Option<f64>,
+    #[serde(default = "hierarchical")]
+    pub hierarchical: bool,
+}
+
+fn hierarchical() -> bool {
+    true
+}
+
+/// A step of the selection: the term that entered or left (none at backward elimination's start,
+/// the full model), the p-value that decided it, and the model it leaves.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Step {
+    pub action: Option<String>,
+    pub term: Option<usize>,
+    pub p: Option<f64>,
+    /// The terms in the model after the step, in their order among the candidates.
+    pub model: Vec<usize>,
+    /// Each of those terms' p-value in that model.
+    pub tests: Vec<Option<f64>>,
+    pub s: Option<f64>,
+    pub r_squared: Option<f64>,
+    pub r_squared_adj: Option<f64>,
+    pub r_squared_pred: Option<f64>,
+    /// Mallows' Cp against the model of every candidate.
+    pub cp: Option<f64>,
+    pub aicc: Option<f64>,
+    pub bic: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SelectionOutput {
+    pub method: String,
+    pub alpha_enter: Option<f64>,
+    pub alpha_remove: Option<f64>,
+    pub hierarchical: bool,
+    pub steps: Vec<Step>,
+    /// The step whose model is fitted (none when no term entered).
+    pub chosen: Option<usize>,
 }
 
 /// A coefficient: the constant (no term) or a column of a term, with the levels of its
@@ -106,11 +175,11 @@ pub struct EquationTerm {
     pub coef: Option<f64>,
 }
 
-/// The equation at one level of each categorical predictor.
+/// The equation at one level of each categorical predictor in the model (none for those left out).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Equation {
-    pub levels: Vec<usize>,
+    pub levels: Vec<Option<usize>>,
     pub terms: Vec<EquationTerm>,
 }
 
@@ -132,6 +201,8 @@ pub struct Unusual {
 pub struct FitRegressionOutput {
     pub n: usize,
     pub rank: usize,
+    /// The terms fitted, by their place among the terms given.
+    pub model: Vec<usize>,
     pub coefficients: Vec<Coefficient>,
     pub s: Option<f64>,
     pub r_squared: Option<f64>,
@@ -153,6 +224,7 @@ pub struct FitRegressionOutput {
     pub standardized: Vec<Option<f64>>,
     pub leverage: Vec<f64>,
     pub unusual: Vec<Unusual>,
+    pub selection: Option<SelectionOutput>,
 }
 
 fn finite(v: f64) -> Option<f64> {
@@ -202,6 +274,584 @@ fn spread(values: &[Dd], weights: &[Dd], total: Dd) -> Dd {
     sum(values.iter().zip(weights).map(|(v, w)| *w * (*v - mean).square()))
 }
 
+/// The data every model is fitted to: the rows of weight above 0, the response and the continuous
+/// predictors past 2^±128 in units of a power of two.
+struct Prepared<'a> {
+    input: &'a FitRegressionInput,
+    c: usize,
+    n: usize,
+    rows: Vec<usize>,
+    y: Vec<f64>,
+    weights: Option<Vec<f64>>,
+    codes: Vec<Vec<usize>>,
+    sy: i32,
+    shifts: Vec<i32>,
+    x: Vec<Vec<f64>>,
+    /// The response in its units of a power of two.
+    ys: Vec<f64>,
+    row_weights: Vec<Dd>,
+    total_weight: Dd,
+}
+
+/// A model fitted: its columns, their least squares and the error.
+struct Solved {
+    columns: Vec<Column>,
+    values: Vec<Vec<Dd>>,
+    fit: LeastSquares,
+    p: usize,
+    sse: f64,
+    mse: f64,
+    s: f64,
+    df_error: f64,
+    inverse: Vec<Vec<f64>>,
+}
+
+/// What a model's fit says of it: R² and its kin, PRESS and the information criteria.
+struct Criteria {
+    r_squared: Option<f64>,
+    r_squared_adj: Option<f64>,
+    r_squared_pred: Option<f64>,
+    press: Option<f64>,
+    aicc: Option<f64>,
+    bic: Option<f64>,
+}
+
+/// A model as a step of the selection sees it.
+struct Summary {
+    p: usize,
+    sse: f64,
+    s: f64,
+    tests: Vec<Option<f64>>,
+    criteria: Criteria,
+}
+
+/// A term's parts: the predictor of its square, the two predictors of a product.
+fn parts(term: &[usize]) -> Vec<Vec<usize>> {
+    match term {
+        [a, b] if a == b => vec![vec![*a]],
+        [a, b] => vec![vec![*a], vec![*b]],
+        _ => Vec::new(),
+    }
+}
+
+impl<'a> Prepared<'a> {
+    fn new(input: &'a FitRegressionInput) -> Self {
+        let all = input.y.len();
+        let used: Vec<usize> = (0..all).filter(|&i| input.weights.as_ref().is_none_or(|w| w[i] > 0.0)).collect();
+        let n = used.len();
+        let rows = used.iter().map(|&i| input.rows.get(i).copied().unwrap_or(i + 1)).collect();
+        let y: Vec<f64> = used.iter().map(|&i| input.y[i]).collect();
+        let weights: Option<Vec<f64>> = input.weights.as_ref().map(|w| used.iter().map(|&i| w[i]).collect());
+        let codes = input.categorical.iter().map(|cat| used.iter().map(|&i| cat.codes[i]).collect()).collect();
+        let sy = unit_shift(&y);
+        let shifts: Vec<i32> = input.continuous.iter().map(|col| unit_shift(used.iter().map(|&i| &col[i]))).collect();
+        let x = input.continuous.iter().zip(&shifts).map(|(col, &s)| used.iter().map(|&i| ldexp(col[i], s)).collect()).collect();
+        let ys = y.iter().map(|v| ldexp(*v, sy)).collect();
+        let row_weights: Vec<Dd> = match &weights {
+            Some(w) => w.iter().map(|&v| Dd::new(v)).collect(),
+            None => vec![Dd::ONE; n],
+        };
+        let total_weight = sum(row_weights.iter().copied());
+        Prepared { input, c: input.continuous.len(), n, rows, y, weights, codes, sy, shifts, x, ys, row_weights, total_weight }
+    }
+
+    fn w_of(&self, i: usize) -> f64 {
+        self.weights.as_ref().map_or(1.0, |w| w[i])
+    }
+
+    /// The least squares of the model of these terms (by their places among the terms given).
+    fn solve(&self, model: &[usize]) -> Result<Solved, EngineError> {
+        let (c, n, input) = (self.c, self.n, self.input);
+        let mut columns = vec![Column { term: None, levels: Vec::new(), continuous: Vec::new(), categorical: Vec::new() }];
+        for &t in model {
+            let term = &input.terms[t];
+            let continuous: Vec<usize> = term.iter().copied().filter(|&f| f < c).collect();
+            let categorical: Vec<usize> = term.iter().filter(|&&f| f >= c).map(|&f| f - c).collect();
+            let mut combos: Vec<Vec<usize>> = vec![Vec::new()];
+            for &cat in &categorical {
+                combos = combos
+                    .into_iter()
+                    .flat_map(|prefix| (1..input.categorical[cat].levels.len()).map(move |l| [prefix.clone(), vec![l]].concat()))
+                    .collect();
+                if combos.len() > MOST_COLUMNS {
+                    break;
+                }
+            }
+            for levels in combos {
+                columns.push(Column { term: Some(t), levels, continuous: continuous.clone(), categorical: categorical.clone() });
+            }
+            if columns.len() > MOST_COLUMNS {
+                return Err(EngineError::new(format!("The model has more than {MOST_COLUMNS} coefficients.")));
+            }
+        }
+        let values: Vec<Vec<Dd>> = columns
+            .iter()
+            .map(|column| {
+                (0..n)
+                    .map(|i| {
+                        if column.categorical.iter().zip(&column.levels).any(|(&cat, &level)| self.codes[cat][i] != level) {
+                            return Dd::ZERO;
+                        }
+                        column.continuous.iter().fold(Dd::ONE, |acc, &f| acc * Dd::new(self.x[f][i]))
+                    })
+                    .collect()
+            })
+            .collect();
+        let mut fit = least_squares(&values, &self.ys, self.weights.as_deref());
+        // A flat response is its own constant exactly: every other coefficient is 0, not rounding.
+        if fit.sst == 0.0
+            && let Some(&level) = self.ys.first()
+        {
+            for (j, b) in fit.coefficients.iter_mut().enumerate() {
+                *b = if j == 0 { level } else { 0.0 };
+            }
+            fit.sequential.iter_mut().for_each(|ss| *ss = 0.0);
+            fit.fitted.iter_mut().for_each(|f| *f = level);
+            fit.residuals.iter_mut().for_each(|r| *r = 0.0);
+        }
+        let p = fit.rank;
+        if p <= 1 && !model.is_empty() {
+            return Err(EngineError::new("None of the terms can be estimated from these data."));
+        }
+        if n <= p {
+            return Err(EngineError::new(format!("A model with {p} coefficients needs at least {} rows.", p + 1)));
+        }
+        // A flat response leaves no error at all.
+        let sse = self.on_curve(fit.sse, fit.sst);
+        let df_error = (n - p) as f64;
+        let mse = sse / df_error;
+        let inverse = fit.inverse();
+        Ok(Solved { columns, values, fit, p, sse, mse, s: mse.sqrt(), df_error, inverse })
+    }
+
+    /// An error within (8ε)² of the total is the doubles' rounding of an exact fit, and 0.
+    fn on_curve(&self, sse: f64, sst: f64) -> f64 {
+        if sse <= ROUNDING * sst || sst == 0.0 { 0.0 } else { sse }
+    }
+
+    fn squares(&self, v: f64) -> Option<f64> {
+        finite(ldexp(v, -2 * self.sy))
+    }
+
+    /// The F test of a sum of squares on its degrees of freedom against the error.
+    fn test(&self, solved: &Solved, df: usize, ss: f64) -> AnovaLine {
+        if df == 0 {
+            return AnovaLine { df: 0.0, ss: None, ms: None, f: None, p: None };
+        }
+        let ms = ss / df as f64;
+        let f = (solved.mse > 0.0).then(|| ms / solved.mse).and_then(finite);
+        AnovaLine { df: df as f64, ss: self.squares(ss), ms: self.squares(ms), f, p: f.map(|f| f_sf(f, df as f64, solved.df_error)) }
+    }
+
+    /// Each term's adjusted test: what the error would grow by without its columns.
+    fn term_tests(&self, solved: &Solved, model: &[usize]) -> Vec<AnovaLine> {
+        model
+            .iter()
+            .map(|&t| {
+                let own: Vec<usize> =
+                    (0..solved.columns.len()).filter(|&j| solved.columns[j].term == Some(t) && !solved.fit.aliased[j]).collect();
+                if own.is_empty() {
+                    return self.test(solved, 0, 0.0);
+                }
+                let block: Vec<Vec<f64>> = own.iter().map(|&a| own.iter().map(|&b| solved.inverse[a][b]).collect()).collect();
+                let b: Vec<f64> = own.iter().map(|&j| solved.fit.coefficients[j]).collect();
+                self.test(solved, own.len(), quadratic_form(&block, &b).max(0.0))
+            })
+            .collect()
+    }
+
+    /// R², R²(adj), PRESS, R²(pred), AICc and BIC.
+    fn criteria(&self, solved: &Solved) -> Criteria {
+        let (n, p, sst, sse) = (self.n, solved.p, solved.fit.sst, solved.sse);
+        let (r_squared, r_squared_adj) =
+            if sst > 0.0 { (Some(1.0 - sse / sst), Some(1.0 - solved.mse / (sst / (n - 1) as f64))) } else { (None, None) };
+        let fixed = solved.fit.leverage.iter().any(|h| 1.0 - h <= LEVERAGE_ONE);
+        let press_scaled = (!fixed).then(|| {
+            if sse == 0.0 {
+                0.0
+            } else {
+                (0..n).map(|i| self.w_of(i) * (solved.fit.residuals[i] / (1.0 - solved.fit.leverage[i])).powi(2)).sum::<f64>()
+            }
+        });
+        let r_squared_pred = press_scaled.filter(|_| sst > 0.0).map(|press| 1.0 - press / sst);
+        let press = press_scaled.and_then(|v| self.squares(v));
+        let (aicc, bic) = if sse > 0.0 {
+            let nf = n as f64;
+            let log_weights: f64 = self.weights.as_ref().map_or(0.0, |w| w.iter().map(|v| v.ln()).sum());
+            let log_sse = sse.ln() - 2.0 * self.sy as f64 * std::f64::consts::LN_2;
+            let minus_two_log_l = nf * (log_sse - nf.ln()) + nf + nf * (2.0 * std::f64::consts::PI).ln() - log_weights;
+            let q = (p + 1) as f64;
+            let aicc = (n > p + 2).then(|| minus_two_log_l + 2.0 * q + 2.0 * q * (q + 1.0) / (nf - p as f64 - 2.0));
+            (aicc.and_then(finite), finite(minus_two_log_l + q * nf.ln()))
+        } else {
+            (None, None)
+        };
+        Criteria { r_squared, r_squared_adj, r_squared_pred, press, aicc, bic }
+    }
+
+    fn summary(&self, model: &[usize]) -> Result<Summary, EngineError> {
+        let solved = self.solve(model)?;
+        let tests = self.term_tests(&solved, model).iter().map(|line| line.p).collect();
+        Ok(Summary { p: solved.p, sse: solved.sse, s: solved.s, tests, criteria: self.criteria(&solved) })
+    }
+
+    /// Chooses the terms step by step, as the selection says.
+    fn select(&self, selection: &Selection) -> Result<(SelectionOutput, Vec<usize>), EngineError> {
+        let terms = &self.input.terms;
+        let all = terms.len();
+        let method = selection.method.as_str();
+        let (enter, remove) = match method {
+            "stepwise" => (Some(0.15), Some(0.15)),
+            "forward" => (Some(0.25), None),
+            "backward" => (None, Some(0.1)),
+            "forwardAicc" | "forwardBic" => (None, None),
+            _ => return Err(EngineError::new("The selection must be stepwise, forward, backward or forward by AICc or BIC.")),
+        };
+        let alpha_enter = enter.map(|d| selection.alpha_enter.unwrap_or(d));
+        let alpha_remove = remove.map(|d| selection.alpha_remove.unwrap_or(d));
+        if alpha_enter.iter().chain(&alpha_remove).any(|a| !(*a > 0.0 && *a <= 1.0)) {
+            return Err(EngineError::new("The alphas to enter and to remove must be above 0 and at most 1."));
+        }
+        if let (Some(a), Some(r)) = (alpha_enter, alpha_remove)
+            && a > r
+        {
+            return Err(EngineError::new("The alpha to enter must be at most the alpha to remove."));
+        }
+        let criterion = |s: &Summary| match method {
+            "forwardAicc" => s.criteria.aicc,
+            _ => s.criteria.bic,
+        };
+        let information = matches!(method, "forwardAicc" | "forwardBic");
+
+        // Each term's parts among the terms given, which a hierarchical model holds before it.
+        let sorted: Vec<Vec<usize>> = terms
+            .iter()
+            .map(|t| {
+                let mut t = t.clone();
+                t.sort_unstable();
+                t
+            })
+            .collect();
+        let held: Vec<Vec<usize>> =
+            sorted.iter().map(|t| parts(t).iter().filter_map(|part| sorted.iter().position(|u| u == part)).collect()).collect();
+        let hierarchy = selection.hierarchical;
+        let may_enter = |t: usize, model: &[usize]| !hierarchy || held[t].iter().all(|u| model.contains(u));
+        let may_leave = |t: usize, model: &[usize]| !hierarchy || !model.iter().any(|&u| held[u].contains(&t));
+
+        // Mallows' Cp against the model of every candidate.
+        let full_model: Vec<usize> = (0..all).collect();
+        let mse_full = self.summary(&full_model).ok().filter(|f| f.sse > 0.0).map(|f| f.sse / (self.n - f.p) as f64);
+        let n = self.n as f64;
+        let step = |action: Option<&str>, term: Option<usize>, p: Option<f64>, model: &[usize], s: &Summary| Step {
+            action: action.map(str::to_owned),
+            term,
+            p,
+            model: model.to_vec(),
+            tests: s.tests.clone(),
+            s: finite(ldexp(s.s, -self.sy)),
+            r_squared: s.criteria.r_squared,
+            r_squared_adj: s.criteria.r_squared_adj,
+            r_squared_pred: s.criteria.r_squared_pred,
+            cp: mse_full.and_then(|m| finite(s.sse / m - n + 2.0 * s.p as f64)),
+            aicc: s.criteria.aicc,
+            bic: s.criteria.bic,
+        };
+
+        let mut model: Vec<usize> = if method == "backward" { full_model.clone() } else { Vec::new() };
+        let mut current = self.summary(&model)?;
+        let mut steps = Vec::new();
+        if method == "backward" {
+            if current.tests.iter().all(Option::is_none) {
+                return Err(EngineError::new("Backward elimination needs the model of every term to leave an error to test them against."));
+            }
+            steps.push(step(None, None, None, &model, &current));
+        }
+        let mut seen = vec![model.clone()];
+        let (mut best, mut stale) = (f64::INFINITY, 0);
+        while steps.len() <= 4 * all + 4 {
+            // The term that tests weakest leaves when its p-value is above the alpha to remove.
+            if let Some(alpha) = alpha_remove {
+                let mut worst: Option<(usize, f64)> = None;
+                for (place, &t) in model.iter().enumerate() {
+                    if let Some(p) = current.tests[place]
+                        && may_leave(t, &model)
+                        && worst.is_none_or(|(_, w)| p > w)
+                    {
+                        worst = Some((t, p));
+                    }
+                }
+                if let Some((t, p)) = worst
+                    && p > alpha
+                {
+                    model.retain(|&u| u != t);
+                    current = self.summary(&model)?;
+                    seen.push(model.clone());
+                    steps.push(step(Some("remove"), Some(t), Some(p), &model, &current));
+                    continue;
+                }
+            }
+            if method == "backward" {
+                break;
+            }
+            // The term that tests strongest enters when its p-value is at most the alpha to enter.
+            let mut strongest: Option<(usize, f64, Vec<usize>, Summary)> = None;
+            for t in (0..all).filter(|t| !model.contains(t) && may_enter(*t, &model)) {
+                let mut trial = model.clone();
+                trial.push(t);
+                trial.sort_unstable();
+                let Ok(summary) = self.summary(&trial) else { continue };
+                let place = trial.iter().position(|&u| u == t).unwrap_or(0);
+                if let Some(p) = summary.tests[place]
+                    && strongest.as_ref().is_none_or(|(_, w, _, _)| p < *w)
+                {
+                    strongest = Some((t, p, trial, summary));
+                }
+            }
+            let Some((t, p, trial, summary)) = strongest else { break };
+            if !(information || alpha_enter.is_some_and(|a| p <= a)) || seen.contains(&trial) {
+                break;
+            }
+            model = trial;
+            current = summary;
+            seen.push(model.clone());
+            steps.push(step(Some("enter"), Some(t), Some(p), &model, &current));
+            if information {
+                // Without the hierarchy, the search stops after 8 steps that do not improve the criterion.
+                match criterion(&current) {
+                    Some(value) if value < best => (best, stale) = (value, 0),
+                    _ => stale += 1,
+                }
+                if !hierarchy && stale >= 8 {
+                    break;
+                }
+            }
+        }
+
+        let chosen = if information {
+            let mut chosen: Option<(usize, f64)> = None;
+            for (i, s) in steps.iter().enumerate() {
+                let value = if method == "forwardAicc" { s.aicc } else { s.bic };
+                if let Some(value) = value
+                    && chosen.is_none_or(|(_, c)| value < c)
+                {
+                    chosen = Some((i, value));
+                }
+            }
+            let Some((i, _)) = chosen else {
+                return Err(EngineError::new(if method == "forwardAicc" {
+                    "No step's model leaves enough rows for AICc."
+                } else {
+                    "No step's model leaves an error for BIC."
+                }));
+            };
+            model = steps[i].model.clone();
+            Some(i)
+        } else {
+            steps.len().checked_sub(1)
+        };
+        let output =
+            SelectionOutput { method: selection.method.clone(), alpha_enter, alpha_remove, hierarchical: hierarchy, steps, chosen };
+        Ok((output, model))
+    }
+
+    /// The full report of the model of these terms.
+    fn output(&self, model: &[usize]) -> Result<FitRegressionOutput, EngineError> {
+        let (c, n, input) = (self.c, self.n, self.input);
+        let k = input.categorical.len();
+        let solved = self.solve(model)?;
+        let (p, sse, mse, s) = (solved.p, solved.sse, solved.mse, solved.s);
+        let (fit, columns, inverse) = (&solved.fit, &solved.columns, &solved.inverse);
+
+        // The coefficients.
+        let coefficients = columns
+            .iter()
+            .enumerate()
+            .map(|(j, column)| {
+                if fit.aliased[j] {
+                    return Coefficient {
+                        term: column.term,
+                        levels: column.levels.clone(),
+                        coef: None,
+                        se: None,
+                        t: None,
+                        p: None,
+                        vif: None,
+                        aliased: true,
+                    };
+                }
+                let b = fit.coefficients[j];
+                let se = s * inverse[j][j].sqrt();
+                let shift = column.continuous.iter().map(|&f| self.shifts[f]).sum::<i32>() - self.sy;
+                let t = (se > 0.0).then(|| b / se).and_then(finite);
+                let vif = (j > 0)
+                    .then(|| inverse[j][j] * spread(&solved.values[j], &self.row_weights, self.total_weight).to_f64())
+                    .and_then(finite);
+                Coefficient {
+                    term: column.term,
+                    levels: column.levels.clone(),
+                    coef: finite(ldexp(b, shift)),
+                    se: finite(ldexp(se, shift)),
+                    t,
+                    p: t.map(|t| t_two_sided(t, solved.df_error)),
+                    vif,
+                    aliased: false,
+                }
+            })
+            .collect();
+
+        // The analysis of variance.
+        let ss_regression: f64 = fit.sequential[1..].iter().sum();
+        let regression = self.test(&solved, p - 1, ss_regression);
+        let terms = self.term_tests(&solved, model);
+        let error = AnovaLine { df: solved.df_error, ss: self.squares(sse), ms: self.squares(mse), f: None, p: None };
+        let total = AnovaLine { df: (n - 1) as f64, ss: self.squares(fit.sst), ms: None, f: None, p: None };
+
+        // Lack of fit, from the rows that share every predictor's value.
+        let mut in_model: Vec<usize> = model.iter().flat_map(|&t| input.terms[t].iter().copied()).collect();
+        in_model.sort_unstable();
+        in_model.dedup();
+        let mut settings: HashMap<Vec<u64>, Vec<usize>> = HashMap::new();
+        for i in 0..n {
+            let key = in_model.iter().map(|&f| if f < c { (self.x[f][i] + 0.0).to_bits() } else { self.codes[f - c][i] as u64 }).collect();
+            settings.entry(key).or_default().push(i);
+        }
+        let m = settings.len();
+        let (lack_of_fit, pure_error) = if n > m && m > p {
+            let mut groups: Vec<&Vec<usize>> = settings.values().filter(|g| g.len() > 1).collect();
+            groups.sort();
+            let sspe = sum(groups.iter().map(|group| {
+                let ys: Vec<Dd> = group.iter().map(|&i| Dd::new(self.ys[i])).collect();
+                let ws: Vec<Dd> = group.iter().map(|&i| self.row_weights[i]).collect();
+                spread(&ys, &ws, sum(ws.iter().copied()))
+            }))
+            .to_f64();
+            let sspe = self.on_curve(sspe, fit.sst);
+            let sslof = (sse - sspe).max(0.0);
+            let (df_lof, df_pe) = ((m - p) as f64, (n - m) as f64);
+            let mspe = sspe / df_pe;
+            let f = (mspe > 0.0).then(|| (sslof / df_lof) / mspe).and_then(finite);
+            (
+                Some(AnovaLine {
+                    df: df_lof,
+                    ss: self.squares(sslof),
+                    ms: self.squares(sslof / df_lof),
+                    f,
+                    p: f.map(|f| f_sf(f, df_lof, df_pe)),
+                }),
+                Some(AnovaLine { df: df_pe, ss: self.squares(sspe), ms: self.squares(mspe), f: None, p: None }),
+            )
+        } else {
+            (None, None)
+        };
+
+        let criteria = self.criteria(&solved);
+
+        // The equations, one for each combination of the levels of the categorical predictors in the model.
+        let present: Vec<usize> = (0..k).filter(|cat| in_model.contains(&(c + cat))).collect();
+        let combos: usize = present.iter().map(|&cat| input.categorical[cat].levels.len()).product();
+        let mut equations = Vec::new();
+        if combos <= MOST_EQUATIONS {
+            let mut monomials: Vec<Vec<usize>> = Vec::new();
+            let monomial_of: Vec<usize> = columns
+                .iter()
+                .map(|column| {
+                    let mut mono = column.continuous.clone();
+                    mono.sort_unstable();
+                    monomials.iter().position(|m| *m == mono).unwrap_or_else(|| {
+                        monomials.push(mono);
+                        monomials.len() - 1
+                    })
+                })
+                .collect();
+            let raw: Vec<Option<f64>> = columns
+                .iter()
+                .enumerate()
+                .map(|(j, column)| {
+                    (!fit.aliased[j])
+                        .then(|| ldexp(fit.coefficients[j], column.continuous.iter().map(|&f| self.shifts[f]).sum::<i32>() - self.sy))
+                })
+                .collect();
+            for combo in 0..combos {
+                let mut levels = vec![None; k];
+                let mut rest = combo;
+                for &cat in present.iter().rev() {
+                    let count = input.categorical[cat].levels.len();
+                    levels[cat] = Some(rest % count);
+                    rest /= count;
+                }
+                let mut parts: Vec<Vec<Dd>> = vec![Vec::new(); monomials.len()];
+                for (j, column) in columns.iter().enumerate() {
+                    let applies = column.categorical.iter().zip(&column.levels).all(|(&cat, &level)| levels[cat] == Some(level));
+                    if let (true, Some(b)) = (applies, raw[j]) {
+                        parts[monomial_of[j]].push(Dd::new(b));
+                    }
+                }
+                let terms = monomials
+                    .iter()
+                    .zip(parts)
+                    .map(|(mono, part)| EquationTerm { monomial: mono.clone(), coef: finite(sum(part).to_f64()) })
+                    .collect();
+                equations.push(Equation { levels, terms });
+            }
+        }
+
+        // Each row's standardized residual, and the unusual rows.
+        let standardized: Vec<Option<f64>> = (0..n)
+            .map(|i| {
+                let h = fit.leverage[i];
+                (s > 0.0 && 1.0 - h > LEVERAGE_ONE)
+                    .then(|| self.w_of(i).sqrt() * fit.residuals[i] / (s * (1.0 - h).sqrt()))
+                    .and_then(finite)
+            })
+            .collect();
+        let high_leverage = (3.0 * p as f64 / n as f64).min(0.99);
+        let back = |v: f64| finite(ldexp(v, -self.sy));
+        let mut unusual = Vec::new();
+        for (i, &standardized) in standardized.iter().enumerate() {
+            let large_residual = standardized.is_some_and(|r| r.abs() > 2.0);
+            let unusual_x = fit.leverage[i] > high_leverage;
+            if large_residual || unusual_x {
+                unusual.push(Unusual {
+                    row: self.rows[i],
+                    y: self.y[i],
+                    fit: back(fit.fitted[i]),
+                    residual: back(fit.residuals[i]),
+                    standardized,
+                    large_residual,
+                    unusual_x,
+                });
+            }
+        }
+
+        Ok(FitRegressionOutput {
+            n,
+            rank: p,
+            model: model.to_vec(),
+            coefficients,
+            s: finite(ldexp(s, -self.sy)),
+            r_squared: criteria.r_squared,
+            r_squared_adj: criteria.r_squared_adj,
+            r_squared_pred: criteria.r_squared_pred,
+            press: criteria.press,
+            aicc: criteria.aicc,
+            bic: criteria.bic,
+            regression,
+            terms,
+            error,
+            lack_of_fit,
+            pure_error,
+            total,
+            equations,
+            fits: fit.fitted.iter().map(|v| back(*v)).collect(),
+            residuals: fit.residuals.iter().map(|v| back(*v)).collect(),
+            standardized,
+            leverage: fit.leverage.clone(),
+            unusual,
+            selection: None,
+        })
+    }
+}
+
 pub fn fit_regression(input: &FitRegressionInput) -> Result<FitRegressionOutput, EngineError> {
     let all = input.y.len();
     let c = input.continuous.len();
@@ -243,300 +893,14 @@ pub fn fit_regression(input: &FitRegressionInput) -> Result<FitRegressionOutput,
         }
         seen.push(sorted);
     }
-
-    // The rows of weight above 0.
-    let used: Vec<usize> = (0..all).filter(|&i| input.weights.as_ref().is_none_or(|w| w[i] > 0.0)).collect();
-    let n = used.len();
-    let rows: Vec<usize> = used.iter().map(|&i| input.rows.get(i).copied().unwrap_or(i + 1)).collect();
-    let y: Vec<f64> = used.iter().map(|&i| input.y[i]).collect();
-    let weights: Option<Vec<f64>> = input.weights.as_ref().map(|w| used.iter().map(|&i| w[i]).collect());
-    let codes: Vec<Vec<usize>> = input.categorical.iter().map(|cat| used.iter().map(|&i| cat.codes[i]).collect()).collect();
-
-    // Values past 2^±128 in units of a power of two, exactly.
-    let sy = unit_shift(&y);
-    let shifts: Vec<i32> = input.continuous.iter().map(|col| unit_shift(used.iter().map(|&i| &col[i]))).collect();
-    let x: Vec<Vec<f64>> = input.continuous.iter().zip(&shifts).map(|(col, &s)| used.iter().map(|&i| ldexp(col[i], s)).collect()).collect();
-    let w_shifted: Vec<f64> = y.iter().map(|v| ldexp(*v, sy)).collect();
-
-    // The design matrix.
-    let mut columns = vec![Column { term: None, levels: Vec::new(), continuous: Vec::new(), categorical: Vec::new() }];
-    for (t, term) in input.terms.iter().enumerate() {
-        let continuous: Vec<usize> = term.iter().copied().filter(|&f| f < c).collect();
-        let categorical: Vec<usize> = term.iter().filter(|&&f| f >= c).map(|&f| f - c).collect();
-        let mut combos: Vec<Vec<usize>> = vec![Vec::new()];
-        for &cat in &categorical {
-            combos = combos
-                .into_iter()
-                .flat_map(|prefix| (1..input.categorical[cat].levels.len()).map(move |l| [prefix.clone(), vec![l]].concat()))
-                .collect();
-            if combos.len() > MOST_COLUMNS {
-                break;
-            }
-        }
-        for levels in combos {
-            columns.push(Column { term: Some(t), levels, continuous: continuous.clone(), categorical: categorical.clone() });
-        }
-        if columns.len() > MOST_COLUMNS {
-            return Err(EngineError::new(format!("The model has more than {MOST_COLUMNS} coefficients.")));
+    let prepared = Prepared::new(input);
+    match &input.selection {
+        None => prepared.output(&(0..input.terms.len()).collect::<Vec<_>>()),
+        Some(selection) => {
+            let (selection, model) = prepared.select(selection)?;
+            let mut output = prepared.output(&model)?;
+            output.selection = Some(selection);
+            Ok(output)
         }
     }
-    let values: Vec<Vec<Dd>> = columns
-        .iter()
-        .map(|column| {
-            (0..n)
-                .map(|i| {
-                    if column.categorical.iter().zip(&column.levels).any(|(&cat, &level)| codes[cat][i] != level) {
-                        return Dd::ZERO;
-                    }
-                    column.continuous.iter().fold(Dd::ONE, |acc, &f| acc * Dd::new(x[f][i]))
-                })
-                .collect()
-        })
-        .collect();
-    let mut fit = least_squares(&values, &w_shifted, weights.as_deref());
-    // A flat response is its own constant exactly: every other coefficient is 0, not rounding.
-    if fit.sst == 0.0 {
-        let weighed = |i: &usize| weights.as_ref().is_none_or(|w| w[*i] > 0.0);
-        if let Some(level) = (0..w_shifted.len()).find(weighed).map(|i| w_shifted[i]) {
-            for (j, b) in fit.coefficients.iter_mut().enumerate() {
-                *b = if j == 0 { level } else { 0.0 };
-            }
-            fit.sequential.iter_mut().for_each(|ss| *ss = 0.0);
-            fit.fitted.iter_mut().for_each(|f| *f = level);
-            fit.residuals.iter_mut().for_each(|r| *r = 0.0);
-        }
-    }
-    let p = fit.rank;
-    if p <= 1 {
-        return Err(EngineError::new("None of the terms can be estimated from these data."));
-    }
-    if n <= p {
-        return Err(EngineError::new(format!("A model with {p} coefficients needs at least {} rows.", p + 1)));
-    }
-
-    // A flat response leaves no error at all.
-    let on_curve = |sse: f64| if sse <= ROUNDING * fit.sst || fit.sst == 0.0 { 0.0 } else { sse };
-    let sse = on_curve(fit.sse);
-    let df_error = (n - p) as f64;
-    let mse = sse / df_error;
-    let s = mse.sqrt();
-    let squares = |v: f64| finite(ldexp(v, -2 * sy));
-    let inverse = fit.inverse();
-    let row_weights: Vec<Dd> = match &weights {
-        Some(w) => w.iter().map(|&v| Dd::new(v)).collect(),
-        None => vec![Dd::ONE; n],
-    };
-    let total_weight = sum(row_weights.iter().copied());
-
-    // The coefficients.
-    let coefficients = columns
-        .iter()
-        .enumerate()
-        .map(|(j, column)| {
-            if fit.aliased[j] {
-                return Coefficient {
-                    term: column.term,
-                    levels: column.levels.clone(),
-                    coef: None,
-                    se: None,
-                    t: None,
-                    p: None,
-                    vif: None,
-                    aliased: true,
-                };
-            }
-            let b = fit.coefficients[j];
-            let se = s * inverse[j][j].sqrt();
-            let shift = column.continuous.iter().map(|&f| shifts[f]).sum::<i32>() - sy;
-            let t = (se > 0.0).then(|| b / se).and_then(finite);
-            let vif = (j > 0).then(|| inverse[j][j] * spread(&values[j], &row_weights, total_weight).to_f64()).and_then(finite);
-            Coefficient {
-                term: column.term,
-                levels: column.levels.clone(),
-                coef: finite(ldexp(b, shift)),
-                se: finite(ldexp(se, shift)),
-                t,
-                p: t.map(|t| t_two_sided(t, df_error)),
-                vif,
-                aliased: false,
-            }
-        })
-        .collect();
-
-    // The analysis of variance.
-    let test = |df: usize, ss: f64| -> AnovaLine {
-        if df == 0 {
-            return AnovaLine { df: 0.0, ss: None, ms: None, f: None, p: None };
-        }
-        let ms = ss / df as f64;
-        let f = (mse > 0.0).then(|| ms / mse).and_then(finite);
-        AnovaLine { df: df as f64, ss: squares(ss), ms: squares(ms), f, p: f.map(|f| f_sf(f, df as f64, df_error)) }
-    };
-    let ss_regression: f64 = fit.sequential[1..].iter().sum();
-    let regression = test(p - 1, ss_regression);
-    let terms = (0..input.terms.len())
-        .map(|t| {
-            let own: Vec<usize> = (0..columns.len()).filter(|&j| columns[j].term == Some(t) && !fit.aliased[j]).collect();
-            if own.is_empty() {
-                return test(0, 0.0);
-            }
-            let block: Vec<Vec<f64>> = own.iter().map(|&a| own.iter().map(|&b| inverse[a][b]).collect()).collect();
-            let b: Vec<f64> = own.iter().map(|&j| fit.coefficients[j]).collect();
-            test(own.len(), quadratic_form(&block, &b).max(0.0))
-        })
-        .collect();
-    let error = AnovaLine { df: df_error, ss: squares(sse), ms: squares(mse), f: None, p: None };
-    let total = AnovaLine { df: (n - 1) as f64, ss: squares(fit.sst), ms: None, f: None, p: None };
-
-    // Lack of fit, from the rows that share every predictor's value.
-    let mut in_model: Vec<usize> = input.terms.iter().flatten().copied().collect();
-    in_model.sort_unstable();
-    in_model.dedup();
-    let mut settings: HashMap<Vec<u64>, Vec<usize>> = HashMap::new();
-    for i in 0..n {
-        let key = in_model.iter().map(|&f| if f < c { (x[f][i] + 0.0).to_bits() } else { codes[f - c][i] as u64 }).collect();
-        settings.entry(key).or_default().push(i);
-    }
-    let m = settings.len();
-    let (lack_of_fit, pure_error) = if n > m && m > p {
-        let mut groups: Vec<&Vec<usize>> = settings.values().filter(|g| g.len() > 1).collect();
-        groups.sort();
-        let sspe = sum(groups.iter().map(|group| {
-            let ys: Vec<Dd> = group.iter().map(|&i| Dd::new(w_shifted[i])).collect();
-            let ws: Vec<Dd> = group.iter().map(|&i| row_weights[i]).collect();
-            spread(&ys, &ws, sum(ws.iter().copied()))
-        }))
-        .to_f64();
-        let sspe = on_curve(sspe);
-        let sslof = (sse - sspe).max(0.0);
-        let (df_lof, df_pe) = ((m - p) as f64, (n - m) as f64);
-        let mspe = sspe / df_pe;
-        let f = (mspe > 0.0).then(|| (sslof / df_lof) / mspe).and_then(finite);
-        (
-            Some(AnovaLine { df: df_lof, ss: squares(sslof), ms: squares(sslof / df_lof), f, p: f.map(|f| f_sf(f, df_lof, df_pe)) }),
-            Some(AnovaLine { df: df_pe, ss: squares(sspe), ms: squares(mspe), f: None, p: None }),
-        )
-    } else {
-        (None, None)
-    };
-
-    // R², PRESS and the information criteria.
-    let (r_squared, r_squared_adj) =
-        if fit.sst > 0.0 { (Some(1.0 - sse / fit.sst), Some(1.0 - mse / (fit.sst / (n - 1) as f64))) } else { (None, None) };
-    let w_of = |i: usize| weights.as_ref().map_or(1.0, |w| w[i]);
-    let fixed = fit.leverage.iter().any(|h| 1.0 - h <= LEVERAGE_ONE);
-    let press_scaled = (!fixed).then(|| {
-        if sse == 0.0 { 0.0 } else { (0..n).map(|i| w_of(i) * (fit.residuals[i] / (1.0 - fit.leverage[i])).powi(2)).sum::<f64>() }
-    });
-    let r_squared_pred = press_scaled.filter(|_| fit.sst > 0.0).map(|press| 1.0 - press / fit.sst);
-    let press = press_scaled.and_then(squares);
-    let (aicc, bic) = if sse > 0.0 {
-        let nf = n as f64;
-        let log_weights: f64 = weights.as_ref().map_or(0.0, |w| w.iter().map(|v| v.ln()).sum());
-        let log_sse = sse.ln() - 2.0 * sy as f64 * std::f64::consts::LN_2;
-        let minus_two_log_l = nf * (log_sse - nf.ln()) + nf + nf * (2.0 * std::f64::consts::PI).ln() - log_weights;
-        let q = (p + 1) as f64;
-        let aicc = (n > p + 2).then(|| minus_two_log_l + 2.0 * q + 2.0 * q * (q + 1.0) / (nf - p as f64 - 2.0));
-        (aicc.and_then(finite), finite(minus_two_log_l + q * nf.ln()))
-    } else {
-        (None, None)
-    };
-
-    // The equations, one for each combination of the categorical predictors' levels.
-    let combos: usize = input.categorical.iter().map(|cat| cat.levels.len()).product();
-    let mut equations = Vec::new();
-    if combos <= MOST_EQUATIONS {
-        let mut monomials: Vec<Vec<usize>> = Vec::new();
-        let monomial_of: Vec<usize> = columns
-            .iter()
-            .map(|column| {
-                let mut mono = column.continuous.clone();
-                mono.sort_unstable();
-                monomials.iter().position(|m| *m == mono).unwrap_or_else(|| {
-                    monomials.push(mono);
-                    monomials.len() - 1
-                })
-            })
-            .collect();
-        let raw: Vec<Option<f64>> = columns
-            .iter()
-            .enumerate()
-            .map(|(j, column)| {
-                (!fit.aliased[j]).then(|| ldexp(fit.coefficients[j], column.continuous.iter().map(|&f| shifts[f]).sum::<i32>() - sy))
-            })
-            .collect();
-        for combo in 0..combos {
-            let mut levels = vec![0; k];
-            let mut rest = combo;
-            for (cat, level) in levels.iter_mut().enumerate().rev() {
-                let count = input.categorical[cat].levels.len();
-                *level = rest % count;
-                rest /= count;
-            }
-            let mut parts: Vec<Vec<Dd>> = vec![Vec::new(); monomials.len()];
-            for (j, column) in columns.iter().enumerate() {
-                let applies = column.categorical.iter().zip(&column.levels).all(|(&cat, &level)| levels[cat] == level);
-                if let (true, Some(b)) = (applies, raw[j]) {
-                    parts[monomial_of[j]].push(Dd::new(b));
-                }
-            }
-            let terms = monomials
-                .iter()
-                .zip(parts)
-                .map(|(mono, part)| EquationTerm { monomial: mono.clone(), coef: finite(sum(part).to_f64()) })
-                .collect();
-            equations.push(Equation { levels, terms });
-        }
-    }
-
-    // Each row's standardized residual, and the unusual rows.
-    let standardized: Vec<Option<f64>> = (0..n)
-        .map(|i| {
-            let h = fit.leverage[i];
-            (s > 0.0 && 1.0 - h > LEVERAGE_ONE).then(|| w_of(i).sqrt() * fit.residuals[i] / (s * (1.0 - h).sqrt())).and_then(finite)
-        })
-        .collect();
-    let high_leverage = (3.0 * p as f64 / n as f64).min(0.99);
-    let back = |v: f64| finite(ldexp(v, -sy));
-    let mut unusual = Vec::new();
-    for i in 0..n {
-        let large_residual = standardized[i].is_some_and(|r| r.abs() > 2.0);
-        let unusual_x = fit.leverage[i] > high_leverage;
-        if large_residual || unusual_x {
-            unusual.push(Unusual {
-                row: rows[i],
-                y: y[i],
-                fit: back(fit.fitted[i]),
-                residual: back(fit.residuals[i]),
-                standardized: standardized[i],
-                large_residual,
-                unusual_x,
-            });
-        }
-    }
-
-    Ok(FitRegressionOutput {
-        n,
-        rank: p,
-        coefficients,
-        s: finite(ldexp(s, -sy)),
-        r_squared,
-        r_squared_adj,
-        r_squared_pred,
-        press,
-        aicc,
-        bic,
-        regression,
-        terms,
-        error,
-        lack_of_fit,
-        pure_error,
-        total,
-        equations,
-        fits: fit.fitted.iter().map(|v| back(*v)).collect(),
-        residuals: fit.residuals.iter().map(|v| back(*v)).collect(),
-        standardized,
-        leverage: fit.leverage.clone(),
-        unusual,
-    })
 }

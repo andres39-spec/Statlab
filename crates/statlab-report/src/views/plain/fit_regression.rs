@@ -4,7 +4,7 @@
 use serde_json::{Value, json};
 
 use super::{chance, cutoff, join, list, m, num, p, p_value};
-use crate::scripts::fit_regression::{coefficient_name, predictor_names, term_name};
+use crate::scripts::fit_regression::{coefficient_name, fitted_terms, predictor_names, term_name};
 
 /// The level the model's and the terms' tests are read at.
 pub const ALPHA: f64 = 0.05;
@@ -27,6 +27,14 @@ words! {
     fitPureError: "  Pure error", "  Error puro";
     fitAdjSs: "Adj SS", "SC ajust.";
     fitAdjMs: "Adj MS", "MC ajust.";
+    fitStepsCaption: "Stepwise selection", "Selección por pasos";
+    fitStep: "Step", "Paso";
+    fitChange: "Change", "Cambio";
+    fitEnter: "Enter {term}", "Entra {term}";
+    fitRemove: "Remove {term}", "Sale {term}";
+    fitStart: "All terms", "Todos los términos";
+    fitKept: "{change} (kept)", "{change} (elegido)";
+    fitCp: "Mallows' Cp", "Cp de Mallows";
 
     // Readings.
     fitEquationAt: "{levels}: {equation}", "{levels}: {equation}";
@@ -38,11 +46,22 @@ words! {
     fitTermsNone: "No term has a p-value below 0.05.", "Ningún término tiene un valor p menor que 0.05.";
     fitLackShown: "The lack-of-fit p-value is {p}, below 0.05: the model misses part of the pattern; try interactions or squares.", "El valor p de la falta de ajuste es {p}, menor que 0.05: al modelo se le escapa parte del patrón; prueba interacciones o cuadrados.";
     fitLackNone: "The lack-of-fit p-value is {p}, not below 0.05: no sign that the model misses a pattern.", "El valor p de la falta de ajuste es {p}, no menor que 0.05: no hay señal de que al modelo se le escape un patrón.";
+    fitSelectionStepwise: "Stepwise selection: α to enter = {enter}, α to remove = {remove}.", "Selección por pasos: α para entrar = {enter}, α para salir = {remove}.";
+    fitSelectionForward: "Forward selection: α to enter = {enter}.", "Selección hacia adelante: α para entrar = {enter}.";
+    fitSelectionBackward: "Backward elimination: α to remove = {remove}.", "Eliminación hacia atrás: α para salir = {remove}.";
+    fitSelectionCriterion: "Forward selection by {criterion}: the model kept is step {step}'s, with the smallest {criterion}.", "Selección hacia adelante por {criterion}: el modelo elegido es el del paso {step}, con el menor {criterion}.";
+    fitSelectionEmpty: "No term entered: the model is the constant alone.", "Ningún término entró: el modelo es la constante sola.";
+    fitHierarchyOn: "Every step's model is hierarchical.", "El modelo de cada paso es jerárquico.";
+    fitHierarchyOff: "The steps need not keep the model hierarchical.", "Los pasos no necesitan mantener el modelo jerárquico.";
     fitAliasedReading: "Left out, being combinations of the terms before them: {terms}.", "Excluidos, por ser combinaciones de los términos anteriores: {terms}.";
 
     // Glossary.
     fitVifTerm: "VIF", "FIV";
     fitLackTerm: "Lack of fit", "Falta de ajuste";
+    fitStepwiseTerm: "Stepwise selection", "Selección por pasos";
+    fitCpTerm: "Mallows' Cp", "Cp de Mallows";
+    glossaryFitStepwise: "choosing a model's terms one step at a time by the p-values of their F tests: a term enters when its p-value is at most α to enter and leaves when it is above α to remove. The result depends on the alphas and the order of the steps, and its p-values are smaller than a model fixed in advance would give, so check it against what you know and against new data.", "elegir los términos de un modelo un paso a la vez por los valores p de sus pruebas F: un término entra cuando su valor p es a lo más α para entrar y sale cuando es mayor que α para salir. El resultado depende de las alfas y del orden de los pasos, y sus valores p son menores de lo que daría un modelo fijado de antemano, así que compáralo con lo que sabes y con datos nuevos.";
+    glossaryFitCp: "SSE of a model / MSE of the model with every candidate term − n + 2p: close to p, the model's number of coefficients, when it leaves out nothing that matters; well above p, it misses something.", "SCE de un modelo / MCE del modelo con todos los términos candidatos − n + 2p: cerca de p, el número de coeficientes del modelo, cuando no deja fuera nada que importe; muy por encima de p, le falta algo.";
     glossaryFitVif: "the variance inflation factor, 1/(1 − R²) of a predictor's column on the others: how much its coefficient's variance grows because the predictors move together; above about 5 to 10, the coefficient is poorly separated from the others.", "el factor de inflación de la varianza, 1/(1 − R²) de la columna de un predictor sobre las demás: cuánto crece la varianza de su coeficiente porque los predictores se mueven juntos; arriba de 5 a 10, el coeficiente queda mal separado de los demás.";
     glossaryFitLack: "a test of whether rows taken at the same settings agree with each other better than with the model; when they do, the model misses part of the pattern (a bend or an interaction).", "una prueba de si las filas tomadas en los mismos valores concuerdan entre sí mejor que con el modelo; si es así, al modelo se le escapa parte del patrón (una curva o una interacción).";
 
@@ -52,6 +71,16 @@ words! {
     plainFitAskGroups: "Each group of {factor} gets its own starting point, measured from the first, {reference}.", "Cada grupo de {factor} tiene su propio punto de partida, medido desde el primero, {reference}.";
     plainFitAskInteractions: "It also allows for an interaction, where the effect of one setting depends on the level of another.", "También permite una interacción, donde el efecto de un valor depende del nivel de otro.";
     plainFitAskQuadratic: "It also allows for bends, where a setting's effect grows or shrinks along its range, and for an interaction, where the effect of one setting depends on the level of another.", "También permite curvas, donde el efecto de un valor crece o se achica a lo largo de su rango, y una interacción, donde el efecto de un valor depende del nivel de otro.";
+    plainFitChoseStepwise: "Rather than keep every setting you named, StatLab chose among them one step at a time. At each step it took out a setting whose chance of looking tied to {response} from luck alone, with the others in, had risen above {remove}, or else added the setting most clearly tied to it, if that chance was at most {enter}.", "En vez de quedarse con todos los valores que nombraste, StatLab eligió entre ellos un paso a la vez. En cada paso quitó un valor cuya probabilidad de parecer ligado a {response} solo por azar, con los demás dentro, había subido por encima de {remove}, o si no agregó el valor más claramente ligado, si esa probabilidad era a lo más {enter}.";
+    plainFitChoseForward: "Rather than keep every setting you named, StatLab added them one at a time, the one most clearly tied to {response} first, as long as the chance of a tie that strong from luck alone was at most {enter}.", "En vez de quedarse con todos los valores que nombraste, StatLab los agregó uno por uno, primero el más claramente ligado a {response}, mientras la probabilidad de un lazo así de fuerte solo por azar fuera a lo más {enter}.";
+    plainFitChoseBackward: "Rather than keep every setting you named, StatLab started with all of them and took them out one at a time, the one least clearly tied to {response} first, as long as its chance of looking tied from luck alone was above {remove}.", "En vez de quedarse con todos los valores que nombraste, StatLab empezó con todos y los quitó uno por uno, primero el menos claramente ligado a {response}, mientras su probabilidad de parecer ligado solo por azar fuera mayor que {remove}.";
+    plainFitChoseScore: "Rather than keep every setting you named, StatLab added them one at a time, the one most clearly tied to {response} first, and kept the step with the best score, a score that rewards coming close to the rows but charges for every setting added, so that the model does not chase the scatter.", "En vez de quedarse con todos los valores que nombraste, StatLab los agregó uno por uno, primero el más claramente ligado a {response}, y se quedó con el paso de mejor puntaje, un puntaje que premia acercarse a las filas pero cobra por cada valor agregado, para que el modelo no persiga la dispersión.";
+    plainFitStepIn: "added {term}", "agregó {term}";
+    plainFitStepOut: "took out {term}", "quitó {term}";
+    plainFitOrder: "In order, it {list}.", "En orden, {list}.";
+    plainFitKept: "The model it kept has {list}.", "El modelo que eligió tiene {list}.";
+    plainFitKeptNone: "None of them was clear enough to add, so the model is just the average of {response}, {mean}, and the settings tell you nothing more about it in these rows.", "Ninguno fue lo bastante claro para agregarlo, así que el modelo es solo el promedio de {response}, {mean}, y los valores no dicen nada más de él en estas filas.";
+    plainFitChoseCaution: "Settings picked this way look a little more convincing than they really are, since they were picked for looking tied, so check the model on new rows.", "Los valores elegidos así parecen un poco más convincentes de lo que son, porque se eligieron por parecer ligados, así que revisa el modelo con filas nuevas.";
     plainFitExplains: "Together they explain {rsq}% of the ups and downs in {response}; the rows sit a typical distance of {s} above or below what the model gives.", "Juntos explican el {rsq}% de las subidas y bajadas de {response}; las filas quedan a una distancia típica de {s} por encima o por debajo de lo que da el modelo.";
     plainFitPredicts: "Tried on rows it has not seen, by leaving each row out in turn, it would explain about {pred}%, a fairer guide to how well it predicts.", "Probado en filas que no ha visto, dejando fuera cada fila por turno, explicaría cerca del {pred}%, una mejor guía de qué tan bien predice.";
     plainFitPredictsNone: "Tried on rows it has not seen, by leaving each row out in turn, it would predict worse than the plain average, so it is chasing the scatter in these rows rather than a pattern: use fewer settings.", "Probado en filas que no ha visto, dejando fuera cada fila por turno, predeciría peor que el promedio simple, así que está persiguiendo la dispersión de estas filas en vez de un patrón: usa menos valores.";
@@ -98,6 +127,19 @@ words! {
     detailsFitStep: "A step of Δx = {step} in {predictor} moves the fit by b·Δx = {slope}, the other predictors fixed.", "Un paso de Δx = {step} en {predictor} mueve el ajuste en b·Δx = {slope}, con los demás predictores fijos.";
     detailsFitAliased: "Aliased, each within 1e-9 of its spread a combination of the columns before it, and left out: {terms}.", "Alias, cada uno a menos de 1e-9 de su dispersión una combinación de las columnas anteriores, y excluidos: {terms}.";
     detailsFitUnusual: "A row is flagged R for a standardized residual √wᵢ·eᵢ/(S·√(1 − hᵢ)) beyond ±2 and X for a leverage hᵢ above 3p/n = {cut}.", "Una fila se marca R por un residuo estandarizado √wᵢ·eᵢ/(S·√(1 − hᵢ)) más allá de ±2 y X por una influencia hᵢ mayor que 3p/n = {cut}.";
+    detailsFitStepwise: "Stepwise selection over {count} candidate terms (α to enter = {enter}, α to remove = {remove}), as Efroymson's method: each step removes the term whose adjusted F test has the largest p-value, when that is above α to remove, or else adds the candidate whose F test in the model with it has the smallest p-value, when that is at most α to enter.", "Selección por pasos sobre {count} términos candidatos (α para entrar = {enter}, α para salir = {remove}), como el método de Efroymson: cada paso quita el término cuya prueba F ajustada tiene el mayor valor p, si es mayor que α para salir, o si no agrega el candidato cuya prueba F en el modelo con él tiene el menor valor p, si es a lo más α para entrar.";
+    detailsFitForward: "Forward selection over {count} candidate terms (α to enter = {enter}): each step adds the candidate whose F test in the model with it has the smallest p-value, while that is at most α to enter.", "Selección hacia adelante sobre {count} términos candidatos (α para entrar = {enter}): cada paso agrega el candidato cuya prueba F en el modelo con él tiene el menor valor p, mientras sea a lo más α para entrar.";
+    detailsFitBackward: "Backward elimination from {count} candidate terms (α to remove = {remove}): each step removes the term whose adjusted F test has the largest p-value, while that is above α to remove.", "Eliminación hacia atrás desde {count} términos candidatos (α para salir = {remove}): cada paso quita el término cuya prueba F ajustada tiene el mayor valor p, mientras sea mayor que α para salir.";
+    detailsFitCriterion: "Forward selection by {criterion} over {count} candidate terms: each step adds the candidate whose F test in the model with it has the smallest p-value, until none can enter; the model kept is step {step}'s, the smallest {criterion}, {value}.", "Selección hacia adelante por {criterion} sobre {count} términos candidatos: cada paso agrega el candidato cuya prueba F en el modelo con él tiene el menor valor p, hasta que ninguno pueda entrar; el modelo elegido es el del paso {step}, el menor {criterion}, {value}.";
+    detailsFitHierarchy: "Every step's model is hierarchical: a square or product enters only after its predictors, and a predictor leaves only after its squares and products.", "El modelo de cada paso es jerárquico: un cuadrado o producto entra solo después de sus predictores, y un predictor sale solo después de sus cuadrados y productos.";
+    detailsFitNoHierarchy: "The steps need not keep the model hierarchical.", "Los pasos no necesitan mantener el modelo jerárquico.";
+    detailsFitNoHierarchyScore: "The steps need not keep the model hierarchical, so the search also stops after 8 steps that do not improve the criterion.", "Los pasos no necesitan mantener el modelo jerárquico, así que la búsqueda también se detiene tras 8 pasos que no mejoran el criterio.";
+    detailsFitPathIn: "+{term} (p = {p})", "+{term} (p = {p})";
+    detailsFitPathOut: "−{term} (p = {p})", "−{term} (p = {p})";
+    detailsFitPath: "Steps: {list}.", "Pasos: {list}.";
+    detailsFitPathCp: "Steps: {list}. Mallows' Cp = SSE/MSE(every candidate) − n + 2p is {cp} for the model kept, with p = {p}.", "Pasos: {list}. La Cp de Mallows = SCE/MCE(todos los candidatos) − n + 2p es {cp} para el modelo elegido, con p = {p}.";
+    detailsFitSelectionCaution: "The tests of a model chosen this way are optimistic: its terms were picked for small p-values, so confirm the model on new data.", "Las pruebas de un modelo elegido así son optimistas: sus términos se eligieron por valores p pequeños, así que confirma el modelo con datos nuevos.";
+    detailsFitEmpty: "No candidate entered, so the model is the constant alone: ȳ = {mean} and S = {s} on n − 1 = {df} degrees of freedom.", "Ningún candidato entró, así que el modelo es la constante sola: ȳ = {mean} y S = {s} con n − 1 = {df} grados de libertad.";
     detailsFitNumerics: "StatLab solves the least squares by Householder QR in double-double arithmetic, which reproduces the certified values of NIST's Statistical Reference Datasets (Longley, Filip, Wampler 1 to 5 and the rest) to at least 13 digits. The method follows Montgomery, Peck and Vining, Introduction to Linear Regression Analysis (5th ed., 2012), chapters 3, 4, 8 and 9.", "StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble, lo que reproduce los valores certificados de los Statistical Reference Datasets de NIST (Longley, Filip, Wampler 1 a 5 y los demás) con al menos 13 dígitos. El método sigue a Montgomery, Peck y Vining, Introduction to Linear Regression Analysis (5.ª ed., 2012), capítulos 3, 4, 8 y 9.";
 }
 
@@ -142,18 +184,143 @@ pub fn equations(meta: &Value, value: &Value) -> Vec<Value> {
                 );
             }
             let equation_text = m("regEquation", &[("response", response.clone()), ("right", right)]);
-            let levels = indices(&equation["levels"]);
-            if factors.is_empty() {
-                return equation_text;
-            }
             let at: Vec<Value> = factors
                 .iter()
-                .zip(&levels)
-                .map(|(factor, &level)| m("fitLevelIs", &[("name", factor["name"].clone()), ("level", factor["levels"][level].clone())]))
+                .enumerate()
+                .filter_map(|(i, factor)| {
+                    let level = equation["levels"][i].as_u64()? as usize;
+                    Some(m("fitLevelIs", &[("name", factor["name"].clone()), ("level", factor["levels"][level].clone())]))
+                })
                 .collect();
+            if at.is_empty() {
+                return equation_text;
+            }
             m("fitEquationAt", &[("levels", list(at)), ("equation", equation_text)])
         })
         .collect()
+}
+
+/// The criterion forward selection by information criterion keeps the smallest of.
+fn criterion_name(method: &str) -> Value {
+    json!(if method == "forwardAicc" { "AICc" } else { "BIC" })
+}
+
+/// The selection's method, alphas and hierarchy as readings, and a model with no term.
+pub fn selection_readings(meta: &Value, value: &Value) -> Vec<Value> {
+    let selection = &value["selection"];
+    let Some(method) = selection["method"].as_str() else { return Vec::new() };
+    let alpha = |key: &str| num("number", f(&selection[key]).unwrap_or(f64::NAN));
+    let step = selection["chosen"].as_u64().map_or(f64::NAN, |c| c as f64 + 1.0);
+    let mut first = vec![match method {
+        "stepwise" => m("fitSelectionStepwise", &[("enter", alpha("alphaEnter")), ("remove", alpha("alphaRemove"))]),
+        "forward" => m("fitSelectionForward", &[("enter", alpha("alphaEnter"))]),
+        "backward" => m("fitSelectionBackward", &[("remove", alpha("alphaRemove"))]),
+        _ => m("fitSelectionCriterion", &[("criterion", criterion_name(method)), ("step", num("count", step))]),
+    }];
+    if meta["terms"].as_array().is_some_and(|terms| terms.iter().any(|t| indices(t).len() > 1)) {
+        first.push(p(if selection["hierarchical"].as_bool() == Some(false) { "fitHierarchyOff" } else { "fitHierarchyOn" }));
+    }
+    let mut readings = vec![join(first)];
+    if value["model"].as_array().is_some_and(Vec::is_empty) {
+        readings.push(p("fitSelectionEmpty"));
+    }
+    readings
+}
+
+/// The selection as plain words and the details tell it.
+fn selection_story(meta: &Value, value: &Value, names: &[String], terms: &[Vec<usize>]) -> Option<(Value, Vec<Value>)> {
+    let selection = &value["selection"];
+    let method = selection["method"].as_str()?;
+    let response = json!(meta["response"].as_str().unwrap_or_default());
+    let steps = selection["steps"].as_array().cloned().unwrap_or_default();
+    let model = fitted_terms(value, terms.len());
+    let alpha = |key: &str| f(&selection[key]).unwrap_or(f64::NAN);
+    let name = |t: usize| terms.get(t).map_or(json!(""), |term| json!(term_name(names, term)));
+    let plain_name = |t: usize| terms.get(t).map_or(json!(""), |term| plain_term(names, term));
+    // In plain words: how it chose, in what order, and what it kept.
+    let mut plain = vec![match method {
+        "stepwise" => m(
+            "plainFitChoseStepwise",
+            &[("response", response.clone()), ("enter", cutoff(alpha("alphaEnter"))), ("remove", cutoff(alpha("alphaRemove")))],
+        ),
+        "forward" => m("plainFitChoseForward", &[("response", response.clone()), ("enter", cutoff(alpha("alphaEnter")))]),
+        "backward" => m("plainFitChoseBackward", &[("response", response.clone()), ("remove", cutoff(alpha("alphaRemove")))]),
+        _ => m("plainFitChoseScore", &[("response", response.clone())]),
+    }];
+    let chosen = selection["chosen"].as_u64().map(|c| c as usize);
+    let taken: Vec<Value> = steps
+        .iter()
+        .take(chosen.map_or(0, |c| c + 1))
+        .filter_map(|step| {
+            let t = step["term"].as_u64()? as usize;
+            Some(m(
+                if step["action"].as_str() == Some("remove") { "plainFitStepOut" } else { "plainFitStepIn" },
+                &[("term", plain_name(t))],
+            ))
+        })
+        .collect();
+    if !taken.is_empty() {
+        plain.push(m("plainFitOrder", &[("list", list(taken))]));
+    }
+    if model.is_empty() {
+        let mean = value["coefficients"][0]["coef"].as_f64().unwrap_or(f64::NAN);
+        plain.push(m("plainFitKeptNone", &[("response", response.clone()), ("mean", num("sig6", mean))]));
+    } else {
+        plain.push(m("plainFitKept", &[("list", list(model.iter().map(|&t| plain_name(t)).collect()))]));
+        plain.push(p("plainFitChoseCaution"));
+    }
+    // The details: the method, the hierarchy and the path.
+    let count = num("count", terms.len() as f64);
+    let mut details = vec![match method {
+        "stepwise" => m(
+            "detailsFitStepwise",
+            &[("count", count), ("enter", num("number", alpha("alphaEnter"))), ("remove", num("number", alpha("alphaRemove")))],
+        ),
+        "forward" => m("detailsFitForward", &[("count", count), ("enter", num("number", alpha("alphaEnter")))]),
+        "backward" => m("detailsFitBackward", &[("count", count), ("remove", num("number", alpha("alphaRemove")))]),
+        _ => {
+            let kept = chosen.and_then(|c| steps.get(c));
+            let key = if method == "forwardAicc" { "aicc" } else { "bic" };
+            m(
+                "detailsFitCriterion",
+                &[
+                    ("criterion", criterion_name(method)),
+                    ("count", count),
+                    ("step", num("count", chosen.map_or(f64::NAN, |c| c as f64 + 1.0))),
+                    ("value", num("fixed2", kept.and_then(|k| f(&k[key])).unwrap_or(f64::NAN))),
+                ],
+            )
+        }
+    }];
+    if terms.iter().any(|t| t.len() > 1) {
+        details.push(p(if selection["hierarchical"].as_bool() == Some(false) {
+            if method.starts_with("forward") && method != "forward" { "detailsFitNoHierarchyScore" } else { "detailsFitNoHierarchy" }
+        } else {
+            "detailsFitHierarchy"
+        }));
+    }
+    let path: Vec<Value> = steps
+        .iter()
+        .filter_map(|step| {
+            let t = step["term"].as_u64()? as usize;
+            let key = if step["action"].as_str() == Some("remove") { "detailsFitPathOut" } else { "detailsFitPathIn" };
+            Some(m(key, &[("term", name(t)), ("p", num("p", f(&step["p"]).unwrap_or(f64::NAN)))]))
+        })
+        .collect();
+    if !path.is_empty() {
+        let cp = chosen.and_then(|c| steps.get(c)).and_then(|k| f(&k["cp"]));
+        details.push(match cp {
+            Some(cp) => m(
+                "detailsFitPathCp",
+                &[("list", list(path)), ("cp", num("fixed2", cp)), ("p", num("count", value["rank"].as_f64().unwrap_or(f64::NAN)))],
+            ),
+            None => m("detailsFitPath", &[("list", list(path))]),
+        });
+    }
+    if !model.is_empty() {
+        details.push(p("detailsFitSelectionCaution"));
+    }
+    Some((join(plain), vec![join(details)]))
 }
 
 /// A term as plain words name it: a predictor, "the bend in X" or "X together with Y".
@@ -173,7 +340,11 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
     let names = predictor_names(meta);
     let continuous = meta["continuous"].as_array().map_or(0, Vec::len);
     let factors = meta["categorical"].as_array().cloned().unwrap_or_default();
-    let terms: Vec<Vec<usize>> = meta["terms"].as_array().into_iter().flatten().map(indices).collect();
+    let candidates: Vec<Vec<usize>> = meta["terms"].as_array().into_iter().flatten().map(indices).collect();
+    let model_terms = fitted_terms(value, candidates.len());
+    // The terms fitted, in the order of the tests.
+    let terms: Vec<Vec<usize>> = model_terms.iter().filter_map(|&t| candidates.get(t).cloned()).collect();
+    let empty = terms.is_empty();
     let term_tests: Vec<Value> = value["terms"].as_array().cloned().unwrap_or_default();
     let coefficients: Vec<Value> = value["coefficients"].as_array().cloned().unwrap_or_default();
     let count = |n: usize| num("count", n as f64);
@@ -203,9 +374,15 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
         opening.push(p("plainFitAskQuadratic"));
     }
     plain.push(join(opening));
+    let selection = selection_story(meta, value, &names, &candidates);
+    if let Some((told, _)) = &selection {
+        plain.push(told.clone());
+    }
 
     // How well it fits, and how sure the link is.
-    if flat {
+    if empty {
+        // The constant alone: the selection's words say so.
+    } else if flat {
         plain.push(m("plainFitFlat", &[("response", response.clone())]));
     } else if exact {
         plain.push(m("plainFitExact", &[("response", response.clone())]));
@@ -258,8 +435,9 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
         if !real || !shown || !alone(factor) {
             continue;
         }
+        let candidate = model_terms[t] as u64;
         let own: Vec<&Value> =
-            coefficients.iter().filter(|c| c["term"].as_u64() == Some(t as u64) && c["aliased"].as_bool() != Some(true)).collect();
+            coefficients.iter().filter(|c| c["term"].as_u64() == Some(candidate) && c["aliased"].as_bool() != Some(true)).collect();
         if factor < continuous {
             // A step the predictor's own range holds: the power of ten at most its width.
             let Some(slope) = own.first().and_then(|c| f(&c["coef"])) else { continue };
@@ -351,7 +529,16 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
     let term_names = list(terms.iter().map(|term| json!(term_name(&names, term))).collect());
     let fit_values = [("response", response.clone()), ("terms", term_names), ("n", count(n)), ("p", count(rank))];
     let mut first = Vec::new();
-    if flat || exact {
+    if empty {
+        first.push(m(
+            "detailsFitEmpty",
+            &[
+                ("mean", sig(f(&coefficients.first().map_or(Value::Null, |c| c["coef"].clone())).unwrap_or(f64::NAN))),
+                ("s", sig(s.unwrap_or(f64::NAN))),
+                ("df", count(n.saturating_sub(1))),
+            ],
+        ));
+    } else if flat || exact {
         first.push(m("detailsFitExact", &fit_values));
         if flat {
             first.push(p("detailsFitFlat"));
@@ -384,7 +571,10 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
     if !setup.is_empty() {
         details.push(join(setup));
     }
-    if !flat && !exact {
+    if let Some((_, told)) = selection {
+        details.extend(told);
+    }
+    if !flat && !exact && !empty {
         let df = f(&value["error"]["df"]).unwrap_or(f64::NAN);
         if let (Some(f_value), Some(p_value)) = (f(&value["regression"]["f"]), model_p) {
             details.push(m(

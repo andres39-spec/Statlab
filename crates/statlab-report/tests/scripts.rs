@@ -90,6 +90,7 @@ fn settings(id: &str) -> Value {
         }),
         "stat.regression.fit" => json!({
             "response": 0, "continuous": [2], "categorical": [1], "model": "quadratic", "weights": 3, "residuals": true,
+            "selection": "none", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
         }),
         "stat.quality.gage.emp" => {
             json!({ "part": 2, "operator": 1, "column": 0, "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null })

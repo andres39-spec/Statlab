@@ -165,6 +165,16 @@ pub fn resin_strength() -> Example {
                 ])
             }),
             N::fit_regression,
+            step("stat.regression.fit", |c, _| {
+                object([
+                    ("response", text(c("strength"))),
+                    ("continuous", names(c, ["temperature", "moisture"])),
+                    ("categorical", names(c, ["supplier"])),
+                    ("model", text("interactions")),
+                    ("selection", text("stepwise")),
+                ])
+            }),
+            N::fit_stepwise,
             step("graph.bubble", |c, _| {
                 object([
                     ("y", text(c("strength"))),

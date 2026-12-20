@@ -1912,6 +1912,34 @@ pub fn notes(id: &str) -> Notes {
                     "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
                 ),
             ),
+            (
+                "selection",
+                n(
+                    "\"none\" fits every term; \"stepwise\", \"forward\" and \"backward\" choose the terms by their p-values; \"forwardAicc\" and \"forwardBic\" add terms one at a time and keep the step with the lowest AICc or BIC.",
+                    "\"none\" ajusta todos los términos; \"stepwise\", \"forward\" y \"backward\" eligen los términos por sus valores p; \"forwardAicc\" y \"forwardBic\" agregan términos de uno en uno y se quedan con el paso de menor AICc o BIC.",
+                ),
+            ),
+            (
+                "alphaEnter",
+                n(
+                    "The p-value at or below which a term enters (stepwise and forward), or null for the default: 0.15 stepwise, 0.25 forward.",
+                    "El valor p en o por debajo del cual entra un término (por pasos y hacia adelante), o null para el predeterminado: 0.15 por pasos, 0.25 hacia adelante.",
+                ),
+            ),
+            (
+                "alphaRemove",
+                n(
+                    "The p-value above which a term leaves (stepwise and backward), or null for the default: 0.15 stepwise, 0.1 backward. Stepwise needs it at least \"alphaEnter\".",
+                    "El valor p por encima del cual sale un término (por pasos y hacia atrás), o null para el predeterminado: 0.15 por pasos, 0.1 hacia atrás. Por pasos necesita que sea al menos \"alphaEnter\".",
+                ),
+            ),
+            (
+                "hierarchical",
+                n(
+                    "Keep the model hierarchical: a square or product enters only after its predictors, and a predictor leaves only after its squares and products.",
+                    "Mantiene el modelo jerárquico: un cuadrado o producto entra solo después de sus predictores, y un predictor sale solo después de sus cuadrados y productos.",
+                ),
+            ),
         ],
         "stat.quality.gage.emp" => vec![
             (
@@ -2338,8 +2366,8 @@ pub fn rules(id: &str) -> Option<Text> {
             n("The response and the predictor are different columns.", "La respuesta y el predictor son columnas distintas.")
         }
         "stat.regression.fit" => n(
-            "At least one predictor; no column is a predictor twice; the response and the weights are not predictors, and differ.",
-            "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos.",
+            "At least one predictor; no column is a predictor twice; the response and the weights are not predictors, and differ; \"alphaEnter\" and \"alphaRemove\" are above 0 and at most 1, and stepwise needs \"alphaEnter\" at most \"alphaRemove\".",
+            "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos; \"alphaEnter\" y \"alphaRemove\" están por encima de 0 y son a lo sumo 1, y por pasos necesita \"alphaEnter\" a lo sumo \"alphaRemove\".",
         ),
         "stat.quality.gage.emp" => n(
             "The part, operator and readings are different columns; \"alpha\" is positive; \"decision\" is between 0 and 1; \"increment\" is positive.",

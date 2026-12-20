@@ -1272,6 +1272,33 @@ pub const frWeightsHint: Localized = Localized {
     es: "Opcional: una columna numérica de pesos de al menos 0, para mínimos cuadrados ponderados.",
 };
 
+pub const frSelection: Localized = Localized { en: "Choose the terms", es: "Elegir los términos" };
+pub const frSelectionNone: Localized = Localized { en: "None: fit every term", es: "Ninguna: ajustar todos los términos" };
+pub const frStepwise: Localized =
+    Localized { en: "Stepwise: add and remove terms by their p-values", es: "Por pasos: agregar y quitar términos por sus valores p" };
+pub const frForward: Localized =
+    Localized { en: "Forward: add terms by their p-values", es: "Hacia adelante: agregar términos por sus valores p" };
+pub const frBackward: Localized =
+    Localized { en: "Backward: remove terms by their p-values", es: "Hacia atrás: quitar términos por sus valores p" };
+pub const frForwardAicc: Localized = Localized { en: "Forward, keeping the lowest AICc", es: "Hacia adelante, conservando el menor AICc" };
+pub const frForwardBic: Localized = Localized { en: "Forward, keeping the lowest BIC", es: "Hacia adelante, conservando el menor BIC" };
+pub const frSelectionHint: Localized = Localized {
+    en: "A term picked for a small p-value looks more convincing than it is: check the model on new data.",
+    es: "Un término elegido por un valor p pequeño parece más convincente de lo que es: comprueba el modelo con datos nuevos.",
+};
+pub const frAlphaEnter: Localized = Localized { en: "Alpha to enter", es: "Alfa para entrar" };
+pub const frAlphaRemove: Localized = Localized { en: "Alpha to remove", es: "Alfa para salir" };
+pub const frAlphaInvalid: Localized =
+    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y como máximo 1." };
+pub const frAlphaOrder: Localized = Localized {
+    en: "The alpha to enter must be at most the alpha to remove.",
+    es: "El alfa para entrar debe ser como máximo el alfa para salir.",
+};
+pub const frHierarchical: Localized = Localized {
+    en: "Keep the model hierarchical (a product or square only with its predictors)",
+    es: "Mantener el modelo jerárquico (un producto o cuadrado solo con sus predictores)",
+};
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1927,4 +1954,17 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("frQuadratic", frQuadratic),
     ("frWeights", frWeights),
     ("frWeightsHint", frWeightsHint),
+    ("frSelection", frSelection),
+    ("frSelectionNone", frSelectionNone),
+    ("frStepwise", frStepwise),
+    ("frForward", frForward),
+    ("frBackward", frBackward),
+    ("frForwardAicc", frForwardAicc),
+    ("frForwardBic", frForwardBic),
+    ("frSelectionHint", frSelectionHint),
+    ("frAlphaEnter", frAlphaEnter),
+    ("frAlphaRemove", frAlphaRemove),
+    ("frAlphaInvalid", frAlphaInvalid),
+    ("frAlphaOrder", frAlphaOrder),
+    ("frHierarchical", frHierarchical),
 ];

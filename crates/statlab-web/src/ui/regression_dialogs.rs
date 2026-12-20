@@ -1,7 +1,8 @@
 //! Stat › Regression › Fitted line plot: a response, a predictor, a linear, quadratic or cubic
 //! model, the confidence level, values of X to predict at, and which bands and plots to draw. And
 //! Fit regression model: a response, continuous and categorical predictors, the model's terms,
-//! weights and the residual plots.
+//! weights, the residual plots and how to choose the terms (every one, stepwise, forward, backward
+//! or forward by AICc or BIC).
 
 use std::rc::Rc;
 
@@ -12,9 +13,9 @@ use statlab_report::i18n::dialogs as dl;
 use statlab_report::scripts::fit_regression::MOST_LEVELS;
 
 use super::analyses::{group_count, hint, initial_columns, numeric_columns, words};
-use super::association_dialogs::{field_of, level_of};
+use super::association_dialogs::{Read, field_of, level_of, read};
 use super::power_dialogs::{field, read_list};
-use super::tools::{Form, Tool, check, column_choice, column_picks, empty, radios};
+use super::tools::{Form, Tool, check, choice, column_choice, column_picks, empty, radios};
 
 pub(crate) fn fitted_line(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
@@ -91,6 +92,24 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
     let model = RwSignal::new("linear");
     let weights = RwSignal::new(-1_i64);
     let residuals = RwSignal::new(true);
+    // How the terms are chosen, with each method's alphas filled in when it is picked.
+    let selection = RwSignal::new("none");
+    let (enter_text, remove_text) = (RwSignal::new(String::new()), RwSignal::new(String::new()));
+    let hierarchical = RwSignal::new(true);
+    let enter = read(tool, enter_text, |value| value > 0.0 && value <= 1.0, dl::frAlphaInvalid);
+    let remove_read = read(tool, remove_text, |value| value > 0.0 && value <= 1.0, dl::frAlphaInvalid);
+    let remove = Memo::new(move |_| -> Read {
+        let (value, error) = remove_read.get();
+        let entered = enter.with(|(value, _)| *value);
+        match (value, entered) {
+            (Some(out), Some(entered)) if selection.get() == "stepwise" && entered > out => {
+                (None, Some(dl::frAlphaOrder.get(tool.lang.get()).to_owned()))
+            }
+            _ => (value, error),
+        }
+    });
+    let uses_enter = move || matches!(selection.get(), "stepwise" | "forward");
+    let uses_remove = move || matches!(selection.get(), "stepwise" | "backward");
     // A categorical predictor with too many levels: its name and how many it has.
     let too_many = Memo::new(move |_| {
         let worksheet = &tool.worksheet().worksheet;
@@ -102,7 +121,13 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
         })
     });
     let none = Signal::derive(move || continuous.with(Vec::is_empty) && categorical.with(Vec::is_empty));
-    let can_submit = Signal::derive(move || response.get() >= 0 && !none.get() && too_many.get().is_none());
+    let can_submit = Signal::derive(move || {
+        response.get() >= 0
+            && !none.get()
+            && too_many.get().is_none()
+            && (!uses_enter() || enter.with(|(value, _)| value.is_some()))
+            && (!uses_remove() || remove.with(|(value, _)| value.is_some()))
+    });
     // A column chosen in one place leaves the others.
     Effect::new(move |_| {
         let chosen = response.get();
@@ -126,6 +151,10 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
                 "model": model.get_untracked(),
                 "weights": weights.get_untracked(),
                 "residuals": residuals.get_untracked(),
+                "selection": selection.get_untracked(),
+                "alphaEnter": if uses_enter() { enter.get_untracked().0 } else { None },
+                "alphaRemove": if uses_remove() { remove.get_untracked().0 } else { None },
+                "hierarchical": hierarchical.get_untracked(),
             }));
         }),
         submit_label: None,
@@ -178,6 +207,36 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
                 {radios(tool, "fit-regression-model", dl::flModel, &[("linear", dl::frLinear), ("interactions", dl::frInteractions), ("quadratic", dl::frQuadratic)], model)}
                 {column_choice(tool, words(tool, dl::frWeights), weight_columns, weights.into(), move |chosen| weights.set(chosen), true, hint(tool, dl::frWeightsHint))}
                 {check(tool, dl::flResiduals, residuals)}
+                {choice(
+                    tool,
+                    dl::frSelection,
+                    || {
+                        vec![
+                            ("none", dl::frSelectionNone),
+                            ("stepwise", dl::frStepwise),
+                            ("forward", dl::frForward),
+                            ("backward", dl::frBackward),
+                            ("forwardAicc", dl::frForwardAicc),
+                            ("forwardBic", dl::frForwardBic),
+                        ]
+                    },
+                    selection.into(),
+                    move |chosen| {
+                        selection.set(chosen);
+                        let (entering, leaving) = match chosen {
+                            "stepwise" => ("0.15", "0.15"),
+                            "forward" => ("0.25", ""),
+                            "backward" => ("", "0.1"),
+                            _ => ("", ""),
+                        };
+                        enter_text.set(entering.to_owned());
+                        remove_text.set(leaving.to_owned());
+                    },
+                    move || (selection.get() != "none").then(|| tool.t(dl::frSelectionHint)().to_owned()),
+                )}
+                {move || uses_enter().then(|| field_of(tool, dl::frAlphaEnter, enter_text, enter, None, true))}
+                {move || uses_remove().then(|| field_of(tool, dl::frAlphaRemove, remove_text, remove, None, true))}
+                {move || (selection.get() != "none").then(|| check(tool, dl::frHierarchical, hierarchical))}
             }
             .into_any()
         }),

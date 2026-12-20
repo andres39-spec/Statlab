@@ -135,6 +135,7 @@ fn sample(id: &str) -> Json {
         }),
         "stat.regression.fit" => json!({
             "response": 0, "continuous": [1], "categorical": [2], "model": "interactions", "weights": -1, "residuals": true,
+            "selection": "stepwise", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
         }),
         "stat.quality.gage.emp" => {
             json!({ "part": 6, "operator": 2, "column": 0, "method": "xbarR", "alpha": 0.1, "decision": 0.01, "increment": 0.1 })

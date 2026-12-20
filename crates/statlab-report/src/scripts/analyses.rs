@@ -789,6 +789,10 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 model: text(s, "model")?,
                 weights: optional_column(s, "weights")?,
                 residuals: flag(s, "residuals")?,
+                selection: text(s, "selection")?,
+                alpha_enter: nullable(s, "alphaEnter")?,
+                alpha_remove: nullable(s, "alphaRemove")?,
+                hierarchical: flag(s, "hierarchical")?,
             };
             fit_regression_script(ws, &settings, regional, natural)?
         }

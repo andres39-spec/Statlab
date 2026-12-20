@@ -648,6 +648,13 @@ PRESS = Σwᵢ(eᵢ / (1 − hᵢ))²,   R²(pred) = 1 − PRESS / SST,   rᵢ =
 
 A row is flagged R when |rᵢ| > 2 and X when hᵢ > 3p/n. StatLab solves the fit by Householder QR in double-double arithmetic, each column scaled by a power of two. See [regression analysis](learn:regression-analysis).
 
+Stepwise selection (Efroymson's method) tests each term of the current model by its adjusted F and each candidate by the F of the model with it; each step removes the term with the largest p-value when it is above α to remove, or else adds the candidate with the smallest p-value when it is at most α to enter (0.15 and 0.15; forward selection only adds, at 0.25, and backward elimination only removes, from every term, at 0.1). Kept hierarchical, a product or square enters only after its predictors and a predictor leaves only after its products and squares. Forward selection by AICc or BIC adds the candidate that lowers the criterion most, to the last step, and keeps the step with the lowest. Each step's model reports:
+
+```formula
+F(enter) = (SSE(without) − SSE(with)) / df_term / MSE(with),   F(remove) = Adj MS(term) / MSE
+Cp = SSE / MSE(every candidate) − n + 2p
+```
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

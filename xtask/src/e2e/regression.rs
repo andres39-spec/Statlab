@@ -1,4 +1,4 @@
-//! Stat › Regression › Fitted line plot (P6a) and Fit regression model (P6b) in the app, run in the
+//! Stat › Regression › Fitted line plot (P6a) and Fit regression model (P6b, its stepwise selection P6c) in the app, run in the
 //! engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
@@ -9,6 +9,7 @@ use crate::Result;
 pub const TESTS: &[Test] = &[
     ("regression: a fitted line with a prediction, refusing the same column twice", fitted_line_runs),
     ("regression: a model with a continuous and a categorical predictor, refusing none", fit_regression_runs),
+    ("regression: stepwise selection of Hald's cement, refusing an alpha to enter above the alpha to remove", stepwise_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -76,6 +77,47 @@ fn fit_regression_runs(site: &Site) -> Result<()> {
     // constant 1.45, the slope 1.2 and b's step 0.8; SSE = 1.9 of SST = 67.5, so R² = 97.19%.
     let text = page.text(entry)?;
     for expected in ["Yield", "Dose", "Line", "1.45", "1.2", "0.8", "97.19"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn stepwise_runs(site: &Site) -> Result<()> {
+    // Hald's cement (Draper and Smith, Applied Regression Analysis, section 15.2).
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Heat", "type": "numeric", "values": [78.5, 74.3, 104.3, 87.6, 95.9, 109.2, 102.7, 72.5, 93.1, 115.9, 83.8, 113.3, 109.4] },
+        { "name": "X1", "type": "numeric", "values": [7, 1, 11, 11, 7, 11, 3, 1, 2, 21, 1, 11, 10] },
+        { "name": "X2", "type": "numeric", "values": [26, 29, 56, 31, 52, 55, 71, 31, 54, 47, 40, 66, 68] },
+        { "name": "X3", "type": "numeric", "values": [6, 15, 8, 8, 6, 9, 17, 22, 18, 4, 23, 9, 8] },
+        { "name": "X4", "type": "numeric", "values": [60, 52, 20, 47, 33, 22, 6, 44, 22, 26, 34, 12, 12] },
+    ])))?;
+    page.wait_eq("78.5".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "Regression", "Fit regression model"], "Fit regression model")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let continuous = page.find(Some(dialog), "listbox", Name::Is("Continuous predictors"))?;
+    page.pick_options(continuous, &["C2 X1", "C3 X2", "C4 X3", "C5 X4"], true)?;
+    let selection = page.find(Some(dialog), "combobox", Name::Is("Choose the terms"))?;
+    page.select(selection, "stepwise")?;
+    // Stepwise fills in its alphas, 0.15 to enter and to remove; one to enter above the one to
+    // remove is refused.
+    let enter = page.find(Some(dialog), "textbox", Name::Is("Alpha to enter"))?;
+    let remove = page.find(Some(dialog), "textbox", Name::Is("Alpha to remove"))?;
+    assert_eq!(page.prop(enter, "value")?, json!("0.15"));
+    assert_eq!(page.prop(remove, "value")?, json!("0.15"));
+    page.fill(enter, "0.2")?;
+    page.wait_eq(json!(true), |page| page.prop(ok, "disabled"))?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("The alpha to enter must be at most the alpha to remove.")))?;
+    page.fill(enter, "0.15")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.regression.fit");
+    assert_eq!(call["input"]["selection"], json!({ "method": "stepwise", "alphaEnter": 0.15, "alphaRemove": 0.15, "hierarchical": true }));
+    // As the textbooks give it: X4, X1 and X2 enter, then X4 leaves (p = 0.205), which leaves
+    // Heat = 52.5773 + 1.46831 X1 + 0.662250 X2.
+    let text = page.text(entry)?;
+    for expected in ["Stepwise", "52.5773", "1.46831", "0.66225", "0.205"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

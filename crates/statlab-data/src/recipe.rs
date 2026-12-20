@@ -655,6 +655,10 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("model", s("linear")),
             ("weights", Js::Null),
             ("residuals", Js::Bool(true)),
+            ("selection", s("none")),
+            ("alphaEnter", Js::Null),
+            ("alphaRemove", Js::Null),
+            ("hierarchical", Js::Bool(true)),
         ],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![
