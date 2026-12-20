@@ -69,3 +69,21 @@ The e-Handbook's values come from Dataplot, whose seventh digit parts from the e
 (0.0062789049 and 1.12303752), so the script holds them to 6 digits. `scripts/references/basicTests.py`
 checks its own results against these published values, and
 `crates/statlab-engine/tests/basic_tests.rs` checks StatLab's against that script's.
+
+# NIST StRD linear regression
+
+The rest of NIST's Statistical Reference Datasets for linear regression, downloaded from
+https://www.itl.nist.gov/div898/strd/lls/lls.shtml on 20 December 2026, unchanged, with their
+certified coefficients, standard deviations, residual standard deviation and R² (Norris, above,
+is the eleventh):
+
+| File | NIST difficulty | Model |
+| --- | --- | --- |
+| regression/Pontius.dat | lower | quadratic, 40 observations |
+| regression/NoInt1.dat, regression/NoInt2.dat | average | a line through the origin |
+| regression/Filip.dat | higher | a polynomial of degree 10, 82 observations |
+| regression/Longley.dat | higher | 6 predictors, 16 observations |
+| regression/Wampler1.dat to regression/Wampler5.dat | higher | a polynomial of degree 5, 21 observations, with errors from none to large |
+
+`crates/statlab-core/tests/least_squares.rs` holds StatLab's least squares (Householder QR in
+double-double arithmetic) to every certified value of all eleven, to at least 13 significant digits.
