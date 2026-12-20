@@ -36,9 +36,11 @@ t = b / SE(b),   df = n − 2
 
 A slope b that differs from zero means the bias changes across the range: the gauge has a **linearity** problem, usually a span or gain error. An intercept a that differs from zero with a flat slope means a constant offset, usually a zero error.
 
-Each reference level's average bias is also tested with a [1-sample t-test](learn:one-sample-t-test): t = average bias / (s/√m), with m − 1 degrees of freedom. Some implementations use the pooled repeatability standard deviation instead of each level's own s.
+Each reference level's average bias is also tested with a [1-sample t-test](learn:one-sample-t-test): t = average bias / (s/√m), with m − 1 degrees of freedom. The automotive MSA reference manual takes each level's repeatability from its range instead, R/d₂*, with Patnaik's degrees of freedom, and tests the average bias of all readings with R̄/d₂*.
 
 The manual's graphical check is a 95% confidence band around the fitted line: if the line "bias = 0" falls inside the band over the whole range, the gauge is accepted as linear and unbiased. Common summaries are linearity = |b| × process variation, %linearity = |b| × 100, and %bias = |average bias| / process variation × 100.
+
+**In StatLab**, **Stat › Quality Tools › Gage study › Gage linearity and bias…** takes a column of reference values and a column of readings, one reading a row, and optionally the process variation. It gives the regression of bias on reference with its tests, s and R², each reference's average bias and the average bias of all readings tested against 0, and, with the process variation, linearity, %linearity and each %bias; the chart shows every bias, each level's average, the fitted line and its 95% band, and the line of no bias. Each bias is worked as the values are written, so 24.981 − 24.98 is exactly 0.001. **Repeatability for the bias tests** chooses how: **Sample range**, the default, as the MSA manual does (each level's range over d₂*, and the average range over d₂* for the average, when every reference has the same number of readings), or **Sample standard deviation** (each level's own s, and the pooled one for the average). The example below uses the sample standard deviation.
 
 ## Example
 

@@ -343,20 +343,20 @@ const STAT: MenuEntry = submenu(
                     "Gage study",
                     "Estudio del sistema de medición",
                     &[
-                        leaf("worksheet", "Create gage R&R study worksheet", "Crear hoja de trabajo para estudio R&R", "P3"),
-                        leaf("crossed", "Gage R&R (crossed)", "R&R del sistema de medición (cruzado)", "P3"),
-                        leaf("nested", "Gage R&R (nested)", "R&R del sistema de medición (anidado)", "P3"),
+                        command("worksheet", "Create gage R&R study worksheet…", "Crear hoja de trabajo para estudio R&R…"),
+                        command("crossed", "Gage R&R (crossed)…", "R&R del sistema de medición (cruzado)…"),
+                        command("nested", "Gage R&R (nested)…", "R&R del sistema de medición (anidado)…"),
                         leaf("expanded", "Expanded gage R&R", "R&R del sistema de medición ampliado", "P11"),
-                        leaf("run-chart", "Gage run chart", "Gráfica de corridas del sistema de medición", "P3"),
-                        leaf("linearity-bias", "Gage linearity and bias", "Linealidad y sesgo del sistema de medición", "P3"),
-                        leaf("type-1", "Type 1 gage study", "Estudio tipo 1 del sistema de medición", "P3"),
-                        leaf("attribute", "Attribute gage study", "Estudio del sistema de medición por atributos", "P3"),
-                        leaf("emp", "EMP crossed", "EMP cruzado", "P3"),
+                        command("run-chart", "Gage run chart…", "Gráfica de corridas del sistema de medición…"),
+                        command("linearity-bias", "Gage linearity and bias…", "Linealidad y sesgo del sistema de medición…"),
+                        command("type-1", "Type 1 gage study…", "Estudio tipo 1 del sistema de medición…"),
+                        command("attribute", "Attribute gage study…", "Estudio del sistema de medición por atributos…"),
+                        command("emp", "EMP crossed…", "EMP cruzado…"),
                         SEP,
                         leaf("vda-5", "VDA 5 study", "Estudio VDA 5", "P8"),
                     ],
                 ),
-                leaf("attribute-agreement", "Attribute agreement analysis", "Análisis de concordancia de atributos", "P3"),
+                command("attribute-agreement", "Attribute agreement analysis…", "Análisis de concordancia de atributos…"),
                 SEP,
                 leaf("multi-vari", "Multi-vari chart", "Gráfica multi-vari", "P5"),
                 leaf("variability", "Variability chart", "Gráfica de variabilidad", "P5"),
@@ -714,10 +714,14 @@ mod tests {
         }
         // The working commands are those the interface runs (statlab-web's `ui`) and the recipes know:
         // every Stat and Graph command that works has its settings' shape, and no planned one does (but
-        // the control charts, whose shape statlab-data gives every chart under their menu).
+        // the control charts, whose shape statlab-data gives every chart under their menu), except
+        // the Stat tools that write columns into the worksheet, as the Calc tools do, rather than
+        // give a result.
+        const WORKSHEET_TOOLS: [&str; 1] = ["stat.quality.gage.worksheet"];
         for (id, leaf) in all_leaves() {
             let shape = statlab_data::settings::shape_of(&id).is_some();
             match leaf.phase {
+                None if WORKSHEET_TOOLS.contains(&id.as_str()) => assert!(!shape, "{id}"),
                 None if id.starts_with("stat.") || id.starts_with("graph.") => assert!(shape, "{id}"),
                 Some(_) if !id.starts_with("stat.control-charts.") => assert!(!shape, "{id}"),
                 _ => {}

@@ -466,6 +466,143 @@ Each test turns its count of runs into z = (runs − E)/√V and gives two one-s
 
 A recorded value is a whole number of measurement increments δ, so a range can only be 0, δ, 2δ, 3δ… The check counts how many of these possible values fall within the range chart's limits, from 0 (or from the lower limit, for subgroups of 7 or more) up to the upper limit, D₄R̄ for subgroups of equal size or 3.267MR̄ for moving ranges. Following Wheeler, the data are chunky when the count is 3 or fewer for moving ranges and subgroups of 2, or 4 or fewer for subgroups of 3 or more. See the [chunky-data check](learn:chunky-data-check).
 
+## Gage R&R (crossed)
+
+A crossed study has a parts, b operators and n trials: every operator measures every part n times. The ANOVA method fits the two-way analysis of variance of parts, operators and their interaction and turns its mean squares into variance components; a negative one is 0:
+
+```formula
+Repeatability:   σ²(repeatability) = MS(error)
+Interaction:     σ²(part × operator) = (MS(part × operator) − MS(error)) / n
+Operator:        σ²(operator) = (MS(operator) − MS(part × operator)) / (a·n)
+Part:            σ²(part) = (MS(part) − MS(part × operator)) / (b·n)
+Gage:            σ²(gage) = σ²(repeatability) + σ²(operator) + σ²(part × operator)
+```
+
+When the interaction's p-value is at least α (0.05 by default) it is pooled into the error and the table is fitted again without it, so the operator's and part's components subtract MS(error). The Xbar and R method takes the ranges instead, with d₂*(g, m) the constant for g ranges of m values:
+
+```formula
+Repeatability:   R̄ / d₂*(a·b, n)
+Reproducibility: √((R(operators) / d₂*(1, b))² − σ²(repeatability)/(a·n))
+Part:            R(parts) / d₂*(1, a)
+```
+
+- **Study Var** is k standard deviations (k = 6 by default), **%Study Var** = 100·σ(source)/σ(total), **%Contribution** = 100·σ²(source)/σ²(total), and **%Tolerance** = 100·k·σ(source)/(USL − LSL), or with one limit 100·(k/2)·σ(source) over the limit's distance from the mean.
+- **With a historical σ** at least σ(gage), σ(total) is the historical σ and σ(part) = √(σ²(total) − σ²(gage)), so %Study Var compares the gage with the process's own variation.
+- **Number of distinct categories** = ⌊1.41·σ(part)/σ(gage)⌋, at least 1.
+
+See [gage R&R (crossed)](learn:gage-rr-crossed).
+
+## Gage R&R (nested)
+
+A nested study has o operators, each measuring p parts of their own n times; in a destructive test the n readings of a part are separate pieces taken to be alike. The nested analysis of variance has no interaction, and tests operators over the parts' mean square:
+
+```formula
+Operator:        SS = p·n·Σ(ȳᵢ − ȳ)²,          DF = o − 1,         F = MS(operator) / MS(part(operator))
+Part(operator):  SS = n·ΣΣ(ȳᵢⱼ − ȳᵢ)²,         DF = o·(p − 1),     F = MS(part(operator)) / MS(error)
+Repeatability:   SS = ΣΣΣ(yᵢⱼₖ − ȳᵢⱼ)²,       DF = o·p·(n − 1)
+Repeatability:   σ²(repeatability) = MS(error)
+Reproducibility: σ²(reproducibility) = (MS(operator) − MS(part(operator))) / (p·n)
+Part:            σ²(part) = (MS(part(operator)) − MS(error)) / n
+```
+
+A negative component is 0. Study variation, %Study Var, %Contribution, %Tolerance, a historical σ and the number of distinct categories follow the crossed study's rules above. See [gage R&R (nested)](learn:gage-rr-nested).
+
+## EMP crossed
+
+Wheeler's EMP method judges a crossed study (b operators each measuring a parts n times) by how well the measurement can follow the process. The variance components are the crossed study's (ANOVA with the interaction pooled when its p-value is at least α, or Xbar and R), with σₑ the test-retest (repeatability) standard deviation on ν degrees of freedom (the error's, or Patnaik's for Xbar and R):
+
+```formula
+Probable error:        PE = Φ⁻¹(0.75)·σₑ = 0.6745·σₑ
+No bias:               ICC = σ²(part) / (σ²(part) + σₑ²)
+With bias:             ICC = σ²(part) / (σ²(part) + σₑ² + σ²(operator))
+With interaction:      ICC = σ²(part) / (σ²(part) + σₑ² + σ²(operator) + σ²(part × operator))
+Attenuation:           1 − √ICC
+Classes:               first ICC ≥ 0.8, second ≥ 0.5, third ≥ 0.2, fourth below
+Effective increments:  0.1·PE, 0.22·PE (smallest), 2.2·PE (largest)
+```
+
+The recommended increment is the power of ten at or above 0.22·PE; without a given increment, the data's increment is one unit of the last decimal place they use. The repeatability chart plots each operator's range for each part between D₃R̄ and D₄R̄ (or, from 9 trials, the standard deviation between B₃s̄ and B₄s̄); the signal-to-noise chart plots the averages against x̄ ± 3σ̂/√n, with σ̂ = R̄/d₂ or s̄/c₄. The analysis of main effects puts each operator's average against x̄ ± h·σₑ·√((b − 1)/(b·a·n)), with h the exact critical value of the analysis of means (Nelson, 1983) for b operators on ν degrees of freedom; the analysis of mean ranges puts each operator's mean range against the α/(2b) and 1 − α/(2b) points of Beta(ν′/2, (b − 1)ν′/2) for R̄ⱼ²/ΣR̄ᵢ² (Wludyka and Nelson, 1997), with ν′ Patnaik's degrees of freedom of one operator's ranges (with two operators, α/2 on each side; from 9 trials, s²ⱼ on a(n − 1) degrees of freedom). See [EMP crossed](learn:emp-crossed).
+
+## Gage run chart
+
+The chart plots each reading by part, each operator's in the order taken, about the mean of all N readings. With yᵢⱼₖ the k-th reading of part i by operator j:
+
+```formula
+Range:        Rᵢⱼ = max_k yᵢⱼₖ − min_k yᵢⱼₖ     (2 or more readings)
+Average:      R̄ = mean of the Rᵢⱼ
+Upper limit:  D₄R̄,  D₄ = 1 + 3·d₃(m)/d₂(m)      (m readings of every part by every operator)
+Trial mean:   mean over i and j of yᵢⱼₖ, for each k
+```
+
+A range above D₄R̄ is a repeat that disagrees more than the rest of the study explains. There is no test. See the [gage run chart](learn:gage-run-chart).
+
+## Gage linearity and bias
+
+Each of n readings yᵢ of a reference part with value xᵢ has a bias dᵢ = yᵢ − xᵢ, worked in decimal as the values are written. The biases are regressed on the references by least squares:
+
+```formula
+Line:          d = a + b·x,   s = √(SSE / (n − 2)),   t = b / SE(b) and a / SE(a),  DF = n − 2
+Band (95%):    a + b·x ± t(0.975, n − 2)·s·√(1/n + (x − x̄)²/Sxx)
+Range method (the default, for k references of m readings each):
+Level j:       d̄ⱼ = mean of its m biases,    t = d̄ⱼ / ((Rⱼ/d₂*(1, m))/√m),   DF = Patnaik's ν(1, m)
+Average bias:  d̄ = mean of all n biases,     t = d̄ / (s_r/√n),    s_r = R̄/d₂*(k, m),   DF = ν(k, m)
+Standard deviation method (and the average when the counts differ):
+Level j:       d̄ⱼ = mean of its mⱼ biases,   t = d̄ⱼ / (sⱼ/√mⱼ),   DF = mⱼ − 1
+Average bias:  d̄ = mean of all n biases,     t = d̄ / (s_r/√n),    s_r² = ΣΣ(dᵢⱼ − d̄ⱼ)² / (n − k)
+With the process variation PV:  linearity = |b|·PV,   %linearity = 100·|b|,   %bias = 100·|d̄|/PV
+```
+
+A slope that differs from 0 means the bias changes over the range. See [gage linearity and bias](learn:gage-linearity-and-bias).
+
+## Type 1 gage study
+
+From n readings of one reference part with value x_m, their mean x̄ and standard deviation s, a tolerance T, a share K percent of it (20 by default) and a spread of L standard deviations (6 by default):
+
+```formula
+Bias:     x̄ − x_m,   t = (x̄ − x_m) / (s/√n),   DF = n − 1
+Cg  = (K/100·T) / (L·s)
+Cgk = (K/200·T − |x̄ − x_m|) / (L/2·s)
+%Var(repeatability) = K / Cg,   %Var(repeatability and bias) = K / Cgk
+%Resolution = 100·resolution / T
+```
+
+A common rule asks for Cg and Cgk of at least 1.33 and a resolution of at most 5% of T. See the [type 1 gage study](learn:type-1-gage-study).
+
+## Attribute gage study
+
+Each part with true value xⱼ was accepted aⱼ times in mⱼ checks. Its share is moved half a count toward 0.5 and turned into a normal score, and a line is fitted by least squares over the K parts accepted some of the time and the nearest part never and always accepted:
+
+```formula
+Pa′ = (a + 0.5)/m if 2a < m,   (a − 0.5)/m if 2a > m,   0.5 if 2a = m
+z = Φ⁻¹(Pa′),   z = a₀ + b·x,   switch point x₅₀ = −a₀/b
+Bias = L − x₅₀   (L the limit)
+Width = (Φ⁻¹(0.995) − Φ⁻¹(0.005)) / |b|,   Repeatability = Width / 1.08
+AIAG test (20 checks, 6 parts between, one each never and always):   t = 31.3·|Bias| / Repeatability,   DF = 19
+Regression test:   t = (a₀ + b·L) / (s·√(1/K + (L − x̄)²/Sxx)),   DF = K − 2
+Performance curve:   P(accept at x) = Φ(a₀ + b·x)
+```
+
+A positive bias puts the switch point below the limit. See the [attribute gage study](learn:attribute-gage-study).
+
+## Attribute agreement analysis
+
+Each of the appraisers rates each of n samples m times into k categories. For a set of n samples each rated m times, let x_sj be the ratings of sample s in category j and S_j = Σ_s x_sj. Fleiss' kappa for category j and overall, with the standard error under no agreement beyond chance:
+
+```formula
+κ_j = 1 − Σ_s x_sj(m − x_sj) / (nm(m − 1)·p_j(1 − p_j)),   p_j = S_j / (nm)
+κ = 1 − Σ_s Σ_j x_sj(m − x_sj) / (nm(m − 1)·Σ_j p_j(1 − p_j))
+SE(κ_j) = √(2/(nm(m − 1))),   SE(κ) = √(2/(nm(m − 1))·[(Σ p_j q_j)² − Σ p_j q_j(q_j − p_j)]) / Σ p_j q_j,   q_j = 1 − p_j
+z = κ / SE(κ),   p = P(Z > z)
+```
+
+Within an appraiser the m ratings are their trials; between appraisers every rating of every appraiser counts. Against the standard, each trial is paired with the standard as two ratings (m = 2), and the kappas of the T trials averaged, Var = Σ Var / T². The percent of samples matched comes with Clopper and Pearson's interval, one-sided when every sample or none matched (then the lower bound at 100% is α^(1/n)). For ordered categories, Kendall's coefficient of concordance of the trials, with Rᵢ the sum of a sample's mid-ranks over the J trials and T the ties' Σ(t³ − t):
+
+```formula
+W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n − 1)·W,   DF = n − 1
+```
+
+and against the standard each trial's Kendall's tau-b, averaged over the J trials, with z = τ̄/SE after τ̄ is moved 2/(Jn(n − 1)) toward 0 (but not past it), its p-value one-sided, P(Z ≥ z), and SE = √(2(2n + 5)) / (3√(Jn(n − 1))). See [attribute agreement analysis](learn:attribute-agreement-analysis).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

@@ -11,6 +11,7 @@ pub mod entries;
 pub mod files;
 pub mod format;
 pub mod formula;
+pub mod gage_worksheet;
 pub mod history;
 pub mod js;
 pub mod json;

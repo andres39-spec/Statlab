@@ -1026,6 +1026,118 @@ A range is the difference of two recorded values, so it can only be 0, 1, 2… t
 
 A count below 3 (or 4) is reported as severely chunky. The tables also give the increment, the number of distinct values, σ within and the number of zero ranges. When the data are chunky, record one more decimal or measure with a finer gage before trusting control limits or capability indices.
 
+### Gage R&R study worksheet {#gage-worksheet}
+
+Plan a gage study before anyone picks up the gage. **Stat › Quality Tools › Gage study › Create gage R&R study worksheet…** writes the run sheet of a crossed study into six new columns after your last one: **Run order**, **Std order** (the run's place in the standard order: trial by trial, each operator in turn, each part in turn), **Part** (numbered 1, 2, 3…), **Operator**, **Trial** and an empty column for the readings. Choose:
+
+- **Number of parts**, **Number of operators** and **Number of trials** (how many times each operator measures each part): at least 2 parts, 1 operator and 1 trial, and at most 100,000 runs.
+- **Operators' names (optional)**, separated by commas, one for each operator; left empty, they are A, B, C and on.
+- **Name of the readings' column**.
+- **Run order**: shuffle the parts within each operator and trial (each operator still measures every part in turn, but no one can tell which part comes next; the usual choice), shuffle every run, or keep the standard order.
+- **Seed**: the same seed gives the same sheet again.
+
+The preview shows the first runs. Take the readings in the run order and type each one in its row; then run the [crossed study](#gage-rr) or the [gage run chart](#gage-run-chart) on the Part, Operator and readings columns. Keep the parts' numbers hidden from the operators if you can. The [Learn article](https://statlab.cc/learn/gage-study-worksheet/) says how to choose the parts and keep the study blind.
+
+### Gage R&R (crossed) {#gage-rr}
+
+Before you trust a chart or a capability index, check that the measurements themselves are good enough: a gage R&R study tells you how much of the variation you see comes from the measuring system (the instrument and the people using it) rather than from the parts. In a crossed study several operators each measure the same parts, usually 10 parts, 3 operators and 2 or 3 readings each, in random order.
+
+**Stat › Quality Tools › Gage study › Gage R&R (crossed)…** takes the data stacked, one reading a row:
+
+- **Parts**: the column naming the part each reading is of. Every operator must measure every part the same number of times.
+- **Operators (optional)**: the column naming who took each reading; leave it empty when one person took them all.
+- **Measurement data**: the readings.
+- **Method**: **ANOVA**, which also estimates the part × operator interaction and is the one to prefer, or **Xbar and R**, the hand method from the ranges. With ANOVA, the interaction is removed and the table fitted again when its p-value is at least the **significance level to remove the interaction** (0.05).
+- **Study variation**: how many standard deviations make the study variation, 6 by default (5.15 is an older convention).
+- **Specification (optional)**: the lower and upper limits, one of them, or the tolerance's width, for **%Tolerance**.
+- **Historical standard deviation (optional)**: the process's standard deviation from past data. When it is at least the gage's own, it sets the total variation, so %Study Var compares the gage with the whole process rather than with the parts you happened to pick.
+
+The result gives the ANOVA tables, the variance components with **%Contribution**, and the gage evaluation: each source's standard deviation, study variation, **%Study Var** and %Tolerance, with the **number of distinct categories**, how many groups of parts the gage can tell apart. Common guidelines read a total gage R&R under 10% as acceptable, 10% to 30% as possibly acceptable depending on the use, and over 30% as not, with 5 or more distinct categories. The charts show the components side by side, each operator's ranges (a point above the limit is a part that operator could not read consistently) and averages (here most points should fall outside the limits, since the parts should differ more than the gage's error), the readings by part and by operator, and each operator's average for each part. The [Learn article](https://statlab.cc/learn/gage-rr-crossed/) works an example step by step, and the formulas are on the [formulas page](https://statlab.cc/learn/formulas/).
+
+### Gage R&R (nested) {#gage-rr-nested}
+
+When measuring destroys the part, such as a tensile, pull or burst test, no operator can measure a part that another operator has already tested, so the crossed study above can't be run. In a nested study each operator tests parts of their own, and each "part" is a batch of pieces made as alike as possible (side by side, from the same bar or the same run), whose pieces stand in for the repeat readings: usually 3 operators, 5 parts each and 2 or 3 pieces of each.
+
+**Stat › Quality Tools › Gage study › Gage R&R (nested)…** takes the data stacked, one reading a row:
+
+- **Parts**: the column naming the part each reading is of. A part belongs to one operator: number the parts through (1 to 15) or again for each operator (1 to 5); both read the same.
+- **Operators**: the column naming who tested each piece. Every operator must test the same number of parts, each the same number of times.
+- **Measurement data**: the readings.
+- **Study variation**, **Specification (optional)** and **Historical standard deviation (optional)**: as in the [crossed study](#gage-rr).
+
+The result gives the nested ANOVA table (operators tested over the parts within operators, the parts over repeatability, and no interaction, since no part is tested by two operators), the variance components and the gage evaluation with the number of distinct categories, read as in the crossed study, and the same charts, the parts labelled with their operator. Repeatability holds any real difference between the pieces of one part too, so make them as alike as you can: the gage itself scatters at most that much. The [Learn article](https://statlab.cc/learn/gage-rr-nested/) works an example step by step.
+
+### EMP crossed {#emp-crossed}
+
+Wheeler's EMP method (Evaluating the Measurement Process) judges the same crossed data by how well the measurement can follow the process, without a specification. **Stat › Quality Tools › Gage study › EMP crossed…** takes:
+
+- **Parts**, **Operators** and **Measurement data**: as in the [crossed study](#gage-rr); here an operator column is required, with 2 or more operators each measuring every part 2 or more times.
+- **Method**: ANOVA or Xbar and R, for the variance components, and, for ANOVA, the **significance level** for removing the interaction (0.05).
+- **Chance of a false alarm on the decision charts** (0.05): for the analysis of main effects (do the operators read alike?) and of mean ranges (do they repeat alike?).
+- **Measurement increment (optional)**: the step the readings are recorded in; empty takes it from the data's decimals.
+
+The result gives the ANOVA tables, the variance components and the EMP statistics: the test-retest error (repeatability) and its probable error, the typical miss of one reading (half of all readings fall within it); the intraclass correlation, the share of the readings' variation that is the parts' own, without the operators' bias, with it and, when kept, with the interaction, each with its class (first from 0.8, second from 0.5, third from 0.2, fourth below) and how much it dulls a signal on a control chart; and the effective resolution, whether the increment lies between 0.22 and 2.2 probable errors, with the recommended increment. Four charts check the study: the repeatability chart (each operator's range for each part, or standard deviation from 9 trials), the signal-to-noise chart (each part's average against limits that the measurement's noise alone would keep it within), the analysis of main effects (each operator's average against decision limits, outside meaning that operator reads high or low) and the analysis of mean ranges (each operator's consistency). A first or second class measurement is fine for watching the process; a third class one still follows it but misses small shifts; a fourth class one needs fixing first. The [Learn article](https://statlab.cc/learn/emp-crossed/) works an example.
+
+### Gage run chart {#gage-run-chart}
+
+Before the numbers of a gage study, look at its readings. **Stat › Quality Tools › Gage study › Gage run chart…** plots every reading by part, each operator's in the order taken (the order of the rows), one line for each operator, with a gap between parts and a dashed line at the mean of all the readings. It takes the same columns as the studies above:
+
+- **Parts**: the column naming the part each reading is of.
+- **Operators (optional)**: the column naming who took each reading; leave it empty when one person took them all.
+- **Measurement data**: the readings.
+
+The study need not be balanced or crossed, so a nested study's data plot too. The result gives each part's number of readings, mean and each operator's range on it (the largest of their readings of it less the smallest), each operator's and each round's mean, and R̄, the average range. When every part was read the same number of times by every operator, it also gives the range chart's upper limit D₄R̄ and names any operator and part whose range is above it: a repeat that disagrees more than the rest of the study explains, so check that reading's record. It has no test: read it for parts well apart compared with the repeat scatter, operators who sit apart, and a drift between the first and last rounds, then run the [crossed](#gage-rr) or [nested](#gage-rr-nested) study to put numbers on them. The [Learn article](https://statlab.cc/learn/gage-run-chart/) reads an example.
+
+### Gage linearity and bias {#gage-linearity}
+
+A gage can repeat well and still read wrong. **Stat › Quality Tools › Gage study › Gage linearity and bias…** checks a gage against reference parts whose true values are known (certified standards, or parts measured in a calibration lab), usually five or more spanning the range the gage is used for, each read several times in random order. One reading a row:
+
+- **Reference values**: each reading's reference value.
+- **Readings**: what the gage read.
+- **Process variation (optional)**: six standard deviations of your process, for linearity, %linearity and %bias.
+- **Repeatability for the bias tests**: **Sample range** (the default, as the automotive MSA manual: each reference's range over d₂*, and the average range over d₂* for the average when every reference has the same number of readings) or **Sample standard deviation** (each reference's own standard deviation, and the pooled one for the average).
+
+Each reading's bias is the reading less its reference, worked as the values are written (so a reading equal to its reference has a bias of exactly 0). The result fits a line of bias against reference value: a slope that differs from 0 means the bias changes over the range (the gage's **linearity**), usually a span or gain error; an intercept with a flat slope means a constant offset, usually a zero error. It tests each reference's average bias against 0 with that level's own readings, and the average bias of all readings with the repeatability of every level together. The chart shows every bias, each reference's average, the fitted line with its 95% band, and the line of no bias: if that line stays inside the band over the whole range, the gage reads true. The [Learn article](https://statlab.cc/learn/gage-linearity-and-bias/) works an example.
+
+### Type 1 gage study {#gage-type-1}
+
+The simplest check of a gage, before a gage R&R study: one operator reads a single reference part of known value many times, usually 25 or 50, taking it out and putting it back each time. **Stat › Quality Tools › Gage study › Type 1 gage study…** takes:
+
+- **Readings of the reference part**: the readings, in the order taken.
+- **Reference value**: the part's true value.
+- **Tolerance**: the tolerance's width, or both specification limits.
+- **Share of the tolerance, percent (K)**: 20 by default; some company rules take 15.
+- **Gage spread (number of standard deviations, L)**: 6 by default; some company rules take 4.
+- **Resolution (optional)**: the gage's smallest step.
+
+The result gives the mean, the standard deviation s, the bias (the mean less the reference value) with a t-test of it, **Cg** = (K% of the tolerance)/(L·s), which compares the gage's scatter with its share of the tolerance, and **Cgk**, which takes the bias off that share too, with %Var = K/Cg and K/Cgk and the resolution as a percent of the tolerance. A common rule asks for Cg and Cgk of at least 1.33 and a resolution of at most 5% of the tolerance. The run chart shows the readings in order between the lines reference ± K/2 of the tolerance, to show drift, steps or outliers during the study. A passing Cg with a failing Cgk calls for resetting the gage against its master, not a new gage. The [Learn article](https://statlab.cc/learn/type-1-gage-study/) works an example.
+
+### Attribute gage study {#gage-attribute}
+
+For a gauge that only says pass or fail (a go/no-go plug, snap or ring gauge, a leak tester with a fixed threshold, a visual check against a limit): parts whose true values are known from a better instrument, around the limit, each checked many times. The manual's design is 8 parts checked 20 times each: one always rejected, one always accepted, and 6 accepted some of the time. **Stat › Quality Tools › Gage study › Attribute gage study…** takes:
+
+- **Parts**: the column naming each part.
+- **Reference values**: each part's true value (the same on every row of a part).
+- **Data**: **Acceptances of each part, one row a part**, with the **Acceptances** column and the **Checks of each part** (20 by default); or **Each check's answer, one row a check**, with the **Answers** column (two answers, such as Accept and Reject) and the **Answer that means accepted**, as written (capitals do not matter).
+- **The gauge checks the**: **Lower limit** (parts below it should fail) or **Upper limit**.
+- **Specification limit**: the limit's value.
+- **Test of the bias**: **AIAG**, the manual's t test, which holds for its design only, or **Regression**, the fitted line's own test, for any layout.
+
+Each part's share of acceptances is moved half a count toward one half and turned into a normal score, and a line is fitted to the scores against the reference values (over the parts accepted some of the time and the nearest part never and always accepted). The result gives that table, the line with its R², the **bias** (the limit less the value the gauge accepts half the time; positive means the gauge switches below the limit), the width between 0.5% and 99.5% acceptance and the **repeatability** (that width divided by 1.08), the chance a part exactly at the limit is accepted, and the test of the bias: the manual's t = 31.3·|bias|/repeatability on 19 degrees of freedom when the study has its design, or the regression test. The **gauge performance curve** draws the chance of acceptance against the reference value, with each part's share and the limit, and a second chart the normal scores against the line. A bias with a p-value below 0.05 calls for resetting the gauge; a wide repeatability means parts near the limit are better measured with an instrument that gives a number. The [Learn article](https://statlab.cc/learn/attribute-gage-study/) works an example.
+
+### Attribute agreement analysis {#attribute-agreement}
+
+For people (or machines) who sort items into categories by judgment: inspectors calling covers pass or fail, graders giving a grade of 1 to 5, auditors classing a defect. Each appraiser rates each sample several times, in a random order and without seeing their earlier answers, and if possible every sample's correct rating is known from an expert or a better test. **Stat › Quality Tools › Attribute agreement analysis…** takes, one rating a row:
+
+- **Ratings**: each rating, text or numbers, such as Pass and Fail or a grade.
+- **Samples**: the column naming the sample each rating is of.
+- **Appraisers**: who gave each rating. Each appraiser must rate every sample the same number of times.
+- **Known standard (optional)**: each sample's correct rating, the same on every row of a sample.
+- **The categories are ordered (grades)**: adds Kendall's coefficients, which give credit for being close.
+- **Confidence level (%)**: for the intervals (95 by default).
+
+The result gives, for each appraiser, how many samples they rated the same way on every try (**within appraisers**) and, with a standard, how many they rated correctly on every try (**each appraiser versus the standard**); then how many samples every appraiser rated alike (**between appraisers**) and how many every rating got right (**all appraisers versus the standard**). Each percent comes with its confidence interval (one-sided when it is 0% or 100%) and with Fleiss' kappa for each category and overall, its standard error, z and p-value; a kappa of 1 is perfect agreement, 0 is no more than chance, and 0.9 or more is usually wanted, below 0.7 a call for training or clearer criteria. With ordered categories it adds Kendall's coefficient of concordance (within and between) or Kendall's correlation with the standard. With two categories and a standard, a table counts each appraiser's errors both ways (good parts called bad, bad parts called good) and the samples they rated differently on different tries. A chart shows each appraiser's percent within and versus the standard with its interval. The [Learn article](https://statlab.cc/learn/attribute-agreement-analysis/) works an example.
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens Python that reproduces it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
@@ -1264,8 +1376,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 
 | Phase | What it brings |
 | --- | --- |
-| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists |
-| P3 | Measurement systems analysis: gage R&R, linearity and bias, Type 1 and attribute gage studies, attribute agreement |
+| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed |
 | P6 | Regression (linear, stepwise, best subsets, binary logistic and Poisson), the response optimizer and the general linear model |
 | P7 | Design of experiments and 3D graphs |
 | P8 | Advanced control charts and capability, tolerance intervals, acceptance sampling |

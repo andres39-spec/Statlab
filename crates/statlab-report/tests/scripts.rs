@@ -78,6 +78,26 @@ fn settings(id: &str) -> Value {
         }
         "stat.anova.means" => json!({ "column": 0, "distribution": "normal", "factor": 1, "factor2": -1, "size": null, "alpha": 0.05 }),
         "stat.anova.equal-variances" => json!({ "columns": [0], "factor": 1, "level": 0.95, "normal": true }),
+        "stat.quality.gage.crossed" => json!({
+            "part": 1, "operator": -1, "column": 2, "method": "anova", "alpha": 0.05, "multiplier": 6, "lower": null, "upper": 8, "tolerance": null, "historical": null,
+        }),
+        "stat.quality.gage.nested" => json!({
+            "part": 2, "operator": 1, "column": 0, "multiplier": 5.15, "lower": 9, "upper": 12, "tolerance": null, "historical": null,
+        }),
+        "stat.quality.gage.run-chart" => json!({ "part": 2, "operator": 1, "column": 0 }),
+        "stat.quality.gage.emp" => {
+            json!({ "part": 2, "operator": 1, "column": 0, "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null })
+        }
+        "stat.quality.gage.linearity-bias" => json!({ "reference": 2, "column": 0, "variation": null, "method": "range" }),
+        "stat.quality.gage.attribute" => json!({
+            "part": 1, "reference": 0, "column": 2, "data": "summarized", "trials": 6, "accept": "", "side": "lower", "limit": 10.25, "method": "aiag",
+        }),
+        "stat.quality.attribute-agreement" => {
+            json!({ "rating": 2, "sample": 3, "appraiser": 1, "standard": -1, "ordered": true, "level": 0.9 })
+        }
+        "stat.quality.gage.type-1" => json!({
+            "column": 0, "reference": 10.2, "lower": 9, "upper": 12, "tolerance": null, "percent": 15, "multiplier": 4, "resolution": null,
+        }),
         "stat.anova.main-effects" => json!({ "columns": [0, 3], "factors": [1, 2] }),
         "stat.anova.interaction" => json!({ "columns": [0], "factors": [1, 2], "full": false }),
         "stat.tables.tally" => json!({ "columns": [1, 2], "percents": true, "cumulative": false }),
@@ -188,7 +208,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 81);
+    assert_eq!(ANALYSES.len(), 89);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

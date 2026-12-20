@@ -1028,6 +1028,118 @@ Un rango es la diferencia de dos valores registrados, así que solo puede ser 0,
 
 Un conteo menor que 3 (o 4) se reporta como muy poca resolución. Las tablas también dan el incremento, el número de valores distintos, σ dentro y el número de rangos cero. Si los datos tienen poca resolución, registra un decimal más o mide con un instrumento más fino antes de confiar en límites de control o índices de capacidad.
 
+### Hoja de trabajo para estudio R&R {#gage-worksheet}
+
+Planea el estudio del sistema de medición antes de que alguien tome el instrumento. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Crear hoja de trabajo para estudio R&R…** escribe la hoja de corridas de un estudio cruzado en seis columnas nuevas después de tu última columna: **Orden de corrida**, **Orden estándar** (el lugar de la corrida en el orden estándar: ensayo por ensayo, cada operador a su turno, cada pieza a su turno), **Pieza** (numeradas 1, 2, 3…), **Operador**, **Ensayo** y una columna vacía para las lecturas. Elige:
+
+- **Número de piezas**, **Número de operadores** y **Número de ensayos** (cuántas veces mide cada operador cada pieza): al menos 2 piezas, 1 operador y 1 ensayo, y como máximo 100,000 corridas.
+- **Nombres de los operadores (opcional)**, separados por comas, uno por operador; si lo dejas vacío, son A, B, C y así.
+- **Nombre de la columna de lecturas**.
+- **Orden de las corridas**: barajar las piezas dentro de cada operador y ensayo (cada operador sigue midiendo todas las piezas a su turno, pero nadie puede saber qué pieza sigue; la opción habitual), barajar todas las corridas o mantener el orden estándar.
+- **Semilla**: la misma semilla da de nuevo la misma hoja.
+
+La vista previa muestra las primeras corridas. Toma las lecturas en el orden de corrida y escribe cada una en su fila; después ejecuta el [estudio cruzado](#gage-rr) o la [gráfica de corridas](#gage-run-chart) con las columnas Pieza, Operador y la de lecturas. Si puedes, oculta a los operadores el número de cada pieza. El [artículo de Aprende](https://statlab.cc/es/aprende/hoja-de-trabajo-estudio-rr/) dice cómo elegir las piezas y mantener el estudio ciego.
+
+### R&R del sistema de medición (cruzado) {#gage-rr}
+
+Antes de confiar en una gráfica o en un índice de capacidad, revisa que las mediciones mismas sean lo bastante buenas: un estudio R&R te dice cuánta de la variación que ves viene del sistema de medición (el instrumento y las personas que lo usan) y no de las piezas. En un estudio cruzado varios operadores miden las mismas piezas, por lo común 10 piezas, 3 operadores y 2 o 3 lecturas cada uno, en orden aleatorio.
+
+**Estadísticas › Herramientas de calidad › Estudio del sistema de medición › R&R del sistema de medición (cruzado)…** toma los datos apilados, una lectura por fila:
+
+- **Piezas**: la columna que nombra la pieza de cada lectura. Cada operador debe medir cada pieza el mismo número de veces.
+- **Operadores (opcional)**: la columna que nombra quién tomó cada lectura; déjala vacía cuando una sola persona las tomó todas.
+- **Datos de medición**: las lecturas.
+- **Método**: **ANOVA**, que además estima la interacción pieza × operador y es el preferible, o **Xbarra y R**, el método manual a partir de los rangos. Con ANOVA, la interacción se quita y la tabla se ajusta de nuevo cuando su valor p es al menos el **nivel de significancia para quitar la interacción** (0.05).
+- **Variación del estudio**: cuántas desviaciones estándar forman la variación del estudio, 6 por defecto (5.15 es una convención más antigua).
+- **Especificación (opcional)**: los límites inferior y superior, uno de ellos o el ancho de la tolerancia, para el **%Tolerancia**.
+- **Desviación estándar histórica (opcional)**: la desviación estándar del proceso según datos pasados. Cuando es al menos la del propio sistema, fija la variación total, así que el %Var. del estudio compara el sistema con todo el proceso y no con las piezas que te tocó elegir.
+
+El resultado da las tablas de ANOVA, las componentes de varianza con su **%Contribución** y la evaluación del sistema: la desviación estándar de cada fuente, su variación del estudio, el **%Var. del estudio** y el %Tolerancia, con el **número de categorías distintas**, cuántos grupos de piezas puede distinguir el sistema. Las guías comunes consideran aceptable un R&R total menor que 10%, posiblemente aceptable de 10% a 30% según el uso, y no aceptable por encima de 30%, con 5 categorías distintas o más. Las gráficas muestran las componentes lado a lado, los rangos de cada operador (un punto sobre el límite es una pieza que ese operador no pudo leer de forma consistente) y sus promedios (aquí la mayoría de los puntos debería caer fuera de los límites, porque las piezas deberían diferir más que el error del sistema), las lecturas por pieza y por operador, y el promedio de cada operador para cada pieza. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-rr-cruzado/) resuelve un ejemplo paso a paso, y las fórmulas están en la [página de fórmulas](https://statlab.cc/es/aprende/formulas/).
+
+### R&R del sistema de medición (anidado) {#gage-rr-nested}
+
+Cuando medir destruye la pieza, como en una prueba de tensión, de jalón o de reventamiento, ningún operador puede medir una pieza que otro ya probó, así que el estudio cruzado de arriba no se puede hacer. En un estudio anidado cada operador prueba piezas propias, y cada "pieza" es un lote de especímenes hechos tan iguales como se pueda (lado a lado, de la misma barra o de la misma corrida), cuyos especímenes hacen las veces de las lecturas repetidas: por lo común 3 operadores, 5 piezas cada uno y 2 o 3 especímenes de cada una.
+
+**Estadísticas › Herramientas de calidad › Estudio del sistema de medición › R&R del sistema de medición (anidado)…** toma los datos apilados, una lectura por fila:
+
+- **Piezas**: la columna que nombra la pieza de cada lectura. Una pieza pertenece a un solo operador: numera las piezas de corrido (1 a 15) o de nuevo para cada operador (1 a 5); ambas se leen igual.
+- **Operadores**: la columna que nombra quién probó cada espécimen. Cada operador debe probar el mismo número de piezas, cada una el mismo número de veces.
+- **Datos de medición**: las lecturas.
+- **Variación del estudio**, **Especificación (opcional)** y **Desviación estándar histórica (opcional)**: como en el [estudio cruzado](#gage-rr).
+
+El resultado da la tabla de ANOVA anidado (los operadores probados sobre las piezas dentro de los operadores, las piezas sobre la repetibilidad, y sin interacción, porque ninguna pieza la prueban dos operadores), las componentes de varianza y la evaluación del sistema con el número de categorías distintas, que se leen como en el estudio cruzado, y las mismas gráficas, con las piezas etiquetadas con su operador. La repetibilidad incluye también cualquier diferencia real entre los especímenes de una pieza, así que hazlos tan iguales como puedas: el sistema mismo dispersa a lo sumo eso. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-rr-anidado/) resuelve un ejemplo paso a paso.
+
+### EMP cruzado {#emp-crossed}
+
+El método EMP de Wheeler (evaluación del proceso de medición) juzga los mismos datos cruzados por qué tan bien puede la medición seguir al proceso, sin especificación. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › EMP cruzado…** toma:
+
+- **Piezas**, **Operadores** y **Datos de medición**: como en el [estudio cruzado](#gage-rr); aquí la columna de operadores es obligatoria, con 2 o más operadores que miden cada uno cada pieza 2 o más veces.
+- **Método**: ANOVA o Xbarra y R, para los componentes de varianza, y, con ANOVA, el **nivel de significancia** para quitar la interacción (0.05).
+- **Probabilidad de una falsa alarma en las gráficas de decisión** (0.05): para el análisis de efectos principales (¿los operadores leen igual?) y de rangos medios (¿se repiten igual?).
+- **Incremento de medición (opcional)**: el paso en que se registran las lecturas; vacío lo toma de los decimales de los datos.
+
+El resultado da las tablas de ANOVA, los componentes de varianza y las estadísticas EMP: el error de prueba y reprueba (repetibilidad) y su error probable, el error típico de una lectura (la mitad de las lecturas caen dentro de él); la correlación intraclase, la parte de la variación de las lecturas que es de las piezas mismas, sin el sesgo de los operadores, con él y, cuando se conserva, con la interacción, cada una con su clase (primera desde 0.8, segunda desde 0.5, tercera desde 0.2, cuarta por debajo) y cuánto atenúa una señal en una gráfica de control; y la resolución efectiva, si el incremento está entre 0.22 y 2.2 errores probables, con el incremento recomendado. Cuatro gráficas revisan el estudio: la de repetibilidad (el rango de cada operador en cada pieza, o la desviación estándar desde 9 ensayos), la de señal a ruido (el promedio de cada pieza frente a límites dentro de los que lo mantendría solo el ruido de la medición), el análisis de efectos principales (el promedio de cada operador frente a límites de decisión; fuera indica que ese operador lee alto o bajo) y el análisis de rangos medios (la consistencia de cada operador). Una medición de primera o segunda clase sirve para vigilar el proceso; una de tercera clase todavía lo sigue pero no ve cambios pequeños; una de cuarta clase hay que arreglarla primero. El [artículo de Aprende](https://statlab.cc/es/aprende/emp-cruzado/) resuelve un ejemplo.
+
+### Gráfica de corridas del sistema de medición {#gage-run-chart}
+
+Antes de los números de un estudio del sistema de medición, mira sus lecturas. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Gráfica de corridas del sistema de medición…** grafica cada lectura por pieza, las de cada operador en el orden en que se tomaron (el orden de las filas), una línea por operador, con un espacio entre piezas y una línea punteada en la media de todas las lecturas. Toma las mismas columnas que los estudios de arriba:
+
+- **Piezas**: la columna que nombra la pieza de cada lectura.
+- **Operadores (opcional)**: la columna que nombra quién tomó cada lectura; déjala vacía cuando una sola persona las tomó todas.
+- **Datos de medición**: las lecturas.
+
+El estudio no tiene que estar balanceado ni ser cruzado, así que los datos de un estudio anidado también se grafican. El resultado da el número de lecturas de cada pieza, su media y el rango de cada operador en ella (la mayor de sus lecturas de ella menos la menor), la media de cada operador y de cada ronda, y R̄, el rango promedio. Cuando cada operador leyó cada pieza el mismo número de veces, también da el límite superior D₄R̄ de la gráfica de rangos y nombra a cualquier operador y pieza cuyo rango esté sobre él: una repetición que difiere más de lo que explica el resto del estudio, así que revisa el registro de esa lectura. No tiene prueba: léela para ver piezas bien separadas frente a la dispersión de las repeticiones, operadores que se separan y una deriva entre la primera y la última ronda, y luego haz el estudio [cruzado](#gage-rr) o [anidado](#gage-rr-nested) para ponerles números. El [artículo de Aprende](https://statlab.cc/es/aprende/grafica-de-corridas-del-sistema-de-medicion/) lee un ejemplo.
+
+### Linealidad y sesgo del sistema de medición {#gage-linearity}
+
+Un instrumento puede repetir bien y aun así leer mal. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Linealidad y sesgo del sistema de medición…** revisa un instrumento contra piezas de referencia cuyos valores verdaderos se conocen (patrones certificados, o piezas medidas en un laboratorio de calibración), por lo general cinco o más que cubran el rango en que se usa el instrumento, cada una leída varias veces en orden aleatorio. Una lectura por fila:
+
+- **Valores de referencia**: el valor de referencia de cada lectura.
+- **Lecturas**: lo que leyó el instrumento.
+- **Variación del proceso (opcional)**: seis desviaciones estándar de tu proceso, para la linealidad, el %linealidad y el %sesgo.
+- **Repetibilidad para las pruebas del sesgo**: **Rango muestral** (por defecto, como el manual MSA automotriz: el rango de cada referencia entre d₂*, y el rango promedio entre d₂* para el promedio cuando todas las referencias tienen el mismo número de lecturas) o **Desviación estándar muestral** (la desviación estándar de cada referencia, y la combinada para el promedio).
+
+El sesgo de cada lectura es la lectura menos su referencia, calculado tal como están escritos los valores (así una lectura igual a su referencia tiene un sesgo de exactamente 0). El resultado ajusta una línea del sesgo contra el valor de referencia: una pendiente distinta de 0 significa que el sesgo cambia a lo largo del rango (la **linealidad** del instrumento), por lo general un error de escala o de ganancia; una ordenada con pendiente plana significa una diferencia constante, por lo general un error de cero. Prueba el sesgo promedio de cada referencia contra 0 con las lecturas de ese nivel, y el sesgo promedio de todas las lecturas con la repetibilidad de todos los niveles juntos. La gráfica muestra cada sesgo, el promedio de cada referencia, la línea ajustada con su banda de 95% y la línea sin sesgo: si esa línea queda dentro de la banda en todo el rango, el instrumento lee el valor verdadero. El [artículo de Aprende](https://statlab.cc/es/aprende/linealidad-y-sesgo-del-sistema-de-medicion/) desarrolla un ejemplo.
+
+### Estudio tipo 1 del sistema de medición {#gage-type-1}
+
+La revisión más sencilla de un instrumento, antes de un estudio R&R: un operador lee muchas veces una sola pieza de referencia de valor conocido, por lo general 25 o 50, sacándola y volviéndola a poner cada vez. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Estudio tipo 1 del sistema de medición…** toma:
+
+- **Lecturas de la pieza de referencia**: las lecturas, en el orden en que se tomaron.
+- **Valor de referencia**: el valor verdadero de la pieza.
+- **Tolerancia**: el ancho de la tolerancia, o ambos límites de especificación.
+- **Parte de la tolerancia, porcentaje (K)**: 20 de forma predeterminada; algunas reglas de empresa toman 15.
+- **Dispersión del instrumento (número de desviaciones estándar, L)**: 6 de forma predeterminada; algunas reglas de empresa toman 4.
+- **Resolución (opcional)**: el paso más pequeño del instrumento.
+
+El resultado da la media, la desviación estándar s, el sesgo (la media menos el valor de referencia) con una prueba t, **Cg** = (K% de la tolerancia)/(L·s), que compara la dispersión del instrumento con su parte de la tolerancia, y **Cgk**, que además le quita el sesgo a esa parte, con %Var = K/Cg y K/Cgk y la resolución como porcentaje de la tolerancia. Una regla común pide Cg y Cgk de al menos 1.33 y una resolución de no más del 5% de la tolerancia. La gráfica de corridas muestra las lecturas en orden entre las líneas referencia ± K/2 de la tolerancia, para ver derivas, saltos o atípicos durante el estudio. Un Cg que pasa con un Cgk que no pasa pide ajustar el instrumento contra su patrón, no un instrumento nuevo. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-tipo-1-del-sistema-de-medicion/) desarrolla un ejemplo.
+
+### Estudio del sistema de medición por atributos {#gage-attribute}
+
+Para un calibre que solo dice pasa o no pasa (un calibre de tapón, de herradura o de anillo pasa/no pasa, un probador de fugas con umbral fijo, una revisión visual contra un límite): piezas cuyos valores verdaderos se conocen por un instrumento mejor, alrededor del límite, cada una revisada muchas veces. El diseño del manual es de 8 piezas revisadas 20 veces cada una: una siempre rechazada, una siempre aceptada y 6 aceptadas algunas veces. **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Estudio del sistema de medición por atributos…** toma:
+
+- **Piezas**: la columna que nombra cada pieza.
+- **Valores de referencia**: el valor verdadero de cada pieza (el mismo en cada fila de una pieza).
+- **Datos**: **Aceptaciones de cada pieza, una fila por pieza**, con la columna de **Aceptaciones** y las **Revisiones de cada pieza** (20 por omisión); o **La respuesta de cada revisión, una fila por revisión**, con la columna de **Respuestas** (dos respuestas, como Acepta y Rechaza) y la **Respuesta que significa aceptada**, como está escrita (las mayúsculas no importan).
+- **El calibre revisa el**: **Límite inferior** (las piezas debajo de él deben fallar) o **Límite superior**.
+- **Límite de especificación**: el valor del límite.
+- **Prueba del sesgo**: **AIAG**, la prueba t del manual, que vale solo para su diseño, o **Regresión**, la prueba de la propia recta ajustada, para cualquier diseño.
+
+La proporción de aceptaciones de cada pieza se mueve media cuenta hacia un medio y se convierte en una puntuación normal, y se ajusta una recta a las puntuaciones frente a los valores de referencia (sobre las piezas aceptadas algunas veces y la pieza nunca y la siempre aceptada más cercanas). El resultado da esa tabla, la recta con su R², el **sesgo** (el límite menos el valor que el calibre acepta la mitad de las veces; positivo quiere decir que el calibre cambia debajo del límite), el ancho entre 0.5% y 99.5% de aceptación y la **repetibilidad** (ese ancho dividido entre 1.08), la probabilidad de aceptar una pieza justo en el límite, y la prueba del sesgo: la t del manual = 31.3·|sesgo|/repetibilidad con 19 grados de libertad cuando el estudio tiene su diseño, o la prueba de regresión. La **curva de desempeño del calibre** dibuja la probabilidad de aceptación frente al valor de referencia, con la proporción de cada pieza y el límite, y una segunda gráfica las puntuaciones normales frente a la recta. Un sesgo con valor p menor que 0.05 pide ajustar el calibre; una repetibilidad ancha quiere decir que las piezas cerca del límite se miden mejor con un instrumento que dé un número. El [artículo de Aprende](https://statlab.cc/es/aprende/estudio-del-sistema-de-medicion-por-atributos/) trabaja un ejemplo.
+
+### Análisis de concordancia de atributos {#attribute-agreement}
+
+Para personas (o máquinas) que clasifican artículos en categorías a juicio: inspectores que dicen si una tapa pasa o se rechaza, calificadores que dan un grado de 1 a 5, auditores que clasifican un defecto. Cada evaluador califica cada muestra varias veces, en orden aleatorio y sin ver sus respuestas anteriores, y si se puede se conoce la calificación correcta de cada muestra por un experto o una prueba mejor. **Estadísticas › Herramientas de calidad › Análisis de concordancia de atributos…** toma, una calificación por fila:
+
+- **Calificaciones**: cada calificación, texto o números, como Pasa y Rechaza o un grado.
+- **Muestras**: la columna que nombra la muestra de cada calificación.
+- **Evaluadores**: quién dio cada calificación. Cada evaluador debe calificar cada muestra el mismo número de veces.
+- **Estándar conocido (opcional)**: la calificación correcta de cada muestra, la misma en cada fila de una muestra.
+- **Las categorías tienen orden (grados)**: agrega los coeficientes de Kendall, que dan crédito por acercarse.
+- **Nivel de confianza (%)**: para los intervalos (95 por omisión).
+
+El resultado da, para cada evaluador, cuántas muestras calificó igual en todos sus intentos (**dentro de evaluadores**) y, con estándar, cuántas calificó bien en todos (**cada evaluador contra el estándar**); luego cuántas muestras calificaron igual todos los evaluadores (**entre evaluadores**) y en cuántas acertaron todas las calificaciones (**todos los evaluadores contra el estándar**). Cada porcentaje lleva su intervalo de confianza (unilateral cuando es 0% o 100%) y la kappa de Fleiss de cada categoría y global, con su error estándar, z y valor p; una kappa de 1 es concordancia perfecta, 0 no es más que el azar, y suele pedirse 0.9 o más; debajo de 0.7 hace falta capacitación o criterios más claros. Con categorías con orden agrega el coeficiente de concordancia de Kendall (dentro y entre) o la correlación de Kendall con el estándar. Con dos categorías y estándar, una tabla cuenta los errores de cada evaluador en ambos sentidos (piezas buenas dadas por malas y malas por buenas) y las muestras que calificó distinto en distintos intentos. Una gráfica muestra el porcentaje de cada evaluador dentro y contra el estándar con su intervalo. El [artículo de Aprende](https://statlab.cc/es/aprende/analisis-de-concordancia-de-atributos/) resuelve un ejemplo.
+
 ### Ver el código {#show-code}
 
 Debajo de cada resultado, **Mostrar código** abre código de Python que lo reproduce, con tus datos incluidos. **Copiar código** lo copia y **Descargar .py** lo guarda como archivo. **Descargar notebook** lo guarda como notebook de Jupyter (`.ipynb`) que se abre en Jupyter, VS Code o Google Colab: un encabezado con el nombre del resultado, el script y una celda que muestra `result`, los valores que StatLab lee de él. El código funciona tal cual con Python 3 y NumPy (y SciPy, en los análisis que lo usan), para revisar un resultado, reutilizar el cálculo o aprender cómo funciona. Archivo › Reporte descarga los scripts de varios resultados juntos en un notebook (consulta [Reportes](#report)).
@@ -1266,8 +1378,7 @@ Después llegan las funciones nuevas, en este orden. Las etiquetas de fase de lo
 
 | Fase | Qué trae |
 | --- | --- |
-| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (12, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje; y las pruebas de hipótesis de P2 (medias, proporciones, tasas, varianzas, correlación, valores atípicos, bondad de ajuste de Poisson), el ANOVA de un factor con comparaciones de Tukey, Fisher y Games-Howell, el análisis de medias, la prueba de varianzas iguales, las gráficas de efectos principales y de interacción, las tablas y chi-cuadrada, las pruebas no paramétricas y de equivalencia, la potencia y el tamaño de muestra, y el remuestreo, y dos explicaciones con cada resultado, en pantalla y en cada informe, y en cada artículo de Aprende: **En palabras sencillas**, que cualquiera puede seguir sin buscar nada, y **Los detalles**, para especialistas |
-| P3 | El análisis del sistema de medición: R&R, linealidad y sesgo, estudios tipo 1 y por atributos, concordancia de atributos |
+| Lista | La hoja de trabajo, los archivos, los menús Datos y Calc, la supercalculadora, las estadísticas descriptivas, el resumen gráfico, las pruebas de normalidad, el histograma, la gráfica de caja, la de dispersión y las demás gráficas que ya funcionan en el menú Gráfica, las gráficas de control (12, entre ellas I-MR, Xbarra-R, Xbarra-S, P, NP, C y U) con las pruebas de causas especiales, etapas y valores conocidos, el análisis de capacidad normal con el resumen de capacidad, las gráficas de corridas, los diagramas de Pareto y de causa y efecto, la revisión de resolución de datos, los datos aleatorios y las distribuciones de probabilidad; los resultados que siguen a sus datos, los reportes, las recetas, los ejemplos, la línea de comandos y el inicio del centro de aprendizaje; y las pruebas de hipótesis de P2 (medias, proporciones, tasas, varianzas, correlación, valores atípicos, bondad de ajuste de Poisson), el ANOVA de un factor con comparaciones de Tukey, Fisher y Games-Howell, el análisis de medias, la prueba de varianzas iguales, las gráficas de efectos principales y de interacción, las tablas y chi-cuadrada, las pruebas no paramétricas y de equivalencia, la potencia y el tamaño de muestra, y el remuestreo, y dos explicaciones con cada resultado, en pantalla y en cada informe, y en cada artículo de Aprende: **En palabras sencillas**, que cualquiera puede seguir sin buscar nada, y **Los detalles**, para especialistas, y el análisis del sistema de medición de P3: R&R (cruzado y anidado), la gráfica de corridas y la hoja del estudio, linealidad y sesgo, estudios tipo 1 y por atributos, concordancia de atributos y EMP cruzado |
 | P6 | Regresión (lineal, por pasos, mejores subconjuntos, logística binaria y de Poisson), el optimizador de respuesta y el modelo lineal general |
 | P7 | Diseño de experimentos y gráficas 3D |
 | P8 | Gráficas de control y capacidad avanzadas, intervalos de tolerancia, muestreo de aceptación |

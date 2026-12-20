@@ -84,6 +84,8 @@ Una planta de sellos revisa un durómetro Shore A que se usa en anillos O moldea
 {"type": "control", "title": "Gráfica de promedios de la dureza de los sellos por inspector y sello", "y": [68.0, 70.5, 69.0, 71.5, 72.5, 68.5, 73.0, 69.5, 72.0, 73.0, 67.5, 71.0, 69.5, 70.5, 72.5], "x": ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C5"], "center": 70.57, "ucl": 73.2, "lcl": 67.93, "xLabel": "Inspector y sello", "yLabel": "Dureza promedio (Shore A)"}
 ```
 
+En StatLab, **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › EMP cruzado** toma las columnas de pieza, operador y lectura. Estima las varianzas con el ANOVA de dos factores (con la interacción, p = 0.916 aquí, combinada), como un R&R cruzado, en lugar de con los rangos de los promedios, así que sus números difieren un poco del cálculo a mano de arriba: σ de prueba y reprueba = 1.131 y EP = 0.763 Shore A, ρ = 0.693 con el sesgo de los inspectores (0.719 sin él), un monitor de segunda clase con una atenuación de 16.8%. El método **Xbarra y R**, solo con los rangos, da EP = 0.821 y ρ = 0.687. Sus incrementos efectivos van de 0.22 EP a 2.2 EP (de 0.168 a 1.68 aquí), así que las unidades enteras siguen siendo correctas, y su análisis de efectos principales deja los promedios de los inspectores, 70.3, 71.2 y 70.2, dentro de los límites de decisión de 69.84 a 71.30. Imprime el ANOVA, los componentes, las correlaciones intraclase con sus clases, la resolución efectiva y las cuatro gráficas: repetibilidad, señal a ruido, efectos principales y rangos medios.
+
 ## Cómo interpretar los resultados
 
 ### En palabras sencillas

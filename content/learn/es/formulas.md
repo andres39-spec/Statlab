@@ -466,6 +466,143 @@ Cada prueba convierte su conteo de corridas en z = (corridas − E)/√V y da do
 
 Un valor registrado es un número entero de incrementos de medición δ, así que un rango solo puede valer 0, δ, 2δ, 3δ… La revisión cuenta cuántos de esos valores posibles caen dentro de los límites de la gráfica de rangos, desde 0 (o desde el límite inferior, para subgrupos de 7 o más) hasta el límite superior, D₄R̄ para subgrupos del mismo tamaño o 3.267RM̄ para rangos móviles. Según Wheeler, los datos tienen poca resolución cuando el conteo es 3 o menos para rangos móviles y subgrupos de 2, o 4 o menos para subgrupos de 3 o más. Consulta la [revisión de resolución de los datos](learn:chunky-data-check).
 
+## R&R del sistema de medición (cruzado)
+
+Un estudio cruzado tiene a piezas, b operadores y n ensayos: cada operador mide cada pieza n veces. El método ANOVA ajusta el análisis de varianza de dos factores de piezas, operadores y su interacción y convierte sus cuadrados medios en componentes de varianza; uno negativo vale 0:
+
+```formula
+Repetibilidad:   σ²(repetibilidad) = CM(error)
+Interacción:     σ²(pieza × operador) = (CM(pieza × operador) − CM(error)) / n
+Operador:        σ²(operador) = (CM(operador) − CM(pieza × operador)) / (a·n)
+Pieza:           σ²(pieza) = (CM(pieza) − CM(pieza × operador)) / (b·n)
+Sistema:         σ²(sistema) = σ²(repetibilidad) + σ²(operador) + σ²(pieza × operador)
+```
+
+Cuando el valor p de la interacción es al menos α (0.05 por defecto), se une al error y la tabla se ajusta de nuevo sin ella, así que las componentes del operador y de la pieza restan CM(error). El método Xbarra y R usa los rangos, con d₂*(g, m) la constante para g rangos de m valores:
+
+```formula
+Repetibilidad:     R̄ / d₂*(a·b, n)
+Reproducibilidad:  √((R(operadores) / d₂*(1, b))² − σ²(repetibilidad)/(a·n))
+Pieza:             R(piezas) / d₂*(1, a)
+```
+
+- **La variación del estudio** son k desviaciones estándar (k = 6 por defecto), **%Var. del estudio** = 100·σ(fuente)/σ(total), **%Contribución** = 100·σ²(fuente)/σ²(total) y **%Tolerancia** = 100·k·σ(fuente)/(LSE − LIE), o con un solo límite 100·(k/2)·σ(fuente) entre la distancia del límite a la media.
+- **Con una σ histórica** de al menos σ(sistema), σ(total) es la σ histórica y σ(pieza) = √(σ²(total) − σ²(sistema)), así que %Var. del estudio compara el sistema con la variación propia del proceso.
+- **Número de categorías distintas** = ⌊1.41·σ(pieza)/σ(sistema)⌋, al menos 1.
+
+Consulta [R&R del sistema de medición (cruzado)](learn:gage-rr-crossed).
+
+## R&R del sistema de medición (anidado)
+
+Un estudio anidado tiene o operadores, cada uno de los cuales mide n veces p piezas propias; en una prueba destructiva las n lecturas de una pieza son especímenes distintos que se suponen iguales. El análisis de varianza anidado no tiene interacción y prueba los operadores sobre el cuadrado medio de las piezas:
+
+```formula
+Operador:          SC = p·n·Σ(ȳᵢ − ȳ)²,          GL = o − 1,         F = CM(operador) / CM(pieza(operador))
+Pieza(operador):   SC = n·ΣΣ(ȳᵢⱼ − ȳᵢ)²,         GL = o·(p − 1),     F = CM(pieza(operador)) / CM(error)
+Repetibilidad:     SC = ΣΣΣ(yᵢⱼₖ − ȳᵢⱼ)²,       GL = o·p·(n − 1)
+Repetibilidad:     σ²(repetibilidad) = CM(error)
+Reproducibilidad:  σ²(reproducibilidad) = (CM(operador) − CM(pieza(operador))) / (p·n)
+Pieza:             σ²(pieza) = (CM(pieza(operador)) − CM(error)) / n
+```
+
+Una componente negativa vale 0. La variación del estudio, el %Var. del estudio, el %Contribución, el %Tolerancia, una σ histórica y el número de categorías distintas siguen las reglas del estudio cruzado de arriba. Consulta [R&R del sistema de medición (anidado)](learn:gage-rr-nested).
+
+## EMP cruzado
+
+El método EMP de Wheeler juzga un estudio cruzado (b operadores que miden cada uno a piezas n veces) por qué tan bien puede la medición seguir al proceso. Los componentes de varianza son los del estudio cruzado (ANOVA con la interacción combinada cuando su valor p es al menos α, o Xbarra y R), con σₑ la desviación estándar de prueba y reprueba (repetibilidad) con ν grados de libertad (los del error, o los de Patnaik para Xbarra y R):
+
+```formula
+Error probable:          EP = Φ⁻¹(0.75)·σₑ = 0.6745·σₑ
+Sin sesgo:               CCI = σ²(pieza) / (σ²(pieza) + σₑ²)
+Con sesgo:               CCI = σ²(pieza) / (σ²(pieza) + σₑ² + σ²(operador))
+Con interacción:         CCI = σ²(pieza) / (σ²(pieza) + σₑ² + σ²(operador) + σ²(pieza × operador))
+Atenuación:              1 − √CCI
+Clases:                  primera CCI ≥ 0.8, segunda ≥ 0.5, tercera ≥ 0.2, cuarta por debajo
+Incrementos efectivos:   0.1·EP, 0.22·EP (el más pequeño), 2.2·EP (el más grande)
+```
+
+El incremento recomendado es la potencia de diez igual o mayor que 0.22·EP; sin un incremento dado, el de los datos es una unidad del último lugar decimal que usan. La gráfica de repetibilidad marca el rango de cada operador en cada pieza entre D₃R̄ y D₄R̄ (o, desde 9 ensayos, la desviación estándar entre B₃s̄ y B₄s̄); la gráfica de señal a ruido marca los promedios frente a x̄ ± 3σ̂/√n, con σ̂ = R̄/d₂ o s̄/c₄. El análisis de efectos principales pone el promedio de cada operador frente a x̄ ± h·σₑ·√((b − 1)/(b·a·n)), con h el valor crítico exacto del análisis de medias (Nelson, 1983) para b operadores con ν grados de libertad; el análisis de rangos medios pone el rango medio de cada operador frente a los puntos α/(2b) y 1 − α/(2b) de Beta(ν′/2, (b − 1)ν′/2) para R̄ⱼ²/ΣR̄ᵢ² (Wludyka y Nelson, 1997), con ν′ los grados de libertad de Patnaik de los rangos de un operador (con dos operadores, α/2 en cada lado; desde 9 ensayos, s²ⱼ con a(n − 1) grados de libertad). Consulta [EMP cruzado](learn:emp-crossed).
+
+## Gráfica de corridas del sistema de medición
+
+La gráfica pone cada lectura por pieza, las de cada operador en el orden en que se tomaron, alrededor de la media de las N lecturas. Con yᵢⱼₖ la k-ésima lectura de la pieza i por el operador j:
+
+```formula
+Rango:            Rᵢⱼ = máx_k yᵢⱼₖ − mín_k yᵢⱼₖ     (2 o más lecturas)
+Promedio:         R̄ = media de los Rᵢⱼ
+Límite superior:  D₄R̄,  D₄ = 1 + 3·d₃(m)/d₂(m)      (m lecturas de cada pieza por cada operador)
+Media del ensayo: media sobre i y j de yᵢⱼₖ, para cada k
+```
+
+Un rango sobre D₄R̄ es una repetición que difiere más de lo que explica el resto del estudio. No hay prueba. Consulta la [gráfica de corridas del sistema de medición](learn:gage-run-chart).
+
+## Linealidad y sesgo del sistema de medición
+
+Cada una de las n lecturas yᵢ de una pieza de referencia de valor xᵢ tiene un sesgo dᵢ = yᵢ − xᵢ, calculado en decimal tal como están escritos los valores. Los sesgos se ajustan contra las referencias por mínimos cuadrados:
+
+```formula
+Línea:            d = a + b·x,   s = √(SSE / (n − 2)),   t = b / EE(b) y a / EE(a),  GL = n − 2
+Banda (95%):      a + b·x ± t(0.975, n − 2)·s·√(1/n + (x − x̄)²/Sxx)
+Método del rango (por defecto, para k referencias de m lecturas cada una):
+Nivel j:          d̄ⱼ = media de sus m sesgos,    t = d̄ⱼ / ((Rⱼ/d₂*(1, m))/√m),   GL = ν(1, m) de Patnaik
+Sesgo promedio:   d̄ = media de los n sesgos,     t = d̄ / (s_r/√n),    s_r = R̄/d₂*(k, m),   GL = ν(k, m)
+Método de la desviación estándar (y el promedio cuando los conteos difieren):
+Nivel j:          d̄ⱼ = media de sus mⱼ sesgos,   t = d̄ⱼ / (sⱼ/√mⱼ),   GL = mⱼ − 1
+Sesgo promedio:   d̄ = media de los n sesgos,     t = d̄ / (s_r/√n),    s_r² = ΣΣ(dᵢⱼ − d̄ⱼ)² / (n − k)
+Con la variación del proceso VP:  linealidad = |b|·VP,   %linealidad = 100·|b|,   %sesgo = 100·|d̄|/VP
+```
+
+Una pendiente distinta de 0 significa que el sesgo cambia a lo largo del rango. Consulta [linealidad y sesgo del sistema de medición](learn:gage-linearity-and-bias).
+
+## Estudio tipo 1 del sistema de medición
+
+A partir de n lecturas de una pieza de referencia de valor x_m, su media x̄ y su desviación estándar s, una tolerancia T, una parte K por ciento de ella (20 de forma predeterminada) y una dispersión de L desviaciones estándar (6 de forma predeterminada):
+
+```formula
+Sesgo:    x̄ − x_m,   t = (x̄ − x_m) / (s/√n),   GL = n − 1
+Cg  = (K/100·T) / (L·s)
+Cgk = (K/200·T − |x̄ − x_m|) / (L/2·s)
+%Var(repetibilidad) = K / Cg,   %Var(repetibilidad y sesgo) = K / Cgk
+%Resolución = 100·resolución / T
+```
+
+Una regla común pide Cg y Cgk de al menos 1.33 y una resolución de no más del 5% de T. Consulta el [estudio tipo 1 del sistema de medición](learn:type-1-gage-study).
+
+## Estudio del sistema de medición por atributos
+
+Cada pieza de valor verdadero xⱼ se aceptó aⱼ veces en mⱼ revisiones. Su proporción se mueve media cuenta hacia 0.5 y se convierte en una puntuación normal, y se ajusta una recta por mínimos cuadrados sobre las K piezas aceptadas algunas veces y la pieza nunca y la siempre aceptada más cercanas:
+
+```formula
+Pa′ = (a + 0.5)/m si 2a < m,   (a − 0.5)/m si 2a > m,   0.5 si 2a = m
+z = Φ⁻¹(Pa′),   z = a₀ + b·x,   punto de cambio x₅₀ = −a₀/b
+Sesgo = L − x₅₀   (L el límite)
+Ancho = (Φ⁻¹(0.995) − Φ⁻¹(0.005)) / |b|,   Repetibilidad = Ancho / 1.08
+Prueba AIAG (20 revisiones, 6 piezas en medio, una nunca y otra siempre):   t = 31.3·|Sesgo| / Repetibilidad,   GL = 19
+Prueba de regresión:   t = (a₀ + b·L) / (s·√(1/K + (L − x̄)²/Sxx)),   GL = K − 2
+Curva de desempeño:   P(aceptar en x) = Φ(a₀ + b·x)
+```
+
+Un sesgo positivo pone el punto de cambio debajo del límite. Consulta el [estudio del sistema de medición por atributos](learn:attribute-gage-study).
+
+## Análisis de concordancia de atributos
+
+Cada evaluador califica cada una de n muestras m veces en k categorías. Para un conjunto de n muestras calificadas m veces cada una, sea x_sj el número de calificaciones de la muestra s en la categoría j y S_j = Σ_s x_sj. La kappa de Fleiss de la categoría j y la global, con el error estándar cuando no hay concordancia más allá del azar:
+
+```formula
+κ_j = 1 − Σ_s x_sj(m − x_sj) / (nm(m − 1)·p_j(1 − p_j)),   p_j = S_j / (nm)
+κ = 1 − Σ_s Σ_j x_sj(m − x_sj) / (nm(m − 1)·Σ_j p_j(1 − p_j))
+EE(κ_j) = √(2/(nm(m − 1))),   EE(κ) = √(2/(nm(m − 1))·[(Σ p_j q_j)² − Σ p_j q_j(q_j − p_j)]) / Σ p_j q_j,   q_j = 1 − p_j
+z = κ / EE(κ),   p = P(Z > z)
+```
+
+Dentro de un evaluador las m calificaciones son sus ensayos; entre evaluadores cuenta cada calificación de cada evaluador. Contra el estándar, cada ensayo se empareja con el estándar como dos calificaciones (m = 2) y se promedian las kappas de los T ensayos, Var = Σ Var / T². El porcentaje de muestras que coinciden lleva el intervalo de Clopper y Pearson, unilateral cuando coinciden todas o ninguna (entonces la cota inferior en 100% es α^(1/n)). Para categorías con orden, el coeficiente de concordancia de Kendall de los ensayos, con Rᵢ la suma de los rangos medios de una muestra en los J ensayos y T el Σ(t³ − t) de los empates:
+
+```formula
+W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n − 1)·W,   GL = n − 1
+```
+
+y contra el estándar la tau-b de Kendall de cada ensayo, promediada en los J ensayos, con z = τ̄/EE después de mover τ̄ 2/(Jn(n − 1)) hacia 0 (sin pasarlo), su valor p unilateral, P(Z ≥ z), y EE = √(2(2n + 5)) / (3√(Jn(n − 1))). Consulta el [análisis de concordancia de atributos](learn:attribute-agreement-analysis).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

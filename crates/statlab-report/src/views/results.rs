@@ -262,6 +262,13 @@ pub struct TestChart {
     pub center: f64,
     pub lower: Vec<Option<f64>>,
     pub upper: Vec<Option<f64>>,
+    /// The chart's key, where it is not the analysis of means' (a control chart's).
+    #[serde(default)]
+    pub key: Option<TestMessage>,
+    /// The names of the upper limit, the center line and the lower limit, where they are not the
+    /// analysis of means' decision limits.
+    #[serde(default)]
+    pub lines: Option<[TestMessage; 3]>,
 }
 
 /// A line of means across a panel's levels (a level of the interaction plot's second factor).
@@ -292,15 +299,29 @@ pub struct MeansPlot {
     pub panels: Vec<MeansPanel>,
 }
 
-/// A line of a power curve: its name (the sample size) and the power at each effect.
+/// A curve's name: a text (a power curve's sample size) or a message in the reader's language.
 #[derive(Clone, Debug, Deserialize)]
-pub struct CurveLine {
-    pub name: String,
-    pub xs: Vec<f64>,
-    pub ys: Vec<Option<f64>>,
+#[serde(untagged)]
+pub enum CurveName {
+    Text(String),
+    Message(TestMessage),
 }
 
-/// A plot of curves on numeric axes (the power curves), with the table's points marked on them.
+/// A line of a curve plot: its name (a power curve's sample size) and its points, a y missing
+/// where the line breaks; drawn dashed or in another line's color where it says so.
+#[derive(Clone, Debug, Deserialize)]
+pub struct CurveLine {
+    pub name: CurveName,
+    pub xs: Vec<f64>,
+    pub ys: Vec<Option<f64>>,
+    #[serde(default)]
+    pub dashed: bool,
+    #[serde(default)]
+    pub color: Option<usize>,
+}
+
+/// A plot of curves on numeric axes (the power curves), with the table's points marked on them;
+/// with `fitY` its vertical axis fits the data, and `reference` draws a dashed level across it.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CurvePlot {
@@ -309,6 +330,15 @@ pub struct CurvePlot {
     pub y_title: TestMessage,
     pub series: Vec<CurveLine>,
     pub marks: Vec<(f64, f64)>,
+    #[serde(default)]
+    pub fit_y: bool,
+    #[serde(default)]
+    pub reference: Option<f64>,
+    #[serde(default)]
+    pub reference_name: Option<TestMessage>,
+    /// What the plot shows, under it; a power curve's key when left out.
+    #[serde(default)]
+    pub key: Option<TestMessage>,
 }
 
 /// A vertical line on a histogram at a named value (the observed statistic, an interval's end).
@@ -331,6 +361,23 @@ pub struct TestHistogram {
     pub lines: Vec<HistogramLine>,
 }
 
+/// A series of clustered bars: its name and a value (or a gap) in each category.
+#[derive(Clone, Debug, Deserialize)]
+pub struct BarSeries {
+    pub name: TestMessage,
+    pub values: Vec<Option<f64>>,
+}
+
+/// A chart of clustered bars (the components of variation of a gage study).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestBars {
+    pub title: TestMessage,
+    pub y_title: TestMessage,
+    pub categories: Vec<TestMessage>,
+    pub series: Vec<BarSeries>,
+}
+
 /// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
@@ -345,6 +392,8 @@ pub struct TestResult {
     pub curves: Vec<CurvePlot>,
     #[serde(default)]
     pub histograms: Vec<TestHistogram>,
+    #[serde(default)]
+    pub bars: Vec<TestBars>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
     /// In plain words, a paragraph a message (none in results saved before P3).

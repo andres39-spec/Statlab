@@ -623,6 +623,40 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.quality.run-chart" => vec![("layout", s("column")), ("subgroup", single()), ("plot", s("mean"))],
         "stat.quality.pareto" => vec![("frequencies", Js::Null), ("by", Js::Null), ("combine", Js::Number(95.0))],
         "stat.quality.cause-effect" => vec![("dropEmpty", Js::Bool(false))],
+        "stat.quality.gage.crossed" => vec![
+            ("operator", Js::Null),
+            ("method", s("anova")),
+            ("alpha", Js::Number(0.05)),
+            ("multiplier", Js::Number(6.0)),
+            ("lower", Js::Null),
+            ("upper", Js::Null),
+            ("tolerance", Js::Null),
+            ("historical", Js::Null),
+        ],
+        "stat.quality.gage.run-chart" => vec![("operator", Js::Null)],
+        "stat.quality.gage.linearity-bias" => vec![("variation", Js::Null), ("method", s("range"))],
+        "stat.quality.gage.attribute" => {
+            vec![("data", s("summarized")), ("trials", Js::Number(20.0)), ("accept", s("")), ("side", s("lower")), ("method", s("aiag"))]
+        }
+        "stat.quality.gage.emp" => {
+            vec![("method", s("anova")), ("alpha", Js::Number(0.05)), ("decision", Js::Number(0.05)), ("increment", Js::Null)]
+        }
+        "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
+        "stat.quality.gage.type-1" => vec![
+            ("lower", Js::Null),
+            ("upper", Js::Null),
+            ("tolerance", Js::Null),
+            ("percent", Js::Number(20.0)),
+            ("multiplier", Js::Number(6.0)),
+            ("resolution", Js::Null),
+        ],
+        "stat.quality.gage.nested" => vec![
+            ("multiplier", Js::Number(6.0)),
+            ("lower", Js::Null),
+            ("upper", Js::Null),
+            ("tolerance", Js::Null),
+            ("historical", Js::Null),
+        ],
         "stat.quality.chunky-data" => vec![("layout", s("column")), ("subgroup", single()), ("increment", Js::Null)],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
             ("layout", s("column")),

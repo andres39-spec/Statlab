@@ -1769,6 +1769,344 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ],
         ),
+        "stat.quality.gage.crossed" => vec![
+            (
+                "part",
+                n(
+                    "The column naming the part each reading is of; 2 to 500 parts, each measured by every operator the same number of times.",
+                    "La columna que nombra la pieza de cada lectura; de 2 a 500 piezas, cada una medida por cada operador el mismo número de veces.",
+                ),
+            ),
+            (
+                "operator",
+                n(
+                    "The column naming who measured; null when one person took every reading (then only the ANOVA method).",
+                    "La columna que nombra quién midió; null cuando una sola persona tomó todas las lecturas (entonces solo el método ANOVA).",
+                ),
+            ),
+            ("column", n("The numeric column of readings.", "La columna numérica de lecturas.")),
+            (
+                "method",
+                n(
+                    "\"anova\" (the two-way ANOVA with the part × operator interaction) or \"xbarR\" (from the ranges of the repeated readings).",
+                    "\"anova\" (el ANOVA de dos factores con la interacción pieza × operador) o \"xbarR\" (de los rangos de las lecturas repetidas).",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The significance level for removing the interaction, such as 0.05 (ANOVA only).",
+                    "El nivel de significancia para quitar la interacción, como 0.05 (solo ANOVA).",
+                ),
+            ),
+            (
+                "multiplier",
+                n(
+                    "How many standard deviations the study variation spans: 6 (99.73%) or 5.15 (99%).",
+                    "Cuántas desviaciones estándar abarca la variación del estudio: 6 (99.73%) o 5.15 (99%).",
+                ),
+            ),
+            (
+                "lower",
+                n(
+                    "The lower specification limit, or null; with one limit the tolerance is twice its distance from the mean.",
+                    "El límite inferior de especificación, o null; con un solo límite la tolerancia es el doble de su distancia a la media.",
+                ),
+            ),
+            ("upper", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "tolerance",
+                n(
+                    "The tolerance's width (upper minus lower), in place of the limits; null for none.",
+                    "El ancho de la tolerancia (superior menos inferior), en lugar de los límites; null para ninguno.",
+                ),
+            ),
+            (
+                "historical",
+                n(
+                    "The process's standard deviation from past data, for %Process; null for none.",
+                    "La desviación estándar del proceso según datos pasados, para %Proceso; null para ninguna.",
+                ),
+            ),
+        ],
+        "stat.quality.gage.emp" => vec![
+            (
+                "part",
+                n(
+                    "The column naming the part each reading is of; 2 or more parts, each measured by every operator the same number of times.",
+                    "La columna que nombra la pieza de cada lectura; 2 o más piezas, cada una medida por cada operador el mismo número de veces.",
+                ),
+            ),
+            (
+                "operator",
+                n("The column naming who measured; 2 or more operators.", "La columna que nombra quién midió; 2 o más operadores."),
+            ),
+            (
+                "column",
+                n(
+                    "The numeric column of readings, each part read 2 or more times by each operator.",
+                    "La columna numérica de lecturas, cada pieza leída 2 o más veces por cada operador.",
+                ),
+            ),
+            (
+                "method",
+                n(
+                    "\"anova\" (the variance components of the two-way ANOVA) or \"xbarR\" (from the ranges of the repeated readings).",
+                    "\"anova\" (los componentes de varianza del ANOVA de dos factores) o \"xbarR\" (de los rangos de las lecturas repetidas).",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The significance level for removing the part × operator interaction, such as 0.05 (ANOVA only).",
+                    "El nivel de significancia para quitar la interacción pieza × operador, como 0.05 (solo ANOVA).",
+                ),
+            ),
+            (
+                "decision",
+                n(
+                    "The chance of a false alarm on the analysis of main effects and of mean ranges, such as 0.05.",
+                    "La probabilidad de una falsa alarma en el análisis de efectos principales y de rangos medios, como 0.05.",
+                ),
+            ),
+            (
+                "increment",
+                n(
+                    "The measurement increment, such as 0.001; null to find it from the data's decimals.",
+                    "El incremento de medición, como 0.001; null para encontrarlo en los decimales de los datos.",
+                ),
+            ),
+        ],
+        "stat.quality.gage.nested" => vec![
+            (
+                "part",
+                n(
+                    "The column naming the part each reading is of; each operator measures 2 or more parts of their own (500 in all at most), the same number each, each the same number of times. A part name under two operators counts as two parts.",
+                    "La columna que nombra la pieza de cada lectura; cada operador mide 2 o más piezas propias (500 en total como máximo), el mismo número cada uno, cada una el mismo número de veces. Un nombre de pieza con dos operadores cuenta como dos piezas.",
+                ),
+            ),
+            (
+                "operator",
+                n("The column naming who measured; 2 or more operators.", "La columna que nombra quién midió; 2 o más operadores."),
+            ),
+            ("column", n("The numeric column of readings.", "La columna numérica de lecturas.")),
+            (
+                "multiplier",
+                n(
+                    "How many standard deviations the study variation spans: 6 (99.73%) or 5.15 (99%).",
+                    "Cuántas desviaciones estándar abarca la variación del estudio: 6 (99.73%) o 5.15 (99%).",
+                ),
+            ),
+            (
+                "lower",
+                n(
+                    "The lower specification limit, or null; with one limit the tolerance is twice its distance from the mean.",
+                    "El límite inferior de especificación, o null; con un solo límite la tolerancia es el doble de su distancia a la media.",
+                ),
+            ),
+            ("upper", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "tolerance",
+                n(
+                    "The tolerance's width (upper minus lower), in place of the limits; null for none.",
+                    "El ancho de la tolerancia (superior menos inferior), en lugar de los límites; null para ninguno.",
+                ),
+            ),
+            (
+                "historical",
+                n(
+                    "The process's standard deviation from past data, for %Process; null for none.",
+                    "La desviación estándar del proceso según datos pasados, para %Proceso; null para ninguna.",
+                ),
+            ),
+        ],
+        "stat.quality.gage.run-chart" => vec![
+            (
+                "part",
+                n(
+                    "The column naming the part each reading is of (500 parts at most).",
+                    "La columna que nombra la pieza de cada lectura (500 piezas como máximo).",
+                ),
+            ),
+            (
+                "operator",
+                n(
+                    "The column naming who measured, or null when one person took every reading.",
+                    "La columna que nombra quién midió, o null cuando una sola persona tomó todas las lecturas.",
+                ),
+            ),
+            (
+                "column",
+                n(
+                    "The numeric column of readings, each operator's in the order taken (10,000 at most).",
+                    "La columna numérica de lecturas, las de cada operador en el orden en que se tomaron (10,000 como máximo).",
+                ),
+            ),
+        ],
+        "stat.quality.gage.linearity-bias" => vec![
+            (
+                "reference",
+                n(
+                    "The numeric column of each reading's reference value: the part's true value, from a more precise measurement (2 values at least, ideally 5 or more across the gauge's range).",
+                    "La columna numérica con el valor de referencia de cada lectura: el valor verdadero de la pieza, de una medición más precisa (2 valores al menos, idealmente 5 o más a lo largo del rango del instrumento).",
+                ),
+            ),
+            (
+                "column",
+                n(
+                    "The numeric column of readings, beside their reference values (rows missing either are left out).",
+                    "La columna numérica de lecturas, junto a sus valores de referencia (se omiten las filas a las que les falte alguno).",
+                ),
+            ),
+            (
+                "variation",
+                n(
+                    "The process variation, 6 standard deviations of the process, for %linearity and %bias; null for none.",
+                    "La variación del proceso, 6 desviaciones estándar del proceso, para %linealidad y %sesgo; null para ninguna.",
+                ),
+            ),
+            (
+                "method",
+                n(
+                    "How the repeatability behind the bias tests is estimated: \"range\" (each reference's range over d2*, as the AIAG manual does; the default) or \"sd\" (each reference's standard deviation).",
+                    "Cómo se estima la repetibilidad de las pruebas del sesgo: \"range\" (el rango de cada referencia entre d2*, como el manual de AIAG; por omisión) o \"sd\" (la desviación estándar de cada referencia).",
+                ),
+            ),
+        ],
+        "stat.quality.gage.type-1" => vec![
+            (
+                "column",
+                n(
+                    "The numeric column of readings of the one reference part, in the order taken (25 to 50 is usual).",
+                    "La columna numérica de lecturas de la única pieza de referencia, en el orden en que se tomaron (25 a 50 es lo usual).",
+                ),
+            ),
+            ("reference", n("The reference part's true value.", "El valor verdadero de la pieza de referencia.")),
+            (
+                "lower",
+                n(
+                    "The lower specification limit, with the upper; or null.",
+                    "El límite inferior de especificación, con el superior; o null.",
+                ),
+            ),
+            (
+                "upper",
+                n(
+                    "The upper specification limit, with the lower; or null.",
+                    "El límite superior de especificación, con el inferior; o null.",
+                ),
+            ),
+            (
+                "tolerance",
+                n(
+                    "The tolerance's width, when the limits are not given; or null.",
+                    "El ancho de la tolerancia, cuando no se dan los límites; o null.",
+                ),
+            ),
+            (
+                "percent",
+                n(
+                    "K, the share of the tolerance the gauge may take, in percent (20 by default).",
+                    "K, la parte de la tolerancia que puede ocupar el instrumento, en porcentaje (20 por omisión).",
+                ),
+            ),
+            (
+                "multiplier",
+                n(
+                    "L, the standard deviations the gauge's spread spans (6 by default).",
+                    "L, las desviaciones estándar que abarca la dispersión del instrumento (6 por omisión).",
+                ),
+            ),
+            (
+                "resolution",
+                n(
+                    "The gauge's smallest step, for %resolution; null for none.",
+                    "El paso más pequeño del instrumento, para %resolución; null para ninguno.",
+                ),
+            ),
+        ],
+        "stat.quality.attribute-agreement" => vec![
+            (
+                "rating",
+                n(
+                    "Each rating, one row a rating: text or numbers, such as pass and fail or a grade from 1 to 5.",
+                    "Cada calificación, una fila por calificación: texto o números, como pasa y rechaza o un grado de 1 a 5.",
+                ),
+            ),
+            (
+                "sample",
+                n("The column naming each sample (part, item) rated.", "La columna que nombra cada muestra (pieza, artículo) calificada."),
+            ),
+            (
+                "appraiser",
+                n(
+                    "The column naming each appraiser (inspector); every appraiser rates every sample the same number of times.",
+                    "La columna que nombra a cada evaluador (inspector); cada evaluador califica cada muestra el mismo número de veces.",
+                ),
+            ),
+            (
+                "standard",
+                n(
+                    "The column of each sample's known, correct rating (the same on every row of a sample), or null for none.",
+                    "La columna de la calificación conocida y correcta de cada muestra (la misma en cada fila de una muestra), o null para ninguna.",
+                ),
+            ),
+            (
+                "ordered",
+                n(
+                    "true when the categories have an order (grades 1 to 5), which adds Kendall's coefficients; false (the default) otherwise.",
+                    "true cuando las categorías tienen un orden (grados 1 a 5), lo que agrega los coeficientes de Kendall; false (por omisión) si no.",
+                ),
+            ),
+            ("level", n("The confidence level in percent (95 by default).", "El nivel de confianza en porcentaje (95 por omisión).")),
+        ],
+        "stat.quality.gage.attribute" => vec![
+            ("part", n("The column naming each part.", "La columna que nombra cada pieza.")),
+            (
+                "reference",
+                n(
+                    "The numeric column of each part's true value, from a more precise measurement (the same on every row of a part).",
+                    "La columna numérica del valor verdadero de cada pieza, de una medición más precisa (el mismo en cada fila de una pieza).",
+                ),
+            ),
+            (
+                "column",
+                n(
+                    "With \"data\": \"summarized\", the numeric column of how many times each part was accepted, one row a part; with \"raw\", each check's answer, one row a check, two values in all.",
+                    "Con \"data\": \"summarized\", la columna numérica de cuántas veces se aceptó cada pieza, una fila por pieza; con \"raw\", la respuesta de cada revisión, una fila por revisión, dos valores en total.",
+                ),
+            ),
+            ("data", n("\"summarized\" (the default) or \"raw\".", "\"summarized\" (por omisión) o \"raw\".")),
+            (
+                "trials",
+                n(
+                    "How many times each part was checked, for summarized data (20 by default, as the AIAG test needs).",
+                    "Cuántas veces se revisó cada pieza, para datos resumidos (20 por omisión, como lo necesita la prueba AIAG).",
+                ),
+            ),
+            (
+                "accept",
+                n(
+                    "For raw data, the answer that means accepted, as written in the column (capitals do not matter).",
+                    "Para datos sin resumir, la respuesta que significa aceptada, como está escrita en la columna (las mayúsculas no importan).",
+                ),
+            ),
+            (
+                "side",
+                n(
+                    "\"lower\" (the default) when the gauge checks a lower limit, parts below it rejected; \"upper\" for an upper one.",
+                    "\"lower\" (por omisión) cuando el calibre revisa un límite inferior, las piezas debajo de él rechazadas; \"upper\" para uno superior.",
+                ),
+            ),
+            ("limit", n("The specification limit the gauge checks.", "El límite de especificación que revisa el calibre.")),
+            (
+                "method",
+                n(
+                    "The bias test: \"aiag\" (the default, the manual's t test, for 8 parts of 20 checks with 6 accepted 1 to 19 times) or \"regression\" (the fitted line's own test, for any layout).",
+                    "La prueba del sesgo: \"aiag\" (por omisión, la prueba t del manual, para 8 piezas de 20 revisiones con 6 aceptadas de 1 a 19 veces) o \"regression\" (la prueba de la propia recta ajustada, para cualquier diseño).",
+                ),
+            ),
+        ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability(),
         _ => Vec::new(),
     }
@@ -1908,6 +2246,37 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.cause-effect" => {
             n("The effect, or at least one branch, has words or a column.", "El efecto, o al menos una rama, tiene palabras o una columna.")
         }
+        "stat.quality.gage.crossed" => n(
+            "The part, operator and readings are different columns; \"xbarR\" needs an operator column; the upper limit is above the lower; a tolerance is positive and given without limits; \"alpha\", \"multiplier\" and \"historical\" are positive.",
+            "La pieza, el operador y las lecturas son columnas distintas; \"xbarR\" necesita una columna de operador; el límite superior está por encima del inferior; una tolerancia es positiva y se da sin límites; \"alpha\", \"multiplier\" e \"historical\" son positivos.",
+        ),
+        "stat.quality.gage.emp" => n(
+            "The part, operator and readings are different columns; \"alpha\" is positive; \"decision\" is between 0 and 1; \"increment\" is positive.",
+            "La pieza, el operador y las lecturas son columnas distintas; \"alpha\" es positivo; \"decision\" está entre 0 y 1; \"increment\" es positivo.",
+        ),
+        "stat.quality.gage.nested" => n(
+            "The part, operator and readings are different columns; the upper limit is above the lower; a tolerance is positive and given without limits; \"multiplier\" and \"historical\" are positive.",
+            "La pieza, el operador y las lecturas son columnas distintas; el límite superior está por encima del inferior; una tolerancia es positiva y se da sin límites; \"multiplier\" e \"historical\" son positivos.",
+        ),
+        "stat.quality.gage.run-chart" => {
+            n("The part, operator and readings are different columns.", "La pieza, el operador y las lecturas son columnas distintas.")
+        }
+        "stat.quality.gage.linearity-bias" => n(
+            "The reference values and readings are different columns; \"variation\" is positive.",
+            "Los valores de referencia y las lecturas son columnas distintas; \"variation\" es positiva.",
+        ),
+        "stat.quality.gage.type-1" => n(
+            "Either a positive tolerance or both limits, the upper above the lower; \"percent\", \"multiplier\" and \"resolution\" are positive.",
+            "Una tolerancia positiva o ambos límites, el superior por encima del inferior; \"percent\", \"multiplier\" y \"resolution\" son positivos.",
+        ),
+        "stat.quality.attribute-agreement" => n(
+            "The rating, sample, appraiser and standard columns are different.",
+            "Las columnas de calificación, muestra, evaluador y estándar son distintas.",
+        ),
+        "stat.quality.gage.attribute" => n(
+            "The part, reference and acceptance columns are different; summarized data need \"trials\" of 1 or more, raw data an \"accept\" answer.",
+            "Las columnas de pieza, referencia y aceptaciones son distintas; los datos resumidos necesitan \"trials\" de 1 o más, y los datos sin resumir una respuesta \"accept\".",
+        ),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability_rules(),
         _ => return None,
     })

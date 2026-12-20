@@ -31,6 +31,40 @@ pub const SHAFT_CALIPER: &str = "
   25 25 25 25 25 25 24.98 25 25.02 25.02 25 25 25 25 24.98 24.98 25.02 25.02 25.02 25
 ";
 
+/// The micrometer's gage study: 10 shafts picked across the range, each measured twice by three
+/// operators (A, B and C) in two rounds, in random order within a round.
+pub const SHAFT_GAGE: &str = "
+  24.984 25.031 24.996 25.032 24.995 25.022 25.008 24.993 24.994 25.004 24.986 25.032 24.999 25.033 24.997
+  25.024 25.01 24.993 24.995 25.007 24.983 25.03 24.998 25.033 24.995 25.022 25.007 24.992 24.992 25.005
+  24.986 25.031 24.996 25.034 24.996 25.023 25.011 24.993 24.995 25.004 24.987 25.034 25 25.035 24.994
+  25.021 25.011 24.994 24.996 25.005 24.984 25.031 24.997 25.034 24.995 25.022 25.007 24.991 24.995 25.005
+";
+
+/// The micrometer's type 1 study: a 25.000 mm setting ring measured 25 times in a row, mm.
+pub const SHAFT_RING: &str = "
+  24.999 25 25.004 25.003 25 25 24.999 25.002 24.999 25 25 24.997 25.002 25.003 24.999 25.001 25.001 25.002 25
+  25.002 25 25 25.001 25 25.002
+";
+
+/// The micrometer's linearity study: gauge blocks of 24.96 to 25.04 mm, each measured 6 times, mm.
+pub const SHAFT_BLOCK: &str = "
+  24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04
+  24.96 24.98 25 25.02 25.04 24.96 24.98 25 25.02 25.04
+";
+
+/// The snap gauge's attribute study: 8 shafts of known diameter around the 24.950 mm lower limit,
+/// mm, each checked 20 times with the go/no-go snap gauge.
+pub const SHAFT_SNAP_REFERENCE: &str = "24.938 24.941 24.944 24.947 24.95 24.953 24.956 24.959";
+
+/// How many of its 20 checks the snap gauge accepted each shaft, in the same order.
+pub const SHAFT_SNAP_ACCEPTED: &str = "0 3 7 11 14 17 19 20";
+
+/// The micrometer's readings of the gauge blocks, in the same order, mm.
+pub const SHAFT_BLOCK_READING: &str = "
+  24.96 24.981 25.002 25.02 25.039 24.96 24.978 25 25.022 25.041 24.96 24.979 25 25.021 25.039 24.961 24.981
+  25.002 25.022 25.041 24.961 24.981 25.003 25.019 25.041 24.961 24.98 25.002 25.022 25.041
+";
+
 /// Coolant temperature at each hourly check, °C.
 pub const SHAFT_COOLANT: &str = "
   21 21.2 20.9 21.1 20.8 21.1 21.1 21.5 20.9 20.8 21 21.3 21.4 21.1 20.9 20.8 20.9 20.6 21.2 21.3

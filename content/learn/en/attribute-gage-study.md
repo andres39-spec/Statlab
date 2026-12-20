@@ -5,7 +5,7 @@ slug: attribute-gage-study
 category: msa
 tools: stat.quality.gage.attribute
 related: attribute-agreement-analysis, gage-linearity-and-bias, measurement-system-analysis-explained, binary-logistic-regression, probability-plot
-updated: 2026-12-02
+updated: 2026-12-20
 ---
 
 An **attribute gage study** measures the bias and repeatability of a gauge that only says pass or fail, such as a go/no-go plug, a snap gauge, a leak tester with a fixed threshold or a vision check. Such a gauge does not switch sharply at the specification limit. Near the limit it accepts the same part sometimes and rejects it other times. The study maps that gray zone: where the gauge's 50% switch point sits relative to the limit (bias), and how wide the zone of uncertain verdicts is (repeatability). The method described here is the analytic method of the automotive MSA reference manual.
@@ -33,15 +33,17 @@ Pa′ = (a − 0.5) / m   if a/m > 0.5
 Pa′ = 0.5             if a/m = 0.5
 ```
 
-4. **Fit the gauge performance curve.** For the parts with 1 to 19 acceptances, convert Pa′ to a normal score z = Φ⁻¹(Pa′) and fit a straight line of z against the reference value by least squares. If the gauge's verdict follows a normal curve, z = (x − μ)/σ, so the line gives the switch point μ and the spread σ.
+4. **Fit the gauge performance curve.** For the parts with 1 to 19 acceptances, together with the part accepted 0 times and the part accepted 20 times nearest them, convert Pa′ to a normal score z = Φ⁻¹(Pa′) and fit a straight line of z against the reference value by least squares. If the gauge's verdict follows a normal curve, z = (x − μ)/σ, so the line gives the switch point μ and the spread σ.
 5. **Read bias and repeatability from the curve.**
 
 ```formula
-bias = μ − limit
+bias = limit − μ
 width = x at Pa = 0.995 − x at Pa = 0.005 = 5.15 σ
+repeatability = width / 1.08
+t = 31.3 × |bias| / repeatability,   19 degrees of freedom
 ```
 
-The manual divides this width by an adjustment factor that depends on the number of trials to get its repeatability, and tests the bias with a t statistic built from the bias and that repeatability; see the manual for its constants. A maximum likelihood (probit) fit of the same curve, as in [binary logistic regression](learn:binary-logistic-regression) with a normal link, is a common alternative to the least-squares line.
+A positive bias puts the switch point below the limit. The adjustment factor 1.08 and the constant 31.3 come from the manual's simulations of its design (20 trials, 6 parts in between, one at each end), so the t test holds only for that design; for other layouts the line's own regression test of z = 0 at the limit is the usual check. A maximum likelihood (probit) fit of the same curve, as in [binary logistic regression](learn:binary-logistic-regression) with a normal link, is a common alternative to the least-squares line.
 
 ## Example
 
@@ -49,40 +51,43 @@ A shaft of 10.000 ± 0.020 mm is checked for its minimum diameter (LSL = 9.980 m
 
 | Shaft | Reference (mm) | Accepted (of 20) | a/m | Pa′ | z |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 9.9735 | 0 | 0.00 | 0.000 | |
+| 1 | 9.9735 | 0 | 0.00 | 0.025 | −1.960 |
 | 2 | 9.9750 | 1 | 0.05 | 0.075 | −1.440 |
 | 3 | 9.9765 | 3 | 0.15 | 0.175 | −0.935 |
 | 4 | 9.9780 | 7 | 0.35 | 0.375 | −0.319 |
 | 5 | 9.9795 | 9 | 0.45 | 0.475 | −0.063 |
 | 6 | 9.9810 | 17 | 0.85 | 0.825 | 0.935 |
 | 7 | 9.9825 | 19 | 0.95 | 0.925 | 1.440 |
-| 8 | 9.9840 | 20 | 1.00 | 1.000 | |
+| 8 | 9.9840 | 20 | 1.00 | 0.975 | 1.960 |
 
 ```chart
-{"type": "scatter", "title": "Normal score of the adjusted acceptance proportion against reference value", "x": [9.975, 9.9765, 9.978, 9.9795, 9.981, 9.9825], "y": [-1.44, -0.935, -0.319, -0.063, 0.935, 1.44], "fit": true, "xLabel": "Reference diameter (mm)", "yLabel": "z = Φ⁻¹(Pa′)"}
+{"type": "scatter", "title": "Normal score of the adjusted acceptance proportion against reference value", "x": [9.9735, 9.975, 9.9765, 9.978, 9.9795, 9.981, 9.9825, 9.984], "y": [-1.96, -1.44, -0.935, -0.319, -0.063, 0.935, 1.44, 1.96], "fit": true, "xLabel": "Reference diameter (mm)", "yLabel": "z = Φ⁻¹(Pa′)"}
 ```
 
-The least-squares line is z = −3850.68 + 385.88 × x (R² = 98.2%), so:
+Shaft 1 is the part never accepted and shaft 8 the part always accepted, so all eight go on the line. The least-squares line is z = −3777.58 + 378.558 × x (R² = 99.13%), so:
 
-- Switch point μ = 3850.68/385.88 = 9.97891 mm; σ = 1/385.88 = 0.00259 mm.
-- Bias = 9.97891 − 9.980 = −0.00109 mm, about −1.1 µm.
-- The 0.5% and 99.5% points are 9.97224 and 9.98559 mm, a width of 0.01335 mm, 33% of the 0.040 mm tolerance.
+- Switch point μ = 3777.58/378.558 = 9.97888 mm; σ = 1/378.558 = 0.00264 mm.
+- Bias = 9.980 − 9.97888 = 0.00112 mm, about 1.1 µm, the switch point below the limit.
+- The 0.5% and 99.5% points are 9.97207 and 9.98568 mm, a width of 0.01361 mm, 34% of the 0.040 mm tolerance, and the repeatability is 0.01361/1.08 = 0.01260 mm.
+- t = 31.3 × 0.00112/0.01260 = 2.79 on 19 degrees of freedom, p = 0.012.
 
 ```chart
-{"type": "lines", "title": "Gauge performance curve: observed and fitted acceptance proportion", "x": ["9.9735", "9.9750", "9.9765", "9.9780", "9.9795", "9.9810", "9.9825", "9.9840"], "series": [{"name": "Observed a/m", "y": [0, 0.05, 0.15, 0.35, 0.45, 0.85, 0.95, 1]}, {"name": "Fitted curve", "y": [0.018, 0.065, 0.176, 0.362, 0.589, 0.789, 0.917, 0.975]}], "xLabel": "Reference diameter (mm)", "yLabel": "Probability of acceptance"}
+{"type": "lines", "title": "Gauge performance curve: observed and fitted acceptance proportion", "x": ["9.9735", "9.9750", "9.9765", "9.9780", "9.9795", "9.9810", "9.9825", "9.9840"], "series": [{"name": "Observed a/m", "y": [0, 0.05, 0.15, 0.35, 0.45, 0.85, 0.95, 1]}, {"name": "Fitted curve", "y": [0.021, 0.071, 0.184, 0.37, 0.593, 0.789, 0.915, 0.974]}], "xLabel": "Reference diameter (mm)", "yLabel": "Probability of acceptance"}
 ```
+
+In StatLab, **Stat › Quality Tools › Gage study › Attribute gage study** takes each part's reference value with its acceptances, or each check's answer a row a check, and the limit; it prints the table above, the line, the bias, the repeatability, the test (the manual's for its design, or the regression test) and both charts.
 
 ## How to read the results
 
 ### In plain words
 
-The snap gauge switches about 1.1 micrometers below the smallest size allowed, so it lets slightly undersize shafts through: a shaft exactly at the limit passes about 66 times in 100 instead of half the time. The zone of mixed answers covers about a third of the tolerance, and a shaft 5 micrometers too small still passes about 6.5 times in 100. If undersize shafts matter, move the gauge's switch point above the limit, or measure parts near the limit with an instrument that gives a number.
+The snap gauge switches about 1.1 micrometers below the smallest size allowed, so it lets slightly undersize shafts through: a shaft exactly at the limit passes about 66 times in 100 instead of half the time. That gap is more than luck in 20 checks of each shaft would explain. The zone of mixed answers covers about a third of the tolerance, and a shaft 5 micrometers too small still passes about 7 times in 100. If undersize shafts matter, move the gauge's switch point above the limit, or measure parts near the limit with an instrument that gives a number.
 
 ### The details
 
-- **The gauge accepts slightly undersize shafts.** Its 50% point is 1.1 µm below the limit. A shaft exactly at the LSL is accepted with probability Φ(0.42) = 0.66, not the 0.5 a centered gauge would give.
-- **The bias looks real.** A parametric bootstrap of this fit (5,000 simulated studies) gives a 95% interval for the bias of −0.0018 to −0.0004 mm, which excludes zero. A maximum likelihood probit fit gives a similar picture: μ = 9.9790 mm, σ = 0.0022 mm.
-- **The gray zone is wide.** About a third of the tolerance lies in the zone where the verdict is uncertain. A shaft 0.005 mm below the limit is still accepted 6.5% of the time.
+- **The gauge accepts slightly undersize shafts.** Its 50% point is 1.1 µm below the limit, a bias of 0.00112 mm. A shaft exactly at the LSL is accepted with probability Φ(0.43) = 0.66, not the 0.5 a centered gauge would give.
+- **The bias is real.** The manual's t = 2.79 on 19 degrees of freedom gives p = 0.012, below 0.05. A maximum likelihood probit fit gives a similar picture: μ = 9.9790 mm, σ = 0.0022 mm.
+- **The gray zone is wide.** About a third of the tolerance lies in the zone where the verdict is uncertain. The repeatability is 0.0126 mm, and a shaft 0.005 mm below the limit is still accepted 7.1% of the time.
 - **What to do.** If accepting undersize shafts matters, reset the gauge so its switch point sits above the limit (a guard band), or check parts near the limit with a variable gauge.
 
 ## Common mistakes
@@ -96,7 +101,7 @@ The snap gauge switches about 1.1 micrometers below the smallest size allowed, s
 
 ### Why 20 trials per part?
 
-It balances effort and precision. The manual's adjustment factor and t-test constants are tied to 20 trials, so changing m changes them too.
+It balances effort and precision. The manual's adjustment factor 1.08 and t-test constant 31.3 are tied to 20 trials, so with another m the regression test is the one to read.
 
 ### Why move the proportions half a count toward 0.5?
 

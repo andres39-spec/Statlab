@@ -43,6 +43,10 @@ pub const ANOM_DISTRIBUTIONS: &[&str] = &["normal", "binomial", "poisson"];
 pub const TABLE_PERCENTS: &[&str] = &["none", "row", "column", "total"];
 /// The test proportions of a chi-square goodness-of-fit test.
 pub const FIT_TESTS: &[&str] = &["equal", "specific", "historical"];
+/// Gage R&R's methods of analysis.
+pub const GAGE_METHODS: &[&str] = &["anova", "xbarR"];
+/// How gage linearity and bias estimates the repeatability behind its bias tests.
+pub const LINEARITY_METHODS: &[&str] = &["range", "sd"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -421,6 +425,39 @@ fn equal_variances_ok(s: &Js) -> bool {
     let columns = items(s, "columns");
     let factor = n(s, "factor");
     if factor >= 0.0 { columns.len() == 1 && maybe(&columns[0]) != Some(factor) } else { columns.len() >= 2 }
+}
+
+/// Whether Gage R&R's part, operator and measurement columns differ, Xbar and R has its operators,
+/// α and the multiplier are above 0, the upper limit is above the lower one, the tolerance is given
+/// only without the limits, and the tolerance and the historical standard deviation are above 0.
+fn gage_ok(s: &Js, nested: bool) -> bool {
+    let (part, operator, column) = (n(s, "part"), n(s, "operator"), n(s, "column"));
+    let columns_ok = part != column && operator != part && operator != column;
+    // The nested study has no method and no α; the crossed one's Xbar and R needs operators.
+    let method_ok = nested || word(s, "method") == "anova" || operator >= 0.0;
+    let (lower, upper) = (maybe(field(s, "lower")), maybe(field(s, "upper")));
+    let limits_ok = match (lower, upper) {
+        (Some(lower), Some(upper)) => upper > lower,
+        _ => true,
+    };
+    let tolerance = maybe(field(s, "tolerance"));
+    let tolerance_ok = tolerance.is_none_or(|t| t > 0.0 && lower.is_none() && upper.is_none());
+    let historical_ok = maybe(field(s, "historical")).is_none_or(|h| h > 0.0);
+    let alpha_ok = nested || n(s, "alpha") > 0.0;
+    columns_ok && method_ok && alpha_ok && n(s, "multiplier") > 0.0 && limits_ok && tolerance_ok && historical_ok
+}
+
+/// Whether a type 1 gage study has its tolerance: a width above 0, or both limits with the upper
+/// above the lower, never both; and a share of it and a spread above 0.
+fn type1_ok(s: &Js) -> bool {
+    let (lower, upper, tolerance) = (maybe(field(s, "lower")), maybe(field(s, "upper")), maybe(field(s, "tolerance")));
+    let tolerance_ok = match (lower, upper, tolerance) {
+        (None, None, Some(t)) => t > 0.0,
+        (Some(lower), Some(upper), None) => upper > lower,
+        _ => false,
+    };
+    let resolution_ok = maybe(field(s, "resolution")).is_none_or(|r| r > 0.0);
+    tolerance_ok && resolution_ok && n(s, "percent") > 0.0 && n(s, "multiplier") > 0.0
 }
 
 /// Whether the main effects and interaction plots' factors are each named once, none of them a
@@ -891,6 +928,73 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("branches", list(obj(vec![("label", Shape::Text(200)), ("column", Shape::OptionalColumn)]), 0, 20)),
             ("dropEmpty", Shape::Bool),
         ]),
+        "stat.quality.gage.crossed" => obj(vec![
+            ("part", Shape::Column),
+            ("operator", Shape::OptionalColumn),
+            ("column", Shape::Column),
+            ("method", choice(GAGE_METHODS)),
+            ("alpha", num_from(0.0, 1.0)),
+            ("multiplier", num_from(0.0, 100.0)),
+            ("lower", nullable(num())),
+            ("upper", nullable(num())),
+            ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
+            ("historical", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
+        "stat.quality.gage.emp" => obj(vec![
+            ("part", Shape::Column),
+            ("operator", Shape::Column),
+            ("column", Shape::Column),
+            ("method", choice(GAGE_METHODS)),
+            ("alpha", num_from(0.0, 1.0)),
+            ("decision", num_from(0.0, 1.0)),
+            ("increment", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
+        "stat.quality.gage.run-chart" => obj(vec![("part", Shape::Column), ("operator", Shape::OptionalColumn), ("column", Shape::Column)]),
+        "stat.quality.gage.linearity-bias" => obj(vec![
+            ("reference", Shape::Column),
+            ("column", Shape::Column),
+            ("variation", nullable(num_from(0.0, f64::INFINITY))),
+            ("method", choice(LINEARITY_METHODS)),
+        ]),
+        "stat.quality.gage.type-1" => obj(vec![
+            ("column", Shape::Column),
+            ("reference", num()),
+            ("lower", nullable(num())),
+            ("upper", nullable(num())),
+            ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
+            ("percent", num_from(0.0, 100.0)),
+            ("multiplier", num_from(0.0, 100.0)),
+            ("resolution", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
+        "stat.quality.gage.attribute" => obj(vec![
+            ("part", Shape::Column),
+            ("reference", Shape::Column),
+            ("column", Shape::Column),
+            ("data", choice(&["summarized", "raw"])),
+            ("trials", nullable(whole(1.0, 1e9))),
+            ("accept", Shape::Text(200)),
+            ("side", choice(&["lower", "upper"])),
+            ("limit", num()),
+            ("method", choice(&["aiag", "regression"])),
+        ]),
+        "stat.quality.attribute-agreement" => obj(vec![
+            ("rating", Shape::Column),
+            ("sample", Shape::Column),
+            ("appraiser", Shape::Column),
+            ("standard", Shape::OptionalColumn),
+            ("ordered", Shape::Bool),
+            ("level", means_level()),
+        ]),
+        "stat.quality.gage.nested" => obj(vec![
+            ("part", Shape::Column),
+            ("operator", Shape::Column),
+            ("column", Shape::Column),
+            ("multiplier", num_from(0.0, 100.0)),
+            ("lower", nullable(num())),
+            ("upper", nullable(num())),
+            ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
+            ("historical", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
         "stat.quality.chunky-data" => obj(vec![
             ("layout", layout()),
             ("columns", columns(1, MANY)),
@@ -945,6 +1049,41 @@ pub fn valid(id: &str, s: &Js) -> bool {
         "graph.bar" => valid_bar_chart(s),
         "graph.pie" => (word(s, "pies") == "table") == (n(s, "categories") >= 0.0) && combine_ok(field(s, "combine")),
         "stat.quality.run-chart" | "stat.quality.chunky-data" => subgroups_ok(s, false),
+        "stat.quality.gage.crossed" => gage_ok(s, false),
+        "stat.quality.gage.nested" => gage_ok(s, true),
+        "stat.quality.gage.emp" => {
+            let (part, operator, column) = (n(s, "part"), n(s, "operator"), n(s, "column"));
+            part != column
+                && operator != part
+                && operator != column
+                && n(s, "alpha") > 0.0
+                && n(s, "decision") > 0.0
+                && n(s, "decision") < 1.0
+                && maybe(field(s, "increment")).is_none_or(|i| i > 0.0)
+        }
+        "stat.quality.gage.run-chart" => {
+            let (part, operator, column) = (n(s, "part"), n(s, "operator"), n(s, "column"));
+            part != column && operator != part && operator != column
+        }
+        "stat.quality.gage.linearity-bias" => n(s, "reference") != n(s, "column") && maybe(field(s, "variation")).is_none_or(|v| v > 0.0),
+        "stat.quality.gage.type-1" => type1_ok(s),
+        "stat.quality.gage.attribute" => {
+            let (part, reference, column) = (n(s, "part"), n(s, "reference"), n(s, "column"));
+            let distinct = part != reference && part != column && reference != column;
+            let data_ok = if word(s, "data") == "raw" {
+                !crate::js::trim(word(s, "accept")).is_empty()
+            } else {
+                maybe(field(s, "trials")).is_some_and(|t| t >= 1.0)
+            };
+            distinct && data_ok
+        }
+        "stat.quality.attribute-agreement" => {
+            let (rating, sample, appraiser, standard) = (n(s, "rating"), n(s, "sample"), n(s, "appraiser"), n(s, "standard"));
+            rating != sample
+                && rating != appraiser
+                && sample != appraiser
+                && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
+        }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
         "stat.quality.cause-effect" => {
             let filled = |text: &str| !crate::js::trim(text).is_empty();

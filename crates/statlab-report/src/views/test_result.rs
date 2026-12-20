@@ -28,15 +28,17 @@
 use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
-use super::results::{CurvePlot, MeansPlot, TestChart, TestHistogram, TestMessage, TestResult, TestTable};
+use super::results::{CurveName, CurvePlot, MeansPlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
 };
+use crate::charts::bar_chart::{BarChartInput, BarSeries as BarSeriesInput, bar_chart_drawing};
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
 use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
 use crate::charts::power_curve::{CurveLineInput, PowerCurveInput, power_curve_drawing};
+use crate::charts::shapes::CATEGORY_FILLS;
 use crate::charts::shapes::stack_drawings;
 use crate::charts::shapes::{ColorRole, Drawing, Shape};
 use crate::i18n::{Lang, Localized};
@@ -1029,20 +1031,36 @@ pub fn known(result: &TestResult) -> bool {
             && table.head.iter().all(message_known)
             && table.titles.iter().flatten().all(message_known)
             && cells_known(table)
-    }) && result.charts.iter().all(|chart| message_known(&chart.title) && message_known(&chart.x_title) && message_known(&chart.y_title))
-        && result.plots.iter().all(|plot| {
-            message_known(&plot.title)
-                && message_known(&plot.y_title)
-                && plot.panels.iter().all(|panel| message_known(&panel.title) && message_known(&panel.x_title))
-        })
-        && result.curves.iter().all(|curve| message_known(&curve.title) && message_known(&curve.x_title) && message_known(&curve.y_title))
-        && result.histograms.iter().all(|histogram| {
-            message_known(&histogram.title)
-                && message_known(&histogram.x_title)
-                && message_known(&histogram.y_title)
-                && histogram.lines.iter().all(|line| message_known(&line.name))
-        })
-        && result.readings.iter().all(message_known)
+    }) && result.charts.iter().all(|chart| {
+        message_known(&chart.title)
+            && message_known(&chart.x_title)
+            && message_known(&chart.y_title)
+            && chart.key.iter().all(message_known)
+            && chart.lines.iter().flatten().all(message_known)
+    }) && result.plots.iter().all(|plot| {
+        message_known(&plot.title)
+            && message_known(&plot.y_title)
+            && plot.panels.iter().all(|panel| message_known(&panel.title) && message_known(&panel.x_title))
+    }) && result.curves.iter().all(|curve| {
+        message_known(&curve.title)
+            && message_known(&curve.x_title)
+            && message_known(&curve.y_title)
+            && curve.key.iter().chain(&curve.reference_name).all(message_known)
+            && curve.series.iter().all(|line| match &line.name {
+                CurveName::Message(name) => message_known(name),
+                CurveName::Text(_) => true,
+            })
+    }) && result.histograms.iter().all(|histogram| {
+        message_known(&histogram.title)
+            && message_known(&histogram.x_title)
+            && message_known(&histogram.y_title)
+            && histogram.lines.iter().all(|line| message_known(&line.name))
+    }) && result.bars.iter().all(|bars| {
+        message_known(&bars.title)
+            && message_known(&bars.y_title)
+            && bars.categories.iter().all(message_known)
+            && bars.series.iter().all(|line| message_known(&line.name))
+    }) && result.readings.iter().all(message_known)
         && result.plain.iter().all(message_known)
         && result.details.iter().all(message_known)
         && result.glossary.iter().all(|(term, text)| message_known(term) && message_known(text))
@@ -1148,10 +1166,26 @@ fn chart_view(writer: &Writer, chart: &TestChart) -> Option<ViewGraph> {
         ucl: chart.upper.clone(),
         lcl: chart.lower.clone(),
         failures: (0..width).map(|i| if outside(i) { vec![0.0] } else { Vec::new() }).collect(),
-        labels: LineLabels {
-            ucl: line(anomUpper, &chart.upper),
-            center: line(anomCenter, &[Some(chart.center)]),
-            lcl: line(anomLower, &chart.lower),
+        labels: match &chart.lines {
+            Some([upper, center, lower]) => {
+                let named = |name: &TestMessage, values: &[Option<f64>]| {
+                    values
+                        .iter()
+                        .rev()
+                        .find_map(|value| *value)
+                        .map(|value| format!("{}={}", writer.message(name), writer.number("stat", Some(value))))
+                };
+                LineLabels {
+                    ucl: named(upper, &chart.upper),
+                    center: named(center, &[Some(chart.center)]),
+                    lcl: named(lower, &chart.lower),
+                }
+            }
+            None => LineLabels {
+                ucl: line(anomUpper, &chart.upper),
+                center: line(anomCenter, &[Some(chart.center)]),
+                lcl: line(anomLower, &chart.lower),
+            },
         },
         tip: &tip,
         observations: None,
@@ -1168,7 +1202,52 @@ fn chart_view(writer: &Writer, chart: &TestChart) -> Option<ViewGraph> {
         decimal: chart_decimal(writer.regional),
     });
     let drawing = stack_drawings(&drawings, &title)?;
-    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(say(anomKey)) })
+    let key = chart.key.as_ref().map_or_else(|| say(anomKey).to_owned(), |key| writer.message(key));
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
+}
+
+/// A chart of clustered bars: a group of bars per category, a color per series, with a legend.
+fn bars_view(writer: &Writer, bars: &TestBars) -> Option<ViewGraph> {
+    let width = bars.categories.len();
+    if width == 0 || bars.series.is_empty() || bars.series.iter().any(|line| line.values.len() != width) {
+        return None;
+    }
+    let title = writer.message(&bars.title);
+    let categories: Vec<String> = bars.categories.iter().map(|category| writer.message(category)).collect();
+    let names: Vec<String> = bars.series.iter().map(|line| writer.message(&line.name)).collect();
+    let values: Vec<Vec<Option<f64>>> = (0..width).map(|i| bars.series.iter().map(|line| line.values[i]).collect()).collect();
+    let tips = (0..width)
+        .map(|i| {
+            names
+                .iter()
+                .zip(&bars.series)
+                .map(|(name, line)| format!("{}, {name}: {}", categories[i], writer.number("sig6", line.values[i])))
+                .collect()
+        })
+        .collect();
+    let drawing = bar_chart_drawing(&BarChartInput {
+        title: title.clone(),
+        subtitle: None,
+        label: title.clone(),
+        x_title: None,
+        y_title: writer.message(&bars.y_title),
+        categories,
+        series: Some(
+            names
+                .iter()
+                .enumerate()
+                .map(|(i, name)| BarSeriesInput { name: name.clone(), color: CATEGORY_FILLS[i % CATEGORY_FILLS.len()] })
+                .collect(),
+        ),
+        legend_title: None,
+        stacked: false,
+        values,
+        tips,
+        texts: None,
+        integer: false,
+        decimal: chart_decimal(writer.regional),
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: None })
 }
 
 /// A plot of means: its panels stacked on one vertical axis, with the overall mean's line.
@@ -1203,11 +1282,18 @@ fn plot_view(writer: &Writer, plot: &MeansPlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts, key: None })
 }
 
-/// A plot of power curves, with the table's points marked.
+/// A plot of curves (power curves, a gage's bias against its references, a type 1 study's
+/// readings), with the table's points marked.
 fn curve_view(writer: &Writer, curve: &CurvePlot) -> Option<ViewGraph> {
     let title = writer.message(&curve.title);
     let (x_title, y_title) = (writer.message(&curve.x_title), writer.message(&curve.y_title));
-    let tip = |x: f64, y: f64| format!("{x_title} = {}, {y_title} = {}", writer.number("sig6", Some(x)), writer.number("fixed4", Some(y)));
+    let y_format = if curve.fit_y { "sig6" } else { "fixed4" };
+    let tip = |x: f64, y: f64| format!("{x_title} = {}, {y_title} = {}", writer.number("sig6", Some(x)), writer.number(y_format, Some(y)));
+    let reference = curve.reference.map(|at| {
+        let name = curve.reference_name.as_ref().map(|name| writer.message(name)).unwrap_or_default();
+        let value = writer.number("sig6", Some(at));
+        (at, if name.is_empty() { value } else { format!("{name} = {value}") })
+    });
     let drawing = power_curve_drawing(&PowerCurveInput {
         title: title.clone(),
         x_title: x_title.clone(),
@@ -1216,13 +1302,28 @@ fn curve_view(writer: &Writer, curve: &CurvePlot) -> Option<ViewGraph> {
         lines: curve
             .series
             .iter()
-            .map(|line| CurveLineInput { name: line.name.clone(), xs: line.xs.clone(), ys: line.ys.clone() })
+            .map(|line| CurveLineInput {
+                name: match &line.name {
+                    CurveName::Text(name) => name.clone(),
+                    CurveName::Message(name) => writer.message(name),
+                },
+                xs: line.xs.clone(),
+                ys: line.ys.clone(),
+                dashed: line.dashed,
+                color: line.color,
+            })
             .collect(),
         marks: curve.marks.clone(),
+        fit_y: curve.fit_y,
+        reference,
         decimal: chart_decimal(writer.regional),
         tip: &tip,
     });
-    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.say.t(pwCurveKey).to_owned()) })
+    let key = match &curve.key {
+        Some(key) => writer.message(key),
+        None => writer.say.t(pwCurveKey).to_owned(),
+    };
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
 }
 
 /// A histogram of resampled statistics, with a dashed line at each named value.
@@ -1324,6 +1425,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))
+        .chain(result.bars.iter().filter_map(|bars| bars_view(&writer, bars)))
         .collect();
     let paragraphs = |messages: &[TestMessage]| -> Vec<String> {
         messages.iter().map(|message| writer.message(message)).filter(|text| !text.is_empty()).collect()

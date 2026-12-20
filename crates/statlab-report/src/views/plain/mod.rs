@@ -23,9 +23,15 @@ macro_rules! words {
 
 pub mod anova;
 pub mod association;
+pub mod attribute_agreement;
+pub mod attribute_gage;
 pub mod basic;
 pub mod control;
+pub mod emp;
 pub mod equivalence;
+pub mod gage;
+pub mod gage_accuracy;
+pub mod gage_run;
 pub mod graphs;
 pub mod means;
 pub mod nonparametrics;
@@ -61,6 +67,12 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(plots::WORDS)
         .chain(control::WORDS)
         .chain(quality::WORDS)
+        .chain(gage::WORDS)
+        .chain(gage_run::WORDS)
+        .chain(gage_accuracy::WORDS)
+        .chain(attribute_gage::WORDS)
+        .chain(attribute_agreement::WORDS)
+        .chain(emp::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the
@@ -348,6 +360,17 @@ pub const TERMS: &[Term] = &[
     },
     Term { words: [&["interaction"], &["interacci"]], explained_by: [&["depends on"], &["depende de"]] },
     Term { words: [&["resampl"], &["remuestr"]], explained_by: [&["draw", "reshuffl", "shuffl"], &["saca", "baraj", "revuelv"]] },
+    Term {
+        words: [&["repeatab"], &["repetibilidad"]],
+        explained_by: [
+            &["same part again", "measured again", "pieces of the same part"],
+            &["misma pieza otra vez", "medida otra vez", "especímenes de la misma pieza"],
+        ],
+    },
+    Term {
+        words: [&["reproducib"], &["reproducibilidad"]],
+        explained_by: [&["different people", "different operators"], &["distintas personas", "distintos operadores"]],
+    },
 ];
 
 /// Words plain words never use: the reader would need a textbook for them. A word ending in a

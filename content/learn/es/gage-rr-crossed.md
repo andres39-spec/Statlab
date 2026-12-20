@@ -34,7 +34,7 @@ Cuando las piezas se ven distintas, quieres saber si de verdad lo son o si la me
 
 Las estimaciones negativas se fijan en 0. Si la interacción no es significativa, es común juntarla con el término de error y volver a ajustar el modelo sin ella (un corte común es α = 0.05). La reproducibilidad es σ²_operador + σ²_pieza×operador, y el R&R total es la repetibilidad más la reproducibilidad.
 
-**Método Xbarra-R.** El método manual más antiguo estima la repetibilidad como R̄/d₂ con los rangos de los ensayos de cada operador en cada pieza, la reproducibilidad con el rango de los promedios por operador y la variación de las piezas con el rango de los promedios por pieza. El manual de referencia de MSA automotriz tabula las constantes para rangos individuales (un poco mayores que d₂). No puede estimar la interacción, así que se prefiere el método ANOVA.
+**Método Xbarra-R.** El método manual más antiguo estima la repetibilidad como R̄/d₂* con los rangos de los ensayos de cada operador en cada pieza, la reproducibilidad con el rango de los promedios por operador y la variación de las piezas con el rango de los promedios por pieza. d₂* es la constante que tabula el manual de referencia de MSA automotriz para un número dado de rangos, un poco mayor que d₂ cuando son pocos. No puede estimar la interacción, así que se prefiere el método ANOVA.
 
 **Las medidas de resumen:**
 
@@ -88,7 +88,7 @@ ndc = piso(1.41 × 0.04245 / 0.00830) = piso(7.22) = 7.
 {"type": "bar", "title": "Componentes de variación, % de la variación del estudio", "categories": ["R&R total", "Repetibilidad", "Reproducibilidad", "Pieza a pieza"], "values": [19.18, 13.27, 13.85, 98.14], "yLabel": "% VE"}
 ```
 
-Para comparar, el método Xbarra-R con los mismos datos da R̄ = 0.00556, una σ de repetibilidad de 0.00556/1.128 = 0.00493, un R&R de 16.3% de la variación del estudio y de 14.9% de la tolerancia. Difiere del resultado ANOVA sobre todo porque el ANOVA también suma al error la pequeña interacción.
+Para comparar, el método Xbarra-R con los mismos datos da R̄ = 0.00556, una σ de repetibilidad de 0.00556/1.146 = 0.00485 (d₂* para 18 rangos de 2 lecturas), un R&R de 16.2% de la variación del estudio y de 14.9% de la tolerancia, y ndc = 8. Difiere del resultado ANOVA sobre todo porque el ANOVA también suma al error la pequeña interacción.
 
 ## Cómo interpretar los resultados
 

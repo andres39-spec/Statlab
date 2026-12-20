@@ -1,12 +1,16 @@
 //! Example 1 (v1's `src/examples/shaftDiameters.ts`): is a CNC lathe stable and capable?
 //! Descriptive statistics, normality, a sign test, graphs over time, variables control charts, a run
 //! chart, a runs test, the
-//! chunky-data check and capability analysis.
+//! chunky-data check, a gage R&R study of the micrometer, an attribute study of the snap gauge and
+//! capability analysis.
 
 use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
 
-use super::data::{SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, numbers};
+use super::data::{
+    SHAFT_BLOCK, SHAFT_BLOCK_READING, SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_GAGE, SHAFT_RING, SHAFT_SNAP_ACCEPTED,
+    SHAFT_SNAP_REFERENCE, numbers,
+};
 use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
 use super::notes::shaft as N;
 use crate::i18n::Localized;
@@ -15,6 +19,9 @@ use statlab_data::js;
 const SUBGROUPS: usize = 25;
 const SIZE: usize = 5;
 const HOUR: f64 = 3_600_000.0;
+/// The gage study: 10 shafts, 3 operators, 2 rounds.
+const GAGE_PARTS: usize = 10;
+const GAGE_READINGS: usize = 60;
 
 /// 30 November 2026, 06:00, when the first shift starts.
 fn start() -> f64 {
@@ -48,8 +55,8 @@ pub fn shaft_diameters() -> Example {
         file: named("shaft-diameters", "diametros-de-ejes"),
         title: named("Shaft diameters on a CNC lathe", "Diámetros de ejes en un torno CNC"),
         summary: named(
-            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, a sign test of the median, control charts that catch a chipped insert, a runs test, a caliper too coarse for the job, and Cp and Cpk against 25.000 ± 0.050 mm.",
-            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, una prueba de los signos de la mediana, gráficas de control que detectan un inserto despostillado, una prueba de corridas, un calibrador demasiado burdo para el trabajo y Cp y Cpk contra 25.000 ± 0.050 mm.",
+            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, a sign test of the median, control charts that catch a chipped insert, a runs test, a caliper too coarse for the job, a gage R&R study of the micrometer, and Cp and Cpk against 25.000 ± 0.050 mm.",
+            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, una prueba de los signos de la mediana, gráficas de control que detectan un inserto despostillado, una prueba de corridas, un calibrador demasiado burdo para el trabajo, un estudio R&R del micrómetro y Cp y Cpk contra 25.000 ± 0.050 mm.",
         ),
         columns: vec![
             ExampleColumn {
@@ -92,6 +99,69 @@ pub fn shaft_diameters() -> Example {
                 name: named("Coolant", "Refrigerante"),
                 kind: ColumnType::Numeric,
                 values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_COOLANT)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "gagePart",
+                name: named("Study shaft", "Eje del estudio"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells((0..GAGE_READINGS).map(|i| (i % GAGE_PARTS + 1) as f64)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "operator",
+                name: named("Operator", "Operador"),
+                kind: ColumnType::Text,
+                values: Some(ColumnValues::Same(text_cells((0..GAGE_READINGS).map(|i| ["A", "B", "C"][i / GAGE_PARTS % 3])))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "micrometer",
+                name: named("Micrometer", "Micrómetro"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_GAGE)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "ring",
+                name: named("Setting ring", "Anillo patrón"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_RING)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "block",
+                name: named("Gauge block", "Bloque patrón"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_BLOCK)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "blockReading",
+                name: named("Block reading", "Lectura del bloque"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_BLOCK_READING)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "snapShaft",
+                name: named("Snap gauge shaft", "Eje del calibre de herradura"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells((1..=8).map(f64::from)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "snapReference",
+                name: named("True diameter", "Diámetro verdadero"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_SNAP_REFERENCE)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "snapAccepted",
+                name: named("Snap gauge passes", "Pases del calibre"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_SNAP_ACCEPTED)))),
                 formula: None,
             },
         ],
@@ -182,6 +252,60 @@ pub fn shaft_diameters() -> Example {
                 ])
             }),
             N::equivalence,
+            step("stat.quality.gage.crossed", |c, _| {
+                object([
+                    ("part", text(c("gagePart"))),
+                    ("operator", text(c("operator"))),
+                    ("column", text(c("micrometer"))),
+                    ("method", text("anova")),
+                    ("lower", number(24.95)),
+                    ("upper", number(25.05)),
+                    ("historical", number(0.012)),
+                ])
+            }),
+            step("stat.quality.gage.crossed", |c, _| {
+                object([
+                    ("part", text(c("gagePart"))),
+                    ("operator", text(c("operator"))),
+                    ("column", text(c("micrometer"))),
+                    ("method", text("xbarR")),
+                    ("tolerance", number(0.1)),
+                ])
+            }),
+            N::gage,
+            step("stat.quality.gage.emp", |c, _| {
+                object([("part", text(c("gagePart"))), ("operator", text(c("operator"))), ("column", text(c("micrometer")))])
+            }),
+            N::gageEmp,
+            step("stat.quality.gage.run-chart", |c, _| {
+                object([("part", text(c("gagePart"))), ("operator", text(c("operator"))), ("column", text(c("micrometer")))])
+            }),
+            N::gageRun,
+            step("stat.quality.gage.type-1", |c, _| {
+                object([
+                    ("column", text(c("ring"))),
+                    ("reference", number(25.0)),
+                    ("lower", number(24.95)),
+                    ("upper", number(25.05)),
+                    ("resolution", number(0.001)),
+                ])
+            }),
+            N::gageType1,
+            step("stat.quality.gage.linearity-bias", |c, _| {
+                object([("reference", text(c("block"))), ("column", text(c("blockReading"))), ("variation", number(0.072))])
+            }),
+            N::gageLinearity,
+            step("stat.quality.gage.attribute", |c, _| {
+                object([
+                    ("part", text(c("snapShaft"))),
+                    ("reference", text(c("snapReference"))),
+                    ("column", text(c("snapAccepted"))),
+                    ("trials", number(20.0)),
+                    ("side", text("lower")),
+                    ("limit", number(24.95)),
+                ])
+            }),
+            N::gageAttribute,
             step("stat.quality.capability.normal", |c, _| {
                 let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
                 object([

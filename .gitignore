@@ -176,3 +176,4 @@ vite.config.ts.timestamp-*
 
 # The Python for cargo xtask referee (scripts/references/requirements.txt).
 .venv/
+__pycache__/

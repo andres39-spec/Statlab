@@ -123,6 +123,26 @@ fn sample(id: &str) -> Json {
         }
         "stat.anova.means" => json!({ "column": 0, "distribution": "normal", "factor": 2, "factor2": -1, "size": null, "alpha": 0.05 }),
         "stat.anova.equal-variances" => json!({ "columns": [0], "factor": 2, "level": 0.95, "normal": false }),
+        "stat.quality.gage.crossed" => json!({
+            "part": 2, "operator": -1, "column": 0, "method": "anova", "alpha": 0.05, "multiplier": 5.15, "lower": 9, "upper": 12, "tolerance": null, "historical": 0.6,
+        }),
+        "stat.quality.gage.nested" => json!({
+            "part": 6, "operator": 2, "column": 0, "multiplier": 6, "lower": null, "upper": null, "tolerance": 4, "historical": null,
+        }),
+        "stat.quality.gage.run-chart" => json!({ "part": 6, "operator": 2, "column": 0 }),
+        "stat.quality.gage.emp" => {
+            json!({ "part": 6, "operator": 2, "column": 0, "method": "xbarR", "alpha": 0.1, "decision": 0.01, "increment": 0.1 })
+        }
+        "stat.quality.gage.linearity-bias" => json!({ "reference": 6, "column": 0, "variation": 12, "method": "range" }),
+        "stat.quality.gage.attribute" => json!({
+            "part": 1, "reference": 0, "column": 6, "data": "summarized", "trials": 3, "accept": "", "side": "upper", "limit": 10.5, "method": "regression",
+        }),
+        "stat.quality.attribute-agreement" => {
+            json!({ "rating": 5, "sample": 3, "appraiser": 2, "standard": -1, "ordered": false, "level": 0.95 })
+        }
+        "stat.quality.gage.type-1" => json!({
+            "column": 0, "reference": 10.5, "lower": null, "upper": null, "tolerance": 4, "percent": 20, "multiplier": 6, "resolution": 0.1,
+        }),
         "stat.anova.main-effects" => json!({ "columns": [0, 1], "factors": [2, 5] }),
         "stat.anova.interaction" => json!({ "columns": [0], "factors": [2, 5], "full": true }),
         "stat.tables.tally" => json!({ "columns": [2, 5], "percents": true, "cumulative": true }),
@@ -262,7 +282,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 81);
+    assert_eq!(ANALYSES.len(), 89);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

@@ -35,6 +35,11 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("anovaTests.py", "src/analyses/references/anova-tests.json"),
     ("gammaAsymptotic.py", "src/data/references/gamma-asymptotic.json"),
     ("resampling.py", "src/analyses/references/resampling.json"),
+    ("gageRR.py", "src/analyses/references/gage-rr.json"),
+    ("gageAccuracy.py", "src/analyses/references/gage-accuracy.json"),
+    ("attributeGage.py", "src/analyses/references/attribute-gage.json"),
+    ("attributeAgreement.py", "src/analyses/references/attribute-agreement.json"),
+    ("empCrossed.py", "src/analyses/references/emp-crossed.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -97,5 +102,10 @@ scripts!(
     "associationTests.py",
     "anovaTests.py",
     "gammaAsymptotic.py",
-    "resampling.py"
+    "resampling.py",
+    "gageRR.py",
+    "gageAccuracy.py",
+    "attributeGage.py",
+    "attributeAgreement.py",
+    "empCrossed.py"
 );

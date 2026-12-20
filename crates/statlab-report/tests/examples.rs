@@ -52,14 +52,13 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
                 output[0].get("id"),
                 Some(&Js::String(format!("e-example-{}-{}-01", example.id, if lang == Lang::En { "en" } else { "es" })))
             );
-            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2026-12-14T23:55:00.000Z".to_owned())));
-            // The data, which would open the report of a small worksheet (the shafts' and the resin's,
-            // not the molding cell's), stay in the project file; the resin example's message, which its
+            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2026-12-21T02:00:00.000Z".to_owned())));
+            // The data, which would open the report of a small worksheet (the resin's, not the
+            // molding cell's or the shafts' with their gage study), stay in the project file; the resin example's message, which its
             // notes refer to, goes into the report.
             let toggled = built.content.report.get("toggled").cloned();
             let expected = match example.id {
-                "shaft-diameters" => vec!["data".to_owned()],
-                "molding-defects" => vec![],
+                "shaft-diameters" | "molding-defects" => vec![],
                 "fill-weights" | "spot-welding" => vec!["data".to_owned()],
                 _ => vec!["data".to_owned(), format!("e-example-resin-strength-{}-02", if lang == Lang::En { "en" } else { "es" })],
             };
@@ -200,7 +199,7 @@ fn command_ids(text: &str) -> Vec<String> {
             let mut parts = word.split('.');
             parts.next().is_some_and(|first| !first.is_empty() && first.bytes().all(|b| b.is_ascii_lowercase()))
                 && word.contains('.')
-                && parts.all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b == b'-'))
+                && parts.all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'))
         })
         .map(str::to_owned)
         .collect()
@@ -402,8 +401,9 @@ fn the_ai_file_lists_the_tests_and_distributions_and_the_commands_not_built_yet(
     assert!(section(&en, "Tests for special causes").contains("2. 9 points in a row on the same side of the center line"));
     assert!(section(&en, "Distributions").contains("- \"normal\": mean (any number), standard deviation (positive)"));
     assert!(section(&es, "Distribuciones").contains("- \"binomial\":"));
-    // Every P2 command is built, so the planned commands start with P3's.
-    assert!(section(&en, "Not in StatLab yet").contains(", phase P3: ") && !section(&en, "Not in StatLab yet").contains(", phase P2: "));
+    // Every P2 and P3 command is built, so the planned commands are later phases'.
+    let planned = section(&en, "Not in StatLab yet");
+    assert!(planned.contains(", phase P6: ") && !planned.contains(", phase P2: ") && !planned.contains(", phase P3: "));
     for (id, leaf) in all_leaves() {
         if leaf.phase.is_some() {
             assert!(!en.contains(&format!("`{id}`")), "{id}");

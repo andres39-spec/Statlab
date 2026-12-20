@@ -13,6 +13,8 @@ use statlab_data::worksheet::Worksheet;
 use super::anom::{AnomSettings, anom_script};
 use super::anova::{AnovaSettings, anova_script};
 use super::association::{AssociationSettings, association_script};
+use super::attribute_agreement::{AttributeAgreementSettings, attribute_agreement_script};
+use super::attribute_gage::{AttributeGageSettings, attribute_gage_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
@@ -22,9 +24,13 @@ use super::control_charts::{ControlChartSettings, Historical, control_chart_scri
 use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
+use super::emp::{EmpSettings, emp_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
+use super::gage::{GageSettings, gage_script};
+use super::gage_accuracy::{LinearitySettings, Type1Settings, linearity_script, type1_script};
+use super::gage_run::{GageRunSettings, gage_run_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
@@ -123,6 +129,14 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.pareto", "pareto_chart.py"),
     ("stat.quality.cause-effect", "cause_and_effect.py"),
     ("stat.quality.chunky-data", "chunky_data_check.py"),
+    ("stat.quality.gage.crossed", "gage_rr_crossed.py"),
+    ("stat.quality.gage.nested", "gage_rr_nested.py"),
+    ("stat.quality.gage.run-chart", "gage_run_chart.py"),
+    ("stat.quality.gage.linearity-bias", "gage_linearity_bias.py"),
+    ("stat.quality.gage.type-1", "gage_type_one.py"),
+    ("stat.quality.gage.attribute", "attribute_gage_study.py"),
+    ("stat.quality.gage.emp", "emp_crossed.py"),
+    ("stat.quality.attribute-agreement", "attribute_agreement_analysis.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -666,6 +680,100 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 increment: nullable(s, "increment")?,
             };
             chunky_script(ws, &settings, regional)
+        }
+        "stat.quality.gage.crossed" => {
+            let settings = GageSettings {
+                part: column(s, "part")?,
+                operator: optional_column(s, "operator")?,
+                column: column(s, "column")?,
+                method: text(s, "method")?,
+                alpha: number(s, "alpha")?,
+                multiplier: number(s, "multiplier")?,
+                lower: nullable(s, "lower")?,
+                upper: nullable(s, "upper")?,
+                tolerance: nullable(s, "tolerance")?,
+                historical: nullable(s, "historical")?,
+            };
+            gage_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.gage.nested" => {
+            let settings = GageSettings {
+                part: column(s, "part")?,
+                operator: Some(column(s, "operator")?),
+                column: column(s, "column")?,
+                method: "nested".to_owned(),
+                alpha: 0.05,
+                multiplier: number(s, "multiplier")?,
+                lower: nullable(s, "lower")?,
+                upper: nullable(s, "upper")?,
+                tolerance: nullable(s, "tolerance")?,
+                historical: nullable(s, "historical")?,
+            };
+            gage_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.gage.run-chart" => {
+            let settings =
+                GageRunSettings { part: column(s, "part")?, operator: optional_column(s, "operator")?, column: column(s, "column")? };
+            gage_run_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.gage.linearity-bias" => {
+            let settings = LinearitySettings {
+                reference: column(s, "reference")?,
+                column: column(s, "column")?,
+                variation: nullable(s, "variation")?,
+                method: text(s, "method")?,
+            };
+            linearity_script(ws, &settings)
+        }
+        "stat.quality.gage.type-1" => {
+            let settings = Type1Settings {
+                column: column(s, "column")?,
+                reference: number(s, "reference")?,
+                lower: nullable(s, "lower")?,
+                upper: nullable(s, "upper")?,
+                tolerance: nullable(s, "tolerance")?,
+                percent: number(s, "percent")?,
+                multiplier: number(s, "multiplier")?,
+                resolution: nullable(s, "resolution")?,
+            };
+            type1_script(ws, &settings)?
+        }
+        "stat.quality.gage.attribute" => {
+            let settings = AttributeGageSettings {
+                part: column(s, "part")?,
+                reference: column(s, "reference")?,
+                column: column(s, "column")?,
+                data: text(s, "data")?,
+                trials: nullable(s, "trials")?,
+                accept: text(s, "accept")?,
+                side: text(s, "side")?,
+                limit: number(s, "limit")?,
+                method: text(s, "method")?,
+            };
+            attribute_gage_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.gage.emp" => {
+            let settings = EmpSettings {
+                part: column(s, "part")?,
+                operator: column(s, "operator")?,
+                column: column(s, "column")?,
+                method: text(s, "method")?,
+                alpha: number(s, "alpha")?,
+                decision: number(s, "decision")?,
+                increment: nullable(s, "increment")?,
+            };
+            emp_script(ws, &settings, regional, natural)?
+        }
+        "stat.quality.attribute-agreement" => {
+            let settings = AttributeAgreementSettings {
+                rating: column(s, "rating")?,
+                sample: column(s, "sample")?,
+                appraiser: column(s, "appraiser")?,
+                standard: optional_column(s, "standard")?,
+                ordered: flag(s, "ordered")?,
+                level: number(s, "level")?,
+            };
+            attribute_agreement_script(ws, &settings, regional, natural)?
         }
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => {
             let analysis = &id["stat.quality.capability.".len()..];

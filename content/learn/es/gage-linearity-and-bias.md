@@ -36,9 +36,11 @@ t = b / EE(b),   gl = n − 2
 
 Una pendiente b distinta de cero significa que el sesgo cambia a lo largo del rango: el instrumento tiene un problema de **linealidad**, por lo general un error de ganancia o de escala. Una ordenada a distinta de cero con pendiente plana significa una diferencia constante, por lo general un error de cero.
 
-El sesgo promedio de cada nivel de referencia también se prueba con una [prueba t de 1 muestra](learn:one-sample-t-test): t = sesgo promedio / (s/√m), con m − 1 grados de libertad. Algunas implementaciones usan la desviación estándar de repetibilidad combinada en lugar de la s de cada nivel.
+El sesgo promedio de cada nivel de referencia también se prueba con una [prueba t de 1 muestra](learn:one-sample-t-test): t = sesgo promedio / (s/√m), con m − 1 grados de libertad. El manual de referencia MSA automotriz toma en cambio la repetibilidad de cada nivel de su rango, R/d₂*, con los grados de libertad de Patnaik, y prueba el sesgo promedio de todas las lecturas con R̄/d₂*.
 
 La revisión gráfica del manual es una banda de confianza de 95% alrededor de la línea ajustada: si la línea "sesgo = 0" queda dentro de la banda en todo el rango, el instrumento se acepta como lineal y sin sesgo. Los resúmenes comunes son linealidad = |b| × variación del proceso, %linealidad = |b| × 100 y %sesgo = |sesgo promedio| / variación del proceso × 100.
+
+**En StatLab**, **Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Linealidad y sesgo del sistema de medición…** toma una columna de valores de referencia y una de lecturas, una lectura por fila, y si quieres la variación del proceso. Da la regresión del sesgo sobre la referencia con sus pruebas, s y R², el sesgo promedio de cada referencia y el de todas las lecturas probados contra 0 y, con la variación del proceso, la linealidad, el %linealidad y cada %sesgo; la gráfica muestra cada sesgo, el promedio de cada nivel, la línea ajustada con su banda de 95% y la línea sin sesgo. Cada sesgo se calcula tal como están escritos los valores, así que 24.981 − 24.98 es exactamente 0.001. **Repetibilidad para las pruebas del sesgo** elige cómo: **Rango muestral**, la opción por defecto, como lo hace el manual MSA (el rango de cada nivel entre d₂*, y el rango promedio entre d₂* para el promedio, cuando todas las referencias tienen el mismo número de lecturas), o **Desviación estándar muestral** (la s de cada nivel, y la combinada para el promedio). El ejemplo de abajo usa la desviación estándar muestral.
 
 ## Ejemplo
 
