@@ -37,6 +37,10 @@ pub struct FitRegressionSettings {
     pub alpha_remove: Option<f64>,
     /// Keep every step's model hierarchical.
     pub hierarchical: bool,
+    /// Predict the response at the rows that have every predictor but no response.
+    pub predict: bool,
+    /// The confidence level of the predictions' intervals, a fraction.
+    pub level: f64,
 }
 
 /// The selection's alphas, the method's defaults where none is given: to enter (stepwise and
@@ -325,7 +329,47 @@ def fit_model(model, full=True):
                 "standardized": standardized[i], "largeResidual": large, "unusualX": far,
             })
 
-    return {
+    # Predictions at the new settings: the fit x0'b, its standard error S*sqrt(h0) with
+    # h0 = x0'(X'WX)^-1 x0, and the intervals for the mean there and for one new value (weight 1).
+    predictions = None
+    if predict is not None:
+        tq = Fraction(stats.t.ppf(1 - (1 - confidence) / 2, df))
+        if weights is None:
+            plain = inverse
+        else:
+            plain = solve([[sum(X[a][i] * X[bb][i] for i in range(n)) for bb in keep] for a in keep],
+                          [[Fraction(int(i == j)) for j in range(p)] for i in range(p)])
+
+        def quadratic(v, x):
+            return sum(x[a] * v[a][bb] * x[bb] for a in range(p) for bb in range(p))
+
+        most = max(quadratic(plain, rows_x[i]) for i in range(n))
+        predictions = []
+        for r, row in enumerate(predict["rows"]):
+            x0 = []
+            for j in keep:
+                t, levels, conts, cats = meta[j]
+                v = Fraction(1)
+                for f in conts:
+                    v *= Fraction(predict["continuous"][f][r])
+                if any(predict["categorical"][g][r] != lv for g, lv in zip(cats, levels)):
+                    v = Fraction(0)
+                x0.append(v)
+            h0 = quadratic(inverse, x0)
+            value = sum(b[a] * x0[a] for a in range(p))
+            se, wide = root(mse * h0), root(mse * (1 + h0))
+            entry = {
+                "row": row, "fit": to_float(value), "se": se,
+                "lower": None if se is None else to_float(value - tq * Fraction(se)),
+                "upper": None if se is None else to_float(value + tq * Fraction(se)),
+                "piLower": None if wide is None else to_float(value - tq * Fraction(wide)),
+                "piUpper": None if wide is None else to_float(value + tq * Fraction(wide)),
+                "beyond": quadratic(plain, x0) > most * (1 + Fraction(1, 10**9)),
+            }
+            # As the engine writes it, a bound past the doubles leaves the prediction interval out.
+            predictions.append({key: v for key, v in entry.items() if v is not None or key not in ("piLower", "piUpper")})
+
+    out = {
         "n": n, "rank": p, "model": list(model), "coefficients": coefficients,
         "s": s, "rSquared": summary["rSquared"], "rSquaredAdj": summary["rSquaredAdj"], "rSquaredPred": summary["rSquaredPred"],
         "press": None if press is None else to_float(press), "aicc": aicc, "bic": bic,
@@ -336,6 +380,9 @@ def fit_model(model, full=True):
         "standardized": standardized, "leverage": [float(h) for h in leverage], "unusual": unusual,
         "selection": None,
     }
+    if predictions is not None:
+        out["predictions"] = predictions
+    return out
 
 
 def select(chosen):
@@ -455,6 +502,9 @@ if s is not None and result["rSquared"] is not None:
     print(f"S = {s:.6g}, R-sq = {100 * result['rSquared']:.2f}%")
 if regression["p"] is not None:
     print(f"Regression: F = {regression['f']:.6g}, p = {regression['p']:.4g}")
+for at in result.get("predictions", []):
+    shown = "beyond the doubles" if at["fit"] is None else format(at["fit"], ".6g")
+    print(f"Row {at['row']}: fit {shown}" + (" (beyond the data)" if at["beyond"] else ""))
 "#;
 
 fn py_list(values: &[f64]) -> String {
@@ -469,9 +519,98 @@ struct Factor {
     codes: Vec<usize>,
 }
 
+/// The rows to predict at: each continuous predictor's values, each categorical predictor's level
+/// (by its place among the levels fitted) and each row's number.
+pub(crate) struct NewRows {
+    pub x: Vec<Vec<f64>>,
+    pub codes: Vec<Vec<usize>>,
+    pub rows: Vec<usize>,
+}
+
 /// The rows where the response, every predictor and the weight have a value: the response, the
-/// continuous predictors, the categorical ones, the weights and the rows' numbers.
-type Observations = (Vec<f64>, Vec<Vec<f64>>, Vec<Factor>, Option<Vec<f64>>, Vec<usize>);
+/// continuous predictors, the categorical ones, the weights and the rows' numbers; and, when asked
+/// for, the rows to predict at.
+struct Observations {
+    y: Vec<f64>,
+    x: Vec<Vec<f64>>,
+    factors: Vec<Factor>,
+    weights: Option<Vec<f64>>,
+    rows: Vec<usize>,
+    new: Option<NewRows>,
+}
+
+/// The rows with every predictor but no response (a blank, text, or past the response column's
+/// end) and for which `also` holds: their continuous values and the levels of their categorical
+/// predictors among the levels fitted (`levels`, by group index), which each must be.
+pub(crate) fn new_rows(
+    response_present: impl Fn(usize) -> bool,
+    continuous: &[&[super::CellValue]],
+    groups: &[super::graphs::GroupIndex],
+    levels: &[Vec<usize>],
+    also: impl Fn(usize) -> bool,
+) -> Result<NewRows, String> {
+    let end = continuous.iter().map(|c| c.len()).chain(groups.iter().map(|g| g.of.len())).max().unwrap_or(0);
+    let mut new = NewRows { x: vec![Vec::new(); continuous.len()], codes: vec![Vec::new(); groups.len()], rows: Vec::new() };
+    'rows: for i in 0..end {
+        if response_present(i) || !also(i) {
+            continue;
+        }
+        let mut values = Vec::new();
+        for column in continuous {
+            let Some(v) = column.get(i).and_then(finite) else { continue 'rows };
+            values.push(v);
+        }
+        let mut codes = Vec::new();
+        for (group, present) in groups.iter().zip(levels) {
+            let Some(g) = group.of.get(i).copied().flatten() else { continue 'rows };
+            let Some(code) = present.iter().position(|&q| q == g) else {
+                return Err(format!(
+                    "Row {} has {} = {}, a level not in the rows fitted, so the model cannot predict there.",
+                    i + 1,
+                    group.name,
+                    group.labels[g]
+                ));
+            };
+            codes.push(code);
+        }
+        for (column, v) in new.x.iter_mut().zip(values) {
+            column.push(v);
+        }
+        for (column, code) in new.codes.iter_mut().zip(codes) {
+            column.push(code);
+        }
+        new.rows.push(i + 1);
+    }
+    Ok(new)
+}
+
+/// The new rows as Python's dictionary of lists, or None.
+pub(crate) fn new_rows_py(new: Option<&NewRows>) -> String {
+    let Some(new) = new else { return "None".to_owned() };
+    let codes = |codes: &Vec<usize>| format!("[{}]", codes.iter().map(usize::to_string).collect::<Vec<_>>().join(", "));
+    format!(
+        "{{\"continuous\": [{}], \"categorical\": [{}], \"rows\": [{}]}}",
+        new.x.iter().map(|values| py_list(values)).collect::<Vec<_>>().join(", "),
+        new.codes.iter().map(codes).collect::<Vec<_>>().join(", "),
+        new.rows.iter().map(usize::to_string).collect::<Vec<_>>().join(", "),
+    )
+}
+
+/// The new rows as the engine's `predict`, and as the meta keeps them to show their settings.
+pub(crate) fn new_rows_json(new: &NewRows, levels: &[Vec<String>]) -> (Value, Value) {
+    let input = json!({ "continuous": new.x, "categorical": new.codes, "rows": new.rows });
+    let shown = json!({
+        "rows": new.rows,
+        "continuous": new.x,
+        "categorical": new
+            .codes
+            .iter()
+            .zip(levels)
+            .map(|(codes, levels)| codes.iter().map(|&c| levels[c].clone()).collect::<Vec<_>>())
+            .collect::<Vec<_>>(),
+    });
+    (input, shown)
+}
 
 fn observations(
     worksheet: &Worksheet,
@@ -507,25 +646,35 @@ fn observations(
     }
     let y = used.iter().filter_map(|&i| finite(&response[i])).collect();
     let x = continuous.iter().map(|column| used.iter().filter_map(|&i| finite(&column[i])).collect()).collect();
-    let factors = groups
-        .into_iter()
+    // The levels seen in the rows used, in the column's order.
+    let present: Vec<Vec<usize>> = groups
+        .iter()
         .map(|group| {
-            // The levels seen in the rows used, in the column's order.
             let mut present: Vec<usize> = used.iter().filter_map(|&i| group.of[i]).collect();
             present.sort_unstable();
             present.dedup();
-            if present.len() > MOST_LEVELS {
-                return Err(format!("A categorical predictor may have at most {MOST_LEVELS} levels."));
-            }
-            Ok(Factor {
-                name: group.name.clone(),
-                levels: present.iter().map(|&g| group.labels[g].clone()).collect(),
-                codes: used.iter().filter_map(|&i| group.of[i]).map(|g| present.iter().position(|&q| q == g).unwrap_or(0)).collect(),
-            })
+            present
         })
-        .collect::<Result<_, String>>()?;
+        .collect();
+    if present.iter().any(|levels| levels.len() > MOST_LEVELS) {
+        return Err(format!("A categorical predictor may have at most {MOST_LEVELS} levels."));
+    }
+    let factors = groups
+        .iter()
+        .zip(&present)
+        .map(|(group, present)| Factor {
+            name: group.name.clone(),
+            levels: present.iter().map(|&g| group.labels[g].clone()).collect(),
+            codes: used.iter().filter_map(|&i| group.of[i]).map(|g| present.iter().position(|&q| q == g).unwrap_or(0)).collect(),
+        })
+        .collect();
     let w = weights.map(|column| used.iter().filter_map(|&i| finite(&column[i])).collect());
-    Ok((y, x, factors, w, used.iter().map(|i| i + 1).collect()))
+    let new = if settings.predict {
+        Some(new_rows(|i| response.get(i).and_then(finite).is_some(), &continuous, &groups, &present, |_| true)?)
+    } else {
+        None
+    };
+    Ok(Observations { y, x, factors, weights: w, rows: used.iter().map(|i| i + 1).collect(), new })
 }
 
 /// The run of Fit regression model: its Python, its meta and the engine's input.
@@ -537,7 +686,7 @@ pub fn fit_regression_script(
 ) -> Result<Built, String> {
     let terms = model_terms(&settings.model, settings.continuous.len(), settings.categorical.len())
         .ok_or("The model must be linear, with interactions or quadratic.")?;
-    let (y, x, factors, weights, rows) = observations(worksheet, settings, regional, natural)?;
+    let Observations { y, x, factors, weights, rows, new } = observations(worksheet, settings, regional, natural)?;
     let response = variable_name(worksheet, settings.response);
     let continuous_names: Vec<String> = settings.continuous.iter().map(|&column| variable_name(worksheet, column)).collect();
     let weights_name = settings.weights.map(|column| variable_name(worksheet, column));
@@ -576,7 +725,7 @@ pub fn fit_regression_script(
         },
     );
     let mut code = format!(
-        "# Fit regression model of {response}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport itertools\nimport math\nfrom fractions import Fraction\n\nfrom scipy import stats\n\n# The response ({response}) in the rows where every value is present.\ny = {}\n# The continuous predictors.\ncontinuous = [\n{}\n]\n# The categorical predictors: their levels (the first the reference) and each row's level.\ncategorical = [\n{}\n]\n# The terms: each a list of predictors, the continuous first (0, 1, ...), then the categorical.\nterms = {}\nweights = {}\nrows = [{}]  # each row's place in the worksheet\n# How the terms are chosen (None: every term is in the model).\nselection = {}\n",
+        "# Fit regression model of {response}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport itertools\nimport math\nfrom fractions import Fraction\n\nfrom scipy import stats\n\n# The response ({response}) in the rows where every value is present.\ny = {}\n# The continuous predictors.\ncontinuous = [\n{}\n]\n# The categorical predictors: their levels (the first the reference) and each row's level.\ncategorical = [\n{}\n]\n# The terms: each a list of predictors, the continuous first (0, 1, ...), then the categorical.\nterms = {}\nweights = {}\nrows = [{}]  # each row's place in the worksheet\n# How the terms are chosen (None: every term is in the model).\nselection = {}\n# The rows to predict at (None: none): each continuous predictor's values and each categorical one's level.\npredict = {}\nconfidence = {}  # the confidence level of the predictions' intervals\n",
         py_list(&y),
         continuous_py.join("\n"),
         categorical_py.join("\n"),
@@ -584,8 +733,12 @@ pub fn fit_regression_script(
         weights.as_ref().map_or_else(|| "None".to_owned(), |w| py_list(w)),
         rows.iter().map(usize::to_string).collect::<Vec<_>>().join(", "),
         selection_py,
+        new_rows_py(new.as_ref()),
+        js::number_to_string(settings.level),
     );
     code.push_str(SCRIPT);
+    let levels: Vec<Vec<String>> = factors.iter().map(|f| f.levels.clone()).collect();
+    let predicted = new.as_ref().map(|new| new_rows_json(new, &levels));
     let meta = json!({
         "response": response,
         "continuous": continuous_names,
@@ -602,8 +755,10 @@ pub fn fit_regression_script(
         "residuals": settings.residuals,
         "selection": selection,
         "decimals": data_decimals(values_of(worksheet, settings.response).iter()),
+        "predict": predicted.as_ref().map(|(_, shown)| shown.clone()),
+        "level": js::number(&js::to_precision(100.0 * settings.level, 12)),
     });
-    let input = json!({
+    let mut input = json!({
         "y": y,
         "continuous": x,
         "categorical": factors.iter().map(|f| json!({ "levels": f.levels, "codes": f.codes })).collect::<Vec<_>>(),
@@ -611,7 +766,11 @@ pub fn fit_regression_script(
         "weights": weights,
         "rows": rows,
         "selection": selection,
+        "level": settings.level,
     });
+    if let Some((predict, _)) = predicted {
+        input["predict"] = predict;
+    }
     Ok(Built { script: PythonScript { code, packages: vec!["scipy"] }, meta, input })
 }
 
@@ -663,6 +822,50 @@ fn indices(value: &Value) -> Vec<usize> {
 /// The terms fitted, by their places among the candidates: every one when no selection ran.
 pub fn fitted_terms(value: &Value, candidates: usize) -> Vec<usize> {
     if value["model"].is_array() { indices(&value["model"]) } else { (0..candidates).collect() }
+}
+
+/// The predictions' table: each new row's number and settings, the fit, its standard error, the
+/// confidence interval, the prediction interval (`intervals`: least squares) and whether the
+/// setting is beyond the data.
+pub(crate) fn predictions_table(meta: &Value, value: &Value, intervals: bool) -> Option<Value> {
+    let predictions = value["predictions"].as_array().filter(|list| !list.is_empty())?;
+    let shown = &meta["predict"];
+    let names = predictor_names(meta);
+    let continuous = meta["continuous"].as_array().map_or(0, Vec::len);
+    let mut columns = vec![(p("regObs"), "count")];
+    for (f, name) in names.iter().enumerate() {
+        columns.push((m("regName", &[("name", json!(name))]), if f < continuous { "sig6" } else { "text" }));
+    }
+    let exposure = &shown["exposure"];
+    if let Some(name) = meta["exposure"].as_str().filter(|_| exposure.is_array()) {
+        columns.push((m("regName", &[("name", json!(name))]), "sig6"));
+    }
+    columns.extend([(p("regFit"), "sig6"), (p("regSeFit"), "sig4"), (p("regCiLower"), "sig6"), (p("regCiUpper"), "sig6")]);
+    if intervals {
+        columns.extend([(p("regPiLower"), "sig6"), (p("regPiUpper"), "sig6")]);
+    }
+    columns.push((p("regNote"), "text"));
+    let rows = predictions
+        .iter()
+        .enumerate()
+        .map(|(i, at)| {
+            let mut row = vec![at["row"].clone()];
+            for f in 0..names.len() {
+                row.push(if f < continuous { shown["continuous"][f][i].clone() } else { shown["categorical"][f - continuous][i].clone() });
+            }
+            if exposure.is_array() && meta["exposure"].is_string() {
+                row.push(exposure[i].clone());
+            }
+            row.extend([at["fit"].clone(), at["se"].clone(), at["lower"].clone(), at["upper"].clone()]);
+            if intervals {
+                row.extend([at["piLower"].clone(), at["piUpper"].clone()]);
+            }
+            row.push(if at["beyond"].as_bool() == Some(true) { p("regBeyond") } else { p("regEmpty") });
+            row
+        })
+        .collect();
+    let percent = num("number", &meta["level"]);
+    Some(table(m("regPredictCaption", &[("percent", percent)]), &columns, rows))
 }
 
 /// Fit regression model's result, from the engine's output and the builder's meta.
@@ -809,6 +1012,10 @@ pub fn read_fit_regression(meta: &statlab_data::json::Js, value: Option<&statlab
         ],
         anova,
     ));
+    // The predictions at the rows with no response.
+    if let Some(table) = predictions_table(&meta, &value, true) {
+        tables.push(table);
+    }
     // The unusual observations.
     let unusual = value["unusual"].as_array().cloned().unwrap_or_default();
     if !unusual.is_empty() {

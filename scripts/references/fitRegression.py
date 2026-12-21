@@ -37,6 +37,12 @@ significant digits from the methods Minitab 22.6's help describes:
 - Each row's fit, residual, leverage and standardized residual
   √wᵢ·eᵢ/(S√(1 − hᵢ)); unusual when |standardized| > 2 or
   hᵢ > min(3p/n, 0.99).
+- Predictions at new settings x₀ (the rows with no response): the fit x₀ᵀb,
+  SE = S√h₀ with h₀ = x₀ᵀ(XᵀWX)⁻¹x₀, the confidence interval fit ± t·SE and
+  the prediction interval fit ± t·S√(1 + h₀) for one new value of weight 1,
+  t the 1 − (1 − level)/2 quantile on n − p degrees of freedom; a setting is
+  beyond the data when x₀ᵀ(XᵀX)⁻¹x₀ (unweighted) is above every row's
+  xᵢᵀ(XᵀX)⁻¹xᵢ.
 
 The published checks: the wrinkle resistance study Minitab 22.6's help works
 for Fit Regression Model (32 cotton fabric samples: rating on concentration,
@@ -85,6 +91,30 @@ def t_sf(t, df):
 def f_sf(f, d1, d2):
     f, d1, d2 = mp.mpf(f), mp.mpf(d1), mp.mpf(d2)
     return mp.betainc(d2 / 2, d1 / 2, 0, d2 / (d2 + d1 * f), regularized=True)
+
+
+def t_quantile(q, df):
+    """The t with an upper tail of q on df degrees of freedom, by the secant method from SciPy's."""
+    from scipy import stats
+    start = mp.mpf(float(stats.t.isf(float(q), float(df))))
+    return mp.findroot(lambda t: t_sf(t, df) - q, (start, start * (1 + mp.mpf('1e-6'))), solver='secant', tol=mp.mpf(10) ** -90)
+
+
+def new_row(inp, i, term, levels):
+    """A design column's value at new setting i."""
+    predict = inp['predict']
+    c = len(inp['continuous'])
+    v = mp.mpf(1)
+    if term is None:
+        return v
+    factors = inp['terms'][term]
+    for f in factors:
+        if f < c:
+            v *= mp.mpf(predict['continuous'][f][i])
+    for f, level in zip([f for f in factors if f >= c], levels):
+        if predict['categorical'][f - c][i] != level:
+            return mp.mpf(0)
+    return v
 
 
 def design(inp, model):
@@ -306,7 +336,31 @@ def fit_model(D, model, full=True):
         if large or far:
             unusual.append({'row': rows[i], 'y': sub['y'][i], 'fit': number(y[i] - e[i]), 'residual': number(e[i]),
                             'standardized': standardized[i], 'largeResidual': large, 'unusualX': bool(far)})
-    return {
+    # Predictions at the new settings.
+    predictions = None
+    if inp.get('predict') is not None:
+        predict = inp['predict']
+        level = mp.mpf(inp.get('level', 0.95))
+        tq = t_quantile((1 - level) / 2, df)
+        _, plain, _ = solve_fit(X, [mp.mpf(0)] * n, [mp.mpf(1)] * n, keep)
+        reach = [mp.fsum(keptX[i][a] * plain[a, bb] * keptX[i][bb] for a in range(p) for bb in range(p)) for i in range(n)]
+        most = max(reach)
+        count = len(predict['rows'])
+        predictions = []
+        for i in range(count):
+            x0 = [new_row(inp, i, columns[j][1], columns[j][2]) for j in keep]
+            h0 = mp.fsum(x0[a] * inverse[a, bb] * x0[bb] for a in range(p) for bb in range(p))
+            r0 = mp.fsum(x0[a] * plain[a, bb] * x0[bb] for a in range(p) for bb in range(p))
+            value = mp.fsum(b[a] * x0[a] for a in range(p))
+            se = s * mp.sqrt(h0)
+            wide = s * mp.sqrt(1 + h0)
+            predictions.append({
+                'row': predict['rows'][i], 'fit': number(value), 'se': number(se),
+                'lower': number(value - tq * se), 'upper': number(value + tq * se),
+                'piLower': number(value - tq * wide), 'piUpper': number(value + tq * wide),
+                'beyond': bool(r0 > most * (1 + mp.mpf('1e-9'))),
+            })
+    out = {
         'n': n, 'rank': p, 'model': list(model), 'coefficients': coefficients,
         **{key_: summary[key_] for key_ in ('s', 'rSquared', 'rSquaredAdj', 'rSquaredPred')},
         'press': number(press), 'aicc': summary['aicc'], 'bic': summary['bic'],
@@ -318,6 +372,9 @@ def fit_model(D, model, full=True):
         'standardized': standardized, 'leverage': [number(v) for v in h], 'unusual': unusual,
         'selection': None,
     }
+    if predictions is not None:
+        out['predictions'] = predictions
+    return out
 
 
 DEFAULT_ALPHAS = {'stepwise': (0.15, 0.15), 'forward': (0.25, None), 'backward': (None, 0.1), 'forwardAicc': (None, None), 'forwardBic': (None, None)}
@@ -440,7 +497,7 @@ def fit_regression(inp):
 CASES = []
 
 
-def case(name, y, continuous=(), categorical=(), terms=None, weights=None, selection=None):
+def case(name, y, continuous=(), categorical=(), terms=None, weights=None, selection=None, predict=None, level=None):
     continuous = [list(map(float, col)) for col in continuous]
     categorical = [{'levels': list(levels), 'codes': list(codes)} for levels, codes in categorical]
     if terms is None:
@@ -449,6 +506,13 @@ def case(name, y, continuous=(), categorical=(), terms=None, weights=None, selec
            'weights': None if weights is None else [float(v) for v in weights], 'rows': list(range(1, len(y) + 1))}
     if selection is not None:
         inp['selection'] = selection
+    if predict is not None:
+        news, codes = predict if isinstance(predict, tuple) else (predict, [])
+        count = len(news[0]) if news else len(codes[0])
+        inp['predict'] = {'continuous': [list(map(float, col)) for col in news], 'categorical': [list(col) for col in codes],
+                          'rows': list(range(len(y) + 1, len(y) + count + 1))}
+    if level is not None:
+        inp['level'] = level
     out = fit_regression(inp)
     CASES.append({'name': name, 'input': inp, 'output': out})
     return out
@@ -502,6 +566,8 @@ nine = [u for u in wr['unusual'] if u['row'] == 9]
 assert len(wr['unusual']) == 1 and nine and printed(nine[0]['fit'], 3.178, 3) and printed(nine[0]['residual'], 1.622, 3)
 assert printed(nine[0]['standardized'], 2.06, 2) and nine[0]['largeResidual'] and not nine[0]['unusualX']
 assert printed(wr['aicc'], 87.3944, 4) and printed(wr['bic'], 92.8288, 4)
+# Predictions at a setting inside the data and one beyond it.
+case('Wrinkle resistance, predictions', RATING, [CONC, RATIO, TEMP, TIME], predict=[[6, 20], [7, 7], [150, 150], [4, 4]])
 case('Wrinkle resistance with every two-way interaction', RATING, [CONC, RATIO, TEMP, TIME], terms=interactions(4))
 case('Wrinkle resistance, full quadratic', RATING, [CONC, RATIO, TEMP, TIME], terms=quadratic(4))
 
@@ -553,18 +619,31 @@ case('Shifts by lines with their interaction', out, [], [(['Day', 'Night'], shif
 case('Shifts by lines and temperature, with replicates', out, [temp], [(['Day', 'Night'], shift_codes), (['1', '2', '3'], line_codes)],
      terms=[[0], [1], [2], [1, 2]])
 
+case('Shifts by lines and temperature, predictions at 90%', out, [temp], [(['Day', 'Night'], shift_codes), (['1', '2', '3'], line_codes)],
+     terms=[[0], [1], [2], [1, 2]], predict=([[21.5, 25.0, 20.0]], [[0, 1, 1], [2, 0, 1]]), level=0.9)
+# A line worked by hand: x̄ = 3, Sxx = 10, b = (2.2, 0.6), MSE = 2.4/3 = 0.8. At x = 6 the fit is
+# 5.8 with h₀ = 1/5 + 9/10 = 1.1, so SE = √0.88; at x = 3, h₀ = 0.2. Beyond the data: x = 6, whose
+# h₀ passes the ends' 0.6, and not x = 3.
+line_by_hand = case('A line by hand, predictions', [2, 4, 5, 4, 5], [[1, 2, 3, 4, 5]], predict=[[6, 3]])
+first, middle = line_by_hand['predictions']
+t3 = 3.182446305284263
+assert abs(first['fit'] - 5.8) < 1e-14 and abs(first['se'] - math.sqrt(0.88)) < 1e-14 and abs(middle['se'] - math.sqrt(0.16)) < 1e-14
+assert abs(first['upper'] - (5.8 + t3 * math.sqrt(0.88))) < 1e-12 and abs(first['piUpper'] - (5.8 + t3 * math.sqrt(0.8 * 2.1))) < 1e-12
+assert first['beyond'] and not middle['beyond']
+
 # Weights, and a row of weight 0 left out.
 weights = [1.0, 2.0, 0.5, 4.0, 1.0, 1.0, 3.0, 0.25, 2.0, 1.0, 0.0, 1.5]
 xw = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0]
 yw = [2.3, 4.1, 6.4, 7.9, 10.4, 11.6, 14.5, 15.8, 18.1, 20.6, 99.0, 24.2]
 case('Weighted, one row of weight 0', yw, [xw, [v * v for v in xw]], weights=weights)
-case('Weighted with replicates', [2.1, 2.5, 3.9, 4.4, 6.2, 5.8, 8.1, 7.7], [[1, 1, 2, 2, 3, 3, 4, 4]], weights=[1, 3, 2, 2, 1, 4, 2, 1])
+case('Weighted with replicates', [2.1, 2.5, 3.9, 4.4, 6.2, 5.8, 8.1, 7.7], [[1, 1, 2, 2, 3, 3, 4, 4]], weights=[1, 3, 2, 2, 1, 4, 2, 1],
+     predict=[[0.5, 2.5, 4.5]])
 
 # An aliased predictor: the third is the sum of the first two.
 a1 = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
 a2 = [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0, 5.0, 3.0]
 ya = [5.2, 4.9, 9.1, 8.0, 12.3, 18.8, 11.7, 18.1, 18.0, 16.2]
-case('An aliased predictor', ya, [a1, a2, [u + v for u, v in zip(a1, a2)]])
+case('An aliased predictor', ya, [a1, a2, [u + v for u, v in zip(a1, a2)]], predict=[[4.5, 12], [2, 0], [6.5, 12]])
 # A level that never meets another factor's level: their interaction column is all 0, aliased.
 case('An empty cell', [3.0, 3.4, 5.1, 5.5, 4.2, 4.0, 2.9, 6.0], [], [(['a', 'b'], [0, 0, 1, 1, 0, 0, 1, 0]), (['x', 'y', 'z'], [0, 0, 0, 0, 1, 1, 2, 2])],
      terms=[[0], [1], [0, 1]])
@@ -572,7 +651,7 @@ case('An empty cell', [3.0, 3.4, 5.1, 5.5, 4.2, 4.0, 2.9, 6.0], [], [(['a', 'b']
 # Values near 1e200 and 1e-200 (a power of two apart from the wrinkle study).
 case('Predictors near 1e200, response near 1e-200', [math.ldexp(v, -664) for v in RATING],
      [[math.ldexp(v, 664) for v in CONC], [math.ldexp(v, -664) for v in RATIO], TEMP, TIME], terms=[[0], [1], [2], [3], [0, 1], [2, 2]])
-case('Response near 1e200', [math.ldexp(v, 664) for v in RATING], [CONC, RATIO], terms=[[0], [1], [0, 1]])
+case('Response near 1e200', [math.ldexp(v, 664) for v in RATING], [CONC, RATIO], terms=[[0], [1], [0, 1]], predict=[[5, 12], [6, 2]])
 # Exact fits, replicates without lack of fit, a point of leverage 1 and the fewest rows.
 case('An exact plane', [1 + 2 * u - 3 * v for u, v in zip(a1, a2)], [a1, a2])
 case('A point of leverage 1', [1.0, 1.4, 2.0, 2.6, 5.0], [], [(['p', 'q', 'r'], [0, 0, 1, 1, 2])])

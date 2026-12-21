@@ -319,7 +319,12 @@ pub fn molding_defects() -> Example {
             }),
             N::uChart,
             step("stat.regression.binary-logistic", |c, _| {
-                object([("response", text(c("defective"))), ("trials", text(c("inspected"))), ("continuous", names(c, ["barrel"]))])
+                object([
+                    ("response", text(c("defective"))),
+                    ("trials", text(c("inspected"))),
+                    ("continuous", names(c, ["barrel"])),
+                    ("predict", Js::Bool(true)),
+                ])
             }),
             N::binaryLogistic,
             step("stat.regression.poisson", |c, _| {

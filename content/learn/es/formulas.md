@@ -655,6 +655,13 @@ F(entrar) = (SSE(sin) − SSE(con)) / gl_término / MSE(con),   F(salir) = MC aj
 Cp = SSE / MSE(todos los candidatos) − n + 2p
 ```
 
+Una fila con todos los predictores pero sin respuesta se puede predecir en su valor x₀ (con t el punto 1 − α/2 de la t de Student con n − p grados de libertad); queda fuera de los datos cuando x₀ᵀ(XᵀX)⁻¹x₀ es mayor que la influencia de cada fila. StatLab toma x₀ᵀ(XᵀWX)⁻¹x₀ como la suma de los cuadrados de R⁻ᵀx₀ del QR, en doble-doble, así que los predictores lejos de 0 no pierden dígitos.
+
+```formula
+ŷ₀ = x₀ᵀb,   EE(ŷ₀) = S·√(x₀ᵀ(XᵀWX)⁻¹x₀)
+IC = ŷ₀ ± t·EE(ŷ₀),   IP = ŷ₀ ± t·S·√(1 + x₀ᵀ(XᵀWX)⁻¹x₀)
+```
+
 ## Mejores subconjuntos
 
 Cada subconjunto de los k predictores libres, 2ᵏ − 1 en total, cada uno con los predictores elegidos para todos los modelos, se ajusta por mínimos cuadrados a las n filas donde todos los valores están presentes; para cada cantidad de predictores libres se conservan los modelos de menor SSE, los empates en el orden en que se toman los subconjuntos. Con p los coeficientes del modelo (la constante entre ellos) y MSE(completo) el cuadrado medio del error del modelo con todos los predictores:
@@ -684,7 +691,14 @@ AIC = −2 ln L + 2p,   AICc = AIC + 2p(p + 1) / (n − p − 1),   BIC = −2 l
 razón de probabilidades o de tasas = exp(b),   intervalo = exp(b ± z₁₋α/₂ EE(b))
 ```
 
-Las pruebas de bondad de ajuste toman los k patrones de covariables (filas con el mismo valor de cada predictor): la devianza y la χ² de Pearson = Σ(yᵢ − ŷᵢ)²/V̂ᵢ con k − p grados de libertad, y para eventos la prueba de Hosmer y Lemeshow sobre unos diez grupos de los patrones ordenados por probabilidad ajustada, con g − 2. El área bajo la curva ROC es la parte de los pares de evento y no evento que las probabilidades ajustadas ordenan bien, contando los empates como medio. Un patrón se marca R cuando su residuo de devianza estandarizado está más allá de ±2 y X cuando su influencia es mayor que 3p/k. StatLab resuelve cada paso por QR de Householder en aritmética doble-doble y rechaza datos cuyos predictores separan los resultados. Ve [regresión logística binaria](learn:binary-logistic-regression) y [regresión de Poisson](learn:poisson-regression).
+Las pruebas de bondad de ajuste toman los k patrones de covariables (filas con el mismo valor de cada predictor): la devianza y la χ² de Pearson = Σ(yᵢ − ŷᵢ)²/V̂ᵢ con k − p grados de libertad, y para eventos la prueba de Hosmer y Lemeshow sobre unos diez grupos de los patrones ordenados por probabilidad ajustada, con g − 2. El área bajo la curva ROC es la parte de los pares de evento y no evento que las probabilidades ajustadas ordenan bien, contando los empates como medio. Un patrón se marca R cuando su residuo de devianza estandarizado está más allá de ±2 y X cuando su influencia es mayor que 3p/k. Una fila con todos los predictores pero sin respuesta se predice en la escala del enlace y se devuelve, así que su intervalo queda dentro del rango de la media:
+
+```formula
+η₀ = x₀ᵀb (+ ln t₀),   EE(η₀) = √(x₀ᵀ(XᵀWX)⁻¹x₀),   ajuste = g⁻¹(η₀),   EE(ajuste) = |dμ/dη|·EE(η₀)
+intervalo = g⁻¹(η₀ ± z₁₋α/₂ EE(η₀))
+```
+
+StatLab resuelve cada paso por QR de Householder en aritmética doble-doble y rechaza datos cuyos predictores separan los resultados. Ve [regresión logística binaria](learn:binary-logistic-regression) y [regresión de Poisson](learn:poisson-regression).
 
 ## Gráficas de probabilidad
 

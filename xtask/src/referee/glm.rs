@@ -4,7 +4,8 @@
 //! models, seeded random data (events with and without trials by every link, counts with and
 //! without an exposure, one to two continuous predictors, none or one categorical, every model,
 //! missing cells) and the edges: separated outcomes, a constant outcome, an aliased predictor, a
-//! level seen once, an exposure of 0, values near 1e±100 and a billion trials a row.
+//! level seen once, an exposure of 0, values near 1e±100 and a billion trials a row; with
+//! predictions at the rows with no response, on the cases and the random data sets.
 
 use serde_json::{Value, json};
 use statlab_core::random::{Random, create_random};
@@ -66,12 +67,12 @@ fn fit(referee: &mut Referee, data: &Data, model: &str, level: f64, label: &str)
     let settings = if data.binary {
         json!({
             "response": 0, "trials": extra, "event": null, "continuous": continuous, "categorical": categorical,
-            "model": model, "link": data.link, "level": level, "residuals": true,
+            "model": model, "link": data.link, "level": level, "residuals": true, "predict": true,
         })
     } else {
         json!({
             "response": 0, "exposure": extra, "continuous": continuous, "categorical": categorical,
-            "model": model, "level": level, "residuals": true,
+            "model": model, "level": level, "residuals": true, "predict": true,
         })
     };
     match referee.verdict(command, &sheet(columns), &settings).map_err(|error| format!("{label}: {error}"))? {
@@ -122,12 +123,36 @@ fn references(referee: &mut Referee) -> Result<()> {
             })
             .collect();
         let Some(model) = model_of(&input["terms"], continuous.len(), categorical.len()) else { continue };
+        // The new settings the case predicts at, as rows with no response.
+        let (mut continuous, mut categorical) = (continuous, categorical);
+        let mut y = floats(&input["y"]);
+        let predict = &input["predict"];
+        let added = predict["rows"].as_array().map_or(0, Vec::len);
+        for (j, column) in continuous.iter_mut().enumerate() {
+            column.extend(floats(&predict["continuous"][j]));
+        }
+        for (j, column) in categorical.iter_mut().enumerate() {
+            let levels = &input["categorical"][j]["levels"];
+            column.extend(
+                predict["categorical"][j]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|code| code.as_u64().and_then(|code| levels[code as usize].as_str()).map(str::to_owned)),
+            );
+        }
+        y.extend(std::iter::repeat_n(None, added));
         let binary = input["family"] == "binomial";
         let extra = if binary { &input["trials"] } else { &input["exposure"] };
         let data = Data {
             binary,
-            y: floats(&input["y"]),
-            extra: extra.is_array().then(|| floats(extra)),
+            y,
+            extra: extra.is_array().then(|| {
+                let mut values = floats(extra);
+                let exposures = floats(&predict["exposure"]);
+                values.extend(if exposures.is_empty() { vec![Some(10.0); added] } else { exposures });
+                values
+            }),
             continuous,
             categorical,
             link: match input["link"].as_str() {
@@ -213,6 +238,19 @@ fn random(referee: &mut Referee) -> Result<()> {
                     0 => data.y[i] = None,
                     _ => data.continuous[0][i] = None,
                 }
+            }
+        }
+        // New settings to predict at: rows with every predictor (and an exposure) but no response.
+        for i in 0..1 + k % 3 {
+            data.y.push(None);
+            for (j, column) in data.continuous.iter_mut().enumerate() {
+                column.push(Some(starts[j] + (random.next() * 1200.0).round() / 100.0 - 1.0));
+            }
+            if g > 0 {
+                data.categorical[0].push(Some(LEVELS[i % levels].to_owned()));
+            }
+            if let Some(extra) = data.extra.as_mut() {
+                extra.push(Some(if binary { 10.0 } else { 0.5 + f64::from(i as u8) }));
             }
         }
         let level = [0.95, 0.9, 0.99][k % 3];

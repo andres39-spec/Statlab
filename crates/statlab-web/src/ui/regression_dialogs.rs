@@ -102,6 +102,8 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
     let selection = RwSignal::new("none");
     let (enter_text, remove_text) = (RwSignal::new(String::new()), RwSignal::new(String::new()));
     let hierarchical = RwSignal::new(true);
+    let predict = RwSignal::new(false);
+    let (level_text, level) = level_of(tool);
     let enter = read(tool, enter_text, |value| value > 0.0 && value <= 1.0, dl::frAlphaInvalid);
     let remove_read = read(tool, remove_text, |value| value > 0.0 && value <= 1.0, dl::frAlphaInvalid);
     let remove = Memo::new(move |_| -> Read {
@@ -131,6 +133,7 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
         response.get() >= 0
             && !none.get()
             && too_many.get().is_none()
+            && level.with(|(value, _)| value.is_some())
             && (!uses_enter() || enter.with(|(value, _)| value.is_some()))
             && (!uses_remove() || remove.with(|(value, _)| value.is_some()))
     });
@@ -161,6 +164,8 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
                 "alphaEnter": if uses_enter() { enter.get_untracked().0 } else { None },
                 "alphaRemove": if uses_remove() { remove.get_untracked().0 } else { None },
                 "hierarchical": hierarchical.get_untracked(),
+                "predict": predict.get_untracked(),
+                "level": level.get_untracked().0.unwrap_or(95.0) / 100.0,
             }));
         }),
         submit_label: None,
@@ -243,6 +248,8 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
                 {move || uses_enter().then(|| field_of(tool, dl::frAlphaEnter, enter_text, enter, None, true))}
                 {move || uses_remove().then(|| field_of(tool, dl::frAlphaRemove, remove_text, remove, None, true))}
                 {move || (selection.get() != "none").then(|| check(tool, dl::frHierarchical, hierarchical))}
+                {check(tool, dl::frPredict, predict)}
+                {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
             }
             .into_any()
         }),
@@ -350,6 +357,7 @@ fn glm(tool: Tool, binary: bool) -> Form {
     let link = RwSignal::new("logit");
     let (level_text, level) = level_of(tool);
     let residuals = RwSignal::new(true);
+    let predict = RwSignal::new(false);
     let too_many = Memo::new(move |_| {
         let worksheet = &tool.worksheet().worksheet;
         categorical.with(|factors| {
@@ -392,6 +400,7 @@ fn glm(tool: Tool, binary: bool) -> Form {
                     "link": link.get_untracked(),
                     "level": level,
                     "residuals": residuals.get_untracked(),
+                    "predict": predict.get_untracked(),
                 })
             } else {
                 json!({
@@ -402,6 +411,7 @@ fn glm(tool: Tool, binary: bool) -> Form {
                     "model": model.get_untracked(),
                     "level": level,
                     "residuals": residuals.get_untracked(),
+                    "predict": predict.get_untracked(),
                 })
             };
             tool.run(settings);
@@ -487,6 +497,7 @@ fn glm(tool: Tool, binary: bool) -> Form {
                 {link_part}
                 {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
                 {check(tool, dl::flResiduals, residuals)}
+                {check(tool, dl::frPredict, predict)}
             }
             .into_any()
         }),

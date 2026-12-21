@@ -798,6 +798,9 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 alpha_enter: nullable(s, "alphaEnter")?,
                 alpha_remove: nullable(s, "alphaRemove")?,
                 hierarchical: flag(s, "hierarchical")?,
+                // Settings saved before predictions predict nothing, at 95%.
+                predict: s.get("predict").is_some() && flag(s, "predict")?,
+                level: if s.get("level").is_some_and(|v| !v.is_null()) { number(s, "level")? } else { 0.95 },
             };
             fit_regression_script(ws, &settings, regional, natural)?
         }
@@ -824,6 +827,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 link: if binary { text(s, "link")? } else { "log".to_owned() },
                 level: number(s, "level")?,
                 residuals: flag(s, "residuals")?,
+                predict: s.get("predict").is_some() && flag(s, "predict")?,
             };
             glm_script(ws, &settings, regional, natural)?
         }

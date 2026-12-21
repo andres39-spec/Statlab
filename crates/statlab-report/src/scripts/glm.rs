@@ -14,7 +14,10 @@ use statlab_data::worksheet::Worksheet;
 
 use super::basic_tests::{default_event, glossary, label, m, num, p, table};
 use super::descriptive::{data_decimals, variable_name};
-use super::fit_regression::{MOST_LEVELS, coefficient_name, model_terms, predictor_names, term_name};
+use super::fit_regression::{
+    MOST_LEVELS, NewRows, coefficient_name, model_terms, new_rows, new_rows_json, new_rows_py, predictions_table, predictor_names,
+    term_name,
+};
 use super::graphs::group_index;
 use super::regression::residual_plots;
 use super::{Built, Natural, PythonScript, finite, json_text, json_texts, values_of};
@@ -39,6 +42,9 @@ pub struct GlmSettings {
     pub level: f64,
     /// Draw the plots of the deviance residuals.
     pub residuals: bool,
+    /// Predict at the rows that have every predictor (and, for Poisson regression with an exposure,
+    /// their exposure) but no response.
+    pub predict: bool,
 }
 
 const SCRIPT: &str = r#"EPS = 2.0 ** -52
@@ -595,6 +601,45 @@ if math.prod(len(categorical[g]["levels"]) for g in present) <= MOST_EQUATIONS:
                 parts[monomials.index(sorted(conts))] += Fraction(b[keep.index(j)])
         equations.append({"levels": at, "terms": [{"monomial": mono, "coef": to_float(v)} for mono, v in zip(monomials, parts)]})
 
+# Predictions at the new settings: the linear predictor x0'b (plus ln exposure), its standard error
+# sqrt(x0' V x0), the mean there and its interval through the link, and dmu/deta times the standard error.
+predictions = None
+if predict is not None:
+    zp = NormalDist().inv_cdf(1 - (1 - level) / 2)
+    X_all = fitted["X"]
+    plain = solve([[sum(X_all[a][i] * X_all[bb][i] for i in range(k)) for bb in keep] for a in keep])
+
+    def quadratic(v, x):
+        return sum(x[a] * v[a][bb] * x[bb] for a in range(p) for bb in range(p))
+
+    most = max(quadratic(plain, [X_all[j][i] for j in keep]) for i in range(k))
+    predictions = []
+    for r, row in enumerate(predict["rows"]):
+        x0 = []
+        for j in keep:
+            _, levels, conts, cats = meta[j]
+            v = Fraction(1)
+            for f in conts:
+                v *= Fraction(predict["continuous"][f][r])
+            if any(predict["categorical"][g][r] != lv for g, lv in zip(cats, levels)):
+                v = Fraction(0)
+            x0.append(v)
+        eta = Fraction(0.0 if predict.get("exposure") is None else math.log(predict["exposure"][r]))
+        eta += sum(x0[a] * Fraction(b[a]) for a in range(p))
+        se_eta = math.sqrt(max(float(quadratic(inverse, x0)), 0.0))
+
+        def at(e):
+            hi = float(e)
+            return mean_at(hi, float(e - Fraction(hi)) if math.isfinite(hi) else 0.0)
+
+        mu, _, d = at(eta)
+        wide = Fraction(zp * se_eta)
+        predictions.append({
+            "row": row, "fit": finite(mu), "se": finite(d * se_eta),
+            "lower": finite(at(eta - wide)[0]), "upper": finite(at(eta + wide)[0]),
+            "beyond": quadratic(plain, x0) > most * (1 + Fraction(1, 10**9)),
+        })
+
 result = {
     "n": n, "patterns": k, "rank": p, "link": link,
     "events": events_all if binomial else None, "trials": total_all if binomial else None,
@@ -606,6 +651,8 @@ result = {
     "fits": fits, "residuals": residuals, "standardized": standardized,
     "leverage": [finite(h) for h in fitted["leverage"]], "unusual": unusual,
 }
+if predictions is not None:
+    result["predictions"] = predictions
 names = [col["name"] for col in continuous] + [cat["name"] for cat in categorical]
 for entry in coefficients:
     label = "Constant" if entry["term"] is None else "*".join(names[f] for f in terms[entry["term"]])
@@ -615,6 +662,9 @@ for entry in coefficients:
     shown = "aliased" if entry["aliased"] else format(entry["coef"], ".6g") if entry["coef"] is not None else "beyond the doubles"
     print(f"{label}: {shown}")
 print(f"Deviance R-sq = {100 * r_squared:.2f}%, AIC = {aic:.6g}" if r_squared is not None else f"AIC = {aic:.6g}")
+for entry in predictions or []:
+    shown = "beyond the doubles" if entry["fit"] is None else format(entry["fit"], ".6g")
+    print(f"Row {entry['row']}: fit {shown}" + (" (beyond the data)" if entry["beyond"] else ""))
 "#;
 
 fn py_list(values: &[f64]) -> String {
@@ -638,6 +688,8 @@ struct Observations {
     factors: Vec<Factor>,
     rows: Vec<usize>,
     event: Option<String>,
+    /// The rows to predict at, with their exposures when the counts have one.
+    new: Option<(NewRows, Option<Vec<f64>>)>,
 }
 
 fn observations(worksheet: &Worksheet, settings: &GlmSettings, regional: Regional, natural: Natural) -> Result<Observations, String> {
@@ -695,22 +747,42 @@ fn observations(worksheet: &Worksheet, settings: &GlmSettings, regional: Regiona
     } else {
         (used.iter().filter_map(|&i| finite(&response[i])).collect(), None)
     };
-    let factors = groups
-        .into_iter()
+    let present: Vec<Vec<usize>> = groups
+        .iter()
         .map(|group| {
             let mut present: Vec<usize> = used.iter().filter_map(|&i| group.of[i]).collect();
             present.sort_unstable();
             present.dedup();
-            if present.len() > MOST_LEVELS {
-                return Err(format!("A categorical predictor may have at most {MOST_LEVELS} levels."));
-            }
-            Ok(Factor {
-                name: group.name.clone(),
-                levels: present.iter().map(|&g| group.labels[g].clone()).collect(),
-                codes: used.iter().filter_map(|&i| group.of[i]).map(|g| present.iter().position(|&q| q == g).unwrap_or(0)).collect(),
-            })
+            present
         })
-        .collect::<Result<_, String>>()?;
+        .collect();
+    if present.iter().any(|levels| levels.len() > MOST_LEVELS) {
+        return Err(format!("A categorical predictor may have at most {MOST_LEVELS} levels."));
+    }
+    let factors = groups
+        .iter()
+        .zip(&present)
+        .map(|(group, present)| Factor {
+            name: group.name.clone(),
+            levels: present.iter().map(|&g| group.labels[g].clone()).collect(),
+            codes: used.iter().filter_map(|&i| group.of[i]).map(|g| present.iter().position(|&q| q == g).unwrap_or(0)).collect(),
+        })
+        .collect();
+    // The rows to predict at: no response, and, for counts over an exposure, an exposure.
+    let exposure = extra.filter(|_| !settings.binary);
+    let new = if settings.predict {
+        let rows = new_rows(
+            |i| if labelled { labels.get(i).is_some_and(Option::is_some) } else { response.get(i).and_then(finite).is_some() },
+            &continuous,
+            &groups,
+            &present,
+            |i| exposure.is_none_or(|e| e.get(i).and_then(finite).is_some()),
+        )?;
+        let exposures = exposure.map(|e| rows.rows.iter().filter_map(|&r| finite(&e[r - 1])).collect());
+        Some((rows, exposures))
+    } else {
+        None
+    };
     Ok(Observations {
         y,
         extra: extra.map(|column| used.iter().filter_map(|&i| finite(&column[i])).collect()),
@@ -718,6 +790,7 @@ fn observations(worksheet: &Worksheet, settings: &GlmSettings, regional: Regiona
         factors,
         rows: used.iter().map(|i| i + 1).collect(),
         event,
+        new,
     })
 }
 
@@ -765,8 +838,25 @@ pub fn glm_script(worksheet: &Worksheet, settings: &GlmSettings, regional: Regio
         (Some(values), true) => py_list(values),
         _ => "None".to_owned(),
     };
+    let levels: Vec<Vec<String>> = obs.factors.iter().map(|f| f.levels.clone()).collect();
+    let predicted = obs.new.as_ref().map(|(new, exposures)| {
+        let (mut input, mut shown) = new_rows_json(new, &levels);
+        if let Some(exposures) = exposures {
+            input["exposure"] = json!(exposures);
+            shown["exposure"] = json!(exposures);
+        }
+        (input, shown)
+    });
+    let predict_py = match &obs.new {
+        Some((new, exposures)) => {
+            let base = new_rows_py(Some(new));
+            let exposure = exposures.as_ref().map_or_else(|| "None".to_owned(), |e| py_list(e));
+            format!("{}, \"exposure\": {exposure}}}", &base[..base.len() - 1])
+        }
+        None => "None".to_owned(),
+    };
     let mut code = format!(
-        "# {title} of {response}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport itertools\nimport math\nimport sys\nfrom fractions import Fraction\nfrom statistics import NormalDist\n\nfrom scipy import special, stats\n\nbinomial = {}\nlink = {}  # logit, normit or gompit for events; log for counts\n# {what}\ny = {}\ntrials = {}  # each row's trials (None: one a row)\nexposure = {}  # each row's exposure (None: 1)\n# The continuous predictors.\ncontinuous = [\n{}\n]\n# The categorical predictors: their levels (the first the reference) and each row's level.\ncategorical = [\n{}\n]\n# The terms: each a list of predictors, the continuous first (0, 1, ...), then the categorical.\nterms = {}\nrows = [{}]  # each row's place in the worksheet\nlevel = {}  # the confidence level of the ratios' intervals\nunits = []  # each continuous predictor's step for its ratio (none: 1)\n",
+        "# {title} of {response}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport itertools\nimport math\nimport sys\nfrom fractions import Fraction\nfrom statistics import NormalDist\n\nfrom scipy import special, stats\n\nbinomial = {}\nlink = {}  # logit, normit or gompit for events; log for counts\n# {what}\ny = {}\ntrials = {}  # each row's trials (None: one a row)\nexposure = {}  # each row's exposure (None: 1)\n# The continuous predictors.\ncontinuous = [\n{}\n]\n# The categorical predictors: their levels (the first the reference) and each row's level.\ncategorical = [\n{}\n]\n# The terms: each a list of predictors, the continuous first (0, 1, ...), then the categorical.\nterms = {}\nrows = [{}]  # each row's place in the worksheet\nlevel = {}  # the confidence level of the ratios' intervals\nunits = []  # each continuous predictor's step for its ratio (none: 1)\n# The rows to predict at (None: none): each continuous predictor's values, each categorical one's level and each exposure.\npredict = {}\n",
         if settings.binary { "True" } else { "False" },
         json_text(link),
         py_list(&obs.y),
@@ -777,6 +867,7 @@ pub fn glm_script(worksheet: &Worksheet, settings: &GlmSettings, regional: Regio
         serde_json::to_string(&terms).unwrap_or_default(),
         obs.rows.iter().map(usize::to_string).collect::<Vec<_>>().join(", "),
         js::number_to_string(level),
+        predict_py,
     );
     code.push('\n');
     code.push_str(SCRIPT);
@@ -799,6 +890,7 @@ pub fn glm_script(worksheet: &Worksheet, settings: &GlmSettings, regional: Regio
         "level": js::number(&js::to_precision(100.0 * settings.level, 12)),
         "residuals": settings.residuals,
         "decimals": if obs.event.is_some() { 0 } else { data_decimals(values_of(worksheet, settings.response).iter()) },
+        "predict": predicted.as_ref().map(|(_, shown)| shown.clone()),
     });
     let mut input = json!({
         "y": obs.y,
@@ -811,6 +903,9 @@ pub fn glm_script(worksheet: &Worksheet, settings: &GlmSettings, regional: Regio
     });
     if let Some(values) = &obs.extra {
         input[if settings.binary { "trials" } else { "exposure" }] = json!(values);
+    }
+    if let Some((predict, _)) = predicted {
+        input["predict"] = predict;
     }
     Ok(Built { script: PythonScript { code, packages: vec!["scipy"] }, meta, input })
 }
@@ -969,6 +1064,10 @@ pub fn read_glm(id: &str, meta: &statlab_data::json::Js, value: Option<&statlab_
         &[(p("glmTest"), "text"), (p("regDf"), "count"), (p("glmChi"), "fixed2"), (p("regP"), "p")],
         fit_rows,
     ));
+    // The predictions at the rows with no response.
+    if let Some(table) = predictions_table(&meta, &value, false) {
+        tables.push(table);
+    }
     // The unusual patterns.
     let unusual = value["unusual"].as_array().cloned().unwrap_or_default();
     if !unusual.is_empty() {

@@ -655,6 +655,13 @@ F(enter) = (SSE(without) − SSE(with)) / df_term / MSE(with),   F(remove) = Adj
 Cp = SSE / MSE(every candidate) − n + 2p
 ```
 
+A row with every predictor but no response can be predicted at its setting x₀ (with t the 1 − α/2 point of Student's t on n − p degrees of freedom); it is beyond the data when x₀ᵀ(XᵀX)⁻¹x₀ is above every row's leverage. StatLab takes x₀ᵀ(XᵀWX)⁻¹x₀ as the sum of squares of R⁻ᵀx₀ from the QR, in double-double, so predictors far from 0 lose no digits.
+
+```formula
+ŷ₀ = x₀ᵀb,   SE(ŷ₀) = S·√(x₀ᵀ(XᵀWX)⁻¹x₀)
+CI = ŷ₀ ± t·SE(ŷ₀),   PI = ŷ₀ ± t·S·√(1 + x₀ᵀ(XᵀWX)⁻¹x₀)
+```
+
 ## Best subsets
 
 Every subset of the k free predictors, 2ᵏ − 1 in all, each with the predictors chosen for every model, is fitted by least squares to the n rows where every value is present; for each number of free predictors the models with the smallest SSE are kept, ties in the order the subsets are taken. With p the model's coefficients (the constant among them) and MSE(full) the mean square error of the model of every predictor:
@@ -684,7 +691,14 @@ AIC = −2 ln L + 2p,   AICc = AIC + 2p(p + 1) / (n − p − 1),   BIC = −2 l
 odds or rate ratio = exp(b),   interval = exp(b ± z₁₋α/₂ SE(b))
 ```
 
-The goodness-of-fit tests take the k covariate patterns (rows with the same value of every predictor): the deviance and Pearson's χ² = Σ(yᵢ − ŷᵢ)²/V̂ᵢ on k − p degrees of freedom, and for events Hosmer and Lemeshow's test on about ten groups of the patterns sorted by fitted chance, on g − 2. The area under the ROC curve is the share of event and nonevent pairs the fitted chances order correctly, ties counted half. A pattern is flagged R when its standardized deviance residual is beyond ±2 and X when its leverage is above 3p/k. StatLab solves each step by Householder QR in double-double arithmetic and refuses data whose predictors separate the outcomes. See [binary logistic regression](learn:binary-logistic-regression) and [Poisson regression](learn:poisson-regression).
+The goodness-of-fit tests take the k covariate patterns (rows with the same value of every predictor): the deviance and Pearson's χ² = Σ(yᵢ − ŷᵢ)²/V̂ᵢ on k − p degrees of freedom, and for events Hosmer and Lemeshow's test on about ten groups of the patterns sorted by fitted chance, on g − 2. The area under the ROC curve is the share of event and nonevent pairs the fitted chances order correctly, ties counted half. A pattern is flagged R when its standardized deviance residual is beyond ±2 and X when its leverage is above 3p/k. A row with every predictor but no response is predicted on the link's scale and turned back, so its interval stays within the mean's range:
+
+```formula
+η₀ = x₀ᵀb (+ ln t₀),   SE(η₀) = √(x₀ᵀ(XᵀWX)⁻¹x₀),   fit = g⁻¹(η₀),   SE(fit) = |dμ/dη|·SE(η₀)
+interval = g⁻¹(η₀ ± z₁₋α/₂ SE(η₀))
+```
+
+StatLab solves each step by Householder QR in double-double arithmetic and refuses data whose predictors separate the outcomes. See [binary logistic regression](learn:binary-logistic-regression) and [Poisson regression](learn:poisson-regression).
 
 ## Probability plots
 

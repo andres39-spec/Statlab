@@ -1298,6 +1298,10 @@ pub const frHierarchical: Localized = Localized {
     en: "Keep the model hierarchical (a product or square only with its predictors)",
     es: "Mantener el modelo jerárquico (un producto o cuadrado solo con sus predictores)",
 };
+pub const frPredict: Localized = Localized {
+    en: "Predict the rows that have every predictor but no response",
+    es: "Predecir las filas que tienen todos los predictores pero no la respuesta",
+};
 
 pub const bsFree: Localized = Localized { en: "Free predictors", es: "Predictores libres" };
 pub const bsFreeHint: Localized = Localized {
@@ -2009,6 +2013,7 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("frAlphaInvalid", frAlphaInvalid),
     ("frAlphaOrder", frAlphaOrder),
     ("frHierarchical", frHierarchical),
+    ("frPredict", frPredict),
     ("bsFree", bsFree),
     ("bsFreeHint", bsFreeHint),
     ("bsNoFree", bsNoFree),

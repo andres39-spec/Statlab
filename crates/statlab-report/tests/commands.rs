@@ -136,13 +136,14 @@ fn sample(id: &str) -> Json {
         "stat.regression.fit" => json!({
             "response": 0, "continuous": [1], "categorical": [2], "model": "interactions", "weights": -1, "residuals": true,
             "selection": "stepwise", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
+            "predict": true, "level": 0.9,
         }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [1, 6], "always": [], "best": 2 }),
         "stat.regression.binary-logistic" => json!({
-            "response": 2, "trials": -1, "event": "B", "continuous": [1], "categorical": [], "model": "linear", "link": "logit", "level": 0.95, "residuals": true,
+            "response": 2, "trials": -1, "event": "B", "continuous": [1], "categorical": [], "model": "linear", "link": "logit", "level": 0.95, "residuals": true, "predict": true,
         }),
         "stat.regression.poisson" => json!({
-            "response": 6, "exposure": 3, "continuous": [1], "categorical": [], "model": "linear", "level": 0.95, "residuals": true,
+            "response": 6, "exposure": 3, "continuous": [1], "categorical": [], "model": "linear", "level": 0.95, "residuals": true, "predict": true,
         }),
         "stat.quality.gage.emp" => {
             json!({ "part": 6, "operator": 2, "column": 0, "method": "xbarR", "alpha": 0.1, "decision": 0.01, "increment": 0.1 })

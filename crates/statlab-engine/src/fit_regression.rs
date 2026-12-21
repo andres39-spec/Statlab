@@ -26,6 +26,10 @@
 //!   columns that apply there.
 //! - Each row's fit, residual, leverage hᵢ and standardized residual √wᵢ·eᵢ/(S√(1 − hᵢ)); unusual
 //!   for its residual beyond ±2, or for its predictors when hᵢ > min(3p/n, 0.99).
+//! - Predictions (optional) at new settings x₀ (the rows of the worksheet with no response): the
+//!   fit x₀ᵀb, its SE = S√h₀ with h₀ = x₀ᵀ(XᵀWX)⁻¹x₀, the confidence interval fit ± t·SE and the
+//!   prediction interval fit ± t·S√(1 + h₀) for a single new value of weight 1, on n − p degrees of
+//!   freedom; a setting with h₀ above every row's leverage is farther from the data than any row.
 //!
 //! - Stepwise selection (optional): the terms given are the candidates. Each step adds the term
 //!   whose adjusted F test, in the model with it, has the smallest p-value, when that p-value is at
@@ -51,6 +55,7 @@ use serde::{Deserialize, Serialize};
 use statlab_core::double_double::{Dd, sum};
 use statlab_core::least_squares::{LeastSquares, least_squares};
 use statlab_core::pymath::ldexp;
+use statlab_core::scipy::t_quantile;
 
 use crate::EngineError;
 use crate::anova::{f_sf, t_two_sided, unit_shift};
@@ -96,6 +101,123 @@ pub struct FitRegressionInput {
     /// Stepwise selection of the terms, which are then the candidates.
     #[serde(default)]
     pub selection: Option<Selection>,
+    /// New settings to predict the response at.
+    #[serde(default)]
+    pub predict: Option<Predict>,
+    /// The confidence level of the predictions' intervals.
+    #[serde(default = "default_level")]
+    pub level: f64,
+}
+
+fn default_level() -> f64 {
+    0.95
+}
+
+/// New settings of the predictors: each continuous predictor's values, each categorical
+/// predictor's level (by its place among the levels fitted), each new row's place in the
+/// worksheet, and, for Poisson regression, each one's exposure.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Predict {
+    #[serde(default)]
+    pub continuous: Vec<Vec<f64>>,
+    #[serde(default)]
+    pub categorical: Vec<Vec<usize>>,
+    #[serde(default)]
+    pub rows: Vec<usize>,
+    #[serde(default)]
+    pub exposure: Option<Vec<f64>>,
+}
+
+impl Predict {
+    /// How many new rows there are.
+    pub(crate) fn len(&self) -> usize {
+        self.rows.len().max(self.continuous.first().map_or(0, Vec::len)).max(self.categorical.first().map_or(0, Vec::len))
+    }
+
+    /// The new rows' settings agree with the model's predictors.
+    pub(crate) fn check(&self, continuous: usize, levels: &[usize]) -> Result<(), EngineError> {
+        let m = self.len();
+        if self.continuous.len() != continuous
+            || self.categorical.len() != levels.len()
+            || self.continuous.iter().any(|col| col.len() != m)
+            || self.categorical.iter().any(|col| col.len() != m)
+            || (!self.rows.is_empty() && self.rows.len() != m)
+            || self.exposure.as_ref().is_some_and(|e| e.len() != m)
+        {
+            return Err(EngineError::new("Each new setting needs a value of every predictor."));
+        }
+        if self.continuous.iter().flatten().any(|v| !v.is_finite()) {
+            return Err(EngineError::new("The new settings must be numbers."));
+        }
+        if self.categorical.iter().zip(levels).any(|(codes, &k)| codes.iter().any(|&code| code >= k)) {
+            return Err(EngineError::new("A new setting's level is not one of the levels fitted."));
+        }
+        if self.exposure.as_ref().is_some_and(|e| e.iter().any(|v| !(v.is_finite() && *v > 0.0))) {
+            return Err(EngineError::new("Each new setting's exposure must be above 0."));
+        }
+        Ok(())
+    }
+
+    /// The new row i's value in each column of the design, each continuous predictor in its units
+    /// of a power of two.
+    pub(crate) fn row(&self, i: usize, columns: &[Column], shifts: &[i32]) -> Vec<Dd> {
+        columns
+            .iter()
+            .map(|column| {
+                if column.categorical.iter().zip(&column.levels).any(|(&cat, &level)| self.categorical[cat][i] != level) {
+                    return Dd::ZERO;
+                }
+                column.continuous.iter().fold(Dd::ONE, |acc, &f| acc * Dd::new(ldexp(self.continuous[f][i], shifts[f])))
+            })
+            .collect()
+    }
+
+    pub(crate) fn place(&self, i: usize) -> usize {
+        self.rows.get(i).copied().unwrap_or(i + 1)
+    }
+}
+
+/// How far the data reach: the unweighted least squares of the design, whose leverages are each
+/// row's distance from the data's center, x·(XᵀX)⁻¹·x.
+pub(crate) struct Reach {
+    fit: LeastSquares,
+    most: f64,
+}
+
+impl Reach {
+    /// From the design's columns, or from an unweighted fit of them already made.
+    pub(crate) fn new(values: &[Vec<Dd>], fitted: Option<&LeastSquares>) -> Self {
+        let fit = match fitted {
+            Some(fit) => fit.clone(),
+            None => least_squares(values, &vec![0.0; values.first().map_or(0, Vec::len)], None),
+        };
+        let most = fit.leverage.iter().copied().fold(0.0, f64::max);
+        Reach { fit, most }
+    }
+
+    /// A setting (every column's value) farther from the data's center than every row.
+    pub(crate) fn beyond(&self, x: &[Dd]) -> bool {
+        self.fit.predict(x).1 > self.most * (1.0 + 1e-9)
+    }
+}
+
+/// A prediction at a new setting: the fit with its standard error, its confidence interval, the
+/// prediction interval for a single new value (least squares only), and whether the setting is
+/// farther from the data than any row fitted.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Prediction {
+    pub row: usize,
+    pub fit: Option<f64>,
+    pub se: Option<f64>,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pi_lower: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pi_upper: Option<f64>,
+    pub beyond: bool,
 }
 
 /// How the terms are chosen: "stepwise", "forward", "backward", "forwardAicc" or "forwardBic", with
@@ -225,6 +347,8 @@ pub struct FitRegressionOutput {
     pub leverage: Vec<f64>,
     pub unusual: Vec<Unusual>,
     pub selection: Option<SelectionOutput>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub predictions: Option<Vec<Prediction>>,
 }
 
 fn finite(v: f64) -> Option<f64> {
@@ -867,7 +991,42 @@ impl<'a> Prepared<'a> {
             leverage: fit.leverage.clone(),
             unusual,
             selection: None,
+            predictions: self.predictions(&solved),
         })
+    }
+
+    /// The predictions at the new settings, if any.
+    fn predictions(&self, solved: &Solved) -> Option<Vec<Prediction>> {
+        let predict = self.input.predict.as_ref()?;
+        let fit = &solved.fit;
+        let plain = Reach::new(&solved.values, self.weights.is_none().then_some(fit));
+        let t = t_quantile(1.0 - (1.0 - self.input.level) / 2.0, solved.df_error);
+        let back = |v: f64| finite(ldexp(v, -self.sy));
+        Some(
+            (0..predict.len())
+                .map(|i| {
+                    let x = predict.row(i, &solved.columns, &self.shifts);
+                    // The fit from the coefficients in double-double, as the QR solved them (a
+                    // flat response is its own level), and xᵀ(XᵀWX)⁻¹x as ‖R⁻ᵀx‖²: no
+                    // cancellation when the predictors sit far from 0.
+                    let (at, h) = fit.predict(&x);
+                    let h = h.max(0.0);
+                    let value = if fit.sst == 0.0 { fit.coefficients[0] } else { at };
+                    let se = solved.s * h.sqrt();
+                    let wide = solved.s * (1.0 + h).sqrt();
+                    Prediction {
+                        row: predict.place(i),
+                        fit: back(value),
+                        se: back(se),
+                        lower: back(value - t * se),
+                        upper: back(value + t * se),
+                        pi_lower: back(value - t * wide),
+                        pi_upper: back(value + t * wide),
+                        beyond: plain.beyond(&x),
+                    }
+                })
+                .collect(),
+        )
     }
 }
 
@@ -901,6 +1060,13 @@ pub(crate) fn check(input: &FitRegressionInput) -> Result<(), EngineError> {
     }
     if input.terms.is_empty() {
         return Err(EngineError::new("The model needs at least one term."));
+    }
+    if !(input.level > 0.0 && input.level < 1.0) {
+        return Err(EngineError::new("The confidence level must be between 0 and 100%."));
+    }
+    if let Some(predict) = &input.predict {
+        let levels: Vec<usize> = input.categorical.iter().map(|cat| cat.levels.len()).collect();
+        predict.check(c, &levels)?;
     }
     let mut seen = Vec::new();
     for term in &input.terms {
@@ -1007,6 +1173,8 @@ pub fn best_subsets(input: &BestSubsetsInput) -> Result<BestSubsetsOutput, Engin
         weights: None,
         rows: input.rows.clone(),
         selection: None,
+        predict: None,
+        level: 0.95,
     };
     let prepared = Prepared::new(&fit_input);
     let n = prepared.n;

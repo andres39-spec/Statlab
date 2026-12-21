@@ -3,7 +3,8 @@
 //! dialog's models, seeded random data (one to three continuous predictors, none to two
 //! categorical ones, every model, weights, replicates, missing cells) and the edges: an exact
 //! plane, a flat response, one row more than coefficients, an aliased predictor, an empty cell, a
-//! row of leverage 1 and values near 1e±200; and stepwise selection by every method, with and
+//! row of leverage 1 and values near 1e±200; predictions at rows with no response, on the cases
+//! and the random data sets; and stepwise selection by every method, with and
 //! without the hierarchy, on the reference cases that carry one (Hald's cement and the wrinkle
 //! study) and on the random data sets with few terms.
 
@@ -35,10 +36,12 @@ struct Data {
     weights: Option<Vec<Option<f64>>>,
 }
 
-/// Values in the response's units: a fit or a residual, which cancel toward 0 where the rows lie
-/// close to the model.
+/// Values in the response's units: a fit, a residual or a prediction's bounds, which cancel toward
+/// 0 where the rows lie close to the model or the bounds straddle 0.
 fn in_response_units(path: &str) -> bool {
-    ["fit", "residual"].iter().any(|key| path.ends_with(&format!(".{key}"))) || path.contains(".fits[") || path.contains(".residuals[")
+    ["fit", "residual", "lower", "upper", "piLower", "piUpper"].iter().any(|key| path.ends_with(&format!(".{key}")))
+        || path.contains(".fits[")
+        || path.contains(".residuals[")
 }
 
 /// Whether both engines gave a result; an error if they disagree.
@@ -47,6 +50,11 @@ fn in_response_units(path: &str) -> bool {
 /// the response's units that cancels toward 0 is held to 1e-13 of the largest response rather than
 /// to 12 digits of itself, and a standardized residual to 1e-10.
 fn fit(referee: &mut Referee, data: &Data, model: &str, selection: &Value, label: &str) -> Result<bool> {
+    fit_at(referee, data, model, selection, 0.95, label)
+}
+
+/// As `fit`, predicting at the rows with no response at this confidence level.
+fn fit_at(referee: &mut Referee, data: &Data, model: &str, selection: &Value, level: f64, label: &str) -> Result<bool> {
     let scale = data.y.iter().flatten().fold(0.0f64, |most, v| most.max(v.abs()));
     let mut columns: Vec<Column> = vec![numeric("Y", data.y.clone())];
     let continuous: Vec<usize> = (0..data.continuous.len()).map(|i| 1 + i).collect();
@@ -68,6 +76,8 @@ fn fit(referee: &mut Referee, data: &Data, model: &str, selection: &Value, label
         "alphaEnter": selection.get("alphaEnter").cloned().unwrap_or(Value::Null),
         "alphaRemove": selection.get("alphaRemove").cloned().unwrap_or(Value::Null),
         "hierarchical": selection.get("hierarchical").cloned().unwrap_or(json!(true)),
+        "predict": true,
+        "level": level,
     });
     match referee.verdict(COMMAND, &sheet(columns), &settings).map_err(|error| format!("{label}: {error}"))? {
         Verdict::Differ(found) => {
@@ -123,11 +133,34 @@ fn references(referee: &mut Referee) -> Result<()> {
             })
             .collect();
         let Some(model) = model_of(&input["terms"], continuous.len(), categorical.len()) else { continue };
+        // The new settings the case predicts at, as rows with no response.
+        let (mut continuous, mut categorical) = (continuous, categorical);
+        let mut y = floats(&input["y"]);
+        let predict = &input["predict"];
+        let added = predict["rows"].as_array().map_or(0, Vec::len);
+        for (j, column) in continuous.iter_mut().enumerate() {
+            column.extend(floats(&predict["continuous"][j]));
+        }
+        for (j, column) in categorical.iter_mut().enumerate() {
+            let levels = &input["categorical"][j]["levels"];
+            column.extend(
+                predict["categorical"][j]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|code| code.as_u64().and_then(|code| levels[code as usize].as_str()).map(str::to_owned)),
+            );
+        }
+        y.extend(std::iter::repeat_n(None, added));
         let data = Data {
-            y: floats(&input["y"]),
+            y,
             continuous,
             categorical,
-            weights: input["weights"].is_array().then(|| floats(&input["weights"])),
+            weights: input["weights"].is_array().then(|| {
+                let mut weights = floats(&input["weights"]);
+                weights.extend(std::iter::repeat_n(Some(1.0), added));
+                weights
+            }),
         };
         if !fit(referee, &data, model, &input["selection"], label)? {
             return Err(format!("{label}: both engines refused it"));
@@ -203,6 +236,20 @@ fn random(referee: &mut Referee) -> Result<()> {
                 }
             }
         }
+        // New settings to predict at: rows with every predictor but no response, at levels seen.
+        for i in 0..1 + k % 3 {
+            data.y.push(None);
+            for (j, column) in data.continuous.iter_mut().enumerate() {
+                column.push(Some(starts[j] + (random.next() * 12.0 * 1e3).round() / 1e3 - 1.0));
+            }
+            for (j, column) in data.categorical.iter_mut().enumerate() {
+                column.push(Some(LEVELS[(i + j) % levels[j]].to_owned()));
+            }
+            if let Some(weights) = data.weights.as_mut() {
+                weights.push(None);
+            }
+        }
+        let level = [0.95, 0.9, 0.99, 0.8][k % 4];
         // A selection on the data sets with few terms, since the Python refits every candidate at each step in fractions.
         let methods = ["stepwise", "forward", "backward", "forwardAicc", "forwardBic"];
         let selection = if terms.len() <= 6 && k % 2 == 0 {
@@ -211,7 +258,7 @@ fn random(referee: &mut Referee) -> Result<()> {
             Value::Null
         };
         let label = format!("random fit {k} ({model}, {c} continuous, {g} categorical, selection {})", selection["method"]);
-        if !fit(referee, &data, model, &selection, &label)? {
+        if !fit_at(referee, &data, model, &selection, level, &label)? {
             return Err(format!("{label}: both engines refused it"));
         }
     }

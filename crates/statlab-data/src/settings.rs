@@ -1005,6 +1005,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("alphaEnter", nullable(num_from(0.0, 1.0))),
             ("alphaRemove", nullable(num_from(0.0, 1.0))),
             ("hierarchical", Shape::Bool),
+            ("predict", Shape::Bool),
+            ("level", means_level()),
         ]),
         "stat.regression.best-subsets" => obj(vec![
             ("response", Shape::Column),
@@ -1022,6 +1024,7 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("link", choice(GLM_LINKS)),
             ("level", means_level()),
             ("residuals", Shape::Bool),
+            ("predict", Shape::Bool),
         ]),
         "stat.regression.poisson" => obj(vec![
             ("response", Shape::Column),
@@ -1031,6 +1034,7 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("model", choice(REGRESSION_MODELS)),
             ("level", means_level()),
             ("residuals", Shape::Bool),
+            ("predict", Shape::Bool),
         ]),
         "stat.quality.attribute-agreement" => obj(vec![
             ("rating", Shape::Column),

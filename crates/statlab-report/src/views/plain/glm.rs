@@ -3,7 +3,8 @@
 
 use serde_json::{Value, json};
 
-use super::{chance, cutoff, join, list, m, num, p, p_value};
+use super::fit_regression::settings_of;
+use super::{chance, cutoff, join, list, m, num, p, p_value, share};
 use crate::scripts::fit_regression::{coefficient_name, predictor_names};
 
 /// The level the model's and the terms' tests are read at.
@@ -14,6 +15,10 @@ const MOST_ROWS: usize = 8;
 const MOST_LEVELS: usize = 4;
 
 words! {
+    plainGlmPredictChance: "Row {row} has no {response}, so StatLab works out {what} from that row's settings ({settings}): {fit}.", "La fila {row} no tiene {response}, así que StatLab calcula {what} a partir de los valores de esa fila ({settings}): {fit}.";
+    plainGlmPredictCount: "Row {row} has no {response}, so StatLab works out the average count to expect there from that row's settings ({settings}): {fit}.", "La fila {row} no tiene {response}, así que StatLab calcula el conteo promedio que se espera ahí a partir de los valores de esa fila ({settings}): {fit}.";
+    plainGlmPredictRange: "The true value there likely lies between {low} and {high}; ranges worked out this way hold the true value in {share} studies like this one.", "El valor verdadero ahí probablemente está entre {low} y {high}; los rangos calculados así contienen el valor verdadero en {share} estudios como este.";
+    detailsGlmPredict: "Predictions at the {count} rows with every predictor but no response: the linear predictor η₀ = x₀ᵀb (plus the log of the exposure for counts), SE(η₀) = √(x₀ᵀ(XᵀWX)⁻¹x₀), the fit g⁻¹(η₀) with its standard error |dμ/dη|·SE(η₀) by the delta method, and the {level}% interval g⁻¹(η₀ ± z·SE(η₀)), z the 1 − α/2 point of the standard normal, so it stays within the mean's range. A row is marked beyond the data when x₀ᵀ(XᵀX)⁻¹x₀ is above every pattern's xᵢᵀ(XᵀX)⁻¹xᵢ.", "Predicciones en las {count} filas con todos los predictores pero sin respuesta: el predictor lineal η₀ = x₀ᵀb (más el logaritmo de la exposición para conteos), EE(η₀) = √(x₀ᵀ(XᵀWX)⁻¹x₀), el ajuste g⁻¹(η₀) con su error estándar |dμ/dη|·EE(η₀) por el método delta, y el intervalo del {level}% g⁻¹(η₀ ± z·EE(η₀)), z el punto 1 − α/2 de la normal estándar, así que queda dentro del rango de la media. Una fila se marca fuera de los datos cuando x₀ᵀ(XᵀX)⁻¹x₀ es mayor que el xᵢᵀ(XᵀX)⁻¹xᵢ de cada patrón.";
     // Tables.
     glmResponseCaption: "Response information: {name}", "Información de la respuesta: {name}";
     glmValue: "Value", "Valor";
@@ -328,6 +333,33 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     if !aliased.is_empty() {
         plain.push(m("plainFitAliased", &[("count", count(aliased.len()))]));
     }
+    // The predictions at the rows with no response.
+    let predictions: Vec<Value> = value["predictions"].as_array().cloned().unwrap_or_default();
+    let level = f(&meta["level"]).unwrap_or(95.0) / 100.0;
+    for (i, at) in predictions.iter().enumerate().take(MOST_ROWS) {
+        let (Some(fit), Some(low), Some(high)) = (f(&at["fit"]), f(&at["lower"]), f(&at["upper"])) else { continue };
+        let mut settings = settings_of(meta, i);
+        if let (Some(name), Some(exposure)) = (meta["exposure"].as_str(), f(&meta["predict"]["exposure"][i])) {
+            settings = list(vec![settings, m("plainFitSetting", &[("name", json!(name)), ("value", sig(exposure))])]);
+        }
+        let row = num("count", f(&at["row"]).unwrap_or(f64::NAN));
+        let mut said = vec![if binary {
+            m(
+                "plainGlmPredictChance",
+                &[("row", row), ("response", response.clone()), ("what", what.clone()), ("settings", settings), ("fit", sig(fit))],
+            )
+        } else {
+            m("plainGlmPredictCount", &[("row", row), ("response", response.clone()), ("settings", settings), ("fit", sig(fit))])
+        }];
+        said.push(m("plainGlmPredictRange", &[("low", sig(low)), ("high", sig(high)), ("share", share(level))]));
+        if at["beyond"].as_bool() == Some(true) {
+            said.push(p("plainFitPredictBeyond"));
+        }
+        plain.push(join(said));
+    }
+    if predictions.len() > MOST_ROWS {
+        plain.push(m("plainFitPredictMore", &[("count", count(predictions.len() - MOST_ROWS))]));
+    }
     // The unusual patterns.
     let unusual: Vec<Value> = value["unusual"].as_array().cloned().unwrap_or_default();
     if !unusual.is_empty() {
@@ -470,6 +502,9 @@ pub fn glm_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
     if !aliased.is_empty() {
         details.push(m("detailsFitAliased", &[("terms", list(aliased))]));
+    }
+    if !predictions.is_empty() {
+        details.push(m("detailsGlmPredict", &[("count", count(predictions.len())), ("level", num("number", 100.0 * level))]));
     }
     details.push(p("detailsGlmNumerics"));
     (plain, details)

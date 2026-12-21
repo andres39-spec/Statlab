@@ -1940,6 +1940,20 @@ pub fn notes(id: &str) -> Notes {
                     "Mantiene el modelo jerárquico: un cuadrado o producto entra solo después de sus predictores, y un predictor sale solo después de sus cuadrados y productos.",
                 ),
             ),
+            (
+                "predict",
+                n(
+                    "Predict the response at the rows that have every predictor but no response (a blank, or past the end of the response column): the fit with its confidence and prediction intervals, marked when the row lies beyond the data.",
+                    "Predice la respuesta en las filas que tienen todos los predictores pero no la respuesta (en blanco, o después del final de la columna de respuesta): el ajuste con sus intervalos de confianza y de predicción, marcado cuando la fila queda fuera de los datos.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the predictions' intervals, in percent (95 by default).",
+                    "El nivel de confianza de los intervalos de las predicciones, en porcentaje (95 por defecto).",
+                ),
+            ),
         ],
         "stat.regression.binary-logistic" => vec![
             (
@@ -1994,8 +2008,8 @@ pub fn notes(id: &str) -> Notes {
             (
                 "level",
                 n(
-                    "The confidence level of the odds or rate ratios' intervals, in percent (95 by default).",
-                    "El nivel de confianza de los intervalos de las razones de probabilidades o de tasas, en porcentaje (95 por defecto).",
+                    "The confidence level of the odds or rate ratios' and the predictions' intervals, in percent (95 by default).",
+                    "El nivel de confianza de los intervalos de las razones de probabilidades o de tasas y de las predicciones, en porcentaje (95 por defecto).",
                 ),
             ),
             (
@@ -2003,6 +2017,13 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "Draw the four plots of the deviance residuals (normal probability, against the fits, histogram, in order).",
                     "Dibuja las cuatro gráficas de los residuos de devianza (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+            (
+                "predict",
+                n(
+                    "Work out the chance of the event at the rows that have every predictor but no response (a blank, or past the end of the response column), with its interval, marked when the row lies beyond the data.",
+                    "Calcula la probabilidad del evento en las filas que tienen todos los predictores pero no la respuesta (en blanco, o después del final de la columna de respuesta), con su intervalo, marcada cuando la fila queda fuera de los datos.",
                 ),
             ),
         ],
@@ -2039,8 +2060,8 @@ pub fn notes(id: &str) -> Notes {
             (
                 "level",
                 n(
-                    "The confidence level of the odds or rate ratios' intervals, in percent (95 by default).",
-                    "El nivel de confianza de los intervalos de las razones de probabilidades o de tasas, en porcentaje (95 por defecto).",
+                    "The confidence level of the odds or rate ratios' and the predictions' intervals, in percent (95 by default).",
+                    "El nivel de confianza de los intervalos de las razones de probabilidades o de tasas y de las predicciones, en porcentaje (95 por defecto).",
                 ),
             ),
             (
@@ -2048,6 +2069,13 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "Draw the four plots of the deviance residuals (normal probability, against the fits, histogram, in order).",
                     "Dibuja las cuatro gráficas de los residuos de devianza (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+            (
+                "predict",
+                n(
+                    "Work out the expected count at the rows that have every predictor (and their exposure, when the counts have one) but no count, with its interval, marked when the row lies beyond the data.",
+                    "Calcula el conteo esperado en las filas que tienen todos los predictores (y su exposición, cuando los conteos la tienen) pero no el conteo, con su intervalo, marcado cuando la fila queda fuera de los datos.",
                 ),
             ),
         ],

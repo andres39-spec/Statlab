@@ -91,13 +91,14 @@ fn settings(id: &str) -> Value {
         "stat.regression.fit" => json!({
             "response": 0, "continuous": [2], "categorical": [1], "model": "quadratic", "weights": 3, "residuals": true,
             "selection": "none", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
+            "predict": true, "level": 0.9,
         }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [2], "always": [3], "best": 1 }),
         "stat.regression.binary-logistic" => json!({
-            "response": 2, "trials": 3, "event": null, "continuous": [0], "categorical": [1], "model": "linear", "link": "gompit", "level": 0.9, "residuals": true,
+            "response": 2, "trials": 3, "event": null, "continuous": [0], "categorical": [1], "model": "linear", "link": "gompit", "level": 0.9, "residuals": true, "predict": true,
         }),
         "stat.regression.poisson" => json!({
-            "response": 2, "exposure": 3, "continuous": [0], "categorical": [1], "model": "interactions", "level": 0.95, "residuals": false,
+            "response": 2, "exposure": 3, "continuous": [0], "categorical": [1], "model": "interactions", "level": 0.95, "residuals": false, "predict": true,
         }),
         "stat.quality.gage.emp" => {
             json!({ "part": 2, "operator": 1, "column": 0, "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null })

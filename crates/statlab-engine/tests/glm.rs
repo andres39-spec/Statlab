@@ -131,6 +131,21 @@ fn refuse_what_cannot_be_fitted() {
     refused(poisson, json!({"y": [0, 0, 0], "continuous": [[1, 2, 3]], "terms": [[0]]}), "all 0");
     refused(poisson, json!({"y": [1.5, 0, 3], "continuous": [[1, 2, 3]], "terms": [[0]]}), "whole numbers");
     refused(poisson, json!({"y": [1, 0, 3], "exposure": [1, 0, 2], "continuous": [[1, 2, 3]], "terms": [[0]]}), "exposure must be above 0");
+    refused(
+        poisson,
+        json!({"y": [1, 0, 3], "exposure": [1, 1, 2], "continuous": [[1, 2, 3]], "terms": [[0]], "predict": {"continuous": [[4]], "rows": [4]}}),
+        "need an exposure",
+    );
+    refused(
+        poisson,
+        json!({"y": [1, 0, 3], "continuous": [[1, 2, 3]], "terms": [[0]], "predict": {"continuous": [[4]], "rows": [4], "exposure": [2]}}),
+        "need an exposure",
+    );
+    refused(
+        logistic,
+        json!({"y": [1, 0, 1], "continuous": [[1, 2, 3]], "terms": [[0]], "predict": {"continuous": [[4]], "rows": [4], "exposure": [1]}}),
+        "no exposure",
+    );
     // A level whose counts are all 0 sends its mean to 0.
     refused(
         poisson,

@@ -659,6 +659,8 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("alphaEnter", Js::Null),
             ("alphaRemove", Js::Null),
             ("hierarchical", Js::Bool(true)),
+            ("predict", Js::Bool(false)),
+            ("level", Js::Number(95.0)),
         ],
         "stat.regression.best-subsets" => vec![("always", Js::Array(Vec::new())), ("best", Js::Number(2.0))],
         "stat.regression.binary-logistic" => vec![
@@ -670,6 +672,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("link", s("logit")),
             ("level", Js::Number(95.0)),
             ("residuals", Js::Bool(true)),
+            ("predict", Js::Bool(false)),
         ],
         "stat.regression.poisson" => vec![
             ("exposure", Js::Null),
@@ -678,6 +681,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("model", s("linear")),
             ("level", Js::Number(95.0)),
             ("residuals", Js::Bool(true)),
+            ("predict", Js::Bool(false)),
         ],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![

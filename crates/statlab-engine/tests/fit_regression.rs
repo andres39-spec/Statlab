@@ -168,6 +168,19 @@ fn refuses_what_it_cannot_fit() {
         (json!({"y": [1, 2, 3, 4], "continuous": [[5, 5, 5, 5]], "terms": [[0]]}), "None of the terms"),
         (json!({"y": [1, 2], "continuous": [[1, 2]], "terms": [[0]]}), "at least 3 rows"),
         (json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[0]], "weights": [0, 0, 1, 1]}), "at least 3 rows"),
+        (json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[0]], "level": 1}), "confidence level"),
+        (
+            json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[0]], "predict": {"continuous": [], "rows": [5]}}),
+            "every predictor",
+        ),
+        (
+            json!({"y": [1, 2, 3, 4], "continuous": [[1, 2, 3, 4]], "terms": [[0]], "predict": {"continuous": [[5, 6]], "rows": [5]}}),
+            "every predictor",
+        ),
+        (
+            json!({"y": [1, 2, 3, 4], "categorical": [{"levels": ["a", "b"], "codes": [0, 1, 0, 1]}], "terms": [[0]], "predict": {"categorical": [[2]], "rows": [5]}}),
+            "levels fitted",
+        ),
     ];
     for (input, words) in bad {
         let error = fitted(&input).unwrap_err();

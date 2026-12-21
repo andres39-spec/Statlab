@@ -8,11 +8,11 @@ use crate::Result;
 
 pub const TESTS: &[Test] = &[
     ("regression: a fitted line with a prediction, refusing the same column twice", fitted_line_runs),
-    ("regression: a model with a continuous and a categorical predictor, refusing none", fit_regression_runs),
+    ("regression: a model with a continuous and a categorical predictor and a row to predict, refusing none", fit_regression_runs),
     ("regression: stepwise selection of Hald's cement, refusing an alpha to enter above the alpha to remove", stepwise_runs),
     ("regression: best subsets of Hald's cement, refusing 11 models of each size", best_subsets_runs),
     ("regression: binary logistic regression of text outcomes one a row, with the event typed", binary_logistic_runs),
-    ("regression: Poisson regression of counts over an exposure, refusing a predictor-less model", poisson_runs),
+    ("regression: Poisson regression of counts over an exposure with a row to predict, refusing a predictor-less model", poisson_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -54,9 +54,9 @@ fn fitted_line_runs(site: &Site) -> Result<()> {
 
 fn fit_regression_runs(site: &Site) -> Result<()> {
     let mut page = site.open(mx().worksheet(json!([
-        { "name": "Yield", "type": "numeric", "values": [3, 5, 4, 7, 8, 9, 10, 12] },
-        { "name": "Dose", "type": "numeric", "values": [1, 2, 3, 4, 5, 6, 7, 8] },
-        { "name": "Line", "type": "text", "values": ["a", "b", "a", "b", "a", "b", "a", "b"] },
+        { "name": "Yield", "type": "numeric", "values": [3, 5, 4, 7, 8, 9, 10, 12, null] },
+        { "name": "Dose", "type": "numeric", "values": [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+        { "name": "Line", "type": "text", "values": ["a", "b", "a", "b", "a", "b", "a", "b", "a"] },
     ])))?;
     page.wait_eq("3".to_owned(), |page| cell(page, 0, 0))?;
     let dialog = open_dialog(&mut page, &["Stat", "Regression", "Fit regression model"], "Fit regression model")?;
@@ -69,6 +69,9 @@ fn fit_regression_runs(site: &Site) -> Result<()> {
     page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
     let categorical = page.find(Some(dialog), "listbox", Name::Is("Categorical predictors"))?;
     page.pick_options(categorical, &["C3-T Line"], true)?;
+    // Row 9 has a dose and a line but no yield: it is predicted, not fitted.
+    let predict = page.find(Some(dialog), "checkbox", Name::Starts("Predict the rows"))?;
+    page.click(predict)?;
     press_button(&mut page, Some(dialog), "OK")?;
     let entry = finished_entry(&mut page)?;
     let call = last_call(&mut page)?;
@@ -76,10 +79,13 @@ fn fit_regression_runs(site: &Site) -> Result<()> {
     assert_eq!(call["input"]["continuous"], json!([[1, 2, 3, 4, 5, 6, 7, 8]]));
     assert_eq!(call["input"]["categorical"], json!([{ "levels": ["a", "b"], "codes": [0, 1, 0, 1, 0, 1, 0, 1] }]));
     assert_eq!(call["input"]["terms"], json!([[0], [1]]));
+    assert_eq!(call["input"]["predict"], json!({ "continuous": [[9]], "categorical": [[0]], "rows": [9] }));
+    assert_eq!(call["input"]["level"], json!(0.95));
     // Line b's rows sit at the even doses, so the normal equations of (1, Dose, b) give the
     // constant 1.45, the slope 1.2 and b's step 0.8; SSE = 1.9 of SST = 67.5, so R² = 97.19%.
+    // Row 9, line a at a dose of 9, is predicted at 1.45 + 9·1.2 = 12.25, past every dose fitted.
     let text = page.text(entry)?;
-    for expected in ["Yield", "Dose", "Line", "1.45", "1.2", "0.8", "97.19"] {
+    for expected in ["Yield", "Dose", "Line", "1.45", "1.2", "0.8", "97.19", "Predictions, with 95% intervals", "12.25"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()
@@ -200,9 +206,9 @@ fn binary_logistic_runs(site: &Site) -> Result<()> {
 
 fn poisson_runs(site: &Site) -> Result<()> {
     let mut page = site.open(mx().worksheet(json!([
-        { "name": "Defects", "type": "numeric", "values": [2, 4, 9, 3] },
-        { "name": "Hours", "type": "numeric", "values": [2, 2, 3, 1] },
-        { "name": "Shift", "type": "text", "values": ["day", "day", "night", "night"] },
+        { "name": "Defects", "type": "numeric", "values": [2, 4, 9, 3, null] },
+        { "name": "Hours", "type": "numeric", "values": [2, 2, 3, 1, 5] },
+        { "name": "Shift", "type": "text", "values": ["day", "day", "night", "night", "night"] },
     ])))?;
     page.wait_eq("2".to_owned(), |page| cell(page, 0, 0))?;
     let dialog = open_dialog(&mut page, &["Stat", "Regression", "Poisson regression"], "Poisson regression")?;
@@ -219,16 +225,20 @@ fn poisson_runs(site: &Site) -> Result<()> {
     let categorical = page.find(Some(dialog), "listbox", Name::Is("Categorical predictors"))?;
     page.pick_options(categorical, &["C3-T Shift"], true)?;
     page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    let predict = page.find(Some(dialog), "checkbox", Name::Starts("Predict the rows"))?;
+    page.click(predict)?;
     press_button(&mut page, Some(dialog), "OK")?;
     let entry = finished_entry(&mut page)?;
     let call = last_call(&mut page)?;
     assert_eq!(call["command"], "stat.regression.poisson");
     assert_eq!(call["input"]["y"], json!([2, 4, 9, 3]));
     assert_eq!(call["input"]["exposure"], json!([2, 2, 3, 1]));
+    assert_eq!(call["input"]["predict"], json!({ "continuous": [], "categorical": [[1]], "rows": [5], "exposure": [5] }));
     // Saturated again: the day shift's rate is 6 defects in 4 hours, so the constant is ln 1.5 = 0.405465,
-    // and the night's 12 in 4, twice as many, a step of ln 2 = 0.693147.
+    // and the night's 12 in 4, twice as many, a step of ln 2 = 0.693147. Row 5, a night shift of 5
+    // hours, is predicted at 3 an hour, 15 defects.
     let text = page.text(entry)?;
-    for expected in ["Defects", "Shift", "0.405465", "0.693147", "2"] {
+    for expected in ["Defects", "Shift", "0.405465", "0.693147", "2", "Predictions, with 95% intervals", "15"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

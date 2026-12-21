@@ -3,7 +3,7 @@
 
 use serde_json::{Value, json};
 
-use super::{chance, cutoff, join, list, m, num, p, p_value};
+use super::{chance, cutoff, join, list, m, num, p, p_value, share};
 use crate::scripts::fit_regression::{coefficient_name, fitted_terms, predictor_names, term_name};
 
 /// The level the model's and the terms' tests are read at.
@@ -140,6 +140,11 @@ words! {
     detailsFitPathCp: "Steps: {list}. Mallows' Cp = SSE/MSE(every candidate) − n + 2p is {cp} for the model kept, with p = {p}.", "Pasos: {list}. La Cp de Mallows = SCE/MCE(todos los candidatos) − n + 2p es {cp} para el modelo elegido, con p = {p}.";
     detailsFitSelectionCaution: "The tests of a model chosen this way are optimistic: its terms were picked for small p-values, so confirm the model on new data.", "Las pruebas de un modelo elegido así son optimistas: sus términos se eligieron por valores p pequeños, así que confirma el modelo con datos nuevos.";
     detailsFitEmpty: "No candidate entered, so the model is the constant alone: ȳ = {mean} and S = {s} on n − 1 = {df} degrees of freedom.", "Ningún candidato entró, así que el modelo es la constante sola: ȳ = {mean} y S = {s} con n − 1 = {df} grados de libertad.";
+    plainFitPredict: "Row {row} has no {response}, so StatLab predicts it from that row's settings ({settings}): {fit}. The average {response} at those settings likely lies between {ciLow} and {ciHigh}, and a single new value between {piLow} and {piHigh}; ranges worked out this way hold the true value in {share} studies like this one.", "La fila {row} no tiene {response}, así que StatLab lo predice a partir de los valores de esa fila ({settings}): {fit}. El promedio de {response} con esos valores probablemente está entre {ciLow} y {ciHigh}, y un solo valor nuevo entre {piLow} y {piHigh}; los rangos calculados así contienen el valor verdadero en {share} estudios como este.";
+    plainFitPredictBeyond: "Those settings lie outside the rows you measured, so this is a guess that assumes the pattern carries on there.", "Esos valores quedan fuera de las filas que mediste, así que esto es una suposición de que el patrón sigue igual ahí.";
+    plainFitPredictMore: "The table gives {count} more rows predicted the same way.", "La tabla da {count} filas más predichas de la misma manera.";
+    plainFitSetting: "{name} {value}", "{name} {value}";
+    detailsFitPredict: "Predictions at the {count} rows with every predictor but no response: fit = x₀ᵀb and SE fit = S·√h₀ with h₀ = x₀ᵀ(XᵀWX)⁻¹x₀; the {level}% confidence interval for the mean is fit ± t·SE fit and the prediction interval for one new value (of weight 1) fit ± t·S·√(1 + h₀), t the 1 − α/2 point of Student's t on {df} degrees of freedom. A row is marked beyond the data when x₀ᵀ(XᵀX)⁻¹x₀ is above every fitted row's xᵢᵀ(XᵀX)⁻¹xᵢ, so its prediction extrapolates.", "Predicciones en las {count} filas con todos los predictores pero sin respuesta: ajuste = x₀ᵀb y EE del ajuste = S·√h₀ con h₀ = x₀ᵀ(XᵀWX)⁻¹x₀; el intervalo de confianza del {level}% para la media es ajuste ± t·EE del ajuste y el intervalo de predicción para un valor nuevo (de peso 1) ajuste ± t·S·√(1 + h₀), t el punto 1 − α/2 de la t de Student con {df} grados de libertad. Una fila se marca fuera de los datos cuando x₀ᵀ(XᵀX)⁻¹x₀ es mayor que el xᵢᵀ(XᵀX)⁻¹xᵢ de cada fila ajustada, así que su predicción extrapola.";
     detailsFitNumerics: "StatLab solves the least squares by Householder QR in double-double arithmetic, which reproduces the certified values of NIST's Statistical Reference Datasets (Longley, Filip, Wampler 1 to 5 and the rest) to at least 13 digits. The method follows Montgomery, Peck and Vining, Introduction to Linear Regression Analysis (5th ed., 2012), chapters 3, 4, 8 and 9.", "StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble, lo que reproduce los valores certificados de los Statistical Reference Datasets de NIST (Longley, Filip, Wampler 1 a 5 y los demás) con al menos 13 dígitos. El método sigue a Montgomery, Peck y Vining, Introduction to Linear Regression Analysis (5.ª ed., 2012), capítulos 3, 4, 8 y 9.";
 }
 
@@ -335,6 +340,62 @@ fn plain_term(names: &[String], term: &[usize]) -> Value {
 }
 
 /// Fit regression model.
+/// A new row's settings in words: each predictor's name and value.
+pub fn settings_of(meta: &Value, i: usize) -> Value {
+    let names = predictor_names(meta);
+    let continuous = meta["continuous"].as_array().map_or(0, Vec::len);
+    let shown = &meta["predict"];
+    list(
+        names
+            .iter()
+            .enumerate()
+            .map(|(g, name)| {
+                let value = if g < continuous {
+                    num("sig6", f(&shown["continuous"][g][i]).unwrap_or(f64::NAN))
+                } else {
+                    shown["categorical"][g - continuous][i].clone()
+                };
+                m("plainFitSetting", &[("name", json!(name)), ("value", value)])
+            })
+            .collect(),
+    )
+}
+
+/// In plain words, each prediction (the first few) with its intervals, and whether it extrapolates.
+fn predictions_plain(meta: &Value, value: &Value, response: &Value) -> Vec<Value> {
+    let predictions: Vec<Value> = value["predictions"].as_array().cloned().unwrap_or_default();
+    let level = f(&meta["level"]).unwrap_or(95.0) / 100.0;
+    let sig = |key: &str, at: &Value| num("sig6", f(&at[key]).unwrap_or(f64::NAN));
+    let mut said = Vec::new();
+    for (i, at) in predictions.iter().enumerate().take(MOST_ROWS) {
+        if f(&at["fit"]).is_none() || f(&at["piLower"]).is_none() {
+            continue;
+        }
+        let mut words = vec![m(
+            "plainFitPredict",
+            &[
+                ("row", num("count", f(&at["row"]).unwrap_or(f64::NAN))),
+                ("response", response.clone()),
+                ("settings", settings_of(meta, i)),
+                ("fit", sig("fit", at)),
+                ("ciLow", sig("lower", at)),
+                ("ciHigh", sig("upper", at)),
+                ("piLow", sig("piLower", at)),
+                ("piHigh", sig("piUpper", at)),
+                ("share", share(level)),
+            ],
+        )];
+        if at["beyond"].as_bool() == Some(true) {
+            words.push(p("plainFitPredictBeyond"));
+        }
+        said.push(join(words));
+    }
+    if predictions.len() > MOST_ROWS {
+        said.push(m("plainFitPredictMore", &[("count", num("count", (predictions.len() - MOST_ROWS) as f64))]));
+    }
+    said
+}
+
 pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     let response = json!(meta["response"].as_str().unwrap_or_default());
     let names = predictor_names(meta);
@@ -486,6 +547,8 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
     if !aliased.is_empty() {
         plain.push(m("plainFitAliased", &[("count", count(aliased.len()))]));
     }
+    // The predictions at the rows with no response.
+    plain.extend(predictions_plain(meta, value, &response));
     // The unusual rows.
     let unusual: Vec<Value> = value["unusual"].as_array().cloned().unwrap_or_default();
     if !unusual.is_empty() {
@@ -621,6 +684,16 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
     }
     if !aliased.is_empty() {
         details.push(m("detailsFitAliased", &[("terms", list(aliased))]));
+    }
+    if let Some(predictions) = value["predictions"].as_array().filter(|list| !list.is_empty()) {
+        details.push(m(
+            "detailsFitPredict",
+            &[
+                ("count", count(predictions.len())),
+                ("level", num("number", f(&meta["level"]).unwrap_or(95.0))),
+                ("df", num("count", f(&value["error"]["df"]).unwrap_or(f64::NAN))),
+            ],
+        ));
     }
     details.push(p("detailsFitNumerics"));
     (plain, details)

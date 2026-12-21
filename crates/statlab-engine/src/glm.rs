@@ -37,7 +37,9 @@ use statlab_core::scipy::{binomial_log_pmf, deviance_term, ndtr, poisson_log_pmf
 
 use crate::EngineError;
 use crate::basic_tests::chi2_ge;
-use crate::fit_regression::{Categorical, Column, Equation, FitRegressionInput, Prepared, check, quadratic_form, spread};
+use crate::fit_regression::{
+    Categorical, Column, Equation, FitRegressionInput, Predict, Prediction, Prepared, Reach, check, quadratic_form, spread,
+};
 
 /// Hosmer and Lemeshow's groups.
 const GROUPS: u64 = 10;
@@ -90,6 +92,9 @@ pub struct GlmInput {
     pub level: f64,
     #[serde(default)]
     pub units: Vec<f64>,
+    /// New settings to predict the chance or the mean at.
+    #[serde(default)]
+    pub predict: Option<Predict>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -209,6 +214,8 @@ pub struct GlmOutput {
     pub standardized: Vec<Option<f64>>,
     pub leverage: Vec<Option<f64>>,
     pub unusual: Vec<GlmUnusual>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub predictions: Option<Vec<Prediction>>,
 }
 
 fn finite(v: f64) -> Option<f64> {
@@ -494,8 +501,19 @@ fn glm(input: &GlmInput, link: Link) -> Result<GlmOutput, EngineError> {
         weights: None,
         rows: input.rows.clone(),
         selection: None,
+        predict: input.predict.clone(),
+        level: input.level,
     };
     check(&rows_input)?;
+    if !binomial
+        && let Some(predict) = &input.predict
+        && input.exposure.is_some() != predict.exposure.is_some()
+    {
+        return Err(EngineError::new("The new settings need an exposure when the counts have one, and only then."));
+    }
+    if binomial && input.predict.as_ref().is_some_and(|p| p.exposure.is_some()) {
+        return Err(EngineError::new("Binary logistic regression takes no exposure."));
+    }
     if n == 0 {
         return Err(EngineError::new("There are no rows to fit."));
     }
@@ -576,6 +594,8 @@ fn glm(input: &GlmInput, link: Link) -> Result<GlmOutput, EngineError> {
         weights: None,
         rows: first.iter().map(|&i| rows(i)).collect(),
         selection: None,
+        predict: None,
+        level: input.level,
     };
     let data = Data { link, binomial, prepared: Prepared::new(&pattern_input), y, m, offset };
     let k = data.y.len();
@@ -817,6 +837,37 @@ fn glm(input: &GlmInput, link: Link) -> Result<GlmOutput, EngineError> {
         (0..fitted.columns.len()).map(|j| place(j).map(|a| ldexp(fitted.b[a], data.shift(&fitted.columns[j])))).collect();
     let equations = data.prepared.equations(&in_model, &fitted.columns, &raw);
 
+    // The predictions at the new settings: η and its standard error, the interval on η taken
+    // through the link, and the standard error of the fit by the delta method.
+    let predictions = input.predict.as_ref().map(|predict| {
+        let reach = Reach::new(&fitted.values, None);
+        let z = normal_inv_cdf(1.0 - (1.0 - input.level) / 2.0);
+        (0..predict.len())
+            .map(|i| {
+                let x = predict.row(i, &fitted.columns, &data.prepared.shifts);
+                let xk: Vec<Dd> = fitted.kept.iter().map(|&j| x[j]).collect();
+                let offset = predict.exposure.as_ref().map_or(0.0, |e| e[i].ln());
+                let eta = Dd::new(offset) + sum(xk.iter().zip(&fitted.b).map(|(&v, &b)| v * Dd::new(b)));
+                // xᵀ(XᵀWX)⁻¹x through the last weighted QR, in double-double.
+                let se_eta = fitted.fit.predict(&xk).1.max(0.0).sqrt();
+                let (mu, _, d) = link.mean_at(eta.hi, eta.lo);
+                let (low, high) = (eta - Dd::new(z * se_eta), eta + Dd::new(z * se_eta));
+                let (lower, _, _) = link.mean_at(low.hi, low.lo);
+                let (upper, _, _) = link.mean_at(high.hi, high.lo);
+                Prediction {
+                    row: predict.place(i),
+                    fit: finite(mu),
+                    se: finite(d * se_eta),
+                    lower: finite(lower),
+                    upper: finite(upper),
+                    pi_lower: None,
+                    pi_upper: None,
+                    beyond: reach.beyond(&x),
+                }
+            })
+            .collect()
+    });
+
     Ok(GlmOutput {
         n,
         patterns: k,
@@ -844,5 +895,6 @@ fn glm(input: &GlmInput, link: Link) -> Result<GlmOutput, EngineError> {
         standardized,
         leverage,
         unusual,
+        predictions,
     })
 }

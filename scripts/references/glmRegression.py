@@ -35,7 +35,11 @@ the engine's tests where their data are published):
   they are equal);
 - each pattern's fit, deviance residual, leverage wᵢxᵢᵀVxᵢ, standardized deviance residual
   r/√(1 − h), and the unusual ones (|standardized| > 2, or leverage above 3p/n);
-- the equation for each combination of the levels of the categorical predictors.
+- the equation for each combination of the levels of the categorical predictors;
+- predictions at new settings x₀: η₀ = x₀ᵀb (plus the log of the exposure), its standard error
+  √(x₀ᵀVx₀), the chance or mean at η₀ with the delta method's standard error (dμ/dη)·SE(η₀), and the
+  interval taken through the link from η₀ ± z·SE(η₀); a setting is beyond the data when
+  x₀ᵀ(XᵀX)⁻¹x₀ (unweighted, over the patterns) is above every pattern's.
 
 Cases: Bliss's beetles (1935) by the three links, as Dobson and Barnett (An Introduction to
 Generalized Linear Models, 3rd ed., Tables 7.2 to 7.5) print them; the Challenger O-rings, as
@@ -480,7 +484,40 @@ def glm(inp):
                     monomials[mono] += b[keep.index(j)]
             equations.append({'levels': levels, 'terms': [{'monomial': list(mono), 'coef': number(monomials[mono])} for mono in order]})
 
-    return {
+    # Predictions at new settings.
+    predictions = None
+    if inp.get('predict') is not None:
+        predict = inp['predict']
+        X = F['X']
+        _, plain = weighted_solve(X, [mp.mpf(0)] * k, [mp.mpf(1)] * k, keep)
+        reach = [mp.fsum(X[keep[a]][i] * plain[a, bb] * X[keep[bb]][i] for a in range(p) for bb in range(p)) for i in range(k)]
+        most = max(reach)
+        predictions = []
+        for i in range(len(predict['rows'])):
+            x0 = []
+            for j in keep:
+                _, term, lv = columns[j]
+                v = mp.mpf(1)
+                if term is not None:
+                    factors = inp['terms'][term]
+                    for f in factors:
+                        if f < c:
+                            v *= mp.mpf(predict['continuous'][f][i])
+                    if any(predict['categorical'][f - c][i] != l for f, l in zip([f for f in factors if f >= c], lv)):
+                        v = mp.mpf(0)
+                x0.append(v)
+            offset = mp.log(mp.mpf(predict['exposure'][i])) if predict.get('exposure') else mp.mpf(0)
+            eta = offset + mp.fsum(b[a] * x0[a] for a in range(p))
+            se_eta = mp.sqrt(mp.fsum(x0[a] * V[a, bb] * x0[bb] for a in range(p) for bb in range(p)))
+            r0 = mp.fsum(x0[a] * plain[a, bb] * x0[bb] for a in range(p) for bb in range(p))
+            mu, rest = fam.mean(eta)
+            d = fam.derivative(eta, mu, rest)
+            predictions.append({
+                'row': predict['rows'][i], 'fit': number(mu), 'se': number(d * se_eta),
+                'lower': number(fam.mean(eta - z * se_eta)[0]), 'upper': number(fam.mean(eta + z * se_eta)[0]),
+                'beyond': bool(r0 > most * (1 + mp.mpf('1e-9'))),
+            })
+    out = {
         'n': n, 'patterns': k, 'rank': p, 'link': link,
         'events': number(mp.fsum(D['y'])) if family == 'binomial' else None,
         'trials': number(mp.fsum(D['m'])) if family == 'binomial' else None,
@@ -493,6 +530,9 @@ def glm(inp):
         'standardized': [number(v) for v in standardized], 'leverage': [number(v) for v in leverage],
         'unusual': unusual,
     }
+    if predictions is not None:
+        out['predictions'] = predictions
+    return out
 
 
 def statsmodels_check(inp, out):
@@ -533,6 +573,14 @@ def case(name, family, y, continuous=(), categorical=(), terms=None, check=True,
         terms = [[f] for f in range(c + len(categorical))]
     inp = {'family': family, 'y': [float(v) for v in y], 'continuous': [[float(v) for v in col] for col in continuous],
            'categorical': [{'levels': list(levels), 'codes': list(codes)} for levels, codes in categorical], 'terms': terms}
+    predict = options.pop('predict', None)
+    if predict is not None:
+        news, codes, expo = (list(predict) + [None, None])[:3] if isinstance(predict, tuple) else (predict, [], None)
+        count = len(news[0]) if news else len(codes[0])
+        inp['predict'] = {'continuous': [[float(v) for v in col] for col in news], 'categorical': [list(col) for col in codes],
+                          'rows': list(range(len(y) + 1, len(y) + count + 1))}
+        if expo is not None:
+            inp['predict']['exposure'] = [float(v) for v in expo]
     for key, value in options.items():
         if value is not None:
             inp[key] = [float(v) for v in value] if key in ('trials', 'exposure', 'units') else value
@@ -556,7 +604,7 @@ KILLED = [6, 13, 18, 28, 52, 53, 61, 60]
 for link, b0, se0, b1, se1, dev in [('logit', -60.717, 5.181, 34.270, 2.912, 11.23),
                                     ('normit', -34.935, 2.648, 19.728, 1.487, 10.12),
                                     ('gompit', -39.572, 3.240, 22.041, 1.799, 3.45)]:
-    out = case(f'Beetles, {link}', 'binomial', KILLED, [DOSE], trials=BEETLES, link=link)
+    out = case(f'Beetles, {link}', 'binomial', KILLED, [DOSE], trials=BEETLES, link=link, predict=[[1.8, 1.95]])
     assert printed(coef(out, 0)['coef'], b0, 3) and printed(coef(out, 1)['coef'], b1, 3), (link, out['coefficients'])
     assert printed(coef(out, 0)['se'], se0, 3) and printed(coef(out, 1)['se'], se1, 3), (link, out['coefficients'])
     assert printed(out['deviance'], dev, 2), (link, out['deviance'])
@@ -565,14 +613,18 @@ for link, b0, se0, b1, se1, dev in [('logit', -60.717, 5.181, 34.270, 2.912, 11.
 # the accident, by the launch temperature (°F), as Agresti fits them: 15.043 − 0.2322x (SE 7.379, 0.1082).
 TEMP = [66, 70, 69, 68, 67, 72, 73, 70, 57, 63, 70, 78, 67, 53, 67, 75, 70, 81, 76, 79, 75, 76, 58]
 DISTRESS = [0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1]
-out = case('Challenger O-rings, one flight a row', 'binomial', DISTRESS, [TEMP])
+# The launch was at 31 °F, far below every flight before it.
+out = case('Challenger O-rings, one flight a row', 'binomial', DISTRESS, [TEMP], predict=[[31, 70]])
+assert out['predictions'][0]['beyond'] and not out['predictions'][1]['beyond'] and out['predictions'][0]['fit'] > 0.99
 assert printed(coef(out, 0)['coef'], 15.043, 3) and printed(coef(out, 1)['coef'], -0.2322, 4), out['coefficients']
 assert printed(coef(out, 0)['se'], 7.379, 3) and printed(coef(out, 1)['se'], 0.1082, 4), out['coefficients']
 
 # The Learn article's solder joints: 40 boards at each of six peak temperatures.
 PEAK = [232, 236, 240, 244, 248, 252]
 DEFECTIVE = [18, 10, 12, 2, 3, 1]
-out = case('Solder joints (the Learn article)', 'binomial', DEFECTIVE, [PEAK], trials=[40] * 6, units=[5])
+out = case('Solder joints (the Learn article)', 'binomial', DEFECTIVE, [PEAK], trials=[40] * 6, units=[5], predict=[[248, 260]])
+# At 248 °C the prediction is the pattern's own fit.
+assert abs(out['predictions'][0]['fit'] - out['fits'][4]) < 1e-15
 assert printed(coef(out, 0)['coef'], 36.54, 2) and printed(coef(out, 0)['se'], 7.38, 2)
 assert printed(coef(out, 1)['coef'], -0.15833, 5) and printed(coef(out, 1)['se'], 0.03099, 5)
 assert printed(coef(out, 1)['z'], -5.11, 2) and printed(coef(out, 0)['z'], 4.95, 2)
@@ -597,7 +649,8 @@ SPEED = [40, 40, 50, 50, 60, 60, 70, 70, 40, 40, 50, 50, 60, 60, 70, 70]
 DRYER = [110, 130, 120, 140, 110, 130, 120, 140, 120, 140, 110, 130, 120, 140, 110, 130]
 AREA = [50, 60, 55, 45, 50, 60, 40, 55, 60, 50, 45, 55, 50, 60, 45, 50]
 PINHOLES = [9, 9, 10, 7, 9, 10, 16, 12, 7, 1, 10, 2, 10, 8, 14, 12]
-out = case('Pinholes (the Learn article)', 'poisson', PINHOLES, [SPEED, DRYER], exposure=AREA, units=[10, 10])
+out = case('Pinholes (the Learn article)', 'poisson', PINHOLES, [SPEED, DRYER], exposure=AREA, units=[10, 10],
+           predict=([[55, 80], [125, 100]], [], [50, 100]))
 assert printed(coef(out, 0)['coef'], -0.997, 3) and printed(coef(out, 0)['se'], 1.019, 3), out['coefficients']
 assert printed(coef(out, 1)['coef'], 0.03016, 5) and printed(coef(out, 1)['se'], 0.00768, 5)
 assert printed(coef(out, 2)['coef'], -0.01963, 5) and printed(coef(out, 2)['se'], 0.00751, 5)
@@ -621,10 +674,11 @@ n = 40
 x1 = [round(float(v), 2) for v in rng.uniform(0, 10, n)]
 g = [int(v) for v in rng.integers(0, 3, n)]
 yb = [int(rng.random() < logistic(-1 + 0.3 * a - 0.8 * (h == 1) + 0.6 * (h == 2))) for a, h in zip(x1, g)]
-case('One part a row, a factor of three levels', 'binomial', yb, [x1], [(['A', 'B', 'C'], g)], units=[2], level=0.9)
+case('One part a row, a factor of three levels', 'binomial', yb, [x1], [(['A', 'B', 'C'], g)], units=[2], level=0.9,
+     predict=([[2.5, 5, 12]], [[0, 2, 1]]))
 case('One part a row, with the interaction', 'binomial', yb, [x1], [(['A', 'B', 'C'], g)], terms=[[0], [1], [0, 1]])
-case('One part a row, by the normit link', 'binomial', yb, [x1], [(['A', 'B', 'C'], g)], link='normit')
-case('One part a row, by the gompit link', 'binomial', yb, [x1], [(['A', 'B', 'C'], g)], link='gompit')
+case('One part a row, by the normit link', 'binomial', yb, [x1], [(['A', 'B', 'C'], g)], link='normit', predict=([[2.5, 9]], [[1, 2]]))
+case('One part a row, by the gompit link', 'binomial', yb, [x1], [(['A', 'B', 'C'], g)], link='gompit', predict=([[2.5, 9]], [[1, 2]]))
 # Repeated settings: two factors of two levels with a square, data of one trial a row.
 s1 = [int(v) for v in rng.integers(0, 4, 80)]
 s2 = [int(v) for v in rng.integers(0, 2, 80)]
@@ -639,7 +693,8 @@ case('A billion trials a row', 'binomial', ev, [xs], trials=lots)
 # step there, so it is not asked).
 case('Predictors near 1e-100 and 1e100', 'binomial', KILLED, [[v * 1e-100 for v in DOSE], [v * 1e100 for v in range(8)]], trials=BEETLES, check=False)
 # An aliased predictor: the second is twice the first.
-case('An aliased predictor', 'binomial', yb, [x1, [2 * v for v in x1]], [(['A', 'B', 'C'], g)], check=False)
+case('An aliased predictor', 'binomial', yb, [x1, [2 * v for v in x1]], [(['A', 'B', 'C'], g)], check=False,
+     predict=([[3], [6]], [[1]]))
 # Poisson: two continuous predictors and a factor with an interaction.
 p1 = [round(float(v), 1) for v in rng.uniform(0, 5, 36)]
 p2 = [round(float(v), 0) for v in rng.uniform(100, 200, 36)]
@@ -652,8 +707,8 @@ case('Defects with the interaction', 'poisson', yp, [p1, p2], [(['large', 'small
 expo = [round(float(v), 1) for v in rng.uniform(1, 20, 25)]
 q = [round(float(v), 2) for v in rng.uniform(0, 1, 25)]
 yz = [int(rng.poisson(t * math.exp(-1 + 1.2 * a))) for t, a in zip(expo, q)]
-case('Counts with zeros and an exposure', 'poisson', yz, [q], exposure=expo)
+case('Counts with zeros and an exposure', 'poisson', yz, [q], exposure=expo, predict=([[0.5, 1.5]], [], [10, 0.5]))
 big = [int(rng.poisson(1e7 * math.exp(0.1 * a))) for a in range(10)]
-case('Counts near ten million', 'poisson', big, [list(range(10))])
+case('Counts near ten million', 'poisson', big, [list(range(10))], predict=[[4.5, 30]])
 
 json.dump({'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)
