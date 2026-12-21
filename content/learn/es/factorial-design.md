@@ -3,7 +3,7 @@ title: Diseño factorial: diseños de 2 niveles completos y fraccionados
 description: Cómo funcionan los diseños factoriales de 2 niveles: completos y fraccionados, resolución y alias, puntos centrales, bloques y aleatorización, con un ejemplo.
 slug: diseno-factorial
 category: doe
-tools: stat.doe.factorial
+tools: stat.doe.factorial.create, stat.doe.factorial.general, stat.doe.factorial.analyze
 related: doe-explained, effects-plots, screening-design, sample-size-2-level-factorial-design, response-surface-design, main-effects-plot
 updated: 2026-12-02
 ---

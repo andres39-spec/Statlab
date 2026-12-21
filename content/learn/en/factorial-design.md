@@ -3,7 +3,7 @@ title: Factorial design (DOE): full and fractional 2-level designs
 description: How 2-level factorial designs work: full and fractional designs, resolution and aliasing, center points, blocking and randomization, with a worked example.
 slug: factorial-design
 category: doe
-tools: stat.doe.factorial
+tools: stat.doe.factorial.create, stat.doe.factorial.general, stat.doe.factorial.analyze
 related: doe-explained, effects-plots, screening-design, sample-size-2-level-factorial-design, response-surface-design, main-effects-plot
 updated: 2026-12-02
 ---

@@ -87,3 +87,15 @@ is the eleventh):
 
 `crates/statlab-core/tests/least_squares.rs` holds StatLab's least squares (Householder QR in
 double-double arithmetic) to every certified value of all eleven, to at least 13 significant digits.
+
+# NIST/SEMATECH e-Handbook fractional factorial designs
+
+The 28 design files of the NIST/SEMATECH e-Handbook of Statistical Methods, section 5.3.3.4.7
+("Summary tables of useful fractional factorial designs", Box, Hunter and Hunter's table as
+Dataplot writes it), downloaded from
+https://www.itl.nist.gov/div898/handbook/pri/section3/pri3347.htm on 21 December 2026, unchanged:
+`designs/2TOkMp.txt` is the 2^(k−p) design of k factors, with its generators, resolution,
+defining relation, confounding structure and design matrix in standard order.
+
+`crates/statlab-data/tests/doe_design.rs` holds Stat › DOE › Factorial design's designs to them run
+for run: every matrix, every resolution and the 2^(7−3) design's alias chains.

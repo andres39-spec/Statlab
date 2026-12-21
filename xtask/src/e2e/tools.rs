@@ -37,6 +37,8 @@ pub const TESTS: &[Test] = &[
     ("distributions: stores the density of every value in a column in a new column", distributions_density),
     ("gage worksheet: writes a crossed study's runs in the standard order, with the operators' names", gage_worksheet_standard),
     ("gage worksheet: shuffles the parts within each operator and trial, and refuses what it cannot write", gage_worksheet_shuffled),
+    ("factorial design: writes a half fraction in the standard order, with a text factor", factorial_design),
+    ("plackett-burman design: lays out replicates as blocks with center points, shuffled within each", plackett_burman_design),
     ("tools: each links to its Learn article, in a new tab", learn_links),
 ];
 
@@ -699,5 +701,108 @@ fn gage_worksheet_shuffled(site: &Site) -> Result<()> {
         assert!(operators[k * 10..(k + 1) * 10].iter().all(|name| *name == ["A", "B", "C"][k % 3]));
     }
     assert!(parts.chunks(10).any(|block| block != (1..=10).collect::<Vec<i64>>()));
+    tool.page.no_errors()
+}
+
+const FACTORIAL: [&str; 4] = ["Stat", "DOE", "Factorial design", "Create 2-level factorial design"];
+
+fn factorial_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &FACTORIAL)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "3");
+    tool.wait_status("8 runs: 8 corner runs and 0 center points, in 1 block. Full factorial: every effect can be estimated on its own.")?;
+    tool.fill("Number of factors", "4")?;
+    // Four factors start at the half fraction of resolution IV; the full factorial is offered too.
+    assert_eq!(tool.value("combobox", "Runs")?, "8");
+    tool.choose_in("Runs", "16 runs, full factorial")?;
+    tool.wait_status("16 runs: 16 corner runs and 0 center points, in 1 block. Full factorial: every effect can be estimated on its own.")?;
+    tool.choose_in("Runs", "8 runs, 1/2 fraction, resolution IV")?;
+    tool.fill("Factor 1: name", "Temp")?;
+    tool.fill("Factor 1: low", "160")?;
+    tool.fill("Factor 1: high", "180")?;
+    tool.fill("Factor 4: name", "Supplier")?;
+    tool.fill("Factor 4: low", "Acme")?;
+    tool.fill("Factor 4: high", "Best")?;
+    // A name used twice, and center points with a factor in words: OK waits.
+    tool.fill("Factor 2: name", "Temp")?;
+    tool.wait_status("Factor 2 needs a name no other factor has and two different levels: two numbers, or two words.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Factor 2: name", "B")?;
+    tool.fill("Center points per block", "2")?;
+    tool.wait_status("Center points need every factor in numbers; factor 4 has words for its levels.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Center points per block", "0")?;
+    tool.click("checkbox", "Randomize the runs within each block")?;
+    tool.wait_status(
+        "8 runs: 8 corner runs and 0 center points, in 1 block. Generators: D = ABC. Defining relation: I = ABCD. \
+         Aliases, up to three factors: A + BCD; B + ACD; C + ABD; D + ABC; AB + CD; AC + BD; AD + BC.",
+    )?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(log, "Created a 2-level factorial design: 4 factors, 8 runs, 1 block, in columns C4 to C11, in standard order.");
+    let names: Vec<&Value> = (3..11).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(
+        names,
+        [
+            &json!("Std order"),
+            &json!("Run order"),
+            &json!("Center pt"),
+            &json!("Blocks"),
+            &json!("Temp"),
+            &json!("B"),
+            &json!("C"),
+            &json!("Supplier")
+        ]
+    );
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[3]["values"]), numbers(&[1., 2., 3., 4., 5., 6., 7., 8.]));
+    assert_eq!(norm(&worksheet[4]["values"]), numbers(&[1., 2., 3., 4., 5., 6., 7., 8.]));
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1.; 8]));
+    assert_eq!(norm(&worksheet[6]["values"]), numbers(&[1.; 8]));
+    assert_eq!(norm(&worksheet[7]["values"]), numbers(&[160., 180., 160., 180., 160., 180., 160., 180.]));
+    assert_eq!(norm(&worksheet[8]["values"]), numbers(&[-1., -1., 1., 1., -1., -1., 1., 1.]));
+    assert_eq!(norm(&worksheet[9]["values"]), numbers(&[-1., -1., -1., -1., 1., 1., 1., 1.]));
+    // D = ABC, as the e-Handbook's 2^(4-1) design gives it.
+    assert_eq!(worksheet[10]["values"], json!(["Acme", "Best", "Best", "Acme", "Best", "Acme", "Acme", "Best"]));
+    assert_eq!(worksheet[10]["type"], json!("text"));
+    tool.page.no_errors()
+}
+
+const PLACKETT_BURMAN: [&str; 4] = ["Stat", "DOE", "Screening design", "Create Plackett-Burman design"];
+
+fn plackett_burman_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &PLACKETT_BURMAN)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "7");
+    assert_eq!(tool.value("combobox", "Runs")?, "12");
+    tool.fill("Replicates of the corner runs", "2")?;
+    tool.choose_in("Blocks", "2 blocks")?;
+    tool.fill("Center points per block", "1")?;
+    tool.fill("Seed", "5")?;
+    tool.wait_status(
+        "26 runs: 24 corner runs and 2 center points, in 2 blocks. Each main effect is partly mixed with two-factor interactions, \
+         so the design screens for the factors that matter most.",
+    )?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created a Plackett-Burman design: 7 factors, 26 runs, 2 blocks, in columns C4 to C14, the runs shuffled within each block (seed 5)."
+    );
+    let column = |j: usize| -> Vec<f64> { worksheet[j]["values"].as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
+    let (standard, center, blocks) = (column(3), column(5), column(6));
+    assert_eq!(blocks, [[1.; 13], [2.; 13]].concat());
+    // Each block holds its own 13 runs of the standard order, in a shuffled order, one a center point.
+    for b in 0..2 {
+        let mut order: Vec<f64> = standard[b * 13..(b + 1) * 13].to_vec();
+        order.sort_by(f64::total_cmp);
+        assert_eq!(order, (b * 13 + 1..=(b + 1) * 13).map(|i| i as f64).collect::<Vec<_>>());
+        assert_eq!(center[b * 13..(b + 1) * 13].iter().filter(|&&c| c == 0.).count(), 1);
+    }
+    assert!(standard[..13] != (1..=13).map(f64::from).collect::<Vec<_>>()[..]);
+    // Each factor high in six corner runs of each replicate, and at 0 in the center points.
+    for j in 7..14 {
+        let factor = column(j);
+        assert_eq!(factor.iter().filter(|&&x| x == 1.).count(), 12);
+        assert_eq!(factor.iter().filter(|&&x| x == 0.).count(), 2);
+    }
     tool.page.no_errors()
 }

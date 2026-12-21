@@ -220,8 +220,23 @@ const STAT: MenuEntry = submenu(
             "DOE",
             "DOE",
             &[
-                leaf("factorial", "Factorial design", "Diseño factorial", "P7"),
-                leaf("screening", "Screening design", "Diseño de cribado", "P7"),
+                submenu(
+                    "factorial",
+                    "Factorial design",
+                    "Diseño factorial",
+                    &[
+                        command("create", "Create 2-level factorial design…", "Crear diseño factorial de 2 niveles…"),
+                        leaf("general", "Create general full factorial design", "Crear diseño factorial completo general", "P7"),
+                        SEP,
+                        leaf("analyze", "Analyze factorial design", "Analizar diseño factorial", "P7"),
+                    ],
+                ),
+                submenu(
+                    "screening",
+                    "Screening design",
+                    "Diseño de cribado",
+                    &[command("plackett-burman", "Create Plackett-Burman design…", "Crear diseño de Plackett-Burman…")],
+                ),
                 leaf("response-surface", "Response surface design", "Diseño de superficie de respuesta", "P7"),
                 leaf("mixture", "Mixture design", "Diseño de mezclas", "P7"),
                 leaf("taguchi", "Taguchi design", "Diseño de Taguchi", "P7"),
@@ -717,7 +732,8 @@ mod tests {
         // the control charts, whose shape statlab-data gives every chart under their menu), except
         // the Stat tools that write columns into the worksheet, as the Calc tools do, rather than
         // give a result.
-        const WORKSHEET_TOOLS: [&str; 1] = ["stat.quality.gage.worksheet"];
+        const WORKSHEET_TOOLS: [&str; 3] =
+            ["stat.quality.gage.worksheet", "stat.doe.factorial.create", "stat.doe.screening.plackett-burman"];
         for (id, leaf) in all_leaves() {
             let shape = statlab_data::settings::shape_of(&id).is_some();
             match leaf.phase {

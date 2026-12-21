@@ -591,6 +591,46 @@ fn choice_of(
     )
 }
 
+/// A choice among options worked out as the dialog runs, each a number and its words, as a
+/// drop-down; `value` follows the choice.
+pub(crate) fn pick(
+    tool: Tool,
+    label: impl Fn() -> String + Send + Sync + 'static,
+    options: impl Fn() -> Vec<(usize, String)> + Send + Sync + 'static,
+    value: RwSignal<usize>,
+    hint: impl Fn() -> Option<String> + Send + Sync + 'static,
+) -> AnyView {
+    let options = Memo::new(move |_| options());
+    live_field_of(
+        tool,
+        Box::new(label),
+        Box::new(hint),
+        Box::new(String::new),
+        Box::new(move |id, described_by| {
+            view! {
+                <select
+                    id=id
+                    aria-describedby=move || described_by.get()
+                    on:change=move |event| {
+                        if let Ok(chosen) = event_target_value(&event).parse::<usize>() {
+                            value.set(chosen);
+                        }
+                    }
+                >
+                    {move || {
+                        options
+                            .get()
+                            .into_iter()
+                            .map(|(option, words)| view! { <option value=option.to_string() prop:selected=move || value.get() == option>{words}</option> })
+                            .collect_view()
+                    }}
+                </select>
+            }
+            .into_any()
+        }),
+    )
+}
+
 /// A short message in place of the form, when there is nothing to work on (`Empty`).
 pub(crate) fn empty(tool: Tool, text: Localized) -> AnyView {
     view! { <p class="tool__empty">{tool.t(text)}</p> }.into_any()
@@ -653,6 +693,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.anova.one-way", super::anova_dialogs::one_way),
     ("stat.anova.means", super::anom_dialogs::analysis_of_means),
     ("stat.quality.gage.worksheet", super::gage_dialogs::worksheet),
+    ("stat.doe.factorial.create", super::doe_dialogs::factorial),
+    ("stat.doe.screening.plackett-burman", super::doe_dialogs::plackett_burman),
     ("stat.quality.gage.crossed", super::gage_dialogs::crossed),
     ("stat.quality.gage.nested", super::gage_dialogs::nested),
     ("stat.quality.gage.emp", super::gage_dialogs::emp),

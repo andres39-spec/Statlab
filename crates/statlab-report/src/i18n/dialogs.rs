@@ -1394,6 +1394,100 @@ pub const glExposureHint: Localized = Localized {
     en: "Optional: the area, length, time or units each count was taken over.",
     es: "Opcional: el área, la longitud, el tiempo o las unidades sobre las que se tomó cada conteo.",
 };
+pub const doeFactors: Localized = Localized { en: "Number of factors", es: "Número de factores" };
+pub const doeFactorsHint: Localized = Localized { en: "From 2 to {max}.", es: "De 2 a {max}." };
+pub const doeRuns: Localized = Localized { en: "Runs", es: "Corridas" };
+pub const doeRunsFull: Localized = Localized { en: "{runs} runs, full factorial", es: "{runs} corridas, factorial completo" };
+pub const doeRunsFraction: Localized = Localized {
+    en: "{runs} runs, 1/{fraction} fraction, resolution {resolution}",
+    es: "{runs} corridas, fracción 1/{fraction}, resolución {resolution}",
+};
+pub const doeRunsPb: Localized = Localized { en: "{runs} runs", es: "{runs} corridas" };
+pub const doeRunsHint: Localized = Localized {
+    en: "Fewer runs cost less but mix more effects together: resolution III mixes main effects with two-factor interactions, IV two-factor interactions with each other, and V or more keeps them apart.",
+    es: "Menos corridas cuestan menos pero mezclan más efectos: la resolución III mezcla los efectos principales con las interacciones de dos factores, la IV las interacciones de dos factores entre sí, y la V o más las mantiene separadas.",
+};
+pub const doeRunsPbHint: Localized = Localized {
+    en: "Each run sets every factor high or low; the design estimates each factor's main effect.",
+    es: "Cada corrida pone cada factor en alto o bajo; el diseño estima el efecto principal de cada factor.",
+};
+pub const doeReplicates: Localized = Localized { en: "Replicates of the corner runs", es: "Réplicas de las corridas de esquina" };
+pub const doeCenterPoints: Localized = Localized { en: "Center points per block", es: "Puntos centrales por bloque" };
+pub const doeCenterPointsHint: Localized = Localized {
+    en: "Runs with every factor at the middle of its range, to check for curvature and estimate the pure error.",
+    es: "Corridas con cada factor a la mitad de su rango, para revisar la curvatura y estimar el error puro.",
+};
+pub const doeBlocks: Localized = Localized { en: "Blocks", es: "Bloques" };
+pub const doeOneBlock: Localized = Localized { en: "1 block", es: "1 bloque" };
+pub const doeBlocksCount: Localized = Localized { en: "{count} blocks", es: "{count} bloques" };
+pub const doeBlocksHint: Localized = Localized {
+    en: "Runs made in batches, days or shifts: blocks keep their differences out of the effects.",
+    es: "Corridas hechas por lotes, días o turnos: los bloques mantienen sus diferencias fuera de los efectos.",
+};
+pub const doeFactorTable: Localized = Localized { en: "Factors", es: "Factores" };
+pub const doeFactorTableHint: Localized = Localized {
+    en: "Name each factor and give its low and high levels: two numbers, or two words for a factor such as a supplier.",
+    es: "Nombra cada factor y da sus niveles bajo y alto: dos números, o dos palabras para un factor como un proveedor.",
+};
+pub const doeNameN: Localized = Localized { en: "Factor {n}: name", es: "Factor {n}: nombre" };
+pub const doeLowN: Localized = Localized { en: "Factor {n}: low", es: "Factor {n}: bajo" };
+pub const doeHighN: Localized = Localized { en: "Factor {n}: high", es: "Factor {n}: alto" };
+pub const doeRandomize: Localized =
+    Localized { en: "Randomize the runs within each block", es: "Aleatorizar las corridas dentro de cada bloque" };
+pub const doeFactorsInvalid: Localized =
+    Localized { en: "Give a whole number of factors from 2 to {max}.", es: "Da un número entero de factores de 2 a {max}." };
+pub const doeReplicatesInvalid: Localized =
+    Localized { en: "Give a whole number of replicates from 1 to {max}.", es: "Da un número entero de réplicas de 1 a {max}." };
+pub const doeCenterInvalid: Localized =
+    Localized { en: "Give a whole number of center points from 0 to {max}.", es: "Da un número entero de puntos centrales de 0 a {max}." };
+pub const doeLevelsInvalid: Localized = Localized {
+    en: "Factor {n} needs a name no other factor has and two different levels: two numbers, or two words.",
+    es: "El factor {n} necesita un nombre que ningún otro factor tenga y dos niveles distintos: dos números o dos palabras.",
+};
+pub const doeCenterText: Localized = Localized {
+    en: "Center points need every factor in numbers; factor {n} has words for its levels.",
+    es: "Los puntos centrales necesitan todos los factores en números; el factor {n} tiene palabras como niveles.",
+};
+pub const doeTooManyRuns: Localized =
+    Localized { en: "The design would have more than {max} runs.", es: "El diseño tendría más de {max} corridas." };
+pub const doeSummary: Localized = Localized {
+    en: "{runs} runs: {corners} corner runs and {centers} center points, in {blocks}.",
+    es: "{runs} corridas: {corners} corridas de esquina y {centers} puntos centrales, en {blocks}.",
+};
+pub const doeSummaryFull: Localized = Localized {
+    en: "Full factorial: every effect can be estimated on its own.",
+    es: "Factorial completo: cada efecto se puede estimar por separado.",
+};
+pub const doeSummaryGenerators: Localized = Localized {
+    en: "Generators: {generators}. Defining relation: I = {relation}.",
+    es: "Generadores: {generators}. Relación definidora: I = {relation}.",
+};
+pub const doeSummaryAliases: Localized =
+    Localized { en: "Aliases, up to three factors: {chains}.", es: "Alias, hasta tres factores: {chains}." };
+pub const doeSummaryBlocks: Localized = Localized { en: "Blocks confounded with {effects}.", es: "Bloques confundidos con {effects}." };
+pub const doeSummaryPb: Localized = Localized {
+    en: "Each main effect is partly mixed with two-factor interactions, so the design screens for the factors that matter most.",
+    es: "Cada efecto principal se mezcla en parte con interacciones de dos factores, así que el diseño filtra los factores que más importan.",
+};
+pub const doeMoreWords: Localized = Localized { en: "and {count} more words", es: "y {count} palabras más" };
+pub const doeMoreChains: Localized = Localized { en: "and {count} more chains", es: "y {count} cadenas más" };
+pub const doeLogFactorial: Localized = Localized {
+    en: "Created a 2-level factorial design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño factorial de 2 niveles: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const doeLogPb: Localized = Localized {
+    en: "Created a Plackett-Burman design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de Plackett-Burman: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const doeLogRandom: Localized = Localized {
+    en: ", the runs shuffled within each block (seed {seed})",
+    es: ", con las corridas mezcladas dentro de cada bloque (semilla {seed})",
+};
+pub const doeLogStandard: Localized = Localized { en: ", in standard order", es: ", en orden estándar" };
+pub const doeColumnStandard: Localized = Localized { en: "Std order", es: "Orden estándar" };
+pub const doeColumnRun: Localized = Localized { en: "Run order", es: "Orden de corrida" };
+pub const doeColumnCenter: Localized = Localized { en: "Center pt", es: "Pto central" };
+pub const doeColumnBlocks: Localized = Localized { en: "Blocks", es: "Bloques" };
 
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
@@ -2110,4 +2204,47 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("glResponseCountHint", glResponseCountHint),
     ("glExposure", glExposure),
     ("glExposureHint", glExposureHint),
+    ("doeFactors", doeFactors),
+    ("doeFactorsHint", doeFactorsHint),
+    ("doeRuns", doeRuns),
+    ("doeRunsFull", doeRunsFull),
+    ("doeRunsFraction", doeRunsFraction),
+    ("doeRunsPb", doeRunsPb),
+    ("doeRunsHint", doeRunsHint),
+    ("doeRunsPbHint", doeRunsPbHint),
+    ("doeReplicates", doeReplicates),
+    ("doeCenterPoints", doeCenterPoints),
+    ("doeCenterPointsHint", doeCenterPointsHint),
+    ("doeBlocks", doeBlocks),
+    ("doeOneBlock", doeOneBlock),
+    ("doeBlocksCount", doeBlocksCount),
+    ("doeBlocksHint", doeBlocksHint),
+    ("doeFactorTable", doeFactorTable),
+    ("doeFactorTableHint", doeFactorTableHint),
+    ("doeNameN", doeNameN),
+    ("doeLowN", doeLowN),
+    ("doeHighN", doeHighN),
+    ("doeRandomize", doeRandomize),
+    ("doeFactorsInvalid", doeFactorsInvalid),
+    ("doeReplicatesInvalid", doeReplicatesInvalid),
+    ("doeCenterInvalid", doeCenterInvalid),
+    ("doeLevelsInvalid", doeLevelsInvalid),
+    ("doeCenterText", doeCenterText),
+    ("doeTooManyRuns", doeTooManyRuns),
+    ("doeSummary", doeSummary),
+    ("doeSummaryFull", doeSummaryFull),
+    ("doeSummaryGenerators", doeSummaryGenerators),
+    ("doeSummaryAliases", doeSummaryAliases),
+    ("doeSummaryBlocks", doeSummaryBlocks),
+    ("doeSummaryPb", doeSummaryPb),
+    ("doeMoreWords", doeMoreWords),
+    ("doeMoreChains", doeMoreChains),
+    ("doeLogFactorial", doeLogFactorial),
+    ("doeLogPb", doeLogPb),
+    ("doeLogRandom", doeLogRandom),
+    ("doeLogStandard", doeLogStandard),
+    ("doeColumnStandard", doeColumnStandard),
+    ("doeColumnRun", doeColumnRun),
+    ("doeColumnCenter", doeColumnCenter),
+    ("doeColumnBlocks", doeColumnBlocks),
 ];

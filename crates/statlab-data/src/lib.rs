@@ -7,6 +7,7 @@ pub mod collate;
 mod collate_data;
 pub mod commands;
 pub mod delimited;
+pub mod doe_design;
 pub mod entries;
 pub mod files;
 pub mod format;

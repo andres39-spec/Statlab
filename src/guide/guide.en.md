@@ -1229,6 +1229,24 @@ To find the settings that meet several goals at once (strong but not brittle, on
 
 Rows missing any value are left out. StatLab fits each response by least squares, scores each fit from 0 (its goal missed) to 1 (met in full), combines the scores into the **composite desirability** D, and searches for the settings with the highest D. The result gives the best settings with each predictor's range in the data, or the best level of each group; each response there with its goal, its fit and the intervals for its average and for a single new value, and its own score; D; each model's S and R²; a table of each group's levels with the others at the best settings; and, for each continuous predictor, a chart of the scores across its range. The readings say when a setting sits at an end of the range you tried, since the best may then lie beyond it, and when no setting meets every goal. Make a few parts at the settings it finds before you change the process. The [Learn article](https://statlab.cc/learn/response-optimizer/) works an example.
 
+### Create a 2-level factorial design {#doe-factorial}
+
+Plan an experiment before you run it. **Stat › DOE › Factorial design › Create 2-level factorial design…** writes the runs of a factorial design into new columns after your last one: **Std order** (the run's place in the standard order, where the first factor changes fastest), **Run order** (the order to make the runs in), **Center pt** (1 for a corner run, 0 for a center point), **Blocks**, and one column for each factor in its own units. Choose:
+
+- **Number of factors**: 2 to 15.
+- **Runs**: the full factorial, with every combination of the levels, or a fraction of it. Each fraction says its **resolution**: III mixes main effects with two-factor interactions, IV mixes two-factor interactions with each other, and V or more keeps main effects and two-factor interactions apart. The first choice is the smallest design of resolution IV or more.
+- **Factors**: each factor's name and its low and high levels, two numbers (such as 160 and 180) or two words (such as Supplier A and Supplier B).
+- **Replicates of the corner runs**: how many times the whole set of corner runs is made.
+- **Center points per block**: runs with every factor at the middle of its range, to check for curvature and estimate the pure error; they need every factor in numbers.
+- **Blocks**: one block, one block per replicate, or each replicate split in 2, 4 or 8 blocks where the design allows it (up to 128 runs a replicate). The blocks are confounded with the highest-order interactions the design can spare.
+- **Randomize the runs within each block** and its **Seed**: the same seed gives the same order again.
+
+The preview gives the number of runs, the design's generators and defining relation, its aliases up to three-factor interactions and the effects the blocks are confounded with. Make the runs in the run order, type each response in a new column, and keep the design's columns as they are. The [Learn article](https://statlab.cc/learn/factorial-design/) explains fractions and resolution.
+
+### Create a Plackett-Burman design {#doe-plackett-burman}
+
+**Stat › DOE › Screening design › Create Plackett-Burman design…** writes a screening design for 2 to 47 factors in 12, 20, 24, 28, 36, 40, 44 or 48 runs, more runs than factors, into the same columns as a factorial design. Each factor is set high in half the runs and every pair of factors is balanced, so each main effect is estimated with all the runs; each one is partly mixed with the two-factor interactions, so use it to find the few factors that matter and study them in a factorial design after. Replicates, center points, blocks (one, or one per replicate) and the run order work as for the factorial design. The [Learn article](https://statlab.cc/learn/screening-design/) says when to screen.
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens Python that reproduces it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
