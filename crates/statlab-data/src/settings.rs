@@ -52,6 +52,10 @@ pub const LINEARITY_METHODS: &[&str] = &["range", "sd"];
 /// The most free predictors Best subsets takes: every subset of 15 is 32,767 models.
 pub const MOST_FREE_PREDICTORS: usize = 15;
 pub const REGRESSION_MODELS: &[&str] = &["linear", "interactions", "quadratic"];
+/// The Response optimizer's goals, and its most responses and continuous predictors.
+pub const OPTIMIZER_GOALS: &[&str] = &["maximize", "minimize", "target"];
+pub const MOST_OPTIMIZER_RESPONSES: usize = 25;
+pub const MOST_OPTIMIZER_CONTINUOUS: usize = 10;
 /// The general linear model's models: main effects, the factors' two-way interactions, or every
 /// interaction of up to four factors.
 pub const GLM_MODELS: &[&str] = &["main", "twoWay", "full"];
@@ -1050,6 +1054,28 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("residuals", Shape::Bool),
             ("predict", Shape::Bool),
         ]),
+        "stat.regression.optimizer" => obj(vec![
+            (
+                "responses",
+                list(
+                    obj(vec![
+                        ("response", Shape::Column),
+                        ("goal", choice(OPTIMIZER_GOALS)),
+                        ("lower", nullable(num())),
+                        ("target", num()),
+                        ("upper", nullable(num())),
+                        ("weight", num_from(0.1, 10.0)),
+                        ("importance", num_from(0.1, 10.0)),
+                    ]),
+                    1,
+                    MOST_OPTIMIZER_RESPONSES,
+                ),
+            ),
+            ("continuous", columns(0, MOST_OPTIMIZER_CONTINUOUS)),
+            ("categorical", columns(0, MANY)),
+            ("model", choice(REGRESSION_MODELS)),
+            ("level", means_level()),
+        ]),
         "stat.quality.attribute-agreement" => obj(vec![
             ("rating", Shape::Column),
             ("sample", Shape::Column),
@@ -1199,6 +1225,25 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
         }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
+        "stat.regression.optimizer" => {
+            let goals = items(s, "responses");
+            let mut used: Vec<f64> = goals.iter().map(|goal| n(goal, "response")).collect();
+            let responses = used.len();
+            let predictors: Vec<f64> = items(s, "continuous").iter().chain(items(s, "categorical")).filter_map(maybe).collect();
+            used.extend(&predictors);
+            let count = used.len();
+            used.sort_by(f64::total_cmp);
+            used.dedup();
+            let in_order = |goal: &Js| {
+                let (lower, target, upper) = (maybe(field(goal, "lower")), n(goal, "target"), maybe(field(goal, "upper")));
+                match word(goal, "goal") {
+                    "maximize" => lower.is_some_and(|lower| lower < target),
+                    "minimize" => upper.is_some_and(|upper| target < upper),
+                    _ => lower.is_some_and(|lower| lower < target) && upper.is_some_and(|upper| target < upper),
+                }
+            };
+            responses > 0 && !predictors.is_empty() && used.len() == count && goals.iter().all(in_order)
+        }
         "stat.quality.cause-effect" => {
             let filled = |text: &str| !crate::js::trim(text).is_empty();
             filled(word(s, "effect"))

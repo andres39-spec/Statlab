@@ -1,5 +1,5 @@
 //! Stat › Regression › Fitted line plot (P6a), Fit regression model (P6b, its stepwise selection P6c), Best subsets (P6d) and
-//! Binary logistic and Poisson regression (P6e), and Stat › ANOVA › General linear model (P6g) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g) and Stat › Regression › Response optimizer (P6h) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -14,6 +14,7 @@ pub const TESTS: &[Test] = &[
     ("regression: binary logistic regression of text outcomes one a row, with the event typed", binary_logistic_runs),
     ("regression: Poisson regression of counts over an exposure with a row to predict, refusing a predictor-less model", poisson_runs),
     ("regression: a general linear model of two crossed factors with Tukey's comparisons, refusing no factor", general_linear_model_runs),
+    ("regression: the response optimizer maximizing a curve, refusing a goal without limits", response_optimizer_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -273,6 +274,44 @@ fn general_linear_model_runs(site: &Site) -> Result<()> {
     // F = 4.00. Tukey's difference of the presses is 12 with SE √(2·(1/4 + 1/4)) = 1.
     let text = page.text(entry)?;
     for expected in ["Yield", "Press", "Mold", "144.00", "36.00", "4.00", "Fitted means", "13", "25", "Tukey"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn response_optimizer_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Temp", "type": "numeric", "values": [1, 2, 3, 4, 5, 6, 7] },
+        { "name": "Yield", "type": "numeric", "values": [11, 16, 19, 20, 19, 16, 11] },
+    ])))?;
+    page.wait_eq("1".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "Regression", "Response optimizer"], "Response optimizer")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    // The selected column starts as the first response; to maximize it needs a lower limit below its target.
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.wait_for("the goal's message", |page| Ok(page.text(dialog)?.contains("Check response 1")))?;
+    let response = page.find(Some(dialog), "combobox", Name::Is("Response 1"))?;
+    page.select(response, "1")?;
+    let lower = type_into(&mut page, dialog, "Lower 1", "10")?;
+    type_into(&mut page, dialog, "Target 1", "25")?;
+    let continuous = page.find(Some(dialog), "listbox", Name::Is("Continuous predictors"))?;
+    page.pick_options(continuous, &["C1 Temp"], true)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    page.fill(lower, "30")?;
+    page.wait_eq(json!(true), |page| page.prop(ok, "disabled"))?;
+    page.fill(lower, "10")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.regression.optimizer");
+    assert_eq!(call["input"]["continuous"], json!([[1, 2, 3, 4, 5, 6, 7]]));
+    assert_eq!(call["input"]["terms"], json!([[0], [0, 0]]));
+    assert_eq!(call["input"]["level"], json!(0.95));
+    // Yield is exactly 20 − (Temp − 4)², so the best temperature is 4, where the yield is 20 and
+    // its desirability (20 − 10)/(25 − 10) = 0.6667.
+    let text = page.text(entry)?;
+    for expected in ["Temp", "Yield", "Settings that best meet the goals", "20", "0.6667"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

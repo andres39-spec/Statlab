@@ -39,6 +39,7 @@ pub mod graphs;
 pub mod means_tests;
 pub mod nonparametrics;
 pub mod normality;
+pub mod optimizer;
 pub mod pareto;
 pub mod parts;
 pub mod power;
@@ -168,6 +169,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.regression.best-subsets",
     "stat.regression.binary-logistic",
     "stat.regression.poisson",
+    "stat.regression.optimizer",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -267,6 +269,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.regression.best-subsets" => run_with(input, |input| fit_regression::best_subsets(&input)),
         "stat.regression.binary-logistic" => run_with(input, |input| glm::binary_logistic(&input)),
         "stat.regression.poisson" => run_with(input, |input| glm::poisson_regression(&input)),
+        "stat.regression.optimizer" => run_with(input, |input| optimizer::response_optimizer(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

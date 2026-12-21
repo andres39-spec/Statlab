@@ -723,6 +723,26 @@ intervalo = g⁻¹(η₀ ± z₁₋α/₂ EE(η₀))
 
 StatLab resuelve cada paso por QR de Householder en aritmética doble-doble y rechaza datos cuyos predictores separan los resultados. Ve [regresión logística binaria](learn:binary-logistic-regression) y [regresión de Poisson](learn:poisson-regression).
 
+## Optimizador de respuesta
+
+Cada respuesta se ajusta por mínimos cuadrados con el modelo elegido, con cada predictor continuo codificado como u = (x − m)/h sobre su rango en los datos (m su punto medio, h la mitad de su ancho) y cada categórico con indicadores (1, 0), así que en cada combinación de niveles un modelo es una cuadrática ŷ = c + bᵀu + uᵀQu. Cada ajuste se puntúa con la deseabilidad de Derringer y Suich entre sus límites L y U y su objetivo T, con r su peso, y las puntuaciones se combinan con las importancias wᵢ:
+
+```formula
+maximizar: d = ((ŷ − L) / (T − L))ʳ  para L ≤ ŷ ≤ T  (0 bajo L, 1 sobre T)
+minimizar: d = ((U − ŷ) / (U − T))ʳ  para T ≤ ŷ ≤ U  (1 bajo T, 0 sobre U)
+objetivo:  el lado creciente bajo T, el decreciente sobre él
+D = (Π dᵢ^wᵢ)^(1 / Σ wᵢ)
+```
+
+La búsqueda cubre el rango de los datos de cada predictor continuo y cada combinación de los niveles categóricos: D en una rejilla, el símplex de Nelder y Mead desde los mejores puntos de la rejilla, y luego el método de Newton sobre las condiciones de Karush-Kuhn-Tucker de Σ wᵢ ln dᵢ, con las respuestas que alcanzan su objetivo y los predictores en un extremo de su rango fijos ahí; cuando esas condiciones se resuelven exactamente, el punto es el único óptimo. Cuando ningún valor da a cada respuesta alguna deseabilidad, se maximiza en su lugar la media de las dᵢ ponderada por la importancia. En la solución x₀ cada ajuste viene con sus intervalos:
+
+```formula
+EE del ajuste = S·√h₀,   h₀ = x₀ᵀ(XᵀX)⁻¹x₀
+intervalo de confianza = ajuste ± t₁₋α/₂ EE del ajuste,   intervalo de predicción = ajuste ± t₁₋α/₂ S·√(1 + h₀)
+```
+
+StatLab resuelve cada mínimo cuadrado por QR de Householder en aritmética doble-doble. Consulta [el optimizador de respuesta](learn:response-optimizer).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

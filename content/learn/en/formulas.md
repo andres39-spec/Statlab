@@ -723,6 +723,26 @@ interval = g⁻¹(η₀ ± z₁₋α/₂ SE(η₀))
 
 StatLab solves each step by Householder QR in double-double arithmetic and refuses data whose predictors separate the outcomes. See [binary logistic regression](learn:binary-logistic-regression) and [Poisson regression](learn:poisson-regression).
 
+## Response optimizer
+
+Each response is fitted by least squares on the chosen model, with each continuous predictor coded to u = (x − m)/h over its range in the data (m its middle, h half its width) and each categorical one by (1, 0) indicators, so at each combination of levels a model is a quadratic ŷ = c + bᵀu + uᵀQu. Each fit is scored by Derringer and Suich's desirability between its limits L and U and its target T, with r its weight, and the scores are combined with the importances wᵢ:
+
+```formula
+maximize: d = ((ŷ − L) / (T − L))ʳ  for L ≤ ŷ ≤ T  (0 below L, 1 above T)
+minimize: d = ((U − ŷ) / (U − T))ʳ  for T ≤ ŷ ≤ U  (1 below T, 0 above U)
+target:   the rising side below T, the falling side above it
+D = (Π dᵢ^wᵢ)^(1 / Σ wᵢ)
+```
+
+The search covers the data's range of each continuous predictor and every combination of the categorical levels: D on a grid, Nelder and Mead's simplex from the best grid points, then Newton's method on the Karush-Kuhn-Tucker conditions of Σ wᵢ ln dᵢ, with the responses that reach their targets and the predictors at an end of their range held there; when those conditions solve exactly, the point is the one best (unique). When no setting gives every response some desirability, the importance-weighted mean of the dᵢ is maximized instead. At the solution x₀ each fit comes with its intervals:
+
+```formula
+SE fit = S·√h₀,   h₀ = x₀ᵀ(XᵀX)⁻¹x₀
+confidence interval = fit ± t₁₋α/₂ SE fit,   prediction interval = fit ± t₁₋α/₂ S·√(1 + h₀)
+```
+
+StatLab solves each least squares by Householder QR in double-double arithmetic. See [the response optimizer](learn:response-optimizer).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

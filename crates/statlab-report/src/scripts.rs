@@ -37,6 +37,7 @@ pub mod graphs;
 pub mod means_tests;
 pub mod nonparametrics;
 pub mod normality;
+pub mod optimizer;
 pub mod pareto;
 pub mod power;
 pub mod probability_plot;

@@ -8,7 +8,9 @@
 //! a trials column, or counts with an optional exposure), continuous and categorical predictors,
 //! the model's terms, the link for events, the confidence level and the residual plots. And
 //! Stat › ANOVA › General linear model: a response, factors, covariates, the model's terms, the
-//! fitted means, Tukey's comparisons, the confidence level and the residual plots.
+//! fitted means, Tukey's comparisons, the confidence level and the residual plots. And
+//! Stat › Regression › Response optimizer: each response with its goal, limits, target, weight and
+//! importance, the continuous and categorical predictors, every response's model and the level.
 
 use std::rc::Rc;
 
@@ -17,13 +19,13 @@ use serde_json::json;
 use statlab_report::i18n::dialogs as dl;
 
 use statlab_data::js::trim;
-use statlab_data::settings::MOST_FREE_PREDICTORS;
+use statlab_data::settings::{MOST_FREE_PREDICTORS, MOST_OPTIMIZER_CONTINUOUS, MOST_OPTIMIZER_RESPONSES};
 use statlab_report::scripts::fit_regression::MOST_LEVELS;
 
-use super::analyses::{group_count, hint, initial_columns, numeric_columns, words};
+use super::analyses::{group_count, hint, initial_columns, number, numeric_columns, words};
 use super::association_dialogs::{Read, field_of, level_of, read};
 use super::power_dialogs::{field, read_list};
-use super::tools::{Form, Tool, check, choice, column_choice, column_picks, empty, marked, radios, text_box};
+use super::tools::{Form, Tool, check, choice, column_choice, column_picks, column_select, empty, marked, radios, text_box};
 
 pub(crate) fn fitted_line(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
@@ -604,6 +606,228 @@ pub(crate) fn general_linear_model(tool: Tool) -> Form {
                 {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
                 {check(tool, dl::flResiduals, residuals)}
                 {check(tool, dl::frPredict, predict)}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// One response of the Response optimizer as the dialog holds it: its column, its goal, and the
+/// texts of its lower limit, target, upper limit, weight and importance.
+type Goal =
+    (RwSignal<i64>, RwSignal<&'static str>, RwSignal<String>, RwSignal<String>, RwSignal<String>, RwSignal<String>, RwSignal<String>);
+
+fn new_goal(column: i64) -> Goal {
+    (
+        RwSignal::new(column),
+        RwSignal::new("maximize"),
+        RwSignal::new(String::new()),
+        RwSignal::new(String::new()),
+        RwSignal::new(String::new()),
+        RwSignal::new("1".to_owned()),
+        RwSignal::new("1".to_owned()),
+    )
+}
+
+/// A response's settings, none when it has no column, or an error when its numbers do not fit its goal.
+fn goal_settings(tool: Tool, goal: &Goal, tracked: bool) -> Result<Option<serde_json::Value>, ()> {
+    let (column, kind, lower, target, upper, weight, importance) = goal;
+    let read = |text: &RwSignal<String>| if tracked { text.get() } else { text.get_untracked() };
+    let column = if tracked { column.get() } else { column.get_untracked() };
+    if column < 0 {
+        return Ok(None);
+    }
+    let kind = if tracked { kind.get() } else { kind.get_untracked() };
+    let value = |text: &RwSignal<String>| -> Result<Option<f64>, ()> {
+        let text = read(text);
+        if trim(&text).is_empty() { Ok(None) } else { number(tool, &text).map(Some).ok_or(()) }
+    };
+    let scale = |text: &RwSignal<String>| -> Result<f64, ()> {
+        match value(text)? {
+            None => Ok(1.0),
+            Some(v) if (0.1..=10.0).contains(&v) => Ok(v),
+            Some(_) => Err(()),
+        }
+    };
+    let target = value(target)?.ok_or(())?;
+    let (lower, upper) = (value(lower)?, value(upper)?);
+    let (lower, upper) = match kind {
+        "maximize" => (Some(lower.filter(|&l| l < target).ok_or(())?), None),
+        "minimize" => (None, Some(upper.filter(|&u| u > target).ok_or(())?)),
+        _ => (Some(lower.filter(|&l| l < target).ok_or(())?), Some(upper.filter(|&u| u > target).ok_or(())?)),
+    };
+    Ok(Some(json!({
+        "response": column,
+        "goal": kind,
+        "lower": lower,
+        "target": target,
+        "upper": upper,
+        "weight": scale(weight)?,
+        "importance": scale(importance)?,
+    })))
+}
+
+/// Stat › Regression › Response optimizer.
+pub(crate) fn response_optimizer(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let all: Vec<usize> = {
+        let worksheet = &tool.worksheet().worksheet;
+        worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
+    };
+    let initial = initial_columns(&usable, tool);
+    // The first column chosen is the first response and the rest the continuous predictors.
+    let goals = RwSignal::new(vec![new_goal(initial.first().map_or(-1, |&index| index as i64))]);
+    let continuous = RwSignal::new(initial.iter().skip(1).copied().take(MOST_OPTIMIZER_CONTINUOUS).collect::<Vec<_>>());
+    let categorical = RwSignal::new(Vec::<usize>::new());
+    let model = RwSignal::new("quadratic");
+    let (level_text, level) = level_of(tool);
+    // A response added later belongs to the dialog, not to the add button.
+    let owner = StoredValue::new(Owner::current());
+    let too_many = Memo::new(move |_| {
+        let worksheet = &tool.worksheet().worksheet;
+        categorical.with(|factors| {
+            factors.iter().find_map(|&column| {
+                let count = group_count(worksheet, column as i64);
+                (count > MOST_LEVELS).then(|| (worksheet.columns[column].name.clone(), count))
+            })
+        })
+    });
+    let responses_chosen =
+        Memo::new(move |_| goals.with(|goals| goals.iter().map(|goal| goal.0.get()).filter(|&c| c >= 0).collect::<Vec<_>>()));
+    // The first response whose numbers do not fit its goal, counted from 1.
+    let bad_goal =
+        Memo::new(move |_| goals.with(|goals| goals.iter().position(|goal| goal_settings(tool, goal, true).is_err()).map(|i| i + 1)));
+    let none = Signal::derive(move || continuous.with(Vec::is_empty) && categorical.with(Vec::is_empty));
+    let can_submit = Signal::derive(move || {
+        let chosen = responses_chosen.get();
+        let mut distinct = chosen.clone();
+        distinct.sort_unstable();
+        distinct.dedup();
+        !chosen.is_empty()
+            && distinct.len() == chosen.len()
+            && bad_goal.get().is_none()
+            && !none.get()
+            && too_many.get().is_none()
+            && level.with(|(value, _)| value.is_some())
+    });
+    // A column chosen as a response leaves the predictors.
+    Effect::new(move |_| {
+        let chosen = responses_chosen.get();
+        continuous.update(|picked| picked.retain(|column| !chosen.contains(&(*column as i64))));
+        categorical.update(|picked| picked.retain(|column| !chosen.contains(&(*column as i64))));
+    });
+    Form {
+        wide: true,
+        can_submit,
+        submit: Rc::new(move || {
+            let responses: Vec<serde_json::Value> =
+                goals.with_untracked(|goals| goals.iter().filter_map(|goal| goal_settings(tool, goal, false).ok().flatten()).collect());
+            tool.run(json!({
+                "responses": responses,
+                "continuous": continuous.get_untracked(),
+                "categorical": categorical.get_untracked(),
+                "model": model.get_untracked(),
+                "level": level.get_untracked().0.unwrap_or(95.0) / 100.0,
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let can_add = Memo::new(move |_| goals.with(Vec::len) < MOST_OPTIMIZER_RESPONSES);
+            let response_columns = usable.clone();
+            let rows = move |(k, goal): (usize, Goal)| {
+                let (column, kind, lower, target, upper, weight, importance) = goal;
+                let n = (k + 1).to_string();
+                let label = move |words: statlab_report::i18n::Localized| {
+                    let n = n.clone();
+                    move || tool.say(words, &[("n", &n)])
+                };
+                let number_box = |words, text: RwSignal<String>| {
+                    text_box(tool, label(words), text, || None, Signal::stored(false), String::new, Some("decimal"))
+                };
+                view! {
+                    <div class="tool__row">
+                        {column_select(tool, label(dl::opResponseN), response_columns.clone(), column, true, None)}
+                        {choice(tool, dl::opGoal, || vec![("maximize", dl::opMaximize), ("minimize", dl::opMinimize), ("target", dl::opTarget)], kind.into(), move |chosen| kind.set(chosen), || None)}
+                        {number_box(dl::opLowerN, lower)}
+                        {number_box(dl::opTargetN, target)}
+                        {number_box(dl::opUpperN, upper)}
+                        {number_box(dl::opWeightN, weight)}
+                        {number_box(dl::opImportanceN, importance)}
+                    </div>
+                }
+            };
+            let numeric = usable.clone();
+            let continuous_columns = Signal::derive(move || {
+                let chosen = responses_chosen.get();
+                categorical.with(|categorical| {
+                    numeric
+                        .iter()
+                        .copied()
+                        .filter(|&index| !chosen.contains(&(index as i64)) && !categorical.contains(&index))
+                        .collect::<Vec<_>>()
+                })
+            });
+            let categorical_columns = Signal::derive({
+                let all = all.clone();
+                move || {
+                    let chosen = responses_chosen.get();
+                    continuous.with(|continuous| {
+                        all.iter()
+                            .copied()
+                            .filter(|&index| !chosen.contains(&(index as i64)) && !continuous.contains(&index))
+                            .collect::<Vec<_>>()
+                    })
+                }
+            });
+            let too_many_continuous = Signal::derive(move || continuous.with(Vec::len) > MOST_OPTIMIZER_CONTINUOUS);
+            let continuous_hint: Option<Box<dyn Fn() -> String + Send + Sync>> =
+                Some(Box::new(move || tool.t(if none.get() { dl::frNoPredictor } else { dl::opContinuousHint })().to_owned()));
+            let categorical_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                too_many.get().map_or_else(
+                    || tool.t(dl::frCategoricalHint)().to_owned(),
+                    |(name, count)| {
+                        tool.say(dl::frTooManyLevels, &[("name", &name), ("count", &count.to_string()), ("max", &MOST_LEVELS.to_string())])
+                    },
+                )
+            }));
+            let bad_categorical = Signal::derive(move || too_many.get().is_some());
+            let goals_hint = move || match bad_goal.get() {
+                Some(n) => tool.say(dl::opBadGoal, &[("n", &n.to_string())]),
+                None if responses_chosen.with(Vec::is_empty) => tool.t(dl::opNoResponse)().to_owned(),
+                None => tool.t(dl::opResponsesHint)().to_owned(),
+            };
+            view! {
+                <fieldset class="field field--radios">
+                    <legend class="field__label">{tool.t(dl::opResponses)}</legend>
+                    <span class="field__hint" aria-live="polite">{goals_hint}</span>
+                    <For each=move || goals.get().into_iter().enumerate() key=|(k, _)| *k children=rows />
+                </fieldset>
+                {move || {
+                    can_add
+                        .get()
+                        .then(|| {
+                            view! {
+                                <button
+                                    type="button"
+                                    class="button"
+                                    on:click=move |_| {
+                                        let make = || new_goal(-1);
+                                        let goal = owner.with_value(|owner| owner.as_ref().map_or_else(make, |owner| owner.with(make)));
+                                        goals.update(|goals| goals.push(goal));
+                                    }
+                                >
+                                    {tool.t(dl::opAddResponse)}
+                                </button>
+                            }
+                        })
+                }}
+                {column_picks(tool, words(tool, dl::frContinuous), continuous_columns, continuous.into(), move |picked| continuous.set(picked), continuous_hint, Signal::derive(move || none.get() || too_many_continuous.get()))}
+                {column_picks(tool, words(tool, dl::frCategorical), categorical_columns, categorical.into(), move |picked| categorical.set(picked), categorical_hint, bad_categorical)}
+                {radios(tool, "optimizer-model", dl::flModel, &[("linear", dl::frLinear), ("interactions", dl::frInteractions), ("quadratic", dl::frQuadratic)], model)}
+                {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
             }
             .into_any()
         }),

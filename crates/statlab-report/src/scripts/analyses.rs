@@ -39,6 +39,7 @@ use super::graphs::{grouped_script, grouped_series, histogram_script, time_serie
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
+use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::probability_plot::probability_plot_script;
@@ -147,6 +148,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.regression.best-subsets", "best_subsets.py"),
     ("stat.regression.binary-logistic", "binary_logistic_regression.py"),
     ("stat.regression.poisson", "poisson_regression.py"),
+    ("stat.regression.optimizer", "response_optimizer.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -854,6 +856,32 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 predict: s.get("predict").is_some() && flag(s, "predict")?,
             };
             glm_script(ws, &settings, regional, natural)?
+        }
+        "stat.regression.optimizer" => {
+            let responses = field(s, "responses")?
+                .as_array()
+                .ok_or("The settings' responses is not a list.")?
+                .iter()
+                .map(|goal| {
+                    Ok(OptimizerGoal {
+                        response: column(goal, "response")?,
+                        goal: text(goal, "goal")?,
+                        lower: nullable(goal, "lower")?,
+                        target: number(goal, "target")?,
+                        upper: nullable(goal, "upper")?,
+                        weight: number(goal, "weight")?,
+                        importance: number(goal, "importance")?,
+                    })
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            let settings = OptimizerSettings {
+                responses,
+                continuous: columns(s, "continuous")?,
+                categorical: columns(s, "categorical")?,
+                model: text(s, "model")?,
+                level: number(s, "level")?,
+            };
+            optimizer_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

@@ -2086,6 +2086,43 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.regression.optimizer" => vec![
+            (
+                "responses",
+                n(
+                    "1 to 25 responses, each { \"response\": a numeric column, \"goal\": \"maximize\", \"minimize\" or \"target\", \"lower\": the value at or below which it is no good (null to minimize), \"target\": the value that meets the goal in full, \"upper\": the value at or above which it is no good (null to maximize), \"weight\": the shape of its desirability between them, 0.1 to 10 (1 a straight line), \"importance\": how much it counts in the composite, 0.1 to 10 }.",
+                    "De 1 a 25 respuestas, cada una { \"response\": una columna numérica, \"goal\": \"maximize\", \"minimize\" o \"target\", \"lower\": el valor en o por debajo del cual no sirve (null para minimizar), \"target\": el valor que cumple la meta del todo, \"upper\": el valor en o por encima del cual no sirve (null para maximizar), \"weight\": la forma de su deseabilidad entre ellos, de 0.1 a 10 (1 una recta), \"importance\": cuánto cuenta en la compuesta, de 0.1 a 10 }.",
+                ),
+            ),
+            (
+                "continuous",
+                n(
+                    "Up to 10 numeric predictors, searched over their range in the data; [] for none.",
+                    "Hasta 10 predictores numéricos, buscados en su rango en los datos; [] para ninguno.",
+                ),
+            ),
+            (
+                "categorical",
+                n(
+                    "Columns whose values are groups (text or numbers), every level tried; [] for none. At least one predictor is needed.",
+                    "Columnas cuyos valores son grupos (texto o números), probando cada nivel; [] para ninguna. Se necesita al menos un predictor.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "Every response's model: \"linear\" for the predictors' main effects, \"interactions\" adds every product of two predictors, \"quadratic\" (the default) adds those and the squares of the continuous ones.",
+                    "El modelo de cada respuesta: \"linear\" para los efectos principales de los predictores, \"interactions\" agrega cada producto de dos predictores, \"quadratic\" (por defecto) agrega esos y los cuadrados de los continuos.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the intervals of each response at the solution, in percent (95 by default).",
+                    "El nivel de confianza de los intervalos de cada respuesta en la solución, en porcentaje (95 por defecto).",
+                ),
+            ),
+        ],
         "stat.regression.poisson" => vec![
             ("response", n("The counts: whole numbers of at least 0.", "Los conteos: enteros de al menos 0.")),
             (
@@ -2598,6 +2635,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.regression.poisson" => n(
             "At least one predictor; no column is a predictor twice; the response and the exposure are not predictors, and differ.",
             "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y la exposición no son predictores, y son distintas.",
+        ),
+        "stat.regression.optimizer" => n(
+            "At least one response and one predictor; no column is a response or a predictor twice; to maximize, \"lower\" is below \"target\"; to minimize, \"target\" is below \"upper\"; for a target, \"lower\" < \"target\" < \"upper\".",
+            "Al menos una respuesta y un predictor; ninguna columna es respuesta o predictor dos veces; para maximizar, \"lower\" está por debajo de \"target\"; para minimizar, \"target\" está por debajo de \"upper\"; para un objetivo, \"lower\" < \"target\" < \"upper\".",
         ),
         "stat.regression.best-subsets" => n(
             "No column is a predictor twice, and the response is not a predictor.",

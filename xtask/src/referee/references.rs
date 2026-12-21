@@ -44,6 +44,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("fitRegression.py", "src/analyses/references/fit-regression.json"),
     ("glmRegression.py", "src/analyses/references/glm-regression.json"),
     ("generalLinearModel.py", "src/analyses/references/general-linear-model.json"),
+    ("responseOptimizer.py", "src/analyses/references/response-optimizer.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -115,5 +116,6 @@ scripts!(
     "regression.py",
     "fitRegression.py",
     "glmRegression.py",
-    "generalLinearModel.py"
+    "generalLinearModel.py",
+    "responseOptimizer.py"
 );

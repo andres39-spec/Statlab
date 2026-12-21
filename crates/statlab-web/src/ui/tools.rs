@@ -667,6 +667,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.regression.binary-logistic", super::regression_dialogs::binary_logistic),
     ("stat.regression.poisson", super::regression_dialogs::poisson),
     ("stat.anova.glm", super::regression_dialogs::general_linear_model),
+    ("stat.regression.optimizer", super::regression_dialogs::response_optimizer),
     ("stat.anova.equal-variances", super::equal_variances_dialogs::equal_variances),
     ("stat.anova.main-effects", super::factor_plots_dialogs::main_effects),
     ("stat.anova.interaction", super::factor_plots_dialogs::interaction),

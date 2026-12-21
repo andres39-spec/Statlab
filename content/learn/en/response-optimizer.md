@@ -65,7 +65,7 @@ The goals, with r = 1 and equal importance:
 | Film thickness (µm) | Target | 20 | 25 | 30 |
 | Pull-off adhesion (MPa) | Maximize | 8 | 12 | |
 
-A grid search over the experimental region, in steps of 0.01 coded units, finds the best compromise at A = 0.28 and B = 0.09, that is about 185.6 °C for 15.5 min:
+A search over the experimental region (a grid, then a local search, then the exact optimum) finds the best compromise at A ≈ 0.265 and B ≈ 0.109, that is about 185.3 °C for 15.5 min:
 
 | Response | Predicted | Desirability |
 | --- | --- | --- |
@@ -85,13 +85,13 @@ The trade-off is plain if you hold the time at 15.5 min and move the temperature
 {"type": "lines", "title": "Desirability versus cure temperature at 15.5 min", "x": ["160", "170", "180", "185", "190", "195", "200"], "series": [{"name": "d thickness", "y": [0.124, 0.507, 0.84, 0.988, 0.877, 0.754, 0.644]}, {"name": "d adhesion", "y": [0.107, 0.429, 0.639, 0.702, 0.737, 0.743, 0.721]}, {"name": "Composite D", "y": [0.115, 0.466, 0.733, 0.833, 0.804, 0.749, 0.682]}], "xLabel": "Cure temperature (°C)", "yLabel": "Desirability"}
 ```
 
-The highest adhesion the model allows anywhere in the region, 11.32 MPa, comes at about 196.6 °C and 20 min, where the film is 28.8 µm thick, almost out of range. The optimizer gives up half a megapascal of adhesion to hold the thickness on target.
+The highest adhesion the model allows anywhere in the region, 11.32 MPa, comes at about 196.7 °C and 20 min, where the film is 28.8 µm thick, almost out of range. The optimizer gives up half a megapascal of adhesion to hold the thickness on target.
 
 ## How to read the results
 
 ### In plain words
 
-The best compromise is about 186 degrees for 15.5 minutes. There the film is right on its 25 micrometer target, a perfect score, while adhesion reaches 10.8 MPa, a score of about 0.71: adhesion is where the compromise gives ground. Higher adhesion is possible, about 11.3 MPa near 197 degrees and 20 minutes, but there the film is almost too thick. The overall score stays fairly high from 180 to 190 degrees, so ordinary temperature drift is tolerable. The predictions are averages, and single brackets will scatter around them: run a few parts at the chosen setting before you change the process.
+The best compromise is about 185 degrees for 15.5 minutes. There the film is right on its 25 micrometer target, a perfect score, while adhesion reaches 10.8 MPa, a score of about 0.71: adhesion is where the compromise gives ground. Higher adhesion is possible, about 11.3 MPa near 197 degrees and 20 minutes, but there the film is almost too thick. The overall score stays fairly high from 180 to 190 degrees, so ordinary temperature drift is tolerable. The predictions are averages, and single brackets will scatter around them: run a few parts at the chosen setting before you change the process.
 
 ### The details
 
@@ -116,7 +116,7 @@ There is no fixed threshold. A D close to 1 means every response meets its targe
 
 ### What is the difference between weight and importance?
 
-The shape exponent r, sometimes called the weight, changes how fast one response's desirability rises toward its target. The importance changes how much that response counts in the composite. Here, giving adhesion twice the importance of thickness barely moves the optimum (to about 185.2 °C and 15.6 min), because thickness desirability falls quickly on either side of the target.
+The shape exponent r, sometimes called the weight, changes how fast one response's desirability rises toward its target. The importance changes how much that response counts in the composite. Here, giving adhesion twice the importance of thickness does not move the optimum at all, because the best setting already holds the thickness exactly on target, where its desirability is 1 whatever its importance; only D changes, to 0.793.
 
 ### Can the optimizer handle categorical factors?
 

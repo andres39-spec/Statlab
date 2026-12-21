@@ -1327,6 +1327,32 @@ pub const gmMeans: Localized =
 pub const gmComparisons: Localized =
     Localized { en: "Tukey's comparisons of each factor's means", es: "Comparaciones de Tukey de las medias de cada factor" };
 
+pub const opResponses: Localized = Localized { en: "Responses and goals", es: "Respuestas y metas" };
+pub const opResponsesHint: Localized = Localized {
+    en: "For each response: its column, the goal, the limits past which it is no good, the target that meets the goal in full, and optionally its weight (the shape of its score between the limit and the target, 1 a straight line) and importance (how much it counts), each 0.1 to 10.",
+    es: "Para cada respuesta: su columna, la meta, los límites más allá de los cuales no sirve, el objetivo que cumple la meta del todo y, si quieres, su peso (la forma de su puntuación entre el límite y el objetivo, 1 una recta) y su importancia (cuánto cuenta), cada uno de 0.1 a 10.",
+};
+pub const opResponseN: Localized = Localized { en: "Response {n}", es: "Respuesta {n}" };
+pub const opGoal: Localized = Localized { en: "Goal", es: "Meta" };
+pub const opMaximize: Localized = Localized { en: "Maximize", es: "Maximizar" };
+pub const opMinimize: Localized = Localized { en: "Minimize", es: "Minimizar" };
+pub const opTarget: Localized = Localized { en: "Hit a target", es: "Alcanzar un objetivo" };
+pub const opLowerN: Localized = Localized { en: "Lower {n}", es: "Inferior {n}" };
+pub const opTargetN: Localized = Localized { en: "Target {n}", es: "Objetivo {n}" };
+pub const opUpperN: Localized = Localized { en: "Upper {n}", es: "Superior {n}" };
+pub const opWeightN: Localized = Localized { en: "Weight {n}", es: "Peso {n}" };
+pub const opImportanceN: Localized = Localized { en: "Importance {n}", es: "Importancia {n}" };
+pub const opAddResponse: Localized = Localized { en: "Add a response", es: "Agregar una respuesta" };
+pub const opNoResponse: Localized = Localized { en: "Choose at least one response.", es: "Elige al menos una respuesta." };
+pub const opBadGoal: Localized = Localized {
+    en: "Check response {n}: to maximize, give a lower limit below the target; to minimize, an upper limit above it; for a target, both; weight and importance from 0.1 to 10.",
+    es: "Revisa la respuesta {n}: para maximizar, da un límite inferior por debajo del objetivo; para minimizar, un límite superior por encima; para un objetivo, ambos; peso e importancia de 0.1 a 10.",
+};
+pub const opContinuousHint: Localized = Localized {
+    en: "Numeric settings searched over their range in the data, at most 10. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Valores numéricos que se buscan en su rango en los datos, como máximo 10. Mantén Ctrl (⌘ en Mac) para elegir varios.",
+};
+
 pub const bsFree: Localized = Localized { en: "Free predictors", es: "Predictores libres" };
 pub const bsFreeHint: Localized = Localized {
     en: "Numeric columns whose every combination is fitted, at most 15. Hold Ctrl (⌘ on a Mac) to choose several.",
@@ -2048,6 +2074,22 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("gmFull", gmFull),
     ("gmMeans", gmMeans),
     ("gmComparisons", gmComparisons),
+    ("opResponses", opResponses),
+    ("opResponsesHint", opResponsesHint),
+    ("opResponseN", opResponseN),
+    ("opGoal", opGoal),
+    ("opMaximize", opMaximize),
+    ("opMinimize", opMinimize),
+    ("opTarget", opTarget),
+    ("opLowerN", opLowerN),
+    ("opTargetN", opTargetN),
+    ("opUpperN", opUpperN),
+    ("opWeightN", opWeightN),
+    ("opImportanceN", opImportanceN),
+    ("opAddResponse", opAddResponse),
+    ("opNoResponse", opNoResponse),
+    ("opBadGoal", opBadGoal),
+    ("opContinuousHint", opContinuousHint),
     ("bsFree", bsFree),
     ("bsFreeHint", bsFreeHint),
     ("bsNoFree", bsNoFree),

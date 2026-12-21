@@ -97,6 +97,13 @@ fn settings(id: &str) -> Value {
             "response": 0, "factors": [1], "covariates": [2], "model": "main", "means": true, "comparisons": true,
             "level": 0.95, "residuals": false, "predict": true,
         }),
+        "stat.regression.optimizer" => json!({
+            "responses": [
+                { "response": 0, "goal": "maximize", "lower": 10, "target": 10.5, "upper": null, "weight": 1, "importance": 1 },
+                { "response": 3, "goal": "minimize", "lower": null, "target": 40, "upper": 60, "weight": 2, "importance": 1 },
+            ],
+            "continuous": [2], "categorical": [1], "model": "quadratic", "level": 0.9,
+        }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [2], "always": [3], "best": 1 }),
         "stat.regression.binary-logistic" => json!({
             "response": 2, "trials": 3, "event": null, "continuous": [0], "categorical": [1], "model": "linear", "link": "gompit", "level": 0.9, "residuals": true, "predict": true,
@@ -227,7 +234,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 95);
+    assert_eq!(ANALYSES.len(), 96);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

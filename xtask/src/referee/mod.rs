@@ -37,6 +37,7 @@ mod graphs;
 mod means_tests;
 mod nonparametrics;
 mod normality;
+mod optimizer;
 mod pareto;
 mod power;
 mod probability_plot;
@@ -462,6 +463,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(regression::TESTS);
     tests.extend_from_slice(fit_regression::TESTS);
     tests.extend_from_slice(general_linear_model::TESTS);
+    tests.extend_from_slice(optimizer::TESTS);
     tests.extend_from_slice(best_subsets::TESTS);
     tests.extend_from_slice(glm::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);

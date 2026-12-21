@@ -39,6 +39,7 @@ pub mod glm;
 pub mod graphs;
 pub mod means;
 pub mod nonparametrics;
+pub mod optimizer;
 pub mod plots;
 pub mod power;
 pub mod quality;
@@ -83,6 +84,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(general_linear_model::WORDS)
         .chain(best_subsets::WORDS)
         .chain(glm::WORDS)
+        .chain(optimizer::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

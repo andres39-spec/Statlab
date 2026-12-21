@@ -171,6 +171,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Binary logistic and Poisson regression", es: "Regresión logística binaria y de Poisson" },
         tools: &["stat.regression.binary-logistic", "stat.regression.poisson"],
     },
+    FormulaSection {
+        heading: Localized { en: "Response optimizer", es: "Optimizador de respuesta" },
+        tools: &["stat.regression.optimizer"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },
