@@ -75,7 +75,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.doe.response-surface.create", None),
     ("stat.doe.response-surface.analyze", None),
     ("stat.doe.mixture.create", None),
-    ("stat.doe.mixture.analyze", Some("P7")),
+    ("stat.doe.mixture.analyze", None),
     ("stat.doe.taguchi", Some("P7")),
     ("stat.doe.optimal", Some("P11")),
     ("stat.control-charts.subgroups.xbar-r", None),

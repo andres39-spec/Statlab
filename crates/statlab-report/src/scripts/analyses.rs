@@ -38,6 +38,7 @@ use super::glm::{GlmSettings, glm_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
+use super::mixture::{MixtureModel, MixtureSettings, mixture_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
@@ -157,6 +158,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.regression.optimizer", "response_optimizer.py"),
     ("stat.doe.factorial.analyze", "analyze_factorial_design.py"),
     ("stat.doe.response-surface.analyze", "analyze_response_surface_design.py"),
+    ("stat.doe.mixture.analyze", "analyze_mixture_design.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -924,6 +926,20 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 residuals: flag(s, "residuals")?,
             };
             response_surface_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.mixture.analyze" => {
+            let model = text(s, "model")?;
+            let settings = MixtureSettings {
+                response: column(s, "response")?,
+                components: columns(s, "components")?,
+                blocks: optional_column(s, "blocks")?,
+                model: MixtureModel::parse(&model).ok_or_else(|| format!("Unknown model: {model}."))?,
+                pseudo: flag(s, "pseudo")?,
+                alpha: number(s, "alpha")?,
+                trace: flag(s, "trace")?,
+                residuals: flag(s, "residuals")?,
+            };
+            mixture_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

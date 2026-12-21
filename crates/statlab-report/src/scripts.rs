@@ -36,6 +36,7 @@ pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
+pub mod mixture;
 pub mod nonparametrics;
 pub mod normality;
 pub mod optimizer;

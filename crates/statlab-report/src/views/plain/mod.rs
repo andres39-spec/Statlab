@@ -39,6 +39,7 @@ pub mod general_linear_model;
 pub mod glm;
 pub mod graphs;
 pub mod means;
+pub mod mixture;
 pub mod nonparametrics;
 pub mod optimizer;
 pub mod plots;
@@ -90,6 +91,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(optimizer::WORDS)
         .chain(factorial::WORDS)
         .chain(response_surface::WORDS)
+        .chain(mixture::WORDS)
         .chain(surface_plots::WORDS)
 }
 

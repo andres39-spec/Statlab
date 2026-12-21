@@ -36,6 +36,7 @@ mod glm;
 mod graphical_summary;
 mod graphs;
 mod means_tests;
+mod mixture;
 mod nonparametrics;
 mod normality;
 mod optimizer;
@@ -469,6 +470,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(optimizer::TESTS);
     tests.extend_from_slice(factorial::TESTS);
     tests.extend_from_slice(response_surface::TESTS);
+    tests.extend_from_slice(mixture::TESTS);
     tests.extend_from_slice(best_subsets::TESTS);
     tests.extend_from_slice(glm::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);

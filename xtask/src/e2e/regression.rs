@@ -1,5 +1,5 @@
 //! Stat › Regression › Fitted line plot (P6a), Fit regression model (P6b, its stepwise selection P6c), Best subsets (P6d) and
-//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g), Stat › Regression › Response optimizer (P6h) and Stat › DOE › Factorial design › Analyze factorial design (P7b) and Response surface design › Analyze response surface design (P7e) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g), Stat › Regression › Response optimizer (P6h) and Stat › DOE › Factorial design › Analyze factorial design (P7b) and Response surface design › Analyze response surface design (P7e) and Mixture design › Analyze mixture design (P7g) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -17,6 +17,7 @@ pub const TESTS: &[Test] = &[
     ("regression: the response optimizer maximizing a curve, refusing a goal without limits", response_optimizer_runs),
     ("regression: a replicated 2x2 factorial with a text factor, refusing a factor of four levels", factorial_runs),
     ("regression: a central composite design's surface and its maximum, refusing a factor of one value", response_surface_runs),
+    ("regression: Cornell's yarn blends by Scheffé's quadratic, refusing the special cubic of two components", mixture_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -388,6 +389,44 @@ fn response_surface_runs(site: &Site) -> Result<()> {
     // The book's maximum: about 80.21 at 86.95 minutes and 176.53 °F.
     let text = page.text(entry)?;
     for expected in ["Yield", "Time", "Temp", "maximum", "80.2124", "86.9462", "176.529", "Stationary point"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn mixture_runs(site: &Site) -> Result<()> {
+    // Cornell's yarn elongation (Montgomery, Design and Analysis of Experiments, 8th ed., Example
+    // 11.5): a {3, 2} simplex lattice in proportions, each blend spun two or three times.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Elongation", "type": "numeric", "values": [11.0, 12.4, 15.0, 14.8, 16.1, 8.8, 10.0, 10.0, 9.7, 11.8, 16.8, 16.0, 17.7, 16.4, 16.6] },
+        { "name": "PE", "type": "numeric", "values": [1, 1, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5] },
+        { "name": "PS", "type": "numeric", "values": [0, 0, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0] },
+        { "name": "PP", "type": "numeric", "values": [0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5] },
+    ])))?;
+    page.wait_eq("11".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "DOE", "Mixture design", "Analyze mixture design"], "Analyze mixture design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Choose at least 2 components.")))?;
+    let components = page.find(Some(dialog), "listbox", Name::Is("Components"))?;
+    page.pick_options(components, &["C2 PE", "C3 PS"], true)?;
+    let special = page.find(Some(dialog), "radio", Name::Is("Special cubic: quadratic and each three's blending"))?;
+    page.click(special)?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("The special cubic needs 3 components or more.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.pick_options(components, &["C4 PP"], true)?;
+    let quadratic = page.find(Some(dialog), "radio", Name::Is("Quadratic: linear and each pair's blending"))?;
+    page.click(quadratic)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.mixture.analyze");
+    assert_eq!(call["input"]["model"], "quadratic");
+    // The book's fit: 11.7 x1 + 9.4 x2 + 16.4 x3 + 19.0 x1x2 + 11.4 x1x3 − 9.6 x2x3, so PE and PS
+    // blend 19/4 = 4.75 above the straight line.
+    let text = page.text(entry)?;
+    for expected in ["Elongation", "PE", "11.7", "16.4", "4.75", "Response trace (Cox direction)", "Scheffé"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

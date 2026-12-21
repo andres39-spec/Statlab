@@ -1080,6 +1080,16 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("alpha", num_from(0.000_001, 0.5)),
             ("residuals", Shape::Bool),
         ]),
+        "stat.doe.mixture.analyze" => obj(vec![
+            ("response", Shape::Column),
+            ("components", columns(2, 10)),
+            ("blocks", Shape::OptionalColumn),
+            ("model", choice(&["quadratic", "linear", "specialCubic", "fullCubic"])),
+            ("pseudo", Shape::Bool),
+            ("alpha", num_from(0.000_001, 0.5)),
+            ("trace", Shape::Bool),
+            ("residuals", Shape::Bool),
+        ]),
         "stat.regression.optimizer" => obj(vec![
             (
                 "responses",
@@ -1266,6 +1276,18 @@ pub fn valid(id: &str, s: &Js) -> bool {
             used.sort_by(f64::total_cmp);
             used.dedup();
             used.len() == count && factors > 0 && n(s, "alpha") > 0.0
+        }
+        "stat.doe.mixture.analyze" => {
+            let mut used: Vec<f64> = items(s, "components").iter().filter_map(maybe).collect();
+            let components = used.len();
+            used.push(n(s, "response"));
+            if is_column(s, "blocks") {
+                used.push(n(s, "blocks"));
+            }
+            let count = used.len();
+            used.sort_by(f64::total_cmp);
+            used.dedup();
+            used.len() == count && components >= 2 && !(components < 3 && word(s, "model") == "specialCubic") && n(s, "alpha") > 0.0
         }
         "stat.regression.optimizer" => {
             let goals = items(s, "responses");

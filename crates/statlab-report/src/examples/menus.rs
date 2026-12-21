@@ -254,7 +254,7 @@ const STAT: MenuEntry = submenu(
                     &[
                         command("create", "Create mixture design…", "Crear diseño de mezclas…"),
                         SEP,
-                        leaf("analyze", "Analyze mixture design", "Analizar diseño de mezclas", "P7"),
+                        command("analyze", "Analyze mixture design…", "Analizar diseño de mezclas…"),
                     ],
                 ),
                 leaf("taguchi", "Taguchi design", "Diseño de Taguchi", "P7"),

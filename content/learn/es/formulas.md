@@ -781,6 +781,25 @@ B = los coeficientes de los cuadrados en su diagonal, la mitad de los de las int
 
 Los valores propios de B dicen qué es el punto: todos menores que 0 un máximo, todos mayores que 0 un mínimo, signos mezclados una silla. La ecuación en unidades sin codificar sustituye (x − m)/h por cada factor. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble y los valores propios de B por las rotaciones de Jacobi. Ve [los diseños de superficie de respuesta](learn:response-surface-design).
 
+## Analizar diseño de mezclas
+
+Las cantidades de cada corrida se dividen entre el total de esa corrida, así que las proporciones x₁ … x_q suman 1 (todas las corridas deben tener casi el mismo total). Con pseudocomponentes, a cada componente se le quita su proporción mínima en las corridas, Lᵢ, y el resto se reescala, de modo que siguen sumando 1. Los polinomios de Scheffé no tienen constante, pues los términos lineales la contienen:
+
+```formula
+zᵢ = (xᵢ − Lᵢ) / (1 − ΣL)   (pseudocomponentes; si no, zᵢ = xᵢ)
+y = Σ bᵢzᵢ + Σᵢ<ⱼ bᵢⱼzᵢzⱼ + Σᵢ<ⱼ δᵢⱼzᵢzⱼ(zᵢ − zⱼ) + Σᵢ<ⱼ<ₖ bᵢⱼₖzᵢzⱼzₖ + ε
+```
+
+El modelo lineal se queda con la primera suma, el cuadrático con las dos primeras, el cúbico especial agrega la última y el cúbico completo las cuatro; los bloques entran codificados (1, 0, −1). Cada bᵢ es la respuesta ajustada del componente puro (o de la esquina de la región de los pseudocomponentes), y bᵢⱼ/4 es cuánto se aleja la mezcla a partes iguales de i y j de la línea recta entre ellos. Los términos lineales se prueban por si sus coeficientes son todos iguales, con el error que gana el ajuste cuando una constante toma su lugar; cada grupo y término de mezcla por su suma de cuadrados ajustada:
+
+```formula
+SC(lineal) = SCE(constante y los demás términos) − SCE,   con (q − 1) grados de libertad
+SC(grupo o término) = b̂ᵀV⁻¹b̂ sobre el bloque V de sus columnas en (XᵀX)⁻¹,   F = CM / CM(error)
+SC(regresión) = Σ(y − ȳ)² − SCE,   R² = 1 − SCE / Σ(y − ȳ)²
+```
+
+La traza de respuesta de Cox parte de s, el promedio de las mezclas distintas corridas, y mueve un componente mientras los demás conservan sus razones: xᵢ = sᵢ + Δ y xⱼ = sⱼ − Δ·sⱼ/(1 − sᵢ), sobre los Δ que mantienen cada componente dentro de las proporciones corridas. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Ve [los diseños de mezclas](learn:mixture-design).
+
 ## Gráficas de contorno, de superficie y de malla
 
 Se dibujan las filas que tienen X, Y y Z. Cuando cubren cada combinación de los valores de X y de Y (hasta 101 de cada uno), cada nodo es la media de sus filas. Si no, Z se reparte sobre una malla regular de m × m nodos por la ponderación del inverso de la distancia de Shepard, con X y Y escaladas a [0, 1] por su rango:

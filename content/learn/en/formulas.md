@@ -781,6 +781,25 @@ B = the squares' coefficients on its diagonal, half the interactions' off it
 
 The eigenvalues of B say what the point is: all below 0 a maximum, all above 0 a minimum, mixed signs a saddle. The equation in uncoded units substitutes (x − m)/h for each factor. StatLab solves the least squares by Householder QR in double-double arithmetic and B's eigenvalues by Jacobi's rotations. See [response surface designs](learn:response-surface-design).
 
+## Analyze mixture design
+
+Each run's amounts are divided by the run's own total, so the proportions x₁ … x_q add up to 1 (every run must have about the same total). With pseudo-components, each component's lowest proportion in the runs, Lᵢ, is taken off and the rest rescaled, so they still add up to 1. Scheffé's polynomials have no constant, since the linear terms hold it:
+
+```formula
+zᵢ = (xᵢ − Lᵢ) / (1 − ΣL)   (pseudo-components; otherwise zᵢ = xᵢ)
+y = Σ bᵢzᵢ + Σᵢ<ⱼ bᵢⱼzᵢzⱼ + Σᵢ<ⱼ δᵢⱼzᵢzⱼ(zᵢ − zⱼ) + Σᵢ<ⱼ<ₖ bᵢⱼₖzᵢzⱼzₖ + ε
+```
+
+The linear model keeps the first sum, the quadratic the first two, the special cubic adds the last and the full cubic all four; the blocks enter coded (1, 0, −1). Each bᵢ is the fitted response of the pure component (or the corner of the pseudo-components' region), and bᵢⱼ/4 is how far the half-and-half blend of i and j sits from the straight line between them. The linear terms are tested by whether their coefficients are all equal, with the error the fit gains when a constant takes their place; each blending group and term by its adjusted sum of squares:
+
+```formula
+SS(linear) = SSE(constant and the other terms) − SSE,   on (q − 1) degrees of freedom
+SS(group or term) = b̂ᵀV⁻¹b̂ over its columns' block V of (XᵀX)⁻¹,   F = MS / MS(error)
+SS(regression) = Σ(y − ȳ)² − SSE,   R² = 1 − SSE / Σ(y − ȳ)²
+```
+
+Cox's response trace starts from s, the average of the different blends run, and moves one component while the others keep their ratios: xᵢ = sᵢ + Δ and xⱼ = sⱼ − Δ·sⱼ/(1 − sᵢ), over the Δ that keep every component within the proportions run. StatLab solves the least squares by Householder QR in double-double arithmetic. See [mixture designs](learn:mixture-design).
+
 ## Contour, surface and wireframe plots
 
 The rows with X, Y and Z all present are drawn. When they cover every pairing of X's and Y's values (up to 101 of each), each node is the mean of its rows. Otherwise Z is spread over a regular mesh of m × m nodes by Shepard's inverse-distance weighting, with X and Y each scaled to [0, 1] by its range:

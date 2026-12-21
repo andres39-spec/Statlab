@@ -703,6 +703,14 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "stat.doe.response-surface.analyze" => {
             vec![("blocks", Js::Null), ("model", s("full")), ("alpha", Js::Number(0.05)), ("residuals", Js::Bool(true))]
         }
+        "stat.doe.mixture.analyze" => vec![
+            ("blocks", Js::Null),
+            ("model", s("quadratic")),
+            ("pseudo", Js::Bool(false)),
+            ("alpha", Js::Number(0.05)),
+            ("trace", Js::Bool(true)),
+            ("residuals", Js::Bool(true)),
+        ],
         "stat.regression.optimizer" => vec![("categorical", Js::Array(Vec::new())), ("model", s("quadratic")), ("level", Js::Number(95.0))],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![

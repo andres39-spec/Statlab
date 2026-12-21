@@ -1709,6 +1709,30 @@ pub const mixLogExtreme: Localized = Localized {
     en: "Created an extreme vertices mixture design of degree {degree}: {components} components, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
     es: "Se creó un diseño de mezclas de vértices extremos de grado {degree}: {components} componentes, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
 };
+pub const mixaComponents: Localized = Localized { en: "Components", es: "Componentes" };
+pub const mixaComponentsHint: Localized = Localized {
+    en: "2 to 10 columns of amounts; each row's amounts must add up to about the same total.",
+    es: "De 2 a 10 columnas de cantidades; las cantidades de cada fila deben sumar casi el mismo total.",
+};
+pub const mixaTooFew: Localized = Localized { en: "Choose at least 2 components.", es: "Elige al menos 2 componentes." };
+pub const mixaTooMany: Localized = Localized { en: "Choose at most {max} components.", es: "Elige como máximo {max} componentes." };
+pub const mixaModel: Localized = Localized { en: "Model", es: "Modelo" };
+pub const mixaLinear: Localized = Localized { en: "Linear", es: "Lineal" };
+pub const mixaQuadratic: Localized =
+    Localized { en: "Quadratic: linear and each pair's blending", es: "Cuadrático: lineales y la mezcla de cada par" };
+pub const mixaSpecialCubic: Localized =
+    Localized { en: "Special cubic: quadratic and each three's blending", es: "Cúbico especial: cuadrático y la mezcla de cada trío" };
+pub const mixaFullCubic: Localized = Localized {
+    en: "Full cubic: special cubic and each pair's lopsided blending",
+    es: "Cúbico completo: cúbico especial y la mezcla dispareja de cada par",
+};
+pub const mixaSpecialNeedsThree: Localized =
+    Localized { en: "The special cubic needs 3 components or more.", es: "El cúbico especial necesita 3 componentes o más." };
+pub const mixaPseudo: Localized = Localized {
+    en: "Fit on pseudo-components (for a design with lower limits)",
+    es: "Ajustar sobre pseudocomponentes (para un diseño con límites inferiores)",
+};
+pub const mixaTrace: Localized = Localized { en: "Response trace plot", es: "Gráfica de trazas de respuesta" };
 pub const facFactors: Localized = Localized { en: "Factors", es: "Factores" };
 pub const facFactorsHint: Localized = Localized {
     en: "Columns with two levels each, such as low and high; numbers may add center points halfway between. Hold Ctrl (⌘ on a Mac) to choose several.",
@@ -2587,6 +2611,18 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("mixLogLattice", mixLogLattice),
     ("mixLogCentroid", mixLogCentroid),
     ("mixLogExtreme", mixLogExtreme),
+    ("mixaComponents", mixaComponents),
+    ("mixaComponentsHint", mixaComponentsHint),
+    ("mixaTooFew", mixaTooFew),
+    ("mixaTooMany", mixaTooMany),
+    ("mixaModel", mixaModel),
+    ("mixaLinear", mixaLinear),
+    ("mixaQuadratic", mixaQuadratic),
+    ("mixaSpecialCubic", mixaSpecialCubic),
+    ("mixaFullCubic", mixaFullCubic),
+    ("mixaSpecialNeedsThree", mixaSpecialNeedsThree),
+    ("mixaPseudo", mixaPseudo),
+    ("mixaTrace", mixaTrace),
     ("facFactors", facFactors),
     ("facFactorsHint", facFactorsHint),
     ("facNoFactor", facNoFactor),

@@ -2021,6 +2021,46 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.doe.mixture.analyze" => vec![
+            ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
+            (
+                "components",
+                n(
+                    "2 to 10 numeric columns of each component's amount; each run's amounts are divided by the run's total, and every run must add up to about the same total.",
+                    "2 a 10 columnas numéricas con la cantidad de cada componente; las cantidades de cada corrida se dividen entre su total, y todas las corridas deben sumar casi el mismo total.",
+                ),
+            ),
+            ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
+            (
+                "model",
+                n(
+                    "Scheffé's model: \"quadratic\" (the default) for the linear terms and each pair's blending; \"linear\"; \"specialCubic\", the quadratic and each three's blending (3 components or more); \"fullCubic\", the special cubic and each pair's lopsided blending.",
+                    "El modelo de Scheffé: \"quadratic\" (por omisión) para los términos lineales y la mezcla de cada par; \"linear\"; \"specialCubic\", el cuadrático y la mezcla de cada trío (3 componentes o más); \"fullCubic\", el cúbico especial y la mezcla dispareja de cada par.",
+                ),
+            ),
+            (
+                "pseudo",
+                n(
+                    "Fit on pseudo-components, each component less the least of it in the runs, rescaled to add up to 1 (for a design with lower limits).",
+                    "Ajusta sobre pseudocomponentes, cada componente menos lo mínimo de él en las corridas, reescalados para sumar 1 (para un diseño con límites inferiores).",
+                ),
+            ),
+            ("alpha", n("The significance level of the tests, above 0.", "El nivel de significancia de las pruebas, mayor que 0.")),
+            (
+                "trace",
+                n(
+                    "Draw Cox's response trace from the average blend run.",
+                    "Dibuja la traza de respuesta de Cox desde la mezcla promedio corrida.",
+                ),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
         "stat.regression.fit" => vec![
             ("response", n("The numeric column to predict.", "La columna numérica que se predice.")),
             (
@@ -2722,6 +2762,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.doe.response-surface.analyze" => n(
             "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
             "2 a 10 factores; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor toma al menos dos valores; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
+        ),
+        "stat.doe.mixture.analyze" => n(
+            "2 to 10 components (3 or more for the special cubic); no column is a component twice; the response and the blocks are not components; every run's amounts add up to within 0.5% of the same total; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
+            "2 a 10 componentes (3 o más para el cúbico especial); ninguna columna es componente dos veces; la respuesta y los bloques no son componentes; las cantidades de cada corrida suman el mismo total con un margen de 0.5%; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
         ),
         "stat.anova.glm" => n(
             "At least one factor; no column is a factor or covariate twice; the response is not among them.",

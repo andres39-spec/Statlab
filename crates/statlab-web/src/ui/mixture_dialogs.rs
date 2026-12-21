@@ -6,6 +6,7 @@
 use std::rc::Rc;
 
 use leptos::prelude::*;
+use serde_json::json;
 use statlab_core::random::{MAX_SEED, is_seed};
 use statlab_data::doe_design::{MOST_DESIGN_RUNS, MOST_REPLICATES, factor_letters};
 use statlab_data::doe_mixture::{
@@ -20,9 +21,11 @@ use statlab_report::i18n::dialogs as dl;
 use statlab_report::i18n::{Lang, Localized, strings as ui, translate};
 
 use super::analyses::words;
+use super::analyses::{hint, initial_columns, numeric_columns};
 use super::calc_tools::{count_all, fill_all, new_seed, same};
 use super::doe_dialogs::{blocks_in, count_in, short};
-use super::tools::{Form, Tool, check, marked, radios, text_box};
+use super::gage_dialogs::{number_box, number_reader, required};
+use super::tools::{Form, Tool, check, column_choice, column_picks, empty, marked, radios, text_box};
 
 const LANGS: [Lang; 2] = [Lang::En, Lang::Es];
 
@@ -314,4 +317,96 @@ fn mixture_summary(
         lines.push(tool.say(dl::mixSummaryPseudo, &[("ranges", &ranges.join(", "))]));
     }
     lines.join(" ")
+}
+
+/// Stat › DOE › Mixture design › Analyze mixture design: a response, 2 to 10 component columns,
+/// the blocks if any, Scheffé's model, pseudo-components, the significance level, the response
+/// trace and the residual plots.
+pub(crate) fn analyze(tool: Tool) -> Form {
+    use statlab_report::scripts::mixture::{FEWEST_COMPONENTS, MOST_COMPONENTS};
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let all: Vec<usize> = {
+        let worksheet = &tool.worksheet().worksheet;
+        worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
+    };
+    let initial = initial_columns(&usable, tool);
+    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let components = RwSignal::new(Vec::<usize>::new());
+    let blocks = RwSignal::new(-1_i64);
+    let model = RwSignal::new("quadratic");
+    let pseudo = RwSignal::new(false);
+    let alpha_text = RwSignal::new("0.05".to_owned());
+    let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
+    let trace = RwSignal::new(true);
+    let residuals = RwSignal::new(true);
+    let too_few = Signal::derive(move || components.with(Vec::len) < FEWEST_COMPONENTS);
+    let too_many = Signal::derive(move || components.with(Vec::len) > MOST_COMPONENTS);
+    let special_short = Signal::derive(move || model.get() == "specialCubic" && components.with(Vec::len) < 3);
+    let can_submit = Signal::derive(move || {
+        response.get() >= 0 && !too_few.get() && !too_many.get() && !special_short.get() && alpha.with(|(value, _)| value.is_some())
+    });
+    Effect::new(move |_| {
+        let (chosen, block) = (response.get(), blocks.get());
+        components.update(|picked| picked.retain(|&column| column as i64 != chosen && column as i64 != block));
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({
+                "response": response.get_untracked(),
+                "components": components.get_untracked(),
+                "blocks": blocks.get_untracked(),
+                "model": model.get_untracked(),
+                "pseudo": pseudo.get_untracked(),
+                "alpha": alpha.get_untracked().0.unwrap_or(0.05),
+                "trace": trace.get_untracked(),
+                "residuals": residuals.get_untracked(),
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let responses = Signal::stored(usable.clone());
+            let component_columns = Signal::derive({
+                let usable = usable.clone();
+                move || {
+                    let (response, block) = (response.get(), blocks.get());
+                    usable.iter().copied().filter(|&index| index as i64 != response && index as i64 != block).collect::<Vec<_>>()
+                }
+            });
+            let block_columns = Signal::derive({
+                let all = all.clone();
+                move || {
+                    let response = response.get();
+                    components.with(|picked| {
+                        all.iter().copied().filter(|&index| index as i64 != response && !picked.contains(&index)).collect::<Vec<_>>()
+                    })
+                }
+            });
+            let components_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                if too_many.get() {
+                    tool.say(dl::mixaTooMany, &[("max", &MOST_COMPONENTS.to_string())])
+                } else if special_short.get() {
+                    tool.t(dl::mixaSpecialNeedsThree)().to_owned()
+                } else {
+                    tool.t(if too_few.get() { dl::mixaTooFew } else { dl::mixaComponentsHint })().to_owned()
+                }
+            }));
+            let bad_components = Signal::derive(move || too_few.get() || too_many.get() || special_short.get());
+            view! {
+                {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, dl::frResponseHint))}
+                {column_picks(tool, words(tool, dl::mixaComponents), component_columns, components.into(), move |picked| components.set(picked), components_hint, bad_components)}
+                {column_choice(tool, words(tool, dl::facBlocks), block_columns, blocks.into(), move |chosen| blocks.set(chosen), true, hint(tool, dl::facBlocksHint))}
+                {radios(tool, "mixture-model", dl::mixaModel, &[("quadratic", dl::mixaQuadratic), ("linear", dl::mixaLinear), ("specialCubic", dl::mixaSpecialCubic), ("fullCubic", dl::mixaFullCubic)], model)}
+                {check(tool, dl::mixaPseudo, pseudo)}
+                {number_box(tool, dl::facAlpha, alpha_text, required(tool, alpha, alpha_text), Some(dl::rsaAlphaHint))}
+                {check(tool, dl::mixaTrace, trace)}
+                {check(tool, dl::flResiduals, residuals)}
+            }
+            .into_any()
+        }),
+    }
 }
