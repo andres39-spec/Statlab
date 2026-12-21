@@ -116,6 +116,9 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.regression.optimizer",
     "stat.doe.factorial.analyze",
     "stat.doe.response-surface.analyze",
+    "graph.3d.contour",
+    "graph.3d.surface",
+    "graph.3d.wireframe",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
 ];

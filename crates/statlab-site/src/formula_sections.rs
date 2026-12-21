@@ -183,6 +183,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Analyze response surface design", es: "Analizar diseño de superficie de respuesta" },
         tools: &["stat.doe.response-surface.analyze"],
     },
+    FormulaSection {
+        heading: Localized { en: "Contour, surface and wireframe plots", es: "Gráficas de contorno, de superficie y de malla" },
+        tools: &["graph.3d.contour", "graph.3d.surface", "graph.3d.wireframe"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

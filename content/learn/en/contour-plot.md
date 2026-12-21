@@ -97,3 +97,7 @@ The response rises in one direction and falls in another from the stationary poi
 ### Can I make a contour plot from raw data?
 
 Yes, if the data cover a grid or can be interpolated onto one. With scattered points, interpolation can invent features between them, so keep the original points visible.
+
+### What does StatLab draw from this table?
+
+Graph › 3D plots › Contour plot takes the 25 yields as rows of Temperature, Time and Yield. They cover every pairing of the five temperatures and five times, so StatLab draws them as they are, with no model, and picks round levels every 5%: 60, 65, 70, 75 and 80%. It names the highest yield in the table, 82.3% at 180 °C and 40 minutes, inside the region, and the lowest, 59.4% at 150 °C and 20 minutes, on its edge. To find the peak between the grid points, fit the model with Stat › DOE › Response surface design › Analyze response surface design.

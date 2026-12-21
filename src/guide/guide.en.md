@@ -1384,6 +1384,16 @@ A bar of a mean or median hides how spread out the values are and how many there
 
 A pie suits a few large shares of a meaningful whole. To compare similar shares, rank many categories or compare periods, a [bar chart](#bar-chart) or a [Pareto chart](#pareto) reads more accurately, and the reading suggests one when a pie has more than six slices.
 
+### Contour, surface and wireframe plots {#3d-plots}
+
+**Graph › 3D plots** draws a response over two settings, such as a yield over temperature and time. Choose the **Z variable (the height)**, the **Y variable** and the **X variable**, three numeric columns; rows missing any of the three are left out and counted.
+
+- **Contour plot…** shows Z from above, like a hiking map: lines join the points where Z is the same, and each band of color between them covers the range of Z its key names, the darker the higher.
+- **3D surface plot…** shows Z as a landscape seen from above at an angle, shaded by the same bands.
+- **3D wireframe plot…** shows the same landscape as a net of lines, so you can see through it to the back.
+
+When the rows cover every pairing of the values of X and Y, as a factorial or a table of trials does, each point of the plot is the mean of its rows, with nothing guessed. Otherwise StatLab fills a mesh between the rows (**Mesh nodes along each side**, 25 to start, from 2 to 100), each node an average of the rows weighted toward the nearest ones; the surface passes through every row and never goes above the highest or below the lowest, and the contour plot marks the rows with dots. **Contour levels** at 0 picks round levels by itself; 1 to 6 spaces that many evenly between the lowest and highest Z. The tables give how the plot was drawn, the highest and lowest points with whether each lies on the edge of the region tried, and the contour levels. Between the rows the picture is a smooth guess, not a fitted model: to fit one and find its peak, use [Analyze response surface design](#doe-response-surface-analyze). The [Learn article](https://statlab.cc/learn/contour-plot/) explains how to read them.
+
 ### Time series plot {#time-series-plot}
 
 **Graph › Time series plot…** draws each column's values in worksheet order, joined by lines, with a gap where a value is missing. Choose the columns under **Series**. The time axis numbers the points 1, 2, 3…, or shows the values of a **Time stamp** column, such as dates (the dialog starts with the first date column). With several series, tick **All series on one graph** to overlay them in different colors with a key; otherwise each gets its own graph. Points are marked up to 150 per series; longer series are drawn as lines. The table gives each series' N, N\*, mean, standard deviation, minimum and maximum.

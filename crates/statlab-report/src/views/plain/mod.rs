@@ -49,6 +49,7 @@ pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
 pub mod summaries;
+pub mod surface_plots;
 pub mod tables;
 pub mod words;
 
@@ -89,6 +90,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(optimizer::WORDS)
         .chain(factorial::WORDS)
         .chain(response_surface::WORDS)
+        .chain(surface_plots::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

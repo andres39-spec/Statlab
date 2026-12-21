@@ -33,10 +33,20 @@ pub enum ColorRole {
     /// Control charts: the center line, and the control limits with the points that fail a test.
     Center,
     Limit,
+    /// A sequential ramp of one hue for magnitude, from the lowest band (Ramp1) to the highest
+    /// (Ramp7): light to dark on a light background, dark to light on a dark one, so low values
+    /// recede toward the background in both.
+    Ramp1,
+    Ramp2,
+    Ramp3,
+    Ramp4,
+    Ramp5,
+    Ramp6,
+    Ramp7,
 }
 
 /// A color for each role, in the order of `ColorRole`.
-pub struct ChartPalette([&'static str; 18]);
+pub struct ChartPalette([&'static str; 25]);
 
 impl ChartPalette {
     pub fn color(&self, role: ColorRole) -> &'static str {
@@ -79,11 +89,23 @@ pub const APP_PALETTE: ChartPalette = ChartPalette([
     "var(--chart-7)",
     "var(--chart-center)",
     "var(--danger)",
+    "var(--chart-ramp-1)",
+    "var(--chart-ramp-2)",
+    "var(--chart-ramp-3)",
+    "var(--chart-ramp-4)",
+    "var(--chart-ramp-5)",
+    "var(--chart-ramp-6)",
+    "var(--chart-ramp-7)",
 ]);
+
+/// The sequential ramp, lowest first.
+pub const RAMP: [ColorRole; 7] =
+    [ColorRole::Ramp1, ColorRole::Ramp2, ColorRole::Ramp3, ColorRole::Ramp4, ColorRole::Ramp5, ColorRole::Ramp6, ColorRole::Ramp7];
 
 pub const PRINT_PALETTE: ChartPalette = ChartPalette([
     "#1f4fbf", "#e3eafa", "#b42318", "#1b1f24", "#57606b", "#b8bec7", "#ffffff", "#e8eaed", "#b42318", "#1f4fbf", "#c2410c", "#0d9488",
-    "#7e22ce", "#a16207", "#db2777", "#65a30d", "#15803d", "#b42318",
+    "#7e22ce", "#a16207", "#db2777", "#65a30d", "#15803d", "#b42318", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac",
+    "#0e3d7e",
 ]);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

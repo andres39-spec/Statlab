@@ -781,6 +781,18 @@ B = the squares' coefficients on its diagonal, half the interactions' off it
 
 The eigenvalues of B say what the point is: all below 0 a maximum, all above 0 a minimum, mixed signs a saddle. The equation in uncoded units substitutes (x − m)/h for each factor. StatLab solves the least squares by Householder QR in double-double arithmetic and B's eigenvalues by Jacobi's rotations. See [response surface designs](learn:response-surface-design).
 
+## Contour, surface and wireframe plots
+
+The rows with X, Y and Z all present are drawn. When they cover every pairing of X's and Y's values (up to 101 of each), each node is the mean of its rows. Otherwise Z is spread over a regular mesh of m × m nodes by Shepard's inverse-distance weighting, with X and Y each scaled to [0, 1] by its range:
+
+```formula
+uᵢ = (xᵢ − x_min)/(x_max − x_min),   vᵢ = (yᵢ − y_min)/(y_max − y_min)
+dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
+ẑ(u, v) = Σ wᵢzᵢ / Σ wᵢ,   or the mean of the rows at the node when some dᵢ = 0
+```
+
+Every ẑ lies between the smallest and largest Z, and the surface passes through each row. The contour levels are the multiples of the smallest step 1, 2, 2.5 or 5 × 10ᵏ that puts at most 6 levels strictly between the lowest and highest node, or the number asked for spaced evenly between them. StatLab takes every sum with a correctly rounded sum and each weight as the nearest row's d² over this row's, so none overflows. See the [contour plot](learn:contour-plot).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

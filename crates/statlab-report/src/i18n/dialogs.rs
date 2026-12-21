@@ -70,6 +70,25 @@ pub const graphMatrixLayout: Localized = Localized { en: "Panels", es: "Paneles"
 pub const graphMatrixFull: Localized = Localized { en: "Every pair, both ways", es: "Cada par, en ambos sentidos" };
 pub const graphMatrixLower: Localized = Localized { en: "Each pair once (lower left)", es: "Cada par una vez (abajo a la izquierda)" };
 pub const graphMatrixLines: Localized = Localized { en: "Add least-squares lines", es: "Agregar rectas de mínimos cuadrados" };
+pub const graphSurfaceZ: Localized = Localized { en: "Z variable (the height)", es: "Variable Z (la altura)" };
+pub const graphSurfaceY: Localized = Localized { en: "Y variable", es: "Variable Y" };
+pub const graphSurfaceX: Localized = Localized { en: "X variable", es: "Variable X" };
+pub const graphSurfaceZHint: Localized = Localized {
+    en: "The response drawn over the X and Y settings; rows missing any of the three are left out.",
+    es: "La respuesta dibujada sobre los valores de X y Y; se omiten las filas a las que les falte alguna de las tres.",
+};
+pub const graphSurfaceMesh: Localized = Localized { en: "Mesh nodes along each axis", es: "Nodos de la malla en cada eje" };
+pub const graphSurfaceMeshHint: Localized = Localized {
+    en: "From {min} to {max}. Used only when the rows do not form a full grid of X and Y; then the surface is interpolated on this mesh.",
+    es: "De {min} a {max}. Solo se usa cuando las filas no forman una cuadrícula completa de X y Y; entonces la superficie se interpola en esta malla.",
+};
+pub const graphSurfaceLevels: Localized = Localized { en: "Contour levels", es: "Niveles de contorno" };
+pub const graphSurfaceLevelsHint: Localized = Localized {
+    en: "0 picks round levels by itself; 1 to {max} spaces that many evenly between the lowest and highest Z.",
+    es: "0 elige niveles redondos por sí solo; de 1 a {max} reparte esa cantidad por igual entre la Z más baja y la más alta.",
+};
+pub const graphSurfaceWholeError: Localized =
+    Localized { en: "Type a whole number from {min} to {max}.", es: "Escribe un número entero de {min} a {max}." };
 pub const graphBubbleSize: Localized = Localized { en: "Bubble size", es: "Tamaño de burbuja" };
 pub const graphBubbleSizeHint: Localized = Localized {
     en: "Each bubble’s area is proportional to this column; rows with a negative size are left out.",
@@ -1680,6 +1699,15 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("graphMatrixFull", graphMatrixFull),
     ("graphMatrixLower", graphMatrixLower),
     ("graphMatrixLines", graphMatrixLines),
+    ("graphSurfaceZ", graphSurfaceZ),
+    ("graphSurfaceY", graphSurfaceY),
+    ("graphSurfaceX", graphSurfaceX),
+    ("graphSurfaceZHint", graphSurfaceZHint),
+    ("graphSurfaceMesh", graphSurfaceMesh),
+    ("graphSurfaceMeshHint", graphSurfaceMeshHint),
+    ("graphSurfaceLevels", graphSurfaceLevels),
+    ("graphSurfaceLevelsHint", graphSurfaceLevelsHint),
+    ("graphSurfaceWholeError", graphSurfaceWholeError),
     ("graphBubbleSize", graphBubbleSize),
     ("graphBubbleSizeHint", graphBubbleSizeHint),
     ("graphBubbleGroupsHint", graphBubbleGroupsHint),

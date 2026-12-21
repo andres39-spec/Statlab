@@ -96,3 +96,7 @@ That many combinations of the two factors give nearly the same response. You can
 ### Can I make a 3D surface plot from experimental data without a model?
 
 Yes, by interpolating measured points onto a grid, but the surface between points is invented by the interpolation. A fitted model, checked for lack of fit, is a sounder basis.
+
+### What does StatLab draw from this table?
+
+Graph › 3D plots › 3D surface plot takes the 25 strengths as rows of Temperature, Dwell and Strength. They cover every pairing of the five temperatures and five dwell times, so StatLab draws them as they are, with no model, seen from above at an angle and shaded by round bands of strength. It names the highest strength in the table, 19.3 N/15 mm, first reached at 160 °C and 1.0 s, and the lowest, 8.1 N/15 mm at 130 °C and 0.4 s.

@@ -52,6 +52,7 @@ use super::response_surface::{SurfaceModel, SurfaceSettings, response_surface_sc
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
+use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::{Built, Natural, PythonScript};
 
@@ -120,6 +121,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("graph.bubble", "bubble_plot.py"),
     ("graph.bar", "bar_chart.py"),
     ("graph.pie", "pie_chart.py"),
+    ("graph.3d.contour", "contour_plot.py"),
+    ("graph.3d.surface", "surface_plot.py"),
+    ("graph.3d.wireframe", "wireframe_plot.py"),
     ("stat.control-charts.subgroups.xbar-r", "xbar_r_chart.py"),
     ("stat.control-charts.subgroups.xbar-s", "xbar_s_chart.py"),
     ("stat.control-charts.subgroups.xbar", "xbar_chart.py"),
@@ -624,6 +628,16 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 line: flag(s, "line")?,
             };
             matrix_script(ws, &settings, regional, natural)
+        }
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => {
+            let settings = SurfacePlotSettings {
+                z: column(s, "z")?,
+                y: column(s, "y")?,
+                x: column(s, "x")?,
+                mesh: number(s, "mesh")? as usize,
+                levels: number(s, "levels")? as usize,
+            };
+            surface_plot_script(ws, &settings, SurfacePlotKind::of(id).ok_or("Unknown plot.")?)?
         }
         "graph.bubble" => {
             let settings = BubbleSettings {

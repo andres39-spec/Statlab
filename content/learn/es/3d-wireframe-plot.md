@@ -89,3 +89,7 @@ Más o menos de 5 × 5 a 15 × 15 líneas. Menos esconden la forma; más se vuel
 ### ¿Puedo graficar un modelo ajustado como malla?
 
 Sí. Evalúa el modelo en una cuadrícula y dibújalo como datos medidos. Para leer ajustes exactos, añade una [gráfica de contorno](learn:contour-plot).
+
+### ¿Qué dibuja StatLab con estas alturas?
+
+Gráfica › Gráficas 3D › Gráfica de malla 3D toma las 25 alturas como filas de X, Y y Altura. Cubren cada combinación de las cinco posiciones en X y las cinco en Y, así que StatLab dibuja la red por ellas tal como se midieron, sin suavizar. Nombra el punto más alto, 9.3 µm en X 400 y Y 400 mm, y el más bajo, −13.6 µm en X 0 y Y 400 mm, los dos en el borde de la placa.

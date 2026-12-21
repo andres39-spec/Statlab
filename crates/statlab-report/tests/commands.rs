@@ -249,6 +249,7 @@ fn sample(id: &str) -> Json {
         "graph.bar" => {
             json!({ "bars": "function", "ys": [0], "stat": "mean", "categories": [2, 5], "layout": "cluster", "percent": "none", "order": "alphabetical", "labels": true })
         }
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => json!({ "z": 0, "y": 1, "x": 6, "mesh": 12, "levels": 4 }),
         "graph.pie" => {
             json!({ "pies": "table", "columns": [6], "categories": 5, "by": 2, "order": "decreasing", "combine": 5, "labels": "both" })
         }
@@ -311,7 +312,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 98);
+    assert_eq!(ANALYSES.len(), 101);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

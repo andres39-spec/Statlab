@@ -203,6 +203,8 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::factorial,
+            step("graph.3d.wireframe", |c, _| object([("z", text(c("strength"))), ("y", text(c("time"))), ("x", text(c("current")))])),
+            N::wireframe,
             step("stat.nonparametrics.friedman", |c, _| {
                 object([("column", text(c("strength"))), ("treatment", text(c("setting"))), ("block", text(c("day")))])
             }),
@@ -216,6 +218,13 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::surface,
+            step("graph.3d.contour", |c, _| {
+                object([("z", text(c("rsmStrength"))), ("y", text(c("rsmTime"))), ("x", text(c("rsmCurrent")))])
+            }),
+            N::contour,
+            step("graph.3d.surface", |c, _| {
+                object([("z", text(c("rsmStrength"))), ("y", text(c("rsmTime"))), ("x", text(c("rsmCurrent")))])
+            }),
             step("stat.equivalence.crossover", |c, lang| {
                 object([
                     ("column", text(c("capStrength"))),

@@ -1447,6 +1447,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "graph.scatterplot" => read_scatter(value, meta),
         "graph.matrix" => read_matrix(value, meta),
         "graph.bubble" => read_bubble(value, meta),
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => super::surface_grid::read_surface_plot(meta, value),
         "graph.bar" => read_bar_chart(value, meta),
         "graph.pie" => read_pie_chart(value, meta),
         "stat.quality.run-chart" => read_run_chart(value, meta),

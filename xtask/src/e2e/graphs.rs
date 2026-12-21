@@ -16,6 +16,8 @@ pub const TESTS: &[Test] = &[
     ("bubble plot: fills X, Y and size, limits groups to four, labels the bubbles", bubble_plot),
     ("probability plot: fits a Weibull without intervals and shows the fit", probability_plot),
     ("distribution plot: compares up to four distributions, and shades an area of one", distribution_plot),
+    ("contour plot: fills X, Y and Z, checks the mesh and levels, draws a grid as it is", contour_plot),
+    ("3D wireframe plot: has no contour levels, spreads scattered rows over the mesh", wireframe_plot),
 ];
 
 fn molding() -> Vec<Value> {
@@ -286,5 +288,72 @@ fn distribution_plot(site: &Site) -> Result<()> {
     let table = page.find(Some(entry), "table", Name::Is("Shaded area"))?;
     assert_eq!(rows(&mut page, table)?, ["AreaProbability", "P(-29.399 ≤ X ≤ 29.399)0.9500"]);
     assert!(page.text(entry)?.contains("The middle area with probability 0.9500 runs from -29.399 to 29.399"));
+    page.no_errors()
+}
+
+fn reactor() -> Vec<Value> {
+    vec![
+        json!({ "name": "Temp", "type": "numeric", "values": [150, 160, 170, 150, 160, 170] }),
+        json!({ "name": "Time", "type": "numeric", "values": [20, 20, 20, 40, 40, 40] }),
+        json!({ "name": "Yield", "type": "numeric", "values": [60, 70, 65, 72, 81, 74] }),
+    ]
+}
+
+fn contour_plot(site: &Site) -> Result<()> {
+    let (mut page, dialog) = open(site, &["Graph", "3D plots", "Contour plot"], "Contour plot", reactor())?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let picked = [
+        chosen(&mut page, dialog, "X variable")?,
+        chosen(&mut page, dialog, "Y variable")?,
+        chosen(&mut page, dialog, "Z variable (the height)")?,
+    ];
+    assert_eq!(picked, ["C1 Temp", "C2 Time", "C3 Yield"]);
+    let mesh = page.find(Some(dialog), "textbox", Name::Is("Mesh nodes along each axis"))?;
+    assert_eq!(page.prop(mesh, "value")?, json!("25"));
+    page.fill(mesh, "1")?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Type a whole number from 2 to 100.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.fill(mesh, "30")?;
+    let levels = page.find(Some(dialog), "textbox", Name::Is("Contour levels"))?;
+    page.fill(levels, "7")?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Type a whole number from 0 to 6.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.fill(levels, "2")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    page.click(ok)?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "graph.3d.contour");
+    assert_matches(
+        &call["input"],
+        &json!({ "x": [150, 160, 170, 150, 160, 170], "y": [20, 20, 20, 40, 40, 40], "z": [60, 70, 65, 72, 81, 74], "mesh": 30, "levels": 2 }),
+    )?;
+    // Every pairing of three temperatures and two times: drawn as it is. Two levels split 60 to 81
+    // evenly, at 67 and 74; the highest, 81, sits at 160 and 40, on the edge.
+    let table = page.find(Some(entry), "table", Name::Is("Highest and lowest Yield"))?;
+    assert_eq!(rows(&mut page, table)?, ["PointTempTimeYieldOn the edge", "Highest1604081Yes", "Lowest1502060Yes", "Difference**21"]);
+    let levels = page.find(Some(entry), "table", Name::Is("Contour levels"))?;
+    assert_eq!(rows(&mut page, levels)?, ["LevelYield", "167", "274"]);
+    page.no_errors()
+}
+
+fn wireframe_plot(site: &Site) -> Result<()> {
+    let mut columns = reactor();
+    // A seventh row between the others: no longer a grid.
+    for (k, value) in [155, 30, 77].into_iter().enumerate() {
+        columns[k]["values"].as_array_mut().ok_or("no values")?.push(json!(value));
+    }
+    let (mut page, dialog) = open(site, &["Graph", "3D plots", "3D wireframe plot"], "3D wireframe plot", columns)?;
+    assert!(page.query(Some(dialog), "textbox", Name::Is("Contour levels"))?.is_none());
+    let mesh = page.find(Some(dialog), "textbox", Name::Is("Mesh nodes along each axis"))?;
+    page.fill(mesh, "5")?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "graph.3d.wireframe");
+    assert_matches(&call["input"], &json!({ "mesh": 5, "levels": 0 }))?;
+    let text = page.text(entry)?;
+    assert!(text.contains("Rows spread over a mesh of 5 by 5"), "{text}");
+    page.find(Some(entry), "table", Name::Is("Highest and lowest Yield"))?;
     page.no_errors()
 }

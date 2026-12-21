@@ -609,6 +609,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "graph.scatterplot" => vec![("group", Js::Null), ("line", s("none"))],
         "graph.matrix" => vec![("group", Js::Null), ("layout", s("full")), ("line", Js::Bool(false))],
         "graph.bubble" => vec![("group", Js::Null), ("label", Js::Null)],
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => vec![("mesh", Js::Number(25.0)), ("levels", Js::Number(0.0))],
         "graph.bar" => vec![
             ("ys", Js::Array(Vec::new())),
             ("stat", s("mean")),

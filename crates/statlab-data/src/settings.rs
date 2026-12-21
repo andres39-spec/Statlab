@@ -904,6 +904,13 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("layout", choice(&["full", "lower"])),
             ("line", Shape::Bool),
         ]),
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => obj(vec![
+            ("z", Shape::Column),
+            ("y", Shape::Column),
+            ("x", Shape::Column),
+            ("mesh", whole(2.0, 100.0)),
+            ("levels", whole(0.0, 6.0)),
+        ]),
         "graph.bubble" => obj(vec![
             ("y", Shape::Column),
             ("x", Shape::Column),
@@ -1244,6 +1251,10 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
         }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => {
+            let (z, y, x) = (n(s, "z"), n(s, "y"), n(s, "x"));
+            z != y && z != x && y != x
+        }
         "stat.doe.factorial.analyze" | "stat.doe.response-surface.analyze" => {
             let mut used: Vec<f64> = items(s, "factors").iter().filter_map(maybe).collect();
             let factors = used.len();

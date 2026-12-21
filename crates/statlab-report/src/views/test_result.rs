@@ -29,7 +29,7 @@ use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
 use super::results::{
-    CurveName, CurvePlot, EffectsPlot, MeansPlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
+    CurveName, CurvePlot, EffectsPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
 };
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
@@ -44,6 +44,7 @@ use crate::charts::power_curve::{CurveLineInput, PowerCurveInput, power_curve_dr
 use crate::charts::shapes::CATEGORY_FILLS;
 use crate::charts::shapes::stack_drawings;
 use crate::charts::shapes::{ColorRole, Drawing, Shape};
+use crate::charts::surface_plot::{SurfaceChartInput, SurfaceKind, surface_drawing};
 use crate::i18n::{Lang, Localized};
 use statlab_data::js;
 use statlab_data::regional::Regional;
@@ -1371,6 +1372,43 @@ fn effects_view(writer: &Writer, plot: &EffectsPlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
 }
 
+/// A contour plot, 3D surface plot or 3D wireframe plot of a grid of Z over X and Y.
+fn surface_view(writer: &Writer, plot: &SurfacePlot) -> Option<ViewGraph> {
+    let kind = match plot.kind.as_str() {
+        "contour" => SurfaceKind::Contour,
+        "surface" => SurfaceKind::Surface,
+        "wireframe" => SurfaceKind::Wireframe,
+        _ => return None,
+    };
+    let (nx, ny) = (plot.xs.len(), plot.ys.len());
+    if nx < 2 || ny < 2 || plot.z.len() != ny || plot.z.iter().any(|row| row.len() != nx || row.iter().any(|v| !v.is_finite())) {
+        return None;
+    }
+    let title = writer.message(&plot.title);
+    let (x_title, y_title, z_title) = (writer.message(&plot.x_title), writer.message(&plot.y_title), writer.message(&plot.z_title));
+    let tip = |k: usize| {
+        let p = plot.points[k];
+        let n = |v: f64| writer.number("sig6", Some(v));
+        format!("{x_title} = {}, {y_title} = {}, {z_title} = {}", n(p[0]), n(p[1]), n(p[2]))
+    };
+    let drawing = surface_drawing(&SurfaceChartInput {
+        kind,
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: y_title.clone(),
+        z_title: z_title.clone(),
+        label: title.clone(),
+        xs: &plot.xs,
+        ys: &plot.ys,
+        z: &plot.z,
+        levels: &plot.levels,
+        points: &plot.points,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
+}
+
 /// A histogram of resampled statistics, with a dashed line at each named value.
 fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGraph> {
     if histogram.edges.len() < 2 || histogram.counts.len() + 1 != histogram.edges.len() {
@@ -1468,6 +1506,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .iter()
         .filter_map(|chart| chart_view(&writer, chart))
         .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
+        .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))

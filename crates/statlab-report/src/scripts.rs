@@ -53,6 +53,7 @@ pub mod rust_program;
 pub mod sample_size;
 pub mod spread_graphs;
 pub mod steps;
+pub mod surface_grid;
 pub mod tables;
 
 use serde::Serialize;

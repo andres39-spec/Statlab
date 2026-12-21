@@ -1386,6 +1386,16 @@ Una barra de una media o mediana oculta cuánto se dispersan los valores y cuán
 
 Una gráfica circular sirve para pocas partes grandes de un todo con sentido. Para comparar partes parecidas, ordenar muchas categorías o comparar periodos, una [gráfica de barras](#bar-chart) o un [diagrama de Pareto](#pareto) se leen con más precisión, y la lectura sugiere uno cuando la gráfica tiene más de seis rebanadas.
 
+### Gráficas de contorno, de superficie y de malla {#3d-plots}
+
+**Gráfica › Gráficas 3D** dibuja una respuesta sobre dos ajustes, como un rendimiento sobre la temperatura y el tiempo. Elige la **Variable Z (la altura)**, la **Variable Y** y la **Variable X**, tres columnas numéricas; se omiten y se cuentan las filas a las que les falte alguna de las tres.
+
+- **Gráfica de contorno…** muestra Z desde arriba, como un mapa de excursión: las líneas unen los puntos donde Z es igual, y cada banda de color entre ellas cubre el rango de Z que nombra su clave, más oscura cuanto más alta.
+- **Gráfica de superficie 3D…** muestra Z como un paisaje visto desde arriba y en ángulo, sombreado con las mismas bandas.
+- **Gráfica de malla 3D…** muestra el mismo paisaje como una red de líneas, para que se vea a través de ella hasta el fondo.
+
+Cuando las filas cubren cada combinación de los valores de X y de Y, como lo hace un factorial o una tabla de pruebas, cada punto de la gráfica es la media de sus filas, sin adivinar nada. Si no, StatLab llena una malla entre las filas (**Nodos de la malla en cada eje**, 25 para empezar, de 2 a 100), cada nodo un promedio de las filas ponderado hacia las más cercanas; la superficie pasa por cada fila y nunca sube más que la más alta ni baja más que la más baja, y la gráfica de contorno marca las filas con puntos. **Niveles de contorno** en 0 elige niveles redondos por sí solo; de 1 a 6 reparte esa cantidad por igual entre la Z más baja y la más alta. Las tablas dan cómo se dibujó la gráfica, los puntos más alto y más bajo con si cada uno queda en el borde de la región probada, y los niveles de contorno. Entre las filas el dibujo es una suposición suave, no un modelo ajustado: para ajustar uno y encontrar su máximo, usa [Analizar diseño de superficie de respuesta](#doe-response-surface-analyze). El [artículo de Aprende](https://statlab.cc/es/aprende/grafica-de-contorno/) explica cómo leerlas.
+
 ### Gráfica de series de tiempo {#time-series-plot}
 
 **Gráfica › Gráfica de series de tiempo…** dibuja los valores de cada columna en el orden de la hoja de trabajo, unidos por líneas, con un hueco donde falta un valor. Elige las columnas en **Series**. El eje del tiempo numera los puntos 1, 2, 3…, o muestra los valores de una columna de **Marca de tiempo**, como fechas (el diálogo empieza con la primera columna de fechas). Con varias series, marca **Todas las series en una gráfica** para encimarlas en colores distintos con una clave; si no, cada una tiene su propia gráfica. Se marcan los puntos hasta 150 por serie; las series más largas se dibujan solo como líneas. La tabla da, para cada serie, N, N\*, la media, la desviación estándar, el mínimo y el máximo.

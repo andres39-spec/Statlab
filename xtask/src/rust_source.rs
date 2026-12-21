@@ -15,6 +15,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "graph.histogram" | "graph.boxplot" | "graph.individual-value" | "graph.time-series" => "graphs",
         "graph.dotplot" | "graph.interval" => "spread_graphs",
         "graph.bubble" | "graph.matrix" | "graph.scatterplot" => "relation_graphs",
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => "surface_grid",
         "stat.basic.descriptive" => "descriptive",
         "stat.basic.graphical-summary" => "graphical_summary",
         "stat.basic.normality" => "normality",

@@ -50,6 +50,7 @@ mod resampling;
 mod response_surface;
 mod sample_size;
 mod spread_graphs;
+mod surface_grid;
 mod tables;
 
 use std::io::{BufRead, BufReader, Write};
@@ -474,6 +475,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(graphs::TESTS);
     tests.extend_from_slice(spread_graphs::TESTS);
     tests.extend_from_slice(relation_graphs::TESTS);
+    tests.extend_from_slice(surface_grid::TESTS);
     tests.extend_from_slice(category_graphs::TESTS);
     tests.extend_from_slice(pareto::TESTS);
     tests.extend_from_slice(quality_tools::TESTS);

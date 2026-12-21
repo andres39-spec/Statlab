@@ -96,3 +96,7 @@ Que muchas combinaciones de los dos factores dan casi la misma respuesta. Puedes
 ### ¿Puedo hacer una gráfica de superficie 3D con datos experimentales sin un modelo?
 
 Sí, interpolando los puntos medidos sobre una cuadrícula, pero la superficie entre puntos la inventa la interpolación. Un modelo ajustado, revisado por falta de ajuste, es una base más sólida.
+
+### ¿Qué dibuja StatLab con esta tabla?
+
+Gráfica › Gráficas 3D › Gráfica de superficie 3D toma las 25 resistencias como filas de Temperatura, Tiempo de sellado y Resistencia. Cubren cada combinación de las cinco temperaturas y los cinco tiempos, así que StatLab las dibuja tal como son, sin modelo, vistas desde arriba y en ángulo y sombreadas por bandas redondas de resistencia. Nombra la resistencia más alta de la tabla, 19.3 N/15 mm, alcanzada primero con 160 °C y 1.0 s, y la más baja, 8.1 N/15 mm con 130 °C y 0.4 s.

@@ -20,4 +20,5 @@ pub mod probability_plot;
 pub mod scatter;
 pub mod shapes;
 pub mod summary_plot;
+pub mod surface_plot;
 pub mod time_series;

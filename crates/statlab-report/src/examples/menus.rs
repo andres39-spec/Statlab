@@ -571,9 +571,9 @@ const GRAPH: MenuEntry = submenu(
             "3D plots",
             "Gráficas 3D",
             &[
-                leaf("contour", "Contour plot", "Gráfica de contorno", "P7"),
-                leaf("surface", "3D surface plot", "Gráfica de superficie 3D", "P7"),
-                leaf("wireframe", "3D wireframe plot", "Gráfica de malla 3D", "P7"),
+                command("contour", "Contour plot…", "Gráfica de contorno…"),
+                command("surface", "3D surface plot…", "Gráfica de superficie 3D…"),
+                command("wireframe", "3D wireframe plot…", "Gráfica de malla 3D…"),
             ],
         ),
         submenu(

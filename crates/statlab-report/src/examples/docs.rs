@@ -1642,6 +1642,28 @@ pub fn notes(id: &str) -> Notes {
             ("order", order()),
             ("labels", n("Write each bar’s value on it.", "Escribe el valor de cada barra sobre ella.")),
         ],
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => vec![
+            (
+                "z",
+                n("The numeric column drawn as the height over X and Y.", "La columna numérica que se dibuja como la altura sobre X y Y."),
+            ),
+            ("y", n("The numeric column for the second setting.", "La columna numérica del segundo valor.")),
+            ("x", n("The numeric column for the first setting.", "La columna numérica del primer valor.")),
+            (
+                "mesh",
+                n(
+                    "2 to 100 nodes along each side of the mesh (25 by default), used only when the rows do not form a full grid of X and Y; then each node is the inverse-distance average of the rows (Shepard's method).",
+                    "2 a 100 nodos en cada lado de la malla (25 por omisión), que solo se usan cuando las filas no forman una cuadrícula completa de X y Y; entonces cada nodo es el promedio de las filas ponderado por el inverso de la distancia (método de Shepard).",
+                ),
+            ),
+            (
+                "levels",
+                n(
+                    "0 (the default) for round contour levels chosen by themselves, or 1 to 6 levels spaced evenly between the lowest and highest Z; the wireframe draws none.",
+                    "0 (por omisión) para niveles de contorno redondos elegidos solos, o de 1 a 6 niveles repartidos por igual entre la Z más baja y la más alta; la malla no dibuja ninguno.",
+                ),
+            ),
+        ],
         "graph.pie" => vec![
             (
                 "pies",
@@ -2652,6 +2674,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "graph.bar" => n(
             "\"counts\" takes one or two category columns and no variables; \"function\" and \"table\" take variables, and several variables go with one category column at most. Percents only of values that add up (counts, tables, or the \"sum\", \"count\" or \"missing\" statistic); \"category\" percents need two levels: two category columns, or several variables.",
             "\"counts\" lleva una o dos columnas de categorías y ninguna variable; \"function\" y \"table\" llevan variables, y varias variables van con una columna de categorías como máximo. Porcentajes solo de valores que se suman (conteos, tablas o las estadísticas \"sum\", \"count\" o \"missing\"); los porcentajes \"category\" necesitan dos niveles: dos columnas de categorías o varias variables.",
+        ),
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => n(
+            "\"z\", \"y\" and \"x\" are three different columns; at least 3 rows have all three, with at least 2 values of X and 2 of Y.",
+            "\"z\", \"y\" y \"x\" son tres columnas distintas; al menos 3 filas tienen las tres, con al menos 2 valores de X y 2 de Y.",
         ),
         "graph.pie" => n(
             "\"table\" pies need the \"categories\" column, and \"counts\" pies take none. \"combine\" is between 0 and 100.",

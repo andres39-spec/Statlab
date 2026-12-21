@@ -209,6 +209,7 @@ fn settings(id: &str) -> Value {
         "graph.bar" => {
             json!({ "bars": "counts", "ys": [], "stat": "sum", "categories": [1], "layout": "cluster", "percent": "none", "order": "alphabetical", "labels": true })
         }
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => json!({ "z": 0, "y": 2, "x": 3, "mesh": 10, "levels": 0 }),
         "graph.pie" => {
             json!({ "pies": "counts", "columns": [1], "categories": -1, "by": -1, "order": "worksheet", "combine": null, "labels": "percent" })
         }
@@ -240,7 +241,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 98);
+    assert_eq!(ANALYSES.len(), 101);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",
