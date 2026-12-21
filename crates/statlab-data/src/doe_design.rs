@@ -445,7 +445,7 @@ pub fn factorial_splits(design: &TwoLevel) -> Vec<usize> {
     (1..=3).filter(|&m| design.block_generators(m).is_some()).map(|m| 1 << m).collect()
 }
 
-fn shuffle<T>(items: &mut [T], random: &mut impl Random) {
+pub(crate) fn shuffle<T>(items: &mut [T], random: &mut impl Random) {
     for i in (1..items.len()).rev() {
         let j = ((random.next() * (i + 1) as f64).floor() as usize).min(i);
         items.swap(i, j);

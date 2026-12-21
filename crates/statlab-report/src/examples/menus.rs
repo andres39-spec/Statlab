@@ -237,7 +237,16 @@ const STAT: MenuEntry = submenu(
                     "Diseño de cribado",
                     &[command("plackett-burman", "Create Plackett-Burman design…", "Crear diseño de Plackett-Burman…")],
                 ),
-                leaf("response-surface", "Response surface design", "Diseño de superficie de respuesta", "P7"),
+                submenu(
+                    "response-surface",
+                    "Response surface design",
+                    "Diseño de superficie de respuesta",
+                    &[
+                        command("create", "Create response surface design…", "Crear diseño de superficie de respuesta…"),
+                        SEP,
+                        leaf("analyze", "Analyze response surface design", "Analizar diseño de superficie de respuesta", "P7"),
+                    ],
+                ),
                 leaf("mixture", "Mixture design", "Diseño de mezclas", "P7"),
                 leaf("taguchi", "Taguchi design", "Diseño de Taguchi", "P7"),
                 leaf("optimal", "Optimal design", "Diseño óptimo", "P11"),
@@ -730,10 +739,11 @@ mod tests {
         // the control charts, whose shape statlab-data gives every chart under their menu), except
         // the Stat tools that write columns into the worksheet, as the Calc tools do, rather than
         // give a result.
-        const WORKSHEET_TOOLS: [&str; 4] = [
+        const WORKSHEET_TOOLS: [&str; 5] = [
             "stat.quality.gage.worksheet",
             "stat.doe.factorial.create",
             "stat.doe.factorial.general",
+            "stat.doe.response-surface.create",
             "stat.doe.screening.plackett-burman",
         ];
         for (id, leaf) in all_leaves() {

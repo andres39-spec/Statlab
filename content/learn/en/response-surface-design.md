@@ -3,7 +3,7 @@ title: Response surface design: central composite and Box-Behnken
 description: How response surface designs find an optimum: central composite and Box-Behnken designs, the quadratic model and its stationary point, with a worked example.
 slug: response-surface-design
 category: doe
-tools: stat.doe.response-surface
+tools: stat.doe.response-surface.create, stat.doe.response-surface.analyze
 related: factorial-design, response-optimizer, contour-plot, 3d-surface-plot, doe-explained, optimal-design
 updated: 2026-12-02
 ---

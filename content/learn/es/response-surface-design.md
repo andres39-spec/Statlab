@@ -3,7 +3,7 @@ title: Superficie de respuesta: diseño central compuesto y Box-Behnken
 description: Cómo un diseño de superficie de respuesta encuentra el óptimo: central compuesto y Box-Behnken, el modelo cuadrático y su punto estacionario, con un ejemplo.
 slug: diseno-de-superficie-de-respuesta
 category: doe
-tools: stat.doe.response-surface
+tools: stat.doe.response-surface.create, stat.doe.response-surface.analyze
 related: factorial-design, response-optimizer, contour-plot, 3d-surface-plot, doe-explained, optimal-design
 updated: 2026-12-02
 ---

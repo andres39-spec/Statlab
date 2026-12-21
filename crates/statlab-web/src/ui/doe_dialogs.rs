@@ -16,6 +16,11 @@ use statlab_data::doe_design::{
     MOST_GENERAL_LEVELS, MOST_PB_FACTORS, MOST_REPLICATES, PB_RUNS, TwoLevel, add_design_worksheet, block_choices, effect_name,
     factor_letters, factorial_runs, factorial_splits, general_runs, plackett_burman_runs,
 };
+use statlab_data::doe_surface::{
+    Alpha, BOX_BEHNKEN_FACTORS, COMPOSITE_FACTORS, Composite, PointType, SurfaceColumnNames, SurfaceProblem, SurfaceRun,
+    add_surface_worksheet, box_behnken_centers, box_behnken_runs, composite_block_choices, composite_centers, composite_cubes,
+    composite_runs,
+};
 use statlab_data::format::column_label;
 use statlab_data::js::trim;
 use statlab_data::parse::parse_number;
@@ -751,4 +756,438 @@ pub(crate) fn analyze(tool: Tool) -> Form {
             .into_any()
         }),
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Surface {
+    Composite,
+    BoxBehnken,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum AlphaChoice {
+    Rotatable,
+    Orthogonal,
+    FaceCentered,
+    Custom,
+}
+
+/// What the response surface dialog builds.
+#[derive(Clone, PartialEq)]
+enum SurfacePlan {
+    Composite(Composite),
+    BoxBehnken { k: usize, centers: usize, blocked: bool },
+}
+
+impl SurfacePlan {
+    fn runs(&self, replicates: usize, randomize: bool, seed: u32) -> Result<Vec<SurfaceRun>, SurfaceProblem> {
+        match self {
+            SurfacePlan::Composite(design) => composite_runs(design, replicates, randomize, seed),
+            SurfacePlan::BoxBehnken { k, centers, blocked } => box_behnken_runs(*k, *centers, replicates, *blocked, randomize, seed),
+        }
+    }
+}
+
+/// A number to six significant digits, in the regional settings' decimal mark.
+fn short(value: f64, regional: statlab_data::regional::Regional) -> String {
+    let text = statlab_data::js::to_precision_number(value, 6);
+    statlab_data::format::format_number(text.parse().unwrap_or(value), regional)
+}
+
+/// The blocks of a central composite design's replicate in words.
+fn composite_blocks_in(blocks: usize, lang: Lang) -> String {
+    match blocks {
+        1 => dl::doeOneBlock.get(lang).to_owned(),
+        2 => dl::rsmBlocks2.get(lang).to_owned(),
+        _ => translate(&dl::rsmBlocksSplit, lang, &[("count", &blocks.to_string()), ("cube", &(blocks - 1).to_string())]),
+    }
+}
+
+/// Stat › DOE › Response surface design › Create response surface design: a central composite
+/// design (its cube, blocks, α, center points and whether it is inscribed) or a Box-Behnken design,
+/// each factor's name and low and high levels, replicates and the runs shuffled within each block.
+pub(crate) fn response_surface(tool: Tool) -> Form {
+    let regional = tool.regional;
+    let most = *COMPOSITE_FACTORS.end();
+    let kind = RwSignal::new(Surface::Composite);
+    let factors_text = RwSignal::new("3".to_owned());
+    let replicates_text = RwSignal::new("1".to_owned());
+    let centers_text = RwSignal::new("6".to_owned());
+    let axial_text = RwSignal::new("2".to_owned());
+    let alpha_choice = RwSignal::new(AlphaChoice::Rotatable);
+    let alpha_text = RwSignal::new("1".to_owned());
+    let inscribed = RwSignal::new(false);
+    let block_replicates = RwSignal::new(false);
+    let randomize = RwSignal::new(true);
+    let seed_text = RwSignal::new(new_seed().to_string());
+    let cube = RwSignal::new(8usize);
+    let blocks = RwSignal::new(1usize);
+    let rows: Vec<(RwSignal<String>, RwSignal<String>, RwSignal<String>)> = factor_letters(most)
+        .into_iter()
+        .map(|letter| (RwSignal::new(letter), RwSignal::new("-1".to_owned()), RwSignal::new("1".to_owned())))
+        .collect();
+    let whole = move |text: RwSignal<String>, low: usize, high: usize| {
+        Memo::new(move |_| {
+            text.with(|text| parse_number(trim(text), regional.decimal))
+                .filter(|value| value.fract() == 0.0 && *value >= low as f64 && *value <= high as f64)
+                .map(|value| value as usize)
+        })
+    };
+    let range = move || match kind.get() {
+        Surface::Composite => COMPOSITE_FACTORS,
+        Surface::BoxBehnken => BOX_BEHNKEN_FACTORS,
+    };
+    let k = Memo::new(move |_| {
+        let range = range();
+        factors_text
+            .with(|text| parse_number(trim(text), regional.decimal))
+            .filter(|value| value.fract() == 0.0 && range.contains(&(*value as usize)))
+            .map(|value| value as usize)
+    });
+    let replicates = whole(replicates_text, 1, MOST_REPLICATES);
+    let centers = whole(centers_text, 0, MOST_CENTER_POINTS);
+    let axial_centers = whole(axial_text, 0, MOST_CENTER_POINTS);
+    let cube_options =
+        Memo::new(move |_| if kind.get() == Surface::Composite { k.get().map(composite_cubes).unwrap_or_default() } else { Vec::new() });
+    Effect::new(move |_| {
+        let options = cube_options.get();
+        if !options.contains(&cube.get_untracked())
+            && let Some(&first) = options.first()
+        {
+            cube.set(first);
+        }
+    });
+    let two_level = Memo::new(move |_| TwoLevel::of(k.get()?, cube.get()));
+    let block_options =
+        Memo::new(move |_| two_level.with(|design| design.as_ref().map(composite_block_choices).unwrap_or_else(|| vec![1])));
+    Effect::new(move |_| {
+        if !block_options.with(|options| options.contains(&blocks.get_untracked())) {
+            blocks.set(1);
+        }
+    });
+    // A new design, number of factors, cube or blocking offers the center points usually run.
+    Effect::new(move |previous: Option<(Surface, Option<usize>, usize, usize)>| {
+        let now = (kind.get(), k.get(), cube.get(), blocks.get());
+        if previous.is_some_and(|previous| previous != now)
+            && let Some(k) = now.1
+        {
+            match now.0 {
+                Surface::Composite => {
+                    let (cube_centers, axial) = composite_centers(k, now.2, now.3);
+                    centers_text.set(cube_centers.to_string());
+                    axial_text.set(axial.to_string());
+                }
+                Surface::BoxBehnken => centers_text.set(box_behnken_centers(k).to_string()),
+            }
+        }
+        now
+    });
+    let levels = {
+        let rows = rows.clone();
+        Memo::new(move |_| -> Result<Vec<(String, f64, f64)>, usize> {
+            let mut factors: Vec<(String, f64, f64)> = Vec::new();
+            for (j, (name, low, high)) in rows.iter().take(k.get().unwrap_or(0)).enumerate() {
+                let name = name.with(|name| trim(name).to_owned());
+                let number =
+                    |text: RwSignal<String>| text.with(|text| parse_number(trim(text), regional.decimal)).filter(|value| value.is_finite());
+                match (number(*low), number(*high)) {
+                    (Some(low), Some(high)) if low != high && !name.is_empty() && factors.iter().all(|(other, _, _)| *other != name) => {
+                        factors.push((name, low, high));
+                    }
+                    _ => return Err(j + 1),
+                }
+            }
+            Ok(factors)
+        })
+    };
+    let alpha = Memo::new(move |_| match alpha_choice.get() {
+        AlphaChoice::Rotatable => Some(Alpha::Rotatable),
+        AlphaChoice::Orthogonal => Some(Alpha::Orthogonal),
+        AlphaChoice::FaceCentered => Some(Alpha::FaceCentered),
+        AlphaChoice::Custom => alpha_text
+            .with(|text| parse_number(trim(text), regional.decimal))
+            .filter(|alpha| alpha.is_finite() && *alpha > 0.0)
+            .map(Alpha::Custom),
+    });
+    let plan = Memo::new(move |_| -> Option<SurfacePlan> {
+        let k = k.get()?;
+        Some(match kind.get() {
+            Surface::Composite => SurfacePlan::Composite(Composite {
+                cube: two_level.get()?,
+                blocks: blocks.get(),
+                cube_centers: centers.get()?,
+                axial_centers: if blocks.get() == 1 { 0 } else { axial_centers.get()? },
+                alpha: alpha.get()?,
+                inscribed: inscribed.get(),
+            }),
+            Surface::BoxBehnken => SurfacePlan::BoxBehnken { k, centers: centers.get()?, blocked: block_replicates.get() },
+        })
+    });
+    // The runs in standard order, or why there are none.
+    let built = Memo::new(move |_| plan.get().map(|plan| plan.runs(replicates.get().unwrap_or(1), false, 0)));
+    let seed = Memo::new(move |_| seed_text.with(|text| parse_number(trim(text), regional.decimal)).filter(|seed| is_seed(*seed)));
+    let problem = Memo::new(move |_| {
+        let lang = tool.lang.get();
+        let say = |text: Localized, vars: &[(&str, &str)]| translate(&text, lang, vars);
+        let range = range();
+        if k.get().is_none() {
+            return Some(say(dl::rsmFactorsInvalid, &[("min", &range.start().to_string()), ("max", &range.end().to_string())]));
+        }
+        if replicates.get().is_none() {
+            return Some(say(dl::doeReplicatesInvalid, &[("max", &MOST_REPLICATES.to_string())]));
+        }
+        let composite = kind.get() == Surface::Composite;
+        if centers.get().is_none() || (composite && blocks.get() > 1 && axial_centers.get().is_none()) {
+            return Some(say(dl::doeCenterInvalid, &[("max", &MOST_CENTER_POINTS.to_string())]));
+        }
+        if composite && alpha.get().is_none() {
+            return Some(say(dl::rsmAlphaInvalid, &[]));
+        }
+        if composite && alpha_choice.get() == AlphaChoice::Orthogonal && blocks.get() < 2 {
+            return Some(say(dl::rsmOrthogonalUnblocked, &[]));
+        }
+        if let Err(n) = levels.get() {
+            return Some(say(dl::rsmLevelsInvalid, &[("n", &n.to_string())]));
+        }
+        match built.get() {
+            Some(Ok(_)) => {}
+            Some(Err(SurfaceProblem::Alpha)) => return Some(say(dl::rsmAlphaInvalid, &[])),
+            _ => return Some(say(dl::doeTooManyRuns, &[("max", &count_in(MOST_DESIGN_RUNS, lang))])),
+        }
+        if randomize.get() && seed.get().is_none() {
+            return Some(say(ui::randomSeedInvalid, &[("max", &(MAX_SEED as u64).to_string())]));
+        }
+        None
+    });
+    // The blocks in all: a composite design's in each replicate, or one; a Box-Behnken design's one
+    // per replicate when asked.
+    let total_blocks = Memo::new(move |_| {
+        let replicates = replicates.get().unwrap_or(1);
+        match kind.get() {
+            Surface::Composite if blocks.get() > 1 => blocks.get() * replicates,
+            Surface::BoxBehnken if block_replicates.get() => replicates,
+            _ => 1,
+        }
+    });
+    let ready = Memo::new(move |_| {
+        if problem.with(Option::is_some) {
+            return None;
+        }
+        Some((plan.get()?, replicates.get()?, randomize.get(), if randomize.get() { seed.get()? as u32 } else { 0 }, levels.get().ok()?))
+    });
+    Form {
+        wide: true,
+        can_submit: Signal::derive(move || ready.with(Option::is_some)),
+        submit: Rc::new(move || {
+            let Some((plan, replicates, randomize, seed, factors)) = ready.get_untracked() else { return };
+            let Ok(design_runs) = plan.runs(replicates, randomize, seed) else { return };
+            let lang = tool.lang.get_untracked();
+            let target = used_column_count(&tool.worksheet().worksheet);
+            let k = factors.len();
+            let order = LANGS.map(|lang| {
+                if randomize {
+                    translate(&dl::doeLogRandom, lang, &[("seed", &seed.to_string())])
+                } else {
+                    dl::doeLogStandard.get(lang).to_owned()
+                }
+            });
+            let mut fills = vec![
+                ("factors", count_all(k as f64)),
+                ("runs", count_all(design_runs.len() as f64)),
+                ("blocks", LANGS.map(|lang| blocks_in(total_blocks.get_untracked(), lang))),
+                ("first", same(column_label(target, None))),
+                ("last", same(column_label(target + 3 + k, None))),
+                ("order", order),
+            ];
+            let text = match &plan {
+                SurfacePlan::Composite(design) => {
+                    let alpha = design.alpha_value().unwrap_or(1.0);
+                    fills.push(("alpha", same(short(alpha, regional))));
+                    dl::rsmLogComposite
+                }
+                SurfacePlan::BoxBehnken { .. } => dl::rsmLogBoxBehnken,
+            };
+            let log = fill_all(text, &fills);
+            tool.apply(
+                move |worksheet| {
+                    let names = SurfaceColumnNames {
+                        standard: dl::doeColumnStandard.get(lang),
+                        run: dl::doeColumnRun.get(lang),
+                        point: dl::rsmColumnPoint.get(lang),
+                        blocks: dl::doeColumnBlocks.get(lang),
+                    };
+                    add_surface_worksheet(worksheet, &design_runs, &factors, &names)
+                },
+                log,
+            );
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            let composite = Memo::new(move |_| kind.get() == Surface::Composite);
+            let number_field = move |label: Localized, text: RwSignal<String>, value: Memo<Option<usize>>, hint: Option<Localized>| {
+                let bad = Signal::derive(move || value.with(Option::is_none));
+                let shown = move || hint.map(|hint| tool.t(hint)().to_owned());
+                text_box(tool, words(tool, label), text, shown, bad, marked(false, bad), Some("numeric"))
+            };
+            let factors_hint = move || {
+                let range = range();
+                Some(tool.say(dl::rsmFactorsHint, &[("min", &range.start().to_string()), ("max", &range.end().to_string())]))
+            };
+            let factors_bad = Signal::derive(move || k.with(Option::is_none));
+            let cube_choices = move || {
+                let lang = tool.lang.get();
+                let k = k.get().unwrap_or(0);
+                cube_options
+                    .get()
+                    .into_iter()
+                    .map(|runs| {
+                        let count = count_in(runs, lang);
+                        let label = match TwoLevel::of(k, runs) {
+                            Some(design) if design.p() > 0 => translate(
+                                &dl::doeRunsFraction,
+                                lang,
+                                &[
+                                    ("runs", &count),
+                                    ("fraction", &(1usize << design.p()).to_string()),
+                                    ("resolution", &design.resolution().map(roman).unwrap_or_default()),
+                                ],
+                            ),
+                            _ => translate(&dl::doeRunsFull, lang, &[("runs", &count)]),
+                        };
+                        (runs, label)
+                    })
+                    .collect::<Vec<_>>()
+            };
+            let block_choices_shown = move || {
+                let lang = tool.lang.get();
+                block_options.get().into_iter().map(|blocks| (blocks, composite_blocks_in(blocks, lang))).collect::<Vec<_>>()
+            };
+            let bad_row = Memo::new(move |_| levels.with(|levels| levels.as_ref().err().copied()));
+            let row_view = {
+                let rows = rows.clone();
+                move |j: usize| {
+                    let (name, low, high) = rows[j];
+                    let n = (j + 1).to_string();
+                    let bad = Signal::derive(move || bad_row.get() == Some(j + 1));
+                    let label = move |text: Localized| {
+                        let n = n.clone();
+                        move || tool.say(text, &[("n", &n)])
+                    };
+                    view! {
+                        <div class="tool__row">
+                            {text_box(tool, label(dl::doeNameN), name, || None, bad, marked(false, bad), None)}
+                            {text_box(tool, label(dl::doeLowN), low, || None, bad, marked(false, bad), Some("decimal"))}
+                            {text_box(tool, label(dl::doeHighN), high, || None, bad, marked(false, bad), Some("decimal"))}
+                        </div>
+                    }
+                }
+            };
+            let alpha_bad = Signal::derive(move || alpha_choice.get() == AlphaChoice::Custom && alpha.with(Option::is_none));
+            let seed_bad = Signal::derive(move || randomize.get() && seed.with(Option::is_none));
+            let centers_label = move || {
+                if kind.get() == Surface::Composite && blocks.get() > 1 {
+                    tool.t(dl::rsmCubeCenters)().to_owned()
+                } else {
+                    tool.t(dl::rsmCenters)().to_owned()
+                }
+            };
+            let centers_bad = Signal::derive(move || centers.with(Option::is_none));
+            let axial_bad = Signal::derive(move || axial_centers.with(Option::is_none));
+            let preview =
+                move || problem.get().unwrap_or_else(|| surface_summary(tool, plan.get(), built.get(), levels.get(), total_blocks.get()));
+            view! {
+                {radios(tool, "rsm-design", dl::rsmType, &[(Surface::Composite, dl::rsmComposite), (Surface::BoxBehnken, dl::rsmBoxBehnken)], kind)}
+                {text_box(tool, words(tool, dl::doeFactors), factors_text, factors_hint, factors_bad, marked(false, factors_bad), Some("numeric"))}
+                {move || composite.get().then(|| view! {
+                    {pick(tool, words(tool, dl::rsmCube), cube_choices, cube, move || Some(tool.t(dl::rsmCubeHint)().to_owned()))}
+                    {pick(tool, words(tool, dl::doeBlocks), block_choices_shown, blocks, move || Some(tool.t(dl::rsmBlocksHint)().to_owned()))}
+                    {radios(
+                        tool,
+                        "rsm-alpha",
+                        dl::rsmAlpha,
+                        &[
+                            (AlphaChoice::Rotatable, dl::rsmAlphaRotatable),
+                            (AlphaChoice::Orthogonal, dl::rsmAlphaOrthogonal),
+                            (AlphaChoice::FaceCentered, dl::rsmAlphaFace),
+                            (AlphaChoice::Custom, dl::rsmAlphaCustom),
+                        ],
+                        alpha_choice,
+                    )}
+                    <p class="field__hint">{tool.t(dl::rsmAlphaHint)}</p>
+                    {move || (alpha_choice.get() == AlphaChoice::Custom).then(|| text_box(tool, words(tool, dl::rsmAlphaValue), alpha_text, || None, alpha_bad, marked(true, alpha_bad), Some("decimal")))}
+                    {check(tool, dl::rsmInscribed, inscribed)}
+                })}
+                {text_box(tool, centers_label, centers_text, move || Some(tool.t(dl::rsmCentersHint)().to_owned()), centers_bad, marked(false, centers_bad), Some("numeric"))}
+                {move || (composite.get() && blocks.get() > 1).then(|| text_box(tool, words(tool, dl::rsmAxialCenters), axial_text, || None, axial_bad, marked(false, axial_bad), Some("numeric")))}
+                <fieldset class="field field--radios">
+                    <legend class="field__label">{tool.t(dl::doeFactorTable)}</legend>
+                    <span class="field__hint">{move || if composite.get() { tool.t(dl::rsmFactorTableHint)() } else { tool.t(dl::rsmFactorTableHintBb)() }}</span>
+                    <For each=move || 0..k.get().unwrap_or(0) key=|j| *j children=row_view />
+                </fieldset>
+                {number_field(dl::genReplicates, replicates_text, replicates, None)}
+                {move || (!composite.get()).then(|| check(tool, dl::rsmBlockReplicates, block_replicates))}
+                {check(tool, dl::doeRandomize, randomize)}
+                {text_box(tool, words(tool, ui::randomSeed), seed_text, move || Some(tool.t(ui::randomSeedHint)().to_owned()), seed_bad, marked(false, seed_bad), Some("numeric"))}
+                <div class="tool__preview-box">
+                    <span class="field__label">{tool.t(ui::preview)}</span>
+                    <p class=move || if problem.with(Option::is_some) { "tool__preview tool__preview--error" } else { "tool__preview" } role="status">
+                        {preview}
+                    </p>
+                </div>
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// The preview of a response surface design: its runs by kind, α, the range each factor runs over
+/// when the axial points reach past the levels given, and how to analyze it.
+fn surface_summary(
+    tool: Tool,
+    plan: Option<SurfacePlan>,
+    built: Option<Result<Vec<SurfaceRun>, SurfaceProblem>>,
+    factors: Result<Vec<(String, f64, f64)>, usize>,
+    blocks: usize,
+) -> String {
+    let lang = tool.lang.get();
+    let (Some(plan), Some(Ok(runs)), Ok(factors)) = (plan, built, factors) else { return String::new() };
+    let count = |point: PointType| runs.iter().filter(|run| run.point == point).count();
+    let total = count_in(runs.len(), lang);
+    let centers = count_in(count(PointType::Center), lang);
+    let blocks = blocks_in(blocks, lang);
+    let mut lines = Vec::new();
+    match plan {
+        SurfacePlan::Composite(design) => {
+            let alpha = design.alpha_value().unwrap_or(1.0);
+            lines.push(tool.say(
+                dl::rsmSummaryComposite,
+                &[
+                    ("runs", &total),
+                    ("cube", &count_in(count(PointType::Cube), lang)),
+                    ("axial", &count_in(count(PointType::Axial), lang)),
+                    ("alpha", &short(alpha, tool.regional)),
+                    ("centers", &centers),
+                    ("blocks", &blocks),
+                ],
+            ));
+            // Where the axial points reach past the levels given.
+            if !design.inscribed && alpha != 1.0 {
+                let ranges: Vec<String> = factors
+                    .iter()
+                    .map(|(name, low, high)| {
+                        let (middle, half) = (low + (high - low) / 2.0, (high - low) / 2.0);
+                        let (from, to) = (middle - alpha * half, middle + alpha * half);
+                        tool.say(dl::rsmRange, &[("name", name), ("low", &short(from, tool.regional)), ("high", &short(to, tool.regional))])
+                    })
+                    .collect();
+                lines.push(tool.say(dl::rsmSummaryRanges, &[("ranges", &ranges.join("; "))]));
+            }
+        }
+        SurfacePlan::BoxBehnken { .. } => lines.push(tool.say(
+            dl::rsmSummaryBoxBehnken,
+            &[("runs", &total), ("edges", &count_in(count(PointType::Edge), lang)), ("centers", &centers), ("blocks", &blocks)],
+        )),
+    }
+    lines.push(tool.t(dl::rsmSummaryAnalyze)().to_owned());
+    lines.join(" ")
 }

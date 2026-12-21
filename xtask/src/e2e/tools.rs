@@ -40,6 +40,8 @@ pub const TESTS: &[Test] = &[
     ("factorial design: writes a half fraction in the standard order, with a text factor", factorial_design),
     ("general factorial design: writes every combination of three temperatures and two suppliers in two blocks", general_design),
     ("plackett-burman design: lays out replicates as blocks with center points, shuffled within each", plackett_burman_design),
+    ("response surface design: writes a central composite design in two orthogonal blocks", composite_design),
+    ("response surface design: writes a Box-Behnken design with a block for each replicate", box_behnken_design),
     ("tools: each links to its Learn article, in a new tab", learn_links),
 ];
 
@@ -804,6 +806,95 @@ fn general_design(site: &Site) -> Result<()> {
         json!(["North", "South", "North", "South", "North", "South", "North", "South", "North", "South", "North", "South"])
     );
     assert_eq!(worksheet[8]["type"], json!("text"));
+    tool.page.no_errors()
+}
+
+const RESPONSE_SURFACE: [&str; 4] = ["Stat", "DOE", "Response surface design", "Create response surface design"];
+
+const FIT_QUADRATIC: &str = "Fit the results with Stat › Regression › Fit regression model, its terms quadratic.";
+
+fn composite_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &RESPONSE_SURFACE)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "3");
+    assert_eq!(tool.value("textbox", "Center points")?, "6");
+    tool.wait_status(&format!(
+        "20 runs: 8 cube runs, 6 axial points at α = 1.68179 and 6 center points, in 1 block. The factors run over A from -1.68179 to \
+         1.68179; B from -1.68179 to 1.68179; C from -1.68179 to 1.68179. {FIT_QUADRATIC}"
+    ))?;
+    tool.fill("Number of factors", "2")?;
+    tool.fill("Factor 1: name", "Temp")?;
+    tool.fill("Factor 1: low", "10")?;
+    tool.fill("Factor 1: high", "20")?;
+    tool.fill("Factor 2: name", "Time")?;
+    tool.fill("Factor 2: low", "1")?;
+    tool.fill("Factor 2: high", "3")?;
+    tool.click("radio", "Orthogonal blocks")?;
+    tool.wait_status("Orthogonal blocks need the design in 2 or more blocks.")?;
+    assert!(tool.ok_disabled()?);
+    tool.choose_in("Blocks", "2 blocks: the cube, then the axial points")?;
+    tool.click("checkbox", "Randomize the runs within each block")?;
+    tool.wait_status(&format!(
+        "14 runs: 4 cube runs, 4 axial points at α = 1.41421 and 6 center points, in 2 blocks. The factors run over Temp from 7.92893 \
+         to 22.0711; Time from 0.585786 to 3.41421. {FIT_QUADRATIC}"
+    ))?;
+    assert_eq!(tool.value("textbox", "Center points in each cube block")?, "3");
+    assert_eq!(tool.value("textbox", "Center points in the axial block")?, "3");
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created a central composite design: 2 factors, 14 runs, 2 blocks, α = 1.41421, in columns C4 to C9, in standard order."
+    );
+    let names: Vec<&Value> = (3..9).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(names, [&json!("Std order"), &json!("Run order"), &json!("Pt type"), &json!("Blocks"), &json!("Temp"), &json!("Time")]);
+    let numbers = |values: &[f64]| norm(&json!(values));
+    let alpha = std::f64::consts::SQRT_2;
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1., 1., 1., 1., 0., 0., 0., -1., -1., -1., -1., 0., 0., 0.]));
+    assert_eq!(norm(&worksheet[6]["values"]), numbers(&[[1.; 7], [2.; 7]].concat()));
+    assert_eq!(
+        norm(&worksheet[7]["values"]),
+        numbers(&[10., 20., 10., 20., 15., 15., 15., 15. - alpha * 5., 15. + alpha * 5., 15., 15., 15., 15., 15.])
+    );
+    assert_eq!(norm(&worksheet[8]["values"]), numbers(&[1., 1., 3., 3., 2., 2., 2., 2., 2., 2. - alpha, 2. + alpha, 2., 2., 2.]));
+    tool.page.no_errors()
+}
+
+fn box_behnken_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &RESPONSE_SURFACE)?;
+    tool.click("radio", "Box-Behnken")?;
+    let edges = "runs at the middles of the edges";
+    tool.wait_status(&format!("15 runs: 12 {edges} and 3 center points, in 1 block; each factor takes three levels. {FIT_QUADRATIC}"))?;
+    assert_eq!(tool.value("textbox", "Center points")?, "3");
+    tool.fill("Number of factors", "8")?;
+    tool.wait_status("Give a whole number of factors from 3 to 7.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Number of factors", "3")?;
+    tool.fill("Replicates", "2")?;
+    tool.click("checkbox", "Put each replicate in a block of its own")?;
+    tool.fill("Seed", "7")?;
+    tool.wait_status(&format!("30 runs: 24 {edges} and 6 center points, in 2 blocks; each factor takes three levels. {FIT_QUADRATIC}"))?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created a Box-Behnken design: 3 factors, 30 runs, 2 blocks, in columns C4 to C10, the runs shuffled within each block (seed 7)."
+    );
+    let column = |j: usize| -> Vec<f64> { worksheet[j]["values"].as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
+    let (standard, point, blocks) = (column(3), column(5), column(6));
+    assert_eq!(blocks, [[1.; 15], [2.; 15]].concat());
+    for b in 0..2 {
+        let mut order: Vec<f64> = standard[b * 15..(b + 1) * 15].to_vec();
+        order.sort_by(f64::total_cmp);
+        assert_eq!(order, (b * 15 + 1..=(b + 1) * 15).map(|i| i as f64).collect::<Vec<_>>());
+        let block = &point[b * 15..(b + 1) * 15];
+        assert_eq!((block.iter().filter(|&&p| p == 2.).count(), block.iter().filter(|&&p| p == 0.).count()), (12, 3));
+    }
+    // Each run sets two factors at ±1 and one at 0, or all three at 0.
+    let settings: Vec<Vec<f64>> = (7..10).map(column).collect();
+    for (i, &kind) in point.iter().enumerate() {
+        let zeros = settings.iter().filter(|factor| factor[i] == 0.).count();
+        assert_eq!(zeros, if kind == 0. { 3 } else { 1 }, "run {i}");
+    }
     tool.page.no_errors()
 }
 

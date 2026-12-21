@@ -1510,6 +1510,90 @@ pub const genLog: Localized = Localized {
     en: "Created a general full factorial design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
     es: "Se creó un diseño factorial completo general: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
 };
+pub const rsmType: Localized = Localized { en: "Design", es: "Diseño" };
+pub const rsmComposite: Localized = Localized { en: "Central composite", es: "Central compuesto" };
+pub const rsmBoxBehnken: Localized = Localized { en: "Box-Behnken", es: "Box-Behnken" };
+pub const rsmFactorsHint: Localized = Localized { en: "From {min} to {max}.", es: "De {min} a {max}." };
+pub const rsmFactorsInvalid: Localized =
+    Localized { en: "Give a whole number of factors from {min} to {max}.", es: "Da un número entero de factores de {min} a {max}." };
+pub const rsmCube: Localized = Localized { en: "Cube", es: "Cubo" };
+pub const rsmCubeHint: Localized = Localized {
+    en: "The 2-level factorial at the design's corners; a fraction of resolution V or more keeps every main effect and two-factor interaction apart.",
+    es: "El factorial de 2 niveles en las esquinas del diseño; una fracción de resolución V o más mantiene separados todos los efectos principales y las interacciones de dos factores.",
+};
+pub const rsmBlocks2: Localized =
+    Localized { en: "2 blocks: the cube, then the axial points", es: "2 bloques: el cubo y luego los puntos axiales" };
+pub const rsmBlocksSplit: Localized = Localized {
+    en: "{count} blocks: the cube in {cube}, then the axial points",
+    es: "{count} bloques: el cubo en {cube} y luego los puntos axiales",
+};
+pub const rsmBlocksHint: Localized = Localized {
+    en: "Blocks in each replicate, such as days: the cube's runs and the axial points made apart, with center points in each block.",
+    es: "Bloques en cada réplica, como días: las corridas del cubo y los puntos axiales hechos por separado, con puntos centrales en cada bloque.",
+};
+pub const rsmBlockReplicates: Localized =
+    Localized { en: "Put each replicate in a block of its own", es: "Poner cada réplica en un bloque propio" };
+pub const rsmAlpha: Localized = Localized { en: "Axial distance α", es: "Distancia axial α" };
+pub const rsmAlphaRotatable: Localized = Localized { en: "Rotatable", es: "Rotable" };
+pub const rsmAlphaOrthogonal: Localized = Localized { en: "Orthogonal blocks", es: "Bloques ortogonales" };
+pub const rsmAlphaFace: Localized = Localized { en: "Face-centered (α = 1)", es: "Centrado en las caras (α = 1)" };
+pub const rsmAlphaCustom: Localized = Localized { en: "Another value", es: "Otro valor" };
+pub const rsmAlphaValue: Localized = Localized { en: "α", es: "α" };
+pub const rsmAlphaHint: Localized = Localized {
+    en: "Rotatable predicts every point at the same distance from the center equally well; orthogonal blocks keep the blocks out of the model's terms; face-centered keeps each factor at three levels within its range.",
+    es: "Rotable predice igual de bien cada punto a la misma distancia del centro; bloques ortogonales mantiene los bloques fuera de los términos del modelo; centrado en las caras deja cada factor en tres niveles dentro de su rango.",
+};
+pub const rsmAlphaInvalid: Localized = Localized { en: "Give α as a number above 0.", es: "Da α como un número mayor que 0." };
+pub const rsmOrthogonalUnblocked: Localized = Localized {
+    en: "Orthogonal blocks need the design in 2 or more blocks.",
+    es: "Los bloques ortogonales necesitan el diseño en 2 o más bloques.",
+};
+pub const rsmInscribed: Localized = Localized {
+    en: "Inscribed: put the axial points at the factors' low and high levels",
+    es: "Inscrito: poner los puntos axiales en los niveles bajo y alto de los factores",
+};
+pub const rsmCenters: Localized = Localized { en: "Center points", es: "Puntos centrales" };
+pub const rsmCubeCenters: Localized = Localized { en: "Center points in each cube block", es: "Puntos centrales en cada bloque del cubo" };
+pub const rsmAxialCenters: Localized = Localized { en: "Center points in the axial block", es: "Puntos centrales en el bloque axial" };
+pub const rsmCentersHint: Localized = Localized {
+    en: "Runs with every factor at the middle of its range, to estimate the pure error; the number offered is the one usually run.",
+    es: "Corridas con cada factor a la mitad de su rango, para estimar el error puro; el número propuesto es el que se suele correr.",
+};
+pub const rsmFactorTableHint: Localized = Localized {
+    en: "Name each factor and give its low and high levels in numbers: the cube's corners, or for an inscribed design the axial points.",
+    es: "Nombra cada factor y da sus niveles bajo y alto en números: las esquinas del cubo o, en un diseño inscrito, los puntos axiales.",
+};
+pub const rsmFactorTableHintBb: Localized = Localized {
+    en: "Name each factor and give its low and high levels in numbers; the design also runs the middle level.",
+    es: "Nombra cada factor y da sus niveles bajo y alto en números; el diseño también corre el nivel medio.",
+};
+pub const rsmLevelsInvalid: Localized = Localized {
+    en: "Factor {n} needs a name no other factor has and two different numbers as its levels.",
+    es: "El factor {n} necesita un nombre que ningún otro factor tenga y dos números distintos como niveles.",
+};
+pub const rsmSummaryComposite: Localized = Localized {
+    en: "{runs} runs: {cube} cube runs, {axial} axial points at α = {alpha} and {centers} center points, in {blocks}.",
+    es: "{runs} corridas: {cube} corridas del cubo, {axial} puntos axiales en α = {alpha} y {centers} puntos centrales, en {blocks}.",
+};
+pub const rsmSummaryBoxBehnken: Localized = Localized {
+    en: "{runs} runs: {edges} runs at the middles of the edges and {centers} center points, in {blocks}; each factor takes three levels.",
+    es: "{runs} corridas: {edges} corridas en los puntos medios de las aristas y {centers} puntos centrales, en {blocks}; cada factor toma tres niveles.",
+};
+pub const rsmSummaryRanges: Localized = Localized { en: "The factors run over {ranges}.", es: "Los factores van por {ranges}." };
+pub const rsmRange: Localized = Localized { en: "{name} from {low} to {high}", es: "{name} de {low} a {high}" };
+pub const rsmSummaryAnalyze: Localized = Localized {
+    en: "Fit the results with Stat › Regression › Fit regression model, its terms quadratic.",
+    es: "Ajusta los resultados con Estadísticas › Regresión › Ajustar modelo de regresión, con términos cuadráticos.",
+};
+pub const rsmLogComposite: Localized = Localized {
+    en: "Created a central composite design: {factors} factors, {runs} runs, {blocks}, α = {alpha}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño central compuesto: {factors} factores, {runs} corridas, {blocks}, α = {alpha}, en las columnas {first} a {last}{order}.",
+};
+pub const rsmLogBoxBehnken: Localized = Localized {
+    en: "Created a Box-Behnken design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de Box-Behnken: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const rsmColumnPoint: Localized = Localized { en: "Pt type", es: "Tipo de pto" };
 pub const facFactors: Localized = Localized { en: "Factors", es: "Factores" };
 pub const facFactorsHint: Localized = Localized {
     en: "Columns with two levels each, such as low and high; numbers may add center points halfway between. Hold Ctrl (⌘ on a Mac) to choose several.",
@@ -2304,6 +2388,42 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("genSummary", genSummary),
     ("genSummaryAnalyze", genSummaryAnalyze),
     ("genLog", genLog),
+    ("rsmType", rsmType),
+    ("rsmComposite", rsmComposite),
+    ("rsmBoxBehnken", rsmBoxBehnken),
+    ("rsmFactorsHint", rsmFactorsHint),
+    ("rsmFactorsInvalid", rsmFactorsInvalid),
+    ("rsmCube", rsmCube),
+    ("rsmCubeHint", rsmCubeHint),
+    ("rsmBlocks2", rsmBlocks2),
+    ("rsmBlocksSplit", rsmBlocksSplit),
+    ("rsmBlocksHint", rsmBlocksHint),
+    ("rsmBlockReplicates", rsmBlockReplicates),
+    ("rsmAlpha", rsmAlpha),
+    ("rsmAlphaRotatable", rsmAlphaRotatable),
+    ("rsmAlphaOrthogonal", rsmAlphaOrthogonal),
+    ("rsmAlphaFace", rsmAlphaFace),
+    ("rsmAlphaCustom", rsmAlphaCustom),
+    ("rsmAlphaValue", rsmAlphaValue),
+    ("rsmAlphaHint", rsmAlphaHint),
+    ("rsmAlphaInvalid", rsmAlphaInvalid),
+    ("rsmOrthogonalUnblocked", rsmOrthogonalUnblocked),
+    ("rsmInscribed", rsmInscribed),
+    ("rsmCenters", rsmCenters),
+    ("rsmCubeCenters", rsmCubeCenters),
+    ("rsmAxialCenters", rsmAxialCenters),
+    ("rsmCentersHint", rsmCentersHint),
+    ("rsmFactorTableHint", rsmFactorTableHint),
+    ("rsmFactorTableHintBb", rsmFactorTableHintBb),
+    ("rsmLevelsInvalid", rsmLevelsInvalid),
+    ("rsmSummaryComposite", rsmSummaryComposite),
+    ("rsmSummaryBoxBehnken", rsmSummaryBoxBehnken),
+    ("rsmSummaryRanges", rsmSummaryRanges),
+    ("rsmRange", rsmRange),
+    ("rsmSummaryAnalyze", rsmSummaryAnalyze),
+    ("rsmLogComposite", rsmLogComposite),
+    ("rsmLogBoxBehnken", rsmLogBoxBehnken),
+    ("rsmColumnPoint", rsmColumnPoint),
     ("facFactors", facFactors),
     ("facFactorsHint", facFactorsHint),
     ("facNoFactor", facNoFactor),
