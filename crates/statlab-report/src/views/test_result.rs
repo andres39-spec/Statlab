@@ -28,13 +28,16 @@
 use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
-use super::results::{CurveName, CurvePlot, MeansPlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable};
+use super::results::{
+    CurveName, CurvePlot, EffectsPlot, MeansPlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
+};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
 };
 use crate::charts::bar_chart::{BarChartInput, BarSeries as BarSeriesInput, bar_chart_drawing};
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::effects_plot::{EffectsInput, EffectsKind, effects_drawing};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
 use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
 use crate::charts::power_curve::{CurveLineInput, PowerCurveInput, power_curve_drawing};
@@ -930,6 +933,7 @@ words! {
     rsLineMirror: "As far on the other side: {value}", "Igual de lejos del otro lado: {value}";
     rsLineLower: "Lower end: {value}", "Extremo inferior: {value}";
     rsLineUpper: "Upper end: {value}", "Extremo superior: {value}";
+    dfSignificant: "significant", "significativo";
     rsHistogramKey: "Each bar counts the resamples whose statistic falls in it.", "Cada barra cuenta las remuestras cuyo estadístico cae en ella.";
     rsLinesKey: "Dashed lines: {lines}.", "Líneas punteadas: {lines}.";
     rsBarTip: "{low} to {high}: {count}", "{low} a {high}: {count}";
@@ -1326,6 +1330,47 @@ fn curve_view(writer: &Writer, curve: &CurvePlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
 }
 
+/// An effects plot: the Pareto chart, or the normal or half-normal plot, of a factorial design's effects.
+fn effects_view(writer: &Writer, plot: &EffectsPlot) -> Option<ViewGraph> {
+    let m = plot.labels.len();
+    let kind = match plot.kind.as_str() {
+        "pareto" => EffectsKind::Pareto,
+        "normal" => EffectsKind::Normal,
+        "halfNormal" => EffectsKind::HalfNormal,
+        _ => return None,
+    };
+    if m == 0 || plot.values.len() != m || plot.significant.len() != m || (kind != EffectsKind::Pareto && plot.scores.len() != m) {
+        return None;
+    }
+    let title = writer.message(&plot.title);
+    let x_title = writer.message(&plot.x_title);
+    let tip = |i: usize| {
+        let mark = if plot.significant[i] { format!(" ({})", writer.say.t(dfSignificant)) } else { String::new() };
+        format!("{}: {} = {}{mark}", plot.labels[i], x_title, writer.number("sig6", Some(plot.values[i])))
+    };
+    let reference = plot.reference.map(|at| {
+        let name = plot.reference_name.as_ref().map(|name| writer.message(name)).unwrap_or_default();
+        let value = writer.number("sig4", Some(at));
+        (at, if name.is_empty() { value } else { format!("{name} = {value}") })
+    });
+    let drawing = effects_drawing(&EffectsInput {
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: writer.message(&plot.y_title),
+        label: title.clone(),
+        kind,
+        labels: plot.labels.clone(),
+        values: plot.values.clone(),
+        scores: plot.scores.clone(),
+        significant: plot.significant.clone(),
+        reference,
+        scale: plot.scale,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
+}
+
 /// A histogram of resampled statistics, with a dashed line at each named value.
 fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGraph> {
     if histogram.edges.len() < 2 || histogram.counts.len() + 1 != histogram.edges.len() {
@@ -1422,6 +1467,7 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .charts
         .iter()
         .filter_map(|chart| chart_view(&writer, chart))
+        .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))

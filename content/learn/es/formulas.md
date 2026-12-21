@@ -743,6 +743,25 @@ intervalo de confianza = ajuste ± t₁₋α/₂ EE del ajuste,   intervalo de p
 
 StatLab resuelve cada mínimo cuadrado por QR de Householder en aritmética doble-doble. Consulta [el optimizador de respuesta](learn:response-optimizer).
 
+## Analizar diseño factorial
+
+Cada factor se codifica −1 en su nivel bajo y +1 en el alto (0 en un punto central), y el modelo, la constante, los bloques codificados (1, 0, −1), cada término hasta el orden elegido como producto de los códigos de sus factores y un indicador de los puntos centrales para la curvatura, se ajusta por mínimos cuadrados. Un término cuya columna es combinación de las anteriores tiene alias y se deja fuera, nombrado con aquello con lo que tiene alias. El efecto de cada término es el doble de su coeficiente, el cambio del nivel bajo al alto:
+
+```formula
+efecto = 2b,   EE efecto = 2·S·√cⱼⱼ,   t = b / EE coef,   cⱼⱼ la diagonal del término en (XᵀX)⁻¹
+SC(término) = b̂ᵀV⁻¹b̂ sobre el bloque V de sus columnas en (XᵀX)⁻¹,   F = CM(término) / CM(error)
+curvatura = media(puntos centrales) − media(corridas de esquina)
+```
+
+Cuando hay corridas que repiten un ajuste, el error se divide en error puro y falta de ajuste. Sin corridas que sobren para el error, los efectos se juzgan por el pseudo error estándar de Lenth, sobre m efectos:
+
+```formula
+s₀ = 1.5 · mediana |eᵢ|,   PSE = 1.5 · mediana { |eᵢ| : |eᵢ| < 2.5 s₀ }
+ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)^(1/m)) / 2
+```
+
+El diagrama de Pareto dibuja |efecto| (o |t| cuando hay error) contra el margen; las gráficas normal y seminormal dibujan cada efecto contra Φ⁻¹((i − 0.5)/m) y Φ⁻¹(0.5 + 0.5(i − 0.5)/m). La ecuación en unidades sin codificar sustituye (x − m)/h por cada factor numérico. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Ve [las gráficas de efectos](learn:effects-plots) y [los diseños factoriales](learn:factorial-design).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

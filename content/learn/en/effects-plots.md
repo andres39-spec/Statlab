@@ -3,7 +3,7 @@ title: Normal, half-normal and Pareto plots of effects in DOE
 description: How to read normal, half-normal and Pareto plots of effects from a 2-level experiment, and how Lenth's method judges an unreplicated design.
 slug: effects-plots
 category: doe
-tools: stat.doe.effects-plots
+tools: stat.doe.factorial.analyze
 related: factorial-design, screening-design, interaction-plot, main-effects-plot, doe-explained, probability-plot
 updated: 2026-12-02
 ---

@@ -1934,6 +1934,45 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.doe.factorial.analyze" => vec![
+            ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
+            (
+                "factors",
+                n(
+                    "1 to 15 columns, each with two levels (numbers or text; numbers may add center points at their midpoint), the low level the first in order.",
+                    "1 a 15 columnas, cada una con dos niveles (números o texto; los números pueden agregar puntos centrales en su punto medio), el nivel bajo el primero en orden.",
+                ),
+            ),
+            ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
+            (
+                "order",
+                n(
+                    "The highest order of the terms: 1 for the main effects, 2 adds the two-factor interactions (the default), up to the number of factors.",
+                    "El orden más alto de los términos: 1 para los efectos principales, 2 agrega las interacciones de dos factores (por omisión), hasta el número de factores.",
+                ),
+            ),
+            (
+                "curvature",
+                n(
+                    "Test the center points against the corner runs' mean (a term of its own in the model).",
+                    "Prueba los puntos centrales contra la media de las corridas de las esquinas (un término propio en el modelo).",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The significance level of the tests and of Lenth's margin, above 0.",
+                    "El nivel de significancia de las pruebas y del margen de Lenth, mayor que 0.",
+                ),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
         "stat.regression.fit" => vec![
             ("response", n("The numeric column to predict.", "La columna numérica que se predice.")),
             (
@@ -2623,6 +2662,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.regression.fit" => n(
             "At least one predictor; no column is a predictor twice; the response and the weights are not predictors, and differ; \"alphaEnter\" and \"alphaRemove\" are above 0 and at most 1, and stepwise needs \"alphaEnter\" at most \"alphaRemove\".",
             "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos; \"alphaEnter\" y \"alphaRemove\" están por encima de 0 y son a lo sumo 1, y por pasos necesita \"alphaEnter\" a lo sumo \"alphaRemove\".",
+        ),
+        "stat.doe.factorial.analyze" => n(
+            "At least one factor; no column is a factor twice; the response and the blocks are not factors; each factor has two levels, numbers with at most a center point at their midpoint; \"alpha\" is above 0.",
+            "Al menos un factor; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio; \"alpha\" es mayor que 0.",
         ),
         "stat.anova.glm" => n(
             "At least one factor; no column is a factor or covariate twice; the response is not among them.",

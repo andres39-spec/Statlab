@@ -378,6 +378,31 @@ pub struct TestBars {
     pub series: Vec<BarSeries>,
 }
 
+/// An effects plot of a factorial design: a Pareto chart of the effects' sizes, or the effects
+/// against their normal or half-normal scores, with the significant ones marked.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EffectsPlot {
+    pub title: TestMessage,
+    pub x_title: TestMessage,
+    pub y_title: TestMessage,
+    /// "pareto", "normal" or "halfNormal".
+    pub kind: String,
+    pub labels: Vec<String>,
+    pub values: Vec<f64>,
+    #[serde(default)]
+    pub scores: Vec<f64>,
+    pub significant: Vec<bool>,
+    #[serde(default)]
+    pub reference: Option<f64>,
+    #[serde(default)]
+    pub reference_name: Option<TestMessage>,
+    /// The line of effects of pure noise, value = scale × score.
+    #[serde(default)]
+    pub scale: Option<f64>,
+    pub key: TestMessage,
+}
+
 /// A test's result: its tables, its charts, its reading and its glossary.
 #[derive(Clone, Debug, Deserialize)]
 pub struct TestResult {
@@ -394,6 +419,8 @@ pub struct TestResult {
     pub histograms: Vec<TestHistogram>,
     #[serde(default)]
     pub bars: Vec<TestBars>,
+    #[serde(default)]
+    pub effects: Vec<EffectsPlot>,
     pub readings: Vec<TestMessage>,
     pub glossary: Vec<(TestMessage, TestMessage)>,
     /// In plain words, a paragraph a message (none in results saved before P3).

@@ -692,6 +692,13 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("residuals", Js::Bool(true)),
             ("predict", Js::Bool(false)),
         ],
+        "stat.doe.factorial.analyze" => vec![
+            ("blocks", Js::Null),
+            ("order", Js::Number(2.0)),
+            ("curvature", Js::Bool(true)),
+            ("alpha", Js::Number(0.05)),
+            ("residuals", Js::Bool(true)),
+        ],
         "stat.regression.optimizer" => vec![("categorical", Js::Array(Vec::new())), ("model", s("quadratic")), ("level", Js::Number(95.0))],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![

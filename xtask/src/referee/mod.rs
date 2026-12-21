@@ -27,6 +27,7 @@ mod equal_variances;
 mod equivalence;
 mod examples;
 mod factor_plots;
+mod factorial;
 mod fit_regression;
 mod gage;
 mod gage_accuracy;
@@ -464,6 +465,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(fit_regression::TESTS);
     tests.extend_from_slice(general_linear_model::TESTS);
     tests.extend_from_slice(optimizer::TESTS);
+    tests.extend_from_slice(factorial::TESTS);
     tests.extend_from_slice(best_subsets::TESTS);
     tests.extend_from_slice(glm::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);

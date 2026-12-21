@@ -105,6 +105,9 @@ fn settings(id: &str) -> Value {
             "continuous": [2], "categorical": [1], "model": "quadratic", "level": 0.9,
         }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [2], "always": [3], "best": 1 }),
+        "stat.doe.factorial.analyze" => {
+            json!({ "response": 0, "factors": [1], "blocks": -1, "order": 1, "curvature": false, "alpha": 0.1, "residuals": false })
+        }
         "stat.regression.binary-logistic" => json!({
             "response": 2, "trials": 3, "event": null, "continuous": [0], "categorical": [1], "model": "linear", "link": "gompit", "level": 0.9, "residuals": true, "predict": true,
         }),
@@ -234,7 +237,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 96);
+    assert_eq!(ANALYSES.len(), 97);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

@@ -228,7 +228,7 @@ const STAT: MenuEntry = submenu(
                         command("create", "Create 2-level factorial design…", "Crear diseño factorial de 2 niveles…"),
                         leaf("general", "Create general full factorial design", "Crear diseño factorial completo general", "P7"),
                         SEP,
-                        leaf("analyze", "Analyze factorial design", "Analizar diseño factorial", "P7"),
+                        command("analyze", "Analyze factorial design…", "Analizar diseño factorial…"),
                     ],
                 ),
                 submenu(
@@ -241,8 +241,6 @@ const STAT: MenuEntry = submenu(
                 leaf("mixture", "Mixture design", "Diseño de mezclas", "P7"),
                 leaf("taguchi", "Taguchi design", "Diseño de Taguchi", "P7"),
                 leaf("optimal", "Optimal design", "Diseño óptimo", "P11"),
-                SEP,
-                leaf("effects-plots", "Effects plots", "Gráficas de efectos", "P7"),
             ],
         ),
         SEP,

@@ -30,6 +30,7 @@ pub mod best_subsets;
 pub mod control;
 pub mod emp;
 pub mod equivalence;
+pub mod factorial;
 pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
@@ -85,6 +86,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(best_subsets::WORDS)
         .chain(glm::WORDS)
         .chain(optimizer::WORDS)
+        .chain(factorial::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

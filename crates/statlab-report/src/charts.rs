@@ -6,6 +6,7 @@ pub mod capability;
 pub mod control_chart;
 pub mod distribution_plot;
 pub mod dotplot;
+pub mod effects_plot;
 pub mod fishbone;
 pub mod geometry;
 pub mod groups;

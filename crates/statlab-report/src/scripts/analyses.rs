@@ -29,6 +29,7 @@ use super::emp::{EmpSettings, emp_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
+use super::factorial::{FactorialSettings, factorial_script};
 use super::fit_regression::{FitRegressionSettings, fit_regression_script};
 use super::gage::{GageSettings, gage_script};
 use super::gage_accuracy::{LinearitySettings, Type1Settings, linearity_script, type1_script};
@@ -149,6 +150,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.regression.binary-logistic", "binary_logistic_regression.py"),
     ("stat.regression.poisson", "poisson_regression.py"),
     ("stat.regression.optimizer", "response_optimizer.py"),
+    ("stat.doe.factorial.analyze", "analyze_factorial_design.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -882,6 +884,18 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 level: number(s, "level")?,
             };
             optimizer_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.factorial.analyze" => {
+            let settings = FactorialSettings {
+                response: column(s, "response")?,
+                factors: columns(s, "factors")?,
+                blocks: optional_column(s, "blocks")?,
+                order: number(s, "order")? as usize,
+                curvature: flag(s, "curvature")?,
+                alpha: number(s, "alpha")?,
+                residuals: flag(s, "residuals")?,
+            };
+            factorial_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

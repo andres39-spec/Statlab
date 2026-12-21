@@ -1,6 +1,6 @@
 //! Example 5: which settings make the strongest spot weld? A 2³ factorial with two replicates
 //! (the Learn articles' welding experiment): the main effects plot of current, weld time and
-//! electrode force, the interaction plot of each pair, the general linear model of the full factorial, and a Friedman test of the 8 settings, each
+//! electrode force, the interaction plot of each pair, the general linear model of the full factorial, the factorial analysis with each day a block and its effects plots, and a Friedman test of the 8 settings, each
 //! welded once a day on two days; then a 2×2 crossover trial of new electrode caps on the 8 weld
 //! guns, tested for equivalence with the current caps; and a nested gage R&R study of the pull
 //! tester, since a pull test destroys the weld it measures.
@@ -164,6 +164,15 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::glm,
+            step("stat.doe.factorial.analyze", |c, _| {
+                object([
+                    ("response", text(c("strength"))),
+                    ("factors", names(c, ["current", "time", "force"])),
+                    ("blocks", text(c("day"))),
+                    ("order", number(3.0)),
+                ])
+            }),
+            N::factorial,
             step("stat.nonparametrics.friedman", |c, _| {
                 object([("column", text(c("strength"))), ("treatment", text(c("setting"))), ("block", text(c("day")))])
             }),

@@ -27,6 +27,7 @@ pub mod emp;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
+pub mod factorial;
 pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;

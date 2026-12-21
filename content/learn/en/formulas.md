@@ -743,6 +743,25 @@ confidence interval = fit ± t₁₋α/₂ SE fit,   prediction interval = fit �
 
 StatLab solves each least squares by Householder QR in double-double arithmetic. See [the response optimizer](learn:response-optimizer).
 
+## Analyze factorial design
+
+Each factor is coded to −1 at its low level and +1 at its high (0 at a center point), and the model, the constant, the blocks coded (1, 0, −1), every term up to the order chosen as a product of its factors' codes, and an indicator of the center points for curvature, is fitted by least squares. A term whose column is a combination of the columns before it is aliased and left out, named with what it is aliased with. Each term's effect is twice its coefficient, the change from the low level to the high:
+
+```formula
+effect = 2b,   SE effect = 2·S·√cⱼⱼ,   t = b / SE coef,   cⱼⱼ the term's diagonal of (XᵀX)⁻¹
+SS(term) = b̂ᵀV⁻¹b̂ over its columns' block V of (XᵀX)⁻¹,   F = MS(term) / MS(error)
+curvature = mean(center points) − mean(corner runs)
+```
+
+When runs repeat a setting, the error splits into pure error and lack of fit. With no runs left for the error, the effects are judged by Lenth's pseudo standard error, on m effects:
+
+```formula
+s₀ = 1.5 · median |eᵢ|,   PSE = 1.5 · median { |eᵢ| : |eᵢ| < 2.5 s₀ }
+ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)^(1/m)) / 2
+```
+
+The Pareto chart draws |effect| (or |t| when there is error) against the margin; the normal and half-normal plots draw each effect against Φ⁻¹((i − 0.5)/m) and Φ⁻¹(0.5 + 0.5(i − 0.5)/m). The equation in uncoded units substitutes (x − m)/h for each numeric factor. StatLab solves the least squares by Householder QR in double-double arithmetic. See [effects plots](learn:effects-plots) and [factorial designs](learn:factorial-design).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

@@ -59,6 +59,8 @@ pub const MOST_OPTIMIZER_CONTINUOUS: usize = 10;
 /// The general linear model's models: main effects, the factors' two-way interactions, or every
 /// interaction of up to four factors.
 pub const GLM_MODELS: &[&str] = &["main", "twoWay", "full"];
+/// The most factors Analyze factorial design takes, as many as a 2-level design has.
+pub const MOST_DESIGN_FACTORS: usize = 15;
 /// The links of binary logistic regression.
 pub const GLM_LINKS: &[&str] = &["logit", "normit", "gompit"];
 
@@ -1054,6 +1056,15 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("residuals", Shape::Bool),
             ("predict", Shape::Bool),
         ]),
+        "stat.doe.factorial.analyze" => obj(vec![
+            ("response", Shape::Column),
+            ("factors", columns(1, MOST_DESIGN_FACTORS)),
+            ("blocks", Shape::OptionalColumn),
+            ("order", whole(1.0, MOST_DESIGN_FACTORS as f64)),
+            ("curvature", Shape::Bool),
+            ("alpha", num_from(0.000_001, 0.5)),
+            ("residuals", Shape::Bool),
+        ]),
         "stat.regression.optimizer" => obj(vec![
             (
                 "responses",
@@ -1225,6 +1236,18 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
         }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
+        "stat.doe.factorial.analyze" => {
+            let mut used: Vec<f64> = items(s, "factors").iter().filter_map(maybe).collect();
+            let factors = used.len();
+            used.push(n(s, "response"));
+            if is_column(s, "blocks") {
+                used.push(n(s, "blocks"));
+            }
+            let count = used.len();
+            used.sort_by(f64::total_cmp);
+            used.dedup();
+            used.len() == count && factors > 0 && n(s, "alpha") > 0.0
+        }
         "stat.regression.optimizer" => {
             let goals = items(s, "responses");
             let mut used: Vec<f64> = goals.iter().map(|goal| n(goal, "response")).collect();

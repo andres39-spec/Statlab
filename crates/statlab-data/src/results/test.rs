@@ -195,6 +195,34 @@ fn is_histogram(histogram: Option<&Js>) -> bool {
         && every(get(histogram, "lines"), |line| is_object(line) && is_number(get(line, "at")) && is_message(get(line, "name"), 0))
 }
 
+/// An effects plot of a factorial design (P7): a Pareto chart of the effects' sizes, or the effects
+/// against their normal or half-normal scores, each with its name and whether it is significant.
+fn is_effects(plot: Option<&Js>) -> bool {
+    let width = array(get(plot, "labels")).map_or(0, <[Js]>::len);
+    let sized = |key| array(get(plot, key)).is_some_and(|items| items.len() == width);
+    let kind = text(get(plot, "kind"));
+    is_object(plot)
+        && width > 0
+        && matches!(kind, Some("pareto" | "normal" | "halfNormal"))
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "xTitle"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && is_message(get(plot, "key"), 0)
+        && every(get(plot, "labels"), is_text)
+        && sized("values")
+        && every(get(plot, "values"), is_number)
+        && sized("significant")
+        && every(get(plot, "significant"), |flag| matches!(flag, Some(Js::Bool(_))))
+        && if kind == Some("pareto") {
+            get(plot, "scores").is_none() || array(get(plot, "scores")).is_some_and(<[Js]>::is_empty)
+        } else {
+            sized("scores") && every(get(plot, "scores"), is_number)
+        }
+        && (get(plot, "reference").is_none() || is_null(get(plot, "reference")) || is_number(get(plot, "reference")))
+        && (get(plot, "referenceName").is_none() || is_null(get(plot, "referenceName")) || is_message(get(plot, "referenceName"), 0))
+        && (get(plot, "scale").is_none() || is_null(get(plot, "scale")) || is_number(get(plot, "scale")))
+}
+
 /// Whether a value read from a project file is a complete result of a P2 test.
 pub fn is_test_result(value: Option<&Js>) -> bool {
     if !is_object(value) || text(get(value, "kind")) != Some("test") {
@@ -214,6 +242,7 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("curves").is_none() || every(v("curves"), is_curve))
         && (v("histograms").is_none() || every(v("histograms"), is_histogram))
         && (v("bars").is_none() || every(v("bars"), is_bars))
+        && (v("effects").is_none() || every(v("effects"), is_effects))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

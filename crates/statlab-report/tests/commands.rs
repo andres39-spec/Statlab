@@ -147,6 +147,9 @@ fn sample(id: &str) -> Json {
             "continuous": [1], "categorical": [2], "model": "linear", "level": 0.95,
         }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [1, 6], "always": [], "best": 2 }),
+        "stat.doe.factorial.analyze" => {
+            json!({ "response": 0, "factors": [2], "blocks": -1, "order": 2, "curvature": true, "alpha": 0.05, "residuals": true })
+        }
         "stat.regression.binary-logistic" => json!({
             "response": 2, "trials": -1, "event": "B", "continuous": [1], "categorical": [], "model": "linear", "link": "logit", "level": 0.95, "residuals": true, "predict": true,
         }),
@@ -305,7 +308,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 96);
+    assert_eq!(ANALYSES.len(), 97);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

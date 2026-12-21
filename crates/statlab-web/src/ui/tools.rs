@@ -695,6 +695,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.gage.worksheet", super::gage_dialogs::worksheet),
     ("stat.doe.factorial.create", super::doe_dialogs::factorial),
     ("stat.doe.screening.plackett-burman", super::doe_dialogs::plackett_burman),
+    ("stat.doe.factorial.analyze", super::doe_dialogs::analyze),
     ("stat.quality.gage.crossed", super::gage_dialogs::crossed),
     ("stat.quality.gage.nested", super::gage_dialogs::nested),
     ("stat.quality.gage.emp", super::gage_dialogs::emp),

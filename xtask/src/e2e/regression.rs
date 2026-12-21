@@ -1,5 +1,5 @@
 //! Stat › Regression › Fitted line plot (P6a), Fit regression model (P6b, its stepwise selection P6c), Best subsets (P6d) and
-//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g) and Stat › Regression › Response optimizer (P6h) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g), Stat › Regression › Response optimizer (P6h) and Stat › DOE › Factorial design › Analyze factorial design (P7b) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -15,6 +15,7 @@ pub const TESTS: &[Test] = &[
     ("regression: Poisson regression of counts over an exposure with a row to predict, refusing a predictor-less model", poisson_runs),
     ("regression: a general linear model of two crossed factors with Tukey's comparisons, refusing no factor", general_linear_model_runs),
     ("regression: the response optimizer maximizing a curve, refusing a goal without limits", response_optimizer_runs),
+    ("regression: a replicated 2x2 factorial with a text factor, refusing a factor of four levels", factorial_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -312,6 +313,42 @@ fn response_optimizer_runs(site: &Site) -> Result<()> {
     // its desirability (20 − 10)/(25 − 10) = 0.6667.
     let text = page.text(entry)?;
     for expected in ["Temp", "Yield", "Settings that best meet the goals", "20", "0.6667"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn factorial_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Yield", "type": "numeric", "values": [43.5, 44.5, 51.5, 52.5, 45.5, 46.5, 57.5, 58.5] },
+        { "name": "Temp", "type": "numeric", "values": [10, 10, 20, 20, 10, 10, 20, 20] },
+        { "name": "Supplier", "type": "text", "values": ["A", "A", "A", "A", "B", "B", "B", "B"] },
+        { "name": "Batch", "type": "numeric", "values": [1, 2, 3, 4, 1, 2, 3, 4] },
+    ])))?;
+    page.wait_eq("43.5".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "DOE", "Factorial design", "Analyze factorial design"], "Analyze factorial design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Choose at least one factor.")))?;
+    let factors = page.find(Some(dialog), "listbox", Name::Is("Factors"))?;
+    page.pick_options(factors, &["C2 Temp", "C4 Batch"], true)?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Batch has 4 different values")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.pick_options(factors, &["C4 Batch"], false)?;
+    page.pick_options(factors, &["C3-T Supplier"], true)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.factorial.analyze");
+    assert_eq!(call["input"]["factors"], json!([[-1, -1, 1, 1, -1, -1, 1, 1], [-1, -1, -1, -1, 1, 1, 1, 1]]));
+    assert_eq!(call["input"]["terms"], json!([[0], [1], [0, 1]]));
+    // Yield is 50 + 5A + 2B + AB ± 0.5, so the effects are 10, 4 and 2; SSE = 8·0.25 = 2 on 4
+    // degrees of freedom, S = √0.5 = 0.707107, each coefficient's SE 0.25 and Temp's t 20.
+    let text = page.text(entry)?;
+    for expected in
+        ["Yield", "Temp", "Supplier", "0.707107", "Pareto chart of the standardized effects", "Normal plot of the standardized effects"]
+    {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

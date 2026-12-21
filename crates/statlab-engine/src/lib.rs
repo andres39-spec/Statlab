@@ -29,6 +29,7 @@ pub mod emp;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
+pub mod factorial;
 pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
@@ -170,6 +171,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.regression.binary-logistic",
     "stat.regression.poisson",
     "stat.regression.optimizer",
+    "stat.doe.factorial.analyze",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -270,6 +272,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.regression.binary-logistic" => run_with(input, |input| glm::binary_logistic(&input)),
         "stat.regression.poisson" => run_with(input, |input| glm::poisson_regression(&input)),
         "stat.regression.optimizer" => run_with(input, |input| optimizer::response_optimizer(&input)),
+        "stat.doe.factorial.analyze" => run_with(input, |input| factorial::analyze_factorial(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

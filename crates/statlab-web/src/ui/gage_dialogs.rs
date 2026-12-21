@@ -308,7 +308,7 @@ pub(crate) fn run_chart(tool: Tool) -> Form {
 }
 
 /// A number field read on each change: empty is none, a number that fails `check` its problem.
-fn number_reader(tool: Tool, text: RwSignal<String>, check: fn(f64) -> Option<Localized>) -> Memo<Read> {
+pub(crate) fn number_reader(tool: Tool, text: RwSignal<String>, check: fn(f64) -> Option<Localized>) -> Memo<Read> {
     Memo::new(move |_| -> Read {
         text.with(|text| {
             if trim(text).is_empty() {
@@ -327,14 +327,20 @@ fn number_reader(tool: Tool, text: RwSignal<String>, check: fn(f64) -> Option<Lo
 }
 
 /// A labelled number field with its problem, or its hint when it has none.
-fn number_box(tool: Tool, label: Localized, text: RwSignal<String>, error: Signal<Option<String>>, hint: Option<Localized>) -> AnyView {
+pub(crate) fn number_box(
+    tool: Tool,
+    label: Localized,
+    text: RwSignal<String>,
+    error: Signal<Option<String>>,
+    hint: Option<Localized>,
+) -> AnyView {
     let bad = Signal::derive(move || error.with(Option::is_some));
     let shown = move || error.get().or_else(|| hint.map(|hint| tool.t(hint)().to_owned()));
     text_box(tool, words(tool, label), text, shown, bad, marked(false, bad), Some("decimal")).into_any()
 }
 
 /// A field's problem, or "Enter a number." when it is required and empty.
-fn required(tool: Tool, field: Memo<Read>, text: RwSignal<String>) -> Signal<Option<String>> {
+pub(crate) fn required(tool: Tool, field: Memo<Read>, text: RwSignal<String>) -> Signal<Option<String>> {
     Signal::derive(move || {
         field
             .with(|(_, error)| error.clone())

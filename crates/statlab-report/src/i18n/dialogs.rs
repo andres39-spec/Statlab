@@ -1488,6 +1488,34 @@ pub const doeColumnStandard: Localized = Localized { en: "Std order", es: "Orden
 pub const doeColumnRun: Localized = Localized { en: "Run order", es: "Orden de corrida" };
 pub const doeColumnCenter: Localized = Localized { en: "Center pt", es: "Pto central" };
 pub const doeColumnBlocks: Localized = Localized { en: "Blocks", es: "Bloques" };
+pub const facFactors: Localized = Localized { en: "Factors", es: "Factores" };
+pub const facFactorsHint: Localized = Localized {
+    en: "Columns with two levels each, such as low and high; numbers may add center points halfway between. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Columnas con dos niveles cada una, como bajo y alto; los números pueden agregar puntos centrales a medio camino. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const facNoFactor: Localized = Localized { en: "Choose at least one factor.", es: "Elige al menos un factor." };
+pub const facTooManyFactors: Localized = Localized { en: "Choose at most {max} factors.", es: "Elige como máximo {max} factores." };
+pub const facNotTwoLevels: Localized = Localized {
+    en: "{name} has {count} different values; a factor needs two levels, or three numbers with the middle one a center point.",
+    es: "{name} tiene {count} valores distintos; un factor necesita dos niveles, o tres números con el del medio como punto central.",
+};
+pub const facBlocks: Localized = Localized { en: "Blocks (optional)", es: "Bloques (opcional)" };
+pub const facBlocksHint: Localized = Localized {
+    en: "The column that says which block each run was made in, such as a day or a batch of material.",
+    es: "La columna que dice en qué bloque se hizo cada corrida, como un día o un lote de material.",
+};
+pub const facOrder: Localized = Localized { en: "Terms in the model", es: "Términos del modelo" };
+pub const facOrder1: Localized = Localized { en: "Main effects only", es: "Solo efectos principales" };
+pub const facOrder2: Localized = Localized { en: "Up to two-factor interactions", es: "Hasta interacciones de dos factores" };
+pub const facOrder3: Localized = Localized { en: "Up to three-factor interactions", es: "Hasta interacciones de tres factores" };
+pub const facOrderAll: Localized = Localized { en: "Every interaction", es: "Todas las interacciones" };
+pub const facCurvature: Localized =
+    Localized { en: "Test the center points for curvature", es: "Probar la curvatura con los puntos centrales" };
+pub const facAlpha: Localized = Localized { en: "Significance level (α)", es: "Nivel de significancia (α)" };
+pub const facAlphaHint: Localized = Localized {
+    en: "For the tests and for the margins of Lenth's method on the effects plots.",
+    es: "Para las pruebas y para los márgenes del método de Lenth en las gráficas de efectos.",
+};
 
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
@@ -2247,4 +2275,19 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("doeColumnRun", doeColumnRun),
     ("doeColumnCenter", doeColumnCenter),
     ("doeColumnBlocks", doeColumnBlocks),
+    ("facFactors", facFactors),
+    ("facFactorsHint", facFactorsHint),
+    ("facNoFactor", facNoFactor),
+    ("facTooManyFactors", facTooManyFactors),
+    ("facNotTwoLevels", facNotTwoLevels),
+    ("facBlocks", facBlocks),
+    ("facBlocksHint", facBlocksHint),
+    ("facOrder", facOrder),
+    ("facOrder1", facOrder1),
+    ("facOrder2", facOrder2),
+    ("facOrder3", facOrder3),
+    ("facOrderAll", facOrderAll),
+    ("facCurvature", facCurvature),
+    ("facAlpha", facAlpha),
+    ("facAlphaHint", facAlphaHint),
 ];
