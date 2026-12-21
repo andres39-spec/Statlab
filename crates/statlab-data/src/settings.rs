@@ -49,6 +49,8 @@ pub const GAGE_METHODS: &[&str] = &["anova", "xbarR"];
 pub const LINEARITY_METHODS: &[&str] = &["range", "sd"];
 /// The terms of a regression model: the predictors, with every two-way interaction, and with the
 /// continuous predictors' squares too.
+/// The most free predictors Best subsets takes: every subset of 15 is 32,767 models.
+pub const MOST_FREE_PREDICTORS: usize = 15;
 pub const REGRESSION_MODELS: &[&str] = &["linear", "interactions", "quadratic"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
@@ -1002,6 +1004,12 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("alphaRemove", nullable(num_from(0.0, 1.0))),
             ("hierarchical", Shape::Bool),
         ]),
+        "stat.regression.best-subsets" => obj(vec![
+            ("response", Shape::Column),
+            ("free", columns(1, MOST_FREE_PREDICTORS)),
+            ("always", columns(0, MANY)),
+            ("best", whole(1.0, 10.0)),
+        ]),
         "stat.quality.attribute-agreement" => obj(vec![
             ("rating", Shape::Column),
             ("sample", Shape::Column),
@@ -1119,6 +1127,13 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && weights != response
                 && !predictors.contains(&weights)
                 && alphas
+        }
+        "stat.regression.best-subsets" => {
+            let mut predictors: Vec<f64> = items(s, "free").iter().chain(items(s, "always")).filter_map(maybe).collect();
+            let count = predictors.len();
+            predictors.sort_by(f64::total_cmp);
+            predictors.dedup();
+            predictors.len() == count && !predictors.contains(&n(s, "response"))
         }
         "stat.quality.attribute-agreement" => {
             let (rating, sample, appraiser, standard) = (n(s, "rating"), n(s, "sample"), n(s, "appraiser"), n(s, "standard"));

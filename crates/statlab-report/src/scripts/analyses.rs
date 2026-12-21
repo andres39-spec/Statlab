@@ -16,6 +16,7 @@ use super::association::{AssociationSettings, association_script};
 use super::attribute_agreement::{AttributeAgreementSettings, attribute_agreement_script};
 use super::attribute_gage::{AttributeGageSettings, attribute_gage_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
+use super::best_subsets::{BestSubsetsSettings, best_subsets_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
@@ -141,6 +142,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.attribute-agreement", "attribute_agreement_analysis.py"),
     ("stat.regression.fitted-line", "fitted_line_plot.py"),
     ("stat.regression.fit", "fit_regression.py"),
+    ("stat.regression.best-subsets", "best_subsets.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -795,6 +797,15 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 hierarchical: flag(s, "hierarchical")?,
             };
             fit_regression_script(ws, &settings, regional, natural)?
+        }
+        "stat.regression.best-subsets" => {
+            let settings = BestSubsetsSettings {
+                response: column(s, "response")?,
+                free: columns(s, "free")?,
+                always: columns(s, "always")?,
+                best: number(s, "best")? as usize,
+            };
+            best_subsets_script(ws, &settings)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

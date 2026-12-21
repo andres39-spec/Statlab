@@ -655,6 +655,17 @@ F(enter) = (SSE(without) − SSE(with)) / df_term / MSE(with),   F(remove) = Adj
 Cp = SSE / MSE(every candidate) − n + 2p
 ```
 
+## Best subsets
+
+Every subset of the k free predictors, 2ᵏ − 1 in all, each with the predictors chosen for every model, is fitted by least squares to the n rows where every value is present; for each number of free predictors the models with the smallest SSE are kept, ties in the order the subsets are taken. With p the model's coefficients (the constant among them) and MSE(full) the mean square error of the model of every predictor:
+
+```formula
+R² = 1 − SSE / SST,   R²(adj) = 1 − (SSE / (n − p)) / (SST / (n − 1)),   R²(pred) = 1 − PRESS / SST
+Cp = SSEₚ / MSE(full) − n + 2p,   S = √(SSE / (n − p))
+```
+
+AICc and BIC are those of Fit regression model. StatLab ranks the subsets by their SSE from the centred cross-products, factored as LDLᵀ in double-double arithmetic (a column within 1e-9 of its spread a combination of the ones before it is left out), and refits each model kept by Householder QR. See [best subsets regression](learn:best-subsets).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

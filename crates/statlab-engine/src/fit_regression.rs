@@ -904,3 +904,191 @@ pub fn fit_regression(input: &FitRegressionInput) -> Result<FitRegressionOutput,
         }
     }
 }
+
+/// The most free predictors best subsets fits every subset of (2¹⁵ − 1 models).
+pub const MOST_FREE: usize = 15;
+
+/// Stat › Regression › Best subsets: a response, the free predictors whose every subset is
+/// fitted, the predictors in every model, and how many of the best models of each size to keep.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct BestSubsetsInput {
+    pub y: Vec<f64>,
+    pub free: Vec<Vec<f64>>,
+    #[serde(default)]
+    pub always: Vec<Vec<f64>>,
+    /// How many models of each size to keep.
+    pub best: usize,
+    /// Each row's place in the worksheet (1, 2, … when left out).
+    #[serde(default)]
+    pub rows: Vec<usize>,
+}
+
+/// One of the best models of its size: its free predictors (by their places) and how well it fits.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Subset {
+    pub size: usize,
+    pub vars: Vec<usize>,
+    /// The coefficients the model keeps, the constant among them.
+    pub p: usize,
+    pub r_squared: Option<f64>,
+    pub r_squared_adj: Option<f64>,
+    pub r_squared_pred: Option<f64>,
+    pub cp: Option<f64>,
+    pub s: Option<f64>,
+    pub aicc: Option<f64>,
+    pub bic: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BestSubsetsOutput {
+    pub n: usize,
+    /// The coefficients of the model of every predictor, whose error Mallows' Cp is measured by.
+    pub full_p: usize,
+    pub models: Vec<Subset>,
+}
+
+/// Every subset of the free predictors, with the predictors in every model, fitted by least
+/// squares as Fit regression model fits them; for each number of free predictors, the `best`
+/// models with the smallest error (the largest R²), ties in the order the subsets are taken (by
+/// size, then as combinations in order). Mallows' Cp = SSE/MSE(every predictor) − n + 2p.
+pub fn best_subsets(input: &BestSubsetsInput) -> Result<BestSubsetsOutput, EngineError> {
+    let all = input.y.len();
+    let (a, k) = (input.always.len(), input.free.len());
+    if input.free.iter().chain(&input.always).any(|col| col.len() != all) || (!input.rows.is_empty() && input.rows.len() != all) {
+        return Err(EngineError::new("The response and the predictors must have the same number of values."));
+    }
+    if input.y.iter().chain(input.free.iter().flatten()).chain(input.always.iter().flatten()).any(|v| !v.is_finite()) {
+        return Err(EngineError::new("The values must be numbers."));
+    }
+    if k == 0 {
+        return Err(EngineError::new("Best subsets needs at least one free predictor."));
+    }
+    if k > MOST_FREE {
+        return Err(EngineError::new(format!("Best subsets takes at most {MOST_FREE} free predictors.")));
+    }
+    if input.best == 0 {
+        return Err(EngineError::new("Keep at least one model of each size."));
+    }
+    let fit_input = FitRegressionInput {
+        y: input.y.clone(),
+        continuous: input.always.iter().chain(&input.free).cloned().collect(),
+        categorical: Vec::new(),
+        terms: (0..a + k).map(|f| vec![f]).collect(),
+        weights: None,
+        rows: input.rows.clone(),
+        selection: None,
+    };
+    let prepared = Prepared::new(&fit_input);
+    let n = prepared.n;
+    let full = prepared.solve(&(0..a + k).collect::<Vec<_>>()).ok();
+    let full_p = full.as_ref().map_or(0, |solved| solved.p);
+    let mse_full = full.as_ref().filter(|solved| solved.sse > 0.0).map(|solved| solved.mse);
+    // Each subset is ranked by its error from the centred cross-products, factored as LDLᵀ in
+    // double-double with least_squares' rule for an aliased column (what is left of it after the
+    // columns before it at most 1e-9 of its spread about its mean, or no room left for it); only
+    // the models kept are fitted again by QR.
+    let total = a + k;
+    let count = Dd::new(n as f64);
+    let centred = |values: &[f64]| -> Vec<Dd> {
+        let mean = sum(values.iter().map(|&v| Dd::new(v))) / count;
+        values.iter().map(|&v| Dd::new(v) - mean).collect()
+    };
+    let xc: Vec<Vec<Dd>> = prepared.x.iter().map(|col| centred(col)).collect();
+    let yc = centred(&prepared.ys);
+    let dot = |u: &[Dd], v: &[Dd]| sum(u.iter().zip(v).map(|(&p, &q)| p * q));
+    let gram: Vec<Vec<Dd>> = (0..total).map(|i| (0..total).map(|j| dot(&xc[i], &xc[j])).collect()).collect();
+    let cross: Vec<Dd> = xc.iter().map(|col| dot(col, &yc)).collect();
+    let syy = dot(&yc, &yc).to_f64();
+    let mut models = Vec::new();
+    for size in 1..=k {
+        // Every subset of this size, as combinations in order, ranked by its error to 12 digits.
+        let mut fitted: Vec<(u64, usize, Vec<usize>)> = Vec::new();
+        let mut vars: Vec<usize> = (0..size).collect();
+        let mut index = 0;
+        loop {
+            let model: Vec<usize> = (0..a).chain(vars.iter().map(|&v| a + v)).collect();
+            if let Some(sse) = subset_error(&gram, &cross, syy, &model, n) {
+                let share = if syy > 0.0 { sse / syy } else { 0.0 };
+                fitted.push(((share * 1e12).round() as u64, index, vars.clone()));
+            }
+            index += 1;
+            // The next combination.
+            let Some(i) = (0..size).rev().find(|&i| vars[i] < k - size + i) else { break };
+            vars[i] += 1;
+            for j in i + 1..size {
+                vars[j] = vars[j - 1] + 1;
+            }
+        }
+        fitted.sort_by_key(|(key, index, _)| (*key, *index));
+        for (_, _, vars) in fitted.into_iter().take(input.best) {
+            let model: Vec<usize> = (0..a).chain(vars.iter().map(|&v| a + v)).collect();
+            let solved = prepared.solve(&model)?;
+            let criteria = prepared.criteria(&solved);
+            let cp = mse_full.and_then(|mse| finite(solved.sse / mse - n as f64 + 2.0 * solved.p as f64));
+            models.push(Subset {
+                size,
+                vars,
+                p: solved.p,
+                r_squared: criteria.r_squared,
+                r_squared_adj: criteria.r_squared_adj,
+                r_squared_pred: criteria.r_squared_pred,
+                cp,
+                s: finite(ldexp(solved.s, -prepared.sy)),
+                aicc: criteria.aicc,
+                bic: criteria.bic,
+            });
+        }
+    }
+    if models.is_empty() {
+        return Err(EngineError::new("No subset of the predictors leaves enough rows to fit it."));
+    }
+    Ok(BestSubsetsOutput { n, full_p, models })
+}
+
+/// The error of the model of these columns (by their places) from the centred cross-products, by
+/// LDLᵀ in double-double, a column left out as least_squares leaves it out (what is left of it
+/// after the columns kept before it at most 1e-9 of its spread, or as many coefficients as rows
+/// already); none when Fit regression model would refuse the model (no column kept, or no row
+/// left for the error).
+fn subset_error(gram: &[Vec<Dd>], cross: &[Dd], syy: f64, model: &[usize], n: usize) -> Option<f64> {
+    let mut kept: Vec<usize> = Vec::new();
+    let mut lower: Vec<Vec<Dd>> = Vec::new();
+    let mut pivots: Vec<Dd> = Vec::new();
+    let mut forward: Vec<Dd> = Vec::new();
+    let mut explained = Dd::ZERO;
+    for &j in model {
+        if kept.len() + 1 >= n {
+            continue;
+        }
+        // u_m = G[j][kept_m] − Σ_{q<m} u_q·L[m][q], and L[new][m] = u_m / d_m.
+        let mut u: Vec<Dd> = Vec::with_capacity(kept.len());
+        let mut row: Vec<Dd> = Vec::with_capacity(kept.len());
+        for m in 0..kept.len() {
+            let mut v = gram[j][kept[m]];
+            for q in 0..m {
+                v = v - u[q] * lower[m][q];
+            }
+            row.push(v / pivots[m]);
+            u.push(v);
+        }
+        let pivot = gram[j][j] - sum(u.iter().zip(&row).map(|(&a, &b)| a * b));
+        let spread = gram[j][j].to_f64();
+        if spread.is_nan() || spread <= 0.0 || pivot.to_f64() <= 1e-18 * spread {
+            continue;
+        }
+        let w = cross[j] - sum(row.iter().zip(&forward).map(|(&l, &f)| l * f));
+        explained = explained + w * w / pivot;
+        kept.push(j);
+        lower.push(row);
+        pivots.push(pivot);
+        forward.push(w);
+    }
+    let p = kept.len() + 1;
+    if kept.is_empty() || n <= p {
+        return None;
+    }
+    Some((Dd::new(syy) - explained).to_f64().max(0.0))
+}

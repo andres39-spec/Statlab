@@ -1415,6 +1415,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.quality.attribute-agreement" => super::attribute_agreement::read_attribute_agreement(meta, value),
         "stat.regression.fitted-line" => super::regression::read_fitted_line(meta, value),
         "stat.regression.fit" => super::fit_regression::read_fit_regression(meta, value),
+        "stat.regression.best-subsets" => super::best_subsets::read_best_subsets(meta, value),
         "stat.anova.main-effects" => super::factor_plots::read_factor_plots(meta, value, false),
         "stat.anova.interaction" => super::factor_plots::read_factor_plots(meta, value, true),
         "stat.tables.tally" | "stat.tables.cross-tabulation" | "stat.tables.chi-square-fit" => super::tables::read_tables(id, meta, value),

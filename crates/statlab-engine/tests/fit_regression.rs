@@ -269,3 +269,67 @@ fn refuse_a_selection_it_cannot_make() {
     .unwrap_err();
     assert!(error.contains("Backward elimination needs"), "{error}");
 }
+
+#[test]
+fn reproduce_the_best_subsets_references() {
+    for case in references()["bestSubsets"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        let out = run("stat.regression.best-subsets", &case["input"].to_string()).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let out: Value = serde_json::from_str(&out).unwrap();
+        let scale = case["input"]["y"].as_array().unwrap().iter().fold(0.0f64, |m, v| m.max(v.as_f64().unwrap().abs()));
+        agree(&out, &case["output"], name, scale, false);
+    }
+}
+
+#[test]
+fn best_subsets_refuse_what_they_cannot_fit() {
+    let refused = |input: Value| run("stat.regression.best-subsets", &input.to_string()).unwrap_err().to_string();
+    assert_eq!(refused(json!({"y": [1, 2, 3], "free": [], "best": 2})), "Best subsets needs at least one free predictor.");
+    assert_eq!(refused(json!({"y": [1, 2, 3], "free": [[1, 2, 3]], "best": 0})), "Keep at least one model of each size.");
+    assert_eq!(
+        refused(json!({"y": [1, 2, 3], "free": [[1, 2]], "best": 1})),
+        "The response and the predictors must have the same number of values."
+    );
+    let many: Vec<Vec<f64>> = (0..16).map(|j| (0..20).map(|i| ((i * 7 + j * 3) % 11) as f64).collect()).collect();
+    assert_eq!(refused(json!({"y": vec![1.0; 20], "free": many, "best": 1})), "Best subsets takes at most 15 free predictors.");
+    assert_eq!(refused(json!({"y": [1, 2], "free": [[1, 2]], "best": 1})), "No subset of the predictors leaves enough rows to fit it.");
+}
+
+/// The Learn article's warpage records (content/learn/en/best-subsets.md): the best two models of
+/// each size of five molding settings, to the digits the article prints.
+#[test]
+fn reproduce_the_best_subsets_learn_article() {
+    let melt = [216, 221, 235, 214, 209, 234, 218, 214, 233, 233, 232, 229, 229, 226, 225, 234, 236, 236, 238, 225];
+    let mold = [45, 60, 65, 40, 45, 75, 45, 45, 80, 65, 55, 60, 65, 50, 45, 70, 65, 60, 75, 60];
+    let pressure = [51, 58, 64, 69, 86, 78, 64, 51, 56, 90, 68, 78, 52, 51, 84, 74, 62, 63, 54, 57];
+    let time = [2.7, 3.7, 3.4, 3.9, 5.2, 4.0, 4.0, 2.8, 3.5, 4.9, 4.5, 4.8, 2.8, 3.2, 5.6, 5.3, 2.6, 4.1, 3.3, 3.2];
+    let cooling = [25, 24, 15, 17, 15, 21, 11, 11, 16, 14, 23, 21, 18, 20, 20, 22, 24, 12, 19, 12];
+    let warpage = [1.92, 1.79, 2.01, 2.10, 1.90, 1.41, 2.29, 2.54, 1.84, 1.63, 1.87, 1.71, 2.15, 2.12, 1.77, 1.47, 1.79, 2.35, 1.79, 2.16];
+    let output =
+        run("stat.regression.best-subsets", &json!({ "y": warpage, "free": [melt, mold, pressure, time, cooling], "best": 2 }).to_string())
+            .unwrap();
+    let output: Value = serde_json::from_str(&output).unwrap();
+    // Size, predictors (melt 0, mold 1, pressure 2, time 3, cooling 4), R², R²(adj), R²(pred), Cp, S.
+    type Row = (usize, &'static [usize], f64, f64, f64, f64, f64);
+    let printed: [Row; 9] = [
+        (1, &[4], 40.1, 36.8, 25.6, 137.1, 0.2285),
+        (1, &[2], 30.7, 26.9, 16.3, 161.1, 0.2457),
+        (2, &[2, 4], 71.5, 68.2, 61.7, 58.7, 0.1620),
+        (2, &[3, 4], 61.5, 57.0, 48.8, 84.3, 0.1884),
+        (3, &[1, 2, 4], 92.4, 91.0, 88.6, 7.4, 0.0862),
+        (3, &[1, 3, 4], 84.5, 81.5, 76.7, 27.7, 0.1234),
+        (4, &[0, 1, 2, 4], 94.5, 93.0, 89.8, 4.1, 0.0759),
+        (4, &[1, 2, 3, 4], 92.4, 90.4, 86.2, 9.4, 0.0890),
+        (5, &[0, 1, 2, 3, 4], 94.5, 92.6, 88.4, 6.0, 0.0783),
+    ];
+    let models = output["models"].as_array().unwrap();
+    assert_eq!(models.len(), printed.len());
+    for (model, (size, vars, r2, adj, pred, cp, s)) in models.iter().zip(printed) {
+        assert_eq!(model["size"], json!(size));
+        assert_eq!(model["vars"], json!(vars), "{size}");
+        let tenth = |key: &str| (model[key].as_f64().unwrap() * 1000.0).round() / 10.0;
+        assert_eq!((tenth("rSquared"), tenth("rSquaredAdj"), tenth("rSquaredPred")), (r2, adj, pred), "{vars:?}");
+        assert_eq!((model["cp"].as_f64().unwrap() * 10.0).round() / 10.0, cp, "{vars:?}");
+        assert_eq!((model["s"].as_f64().unwrap() * 1e4).round() / 1e4, s, "{vars:?}");
+    }
+}

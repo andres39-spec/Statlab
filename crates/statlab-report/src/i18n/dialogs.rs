@@ -1299,6 +1299,22 @@ pub const frHierarchical: Localized = Localized {
     es: "Mantener el modelo jerárquico (un producto o cuadrado solo con sus predictores)",
 };
 
+pub const bsFree: Localized = Localized { en: "Free predictors", es: "Predictores libres" };
+pub const bsFreeHint: Localized = Localized {
+    en: "Numeric columns whose every combination is fitted, at most 15. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Columnas numéricas de las que se ajusta cada combinación, como máximo 15. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const bsNoFree: Localized = Localized { en: "Choose at least one free predictor.", es: "Elige al menos un predictor libre." };
+pub const bsTooMany: Localized = Localized {
+    en: "{count} free predictors chosen; best subsets takes at most {max}.",
+    es: "{count} predictores libres elegidos; mejores subconjuntos toma como máximo {max}.",
+};
+pub const bsAlways: Localized = Localized { en: "Predictors in every model", es: "Predictores en todos los modelos" };
+pub const bsAlwaysHint: Localized =
+    Localized { en: "Optional: numeric columns every model holds.", es: "Opcional: columnas numéricas que tiene cada modelo." };
+pub const bsBest: Localized = Localized { en: "Models of each size", es: "Modelos de cada tamaño" };
+pub const bsBestInvalid: Localized = Localized { en: "Enter a whole number from 1 to 10.", es: "Escribe un número entero de 1 a 10." };
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1967,4 +1983,12 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("frAlphaInvalid", frAlphaInvalid),
     ("frAlphaOrder", frAlphaOrder),
     ("frHierarchical", frHierarchical),
+    ("bsFree", bsFree),
+    ("bsFreeHint", bsFreeHint),
+    ("bsNoFree", bsNoFree),
+    ("bsTooMany", bsTooMany),
+    ("bsAlways", bsAlways),
+    ("bsAlwaysHint", bsAlwaysHint),
+    ("bsBest", bsBest),
+    ("bsBestInvalid", bsBestInvalid),
 ];

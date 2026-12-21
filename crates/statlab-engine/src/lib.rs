@@ -163,6 +163,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.attribute-agreement",
     "stat.regression.fitted-line",
     "stat.regression.fit",
+    "stat.regression.best-subsets",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -256,6 +257,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.attribute-agreement" => run_with(input, |input| attribute_agreement::attribute_agreement(&input)),
         "stat.regression.fitted-line" => run_with(input, |input| regression::fitted_line(&input)),
         "stat.regression.fit" => run_with(input, |input| fit_regression::fit_regression(&input)),
+        "stat.regression.best-subsets" => run_with(input, |input| fit_regression::best_subsets(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

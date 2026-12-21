@@ -11,6 +11,7 @@ pub mod association;
 pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic_tests;
+pub mod best_subsets;
 pub mod capability;
 pub mod capability_python;
 pub mod category_graphs;

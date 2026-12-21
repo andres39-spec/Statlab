@@ -46,6 +46,11 @@ of variance with its lack of fit, and observation 9's fit, residual and
 standardized residual); and NIST StRD's certified Longley fit, to 12 of its
 15 digits.
 
+Best subsets (Stat › Regression › Best subsets) fits every subset of the free predictors the
+same way, keeps the best of each size by their error, and gives each Mallows' Cp from the error of
+the model of every predictor; it reproduces Hald's cement as Montgomery, Peck and Vining (Table
+10.1) and Draper and Smith (section 15.1) print every subset's R² and Cp.
+
 The output is src/analyses/references/fit-regression.json. Run from the
 repository root:
 
@@ -615,4 +620,71 @@ case('Wrinkle resistance, forward by AICc without the hierarchy', RATING, [CONC,
 case('Shifts by lines and temperature, stepwise', out, [temp], [(['Day', 'Night'], shift_codes), (['1', '2', '3'], line_codes)],
      terms=[[0], [1], [2], [0, 1], [0, 2], [1, 2]], selection={'method': 'stepwise', 'alphaEnter': 0.1, 'alphaRemove': 0.1})
 
-json.dump({'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)
+
+def best_subsets(inp):
+    """Every subset of the free predictors (with the predictors in every model) fitted by least
+    squares; for each number of free predictors, the `best` with the smallest error, ties (to 12
+    digits of SSE/SST) in the order the subsets are taken, as itertools.combinations takes them.
+    Mallows' Cp = SSE/MSE(every predictor) − n + 2p."""
+    a, k = len(inp['always']), len(inp['free'])
+    fit_inp = {'y': inp['y'], 'continuous': inp['always'] + inp['free'], 'categorical': [], 'terms': [[f] for f in range(a + k)],
+               'weights': None, 'rows': inp.get('rows')}
+    D = prepare(fit_inp)
+    n = D['n']
+    sst = wss(D['y'], D['w'])
+    full = fit_model(D, list(range(a + k)), full=False)
+    mse_full = full['sse'] / (n - full['p']) if full is not None and full['sse'] > 0 else None
+    models = []
+    for size in range(1, k + 1):
+        fitted = []
+        for index, vars_ in enumerate(itertools.combinations(range(k), size)):
+            fit = fit_model(D, list(range(a)) + [a + v for v in vars_], full=False)
+            if fit is None:
+                continue
+            share = fit['sse'] / sst if sst > 0 else mp.mpf(0)
+            fitted.append((int(mp.nint(share * mp.mpf(10) ** 12)), index, list(vars_), fit))
+        fitted.sort(key=lambda m: (m[0], m[1]))
+        for _, _, vars_, fit in fitted[: inp['best']]:
+            models.append({
+                'size': size, 'vars': vars_, 'p': fit['p'], 'rSquared': fit['rSquared'], 'rSquaredAdj': fit['rSquaredAdj'],
+                'rSquaredPred': fit['rSquaredPred'],
+                'cp': number(fit['sse'] / mse_full - n + 2 * fit['p']) if mse_full is not None else None,
+                's': fit['s'], 'aicc': fit['aicc'], 'bic': fit['bic'],
+            })
+    return {'n': n, 'fullP': full['p'] if full is not None else 0, 'models': models}
+
+
+SUBSETS = []
+
+
+def subsets(name, y, free, always=(), best=2):
+    inp = {'y': [float(v) for v in y], 'free': [list(map(float, col)) for col in free], 'always': [list(map(float, col)) for col in always],
+           'best': best, 'rows': list(range(1, len(y) + 1))}
+    out = best_subsets(inp)
+    SUBSETS.append({'name': name, 'input': inp, 'output': out})
+    return out
+
+
+# Hald's cement, every subset, as Montgomery, Peck and Vining (Table 10.1 and Example 10.1) and
+# Draper and Smith (section 15.1) print them: R² in percent and Mallows' Cp.
+every = subsets('Hald cement, every subset', HALD_Y, HALD_X, best=6)
+table = {tuple(m['vars']): m for m in every['models']}
+for vars_, r2, cp in [((3,), 67.45, 138.73), ((1,), 66.63, 142.49), ((0,), 53.39, 202.55), ((2,), 28.59, 315.15),
+                      ((0, 1), 97.87, 2.68), ((0, 3), 97.25, 5.50), ((2, 3), 93.53, 22.37), ((1, 2), 84.70, 62.44),
+                      ((0, 1, 3), 98.23, 3.02), ((0, 1, 2), 98.23, 3.04), ((0, 2, 3), 98.13, 3.50), ((1, 2, 3), 97.28, 7.34),
+                      ((0, 1, 2, 3), 98.24, 5.00)]:
+    assert printed(100 * table[vars_]['rSquared'], r2, 2) and printed(table[vars_]['cp'], cp, 2), (vars_, table[vars_])
+assert [m['vars'] for m in every['models'] if m['size'] == 2][:2] == [[0, 1], [0, 3]]
+subsets('Hald cement, the best two of each size', HALD_Y, HALD_X)
+subsets('Hald cement, x4 in every model', HALD_Y, HALD_X[:3], always=[HALD_X[3]], best=1)
+subsets('Wrinkle resistance, the best three of each size', RATING, [CONC, RATIO, TEMP, TIME], best=3)
+# Six seeded predictors, one of them twice the first (aliased wherever both are in), and one noise.
+z = [[round(float(v), 2) for v in rng.uniform(0, 10, 25)] for _ in range(5)]
+yz = [round(4 + 1.5 * a - 0.8 * b + 0.3 * c + float(rng.standard_normal()), 2) for a, b, c in zip(z[0], z[1], z[2])]
+subsets('Six predictors, one the double of another', yz, z + [[2 * v for v in z[0]]], best=2)
+subsets('Too few rows for the larger subsets', [3.0, 5.0, 4.0, 7.0], [[1, 2, 3, 4], [0, 1, 1, 3], [2, 0, 1, 1], [5, 3, 2, 2]], best=2)
+subsets('An exact plane', [3 + 2 * a - b for a, b in zip([1, 2, 3, 4, 5, 6], [0, 1, 1, 3, 2, 5])], [[1, 2, 3, 4, 5, 6], [0, 1, 1, 3, 2, 5], [4, 1, 3, 2, 6, 5]], best=3)
+subsets('Values near 1e200', [v * 1e200 for v in HALD_Y], [[v * 1e-150 for v in col] for col in HALD_X], best=2)
+subsets('A flat response', [4.0] * 6, [[1, 2, 3, 4, 5, 6], [2, 1, 2, 1, 2, 1]], best=2)
+
+json.dump({'cases': CASES, 'bestSubsets': SUBSETS}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)

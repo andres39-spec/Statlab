@@ -26,6 +26,7 @@ pub mod association;
 pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic;
+pub mod best_subsets;
 pub mod control;
 pub mod emp;
 pub mod equivalence;
@@ -77,6 +78,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(emp::WORDS)
         .chain(regression::WORDS)
         .chain(fit_regression::WORDS)
+        .chain(best_subsets::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

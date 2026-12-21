@@ -10,6 +10,7 @@ pub const TESTS: &[Test] = &[
     ("regression: a fitted line with a prediction, refusing the same column twice", fitted_line_runs),
     ("regression: a model with a continuous and a categorical predictor, refusing none", fit_regression_runs),
     ("regression: stepwise selection of Hald's cement, refusing an alpha to enter above the alpha to remove", stepwise_runs),
+    ("regression: best subsets of Hald's cement, refusing 11 models of each size", best_subsets_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -118,6 +119,41 @@ fn stepwise_runs(site: &Site) -> Result<()> {
     // Heat = 52.5773 + 1.46831 X1 + 0.662250 X2.
     let text = page.text(entry)?;
     for expected in ["Stepwise", "52.5773", "1.46831", "0.66225", "0.205"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn best_subsets_runs(site: &Site) -> Result<()> {
+    // Hald's cement, as Montgomery, Peck and Vining's Table 10.1 lists every subset.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Heat", "type": "numeric", "values": [78.5, 74.3, 104.3, 87.6, 95.9, 109.2, 102.7, 72.5, 93.1, 115.9, 83.8, 113.3, 109.4] },
+        { "name": "X1", "type": "numeric", "values": [7, 1, 11, 11, 7, 11, 3, 1, 2, 21, 1, 11, 10] },
+        { "name": "X2", "type": "numeric", "values": [26, 29, 56, 31, 52, 55, 71, 31, 54, 47, 40, 66, 68] },
+        { "name": "X3", "type": "numeric", "values": [6, 15, 8, 8, 6, 9, 17, 22, 18, 4, 23, 9, 8] },
+        { "name": "X4", "type": "numeric", "values": [60, 52, 20, 47, 33, 22, 6, 44, 22, 26, 34, 12, 12] },
+    ])))?;
+    page.wait_eq("78.5".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "Regression", "Best subsets"], "Best subsets")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let free = page.find(Some(dialog), "listbox", Name::Is("Free predictors"))?;
+    page.pick_options(free, &["C2 X1", "C3 X2", "C4 X3", "C5 X4"], true)?;
+    let best = page.find(Some(dialog), "textbox", Name::Is("Models of each size"))?;
+    assert_eq!(page.prop(best, "value")?, json!("2"));
+    page.fill(best, "11")?;
+    page.wait_eq(json!(true), |page| page.prop(ok, "disabled"))?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Enter a whole number from 1 to 10.")))?;
+    page.fill(best, "2")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.regression.best-subsets");
+    assert_eq!(call["input"]["best"], json!(2));
+    assert_eq!(call["input"]["free"].as_array().map(Vec::len), Some(4));
+    // X1 and X2: R-sq 97.87% and Cp 2.68; X4 alone 67.45%; all four 98.24%.
+    let text = page.text(entry)?;
+    for expected in ["Best subsets regression of Heat", "97.87", "2.68", "67.45", "98.24"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

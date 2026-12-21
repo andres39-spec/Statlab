@@ -1941,6 +1941,27 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.regression.best-subsets" => vec![
+            ("response", n("The numeric column to predict.", "La columna numérica que se predice.")),
+            (
+                "free",
+                n(
+                    "The numeric columns whose every combination is fitted, 1 to 15.",
+                    "Las columnas numéricas de las que se ajusta cada combinación, de 1 a 15.",
+                ),
+            ),
+            (
+                "always",
+                n("Numeric columns in every model; [] for none.", "Columnas numéricas que están en todos los modelos; [] para ninguna."),
+            ),
+            (
+                "best",
+                n(
+                    "How many of the best models of each size to list, 1 to 10.",
+                    "Cuántos de los mejores modelos de cada tamaño se listan, de 1 a 10.",
+                ),
+            ),
+        ],
         "stat.quality.gage.emp" => vec![
             (
                 "part",
@@ -2368,6 +2389,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.regression.fit" => n(
             "At least one predictor; no column is a predictor twice; the response and the weights are not predictors, and differ; \"alphaEnter\" and \"alphaRemove\" are above 0 and at most 1, and stepwise needs \"alphaEnter\" at most \"alphaRemove\".",
             "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos; \"alphaEnter\" y \"alphaRemove\" están por encima de 0 y son a lo sumo 1, y por pasos necesita \"alphaEnter\" a lo sumo \"alphaRemove\".",
+        ),
+        "stat.regression.best-subsets" => n(
+            "No column is a predictor twice, and the response is not a predictor.",
+            "Ninguna columna es predictor dos veces, y la respuesta no es predictor.",
         ),
         "stat.quality.gage.emp" => n(
             "The part, operator and readings are different columns; \"alpha\" is positive; \"decision\" is between 0 and 1; \"increment\" is positive.",

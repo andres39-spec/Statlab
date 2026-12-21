@@ -2,7 +2,8 @@
 //! model, the confidence level, values of X to predict at, and which bands and plots to draw. And
 //! Fit regression model: a response, continuous and categorical predictors, the model's terms,
 //! weights, the residual plots and how to choose the terms (every one, stepwise, forward, backward
-//! or forward by AICc or BIC).
+//! or forward by AICc or BIC). And Best subsets: a response, the free predictors whose every
+//! combination is fitted, the predictors in every model and how many models of each size to list.
 
 use std::rc::Rc;
 
@@ -10,6 +11,7 @@ use leptos::prelude::*;
 use serde_json::json;
 use statlab_report::i18n::dialogs as dl;
 
+use statlab_data::settings::MOST_FREE_PREDICTORS;
 use statlab_report::scripts::fit_regression::MOST_LEVELS;
 
 use super::analyses::{group_count, hint, initial_columns, numeric_columns, words};
@@ -237,6 +239,80 @@ pub(crate) fn fit_regression(tool: Tool) -> Form {
                 {move || uses_enter().then(|| field_of(tool, dl::frAlphaEnter, enter_text, enter, None, true))}
                 {move || uses_remove().then(|| field_of(tool, dl::frAlphaRemove, remove_text, remove, None, true))}
                 {move || (selection.get() != "none").then(|| check(tool, dl::frHierarchical, hierarchical))}
+            }
+            .into_any()
+        }),
+    }
+}
+
+pub(crate) fn best_subsets(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let initial = initial_columns(&usable, tool);
+    // The first column chosen is the response and the rest the free predictors.
+    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let free = RwSignal::new(initial.iter().skip(1).copied().collect::<Vec<_>>());
+    let always = RwSignal::new(Vec::<usize>::new());
+    let best_text = RwSignal::new("2".to_owned());
+    let best = read(tool, best_text, |value| value.fract() == 0.0 && (1.0..=10.0).contains(&value), dl::bsBestInvalid);
+    let none = Signal::derive(move || free.with(Vec::is_empty));
+    let too_many = Signal::derive(move || free.with(|free| free.len() > MOST_FREE_PREDICTORS));
+    let can_submit =
+        Signal::derive(move || response.get() >= 0 && !none.get() && !too_many.get() && best.with(|(value, _)| value.is_some()));
+    // A column chosen in one place leaves the others.
+    Effect::new(move |_| {
+        let chosen = response.get();
+        if chosen >= 0 {
+            let chosen = chosen as usize;
+            free.update(|picked| picked.retain(|&column| column != chosen));
+            always.update(|picked| picked.retain(|&column| column != chosen));
+        }
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({
+                "response": response.get_untracked(),
+                "free": free.get_untracked(),
+                "always": always.get_untracked(),
+                "best": best.get_untracked().0,
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let responses = Signal::stored(usable.clone());
+            let numeric = usable.clone();
+            let free_columns = Signal::derive(move || {
+                let response = response.get();
+                always.with(|always| {
+                    numeric.iter().copied().filter(|&index| index as i64 != response && !always.contains(&index)).collect::<Vec<_>>()
+                })
+            });
+            let numeric = usable.clone();
+            let always_columns = Signal::derive(move || {
+                let response = response.get();
+                free.with(|free| {
+                    numeric.iter().copied().filter(|&index| index as i64 != response && !free.contains(&index)).collect::<Vec<_>>()
+                })
+            });
+            let free_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                if none.get() {
+                    tool.t(dl::bsNoFree)().to_owned()
+                } else if too_many.get() {
+                    tool.say(dl::bsTooMany, &[("count", &free.with(Vec::len).to_string()), ("max", &MOST_FREE_PREDICTORS.to_string())])
+                } else {
+                    tool.t(dl::bsFreeHint)().to_owned()
+                }
+            }));
+            let bad_free = Signal::derive(move || none.get() || too_many.get());
+            view! {
+                {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, dl::frResponseHint))}
+                {column_picks(tool, words(tool, dl::bsFree), free_columns, free.into(), move |picked| free.set(picked), free_hint, bad_free)}
+                {column_picks(tool, words(tool, dl::bsAlways), always_columns, always.into(), move |picked| always.set(picked), Some(Box::new(move || tool.t(dl::bsAlwaysHint)().to_owned())), Signal::stored(false))}
+                {field_of(tool, dl::bsBest, best_text, best, None, true)}
             }
             .into_any()
         }),

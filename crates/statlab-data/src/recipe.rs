@@ -660,6 +660,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("alphaRemove", Js::Null),
             ("hierarchical", Js::Bool(true)),
         ],
+        "stat.regression.best-subsets" => vec![("always", Js::Array(Vec::new())), ("best", Js::Number(2.0))],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![
             ("lower", Js::Null),

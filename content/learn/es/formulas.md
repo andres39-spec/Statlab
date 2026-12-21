@@ -655,6 +655,17 @@ F(entrar) = (SSE(sin) − SSE(con)) / gl_término / MSE(con),   F(salir) = MC aj
 Cp = SSE / MSE(todos los candidatos) − n + 2p
 ```
 
+## Mejores subconjuntos
+
+Cada subconjunto de los k predictores libres, 2ᵏ − 1 en total, cada uno con los predictores elegidos para todos los modelos, se ajusta por mínimos cuadrados a las n filas donde todos los valores están presentes; para cada cantidad de predictores libres se conservan los modelos de menor SSE, los empates en el orden en que se toman los subconjuntos. Con p los coeficientes del modelo (la constante entre ellos) y MSE(completo) el cuadrado medio del error del modelo con todos los predictores:
+
+```formula
+R² = 1 − SSE / SST,   R²(ajust.) = 1 − (SSE / (n − p)) / (SST / (n − 1)),   R²(pred.) = 1 − PRESS / SST
+Cp = SSEₚ / MSE(completo) − n + 2p,   S = √(SSE / (n − p))
+```
+
+AICc y BIC son los de Ajustar modelo de regresión. StatLab ordena los subconjuntos por su SSE a partir de los productos cruzados centrados, factorizados como LDLᵀ en aritmética doble-doble (una columna que a menos de 1e-9 de su dispersión es combinación de las anteriores se deja fuera), y vuelve a ajustar cada modelo conservado por QR de Householder. Ver [regresión de mejores subconjuntos](learn:best-subsets).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

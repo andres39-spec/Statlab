@@ -137,6 +137,7 @@ fn sample(id: &str) -> Json {
             "response": 0, "continuous": [1], "categorical": [2], "model": "interactions", "weights": -1, "residuals": true,
             "selection": "stepwise", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
         }),
+        "stat.regression.best-subsets" => json!({ "response": 0, "free": [1, 6], "always": [], "best": 2 }),
         "stat.quality.gage.emp" => {
             json!({ "part": 6, "operator": 2, "column": 0, "method": "xbarR", "alpha": 0.1, "decision": 0.01, "increment": 0.1 })
         }
@@ -289,7 +290,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 91);
+    assert_eq!(ANALYSES.len(), 92);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
