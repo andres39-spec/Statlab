@@ -42,6 +42,8 @@ pub const TESTS: &[Test] = &[
     ("plackett-burman design: lays out replicates as blocks with center points, shuffled within each", plackett_burman_design),
     ("response surface design: writes a central composite design in two orthogonal blocks", composite_design),
     ("response surface design: writes a Box-Behnken design with a block for each replicate", box_behnken_design),
+    ("mixture design: writes the Learn article's augmented simplex lattice", mixture_lattice),
+    ("mixture design: writes the extreme vertices of a flare's limits", mixture_extreme_vertices),
     ("tools: each links to its Learn article, in a new tab", learn_links),
 ];
 
@@ -894,6 +896,95 @@ fn box_behnken_design(site: &Site) -> Result<()> {
     for (i, &kind) in point.iter().enumerate() {
         let zeros = settings.iter().filter(|factor| factor[i] == 0.).count();
         assert_eq!(zeros, if kind == 0. { 3 } else { 1 }, "run {i}");
+    }
+    tool.page.no_errors()
+}
+
+const MIXTURE: [&str; 4] = ["Stat", "DOE", "Mixture design", "Create mixture design"];
+
+fn mixture_lattice(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &MIXTURE)?;
+    assert_eq!(tool.value("textbox", "Number of components")?, "3");
+    assert_eq!(tool.value("textbox", "Degree of the lattice")?, "2");
+    tool.wait_status(
+        "10 runs: 3 vertices, 3 other blends on the edges and faces, 1 at the centroid and 3 axial check blends, in 1 block.",
+    )?;
+    tool.fill("Degree of the lattice", "0")?;
+    tool.wait_status("Give the degree as a whole number from 1 to 10.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Degree of the lattice", "2")?;
+    tool.fill("Component 2: name", "A")?;
+    tool.wait_status("Component 2 needs a name of its own, a lower limit of 0 or more and an upper limit above it.")?;
+    tool.fill("Component 2: name", "B")?;
+    tool.click("checkbox", "Randomize the runs within each block")?;
+    tool.wait_status(
+        "10 runs: 3 vertices, 3 other blends on the edges and faces, 1 at the centroid and 3 axial check blends, in 1 block.",
+    )?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created a simplex lattice mixture design of degree 2: 3 components, 10 runs, 1 block, in columns C4 to C10, in standard order."
+    );
+    let names: Vec<&Value> = (3..10).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(
+        names,
+        [&json!("Std order"), &json!("Run order"), &json!("Pt type"), &json!("Blocks"), &json!("A"), &json!("B"), &json!("C")]
+    );
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1., 1., 1., 2., 2., 2., 0., -1., -1., -1.]));
+    let (third, sixth) = (1.0 / 3.0, 1.0 / 6.0);
+    assert_eq!(norm(&worksheet[7]["values"]), numbers(&[1., 0., 0., 0.5, 0.5, 0., third, 2. / 3., sixth, sixth]));
+    tool.page.no_errors()
+}
+
+fn mixture_extreme_vertices(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &MIXTURE)?;
+    tool.click("radio", "Extreme vertices (lower and upper limits)")?;
+    assert_eq!(tool.value("textbox", "Degree of the design")?, "1");
+    tool.fill("Number of components", "4")?;
+    // McLean and Anderson's flare: magnesium, two nitrates and a binder.
+    for (n, (name, low, high)) in
+        [("Mg", "0.4", "0.6"), ("NaNO3", "0.1", "0.5"), ("SrNO3", "0.1", "0.5"), ("Binder", "0.03", "0.08")].into_iter().enumerate()
+    {
+        tool.fill(&format!("Component {}: name", n + 1), name)?;
+        tool.fill(&format!("Component {}: lower limit", n + 1), low)?;
+        tool.fill(&format!("Component {}: upper limit", n + 1), high)?;
+    }
+    tool.wait_status(
+        "17 runs: 8 vertices, 0 other blends on the edges and faces, 1 at the centroid and 8 axial check blends, in 1 block.",
+    )?;
+    tool.fill("Component 1: lower limit", "0.9")?;
+    tool.wait_status("Component 1 needs a name of its own, a lower limit of 0 or more and an upper limit above it.")?;
+    tool.fill("Component 1: upper limit", "0.95")?;
+    tool.wait_status(
+        "The lower limits must add up to less than the total, and the upper ones to more, so that some blends are left to try.",
+    )?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Component 1: lower limit", "0.4")?;
+    tool.fill("Component 1: upper limit", "0.6")?;
+    tool.fill("Degree of the design", "2")?;
+    tool.click("checkbox", "Add the axial check blends, halfway between the centroid and each vertex")?;
+    tool.fill("Replicates", "2")?;
+    tool.click("checkbox", "Put each replicate in a block of its own")?;
+    tool.fill("Seed", "11")?;
+    tool.wait_status(
+        "42 runs: 16 vertices, 24 other blends on the edges and faces, 2 at the centroid and 0 axial check blends, in 2 blocks.",
+    )?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created an extreme vertices mixture design of degree 2: 4 components, 42 runs, 2 blocks, in columns C4 to C11, the runs shuffled within each block (seed 11)."
+    );
+    let column = |j: usize| -> Vec<f64> { worksheet[j]["values"].as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
+    assert_eq!(column(6), [[1.; 21], [2.; 21]].concat());
+    // Every blend adds up to 1 and keeps each component within its limits.
+    let amounts: Vec<Vec<f64>> = (7..11).map(column).collect();
+    for i in 0..42 {
+        let total: f64 = amounts.iter().map(|component| component[i]).sum();
+        assert!((total - 1.0).abs() < 1e-12, "run {i}: {total}");
+        assert!((0.4 - 1e-12..=0.6 + 1e-12).contains(&amounts[0][i]) && (0.03 - 1e-12..=0.08 + 1e-12).contains(&amounts[3][i]));
     }
     tool.page.no_errors()
 }

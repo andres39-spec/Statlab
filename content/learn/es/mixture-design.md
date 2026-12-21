@@ -3,7 +3,7 @@ title: Diseño de mezclas: retícula simplex y centroide, con ejemplo
 description: Cómo funcionan los diseños de mezclas cuando los ingredientes deben sumar 100%: retícula simplex y centroide simplex, el modelo de Scheffé y un ejemplo.
 slug: diseno-de-mezclas
 category: doe
-tools: stat.doe.mixture
+tools: stat.doe.mixture.create, stat.doe.mixture.analyze
 related: doe-explained, optimal-design, response-surface-design, response-optimizer, factorial-design
 updated: 2026-12-02
 ---

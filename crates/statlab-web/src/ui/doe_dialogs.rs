@@ -89,7 +89,7 @@ fn default_runs(kind: Kind, k: usize) -> usize {
 }
 
 /// The blocks in words, in a language.
-fn blocks_in(blocks: usize, lang: Lang) -> String {
+pub(crate) fn blocks_in(blocks: usize, lang: Lang) -> String {
     if blocks == 1 { dl::doeOneBlock.get(lang).to_owned() } else { translate(&dl::doeBlocksCount, lang, &[("count", &blocks.to_string())]) }
 }
 
@@ -573,7 +573,7 @@ pub(crate) fn general(tool: Tool) -> Form {
     }
 }
 
-fn count_in(n: usize, lang: Lang) -> String {
+pub(crate) fn count_in(n: usize, lang: Lang) -> String {
     super::tools::count_in(n as f64, lang)
 }
 
@@ -882,7 +882,7 @@ impl SurfacePlan {
 }
 
 /// A number to six significant digits, in the regional settings' decimal mark.
-fn short(value: f64, regional: statlab_data::regional::Regional) -> String {
+pub(crate) fn short(value: f64, regional: statlab_data::regional::Regional) -> String {
     let text = statlab_data::js::to_precision_number(value, 6);
     statlab_data::format::format_number(text.parse().unwrap_or(value), regional)
 }

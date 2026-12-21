@@ -3,7 +3,7 @@ title: Mixture design: simplex lattice and centroid, with an example
 description: How mixture designs work when ingredients must add up to 100%: simplex lattice and simplex centroid designs, the Scheffé model and a worked blend example.
 slug: mixture-design
 category: doe
-tools: stat.doe.mixture
+tools: stat.doe.mixture.create, stat.doe.mixture.analyze
 related: doe-explained, optimal-design, response-surface-design, response-optimizer, factorial-design
 updated: 2026-12-02
 ---

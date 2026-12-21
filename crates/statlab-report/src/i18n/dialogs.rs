@@ -1634,6 +1634,81 @@ pub const rsmLogBoxBehnken: Localized = Localized {
     es: "Se creó un diseño de Box-Behnken: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
 };
 pub const rsmColumnPoint: Localized = Localized { en: "Pt type", es: "Tipo de pto" };
+pub const mixType: Localized = Localized { en: "Design", es: "Diseño" };
+pub const mixLattice: Localized = Localized { en: "Simplex lattice", es: "Retícula simplex" };
+pub const mixCentroid: Localized = Localized { en: "Simplex centroid", es: "Centroide simplex" };
+pub const mixExtreme: Localized =
+    Localized { en: "Extreme vertices (lower and upper limits)", es: "Vértices extremos (límites inferior y superior)" };
+pub const mixComponents: Localized = Localized { en: "Number of components", es: "Número de componentes" };
+pub const mixComponentsInvalid: Localized = Localized {
+    en: "Give the number of components as a whole number from {min} to {max}.",
+    es: "Da el número de componentes como un número entero de {min} a {max}.",
+};
+pub const mixDegree: Localized = Localized { en: "Degree of the lattice", es: "Grado de la retícula" };
+pub const mixDegreeHint: Localized = Localized {
+    en: "Each share is a multiple of 1 over the degree: 2 gives the pure components and the half-and-half blends.",
+    es: "Cada proporción es un múltiplo de 1 entre el grado: 2 da los componentes puros y las mezclas mitad y mitad.",
+};
+pub const mixDegreeEv: Localized = Localized { en: "Degree of the design", es: "Grado del diseño" };
+pub const mixDegreeEvHint: Localized = Localized {
+    en: "1 runs the vertices alone; 2 adds the middle of each edge; 3 the center of each face too.",
+    es: "1 corre solo los vértices; 2 agrega el punto medio de cada arista; 3 también el centro de cada cara.",
+};
+pub const mixDegreeInvalid: Localized =
+    Localized { en: "Give the degree as a whole number from 1 to {max}.", es: "Da el grado como un número entero de 1 a {max}." };
+pub const mixTotal: Localized = Localized { en: "Total of the components", es: "Total de los componentes" };
+pub const mixTotalHint: Localized = Localized {
+    en: "What every blend adds up to: 1 for shares, 100 for percents, or a batch's mass.",
+    es: "Lo que suma cada mezcla: 1 para proporciones, 100 para porcentajes o la masa de un lote.",
+};
+pub const mixTotalInvalid: Localized =
+    Localized { en: "Give the total as a number above 0.", es: "Da el total como un número mayor que 0." };
+pub const mixComponentTable: Localized = Localized { en: "Components", es: "Componentes" };
+pub const mixComponentTableHint: Localized = Localized {
+    en: "Each component's name and the least of it a blend may hold (0 when it may be left out).",
+    es: "El nombre de cada componente y lo mínimo que una mezcla puede llevar (0 si puede faltar).",
+};
+pub const mixComponentTableHintEv: Localized = Localized {
+    en: "Each component's name and the least and most of it a blend may hold.",
+    es: "El nombre de cada componente y lo mínimo y lo máximo que una mezcla puede llevar.",
+};
+pub const mixNameN: Localized = Localized { en: "Component {n}: name", es: "Componente {n}: nombre" };
+pub const mixLowerN: Localized = Localized { en: "Component {n}: lower limit", es: "Componente {n}: límite inferior" };
+pub const mixUpperN: Localized = Localized { en: "Component {n}: upper limit", es: "Componente {n}: límite superior" };
+pub const mixLimitsInvalid: Localized = Localized {
+    en: "Component {n} needs a name of its own, a lower limit of 0 or more and an upper limit above it.",
+    es: "El componente {n} necesita un nombre propio, un límite inferior de 0 o más y un límite superior mayor.",
+};
+pub const mixNoRegion: Localized = Localized {
+    en: "The lower limits must add up to less than the total, and the upper ones to more, so that some blends are left to try.",
+    es: "Los límites inferiores deben sumar menos que el total, y los superiores más, para que queden mezclas por probar.",
+};
+pub const mixCenter: Localized = Localized { en: "Add the overall centroid", es: "Agregar el centroide general" };
+pub const mixAxial: Localized = Localized {
+    en: "Add the axial check blends, halfway between the centroid and each vertex",
+    es: "Agregar las mezclas axiales de control, a medio camino entre el centroide y cada vértice",
+};
+pub const mixReplicates: Localized = Localized { en: "Replicates", es: "Réplicas" };
+pub const mixSummary: Localized = Localized {
+    en: "{runs} runs: {vertices} vertices, {blends} other blends on the edges and faces, {centers} at the centroid and {axial} axial check blends, in {blocks}.",
+    es: "{runs} corridas: {vertices} vértices, {blends} otras mezclas en las aristas y caras, {centers} en el centroide y {axial} mezclas axiales de control, en {blocks}.",
+};
+pub const mixSummaryPseudo: Localized = Localized {
+    en: "With these lower limits the blends fill a smaller region of the same shape, each component from its lower limit up to {ranges}.",
+    es: "Con estos límites inferiores las mezclas llenan una región más pequeña de la misma forma, cada componente desde su límite inferior hasta {ranges}.",
+};
+pub const mixLogLattice: Localized = Localized {
+    en: "Created a simplex lattice mixture design of degree {degree}: {components} components, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de mezclas de retícula simplex de grado {degree}: {components} componentes, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const mixLogCentroid: Localized = Localized {
+    en: "Created a simplex centroid mixture design: {components} components, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de mezclas de centroide simplex: {components} componentes, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const mixLogExtreme: Localized = Localized {
+    en: "Created an extreme vertices mixture design of degree {degree}: {components} components, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de mezclas de vértices extremos de grado {degree}: {components} componentes, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
 pub const facFactors: Localized = Localized { en: "Factors", es: "Factores" };
 pub const facFactorsHint: Localized = Localized {
     en: "Columns with two levels each, such as low and high; numbers may add center points halfway between. Hold Ctrl (⌘ on a Mac) to choose several.",
@@ -2482,6 +2557,36 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("rsmLogComposite", rsmLogComposite),
     ("rsmLogBoxBehnken", rsmLogBoxBehnken),
     ("rsmColumnPoint", rsmColumnPoint),
+    ("mixType", mixType),
+    ("mixLattice", mixLattice),
+    ("mixCentroid", mixCentroid),
+    ("mixExtreme", mixExtreme),
+    ("mixComponents", mixComponents),
+    ("mixComponentsInvalid", mixComponentsInvalid),
+    ("mixDegree", mixDegree),
+    ("mixDegreeHint", mixDegreeHint),
+    ("mixDegreeEv", mixDegreeEv),
+    ("mixDegreeEvHint", mixDegreeEvHint),
+    ("mixDegreeInvalid", mixDegreeInvalid),
+    ("mixTotal", mixTotal),
+    ("mixTotalHint", mixTotalHint),
+    ("mixTotalInvalid", mixTotalInvalid),
+    ("mixComponentTable", mixComponentTable),
+    ("mixComponentTableHint", mixComponentTableHint),
+    ("mixComponentTableHintEv", mixComponentTableHintEv),
+    ("mixNameN", mixNameN),
+    ("mixLowerN", mixLowerN),
+    ("mixUpperN", mixUpperN),
+    ("mixLimitsInvalid", mixLimitsInvalid),
+    ("mixNoRegion", mixNoRegion),
+    ("mixCenter", mixCenter),
+    ("mixAxial", mixAxial),
+    ("mixReplicates", mixReplicates),
+    ("mixSummary", mixSummary),
+    ("mixSummaryPseudo", mixSummaryPseudo),
+    ("mixLogLattice", mixLogLattice),
+    ("mixLogCentroid", mixLogCentroid),
+    ("mixLogExtreme", mixLogExtreme),
     ("facFactors", facFactors),
     ("facFactorsHint", facFactorsHint),
     ("facNoFactor", facNoFactor),

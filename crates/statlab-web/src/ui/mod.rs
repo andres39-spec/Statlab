@@ -37,6 +37,7 @@ mod layout;
 mod live;
 mod means_dialogs;
 mod menubar;
+mod mixture_dialogs;
 mod nonparametrics_dialogs;
 mod output;
 mod power_dialogs;
