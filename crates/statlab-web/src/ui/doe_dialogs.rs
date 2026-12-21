@@ -1,6 +1,8 @@
 //! Stat › DOE › Factorial design › Create 2-level factorial design and Stat › DOE › Screening
 //! design › Create Plackett-Burman design: the design's runs written into new columns, with the
 //! standard order, the run order, the center points and the blocks, each factor in its own units.
+//! Stat › DOE › Factorial design › Create general full factorial design: every combination of
+//! each factor's levels, replicated, in one block or one per replicate, written the same way.
 //! And Stat › DOE › Factorial design › Analyze factorial design: the response, the factors, the
 //! blocks, the terms' highest order, the curvature test, the significance level and the residuals.
 
@@ -10,9 +12,9 @@ use leptos::prelude::*;
 use serde_json::json;
 use statlab_core::random::{MAX_SEED, is_seed};
 use statlab_data::doe_design::{
-    DesignColumnNames, FactorLevels, Layout, MOST_CENTER_POINTS, MOST_DESIGN_RUNS, MOST_FACTORIAL_FACTORS, MOST_PB_FACTORS,
-    MOST_REPLICATES, PB_RUNS, TwoLevel, add_design_worksheet, block_choices, effect_name, factor_letters, factorial_runs, factorial_splits,
-    plackett_burman_runs,
+    DesignColumnNames, FactorLevels, Layout, MOST_CENTER_POINTS, MOST_DESIGN_RUNS, MOST_FACTORIAL_FACTORS, MOST_GENERAL_FACTORS,
+    MOST_GENERAL_LEVELS, MOST_PB_FACTORS, MOST_REPLICATES, PB_RUNS, TwoLevel, add_design_worksheet, block_choices, effect_name,
+    factor_letters, factorial_runs, factorial_splits, general_runs, plackett_burman_runs,
 };
 use statlab_data::format::column_label;
 use statlab_data::js::trim;
@@ -332,6 +334,223 @@ fn design(tool: Tool, kind: Kind) -> Form {
                 </fieldset>
                 {number_field(dl::doeReplicates, replicates_text, replicates, None)}
                 {number_field(dl::doeCenterPoints, center_text, center, Some(dl::doeCenterPointsHint))}
+                {pick(tool, words(tool, dl::doeBlocks), block_choices_shown, blocks, move || Some(tool.t(dl::doeBlocksHint)().to_owned()))}
+                {check(tool, dl::doeRandomize, randomize)}
+                {text_box(tool, words(tool, ui::randomSeed), seed_text, move || Some(tool.t(ui::randomSeedHint)().to_owned()), seed_bad, marked(false, seed_bad), Some("numeric"))}
+                <div class="tool__preview-box">
+                    <span class="field__label">{tool.t(ui::preview)}</span>
+                    <p class=move || if problem.with(Option::is_some) { "tool__preview tool__preview--error" } else { "tool__preview" } role="status">
+                        {preview}
+                    </p>
+                </div>
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// A factor's levels typed with semicolons between them: all numbers, or else all texts as typed;
+/// `None` unless there are 2 to `MOST_GENERAL_LEVELS` of them, all different.
+fn listed_levels(text: &str, decimal: statlab_data::regional::Decimal) -> Option<FactorLevels> {
+    let parts: Vec<String> = text.split(';').map(|part| trim(part).to_owned()).filter(|part| !part.is_empty()).collect();
+    if !(2..=MOST_GENERAL_LEVELS).contains(&parts.len()) {
+        return None;
+    }
+    let numbers: Option<Vec<f64>> = parts.iter().map(|part| parse_number(part, decimal).filter(|x| x.is_finite())).collect();
+    let values: Vec<Value> = match numbers {
+        Some(numbers) => {
+            if numbers.iter().enumerate().any(|(i, x)| numbers[..i].contains(x)) {
+                return None;
+            }
+            numbers.into_iter().map(Value::Number).collect()
+        }
+        None => {
+            if parts.iter().enumerate().any(|(i, part)| parts[..i].contains(part)) {
+                return None;
+            }
+            parts.into_iter().map(Value::Text).collect()
+        }
+    };
+    Some(FactorLevels::Listed(values))
+}
+
+/// Stat › DOE › Factorial design › Create general full factorial design.
+pub(crate) fn general(tool: Tool) -> Form {
+    let regional = tool.regional;
+    let factors_text = RwSignal::new("2".to_owned());
+    let replicates_text = RwSignal::new("1".to_owned());
+    let randomize = RwSignal::new(true);
+    let seed_text = RwSignal::new(new_seed().to_string());
+    let blocks = RwSignal::new(1usize);
+    let rows: Vec<(RwSignal<String>, RwSignal<String>)> = factor_letters(MOST_GENERAL_FACTORS)
+        .into_iter()
+        .enumerate()
+        .map(|(j, letter)| (RwSignal::new(letter), RwSignal::new(if j == 0 { "1; 2; 3" } else { "1; 2" }.to_owned())))
+        .collect();
+    let whole = move |text: RwSignal<String>, low: usize, high: usize| {
+        Memo::new(move |_| {
+            text.with(|text| parse_number(trim(text), regional.decimal))
+                .filter(|value| value.fract() == 0.0 && *value >= low as f64 && *value <= high as f64)
+                .map(|value| value as usize)
+        })
+    };
+    let k = whole(factors_text, 2, MOST_GENERAL_FACTORS);
+    let replicates = whole(replicates_text, 1, MOST_REPLICATES);
+    let block_options = Memo::new(move |_| block_choices(replicates.get().unwrap_or(1), &[]));
+    Effect::new(move |_| {
+        if !block_options.with(|options| options.contains(&blocks.get_untracked())) {
+            blocks.set(1);
+        }
+    });
+    let levels = {
+        let rows = rows.clone();
+        Memo::new(move |_| -> Result<Vec<(String, FactorLevels)>, usize> {
+            let mut factors: Vec<(String, FactorLevels)> = Vec::new();
+            for (j, (name, text)) in rows.iter().take(k.get().unwrap_or(0)).enumerate() {
+                let name = name.with(|name| trim(name).to_owned());
+                match text.with(|text| listed_levels(text, regional.decimal)) {
+                    Some(levels) if !name.is_empty() && factors.iter().all(|(other, _)| *other != name) => factors.push((name, levels)),
+                    _ => return Err(j + 1),
+                }
+            }
+            Ok(factors)
+        })
+    };
+    let counts = Memo::new(move |_| -> Option<Vec<usize>> {
+        let factors = levels.get().ok()?;
+        Some(factors.iter().map(|(_, levels)| if let FactorLevels::Listed(values) = levels { values.len() } else { 2 }).collect())
+    });
+    // The runs in all, if no more than the most a design may write.
+    let total = Memo::new(move |_| {
+        let combinations = counts.get()?.iter().try_fold(1usize, |product, &n| product.checked_mul(n))?;
+        combinations.checked_mul(replicates.get()?).filter(|&total| total <= MOST_DESIGN_RUNS)
+    });
+    let seed = Memo::new(move |_| seed_text.with(|text| parse_number(trim(text), regional.decimal)).filter(|seed| is_seed(*seed)));
+    let problem = Memo::new(move |_| {
+        let lang = tool.lang.get();
+        let say = |text: Localized, vars: &[(&str, &str)]| translate(&text, lang, vars);
+        if k.get().is_none() {
+            return Some(say(dl::doeFactorsInvalid, &[("max", &MOST_GENERAL_FACTORS.to_string())]));
+        }
+        if replicates.get().is_none() {
+            return Some(say(dl::doeReplicatesInvalid, &[("max", &MOST_REPLICATES.to_string())]));
+        }
+        if let Err(n) = levels.get() {
+            return Some(say(dl::genLevelsInvalid, &[("n", &n.to_string()), ("max", &MOST_GENERAL_LEVELS.to_string())]));
+        }
+        if total.get().is_none() {
+            return Some(say(dl::doeTooManyRuns, &[("max", &count_in(MOST_DESIGN_RUNS, lang))]));
+        }
+        if randomize.get() && seed.get().is_none() {
+            return Some(say(ui::randomSeedInvalid, &[("max", &(MAX_SEED as u64).to_string())]));
+        }
+        None
+    });
+    let ready = Memo::new(move |_| {
+        if problem.with(Option::is_some) {
+            return None;
+        }
+        let layout = Layout {
+            replicates: replicates.get()?,
+            blocks: blocks.get(),
+            center_points: 0,
+            randomize: randomize.get(),
+            seed: if randomize.get() { seed.get()? as u32 } else { 0 },
+        };
+        Some((counts.get()?, layout, levels.get().ok()?))
+    });
+    Form {
+        wide: true,
+        can_submit: Signal::derive(move || ready.with(Option::is_some)),
+        submit: Rc::new(move || {
+            let Some((counts, layout, factors)) = ready.get_untracked() else { return };
+            let Ok(design_runs) = general_runs(&counts, &layout) else { return };
+            let lang = tool.lang.get_untracked();
+            let target = used_column_count(&tool.worksheet().worksheet);
+            let k = factors.len();
+            let order = LANGS.map(|lang| {
+                if layout.randomize {
+                    translate(&dl::doeLogRandom, lang, &[("seed", &layout.seed.to_string())])
+                } else {
+                    dl::doeLogStandard.get(lang).to_owned()
+                }
+            });
+            let log = fill_all(
+                dl::genLog,
+                &[
+                    ("factors", count_all(k as f64)),
+                    ("runs", count_all(design_runs.len() as f64)),
+                    ("blocks", LANGS.map(|lang| blocks_in(layout.blocks, lang))),
+                    ("first", same(column_label(target, None))),
+                    ("last", same(column_label(target + 3 + k, None))),
+                    ("order", order),
+                ],
+            );
+            tool.apply(
+                move |worksheet| {
+                    let names = DesignColumnNames {
+                        standard: dl::doeColumnStandard.get(lang),
+                        run: dl::doeColumnRun.get(lang),
+                        center: dl::doeColumnCenter.get(lang),
+                        blocks: dl::doeColumnBlocks.get(lang),
+                    };
+                    add_design_worksheet(worksheet, &design_runs, &factors, &names)
+                },
+                log,
+            );
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            let factors_hint = move || Some(tool.say(dl::doeFactorsHint, &[("max", &MOST_GENERAL_FACTORS.to_string())]));
+            let factors_bad = Signal::derive(move || k.with(Option::is_none));
+            let replicates_bad = Signal::derive(move || replicates.with(Option::is_none));
+            let block_choices_shown = move || {
+                let lang = tool.lang.get();
+                block_options.get().into_iter().map(|blocks| (blocks, blocks_in(blocks, lang))).collect::<Vec<_>>()
+            };
+            let bad_row = Memo::new(move |_| levels.with(|levels| levels.as_ref().err().copied()));
+            let row_view = {
+                let rows = rows.clone();
+                move |j: usize| {
+                    let (name, text) = rows[j];
+                    let n = (j + 1).to_string();
+                    let bad = Signal::derive(move || bad_row.get() == Some(j + 1));
+                    let label = move |text: Localized| {
+                        let n = n.clone();
+                        move || tool.say(text, &[("n", &n)])
+                    };
+                    view! {
+                        <div class="tool__row">
+                            {text_box(tool, label(dl::doeNameN), name, || None, bad, marked(false, bad), None)}
+                            {text_box(tool, label(dl::genLevelsN), text, || None, bad, marked(false, bad), None)}
+                        </div>
+                    }
+                }
+            };
+            let seed_bad = Signal::derive(move || randomize.get() && seed.with(Option::is_none));
+            let preview = move || {
+                problem.get().unwrap_or_else(|| {
+                    let lang = tool.lang.get();
+                    let levels = counts.get().unwrap_or_default().iter().map(usize::to_string).collect::<Vec<_>>().join(" × ");
+                    let runs = total.get().unwrap_or(0);
+                    format!(
+                        "{} {}",
+                        tool.say(
+                            dl::genSummary,
+                            &[("runs", &count_in(runs, lang)), ("levels", &levels), ("blocks", &blocks_in(blocks.get(), lang))]
+                        ),
+                        tool.t(dl::genSummaryAnalyze)()
+                    )
+                })
+            };
+            view! {
+                {text_box(tool, words(tool, dl::doeFactors), factors_text, factors_hint, factors_bad, marked(false, factors_bad), Some("numeric"))}
+                <fieldset class="field field--radios">
+                    <legend class="field__label">{tool.t(dl::doeFactorTable)}</legend>
+                    <span class="field__hint">{tool.t(dl::genFactorTableHint)}</span>
+                    <For each=move || 0..k.get().unwrap_or(0) key=|j| *j children=row_view />
+                </fieldset>
+                {text_box(tool, words(tool, dl::genReplicates), replicates_text, || None, replicates_bad, marked(false, replicates_bad), Some("numeric"))}
                 {pick(tool, words(tool, dl::doeBlocks), block_choices_shown, blocks, move || Some(tool.t(dl::doeBlocksHint)().to_owned()))}
                 {check(tool, dl::doeRandomize, randomize)}
                 {text_box(tool, words(tool, ui::randomSeed), seed_text, move || Some(tool.t(ui::randomSeedHint)().to_owned()), seed_bad, marked(false, seed_bad), Some("numeric"))}

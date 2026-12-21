@@ -4,7 +4,7 @@
 
 use statlab_data::doe_design::{
     DesignColumnNames, FactorLevels, Layout, LayoutProblem, MOST_FACTORIAL_FACTORS, PB_RUNS, TwoLevel, add_design_worksheet, block_choices,
-    effect_name, factor_letters, factorial_runs, factorial_splits, order, plackett_burman, plackett_burman_runs,
+    effect_name, factor_letters, factorial_runs, factorial_splits, general_runs, order, plackett_burman, plackett_burman_runs,
 };
 use statlab_data::worksheet::{ColumnType, Value, Worksheet, used_column_count};
 
@@ -318,4 +318,58 @@ fn writes_the_design_into_new_columns() {
     let sheet = add_design_worksheet(&Worksheet::default(), &runs, &factors, &names);
     assert_eq!(sheet.columns[4].kind, ColumnType::Text);
     assert_eq!(sheet.columns[4].values[1], Some(Value::Text("South".into())));
+}
+
+#[test]
+fn a_general_factorial_runs_every_combination_with_the_last_factor_fastest() {
+    let runs = general_runs(&[3, 2], &layout(1, 1, 0, false)).unwrap();
+    let levels: Vec<Vec<i8>> = runs.iter().map(|run| run.levels.clone()).collect();
+    assert_eq!(levels, [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]]);
+    assert!(runs.iter().all(|run| run.block == 0 && !run.center));
+    // Two replicates as two blocks, each shuffled within itself.
+    let runs = general_runs(&[2, 3, 4], &layout(2, 2, 0, true)).unwrap();
+    assert_eq!(runs.len(), 48);
+    for block in 0..2 {
+        let mut standard: Vec<usize> = runs.iter().filter(|run| run.block == block).map(|run| run.standard).collect();
+        assert!(runs[block * 24..(block + 1) * 24].iter().all(|run| run.block == block));
+        standard.sort_unstable();
+        assert_eq!(standard, (block * 24..(block + 1) * 24).collect::<Vec<_>>());
+    }
+    assert_ne!(runs.iter().map(|run| run.standard).collect::<Vec<_>>(), (0..48).collect::<Vec<_>>());
+    // The same seed, the same order.
+    assert_eq!(runs, general_runs(&[2, 3, 4], &layout(2, 2, 0, true)).unwrap());
+}
+
+#[test]
+fn a_general_factorial_refuses_what_it_cannot_lay_out() {
+    assert_eq!(general_runs(&[3], &layout(1, 1, 0, false)), Err(LayoutProblem::TooManyRuns));
+    assert_eq!(general_runs(&[3, 1], &layout(1, 1, 0, false)), Err(LayoutProblem::TooManyRuns));
+    assert_eq!(general_runs(&[3, 101], &layout(1, 1, 0, false)), Err(LayoutProblem::TooManyRuns));
+    assert_eq!(general_runs(&[3, 2], &layout(1, 1, 1, false)), Err(LayoutProblem::CenterPoints));
+    assert_eq!(general_runs(&[3, 2], &layout(2, 4, 0, false)), Err(LayoutProblem::Blocks));
+    assert_eq!(general_runs(&[3, 2], &layout(51, 1, 0, false)), Err(LayoutProblem::Replicates));
+    // 100⁴ combinations overflow nothing and are too many.
+    assert_eq!(general_runs(&[100; 15], &layout(1, 1, 0, false)), Err(LayoutProblem::TooManyRuns));
+    assert_eq!(general_runs(&[100, 100, 10], &layout(1, 1, 0, false)).map(|runs| runs.len()), Ok(100_000));
+    assert_eq!(general_runs(&[100, 100, 10], &layout(2, 1, 0, false)), Err(LayoutProblem::TooManyRuns));
+}
+
+#[test]
+fn writes_a_general_factorials_listed_levels() {
+    let runs = general_runs(&[3, 2], &layout(1, 1, 0, false)).unwrap();
+    let factors = vec![
+        ("Temp".to_owned(), FactorLevels::Listed(vec![Value::Number(150.0), Value::Number(175.0), Value::Number(200.0)])),
+        ("Supplier".to_owned(), FactorLevels::Listed(vec![Value::Text("North".into()), Value::Text("South".into())])),
+    ];
+    let names = DesignColumnNames { standard: "StdOrder", run: "RunOrder", center: "PtType", blocks: "Blocks" };
+    let sheet = add_design_worksheet(&Worksheet::default(), &runs, &factors, &names);
+    assert_eq!(used_column_count(&sheet), 6);
+    assert_eq!(sheet.columns[4].kind, ColumnType::Numeric);
+    assert_eq!(sheet.columns[5].kind, ColumnType::Text);
+    let numbers: Vec<Option<Value>> = [150.0, 150.0, 175.0, 175.0, 200.0, 200.0].map(|x| Some(Value::Number(x))).to_vec();
+    assert_eq!(sheet.columns[4].values, numbers);
+    let texts: Vec<Option<Value>> = ["North", "South", "North", "South", "North", "South"].map(|x| Some(Value::Text(x.into()))).to_vec();
+    assert_eq!(sheet.columns[5].values, texts);
+    // Every run is a corner point.
+    assert!(sheet.columns[2].values.iter().all(|v| *v == Some(Value::Number(1.0))));
 }

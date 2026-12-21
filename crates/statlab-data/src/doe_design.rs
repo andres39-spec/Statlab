@@ -41,6 +41,9 @@ pub const MOST_DESIGN_RUNS: usize = 100_000;
 /// The most replicates and center points per block.
 pub const MOST_REPLICATES: usize = 50;
 pub const MOST_CENTER_POINTS: usize = 50;
+/// The most factors of a general full factorial design, and the most levels each may have.
+pub const MOST_GENERAL_FACTORS: usize = 15;
+pub const MOST_GENERAL_LEVELS: usize = 100;
 /// The run counts of the Plackett-Burman designs.
 pub const PB_RUNS: [usize; 8] = [12, 20, 24, 28, 36, 40, 44, 48];
 /// The most runs a replicate can have and still be split into blocks: the search for the block
@@ -534,11 +537,43 @@ pub fn plackett_burman_runs(runs: usize, k: usize, layout: &Layout) -> Result<Ve
     lay_out(&corners, &|_| 0, 1, layout)
 }
 
-/// A factor's levels: two numbers (its center the midpoint) or two texts (no center).
+/// The runs of a general full factorial design whose factors have `levels` levels each, laid out
+/// as asked: every combination of the levels, in the standard order the first factor changing
+/// slowest and the last fastest, each run's `levels` the index of each factor's level (from 0).
+/// Its blocks are one, or one per replicate; it has no center points.
+pub fn general_runs(levels: &[usize], layout: &Layout) -> Result<Vec<DesignRun>, LayoutProblem> {
+    if !(2..=MOST_GENERAL_FACTORS).contains(&levels.len()) || levels.iter().any(|n| !(2..=MOST_GENERAL_LEVELS).contains(n)) {
+        return Err(LayoutProblem::TooManyRuns);
+    }
+    if layout.center_points > 0 {
+        return Err(LayoutProblem::CenterPoints);
+    }
+    if layout.blocks != 1 && layout.blocks != layout.replicates {
+        return Err(LayoutProblem::Blocks);
+    }
+    let combinations = levels.iter().try_fold(1usize, |product, &n| product.checked_mul(n).filter(|&p| p <= MOST_DESIGN_RUNS));
+    let Some(combinations) = combinations else { return Err(LayoutProblem::TooManyRuns) };
+    let corners: Vec<Vec<i8>> = (0..combinations)
+        .map(|mut i| {
+            let mut run = vec![0i8; levels.len()];
+            for (j, &n) in levels.iter().enumerate().rev() {
+                run[j] = (i % n) as i8;
+                i /= n;
+            }
+            run
+        })
+        .collect();
+    lay_out(&corners, &|_| 0, 1, layout)
+}
+
+/// A factor's levels: two numbers (its center the midpoint) or two texts (no center), for a
+/// 2-level design whose runs are coded −1, 0 and +1; or a list of levels, numbers or texts, for a
+/// general factorial design whose runs give each level's index (all numbers, or all texts).
 #[derive(Clone, Debug, PartialEq)]
 pub enum FactorLevels {
     Numeric { low: f64, high: f64 },
     Text { low: String, high: String },
+    Listed(Vec<Value>),
 }
 
 impl FactorLevels {
@@ -554,6 +589,16 @@ impl FactorLevels {
                 1 => Some(Value::Text(high.clone())),
                 _ => None,
             },
+            FactorLevels::Listed(values) => usize::try_from(coded).ok().and_then(|i| values.get(i)).cloned(),
+        }
+    }
+
+    /// Whether the factor's levels are text.
+    pub fn is_text(&self) -> bool {
+        match self {
+            FactorLevels::Numeric { .. } => false,
+            FactorLevels::Text { .. } => true,
+            FactorLevels::Listed(values) => values.iter().any(|value| matches!(value, Value::Text(_))),
         }
     }
 }
@@ -584,7 +629,7 @@ pub fn add_design_worksheet(
         numeric(names.blocks, runs.iter().map(|run| number(run.block + 1)).collect()),
     ];
     for (j, (name, levels)) in factors.iter().enumerate() {
-        let kind = if matches!(levels, FactorLevels::Text { .. }) { ColumnType::Text } else { ColumnType::Numeric };
+        let kind = if levels.is_text() { ColumnType::Text } else { ColumnType::Numeric };
         let values = runs.iter().map(|run| levels.value(run.levels.get(j).copied().unwrap_or(0))).collect();
         columns.push(Column { name: name.clone(), kind, values });
     }

@@ -694,6 +694,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.anova.means", super::anom_dialogs::analysis_of_means),
     ("stat.quality.gage.worksheet", super::gage_dialogs::worksheet),
     ("stat.doe.factorial.create", super::doe_dialogs::factorial),
+    ("stat.doe.factorial.general", super::doe_dialogs::general),
     ("stat.doe.screening.plackett-burman", super::doe_dialogs::plackett_burman),
     ("stat.doe.factorial.analyze", super::doe_dialogs::analyze),
     ("stat.quality.gage.crossed", super::gage_dialogs::crossed),

@@ -1488,6 +1488,28 @@ pub const doeColumnStandard: Localized = Localized { en: "Std order", es: "Orden
 pub const doeColumnRun: Localized = Localized { en: "Run order", es: "Orden de corrida" };
 pub const doeColumnCenter: Localized = Localized { en: "Center pt", es: "Pto central" };
 pub const doeColumnBlocks: Localized = Localized { en: "Blocks", es: "Bloques" };
+pub const genReplicates: Localized = Localized { en: "Replicates", es: "Réplicas" };
+pub const genFactorTableHint: Localized = Localized {
+    en: "Name each factor and list its levels separated by semicolons: numbers such as 150; 175; 200, or words such as North; South; East.",
+    es: "Nombra cada factor y enumera sus niveles separados por punto y coma: números como 150; 175; 200, o palabras como Norte; Sur; Este.",
+};
+pub const genLevelsN: Localized = Localized { en: "Factor {n}: levels", es: "Factor {n}: niveles" };
+pub const genLevelsInvalid: Localized = Localized {
+    en: "Factor {n} needs a name no other factor has and from 2 to {max} different levels, separated by semicolons.",
+    es: "El factor {n} necesita un nombre que ningún otro factor tenga y de 2 a {max} niveles distintos, separados por punto y coma.",
+};
+pub const genSummary: Localized = Localized {
+    en: "{runs} runs: every combination of {levels} levels, in {blocks}.",
+    es: "{runs} corridas: cada combinación de {levels} niveles, en {blocks}.",
+};
+pub const genSummaryAnalyze: Localized = Localized {
+    en: "Every main effect and interaction can be estimated. Analyze the results with Stat › ANOVA › General linear model.",
+    es: "Cada efecto principal e interacción se puede estimar. Analiza los resultados con Estadísticas › ANOVA › Modelo lineal general.",
+};
+pub const genLog: Localized = Localized {
+    en: "Created a general full factorial design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño factorial completo general: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
 pub const facFactors: Localized = Localized { en: "Factors", es: "Factores" };
 pub const facFactorsHint: Localized = Localized {
     en: "Columns with two levels each, such as low and high; numbers may add center points halfway between. Hold Ctrl (⌘ on a Mac) to choose several.",
@@ -2275,6 +2297,13 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("doeColumnRun", doeColumnRun),
     ("doeColumnCenter", doeColumnCenter),
     ("doeColumnBlocks", doeColumnBlocks),
+    ("genReplicates", genReplicates),
+    ("genFactorTableHint", genFactorTableHint),
+    ("genLevelsN", genLevelsN),
+    ("genLevelsInvalid", genLevelsInvalid),
+    ("genSummary", genSummary),
+    ("genSummaryAnalyze", genSummaryAnalyze),
+    ("genLog", genLog),
     ("facFactors", facFactors),
     ("facFactorsHint", facFactorsHint),
     ("facNoFactor", facNoFactor),

@@ -69,7 +69,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.anova.mixed", Some("P11")),
     ("stat.anova.manova", Some("P11")),
     ("stat.doe.factorial.create", None),
-    ("stat.doe.factorial.general", Some("P7")),
+    ("stat.doe.factorial.general", None),
     ("stat.doe.factorial.analyze", None),
     ("stat.doe.screening.plackett-burman", None),
     ("stat.doe.response-surface", Some("P7")),

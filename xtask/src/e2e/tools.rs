@@ -38,6 +38,7 @@ pub const TESTS: &[Test] = &[
     ("gage worksheet: writes a crossed study's runs in the standard order, with the operators' names", gage_worksheet_standard),
     ("gage worksheet: shuffles the parts within each operator and trial, and refuses what it cannot write", gage_worksheet_shuffled),
     ("factorial design: writes a half fraction in the standard order, with a text factor", factorial_design),
+    ("general factorial design: writes every combination of three temperatures and two suppliers in two blocks", general_design),
     ("plackett-burman design: lays out replicates as blocks with center points, shuffled within each", plackett_burman_design),
     ("tools: each links to its Learn article, in a new tab", learn_links),
 ];
@@ -764,6 +765,45 @@ fn factorial_design(site: &Site) -> Result<()> {
     // D = ABC, as the e-Handbook's 2^(4-1) design gives it.
     assert_eq!(worksheet[10]["values"], json!(["Acme", "Best", "Best", "Acme", "Best", "Acme", "Acme", "Best"]));
     assert_eq!(worksheet[10]["type"], json!("text"));
+    tool.page.no_errors()
+}
+
+const GENERAL: [&str; 4] = ["Stat", "DOE", "Factorial design", "Create general full factorial design"];
+
+fn general_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &GENERAL)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "2");
+    let analyze = "Every main effect and interaction can be estimated. Analyze the results with Stat › ANOVA › General linear model.";
+    tool.wait_status(&format!("6 runs: every combination of 3 × 2 levels, in 1 block. {analyze}"))?;
+    tool.fill("Factor 1: name", "Temp")?;
+    tool.fill("Factor 1: levels", "150; 175; 150")?;
+    tool.wait_status("Factor 1 needs a name no other factor has and from 2 to 100 different levels, separated by semicolons.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Factor 1: levels", "150; 175; 200")?;
+    tool.fill("Factor 2: name", "Supplier")?;
+    tool.fill("Factor 2: levels", "North; South")?;
+    tool.fill("Replicates", "2")?;
+    tool.choose_in("Blocks", "2 blocks")?;
+    tool.click("checkbox", "Randomize the runs within each block")?;
+    tool.wait_status(&format!("12 runs: every combination of 3 × 2 levels, in 2 blocks. {analyze}"))?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(log, "Created a general full factorial design: 2 factors, 12 runs, 2 blocks, in columns C4 to C9, in standard order.");
+    let names: Vec<&Value> = (3..9).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(
+        names,
+        [&json!("Std order"), &json!("Run order"), &json!("Center pt"), &json!("Blocks"), &json!("Temp"), &json!("Supplier")]
+    );
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[3]["values"]), numbers(&(1..=12).map(f64::from).collect::<Vec<_>>()));
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1.; 12]));
+    assert_eq!(norm(&worksheet[6]["values"]), numbers(&[1., 1., 1., 1., 1., 1., 2., 2., 2., 2., 2., 2.]));
+    assert_eq!(norm(&worksheet[7]["values"]), numbers(&[150., 150., 175., 175., 200., 200., 150., 150., 175., 175., 200., 200.]));
+    assert_eq!(
+        worksheet[8]["values"],
+        json!(["North", "South", "North", "South", "North", "South", "North", "South", "North", "South", "North", "South"])
+    );
+    assert_eq!(worksheet[8]["type"], json!("text"));
     tool.page.no_errors()
 }
 
