@@ -58,11 +58,44 @@ def t_isf(tail, df):
     return -stats.t.ppf(tail, df)
 
 
+def range_tail(w, k):
+    """P(R > w) for the range of k standard normal values, its upper tail integrated directly."""
+    if w <= 0:
+        return 1.0
+
+    def f(z):
+        up = special.ndtr(-z)
+        if up == 0:
+            return 0.0
+        r = special.ndtr(-z - w) / up
+        spread = 1.0 if r >= 1 else -math.expm1((k - 1) * math.log1p(-r))
+        return math.exp(-z * z / 2) / math.sqrt(2 * math.pi) * up ** (k - 1) * spread
+
+    c = -w / 2
+    edges = [-math.inf, c - 8, c, c + 8, math.inf]
+    return k * math.fsum(integrate.quad(f, a, b, epsabs=0, epsrel=2e-14, limit=200, full_output=1)[0] for a, b in zip(edges, edges[1:]))
+
+
 def range_sf(q, k, df):
-    """P(Q > q) for the studentized range of k means; with 2 means Q is |T|·√2 exactly."""
+    """P(Q > q) for the studentized range of k means; with 2 means Q is |T|*sqrt(2) exactly. Integrated
+    over the scale's density here, since SciPy's studentized_range.sf, 1 minus its distribution function,
+    loses digits in the far tail (4% at 4e-10 with 6 degrees of freedom)."""
     if k == 2:
         return 2 * stats.t.sf(q / root2, df)
-    return stats.studentized_range.sf(q, k, df)
+    if q <= 0:
+        return 1.0
+    half = df / 2
+    log_c = math.log(2) + half * math.log(half) - special.gammaln(half)
+
+    def g(s):
+        if s <= 0:
+            return 0.0
+        return math.exp(log_c + (df - 1) * math.log(s) - half * s * s) * range_tail(q * s, k)
+
+    sd = 1 / math.sqrt(2 * df)
+    points = sorted({m / q for m in (1, 2, 4, 8, 16)} | {1 + j * sd for j in (-6, -3, -1, 0, 1, 3, 6, 12) if 1 + j * sd > 0})
+    edges = [0.0] + points + [math.inf]
+    return math.fsum(integrate.quad(g, a, b, epsabs=0, epsrel=2e-14, limit=200, full_output=1)[0] for a, b in zip(edges, edges[1:]))
 
 
 def range_cdf(q, k, df):
@@ -304,7 +337,7 @@ pub fn anova_script(worksheet: &Worksheet, settings: &AnovaSettings, regional: R
         return Err(format!("One-way ANOVA takes at most {MOST_LEVELS} levels; the factor has {}.", levels.len()));
     }
     let mut code = String::from(
-        "# One-way ANOVA, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\n\nfrom scipy import stats\n\nnan = float(\"nan\")\n",
+        "# One-way ANOVA, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\n\nfrom scipy import integrate, special, stats\n\nnan = float(\"nan\")\n",
     );
     code.push_str(&format!(
         "\n# Whether the variances are assumed equal, the confidence level and the comparisons (\"tukey\"\n# and \"fisher\" with equal variances, \"games-howell\" without).\nequal_variances = {}\nlevel = {}\ncomparisons = {}\n",

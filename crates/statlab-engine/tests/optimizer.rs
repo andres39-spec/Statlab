@@ -126,3 +126,76 @@ fn refuses_what_it_cannot_optimize() {
     input["continuous"][1] = vec![15.0; 12].into();
     assert!(optimize(&input).unwrap_err().contains("at least two values"));
 }
+
+/// x from 0 to 1 in tenths, and a response near 100x with a little scatter.
+fn steep(shift: f64) -> (Vec<f64>, Vec<f64>) {
+    let x: Vec<f64> = (0..=10).map(|i| i as f64 / 10.0).collect();
+    let y = x.iter().enumerate().map(|(i, x)| 100.0 * x + shift + [0.3, -0.2, 0.1, -0.4, 0.2][i % 5]).collect();
+    (x, y)
+}
+
+#[test]
+fn finds_a_goal_met_only_between_the_grids_points() {
+    // A target band 0.1 wide on a response that climbs 1 between neighbors of the grid: no grid
+    // point meets it, but a setting near x = 0.5037 does, exactly on target.
+    let (x, y) = steep(0.0);
+    let input = serde_json::json!({
+        "continuous": [x], "categorical": [], "terms": [[0]],
+        "responses": [{"y": y, "goal": "target", "lower": 50.32, "target": 50.37, "upper": 50.42}],
+    });
+    let out = optimize(&input).unwrap();
+    assert_eq!(out["met"], true);
+    near(&out["composite"], 1.0, 1e-12, "D");
+    near(&out["responses"][0]["fit"], 50.37, 1e-12, "fit");
+    // Two such bands on two predictors, each response steep in its own.
+    let (mut x1, mut x2, mut y1, mut y2) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    for i in 0..=10 {
+        for j in 0..=10 {
+            let wobble = [0.3, -0.2, 0.1, -0.4, 0.2][(i + 2 * j) % 5];
+            x1.push(i as f64 / 10.0);
+            x2.push(j as f64 / 10.0);
+            y1.push(10.0 * i as f64 + wobble);
+            y2.push(10.0 * j as f64 - wobble);
+        }
+    }
+    let input = serde_json::json!({
+        "continuous": [x1, x2], "categorical": [], "terms": [[0], [1]],
+        "responses": [
+            {"y": y1, "goal": "target", "lower": 50.32, "target": 50.37, "upper": 50.42},
+            {"y": y2, "goal": "target", "lower": 30.92, "target": 30.97, "upper": 31.02},
+        ],
+    });
+    let out = optimize(&input).unwrap();
+    assert_eq!(out["met"], true, "{}", out["composite"]);
+    near(&out["composite"], 1.0, 1e-12, "D of two bands");
+}
+
+#[test]
+fn says_when_the_best_is_not_one_point() {
+    // y = x² aimed at 0.25 is met in full at x = −0.5 and at x = 0.5.
+    let x: Vec<f64> = (0..=20).map(|i| -1.0 + i as f64 / 10.0).collect();
+    let y: Vec<f64> = x.iter().map(|x| x * x).collect();
+    let input = serde_json::json!({
+        "continuous": [x], "categorical": [], "terms": [[0], [0, 0]],
+        "responses": [{"y": y, "goal": "target", "lower": 0.0, "target": 0.25, "upper": 1.0}],
+    });
+    let out = optimize(&input).unwrap();
+    assert_eq!(out["met"], true);
+    near(&out["composite"], 1.0, 1e-12, "D");
+    near(&out["settings"][0].as_f64().unwrap().abs().into(), 0.5, 1e-10, "x");
+    assert_eq!(out["unique"], false);
+}
+
+#[test]
+fn refuses_a_predictor_in_no_term() {
+    let mut input = case("oven and supplier");
+    let terms: Vec<Value> = input["terms"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|t| !t.as_array().unwrap().iter().any(|f| f.as_u64() == Some(1)))
+        .cloned()
+        .collect();
+    input["terms"] = terms.into();
+    assert!(optimize(&input).unwrap_err().contains("in a term"), "{:?}", optimize(&input));
+}

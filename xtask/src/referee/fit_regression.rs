@@ -19,7 +19,10 @@ use crate::Result;
 pub const TESTS: &[super::Test] = &[
     ("fit regression model: the reference cases", references),
     ("fit regression model: 40 seeded random data sets", random),
-    ("fit regression model: a plane, too few rows, aliasing, an empty cell, far values", edges),
+    (
+        "fit regression model: a plane, flat responses, extreme weights, an exact line selected, too few rows, aliasing, an empty cell, far values",
+        edges,
+    ),
 ];
 
 const COMMAND: &str = "stat.regression.fit";
@@ -281,6 +284,28 @@ fn edges(referee: &mut Referee) -> Result<()> {
     // A response that never changes.
     let data = Data { y: some(&[5.0; 8]), continuous: vec![some(&x1)], categorical: vec![], weights: None };
     fit(referee, &data, "linear", &NONE, "a flat response")?;
+    // A flat response of 0.3 with weights, whose weighted mean rounds off 0.3: still flat.
+    let weights = some(&[1.0, 3.0, 0.7, 2.0, 0.1, 5.0, 1.3, 0.9]);
+    let data = Data { y: some(&[0.3; 8]), continuous: vec![some(&x1)], categorical: vec![], weights: Some(weights) };
+    fit(referee, &data, "linear", &NONE, "a flat response with weights")?;
+    // Weights past 1e150 would carry the weighted sums out of the doubles: both refuse.
+    let data = Data {
+        y: some(&[1.0, 3.0, 2.0, 5.0, 4.0, 6.0, 8.0, 7.0]),
+        continuous: vec![some(&x1)],
+        categorical: vec![],
+        weights: Some(some(&[1e308; 8])),
+    };
+    if fit(referee, &data, "linear", &NONE, "weights of 1e308")? {
+        return Err("weights of 1e308: not refused".to_owned());
+    }
+    // y = 3 + 2x exactly beside a predictor of noise: x enters at once by stepwise and forward
+    // selection, since it leaves no error at all, and nothing after it.
+    let line: Vec<f64> = x1.iter().map(|x| 3.0 + 2.0 * x).collect();
+    let noise = [0.4, -1.1, 0.9, 0.2, -0.6, 1.3, -0.3, 0.7];
+    let data = Data { y: some(&line), continuous: vec![some(&noise), some(&x1)], categorical: vec![], weights: None };
+    for method in ["stepwise", "forward"] {
+        fit(referee, &data, "linear", &json!({"method": method}), &format!("{method} on an exact line"))?;
+    }
     // One row more than coefficients, and as many: the second is refused.
     let data =
         Data { y: some(&[1.0, 3.0, 2.0, 5.0]), continuous: vec![some(&x1[..4]), some(&x2[..4])], categorical: vec![], weights: None };

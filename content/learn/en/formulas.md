@@ -734,7 +734,7 @@ target:   the rising side below T, the falling side above it
 D = (Π dᵢ^wᵢ)^(1 / Σ wᵢ)
 ```
 
-The search covers the data's range of each continuous predictor and every combination of the categorical levels: D on a grid, Nelder and Mead's simplex from the best grid points, then Newton's method on the Karush-Kuhn-Tucker conditions of Σ wᵢ ln dᵢ, with the responses that reach their targets and the predictors at an end of their range held there; when those conditions solve exactly, the point is the one best (unique). When no setting gives every response some desirability, the importance-weighted mean of the dᵢ is maximized instead. At the solution x₀ each fit comes with its intervals:
+The search covers the data's range of each continuous predictor and every combination of the categorical levels: D on a grid, Nelder and Mead's simplex from the best grid points, then Newton's method on the Karush-Kuhn-Tucker conditions of Σ wᵢ ln dᵢ, with the responses that reach their targets and the predictors at an end of their range held there; when those conditions solve exactly and no other start reaches as high a D, the point is the one best (unique). When no grid point gives every response some desirability, the search climbs the smallest margin, min over the responses of (ŷᵢ − Lᵢ)/(Tᵢ − Lᵢ) or (Uᵢ − ŷᵢ)/(Uᵢ − Tᵢ), to find a setting inside every limit that the grid stepped over; when it finds none, the importance-weighted mean of the dᵢ is maximized instead. At the solution x₀ each fit comes with its intervals:
 
 ```formula
 SE fit = S·√h₀,   h₀ = x₀ᵀ(XᵀX)⁻¹x₀

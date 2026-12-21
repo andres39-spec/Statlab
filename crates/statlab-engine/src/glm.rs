@@ -33,7 +33,7 @@ use serde::{Deserialize, Serialize};
 use statlab_core::double_double::{Dd, sum};
 use statlab_core::least_squares::{LeastSquares, least_squares};
 use statlab_core::pymath::{ldexp, normal_inv_cdf};
-use statlab_core::scipy::{binomial_log_pmf, deviance_term, ndtr, poisson_log_pmf};
+use statlab_core::scipy::{binomial_log_pmf, deviance_term, log_ndtr, ndtr, poisson_log_pmf};
 
 use crate::EngineError;
 use crate::basic_tests::chi2_ge;
@@ -56,6 +56,10 @@ const STAGNANT: f64 = 1e-9;
 /// A fitted chance (or its complement, or a fitted rate against the overall one) this small where the data have none is
 /// a separation: the coefficients run off without bound.
 const SEPARATED: f64 = 1e-13;
+
+const SEPARATED_EVENTS: &str = "The predictors separate the events from the nonevents (completely or nearly), so the coefficients run off without bound and the model cannot be fitted.";
+const SEPARATED_COUNTS: &str =
+    "Some fitted means run to 0 where the counts are all 0, so the coefficients run off without bound and the model cannot be fitted.";
 
 /// A leverage this close to 1 is 1.
 const LEVERAGE_ONE: f64 = 1e-12;
@@ -271,6 +275,24 @@ impl Link {
         }
     }
 
+    /// A binomial pattern's weight m·(dμ/dη)²/(μ(1 − μ)) at η, taken in logarithms for the normit
+    /// and gompit links so that it neither overflows nor turns 0/0 far in a tail.
+    fn weight(self, hi: f64, m: f64, mu: f64, rest: f64) -> f64 {
+        match self {
+            Link::Logit => m * mu * rest,
+            Link::Normit => {
+                let log_density = -0.5 * hi * hi - (2.0 * std::f64::consts::PI).sqrt().ln();
+                m * (2.0 * log_density - log_ndtr(hi) - log_ndtr(-hi)).exp()
+            }
+            Link::Gompit => {
+                let e = hi.exp();
+                let log_mu = if e > 0.0 { (-(-e).exp_m1()).ln() } else { hi };
+                m * (2.0 * hi - e - log_mu).exp()
+            }
+            Link::Log => mu,
+        }
+    }
+
     /// η at a starting mean (and its complement).
     fn eta(self, mu: f64, rest: f64) -> f64 {
         match self {
@@ -315,28 +337,48 @@ impl Data<'_> {
     }
 
     /// The patterns' means (and complements), dμ/dη and weights at the coefficients.
-    fn means(&self, values: &[Vec<Dd>], kept: &[usize], b: &[f64]) -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
+    fn means(&self, link: Link, values: &[Vec<Dd>], kept: &[usize], b: &[f64]) -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
         let k = self.y.len();
         let (mut mu, mut rest, mut d, mut w) = (vec![0.0; k], vec![0.0; k], vec![0.0; k], vec![0.0; k]);
         for i in 0..k {
             let eta = Dd::new(self.offset[i]) + sum(kept.iter().zip(b).map(|(&j, &bj)| values[j][i] * Dd::new(bj)));
-            let (m_i, r_i, d_i) = self.link.mean_at(eta.hi, eta.lo);
+            let (m_i, r_i, d_i) = link.mean_at(eta.hi, eta.lo);
             mu[i] = m_i;
             rest[i] = r_i;
             d[i] = d_i;
-            w[i] = if !self.binomial {
-                m_i
-            } else if self.link == Link::Logit {
-                self.m[i] * m_i * r_i
-            } else {
-                self.m[i] * d_i * d_i / (m_i * r_i)
-            };
+            w[i] = if self.binomial { link.weight(eta.hi, self.m[i], m_i, r_i) } else { m_i };
         }
         (mu, rest, d, w)
     }
 
+    /// Each pattern's working residual, (y − mμ)/(m·dμ/dη): above a mean of one half from 1 − μ, so
+    /// a pattern with every trial an event keeps its digits; 0 where dμ/dη underflows (its weight is
+    /// 0 there too).
+    fn working(&self, mu: &[f64], rest: &[f64], d: &[f64]) -> Vec<f64> {
+        (0..self.y.len())
+            .map(|i| {
+                let gap = if !self.binomial {
+                    self.y[i] - mu[i]
+                } else if mu[i] > 0.5 {
+                    (self.y[i] - self.m[i]) + self.m[i] * rest[i]
+                } else {
+                    self.y[i] - self.m[i] * mu[i]
+                };
+                let slope = if self.binomial { self.m[i] * d[i] } else { d[i] };
+                if slope == 0.0 { 0.0 } else { gap / slope }
+            })
+            .collect()
+    }
+
     /// The maximum-likelihood fit of the model of these terms.
     fn fit(&self, model: &[usize]) -> Result<Fitted, EngineError> {
+        self.fit_with(model, self.link)
+    }
+
+    /// The fit by this link. The normit's and gompit's tails fall far faster than the logit's, so a
+    /// mean within 1e-13 of 0 or 1 at the optimum need not mean separation; and whether the optimum
+    /// exists does not depend on the link (Silvapulle, 1981), so the logit's fit decides.
+    fn fit_with(&self, model: &[usize], link: Link) -> Result<Fitted, EngineError> {
         let k = self.y.len();
         let (columns, values) = self.prepared.design(model)?;
         // The aliased columns, by an unweighted least squares on the columns before each.
@@ -366,13 +408,14 @@ impl Data<'_> {
                 }
             })
             .collect();
-        let eta0: Vec<f64> = start.iter().zip(&self.offset).map(|(&(mu, rest), o)| self.link.eta(mu, rest) - o).collect();
+        let eta0: Vec<f64> = start.iter().zip(&self.offset).map(|(&(mu, rest), o)| link.eta(mu, rest) - o).collect();
         let w0: Vec<f64> = start
             .iter()
             .zip(&self.m)
             .map(|(&(mu, rest), &m)| {
-                let (mean, r, d) = self.link.mean(self.link.eta(mu, rest));
-                if self.binomial { m * d * d / (mean * r) } else { mean }
+                let eta = link.eta(mu, rest);
+                let (mean, r, _) = link.mean(eta);
+                if self.binomial { link.weight(eta, m, mean, r) } else { mean }
             })
             .collect();
         let mut b: Vec<f64> =
@@ -381,13 +424,11 @@ impl Data<'_> {
         let mut last = f64::INFINITY;
         let mut converged = false;
         for _ in 0..MOST_STEPS {
-            let (mu, _, d, w) = self.means(&kept_values, &all, &b);
-            if w.iter().any(|v| !(*v > 0.0 && v.is_finite())) {
+            let (mu, rest, d, w) = self.means(link, &kept_values, &all, &b);
+            if w.iter().any(|v| !(*v >= 0.0 && v.is_finite())) {
                 break;
             }
-            let r: Vec<f64> = (0..k)
-                .map(|i| if self.binomial { (self.y[i] - self.m[i] * mu[i]) / (self.m[i] * d[i]) } else { (self.y[i] - mu[i]) / d[i] })
-                .collect();
+            let r = self.working(&mu, &rest, &d);
             let ls = least_squares(&kept_values, &r, Some(&w));
             let inverse = ls.inverse();
             let mut worst: f64 = 0.0;
@@ -408,28 +449,37 @@ impl Data<'_> {
             }
             last = worst;
         }
-        let (mu, rest, d, w) = self.means(&kept_values, &all, &b);
+        let (mu, rest, d, w) = self.means(link, &kept_values, &all, &b);
         let overall = self.y.iter().sum::<f64>() / self.offset.iter().map(|o| o.exp()).sum::<f64>();
-        let separated = (0..k).any(|i| {
+        let mut separated = (0..k).any(|i| {
             if self.binomial {
                 (self.y[i] == 0.0 && mu[i] < SEPARATED) || (self.y[i] == self.m[i] && rest[i] < SEPARATED)
             } else {
                 self.y[i] == 0.0 && mu[i] / self.offset[i].exp() < SEPARATED * overall
             }
         });
-        if separated || w.iter().any(|v| !(*v > 0.0 && v.is_finite())) {
-            return Err(EngineError::new(if self.binomial {
-                "The predictors separate the events from the nonevents (completely or nearly), so the coefficients run off without bound and the model cannot be fitted."
-            } else {
-                "Some fitted means run to 0 where the counts are all 0, so the coefficients run off without bound and the model cannot be fitted."
-            }));
+        if separated && !self.binomial {
+            // The counts' optimum exists when the rows with a count above 0 alone fix every
+            // coefficient (Haberman, 1974), however small the means of the zeros come out.
+            let positive: Vec<usize> = (0..k).filter(|&i| self.y[i] > 0.0).collect();
+            let rows: Vec<Vec<Dd>> = kept_values.iter().map(|column| positive.iter().map(|&i| column[i]).collect()).collect();
+            let any: Vec<f64> = (0..positive.len()).map(|i| i as f64).collect();
+            separated = positive.len() < p || least_squares(&rows, &any, None).aliased.iter().any(|&a| a);
+        }
+        if separated && self.binomial && link != Link::Logit {
+            separated = match self.fit_with(model, Link::Logit) {
+                Ok(_) => false,
+                Err(error) if error.to_string() == SEPARATED_EVENTS => true,
+                Err(error) => return Err(error),
+            };
+        }
+        if separated || w.iter().any(|v| !(*v >= 0.0 && v.is_finite())) {
+            return Err(EngineError::new(if self.binomial { SEPARATED_EVENTS } else { SEPARATED_COUNTS }));
         }
         if !converged {
             return Err(EngineError::new("The fit did not converge."));
         }
-        let r: Vec<f64> = (0..k)
-            .map(|i| if self.binomial { (self.y[i] - self.m[i] * mu[i]) / (self.m[i] * d[i]) } else { (self.y[i] - mu[i]) / d[i] })
-            .collect();
+        let r = self.working(&mu, &rest, &d);
         let fit = least_squares(&kept_values, &r, Some(&w));
         let inverse = fit.inverse();
         let deviance = (0..k).map(|i| self.unit_deviance(self.y[i], self.m[i], mu[i], rest[i])).sum::<f64>();

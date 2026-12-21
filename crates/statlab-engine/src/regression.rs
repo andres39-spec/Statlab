@@ -214,9 +214,18 @@ pub fn fitted_line(input: &FittedLineInput) -> Result<FittedLineOutput, EngineEr
     // same curves as 1, z, …, z^d.
     let centre = Centre::new(z_min, z_max);
     let columns: Vec<Vec<Dd>> = (0..=degree).map(|k| z.iter().map(|v| centre.u(*v).powi(k)).collect()).collect();
-    let fit = least_squares(&columns, &w, None);
+    let mut fit = least_squares(&columns, &w, None);
     if fit.aliased.iter().any(|a| *a) {
         return Err(distinct());
+    }
+    // A flat response is its own constant exactly: the other coefficients are 0, not rounding.
+    let flat = w.iter().all(|&v| v == w[0]);
+    if flat {
+        fit.sse = 0.0;
+        fit.sst = 0.0;
+        fit.sequential.iter_mut().for_each(|ss| *ss = 0.0);
+        fit.fitted.iter_mut().for_each(|f| *f = w[0]);
+        fit.residuals.iter_mut().for_each(|r| *r = 0.0);
     }
 
     // An error within (8ε)² of the total is the doubles' rounding of points on the curve.
@@ -233,6 +242,7 @@ pub fn fitted_line(input: &FittedLineInput) -> Result<FittedLineOutput, EngineEr
     let coefficients = (0..=degree)
         .map(|k| {
             let (b, h) = fit.predict(&centre.coefficient_row(k, degree));
+            let b = if flat { if k == 0 { w[0] } else { 0.0 } } else { b };
             let se = s * h.sqrt();
             let shift = k as i32 * sx - sy;
             let t = (se > 0.0).then(|| b / se).and_then(finite);
@@ -280,6 +290,7 @@ pub fn fitted_line(input: &FittedLineInput) -> Result<FittedLineOutput, EngineEr
     let t_value = -t_quantile((1.0 - input.confidence) / 2.0, df_error);
     let fit_at = |zx: f64, extrapolated: bool| -> FitAt {
         let (value, h) = fit.predict(&centre.powers(zx, degree));
+        let value = if flat { w[0] } else { value };
         let se_fit = s * h.sqrt();
         let (ci, pi) = (t_value * se_fit, t_value * s * (1.0 + h).sqrt());
         let y_back = |v: f64| back(v, -sy);

@@ -346,3 +346,27 @@ fn reproduce_the_best_subsets_learn_article() {
         assert_eq!((model["s"].as_f64().unwrap() * 1e4).round() / 1e4, s, "{vars:?}");
     }
 }
+
+/// The edges the P6 gate review found: a term that fits exactly enters by selection, a flat
+/// response with weights is still flat, and weights past 1e150 are refused.
+#[test]
+fn handle_exact_lines_flat_weighted_responses_and_extreme_weights() {
+    let x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+    let noise = [0.4, -1.1, 0.9, 0.2, -0.6, 1.3, -0.3, 0.7];
+    let line: Vec<f64> = x.iter().map(|x| 3.0 + 2.0 * x).collect();
+    for method in ["stepwise", "forward"] {
+        let out = fitted(&json!({"y": line, "continuous": [noise, x], "terms": [[0], [1]], "selection": {"method": method}})).unwrap();
+        let steps = out["selection"]["steps"].as_array().unwrap();
+        assert_eq!(steps[0]["term"], 1, "{method}: the exact line enters first");
+        assert_eq!(steps[0]["p"], 0.0, "{method}");
+        assert_eq!(steps.len(), 1, "{method}: nothing after it");
+    }
+    let out = fitted(&json!({"y": vec![0.3; 8], "continuous": [x], "terms": [[0]], "weights": [1.0, 3.0, 0.7, 2.0, 0.1, 5.0, 1.3, 0.9]}))
+        .unwrap();
+    assert_eq!(out["coefficients"][0]["coef"], 0.3);
+    assert_eq!(out["coefficients"][1]["coef"], 0.0);
+    assert_eq!(out["s"], 0.0);
+    assert!(out["rSquared"].is_null(), "{}", out["rSquared"]);
+    let err = fitted(&json!({"y": [1, 3, 2, 5, 4, 6, 8, 7], "continuous": [x], "terms": [[0]], "weights": vec![1e308; 8]})).unwrap_err();
+    assert!(err.contains("1e150"), "{err}");
+}

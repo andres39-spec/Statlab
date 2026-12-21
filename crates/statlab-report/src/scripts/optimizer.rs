@@ -267,9 +267,22 @@ def mean_desirability(ds):
     return total / TOTAL
 
 
-def score(quads, u, mean):
-    ds = [desirability(r, value(q, u)) for q, r in zip(quads, responses)]
-    return mean_desirability(ds) if mean else composite(ds)
+def margin(r, y):
+    """How far a fit is inside the limits, as a share of the way to the target (at most 1): d is this
+    share raised to the weight, so it is above 0 exactly where the margin is."""
+    rising = (y - r["lower"]) / (r["target"] - r["lower"]) if r["lower"] is not None else math.inf
+    falling = (r["upper"] - y) / (r["upper"] - r["target"]) if r["upper"] is not None else math.inf
+    m = rising if r["goal"] == "maximize" else falling if r["goal"] == "minimize" else min(rising, falling)
+    return -math.inf if m != m else min(m, 1.0)
+
+
+def score(quads, u, objective):
+    """D; the smallest margin, while looking for a setting inside every limit; or the mean of the d's."""
+    fits = [value(q, u) for q in quads]
+    if objective == "margin":
+        return min(margin(r, y) for r, y in zip(responses, fits))
+    ds = [desirability(r, y) for r, y in zip(responses, fits)]
+    return mean_desirability(ds) if objective == "mean" else composite(ds)
 
 
 def clamp(u):
@@ -277,9 +290,9 @@ def clamp(u):
 
 
 # ---- The search ---------------------------------------------------------------------------------
-def nelder_mead(quads, mean, start, h):
+def nelder_mead(quads, objective, start, h):
     """Nelder and Mead's simplex, maximizing the score inside [-1, 1]^k."""
-    f = lambda u: -score(quads, u, mean)
+    f = lambda u: -score(quads, u, objective)
     vertices = [list(start)]
     for j in range(k):
         v = list(start)
@@ -495,50 +508,85 @@ while g > 2 and g ** k > GRID_POINTS:
     g -= 1
 points = 1 if k == 0 else g**k
 quads_at = lambda combo: [m["quads"][combo] for m in models]
-scores = [[score(quads_at(c), grid_point(i, g), False) for i in range(points)] for c in range(len(COMBOS))]
-mean = all(s <= 0 for row in scores for s in row)
-if mean:  # no setting meets every goal: the mean of the desirabilities, weighed by importance, instead
-    scores = [[score(quads_at(c), grid_point(i, g), True) for i in range(points)] for c in range(len(COMBOS))]
 
-# Each combination's best local maxima of the grid (against its neighbors along each axis), and the best of all.
-starts = []
-for combo, row in enumerate(scores):
-    maxima = []
-    for i in range(points):
-        stride, local = 1, True
-        for _ in range(k):
-            place = (i // stride) % g
-            if (place > 0 and row[i - stride] > row[i]) or (place + 1 < g and row[i + stride] > row[i]):
-                local = False
-                break
-            stride *= g
-        if local:
-            maxima.append((row[i], i))
-    maxima.sort(key=lambda m: -m[0])
-    starts += [(s, combo, i) for s, i in maxima[:STARTS_EACH]]
-starts.sort(key=lambda s: -s[0])
-starts = starts[:STARTS]
+
+def grid(objective):
+    return [[score(quads_at(c), grid_point(i, g), objective) for i in range(points)] for c in range(len(COMBOS))]
+
+
+def maxima(scores):
+    """Each combination's best local maxima of the grid (against its neighbors along each axis), and the best of all."""
+    starts = []
+    for combo, row in enumerate(scores):
+        found = []
+        for i in range(points):
+            stride, local = 1, True
+            for _ in range(k):
+                place = (i // stride) % g
+                if (place > 0 and row[i - stride] > row[i]) or (place + 1 < g and row[i + stride] > row[i]):
+                    local = False
+                    break
+                stride *= g
+            if local:
+                found.append((row[i], i))
+        found.sort(key=lambda m: -m[0])
+        starts += [(s, combo, i) for s, i in found[:STARTS_EACH]]
+    starts.sort(key=lambda s: -s[0])
+    return [(combo, grid_point(i, g)) for _, combo, i in starts[:STARTS]]
+
 
 step = 2.0 / (g - 1) if g > 1 else 1.0
-best = None
-for _, combo, index in starts:
-    quads = quads_at(combo)
-    start = grid_point(index, g)
-    u, value_, unique = start, score(quads, start, mean), k == 0 and not mean
+
+
+def climb(quads, objective, start):
+    u1, _ = nelder_mead(quads, objective, start, step)
+    return nelder_mead(quads, objective, u1, min(step, 1e-3))
+
+
+# Where some point of the grid has D above 0 the search starts there. Where none has, a goal may still be
+# met in a band narrower than the grid's step: climb the smallest margin from the grid's best points, and
+# start from each setting found inside every limit; failing that, maximize the mean of the d's instead.
+objective = "D"
+scores = grid("D")
+starts = maxima(scores) if any(s > 0 for row in scores for s in row) else []
+if not starts:
     if k > 0:
-        u1, _ = nelder_mead(quads, mean, start, step)
-        u, value_ = nelder_mead(quads, mean, u1, min(step, 1e-3))
+        for combo, start in maxima(grid("margin")):
+            u, m = climb(quads_at(combo), "margin", start)
+            if m > 0 and score(quads_at(combo), u, "D") > 0:
+                starts.append((combo, u))
+    if not starts:
+        objective = "mean"
+        starts = maxima(grid("mean"))
+mean = objective == "mean"
+
+found = []
+for combo, start in starts:
+    quads = quads_at(combo)
+    u, value_, exact = start, score(quads, start, objective), k == 0 and not mean
+    if k > 0:
+        u2, s2 = climb(quads, objective, start)
+        if s2 >= value_:
+            u, value_ = u2, s2
         if not mean and value_ > 0:
-            exact = polish(quads, u)
-            if exact is not None:
-                s = score(quads, exact, False)
+            point = polish(quads, u)
+            if point is not None:
+                s = score(quads, point, "D")
                 if s >= value_ * (1.0 - 1e-13):
-                    u, value_, unique = exact, s, True
-    if best is None or value_ > best[0]:
-        best = (value_, combo, u, unique)
+                    u, value_, exact = point, s, True
+    found.append((value_, combo, u, exact))
+best = None
+for f in found:
+    if best is None or f[0] > best[0]:
+        best = f
 if best is None:
     best = (0.0, 0, [0.0] * k, False)
-_, combo, u, unique = best
+# The only best point when exact and no other start reached as high a score elsewhere (y = x^2 aimed at 0.25: x = +-0.5).
+unique = best[3] and not any(
+    s >= best[0] * (1.0 - 1e-9) and (c != best[1] or any(abs(a - b) > 1e-6 for a, b in zip(v, best[2])))
+    for s, c, v, _ in found
+)
+_, combo, u, _ = best
 levels = list(COMBOS[combo])
 
 

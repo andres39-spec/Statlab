@@ -4,7 +4,8 @@
 //! models, seeded random data (events with and without trials by every link, counts with and
 //! without an exposure, one to two continuous predictors, none or one categorical, every model,
 //! missing cells) and the edges: separated outcomes, a constant outcome, an aliased predictor, a
-//! level seen once, an exposure of 0, values near 1e±100 and a billion trials a row; with
+//! level seen once, an exposure of 0, values near 1e±100, a billion trials a row, the gompit's and
+//! normit's steep tails and counts whose zeros' means fall toward 0; with
 //! predictions at the rows with no response, on the cases and the random data sets.
 
 use serde_json::{Value, json};
@@ -18,7 +19,7 @@ use crate::Result;
 pub const TESTS: &[super::Test] = &[
     ("binary logistic and Poisson regression: the reference cases", references),
     ("binary logistic and Poisson regression: 40 seeded random data sets", random),
-    ("binary logistic and Poisson regression: separation, a constant outcome, aliasing, far values", edges),
+    ("binary logistic and Poisson regression: separation, a constant outcome, aliasing, far values, steep tails", edges),
 ];
 
 /// One data set: the response, each row's trials or exposure, the continuous predictors and the
@@ -327,5 +328,138 @@ fn edges(referee: &mut Referee) -> Result<()> {
         link: "logit",
     };
     fit(referee, &data, "quadratic", 0.95, "a billion trials a row")?;
+    // The gompit's and normit's steep tails: means within 1e-13 of 1 or 0 at an optimum that exists
+    // (the logit finds no separation), fitted rather than refused.
+    let data = Data {
+        binary: true,
+        y: some(&[9.0, 2.0, 23.0, 13.0, 9.0, 5.0, 1.0, 3.0, 0.0, 8.0, 6.0, 2.0, 25.0, 8.0, 6.0, 1.0, 5.0, 2.0, 44.0, 32.0]),
+        extra: Some(some(&[
+            9.0, 2.0, 31.0, 25.0, 9.0, 39.0, 18.0, 3.0, 19.0, 23.0, 47.0, 10.0, 25.0, 28.0, 44.0, 21.0, 18.0, 32.0, 44.0, 32.0,
+        ])),
+        continuous: vec![some(&[
+            1422.690591949989,
+            1235.7543797829076,
+            1866.0307132632581,
+            1743.0977433738817,
+            1394.5673365885668,
+            2668.3739329028285,
+            2799.053126813139,
+            1217.8112956799143,
+            3886.441277808416,
+            2144.5097100345893,
+            2979.8653634905513,
+            3624.650229029535,
+            367.1808487520659,
+            2267.064393610269,
+            2674.981921221844,
+            2957.372362493907,
+            2551.870980882316,
+            2767.6349162125043,
+            282.4780284537778,
+            826.3891589951502,
+        ])],
+        categorical: vec![],
+        link: "gompit",
+    };
+    if !fit(referee, &data, "linear", 0.95, "every trial an event, gompit")? {
+        return Err("every trial an event, gompit: refused".to_owned());
+    }
+    let data = Data {
+        binary: true,
+        y: some(&[
+            0.0, 1.0, 3.0, 3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 5.0, 0.0, 2.0, 3.0, 3.0, 0.0, 3.0, 5.0, 0.0, 2.0, 1.0, 0.0, 2.0, 2.0,
+            3.0, 1.0, 4.0, 0.0,
+        ]),
+        extra: Some(some(&[
+            4.0, 4.0, 3.0, 3.0, 5.0, 5.0, 1.0, 1.0, 1.0, 5.0, 5.0, 5.0, 4.0, 3.0, 3.0, 3.0, 2.0, 3.0, 5.0, 1.0, 2.0, 1.0, 2.0, 3.0, 5.0,
+            3.0, 4.0, 4.0, 5.0,
+        ])),
+        continuous: vec![
+            some(&[
+                143.78354220113746,
+                -68.21354154430848,
+                -155.52745056680843,
+                46.14617159088641,
+                158.89401860220255,
+                56.418851480733636,
+                153.3357397486931,
+                109.17920701943198,
+                -138.39199248612616,
+                -45.487214989182306,
+                18.665894065882064,
+                -36.23528520908032,
+                208.03700583764635,
+                46.21181514068503,
+                123.7308582861296,
+                -10.717052250133513,
+                55.87098784387673,
+                -29.325775296229967,
+                -136.8298236866341,
+                127.88205827225626,
+                130.7186135519529,
+                1.6020562551641122,
+                -15.660603724475859,
+                -188.28209898742296,
+                76.31632552791451,
+                16.795273581970953,
+                76.09244619261253,
+                -72.12706943911161,
+                101.27942430351327,
+            ]),
+            some(&[
+                164.37648531126175,
+                78.31436145137815,
+                57.88591375452035,
+                -107.8098318932419,
+                251.6888636265365,
+                148.3582435875984,
+                42.76032669308288,
+                96.54219139130097,
+                -27.278453153823023,
+                162.80410894482463,
+                154.8100524794828,
+                -63.18142736785791,
+                322.240623924484,
+                40.8317442785951,
+                -46.675896123921575,
+                -78.15337510622827,
+                83.81976206653746,
+                -2.664406036775368,
+                -19.58478554380507,
+                26.063435636598435,
+                -23.441171353458685,
+                15.767276434159342,
+                134.17687839856984,
+                131.3571395820033,
+                60.28319518983004,
+                38.78332679605709,
+                65.6335286306373,
+                74.67462461428765,
+                95.69807487866014,
+            ]),
+        ],
+        categorical: vec![],
+        link: "normit",
+    };
+    if !fit(referee, &data, "linear", 0.95, "means near 0, normit")? {
+        return Err("means near 0, normit: refused".to_owned());
+    }
+    // Counts of 5 and a million at the ends with zeros between: a line's optimum exists however
+    // small the zeros' means; a square's does not.
+    let line: Vec<f64> = (0..8).map(f64::from).collect();
+    let data = Data {
+        binary: false,
+        y: some(&[5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1e6]),
+        extra: None,
+        continuous: vec![some(&line)],
+        categorical: vec![],
+        link: "logit",
+    };
+    if !fit(referee, &data, "linear", 0.95, "zeros between two counts, a line")? {
+        return Err("zeros between two counts, a line: refused".to_owned());
+    }
+    if fit(referee, &data, "quadratic", 0.95, "zeros between two counts, a square")? {
+        return Err("zeros between two counts, a square: not refused".to_owned());
+    }
     Ok(())
 }

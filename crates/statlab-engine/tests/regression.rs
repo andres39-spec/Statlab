@@ -99,3 +99,21 @@ fn a_flat_response_has_no_slope() {
     assert_eq!(out["regression"]["f"], Value::Null);
     assert_eq!(out["coefficients"][1]["t"], Value::Null);
 }
+
+/// A flat response is its own constant exactly, even a value no power of two divides, a million off.
+#[test]
+fn a_flat_response_is_its_own_constant() {
+    let x: Vec<f64> = (0..6).map(|i| 1e6 + 0.37 * i as f64).collect();
+    let out: serde_json::Value = serde_json::from_str(
+        &statlab_engine::run(
+            "stat.regression.fitted-line",
+            &serde_json::json!({"x": x, "y": vec![0.3; 6], "degree": 1, "confidence": 0.95, "predict": []}).to_string(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(out["coefficients"][0]["coef"], 0.3, "{}", out["coefficients"]);
+    assert_eq!(out["coefficients"][1]["coef"], 0.0);
+    assert_eq!(out["s"], 0.0);
+    assert!(out["coefficients"][1]["p"].is_null());
+}

@@ -22,7 +22,7 @@ use crate::Result;
 pub const TESTS: &[super::Test] = &[
     ("response optimizer: the reference cases", references),
     ("response optimizer: 30 seeded random data sets", random),
-    ("response optimizer: no goal reachable, every goal met, an exact model, groups alone", edges),
+    ("response optimizer: no goal reachable, every goal met, an exact model, groups alone, a narrow band, two best points", edges),
 ];
 
 const COMMAND: &str = "stat.regression.optimizer";
@@ -273,6 +273,21 @@ fn edges(referee: &mut Referee) -> Result<()> {
     let groups: Vec<Option<String>> = (0..10).map(|i| Some(LEVELS[i % 3].to_owned())).collect();
     let data = Data { goals: vec![goal(&y1, "maximize", Some(4.0), 7.0, None)], continuous: vec![], categorical: vec![groups] };
     optimize(referee, &data, "linear", 0.9, "groups alone")?;
+    // A target band narrower than the grid's step on a steep response: no grid point meets it,
+    // and the search finds the settings that do by climbing the smallest margin.
+    let tenths: Vec<f64> = (0..=10).map(|i| i as f64 / 10.0).collect();
+    let steep: Vec<f64> = tenths.iter().enumerate().map(|(i, x)| 100.0 * x + [0.3, -0.2, 0.1, -0.4, 0.2][i % 5]).collect();
+    let data =
+        Data { goals: vec![goal(&steep, "target", Some(50.32), 50.37, Some(50.42))], continuous: vec![some(&tenths)], categorical: vec![] };
+    if !optimize(referee, &data, "linear", 0.95, "a narrow band")? {
+        return Err("a narrow band: refused".to_owned());
+    }
+    // y = x² aimed at 0.25: met in full at x = −0.5 and at x = 0.5, so not one best point.
+    let wide: Vec<f64> = (0..=20).map(|i| -1.0 + i as f64 / 10.0).collect();
+    let square: Vec<f64> = wide.iter().map(|x| x * x).collect();
+    let data =
+        Data { goals: vec![goal(&square, "target", Some(0.0), 0.25, Some(1.0))], continuous: vec![some(&wide)], categorical: vec![] };
+    optimize(referee, &data, "quadratic", 0.95, "two best points")?;
     // Too few rows for the quadratic in two predictors: both refuse.
     let data = Data {
         goals: vec![goal(&y1[..5], "maximize", Some(4.0), 7.0, None)],

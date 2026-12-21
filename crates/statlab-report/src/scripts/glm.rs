@@ -153,31 +153,46 @@ def poisson_log_pmf(k, m):
     return -stirling_error(k) - bd0(k, m) - 0.5 * math.log(2 * math.pi * k)
 
 
-def mean_at(hi, lo):
+def mean_at(hi, lo, how=None):
     """The mean, its complement (binomial links) and dmu/deta at eta = hi + lo."""
-    if link == "logit":
+    how = how or link
+    if how == "logit":
         down = math.exp(-hi) * (1 - lo) if -hi < 709.78 else math.inf
         up = math.exp(hi) * (1 + lo) if hi < 709.78 else math.inf
         mu, rest = 1 / (1 + down), 1 / (1 + up)
         return mu, rest, mu * rest
-    if link == "normit":
+    if how == "normit":
         density = math.exp(-0.5 * hi * hi) / ROOT_TWO_PI
         return float(special.ndtr(hi)) + density * lo, float(special.ndtr(-hi)) - density * lo, density
-    if link == "gompit":
+    if how == "gompit":
         e = (math.exp(hi) if hi < 709.78 else math.inf) * (1 + lo)
         return -math.expm1(-e), math.exp(-e), (math.exp(hi - e) if hi - e < 709.78 else math.inf) * (1 + lo)
     mu = (math.exp(hi) if hi < 709.78 else math.inf) * (1 + lo)
     return mu, math.nan, mu
 
 
-def eta_of(mu, rest):
-    if link == "logit":
+def eta_of(mu, rest, how=None):
+    how = how or link
+    if how == "logit":
         return math.log(mu / rest)
-    if link == "normit":
+    if how == "normit":
         return -NormalDist().inv_cdf(rest)
-    if link == "gompit":
+    if how == "gompit":
         return math.log(-math.log(rest))
     return math.log(mu)
+
+
+def weight(how, hi, mi, mu, rest):
+    """A binomial pattern's weight m (dmu/deta)^2 / (mu (1 - mu)), in logarithms for the normit and
+    gompit links so that it neither overflows nor turns 0/0 far in a tail."""
+    if how == "logit":
+        return mi * mu * rest
+    if how == "normit":
+        log_density = -0.5 * hi * hi - math.log(ROOT_TWO_PI)
+        return mi * math.exp(2 * log_density - float(special.log_ndtr(hi)) - float(special.log_ndtr(-hi)))
+    e = math.exp(hi) if hi < 709.78 else math.inf
+    log_mu = math.log(-math.expm1(-e)) if e > 0 else hi
+    return mi * math.exp(2 * hi - e - log_mu) if math.isfinite(e) else 0.0
 
 
 def solve(a):
@@ -293,26 +308,58 @@ def unit_deviance(yi, mi, mu, rest):
     return 2 * deviance_term(yi, mu)
 
 
-def means(X, b):
+def means(X, b, how):
     mu, rest, d, w = [], [], [], []
     for i in range(k):
         eta = Fraction(offset[i]) + sum(X[j][i] * Fraction(bj) for j, bj in enumerate(b))
         hi = float(eta)
         lo = float(eta - Fraction(hi)) if math.isfinite(hi) else 0.0
-        mi, ri, di = mean_at(hi, lo)
+        mi, ri, di = mean_at(hi, lo, how)
         mu.append(mi)
         rest.append(ri)
         d.append(di)
-        w.append(mi if not binomial else M[i] * mi * ri if link == "logit" else M[i] * di * di / (mi * ri) if mi * ri > 0 else math.nan)
+        w.append(weight(how, hi, M[i], mi, ri) if binomial else mi)
     return mu, rest, d, w
 
 
-def working(mu, d):
-    return [(Y[i] - M[i] * mu[i]) / (M[i] * d[i]) if binomial else (Y[i] - mu[i]) / d[i] for i in range(k)]
+def working(mu, rest, d):
+    """Each pattern's working residual: above a mean of one half from 1 - mu, so a pattern with every
+    trial an event keeps its digits; 0 where dmu/deta underflows (its weight is 0 there too)."""
+    out = []
+    for i in range(k):
+        if not binomial:
+            gap, slope = Y[i] - mu[i], d[i]
+        else:
+            gap = (Y[i] - M[i]) + M[i] * rest[i] if mu[i] > 0.5 else Y[i] - M[i] * mu[i]
+            slope = M[i] * d[i]
+        out.append(0.0 if slope == 0 else gap / slope)
+    return out
 
 
-def fit(model):
-    """The maximum-likelihood fit of the model of these terms, by Fisher's scoring."""
+SEPARATED_EVENTS = "The predictors separate the events from the nonevents (completely or nearly), so the coefficients run off without bound and the model cannot be fitted."
+SEPARATED_COUNTS = "Some fitted means run to 0 where the counts are all 0, so the coefficients run off without bound and the model cannot be fitted."
+
+
+def full_rank(rows):
+    """Whether these columns are independent, in exact fractions."""
+    keep = []
+    for column in rows:
+        left = list(column)
+        for other in keep:
+            size = sum(v * v for v in other)
+            share = sum(a * b for a, b in zip(left, other)) / size
+            left = [a - share * b for a, b in zip(left, other)]
+        if all(v == 0 for v in left):
+            return False
+        keep.append(left)
+    return True
+
+
+def fit(model, how=None):
+    """The maximum-likelihood fit of the model of these terms, by Fisher's scoring. The normit's and
+    gompit's tails fall far faster than the logit's, so a mean within 1e-13 of 0 or 1 need not mean
+    separation; whether the optimum exists does not depend on the link, so the logit's fit decides."""
+    how = how or link
     X_all, meta = design(model)
     # The aliased columns: what is left of each after the ones kept before it.
     keep, aliased = [], []
@@ -340,18 +387,19 @@ def fit(model):
     X = [X_all[j] for j in keep]
     # The start: each pattern's own chance moved half an event toward the middle (a count plus a tenth).
     start = [((Y[i] + 0.5) / (M[i] + 1), (M[i] - Y[i] + 0.5) / (M[i] + 1)) if binomial else (Y[i] + 0.1, math.nan) for i in range(k)]
-    eta0 = [eta_of(mu, rest) - o for (mu, rest), o in zip(start, offset)]
+    eta0 = [eta_of(mu, rest, how) - o for (mu, rest), o in zip(start, offset)]
     w0 = []
     for (mu, rest), mi in zip(start, M):
-        mean, r, d = mean_at(eta_of(mu, rest), 0.0)
-        w0.append(mi * d * d / (mean * r) if binomial else mean)
+        eta = eta_of(mu, rest, how)
+        mean, r, _ = mean_at(eta, 0.0, how)
+        w0.append(weight(how, eta, mi, mean, r) if binomial else mean)
     b = [v if math.isfinite(v) else 0.0 for v in weighted(X, eta0, w0)[0]]
     last, converged = math.inf, False
     for _ in range(MOST_STEPS):
-        mu, rest, d, w = means(X, b)
-        if any(not (v > 0 and math.isfinite(v)) for v in w):
+        mu, rest, d, w = means(X, b, how)
+        if any(not (v >= 0 and math.isfinite(v)) for v in w):
             break
-        steps, inverse = weighted(X, working(mu, d), w)
+        steps, inverse = weighted(X, working(mu, rest, d), w)
         worst = 0.0
         for j, step in enumerate(steps):
             if not math.isfinite(step):
@@ -364,22 +412,30 @@ def fit(model):
             converged = True
             break
         last = worst
-    mu, rest, d, w = means(X, b)
+    mu, rest, d, w = means(X, b, how)
     rate = sum(Y) / sum(math.exp(o) for o in offset)
     separated = any(
         (Y[i] == 0 and mu[i] < SEPARATED) or (Y[i] == M[i] and rest[i] < SEPARATED) if binomial
         else Y[i] == 0 and mu[i] / math.exp(offset[i]) < SEPARATED * rate
         for i in range(k)
     )
-    if separated or any(not (v > 0 and math.isfinite(v)) for v in w):
-        raise ValueError(
-            "The predictors separate the events from the nonevents (completely or nearly), so the coefficients run off without bound and the model cannot be fitted."
-            if binomial else
-            "Some fitted means run to 0 where the counts are all 0, so the coefficients run off without bound and the model cannot be fitted."
-        )
+    if separated and not binomial:
+        # The counts' optimum exists when the rows with a count above 0 alone fix every
+        # coefficient (Haberman, 1974), however small the means of the zeros come out.
+        positive = [i for i in range(k) if Y[i] > 0]
+        separated = len(positive) < p or not full_rank([[column[i] for i in positive] for column in X])
+    if separated and binomial and how != "logit":
+        try:
+            fit(model, "logit")
+            separated = False
+        except ValueError as error:
+            if str(error) != SEPARATED_EVENTS:
+                raise
+    if separated or any(not (v >= 0 and math.isfinite(v)) for v in w):
+        raise ValueError(SEPARATED_EVENTS if binomial else SEPARATED_COUNTS)
     if not converged:
         raise ValueError("The fit did not converge.")
-    inverse = weighted(X, working(mu, d), w)[1]
+    inverse = weighted(X, working(mu, rest, d), w)[1]
     W = [Fraction(v) for v in w]
     leverage = [float(W[i] * sum(X[a][i] * inverse[a][bb] * X[bb][i] for a in range(p) for bb in range(p))) for i in range(k)]
     deviance = 0.0

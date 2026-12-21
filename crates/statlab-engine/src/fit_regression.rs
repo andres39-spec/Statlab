@@ -639,10 +639,13 @@ impl<'a> Prepared<'a> {
         let n = self.n;
         let (columns, values) = self.design(model)?;
         let mut fit = least_squares(&values, &self.ys, self.weights.as_deref());
-        // A flat response is its own constant exactly: every other coefficient is 0, not rounding.
-        if fit.sst == 0.0
-            && let Some(&level) = self.ys.first()
+        // A flat response is its own constant exactly: every other coefficient is 0, not rounding,
+        // and nothing is left to explain (a weighted mean of equal values can round off them).
+        if let Some(&level) = self.ys.first()
+            && self.ys.iter().all(|&v| v == level)
         {
+            fit.sst = 0.0;
+            fit.sse = 0.0;
             for (j, b) in fit.coefficients.iter_mut().enumerate() {
                 *b = if j == 0 { level } else { 0.0 };
             }
@@ -842,7 +845,9 @@ impl<'a> Prepared<'a> {
                 trial.sort_unstable();
                 let Ok(summary) = self.summary(&trial) else { continue };
                 let place = trial.iter().position(|&u| u == t).unwrap_or(0);
-                if let Some(p) = summary.tests[place]
+                // A term that leaves no error at all explains everything left: its p-value is 0.
+                let tested = summary.tests[place].or_else(|| (summary.sse == 0.0 && current.sse > 0.0).then_some(0.0));
+                if let Some(p) = tested
                     && strongest.as_ref().is_none_or(|(_, w, _, _)| p < *w)
                 {
                     strongest = Some((t, p, trial, summary));
@@ -1301,6 +1306,12 @@ pub(crate) fn check(input: &FitRegressionInput) -> Result<(), EngineError> {
     }
     if input.weights.as_ref().is_some_and(|w| w.iter().any(|v| !(v.is_finite() && *v >= 0.0))) {
         return Err(EngineError::new("The weights must be numbers of at least 0."));
+    }
+    // Weights past 1e±150 would carry the weighted sums of squares out of the doubles.
+    if input.weights.as_ref().is_some_and(|w| w.iter().any(|&v| v > 0.0 && !(1e-150..=1e150).contains(&v))) {
+        return Err(EngineError::new(
+            "Each weight above 0 must lie between 1e-150 and 1e150: multiply them all by the same number to bring them there.",
+        ));
     }
     for cat in &input.categorical {
         if cat.levels.len() < 2 {

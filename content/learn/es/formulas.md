@@ -734,7 +734,7 @@ objetivo:  el lado creciente bajo T, el decreciente sobre él
 D = (Π dᵢ^wᵢ)^(1 / Σ wᵢ)
 ```
 
-La búsqueda cubre el rango de los datos de cada predictor continuo y cada combinación de los niveles categóricos: D en una rejilla, el símplex de Nelder y Mead desde los mejores puntos de la rejilla, y luego el método de Newton sobre las condiciones de Karush-Kuhn-Tucker de Σ wᵢ ln dᵢ, con las respuestas que alcanzan su objetivo y los predictores en un extremo de su rango fijos ahí; cuando esas condiciones se resuelven exactamente, el punto es el único óptimo. Cuando ningún valor da a cada respuesta alguna deseabilidad, se maximiza en su lugar la media de las dᵢ ponderada por la importancia. En la solución x₀ cada ajuste viene con sus intervalos:
+La búsqueda cubre el rango de los datos de cada predictor continuo y cada combinación de los niveles categóricos: D en una rejilla, el símplex de Nelder y Mead desde los mejores puntos de la rejilla, y luego el método de Newton sobre las condiciones de Karush-Kuhn-Tucker de Σ wᵢ ln dᵢ, con las respuestas que alcanzan su objetivo y los predictores en un extremo de su rango fijos ahí; cuando esas condiciones se resuelven exactamente y ningún otro arranque llega a una D tan alta, el punto es el único óptimo. Cuando ningún punto de la rejilla da a cada respuesta alguna deseabilidad, la búsqueda sube el menor margen, el mínimo sobre las respuestas de (ŷᵢ − Lᵢ)/(Tᵢ − Lᵢ) o (Uᵢ − ŷᵢ)/(Uᵢ − Tᵢ), para hallar un valor dentro de todos los límites que la rejilla saltó; cuando no halla ninguno, se maximiza en su lugar la media de las dᵢ ponderada por la importancia. En la solución x₀ cada ajuste viene con sus intervalos:
 
 ```formula
 EE del ajuste = S·√h₀,   h₀ = x₀ᵀ(XᵀX)⁻¹x₀

@@ -30,8 +30,15 @@ search of its own:
 - At the optimum each response's fit, SE = S√(x₀ᵀ(XᵀX)⁻¹x₀), the confidence
   interval fit ± t·SE and the prediction interval fit ± t·S√(1 + x₀ᵀ(XᵀX)⁻¹x₀),
   t the Student quantile solved by mpmath, and S, R², R²(adj), R²(pred).
-- When no point of the grid has D above 0, no setting meets every goal: the
-  case records that, and D = 0.
+- When no point of the grid has D above 0, a goal may still be met only
+  between its points: SciPy's SLSQP maximizes the smallest margin (each
+  response's share of the way from its limit to its target, at most 1, with
+  each margin a constraint) from the grid's ten best points by it, and a
+  setting with every margin above 0 starts the search above. When there is
+  none, no setting meets every goal: the case records that, and D = 0.
+- The optimum is not unique when another start ends at as high a D at
+  another combination or another setting (y = x² aimed at 0.25 is met at
+  x = ±0.5).
 
 The published check: the Learn article's powder coating, whose models in
 coded units are the article's own (the data carry a lack of fit and a pure
@@ -338,17 +345,52 @@ def kkt_point(quads, goals, u0, fixed, corners, pieces):
     return u, unique
 
 
+def margin(g, y):
+    """How far a fit is inside its limits, as a share of the way to the target, at most 1: d > 0 exactly where it is."""
+    rising = (y - g['lower']) / (g['target'] - g['lower']) if g.get('lower') is not None else math.inf
+    falling = (g['upper'] - y) / (g['upper'] - g['target']) if g.get('upper') is not None else math.inf
+    m = rising if g['goal'] == 'maximize' else falling if g['goal'] == 'minimize' else min(rising, falling)
+    return min(m, 1.0)
+
+
+def inside(quads, goals, k, pts, combo):
+    """A setting where every d is above 0 when the grid has none: the largest smallest margin, by SciPy's
+    SLSQP with each margin a constraint, from the grid's ten best points by that margin."""
+    fq = [(float(q[0]), [float(v) for v in q[1]], [[float(v) for v in row] for row in q[2]]) for q in quads]
+    fit = lambda q, u: q[0] + sum(u[j] * (q[1][j] + sum(q[2][j][l] * u[l] for l in range(k))) for j in range(k))
+    least = lambda u: min(margin(g, fit(q, u)) for q, g in zip(fq, goals))
+    order = sorted(range(len(pts)), key=lambda i: -least(list(pts[i])))
+    for i in order[:10]:
+        u0 = list(pts[i])
+        cons = [{'type': 'ineq', 'fun': (lambda z, q=q, g=g: margin(g, fit(q, z[:k])) - z[k])} for q, g in zip(fq, goals)]
+        res = optimize.minimize(lambda z: -z[k], u0 + [least(u0)], method='SLSQP', bounds=[(-1, 1)] * k + [(None, 1)],
+                                constraints=cons, options={'ftol': 1e-15, 'maxiter': 500})
+        u = [min(max(v, -1.0), 1.0) for v in res.x[:k]]
+        if least(u) > 0:
+            ds = [desirability(g, q_value(q, list(map(mp.mpf, u)))) for q, g in zip(quads, goals)]
+            Dv = composite(ds, goals)
+            if Dv > 0:
+                return (float(Dv), combo, np.array(u), quads)
+    return None
+
+
 def search(quads_by_combo, goals, k):
     """The optimum: (D, combo, u, unique, met)."""
     results = []
+    grids = {}
     for combo, quads in quads_by_combo.items():
         pts, D, g = grid_d(quads, goals, k)
+        grids[combo] = pts
         for i in local_maxima(D, g, k):
             results.append((float(D[i]), combo, pts[i], quads))
     if all(r[0] <= 0 for r in results):
-        return None
+        # A goal may be met only between the grid's points.
+        results = [r for combo, quads in quads_by_combo.items() if k > 0
+                   for r in [inside(quads, goals, k, grids[combo], combo)] if r is not None]
+        if not results:
+            return None
     results.sort(key=lambda r: -r[0])
-    best = None
+    cands = []
     total = sum(gl.get('importance', 1) for gl in goals)
     for value0, combo, start, quads in results[:5]:
         if k == 0:
@@ -393,8 +435,15 @@ def search(quads_by_combo, goals, k):
             if cand is None:
                 u = list(map(mp.mpf, u0))
                 cand = (composite([desirability(gl, q_value(q, u)) for q, gl in zip(quads, goals)], goals), combo, u, False)
+        cands.append(cand)
+    best = None
+    for cand in cands:
         if best is None or cand[0] > best[0] + mp.mpf(10) ** -30:
             best = cand
+    # Not the only best point when another start reaches as high a D at another combination or setting.
+    if best[3] and any(c[0] >= best[0] * (1 - mp.mpf(10) ** -20) and (c[1] != best[1] or any(abs(a - b) > 1e-8 for a, b in zip(c[2], best[2])))
+                       for c in cands):
+        best = (best[0], best[1], best[2], False)
     return best
 
 
@@ -538,5 +587,26 @@ for o in range(2):
             strength.append(decimal(50 + 3 * o + [0, 4, 2][s] + rng.gauss(0, 1), 2))
 case('oven and supplier', {'continuous': [], 'categorical': [{'levels': ['A', 'B'], 'codes': oven}, {'levels': ['X', 'Y', 'Z'], 'codes': supplier}],
                            'terms': [[0], [1]], 'responses': [{'y': strength, 'goal': 'maximize', 'lower': 50.0, 'target': 60.0}]})
+
+# A target band 0.1 wide on a response that climbs 100 across its range, and two such bands on two
+# predictors, which the grid of 301² misses, so the search climbs the smallest margin to meet them.
+tenths = [i / 10 for i in range(11)]
+wobble = [0.3, -0.2, 0.1, -0.4, 0.2]
+steep = [100 * x + wobble[i % 5] for i, x in enumerate(tenths)]
+case('a narrow band', {'continuous': [tenths], 'categorical': [], 'terms': [[0]],
+                       'responses': [{'y': steep, 'goal': 'target', 'lower': 50.32, 'target': 50.37, 'upper': 50.42}]},
+     'A band a thousandth of the range wide, met exactly on its target.')
+x1 = [i / 10 for i in range(11) for j in range(11)]
+x2 = [j / 10 for i in range(11) for j in range(11)]
+y1 = [10.0 * i + wobble[(i + 2 * j) % 5] for i in range(11) for j in range(11)]
+y2 = [10.0 * j - wobble[(i + 2 * j) % 5] for i in range(11) for j in range(11)]
+case('two narrow bands', {'continuous': [x1, x2], 'categorical': [], 'terms': [[0], [1]],
+                          'responses': [{'y': y1, 'goal': 'target', 'lower': 50.32, 'target': 50.37, 'upper': 50.42},
+                                        {'y': y2, 'goal': 'target', 'lower': 30.92, 'target': 30.97, 'upper': 31.02}]},
+     'No point of the grid meets both; each band is met exactly on its target.')
+square_x = [-1 + i / 10 for i in range(21)]
+case('two best points', {'continuous': [square_x], 'categorical': [], 'terms': [[0], [0, 0]],
+                         'responses': [{'y': [x * x for x in square_x], 'goal': 'target', 'lower': 0.0, 'target': 0.25, 'upper': 1.0}]},
+     'y = x² aimed at 0.25: met in full at x = −0.5 and at x = 0.5, so not one best point.')
 
 json.dump({'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)

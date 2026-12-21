@@ -247,6 +247,19 @@ impl Want {
         }
     }
 
+    /// How far a fit is inside the limits, as a share of the way to the target (at most 1): d is
+    /// this share raised to the weight, so it is above 0 exactly where the margin is.
+    fn margin(&self, y: f64) -> f64 {
+        let rising = (y - self.lower) / (self.target - self.lower);
+        let falling = (self.upper - y) / (self.upper - self.target);
+        let m = match self.kind {
+            Kind::Maximize => rising,
+            Kind::Minimize => falling,
+            Kind::Target => rising.min(falling),
+        };
+        if m.is_nan() { f64::NEG_INFINITY } else { m.min(1.0) }
+    }
+
     /// The width of the side of the target a fit is on, for telling a corner by.
     fn span(&self) -> f64 {
         match self.kind {
@@ -280,11 +293,20 @@ fn mean_desirability(ds: &[f64], wants: &[Want]) -> f64 {
     sum / total
 }
 
-/// What the search maximizes at one combination: D, or the mean of the dᵢ.
+/// What the search maximizes: D; the smallest margin, while looking for a setting where every d
+/// is above 0; or the mean of the dᵢ, when there is none.
+#[derive(Clone, Copy, PartialEq)]
+enum Objective {
+    Composite,
+    Margin,
+    Mean,
+}
+
+/// What the search maximizes at one combination.
 struct Problem<'a> {
     models: Vec<&'a Quadratic>,
     wants: &'a [Want],
-    mean: bool,
+    objective: Objective,
 }
 
 impl Problem<'_> {
@@ -297,8 +319,11 @@ impl Problem<'_> {
     }
 
     fn score(&self, u: &[f64]) -> f64 {
-        let ds = self.desirabilities(u);
-        if self.mean { mean_desirability(&ds, self.wants) } else { composite(&ds, self.wants) }
+        match self.objective {
+            Objective::Composite => composite(&self.desirabilities(u), self.wants),
+            Objective::Mean => mean_desirability(&self.desirabilities(u), self.wants),
+            Objective::Margin => self.models.iter().zip(self.wants).map(|(m, w)| w.margin(m.value(u))).fold(f64::INFINITY, f64::min),
+        }
     }
 }
 
@@ -639,6 +664,10 @@ fn check(input: &OptimizerInput) -> Result<Vec<Want>, EngineError> {
     if input.terms.iter().any(|term| term.iter().filter(|&&f| f < input.continuous.len()).count() > 2) {
         return Err(EngineError::new("Each term may hold at most two continuous predictors."));
     }
+    // A predictor in no term would leave its setting or level to chance.
+    if (0..input.continuous.len() + input.categorical.len()).any(|f| !input.terms.iter().any(|term| term.contains(&f))) {
+        return Err(EngineError::new("Each predictor must be in a term of the model."));
+    }
     if !(input.level > 0.0 && input.level < 1.0) {
         return Err(EngineError::new("The confidence level must be between 0 and 100."));
     }
@@ -683,12 +712,24 @@ fn check(input: &OptimizerInput) -> Result<Vec<Want>, EngineError> {
         .collect()
 }
 
-/// A model's quadratic at each combination of the levels, from its equations in coded units.
-fn quadratics(output: &FitRegressionOutput, k: usize) -> Result<Vec<Quadratic>, EngineError> {
-    output
-        .equations
-        .iter()
-        .map(|equation| {
+/// A model's quadratic at each combination of the levels of every categorical predictor (`counts`
+/// levels each), from its equations in coded units; a predictor the model leaves out has none of
+/// its own, so each combination takes the equation that agrees with it on those the model holds.
+fn quadratics(output: &FitRegressionOutput, k: usize, counts: &[usize]) -> Result<Vec<Quadratic>, EngineError> {
+    let combinations: usize = counts.iter().product();
+    (0..combinations)
+        .map(|combo| {
+            let mut levels = vec![0; counts.len()];
+            let mut rest = combo;
+            for (f, &count) in counts.iter().enumerate().rev() {
+                levels[f] = rest % count;
+                rest /= count;
+            }
+            let equation = output
+                .equations
+                .iter()
+                .find(|equation| equation.levels.iter().zip(&levels).all(|(at, &l)| at.is_none_or(|at| at == l)))
+                .ok_or_else(|| EngineError::new("A model has too many combinations of its groups to optimize."))?;
             let mut quad = Quadratic { c: 0.0, b: vec![0.0; k], q: vec![vec![0.0; k]; k] };
             for term in &equation.terms {
                 let Some(coef) = term.coef else {
@@ -742,12 +783,12 @@ pub fn response_optimizer(input: &OptimizerInput) -> Result<OptimizerOutput, Eng
         means: false,
         comparisons: false,
     };
+    let counts: Vec<usize> = input.categorical.iter().map(|c| c.levels.len()).collect();
     let mut models: Vec<Vec<Quadratic>> = Vec::new();
     for response in &input.responses {
         let output = fit_regression(&fit_input(&response.y, None))?;
-        models.push(quadratics(&output, k)?);
+        models.push(quadratics(&output, k, &counts)?);
     }
-    let counts: Vec<usize> = input.categorical.iter().map(|c| c.levels.len()).collect();
     let combinations: usize = counts.iter().product();
     let levels_of = |combo: usize| {
         let mut levels = vec![0; counts.len()];
@@ -758,78 +799,110 @@ pub fn response_optimizer(input: &OptimizerInput) -> Result<OptimizerOutput, Eng
         }
         levels
     };
-    let problem = |combo: usize, mean: bool| Problem { models: models.iter().map(|m| &m[combo]).collect(), wants: &wants, mean };
+    let problem =
+        |combo: usize, objective: Objective| Problem { models: models.iter().map(|m| &m[combo]).collect(), wants: &wants, objective };
 
-    // The grid, and whether any point has D above 0.
+    // The grid's scores at each combination by an objective.
     let g = grid_size(k);
     let points = if k == 0 { 1 } else { g.pow(k as u32) };
-    let mut scores: Vec<Vec<f64>> = (0..combinations)
-        .map(|combo| {
-            let p = problem(combo, false);
-            (0..points).map(|i| p.score(&grid_point(i, k, g))).collect()
-        })
-        .collect();
-    let mean = scores.iter().flatten().all(|&s| s <= 0.0);
-    if mean {
-        scores = (0..combinations)
+    let grid = |objective: Objective| -> Vec<Vec<f64>> {
+        (0..combinations)
             .map(|combo| {
-                let p = problem(combo, true);
+                let p = problem(combo, objective);
                 (0..points).map(|i| p.score(&grid_point(i, k, g))).collect()
             })
-            .collect();
-    }
-
+            .collect()
+    };
     // Each combination's best local maxima of the grid, and the best of them all.
-    let mut starts: Vec<(f64, usize, usize)> = Vec::new();
-    for (combo, score) in scores.iter().enumerate() {
-        let mut maxima: Vec<(f64, usize)> = Vec::new();
-        for i in 0..points {
-            let mut stride = 1;
-            let mut local = true;
-            for _ in 0..k {
-                let place = (i / stride) % g;
-                if (place > 0 && score[i - stride] > score[i]) || (place + 1 < g && score[i + stride] > score[i]) {
-                    local = false;
-                    break;
+    let maxima = |scores: &[Vec<f64>]| -> Vec<(usize, Vec<f64>)> {
+        let mut starts: Vec<(f64, usize, usize)> = Vec::new();
+        for (combo, score) in scores.iter().enumerate() {
+            let mut local_maxima: Vec<(f64, usize)> = Vec::new();
+            for i in 0..points {
+                let mut stride = 1;
+                let mut local = true;
+                for _ in 0..k {
+                    let place = (i / stride) % g;
+                    if (place > 0 && score[i - stride] > score[i]) || (place + 1 < g && score[i + stride] > score[i]) {
+                        local = false;
+                        break;
+                    }
+                    stride *= g;
                 }
-                stride *= g;
+                if local {
+                    local_maxima.push((score[i], i));
+                }
             }
-            if local {
-                maxima.push((score[i], i));
+            local_maxima.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+            starts.extend(local_maxima.into_iter().take(STARTS_EACH).map(|(s, i)| (s, combo, i)));
+        }
+        starts.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+        starts.truncate(STARTS);
+        starts.into_iter().map(|(_, combo, i)| (combo, grid_point(i, k, g))).collect()
+    };
+    let step = if g > 1 { 2.0 / (g - 1) as f64 } else { 1.0 };
+    let climb = |p: &Problem, start: &[f64]| -> (Vec<f64>, f64) {
+        let (u1, _) = nelder_mead(p, start, step);
+        nelder_mead(p, &u1, step.min(1e-3))
+    };
+
+    // Where some point of the grid has D above 0, the search starts there. Where none has, a goal
+    // may still be met in a band narrower than the grid's step: the search climbs the smallest
+    // margin from the grid's best points, and starts from each setting it finds inside every limit.
+    let mut objective = Objective::Composite;
+    let scores = grid(Objective::Composite);
+    let mut starts = if scores.iter().flatten().any(|&s| s > 0.0) { maxima(&scores) } else { Vec::new() };
+    if starts.is_empty() {
+        if k > 0 {
+            for (combo, start) in maxima(&grid(Objective::Margin)) {
+                let (u, margin) = climb(&problem(combo, Objective::Margin), &start);
+                if margin > 0.0 && problem(combo, Objective::Composite).score(&u) > 0.0 {
+                    starts.push((combo, u));
+                }
             }
         }
-        maxima.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
-        starts.extend(maxima.into_iter().take(STARTS_EACH).map(|(s, i)| (s, combo, i)));
+        if starts.is_empty() {
+            // No setting meets every goal: the mean of the desirabilities, weighed by importance.
+            objective = Objective::Mean;
+            starts = maxima(&grid(Objective::Mean));
+        }
     }
-    starts.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
-    starts.truncate(STARTS);
+    let mean = objective == Objective::Mean;
 
-    let step = if g > 1 { 2.0 / (g - 1) as f64 } else { 1.0 };
-    let mut best: Option<(f64, usize, Vec<f64>, bool)> = None;
-    for &(_, combo, index) in &starts {
-        let p = problem(combo, mean);
-        let start = grid_point(index, k, g);
+    // Each start climbed, and polished to the exact optimum where it can be.
+    let mut found: Vec<(f64, usize, Vec<f64>, bool)> = Vec::new();
+    for (combo, start) in starts {
+        let p = problem(combo, objective);
         let (mut u, mut score) = (start.clone(), p.score(&start));
-        let mut unique = k == 0 && !mean;
+        let mut exact = k == 0 && !mean;
         if k > 0 {
-            let (u1, _) = nelder_mead(&p, &start, step);
-            let (u2, s2) = nelder_mead(&p, &u1, step.min(1e-3));
-            (u, score) = (u2, s2);
+            let (u2, s2) = climb(&p, &start);
+            if s2 >= score {
+                (u, score) = (u2, s2);
+            }
             if !mean
                 && score > 0.0
-                && let Some(exact) = polish(&p, &u)
+                && let Some(point) = polish(&p, &u)
             {
-                let s = p.score(&exact);
+                let s = p.score(&point);
                 if s >= score * (1.0 - 1e-13) {
-                    (u, score, unique) = (exact, s, true);
+                    (u, score, exact) = (point, s, true);
                 }
             }
         }
-        if best.as_ref().is_none_or(|b| score > b.0) {
-            best = Some((score, combo, u, unique));
-        }
+        found.push((score, combo, u, exact));
     }
-    let (_, combo, u, unique) = best.unwrap_or((0.0, 0, vec![0.0; k], false));
+    let best = found.iter().enumerate().fold(None, |best: Option<usize>, (i, f)| match best {
+        Some(b) if found[b].0 >= f.0 => Some(b),
+        _ => Some(i),
+    });
+    let (best_score, combo, u, exact) = best.map(|b| found[b].clone()).unwrap_or((0.0, 0, vec![0.0; k], false));
+    // The solution is the only best point when it is exact and no other start reached as high a
+    // score at another combination or another setting (as y = x² aimed at 0.25 is at x = ±0.5).
+    let unique = exact
+        && !found
+            .iter()
+            .any(|(s, c, v, _)| *s >= best_score * (1.0 - 1e-9) && (*c != combo || v.iter().zip(&u).any(|(a, b)| (a - b).abs() > 1e-6)));
     let levels = levels_of(combo);
 
     // The fits and their intervals at the solution.
@@ -866,7 +939,7 @@ pub fn response_optimizer(input: &OptimizerInput) -> Result<OptimizerOutput, Eng
     let d_total = composite(&ds, &wants);
 
     // The curves across each continuous predictor, and each categorical predictor's levels.
-    let at = problem(combo, false);
+    let at = problem(combo, Objective::Composite);
     let curves = (0..k)
         .map(|j| {
             let mut curve = Curves {
@@ -897,7 +970,7 @@ pub fn response_optimizer(input: &OptimizerInput) -> Result<OptimizerOutput, Eng
                 let mut these = levels.clone();
                 these[f] = level;
                 let combo = these.iter().zip(&counts).fold(0, |acc, (&l, &c)| acc * c + l);
-                let fits = problem(combo, false).fits(&u);
+                let fits = problem(combo, Objective::Composite).fits(&u);
                 let ds: Vec<f64> = fits.iter().zip(&wants).map(|(&y, w)| w.desirability(y)).collect();
                 out.composite.push(composite(&ds, &wants));
                 for (i, y) in fits.into_iter().enumerate() {

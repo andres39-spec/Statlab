@@ -202,6 +202,8 @@ c, k = len(continuous), len(categorical)
 use = [i for i in range(len(y)) if weights is None or weights[i] > 0]
 if weights is not None and any(not (math.isfinite(v) and v >= 0) for v in weights):
     raise ValueError("The weights must be numbers of at least 0.")
+if weights is not None and any(v > 0 and not 1e-150 <= v <= 1e150 for v in weights):
+    raise ValueError("Each weight above 0 must lie between 1e-150 and 1e150: multiply them all by the same number to bring them there.")
 n = len(use)
 Y = [Fraction(y[i]) for i in use]
 W = [Fraction(1) if weights is None else Fraction(weights[i]) for i in use]
@@ -678,6 +680,9 @@ def select(chosen):
             except ValueError:
                 continue
             pv = fitted["tests"][trial.index(t)]
+            # A term that leaves no error at all explains everything left: its p-value is 0.
+            if pv is None and fitted["sse"] == 0 and current["sse"] > 0:
+                pv = 0.0
             if pv is not None and (strongest is None or pv < strongest[1]):
                 strongest = (t, pv, trial, fitted)
         if strongest is None:

@@ -158,6 +158,9 @@ fn edges(referee: &mut Referee) -> Result<()> {
     fit(referee, some(&[1.0, 2.0, 3.0, 4.0]), some(&[3.0, 5.0, 7.0, 9.0]), linear.clone(), "on a line")?;
     // A response that never changes.
     fit(referee, some(&[1.0, 2.0, 3.0, 4.0]), some(&[5.0, 5.0, 5.0, 5.0]), linear.clone(), "a flat response")?;
+    // A flat response of a value no power of two divides, a million off: still its own constant.
+    let far: Vec<f64> = (0..6).map(|i| 1e6 + 0.37 * i as f64).collect();
+    fit(referee, some(&far), some(&[0.3; 6]), linear.clone(), "a flat response of 0.3")?;
     // Three points for a line, four for a cubic: one point left over, or none.
     fit(referee, some(&[1.0, 2.0, 4.0]), some(&[1.0, 3.0, 2.0]), linear.clone(), "three points for a line")?;
     let answered = fit(referee, some(&[1.0, 2.0, 3.0, 4.0]), some(&[1.0, 4.0, 2.0, 8.0]), cubic.clone(), "four points for a cubic")?;
