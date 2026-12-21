@@ -1315,6 +1315,32 @@ pub const bsAlwaysHint: Localized =
 pub const bsBest: Localized = Localized { en: "Models of each size", es: "Modelos de cada tamaño" };
 pub const bsBestInvalid: Localized = Localized { en: "Enter a whole number from 1 to 10.", es: "Escribe un número entero de 1 a 10." };
 
+pub const glResponseBinaryHint: Localized = Localized {
+    en: "The outcome: a column with two values, one a row, or each row's count of events when the trials are given.",
+    es: "El resultado: una columna con dos valores, uno por fila, o el conteo de eventos de cada fila cuando se dan los ensayos.",
+};
+pub const glTrials: Localized = Localized { en: "Trials", es: "Ensayos" };
+pub const glTrialsHint: Localized = Localized {
+    en: "Optional: each row's number of trials, when the response counts the events out of them.",
+    es: "Opcional: el número de ensayos de cada fila, cuando la respuesta cuenta los eventos de ellos.",
+};
+pub const glEvent: Localized = Localized { en: "Event", es: "Evento" };
+pub const glEventHint: Localized = Localized {
+    en: "The response's value that counts as the event; blank for the second in order.",
+    es: "El valor de la respuesta que cuenta como evento; en blanco para el segundo en orden.",
+};
+pub const glLink: Localized = Localized { en: "Link function", es: "Función de enlace" };
+pub const glLogit: Localized = Localized { en: "Logit (odds ratios)", es: "Logit (razones de probabilidades)" };
+pub const glNormit: Localized = Localized { en: "Normit", es: "Normit" };
+pub const glGompit: Localized = Localized { en: "Gompit", es: "Gompit" };
+pub const glResponseCountHint: Localized =
+    Localized { en: "The counts: whole numbers of at least 0.", es: "Los conteos: números enteros de al menos 0." };
+pub const glExposure: Localized = Localized { en: "Exposure", es: "Exposición" };
+pub const glExposureHint: Localized = Localized {
+    en: "Optional: the area, length, time or units each count was taken over.",
+    es: "Opcional: el área, la longitud, el tiempo o las unidades sobre las que se tomó cada conteo.",
+};
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1991,4 +2017,16 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("bsAlwaysHint", bsAlwaysHint),
     ("bsBest", bsBest),
     ("bsBestInvalid", bsBestInvalid),
+    ("glResponseBinaryHint", glResponseBinaryHint),
+    ("glTrials", glTrials),
+    ("glTrialsHint", glTrialsHint),
+    ("glEvent", glEvent),
+    ("glEventHint", glEventHint),
+    ("glLink", glLink),
+    ("glLogit", glLogit),
+    ("glNormit", glNormit),
+    ("glGompit", glGompit),
+    ("glResponseCountHint", glResponseCountHint),
+    ("glExposure", glExposure),
+    ("glExposureHint", glExposureHint),
 ];

@@ -232,6 +232,54 @@ pub fn binomial_pmf(k: f64, n: f64, p: f64) -> f64 {
     (lc - 0.5 * lf).exp()
 }
 
+/// x ln(x/m) + m − x for x ≥ 0 and m > 0 (m at x = 0), by its series where x is close to m: half
+/// the deviance of a count x against its mean m.
+pub fn deviance_term(x: f64, m: f64) -> f64 {
+    if x == 0.0 { m } else { deviance(x, m) }
+}
+
+/// ln P(X = k) for a binomial X with n trials and event probability p (q = 1 − p, given apart so
+/// that a p near 1 keeps its complement's digits), for whole 0 <= k <= n: the logarithm of
+/// `binomial_pmf` by the same saddle-point terms, which keeps its digits where the probability
+/// itself underflows.
+pub fn binomial_log_pmf(k: f64, n: f64, p: f64, q: f64) -> f64 {
+    if k < 0.0 || k > n {
+        return f64::NEG_INFINITY;
+    }
+    if k == 0.0 {
+        return if q == 0.0 {
+            f64::NEG_INFINITY
+        } else if p < 0.1 {
+            -deviance(n, n * q) - n * p
+        } else {
+            n * q.ln()
+        };
+    }
+    if k == n {
+        return if p == 0.0 {
+            f64::NEG_INFINITY
+        } else if q < 0.1 {
+            -deviance(n, n * p) - n * q
+        } else {
+            n * p.ln()
+        };
+    }
+    if p == 0.0 || q == 0.0 {
+        return f64::NEG_INFINITY;
+    }
+    let lc = stirling_error(n) - stirling_error(k) - stirling_error(n - k) - deviance(k, n * p) - deviance(n - k, n * q);
+    let lf = (2.0 * PI).ln() + k.ln() + (-k / n).ln_1p();
+    lc - 0.5 * lf
+}
+
+/// ln P(X = k) for a Poisson X with mean m > 0 and whole k >= 0: the logarithm of `poisson_pmf`.
+pub fn poisson_log_pmf(k: f64, m: f64) -> f64 {
+    if k == 0.0 {
+        return -m;
+    }
+    -stirling_error(k) - deviance(k, m) - 0.5 * (2.0 * PI * k).ln()
+}
+
 /// n·a/b for whole n, a and b below 2⁵³, as a double and the part of the quotient it leaves out.
 fn product_ratio(n: f64, a: f64, b: f64) -> (f64, f64) {
     let product = n * a;

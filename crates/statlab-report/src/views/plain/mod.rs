@@ -34,6 +34,7 @@ pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
+pub mod glm;
 pub mod graphs;
 pub mod means;
 pub mod nonparametrics;
@@ -79,6 +80,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(regression::WORDS)
         .chain(fit_regression::WORDS)
         .chain(best_subsets::WORDS)
+        .chain(glm::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

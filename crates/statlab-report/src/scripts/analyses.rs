@@ -33,6 +33,7 @@ use super::fit_regression::{FitRegressionSettings, fit_regression_script};
 use super::gage::{GageSettings, gage_script};
 use super::gage_accuracy::{LinearitySettings, Type1Settings, linearity_script, type1_script};
 use super::gage_run::{GageRunSettings, gage_run_script};
+use super::glm::{GlmSettings, glm_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
@@ -143,6 +144,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.regression.fitted-line", "fitted_line_plot.py"),
     ("stat.regression.fit", "fit_regression.py"),
     ("stat.regression.best-subsets", "best_subsets.py"),
+    ("stat.regression.binary-logistic", "binary_logistic_regression.py"),
+    ("stat.regression.poisson", "poisson_regression.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -806,6 +809,23 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 best: number(s, "best")? as usize,
             };
             best_subsets_script(ws, &settings)?
+        }
+        "stat.regression.binary-logistic" | "stat.regression.poisson" => {
+            let binary = id == "stat.regression.binary-logistic";
+            let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+            let settings = GlmSettings {
+                binary,
+                response: column(s, "response")?,
+                extra: optional_column(s, if binary { "trials" } else { "exposure" })?,
+                event: if binary && has("event") { Some(text(s, "event")?) } else { None },
+                continuous: columns(s, "continuous")?,
+                categorical: columns(s, "categorical")?,
+                model: text(s, "model")?,
+                link: if binary { text(s, "link")? } else { "log".to_owned() },
+                level: number(s, "level")?,
+                residuals: flag(s, "residuals")?,
+            };
+            glm_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

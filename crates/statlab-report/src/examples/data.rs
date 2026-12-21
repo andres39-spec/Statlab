@@ -98,6 +98,12 @@ pub const MOLD_CAPS_EXAMINED: &str = "
 ";
 
 /// Surface defects found on those caps.
+/// The molding cell's barrel temperature each day, in °C.
+pub const MOLD_TEMP: &str = "
+  213.5 211.5 211 210.5 211.5 209 212 212 211 211 214 211 211.5 211.5 212 212 213 211.5 210.5 212 209 211.5 211.5 211.5
+  213.5
+";
+
 pub const MOLD_SURFACE: &str = "
   11 6 6 7 7 5 9 3 3 5 8 4 8 3 5 7 5 5 9 4 4 8 7 5 8
 ";

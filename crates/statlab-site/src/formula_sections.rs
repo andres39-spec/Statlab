@@ -166,6 +166,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.regression.fit"],
     },
     FormulaSection { heading: Localized { en: "Best subsets", es: "Mejores subconjuntos" }, tools: &["stat.regression.best-subsets"] },
+    FormulaSection {
+        heading: Localized { en: "Binary logistic and Poisson regression", es: "Regresión logística binaria y de Poisson" },
+        tools: &["stat.regression.binary-logistic", "stat.regression.poisson"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

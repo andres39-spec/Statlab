@@ -1178,6 +1178,30 @@ To find which few of many measured settings best explain a result: **Stat › Re
 
 Rows missing any value are left out. The result lists the best models of each size, those with the highest R², with **R²**, **R²(adj)**, **R²(pred)**, **Mallows' Cp**, **S**, **AICc** and **BIC**, and an X under each predictor a model holds. R² always rises with more predictors, so compare it only within a size; R²(adj) and R²(pred) charge for size, and a model that leaves out nothing that matters has a Cp close to its number of coefficients. The readings name the models with the highest R²(adj) and R²(pred). The best of many combinations looks better than it will on new data, and predictors that move together can stand in for each other, so fit the model you choose with [Fit regression model](#fit-regression) to test its terms and check its residuals. The [Learn article](https://statlab.cc/learn/best-subsets/) works an example.
 
+### Binary logistic regression {#binary-logistic}
+
+To see how the chance of a yes-or-no outcome (pass or fail, defective or good) depends on settings: **Stat › Regression › Binary logistic regression…** takes:
+
+- **Response (Y)**: the outcome, either one a row with two values (text or numbers), or each row's count of events out of the trials below.
+- **Trials**: optional, a numeric column of each row's number of trials, when each row is a batch and the response counts its events.
+- **Event**: with one outcome a row, the value that counts as the event; leave it blank for the second in order (the larger number, or the later text).
+- **Continuous predictors**, **Categorical predictors** and **Type of regression model**: as in [Fit regression model](#fit-regression).
+- **Link function**: **Logit**, the usual one, whose coefficients turn into odds ratios; **Normit** (the normal distribution) or **Gompit** (for an event whose chance rises slowly and then quickly).
+- **Confidence level**: for the odds ratios' intervals (95% by default).
+- **Residual plots**: the deviance residuals' normal probability plot, against the fits and in order, and their histogram.
+
+Rows missing any value are left out. The result gives the response's events and nonevents; the **equation** of the link's scale, Y′, one for each combination of the groups, and how the chance follows from it; each coefficient with its standard error, **Z** and p-value and **VIF**; the **odds ratios**, for a step of one unit of each continuous predictor and between each pair of levels of each categorical one, with their intervals (an odds ratio of 1.2 multiplies the odds, the chance of the event against the chance of not, by 1.2); **deviance R²**, AIC, AICc and BIC; the deviance table with each term's likelihood-ratio test, given the others; the deviance and Pearson goodness-of-fit tests, which need several trials in each covariate pattern, and with one outcome a row the **Hosmer-Lemeshow** test instead; the **area under the ROC curve**, how well the fitted chances sort the events from the nonevents (0.5 a coin toss, 1 a perfect sort); and the unusual patterns. StatLab refuses data whose predictors separate the events from the nonevents completely, since no finite model then fits them. The [Learn article](https://statlab.cc/learn/binary-logistic-regression/) works an example.
+
+### Poisson regression {#poisson-regression}
+
+To see how a count (defects, breakdowns, complaints) depends on settings: **Stat › Regression › Poisson regression…** takes:
+
+- **Response (Y)**: the counts, whole numbers of at least 0.
+- **Exposure**: optional, a numeric column of the area, length, time or units each count was taken over, so that a row watched twice as long is expected to count twice as many.
+- **Continuous predictors**, **Categorical predictors**, **Type of regression model**, **Confidence level** and **Residual plots**: as for binary logistic regression.
+
+The result gives the equation of the log of the expected count, each coefficient's test, the **rate ratios** (how many times each step of a setting multiplies the expected count) with their intervals, deviance R², AIC, AICc and BIC, the deviance table and the deviance and Pearson goodness-of-fit tests. When those tests fail, the counts swing more than chance alone allows (overdispersion) or the model misses a setting, and the intervals are too narrow. The [Learn article](https://statlab.cc/learn/poisson-regression/) works an example.
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens Python that reproduces it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
@@ -1417,7 +1441,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 | Phase | What it brings |
 | --- | --- |
 | Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed |
-| P6 | Regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection and best subsets are here; binary logistic and Poisson, the response optimizer and the general linear model come next |
+| P6 | Regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection, best subsets, binary logistic and Poisson regression are here; the response optimizer and the general linear model come next |
 | P7 | Design of experiments and 3D graphs |
 | P8 | Advanced control charts and capability, tolerance intervals, acceptance sampling |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |

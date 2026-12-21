@@ -93,6 +93,12 @@ fn settings(id: &str) -> Value {
             "selection": "none", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
         }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [2], "always": [3], "best": 1 }),
+        "stat.regression.binary-logistic" => json!({
+            "response": 2, "trials": 3, "event": null, "continuous": [0], "categorical": [1], "model": "linear", "link": "gompit", "level": 0.9, "residuals": true,
+        }),
+        "stat.regression.poisson" => json!({
+            "response": 2, "exposure": 3, "continuous": [0], "categorical": [1], "model": "interactions", "level": 0.95, "residuals": false,
+        }),
         "stat.quality.gage.emp" => {
             json!({ "part": 2, "operator": 1, "column": 0, "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null })
         }
@@ -216,7 +222,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 92);
+    assert_eq!(ANALYSES.len(), 94);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

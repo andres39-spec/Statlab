@@ -52,6 +52,8 @@ pub const LINEARITY_METHODS: &[&str] = &["range", "sd"];
 /// The most free predictors Best subsets takes: every subset of 15 is 32,767 models.
 pub const MOST_FREE_PREDICTORS: usize = 15;
 pub const REGRESSION_MODELS: &[&str] = &["linear", "interactions", "quadratic"];
+/// The links of binary logistic regression.
+pub const GLM_LINKS: &[&str] = &["logit", "normit", "gompit"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -1010,6 +1012,26 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("always", columns(0, MANY)),
             ("best", whole(1.0, 10.0)),
         ]),
+        "stat.regression.binary-logistic" => obj(vec![
+            ("response", Shape::Column),
+            ("trials", Shape::OptionalColumn),
+            ("event", nullable(Shape::Text(200))),
+            ("continuous", columns(0, MANY)),
+            ("categorical", columns(0, MANY)),
+            ("model", choice(REGRESSION_MODELS)),
+            ("link", choice(GLM_LINKS)),
+            ("level", means_level()),
+            ("residuals", Shape::Bool),
+        ]),
+        "stat.regression.poisson" => obj(vec![
+            ("response", Shape::Column),
+            ("exposure", Shape::OptionalColumn),
+            ("continuous", columns(0, MANY)),
+            ("categorical", columns(0, MANY)),
+            ("model", choice(REGRESSION_MODELS)),
+            ("level", means_level()),
+            ("residuals", Shape::Bool),
+        ]),
         "stat.quality.attribute-agreement" => obj(vec![
             ("rating", Shape::Column),
             ("sample", Shape::Column),
@@ -1134,6 +1156,15 @@ pub fn valid(id: &str, s: &Js) -> bool {
             predictors.sort_by(f64::total_cmp);
             predictors.dedup();
             predictors.len() == count && !predictors.contains(&n(s, "response"))
+        }
+        "stat.regression.binary-logistic" | "stat.regression.poisson" => {
+            let mut predictors: Vec<f64> = items(s, "continuous").iter().chain(items(s, "categorical")).filter_map(maybe).collect();
+            let count = predictors.len();
+            predictors.sort_by(f64::total_cmp);
+            predictors.dedup();
+            let response = n(s, "response");
+            let extra = n(s, if id == "stat.regression.poisson" { "exposure" } else { "trials" });
+            count > 0 && predictors.len() == count && !predictors.contains(&response) && extra != response && !predictors.contains(&extra)
         }
         "stat.quality.attribute-agreement" => {
             let (rating, sample, appraiser, standard) = (n(s, "rating"), n(s, "sample"), n(s, "appraiser"), n(s, "standard"));

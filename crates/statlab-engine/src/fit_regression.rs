@@ -233,16 +233,16 @@ fn finite(v: f64) -> Option<f64> {
 
 /// A column of the design matrix: its term (none for the constant), the levels of the term's
 /// categorical predictors, and its continuous predictors.
-struct Column {
-    term: Option<usize>,
-    levels: Vec<usize>,
-    continuous: Vec<usize>,
-    categorical: Vec<usize>,
+pub(crate) struct Column {
+    pub(crate) term: Option<usize>,
+    pub(crate) levels: Vec<usize>,
+    pub(crate) continuous: Vec<usize>,
+    pub(crate) categorical: Vec<usize>,
 }
 
 /// x·A⁻¹·x for a small symmetric A, by Gaussian elimination with partial pivoting in
 /// double-double.
-fn quadratic_form(a: &[Vec<f64>], x: &[f64]) -> f64 {
+pub(crate) fn quadratic_form(a: &[Vec<f64>], x: &[f64]) -> f64 {
     let k = x.len();
     let mut m: Vec<Vec<Dd>> = (0..k).map(|i| a[i].iter().map(|&v| Dd::new(v)).chain([Dd::new(x[i])]).collect()).collect();
     for col in 0..k {
@@ -269,14 +269,14 @@ fn quadratic_form(a: &[Vec<f64>], x: &[f64]) -> f64 {
 }
 
 /// The weighted spread Σw(v − v̄_w)² of a column, in double-double.
-fn spread(values: &[Dd], weights: &[Dd], total: Dd) -> Dd {
+pub(crate) fn spread(values: &[Dd], weights: &[Dd], total: Dd) -> Dd {
     let mean = sum(values.iter().zip(weights).map(|(v, w)| *v * *w)) / total;
     sum(values.iter().zip(weights).map(|(v, w)| *w * (*v - mean).square()))
 }
 
 /// The data every model is fitted to: the rows of weight above 0, the response and the continuous
 /// predictors past 2^±128 in units of a power of two.
-struct Prepared<'a> {
+pub(crate) struct Prepared<'a> {
     input: &'a FitRegressionInput,
     c: usize,
     n: usize,
@@ -285,7 +285,8 @@ struct Prepared<'a> {
     weights: Option<Vec<f64>>,
     codes: Vec<Vec<usize>>,
     sy: i32,
-    shifts: Vec<i32>,
+    /// Each continuous predictor's power-of-two scale.
+    pub(crate) shifts: Vec<i32>,
     x: Vec<Vec<f64>>,
     /// The response in its units of a power of two.
     ys: Vec<f64>,
@@ -335,7 +336,7 @@ fn parts(term: &[usize]) -> Vec<Vec<usize>> {
 }
 
 impl<'a> Prepared<'a> {
-    fn new(input: &'a FitRegressionInput) -> Self {
+    pub(crate) fn new(input: &'a FitRegressionInput) -> Self {
         let all = input.y.len();
         let used: Vec<usize> = (0..all).filter(|&i| input.weights.as_ref().is_none_or(|w| w[i] > 0.0)).collect();
         let n = used.len();
@@ -359,8 +360,9 @@ impl<'a> Prepared<'a> {
         self.weights.as_ref().map_or(1.0, |w| w[i])
     }
 
-    /// The least squares of the model of these terms (by their places among the terms given).
-    fn solve(&self, model: &[usize]) -> Result<Solved, EngineError> {
+    /// The columns of the design matrix of the model of these terms (by their places among the
+    /// terms given), each continuous predictor in its units of a power of two.
+    pub(crate) fn design(&self, model: &[usize]) -> Result<(Vec<Column>, Vec<Vec<Dd>>), EngineError> {
         let (c, n, input) = (self.c, self.n, self.input);
         let mut columns = vec![Column { term: None, levels: Vec::new(), continuous: Vec::new(), categorical: Vec::new() }];
         for &t in model {
@@ -397,6 +399,13 @@ impl<'a> Prepared<'a> {
                     .collect()
             })
             .collect();
+        Ok((columns, values))
+    }
+
+    /// The least squares of the model of these terms (by their places among the terms given).
+    fn solve(&self, model: &[usize]) -> Result<Solved, EngineError> {
+        let n = self.n;
+        let (columns, values) = self.design(model)?;
         let mut fit = least_squares(&values, &self.ys, self.weights.as_deref());
         // A flat response is its own constant exactly: every other coefficient is 0, not rounding.
         if fit.sst == 0.0
@@ -654,10 +663,58 @@ impl<'a> Prepared<'a> {
         Ok((output, model))
     }
 
+    /// The equations, one for each combination of the levels of the categorical predictors among
+    /// the predictors in the model (`in_model`), from each column's coefficient in the predictors'
+    /// own units (none when aliased).
+    pub(crate) fn equations(&self, in_model: &[usize], columns: &[Column], raw: &[Option<f64>]) -> Vec<Equation> {
+        let (c, input) = (self.c, self.input);
+        let k = input.categorical.len();
+        let present: Vec<usize> = (0..k).filter(|cat| in_model.contains(&(c + cat))).collect();
+        let combos: usize = present.iter().map(|&cat| input.categorical[cat].levels.len()).product();
+        let mut equations = Vec::new();
+        if combos > MOST_EQUATIONS {
+            return equations;
+        }
+        let mut monomials: Vec<Vec<usize>> = Vec::new();
+        let monomial_of: Vec<usize> = columns
+            .iter()
+            .map(|column| {
+                let mut mono = column.continuous.clone();
+                mono.sort_unstable();
+                monomials.iter().position(|m| *m == mono).unwrap_or_else(|| {
+                    monomials.push(mono);
+                    monomials.len() - 1
+                })
+            })
+            .collect();
+        for combo in 0..combos {
+            let mut levels = vec![None; k];
+            let mut rest = combo;
+            for &cat in present.iter().rev() {
+                let count = input.categorical[cat].levels.len();
+                levels[cat] = Some(rest % count);
+                rest /= count;
+            }
+            let mut parts: Vec<Vec<Dd>> = vec![Vec::new(); monomials.len()];
+            for (j, column) in columns.iter().enumerate() {
+                let applies = column.categorical.iter().zip(&column.levels).all(|(&cat, &level)| levels[cat] == Some(level));
+                if let (true, Some(b)) = (applies, raw[j]) {
+                    parts[monomial_of[j]].push(Dd::new(b));
+                }
+            }
+            let terms = monomials
+                .iter()
+                .zip(parts)
+                .map(|(mono, part)| EquationTerm { monomial: mono.clone(), coef: finite(sum(part).to_f64()) })
+                .collect();
+            equations.push(Equation { levels, terms });
+        }
+        equations
+    }
+
     /// The full report of the model of these terms.
     fn output(&self, model: &[usize]) -> Result<FitRegressionOutput, EngineError> {
         let (c, n, input) = (self.c, self.n, self.input);
-        let k = input.categorical.len();
         let solved = self.solve(model)?;
         let (p, sse, mse, s) = (solved.p, solved.sse, solved.mse, solved.s);
         let (fit, columns, inverse) = (&solved.fit, &solved.columns, &solved.inverse);
@@ -747,53 +804,15 @@ impl<'a> Prepared<'a> {
         let criteria = self.criteria(&solved);
 
         // The equations, one for each combination of the levels of the categorical predictors in the model.
-        let present: Vec<usize> = (0..k).filter(|cat| in_model.contains(&(c + cat))).collect();
-        let combos: usize = present.iter().map(|&cat| input.categorical[cat].levels.len()).product();
-        let mut equations = Vec::new();
-        if combos <= MOST_EQUATIONS {
-            let mut monomials: Vec<Vec<usize>> = Vec::new();
-            let monomial_of: Vec<usize> = columns
-                .iter()
-                .map(|column| {
-                    let mut mono = column.continuous.clone();
-                    mono.sort_unstable();
-                    monomials.iter().position(|m| *m == mono).unwrap_or_else(|| {
-                        monomials.push(mono);
-                        monomials.len() - 1
-                    })
-                })
-                .collect();
-            let raw: Vec<Option<f64>> = columns
-                .iter()
-                .enumerate()
-                .map(|(j, column)| {
-                    (!fit.aliased[j])
-                        .then(|| ldexp(fit.coefficients[j], column.continuous.iter().map(|&f| self.shifts[f]).sum::<i32>() - self.sy))
-                })
-                .collect();
-            for combo in 0..combos {
-                let mut levels = vec![None; k];
-                let mut rest = combo;
-                for &cat in present.iter().rev() {
-                    let count = input.categorical[cat].levels.len();
-                    levels[cat] = Some(rest % count);
-                    rest /= count;
-                }
-                let mut parts: Vec<Vec<Dd>> = vec![Vec::new(); monomials.len()];
-                for (j, column) in columns.iter().enumerate() {
-                    let applies = column.categorical.iter().zip(&column.levels).all(|(&cat, &level)| levels[cat] == Some(level));
-                    if let (true, Some(b)) = (applies, raw[j]) {
-                        parts[monomial_of[j]].push(Dd::new(b));
-                    }
-                }
-                let terms = monomials
-                    .iter()
-                    .zip(parts)
-                    .map(|(mono, part)| EquationTerm { monomial: mono.clone(), coef: finite(sum(part).to_f64()) })
-                    .collect();
-                equations.push(Equation { levels, terms });
-            }
-        }
+        let raw: Vec<Option<f64>> = columns
+            .iter()
+            .enumerate()
+            .map(|(j, column)| {
+                (!fit.aliased[j])
+                    .then(|| ldexp(fit.coefficients[j], column.continuous.iter().map(|&f| self.shifts[f]).sum::<i32>() - self.sy))
+            })
+            .collect();
+        let equations = self.equations(&in_model, columns, &raw);
 
         // Each row's standardized residual, and the unusual rows.
         let standardized: Vec<Option<f64>> = (0..n)
@@ -852,7 +871,10 @@ impl<'a> Prepared<'a> {
     }
 }
 
-pub fn fit_regression(input: &FitRegressionInput) -> Result<FitRegressionOutput, EngineError> {
+/// The checks every model's data and terms pass: as many values in every column, numbers, weights
+/// of at least 0, categorical predictors of two levels or more, and terms that are predictors,
+/// squares of continuous ones or products of two, each once.
+pub(crate) fn check(input: &FitRegressionInput) -> Result<(), EngineError> {
     let all = input.y.len();
     let c = input.continuous.len();
     let k = input.categorical.len();
@@ -893,6 +915,11 @@ pub fn fit_regression(input: &FitRegressionInput) -> Result<FitRegressionOutput,
         }
         seen.push(sorted);
     }
+    Ok(())
+}
+
+pub fn fit_regression(input: &FitRegressionInput) -> Result<FitRegressionOutput, EngineError> {
+    check(input)?;
     let prepared = Prepared::new(input);
     match &input.selection {
         None => prepared.output(&(0..input.terms.len()).collect::<Vec<_>>()),

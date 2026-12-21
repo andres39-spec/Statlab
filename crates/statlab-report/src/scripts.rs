@@ -31,6 +31,7 @@ pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
+pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;

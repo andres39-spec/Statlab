@@ -33,6 +33,7 @@ pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
+pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
@@ -164,6 +165,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.regression.fitted-line",
     "stat.regression.fit",
     "stat.regression.best-subsets",
+    "stat.regression.binary-logistic",
+    "stat.regression.poisson",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -258,6 +261,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.regression.fitted-line" => run_with(input, |input| regression::fitted_line(&input)),
         "stat.regression.fit" => run_with(input, |input| fit_regression::fit_regression(&input)),
         "stat.regression.best-subsets" => run_with(input, |input| fit_regression::best_subsets(&input)),
+        "stat.regression.binary-logistic" => run_with(input, |input| glm::binary_logistic(&input)),
+        "stat.regression.poisson" => run_with(input, |input| glm::poisson_regression(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

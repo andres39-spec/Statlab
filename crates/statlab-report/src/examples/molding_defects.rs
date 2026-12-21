@@ -9,7 +9,9 @@ use statlab_data::js;
 use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
 
-use super::data::{MOLD_AUDIT, MOLD_BLEMISHES, MOLD_CAPS_EXAMINED, MOLD_DEFECTIVE, MOLD_INSPECTED, MOLD_SURFACE, MOLD_WEIGHT, numbers};
+use super::data::{
+    MOLD_AUDIT, MOLD_BLEMISHES, MOLD_CAPS_EXAMINED, MOLD_DEFECTIVE, MOLD_INSPECTED, MOLD_SURFACE, MOLD_TEMP, MOLD_WEIGHT, numbers,
+};
 use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
 use super::notes::molding as N;
 use crate::i18n::{Lang, Localized};
@@ -170,6 +172,7 @@ pub fn molding_defects() -> Example {
         numeric("blemishes", named("Tray blemishes", "Manchas charola"), numbers(MOLD_BLEMISHES)),
         numeric("examined", named("Caps examined", "Tapas revisadas"), numbers(MOLD_CAPS_EXAMINED)),
         numeric("surface", named("Surface defects", "Defectos superficie"), numbers(MOLD_SURFACE)),
+        numeric("barrel", named("Barrel temp", "Temp. barril"), numbers(MOLD_TEMP)),
         ExampleColumn {
             key: "defect",
             name: named("Defect", "Defecto"),
@@ -253,8 +256,8 @@ pub fn molding_defects() -> Example {
         file: named("molding-defects", "defectos-de-moldeo"),
         title: named("Defects in an injection-molding cell", "Defectos en una celda de moldeo por inyección"),
         summary: named(
-            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, an agreement study of the cap inspectors against the lab, and cap weights by mold cavity.",
-            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto, un estudio de concordancia de los inspectores de tapas frente al laboratorio y el peso de las tapas por cavidad.",
+            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, logistic and Poisson regressions of the rejects and surface defects on the barrel temperature, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, an agreement study of the cap inspectors against the lab, and cap weights by mold cavity.",
+            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, regresiones logística y de Poisson de los rechazos y los defectos de superficie sobre la temperatura del barril, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto, un estudio de concordancia de los inspectores de tapas frente al laboratorio y el peso de las tapas por cavidad.",
         ),
         columns,
         givens: &["4.2", "500", "610", "200", "1.10", "0.42"],
@@ -315,6 +318,14 @@ pub fn molding_defects() -> Example {
                 object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
             }),
             N::uChart,
+            step("stat.regression.binary-logistic", |c, _| {
+                object([("response", text(c("defective"))), ("trials", text(c("inspected"))), ("continuous", names(c, ["barrel"]))])
+            }),
+            N::binaryLogistic,
+            step("stat.regression.poisson", |c, _| {
+                object([("response", text(c("surface"))), ("exposure", text(c("examined"))), ("continuous", names(c, ["barrel"]))])
+            }),
+            N::poissonRegression,
             step("stat.quality.pareto", |c, _| object([("defects", text(c("defect"))), ("frequencies", text(c("count")))])),
             N::paretoCount,
             step("stat.quality.pareto", |c, _| object([("defects", text(c("defect"))), ("frequencies", text(c("cost")))])),

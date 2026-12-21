@@ -75,7 +75,7 @@ La devianza baja de 39.09 en el modelo con solo la constante a 5.47.
 
 | Temperatura pico (°C) | 232 | 236 | 240 | 244 | 248 | 252 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Probabilidad ajustada | 0.452 | 0.305 | 0.189 | 0.110 | 0.062 | 0.034 |
+| Probabilidad ajustada | 0.452 | 0.305 | 0.189 | 0.110 | 0.061 | 0.034 |
 
 ```chart
 {"type": "lines", "title": "Proporción de tarjetas defectuosas por temperatura pico, observada y ajustada", "x": ["232", "236", "240", "244", "248", "252"], "series": [{"name": "Observada", "y": [0.45, 0.25, 0.3, 0.05, 0.075, 0.025]}, {"name": "Ajustada", "y": [0.452, 0.3045, 0.1886, 0.1098, 0.0615, 0.0336]}], "xLabel": "Temperatura pico (°C)", "yLabel": "Proporción defectuosa"}

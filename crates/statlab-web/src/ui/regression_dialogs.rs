@@ -4,6 +4,9 @@
 //! weights, the residual plots and how to choose the terms (every one, stepwise, forward, backward
 //! or forward by AICc or BIC). And Best subsets: a response, the free predictors whose every
 //! combination is fitted, the predictors in every model and how many models of each size to list.
+//! And Binary logistic regression and Poisson regression: a response (events, one a row or out of
+//! a trials column, or counts with an optional exposure), continuous and categorical predictors,
+//! the model's terms, the link for events, the confidence level and the residual plots.
 
 use std::rc::Rc;
 
@@ -11,13 +14,14 @@ use leptos::prelude::*;
 use serde_json::json;
 use statlab_report::i18n::dialogs as dl;
 
+use statlab_data::js::trim;
 use statlab_data::settings::MOST_FREE_PREDICTORS;
 use statlab_report::scripts::fit_regression::MOST_LEVELS;
 
 use super::analyses::{group_count, hint, initial_columns, numeric_columns, words};
 use super::association_dialogs::{Read, field_of, level_of, read};
 use super::power_dialogs::{field, read_list};
-use super::tools::{Form, Tool, check, choice, column_choice, column_picks, empty, radios};
+use super::tools::{Form, Tool, check, choice, column_choice, column_picks, empty, marked, radios, text_box};
 
 pub(crate) fn fitted_line(tool: Tool) -> Form {
     let usable = numeric_columns(&tool.worksheet().worksheet);
@@ -313,6 +317,176 @@ pub(crate) fn best_subsets(tool: Tool) -> Form {
                 {column_picks(tool, words(tool, dl::bsFree), free_columns, free.into(), move |picked| free.set(picked), free_hint, bad_free)}
                 {column_picks(tool, words(tool, dl::bsAlways), always_columns, always.into(), move |picked| always.set(picked), Some(Box::new(move || tool.t(dl::bsAlwaysHint)().to_owned())), Signal::stored(false))}
                 {field_of(tool, dl::bsBest, best_text, best, None, true)}
+            }
+            .into_any()
+        }),
+    }
+}
+
+pub(crate) fn binary_logistic(tool: Tool) -> Form {
+    glm(tool, true)
+}
+
+pub(crate) fn poisson(tool: Tool) -> Form {
+    glm(tool, false)
+}
+
+/// Binary logistic regression (`binary`) or Poisson regression.
+fn glm(tool: Tool, binary: bool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let all: Vec<usize> = {
+        let worksheet = &tool.worksheet().worksheet;
+        worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
+    };
+    let initial = initial_columns(&usable, tool);
+    // The first column chosen is the response and the rest the continuous predictors.
+    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let continuous = RwSignal::new(initial.iter().skip(1).copied().collect::<Vec<_>>());
+    let categorical = RwSignal::new(Vec::<usize>::new());
+    let model = RwSignal::new("linear");
+    // The trials (events) or the exposure (counts).
+    let extra = RwSignal::new(-1_i64);
+    let event = RwSignal::new(String::new());
+    let link = RwSignal::new("logit");
+    let (level_text, level) = level_of(tool);
+    let residuals = RwSignal::new(true);
+    let too_many = Memo::new(move |_| {
+        let worksheet = &tool.worksheet().worksheet;
+        categorical.with(|factors| {
+            factors.iter().find_map(|&column| {
+                let count = group_count(worksheet, column as i64);
+                (count > MOST_LEVELS).then(|| (worksheet.columns[column].name.clone(), count))
+            })
+        })
+    });
+    let none = Signal::derive(move || continuous.with(Vec::is_empty) && categorical.with(Vec::is_empty));
+    let can_submit =
+        Signal::derive(move || response.get() >= 0 && !none.get() && too_many.get().is_none() && level.with(|(value, _)| value.is_some()));
+    // A column chosen in one place leaves the others.
+    Effect::new(move |_| {
+        let chosen = response.get();
+        if chosen >= 0 {
+            let chosen = chosen as usize;
+            continuous.update(|picked| picked.retain(|&column| column != chosen));
+            categorical.update(|picked| picked.retain(|&column| column != chosen));
+            if extra.get_untracked() == chosen as i64 {
+                extra.set(-1);
+            }
+        }
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            let level = level.get_untracked().0.unwrap_or(95.0) / 100.0;
+            let settings = if binary {
+                let typed = trim(&event.get_untracked()).to_owned();
+                let one_a_row = extra.get_untracked() < 0;
+                json!({
+                    "response": response.get_untracked(),
+                    "trials": extra.get_untracked(),
+                    "event": if typed.is_empty() || !one_a_row { serde_json::Value::Null } else { json!(typed) },
+                    "continuous": continuous.get_untracked(),
+                    "categorical": categorical.get_untracked(),
+                    "model": model.get_untracked(),
+                    "link": link.get_untracked(),
+                    "level": level,
+                    "residuals": residuals.get_untracked(),
+                })
+            } else {
+                json!({
+                    "response": response.get_untracked(),
+                    "exposure": extra.get_untracked(),
+                    "continuous": continuous.get_untracked(),
+                    "categorical": categorical.get_untracked(),
+                    "model": model.get_untracked(),
+                    "level": level,
+                    "residuals": residuals.get_untracked(),
+                })
+            };
+            tool.run(settings);
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            // Events one a row may be text; counts and trials are numbers.
+            let responses: Vec<usize> = if binary { all.clone() } else { usable.clone() };
+            if responses.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let responses = Signal::stored(responses);
+            let numeric = usable.clone();
+            let continuous_columns = Signal::derive(move || {
+                let response = response.get();
+                categorical.with(|categorical| {
+                    numeric.iter().copied().filter(|&index| index as i64 != response && !categorical.contains(&index)).collect::<Vec<_>>()
+                })
+            });
+            let categorical_columns = Signal::derive({
+                let all = all.clone();
+                move || {
+                    let response = response.get();
+                    continuous.with(|continuous| {
+                        all.iter().copied().filter(|&index| index as i64 != response && !continuous.contains(&index)).collect::<Vec<_>>()
+                    })
+                }
+            });
+            let countable = usable.clone();
+            let extra_columns = Signal::derive(move || {
+                let response = response.get();
+                let (continuous, categorical) = (continuous.get(), categorical.get());
+                countable
+                    .iter()
+                    .copied()
+                    .filter(|&index| index as i64 != response && !continuous.contains(&index) && !categorical.contains(&index))
+                    .collect::<Vec<_>>()
+            });
+            let continuous_hint: Option<Box<dyn Fn() -> String + Send + Sync>> =
+                Some(Box::new(move || tool.t(if none.get() { dl::frNoPredictor } else { dl::frContinuousHint })().to_owned()));
+            let categorical_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                too_many.get().map_or_else(
+                    || tool.t(dl::frCategoricalHint)().to_owned(),
+                    |(name, count)| {
+                        tool.say(dl::frTooManyLevels, &[("name", &name), ("count", &count.to_string()), ("max", &MOST_LEVELS.to_string())])
+                    },
+                )
+            }));
+            let bad_categorical = Signal::derive(move || too_many.get().is_some());
+            let response_hint = if binary { dl::glResponseBinaryHint } else { dl::glResponseCountHint };
+            let (extra_label, extra_hint) = if binary { (dl::glTrials, dl::glTrialsHint) } else { (dl::glExposure, dl::glExposureHint) };
+            let event_part = move || {
+                (binary && extra.get() < 0).then(|| {
+                    text_box(
+                        tool,
+                        words(tool, dl::glEvent),
+                        event,
+                        move || Some(tool.t(dl::glEventHint)().to_owned()),
+                        Signal::stored(false),
+                        marked(false, Signal::stored(false)),
+                        None,
+                    )
+                })
+            };
+            let link_part = move || {
+                binary.then(|| {
+                    radios(
+                        tool,
+                        "glm-link",
+                        dl::glLink,
+                        &[("logit", dl::glLogit), ("normit", dl::glNormit), ("gompit", dl::glGompit)],
+                        link,
+                    )
+                })
+            };
+            view! {
+                {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, response_hint))}
+                {column_choice(tool, words(tool, extra_label), extra_columns, extra.into(), move |chosen| extra.set(chosen), true, hint(tool, extra_hint))}
+                {event_part}
+                {column_picks(tool, words(tool, dl::frContinuous), continuous_columns, continuous.into(), move |picked| continuous.set(picked), continuous_hint, none)}
+                {column_picks(tool, words(tool, dl::frCategorical), categorical_columns, categorical.into(), move |picked| categorical.set(picked), categorical_hint, bad_categorical)}
+                {radios(tool, if binary { "binary-logistic-model" } else { "poisson-model" }, dl::flModel, &[("linear", dl::frLinear), ("interactions", dl::frInteractions), ("quadratic", dl::frQuadratic)], model)}
+                {link_part}
+                {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
+                {check(tool, dl::flResiduals, residuals)}
             }
             .into_any()
         }),

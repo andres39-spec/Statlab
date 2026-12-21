@@ -706,7 +706,7 @@ fn field(summary: &Value, key: &str) -> f64 {
 
 /// A cell as a label of a category: a number in its shortest form, a text trimmed; none for a
 /// missing value or an empty text.
-fn label(cell: &CellValue) -> Option<String> {
+pub(crate) fn label(cell: &CellValue) -> Option<String> {
     match cell {
         Some(Cell::Number(x)) if x.is_finite() => Some(js::number_to_string(*x)),
         Some(Cell::Text(text)) => Some(js::trim(text).to_owned()).filter(|text| !text.is_empty()),
@@ -715,7 +715,7 @@ fn label(cell: &CellValue) -> Option<String> {
 }
 
 /// The event by default: the largest number if every value is one, else the last text in order.
-fn default_event<'a>(labels: impl Iterator<Item = &'a Option<String>> + Clone) -> Option<String> {
+pub(crate) fn default_event<'a>(labels: impl Iterator<Item = &'a Option<String>> + Clone) -> Option<String> {
     let present: Vec<&String> = labels.flatten().collect();
     if !present.is_empty() && present.iter().all(|text| js::number(text).is_finite()) {
         present.into_iter().max_by(|a, b| js::number(a).total_cmp(&js::number(b))).cloned()

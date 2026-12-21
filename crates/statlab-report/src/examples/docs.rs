@@ -1941,6 +1941,116 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.regression.binary-logistic" => vec![
+            (
+                "response",
+                n(
+                    "The outcome: one a row with two values (text or numbers), or each row's count of events when \"trials\" is given.",
+                    "El resultado: uno por fila con dos valores (texto o números), o el conteo de eventos de cada fila cuando se da \"trials\".",
+                ),
+            ),
+            (
+                "trials",
+                n(
+                    "A column of each row's trials (whole numbers of at least 1, at least the events), or null for one outcome a row.",
+                    "Una columna con los ensayos de cada fila (enteros de al menos 1, al menos los eventos), o null para un resultado por fila.",
+                ),
+            ),
+            (
+                "event",
+                n(
+                    "The response's value that counts as the event, one a row, or null for the second value in sorted order.",
+                    "El valor de la respuesta que cuenta como evento, uno por fila, o null para el segundo valor en orden.",
+                ),
+            ),
+            (
+                "continuous",
+                n(
+                    "The numeric predictors, taken as measured; [] for none.",
+                    "Los predictores numéricos, tomados como se midieron; [] para ninguno.",
+                ),
+            ),
+            (
+                "categorical",
+                n(
+                    "Columns whose values are groups (text or numbers), each coded against its first level; [] for none. At least one predictor is needed.",
+                    "Columnas cuyos valores son grupos (texto o números), cada una codificada contra su primer nivel; [] para ninguna. Se necesita al menos un predictor.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"linear\" for the predictors' main effects, \"interactions\" adds every product of two predictors, \"quadratic\" adds those and the squares of the continuous ones.",
+                    "\"linear\" para los efectos principales de los predictores, \"interactions\" agrega cada producto de dos predictores, \"quadratic\" agrega esos y los cuadrados de los continuos.",
+                ),
+            ),
+            (
+                "link",
+                n(
+                    "\"logit\" (odds ratios), \"normit\" (the normal distribution) or \"gompit\" (1 − exp(−exp(Y′))).",
+                    "\"logit\" (razones de probabilidades), \"normit\" (la distribución normal) o \"gompit\" (1 − exp(−exp(Y′))).",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the odds or rate ratios' intervals, in percent (95 by default).",
+                    "El nivel de confianza de los intervalos de las razones de probabilidades o de tasas, en porcentaje (95 por defecto).",
+                ),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the deviance residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos de devianza (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
+        "stat.regression.poisson" => vec![
+            ("response", n("The counts: whole numbers of at least 0.", "Los conteos: enteros de al menos 0.")),
+            (
+                "exposure",
+                n(
+                    "A column of the positive area, length, time or units each count was taken over, or null for 1.",
+                    "Una columna con el área, la longitud, el tiempo o las unidades positivas sobre las que se tomó cada conteo, o null para 1.",
+                ),
+            ),
+            (
+                "continuous",
+                n(
+                    "The numeric predictors, taken as measured; [] for none.",
+                    "Los predictores numéricos, tomados como se midieron; [] para ninguno.",
+                ),
+            ),
+            (
+                "categorical",
+                n(
+                    "Columns whose values are groups (text or numbers), each coded against its first level; [] for none. At least one predictor is needed.",
+                    "Columnas cuyos valores son grupos (texto o números), cada una codificada contra su primer nivel; [] para ninguna. Se necesita al menos un predictor.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"linear\" for the predictors' main effects, \"interactions\" adds every product of two predictors, \"quadratic\" adds those and the squares of the continuous ones.",
+                    "\"linear\" para los efectos principales de los predictores, \"interactions\" agrega cada producto de dos predictores, \"quadratic\" agrega esos y los cuadrados de los continuos.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the odds or rate ratios' intervals, in percent (95 by default).",
+                    "El nivel de confianza de los intervalos de las razones de probabilidades o de tasas, en porcentaje (95 por defecto).",
+                ),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the deviance residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos de devianza (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
         "stat.regression.best-subsets" => vec![
             ("response", n("The numeric column to predict.", "La columna numérica que se predice.")),
             (
@@ -2389,6 +2499,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.regression.fit" => n(
             "At least one predictor; no column is a predictor twice; the response and the weights are not predictors, and differ; \"alphaEnter\" and \"alphaRemove\" are above 0 and at most 1, and stepwise needs \"alphaEnter\" at most \"alphaRemove\".",
             "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos; \"alphaEnter\" y \"alphaRemove\" están por encima de 0 y son a lo sumo 1, y por pasos necesita \"alphaEnter\" a lo sumo \"alphaRemove\".",
+        ),
+        "stat.regression.binary-logistic" => n(
+            "At least one predictor; no column is a predictor twice; the response and the trials are not predictors, and differ; the predictors must not separate the events from the nonevents completely.",
+            "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los ensayos no son predictores, y son distintos; los predictores no deben separar por completo los eventos de los no eventos.",
+        ),
+        "stat.regression.poisson" => n(
+            "At least one predictor; no column is a predictor twice; the response and the exposure are not predictors, and differ.",
+            "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y la exposición no son predictores, y son distintas.",
         ),
         "stat.regression.best-subsets" => n(
             "No column is a predictor twice, and the response is not a predictor.",

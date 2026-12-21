@@ -1,5 +1,5 @@
-//! Stat › Regression › Fitted line plot (P6a) and Fit regression model (P6b, its stepwise selection P6c) in the app, run in the
-//! engine's worker, with the numbers worked out by hand.
+//! Stat › Regression › Fitted line plot (P6a), Fit regression model (P6b, its stepwise selection P6c), Best subsets (P6d) and
+//! Binary logistic and Poisson regression (P6e) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -11,6 +11,8 @@ pub const TESTS: &[Test] = &[
     ("regression: a model with a continuous and a categorical predictor, refusing none", fit_regression_runs),
     ("regression: stepwise selection of Hald's cement, refusing an alpha to enter above the alpha to remove", stepwise_runs),
     ("regression: best subsets of Hald's cement, refusing 11 models of each size", best_subsets_runs),
+    ("regression: binary logistic regression of text outcomes one a row, with the event typed", binary_logistic_runs),
+    ("regression: Poisson regression of counts over an exposure, refusing a predictor-less model", poisson_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -154,6 +156,79 @@ fn best_subsets_runs(site: &Site) -> Result<()> {
     // X1 and X2: R-sq 97.87% and Cp 2.68; X4 alone 67.45%; all four 98.24%.
     let text = page.text(entry)?;
     for expected in ["Best subsets regression of Heat", "97.87", "2.68", "67.45", "98.24"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn binary_logistic_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Result", "type": "text", "values": ["bad", "ok", "ok", "ok", "bad", "ok", "ok", "ok", "bad", "bad", "ok", "bad", "bad", "bad", "ok", "bad"] },
+        { "name": "Line", "type": "text", "values": ["a", "a", "a", "a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "b", "b", "b"] },
+    ])))?;
+    page.wait_eq("bad".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "Regression", "Binary logistic regression"], "Binary logistic regression")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let response = page.find(Some(dialog), "combobox", Name::Is("Response (Y)"))?;
+    page.select(response, "0")?;
+    // With no predictor the dialog waits for one.
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    let categorical = page.find(Some(dialog), "listbox", Name::Is("Categorical predictors"))?;
+    page.pick_options(categorical, &["C2-T Line"], true)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    // Blank, the event is the second value in order (ok); "bad" is typed instead.
+    let event = type_into(&mut page, dialog, "Event", "bad")?;
+    assert_eq!(page.prop(event, "value")?, json!("bad"));
+    let gompit = page.find(Some(dialog), "radio", Name::Is("Gompit"))?;
+    page.click(gompit)?;
+    let logit = page.find(Some(dialog), "radio", Name::Is("Logit (odds ratios)"))?;
+    page.click(logit)?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.regression.binary-logistic");
+    assert_eq!(call["input"]["y"], json!([1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1]));
+    assert_eq!(call["input"]["link"], "logit");
+    // One predictor of two levels is saturated: line a has 2 bad of 8, so the constant is ln(2/6) = −1.09861,
+    // and line b 6 of 8, so its step is ln 3 − ln(1/3) = 2 ln 3 = 2.19722, an odds ratio of 9.
+    let text = page.text(entry)?;
+    for expected in ["Result", "Line", "-1.09861", "2.19722", "9"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn poisson_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Defects", "type": "numeric", "values": [2, 4, 9, 3] },
+        { "name": "Hours", "type": "numeric", "values": [2, 2, 3, 1] },
+        { "name": "Shift", "type": "text", "values": ["day", "day", "night", "night"] },
+    ])))?;
+    page.wait_eq("2".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "Regression", "Poisson regression"], "Poisson regression")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let response = page.find(Some(dialog), "combobox", Name::Is("Response (Y)"))?;
+    page.select(response, "0")?;
+    // Hours is the exposure, not a predictor; with no predictor the dialog asks for one.
+    let continuous = page.find(Some(dialog), "listbox", Name::Is("Continuous predictors"))?;
+    page.pick_options(continuous, &["C2 Hours"], false)?;
+    page.wait_eq(json!(true), |page| page.prop(ok, "disabled"))?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Choose at least one continuous or categorical predictor.")))?;
+    let exposure = page.find(Some(dialog), "combobox", Name::Is("Exposure"))?;
+    page.select(exposure, "1")?;
+    let categorical = page.find(Some(dialog), "listbox", Name::Is("Categorical predictors"))?;
+    page.pick_options(categorical, &["C3-T Shift"], true)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.regression.poisson");
+    assert_eq!(call["input"]["y"], json!([2, 4, 9, 3]));
+    assert_eq!(call["input"]["exposure"], json!([2, 2, 3, 1]));
+    // Saturated again: the day shift's rate is 6 defects in 4 hours, so the constant is ln 1.5 = 0.405465,
+    // and the night's 12 in 4, twice as many, a step of ln 2 = 0.693147.
+    let text = page.text(entry)?;
+    for expected in ["Defects", "Shift", "0.405465", "0.693147", "2"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

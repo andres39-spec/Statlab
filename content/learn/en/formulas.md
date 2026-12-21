@@ -666,6 +666,26 @@ Cp = SSEₚ / MSE(full) − n + 2p,   S = √(SSE / (n − p))
 
 AICc and BIC are those of Fit regression model. StatLab ranks the subsets by their SSE from the centred cross-products, factored as LDLᵀ in double-double arithmetic (a column within 1e-9 of its spread a combination of the ones before it is left out), and refits each model kept by Householder QR. See [best subsets regression](learn:best-subsets).
 
+## Binary logistic and Poisson regression
+
+Both fit a generalized linear model by maximum likelihood: a link g makes the mean a straight-line combination of the predictors, coded as in Fit regression model. For events out of mᵢ trials (one a row: mᵢ = 1) with chance πᵢ, the link is the logit, normit or gompit; for counts with mean μᵢ over an exposure tᵢ, the log:
+
+```formula
+logit: ln(π / (1 − π)) = Xβ,   normit: Φ⁻¹(π) = Xβ,   gompit: ln(−ln(1 − π)) = Xβ
+Poisson: ln μ = ln t + Xβ
+```
+
+Fisher's scoring refits weighted least squares until no coefficient moves by more than 10⁻¹² of its standard error, with weights wᵢ = mᵢ(dπ/dη)² / (π(1 − π)) or μᵢ. The deviance compares the fit with the saturated model, and the tests and criteria follow from it and from ln L, which keeps the binomial coefficients (ln yᵢ! for counts):
+
+```formula
+D = 2 Σ [yᵢ ln(yᵢ / ŷᵢ) + (mᵢ − yᵢ) ln((mᵢ − yᵢ) / (mᵢ − ŷᵢ))]   (counts: 2 Σ [yᵢ ln(yᵢ / μ̂ᵢ) − (yᵢ − μ̂ᵢ)])
+R²(deviance) = 1 − D / D₀,   LR χ²(term) = D(without it) − D,   z = b / SE(b),   SE(b) = √[(XᵀWX)⁻¹]ⱼⱼ
+AIC = −2 ln L + 2p,   AICc = AIC + 2p(p + 1) / (n − p − 1),   BIC = −2 ln L + p ln n
+odds or rate ratio = exp(b),   interval = exp(b ± z₁₋α/₂ SE(b))
+```
+
+The goodness-of-fit tests take the k covariate patterns (rows with the same value of every predictor): the deviance and Pearson's χ² = Σ(yᵢ − ŷᵢ)²/V̂ᵢ on k − p degrees of freedom, and for events Hosmer and Lemeshow's test on about ten groups of the patterns sorted by fitted chance, on g − 2. The area under the ROC curve is the share of event and nonevent pairs the fitted chances order correctly, ties counted half. A pattern is flagged R when its standardized deviance residual is beyond ±2 and X when its leverage is above 3p/k. StatLab solves each step by Householder QR in double-double arithmetic and refuses data whose predictors separate the outcomes. See [binary logistic regression](learn:binary-logistic-regression) and [Poisson regression](learn:poisson-regression).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

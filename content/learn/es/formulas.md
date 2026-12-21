@@ -666,6 +666,26 @@ Cp = SSEₚ / MSE(completo) − n + 2p,   S = √(SSE / (n − p))
 
 AICc y BIC son los de Ajustar modelo de regresión. StatLab ordena los subconjuntos por su SSE a partir de los productos cruzados centrados, factorizados como LDLᵀ en aritmética doble-doble (una columna que a menos de 1e-9 de su dispersión es combinación de las anteriores se deja fuera), y vuelve a ajustar cada modelo conservado por QR de Householder. Ver [regresión de mejores subconjuntos](learn:best-subsets).
 
+## Regresión logística binaria y de Poisson
+
+Ambas ajustan un modelo lineal generalizado por máxima verosimilitud: un enlace g hace de la media una combinación lineal de los predictores, codificados como en Ajustar modelo de regresión. Para eventos de mᵢ ensayos (uno por fila: mᵢ = 1) con probabilidad πᵢ, el enlace es el logit, el normit o el gompit; para conteos con media μᵢ sobre una exposición tᵢ, el logaritmo:
+
+```formula
+logit: ln(π / (1 − π)) = Xβ,   normit: Φ⁻¹(π) = Xβ,   gompit: ln(−ln(1 − π)) = Xβ
+Poisson: ln μ = ln t + Xβ
+```
+
+El método de puntajes de Fisher vuelve a ajustar mínimos cuadrados ponderados hasta que ningún coeficiente se mueve más de 10⁻¹² de su error estándar, con pesos wᵢ = mᵢ(dπ/dη)² / (π(1 − π)) o μᵢ. La devianza compara el ajuste con el modelo saturado, y las pruebas y los criterios se siguen de ella y de ln L, que conserva los coeficientes binomiales (ln yᵢ! para conteos):
+
+```formula
+D = 2 Σ [yᵢ ln(yᵢ / ŷᵢ) + (mᵢ − yᵢ) ln((mᵢ − yᵢ) / (mᵢ − ŷᵢ))]   (conteos: 2 Σ [yᵢ ln(yᵢ / μ̂ᵢ) − (yᵢ − μ̂ᵢ)])
+R²(devianza) = 1 − D / D₀,   χ² RV(término) = D(sin él) − D,   z = b / EE(b),   EE(b) = √[(XᵀWX)⁻¹]ⱼⱼ
+AIC = −2 ln L + 2p,   AICc = AIC + 2p(p + 1) / (n − p − 1),   BIC = −2 ln L + p ln n
+razón de probabilidades o de tasas = exp(b),   intervalo = exp(b ± z₁₋α/₂ EE(b))
+```
+
+Las pruebas de bondad de ajuste toman los k patrones de covariables (filas con el mismo valor de cada predictor): la devianza y la χ² de Pearson = Σ(yᵢ − ŷᵢ)²/V̂ᵢ con k − p grados de libertad, y para eventos la prueba de Hosmer y Lemeshow sobre unos diez grupos de los patrones ordenados por probabilidad ajustada, con g − 2. El área bajo la curva ROC es la parte de los pares de evento y no evento que las probabilidades ajustadas ordenan bien, contando los empates como medio. Un patrón se marca R cuando su residuo de devianza estandarizado está más allá de ±2 y X cuando su influencia es mayor que 3p/k. StatLab resuelve cada paso por QR de Householder en aritmética doble-doble y rechaza datos cuyos predictores separan los resultados. Ve [regresión logística binaria](learn:binary-logistic-regression) y [regresión de Poisson](learn:poisson-regression).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

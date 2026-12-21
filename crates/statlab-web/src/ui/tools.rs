@@ -664,6 +664,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.regression.fitted-line", super::regression_dialogs::fitted_line),
     ("stat.regression.fit", super::regression_dialogs::fit_regression),
     ("stat.regression.best-subsets", super::regression_dialogs::best_subsets),
+    ("stat.regression.binary-logistic", super::regression_dialogs::binary_logistic),
+    ("stat.regression.poisson", super::regression_dialogs::poisson),
     ("stat.anova.equal-variances", super::equal_variances_dialogs::equal_variances),
     ("stat.anova.main-effects", super::factor_plots_dialogs::main_effects),
     ("stat.anova.interaction", super::factor_plots_dialogs::interaction),

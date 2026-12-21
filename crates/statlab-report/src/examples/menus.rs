@@ -192,10 +192,10 @@ const STAT: MenuEntry = submenu(
                 leaf("orthogonal", "Orthogonal regression", "Regresión ortogonal", "P11"),
                 leaf("pls", "Partial least squares", "Mínimos cuadrados parciales", "P11"),
                 SEP,
-                leaf("binary-logistic", "Binary logistic regression", "Regresión logística binaria", "P6"),
+                command("binary-logistic", "Binary logistic regression…", "Regresión logística binaria…"),
                 leaf("ordinal-logistic", "Ordinal logistic regression", "Regresión logística ordinal", "P11"),
                 leaf("nominal-logistic", "Nominal logistic regression", "Regresión logística nominal", "P11"),
-                leaf("poisson", "Poisson regression", "Regresión de Poisson", "P6"),
+                command("poisson", "Poisson regression…", "Regresión de Poisson…"),
             ],
         ),
         submenu(

@@ -36,6 +36,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.regression.fitted-line" => "regression",
         "stat.regression.fit" => "fit_regression",
         "stat.regression.best-subsets" => "fit_regression",
+        "stat.regression.binary-logistic" | "stat.regression.poisson" => "glm",
         _ if command.starts_with("stat.quality.gage.") => "gage",
         _ if command.starts_with("stat.basic.") => "basic_tests",
         _ if command.starts_with("stat.tables.") => "tables",
