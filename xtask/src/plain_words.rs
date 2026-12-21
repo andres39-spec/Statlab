@@ -39,6 +39,14 @@ fn decimals(text: &str) -> Vec<String> {
     found
 }
 
+/// The first placeholder left in a text, `{name}`, whose message gave no value for it.
+fn unfilled(text: &str) -> Option<&str> {
+    text.split('{')
+        .skip(1)
+        .filter_map(|part| part.split_once('}').map(|(name, _)| name))
+        .find(|name| !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+}
+
 #[test]
 fn every_result_explains_itself_twice() {
     let mut missing = Vec::new();
@@ -57,6 +65,11 @@ fn every_result_explains_itself_twice() {
                 }
                 if let Err(error) = check(&view.plain, lang) {
                     failures.push(format!("{} {command} ({lang:?}): {error}", example.id));
+                }
+                for paragraph in view.plain.iter().chain(&view.details).chain(&view.explain) {
+                    if let Some(name) = unfilled(paragraph) {
+                        failures.push(format!("{} {command} ({lang:?}): {{{name}}} is not filled in: {paragraph}", example.id));
+                    }
                 }
                 let shown: String = view
                     .tables

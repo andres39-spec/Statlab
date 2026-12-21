@@ -1216,6 +1216,185 @@ pub const rsAuto: Localized = Localized {
 };
 pub const rsSampled: Localized = Localized { en: "Shuffles", es: "Mezclas al azar" };
 
+pub const flResponse: Localized = Localized { en: "Response (Y)", es: "Respuesta (Y)" };
+pub const flResponseHint: Localized =
+    Localized { en: "The numeric column the line predicts.", es: "La columna numérica que predice la línea." };
+pub const flPredictor: Localized = Localized { en: "Predictor (X)", es: "Predictor (X)" };
+pub const flPredictorHint: Localized = Localized {
+    en: "The numeric column it is predicted from. Rows missing either value are left out.",
+    es: "La columna numérica a partir de la cual se predice. Se omiten las filas a las que les falta un valor.",
+};
+pub const flModel: Localized = Localized { en: "Type of regression model", es: "Tipo de modelo de regresión" };
+pub const flLinear: Localized = Localized { en: "Linear", es: "Lineal" };
+pub const flQuadratic: Localized = Localized { en: "Quadratic", es: "Cuadrático" };
+pub const flCubic: Localized = Localized { en: "Cubic", es: "Cúbico" };
+pub const flPredict: Localized = Localized { en: "Predict at these values of X", es: "Predecir en estos valores de X" };
+pub const flPredictHint: Localized = Localized {
+    en: "Optional: numbers separated by spaces, each with its fit, confidence interval and prediction interval.",
+    es: "Opcional: números separados por espacios, cada uno con su ajuste, intervalo de confianza e intervalo de predicción.",
+};
+pub const flShowCi: Localized = Localized { en: "Draw the confidence interval", es: "Trazar el intervalo de confianza" };
+pub const flShowPi: Localized = Localized { en: "Draw the prediction interval", es: "Trazar el intervalo de predicción" };
+pub const flResiduals: Localized = Localized {
+    en: "Residual plots (normal probability, versus fits, versus order, histogram)",
+    es: "Gráficas de residuos (probabilidad normal, contra ajustes, contra orden, histograma)",
+};
+pub const flSameColumns: Localized =
+    Localized { en: "Choose a predictor other than the response.", es: "Elige un predictor distinto de la respuesta." };
+pub const frResponseHint: Localized =
+    Localized { en: "The numeric column the model predicts.", es: "La columna numérica que predice el modelo." };
+pub const frContinuous: Localized = Localized { en: "Continuous predictors", es: "Predictores continuos" };
+pub const frContinuousHint: Localized = Localized {
+    en: "Numeric columns taken as measured. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Columnas numéricas tomadas como se midieron. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const frCategorical: Localized = Localized { en: "Categorical predictors", es: "Predictores categóricos" };
+pub const frCategoricalHint: Localized = Localized {
+    en: "Columns whose values are groups, such as a supplier or a machine; each is compared with its first level.",
+    es: "Columnas cuyos valores son grupos, como un proveedor o una máquina; cada una se compara con su primer nivel.",
+};
+pub const frNoPredictor: Localized =
+    Localized { en: "Choose at least one continuous or categorical predictor.", es: "Elige al menos un predictor continuo o categórico." };
+pub const frTooManyLevels: Localized = Localized {
+    en: "{name} has {count} levels; a categorical predictor may have at most {max}.",
+    es: "{name} tiene {count} niveles; un predictor categórico puede tener como máximo {max}.",
+};
+pub const frLinear: Localized = Localized { en: "Linear: each predictor's own effect", es: "Lineal: el efecto propio de cada predictor" };
+pub const frInteractions: Localized =
+    Localized { en: "With interactions: every pair of predictors too", es: "Con interacciones: también cada par de predictores" };
+pub const frQuadratic: Localized = Localized {
+    en: "Quadratic: interactions and the continuous predictors' squares",
+    es: "Cuadrático: interacciones y los cuadrados de los predictores continuos",
+};
+pub const frWeights: Localized = Localized { en: "Weights", es: "Pesos" };
+pub const frWeightsHint: Localized = Localized {
+    en: "Optional: a numeric column of weights of at least 0, for weighted least squares.",
+    es: "Opcional: una columna numérica de pesos de al menos 0, para mínimos cuadrados ponderados.",
+};
+
+pub const frSelection: Localized = Localized { en: "Choose the terms", es: "Elegir los términos" };
+pub const frSelectionNone: Localized = Localized { en: "None: fit every term", es: "Ninguna: ajustar todos los términos" };
+pub const frStepwise: Localized =
+    Localized { en: "Stepwise: add and remove terms by their p-values", es: "Por pasos: agregar y quitar términos por sus valores p" };
+pub const frForward: Localized =
+    Localized { en: "Forward: add terms by their p-values", es: "Hacia adelante: agregar términos por sus valores p" };
+pub const frBackward: Localized =
+    Localized { en: "Backward: remove terms by their p-values", es: "Hacia atrás: quitar términos por sus valores p" };
+pub const frForwardAicc: Localized = Localized { en: "Forward, keeping the lowest AICc", es: "Hacia adelante, conservando el menor AICc" };
+pub const frForwardBic: Localized = Localized { en: "Forward, keeping the lowest BIC", es: "Hacia adelante, conservando el menor BIC" };
+pub const frSelectionHint: Localized = Localized {
+    en: "A term picked for a small p-value looks more convincing than it is: check the model on new data.",
+    es: "Un término elegido por un valor p pequeño parece más convincente de lo que es: comprueba el modelo con datos nuevos.",
+};
+pub const frAlphaEnter: Localized = Localized { en: "Alpha to enter", es: "Alfa para entrar" };
+pub const frAlphaRemove: Localized = Localized { en: "Alpha to remove", es: "Alfa para salir" };
+pub const frAlphaInvalid: Localized =
+    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y como máximo 1." };
+pub const frAlphaOrder: Localized = Localized {
+    en: "The alpha to enter must be at most the alpha to remove.",
+    es: "El alfa para entrar debe ser como máximo el alfa para salir.",
+};
+pub const frHierarchical: Localized = Localized {
+    en: "Keep the model hierarchical (a product or square only with its predictors)",
+    es: "Mantener el modelo jerárquico (un producto o cuadrado solo con sus predictores)",
+};
+pub const frPredict: Localized = Localized {
+    en: "Predict the rows that have every predictor but no response",
+    es: "Predecir las filas que tienen todos los predictores pero no la respuesta",
+};
+
+pub const gmFactors: Localized = Localized { en: "Factors", es: "Factores" };
+pub const gmFactorsHint: Localized = Localized {
+    en: "Columns whose values are groups, such as a machine or a supplier. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Columnas cuyos valores son grupos, como una máquina o un proveedor. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const gmNoFactor: Localized = Localized { en: "Choose at least one factor.", es: "Elige al menos un factor." };
+pub const gmCovariates: Localized = Localized { en: "Covariates", es: "Covariables" };
+pub const gmCovariatesHint: Localized = Localized {
+    en: "Optional: numeric columns that change from row to row, whose effect is taken out before the factors are compared.",
+    es: "Opcional: columnas numéricas que cambian de fila en fila, cuyo efecto se quita antes de comparar los factores.",
+};
+pub const gmMain: Localized =
+    Localized { en: "Main effects: each factor and covariate alone", es: "Efectos principales: cada factor y covariable por sí solo" };
+pub const gmTwoWay: Localized =
+    Localized { en: "Two-way interactions: every pair of factors too", es: "Interacciones de dos factores: también cada par de factores" };
+pub const gmFull: Localized = Localized {
+    en: "Full factorial: every interaction of up to four factors",
+    es: "Factorial completo: todas las interacciones de hasta cuatro factores",
+};
+pub const gmMeans: Localized =
+    Localized { en: "Fitted means of each factor and interaction", es: "Medias ajustadas de cada factor e interacción" };
+pub const gmComparisons: Localized =
+    Localized { en: "Tukey's comparisons of each factor's means", es: "Comparaciones de Tukey de las medias de cada factor" };
+
+pub const opResponses: Localized = Localized { en: "Responses and goals", es: "Respuestas y metas" };
+pub const opResponsesHint: Localized = Localized {
+    en: "For each response: its column, the goal, the limits past which it is no good, the target that meets the goal in full, and optionally its weight (the shape of its score between the limit and the target, 1 a straight line) and importance (how much it counts), each 0.1 to 10.",
+    es: "Para cada respuesta: su columna, la meta, los límites más allá de los cuales no sirve, el objetivo que cumple la meta del todo y, si quieres, su peso (la forma de su puntuación entre el límite y el objetivo, 1 una recta) y su importancia (cuánto cuenta), cada uno de 0.1 a 10.",
+};
+pub const opResponseN: Localized = Localized { en: "Response {n}", es: "Respuesta {n}" };
+pub const opGoal: Localized = Localized { en: "Goal", es: "Meta" };
+pub const opMaximize: Localized = Localized { en: "Maximize", es: "Maximizar" };
+pub const opMinimize: Localized = Localized { en: "Minimize", es: "Minimizar" };
+pub const opTarget: Localized = Localized { en: "Hit a target", es: "Alcanzar un objetivo" };
+pub const opLowerN: Localized = Localized { en: "Lower {n}", es: "Inferior {n}" };
+pub const opTargetN: Localized = Localized { en: "Target {n}", es: "Objetivo {n}" };
+pub const opUpperN: Localized = Localized { en: "Upper {n}", es: "Superior {n}" };
+pub const opWeightN: Localized = Localized { en: "Weight {n}", es: "Peso {n}" };
+pub const opImportanceN: Localized = Localized { en: "Importance {n}", es: "Importancia {n}" };
+pub const opAddResponse: Localized = Localized { en: "Add a response", es: "Agregar una respuesta" };
+pub const opNoResponse: Localized = Localized { en: "Choose at least one response.", es: "Elige al menos una respuesta." };
+pub const opBadGoal: Localized = Localized {
+    en: "Check response {n}: to maximize, give a lower limit below the target; to minimize, an upper limit above it; for a target, both; weight and importance from 0.1 to 10.",
+    es: "Revisa la respuesta {n}: para maximizar, da un límite inferior por debajo del objetivo; para minimizar, un límite superior por encima; para un objetivo, ambos; peso e importancia de 0.1 a 10.",
+};
+pub const opContinuousHint: Localized = Localized {
+    en: "Numeric settings searched over their range in the data, at most 10. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Valores numéricos que se buscan en su rango en los datos, como máximo 10. Mantén Ctrl (⌘ en Mac) para elegir varios.",
+};
+
+pub const bsFree: Localized = Localized { en: "Free predictors", es: "Predictores libres" };
+pub const bsFreeHint: Localized = Localized {
+    en: "Numeric columns whose every combination is fitted, at most 15. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Columnas numéricas de las que se ajusta cada combinación, como máximo 15. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const bsNoFree: Localized = Localized { en: "Choose at least one free predictor.", es: "Elige al menos un predictor libre." };
+pub const bsTooMany: Localized = Localized {
+    en: "{count} free predictors chosen; best subsets takes at most {max}.",
+    es: "{count} predictores libres elegidos; mejores subconjuntos toma como máximo {max}.",
+};
+pub const bsAlways: Localized = Localized { en: "Predictors in every model", es: "Predictores en todos los modelos" };
+pub const bsAlwaysHint: Localized =
+    Localized { en: "Optional: numeric columns every model holds.", es: "Opcional: columnas numéricas que tiene cada modelo." };
+pub const bsBest: Localized = Localized { en: "Models of each size", es: "Modelos de cada tamaño" };
+pub const bsBestInvalid: Localized = Localized { en: "Enter a whole number from 1 to 10.", es: "Escribe un número entero de 1 a 10." };
+
+pub const glResponseBinaryHint: Localized = Localized {
+    en: "The outcome: a column with two values, one a row, or each row's count of events when the trials are given.",
+    es: "El resultado: una columna con dos valores, uno por fila, o el conteo de eventos de cada fila cuando se dan los ensayos.",
+};
+pub const glTrials: Localized = Localized { en: "Trials", es: "Ensayos" };
+pub const glTrialsHint: Localized = Localized {
+    en: "Optional: each row's number of trials, when the response counts the events out of them.",
+    es: "Opcional: el número de ensayos de cada fila, cuando la respuesta cuenta los eventos de ellos.",
+};
+pub const glEvent: Localized = Localized { en: "Event", es: "Evento" };
+pub const glEventHint: Localized = Localized {
+    en: "The response's value that counts as the event; blank for the second in order.",
+    es: "El valor de la respuesta que cuenta como evento; en blanco para el segundo en orden.",
+};
+pub const glLink: Localized = Localized { en: "Link function", es: "Función de enlace" };
+pub const glLogit: Localized = Localized { en: "Logit (odds ratios)", es: "Logit (razones de probabilidades)" };
+pub const glNormit: Localized = Localized { en: "Normit", es: "Normit" };
+pub const glGompit: Localized = Localized { en: "Gompit", es: "Gompit" };
+pub const glResponseCountHint: Localized =
+    Localized { en: "The counts: whole numbers of at least 0.", es: "Los conteos: números enteros de al menos 0." };
+pub const glExposure: Localized = Localized { en: "Exposure", es: "Exposición" };
+pub const glExposureHint: Localized = Localized {
+    en: "Optional: the area, length, time or units each count was taken over.",
+    es: "Opcional: el área, la longitud, el tiempo o las unidades sobre las que se tomó cada conteo.",
+};
+
 /// Every string, in v1's order.
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
@@ -1845,4 +2024,90 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("rsMethod", rsMethod),
     ("rsAuto", rsAuto),
     ("rsSampled", rsSampled),
+    ("flResponse", flResponse),
+    ("flResponseHint", flResponseHint),
+    ("flPredictor", flPredictor),
+    ("flPredictorHint", flPredictorHint),
+    ("flModel", flModel),
+    ("flLinear", flLinear),
+    ("flQuadratic", flQuadratic),
+    ("flCubic", flCubic),
+    ("flPredict", flPredict),
+    ("flPredictHint", flPredictHint),
+    ("flShowCi", flShowCi),
+    ("flShowPi", flShowPi),
+    ("flResiduals", flResiduals),
+    ("flSameColumns", flSameColumns),
+    ("frResponseHint", frResponseHint),
+    ("frContinuous", frContinuous),
+    ("frContinuousHint", frContinuousHint),
+    ("frCategorical", frCategorical),
+    ("frCategoricalHint", frCategoricalHint),
+    ("frNoPredictor", frNoPredictor),
+    ("frTooManyLevels", frTooManyLevels),
+    ("frLinear", frLinear),
+    ("frInteractions", frInteractions),
+    ("frQuadratic", frQuadratic),
+    ("frWeights", frWeights),
+    ("frWeightsHint", frWeightsHint),
+    ("frSelection", frSelection),
+    ("frSelectionNone", frSelectionNone),
+    ("frStepwise", frStepwise),
+    ("frForward", frForward),
+    ("frBackward", frBackward),
+    ("frForwardAicc", frForwardAicc),
+    ("frForwardBic", frForwardBic),
+    ("frSelectionHint", frSelectionHint),
+    ("frAlphaEnter", frAlphaEnter),
+    ("frAlphaRemove", frAlphaRemove),
+    ("frAlphaInvalid", frAlphaInvalid),
+    ("frAlphaOrder", frAlphaOrder),
+    ("frHierarchical", frHierarchical),
+    ("frPredict", frPredict),
+    ("gmFactors", gmFactors),
+    ("gmFactorsHint", gmFactorsHint),
+    ("gmNoFactor", gmNoFactor),
+    ("gmCovariates", gmCovariates),
+    ("gmCovariatesHint", gmCovariatesHint),
+    ("gmMain", gmMain),
+    ("gmTwoWay", gmTwoWay),
+    ("gmFull", gmFull),
+    ("gmMeans", gmMeans),
+    ("gmComparisons", gmComparisons),
+    ("opResponses", opResponses),
+    ("opResponsesHint", opResponsesHint),
+    ("opResponseN", opResponseN),
+    ("opGoal", opGoal),
+    ("opMaximize", opMaximize),
+    ("opMinimize", opMinimize),
+    ("opTarget", opTarget),
+    ("opLowerN", opLowerN),
+    ("opTargetN", opTargetN),
+    ("opUpperN", opUpperN),
+    ("opWeightN", opWeightN),
+    ("opImportanceN", opImportanceN),
+    ("opAddResponse", opAddResponse),
+    ("opNoResponse", opNoResponse),
+    ("opBadGoal", opBadGoal),
+    ("opContinuousHint", opContinuousHint),
+    ("bsFree", bsFree),
+    ("bsFreeHint", bsFreeHint),
+    ("bsNoFree", bsNoFree),
+    ("bsTooMany", bsTooMany),
+    ("bsAlways", bsAlways),
+    ("bsAlwaysHint", bsAlwaysHint),
+    ("bsBest", bsBest),
+    ("bsBestInvalid", bsBestInvalid),
+    ("glResponseBinaryHint", glResponseBinaryHint),
+    ("glTrials", glTrials),
+    ("glTrialsHint", glTrialsHint),
+    ("glEvent", glEvent),
+    ("glEventHint", glEventHint),
+    ("glLink", glLink),
+    ("glLogit", glLogit),
+    ("glNormit", glNormit),
+    ("glGompit", glGompit),
+    ("glResponseCountHint", glResponseCountHint),
+    ("glExposure", glExposure),
+    ("glExposureHint", glExposureHint),
 ];

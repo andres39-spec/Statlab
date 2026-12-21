@@ -47,6 +47,20 @@ pub const FIT_TESTS: &[&str] = &["equal", "specific", "historical"];
 pub const GAGE_METHODS: &[&str] = &["anova", "xbarR"];
 /// How gage linearity and bias estimates the repeatability behind its bias tests.
 pub const LINEARITY_METHODS: &[&str] = &["range", "sd"];
+/// The terms of a regression model: the predictors, with every two-way interaction, and with the
+/// continuous predictors' squares too.
+/// The most free predictors Best subsets takes: every subset of 15 is 32,767 models.
+pub const MOST_FREE_PREDICTORS: usize = 15;
+pub const REGRESSION_MODELS: &[&str] = &["linear", "interactions", "quadratic"];
+/// The Response optimizer's goals, and its most responses and continuous predictors.
+pub const OPTIMIZER_GOALS: &[&str] = &["maximize", "minimize", "target"];
+pub const MOST_OPTIMIZER_RESPONSES: usize = 25;
+pub const MOST_OPTIMIZER_CONTINUOUS: usize = 10;
+/// The general linear model's models: main effects, the factors' two-way interactions, or every
+/// interaction of up to four factors.
+pub const GLM_MODELS: &[&str] = &["main", "twoWay", "full"];
+/// The links of binary logistic regression.
+pub const GLM_LINKS: &[&str] = &["logit", "normit", "gompit"];
 
 // ---- Reading settings, as the TypeScript holds them --------------------------------------
 
@@ -977,6 +991,91 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("limit", num()),
             ("method", choice(&["aiag", "regression"])),
         ]),
+        "stat.regression.fitted-line" => obj(vec![
+            ("response", Shape::Column),
+            ("predictor", Shape::Column),
+            ("model", choice(&["linear", "quadratic", "cubic"])),
+            ("level", means_level()),
+            ("predict", list(num(), 0, 100)),
+            ("showCi", Shape::Bool),
+            ("showPi", Shape::Bool),
+            ("residuals", Shape::Bool),
+        ]),
+        "stat.regression.fit" => obj(vec![
+            ("response", Shape::Column),
+            ("continuous", columns(0, MANY)),
+            ("categorical", columns(0, MANY)),
+            ("model", choice(REGRESSION_MODELS)),
+            ("weights", Shape::OptionalColumn),
+            ("residuals", Shape::Bool),
+            ("selection", choice(&["none", "stepwise", "forward", "backward", "forwardAicc", "forwardBic"])),
+            ("alphaEnter", nullable(num_from(0.0, 1.0))),
+            ("alphaRemove", nullable(num_from(0.0, 1.0))),
+            ("hierarchical", Shape::Bool),
+            ("predict", Shape::Bool),
+            ("level", means_level()),
+        ]),
+        "stat.anova.glm" => obj(vec![
+            ("response", Shape::Column),
+            ("factors", columns(1, MANY)),
+            ("covariates", columns(0, MANY)),
+            ("model", choice(GLM_MODELS)),
+            ("means", Shape::Bool),
+            ("comparisons", Shape::Bool),
+            ("residuals", Shape::Bool),
+            ("predict", Shape::Bool),
+            ("level", means_level()),
+        ]),
+        "stat.regression.best-subsets" => obj(vec![
+            ("response", Shape::Column),
+            ("free", columns(1, MOST_FREE_PREDICTORS)),
+            ("always", columns(0, MANY)),
+            ("best", whole(1.0, 10.0)),
+        ]),
+        "stat.regression.binary-logistic" => obj(vec![
+            ("response", Shape::Column),
+            ("trials", Shape::OptionalColumn),
+            ("event", nullable(Shape::Text(200))),
+            ("continuous", columns(0, MANY)),
+            ("categorical", columns(0, MANY)),
+            ("model", choice(REGRESSION_MODELS)),
+            ("link", choice(GLM_LINKS)),
+            ("level", means_level()),
+            ("residuals", Shape::Bool),
+            ("predict", Shape::Bool),
+        ]),
+        "stat.regression.poisson" => obj(vec![
+            ("response", Shape::Column),
+            ("exposure", Shape::OptionalColumn),
+            ("continuous", columns(0, MANY)),
+            ("categorical", columns(0, MANY)),
+            ("model", choice(REGRESSION_MODELS)),
+            ("level", means_level()),
+            ("residuals", Shape::Bool),
+            ("predict", Shape::Bool),
+        ]),
+        "stat.regression.optimizer" => obj(vec![
+            (
+                "responses",
+                list(
+                    obj(vec![
+                        ("response", Shape::Column),
+                        ("goal", choice(OPTIMIZER_GOALS)),
+                        ("lower", nullable(num())),
+                        ("target", num()),
+                        ("upper", nullable(num())),
+                        ("weight", num_from(0.1, 10.0)),
+                        ("importance", num_from(0.1, 10.0)),
+                    ]),
+                    1,
+                    MOST_OPTIMIZER_RESPONSES,
+                ),
+            ),
+            ("continuous", columns(0, MOST_OPTIMIZER_CONTINUOUS)),
+            ("categorical", columns(0, MANY)),
+            ("model", choice(REGRESSION_MODELS)),
+            ("level", means_level()),
+        ]),
         "stat.quality.attribute-agreement" => obj(vec![
             ("rating", Shape::Column),
             ("sample", Shape::Column),
@@ -1077,6 +1176,47 @@ pub fn valid(id: &str, s: &Js) -> bool {
             };
             distinct && data_ok
         }
+        "stat.regression.fitted-line" => n(s, "response") != n(s, "predictor"),
+        "stat.regression.fit" => {
+            let mut predictors: Vec<f64> = items(s, "continuous").iter().chain(items(s, "categorical")).filter_map(maybe).collect();
+            let count = predictors.len();
+            predictors.sort_by(f64::total_cmp);
+            predictors.dedup();
+            let (response, weights) = (n(s, "response"), n(s, "weights"));
+            // An alpha above 0; to enter at most to remove, when stepwise uses both.
+            let alpha = |key: &str| maybe(field(s, key));
+            let alphas = [alpha("alphaEnter"), alpha("alphaRemove")].iter().flatten().all(|a| *a > 0.0)
+                && (word(s, "selection") != "stepwise" || alpha("alphaEnter").unwrap_or(0.15) <= alpha("alphaRemove").unwrap_or(0.15));
+            count > 0
+                && predictors.len() == count
+                && !predictors.contains(&response)
+                && weights != response
+                && !predictors.contains(&weights)
+                && alphas
+        }
+        "stat.anova.glm" => {
+            let mut predictors: Vec<f64> = items(s, "factors").iter().chain(items(s, "covariates")).filter_map(maybe).collect();
+            let count = predictors.len();
+            predictors.sort_by(f64::total_cmp);
+            predictors.dedup();
+            count > 0 && predictors.len() == count && !predictors.contains(&n(s, "response"))
+        }
+        "stat.regression.best-subsets" => {
+            let mut predictors: Vec<f64> = items(s, "free").iter().chain(items(s, "always")).filter_map(maybe).collect();
+            let count = predictors.len();
+            predictors.sort_by(f64::total_cmp);
+            predictors.dedup();
+            predictors.len() == count && !predictors.contains(&n(s, "response"))
+        }
+        "stat.regression.binary-logistic" | "stat.regression.poisson" => {
+            let mut predictors: Vec<f64> = items(s, "continuous").iter().chain(items(s, "categorical")).filter_map(maybe).collect();
+            let count = predictors.len();
+            predictors.sort_by(f64::total_cmp);
+            predictors.dedup();
+            let response = n(s, "response");
+            let extra = n(s, if id == "stat.regression.poisson" { "exposure" } else { "trials" });
+            count > 0 && predictors.len() == count && !predictors.contains(&response) && extra != response && !predictors.contains(&extra)
+        }
         "stat.quality.attribute-agreement" => {
             let (rating, sample, appraiser, standard) = (n(s, "rating"), n(s, "sample"), n(s, "appraiser"), n(s, "standard"));
             rating != sample
@@ -1085,6 +1225,25 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
         }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
+        "stat.regression.optimizer" => {
+            let goals = items(s, "responses");
+            let mut used: Vec<f64> = goals.iter().map(|goal| n(goal, "response")).collect();
+            let responses = used.len();
+            let predictors: Vec<f64> = items(s, "continuous").iter().chain(items(s, "categorical")).filter_map(maybe).collect();
+            used.extend(&predictors);
+            let count = used.len();
+            used.sort_by(f64::total_cmp);
+            used.dedup();
+            let in_order = |goal: &Js| {
+                let (lower, target, upper) = (maybe(field(goal, "lower")), n(goal, "target"), maybe(field(goal, "upper")));
+                match word(goal, "goal") {
+                    "maximize" => lower.is_some_and(|lower| lower < target),
+                    "minimize" => upper.is_some_and(|upper| target < upper),
+                    _ => lower.is_some_and(|lower| lower < target) && upper.is_some_and(|upper| target < upper),
+                }
+            };
+            responses > 0 && !predictors.is_empty() && used.len() == count && goals.iter().all(in_order)
+        }
         "stat.quality.cause-effect" => {
             let filled = |text: &str| !crate::js::trim(text).is_empty();
             filled(word(s, "effect"))

@@ -107,6 +107,13 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.gage.attribute",
     "stat.quality.gage.emp",
     "stat.quality.attribute-agreement",
+    "stat.regression.fitted-line",
+    "stat.regression.fit",
+    "stat.anova.glm",
+    "stat.regression.best-subsets",
+    "stat.regression.binary-logistic",
+    "stat.regression.poisson",
+    "stat.regression.optimizer",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
 ];

@@ -40,6 +40,11 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("attributeGage.py", "src/analyses/references/attribute-gage.json"),
     ("attributeAgreement.py", "src/analyses/references/attribute-agreement.json"),
     ("empCrossed.py", "src/analyses/references/emp-crossed.json"),
+    ("regression.py", "src/analyses/references/regression.json"),
+    ("fitRegression.py", "src/analyses/references/fit-regression.json"),
+    ("glmRegression.py", "src/analyses/references/glm-regression.json"),
+    ("generalLinearModel.py", "src/analyses/references/general-linear-model.json"),
+    ("responseOptimizer.py", "src/analyses/references/response-optimizer.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -107,5 +112,10 @@ scripts!(
     "gageAccuracy.py",
     "attributeGage.py",
     "attributeAgreement.py",
-    "empCrossed.py"
+    "empCrossed.py",
+    "regression.py",
+    "fitRegression.py",
+    "glmRegression.py",
+    "generalLinearModel.py",
+    "responseOptimizer.py"
 );

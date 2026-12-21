@@ -603,6 +603,146 @@ W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n
 
 and against the standard each trial's Kendall's tau-b, averaged over the J trials, with z = τ̄/SE after τ̄ is moved 2/(Jn(n − 1)) toward 0 (but not past it), its p-value one-sided, P(Z ≥ z), and SE = √(2(2n + 5)) / (3√(Jn(n − 1))). See [attribute agreement analysis](learn:attribute-agreement-analysis).
 
+## Fitted line plot
+
+A polynomial of degree d = 1, 2 or 3 in x fitted by least squares to the n rows where both columns have a number, with p = d + 1 coefficients:
+
+```formula
+ŷ = b₀ + b₁x + … + b_d x^d,   b = (XᵀX)⁻¹Xᵀy
+SSE = Σ(yᵢ − ŷᵢ)²,   SST = Σ(yᵢ − ȳ)²,   SSR = SST − SSE
+S = √(SSE / (n − p)),   R² = SSR / SST,   R²(adj) = 1 − (SSE / (n − p)) / (SST / (n − 1))
+F = (SSR / d) / (SSE / (n − p)),   DF = d and n − p
+SE(bₖ) = S·√[(XᵀX)⁻¹]ₖₖ,   t = bₖ / SE(bₖ),   DF = n − p
+```
+
+The sequential analysis of variance adds the powers one at a time, each term's F its drop in SSE over the error mean square of the fit it completes. With hᵢ the leverage of row i, the diagonal of X(XᵀX)⁻¹Xᵀ:
+
+```formula
+PRESS = Σ(eᵢ / (1 − hᵢ))²,   R²(pred) = 1 − PRESS / SST
+rᵢ = eᵢ / (S·√(1 − hᵢ))
+ŷ(x₀) ± t(1 − α/2, n − p)·S·√h₀   (the mean response)
+ŷ(x₀) ± t(1 − α/2, n − p)·S·√(1 + h₀)   (one new observation),   h₀ = x₀ᵀ(XᵀX)⁻¹x₀
+```
+
+A row is flagged R when |rᵢ| > 2 and X when hᵢ > 3p/n. StatLab solves the fit by Householder QR in double-double arithmetic on x centred and scaled by a power of two, which reproduces the certified values of NIST's linear regression datasets to at least 13 digits. See [fitted line plot](learn:fitted-line-plot).
+
+## Fit regression model
+
+A linear model in k predictors fitted by least squares to the n rows where the response, every predictor and the weight have a value. A categorical predictor with levels L₁…L_m enters as m − 1 columns, (1, 0) indicators of L₂…L_m against L₁; squares and products are taken of the predictors as recorded, and a product with a categorical predictor multiplies by each of its indicator columns. With weights wᵢ (W = diag(w)) and p the coefficients kept:
+
+```formula
+b = (XᵀWX)⁻¹XᵀWy,   SSE = Σwᵢ(yᵢ − ŷᵢ)²,   SST = Σwᵢ(yᵢ − ȳ_w)²
+S = √(SSE / (n − p)),   R² = 1 − SSE / SST,   R²(adj) = 1 − (SSE / (n − p)) / (SST / (n − 1))
+SE(bⱼ) = S·√[(XᵀWX)⁻¹]ⱼⱼ,   t = bⱼ / SE(bⱼ),   VIFⱼ = [(XᵀWX)⁻¹]ⱼⱼ·Σwᵢ(xᵢⱼ − x̄ⱼ)²
+Adj SS(term) = SSE(without the term's columns) − SSE = b_Jᵀ[(XᵀWX)⁻¹]_JJ⁻¹ b_J,   F = Adj MS / MSE
+```
+
+A column that, within 1e-9 of its spread, is a combination of the columns before it is aliased and left out. When rows repeat a setting of every predictor in the model, the m distinct settings split SSE into pure error and lack of fit:
+
+```formula
+SSPE = Σwᵢ(yᵢ − ȳ_setting)²,  DF = n − m;   SSLOF = SSE − SSPE,  DF = m − p;   F = MS(LOF) / MS(PE)
+−2 ln L = n·ln(SSE / n) + n + n·ln 2π − Σ ln wᵢ
+AICc = −2 ln L + 2(p + 1) + 2(p + 1)(p + 2)/(n − p − 2),   BIC = −2 ln L + (p + 1)·ln n
+PRESS = Σwᵢ(eᵢ / (1 − hᵢ))²,   R²(pred) = 1 − PRESS / SST,   rᵢ = √wᵢ·eᵢ / (S·√(1 − hᵢ))
+```
+
+A row is flagged R when |rᵢ| > 2 and X when hᵢ > 3p/n. StatLab solves the fit by Householder QR in double-double arithmetic, each column scaled by a power of two. See [regression analysis](learn:regression-analysis).
+
+Stepwise selection (Efroymson's method) tests each term of the current model by its adjusted F and each candidate by the F of the model with it; each step removes the term with the largest p-value when it is above α to remove, or else adds the candidate with the smallest p-value when it is at most α to enter (0.15 and 0.15; forward selection only adds, at 0.25, and backward elimination only removes, from every term, at 0.1). Kept hierarchical, a product or square enters only after its predictors and a predictor leaves only after its products and squares. Forward selection by AICc or BIC adds the candidate that lowers the criterion most, to the last step, and keeps the step with the lowest. Each step's model reports:
+
+```formula
+F(enter) = (SSE(without) − SSE(with)) / df_term / MSE(with),   F(remove) = Adj MS(term) / MSE
+Cp = SSE / MSE(every candidate) − n + 2p
+```
+
+A row with every predictor but no response can be predicted at its setting x₀ (with t the 1 − α/2 point of Student's t on n − p degrees of freedom); it is beyond the data when x₀ᵀ(XᵀX)⁻¹x₀ is above every row's leverage. StatLab takes x₀ᵀ(XᵀWX)⁻¹x₀ as the sum of squares of R⁻ᵀx₀ from the QR, in double-double, so predictors far from 0 lose no digits.
+
+```formula
+ŷ₀ = x₀ᵀb,   SE(ŷ₀) = S·√(x₀ᵀ(XᵀWX)⁻¹x₀)
+CI = ŷ₀ ± t·SE(ŷ₀),   PI = ŷ₀ ± t·S·√(1 + x₀ᵀ(XᵀWX)⁻¹x₀)
+```
+
+## General linear model
+
+A response on factors, their interactions and covariates, fitted by least squares as in Fit regression model, but with each factor of m levels coded as m − 1 columns (1, 0, −1): the column of level j is 1 at level j, −1 at the last level and 0 elsewhere, so each coefficient is a level's departure from the unweighted average of its factor's levels, and the last level's is minus the sum of the others'. An interaction's columns are the products of its factors' columns, one for each combination of their levels but the last. The covariates come first, then each factor, then the interactions by size.
+
+```formula
+Adj SS(term) = SSE(without the term's columns) − SSE,   Seq SS(term) = SSE(terms above it) − SSE(with it)
+F = (SS / DF) / MSE,   DF = the term's columns kept
+```
+
+A fitted (least squares) mean of a term's levels takes x₀ with every other factor's columns 0, so their levels count alike, and each covariate at its mean; with t the 1 − α/2 point of Student's t on the error's n − p degrees of freedom:
+
+```formula
+μ̂ = x₀ᵀb,   SE(μ̂) = S·√(x₀ᵀ(XᵀX)⁻¹x₀),   CI = μ̂ ± t·SE(μ̂)
+```
+
+Tukey's comparisons of a factor's k fitted means take each pair's difference d with its own SE(d) = S·√(dᵀ(XᵀX)⁻¹d) (Tukey-Kramer when the data are unbalanced) and the studentized range Q of k means on n − p degrees of freedom; the letters of the grouping follow Piepho's algorithm:
+
+```formula
+T = d / SE(d),   p = P(Q > |T|·√2),   d ± q(1 − α; k, n − p)·SE(d)/√2
+```
+
+When a column is aliased (a combination of the factors' levels never run, for example) the fitted means are not estimable and StatLab gives neither them nor their comparisons. See [general linear model](learn:general-linear-model).
+
+## Best subsets
+
+Every subset of the k free predictors, 2ᵏ − 1 in all, each with the predictors chosen for every model, is fitted by least squares to the n rows where every value is present; for each number of free predictors the models with the smallest SSE are kept, ties in the order the subsets are taken. With p the model's coefficients (the constant among them) and MSE(full) the mean square error of the model of every predictor:
+
+```formula
+R² = 1 − SSE / SST,   R²(adj) = 1 − (SSE / (n − p)) / (SST / (n − 1)),   R²(pred) = 1 − PRESS / SST
+Cp = SSEₚ / MSE(full) − n + 2p,   S = √(SSE / (n − p))
+```
+
+AICc and BIC are those of Fit regression model. StatLab ranks the subsets by their SSE from the centred cross-products, factored as LDLᵀ in double-double arithmetic (a column within 1e-9 of its spread a combination of the ones before it is left out), and refits each model kept by Householder QR. See [best subsets regression](learn:best-subsets).
+
+## Binary logistic and Poisson regression
+
+Both fit a generalized linear model by maximum likelihood: a link g makes the mean a straight-line combination of the predictors, coded as in Fit regression model. For events out of mᵢ trials (one a row: mᵢ = 1) with chance πᵢ, the link is the logit, normit or gompit; for counts with mean μᵢ over an exposure tᵢ, the log:
+
+```formula
+logit: ln(π / (1 − π)) = Xβ,   normit: Φ⁻¹(π) = Xβ,   gompit: ln(−ln(1 − π)) = Xβ
+Poisson: ln μ = ln t + Xβ
+```
+
+Fisher's scoring refits weighted least squares until no coefficient moves by more than 10⁻¹² of its standard error, with weights wᵢ = mᵢ(dπ/dη)² / (π(1 − π)) or μᵢ. The deviance compares the fit with the saturated model, and the tests and criteria follow from it and from ln L, which keeps the binomial coefficients (ln yᵢ! for counts):
+
+```formula
+D = 2 Σ [yᵢ ln(yᵢ / ŷᵢ) + (mᵢ − yᵢ) ln((mᵢ − yᵢ) / (mᵢ − ŷᵢ))]   (counts: 2 Σ [yᵢ ln(yᵢ / μ̂ᵢ) − (yᵢ − μ̂ᵢ)])
+R²(deviance) = 1 − D / D₀,   LR χ²(term) = D(without it) − D,   z = b / SE(b),   SE(b) = √[(XᵀWX)⁻¹]ⱼⱼ
+AIC = −2 ln L + 2p,   AICc = AIC + 2p(p + 1) / (n − p − 1),   BIC = −2 ln L + p ln n
+odds or rate ratio = exp(b),   interval = exp(b ± z₁₋α/₂ SE(b))
+```
+
+The goodness-of-fit tests take the k covariate patterns (rows with the same value of every predictor): the deviance and Pearson's χ² = Σ(yᵢ − ŷᵢ)²/V̂ᵢ on k − p degrees of freedom, and for events Hosmer and Lemeshow's test on about ten groups of the patterns sorted by fitted chance, on g − 2. The area under the ROC curve is the share of event and nonevent pairs the fitted chances order correctly, ties counted half. A pattern is flagged R when its standardized deviance residual is beyond ±2 and X when its leverage is above 3p/k. A row with every predictor but no response is predicted on the link's scale and turned back, so its interval stays within the mean's range:
+
+```formula
+η₀ = x₀ᵀb (+ ln t₀),   SE(η₀) = √(x₀ᵀ(XᵀWX)⁻¹x₀),   fit = g⁻¹(η₀),   SE(fit) = |dμ/dη|·SE(η₀)
+interval = g⁻¹(η₀ ± z₁₋α/₂ SE(η₀))
+```
+
+StatLab solves each step by Householder QR in double-double arithmetic and refuses data whose predictors separate the outcomes. See [binary logistic regression](learn:binary-logistic-regression) and [Poisson regression](learn:poisson-regression).
+
+## Response optimizer
+
+Each response is fitted by least squares on the chosen model, with each continuous predictor coded to u = (x − m)/h over its range in the data (m its middle, h half its width) and each categorical one by (1, 0) indicators, so at each combination of levels a model is a quadratic ŷ = c + bᵀu + uᵀQu. Each fit is scored by Derringer and Suich's desirability between its limits L and U and its target T, with r its weight, and the scores are combined with the importances wᵢ:
+
+```formula
+maximize: d = ((ŷ − L) / (T − L))ʳ  for L ≤ ŷ ≤ T  (0 below L, 1 above T)
+minimize: d = ((U − ŷ) / (U − T))ʳ  for T ≤ ŷ ≤ U  (1 below T, 0 above U)
+target:   the rising side below T, the falling side above it
+D = (Π dᵢ^wᵢ)^(1 / Σ wᵢ)
+```
+
+The search covers the data's range of each continuous predictor and every combination of the categorical levels: D on a grid, Nelder and Mead's simplex from the best grid points, then Newton's method on the Karush-Kuhn-Tucker conditions of Σ wᵢ ln dᵢ, with the responses that reach their targets and the predictors at an end of their range held there; when those conditions solve exactly and no other start reaches as high a D, the point is the one best (unique). When no grid point gives every response some desirability, the search climbs the smallest margin, min over the responses of (ŷᵢ − Lᵢ)/(Tᵢ − Lᵢ) or (Uᵢ − ŷᵢ)/(Uᵢ − Tᵢ), to find a setting inside every limit that the grid stepped over; when it finds none, the importance-weighted mean of the dᵢ is maximized instead. At the solution x₀ each fit comes with its intervals:
+
+```formula
+SE fit = S·√h₀,   h₀ = x₀ᵀ(XᵀX)⁻¹x₀
+confidence interval = fit ± t₁₋α/₂ SE fit,   prediction interval = fit ± t₁₋α/₂ S·√(1 + h₀)
+```
+
+StatLab solves each least squares by Householder QR in double-double arithmetic. See [the response optimizer](learn:response-optimizer).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

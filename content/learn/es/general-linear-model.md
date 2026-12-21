@@ -71,6 +71,8 @@ Las celdas están desbalanceadas (de 2 a 4 por horno y proveedor), y las cargas 
 
 S = 1.603 MPa, R² = 92.98%, R² (ajustado) = 90.82%. El coeficiente del contenido de vidrio es 3.047 MPa por punto porcentual (EE 0.343).
 
+El Modelo lineal general de StatLab (Estadísticas › ANOVA › Modelo lineal general) pone las covariables antes que los factores, así que sus sumas de cuadrados secuenciales le dan crédito primero al contenido de vidrio y difieren de la columna SC sec. de arriba; las sumas de cuadrados ajustadas, las pruebas F, los coeficientes y las medias ajustadas son las que se muestran aquí.
+
 Medias crudas y ajustadas (al contenido medio de vidrio de 29.29%, con los hornos ponderados por igual):
 
 | Nivel | N | Vidrio medio (%) | Media cruda | Media ajustada (EE) |

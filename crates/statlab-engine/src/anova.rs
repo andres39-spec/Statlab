@@ -190,7 +190,7 @@ pub(crate) fn shifted(levels: &[Vec<Option<f64>>], shift: i32) -> Vec<Vec<Option
 }
 
 /// P(F > f) on d1 and d2 degrees of freedom.
-fn f_sf(f: f64, d1: f64, d2: f64) -> f64 {
+pub(crate) fn f_sf(f: f64, d1: f64, d2: f64) -> f64 {
     if f.is_nan() {
         return f64::NAN;
     }
@@ -202,7 +202,7 @@ fn f_sf(f: f64, d1: f64, d2: f64) -> f64 {
 }
 
 /// P(T > t) for t ≥ 0, and P(|T| > |t|) as `two_sided`.
-fn t_two_sided(t: f64, nu: f64) -> f64 {
+pub(crate) fn t_two_sided(t: f64, nu: f64) -> f64 {
     2.0 * t_upper_tail(t.abs(), nu)
 }
 
@@ -228,7 +228,7 @@ fn letters(mut index: usize) -> String {
 /// largest mean to the smallest (ties in their own order), and Piepho's insert-and-absorb
 /// algorithm over the significant pairs in that order. None past `MOST_COLUMNS` columns; past 26,
 /// each level's letters are separated by spaces.
-fn grouping(means: &[f64], pairs: &[(usize, usize, f64)], alpha: f64) -> Option<Vec<String>> {
+pub(crate) fn grouping(means: &[f64], pairs: &[(usize, usize, f64)], alpha: f64) -> Option<Vec<String>> {
     let k = means.len();
     let mut order: Vec<usize> = (0..k).collect();
     order.sort_by(|&a, &b| means[b].total_cmp(&means[a]).then(a.cmp(&b)));

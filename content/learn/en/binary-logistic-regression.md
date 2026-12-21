@@ -75,7 +75,7 @@ The deviance drops from 39.09 for the constant-only model to 5.47.
 
 | Peak temperature (°C) | 232 | 236 | 240 | 244 | 248 | 252 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Fitted probability | 0.452 | 0.305 | 0.189 | 0.110 | 0.062 | 0.034 |
+| Fitted probability | 0.452 | 0.305 | 0.189 | 0.110 | 0.061 | 0.034 |
 
 ```chart
 {"type": "lines", "title": "Proportion of defective boards by peak temperature, observed and fitted", "x": ["232", "236", "240", "244", "248", "252"], "series": [{"name": "Observed", "y": [0.45, 0.25, 0.3, 0.05, 0.075, 0.025]}, {"name": "Fitted", "y": [0.452, 0.3045, 0.1886, 0.1098, 0.0615, 0.0336]}], "xLabel": "Peak temperature (°C)", "yLabel": "Proportion defective"}

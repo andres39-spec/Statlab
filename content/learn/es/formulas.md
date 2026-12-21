@@ -603,6 +603,146 @@ W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n
 
 y contra el estándar la tau-b de Kendall de cada ensayo, promediada en los J ensayos, con z = τ̄/EE después de mover τ̄ 2/(Jn(n − 1)) hacia 0 (sin pasarlo), su valor p unilateral, P(Z ≥ z), y EE = √(2(2n + 5)) / (3√(Jn(n − 1))). Consulta el [análisis de concordancia de atributos](learn:attribute-agreement-analysis).
 
+## Gráfica de línea ajustada
+
+Un polinomio de grado d = 1, 2 o 3 en x ajustado por mínimos cuadrados a las n filas donde las dos columnas tienen un número, con p = d + 1 coeficientes:
+
+```formula
+ŷ = b₀ + b₁x + … + b_d x^d,   b = (XᵀX)⁻¹Xᵀy
+SCE = Σ(yᵢ − ŷᵢ)²,   SCT = Σ(yᵢ − ȳ)²,   SCR = SCT − SCE
+S = √(SCE / (n − p)),   R² = SCR / SCT,   R²(ajust.) = 1 − (SCE / (n − p)) / (SCT / (n − 1))
+F = (SCR / d) / (SCE / (n − p)),   GL = d y n − p
+EE(bₖ) = S·√[(XᵀX)⁻¹]ₖₖ,   t = bₖ / EE(bₖ),   GL = n − p
+```
+
+El análisis de varianza secuencial agrega las potencias de una en una, y la F de cada término es lo que baja la SCE sobre el cuadrado medio del error del ajuste que completa. Con hᵢ la influencia de la fila i, la diagonal de X(XᵀX)⁻¹Xᵀ:
+
+```formula
+PRESS = Σ(eᵢ / (1 − hᵢ))²,   R²(pred.) = 1 − PRESS / SCT
+rᵢ = eᵢ / (S·√(1 − hᵢ))
+ŷ(x₀) ± t(1 − α/2, n − p)·S·√h₀   (la respuesta media)
+ŷ(x₀) ± t(1 − α/2, n − p)·S·√(1 + h₀)   (una observación nueva),   h₀ = x₀ᵀ(XᵀX)⁻¹x₀
+```
+
+Una fila se marca R cuando |rᵢ| > 2 y X cuando hᵢ > 3p/n. StatLab resuelve el ajuste por QR de Householder en aritmética doble-doble, con x centrada y escalada por una potencia de dos, lo que reproduce los valores certificados de los conjuntos de regresión lineal de NIST con al menos 13 dígitos. Consulta la [gráfica de línea ajustada](learn:fitted-line-plot).
+
+## Ajustar modelo de regresión
+
+Un modelo lineal en k predictores ajustado por mínimos cuadrados a las n filas donde la respuesta, cada predictor y el peso tienen un valor. Un predictor categórico con niveles L₁…L_m entra como m − 1 columnas, indicadores (1, 0) de L₂…L_m contra L₁; los cuadrados y productos se toman de los predictores tal como se registraron, y un producto con un predictor categórico multiplica por cada una de sus columnas indicadoras. Con pesos wᵢ (W = diag(w)) y p los coeficientes que se conservan:
+
+```formula
+b = (XᵀWX)⁻¹XᵀWy,   SCE = Σwᵢ(yᵢ − ŷᵢ)²,   SCT = Σwᵢ(yᵢ − ȳ_w)²
+S = √(SCE / (n − p)),   R² = 1 − SCE / SCT,   R²(ajust.) = 1 − (SCE / (n − p)) / (SCT / (n − 1))
+EE(bⱼ) = S·√[(XᵀWX)⁻¹]ⱼⱼ,   t = bⱼ / EE(bⱼ),   FIVⱼ = [(XᵀWX)⁻¹]ⱼⱼ·Σwᵢ(xᵢⱼ − x̄ⱼ)²
+SC ajust.(término) = SCE(sin las columnas del término) − SCE = b_Jᵀ[(XᵀWX)⁻¹]_JJ⁻¹ b_J,   F = MC ajust. / MCE
+```
+
+Una columna que, a menos de 1e-9 de su dispersión, es combinación de las columnas anteriores es un alias y se excluye. Cuando hay filas que repiten los valores de todos los predictores del modelo, los m valores distintos dividen la SCE en error puro y falta de ajuste:
+
+```formula
+SCEP = Σwᵢ(yᵢ − ȳ_valor)²,  GL = n − m;   SCFA = SCE − SCEP,  GL = m − p;   F = MC(FA) / MC(EP)
+−2 ln L = n·ln(SCE / n) + n + n·ln 2π − Σ ln wᵢ
+AICc = −2 ln L + 2(p + 1) + 2(p + 1)(p + 2)/(n − p − 2),   BIC = −2 ln L + (p + 1)·ln n
+PRESS = Σwᵢ(eᵢ / (1 − hᵢ))²,   R²(pred.) = 1 − PRESS / SCT,   rᵢ = √wᵢ·eᵢ / (S·√(1 − hᵢ))
+```
+
+Una fila se marca R cuando |rᵢ| > 2 y X cuando hᵢ > 3p/n. StatLab resuelve el ajuste por QR de Householder en aritmética doble-doble, cada columna escalada por una potencia de dos. Consulta el [análisis de regresión](learn:regression-analysis).
+
+La selección por pasos (el método de Efroymson) prueba cada término del modelo actual por su F ajustada y cada candidato por la F del modelo que lo incluye; cada paso quita el término con el mayor valor p cuando está por encima de α para salir, o si no agrega el candidato con el menor valor p cuando es a lo sumo α para entrar (0.15 y 0.15; la selección hacia adelante solo agrega, con 0.25, y la eliminación hacia atrás solo quita, desde todos los términos, con 0.1). Con el modelo jerárquico, un producto o cuadrado entra solo después de sus predictores y un predictor sale solo después de sus productos y cuadrados. La selección hacia adelante por AICc o BIC agrega el candidato que más baja el criterio, hasta el último paso, y se queda con el paso de menor valor. El modelo de cada paso reporta:
+
+```formula
+F(entrar) = (SSE(sin) − SSE(con)) / gl_término / MSE(con),   F(salir) = MC ajust.(término) / MSE
+Cp = SSE / MSE(todos los candidatos) − n + 2p
+```
+
+Una fila con todos los predictores pero sin respuesta se puede predecir en su valor x₀ (con t el punto 1 − α/2 de la t de Student con n − p grados de libertad); queda fuera de los datos cuando x₀ᵀ(XᵀX)⁻¹x₀ es mayor que la influencia de cada fila. StatLab toma x₀ᵀ(XᵀWX)⁻¹x₀ como la suma de los cuadrados de R⁻ᵀx₀ del QR, en doble-doble, así que los predictores lejos de 0 no pierden dígitos.
+
+```formula
+ŷ₀ = x₀ᵀb,   EE(ŷ₀) = S·√(x₀ᵀ(XᵀWX)⁻¹x₀)
+IC = ŷ₀ ± t·EE(ŷ₀),   IP = ŷ₀ ± t·S·√(1 + x₀ᵀ(XᵀWX)⁻¹x₀)
+```
+
+## Modelo lineal general
+
+Una respuesta sobre factores, sus interacciones y covariables, ajustada por mínimos cuadrados como en Ajustar modelo de regresión, pero con cada factor de m niveles codificado como m − 1 columnas (1, 0, −1): la columna del nivel j es 1 en el nivel j, −1 en el último nivel y 0 en los demás, así que cada coeficiente es la desviación de un nivel respecto al promedio no ponderado de los niveles de su factor, y el del último nivel es menos la suma de los demás. Las columnas de una interacción son los productos de las columnas de sus factores, una por cada combinación de sus niveles salvo el último. Primero van las covariables, luego cada factor y luego las interacciones por tamaño.
+
+```formula
+SC ajust.(término) = SCE(sin las columnas del término) − SCE,   SC sec.(término) = SCE(términos de arriba) − SCE(con él)
+F = (SC / GL) / MCE,   GL = las columnas del término que se conservan
+```
+
+Una media ajustada (de mínimos cuadrados) de los niveles de un término toma x₀ con las columnas de cada otro factor en 0, así que sus niveles cuentan igual, y cada covariable en su media; con t el punto 1 − α/2 de la t de Student con los n − p grados de libertad del error:
+
+```formula
+μ̂ = x₀ᵀb,   EE(μ̂) = S·√(x₀ᵀ(XᵀX)⁻¹x₀),   IC = μ̂ ± t·EE(μ̂)
+```
+
+Las comparaciones de Tukey de las k medias ajustadas de un factor toman la diferencia d de cada par con su propio EE(d) = S·√(dᵀ(XᵀX)⁻¹d) (Tukey-Kramer cuando los datos están desbalanceados) y el rango estudentizado Q de k medias con n − p grados de libertad; las letras de la agrupación siguen el algoritmo de Piepho:
+
+```formula
+T = d / EE(d),   p = P(Q > |T|·√2),   d ± q(1 − α; k, n − p)·EE(d)/√2
+```
+
+Cuando una columna tiene alias (una combinación de niveles de los factores que nunca se corrió, por ejemplo) las medias ajustadas no son estimables y StatLab no da ni ellas ni sus comparaciones. Ve [modelo lineal general](learn:general-linear-model).
+
+## Mejores subconjuntos
+
+Cada subconjunto de los k predictores libres, 2ᵏ − 1 en total, cada uno con los predictores elegidos para todos los modelos, se ajusta por mínimos cuadrados a las n filas donde todos los valores están presentes; para cada cantidad de predictores libres se conservan los modelos de menor SSE, los empates en el orden en que se toman los subconjuntos. Con p los coeficientes del modelo (la constante entre ellos) y MSE(completo) el cuadrado medio del error del modelo con todos los predictores:
+
+```formula
+R² = 1 − SSE / SST,   R²(ajust.) = 1 − (SSE / (n − p)) / (SST / (n − 1)),   R²(pred.) = 1 − PRESS / SST
+Cp = SSEₚ / MSE(completo) − n + 2p,   S = √(SSE / (n − p))
+```
+
+AICc y BIC son los de Ajustar modelo de regresión. StatLab ordena los subconjuntos por su SSE a partir de los productos cruzados centrados, factorizados como LDLᵀ en aritmética doble-doble (una columna que a menos de 1e-9 de su dispersión es combinación de las anteriores se deja fuera), y vuelve a ajustar cada modelo conservado por QR de Householder. Ver [regresión de mejores subconjuntos](learn:best-subsets).
+
+## Regresión logística binaria y de Poisson
+
+Ambas ajustan un modelo lineal generalizado por máxima verosimilitud: un enlace g hace de la media una combinación lineal de los predictores, codificados como en Ajustar modelo de regresión. Para eventos de mᵢ ensayos (uno por fila: mᵢ = 1) con probabilidad πᵢ, el enlace es el logit, el normit o el gompit; para conteos con media μᵢ sobre una exposición tᵢ, el logaritmo:
+
+```formula
+logit: ln(π / (1 − π)) = Xβ,   normit: Φ⁻¹(π) = Xβ,   gompit: ln(−ln(1 − π)) = Xβ
+Poisson: ln μ = ln t + Xβ
+```
+
+El método de puntajes de Fisher vuelve a ajustar mínimos cuadrados ponderados hasta que ningún coeficiente se mueve más de 10⁻¹² de su error estándar, con pesos wᵢ = mᵢ(dπ/dη)² / (π(1 − π)) o μᵢ. La devianza compara el ajuste con el modelo saturado, y las pruebas y los criterios se siguen de ella y de ln L, que conserva los coeficientes binomiales (ln yᵢ! para conteos):
+
+```formula
+D = 2 Σ [yᵢ ln(yᵢ / ŷᵢ) + (mᵢ − yᵢ) ln((mᵢ − yᵢ) / (mᵢ − ŷᵢ))]   (conteos: 2 Σ [yᵢ ln(yᵢ / μ̂ᵢ) − (yᵢ − μ̂ᵢ)])
+R²(devianza) = 1 − D / D₀,   χ² RV(término) = D(sin él) − D,   z = b / EE(b),   EE(b) = √[(XᵀWX)⁻¹]ⱼⱼ
+AIC = −2 ln L + 2p,   AICc = AIC + 2p(p + 1) / (n − p − 1),   BIC = −2 ln L + p ln n
+razón de probabilidades o de tasas = exp(b),   intervalo = exp(b ± z₁₋α/₂ EE(b))
+```
+
+Las pruebas de bondad de ajuste toman los k patrones de covariables (filas con el mismo valor de cada predictor): la devianza y la χ² de Pearson = Σ(yᵢ − ŷᵢ)²/V̂ᵢ con k − p grados de libertad, y para eventos la prueba de Hosmer y Lemeshow sobre unos diez grupos de los patrones ordenados por probabilidad ajustada, con g − 2. El área bajo la curva ROC es la parte de los pares de evento y no evento que las probabilidades ajustadas ordenan bien, contando los empates como medio. Un patrón se marca R cuando su residuo de devianza estandarizado está más allá de ±2 y X cuando su influencia es mayor que 3p/k. Una fila con todos los predictores pero sin respuesta se predice en la escala del enlace y se devuelve, así que su intervalo queda dentro del rango de la media:
+
+```formula
+η₀ = x₀ᵀb (+ ln t₀),   EE(η₀) = √(x₀ᵀ(XᵀWX)⁻¹x₀),   ajuste = g⁻¹(η₀),   EE(ajuste) = |dμ/dη|·EE(η₀)
+intervalo = g⁻¹(η₀ ± z₁₋α/₂ EE(η₀))
+```
+
+StatLab resuelve cada paso por QR de Householder en aritmética doble-doble y rechaza datos cuyos predictores separan los resultados. Ve [regresión logística binaria](learn:binary-logistic-regression) y [regresión de Poisson](learn:poisson-regression).
+
+## Optimizador de respuesta
+
+Cada respuesta se ajusta por mínimos cuadrados con el modelo elegido, con cada predictor continuo codificado como u = (x − m)/h sobre su rango en los datos (m su punto medio, h la mitad de su ancho) y cada categórico con indicadores (1, 0), así que en cada combinación de niveles un modelo es una cuadrática ŷ = c + bᵀu + uᵀQu. Cada ajuste se puntúa con la deseabilidad de Derringer y Suich entre sus límites L y U y su objetivo T, con r su peso, y las puntuaciones se combinan con las importancias wᵢ:
+
+```formula
+maximizar: d = ((ŷ − L) / (T − L))ʳ  para L ≤ ŷ ≤ T  (0 bajo L, 1 sobre T)
+minimizar: d = ((U − ŷ) / (U − T))ʳ  para T ≤ ŷ ≤ U  (1 bajo T, 0 sobre U)
+objetivo:  el lado creciente bajo T, el decreciente sobre él
+D = (Π dᵢ^wᵢ)^(1 / Σ wᵢ)
+```
+
+La búsqueda cubre el rango de los datos de cada predictor continuo y cada combinación de los niveles categóricos: D en una rejilla, el símplex de Nelder y Mead desde los mejores puntos de la rejilla, y luego el método de Newton sobre las condiciones de Karush-Kuhn-Tucker de Σ wᵢ ln dᵢ, con las respuestas que alcanzan su objetivo y los predictores en un extremo de su rango fijos ahí; cuando esas condiciones se resuelven exactamente y ningún otro arranque llega a una D tan alta, el punto es el único óptimo. Cuando ningún punto de la rejilla da a cada respuesta alguna deseabilidad, la búsqueda sube el menor margen, el mínimo sobre las respuestas de (ŷᵢ − Lᵢ)/(Tᵢ − Lᵢ) o (Uᵢ − ŷᵢ)/(Uᵢ − Tᵢ), para hallar un valor dentro de todos los límites que la rejilla saltó; cuando no halla ninguno, se maximiza en su lugar la media de las dᵢ ponderada por la importancia. En la solución x₀ cada ajuste viene con sus intervalos:
+
+```formula
+EE del ajuste = S·√h₀,   h₀ = x₀ᵀ(XᵀX)⁻¹x₀
+intervalo de confianza = ajuste ± t₁₋α/₂ EE del ajuste,   intervalo de predicción = ajuste ± t₁₋α/₂ S·√(1 + h₀)
+```
+
+StatLab resuelve cada mínimo cuadrado por QR de Householder en aritmética doble-doble. Consulta [el optimizador de respuesta](learn:response-optimizer).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

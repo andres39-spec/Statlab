@@ -85,6 +85,32 @@ fn settings(id: &str) -> Value {
             "part": 2, "operator": 1, "column": 0, "multiplier": 5.15, "lower": 9, "upper": 12, "tolerance": null, "historical": null,
         }),
         "stat.quality.gage.run-chart" => json!({ "part": 2, "operator": 1, "column": 0 }),
+        "stat.regression.fitted-line" => json!({
+            "response": 0, "predictor": 2, "model": "quadratic", "level": 0.95, "predict": [3, 9], "showCi": true, "showPi": true, "residuals": true,
+        }),
+        "stat.regression.fit" => json!({
+            "response": 0, "continuous": [2], "categorical": [1], "model": "quadratic", "weights": 3, "residuals": true,
+            "selection": "none", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
+            "predict": true, "level": 0.9,
+        }),
+        "stat.anova.glm" => json!({
+            "response": 0, "factors": [1], "covariates": [2], "model": "main", "means": true, "comparisons": true,
+            "level": 0.95, "residuals": false, "predict": true,
+        }),
+        "stat.regression.optimizer" => json!({
+            "responses": [
+                { "response": 0, "goal": "maximize", "lower": 10, "target": 10.5, "upper": null, "weight": 1, "importance": 1 },
+                { "response": 3, "goal": "minimize", "lower": null, "target": 40, "upper": 60, "weight": 2, "importance": 1 },
+            ],
+            "continuous": [2], "categorical": [1], "model": "quadratic", "level": 0.9,
+        }),
+        "stat.regression.best-subsets" => json!({ "response": 0, "free": [2], "always": [3], "best": 1 }),
+        "stat.regression.binary-logistic" => json!({
+            "response": 2, "trials": 3, "event": null, "continuous": [0], "categorical": [1], "model": "linear", "link": "gompit", "level": 0.9, "residuals": true, "predict": true,
+        }),
+        "stat.regression.poisson" => json!({
+            "response": 2, "exposure": 3, "continuous": [0], "categorical": [1], "model": "interactions", "level": 0.95, "residuals": false, "predict": true,
+        }),
         "stat.quality.gage.emp" => {
             json!({ "part": 2, "operator": 1, "column": 0, "method": "anova", "alpha": 0.05, "decision": 0.05, "increment": null })
         }
@@ -208,7 +234,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 89);
+    assert_eq!(ANALYSES.len(), 96);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

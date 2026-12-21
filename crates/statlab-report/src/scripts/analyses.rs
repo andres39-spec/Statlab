@@ -16,6 +16,7 @@ use super::association::{AssociationSettings, association_script};
 use super::attribute_agreement::{AttributeAgreementSettings, attribute_agreement_script};
 use super::attribute_gage::{AttributeGageSettings, attribute_gage_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
+use super::best_subsets::{BestSubsetsSettings, best_subsets_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
@@ -28,18 +29,22 @@ use super::emp::{EmpSettings, emp_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
+use super::fit_regression::{FitRegressionSettings, fit_regression_script};
 use super::gage::{GageSettings, gage_script};
 use super::gage_accuracy::{LinearitySettings, Type1Settings, linearity_script, type1_script};
 use super::gage_run::{GageRunSettings, gage_run_script};
+use super::glm::{GlmSettings, glm_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
+use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::probability_plot::probability_plot_script;
 use super::readers::{finished_status, read};
+use super::regression::{FittedLineSettings, fitted_line_script};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
 use super::resampling::{ResamplingSettings, resampling_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
@@ -137,6 +142,13 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.gage.attribute", "attribute_gage_study.py"),
     ("stat.quality.gage.emp", "emp_crossed.py"),
     ("stat.quality.attribute-agreement", "attribute_agreement_analysis.py"),
+    ("stat.regression.fitted-line", "fitted_line_plot.py"),
+    ("stat.regression.fit", "fit_regression.py"),
+    ("stat.anova.glm", "general_linear_model.py"),
+    ("stat.regression.best-subsets", "best_subsets.py"),
+    ("stat.regression.binary-logistic", "binary_logistic_regression.py"),
+    ("stat.regression.poisson", "poisson_regression.py"),
+    ("stat.regression.optimizer", "response_optimizer.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -763,6 +775,113 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 increment: nullable(s, "increment")?,
             };
             emp_script(ws, &settings, regional, natural)?
+        }
+        "stat.regression.fitted-line" => {
+            let settings = FittedLineSettings {
+                response: column(s, "response")?,
+                predictor: column(s, "predictor")?,
+                model: text(s, "model")?,
+                level: number(s, "level")?,
+                predict: numbers(s, "predict")?,
+                show_ci: flag(s, "showCi")?,
+                show_pi: flag(s, "showPi")?,
+                residuals: flag(s, "residuals")?,
+            };
+            fitted_line_script(ws, &settings)?
+        }
+        "stat.regression.fit" => {
+            let settings = FitRegressionSettings {
+                response: column(s, "response")?,
+                continuous: columns(s, "continuous")?,
+                categorical: columns(s, "categorical")?,
+                model: text(s, "model")?,
+                weights: optional_column(s, "weights")?,
+                residuals: flag(s, "residuals")?,
+                selection: text(s, "selection")?,
+                alpha_enter: nullable(s, "alphaEnter")?,
+                alpha_remove: nullable(s, "alphaRemove")?,
+                hierarchical: flag(s, "hierarchical")?,
+                // Settings saved before predictions predict nothing, at 95%.
+                predict: s.get("predict").is_some() && flag(s, "predict")?,
+                level: if s.get("level").is_some_and(|v| !v.is_null()) { number(s, "level")? } else { 0.95 },
+                effects: false,
+                means: false,
+                comparisons: false,
+            };
+            fit_regression_script(ws, &settings, regional, natural)?
+        }
+        "stat.anova.glm" => {
+            let settings = FitRegressionSettings {
+                response: column(s, "response")?,
+                continuous: columns(s, "covariates")?,
+                categorical: columns(s, "factors")?,
+                model: text(s, "model")?,
+                weights: None,
+                residuals: flag(s, "residuals")?,
+                selection: "none".to_owned(),
+                alpha_enter: None,
+                alpha_remove: None,
+                hierarchical: true,
+                predict: flag(s, "predict")?,
+                level: number(s, "level")?,
+                effects: true,
+                means: flag(s, "means")?,
+                comparisons: flag(s, "comparisons")?,
+            };
+            fit_regression_script(ws, &settings, regional, natural)?
+        }
+        "stat.regression.best-subsets" => {
+            let settings = BestSubsetsSettings {
+                response: column(s, "response")?,
+                free: columns(s, "free")?,
+                always: columns(s, "always")?,
+                best: number(s, "best")? as usize,
+            };
+            best_subsets_script(ws, &settings)?
+        }
+        "stat.regression.binary-logistic" | "stat.regression.poisson" => {
+            let binary = id == "stat.regression.binary-logistic";
+            let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+            let settings = GlmSettings {
+                binary,
+                response: column(s, "response")?,
+                extra: optional_column(s, if binary { "trials" } else { "exposure" })?,
+                event: if binary && has("event") { Some(text(s, "event")?) } else { None },
+                continuous: columns(s, "continuous")?,
+                categorical: columns(s, "categorical")?,
+                model: text(s, "model")?,
+                link: if binary { text(s, "link")? } else { "log".to_owned() },
+                level: number(s, "level")?,
+                residuals: flag(s, "residuals")?,
+                predict: s.get("predict").is_some() && flag(s, "predict")?,
+            };
+            glm_script(ws, &settings, regional, natural)?
+        }
+        "stat.regression.optimizer" => {
+            let responses = field(s, "responses")?
+                .as_array()
+                .ok_or("The settings' responses is not a list.")?
+                .iter()
+                .map(|goal| {
+                    Ok(OptimizerGoal {
+                        response: column(goal, "response")?,
+                        goal: text(goal, "goal")?,
+                        lower: nullable(goal, "lower")?,
+                        target: number(goal, "target")?,
+                        upper: nullable(goal, "upper")?,
+                        weight: number(goal, "weight")?,
+                        importance: number(goal, "importance")?,
+                    })
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            let settings = OptimizerSettings {
+                responses,
+                continuous: columns(s, "continuous")?,
+                categorical: columns(s, "categorical")?,
+                model: text(s, "model")?,
+                level: number(s, "level")?,
+            };
+            optimizer_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

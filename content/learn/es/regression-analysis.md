@@ -58,6 +58,8 @@ AICc = n·ln(SCE/n) + 2p + 2p(p + 1)/(n − p − 1)        BIC = n·ln(SCE/n) +
 
 Menor es mejor. El BIC castiga más los términos extra que el AICc, así que tiende a elegir modelos más pequeños. Para comparar todos los modelos posibles a la vez, usa [mejores subconjuntos](learn:best-subsets).
 
+**En StatLab**, **Estadísticas › Regresión › Ajustar modelo de regresión…** toma la respuesta, los predictores continuos, los categóricos si los hay (cada uno comparado con su primer nivel) y el modelo: el efecto propio de cada predictor, también la interacción de cada par, o esas y los cuadrados de los predictores continuos. Da la ecuación (una por cada grupo), los coeficientes con sus pruebas y FIV, S, R², R²(ajust.), R²(pred.), AICc y BIC, el análisis de varianza con la suma de cuadrados ajustada de cada término, una prueba de falta de ajuste cuando se repiten valores, y las filas poco comunes. Su AICc y su BIC conservan la verosimilitud completa y cuentan la desviación estándar del error como parámetro (−2 ln L = n·ln(SCE/n) + n + n·ln 2π, con p + 1 parámetros), así que para el ejemplo de abajo imprime AICc −38.22 y BIC −38.77 para el modelo completo y −41.97 y −41.49 sin refrigerante: otros números que las formas de arriba, la misma elección.
+
 ## Ejemplo
 
 Una celda de torneado quiere predecir la rugosidad Ra (µm) de una flecha. Una ingeniera corre 18 piezas con distintos avances (mm/rev), velocidades de corte (m/min) y concentraciones de refrigerante (%):

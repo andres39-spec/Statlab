@@ -65,7 +65,7 @@ Las metas, con r = 1 e igual importancia:
 | Espesor de película (µm) | Objetivo | 20 | 25 | 30 |
 | Adherencia por arranque (MPa) | Maximizar | 8 | 12 | |
 
-Una búsqueda en cuadrícula sobre la región experimental, en pasos de 0.01 unidades codificadas, encuentra el mejor compromiso en A = 0.28 y B = 0.09, es decir, unos 185.6 °C durante 15.5 min:
+Una búsqueda sobre la región experimental (una cuadrícula, luego una búsqueda local y luego el óptimo exacto) encuentra el mejor compromiso en A ≈ 0.265 y B ≈ 0.109, es decir, unos 185.3 °C durante 15.5 min:
 
 | Respuesta | Predicho | Deseabilidad |
 | --- | --- | --- |
@@ -85,13 +85,13 @@ El compromiso se ve claro si dejas el tiempo en 15.5 min y mueves la temperatura
 {"type": "lines", "title": "Deseabilidad contra temperatura de curado a 15.5 min", "x": ["160", "170", "180", "185", "190", "195", "200"], "series": [{"name": "d espesor", "y": [0.124, 0.507, 0.84, 0.988, 0.877, 0.754, 0.644]}, {"name": "d adherencia", "y": [0.107, 0.429, 0.639, 0.702, 0.737, 0.743, 0.721]}, {"name": "D compuesta", "y": [0.115, 0.466, 0.733, 0.833, 0.804, 0.749, 0.682]}], "xLabel": "Temperatura de curado (°C)", "yLabel": "Deseabilidad"}
 ```
 
-La adherencia más alta que permite el modelo en toda la región, 11.32 MPa, se da a unos 196.6 °C y 20 min, donde la película mide 28.8 µm, casi fuera de rango. El optimizador cede medio megapascal de adherencia para mantener el espesor en el objetivo.
+La adherencia más alta que permite el modelo en toda la región, 11.32 MPa, se da a unos 196.7 °C y 20 min, donde la película mide 28.8 µm, casi fuera de rango. El optimizador cede medio megapascal de adherencia para mantener el espesor en el objetivo.
 
 ## Cómo interpretar los resultados
 
 ### En palabras sencillas
 
-El mejor punto medio es de unos 186 grados por 15.5 minutos. Ahí la película queda justo en su objetivo de 25 micrómetros, una calificación perfecta, mientras que la adherencia llega a 10.8 MPa, una calificación de cerca de 0.71: la adherencia es donde el punto medio cede terreno. Es posible una adherencia mayor, unos 11.3 MPa cerca de 197 grados y 20 minutos, pero ahí la película queda casi demasiado gruesa. La calificación total se mantiene bastante alta de 180 a 190 grados, así que la variación ordinaria de temperatura es tolerable. Las predicciones son promedios, y los soportes individuales se dispersarán a su alrededor: corre unas cuantas piezas con el ajuste elegido antes de cambiar el proceso.
+El mejor punto medio es de unos 185 grados por 15.5 minutos. Ahí la película queda justo en su objetivo de 25 micrómetros, una calificación perfecta, mientras que la adherencia llega a 10.8 MPa, una calificación de cerca de 0.71: la adherencia es donde el punto medio cede terreno. Es posible una adherencia mayor, unos 11.3 MPa cerca de 197 grados y 20 minutos, pero ahí la película queda casi demasiado gruesa. La calificación total se mantiene bastante alta de 180 a 190 grados, así que la variación ordinaria de temperatura es tolerable. Las predicciones son promedios, y los soportes individuales se dispersarán a su alrededor: corre unas cuantas piezas con el ajuste elegido antes de cambiar el proceso.
 
 ### Los detalles
 
@@ -116,7 +116,7 @@ No hay un umbral fijo. Una D cercana a 1 significa que todas las respuestas cump
 
 ### ¿Qué diferencia hay entre peso e importancia?
 
-El exponente de forma r, al que a veces llaman peso, cambia qué tan rápido sube la deseabilidad de una respuesta hacia su objetivo. La importancia cambia cuánto cuenta esa respuesta en la compuesta. Aquí, darle a la adherencia el doble de importancia que al espesor casi no mueve el óptimo (a unos 185.2 °C y 15.6 min), porque la deseabilidad del espesor cae rápido a ambos lados del objetivo.
+El exponente de forma r, al que a veces llaman peso, cambia qué tan rápido sube la deseabilidad de una respuesta hacia su objetivo. La importancia cambia cuánto cuenta esa respuesta en la compuesta. Aquí, darle a la adherencia el doble de importancia que al espesor no mueve el óptimo en absoluto, porque el mejor ajuste ya mantiene el espesor justo en el objetivo, donde su deseabilidad es 1 sea cual sea su importancia; solo cambia D, a 0.793.
 
 ### ¿Puede manejar factores categóricos?
 

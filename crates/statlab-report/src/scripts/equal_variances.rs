@@ -92,11 +92,30 @@ def median(data):
     return xs[k // 2] if k % 2 == 1 else (xs[k // 2 - 1] + xs[k // 2]) / 2
 
 
+def range_tail(w, k):
+    """P(R > w) for the range of k standard normal values, its upper tail integrated directly."""
+    if w <= 0:
+        return 1.0
+
+    def f(z):
+        up = special.ndtr(-z)
+        if up == 0:
+            return 0.0
+        r = special.ndtr(-z - w) / up
+        spread = 1.0 if r >= 1 else -math.expm1((k - 1) * math.log1p(-r))
+        return math.exp(-z * z / 2) / math.sqrt(2 * math.pi) * up ** (k - 1) * spread
+
+    c = -w / 2
+    edges = [-math.inf, c - 8, c, c + 8, math.inf]
+    return k * math.fsum(integrate.quad(f, a, b, epsabs=0, epsrel=2e-14, limit=200, full_output=1)[0] for a, b in zip(edges, edges[1:]))
+
+
 def range_sf(w, k):
-    """P(Q > w) for the range Q of k standard normal values."""
+    """P(Q > w) for the range Q of k standard normal values, integrated directly, since SciPy's
+    studentized_range.sf, 1 minus its distribution function, loses digits in the far tail."""
     if k == 2:
         return 2 * special.ndtr(-w / root2)
-    return stats.studentized_range.sf(w, k, np.inf)
+    return range_tail(w, k)
 
 
 def smallest_root(na, nb, log_ratio, se):
@@ -280,7 +299,7 @@ pub fn equal_variances_script(
         return Err(format!("The test for equal variances takes at most {MOST_LEVELS} levels; the factor has {}.", levels.len()));
     }
     let mut code = String::from(
-        "# Test for equal variances, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom statistics import NormalDist\n\nimport numpy as np\nfrom scipy import optimize, special, stats\n\nnan = float(\"nan\")\n",
+        "# Test for equal variances, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom statistics import NormalDist\n\nimport numpy as np\nfrom scipy import integrate, optimize, special, stats\n\nnan = float(\"nan\")\n",
     );
     code.push_str(&format!(
         "\n# The confidence level, and whether to use the tests for normal data (Bartlett's, or the F test\n# with two levels) rather than the multiple comparisons test.\nlevel = {}\nnormal = {}\n",

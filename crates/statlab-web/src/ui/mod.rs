@@ -42,6 +42,7 @@ mod power_dialogs;
 mod project;
 mod quality_dialogs;
 mod recipe_dialogs;
+mod regression_dialogs;
 mod relation_dialogs;
 mod report_dialog;
 mod resampling_dialogs;

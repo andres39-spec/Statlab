@@ -26,18 +26,24 @@ pub mod association;
 pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic;
+pub mod best_subsets;
 pub mod control;
 pub mod emp;
 pub mod equivalence;
+pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
+pub mod general_linear_model;
+pub mod glm;
 pub mod graphs;
 pub mod means;
 pub mod nonparametrics;
+pub mod optimizer;
 pub mod plots;
 pub mod power;
 pub mod quality;
+pub mod regression;
 pub mod resampling;
 pub mod sample_size;
 pub mod summaries;
@@ -73,6 +79,12 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(attribute_gage::WORDS)
         .chain(attribute_agreement::WORDS)
         .chain(emp::WORDS)
+        .chain(regression::WORDS)
+        .chain(fit_regression::WORDS)
+        .chain(general_linear_model::WORDS)
+        .chain(best_subsets::WORDS)
+        .chain(glm::WORDS)
+        .chain(optimizer::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the

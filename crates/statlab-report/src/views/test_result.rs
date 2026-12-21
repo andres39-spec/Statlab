@@ -1470,11 +1470,16 @@ mod tests {
 
     #[test]
     fn has_no_key_twice() {
-        let mut keys: Vec<&str> =
-            WORDS.iter().chain(crate::views::means_test::ALL).chain(crate::views::result_strings::RESULTS).map(|(key, _)| *key).collect();
-        let count = keys.len();
+        // `word` takes the first text with a key, so a key given twice hides the later text.
+        let mut keys: Vec<&str> = WORDS
+            .iter()
+            .chain(crate::views::means_test::ALL)
+            .chain(crate::views::result_strings::RESULTS)
+            .chain(crate::views::plain::all())
+            .map(|(key, _)| *key)
+            .collect();
         keys.sort_unstable();
-        keys.dedup();
-        assert_eq!(keys.len(), count);
+        let twice: Vec<&str> = keys.windows(2).filter(|pair| pair[0] == pair[1]).map(|pair| pair[0]).collect();
+        assert!(twice.is_empty(), "keys given twice: {twice:?}");
     }
 }

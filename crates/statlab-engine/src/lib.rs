@@ -29,19 +29,23 @@ pub mod emp;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
+pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
+pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
 pub mod nonparametrics;
 pub mod normality;
+pub mod optimizer;
 pub mod pareto;
 pub mod parts;
 pub mod power;
 pub mod probability_plot;
 pub mod quality_tools;
+pub mod regression;
 pub mod relation_graphs;
 pub mod resampling;
 pub mod sample_size;
@@ -159,6 +163,13 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.gage.attribute",
     "stat.quality.gage.emp",
     "stat.quality.attribute-agreement",
+    "stat.regression.fitted-line",
+    "stat.regression.fit",
+    "stat.anova.glm",
+    "stat.regression.best-subsets",
+    "stat.regression.binary-logistic",
+    "stat.regression.poisson",
+    "stat.regression.optimizer",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -250,6 +261,15 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.gage.attribute" => run_with(input, |input| attribute_gage::attribute_gage(&input)),
         "stat.quality.gage.emp" => run_with(input, |input| emp::emp_crossed(&input)),
         "stat.quality.attribute-agreement" => run_with(input, |input| attribute_agreement::attribute_agreement(&input)),
+        "stat.regression.fitted-line" => run_with(input, |input| regression::fitted_line(&input)),
+        "stat.regression.fit" => run_with(input, |input| fit_regression::fit_regression(&input)),
+        "stat.anova.glm" => run_with(input, |input: fit_regression::FitRegressionInput| {
+            fit_regression::fit_regression(&fit_regression::FitRegressionInput { effects: true, ..input })
+        }),
+        "stat.regression.best-subsets" => run_with(input, |input| fit_regression::best_subsets(&input)),
+        "stat.regression.binary-logistic" => run_with(input, |input| glm::binary_logistic(&input)),
+        "stat.regression.poisson" => run_with(input, |input| glm::poisson_regression(&input)),
+        "stat.regression.optimizer" => run_with(input, |input| optimizer::response_optimizer(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

@@ -32,6 +32,7 @@ mod nonparametrics;
 mod projects;
 mod quality;
 mod recipes;
+mod regression;
 mod resampling;
 mod shell;
 mod tables;
@@ -227,6 +228,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(means::TESTS);
     tests.extend_from_slice(basic::TESTS);
     tests.extend_from_slice(association::TESTS);
+    tests.extend_from_slice(regression::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(gage::TESTS);

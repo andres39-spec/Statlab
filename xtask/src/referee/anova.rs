@@ -12,7 +12,7 @@ use crate::Result;
 pub const TESTS: &[Test] = &[
     ("one-way ANOVA: the reference cases", references),
     ("one-way ANOVA: 60 seeded random worksheets, every comparison", random_worksheets),
-    ("one-way ANOVA: levels of one value or none, nothing varies, text levels", edges),
+    ("one-way ANOVA: levels of one value or none, nothing varies, levels far apart, text levels", edges),
 ];
 
 /// The pair a path such as `result.comparisons[1].pairs[3].upper` names, in the Python's result.
@@ -46,8 +46,10 @@ pub(super) fn scipy_slack(python: &Value, found: Vec<Difference>) -> Vec<Differe
             if path.ends_with(".confidence") {
                 return off > 5e-14;
             }
+            // Both integrate the studentized range's upper tail itself, so a p-value keeps its
+            // digits however small: 5e-12 of it below 1, and within 1e-9 of it in the far tail.
             if path.contains(".pairs[") && path.ends_with(".p") {
-                return off > 5e-12;
+                return off > (1e-9 * a.abs().max(b.abs())).min(5e-12) + 1e-300;
             }
             if path.ends_with(".lower") || path.ends_with(".upper") {
                 let scale = pair_of(python, path).map_or(0.0, |pair| {
@@ -208,7 +210,7 @@ fn random_worksheets(referee: &mut Referee) -> Result<()> {
 type Values<'a> = &'a [Option<f64>];
 
 fn edges(referee: &mut Referee) -> Result<()> {
-    let cases: [(&str, &[Values]); 12] = [
+    let cases: [(&str, &[Values]); 13] = [
         ("no levels with values", &[&[], &[None]]),
         ("one level with values", &[&[Some(1.0), Some(2.0)], &[None]]),
         ("one value per level", &[&[Some(1.0)], &[Some(2.0)], &[Some(4.0)]]),
@@ -243,6 +245,15 @@ fn edges(referee: &mut Referee) -> Result<()> {
                 &[Some(1.2e78), Some(3.4e78), Some(2.2e78)],
                 &[Some(5.1e78), Some(4.0e78), Some(2.7e78)],
                 &[Some(3.3e78), Some(1.9e78), Some(6.0e78), Some(2.5e78)],
+            ],
+        ),
+        // Levels far apart: Tukey's and Games-Howell's p-values far in the studentized range's tail.
+        (
+            "levels far apart",
+            &[
+                &[Some(10.1), Some(9.8), Some(10.3), Some(10.0), Some(9.9), Some(10.2), Some(10.1)],
+                &[Some(14.2), Some(13.9), Some(14.4), Some(14.0), Some(14.1), Some(13.8), Some(14.3)],
+                &[Some(11.0), Some(11.3), Some(10.9), Some(11.2), Some(11.1), Some(10.8), Some(11.4)],
             ],
         ),
         (

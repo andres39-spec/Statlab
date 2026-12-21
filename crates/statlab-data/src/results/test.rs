@@ -148,7 +148,8 @@ fn is_plot(plot: Option<&Js>) -> bool {
 }
 
 /// A plot of curves on numeric axes (the power curves): lines of points, each x finite and each y
-/// a number or missing, and the table's points marked on them.
+/// a number or missing, and the table's points marked on them; a plot of points alone (a
+/// regression's residuals against its fits) has no lines.
 fn is_curve(curve: Option<&Js>) -> bool {
     let is_line = |line: &Js| {
         let line = Some(line);
@@ -167,7 +168,9 @@ fn is_curve(curve: Option<&Js>) -> bool {
         && is_message(get(curve, "title"), 0)
         && is_message(get(curve, "xTitle"), 0)
         && is_message(get(curve, "yTitle"), 0)
-        && array(get(curve, "series")).is_some_and(|series| !series.is_empty() && series.iter().all(is_line))
+        && array(get(curve, "series")).is_some_and(|series| series.iter().all(is_line))
+        && (array(get(curve, "series")).is_some_and(|series| !series.is_empty())
+            || array(get(curve, "marks")).is_some_and(|marks| !marks.is_empty()))
         && every(get(curve, "marks"), |mark| array(mark).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|v| is_number(Some(v)))))
         && (get(curve, "fitY").is_none() || matches!(get(curve, "fitY"), Some(Js::Bool(_))))
         && (get(curve, "reference").is_none() || is_number(get(curve, "reference")))

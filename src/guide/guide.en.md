@@ -33,7 +33,7 @@ To see all of it at work, open [Help › Examples](#examples).
 - **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts, a dotplot, 1 and 2 proportions tests, 1- and 2-sample Poisson rate tests, a goodness-of-fit test for Poisson, a tally, a chi-square goodness-of-fit test and a cross tabulation with chi-square.
 - **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot, charts for individuals, correlation and covariance, one-way ANOVA with Tukey's comparisons, analysis of means, a test for equal variances, Kruskal-Wallis and Mood's median test.
 - **Fill weights on a two-head filler:** descriptive statistics, a boxplot, an outlier test, a 1-sample Z test, a 2-sample t test, 1 and 2 variances tests, Wilcoxon and Mann-Whitney tests, 1- and 2-sample equivalence tests, 1- and 2-sample bootstraps and a randomization test.
-- **Settings for a spot weld:** a main effects plot and an interaction plot of a two-level experiment, a Friedman test and a 2×2 crossover equivalence test.
+- **Settings for a spot weld:** a main effects plot and an interaction plot of a two-level experiment, a general linear model of its full factorial, a Friedman test and a 2×2 crossover equivalence test.
 
 Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
 
@@ -761,6 +761,19 @@ The result reads which pairs differ. The intervals and tests reproduce the white
 
 Neither plot has a test, and with unbalanced data a level's mean mixes in the other factors' effects; the reading says so. The means are checked against exact fractions, and against the welding experiment the [Learn article on the main effects plot](https://statlab.cc/learn/main-effects-plot/) works through, which [Help › Examples](#examples) also opens.
 
+### General linear model {#general-linear-model}
+
+To compare the levels of several factors at once, with the data unbalanced (some combinations run more often than others) or with a measured quantity that also moves the result: **Stat › ANOVA › General linear model…** takes:
+
+- **Response**: the numeric column to compare.
+- **Factors**: columns whose values are groups, text or numbers, such as supplier, oven or shift; at least one, with at most 50 levels each.
+- **Covariates**: optional numeric columns that change from row to row, such as a material's glass content; their effect is taken out before the levels are compared (analysis of covariance).
+- **Terms**: **Main effects** (each factor and covariate alone), **Two-way interactions** (every pair of factors too) or **Full factorial** (every interaction of up to four factors, the default).
+- **Fitted means** and **Tukey's comparisons**: each factor's and each interaction's fitted means with their intervals, and each factor's levels compared in pairs.
+- **Confidence level**, **Residual plots** and **Predict the rows that have every factor and covariate but no response**, as in [Fit regression model](#fit-regression).
+
+Each factor is coded (1, 0, −1), so a coefficient is a level's departure from the average of its factor's levels. The analysis of variance gives each term's **adjusted** sum of squares, what it adds after every other term, with its F test: the test to read, since it does not depend on the order of the terms. A second table gives the **sequential** sums of squares, in the order covariates, factors, interactions. The **fitted means** weigh every level of the other factors alike and hold each covariate at its mean, so an unbalanced design or an uneven covariate does not tilt them: they answer what each level would give if everything else were the same. **Tukey's comparisons** test every pair of a factor's fitted means with intervals that hold all together, and group the levels by letters: levels that share no letter differ. When a combination of levels was never run, its interaction can't be estimated, and the result gives neither the fitted means nor the comparisons. StatLab solves the fit in double-double arithmetic and the studentized range by its own integral; its numbers are checked against Montgomery's worked examples and the [Learn article](https://statlab.cc/learn/general-linear-model/), and [Help › Examples](#examples) fits the spot welding experiment's full factorial.
+
 ### Tables: tally, cross tabulation and chi-square {#tables}
 
 The commands under **Stat › Tables** count categories: defect types, reasons, shifts, suppliers, or small whole numbers. Every column can hold numbers or text; an empty cell is left out and counted as missing.
@@ -1138,6 +1151,84 @@ For people (or machines) who sort items into categories by judgment: inspectors 
 
 The result gives, for each appraiser, how many samples they rated the same way on every try (**within appraisers**) and, with a standard, how many they rated correctly on every try (**each appraiser versus the standard**); then how many samples every appraiser rated alike (**between appraisers**) and how many every rating got right (**all appraisers versus the standard**). Each percent comes with its confidence interval (one-sided when it is 0% or 100%) and with Fleiss' kappa for each category and overall, its standard error, z and p-value; a kappa of 1 is perfect agreement, 0 is no more than chance, and 0.9 or more is usually wanted, below 0.7 a call for training or clearer criteria. With ordered categories it adds Kendall's coefficient of concordance (within and between) or Kendall's correlation with the standard. With two categories and a standard, a table counts each appraiser's errors both ways (good parts called bad, bad parts called good) and the samples they rated differently on different tries. A chart shows each appraiser's percent within and versus the standard with its interval. The [Learn article](https://statlab.cc/learn/attribute-agreement-analysis/) works an example.
 
+### Fitted line plot {#fitted-line}
+
+To see how one measurement changes with another and put a number on it: clamp force against torque, hardness against tempering temperature, strength against moisture. **Stat › Regression › Fitted line plot…** takes:
+
+- **Response (Y)**: the numeric column the line predicts.
+- **Predictor (X)**: the numeric column it is predicted from. Rows where either value is missing are left out.
+- **Type of regression model**: **Linear** (a straight line), **Quadratic** (a curve with one bend) or **Cubic** (two bends).
+- **Confidence level (%)**: for the bands and the predictions (95 by default).
+- **Predict at these values of X**: optional, numbers separated by spaces.
+- **Draw the confidence interval** and **Draw the prediction interval**: the bands around the line.
+- **Residual plots**: the normal probability plot, residuals versus fits and versus order, and their histogram.
+
+The result gives the **equation**, each coefficient with its standard error, t and p-value, **S** (the typical distance of the points from the line), **R²**, **R²(adj)** and **R²(pred)** (from PRESS, how well the line predicts points it was not fitted to), the analysis of variance and, for a quadratic or cubic, the sequential analysis of variance, whose last p-value says whether the highest power earns its place. The plot draws the points, the line, the **confidence band** (where the mean response likely lies) and the wider **prediction band** (where a single new value likely falls). Each value you asked to predict gets its fit with both intervals, flagged when it lies outside the data. Points with a standardized residual beyond ±2 (R) or an unusual x (X) are listed. StatLab solves the fit in double-double arithmetic, so it reproduces NIST's certified regression results, the hard ones included, to at least 13 digits. The [Learn article](https://statlab.cc/learn/fitted-line-plot/) works an example.
+
+### Fit regression model {#fit-regression}
+
+To see how a result depends on several settings at once, measured ones (temperature, pressure, moisture) and grouped ones (supplier, machine, shift): **Stat › Regression › Fit regression model…** takes:
+
+- **Response (Y)**: the numeric column the model predicts.
+- **Continuous predictors**: numeric columns taken as measured.
+- **Categorical predictors**: columns whose values are groups, text or numbers; each is compared with its first level. Choose at least one predictor of either kind. Rows missing any value are left out.
+- **Type of regression model**: **Linear** (each predictor's own effect), **With interactions** (every pair of predictors too, where one setting's effect depends on another's) or **Quadratic** (those and the continuous predictors' squares, for effects that bend).
+- **Weights**: optional, a numeric column of weights of at least 0 for weighted least squares.
+- **Residual plots**: the normal probability plot, residuals versus fits and versus order, and their histogram.
+- **Predict the rows that have every predictor but no response**: each such row, a setting you plan to run typed below the data or a row whose response is still blank, gets its **fit** with its standard error, a **confidence interval** (where the mean response at that setting likely lies) and a **prediction interval** (where a single new value likely falls), flagged when the setting lies farther from the center of the data than any row fitted, where the model can only guess. The rows predicted are not fitted.
+- **Confidence level**: for those intervals (95% by default).
+- **Choose the terms**: **None** fits every term. **Stepwise** adds and removes terms one at a time by their p-values: at each step it removes the term with the largest p-value above **Alpha to remove**, or else adds the one with the smallest p-value at or below **Alpha to enter** (0.15 each by default). **Forward** only adds (0.25), **Backward** starts from every term and only removes (0.1), and **Forward, keeping the lowest AICc** or **BIC** adds the best term at each step and keeps the step with the lowest criterion. **Keep the model hierarchical**, on by default, lets a product or square in only after its predictors and takes a predictor out only after its products and squares. A table shows each step's change with its p-value, S, R², R²(adj), R²(pred), Mallows' Cp, AICc and BIC, and marks the step kept. Terms picked for small p-values look more convincing than they are, so check the model on new data.
+
+The result gives the **equation**, one for each combination of the groups when there are categorical predictors; each coefficient with its standard error, t, p-value and **VIF** (above about 5 to 10, the predictors move together and their effects are hard to separate); **S**, **R²**, **R²(adj)**, **R²(pred)**, **AICc** and **BIC** (to compare models of the same response: smaller is better); the analysis of variance with each term's adjusted sum of squares and its test, given the other terms; and, when rows repeat a setting of every predictor, the **lack-of-fit** test, which says whether the model misses a bend or an interaction. A term that can't be told apart from the ones before it (a predictor that is the sum of two others, a combination of groups never run) is listed as aliased and left out. Rows with a standardized residual beyond ±2 (R) or an unusual mix of settings (X) are listed. StatLab solves the fit in double-double arithmetic, so it reproduces NIST's certified regression results to at least 13 digits. The [Learn article](https://statlab.cc/learn/regression-analysis/) works an example.
+
+### Best subsets {#best-subsets}
+
+To find which few of many measured settings best explain a result: **Stat › Regression › Best subsets…** takes:
+
+- **Response (Y)**: the numeric column to explain.
+- **Free predictors**: numeric columns whose every combination is fitted, at most 15 (2ᵏ − 1 models for k of them).
+- **Predictors in every model**: optional numeric columns every model holds.
+- **Models of each size**: how many of the best models to list for each number of free predictors, 1 to 10 (2 by default).
+
+Rows missing any value are left out. The result lists the best models of each size, those with the highest R², with **R²**, **R²(adj)**, **R²(pred)**, **Mallows' Cp**, **S**, **AICc** and **BIC**, and an X under each predictor a model holds. R² always rises with more predictors, so compare it only within a size; R²(adj) and R²(pred) charge for size, and a model that leaves out nothing that matters has a Cp close to its number of coefficients. The readings name the models with the highest R²(adj) and R²(pred). The best of many combinations looks better than it will on new data, and predictors that move together can stand in for each other, so fit the model you choose with [Fit regression model](#fit-regression) to test its terms and check its residuals. The [Learn article](https://statlab.cc/learn/best-subsets/) works an example.
+
+### Binary logistic regression {#binary-logistic}
+
+To see how the chance of a yes-or-no outcome (pass or fail, defective or good) depends on settings: **Stat › Regression › Binary logistic regression…** takes:
+
+- **Response (Y)**: the outcome, either one a row with two values (text or numbers), or each row's count of events out of the trials below.
+- **Trials**: optional, a numeric column of each row's number of trials, when each row is a batch and the response counts its events.
+- **Event**: with one outcome a row, the value that counts as the event; leave it blank for the second in order (the larger number, or the later text).
+- **Continuous predictors**, **Categorical predictors** and **Type of regression model**: as in [Fit regression model](#fit-regression).
+- **Link function**: **Logit**, the usual one, whose coefficients turn into odds ratios; **Normit** (the normal distribution) or **Gompit** (for an event whose chance rises slowly and then quickly).
+- **Confidence level**: for the intervals of the odds ratios and the predictions (95% by default).
+- **Residual plots**: the deviance residuals' normal probability plot, against the fits and in order, and their histogram.
+- **Predict the rows that have every predictor but no response**: as in [Fit regression model](#fit-regression), each such row gets its fitted chance with its standard error and an interval at the confidence level, worked out on the link's scale and turned back, so it stays between 0 and 1.
+
+Rows missing any value are left out. The result gives the response's events and nonevents; the **equation** of the link's scale, Y′, one for each combination of the groups, and how the chance follows from it; each coefficient with its standard error, **Z** and p-value and **VIF**; the **odds ratios**, for a step of one unit of each continuous predictor and between each pair of levels of each categorical one, with their intervals (an odds ratio of 1.2 multiplies the odds, the chance of the event against the chance of not, by 1.2); **deviance R²**, AIC, AICc and BIC; the deviance table with each term's likelihood-ratio test, given the others; the deviance and Pearson goodness-of-fit tests, which need several trials in each covariate pattern, and with one outcome a row the **Hosmer-Lemeshow** test instead; the **area under the ROC curve**, how well the fitted chances sort the events from the nonevents (0.5 a coin toss, 1 a perfect sort); and the unusual patterns. StatLab refuses data whose predictors separate the events from the nonevents completely, since no finite model then fits them. The [Learn article](https://statlab.cc/learn/binary-logistic-regression/) works an example.
+
+### Poisson regression {#poisson-regression}
+
+To see how a count (defects, breakdowns, complaints) depends on settings: **Stat › Regression › Poisson regression…** takes:
+
+- **Response (Y)**: the counts, whole numbers of at least 0.
+- **Exposure**: optional, a numeric column of the area, length, time or units each count was taken over, so that a row watched twice as long is expected to count twice as many.
+- **Continuous predictors**, **Categorical predictors**, **Type of regression model**, **Confidence level**, **Residual plots** and **Predict the rows that have every predictor but no response**: as for binary logistic regression; with an exposure, a row to predict needs its exposure too, and its expected count is for that exposure.
+
+The result gives the equation of the log of the expected count, each coefficient's test, the **rate ratios** (how many times each step of a setting multiplies the expected count) with their intervals, deviance R², AIC, AICc and BIC, the deviance table and the deviance and Pearson goodness-of-fit tests. When those tests fail, the counts swing more than chance alone allows (overdispersion) or the model misses a setting, and the intervals are too narrow. The [Learn article](https://statlab.cc/learn/poisson-regression/) works an example.
+
+### Response optimizer {#response-optimizer}
+
+To find the settings that meet several goals at once (strong but not brittle, on target but cheap): **Stat › Regression › Response optimizer…** takes:
+
+- **Responses and goals**: for each response, its column and its **Goal**: **Maximize** (give the **Lower** limit, below which it is no good, and the **Target**, at which it is all you need), **Minimize** (the **Target** and the **Upper** limit) or **Target** (all three). **Weight**, from 0.1 to 10, shapes its score between the limit and the target (1 a straight line, above 1 a score that rises only near the target); **Importance**, from 0.1 to 10, is how much it counts against the others. **Add a response** adds another, up to 25.
+- **Continuous predictors**: the numeric settings to search, over their range in the data, up to 10.
+- **Categorical predictors**: settings in groups (a supplier, a machine), each tried at every level.
+- **Type of regression model**: as in [Fit regression model](#fit-regression); **Quadratic**, the default, lets the best setting lie inside the range.
+- **Confidence level**: for the intervals at the best settings (95% by default).
+
+Rows missing any value are left out. StatLab fits each response by least squares, scores each fit from 0 (its goal missed) to 1 (met in full), combines the scores into the **composite desirability** D, and searches for the settings with the highest D. The result gives the best settings with each predictor's range in the data, or the best level of each group; each response there with its goal, its fit and the intervals for its average and for a single new value, and its own score; D; each model's S and R²; a table of each group's levels with the others at the best settings; and, for each continuous predictor, a chart of the scores across its range. The readings say when a setting sits at an end of the range you tried, since the best may then lie beyond it, and when no setting meets every goal. Make a few parts at the settings it finds before you change the process. The [Learn article](https://statlab.cc/learn/response-optimizer/) works an example.
+
 ### Show the code {#show-code}
 
 Under every result, **Show code** opens Python that reproduces it, with your data written in. **Copy code** copies it and **Download .py** saves it as a file. **Download notebook** saves it as a Jupyter notebook (`.ipynb`) that opens in Jupyter, VS Code or Google Colab: a heading with the result's name, the script, and a cell that shows `result`, the values StatLab reads from it. The code runs as is with Python 3 and NumPy (and SciPy, for the analyses that use it), so you can check a result, reuse the calculation or learn how it works. File › Report downloads the scripts of several results together in one notebook (see [Reports](#report)).
@@ -1376,8 +1467,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 
 | Phase | What it brings |
 | --- | --- |
-| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed |
-| P6 | Regression (linear, stepwise, best subsets, binary logistic and Poisson), the response optimizer and the general linear model |
+| Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed, and P6's regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection, best subsets, binary logistic and Poisson regression, predictions, the general linear model and the response optimizer |
 | P7 | Design of experiments and 3D graphs |
 | P8 | Advanced control charts and capability, tolerance intervals, acceptance sampling |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |
