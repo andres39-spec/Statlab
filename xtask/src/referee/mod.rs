@@ -30,6 +30,7 @@ mod factor_plots;
 mod fit_regression;
 mod gage;
 mod gage_accuracy;
+mod general_linear_model;
 mod glm;
 mod graphical_summary;
 mod graphs;
@@ -460,6 +461,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(emp::TESTS);
     tests.extend_from_slice(regression::TESTS);
     tests.extend_from_slice(fit_regression::TESTS);
+    tests.extend_from_slice(general_linear_model::TESTS);
     tests.extend_from_slice(best_subsets::TESTS);
     tests.extend_from_slice(glm::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);

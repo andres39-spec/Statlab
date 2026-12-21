@@ -39,5 +39,5 @@ pub fn examples() -> Vec<Example> {
 /// `EXAMPLES_DATE`: when the examples' notes and results were last brought up to date, the date
 /// their projects and reports carry (24 December 2026, 03:00 UTC), in milliseconds.
 pub fn examples_date() -> f64 {
-    statlab_data::js::date_utc(2026.0, 11.0, 25.0).unwrap_or(f64::NAN) + 3.0 * 60.0 * 60_000.0
+    statlab_data::js::date_utc(2026.0, 11.0, 26.0).unwrap_or(f64::NAN) + 3.0 * 60.0 * 60_000.0
 }

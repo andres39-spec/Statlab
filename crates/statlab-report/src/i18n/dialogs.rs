@@ -1303,6 +1303,30 @@ pub const frPredict: Localized = Localized {
     es: "Predecir las filas que tienen todos los predictores pero no la respuesta",
 };
 
+pub const gmFactors: Localized = Localized { en: "Factors", es: "Factores" };
+pub const gmFactorsHint: Localized = Localized {
+    en: "Columns whose values are groups, such as a machine or a supplier. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Columnas cuyos valores son grupos, como una máquina o un proveedor. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const gmNoFactor: Localized = Localized { en: "Choose at least one factor.", es: "Elige al menos un factor." };
+pub const gmCovariates: Localized = Localized { en: "Covariates", es: "Covariables" };
+pub const gmCovariatesHint: Localized = Localized {
+    en: "Optional: numeric columns that change from row to row, whose effect is taken out before the factors are compared.",
+    es: "Opcional: columnas numéricas que cambian de fila en fila, cuyo efecto se quita antes de comparar los factores.",
+};
+pub const gmMain: Localized =
+    Localized { en: "Main effects: each factor and covariate alone", es: "Efectos principales: cada factor y covariable por sí solo" };
+pub const gmTwoWay: Localized =
+    Localized { en: "Two-way interactions: every pair of factors too", es: "Interacciones de dos factores: también cada par de factores" };
+pub const gmFull: Localized = Localized {
+    en: "Full factorial: every interaction of up to four factors",
+    es: "Factorial completo: todas las interacciones de hasta cuatro factores",
+};
+pub const gmMeans: Localized =
+    Localized { en: "Fitted means of each factor and interaction", es: "Medias ajustadas de cada factor e interacción" };
+pub const gmComparisons: Localized =
+    Localized { en: "Tukey's comparisons of each factor's means", es: "Comparaciones de Tukey de las medias de cada factor" };
+
 pub const bsFree: Localized = Localized { en: "Free predictors", es: "Predictores libres" };
 pub const bsFreeHint: Localized = Localized {
     en: "Numeric columns whose every combination is fitted, at most 15. Hold Ctrl (⌘ on a Mac) to choose several.",
@@ -2014,6 +2038,16 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("frAlphaOrder", frAlphaOrder),
     ("frHierarchical", frHierarchical),
     ("frPredict", frPredict),
+    ("gmFactors", gmFactors),
+    ("gmFactorsHint", gmFactorsHint),
+    ("gmNoFactor", gmNoFactor),
+    ("gmCovariates", gmCovariates),
+    ("gmCovariatesHint", gmCovariatesHint),
+    ("gmMain", gmMain),
+    ("gmTwoWay", gmTwoWay),
+    ("gmFull", gmFull),
+    ("gmMeans", gmMeans),
+    ("gmComparisons", gmComparisons),
     ("bsFree", bsFree),
     ("bsFreeHint", bsFreeHint),
     ("bsNoFree", bsNoFree),

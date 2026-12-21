@@ -662,6 +662,29 @@ A row with every predictor but no response can be predicted at its setting x₀ 
 CI = ŷ₀ ± t·SE(ŷ₀),   PI = ŷ₀ ± t·S·√(1 + x₀ᵀ(XᵀWX)⁻¹x₀)
 ```
 
+## General linear model
+
+A response on factors, their interactions and covariates, fitted by least squares as in Fit regression model, but with each factor of m levels coded as m − 1 columns (1, 0, −1): the column of level j is 1 at level j, −1 at the last level and 0 elsewhere, so each coefficient is a level's departure from the unweighted average of its factor's levels, and the last level's is minus the sum of the others'. An interaction's columns are the products of its factors' columns, one for each combination of their levels but the last. The covariates come first, then each factor, then the interactions by size.
+
+```formula
+Adj SS(term) = SSE(without the term's columns) − SSE,   Seq SS(term) = SSE(terms above it) − SSE(with it)
+F = (SS / DF) / MSE,   DF = the term's columns kept
+```
+
+A fitted (least squares) mean of a term's levels takes x₀ with every other factor's columns 0, so their levels count alike, and each covariate at its mean; with t the 1 − α/2 point of Student's t on the error's n − p degrees of freedom:
+
+```formula
+μ̂ = x₀ᵀb,   SE(μ̂) = S·√(x₀ᵀ(XᵀX)⁻¹x₀),   CI = μ̂ ± t·SE(μ̂)
+```
+
+Tukey's comparisons of a factor's k fitted means take each pair's difference d with its own SE(d) = S·√(dᵀ(XᵀX)⁻¹d) (Tukey-Kramer when the data are unbalanced) and the studentized range Q of k means on n − p degrees of freedom; the letters of the grouping follow Piepho's algorithm:
+
+```formula
+T = d / SE(d),   p = P(Q > |T|·√2),   d ± q(1 − α; k, n − p)·SE(d)/√2
+```
+
+When a column is aliased (a combination of the factors' levels never run, for example) the fitted means are not estimable and StatLab gives neither them nor their comparisons. See [general linear model](learn:general-linear-model).
+
 ## Best subsets
 
 Every subset of the k free predictors, 2ᵏ − 1 in all, each with the predictors chosen for every model, is fitted by least squares to the n rows where every value is present; for each number of free predictors the models with the smallest SSE are kept, ties in the order the subsets are taken. With p the model's coefficients (the constant among them) and MSE(full) the mean square error of the model of every predictor:

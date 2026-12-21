@@ -52,6 +52,9 @@ pub const LINEARITY_METHODS: &[&str] = &["range", "sd"];
 /// The most free predictors Best subsets takes: every subset of 15 is 32,767 models.
 pub const MOST_FREE_PREDICTORS: usize = 15;
 pub const REGRESSION_MODELS: &[&str] = &["linear", "interactions", "quadratic"];
+/// The general linear model's models: main effects, the factors' two-way interactions, or every
+/// interaction of up to four factors.
+pub const GLM_MODELS: &[&str] = &["main", "twoWay", "full"];
 /// The links of binary logistic regression.
 pub const GLM_LINKS: &[&str] = &["logit", "normit", "gompit"];
 
@@ -1008,6 +1011,17 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("predict", Shape::Bool),
             ("level", means_level()),
         ]),
+        "stat.anova.glm" => obj(vec![
+            ("response", Shape::Column),
+            ("factors", columns(1, MANY)),
+            ("covariates", columns(0, MANY)),
+            ("model", choice(GLM_MODELS)),
+            ("means", Shape::Bool),
+            ("comparisons", Shape::Bool),
+            ("residuals", Shape::Bool),
+            ("predict", Shape::Bool),
+            ("level", means_level()),
+        ]),
         "stat.regression.best-subsets" => obj(vec![
             ("response", Shape::Column),
             ("free", columns(1, MOST_FREE_PREDICTORS)),
@@ -1153,6 +1167,13 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && weights != response
                 && !predictors.contains(&weights)
                 && alphas
+        }
+        "stat.anova.glm" => {
+            let mut predictors: Vec<f64> = items(s, "factors").iter().chain(items(s, "covariates")).filter_map(maybe).collect();
+            let count = predictors.len();
+            predictors.sort_by(f64::total_cmp);
+            predictors.dedup();
+            count > 0 && predictors.len() == count && !predictors.contains(&n(s, "response"))
         }
         "stat.regression.best-subsets" => {
             let mut predictors: Vec<f64> = items(s, "free").iter().chain(items(s, "always")).filter_map(maybe).collect();

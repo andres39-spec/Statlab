@@ -93,6 +93,10 @@ fn settings(id: &str) -> Value {
             "selection": "none", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
             "predict": true, "level": 0.9,
         }),
+        "stat.anova.glm" => json!({
+            "response": 0, "factors": [1], "covariates": [2], "model": "main", "means": true, "comparisons": true,
+            "level": 0.95, "residuals": false, "predict": true,
+        }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [2], "always": [3], "best": 1 }),
         "stat.regression.binary-logistic" => json!({
             "response": 2, "trials": 3, "event": null, "continuous": [0], "categorical": [1], "model": "linear", "link": "gompit", "level": 0.9, "residuals": true, "predict": true,
@@ -223,7 +227,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 94);
+    assert_eq!(ANALYSES.len(), 95);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

@@ -662,6 +662,29 @@ Una fila con todos los predictores pero sin respuesta se puede predecir en su va
 IC = ŷ₀ ± t·EE(ŷ₀),   IP = ŷ₀ ± t·S·√(1 + x₀ᵀ(XᵀWX)⁻¹x₀)
 ```
 
+## Modelo lineal general
+
+Una respuesta sobre factores, sus interacciones y covariables, ajustada por mínimos cuadrados como en Ajustar modelo de regresión, pero con cada factor de m niveles codificado como m − 1 columnas (1, 0, −1): la columna del nivel j es 1 en el nivel j, −1 en el último nivel y 0 en los demás, así que cada coeficiente es la desviación de un nivel respecto al promedio no ponderado de los niveles de su factor, y el del último nivel es menos la suma de los demás. Las columnas de una interacción son los productos de las columnas de sus factores, una por cada combinación de sus niveles salvo el último. Primero van las covariables, luego cada factor y luego las interacciones por tamaño.
+
+```formula
+SC ajust.(término) = SCE(sin las columnas del término) − SCE,   SC sec.(término) = SCE(términos de arriba) − SCE(con él)
+F = (SC / GL) / MCE,   GL = las columnas del término que se conservan
+```
+
+Una media ajustada (de mínimos cuadrados) de los niveles de un término toma x₀ con las columnas de cada otro factor en 0, así que sus niveles cuentan igual, y cada covariable en su media; con t el punto 1 − α/2 de la t de Student con los n − p grados de libertad del error:
+
+```formula
+μ̂ = x₀ᵀb,   EE(μ̂) = S·√(x₀ᵀ(XᵀX)⁻¹x₀),   IC = μ̂ ± t·EE(μ̂)
+```
+
+Las comparaciones de Tukey de las k medias ajustadas de un factor toman la diferencia d de cada par con su propio EE(d) = S·√(dᵀ(XᵀX)⁻¹d) (Tukey-Kramer cuando los datos están desbalanceados) y el rango estudentizado Q de k medias con n − p grados de libertad; las letras de la agrupación siguen el algoritmo de Piepho:
+
+```formula
+T = d / EE(d),   p = P(Q > |T|·√2),   d ± q(1 − α; k, n − p)·EE(d)/√2
+```
+
+Cuando una columna tiene alias (una combinación de niveles de los factores que nunca se corrió, por ejemplo) las medias ajustadas no son estimables y StatLab no da ni ellas ni sus comparaciones. Ve [modelo lineal general](learn:general-linear-model).
+
 ## Mejores subconjuntos
 
 Cada subconjunto de los k predictores libres, 2ᵏ − 1 en total, cada uno con los predictores elegidos para todos los modelos, se ajusta por mínimos cuadrados a las n filas donde todos los valores están presentes; para cada cantidad de predictores libres se conservan los modelos de menor SSE, los empates en el orden en que se toman los subconjuntos. Con p los coeficientes del modelo (la constante entre ellos) y MSE(completo) el cuadrado medio del error del modelo con todos los predictores:

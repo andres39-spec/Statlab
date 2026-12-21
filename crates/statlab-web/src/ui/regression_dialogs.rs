@@ -6,7 +6,9 @@
 //! combination is fitted, the predictors in every model and how many models of each size to list.
 //! And Binary logistic regression and Poisson regression: a response (events, one a row or out of
 //! a trials column, or counts with an optional exposure), continuous and categorical predictors,
-//! the model's terms, the link for events, the confidence level and the residual plots.
+//! the model's terms, the link for events, the confidence level and the residual plots. And
+//! Stat › ANOVA › General linear model: a response, factors, covariates, the model's terms, the
+//! fitted means, Tukey's comparisons, the confidence level and the residual plots.
 
 use std::rc::Rc;
 
@@ -495,6 +497,110 @@ fn glm(tool: Tool, binary: bool) -> Form {
                 {column_picks(tool, words(tool, dl::frCategorical), categorical_columns, categorical.into(), move |picked| categorical.set(picked), categorical_hint, bad_categorical)}
                 {radios(tool, if binary { "binary-logistic-model" } else { "poisson-model" }, dl::flModel, &[("linear", dl::frLinear), ("interactions", dl::frInteractions), ("quadratic", dl::frQuadratic)], model)}
                 {link_part}
+                {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
+                {check(tool, dl::flResiduals, residuals)}
+                {check(tool, dl::frPredict, predict)}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// Stat › ANOVA › General linear model.
+pub(crate) fn general_linear_model(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let all: Vec<usize> = {
+        let worksheet = &tool.worksheet().worksheet;
+        worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
+    };
+    let initial = initial_columns(&usable, tool);
+    // The first column chosen is the response.
+    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let factors = RwSignal::new(Vec::<usize>::new());
+    let covariates = RwSignal::new(Vec::<usize>::new());
+    let model = RwSignal::new("full");
+    let means = RwSignal::new(true);
+    let comparisons = RwSignal::new(true);
+    let (level_text, level) = level_of(tool);
+    let residuals = RwSignal::new(true);
+    let predict = RwSignal::new(false);
+    let too_many = Memo::new(move |_| {
+        let worksheet = &tool.worksheet().worksheet;
+        factors.with(|factors| {
+            factors.iter().find_map(|&column| {
+                let count = group_count(worksheet, column as i64);
+                (count > MOST_LEVELS).then(|| (worksheet.columns[column].name.clone(), count))
+            })
+        })
+    });
+    let none = Signal::derive(move || factors.with(Vec::is_empty));
+    let can_submit =
+        Signal::derive(move || response.get() >= 0 && !none.get() && too_many.get().is_none() && level.with(|(value, _)| value.is_some()));
+    // A column chosen as the response leaves the others.
+    Effect::new(move |_| {
+        let chosen = response.get();
+        if chosen >= 0 {
+            let chosen = chosen as usize;
+            factors.update(|picked| picked.retain(|&column| column != chosen));
+            covariates.update(|picked| picked.retain(|&column| column != chosen));
+        }
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({
+                "response": response.get_untracked(),
+                "factors": factors.get_untracked(),
+                "covariates": covariates.get_untracked(),
+                "model": model.get_untracked(),
+                "means": means.get_untracked(),
+                "comparisons": comparisons.get_untracked(),
+                "level": level.get_untracked().0.unwrap_or(95.0) / 100.0,
+                "residuals": residuals.get_untracked(),
+                "predict": predict.get_untracked(),
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let responses = Signal::stored(usable.clone());
+            let factor_columns = Signal::derive({
+                let all = all.clone();
+                move || {
+                    let response = response.get();
+                    covariates.with(|covariates| {
+                        all.iter().copied().filter(|&index| index as i64 != response && !covariates.contains(&index)).collect::<Vec<_>>()
+                    })
+                }
+            });
+            let numeric = usable.clone();
+            let covariate_columns = Signal::derive(move || {
+                let response = response.get();
+                factors.with(|factors| {
+                    numeric.iter().copied().filter(|&index| index as i64 != response && !factors.contains(&index)).collect::<Vec<_>>()
+                })
+            });
+            let factors_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                too_many.get().map_or_else(
+                    || tool.t(if none.get() { dl::gmNoFactor } else { dl::gmFactorsHint })().to_owned(),
+                    |(name, count)| {
+                        tool.say(dl::frTooManyLevels, &[("name", &name), ("count", &count.to_string()), ("max", &MOST_LEVELS.to_string())])
+                    },
+                )
+            }));
+            let bad_factors = Signal::derive(move || none.get() || too_many.get().is_some());
+            let covariates_hint: Option<Box<dyn Fn() -> String + Send + Sync>> =
+                Some(Box::new(move || tool.t(dl::gmCovariatesHint)().to_owned()));
+            view! {
+                {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, dl::frResponseHint))}
+                {column_picks(tool, words(tool, dl::gmFactors), factor_columns, factors.into(), move |picked| factors.set(picked), factors_hint, bad_factors)}
+                {column_picks(tool, words(tool, dl::gmCovariates), covariate_columns, covariates.into(), move |picked| covariates.set(picked), covariates_hint, Signal::stored(false))}
+                {radios(tool, "glm-model", dl::flModel, &[("main", dl::gmMain), ("twoWay", dl::gmTwoWay), ("full", dl::gmFull)], model)}
+                {check(tool, dl::gmMeans, means)}
+                {check(tool, dl::gmComparisons, comparisons)}
                 {field_of(tool, dl::meansLevelField, level_text, level, None, true)}
                 {check(tool, dl::flResiduals, residuals)}
                 {check(tool, dl::frPredict, predict)}

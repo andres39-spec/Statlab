@@ -34,6 +34,7 @@ pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
 pub mod gage_run;
+pub mod general_linear_model;
 pub mod glm;
 pub mod graphs;
 pub mod means;
@@ -79,6 +80,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(emp::WORDS)
         .chain(regression::WORDS)
         .chain(fit_regression::WORDS)
+        .chain(general_linear_model::WORDS)
         .chain(best_subsets::WORDS)
         .chain(glm::WORDS)
 }

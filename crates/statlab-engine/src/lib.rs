@@ -164,6 +164,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.attribute-agreement",
     "stat.regression.fitted-line",
     "stat.regression.fit",
+    "stat.anova.glm",
     "stat.regression.best-subsets",
     "stat.regression.binary-logistic",
     "stat.regression.poisson",
@@ -260,6 +261,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.quality.attribute-agreement" => run_with(input, |input| attribute_agreement::attribute_agreement(&input)),
         "stat.regression.fitted-line" => run_with(input, |input| regression::fitted_line(&input)),
         "stat.regression.fit" => run_with(input, |input| fit_regression::fit_regression(&input)),
+        "stat.anova.glm" => run_with(input, |input: fit_regression::FitRegressionInput| {
+            fit_regression::fit_regression(&fit_regression::FitRegressionInput { effects: true, ..input })
+        }),
         "stat.regression.best-subsets" => run_with(input, |input| fit_regression::best_subsets(&input)),
         "stat.regression.binary-logistic" => run_with(input, |input| glm::binary_logistic(&input)),
         "stat.regression.poisson" => run_with(input, |input| glm::poisson_regression(&input)),

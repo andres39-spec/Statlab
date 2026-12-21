@@ -41,6 +41,43 @@ pub struct FitRegressionSettings {
     pub predict: bool,
     /// The confidence level of the predictions' intervals, a fraction.
     pub level: f64,
+    /// The general linear model (Stat › ANOVA): its (1, 0, −1) coding, `model` one of
+    /// `GLM_MODELS`, the sequential sums of squares, and the fitted means and Tukey's comparisons
+    /// when asked for.
+    pub effects: bool,
+    pub means: bool,
+    pub comparisons: bool,
+}
+
+/// The general linear model's models: the predictors alone, the factors' two-way interactions
+/// too, or every interaction of the factors up to four at a time (a full factorial).
+pub const GLM_MODELS: [&str; 3] = ["main", "twoWay", "full"];
+
+/// The general linear model's terms: the covariates (the continuous predictors), then the factors,
+/// then, for "twoWay", each pair of factors, or, for "full", every set of two to four factors, the
+/// smaller sets first.
+pub fn glm_terms(model: &str, covariates: usize, factors: usize) -> Option<Vec<Vec<usize>>> {
+    let mut terms: Vec<Vec<usize>> = (0..covariates + factors).map(|f| vec![f]).collect();
+    let most = match model {
+        "main" => 1,
+        "twoWay" => 2,
+        // statlab-engine's MOST_ORDER: a term crosses at most four factors.
+        "full" => 4,
+        _ => return None,
+    };
+    for size in 2..=most.min(factors) {
+        // Every set of `size` factors, in lexicographic order.
+        let mut set: Vec<usize> = (0..size).collect();
+        loop {
+            terms.push(set.iter().map(|&g| covariates + g).collect());
+            let Some(i) = (0..size).rev().find(|&i| set[i] < factors - size + i) else { break };
+            set[i] += 1;
+            for j in i + 1..size {
+                set[j] = set[j - 1] + 1;
+            }
+        }
+    }
+    Some(terms)
 }
 
 /// The selection's alphas, the method's defaults where none is given: to enter (stepwise and
@@ -130,6 +167,14 @@ def solve(a, b):
     return [row[k:] for row in rows]
 
 
+def coded(count, level, column):
+    """A categorical predictor's value in the column of one of its levels: 1 at that level; with
+    the general linear model's coding, -1 at the last level; else 0."""
+    if level == column:
+        return 1
+    return -1 if effects and level == count - 1 else 0
+
+
 def spread(values, w):
     """The weighted sum of squares about the weighted mean, Σw(v - v̄)²."""
     total = sum(w)
@@ -167,21 +212,23 @@ sst = spread(Y, W)
 
 def design(model):
     """The design matrix of the model's terms: the constant, then each term's columns (a categorical
-    predictor's levels past its first as (1, 0) indicators, times the term's continuous values)."""
+    predictor's levels past its first as (1, 0) indicators, or, with the general linear model's
+    coding, its levels but the last coded (1, 0, -1); times the term's continuous values)."""
     X = [[Fraction(1)] * n]
     meta = [(None, [], [], [])]  # each column's term, levels, continuous and categorical predictors
     for t in model:
         term = terms[t]
         conts = [f for f in term if f < c]
         cats = [f - c for f in term if f >= c]
-        for levels in itertools.product(*[range(1, len(categorical[g]["levels"])) for g in cats]):
+        ranges = [range(len(categorical[g]["levels"]) - 1) if effects else range(1, len(categorical[g]["levels"])) for g in cats]
+        for levels in itertools.product(*ranges):
             column = []
             for i in range(n):
                 v = Fraction(1)
                 for f in conts:
                     v *= values[f][i]
-                if any(codes[g][i] != level for g, level in zip(cats, levels)):
-                    v = Fraction(0)
+                for g, level in zip(cats, levels):
+                    v *= coded(len(categorical[g]["levels"]), codes[g][i], level)
                 column.append(v)
             X.append(column)
             meta.append((t, list(levels), conts, cats))
@@ -309,8 +356,9 @@ def fit_model(model, full=True):
                 at[g] = level
             parts = [Fraction(0)] * len(monomials)
             for j, (t, levels, conts, cats) in enumerate(meta):
-                if not aliased[j] and all(at[g] == level for g, level in zip(cats, levels)):
-                    parts[monomials.index(sorted(conts))] += b[keep.index(j)]
+                sign = math.prod(coded(len(categorical[g]["levels"]), at[g], level) for g, level in zip(cats, levels))
+                if not aliased[j] and sign:
+                    parts[monomials.index(sorted(conts))] += sign * b[keep.index(j)]
             equations.append({"levels": at, "terms": [{"monomial": mono, "coef": to_float(v)} for mono, v in zip(monomials, parts)]})
 
     # Each row's standardized residual, and the unusual rows.
@@ -352,8 +400,8 @@ def fit_model(model, full=True):
                 v = Fraction(1)
                 for f in conts:
                     v *= Fraction(predict["continuous"][f][r])
-                if any(predict["categorical"][g][r] != lv for g, lv in zip(cats, levels)):
-                    v = Fraction(0)
+                for g, lv in zip(cats, levels):
+                    v *= coded(len(categorical[g]["levels"]), predict["categorical"][g][r], lv)
                 x0.append(v)
             h0 = quadratic(inverse, x0)
             value = sum(b[a] * x0[a] for a in range(p))
@@ -382,7 +430,187 @@ def fit_model(model, full=True):
     }
     if predictions is not None:
         out["predictions"] = predictions
+    if effects:
+        general_linear_model(out, model, X, meta, keep, aliased, b, inverse, mse, df)
     return out
+
+
+def general_linear_model(out, model, X, meta, keep, aliased, b, inverse, mse, df):
+    """The general linear model's sequential sums of squares, fitted means and Tukey's comparisons."""
+    p = len(keep)
+    # Each term's sequential sum of squares: what its columns lower the error by after the terms before it.
+    sequential = []
+    before = [j for j in keep if meta[j][0] is None]
+    error_before = sum(wi * v * v for wi, v in zip(W, fit(X, before, Y)[2]))
+    for t in model:
+        own = [j for j in keep if meta[j][0] == t]
+        before += own
+        error_now = sum(wi * v * v for wi, v in zip(W, fit(X, before, Y)[2]))
+        if own and mse > 0:
+            f = to_float((error_before - error_now) / len(own) / mse)
+            sequential.append({"df": len(own), "ss": to_float(error_before - error_now), "ms": to_float((error_before - error_now) / len(own)),
+                               "f": f, "p": None if f is None else stats.f.sf(f, len(own), df)})
+        elif own:
+            sequential.append({"df": len(own), "ss": to_float(error_before - error_now), "ms": to_float((error_before - error_now) / len(own)), "f": None, "p": None})
+        else:
+            sequential.append({"df": 0, "ss": None, "ms": None, "f": None, "p": None})
+        error_before = error_now
+    out["sequential"] = sequential
+    # The fitted means and their comparisons are estimable only when no column is aliased.
+    if not (want_means or want_comparisons) or any(aliased):
+        return
+    centers = [sum(col) / n for col in values]
+    tq = stats.t.ppf(1 - (1 - confidence) / 2, df)
+    s = root(mse)
+
+    def mean_row(factors, levels):
+        """The row of the fitted mean at these levels of these categorical predictors: the others'
+        columns 0 (their levels weighed alike) and each continuous predictor at its mean."""
+        row = []
+        for j in keep:
+            t, column_levels, conts, cats = meta[j]
+            v = Fraction(1)
+            for g, lv in zip(cats, column_levels):
+                v *= coded(len(categorical[g]["levels"]), levels[factors.index(g)], lv) if g in factors else 0
+            for f in conts:
+                v *= centers[f]
+            row.append(v)
+        return row
+
+    def estimate(row):
+        value = sum(b[a] * row[a] for a in range(p))
+        h = sum(row[a] * inverse[a][bb] * row[bb] for a in range(p) for bb in range(p))
+        return value, root(mse * h)
+
+    means, rows_of = [], []
+    for t in model:
+        if any(f < c for f in terms[t]):
+            continue
+        factors = [f - c for f in terms[t]]
+        counts = [len(categorical[g]["levels"]) for g in factors]
+        if math.prod(counts) > MOST_COLUMNS:
+            continue
+        entries, term_rows = [], []
+        for levels in itertools.product(*[range(count) for count in counts]):
+            row = mean_row(factors, list(levels))
+            value, se = estimate(row)
+            entries.append({"levels": list(levels), "mean": to_float(value), "se": se,
+                            "lower": to_float(value) - tq * se, "upper": to_float(value) + tq * se})
+            term_rows.append(row)
+        means.append({"term": t, "means": entries})
+        rows_of.append(term_rows)
+    if want_means:
+        out["means"] = means
+    if not want_comparisons:
+        return
+    alpha = 1 - confidence
+    comparisons = []
+    for entry, term_rows in zip(means, rows_of):
+        if len(terms[entry["term"]]) != 1:
+            continue
+        k = len(term_rows)
+        usable = mse > 0 and df > 0
+        q = range_isf(alpha, k, df) if usable else math.nan
+        confidence_each = 1 - 2 * stats.t.sf(q / root2, df) if usable else None
+        pairs = []
+        for a in range(k):
+            for bb in range(a + 1, k):
+                diff, se = estimate([x - z for x, z in zip(term_rows[bb], term_rows[a])])
+                diff = to_float(diff)
+                tv = diff / se if usable and se else None
+                pairs.append({"i": a, "j": bb, "diff": diff, "se": se,
+                              "lower": diff - q * se / root2 if usable else None, "upper": diff + q * se / root2 if usable else None,
+                              "t": tv, "p": None if tv is None else range_sf(abs(tv) * root2, k, df)})
+        tested = [(pair["i"], pair["j"], pair["p"]) for pair in pairs if pair["p"] is not None]
+        centers_k = [m["mean"] for m in entry["means"]]
+        letters_k = grouping(centers_k, tested, alpha) if len(tested) == len(pairs) and all(v is not None for v in centers_k) else None
+        comparisons.append({"term": entry["term"], "factor": terms[entry["term"]][0] - c, "confidence": confidence_each,
+                            "pairs": pairs, "grouping": letters_k})
+    out["comparisons"] = comparisons
+
+
+root2 = math.sqrt(2)
+MOST_COLUMNS = 300
+
+
+def range_tail(w, k):
+    """P(R > w) for the range of k standard normal values, its upper tail integrated directly."""
+    if w <= 0:
+        return 1.0
+
+    def f(z):
+        up = special.ndtr(-z)
+        if up == 0:
+            return 0.0
+        r = special.ndtr(-z - w) / up
+        spread = 1.0 if r >= 1 else -math.expm1((k - 1) * math.log1p(-r))
+        return math.exp(-z * z / 2) / math.sqrt(2 * math.pi) * up ** (k - 1) * spread
+
+    c = -w / 2
+    edges = [-math.inf, c - 8, c, c + 8, math.inf]
+    return k * math.fsum(integrate.quad(f, a, b, epsabs=0, epsrel=2e-14, limit=200, full_output=1)[0] for a, b in zip(edges, edges[1:]))
+
+
+def range_sf(q, k, df):
+    """P(Q > q) for the studentized range of k means; with 2 means Q is |T|*sqrt(2) exactly. Integrated
+    over the scale's density here, since SciPy's studentized_range.sf, 1 minus its distribution function,
+    loses digits in the far tail (4% at 4e-10 with 6 degrees of freedom)."""
+    if k == 2:
+        return 2 * stats.t.sf(q / root2, df)
+    if q <= 0:
+        return 1.0
+    half = df / 2
+    log_c = math.log(2) + half * math.log(half) - special.gammaln(half)
+
+    def g(s):
+        if s <= 0:
+            return 0.0
+        return math.exp(log_c + (df - 1) * math.log(s) - half * s * s) * range_tail(q * s, k)
+
+    sd = 1 / math.sqrt(2 * df)
+    points = sorted({m / q for m in (1, 2, 4, 8, 16)} | {1 + j * sd for j in (-6, -3, -1, 0, 1, 3, 6, 12) if 1 + j * sd > 0})
+    edges = [0.0] + points + [math.inf]
+    return math.fsum(integrate.quad(g, a, b, epsabs=0, epsrel=2e-14, limit=200, full_output=1)[0] for a, b in zip(edges, edges[1:]))
+
+
+def range_isf(tail, k, df):
+    """Tukey's critical value: the q with P(Q > q) = tail."""
+    if k == 2:
+        return root2 * -stats.t.ppf(tail / 2, df)
+    return stats.studentized_range.ppf(1 - tail, k, df)
+
+
+def letters(index):
+    """A, B, ..., Z, AA, AB, ... as a spreadsheet's columns."""
+    out = ""
+    index += 1
+    while index:
+        index, rest = divmod(index - 1, 26)
+        out = chr(65 + rest) + out
+    return out
+
+
+def grouping(means, pairs, alpha):
+    """Each level's letters (Piepho's insert-and-absorb algorithm): two levels share a letter
+    exactly when their difference is not significant at alpha. None past 200 columns of letters."""
+    order = sorted(range(len(means)), key=lambda i: (-means[i], i))
+    rank = {level: r for r, level in enumerate(order)}
+    significant = sorted((min(rank[i], rank[j]), max(rank[i], rank[j])) for i, j, pv in pairs if pv < alpha)
+    columns = [list(range(len(means)))]
+    for a, bb in significant:
+        split = []
+        for column in columns:
+            if a in column and bb in column:
+                split += [[x for x in column if x != bb], [x for x in column if x != a]]
+            else:
+                split.append(column)
+        columns = [col for i, col in enumerate(split)
+                   if not any(set(col) <= set(o) and (len(col) < len(o) or j < i) for j, o in enumerate(split) if j != i)]
+        if len(columns) > 200:
+            return None
+    columns.sort()
+    separator = " " if len(columns) > 26 else ""
+    return [separator.join(letters(col) for col, column in enumerate(columns) if rank[level] in column) for level in range(len(means))]
 
 
 def select(chosen):
@@ -684,8 +912,13 @@ pub fn fit_regression_script(
     regional: Regional,
     natural: Natural,
 ) -> Result<Built, String> {
-    let terms = model_terms(&settings.model, settings.continuous.len(), settings.categorical.len())
-        .ok_or("The model must be linear, with interactions or quadratic.")?;
+    let terms = if settings.effects {
+        glm_terms(&settings.model, settings.continuous.len(), settings.categorical.len())
+            .ok_or("The model must be the main effects, two-way interactions or a full factorial.")?
+    } else {
+        model_terms(&settings.model, settings.continuous.len(), settings.categorical.len())
+            .ok_or("The model must be linear, with interactions or quadratic.")?
+    };
     let Observations { y, x, factors, weights, rows, new } = observations(worksheet, settings, regional, natural)?;
     let response = variable_name(worksheet, settings.response);
     let continuous_names: Vec<String> = settings.continuous.iter().map(|&column| variable_name(worksheet, column)).collect();
@@ -724,8 +957,10 @@ pub fn fit_regression_script(
             )
         },
     );
+    let title = if settings.effects { "General linear model" } else { "Fit regression model" };
+    let py_bool = |b: bool| if b { "True" } else { "False" };
     let mut code = format!(
-        "# Fit regression model of {response}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport itertools\nimport math\nfrom fractions import Fraction\n\nfrom scipy import stats\n\n# The response ({response}) in the rows where every value is present.\ny = {}\n# The continuous predictors.\ncontinuous = [\n{}\n]\n# The categorical predictors: their levels (the first the reference) and each row's level.\ncategorical = [\n{}\n]\n# The terms: each a list of predictors, the continuous first (0, 1, ...), then the categorical.\nterms = {}\nweights = {}\nrows = [{}]  # each row's place in the worksheet\n# How the terms are chosen (None: every term is in the model).\nselection = {}\n# The rows to predict at (None: none): each continuous predictor's values and each categorical one's level.\npredict = {}\nconfidence = {}  # the confidence level of the predictions' intervals\n",
+        "# {title} of {response}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3 and SciPy.\nimport itertools\nimport math\nfrom fractions import Fraction\n\nfrom scipy import integrate, special, stats\n\n# The response ({response}) in the rows where every value is present.\ny = {}\n# The continuous predictors.\ncontinuous = [\n{}\n]\n# The categorical predictors: their levels (the first the reference) and each row's level.\ncategorical = [\n{}\n]\n# The terms: each a list of predictors, the continuous first (0, 1, ...), then the categorical.\nterms = {}\nweights = {}\nrows = [{}]  # each row's place in the worksheet\n# How the terms are chosen (None: every term is in the model).\nselection = {}\n# The rows to predict at (None: none): each continuous predictor's values and each categorical one's level.\npredict = {}\nconfidence = {}  # the confidence level of the intervals\n# The general linear model's (1, 0, -1) coding of the categorical predictors (False: (1, 0) against the first level),\n# and whether to give its fitted means and Tukey's comparisons of them.\neffects = {}\nwant_means = {}\nwant_comparisons = {}\n",
         py_list(&y),
         continuous_py.join("\n"),
         categorical_py.join("\n"),
@@ -735,6 +970,9 @@ pub fn fit_regression_script(
         selection_py,
         new_rows_py(new.as_ref()),
         js::number_to_string(settings.level),
+        py_bool(settings.effects),
+        py_bool(settings.means),
+        py_bool(settings.comparisons),
     );
     code.push_str(SCRIPT);
     let levels: Vec<Vec<String>> = factors.iter().map(|f| f.levels.clone()).collect();
@@ -758,6 +996,12 @@ pub fn fit_regression_script(
         "predict": predicted.as_ref().map(|(_, shown)| shown.clone()),
         "level": js::number(&js::to_precision(100.0 * settings.level, 12)),
     });
+    let mut meta = meta;
+    if settings.effects {
+        meta["effects"] = json!(true);
+        meta["means"] = json!(settings.means);
+        meta["comparisons"] = json!(settings.comparisons);
+    }
     let mut input = json!({
         "y": y,
         "continuous": x,
@@ -770,6 +1014,11 @@ pub fn fit_regression_script(
     });
     if let Some((predict, _)) = predicted {
         input["predict"] = predict;
+    }
+    if settings.effects {
+        input["effects"] = json!(true);
+        input["means"] = json!(settings.means);
+        input["comparisons"] = json!(settings.comparisons);
     }
     Ok(Built { script: PythonScript { code, packages: vec!["scipy"] }, meta, input })
 }
@@ -866,6 +1115,145 @@ pub(crate) fn predictions_table(meta: &Value, value: &Value, intervals: bool) ->
         .collect();
     let percent = num("number", &meta["level"]);
     Some(table(m("regPredictCaption", &[("percent", percent)]), &columns, rows))
+}
+
+/// The general linear model's tables: the sequential sums of squares, each term's fitted means and
+/// each factor's Tukey comparisons with their grouping; and their readings.
+fn glm_tables(meta: &Value, value: &Value, tables: &mut Vec<Value>, readings: &mut Vec<Value>) {
+    let names = predictor_names(meta);
+    let candidates = meta["terms"].as_array().cloned().unwrap_or_default();
+    let response = json!(meta["response"].as_str().unwrap_or_default());
+    let line = |name: Value, line: &Value| {
+        vec![name, line["df"].clone(), line["ss"].clone(), line["ms"].clone(), line["f"].clone(), line["p"].clone()]
+    };
+    if let Some(sequential) = value["sequential"].as_array() {
+        readings.push(p("glmAdjustedNote"));
+        let mut rows: Vec<Vec<Value>> =
+            sequential.iter().zip(&candidates).map(|(test, term)| line(json!(term_name(&names, &indices(term))), test)).collect();
+        rows.push(line(p("regError"), &value["error"]));
+        rows.push(line(p("regTotal"), &value["total"]));
+        tables.push(table(
+            p("glmSeqCaption"),
+            &[
+                (p("regSource"), "text"),
+                (p("regDf"), "count"),
+                (p("glmSeqSs"), "sig6"),
+                (p("glmSeqMs"), "sig6"),
+                (p("regF"), "fixed2"),
+                (p("regP"), "p"),
+            ],
+            rows,
+        ));
+    }
+    let level = num("number", &meta["level"]);
+    let continuous = meta["continuous"].as_array().map_or(0, Vec::len);
+    let level_name =
+        |factor: usize, level: &Value| -> Value { meta["categorical"][factor]["levels"][level.as_u64().unwrap_or(0) as usize].clone() };
+    let means = value["means"].as_array();
+    if let Some(means) = means {
+        for entry in means {
+            let Some(term) = entry["term"].as_u64().and_then(|t| candidates.get(t as usize)) else { continue };
+            let term = indices(term);
+            let mut columns: Vec<(Value, &str)> =
+                term.iter().map(|&f| (m("regName", &[("name", json!(names.get(f).cloned().unwrap_or_default()))]), "text")).collect();
+            columns.extend([
+                (p("glmMean"), "sig6"),
+                (p("glmSeMean"), "sig4"),
+                (m("glmCiHead", &[("level", level.clone())]), "interval:sig6"),
+            ]);
+            let rows = entry["means"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|at| {
+                    let mut row: Vec<Value> = term
+                        .iter()
+                        .zip(at["levels"].as_array().into_iter().flatten())
+                        .map(|(&f, l)| level_name(f - continuous, l))
+                        .collect();
+                    row.extend([at["mean"].clone(), at["se"].clone(), json!([at["lower"], at["upper"]])]);
+                    row
+                })
+                .collect();
+            tables.push(table(
+                m("glmMeansCaption", &[("response", response.clone()), ("term", json!(term_name(&names, &term)))]),
+                &columns,
+                rows,
+            ));
+        }
+        readings.push(p("glmMeansNote"));
+    } else if meta["means"].as_bool() == Some(true) || meta["comparisons"].as_bool() == Some(true) {
+        readings.push(p("glmNoMeans"));
+    }
+    let level_value = meta["level"].as_f64().unwrap_or(95.0) / 100.0;
+    let alpha = crate::views::plain::alpha_of(level_value);
+    let mut grouped = false;
+    for comparison in value["comparisons"].as_array().into_iter().flatten() {
+        let factor = comparison["factor"].as_u64().unwrap_or(0) as usize;
+        let factor_name = json!(names.get(continuous + factor).cloned().unwrap_or_default());
+        let pairs = comparison["pairs"].as_array().cloned().unwrap_or_default();
+        let fitted = means
+            .into_iter()
+            .flatten()
+            .find(|entry| entry["term"] == comparison["term"])
+            .and_then(|entry| entry["means"].as_array().cloned())
+            .unwrap_or_default();
+        if let Some(groups) = comparison["grouping"].as_array().filter(|groups| groups.len() == fitted.len()) {
+            let mean_of = |i: usize| fitted[i]["mean"].as_f64().unwrap_or(f64::NAN);
+            let mut order: Vec<usize> = (0..fitted.len()).collect();
+            order.sort_by(|&a, &b| mean_of(b).total_cmp(&mean_of(a)).then(a.cmp(&b)));
+            tables.push(table(
+                m("glmGroupingCaption", &[("factor", factor_name.clone()), ("level", level.clone())]),
+                &[(p("anovaLevel"), "text"), (p("glmMean"), "sig6"), (p("anovaGrouping"), "text")],
+                order.iter().map(|&i| vec![level_name(factor, &json!(i)), fitted[i]["mean"].clone(), groups[i].clone()]).collect(),
+            ));
+        }
+        let rows = pairs
+            .iter()
+            .map(|pair| {
+                vec![
+                    m("anovaPairName", &[("first", level_name(factor, &pair["j"])), ("second", level_name(factor, &pair["i"]))]),
+                    pair["diff"].clone(),
+                    pair["se"].clone(),
+                    json!([pair["lower"], pair["upper"]]),
+                    pair["t"].clone(),
+                    pair["p"].clone(),
+                ]
+            })
+            .collect();
+        tables.push(table(
+            m("glmTukeyCaption", &[("factor", factor_name.clone())]),
+            &[
+                (p("anovaPairs"), "text"),
+                (p("anovaDifference"), "sig6"),
+                (p("anovaSeDifference"), "sig4"),
+                (m("glmSimultaneousHead", &[("level", level.clone())]), "interval:sig6"),
+                (p("anovaTValue"), "fixed2"),
+                (p("anovaAdjustedP"), "p"),
+            ],
+            rows,
+        ));
+        let tested = pairs.iter().filter(|pair| pair["p"].is_number()).count();
+        let Some(individual) = comparison["confidence"].as_f64().filter(|_| tested > 0) else {
+            readings.push(m("anovaNoComparison", &[("method", p("anovaTukey"))]));
+            continue;
+        };
+        let significant = pairs.iter().filter(|pair| pair["p"].as_f64().is_some_and(|pv| pv < alpha)).count();
+        let mut values = vec![
+            ("factor", factor_name),
+            ("alpha", num("number", &json!(alpha))),
+            ("level", num("percent", &json!(level_value))),
+            ("individual", num("percent", &json!(js::number(&js::to_precision(individual, 4))))),
+        ];
+        if significant > 0 {
+            values.extend([("count", json!(significant.to_string())), ("pairs", json!(pairs.len().to_string()))]);
+        }
+        readings.push(m(if significant == 0 { "glmTukeyNone" } else { "glmTukeyDiffer" }, &values));
+        grouped |= comparison["grouping"].is_array();
+    }
+    if grouped {
+        readings.push(p("anovaGroupingNote"));
+    }
 }
 
 /// Fit regression model's result, from the engine's output and the builder's meta.
@@ -1012,6 +1400,11 @@ pub fn read_fit_regression(meta: &statlab_data::json::Js, value: Option<&statlab
         ],
         anova,
     ));
+    let effects = meta["effects"].as_bool() == Some(true);
+    let mut glm_readings = Vec::new();
+    if effects {
+        glm_tables(&meta, &value, &mut tables, &mut glm_readings);
+    }
     // The predictions at the rows with no response.
     if let Some(table) = predictions_table(&meta, &value, true) {
         tables.push(table);
@@ -1044,6 +1437,9 @@ pub fn read_fit_regression(meta: &statlab_data::json::Js, value: Option<&statlab
     }
     // The readings: the selection, the equations, the model's and the terms' tests, R-sq and what was left out.
     let mut readings = words::selection_readings(&meta, &value);
+    if effects {
+        readings.push(p("glmCodingNote"));
+    }
     readings.extend(words::equations(&meta, &value));
     if let Some(p_value) = value["regression"]["p"].as_f64() {
         readings.push(m(
@@ -1078,9 +1474,14 @@ pub fn read_fit_regression(meta: &statlab_data::json::Js, value: Option<&statlab
     if !unusual.is_empty() {
         readings.push(m("regUnusualReading", &[("count", num("count", &json!(unusual.len())))]));
     }
+    readings.extend(glm_readings);
     // The four plots of the residuals.
     let (curves, histograms) = if meta["residuals"].as_bool() != Some(false) { residual_plots(&value) } else { (Vec::new(), Vec::new()) };
-    let (plain, details) = words::fit_regression_story(&meta, &value);
+    let (plain, details) = if effects {
+        crate::views::plain::general_linear_model::glm_story(&meta, &value)
+    } else {
+        words::fit_regression_story(&meta, &value)
+    };
     let mut entries = vec![
         ("regRsqTerm", "glossaryRegRsq"),
         ("regSTerm", "glossaryRegS"),
@@ -1091,9 +1492,12 @@ pub fn read_fit_regression(meta: &statlab_data::json::Js, value: Option<&statlab
     if selection["method"].is_string() {
         entries.extend([("fitStepwiseTerm", "glossaryFitStepwise"), ("fitCpTerm", "glossaryFitCp")]);
     }
+    if value["means"].is_array() {
+        entries.push(("glmTermsMeans", "glossaryGlmMean"));
+    }
     finish(json!({
         "kind": "test",
-        "command": "stat.regression.fit",
+        "command": if effects { "stat.anova.glm" } else { "stat.regression.fit" },
         "plain": plain,
         "details": details,
         "decimals": meta["decimals"],

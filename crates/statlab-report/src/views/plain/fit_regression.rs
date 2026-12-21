@@ -329,14 +329,49 @@ fn selection_story(meta: &Value, value: &Value, names: &[String], terms: &[Vec<u
 }
 
 /// A term as plain words name it: a predictor, "the bend in X" or "X together with Y".
-fn plain_term(names: &[String], term: &[usize]) -> Value {
+pub(crate) fn plain_term(names: &[String], term: &[usize]) -> Value {
     let name = |f: usize| json!(names.get(f).cloned().unwrap_or_default());
     match term {
         [a] => name(*a),
         [a, b] if a == b => m("plainFitBend", &[("name", name(*a))]),
-        [a, b] => m("plainFitTogether", &[("a", name(*a)), ("b", name(*b))]),
-        _ => json!(""),
+        [first, rest @ ..] => rest.iter().fold(name(*first), |together, &b| m("plainFitTogether", &[("a", together), ("b", name(b))])),
+        [] => json!(""),
     }
+}
+
+/// The rows that stand apart, far from the model or at an unusual mix of settings.
+pub(crate) fn unusual_plain(value: &Value) -> Option<Value> {
+    let count = |n: usize| num("count", n as f64);
+    let unusual: Vec<Value> = value["unusual"].as_array().cloned().unwrap_or_default();
+    if unusual.is_empty() {
+        return None;
+    }
+    let mut items = Vec::new();
+    for key in ["plainFitRowAway", "plainFitRowEdge", "plainFitRowBoth"] {
+        let rows: Vec<Value> = unusual
+            .iter()
+            .take(MOST_ROWS)
+            .filter(|u| {
+                let (away, edge) = (u["largeResidual"].as_bool() == Some(true), u["unusualX"].as_bool() == Some(true));
+                key == match (away, edge) {
+                    (true, true) => "plainFitRowBoth",
+                    (true, false) => "plainFitRowAway",
+                    _ => "plainFitRowEdge",
+                }
+            })
+            .map(|u| count(u["row"].as_u64().unwrap_or(0) as usize))
+            .collect();
+        let rows = match rows.len() {
+            0 => continue,
+            1 => m("plainRegRow", &[("row", rows[0].clone())]),
+            _ => m("plainRegRows", &[("rows", list(rows))]),
+        };
+        items.push(m(key, &[("rows", rows)]));
+    }
+    if unusual.len() > MOST_ROWS {
+        items.push(m("plainRegMore", &[("count", count(unusual.len() - MOST_ROWS))]));
+    }
+    Some(m("plainFitUnusual", &[("list", list(items))]))
 }
 
 /// Fit regression model.
@@ -362,7 +397,7 @@ pub fn settings_of(meta: &Value, i: usize) -> Value {
 }
 
 /// In plain words, each prediction (the first few) with its intervals, and whether it extrapolates.
-fn predictions_plain(meta: &Value, value: &Value, response: &Value) -> Vec<Value> {
+pub(crate) fn predictions_plain(meta: &Value, value: &Value, response: &Value) -> Vec<Value> {
     let predictions: Vec<Value> = value["predictions"].as_array().cloned().unwrap_or_default();
     let level = f(&meta["level"]).unwrap_or(95.0) / 100.0;
     let sig = |key: &str, at: &Value| num("sig6", f(&at[key]).unwrap_or(f64::NAN));
@@ -550,35 +585,7 @@ pub fn fit_regression_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Val
     // The predictions at the rows with no response.
     plain.extend(predictions_plain(meta, value, &response));
     // The unusual rows.
-    let unusual: Vec<Value> = value["unusual"].as_array().cloned().unwrap_or_default();
-    if !unusual.is_empty() {
-        let mut items = Vec::new();
-        for key in ["plainFitRowAway", "plainFitRowEdge", "plainFitRowBoth"] {
-            let rows: Vec<Value> = unusual
-                .iter()
-                .take(MOST_ROWS)
-                .filter(|u| {
-                    let (away, edge) = (u["largeResidual"].as_bool() == Some(true), u["unusualX"].as_bool() == Some(true));
-                    key == match (away, edge) {
-                        (true, true) => "plainFitRowBoth",
-                        (true, false) => "plainFitRowAway",
-                        _ => "plainFitRowEdge",
-                    }
-                })
-                .map(|u| count(u["row"].as_u64().unwrap_or(0) as usize))
-                .collect();
-            let rows = match rows.len() {
-                0 => continue,
-                1 => m("plainRegRow", &[("row", rows[0].clone())]),
-                _ => m("plainRegRows", &[("rows", list(rows))]),
-            };
-            items.push(m(key, &[("rows", rows)]));
-        }
-        if unusual.len() > MOST_ROWS {
-            items.push(m("plainRegMore", &[("count", count(unusual.len() - MOST_ROWS))]));
-        }
-        plain.push(m("plainFitUnusual", &[("list", list(items))]));
-    }
+    plain.extend(unusual_plain(value));
     // What to do next.
     plain.push(if exact {
         m("plainFitNextExact", &[("response", response.clone())])

@@ -1,5 +1,5 @@
 //! Stat › Regression › Fitted line plot (P6a), Fit regression model (P6b, its stepwise selection P6c), Best subsets (P6d) and
-//! Binary logistic and Poisson regression (P6e) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! Binary logistic and Poisson regression (P6e), and Stat › ANOVA › General linear model (P6g) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -13,6 +13,7 @@ pub const TESTS: &[Test] = &[
     ("regression: best subsets of Hald's cement, refusing 11 models of each size", best_subsets_runs),
     ("regression: binary logistic regression of text outcomes one a row, with the event typed", binary_logistic_runs),
     ("regression: Poisson regression of counts over an exposure with a row to predict, refusing a predictor-less model", poisson_runs),
+    ("regression: a general linear model of two crossed factors with Tukey's comparisons, refusing no factor", general_linear_model_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -239,6 +240,39 @@ fn poisson_runs(site: &Site) -> Result<()> {
     // hours, is predicted at 3 an hour, 15 defects.
     let text = page.text(entry)?;
     for expected in ["Defects", "Shift", "0.405465", "0.693147", "2", "Predictions, with 95% intervals", "15"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn general_linear_model_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Yield", "type": "numeric", "values": [10, 12, 14, 16, 20, 22, 28, 30] },
+        { "name": "Press", "type": "text", "values": ["a", "a", "a", "a", "b", "b", "b", "b"] },
+        { "name": "Mold", "type": "text", "values": ["x", "x", "y", "y", "x", "x", "y", "y"] },
+    ])))?;
+    page.wait_eq("10".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "ANOVA", "General linear model"], "General linear model")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    // The first numeric column is the response; with no factor yet, the dialog asks for one.
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Choose at least one factor.")))?;
+    let factors = page.find(Some(dialog), "listbox", Name::Is("Factors"))?;
+    page.pick_options(factors, &["C2-T Press", "C3-T Mold"], true)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.anova.glm");
+    assert_eq!(call["input"]["terms"], json!([[0], [1], [0, 1]]));
+    assert_eq!(call["input"]["categorical"][0], json!({ "levels": ["a", "b"], "codes": [0, 0, 0, 0, 1, 1, 1, 1] }));
+    assert_eq!(call["input"]["effects"], json!(true));
+    // The cell means are 11, 15, 21 and 29 about the grand mean 19, each cell ±1: SSE = 8 on 4
+    // degrees of freedom, MSE = 2. The presses' means 13 and 25 give SS = 4·(36 + 36) = 288 and
+    // F = 144.00, the molds' 16 and 22 SS = 72 and F = 36.00, and the interaction's ±1 SS = 8 and
+    // F = 4.00. Tukey's difference of the presses is 12 with SE √(2·(1/4 + 1/4)) = 1.
+    let text = page.text(entry)?;
+    for expected in ["Yield", "Press", "Mold", "144.00", "36.00", "4.00", "Fitted means", "13", "25", "Tukey"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

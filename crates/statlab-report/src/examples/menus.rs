@@ -210,7 +210,7 @@ const STAT: MenuEntry = submenu(
                 command("main-effects", "Main effects plot…", "Gráfica de efectos principales…"),
                 command("interaction", "Interaction plot…", "Gráfica de interacción…"),
                 SEP,
-                leaf("glm", "General linear model", "Modelo lineal general", "P6"),
+                command("glm", "General linear model…", "Modelo lineal general…"),
                 leaf("mixed", "Mixed effects model", "Modelo de efectos mixtos", "P11"),
                 leaf("manova", "MANOVA", "MANOVA", "P11"),
             ],

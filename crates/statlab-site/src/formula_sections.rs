@@ -165,6 +165,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Fit regression model", es: "Ajustar modelo de regresión" },
         tools: &["stat.regression.fit"],
     },
+    FormulaSection { heading: Localized { en: "General linear model", es: "Modelo lineal general" }, tools: &["stat.anova.glm"] },
     FormulaSection { heading: Localized { en: "Best subsets", es: "Mejores subconjuntos" }, tools: &["stat.regression.best-subsets"] },
     FormulaSection {
         heading: Localized { en: "Binary logistic and Poisson regression", es: "Regresión logística binaria y de Poisson" },

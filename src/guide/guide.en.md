@@ -33,7 +33,7 @@ To see all of it at work, open [Help › Examples](#examples).
 - **Defects in an injection-molding cell:** attributes control charts, Pareto charts by count and by cost, bar and pie charts, a cause-and-effect diagram, Xbar-S charts, a dotplot, 1 and 2 proportions tests, 1- and 2-sample Poisson rate tests, a goodness-of-fit test for Poisson, a tally, a chi-square goodness-of-fit test and a cross tabulation with chi-square.
 - **Choosing a resin supplier in the lab:** a column made with the calculator, interval, scatter, matrix and bubble plots, a distribution plot, a Weibull probability plot, charts for individuals, correlation and covariance, one-way ANOVA with Tukey's comparisons, analysis of means, a test for equal variances, Kruskal-Wallis and Mood's median test.
 - **Fill weights on a two-head filler:** descriptive statistics, a boxplot, an outlier test, a 1-sample Z test, a 2-sample t test, 1 and 2 variances tests, Wilcoxon and Mann-Whitney tests, 1- and 2-sample equivalence tests, 1- and 2-sample bootstraps and a randomization test.
-- **Settings for a spot weld:** a main effects plot and an interaction plot of a two-level experiment, a Friedman test and a 2×2 crossover equivalence test.
+- **Settings for a spot weld:** a main effects plot and an interaction plot of a two-level experiment, a general linear model of its full factorial, a Friedman test and a 2×2 crossover equivalence test.
 
 Each one tells a factory story. Notes between the results explain why each analysis comes next, what its result shows and what the team decides, and the last note lists the findings and actions.
 
@@ -761,6 +761,19 @@ The result reads which pairs differ. The intervals and tests reproduce the white
 
 Neither plot has a test, and with unbalanced data a level's mean mixes in the other factors' effects; the reading says so. The means are checked against exact fractions, and against the welding experiment the [Learn article on the main effects plot](https://statlab.cc/learn/main-effects-plot/) works through, which [Help › Examples](#examples) also opens.
 
+### General linear model {#general-linear-model}
+
+To compare the levels of several factors at once, with the data unbalanced (some combinations run more often than others) or with a measured quantity that also moves the result: **Stat › ANOVA › General linear model…** takes:
+
+- **Response**: the numeric column to compare.
+- **Factors**: columns whose values are groups, text or numbers, such as supplier, oven or shift; at least one, with at most 50 levels each.
+- **Covariates**: optional numeric columns that change from row to row, such as a material's glass content; their effect is taken out before the levels are compared (analysis of covariance).
+- **Terms**: **Main effects** (each factor and covariate alone), **Two-way interactions** (every pair of factors too) or **Full factorial** (every interaction of up to four factors, the default).
+- **Fitted means** and **Tukey's comparisons**: each factor's and each interaction's fitted means with their intervals, and each factor's levels compared in pairs.
+- **Confidence level**, **Residual plots** and **Predict the rows that have every factor and covariate but no response**, as in [Fit regression model](#fit-regression).
+
+Each factor is coded (1, 0, −1), so a coefficient is a level's departure from the average of its factor's levels. The analysis of variance gives each term's **adjusted** sum of squares, what it adds after every other term, with its F test: the test to read, since it does not depend on the order of the terms. A second table gives the **sequential** sums of squares, in the order covariates, factors, interactions. The **fitted means** weigh every level of the other factors alike and hold each covariate at its mean, so an unbalanced design or an uneven covariate does not tilt them: they answer what each level would give if everything else were the same. **Tukey's comparisons** test every pair of a factor's fitted means with intervals that hold all together, and group the levels by letters: levels that share no letter differ. When a combination of levels was never run, its interaction can't be estimated, and the result gives neither the fitted means nor the comparisons. StatLab solves the fit in double-double arithmetic and the studentized range by its own integral; its numbers are checked against Montgomery's worked examples and the [Learn article](https://statlab.cc/learn/general-linear-model/), and [Help › Examples](#examples) fits the spot welding experiment's full factorial.
+
 ### Tables: tally, cross tabulation and chi-square {#tables}
 
 The commands under **Stat › Tables** count categories: defect types, reasons, shifts, suppliers, or small whole numbers. Every column can hold numbers or text; an empty cell is left out and counted as missing.
@@ -1443,7 +1456,7 @@ Then the new features come, in this order. The phase badges in the menus refer t
 | Phase | What it brings |
 | --- | --- |
 | Done | The worksheet, files, the Data and Calc menus, the super calculator, descriptive statistics, the graphical summary, normality tests, the histogram, boxplot, scatterplot and the other graphs that work in the Graph menu, control charts (12, including I-MR, Xbar-R, Xbar-S, P, NP, C and U) with the tests for special causes, stages and known values, normal capability analysis with the capability summary, run charts, Pareto charts, cause-and-effect diagrams, the chunky-data check, random data and probability distributions; results that follow their data, reports, recipes, examples, the command line and the start of the learning center; and P2's hypothesis tests (means, proportions, rates, variances, correlation, outliers, Poisson goodness of fit), one-way ANOVA with Tukey, Fisher and Games-Howell comparisons, analysis of means, the test for equal variances, main effects and interaction plots, tables and chi-square, nonparametric and equivalence tests, power and sample size, and resampling, and two explanations with every result, on screen and in every report, and in every Learn article: **In plain words**, which anyone can follow without looking anything up, and **The details**, for specialists, and P3's measurement systems analysis: gage R&R (crossed and nested), the gage run chart and study worksheet, linearity and bias, Type 1 and attribute gage studies, attribute agreement and EMP crossed |
-| P6 | Regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection, best subsets, binary logistic and Poisson regression are here; the response optimizer and the general linear model come next |
+| P6 | Regression: the fitted line plot, linear regression with continuous and categorical terms, stepwise selection, best subsets, binary logistic and Poisson regression and the general linear model are here; the response optimizer comes next |
 | P7 | Design of experiments and 3D graphs |
 | P8 | Advanced control charts and capability, tolerance intervals, acceptance sampling |
 | P4 | The project workspace for DMAIC, dominant-cause and 8D projects |

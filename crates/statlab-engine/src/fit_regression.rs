@@ -58,7 +58,9 @@ use statlab_core::pymath::ldexp;
 use statlab_core::scipy::t_quantile;
 
 use crate::EngineError;
-use crate::anova::{f_sf, t_two_sided, unit_shift};
+use statlab_core::range::UpperRange;
+
+use crate::anova::{f_sf, grouping, t_two_sided, unit_shift};
 use crate::regression::AnovaLine;
 
 /// The most combinations of the categorical predictors' levels that get an equation each.
@@ -66,6 +68,21 @@ pub const MOST_EQUATIONS: usize = 64;
 
 /// The most columns of the design matrix.
 pub const MOST_COLUMNS: usize = 300;
+
+/// The most predictors a term of the general linear model crosses.
+pub const MOST_ORDER: usize = 4;
+
+/// A categorical predictor's value in the column of one of its levels: the (1, 0) indicator, or,
+/// in the general linear model's coding, 1 at the level, −1 at the last level and 0 elsewhere.
+pub(crate) fn coded(effects: bool, count: usize, level: usize, code: usize) -> f64 {
+    if code == level {
+        1.0
+    } else if effects && count > 0 && code == count - 1 {
+        -1.0
+    } else {
+        0.0
+    }
+}
 
 /// An error sum of squares at most this share of the total, (8ε)², is 0.
 const ROUNDING: f64 = 64.0 * f64::EPSILON * f64::EPSILON;
@@ -104,9 +121,19 @@ pub struct FitRegressionInput {
     /// New settings to predict the response at.
     #[serde(default)]
     pub predict: Option<Predict>,
-    /// The confidence level of the predictions' intervals.
+    /// The confidence level of the predictions' intervals (and of the means' and comparisons').
     #[serde(default = "default_level")]
     pub level: f64,
+    /// The general linear model's (−1, 0, +1) coding of the categorical predictors, in place of
+    /// (1, 0) indicators against the first level.
+    #[serde(default)]
+    pub effects: bool,
+    /// The fitted mean at each level of each term of categorical predictors only.
+    #[serde(default)]
+    pub means: bool,
+    /// Tukey's comparisons of the fitted means of each categorical predictor in the model alone.
+    #[serde(default)]
+    pub comparisons: bool,
 }
 
 fn default_level() -> f64 {
@@ -161,14 +188,19 @@ impl Predict {
 
     /// The new row i's value in each column of the design, each continuous predictor in its units
     /// of a power of two.
-    pub(crate) fn row(&self, i: usize, columns: &[Column], shifts: &[i32]) -> Vec<Dd> {
+    /// The new row's value in each column: `counts` are the categorical predictors' numbers of
+    /// levels in the general linear model's coding, none for (1, 0) indicators.
+    pub(crate) fn row(&self, i: usize, columns: &[Column], shifts: &[i32], counts: Option<&[usize]>) -> Vec<Dd> {
         columns
             .iter()
             .map(|column| {
-                if column.categorical.iter().zip(&column.levels).any(|(&cat, &level)| self.categorical[cat][i] != level) {
+                let sign = column.categorical.iter().zip(&column.levels).fold(1.0, |acc, (&cat, &level)| {
+                    acc * coded(counts.is_some(), counts.map_or(0, |c| c[cat]), level, self.categorical[cat][i])
+                });
+                if sign == 0.0 {
                     return Dd::ZERO;
                 }
-                column.continuous.iter().fold(Dd::ONE, |acc, &f| acc * Dd::new(ldexp(self.continuous[f][i], shifts[f])))
+                column.continuous.iter().fold(Dd::new(sign), |acc, &f| acc * Dd::new(ldexp(self.continuous[f][i], shifts[f])))
             })
             .collect()
     }
@@ -349,6 +381,63 @@ pub struct FitRegressionOutput {
     pub selection: Option<SelectionOutput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub predictions: Option<Vec<Prediction>>,
+    /// The general linear model's sequential (Type I) test of each term, in the order of the terms.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sequential: Option<Vec<AnovaLine>>,
+    /// The fitted means of each term of categorical predictors only (none when a column is aliased).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub means: Option<Vec<TermMeans>>,
+    /// Tukey's comparisons of each categorical predictor alone in the model.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub comparisons: Option<Vec<TukeyComparison>>,
+}
+
+/// The fitted mean at one combination of a term's levels (each of its categorical predictors' level,
+/// in the term's order): the other categorical predictors' levels weighed alike and the continuous
+/// predictors at their means.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FittedMean {
+    pub levels: Vec<usize>,
+    pub mean: Option<f64>,
+    pub se: Option<f64>,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TermMeans {
+    pub term: usize,
+    pub means: Vec<FittedMean>,
+}
+
+/// A pair of levels' fitted means: the second's less the first's.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TukeyPair {
+    pub i: usize,
+    pub j: usize,
+    pub diff: Option<f64>,
+    pub se: Option<f64>,
+    pub lower: Option<f64>,
+    pub upper: Option<f64>,
+    pub t: Option<f64>,
+    pub p: Option<f64>,
+}
+
+/// Tukey's simultaneous comparisons of a categorical predictor's fitted means.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TukeyComparison {
+    pub term: usize,
+    /// The categorical predictor, by its place among them.
+    pub factor: usize,
+    /// Each interval's own confidence.
+    pub confidence: Option<f64>,
+    pub pairs: Vec<TukeyPair>,
+    /// Each level's letters; levels that share a letter are not significantly different.
+    pub grouping: Option<Vec<String>>,
 }
 
 fn finite(v: f64) -> Option<f64> {
@@ -480,6 +569,18 @@ impl<'a> Prepared<'a> {
         Prepared { input, c: input.continuous.len(), n, rows, y, weights, codes, sy, shifts, x, ys, row_weights, total_weight }
     }
 
+    /// A column's categorical factor at these levels of the categorical predictors.
+    fn sign(&self, column: &Column, level_of: impl Fn(usize) -> usize) -> f64 {
+        column.categorical.iter().zip(&column.levels).fold(1.0, |acc, (&cat, &level)| {
+            acc * coded(self.input.effects, self.input.categorical[cat].levels.len(), level, level_of(cat))
+        })
+    }
+
+    /// The categorical predictors' numbers of levels in the general linear model's coding.
+    pub(crate) fn counts(&self) -> Option<Vec<usize>> {
+        self.input.effects.then(|| self.input.categorical.iter().map(|cat| cat.levels.len()).collect())
+    }
+
     fn w_of(&self, i: usize) -> f64 {
         self.weights.as_ref().map_or(1.0, |w| w[i])
     }
@@ -497,7 +598,13 @@ impl<'a> Prepared<'a> {
             for &cat in &categorical {
                 combos = combos
                     .into_iter()
-                    .flat_map(|prefix| (1..input.categorical[cat].levels.len()).map(move |l| [prefix.clone(), vec![l]].concat()))
+                    .flat_map(|prefix| {
+                        let count = input.categorical[cat].levels.len();
+                        // The general linear model's columns are every level but the last; the
+                        // indicators', every level but the first.
+                        let levels = if input.effects { 0..count - 1 } else { 1..count };
+                        levels.map(move |l| [prefix.clone(), vec![l]].concat())
+                    })
                     .collect();
                 if combos.len() > MOST_COLUMNS {
                     break;
@@ -515,10 +622,11 @@ impl<'a> Prepared<'a> {
             .map(|column| {
                 (0..n)
                     .map(|i| {
-                        if column.categorical.iter().zip(&column.levels).any(|(&cat, &level)| self.codes[cat][i] != level) {
+                        let sign = self.sign(column, |cat| self.codes[cat][i]);
+                        if sign == 0.0 {
                             return Dd::ZERO;
                         }
-                        column.continuous.iter().fold(Dd::ONE, |acc, &f| acc * Dd::new(self.x[f][i]))
+                        column.continuous.iter().fold(Dd::new(sign), |acc, &f| acc * Dd::new(self.x[f][i]))
                     })
                     .collect()
             })
@@ -821,9 +929,9 @@ impl<'a> Prepared<'a> {
             }
             let mut parts: Vec<Vec<Dd>> = vec![Vec::new(); monomials.len()];
             for (j, column) in columns.iter().enumerate() {
-                let applies = column.categorical.iter().zip(&column.levels).all(|(&cat, &level)| levels[cat] == Some(level));
-                if let (true, Some(b)) = (applies, raw[j]) {
-                    parts[monomial_of[j]].push(Dd::new(b));
+                let sign = self.sign(column, |cat| levels[cat].unwrap_or(usize::MAX));
+                if let (true, Some(b)) = (sign != 0.0, raw[j]) {
+                    parts[monomial_of[j]].push(Dd::new(sign * b));
                 }
             }
             let terms = monomials
@@ -966,6 +1074,11 @@ impl<'a> Prepared<'a> {
             }
         }
 
+        // The general linear model's fitted means and Tukey's comparisons of them.
+        let means = (input.means || input.comparisons).then(|| self.fitted_means(&solved, model)).flatten();
+        let comparisons = input.comparisons.then(|| means.as_ref().map(|(means, rows)| self.tukey(&solved, means, rows))).flatten();
+        let means = if input.means { means } else { None };
+
         Ok(FitRegressionOutput {
             n,
             rank: p,
@@ -992,7 +1105,146 @@ impl<'a> Prepared<'a> {
             unusual,
             selection: None,
             predictions: self.predictions(&solved),
+            sequential: input.effects.then(|| self.sequential_tests(&solved, model)),
+            means: means.map(|(means, _)| means),
+            comparisons,
         })
+    }
+
+    /// Each term's sequential test: what its columns add after the terms before it.
+    fn sequential_tests(&self, solved: &Solved, model: &[usize]) -> Vec<AnovaLine> {
+        model
+            .iter()
+            .map(|&t| {
+                let own: Vec<usize> =
+                    (0..solved.columns.len()).filter(|&j| solved.columns[j].term == Some(t) && !solved.fit.aliased[j]).collect();
+                let ss = sum(own.iter().map(|&j| Dd::new(solved.fit.sequential[j]))).to_f64();
+                self.test(solved, own.len(), ss)
+            })
+            .collect()
+    }
+
+    /// The design row of the fitted mean at these levels of a term's categorical predictors (by
+    /// their places among them): the other categorical predictors' columns 0, their levels' average
+    /// in the general linear model's coding, and the continuous predictors at their means.
+    fn mean_row(&self, columns: &[Column], factors: &[usize], levels: &[usize], centers: &[Dd]) -> Vec<Dd> {
+        columns
+            .iter()
+            .map(|column| {
+                let sign = column.categorical.iter().zip(&column.levels).fold(1.0, |acc, (&cat, &level)| {
+                    acc * factors
+                        .iter()
+                        .position(|&f| f == cat)
+                        .map_or(0.0, |place| coded(self.input.effects, self.input.categorical[cat].levels.len(), level, levels[place]))
+                });
+                if sign == 0.0 {
+                    return Dd::ZERO;
+                }
+                column.continuous.iter().fold(Dd::new(sign), |acc, &f| acc * centers[f])
+            })
+            .collect()
+    }
+
+    /// The fitted means of each term of categorical predictors only, with each one's design row
+    /// (kept for the comparisons); none when a column is aliased, since the means are then not
+    /// estimable.
+    #[allow(clippy::type_complexity)]
+    fn fitted_means(&self, solved: &Solved, model: &[usize]) -> Option<(Vec<TermMeans>, Vec<Vec<Vec<Dd>>>)> {
+        let (c, input, fit) = (self.c, self.input, &solved.fit);
+        if fit.aliased.iter().any(|&a| a) {
+            return None;
+        }
+        let nf = Dd::new(self.n as f64);
+        let centers: Vec<Dd> = self.x.iter().map(|col| sum(col.iter().map(|&v| Dd::new(v))) / nf).collect();
+        let t = t_quantile(1.0 - (1.0 - input.level) / 2.0, solved.df_error);
+        let back = |v: f64| finite(ldexp(v, -self.sy));
+        let mut all = Vec::new();
+        let mut rows = Vec::new();
+        for &term in model {
+            let predictors = &input.terms[term];
+            if predictors.iter().any(|&f| f < c) {
+                continue;
+            }
+            let factors: Vec<usize> = predictors.iter().map(|&f| f - c).collect();
+            let counts: Vec<usize> = factors.iter().map(|&cat| input.categorical[cat].levels.len()).collect();
+            let combos: usize = counts.iter().product();
+            if combos > MOST_COLUMNS {
+                continue;
+            }
+            let mut means = Vec::with_capacity(combos);
+            let mut term_rows = Vec::with_capacity(combos);
+            for combo in 0..combos {
+                let mut levels = vec![0; factors.len()];
+                let mut rest = combo;
+                for (place, &count) in counts.iter().enumerate().rev() {
+                    levels[place] = rest % count;
+                    rest /= count;
+                }
+                let row = self.mean_row(&solved.columns, &factors, &levels, &centers);
+                let (mean, h) = fit.predict(&row);
+                let mean = if fit.sst == 0.0 { fit.coefficients[0] } else { mean };
+                let se = solved.s * h.max(0.0).sqrt();
+                means.push(FittedMean { levels, mean: back(mean), se: back(se), lower: back(mean - t * se), upper: back(mean + t * se) });
+                term_rows.push(row);
+            }
+            all.push(TermMeans { term, means });
+            rows.push(term_rows);
+        }
+        Some((all, rows))
+    }
+
+    /// Tukey's comparisons of each categorical predictor alone in the model, from its fitted means.
+    fn tukey(&self, solved: &Solved, means: &[TermMeans], rows: &[Vec<Vec<Dd>>]) -> Vec<TukeyComparison> {
+        let (c, input, fit) = (self.c, self.input, &solved.fit);
+        let alpha = 1.0 - input.level;
+        let nu = solved.df_error;
+        let root2 = std::f64::consts::SQRT_2;
+        let back = |v: f64| finite(ldexp(v, -self.sy));
+        let mut out = Vec::new();
+        for (term_means, term_rows) in means.iter().zip(rows) {
+            let predictors = &input.terms[term_means.term];
+            if predictors.len() != 1 {
+                continue;
+            }
+            let factor = predictors[0] - c;
+            let k = term_rows.len();
+            let range = UpperRange::new(k as f64);
+            let usable = solved.s > 0.0 && nu > 0.0;
+            let q = if usable { range.isf(alpha, nu) } else { f64::NAN };
+            let confidence = finite(1.0 - t_two_sided(q / root2, nu));
+            let mut pairs = Vec::new();
+            let mut tested = Vec::new();
+            for a in 0..k {
+                for b in a + 1..k {
+                    let contrast: Vec<Dd> = term_rows[b].iter().zip(&term_rows[a]).map(|(&x, &y)| x - y).collect();
+                    let (diff, h) = fit.predict(&contrast);
+                    let diff = if fit.sst == 0.0 { 0.0 } else { diff };
+                    let se = solved.s * h.max(0.0).sqrt();
+                    let t = (usable && se > 0.0).then(|| diff / se).and_then(finite);
+                    let p = t.map(|t| range.sf(t.abs() * root2, nu));
+                    let half = q * se / root2;
+                    if let Some(p) = p {
+                        tested.push((a, b, p));
+                    }
+                    pairs.push(TukeyPair {
+                        i: a,
+                        j: b,
+                        diff: back(diff),
+                        se: back(se),
+                        lower: if usable { back(diff - half) } else { None },
+                        upper: if usable { back(diff + half) } else { None },
+                        t,
+                        p,
+                    });
+                }
+            }
+            let centers: Vec<f64> = term_means.means.iter().map(|m| m.mean.unwrap_or(f64::NAN)).collect();
+            let grouping = (tested.len() == pairs.len() && centers.iter().all(|m| m.is_finite()))
+                .then(|| grouping(&centers, &tested, alpha))
+                .flatten();
+            out.push(TukeyComparison { term: term_means.term, factor, confidence, pairs, grouping });
+        }
+        out
     }
 
     /// The predictions at the new settings, if any.
@@ -1005,7 +1257,7 @@ impl<'a> Prepared<'a> {
         Some(
             (0..predict.len())
                 .map(|i| {
-                    let x = predict.row(i, &solved.columns, &self.shifts);
+                    let x = predict.row(i, &solved.columns, &self.shifts, self.counts().as_deref());
                     // The fit from the coefficients in double-double, as the QR solved them (a
                     // flat response is its own level), and xᵀ(XᵀWX)⁻¹x as ‖R⁻ᵀx‖²: no
                     // cancellation when the predictors sit far from 0.
@@ -1061,6 +1313,9 @@ pub(crate) fn check(input: &FitRegressionInput) -> Result<(), EngineError> {
     if input.terms.is_empty() {
         return Err(EngineError::new("The model needs at least one term."));
     }
+    if input.effects && input.selection.is_some() {
+        return Err(EngineError::new("The general linear model fits the terms given; it does not choose among them."));
+    }
     if !(input.level > 0.0 && input.level < 1.0) {
         return Err(EngineError::new("The confidence level must be between 0 and 100%."));
     }
@@ -1073,7 +1328,16 @@ pub(crate) fn check(input: &FitRegressionInput) -> Result<(), EngineError> {
         let mut sorted = term.clone();
         sorted.sort_unstable();
         let square = sorted.len() == 2 && sorted[0] == sorted[1];
-        if sorted.is_empty() || sorted.len() > 2 || sorted.iter().any(|&f| f >= c + k) || (square && sorted[0] >= c) {
+        if input.effects {
+            // The general linear model's terms cross up to MOST_ORDER different predictors.
+            if sorted.is_empty()
+                || sorted.len() > MOST_ORDER
+                || sorted.iter().any(|&f| f >= c + k)
+                || sorted.windows(2).any(|w| w[0] == w[1])
+            {
+                return Err(EngineError::new(format!("Each term crosses one to {MOST_ORDER} different predictors.")));
+            }
+        } else if sorted.is_empty() || sorted.len() > 2 || sorted.iter().any(|&f| f >= c + k) || (square && sorted[0] >= c) {
             return Err(EngineError::new("Each term is a predictor, a continuous predictor's square or a product of two predictors."));
         }
         if seen.contains(&sorted) {
@@ -1175,6 +1439,9 @@ pub fn best_subsets(input: &BestSubsetsInput) -> Result<BestSubsetsOutput, Engin
         selection: None,
         predict: None,
         level: 0.95,
+        effects: false,
+        means: false,
+        comparisons: false,
     };
     let prepared = Prepared::new(&fit_input);
     let n = prepared.n;

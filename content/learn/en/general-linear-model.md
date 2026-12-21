@@ -71,6 +71,8 @@ The cells are unbalanced (from 2 to 4 per oven and supplier), and supplier C's c
 
 S = 1.603 MPa, R² = 92.98%, R²(adj) = 90.82%. The glass content coefficient is 3.047 MPa per percentage point (SE 0.343).
 
+StatLab's General linear model (Stat › ANOVA › General linear model) lists the covariates before the factors, so its sequential sums of squares credit the glass content first and differ from the Seq SS column above; the adjusted sums of squares, the F tests, the coefficients and the adjusted means are the ones printed here.
+
 Raw and adjusted means (adjusted to the mean glass content of 29.29%, with ovens weighted equally):
 
 | Level | N | Mean glass (%) | Raw mean | Adjusted mean (SE) |

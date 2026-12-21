@@ -138,6 +138,10 @@ fn sample(id: &str) -> Json {
             "selection": "stepwise", "alphaEnter": null, "alphaRemove": null, "hierarchical": true,
             "predict": true, "level": 0.9,
         }),
+        "stat.anova.glm" => json!({
+            "response": 0, "factors": [2], "covariates": [1], "model": "full", "means": true, "comparisons": true,
+            "level": 0.9, "residuals": true, "predict": true,
+        }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [1, 6], "always": [], "best": 2 }),
         "stat.regression.binary-logistic" => json!({
             "response": 2, "trials": -1, "event": "B", "continuous": [1], "categorical": [], "model": "linear", "link": "logit", "level": 0.95, "residuals": true, "predict": true,
@@ -297,7 +301,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 94);
+    assert_eq!(ANALYSES.len(), 95);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

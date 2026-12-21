@@ -109,6 +109,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.attribute-agreement",
     "stat.regression.fitted-line",
     "stat.regression.fit",
+    "stat.anova.glm",
     "stat.regression.best-subsets",
     "stat.regression.binary-logistic",
     "stat.regression.poisson",

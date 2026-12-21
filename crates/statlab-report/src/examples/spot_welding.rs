@@ -1,6 +1,6 @@
 //! Example 5: which settings make the strongest spot weld? A 2³ factorial with two replicates
 //! (the Learn articles' welding experiment): the main effects plot of current, weld time and
-//! electrode force, the interaction plot of each pair, and a Friedman test of the 8 settings, each
+//! electrode force, the interaction plot of each pair, the general linear model of the full factorial, and a Friedman test of the 8 settings, each
 //! welded once a day on two days; then a 2×2 crossover trial of new electrode caps on the 8 weld
 //! guns, tested for equivalence with the current caps; and a nested gage R&R study of the pull
 //! tester, since a pull test destroys the weld it measures.
@@ -125,8 +125,8 @@ pub fn spot_welding() -> Example {
         file: named("spot-welding", "soldadura-por-puntos"),
         title: named("Settings for a spot weld", "Ajustes de una soldadura por puntos"),
         summary: named(
-            "Which current, weld time and electrode force make the strongest weld? A 2³ factorial with two welds per run: the main effects plot shows what each setting does, and the interaction plot which settings depend on each other, the Friedman test whether the 8 settings differ, day by day, a crossover trial whether new electrode caps weld as strongly as the current ones, and a nested gage study whether the pull tester, which destroys each weld it measures, is good enough.",
-            "¿Qué corriente, tiempo de soldadura y fuerza del electrodo dan la soldadura más fuerte? Un factorial 2³ con dos soldaduras por corrida: la gráfica de efectos principales muestra qué hace cada ajuste, la gráfica de interacción qué ajustes dependen entre sí, la prueba de Friedman si los 8 ajustes difieren, día por día, un ensayo cruzado si los capuchones de electrodo nuevos sueldan tan fuerte como los actuales, y un estudio anidado del sistema de medición si la máquina de tensión, que destruye cada soldadura que mide, es suficientemente buena.",
+            "Which current, weld time and electrode force make the strongest weld? A 2³ factorial with two welds per run: the main effects plot shows what each setting does, and the interaction plot which settings depend on each other, the general linear model how sure each effect is, the Friedman test whether the 8 settings differ, day by day, a crossover trial whether new electrode caps weld as strongly as the current ones, and a nested gage study whether the pull tester, which destroys each weld it measures, is good enough.",
+            "¿Qué corriente, tiempo de soldadura y fuerza del electrodo dan la soldadura más fuerte? Un factorial 2³ con dos soldaduras por corrida: la gráfica de efectos principales muestra qué hace cada ajuste, la gráfica de interacción qué ajustes dependen entre sí, el modelo lineal general qué tan seguro es cada efecto, la prueba de Friedman si los 8 ajustes difieren, día por día, un ensayo cruzado si los capuchones de electrodo nuevos sueldan tan fuerte como los actuales, y un estudio anidado del sistema de medición si la máquina de tensión, que destruye cada soldadura que mide, es suficientemente buena.",
         ),
         columns: vec![
             column("current", named("Current", "Corriente"), |run, _| run.0),
@@ -155,6 +155,15 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::interaction,
+            step("stat.anova.glm", |c, _| {
+                object([
+                    ("response", text(c("strength"))),
+                    ("factors", names(c, ["current", "time", "force"])),
+                    ("covariates", statlab_data::json::Js::Array(vec![])),
+                    ("model", text("full")),
+                ])
+            }),
+            N::glm,
             step("stat.nonparametrics.friedman", |c, _| {
                 object([("column", text(c("strength"))), ("treatment", text(c("setting"))), ("block", text(c("day")))])
             }),

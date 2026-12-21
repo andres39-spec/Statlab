@@ -65,7 +65,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.anova.equal-variances", None),
     ("stat.anova.main-effects", None),
     ("stat.anova.interaction", None),
-    ("stat.anova.glm", Some("P6")),
+    ("stat.anova.glm", None),
     ("stat.anova.mixed", Some("P11")),
     ("stat.anova.manova", Some("P11")),
     ("stat.doe.factorial", Some("P7")),

@@ -1875,6 +1875,65 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.anova.glm" => vec![
+            ("response", n("The numeric column whose levels are compared.", "La columna numérica cuyos niveles se comparan.")),
+            (
+                "factors",
+                n(
+                    "The columns whose values are groups (text or numbers), each coded (1, 0, −1) with its last level −1; at least one.",
+                    "Las columnas cuyos valores son grupos (texto o números), cada una codificada (1, 0, −1) con su último nivel −1; al menos una.",
+                ),
+            ),
+            (
+                "covariates",
+                n(
+                    "Numeric columns whose effect is taken out before the factors are compared; [] for none.",
+                    "Columnas numéricas cuyo efecto se quita antes de comparar los factores; [] para ninguna.",
+                ),
+            ),
+            (
+                "model",
+                n(
+                    "\"main\" for each factor and covariate alone, \"twoWay\" adds every pair of factors, \"full\" every interaction of up to four factors.",
+                    "\"main\" para cada factor y covariable por sí solo, \"twoWay\" agrega cada par de factores, \"full\" todas las interacciones de hasta cuatro factores.",
+                ),
+            ),
+            (
+                "means",
+                n(
+                    "Give the fitted means of each term of factors alone, the other factors' levels weighed alike and each covariate at its mean.",
+                    "Da las medias ajustadas de cada término de solo factores, con los niveles de los demás factores pesados igual y cada covariable en su media.",
+                ),
+            ),
+            (
+                "comparisons",
+                n(
+                    "Compare every pair of each factor's fitted means by Tukey's method, with simultaneous intervals and grouping letters.",
+                    "Compara cada par de medias ajustadas de cada factor por el método de Tukey, con intervalos simultáneos y letras de agrupación.",
+                ),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+            (
+                "predict",
+                n(
+                    "Predict the response at the rows that have every factor and covariate but no response: the fit with its confidence and prediction intervals.",
+                    "Predice la respuesta en las filas que tienen todos los factores y covariables pero no la respuesta: el ajuste con sus intervalos de confianza y de predicción.",
+                ),
+            ),
+            (
+                "level",
+                n(
+                    "The confidence level of the means, the comparisons and the predictions, in percent (95 by default).",
+                    "El nivel de confianza de las medias, las comparaciones y las predicciones, en porcentaje (95 por omisión).",
+                ),
+            ),
+        ],
         "stat.regression.fit" => vec![
             ("response", n("The numeric column to predict.", "La columna numérica que se predice.")),
             (
@@ -2527,6 +2586,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.regression.fit" => n(
             "At least one predictor; no column is a predictor twice; the response and the weights are not predictors, and differ; \"alphaEnter\" and \"alphaRemove\" are above 0 and at most 1, and stepwise needs \"alphaEnter\" at most \"alphaRemove\".",
             "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos; \"alphaEnter\" y \"alphaRemove\" están por encima de 0 y son a lo sumo 1, y por pasos necesita \"alphaEnter\" a lo sumo \"alphaRemove\".",
+        ),
+        "stat.anova.glm" => n(
+            "At least one factor; no column is a factor or covariate twice; the response is not among them.",
+            "Al menos un factor; ninguna columna es factor o covariable dos veces; la respuesta no está entre ellos.",
         ),
         "stat.regression.binary-logistic" => n(
             "At least one predictor; no column is a predictor twice; the response and the trials are not predictors, and differ; the predictors must not separate the events from the nonevents completely.",

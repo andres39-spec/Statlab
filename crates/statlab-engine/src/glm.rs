@@ -503,6 +503,9 @@ fn glm(input: &GlmInput, link: Link) -> Result<GlmOutput, EngineError> {
         selection: None,
         predict: input.predict.clone(),
         level: input.level,
+        effects: false,
+        means: false,
+        comparisons: false,
     };
     check(&rows_input)?;
     if !binomial
@@ -596,6 +599,9 @@ fn glm(input: &GlmInput, link: Link) -> Result<GlmOutput, EngineError> {
         selection: None,
         predict: None,
         level: input.level,
+        effects: false,
+        means: false,
+        comparisons: false,
     };
     let data = Data { link, binomial, prepared: Prepared::new(&pattern_input), y, m, offset };
     let k = data.y.len();
@@ -844,7 +850,7 @@ fn glm(input: &GlmInput, link: Link) -> Result<GlmOutput, EngineError> {
         let z = normal_inv_cdf(1.0 - (1.0 - input.level) / 2.0);
         (0..predict.len())
             .map(|i| {
-                let x = predict.row(i, &fitted.columns, &data.prepared.shifts);
+                let x = predict.row(i, &fitted.columns, &data.prepared.shifts, None);
                 let xk: Vec<Dd> = fitted.kept.iter().map(|&j| x[j]).collect();
                 let offset = predict.exposure.as_ref().map_or(0.0, |e| e[i].ln());
                 let eta = Dd::new(offset) + sum(xk.iter().zip(&fitted.b).map(|(&v, &b)| v * Dd::new(b)));

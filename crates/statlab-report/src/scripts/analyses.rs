@@ -143,6 +143,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.attribute-agreement", "attribute_agreement_analysis.py"),
     ("stat.regression.fitted-line", "fitted_line_plot.py"),
     ("stat.regression.fit", "fit_regression.py"),
+    ("stat.anova.glm", "general_linear_model.py"),
     ("stat.regression.best-subsets", "best_subsets.py"),
     ("stat.regression.binary-logistic", "binary_logistic_regression.py"),
     ("stat.regression.poisson", "poisson_regression.py"),
@@ -801,6 +802,29 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 // Settings saved before predictions predict nothing, at 95%.
                 predict: s.get("predict").is_some() && flag(s, "predict")?,
                 level: if s.get("level").is_some_and(|v| !v.is_null()) { number(s, "level")? } else { 0.95 },
+                effects: false,
+                means: false,
+                comparisons: false,
+            };
+            fit_regression_script(ws, &settings, regional, natural)?
+        }
+        "stat.anova.glm" => {
+            let settings = FitRegressionSettings {
+                response: column(s, "response")?,
+                continuous: columns(s, "covariates")?,
+                categorical: columns(s, "factors")?,
+                model: text(s, "model")?,
+                weights: None,
+                residuals: flag(s, "residuals")?,
+                selection: "none".to_owned(),
+                alpha_enter: None,
+                alpha_remove: None,
+                hierarchical: true,
+                predict: flag(s, "predict")?,
+                level: number(s, "level")?,
+                effects: true,
+                means: flag(s, "means")?,
+                comparisons: flag(s, "comparisons")?,
             };
             fit_regression_script(ws, &settings, regional, natural)?
         }
