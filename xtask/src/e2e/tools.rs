@@ -811,7 +811,7 @@ fn general_design(site: &Site) -> Result<()> {
 
 const RESPONSE_SURFACE: [&str; 4] = ["Stat", "DOE", "Response surface design", "Create response surface design"];
 
-const FIT_QUADRATIC: &str = "Fit the results with Stat › Regression › Fit regression model, its terms quadratic.";
+const FIT_QUADRATIC: &str = "Analyze the results with Stat › DOE › Response surface design › Analyze response surface design.";
 
 fn composite_design(site: &Site) -> Result<()> {
     let mut tool = open_at(site, &RESPONSE_SURFACE)?;

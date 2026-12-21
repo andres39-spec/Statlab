@@ -5,6 +5,8 @@
 //! each factor's levels, replicated, in one block or one per replicate, written the same way.
 //! And Stat › DOE › Factorial design › Analyze factorial design: the response, the factors, the
 //! blocks, the terms' highest order, the curvature test, the significance level and the residuals.
+//! Stat › DOE › Response surface design › Create response surface design and Analyze response
+//! surface design.
 
 use std::rc::Rc;
 
@@ -751,6 +753,97 @@ pub(crate) fn analyze(tool: Tool) -> Form {
                 {radios(tool, "factorial-order", dl::facOrder, &[("1", dl::facOrder1), ("2", dl::facOrder2), ("3", dl::facOrder3), ("15", dl::facOrderAll)], order)}
                 {check(tool, dl::facCurvature, curvature)}
                 {number_box(tool, dl::facAlpha, alpha_text, required(tool, alpha, alpha_text), Some(dl::facAlphaHint))}
+                {check(tool, dl::flResiduals, residuals)}
+            }
+            .into_any()
+        }),
+    }
+}
+
+/// Stat › DOE › Response surface design › Analyze response surface design: a response, 2 to 10
+/// numeric factors, the blocks if any, the terms, the significance level and the residual plots.
+pub(crate) fn analyze_surface(tool: Tool) -> Form {
+    use statlab_report::scripts::response_surface::{FEWEST_FACTORS, MOST_FACTORS as MOST_SURFACE_FACTORS};
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let all: Vec<usize> = {
+        let worksheet = &tool.worksheet().worksheet;
+        worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
+    };
+    let initial = initial_columns(&usable, tool);
+    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let factors = RwSignal::new(Vec::<usize>::new());
+    let blocks = RwSignal::new(-1_i64);
+    let model = RwSignal::new("full");
+    let alpha_text = RwSignal::new("0.05".to_owned());
+    let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
+    let residuals = RwSignal::new(true);
+    // A factor that takes a single value.
+    let one_value = Memo::new(move |_| {
+        let worksheet = &tool.worksheet().worksheet;
+        factors.with(|factors| {
+            factors.iter().find_map(|&column| (group_count(worksheet, column as i64) < 2).then(|| worksheet.columns[column].name.clone()))
+        })
+    });
+    let too_few = Signal::derive(move || factors.with(Vec::len) < FEWEST_FACTORS);
+    let too_many = Signal::derive(move || factors.with(Vec::len) > MOST_SURFACE_FACTORS);
+    let can_submit = Signal::derive(move || {
+        response.get() >= 0 && !too_few.get() && !too_many.get() && one_value.get().is_none() && alpha.with(|(value, _)| value.is_some())
+    });
+    Effect::new(move |_| {
+        let (chosen, block) = (response.get(), blocks.get());
+        factors.update(|picked| picked.retain(|&column| column as i64 != chosen && column as i64 != block));
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            tool.run(json!({
+                "response": response.get_untracked(),
+                "factors": factors.get_untracked(),
+                "blocks": blocks.get_untracked(),
+                "model": model.get_untracked(),
+                "alpha": alpha.get_untracked().0.unwrap_or(0.05),
+                "residuals": residuals.get_untracked(),
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if usable.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let responses = Signal::stored(usable.clone());
+            let factor_columns = Signal::derive({
+                let usable = usable.clone();
+                move || {
+                    let (response, block) = (response.get(), blocks.get());
+                    usable.iter().copied().filter(|&index| index as i64 != response && index as i64 != block).collect::<Vec<_>>()
+                }
+            });
+            let block_columns = Signal::derive({
+                let all = all.clone();
+                move || {
+                    let response = response.get();
+                    factors.with(|factors| {
+                        all.iter().copied().filter(|&index| index as i64 != response && !factors.contains(&index)).collect::<Vec<_>>()
+                    })
+                }
+            });
+            let factors_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                if let Some(name) = one_value.get() {
+                    tool.say(dl::rsaOneValue, &[("name", &name)])
+                } else if too_many.get() {
+                    tool.say(dl::facTooManyFactors, &[("max", &MOST_SURFACE_FACTORS.to_string())])
+                } else {
+                    tool.t(if too_few.get() { dl::rsaTooFew } else { dl::rsaFactorsHint })().to_owned()
+                }
+            }));
+            let bad_factors = Signal::derive(move || too_few.get() || too_many.get() || one_value.get().is_some());
+            view! {
+                {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, dl::frResponseHint))}
+                {column_picks(tool, words(tool, dl::facFactors), factor_columns, factors.into(), move |picked| factors.set(picked), factors_hint, bad_factors)}
+                {column_choice(tool, words(tool, dl::facBlocks), block_columns, blocks.into(), move |chosen| blocks.set(chosen), true, hint(tool, dl::facBlocksHint))}
+                {radios(tool, "surface-model", dl::rsaModel, &[("full", dl::rsaModelFull), ("linear", dl::rsaModelLinear), ("squares", dl::rsaModelSquares), ("interactions", dl::rsaModelInteractions)], model)}
+                {number_box(tool, dl::facAlpha, alpha_text, required(tool, alpha, alpha_text), Some(dl::rsaAlphaHint))}
                 {check(tool, dl::flResiduals, residuals)}
             }
             .into_any()

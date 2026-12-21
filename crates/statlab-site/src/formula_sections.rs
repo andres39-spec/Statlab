@@ -179,6 +179,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Analyze factorial design", es: "Analizar diseño factorial" },
         tools: &["stat.doe.factorial.analyze"],
     },
+    FormulaSection {
+        heading: Localized { en: "Analyze response surface design", es: "Analizar diseño de superficie de respuesta" },
+        tools: &["stat.doe.response-surface.analyze"],
+    },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {
         heading: Localized { en: "Graphs", es: "Gráficas" },

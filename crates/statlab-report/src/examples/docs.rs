@@ -1973,6 +1973,32 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.doe.response-surface.analyze" => vec![
+            ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
+            (
+                "factors",
+                n(
+                    "2 to 10 numeric columns of settings; a factor with five values set evenly about its middle (a central composite design's) is coded −1 and +1 at its second and fourth values, any other at its lowest and highest.",
+                    "2 a 10 columnas numéricas de valores; un factor con cinco valores repartidos por igual alrededor del central (los de un diseño central compuesto) se codifica −1 y +1 en su segundo y cuarto valores, cualquier otro en el menor y el mayor.",
+                ),
+            ),
+            ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
+            (
+                "model",
+                n(
+                    "The terms: \"full\" (the default) for the linear terms, the squares and the two-factor interactions; \"linear\"; \"squares\" for the linear terms and the squares; \"interactions\" for the linear terms and the interactions.",
+                    "Los términos: \"full\" (por omisión) para los términos lineales, los cuadrados y las interacciones de dos factores; \"linear\"; \"squares\" para los lineales y los cuadrados; \"interactions\" para los lineales y las interacciones.",
+                ),
+            ),
+            ("alpha", n("The significance level of the tests, above 0.", "El nivel de significancia de las pruebas, mayor que 0.")),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
         "stat.regression.fit" => vec![
             ("response", n("The numeric column to predict.", "La columna numérica que se predice.")),
             (
@@ -2666,6 +2692,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.doe.factorial.analyze" => n(
             "At least one factor; no column is a factor twice; the response and the blocks are not factors; each factor has two levels, numbers with at most a center point at their midpoint; \"alpha\" is above 0.",
             "Al menos un factor; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio; \"alpha\" es mayor que 0.",
+        ),
+        "stat.doe.response-surface.analyze" => n(
+            "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
+            "2 a 10 factores; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor toma al menos dos valores; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
         ),
         "stat.anova.glm" => n(
             "At least one factor; no column is a factor or covariate twice; the response is not among them.",

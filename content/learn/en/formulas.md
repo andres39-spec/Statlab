@@ -762,6 +762,25 @@ ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)
 
 The Pareto chart draws |effect| (or |t| when there is error) against the margin; the normal and half-normal plots draw each effect against Φ⁻¹((i − 0.5)/m) and Φ⁻¹(0.5 + 0.5(i − 0.5)/m). The equation in uncoded units substitutes (x − m)/h for each numeric factor. StatLab solves the least squares by Householder QR in double-double arithmetic. See [effects plots](learn:effects-plots) and [factorial designs](learn:factorial-design).
 
+## Analyze response surface design
+
+Each factor is coded (x − m)/h, m the midpoint and h half the distance between the levels coded ±1: a factor with five values set evenly about its middle (a central composite design's −α, −1, 0, +1, +α) takes its second and fourth values as ±1, any other its lowest and highest. The model, the constant, the blocks coded (1, 0, −1), the linear terms, the squares and the two-factor interactions as the model chosen asks, is fitted by least squares; a term whose column is a combination of the columns before it is aliased and left out.
+
+```formula
+y = b₀ + Σ bᵢxᵢ + Σ bᵢᵢxᵢ² + Σᵢ<ⱼ bᵢⱼxᵢxⱼ + ε
+SE coef = S·√cⱼⱼ,   t = b / SE coef,   VIFⱼ = cⱼⱼ·Σ(xᵢⱼ − x̄ⱼ)²,   cⱼⱼ the diagonal of (XᵀX)⁻¹
+SS(group or term) = b̂ᵀV⁻¹b̂ over its columns' block V of (XᵀX)⁻¹,   F = MS / MS(error)
+```
+
+When runs repeat a setting (in the same block), the error splits into pure error and lack of fit. With every linear term and square in the model, the stationary point solves the gradient's equations:
+
+```formula
+x_s = −½ B⁻¹b,   ŷ_s = b₀ + ½ x_sᵀb
+B = the squares' coefficients on its diagonal, half the interactions' off it
+```
+
+The eigenvalues of B say what the point is: all below 0 a maximum, all above 0 a minimum, mixed signs a saddle. The equation in uncoded units substitutes (x − m)/h for each factor. StatLab solves the least squares by Householder QR in double-double arithmetic and B's eigenvalues by Jacobi's rotations. See [response surface designs](learn:response-surface-design).
+
 ## Probability plots
 
 Each value is plotted at its median rank (i − 0.3)/(N + 0.4), on axes stretched so that a sample from the chosen distribution falls on a straight line. The fitted line is:

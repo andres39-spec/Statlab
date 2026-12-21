@@ -1,7 +1,8 @@
 //! Example 5: which settings make the strongest spot weld? A 2³ factorial with two replicates
 //! (the Learn articles' welding experiment): the main effects plot of current, weld time and
 //! electrode force, the interaction plot of each pair, the general linear model of the full factorial, the factorial analysis with each day a block and its effects plots, and a Friedman test of the 8 settings, each
-//! welded once a day on two days; then a 2×2 crossover trial of new electrode caps on the 8 weld
+//! welded once a day on two days; a central composite design about the best corner, whose fitted
+//! surface finds the strongest current and weld time; then a 2×2 crossover trial of new electrode caps on the 8 weld
 //! guns, tested for equivalence with the current caps; and a nested gage R&R study of the pull
 //! tester, since a pull test destroys the weld it measures.
 
@@ -102,6 +103,34 @@ const PULL_STUDY: [[[f64; 2]; 5]; 3] = [
     [[6.99, 6.96], [6.39, 6.46], [6.19, 6.14], [5.80, 5.85], [6.54, 6.72]],
 ];
 
+/// The follow-up response surface: a rotatable central composite design of current (kA) and weld
+/// time (cycles) about 10.5 kA and 17 cycles at 2.5 kN, its 4 corners, 4 axial points at α = √2
+/// and 5 center points, with each weld's strength (kN).
+const SURFACE: [(f64, f64, f64); 13] = [
+    (9.5, 14.0, 6.38),
+    (11.5, 14.0, 7.12),
+    (9.5, 20.0, 6.99),
+    (11.5, 20.0, 7.11),
+    (9.09, 17.0, 6.52),
+    (11.91, 17.0, 7.05),
+    (10.5, 12.76, 6.86),
+    (10.5, 21.24, 7.13),
+    (10.5, 17.0, 7.31),
+    (10.5, 17.0, 7.47),
+    (10.5, 17.0, 7.35),
+    (10.5, 17.0, 7.49),
+    (10.5, 17.0, 7.40),
+];
+
+/// The response surface's columns: current, weld time and strength, a row per weld.
+fn surface() -> Vec<ExampleColumn> {
+    vec![
+        numeric("rsmCurrent", named("CCD current", "Corriente DCC"), SURFACE.iter().map(|run| run.0).collect()),
+        numeric("rsmTime", named("CCD time", "Tiempo DCC"), SURFACE.iter().map(|run| run.1).collect()),
+        numeric("rsmStrength", named("CCD strength", "Resistencia DCC"), SURFACE.iter().map(|run| run.2).collect()),
+    ]
+}
+
 /// The pull study's columns: the technician, the coupon (1 to 15, each tested by one technician
 /// only) and the strength, a row per weld.
 fn pull_study() -> Vec<ExampleColumn> {
@@ -139,8 +168,9 @@ pub fn spot_welding() -> Example {
         .into_iter()
         .chain(cap_trial())
         .chain(pull_study())
+        .chain(surface())
         .collect(),
-        givens: &["2", "8", "10", "16", "2.5", "3.5", "4.5", "8.5", "15"],
+        givens: &["2", "8", "10", "16", "2.5", "3.5", "4.5", "8.5", "15", "10.5", "17", "4", "9.5", "11.5", "14", "20", "5", "13"],
         items: vec![
             N::intro,
             step("stat.anova.main-effects", |c, _| {
@@ -177,6 +207,15 @@ pub fn spot_welding() -> Example {
                 object([("column", text(c("strength"))), ("treatment", text(c("setting"))), ("block", text(c("day")))])
             }),
             N::friedman,
+            step("stat.doe.response-surface.analyze", |c, _| {
+                object([
+                    ("response", text(c("rsmStrength"))),
+                    ("factors", names(c, ["rsmCurrent", "rsmTime"])),
+                    ("blocks", statlab_data::json::Js::Null),
+                    ("model", text("full")),
+                ])
+            }),
+            N::surface,
             step("stat.equivalence.crossover", |c, lang| {
                 object([
                     ("column", text(c("capStrength"))),

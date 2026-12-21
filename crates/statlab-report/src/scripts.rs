@@ -47,6 +47,7 @@ pub mod readers;
 pub mod regression;
 pub mod relation_graphs;
 pub mod resampling;
+pub mod response_surface;
 pub mod run_chart;
 pub mod rust_program;
 pub mod sample_size;

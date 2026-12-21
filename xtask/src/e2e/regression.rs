@@ -1,5 +1,5 @@
 //! Stat › Regression › Fitted line plot (P6a), Fit regression model (P6b, its stepwise selection P6c), Best subsets (P6d) and
-//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g), Stat › Regression › Response optimizer (P6h) and Stat › DOE › Factorial design › Analyze factorial design (P7b) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g), Stat › Regression › Response optimizer (P6h) and Stat › DOE › Factorial design › Analyze factorial design (P7b) and Response surface design › Analyze response surface design (P7e) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -16,6 +16,7 @@ pub const TESTS: &[Test] = &[
     ("regression: a general linear model of two crossed factors with Tukey's comparisons, refusing no factor", general_linear_model_runs),
     ("regression: the response optimizer maximizing a curve, refusing a goal without limits", response_optimizer_runs),
     ("regression: a replicated 2x2 factorial with a text factor, refusing a factor of four levels", factorial_runs),
+    ("regression: a central composite design's surface and its maximum, refusing a factor of one value", response_surface_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -349,6 +350,44 @@ fn factorial_runs(site: &Site) -> Result<()> {
     for expected in
         ["Yield", "Temp", "Supplier", "0.707107", "Pareto chart of the standardized effects", "Normal plot of the standardized effects"]
     {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn response_surface_runs(site: &Site) -> Result<()> {
+    // Montgomery's chemical process (Design and Analysis of Experiments, 8th ed., Example 11.2): a
+    // rotatable central composite design of time and temperature with 5 center points.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Yield", "type": "numeric", "values": [76.5, 77.0, 78.0, 79.5, 79.9, 80.3, 80.0, 79.7, 79.8, 78.4, 75.6, 78.5, 77.0] },
+        { "name": "Time", "type": "numeric", "values": [80, 80, 90, 90, 85, 85, 85, 85, 85, 92.07, 77.93, 85, 85] },
+        { "name": "Temp", "type": "numeric", "values": [170, 180, 170, 180, 175, 175, 175, 175, 175, 175, 175, 182.07, 167.93] },
+        { "name": "Line", "type": "numeric", "values": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+    ])))?;
+    page.wait_eq("76.5".to_owned(), |page| cell(page, 0, 0))?;
+    let path = ["Stat", "DOE", "Response surface design", "Analyze response surface design"];
+    let dialog = open_dialog(&mut page, &path, "Analyze response surface design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Choose at least 2 factors.")))?;
+    let factors = page.find(Some(dialog), "listbox", Name::Is("Factors"))?;
+    page.pick_options(factors, &["C2 Time", "C4 Line"], true)?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Line takes only one value")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.pick_options(factors, &["C4 Line"], false)?;
+    page.pick_options(factors, &["C3 Temp"], true)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.response-surface.analyze");
+    // Five values set evenly about 85 and 175: coded by the second and fourth.
+    let ranges: Vec<Vec<f64>> = serde_json::from_value(call["input"]["ranges"].clone()).map_err(|e| e.to_string())?;
+    assert_eq!(ranges, [[80.0, 90.0], [170.0, 180.0]]);
+    assert_eq!(call["input"]["terms"], json!([[0], [1], [0, 0], [1, 1], [0, 1]]));
+    // The book's maximum: about 80.21 at 86.95 minutes and 176.53 °F.
+    let text = page.text(entry)?;
+    for expected in ["Yield", "Time", "Temp", "maximum", "80.2124", "86.9462", "176.529", "Stationary point"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

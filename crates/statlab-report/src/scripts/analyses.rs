@@ -48,6 +48,7 @@ use super::readers::{finished_status, read};
 use super::regression::{FittedLineSettings, fitted_line_script};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
 use super::resampling::{ResamplingSettings, resampling_script};
+use super::response_surface::{SurfaceModel, SurfaceSettings, response_surface_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
@@ -151,6 +152,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.regression.poisson", "poisson_regression.py"),
     ("stat.regression.optimizer", "response_optimizer.py"),
     ("stat.doe.factorial.analyze", "analyze_factorial_design.py"),
+    ("stat.doe.response-surface.analyze", "analyze_response_surface_design.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -896,6 +898,18 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 residuals: flag(s, "residuals")?,
             };
             factorial_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.response-surface.analyze" => {
+            let model = text(s, "model")?;
+            let settings = SurfaceSettings {
+                response: column(s, "response")?,
+                factors: columns(s, "factors")?,
+                blocks: optional_column(s, "blocks")?,
+                model: SurfaceModel::parse(&model).ok_or_else(|| format!("Unknown model: {model}."))?,
+                alpha: number(s, "alpha")?,
+                residuals: flag(s, "residuals")?,
+            };
+            response_surface_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

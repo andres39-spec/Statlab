@@ -762,6 +762,25 @@ ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)
 
 El diagrama de Pareto dibuja |efecto| (o |t| cuando hay error) contra el margen; las gráficas normal y seminormal dibujan cada efecto contra Φ⁻¹((i − 0.5)/m) y Φ⁻¹(0.5 + 0.5(i − 0.5)/m). La ecuación en unidades sin codificar sustituye (x − m)/h por cada factor numérico. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Ve [las gráficas de efectos](learn:effects-plots) y [los diseños factoriales](learn:factorial-design).
 
+## Analizar diseño de superficie de respuesta
+
+Cada factor se codifica (x − m)/h, m el punto medio y h la mitad de la distancia entre los niveles codificados ±1: un factor con cinco valores repartidos por igual alrededor del central (−α, −1, 0, +1, +α de un diseño central compuesto) toma su segundo y cuarto valores como ±1, cualquier otro su menor y su mayor. El modelo, la constante, los bloques codificados (1, 0, −1), los términos lineales, los cuadrados y las interacciones de dos factores según el modelo elegido, se ajusta por mínimos cuadrados; un término cuya columna es combinación de las anteriores tiene alias y se deja fuera.
+
+```formula
+y = b₀ + Σ bᵢxᵢ + Σ bᵢᵢxᵢ² + Σᵢ<ⱼ bᵢⱼxᵢxⱼ + ε
+EE coef = S·√cⱼⱼ,   t = b / EE coef,   FIVⱼ = cⱼⱼ·Σ(xᵢⱼ − x̄ⱼ)²,   cⱼⱼ la diagonal de (XᵀX)⁻¹
+SC(grupo o término) = b̂ᵀV⁻¹b̂ sobre el bloque V de sus columnas en (XᵀX)⁻¹,   F = CM / CM(error)
+```
+
+Cuando hay corridas que repiten un ajuste (en el mismo bloque), el error se divide en error puro y falta de ajuste. Con cada término lineal y cada cuadrado en el modelo, el punto estacionario resuelve las ecuaciones del gradiente:
+
+```formula
+x_s = −½ B⁻¹b,   ŷ_s = b₀ + ½ x_sᵀb
+B = los coeficientes de los cuadrados en su diagonal, la mitad de los de las interacciones fuera de ella
+```
+
+Los valores propios de B dicen qué es el punto: todos menores que 0 un máximo, todos mayores que 0 un mínimo, signos mezclados una silla. La ecuación en unidades sin codificar sustituye (x − m)/h por cada factor. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble y los valores propios de B por las rotaciones de Jacobi. Ve [los diseños de superficie de respuesta](learn:response-surface-design).
+
 ## Gráficas de probabilidad
 
 Cada valor se grafica en su rango mediano (i − 0.3)/(N + 0.4), sobre ejes estirados para que una muestra de la distribución elegida caiga en línea recta. La línea ajustada es:

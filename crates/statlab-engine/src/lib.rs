@@ -49,6 +49,7 @@ pub mod quality_tools;
 pub mod regression;
 pub mod relation_graphs;
 pub mod resampling;
+pub mod response_surface;
 pub mod sample_size;
 pub mod spread_graphs;
 pub mod tables;
@@ -172,6 +173,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.regression.poisson",
     "stat.regression.optimizer",
     "stat.doe.factorial.analyze",
+    "stat.doe.response-surface.analyze",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -273,6 +275,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.regression.poisson" => run_with(input, |input| glm::poisson_regression(&input)),
         "stat.regression.optimizer" => run_with(input, |input| optimizer::response_optimizer(&input)),
         "stat.doe.factorial.analyze" => run_with(input, |input| factorial::analyze_factorial(&input)),
+        "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

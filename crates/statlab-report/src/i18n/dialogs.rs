@@ -1582,8 +1582,29 @@ pub const rsmSummaryBoxBehnken: Localized = Localized {
 pub const rsmSummaryRanges: Localized = Localized { en: "The factors run over {ranges}.", es: "Los factores van por {ranges}." };
 pub const rsmRange: Localized = Localized { en: "{name} from {low} to {high}", es: "{name} de {low} a {high}" };
 pub const rsmSummaryAnalyze: Localized = Localized {
-    en: "Fit the results with Stat › Regression › Fit regression model, its terms quadratic.",
-    es: "Ajusta los resultados con Estadísticas › Regresión › Ajustar modelo de regresión, con términos cuadráticos.",
+    en: "Analyze the results with Stat › DOE › Response surface design › Analyze response surface design.",
+    es: "Analiza los resultados con Estadísticas › DOE › Diseño de superficie de respuesta › Analizar diseño de superficie de respuesta.",
+};
+pub const rsaFactorsHint: Localized = Localized {
+    en: "From 2 to 10 numeric columns of settings. A factor with five values set evenly about its middle (a central composite design's) is coded −1 and +1 at its second and fourth values; any other at its lowest and highest. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "De 2 a 10 columnas numéricas de valores. Un factor con cinco valores repartidos por igual alrededor del central (los de un diseño central compuesto) se codifica −1 y +1 en su segundo y cuarto valores; cualquier otro en el menor y el mayor. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const rsaTooFew: Localized = Localized { en: "Choose at least 2 factors.", es: "Elige al menos 2 factores." };
+pub const rsaOneValue: Localized = Localized {
+    en: "{name} takes only one value; a factor needs at least two.",
+    es: "{name} toma un solo valor; un factor necesita al menos dos.",
+};
+pub const rsaModel: Localized = Localized { en: "Terms", es: "Términos" };
+pub const rsaModelFull: Localized = Localized {
+    en: "Full quadratic: linear, squares and 2-way interactions",
+    es: "Cuadrático completo: lineales, cuadrados e interacciones de 2 factores",
+};
+pub const rsaModelLinear: Localized = Localized { en: "Linear", es: "Lineal" };
+pub const rsaModelSquares: Localized = Localized { en: "Linear and squares", es: "Lineales y cuadrados" };
+pub const rsaModelInteractions: Localized = Localized { en: "Linear and 2-way interactions", es: "Lineales e interacciones de 2 factores" };
+pub const rsaAlphaHint: Localized = Localized {
+    en: "For the tests of the terms and of the lack of fit.",
+    es: "Para las pruebas de los términos y de la falta de ajuste.",
 };
 pub const rsmLogComposite: Localized = Localized {
     en: "Created a central composite design: {factors} factors, {runs} runs, {blocks}, α = {alpha}, in columns {first} to {last}{order}.",
@@ -2388,6 +2409,15 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("genSummary", genSummary),
     ("genSummaryAnalyze", genSummaryAnalyze),
     ("genLog", genLog),
+    ("rsaFactorsHint", rsaFactorsHint),
+    ("rsaTooFew", rsaTooFew),
+    ("rsaOneValue", rsaOneValue),
+    ("rsaModel", rsaModel),
+    ("rsaModelFull", rsaModelFull),
+    ("rsaModelLinear", rsaModelLinear),
+    ("rsaModelSquares", rsaModelSquares),
+    ("rsaModelInteractions", rsaModelInteractions),
+    ("rsaAlphaHint", rsaAlphaHint),
     ("rsmType", rsmType),
     ("rsmComposite", rsmComposite),
     ("rsmBoxBehnken", rsmBoxBehnken),

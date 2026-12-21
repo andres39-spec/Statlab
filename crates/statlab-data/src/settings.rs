@@ -1065,6 +1065,14 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("alpha", num_from(0.000_001, 0.5)),
             ("residuals", Shape::Bool),
         ]),
+        "stat.doe.response-surface.analyze" => obj(vec![
+            ("response", Shape::Column),
+            ("factors", columns(2, 10)),
+            ("blocks", Shape::OptionalColumn),
+            ("model", choice(&["full", "linear", "squares", "interactions"])),
+            ("alpha", num_from(0.000_001, 0.5)),
+            ("residuals", Shape::Bool),
+        ]),
         "stat.regression.optimizer" => obj(vec![
             (
                 "responses",
@@ -1236,7 +1244,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
                 && (!is_column(s, "standard") || ![rating, sample, appraiser].contains(&standard))
         }
         "stat.quality.pareto" => combine_ok(field(s, "combine")),
-        "stat.doe.factorial.analyze" => {
+        "stat.doe.factorial.analyze" | "stat.doe.response-surface.analyze" => {
             let mut used: Vec<f64> = items(s, "factors").iter().filter_map(maybe).collect();
             let factors = used.len();
             used.push(n(s, "response"));

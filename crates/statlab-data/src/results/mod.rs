@@ -115,6 +115,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.regression.poisson",
     "stat.regression.optimizer",
     "stat.doe.factorial.analyze",
+    "stat.doe.response-surface.analyze",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
 ];

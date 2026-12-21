@@ -47,6 +47,7 @@ mod references;
 mod regression;
 mod relation_graphs;
 mod resampling;
+mod response_surface;
 mod sample_size;
 mod spread_graphs;
 mod tables;
@@ -466,6 +467,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(general_linear_model::TESTS);
     tests.extend_from_slice(optimizer::TESTS);
     tests.extend_from_slice(factorial::TESTS);
+    tests.extend_from_slice(response_surface::TESTS);
     tests.extend_from_slice(best_subsets::TESTS);
     tests.extend_from_slice(glm::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);

@@ -244,7 +244,7 @@ const STAT: MenuEntry = submenu(
                     &[
                         command("create", "Create response surface design…", "Crear diseño de superficie de respuesta…"),
                         SEP,
-                        leaf("analyze", "Analyze response surface design", "Analizar diseño de superficie de respuesta", "P7"),
+                        command("analyze", "Analyze response surface design…", "Analizar diseño de superficie de respuesta…"),
                     ],
                 ),
                 leaf("mixture", "Mixture design", "Diseño de mezclas", "P7"),
