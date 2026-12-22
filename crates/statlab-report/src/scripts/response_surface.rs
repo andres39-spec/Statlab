@@ -157,7 +157,8 @@ Y = [Fraction(v) for v in y]
 # Each factor's midpoint m and half range h, as doubles, and each row's coded value (x - m)/h.
 coding = [(low + (high - low) / 2, (high - low) / 2) for low, high in ranges]
 coded = [[(Fraction(v) - Fraction(middle)) / Fraction(half) for v in f] for f, (middle, half) in zip(x, coding)]
-center_points = sum(all(c[i] == 0 for c in coded) for i in range(n))
+# A center point within 1e-9 of the middle: levels written as decimals can miss it by a unit in the last place.
+center_points = sum(all(abs(c[i]) <= Fraction(1e-9) for c in coded) for i in range(n))
 block_count = max(blocks) + 1 if blocks else 1
 
 # ---- The design matrix: the constant, the blocks, the terms --------------------------------------
@@ -325,7 +326,10 @@ if all((a,) in reported and (a, a) in reported for a in range(k)) and all(
             B[a][c] = B[c][a] = reported.get((a, c), Fraction(0)) / 2
     point = solve(B, [[-v / 2] for v in linear])
     eigenvalues = sorted(np.linalg.eigvalsh(np.array([[float(v) for v in row] for row in B])).tolist(), reverse=True)
-    if point is not None and all(v != 0 for v in eigenvalues):
+    # A curvature within 1e-9 of the response's spread is none: on a ridge or a plane the squares are
+    # rounding dust, and there is no single top or bottom.
+    curved = sst > 0 and all(Fraction(v) ** 2 > Fraction(1e-9) ** 2 * sst / n for v in eigenvalues)
+    if point is not None and curved:
         point = [row[0] for row in point]
         uncoded = [to_float(Fraction(coding[a][0]) + point[a] * Fraction(coding[a][1])) for a in range(k)]
         kind = "maximum" if all(v < 0 for v in eigenvalues) else "minimum" if all(v > 0 for v in eigenvalues) else "saddle"
@@ -430,9 +434,12 @@ pub fn response_surface_script(
     let y: Vec<f64> = used.iter().filter_map(|&i| finite(&response[i])).collect();
     let x: Vec<Vec<f64>> = factor_values.iter().map(|f| used.iter().filter_map(|&i| finite(&f[i])).collect()).collect();
     let names: Vec<String> = settings.factors.iter().map(|&c| variable_name(worksheet, c)).collect();
+    // Each factor is coded from every value in its column, so a run whose response is missing
+    // does not move the levels the rest are coded by.
     let mut ranges: Vec<[f64; 2]> = Vec::with_capacity(k);
-    for (values, name) in x.iter().zip(&names) {
-        let range = coding_levels(values).ok_or_else(|| format!("{name} must take at least two different values."))?;
+    for (column, name) in factor_values.iter().zip(&names) {
+        let values: Vec<f64> = column.iter().filter_map(finite).collect();
+        let range = coding_levels(&values).ok_or_else(|| format!("{name} must take at least two different values."))?;
         ranges.push(range);
     }
     // The blocks in the rows used, renumbered in the column's order.
@@ -451,7 +458,7 @@ pub fn response_surface_script(
     let letters = statlab_data::doe_design::factor_letters(k);
     let ranges_py = format!("[{}]", ranges.iter().map(|r| py_list(r)).collect::<Vec<_>>().join(", "));
     let mut code = format!(
-        "# Analyze response surface design of {response_name}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom fractions import Fraction\n\nimport numpy as np\nfrom scipy import stats\n\n# The response ({response_name}) in the rows where it, every factor and the block have a value.\ny = {}\n# The factors, their letters, and each one's value in each row.\nnames = {}\nletters = {}\nx = [\n{}\n]\n# Each factor's levels coded -1 and +1: a central composite design's cube, or the lowest and highest values.\nranges = {}\n# Each row's block, from 0 (None: one block).\nblocks = {}\n# The terms: [a] a factor, [a, a] its square, [a, b] two factors' interaction (0 the first factor).\nterms = {}\nalpha = {}  # the significance level\nrows = [{}]  # each row's place in the worksheet\n",
+        "# Analyze response surface design of {response_name}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom fractions import Fraction\n\nimport numpy as np\nfrom scipy import stats\n\n# The response ({response_name}) in the rows where it, every factor and the block have a value.\ny = {}\n# The factors, their letters, and each one's value in each row.\nnames = {}\nletters = {}\nx = [\n{}\n]\n# Each factor's levels coded -1 and +1, from every value in its column: a central composite design's cube, or the lowest and highest values.\nranges = {}\n# Each row's block, from 0 (None: one block).\nblocks = {}\n# The terms: [a] a factor, [a, a] its square, [a, b] two factors' interaction (0 the first factor).\nterms = {}\nalpha = {}  # the significance level\nrows = [{}]  # each row's place in the worksheet\n",
         py_list(&y),
         json_texts(&names),
         json_texts(&letters),

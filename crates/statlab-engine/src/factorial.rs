@@ -171,6 +171,9 @@ pub struct Aliased {
     pub term: usize,
     pub with: Option<usize>,
     pub sign: i8,
+    /// Confounded with the blocks: the term's column is the same within each block, so the
+    /// blocks' columns hold it.
+    pub blocks: bool,
 }
 
 /// An effect as the effects plots draw it.
@@ -568,7 +571,12 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
                     Source::Term { term: other } if !fit.aliased[i] => same(&values[j], &values[i]).map(|sign| (other, sign)),
                     _ => None,
                 });
-                Some(Aliased { term: *term, with: found.map(|f| f.0), sign: found.map_or(1, |f| f.1) })
+                let blocks = found.is_none()
+                    && input
+                        .blocks
+                        .as_ref()
+                        .is_some_and(|blocks| (0..n).all(|i| (0..i).all(|h| blocks[h] != blocks[i] || values[j][h] == values[j][i])));
+                Some(Aliased { term: *term, with: found.map(|f| f.0), sign: found.map_or(1, |f| f.1), blocks })
             }
             _ => None,
         })

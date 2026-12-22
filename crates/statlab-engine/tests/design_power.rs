@@ -154,3 +154,18 @@ fn refuses_what_it_cannot_use() {
     input["powers"] = json!([1]);
     assert_eq!(refuses(input), "Each power value must be between 0 and 1.");
 }
+
+/// A level far below anything used is answered, not taken as power 1: 1 − α/2 rounds to 1 below
+/// 2.2e-16, which once gave no t quantile and a NaN that `min` turned into 1 (the gate review).
+#[test]
+fn tiny_levels_give_tiny_powers() {
+    let at = |alpha: f64| {
+        let out = run(&json!({ "corners": 16, "terms": 5, "centers": 0, "replicates": [2], "effects": [2], "powers": [],
+            "sigma": 1, "alpha": alpha }));
+        out["rows"][0]["power"].as_f64()
+    };
+    let p2 = at(2e-16).unwrap();
+    assert!((p2 / 1.1089e-7 - 1.0).abs() < 1e-3, "{p2}");
+    let p20 = at(1e-20).unwrap();
+    assert!(p20 > 0.0 && p20 < 1e-10, "{p20}");
+}

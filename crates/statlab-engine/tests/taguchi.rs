@@ -184,3 +184,30 @@ fn reproduces_the_reference_cases() {
         }
     }
 }
+
+/// The models of the means are fitted to each run's exact mean, so values a billion off keep the
+/// sums of squares that the same values less a billion give (the gate review found about 8 digits
+/// when the rounded means were fitted).
+#[test]
+fn means_a_billion_off_keep_their_sums_of_squares() {
+    let mut near = crimps();
+    let mut far = crimps();
+    for (j, (a, b)) in near.responses.iter_mut().zip(far.responses.iter_mut()).enumerate() {
+        for (i, (x, y)) in a.iter_mut().zip(b.iter_mut()).enumerate() {
+            // Small values a billion off, whose difference from a billion is exact.
+            let small = x.unwrap() * 1e-3 + 0.000123 * ((i * 3 + j) % 7) as f64;
+            let big = 1e9 + small;
+            *x = Some(big - 1e9);
+            *y = Some(big);
+        }
+    }
+    let ss = |input: &TaguchiInput| -> Vec<f64> {
+        let out = serde_json::to_value(analyze_taguchi(input).unwrap()).unwrap();
+        let mean = out["characteristics"].as_array().unwrap().iter().find(|c| c["kind"] == "mean").unwrap().clone();
+        mean["model"]["anova"].as_array().unwrap().iter().map(|row| row["ss"].as_f64().unwrap()).collect()
+    };
+    let (a, b) = (ss(&near), ss(&far));
+    for (x, y) in a.iter().zip(&b) {
+        assert!((x - y).abs() <= 1e-11 * a.last().unwrap(), "{a:?} against {b:?}");
+    }
+}

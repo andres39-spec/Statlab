@@ -571,6 +571,7 @@ mod tests {
             // The power, by plainDesIntro.
             "plainDesPowerRow",
             "plainDesRepRow",
+            "plainDesEffectAny",
             // The confidence, by plainTiIntro.
             "plainTiShort",
             "plainTiTargetNone",

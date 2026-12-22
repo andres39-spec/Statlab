@@ -60,6 +60,12 @@ pub struct SurfaceInput {
     pub rows: Vec<usize>,
 }
 
+/// A curvature (an eigenvalue of B) within this share of the response's spread is taken as none.
+const FLAT_CURVATURE: f64 = 1e-9;
+
+/// A coded value within this of 0 is the middle of its factor's range.
+const CENTER_ROUNDING: f64 = 1e-9;
+
 fn default_alpha() -> f64 {
     0.05
 }
@@ -308,6 +314,9 @@ pub fn analyze_response_surface(input: &SurfaceInput) -> Result<SurfaceOutput, E
     if input.factors.iter().any(|f| f.len() != n) {
         return Err(EngineError::new("Every factor needs a value in every row."));
     }
+    if n < 2 {
+        return Err(EngineError::new("The design needs at least two runs with a response."));
+    }
     if input.ranges.len() != k {
         return Err(EngineError::new("Give each factor's low and high levels."));
     }
@@ -351,7 +360,9 @@ pub fn analyze_response_surface(input: &SurfaceInput) -> Result<SurfaceOutput, E
     let coding: Vec<(f64, f64)> = input.ranges.iter().map(|&[low, high]| (low + (high - low) / 2.0, (high - low) / 2.0)).collect();
     let coded: Vec<Vec<f64>> =
         input.factors.iter().zip(&coding).map(|(factor, &(middle, half))| factor.iter().map(|&x| (x - middle) / half).collect()).collect();
-    let center_points = (0..n).filter(|&i| coded.iter().all(|f| f[i] == 0.0)).count();
+    // A center point within rounding of the middle: a design's levels written as decimals can put
+    // the middle a unit in the last place from the center runs.
+    let center_points = (0..n).filter(|&i| coded.iter().all(|f| f[i].abs() <= CENTER_ROUNDING)).count();
 
     // The design matrix: the constant, the blocks, the terms.
     let mut sources: Vec<Source> = vec![Source::Constant];
@@ -614,16 +625,21 @@ pub fn analyze_response_surface(input: &SurfaceInput) -> Result<SurfaceOutput, E
             }
         };
         let b_matrix: Vec<Vec<f64>> = (0..k).map(|a| (0..k).map(|c| entry(a, c)).collect::<Option<_>>()).collect::<Option<_>>()?;
+        let eigenvalues = symmetric_eigenvalues(&b_matrix);
+        // A curvature no larger than rounding against the response's own spread is none: on a
+        // ridge or a plane the squares come out as dust, and solving with them would put the
+        // point at 1e15 or 1e30.
+        let spread = ldexp((fit.sst / n as f64).sqrt(), -sy);
+        if spread.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) || eigenvalues.iter().any(|l| l.abs() <= FLAT_CURVATURE * spread) {
+            return None;
+        }
         let half: Vec<f64> = linear.iter().map(|b| -b / 2.0).collect();
         let point = solve(&b_matrix, &half)?;
         let fit = finite(constant + point.iter().zip(&linear).map(|(x, b)| x * b).sum::<f64>() / 2.0)?;
-        let eigenvalues = symmetric_eigenvalues(&b_matrix);
         let kind = if eigenvalues.iter().all(|&l| l < 0.0) {
             StationaryKind::Maximum
         } else if eigenvalues.iter().all(|&l| l > 0.0) {
             StationaryKind::Minimum
-        } else if eigenvalues.contains(&0.0) {
-            return None;
         } else {
             StationaryKind::Saddle
         };

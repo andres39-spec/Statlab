@@ -22,7 +22,8 @@ Lenth's (1989) "Quick and easy analysis of unreplicated factorials" (Technometri
   and its absolute value against Phi^-1(0.5 + 0.5(i - 0.5)/m), values within 1e-12 of each other
   tied and taken in the terms' order.
 - The alias chains: the effects of up to three factors whose columns equal a fitted term's, or its
-  negative, over every row; an aliased term names the first fitted term whose column it repeats.
+  negative, over every row; an aliased term names the first fitted term whose column it repeats,
+  and is confounded with the blocks when its column is the same within each block.
 - The equation in uncoded units at each combination of the text factors' levels: each numeric
   factor's coded value (x - m)/h, m its levels' midpoint and h half their distance, expanded, from
   the coefficients rounded to doubles as the engine reports them; the blocks and the center
@@ -262,7 +263,10 @@ def analyze(inp):
                     if sign is not None:
                         found = (sources[i][1], sign)
                         break
-            aliased_out.append({'term': source[1], 'with': found[0] if found else None, 'sign': found[1] if found else 1})
+            confounded = found is None and blocks is not None and all(
+                X[j][h] == X[j][i] for i in range(n) for h in range(i) if blocks[h] == blocks[i])
+            aliased_out.append({'term': source[1], 'with': found[0] if found else None, 'sign': found[1] if found else 1,
+                                'blocks': confounded})
     candidates = [list(c) for r in (1, 2, 3) for c in itertools.combinations(range(k), r)]
     candidates.sort(key=lambda c: (len(c), c))
     model = [s_[1] for j, s_ in enumerate(sources) if s_[0] == 'term' and not aliased[j]]
@@ -402,6 +406,11 @@ out = case("Montgomery's filtration rate, reduced", FILTRATION, full(4), [[0], [
 check(abs([r for r in out['anova'] if r['kind'] == 'error'][0]['ss'] - 195.125) < 1e-9, 'filtration SSE 195.125 (Table 6.13)')
 blocks = [int(math.prod(f[i] for f in full(4)) > 0) for i in range(16)]
 case("Montgomery's filtration rate in two blocks", FILTRATION, full(4), every(4, 2), blocks=blocks)
+# A 2^3 in two blocks on ABC with every term asked for: ABC is confounded with the blocks, not with
+# another term.
+blocks3 = [int(math.prod(f[i] for f in full(3)) > 0) for i in range(8)]
+out = case('A 2^3 in two blocks with ABC asked for', [12.1, 15.4, 13.0, 17.9, 11.6, 16.2, 13.8, 18.5], full(3), every(3, 3), blocks=blocks3)
+check(out['aliased'] == [{'term': 6, 'with': None, 'sign': 1, 'blocks': True}], 'ABC confounded with the blocks')
 
 adhesive_factors = full(3)
 adhesive_factors.append([adhesive_factors[0][i] * adhesive_factors[1][i] * adhesive_factors[2][i] for i in range(8)])

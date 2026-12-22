@@ -11,6 +11,7 @@ const TOLD: usize = 4;
 words! {
     plainDesIntro: "This works out, before you run the experiment, how likely it is to notice a setting that really changes the result. A setting's effect is how much the average result moves when that setting goes from its low level to its high one, and the power is the chance of noticing an effect of a given size when it is really there.", "Esto calcula, antes de hacer el experimento, qué tan probable es notar un ajuste que de verdad cambia el resultado. El efecto de un ajuste es cuánto se mueve el resultado promedio cuando ese ajuste pasa de su nivel bajo a su nivel alto, y la potencia es la probabilidad de notar un efecto de cierto tamaño cuando de verdad existe.";
     plainDesFactorial: "The plan tries every one of {corners} combinations of high and low levels of {k} settings, and each copy of the plan runs all of them once.", "El plan prueba cada una de {corners} combinaciones de niveles altos y bajos de {k} ajustes, y cada copia del plan las corre todas una vez.";
+    plainDesFraction: "The plan tries {corners} of the {all} combinations of high and low levels of {k} settings, chosen so that each setting is high in half of them, and each copy of the plan runs all {corners} once.", "El plan prueba {corners} de las {all} combinaciones de niveles altos y bajos de {k} ajustes, elegidas para que cada ajuste esté alto en la mitad de ellas, y cada copia del plan las corre todas una vez.";
     plainDesPb: "The plan screens {k} settings in {corners} runs, each setting high in half of them and low in the other half, and each copy of the plan runs all of them once.", "El plan revisa {k} ajustes en {corners} corridas, cada ajuste alto en la mitad de ellas y bajo en la otra mitad, y cada copia del plan las corre todas una vez.";
     plainDesCopies: "{r} copies of the plan", "{r} copias del plan";
     plainDesCopy: "one copy of the plan", "una copia del plan";
@@ -20,6 +21,7 @@ words! {
     plainDesRepNone: "No number of copies up to a million notices an effect of {effect} that often.", "Ninguna cantidad de copias hasta un millón nota un efecto de {effect} con esa frecuencia.";
     plainDesEffectRow: "With {copies} ({runs} runs in all), the experiment notices an effect of {effect} {chance}.", "Con {copies} ({runs} corridas en total), el experimento nota un efecto de {effect} {chance}.";
     plainDesEffectNone: "With {copies} ({runs} runs in all), no effect is noticed that often.", "Con {copies} ({runs} corridas en total), ningún efecto se nota con esa frecuencia.";
+    plainDesEffectAny: "With {copies} ({runs} runs in all), even no effect at all is flagged that often by luck alone, so every effect reaches that power; aim for a higher power.", "Con {copies} ({runs} corridas en total), incluso sin efecto alguno el puro azar lo señala con esa frecuencia, así que todo efecto alcanza esa potencia; apunta a una potencia mayor.";
     plainDesSpread: "These numbers lean on your guess of the ordinary scatter between runs made at the same settings, a typical distance of {sigma} from their average: if the real scatter is larger, you need more runs.", "Estos números dependen de lo que supones de la dispersión ordinaria entre corridas hechas con los mismos ajustes, una distancia típica de {sigma} a su promedio: si la dispersión real es mayor, necesitas más corridas.";
     plainDesCenters: "Runs with every setting halfway between its levels help judge the scatter and show whether the result bends between the levels, but they make no effect any sharper: only more copies of the plan do.", "Las corridas con cada ajuste a la mitad entre sus niveles ayudan a juzgar la dispersión y muestran si el resultado se curva entre los niveles, pero no hacen más nítido ningún efecto: solo más copias del plan lo hacen.";
     plainDesNext: "Next: build the design with that many copies, run it in random order and analyze it; noticing a real effect at least 80 times in 100 is a common aim.", "Siguiente paso: crea el diseño con esas copias, córrelo en orden aleatorio y analízalo; notar un efecto real por lo menos 80 veces de cada 100 es una meta común.";
@@ -82,13 +84,20 @@ pub fn design_power_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value
                     ("chance", chance(row["power"].as_f64().unwrap_or(f64::NAN))),
                 ],
             ),
+            // A target at or below the level: luck alone flags that often, so any effect reaches it.
+            _ if row["target"].as_f64().is_some_and(|target| target <= alpha) => {
+                m("plainDesEffectAny", &[("copies", copies(row)), ("runs", runs(row))])
+            }
             _ => m("plainDesEffectNone", &[("copies", copies(row)), ("runs", runs(row))]),
         });
     }
     if rows.len() > TOLD {
         told.push(m("plainPwMore", &[("k", num("count", (rows.len() - TOLD) as f64))]));
     }
-    let design = if meta["design"].as_str() == Some("factorial") {
+    let all = meta["factors"].as_f64().map_or(f64::NAN, |k| 2f64.powf(k));
+    let design = if meta["design"].as_str() == Some("factorial") && meta["corners"].as_f64().is_some_and(|c| c < all) {
+        m("plainDesFraction", &[("corners", n("count", &meta["corners"])), ("all", num("count", all)), ("k", n("count", &meta["factors"]))])
+    } else if meta["design"].as_str() == Some("factorial") {
         m("plainDesFactorial", &[("corners", n("count", &meta["corners"])), ("k", n("count", &meta["factors"]))])
     } else {
         m("plainDesPb", &[("k", n("count", &meta["factors"])), ("corners", n("count", &meta["corners"]))])

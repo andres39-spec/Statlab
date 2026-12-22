@@ -173,6 +173,15 @@ fn centred(values: &[f64]) -> (f64, f64, i32) {
     (ldexp(m, -k), ss, k)
 }
 
+/// What a run's mean, rounded to a double, leaves of the exact mean: the mean of the departures
+/// from it, so that the models of the means keep their digits on values far from 0.
+fn mean_remainder(values: &[f64]) -> f64 {
+    let k = unit_shift(values);
+    let scaled: Vec<f64> = values.iter().map(|&v| ldexp(v, k)).collect();
+    let m = mean(&scaled).unwrap_or(0.0);
+    ldexp(fsum(scaled.iter().map(|&v| v - m)) / scaled.len() as f64, -k)
+}
+
 /// A run's signal-to-noise ratio, mean and standard deviation.
 fn summarize(values: &[f64], signal: Signal) -> (Option<f64>, f64, Option<f64>) {
     let n = values.len();
@@ -233,7 +242,8 @@ fn coded(levels_of: &[Vec<usize>], counts: &[usize]) -> (Vec<Vec<usize>>, Vec<Ve
 }
 
 /// The linear model of y on the factors, and what it predicts at the levels `at`.
-fn model(y: &[f64], levels_of: &[Vec<usize>], counts: &[usize], at: Option<&[usize]>) -> (Model, Option<f64>) {
+/// `y` is given less `offset`, which the constant and the prediction add back.
+fn model(y: &[f64], offset: f64, levels_of: &[Vec<usize>], counts: &[usize], at: Option<&[usize]>) -> (Model, Option<f64>) {
     let n = y.len();
     let sy = unit_shift(y);
     let ys: Vec<f64> = y.iter().map(|&v| ldexp(v, sy)).collect();
@@ -267,9 +277,15 @@ fn model(y: &[f64], levels_of: &[Vec<usize>], counts: &[usize], at: Option<&[usi
         });
         let b = coefficient_of(j);
         let se = (!fit.aliased[j]).then_some(()).and(mse).map(|mse| (mse * inverse[j][j]).sqrt());
-        let t = b.zip(se).filter(|(_, se)| *se > 0.0).map(|(b, se)| b / se);
+        let coefficient = b.and_then(back).map(|b| if j == 0 { b + offset } else { b });
+        // The constant's t is of the constant with the offset added back.
+        let t = if j == 0 && offset != 0.0 {
+            coefficient.zip(se.and_then(back)).filter(|(_, se)| *se > 0.0).map(|(b, se)| b / se)
+        } else {
+            b.zip(se).filter(|(_, se)| *se > 0.0).map(|(b, se)| b / se)
+        };
         let p = t.map(|t| t_two_sided(t, df_error as f64));
-        coefficients.push(Coefficient { factor, level, coefficient: b.and_then(back), se: se.and_then(back), t, p });
+        coefficients.push(Coefficient { factor, level, coefficient, se: se.and_then(back), t, p });
     }
     // Each factor's sequential and adjusted sums of squares.
     let mut anova = Vec::new();
@@ -327,7 +343,7 @@ fn model(y: &[f64], levels_of: &[Vec<usize>], counts: &[usize], at: Option<&[usi
                 }
             }
         }
-        back(statlab_core::double_double::sum(total).to_f64())
+        back(statlab_core::double_double::sum(total).to_f64()).map(|v| v + offset)
     });
     let model = Model { df_error, coefficients, anova, s: mse.map(f64::sqrt).and_then(back), r_squared, r_squared_adj, aliased };
     (model, prediction)
@@ -424,6 +440,16 @@ pub fn analyze_taguchi(input: &TaguchiInput) -> Result<TaguchiOutput, EngineErro
     let mut characteristics = Vec::new();
     let sn: Vec<Option<f64>> = runs.iter().map(|run| run.sn).collect();
     let means: Vec<Option<f64>> = runs.iter().map(|run| Some(run.mean)).collect();
+    // The means' model is fitted to each run's exact mean less the first run's, the rounded mean
+    // plus what its rounding left, so that means a billion off keep their digits.
+    let offset = runs.first().map_or(0.0, |run| run.mean);
+    let exact_means: Vec<Option<f64>> = runs
+        .iter()
+        .map(|run| {
+            let values: Vec<f64> = input.responses.iter().filter_map(|column| column[run.row]).collect();
+            Some((run.mean - offset) + mean_remainder(&values))
+        })
+        .collect();
     let sds: Vec<Option<f64>> = runs.iter().map(|run| run.sd).collect();
     let sn_table = table("sn", &sn, &all_levels, &counts);
     // The best level of each factor: its highest average ratio (the first of equals).
@@ -451,9 +477,10 @@ pub fn analyze_taguchi(input: &TaguchiInput) -> Result<TaguchiOutput, EngineErro
             continue;
         };
         let rows: Vec<usize> = (0..values.len()).filter(|&i| values[i].is_some()).collect();
-        let y: Vec<f64> = rows.iter().filter_map(|&i| values[i]).collect();
+        let (fitted_values, offset) = if kind == "mean" { (&exact_means, offset) } else { (values, 0.0) };
+        let y: Vec<f64> = rows.iter().filter_map(|&i| fitted_values[i]).collect();
         let levels_of: Vec<Vec<usize>> = all_levels.iter().map(|of| rows.iter().map(|&i| of[i]).collect()).collect();
-        let (model, prediction) = model(&y, &levels_of, &counts, best.as_deref());
+        let (model, prediction) = model(&y, offset, &levels_of, &counts, best.as_deref());
         characteristic.prediction = prediction;
         if fitted {
             characteristic.model = Some(model);

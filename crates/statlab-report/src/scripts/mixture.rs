@@ -261,10 +261,10 @@ for kind in ("quadratic", "fullCubic", "specialCubic"):
         if not aliased[j]:
             anova.append(dict(kind="term", term=sources[j]["term"], **group([j])))
 anova.append(dict(kind="error", **dict(line(df, sse), f=None, p=None)))  # the error has no test of its own
-# Pure error: the runs of the same amounts and block.
+# Pure error: the runs of the same proportions and block.
 groups = {}
 for i in range(n):
-    groups.setdefault(tuple(c[i] for c in amounts) + ((blocks[i] if blocks else 0),), []).append(Y[i])
+    groups.setdefault(tuple(c[i] for c in x) + ((blocks[i] if blocks else 0),), []).append(Y[i])
 df_pure = n - len(groups)
 if df_pure > 0 and df > df_pure:
     pure = min(sum(sum((v - sum(g) / len(g)) ** 2 for v in g) for g in groups.values()), sse)
@@ -403,11 +403,11 @@ pub fn mixture_script(worksheet: &Worksheet, settings: &MixtureSettings, regiona
         })
         .collect();
     let terms = mixture_terms(q, settings.model);
-    if used.len() <= terms.len() {
+    if used.len() < terms.len() {
         return Err(format!(
             "The model has {} terms, so the design needs at least {} runs with a response and every component.",
             terms.len(),
-            terms.len() + 1
+            terms.len()
         ));
     }
     let y: Vec<f64> = used.iter().filter_map(|&i| finite(&response[i])).collect();

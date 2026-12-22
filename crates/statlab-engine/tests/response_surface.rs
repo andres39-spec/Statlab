@@ -145,6 +145,34 @@ fn refuses_what_it_cannot_fit() {
     let mut input = chemical_process();
     input.terms.push(vec![0]);
     assert!(analyze_response_surface(&input).is_err());
+    // No rows, or one: refused, not a panic on p − 1.
+    let empty = serde_json::json!({ "y": [], "factors": [[]], "ranges": [[-1, 1]], "terms": [[0], [0, 0]], "alpha": 0.05 });
+    assert!(run("stat.doe.response-surface.analyze", &empty.to_string()).is_err());
+    let one = serde_json::json!({ "y": [1], "factors": [[0]], "ranges": [[-1, 1]], "terms": [[0]], "alpha": 0.05 });
+    assert!(run("stat.doe.response-surface.analyze", &one.to_string()).is_err());
+}
+
+/// Center points written as decimals by an inscribed design sit a unit in the last place from the
+/// midpoint of the cube's levels; they still count as center points.
+#[test]
+fn counts_center_points_a_unit_in_the_last_place_off() {
+    let (low, high) = (102.69512267647211, 135.50487732352792);
+    let middle = 119.10000000000001;
+    assert_ne!(low + (high - low) / 2.0, middle);
+    let (a1, a2) = (95.9, 142.3);
+    let x1 = vec![low, high, low, high, a1, a2, middle, middle, middle, middle, middle, middle, middle];
+    let x2 = vec![1.0, 1.0, 3.0, 3.0, 2.0, 2.0, 0.5857864376269049, 3.414213562373095, 2.0, 2.0, 2.0, 2.0, 2.0];
+    let y = vec![10.1, 12.3, 11.0, 13.9, 9.0, 13.1, 10.2, 12.6, 13.0, 13.2, 12.9, 13.1, 13.3];
+    let input = SurfaceInput {
+        y,
+        factors: vec![x1, x2],
+        ranges: vec![[low, high], [1.0, 3.0]],
+        terms: vec![vec![0], vec![1], vec![0, 0], vec![1, 1], vec![0, 1]],
+        blocks: None,
+        alpha: 0.05,
+        rows: Vec::new(),
+    };
+    assert_eq!(analyze_response_surface(&input).unwrap().center_points, 5);
 }
 
 #[test]

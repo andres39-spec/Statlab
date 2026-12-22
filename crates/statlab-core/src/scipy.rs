@@ -457,10 +457,13 @@ pub fn t_quantile(p: f64, nu: f64) -> f64 {
     }
     // Upper tail q = 1 − p, exact for p >= ½; the quantile is odd about ½.
     let (q, sign) = if p > 0.5 { (1.0 - p, 1.0) } else { (p, -1.0) };
+    // Below half a unit in the last place of 1, 1 − q rounds to 1, so the start comes from the
+    // tail itself (a level of 1e-20 gave no quantile, and power 1 downstream).
+    let tiny = 1.0 - q == 1.0;
     let mut t = if nu < 1000.0 {
-        t_inv(1.0 - q, nu).unwrap_or(f64::NAN)
+        if tiny { t_inv(q, nu).map(|t| -t).unwrap_or(f64::NAN) } else { t_inv(1.0 - q, nu).unwrap_or(f64::NAN) }
     } else {
-        let z = normal_inv_cdf(1.0 - q);
+        let z = if tiny { -normal_inv_cdf(q) } else { normal_inv_cdf(1.0 - q) };
         let z2 = z * z;
         let g1 = (z2 + 1.0) * z / 4.0;
         let g2 = ((5.0 * z2 + 16.0) * z2 + 3.0) * z / 96.0;

@@ -274,10 +274,21 @@ impl TwoLevel {
             return None;
         }
         let shortest = self.shortest_aliases();
+        // How many effects of each order share each column: the choice that confounds the fewest
+        // two-factor interactions with the blocks wins, then the fewest three-factor ones, and so
+        // on; then the one whose shortest aliases are longest.
+        let mut counts = vec![vec![0usize; self.k + 1]; self.runs()];
+        for effect in 1u32..1 << self.k {
+            counts[self.repr(effect) as usize][order(effect)] += 1;
+        }
         let candidates: Vec<Effect> = (1u32..self.runs() as u32).rev().filter(|&e| shortest[e as usize] >= 2).collect();
-        let mut best: Option<(Vec<usize>, Vec<Effect>)> = None;
+        // The best so far: its counts of confounded effects by order, its sorted shortest aliases
+        // and its generators.
+        type Choice = (Vec<usize>, Vec<usize>, Vec<Effect>);
+        let mut best: Option<Choice> = None;
         let mut consider = |gens: &[Effect]| {
             let mut orders = Vec::with_capacity((1 << m) - 1);
+            let mut confounded = vec![0usize; self.k + 1];
             for subset in 1u32..1 << m {
                 let e = (0..m).filter(|g| subset >> g & 1 == 1).fold(0, |acc, g| acc ^ gens[g]);
                 let o = if e == 0 { 0 } else { shortest[e as usize] };
@@ -285,10 +296,12 @@ impl TwoLevel {
                     return;
                 }
                 orders.push(o);
+                confounded.iter_mut().zip(&counts[e as usize]).for_each(|(total, &c)| *total += c);
             }
             orders.sort_unstable();
-            if best.as_ref().is_none_or(|(b, _)| orders > *b) {
-                best = Some((orders, gens.to_vec()));
+            let better = best.as_ref().is_none_or(|(fewest, b, _)| confounded < *fewest || (confounded == *fewest && orders > *b));
+            if better {
+                best = Some((confounded, orders, gens.to_vec()));
             }
         };
         let c = candidates.len();
@@ -311,7 +324,7 @@ impl TwoLevel {
                 }
             }
         }
-        best.map(|(_, gens)| gens)
+        best.map(|(_, _, gens)| gens)
     }
 }
 

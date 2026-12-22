@@ -130,7 +130,9 @@ impl Design {
         }
         let lambda = effect / self.sigma * (r * self.corners).sqrt() / 2.0;
         let t = -t_quantile(self.alpha / 2.0, nu);
-        Some((nct_sf(t, nu, lambda) + nct_cdf(-t, nu, lambda)).min(1.0))
+        let power = nct_sf(t, nu, lambda) + nct_cdf(-t, nu, lambda);
+        // A NaN must not pass as power 1 through `min`.
+        power.is_finite().then_some(power.min(1.0))
     }
 
     fn reaches(self, r: f64, effect: f64, target: f64) -> bool {

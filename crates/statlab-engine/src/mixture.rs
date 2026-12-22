@@ -16,7 +16,7 @@
 //!   group of nonlinear terms and each nonlinear term by its adjusted sum of squares b'V⁻¹b over its
 //!   columns' block V of (X'X)⁻¹; the linear terms by the test that their coefficients are all
 //!   equal, the error gained when a constant takes their place;
-//!   the error with its lack of fit and pure error (runs of the same amounts and block), and the
+//!   the error with its lack of fit and pure error (runs of the same proportions and block), and the
 //!   total.
 //! - The coefficients: each with its standard error; the nonlinear ones with their t tests (a
 //!   linear coefficient is the response of the pure component, not an effect to test against 0).
@@ -283,12 +283,10 @@ pub fn analyze_mixture(input: &MixtureInput) -> Result<MixtureOutput, EngineErro
         return Err(EngineError::new("The special cubic model needs at least three components."));
     }
     let terms = mixture_terms(q, input.model);
-    if n <= terms.len() {
-        return Err(EngineError::new(format!(
-            "The model has {} terms, so the design needs at least {} runs.",
-            terms.len(),
-            terms.len() + 1
-        )));
+    // As many runs as terms fits every coefficient with no error left (a saturated design, which
+    // the story says cannot be judged); fewer cannot.
+    if n < terms.len() {
+        return Err(EngineError::new(format!("The model has {} terms, so the design needs at least {} runs.", terms.len(), terms.len())));
     }
     let block_count = match &input.blocks {
         Some(blocks) => {
@@ -310,7 +308,10 @@ pub fn analyze_mixture(input: &MixtureInput) -> Result<MixtureOutput, EngineErro
     let first = totals[0].to_f64();
     for (i, total) in totals.iter().enumerate() {
         let t = total.to_f64();
-        if !(t > 0.0 && t.is_finite()) {
+        if !t.is_finite() {
+            return Err(EngineError::new(format!("The components of run {} add up to more than the largest number there is.", rows[i])));
+        }
+        if t <= 0.0 {
             return Err(EngineError::new(format!("The components of run {} add up to {t}: every run needs some of them.", rows[i])));
         }
         if (t - first).abs() > TOTAL_TOLERANCE * first {
@@ -471,10 +472,11 @@ pub fn analyze_mixture(input: &MixtureInput) -> Result<MixtureOutput, EngineErro
     }
     // The error has no test of its own.
     anova.push(AnovaRow { source: SourceLine::Error, line: AnovaLine { f: None, p: None, ..line(df_error, sse) } });
-    // Pure error: runs of the same amounts and block.
+    // Pure error: runs of the same blend and block, the blend by its proportions, so batches of
+    // the same recipe weighed to slightly different totals repeat each other.
     let mut groups: Vec<(Vec<u64>, Vec<f64>)> = Vec::new();
     for (i, &y) in ys.iter().enumerate() {
-        let mut key: Vec<u64> = input.components.iter().map(|c| (c[i] + 0.0).to_bits()).collect();
+        let mut key: Vec<u64> = x.iter().map(|c| (c[i].to_f64() + 0.0).to_bits()).collect();
         key.push(input.blocks.as_ref().map_or(0, |b| b[i] as u64));
         match groups.iter_mut().find(|(k, _)| *k == key) {
             Some((_, ys)) => ys.push(y),

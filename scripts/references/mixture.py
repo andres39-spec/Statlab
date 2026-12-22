@@ -15,7 +15,7 @@ and Analysis of Experiments (8th ed., section 11.6):
 - The analysis of variance: the regression (SST about the mean less SSE); the blocks, each group
   of nonlinear terms and each nonlinear term by b'V^-1 b over their block V of (X'X)^-1; the linear
   terms by (Cb)'(C V C')^-1 (Cb), C the differences of each kept linear coefficient from the last;
-  the error, its lack of fit and pure error (runs of the same amounts and block), and the total.
+  the error, its lack of fit and pure error (runs of the same proportions and block), and the total.
 - Cox's response trace from the average of the different blends run, s: x_i = s_i + D and
   x_j = s_j - D s_j/(1 - s_i), over the D that keep every component within the shares the runs
   took, 31 points evenly spaced; the bounds and the points in doubles as the engine takes them,
@@ -222,7 +222,7 @@ def analyze(inp):
     anova.append(dict(kind='error', **dict(line(df, sse), f=None, p=None)))
     groups = {}
     for i in range(n):
-        groups.setdefault(tuple(c[i] for c in amounts) + ((blocks[i] if blocks else 0),), []).append(y[i])
+        groups.setdefault(tuple(c[i] for c in x) + ((blocks[i] if blocks else 0),), []).append(y[i])
     df_pure = n - len(groups)
     if df_pure > 0 and df > df_pure:
         pure = min(mp.fsum(mp.fsum((v - mp.fsum(g) / len(g)) ** 2 for v in g) for g in groups.values()), sse)
@@ -325,7 +325,18 @@ out = case("Cornell's yarn elongation", yarn_y, columns(yarn_blends), 'quadratic
 check([round(c['coefficient'], 1) for c in out['coefficients']] == [11.7, 9.4, 16.4, 19.0, 11.4, -9.6], 'yarn coefficients')
 case("The yarn elongation, linear model", yarn_y, columns(yarn_blends), 'linear')
 case("The yarn elongation in two blocks", yarn_y, columns(yarn_blends), 'quadratic', blocks=[i % 2 for i in range(len(yarn_y))])
+# A {3, 2} lattice run once with the quadratic model: as many runs as terms, no error left.
+out = case("An unreplicated {3, 2} lattice, saturated", [11.7, 15.3, 9.4, 10.5, 16.4, 16.9], columns([blend for blend, _ in YARN]), 'quadratic')
+check(out['s'] is None and [round(c['coefficient'], 1) for c in out['coefficients']] == [11.7, 9.4, 16.4, 19.0, 11.4, -9.6], 'saturated lattice')
 case("The yarn elongation in grams of 50 g batches", yarn_y, [[50 * v for v in c] for c in columns(yarn_blends)], 'quadratic')
+# The batches weighed to slightly different totals (100.2 g, 99.9 g, ...): the proportions, and so
+# the fit and the pure error, are those of 100 g batches.
+weights = [1 + 0.001 * ((i % 5) - 2) for i in range(len(yarn_y))]
+weighed = [[100 * v * w for v, w in zip(c, weights)] for c in columns(yarn_blends)]
+lines = lambda out: [(line['kind'], line['df'], round(line['ss'], 9)) for line in out['anova'] if line['kind'] in ('lackOfFit', 'pureError')]
+plain_linear = analyze({'y': yarn_y, 'components': columns(yarn_blends), 'model': 'linear'})
+out = case("The yarn elongation, linear, in batches weighed to different totals", yarn_y, weighed, 'linear')
+check(lines(out) == lines(plain_linear) and [d for _, d, _ in lines(out)] == [3, 9], 'weighed batches keep the pure error')
 
 # The Learn article's thermoplastic elastomers: an augmented {3, 2} lattice.
 ELASTOMER = [((1, 0, 0), 310), ((0, 1, 0), 402), ((0, 0, 1), 252), ((0.5, 0.5, 0), 408), ((0.5, 0, 0.5), 254),

@@ -8,6 +8,8 @@
 //! smaller simplex the limits leave. Any design may add the overall centroid and the axial check
 //! blends, halfway between the centroid and each vertex.
 
+use std::collections::HashSet;
+
 use statlab_core::random::create_random;
 
 use crate::doe_design::{MOST_DESIGN_RUNS, MOST_REPLICATES, shuffle};
@@ -317,9 +319,12 @@ fn affine_dimension(points: &[&Vec<f64>], scale: f64) -> usize {
 /// intersection. `None` when there are too many faces to list.
 fn face_centroids(vertices: &[(Vec<f64>, u64)], q: usize, most: usize, total: f64) -> Option<Vec<(usize, Vec<f64>)>> {
     const MOST_FACES: usize = 20_000;
+    // The sets in the order found, with a hash set beside them for membership: with nine or ten
+    // components there are thousands, and a linear search made the closure cubic (seconds).
     let mut sets: Vec<u64> = Vec::new();
+    let mut seen: HashSet<u64> = HashSet::new();
     for &(_, active) in vertices {
-        if !sets.contains(&active) {
+        if seen.insert(active) {
             sets.push(active);
         }
     }
@@ -329,7 +334,7 @@ fn face_centroids(vertices: &[(Vec<f64>, u64)], q: usize, most: usize, total: f6
         for i in start..end {
             for j in 0..i {
                 let common = sets[i] & sets[j];
-                if common != 0 && !sets.contains(&common) {
+                if common != 0 && seen.insert(common) {
                     sets.push(common);
                     if sets.len() > MOST_FACES {
                         return None;
@@ -340,9 +345,10 @@ fn face_centroids(vertices: &[(Vec<f64>, u64)], q: usize, most: usize, total: f6
         start = end;
     }
     let mut faces: Vec<(usize, Vec<usize>)> = Vec::new();
+    let mut listed: HashSet<Vec<usize>> = HashSet::new();
     for set in sets {
         let members: Vec<usize> = (0..vertices.len()).filter(|&v| vertices[v].1 & set == set).collect();
-        if members.len() < 2 || faces.iter().any(|(_, other)| *other == members) {
+        if members.len() < 2 || !listed.insert(members.clone()) {
             continue;
         }
         let points: Vec<&Vec<f64>> = members.iter().map(|&v| &vertices[v].0).collect();

@@ -23,7 +23,8 @@ and the NIST/SEMATECH e-Handbook (section 5.3.3.6):
 - The stationary point, when every factor has its linear term and its square in the model and no
   interaction asked for is aliased: x_s = -B^-1 b / 2 with B the squares' coefficients on its
   diagonal and half the interactions' off it, the fit b0 + x_s'b/2 there, and the eigenvalues of
-  B, largest first: a maximum when all are below 0, a minimum when all are above, else a saddle.
+  B, largest first: a maximum when all are below 0, a minimum when all are above, else a saddle;
+  none when an eigenvalue is within 1e-9 of the response's spread sqrt(SST/n) (a ridge or a plane).
 - Each row's fit, residual, leverage and standardized residual e/(S sqrt(1 - h)); a row is
   unusual past |2| or a leverage above min(3p/n, 0.99).
 
@@ -111,7 +112,8 @@ def analyze(inp):
     # m and h as the engine takes them in doubles, low + (high - low)/2 and (high - low)/2.
     coding = [(mp.mpf(lo + (hi - lo) / 2), mp.mpf((hi - lo) / 2)) for lo, hi in ranges]
     coded = [[(mp.mpf(x) - m) / h for x in f] for f, (m, h) in zip(factors, coding)]
-    centers = sum(all(c[i] == 0 for c in coded) for i in range(n))
+    # A center point within 1e-9 of the middle, as the engine counts it.
+    centers = sum(all(abs(c[i]) <= mp.mpf(1e-9) for c in coded) for i in range(n))
     nb = max(blocks) + 1 if blocks else 1
 
     sources, X = [('constant',)], [[mp.mpf(1)] * n]
@@ -278,9 +280,11 @@ def analyze(inp):
                 v = reported.get((a, c), mp.mpf(0))
                 B[a][c] = B[c][a] = v / 2
         point = solve(B, [[-v / 2] for v in linear])
-        if point is not None:
+        eigen = sorted(mp.eigsy(mp.matrix(B), eigvals_only=True), reverse=True)
+        # A curvature within 1e-9 of the response's spread is none (a ridge or a plane).
+        spread = mp.sqrt(sst / n)
+        if point is not None and spread > 0 and all(abs(v) > mp.mpf(1e-9) * spread for v in eigen):
             point = [row[0] for row in point]
-            eigen = sorted(mp.eigsy(mp.matrix(B), eigvals_only=True), reverse=True)
             if all(v < 0 for v in eigen):
                 kind = 'maximum'
             elif all(v > 0 for v in eigen):
@@ -439,6 +443,19 @@ design = [r for r, _ in composite(2, 1, 0, 0)] + [[0, 0]] * 3
 y = [5 + 2 * r[0] - r[1] - r[0] ** 2 - 2 * r[1] ** 2 + 0.5 * r[0] * r[1] for r in design]
 out = case('An exact quadratic on a face-centered design', y, uncode(design, [(5, 15), (40, 60)]), quadratic(2))
 check(out['s'] == 0, 'exact quadratic')
+
+# A rising ridge, an exact plane and a line of maxima on a rotatable design: B's eigenvalues are
+# rounding dust where the surface has no single top or bottom, so there is no stationary point.
+rows = composite(2, 2 ** 0.5, 0, 0)
+ridge = [r for r, _ in rows] + [[0, 0]] * 5
+for name, f in [
+    ('A rising ridge', lambda a, b: 10 + a - b - (a + b) ** 2),
+    ('An exact plane fitted with every square', lambda a, b: 10.1 + 0.3 * a - 0.3 * b),
+    ('A line of maxima', lambda a, b: 10 - (a + b) ** 2),
+    ('A tilted line of maxima', lambda a, b: 10.3 - 0.7 * (0.3 * a + 0.9 * b) ** 2),
+]:
+    out = case(name, [f(a, b) for a, b in ridge], uncode(ridge, [(-1, 1), (-1, 1)]), quadratic(2))
+    check(out['stationary'] is None, name)
 
 # Far from 1: the chemical process times 1e150 and 1e-150, and factors and response a billion off.
 case('The chemical process times 1e150', [v * 1e150 for v in YIELD], [TIME, TEMPERATURE], quadratic(2))

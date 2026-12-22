@@ -197,9 +197,10 @@ fn refuses_what_it_cannot_fit() {
     input.model = MixtureModel::SpecialCubic;
     assert!(analyze_mixture(&input).is_err());
     let mut input = yarn();
-    input.y.truncate(6);
-    input.components.iter_mut().for_each(|c| c.truncate(6));
-    assert!(analyze_mixture(&input).unwrap_err().to_string().contains("at least 7 runs"));
+    // Fewer runs than terms: refused (as many is a saturated design, fitted with no error left).
+    input.y.truncate(5);
+    input.components.iter_mut().for_each(|c| c.truncate(5));
+    assert!(analyze_mixture(&input).unwrap_err().to_string().contains("at least 6 runs"));
     let mut input = yarn();
     input.y[2] = f64::NAN;
     assert!(analyze_mixture(&input).is_err());

@@ -38,6 +38,7 @@ words! {
     facAliasedCaption: "Terms left out", "Términos excluidos";
     facSameAs: "Same column as", "Misma columna que";
     facCombination: "a combination of the terms before it", "una combinación de los términos anteriores";
+    facBlocksWith: "the blocks", "los bloques";
     facNegative: "−{term}", "−{term}";
     facAliasCaption: "Alias structure (up to three-factor interactions)", "Estructura de alias (hasta interacciones de tres factores)";
     facAliases: "Aliases", "Alias";
@@ -82,6 +83,7 @@ words! {
     facLackNone: "The lack-of-fit p-value is {p}, not below α = {alpha}: no sign that the model misses a pattern.",
         "El valor p de la falta de ajuste es {p}, no menor que α = {alpha}: no hay señal de que el modelo pierda un patrón.";
     facAliasedReading: "Left out, being aliased with the terms before them: {terms}.", "Excluidos, por tener alias con los términos anteriores: {terms}.";
+    facConfoundedReading: "Left out, being confounded with the blocks, so the difference between blocks holds them: {terms}.", "Excluidos, por estar confundidos con los bloques, así que la diferencia entre bloques los contiene: {terms}.";
     facChainsReading: "The design is a fraction, so the effects in each row of the alias table are estimated together.",
         "El diseño es una fracción, así que los efectos de cada fila de la tabla de alias se estiman juntos.";
     facEquationsMany: "The text factors have too many combinations of levels to write each one's equation; the coded coefficients give them.",
@@ -149,6 +151,7 @@ words! {
     detailsFacAliases: "The alias chains list the effects of up to three factors whose column equals a fitted term's (+) or its negative (−) over every run; each fitted effect estimates the sum of its chain.",
         "Las cadenas de alias listan los efectos de hasta tres factores cuya columna es igual a la de un término ajustado (+) o a su negativo (−) en todas las corridas; cada efecto ajustado estima la suma de su cadena.";
     detailsFacAliased: "Aliased with the terms before them and left out: {terms}.", "Con alias en los términos anteriores y excluidos: {terms}.";
+    detailsFacConfounded: "Confounded with the blocks (each column the same within every block) and left out: {terms}.", "Confundidos con los bloques (cada columna igual dentro de cada bloque) y excluidos: {terms}.";
     detailsFacUncoded: "The equation in uncoded units puts (x − m)/h for each numeric factor, m the midpoint and h half the distance of its levels; the blocks and the center points' indicator are left out.",
         "La ecuación en unidades sin codificar pone (x − m)/h por cada factor numérico, m el punto medio y h la mitad de la distancia de sus niveles; los bloques y el indicador de los puntos centrales quedan fuera.";
     detailsFacUnusual: "A run is flagged R for a standardized residual eᵢ/(S·√(1 − hᵢ)) beyond ±2 and X for a leverage hᵢ above min(3p/n, 0.99) = {cut}.",
@@ -242,6 +245,17 @@ fn anova_line<'a>(value: &'a Value, kind: &str) -> Option<&'a Value> {
     value["anova"].as_array()?.iter().find(|line| line["kind"].as_str() == Some(kind))
 }
 
+/// The terms left out: those aliased with the terms before them, and those confounded with the
+/// blocks, by their letters.
+fn aliased_and_confounded(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
+    let (mut aliased, mut confounded) = (Vec::new(), Vec::new());
+    for a in value["aliased"].as_array().into_iter().flatten() {
+        let label = json!(term_label(meta, &term_of(meta, &a["term"])));
+        if a["blocks"].as_bool() == Some(true) { confounded.push(label) } else { aliased.push(label) }
+    }
+    (aliased, confounded)
+}
+
 /// The readings below the tables.
 pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
     let alpha = f(&meta["alpha"]).unwrap_or(0.05);
@@ -284,10 +298,12 @@ pub fn readings(meta: &Value, value: &Value) -> Vec<Value> {
             &[("p", num("p", p_value)), ("alpha", alpha_text.clone())],
         ));
     }
-    let aliased: Vec<Value> =
-        value["aliased"].as_array().into_iter().flatten().map(|a| json!(term_label(meta, &term_of(meta, &a["term"])))).collect();
+    let (aliased, confounded) = aliased_and_confounded(meta, value);
     if !aliased.is_empty() {
         out.push(m("facAliasedReading", &[("terms", list(aliased))]));
+    }
+    if !confounded.is_empty() {
+        out.push(m("facConfoundedReading", &[("terms", list(confounded))]));
     }
     if value["aliases"].as_array().is_some_and(|chains| !chains.is_empty()) {
         out.push(p("facChainsReading"));
@@ -463,10 +479,12 @@ pub fn factorial_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
     if value["aliases"].as_array().is_some_and(|chains| !chains.is_empty()) {
         details.push(p("detailsFacAliases"));
     }
-    let aliased: Vec<Value> =
-        value["aliased"].as_array().into_iter().flatten().map(|a| json!(term_label(meta, &term_of(meta, &a["term"])))).collect();
+    let (aliased, confounded) = aliased_and_confounded(meta, value);
     if !aliased.is_empty() {
         details.push(m("detailsFacAliased", &[("terms", list(aliased))]));
+    }
+    if !confounded.is_empty() {
+        details.push(m("detailsFacConfounded", &[("terms", list(confounded))]));
     }
     if meta["factors"].as_array().is_some_and(|factors| factors.iter().any(|f| f["numeric"].as_bool() == Some(true))) {
         details.push(p("detailsFacUncoded"));

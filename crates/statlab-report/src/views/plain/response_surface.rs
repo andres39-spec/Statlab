@@ -82,6 +82,8 @@ words! {
         "Ese punto queda fuera del rango que cubrieron las pruebas, así que es una suposición más allá de los datos y no un hallazgo.";
     plainRsmNoPoint: "Without a bend for every setting, the surface has no top or bottom to find inside the range; it keeps rising or falling toward an edge.",
         "Sin una curva para cada valor, la superficie no tiene cima ni fondo que encontrar dentro del rango; sigue subiendo o bajando hacia un borde.";
+    plainRsmBendUnsure: "The formula has a highest or lowest point, but none of its bends stands out from what luck alone could give with these trials, so the data do not pin down where the best settings lie.",
+        "La fórmula tiene un punto más alto o más bajo, pero ninguna de sus curvas destaca sobre lo que el puro azar podría dar con estas pruebas, así que los datos no precisan dónde quedan los mejores valores.";
     plainRsmAt: "{name} at {value}", "{name} en {value}";
     plainRsmNextPeak: "Next: run a few trials at those settings to confirm that {response} comes out as the surface says before changing the process; to balance {response} against other goals, use the response optimizer.",
         "Siguiente paso: haz unas pruebas en esos valores para confirmar que {response} sale como dice la superficie antes de cambiar el proceso; para equilibrar {response} con otras metas, usa el optimizador de respuesta.";
@@ -341,10 +343,15 @@ pub fn surface_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
 
     // The top, the bottom or the saddle.
-    let stationary = &value["stationary"];
+    // A top, bottom or saddle is set by the squares; when none of them stands out from luck, the
+    // formula's point is not something the data pin down.
+    let bent = !judged || real.iter().any(|t| t.len() == 2 && t[0] == t[1]);
+    let stationary = if bent { &value["stationary"] } else { &Value::Null };
     let kind = stationary["kind"].as_str();
     let inside = stationary["inside"].as_bool() == Some(true);
-    if stationary.is_object() {
+    if !bent && value["stationary"].is_object() {
+        plain.push(p("plainRsmBendUnsure"));
+    } else if stationary.is_object() {
         let fit = sig(f(&stationary["fit"]).unwrap_or(f64::NAN));
         let at = settings(meta, stationary, "plainRsmAt");
         let mut said = vec![match kind {
@@ -439,4 +446,42 @@ pub fn surface_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) {
     }
     details.push(p("detailsRsmReference"));
     (plain, details)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::surface_story;
+    use serde_json::{Value, json};
+
+    fn story(square_p: f64, kind: &str) -> String {
+        let meta = json!({
+            "response": "Yield", "alpha": 0.05, "model": "quadratic",
+            "factors": [{ "name": "Time", "letter": "A" }, { "name": "Heat", "letter": "B" }],
+            "terms": [[0], [1], [0, 0], [1, 1], [0, 1]],
+        });
+        let coefficient = |term: usize, p: f64| json!({ "kind": "term", "term": term, "coefficient": 1.0, "p": p });
+        let value = json!({
+            "n": 13, "rank": 6, "centerPoints": 5, "blocks": 1, "s": 1.0, "rSquared": 0.45,
+            "coefficients": [
+                { "kind": "constant", "coefficient": 50.0, "p": 0.0 },
+                coefficient(0, 0.853), coefficient(1, 0.444), coefficient(2, square_p), coefficient(3, 0.168), coefficient(4, 0.9),
+            ],
+            "stationary": { "coded": [-0.661, 0.698], "uncoded": [76.69, 173.49], "fit": 50.696, "eigenvalues": [-0.2, -0.4], "kind": kind, "inside": true },
+        });
+        Value::Array(surface_story(&meta, &value).0).to_string()
+    }
+
+    /// Pure noise gives a maximum inside the region about a fifth of the time (the gate review's
+    /// 400 trials); with no square standing out from luck, the plain words must not announce it
+    /// or send the reader to confirm it.
+    #[test]
+    fn a_top_rests_on_a_square_that_stands_out() {
+        let noise = story(0.381, "maximum");
+        assert!(noise.contains("plainRsmBendUnsure"), "{noise}");
+        assert!(!noise.contains("plainRsmPeak") && !noise.contains("plainRsmNextPeak"), "{noise}");
+        assert!(noise.contains("plainRsmNextNone"), "{noise}");
+        let real = story(0.002, "maximum");
+        assert!(real.contains("plainRsmPeak") && real.contains("plainRsmNextPeak"), "{real}");
+        assert!(!real.contains("plainRsmBendUnsure"), "{real}");
+    }
 }

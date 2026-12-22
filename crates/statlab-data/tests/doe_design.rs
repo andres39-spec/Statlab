@@ -195,6 +195,57 @@ fn confounds_blocks_with_the_highest_order_effects_it_can() {
     assert!(factorial_splits(&TwoLevel::full(8)).is_empty());
 }
 
+/// For every catalog design of up to 64 runs split into 2, 4 or 8 blocks, the block effects
+/// confound as few two-factor interactions as any choice with the main effects clear, found by
+/// trying every set of columns (the gate review found 10 factors in 32 runs confounding 5 where 2
+/// would do).
+#[test]
+fn blocks_confound_the_fewest_two_factor_interactions_possible() {
+    for runs in [8usize, 16, 32, 64] {
+        for k in 3..=15 {
+            let Some(design) = TwoLevel::of(k, runs) else { continue };
+            let (mut mains, mut pairs) = (vec![0usize; runs], vec![0usize; runs]);
+            for effect in 1u32..1 << k {
+                match order(effect) {
+                    1 => mains[design.repr(effect) as usize] += 1,
+                    2 => pairs[design.repr(effect) as usize] += 1,
+                    _ => {}
+                }
+            }
+            let span = |gens: &[u32]| -> Vec<u32> {
+                (1u32..1 << gens.len()).map(|s| (0..gens.len()).filter(|g| s >> g & 1 == 1).fold(0, |acc, g| acc ^ gens[g])).collect()
+            };
+            let confounded = |gens: &[u32]| -> Option<usize> {
+                let effects = span(gens);
+                (effects.iter().all(|&e| e != 0 && mains[e as usize] == 0)).then(|| effects.iter().map(|&e| pairs[e as usize]).sum())
+            };
+            let columns: Vec<u32> = (1..runs as u32).collect();
+            for m in 1..=3usize {
+                let Some(gens) = design.block_generators(m) else { continue };
+                let ours = confounded(&gens).expect("main effects clear of the blocks");
+                let mut fewest = usize::MAX;
+                let c = columns.len();
+                for i in 0..c {
+                    if m == 1 {
+                        fewest = fewest.min(confounded(&[columns[i]]).unwrap_or(usize::MAX));
+                        continue;
+                    }
+                    for j in i + 1..c {
+                        if m == 2 {
+                            fewest = fewest.min(confounded(&[columns[i], columns[j]]).unwrap_or(usize::MAX));
+                            continue;
+                        }
+                        for l in j + 1..c {
+                            fewest = fewest.min(confounded(&[columns[i], columns[j], columns[l]]).unwrap_or(usize::MAX));
+                        }
+                    }
+                }
+                assert_eq!(ours, fewest, "{k} factors in {runs} runs, {} blocks", 1 << m);
+            }
+        }
+    }
+}
+
 fn layout(replicates: usize, blocks: usize, center_points: usize, randomize: bool) -> Layout {
     Layout { replicates, blocks, center_points, randomize, seed: 20261221 }
 }

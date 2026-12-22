@@ -264,7 +264,11 @@ for j, source in enumerate(sources):
     if source["kind"] == "term" and aliased[j]:
         found = next(((sources[i]["term"], same(X[j], X[i])) for i in range(j)
                       if sources[i]["kind"] == "term" and not aliased[i] and same(X[j], X[i]) is not None), None)
-        aliased_terms.append({"term": source["term"], "with": found[0] if found else None, "sign": found[1] if found else 1})
+        # Confounded with the blocks: the column is the same within each block.
+        confounded = found is None and blocks is not None and all(
+            X[j][h] == X[j][i] for i in range(n) for h in range(i) if blocks[h] == blocks[i])
+        aliased_terms.append({"term": source["term"], "with": found[0] if found else None, "sign": found[1] if found else 1,
+                              "blocks": confounded})
 candidates = [list(c) for r in (1, 2, 3) for c in itertools.combinations(range(k), r)]
 aliases = []
 for t in model:
@@ -697,6 +701,8 @@ pub fn read_factorial(meta: &statlab_data::json::Js, value: Option<&statlab_data
                 .map(|a| {
                     let with = if a["with"].is_u64() {
                         if a["sign"].as_i64() == Some(-1) { m("facNegative", &[("term", label(&a["with"]))]) } else { label(&a["with"]) }
+                    } else if a["blocks"].as_bool() == Some(true) {
+                        p("facBlocksWith")
                     } else {
                         p("facCombination")
                     };

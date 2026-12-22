@@ -1816,6 +1816,405 @@
    }
   },
   {
+   "name": "A 2^3 in two blocks with ABC asked for",
+   "input": {
+    "y": [
+     12.1,
+     15.4,
+     13.0,
+     17.9,
+     11.6,
+     16.2,
+     13.8,
+     18.5
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "blocks": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "output": {
+    "n": 8,
+    "rank": 8,
+    "cornerPoints": 8,
+    "centerPoints": 0,
+    "blocks": 2,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 14.8125,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": null
+     },
+     {
+      "kind": "block",
+      "block": 0,
+      "effect": null,
+      "coefficient": 0.18749999999999978,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 4.375,
+      "coefficient": 2.1875,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 1.975,
+      "coefficient": 0.9875,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 0.42500000000000027,
+      "coefficient": 0.21250000000000013,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 0.4249999999999994,
+      "coefficient": 0.2124999999999997,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 0.2749999999999999,
+      "coefficient": 0.13749999999999996,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": 0.2750000000000008,
+      "coefficient": 0.1375000000000004,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     }
+    ],
+    "s": null,
+    "rSquared": 1.0,
+    "rSquaredAdj": null,
+    "rSquaredPred": null,
+    "press": null,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 7,
+      "ss": 47.388749999999995,
+      "ms": 6.7698214285714275,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "blocks",
+      "df": 1,
+      "ss": 0.28124999999999933,
+      "ms": 0.28124999999999933,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 46.443749999999994,
+      "ms": 15.481249999999998,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 38.28124999999999,
+      "ms": 38.28124999999999,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 7.8012500000000005,
+      "ms": 7.8012500000000005,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.36125000000000046,
+      "ms": 0.36125000000000046,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 3,
+      "ss": 0.6637499999999997,
+      "ms": 0.22124999999999992,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 0.36124999999999896,
+      "ms": 0.36124999999999896,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 0.1512499999999999,
+      "ms": 0.1512499999999999,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 0.15125000000000088,
+      "ms": 0.15125000000000088,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "error",
+      "df": 0,
+      "ss": null,
+      "ms": null,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 7,
+      "ss": 47.388749999999995,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [
+     {
+      "term": 6,
+      "with": null,
+      "sign": 1,
+      "blocks": true
+     }
+    ],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 4.375,
+      "standardized": null,
+      "normalScore": 1.3829941271006383,
+      "halfNormalScore": 1.731664396122245,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 1.975,
+      "standardized": null,
+      "normalScore": 0.6744897501960817,
+      "halfNormalScore": 1.150349380376008,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": 0.42500000000000027,
+      "standardized": null,
+      "normalScore": -0.21042839424792473,
+      "halfNormalScore": 0.548522282698098,
+      "significant": false
+     },
+     {
+      "term": 3,
+      "effect": 0.4249999999999994,
+      "standardized": null,
+      "normalScore": 0.21042839424792473,
+      "halfNormalScore": 0.812217801499913,
+      "significant": false
+     },
+     {
+      "term": 4,
+      "effect": 0.2749999999999999,
+      "standardized": null,
+      "normalScore": -1.3829941271006383,
+      "halfNormalScore": 0.10463345561407535,
+      "significant": false
+     },
+     {
+      "term": 5,
+      "effect": 0.2750000000000008,
+      "standardized": null,
+      "normalScore": -0.6744897501960817,
+      "halfNormalScore": 0.31863936396437514,
+      "significant": false
+     }
+    ],
+    "critical": null,
+    "lenth": {
+     "pse": 0.5250000000000001,
+     "me": 2.2588926831184692,
+     "sme": 5.653867426599335,
+     "df": 2.0
+    },
+    "equations": [],
+    "fits": [
+     12.1,
+     15.4,
+     13.0,
+     17.9,
+     11.6,
+     16.2,
+     13.8,
+     18.5
+    ],
+    "residuals": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "standardized": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "leverage": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
    "name": "The Learn article's bracket adhesive",
    "input": {
     "y": [
@@ -2171,17 +2570,20 @@
      {
       "term": 7,
       "with": 6,
-      "sign": 1
+      "sign": 1,
+      "blocks": false
      },
      {
       "term": 8,
       "with": 5,
-      "sign": 1
+      "sign": 1,
+      "blocks": false
      },
      {
       "term": 9,
       "with": 4,
-      "sign": 1
+      "sign": 1,
+      "blocks": false
      }
     ],
     "aliases": [
@@ -2800,17 +3202,20 @@
      {
       "term": 7,
       "with": 6,
-      "sign": 1
+      "sign": 1,
+      "blocks": false
      },
      {
       "term": 8,
       "with": 5,
-      "sign": 1
+      "sign": 1,
+      "blocks": false
      },
      {
       "term": 9,
       "with": 4,
-      "sign": 1
+      "sign": 1,
+      "blocks": false
      }
     ],
     "aliases": [
