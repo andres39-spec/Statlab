@@ -41,6 +41,7 @@ pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
 pub mod mixture;
+pub mod multivariate;
 pub mod nonparametrics;
 pub mod normality;
 pub mod optimizer;
@@ -49,6 +50,7 @@ pub mod parts;
 pub mod power;
 pub mod probability_plot;
 pub mod quality_tools;
+pub mod rare_events;
 pub mod regression;
 pub mod relation_graphs;
 pub mod resampling;
@@ -197,6 +199,11 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.individuals.z-mr",
     "stat.control-charts.subgroups.i-mr-r-s",
     "stat.control-charts.subgroups.zone",
+    "stat.control-charts.rare-events.g",
+    "stat.control-charts.rare-events.t",
+    "stat.control-charts.multivariate.t-squared",
+    "stat.control-charts.multivariate.generalized-variance",
+    "stat.control-charts.multivariate.mewma",
 ];
 
 /// The P8 charts that are not one of R3's control charts, though their ids share its families.
@@ -275,6 +282,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
             if command.starts_with("stat.control-charts.")
                 && !command.starts_with("stat.control-charts.time-weighted.")
                 && !SPECIAL_CHARTS.contains(&command)
+                && !command.starts_with("stat.control-charts.rare-events.")
+                && !command.starts_with("stat.control-charts.multivariate.")
                 && COMMANDS.contains(&command) =>
         {
             run_with(input, |input: control_charts::ControlChartInput| {
@@ -324,6 +333,22 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
                 return Err(EngineError::new(format!("This command draws a {} chart.", command.rsplit('.').next().unwrap_or(""))));
             }
             special_charts::special_chart(&input)
+        }),
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => {
+            run_with(input, |input: rare_events::RareEventInput| {
+                if command.rsplit('.').next() != Some(input.chart.as_str()) {
+                    return Err(EngineError::new("The input's chart is not the one this command draws."));
+                }
+                rare_events::rare_event_chart(&input)
+            })
+        }
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => run_with(input, |input: multivariate::MultivariateInput| {
+            if command.rsplit('.').next() != Some(input.chart.as_str()) {
+                return Err(EngineError::new("The input's chart is not the one this command draws."));
+            }
+            multivariate::multivariate_chart(&input)
         }),
         "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),

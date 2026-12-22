@@ -1973,6 +1973,101 @@ pub const tagaNominal: Localized =
     Localized { en: "Nominal is best: 10·log₁₀(mean²/variance)", es: "Nominal es mejor: 10·log₁₀(media²/varianza)" };
 pub const tagaNominalSd: Localized =
     Localized { en: "Nominal is best: −10·log₁₀(variance)", es: "Nominal es mejor: −10·log₁₀(varianza)" };
+pub const redGapsColumn: Localized = Localized { en: "Opportunities between events", es: "Oportunidades entre eventos" };
+pub const redTimesColumn: Localized = Localized { en: "Times between events", es: "Tiempos entre eventos" };
+pub const redBaseline: Localized = Localized { en: "Points that set the lines", es: "Puntos que fijan las líneas" };
+pub const redBaselineHint: Localized = Localized {
+    en: "The first points, in order; leave empty for every point.",
+    es: "Los primeros puntos, en orden; déjalo vacío para todos los puntos.",
+};
+pub const redBaselineInvalid: Localized =
+    Localized { en: "Enter a whole number of at least 2.", es: "Escribe un número entero de al menos 2." };
+pub const redChance: Localized = Localized { en: "Chance of an event per opportunity", es: "Probabilidad de un evento por oportunidad" };
+pub const redKnownHint: Localized =
+    Localized { en: "Leave empty to estimate it from the data.", es: "Déjalo vacío para estimarla con los datos." };
+pub const redDistribution: Localized = Localized { en: "Distribution of the times", es: "Distribución de los tiempos" };
+pub const redWeibull: Localized = Localized { en: "Weibull (fitted to the data)", es: "Weibull (ajustada a los datos)" };
+pub const redExponential: Localized = Localized { en: "Exponential (events at random)", es: "Exponencial (eventos al azar)" };
+pub const redShape: Localized = Localized { en: "Weibull shape", es: "Forma de Weibull" };
+pub const redScale: Localized = Localized { en: "Weibull scale", es: "Escala de Weibull" };
+pub const redMeanTime: Localized = Localized { en: "Mean time between events", es: "Tiempo medio entre eventos" };
+pub const redBothShapeScale: Localized =
+    Localized { en: "Give both the shape and the scale, or neither.", es: "Da la forma y la escala, o ninguna." };
+pub const redWidth: Localized = Localized { en: "Width of the limits K", es: "Ancho de los límites K" };
+pub const redWidthHint: Localized = Localized {
+    en: "Each tail beyond the limits is a normal chart's beyond K standard deviations; 3 by default.",
+    es: "Cada cola más allá de los límites es la de una gráfica normal más allá de K desviaciones estándar; 3 por omisión.",
+};
+pub const redWidthRange: Localized =
+    Localized { en: "Enter a number above 0 and at most 10.", es: "Escribe un número mayor que 0 y como mucho 10." };
+pub const redTest1: Localized = Localized { en: "1 point beyond a control limit", es: "1 punto más allá de un límite de control" };
+pub const redTest2: Localized =
+    Localized { en: "K points in a row on one side of the center line", es: "K puntos seguidos de un lado de la línea central" };
+pub const redRun: Localized = Localized { en: "K for the run", es: "K de la racha" };
+pub const redRunHint: Localized = Localized { en: "9 by default.", es: "9 por omisión." };
+pub const redRunInvalid: Localized = Localized { en: "Enter a whole number from 2 to 100.", es: "Escribe un número entero de 2 a 100." };
+pub const mvdNeedTwo: Localized =
+    Localized { en: "These charts need at least two numeric columns.", es: "Estas gráficas necesitan al menos dos columnas numéricas." };
+pub const mvdVariables: Localized = Localized { en: "Variables (2 to 10 columns)", es: "Variables (2 a 10 columnas)" };
+pub const mvdSizeHint: Localized = Localized {
+    en: "1 for individual observations; larger for consecutive rows in subgroups of that size.",
+    es: "1 para observaciones individuales; más para filas seguidas en subgrupos de ese tamaño.",
+};
+pub const mvdSizeHintGv: Localized =
+    Localized { en: "At least one more than the number of variables.", es: "Al menos uno más que el número de variables." };
+pub const mvdBaseline: Localized = Localized { en: "Points that estimate the parameters", es: "Puntos que estiman los parámetros" };
+pub const mvdBaselineHint: Localized = Localized {
+    en: "The first points (or subgroups), in order; leave empty for every point.",
+    es: "Los primeros puntos (o subgrupos), en orden; déjalo vacío para todos los puntos.",
+};
+pub const mvdMeans: Localized = Localized { en: "Means, one per variable", es: "Medias, una por variable" };
+pub const mvdCovariance: Localized = Localized { en: "Covariance matrix, row by row", es: "Matriz de covarianzas, fila por fila" };
+pub const mvdGivenHint: Localized = Localized {
+    en: "Separate the numbers with semicolons; leave both empty to estimate them.",
+    es: "Separa los números con punto y coma; deja ambos vacíos para estimarlos.",
+};
+pub const mvdGivenInvalid: Localized = Localized {
+    en: "Give one mean per variable and a full covariance matrix, or neither.",
+    es: "Da una media por variable y una matriz de covarianzas completa, o ninguna.",
+};
+pub const mvdEstimatedFrom: Localized =
+    Localized { en: "Observations behind the given values", es: "Observaciones detrás de los valores dados" };
+pub const mvdEstimatedFromHint: Localized = Localized {
+    en: "If the given means and covariance came from a baseline, how many points; leave empty if they are known exactly.",
+    es: "Si las medias y covarianzas dadas salieron de una base, cuántos puntos; déjalo vacío si se conocen exactamente.",
+};
+pub const mvdAlpha: Localized = Localized { en: "False-alarm rate α", es: "Tasa de falsas alarmas α" };
+pub const mvdAlphaHint: Localized =
+    Localized { en: "0.0027, as a 3-sigma chart, by default.", es: "0.0027, como una gráfica de 3 sigma, por omisión." };
+pub const mvdAlphaRange: Localized =
+    Localized { en: "Enter a number above 0 and below 0.5.", es: "Escribe un número mayor que 0 y menor que 0.5." };
+pub const mvdDeterminant: Localized = Localized { en: "Generalized variance |Σ|", es: "Varianza generalizada |Σ|" };
+pub const mvdDeterminantHint: Localized = Localized {
+    en: "Leave empty to estimate it from the data or the given covariance.",
+    es: "Déjalo vacío para estimarla con los datos o la covarianza dada.",
+};
+pub const mvdWidthHint: Localized = Localized {
+    en: "The limits are K standard deviations of |S| from its center; 3 by default.",
+    es: "Los límites están a K desviaciones estándar de |S| de su centro; 3 por omisión.",
+};
+pub const mvdLambda: Localized = Localized { en: "Weight λ", es: "Peso λ" };
+pub const mvdLambdaHint: Localized = Localized {
+    en: "The newest point's weight in the running average; 0.1 by default.",
+    es: "El peso del punto más nuevo en el promedio continuo; 0.1 por omisión.",
+};
+pub const mvdLambdaRange: Localized =
+    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y como mucho 1." };
+pub const mvdH: Localized = Localized { en: "Limit h", es: "Límite h" };
+pub const mvdHHint: Localized = Localized {
+    en: "Leave empty to find it for the average run length below.",
+    es: "Déjalo vacío para encontrarlo con la longitud promedio de racha de abajo.",
+};
+pub const mvdArl: Localized = Localized { en: "In-control average run length", es: "Longitud promedio de racha bajo control" };
+pub const mvdArlHint: Localized = Localized {
+    en: "How many points a steady process runs on average before a false alarm; 200 by default.",
+    es: "Cuántos puntos corre en promedio un proceso estable antes de una falsa alarma; 200 por omisión.",
+};
+pub const mvdArlRange: Localized = Localized { en: "Enter a number from 2 to 100000.", es: "Escribe un número de 2 a 100000." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -2938,4 +3033,52 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("tagaSmaller", tagaSmaller),
     ("tagaNominal", tagaNominal),
     ("tagaNominalSd", tagaNominalSd),
+    ("redGapsColumn", redGapsColumn),
+    ("redTimesColumn", redTimesColumn),
+    ("redBaseline", redBaseline),
+    ("redBaselineHint", redBaselineHint),
+    ("redBaselineInvalid", redBaselineInvalid),
+    ("redChance", redChance),
+    ("redKnownHint", redKnownHint),
+    ("redDistribution", redDistribution),
+    ("redWeibull", redWeibull),
+    ("redExponential", redExponential),
+    ("redShape", redShape),
+    ("redScale", redScale),
+    ("redMeanTime", redMeanTime),
+    ("redBothShapeScale", redBothShapeScale),
+    ("redWidth", redWidth),
+    ("redWidthHint", redWidthHint),
+    ("redWidthRange", redWidthRange),
+    ("redTest1", redTest1),
+    ("redTest2", redTest2),
+    ("redRun", redRun),
+    ("redRunHint", redRunHint),
+    ("redRunInvalid", redRunInvalid),
+    ("mvdNeedTwo", mvdNeedTwo),
+    ("mvdVariables", mvdVariables),
+    ("mvdSizeHint", mvdSizeHint),
+    ("mvdSizeHintGv", mvdSizeHintGv),
+    ("mvdBaseline", mvdBaseline),
+    ("mvdBaselineHint", mvdBaselineHint),
+    ("mvdMeans", mvdMeans),
+    ("mvdCovariance", mvdCovariance),
+    ("mvdGivenHint", mvdGivenHint),
+    ("mvdGivenInvalid", mvdGivenInvalid),
+    ("mvdEstimatedFrom", mvdEstimatedFrom),
+    ("mvdEstimatedFromHint", mvdEstimatedFromHint),
+    ("mvdAlpha", mvdAlpha),
+    ("mvdAlphaHint", mvdAlphaHint),
+    ("mvdAlphaRange", mvdAlphaRange),
+    ("mvdDeterminant", mvdDeterminant),
+    ("mvdDeterminantHint", mvdDeterminantHint),
+    ("mvdWidthHint", mvdWidthHint),
+    ("mvdLambda", mvdLambda),
+    ("mvdLambdaHint", mvdLambdaHint),
+    ("mvdLambdaRange", mvdLambdaRange),
+    ("mvdH", mvdH),
+    ("mvdHHint", mvdHHint),
+    ("mvdArl", mvdArl),
+    ("mvdArlHint", mvdArlHint),
+    ("mvdArlRange", mvdArlRange),
 ];

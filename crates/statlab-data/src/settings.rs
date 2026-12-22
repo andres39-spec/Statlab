@@ -405,6 +405,91 @@ fn special_ok(kind: &str, s: &Js) -> bool {
     }
 }
 
+/// The rare event charts' settings (P8c): the gaps or times in one column, how many of the first
+/// set the lines, the T chart's distribution, the parameters if known, the limits' width and test
+/// 2's run.
+fn rare_shape() -> Shape {
+    obj(vec![
+        ("columns", columns(1, 1)),
+        ("baseline", nullable(whole(2.0, 1e9))),
+        ("distribution", choice(&["weibull", "exponential"])),
+        ("p", nullable(num_from(0.0, 1.0))),
+        ("scale", nullable(num_from(0.0, f64::INFINITY))),
+        ("shape", nullable(num_from(0.0, f64::INFINITY))),
+        ("k", num_from(0.0, 10.0)),
+        ("tests", list(whole(1.0, 2.0), 0, 2)),
+        ("run", whole(2.0, 100.0)),
+    ])
+}
+
+/// A chance between 0 and 1, positive parameters, and a Weibull's shape and scale given together.
+fn rare_ok(id: &str, s: &Js) -> bool {
+    let inside = |key: &str, high: f64| match field(s, key) {
+        Js::Number(x) => *x > 0.0 && *x < high,
+        _ => true,
+    };
+    let given = |key: &str| matches!(field(s, key), Js::Number(_));
+    let weibull_pair = id.ends_with(".g") || word(s, "distribution") != "weibull" || given("shape") == given("scale");
+    items(s, "columns").len() == 1
+        && inside("p", 1.0)
+        && inside("scale", f64::INFINITY)
+        && inside("shape", f64::INFINITY)
+        && n(s, "k") > 0.0
+        && weibull_pair
+}
+
+/// The multivariate charts' settings (P8c): 2 to 10 columns, a subgroup size, a baseline, the mean
+/// and covariance if known, and each chart's own numbers.
+fn multivariate_shape(id: &str) -> Shape {
+    let mut fields = vec![
+        ("columns", columns(2, 10)),
+        ("size", whole(1.0, 1000.0)),
+        ("baseline", nullable(whole(1.0, 1e9))),
+        ("mean", nullable(list(num(), 2, 10))),
+        ("covariance", nullable(list(num(), 4, 100))),
+    ];
+    match id {
+        "stat.control-charts.multivariate.t-squared" => {
+            fields.push(("estimatedFrom", nullable(whole(2.0, 1e9))));
+            fields.push(("alpha", num_from(0.0, 0.5)));
+        }
+        "stat.control-charts.multivariate.generalized-variance" => {
+            fields.push(("determinant", nullable(num_from(0.0, f64::INFINITY))));
+            fields.push(("k", num_from(0.0, 10.0)));
+        }
+        _ => {
+            fields.push(("lambda", num_from(0.0, 1.0)));
+            fields.push(("h", nullable(num_from(0.0, f64::INFINITY))));
+            fields.push(("arl", num_from(2.0, 1e5)));
+        }
+    }
+    obj(fields)
+}
+
+/// The mean and covariance given together, p and p² of them; subgroups of the generalized variance
+/// chart at least one larger than the variables; λ, α, K and a given h or |Σ| above 0.
+fn multivariate_ok(id: &str, s: &Js) -> bool {
+    let p = items(s, "columns").len();
+    let given_ok = match (field(s, "mean"), field(s, "covariance")) {
+        (Js::Array(mean), Js::Array(cov)) => mean.len() == p && cov.len() == p * p,
+        (Js::Array(_), _) | (_, Js::Array(_)) => false,
+        _ => true,
+    };
+    let positive = |key: &str| match field(s, key) {
+        Js::Number(x) => *x > 0.0,
+        _ => true,
+    };
+    let size_ok = !id.ends_with("generalized-variance") || n(s, "size") >= p as f64 + 1.0;
+    (2..=10).contains(&p)
+        && given_ok
+        && size_ok
+        && positive("alpha")
+        && positive("k")
+        && positive("lambda")
+        && positive("h")
+        && positive("determinant")
+}
+
 /// The time-weighted charts' settings: the data as a control chart's, the target and the standard
 /// deviation if known, how σ is estimated within subgroups, and each chart's own numbers.
 fn time_weighted_shape(id: &str) -> Shape {
@@ -954,6 +1039,12 @@ pub fn shape_of(id: &str) -> Option<Shape> {
     if let Some(kind) = special_kind(id) {
         return Some(special_shape(kind));
     }
+    if id.starts_with("stat.control-charts.rare-events.") {
+        return Some(rare_shape());
+    }
+    if id.starts_with("stat.control-charts.multivariate.") {
+        return Some(multivariate_shape(id));
+    }
     Some(match id {
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
@@ -1398,6 +1489,12 @@ pub fn valid(id: &str, s: &Js) -> bool {
     }
     if let Some(kind) = special_kind(id) {
         return special_ok(kind, s);
+    }
+    if id.starts_with("stat.control-charts.rare-events.") {
+        return rare_ok(id, s);
+    }
+    if id.starts_with("stat.control-charts.multivariate.") {
+        return multivariate_ok(id, s);
     }
     match id {
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),

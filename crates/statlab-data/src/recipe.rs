@@ -741,6 +741,31 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("weights", Js::Array(vec![Js::Number(0.0), Js::Number(2.0), Js::Number(4.0), Js::Number(8.0)])),
             ("reset", Js::Bool(true)),
         ],
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => vec![
+            ("baseline", Js::Null),
+            ("distribution", s("weibull")),
+            ("p", Js::Null),
+            ("scale", Js::Null),
+            ("shape", Js::Null),
+            ("k", Js::Number(3.0)),
+            ("tests", Js::Array(vec![Js::Number(1.0), Js::Number(2.0)])),
+            ("run", Js::Number(9.0)),
+        ],
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => {
+            let mut defaults = vec![("baseline", Js::Null), ("mean", Js::Null), ("covariance", Js::Null)];
+            match id {
+                "stat.control-charts.multivariate.t-squared" => {
+                    defaults.extend([("size", Js::Number(1.0)), ("estimatedFrom", Js::Null), ("alpha", Js::Number(0.0027))]);
+                }
+                "stat.control-charts.multivariate.generalized-variance" => {
+                    defaults.extend([("determinant", Js::Null), ("k", Js::Number(3.0))]);
+                }
+                _ => defaults.extend([("size", Js::Number(1.0)), ("lambda", Js::Number(0.1)), ("h", Js::Null), ("arl", Js::Number(200.0))]),
+            }
+            defaults
+        }
         "stat.control-charts.time-weighted.moving-average" => {
             vec![
                 ("layout", s("column")),

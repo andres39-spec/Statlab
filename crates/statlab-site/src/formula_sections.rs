@@ -145,6 +145,19 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized {
+            en: "Charts for rare events and for several variables",
+            es: "Gráficas para eventos poco frecuentes y para varias variables",
+        },
+        tools: &[
+            "stat.control-charts.rare-events.g",
+            "stat.control-charts.rare-events.t",
+            "stat.control-charts.multivariate.t-squared",
+            "stat.control-charts.multivariate.generalized-variance",
+            "stat.control-charts.multivariate.mewma",
+        ],
+    },
+    FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
         tools: &["stat.quality.capability.normal", "stat.quality.capability.summary"],
     },

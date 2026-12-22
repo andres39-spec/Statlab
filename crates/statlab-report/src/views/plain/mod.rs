@@ -42,11 +42,13 @@ pub mod glm;
 pub mod graphs;
 pub mod means;
 pub mod mixture;
+pub mod multivariate;
 pub mod nonparametrics;
 pub mod optimizer;
 pub mod plots;
 pub mod power;
 pub mod quality;
+pub mod rare_events;
 pub mod regression;
 pub mod resampling;
 pub mod response_surface;
@@ -99,6 +101,8 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(binary_factorial::WORDS)
         .chain(time_weighted::WORDS)
         .chain(special_charts::WORDS)
+        .chain(rare_events::WORDS)
+        .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
         .chain(taguchi::WORDS)

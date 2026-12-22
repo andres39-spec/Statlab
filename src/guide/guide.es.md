@@ -958,6 +958,23 @@ Algunos procesos rompen los supuestos de las gráficas ordinarias, que entonces 
 
 Las gráficas para subgrupos toman los datos como las de Shewhart (una columna con un **Tamaño del subgrupo** o **Identificadores de subgrupo en una columna**, o un subgrupo por fila) y estiman σ dentro de los subgrupos por Rbarra, Sbarra o la desviación estándar combinada. Las pruebas de causas especiales se aplican como en las gráficas ordinarias (las pruebas 1 a 4 a las de Laney y dentro de subgrupos, la prueba 1 a las de rangos móviles). Las fórmulas están en la página de fórmulas de Learn; los resultados se comprueban con el ejemplo resuelto de cada artículo de Learn.
 
+### Gráficas para eventos poco frecuentes y para varias variables a la vez {#rare-multivariate-charts}
+
+Dos clases de procesos necesitan gráficas propias. **Estadísticas › Gráficas de control › Gráficas de eventos poco frecuentes** grafica eventos demasiado raros para contarlos por muestra, por cuánto pasa entre uno y otro:
+
+- **Gráfica G…** toma una columna con las oportunidades entre eventos (procedimientos, piezas, días sin ninguno), en orden. Los intervalos siguen una distribución geométrica con la probabilidad de un evento p = 1/(ḡ + 1), o la **Probabilidad de un evento por oportunidad** que des; la línea central es su mediana y los límites dejan Φ(−K) en cada cola, la cola de una gráfica normal más allá de **K** desviaciones estándar (3), así que el límite inferior suele ser 0. Los puntos bajos son la alerta: intervalos cortos significan eventos más frecuentes.
+- **Gráfica T…** toma una columna con los tiempos entre eventos. Su **Distribución** es una Weibull ajustada por máxima verosimilitud (o con la **Forma de Weibull** y la **Escala de Weibull** que des), o exponencial, con el tiempo medio de los datos o dado.
+
+Ambas toman **Puntos que fijan las líneas**, cuántos de los primeros puntos estiman los parámetros (todos si se deja vacío), y la prueba 1 (un punto más allá de un límite) y la prueba 2 (K puntos seguidos de un lado de la línea central, 9 por omisión).
+
+**Estadísticas › Gráficas de control › Gráficas multivariadas** vigila de 2 a 10 mediciones relacionadas con un solo estadístico, así que un cambio en cómo se mueven juntas se ve aunque cada una por sí sola parezca bien. Cada una toma las **Variables**, un **Tamaño del subgrupo** (1 para observaciones individuales), cuántos de los primeros puntos estiman las medias y la covarianza, o las **Medias** y la **Matriz de covarianzas** si se conocen:
+
+- **Gráfica T²…** grafica la T² de Hotelling, la distancia al cuadrado de cada punto a la media en unidades de la covarianza. Su límite superior deja por encima la **Tasa de falsas alarmas** α (0.0027): de la distribución beta para los puntos que fijan la media y la covarianza (fase I), de la F para los puntos posteriores (fase II), de la ji cuadrada cuando se conocen; da **Observaciones detrás de los valores dados** para juzgar puntos nuevos contra medias y una covarianza estimadas antes.
+- **Gráfica de varianza generalizada…** grafica el determinante |S| de la matriz de covarianzas de cada subgrupo, que crece cuando las variables se dispersan más o dejan de moverse juntas, con límites a K desviaciones estándar de |S| alrededor de su media; los subgrupos necesitan al menos un valor más que las variables.
+- **Gráfica MEWMA…** grafica el promedio ponderado exponencialmente de las desviaciones de la media, con peso **λ** (0.1), como una T² en unidades de su propia covarianza, contra un límite **h**, dado o hallado para que un proceso estable corra en promedio la **Longitud promedio de racha bajo control** (200) antes de una falsa alarma.
+
+Cada resultado lista todos los puntos con su valor y los que pasan los límites, y en las gráficas multivariadas cuánto se movió cada variable en cada punto, para ver cuál causó una señal. Las fórmulas están en la página de fórmulas de Learn; los resultados se comprueban con el ejemplo resuelto de cada artículo de Learn.
+
 ### Capacidad del proceso {#capability}
 
 Un análisis de capacidad compara la dispersión de un proceso con su especificación: cuánto de la tolerancia usa y cuántas partes por millón (PPM) caerían fuera. Supone un proceso estable y datos más o menos normales, así que revisa ambas cosas primero con una [gráfica de control](#control-charts) y una [prueba de normalidad](#normality), o usa el [resumen de capacidad](#capability-summary), que las muestra juntas.

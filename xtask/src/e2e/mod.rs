@@ -31,6 +31,7 @@ mod menubar;
 mod nonparametrics;
 mod projects;
 mod quality;
+mod rare_multivariate;
 mod recipes;
 mod regression;
 mod resampling;
@@ -232,6 +233,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(regression::TESTS);
     tests.extend_from_slice(special_charts::TESTS);
+    tests.extend_from_slice(rare_multivariate::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);

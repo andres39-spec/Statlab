@@ -48,6 +48,10 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         | "stat.control-charts.individuals.z-mr"
         | "stat.control-charts.subgroups.i-mr-r-s"
         | "stat.control-charts.subgroups.zone" => "special_charts",
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => "rare_events",
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => "multivariate",
         "stat.doe.response-surface.analyze" => "response_surface",
         "stat.doe.mixture.analyze" => "mixture",
         "stat.doe.taguchi.analyze" => "taguchi",

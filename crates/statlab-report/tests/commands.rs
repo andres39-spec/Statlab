@@ -163,6 +163,21 @@ fn sample(id: &str) -> Json {
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 2 }, "sigmaMethod": "rbar", "within": "r",
             "tests": [1],
         }),
+        "stat.control-charts.rare-events.g" => json!({
+            "columns": [6], "baseline": null, "distribution": "weibull", "p": null, "scale": null, "shape": null, "k": 3, "tests": [1, 2], "run": 9,
+        }),
+        "stat.control-charts.rare-events.t" => json!({
+            "columns": [0], "baseline": 6, "distribution": "weibull", "p": null, "scale": null, "shape": null, "k": 3, "tests": [1, 2], "run": 7,
+        }),
+        "stat.control-charts.multivariate.t-squared" => json!({
+            "columns": [0, 1], "size": 1, "baseline": null, "mean": null, "covariance": null, "estimatedFrom": null, "alpha": 0.0027,
+        }),
+        "stat.control-charts.multivariate.generalized-variance" => json!({
+            "columns": [0, 1], "size": 5, "baseline": null, "mean": null, "covariance": null, "determinant": null, "k": 3,
+        }),
+        "stat.control-charts.multivariate.mewma" => json!({
+            "columns": [0, 1], "size": 1, "baseline": null, "mean": null, "covariance": null, "lambda": 0.1, "h": 10, "arl": 200,
+        }),
         "stat.control-charts.subgroups.zone" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 2 }, "sigmaMethod": "pooled", "mean": null,
             "sigma": null, "weights": [0, 2, 4, 8], "reset": true,
@@ -357,7 +372,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 114);
+    assert_eq!(ANALYSES.len(), 119);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

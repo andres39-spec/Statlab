@@ -94,6 +94,7 @@ Part 27 scores 25, far above the line at 18.5, though its length and width each 
 - **Same-sign deviations on positively correlated variables** usually give a modest T². Opposite signs break the correlation and give a large one.
 - **A rising level of T² values** without crossing the limit can mean a small shift; a [MEWMA chart](learn:mewma-chart) confirms that sooner.
 - **Phase I signals** should be investigated and removed only with an assignable cause, then the limits recomputed.
+- **What StatLab prints.** Stat › Control Charts › Multivariate charts › T² chart, with the length and width columns, the Phase I means and covariance (0.0485², 0.862 × 0.0485 × 0.0372 and 0.0372²) as the given parameters and 20 as the observations they were estimated from, gives the Phase II limit 18.54 and part 27 above it alone. Worked from the summary as printed, rounded to four digits, part 27's T² is 25.10 rather than 25.02, part 21's 2.65 rather than 2.66 and part 22's 0.97 rather than 0.96; the summary’s rounding moves them in the second decimal, and every verdict is the same.
 
 ## Common mistakes
 

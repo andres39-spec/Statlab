@@ -458,6 +458,18 @@ Zonas:  zᵢ = (x̄ᵢ − μ)/(σ/√nᵢ),   puntaje 0, 2, 4, 8 para |z| ≤ 1
 
 MR̄_z es el rango móvil promedio de los puntajes z, y d₂(2) = 2/√π = 1.12838. σ_z = 1 da la gráfica P o U ordinaria. La σ̂ₚ de Z-MR es una sola σ para todas las partes a partir de los rangos móviles de todas las corridas (constante), lo mismo sobre los logaritmos de los datos (relativa al tamaño), la de cada parte (por parte) o la de cada corrida (por corrida), cada una MR̄/d₂(2), o dada. I-MR-R/S grafica las medias de los subgrupos en una gráfica I, sus rangos móviles en una gráfica MR y los rangos o desviaciones estándar dentro en una gráfica R o S con σ̂_dentro por Rbarra, Sbarra o la desviación estándar combinada. El puntaje de la gráfica de zonas vuelve a empezar cuando un punto cruza μ, y después de una señal salvo que se pida lo contrario. Consulta la [gráfica P′ de Laney](learn:laney-p-chart), la [gráfica U′ de Laney](learn:laney-u-chart), la [gráfica Z-MR](learn:z-mr-chart), la [gráfica I-MR-R/S](learn:i-mr-r-s-chart) y la [gráfica de zonas](learn:zone-chart).
 
+### Gráficas para eventos poco frecuentes y para varias variables
+
+```formula
+Gráfica G:  p̂ = 1/(ḡ + 1) con los intervalos g de la base;   q(P) = ln(1 − P)/ln(1 − p̂) − 1;   LCI = max(0, q(a)), LC = q(½), LCS = q(1 − a), a = Φ(−K)
+Gráfica T:  Weibull ajustada por máxima verosimilitud (forma β, escala η);   q(P) = η·(−ln(1 − P))^(1/β) en P = a, ½ y 1 − a;   exponencial: β = 1, η = t̄
+T²:  T²ᵢ = n(x̄ᵢ − x̄̄)ᵀS⁻¹(x̄ᵢ − x̄̄);   individuales en fase I: LCS = (m − 1)²/m · Beta(1 − α; p/2, (m − p − 1)/2);   fase II: p(m + 1)(m − 1)/(m² − mp) · F(1 − α; p, m − p)
+Varianza generalizada:  |Sᵢ| de cada subgrupo;   LC = b₁|Σ|,   límites |Σ|(b₁ ± K√b₂), el inferior al menos 0
+MEWMA:  Zᵢ = λ(xᵢ − μ) + (1 − λ)Zᵢ₋₁,   T²ᵢ = Zᵢᵀ Σ_Zᵢ⁻¹ Zᵢ,   Σ_Zᵢ = λ[1 − (1 − λ)²ⁱ]/(2 − λ) · Σ;   una señal arriba de h
+```
+
+ḡ es la media de los intervalos de la base (los de todos los puntos cuando no se da base), las oportunidades entre eventos; K = 3 da a cada cola Φ(−3) = 0.00135, como en una gráfica ordinaria. b₁ = ∏ⱼ(n − j)/(n − 1)ᵖ y b₂ = ∏ⱼ(n − j)·[∏ⱼ(n − j + 2) − ∏ⱼ(n − j)]/(n − 1)²ᵖ sobre j = 1 a p, como los da Montgomery; |Σ| se da, o es la media de las |S| de los subgrupos entre b₁. Con subgrupos, el límite de fase I de T² es p(m − 1)(n − 1)/(mn − m − p + 1) · F(1 − α; p, mn − m − p + 1); con μ y Σ conocidas exactamente es χ²(1 − α; p), y la línea central es la mediana de cada límite, en ½ en lugar de 1 − α. La h de la MEWMA para una longitud promedio de racha bajo control se halla con la cadena de Markov de Runger y Prabhu sobre la chi-cuadrada no central; cada señal nombra la variable cuya desviación estandarizada es mayor. Consulta la [gráfica G](learn:g-chart), la [gráfica T](learn:t-chart-rare-events), la [gráfica T²](learn:t-squared-chart), la [gráfica de varianza generalizada](learn:generalized-variance-chart) y la [gráfica MEWMA](learn:mewma-chart).
+
 ## Capacidad de proceso
 
 LIE y LSE son los límites de especificación, T el objetivo y μ la media del proceso. Los índices de capacidad (Cp, Cpk) usan σ dentro; los de desempeño (Pp, Ppk) usan la desviación estándar global s. Con K = 6, la dispersión habitual del proceso:

@@ -46,6 +46,7 @@ mod pareto;
 mod power;
 mod probability_plot;
 mod quality_tools;
+mod rare_multivariate;
 mod references;
 mod regression;
 mod relation_graphs;
@@ -481,6 +482,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(taguchi::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(special_charts::TESTS);
+    tests.extend_from_slice(rare_multivariate::TESTS);
     tests.extend_from_slice(best_subsets::TESTS);
     tests.extend_from_slice(glm::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);

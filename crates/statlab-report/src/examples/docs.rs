@@ -1884,6 +1884,171 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ]
         }
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => {
+            let g = id.ends_with(".g");
+            vec![
+                (
+                    "columns",
+                    if g {
+                        numeric_columns(
+                            "one column of the opportunities between events (counts of 0 or more), in order",
+                            "una columna con las oportunidades entre eventos (conteos de 0 o más), en orden",
+                        )
+                    } else {
+                        numeric_columns(
+                            "one column of the times between events, in order",
+                            "una columna con los tiempos entre eventos, en orden",
+                        )
+                    },
+                ),
+                (
+                    "baseline",
+                    n(
+                        "How many of the first points set the parameters, at least 2, or null (the default) for every point.",
+                        "Cuántos de los primeros puntos fijan los parámetros, al menos 2, o null (por omisión) para todos los puntos.",
+                    ),
+                ),
+                (
+                    "distribution",
+                    n(
+                        "The T chart's distribution of the times: \"weibull\" (the default, fitted by maximum likelihood) or \"exponential\"; the G chart ignores it.",
+                        "La distribución de los tiempos de la gráfica T: \"weibull\" (por omisión, ajustada por máxima verosimilitud) o \"exponential\"; la gráfica G no la usa.",
+                    ),
+                ),
+                (
+                    "p",
+                    n(
+                        "The G chart's known chance of an event at each opportunity, above 0 and below 1, or null (the default) for 1/(mean gap + 1).",
+                        "La probabilidad conocida de un evento por oportunidad de la gráfica G, mayor que 0 y menor que 1, o null (por omisión) para 1/(intervalo medio + 1).",
+                    ),
+                ),
+                (
+                    "scale",
+                    n(
+                        "The T chart's known mean time (exponential) or Weibull scale, above 0, or null (the default) to estimate it.",
+                        "El tiempo medio conocido (exponencial) o la escala de Weibull de la gráfica T, mayor que 0, o null (por omisión) para estimarlo.",
+                    ),
+                ),
+                (
+                    "shape",
+                    n(
+                        "The T chart's known Weibull shape, above 0, given with the scale, or null (the default).",
+                        "La forma de Weibull conocida de la gráfica T, mayor que 0, dada con la escala, o null (por omisión).",
+                    ),
+                ),
+                (
+                    "k",
+                    n(
+                        "The limits' width K: each tail beyond them is a normal chart's beyond K standard deviations, Φ(−K); 3 by default.",
+                        "El ancho de los límites K: cada cola más allá de ellos es la de una gráfica normal más allá de K desviaciones estándar, Φ(−K); 3 por omisión.",
+                    ),
+                ),
+                (
+                    "tests",
+                    n(
+                        "The tests to run: 1, a point beyond a limit, and 2, a run of points on one side of the center line; [1, 2] by default.",
+                        "Las pruebas que se aplican: 1, un punto más allá de un límite, y 2, una racha de puntos de un lado de la línea central; [1, 2] por omisión.",
+                    ),
+                ),
+                (
+                    "run",
+                    n("Test 2's run length, 2 to 100; 9 by default.", "La longitud de la racha de la prueba 2, de 2 a 100; 9 por omisión."),
+                ),
+            ]
+        }
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => {
+            let mut fields = vec![
+                ("columns", numeric_columns("2 to 10 columns, one per variable", "de 2 a 10 columnas, una por variable")),
+                (
+                    "size",
+                    n(
+                        "The subgroup size: 1 for individual observations, or consecutive rows in subgroups of that size (at least one more than the variables on a generalized variance chart).",
+                        "El tamaño del subgrupo: 1 para observaciones individuales, o filas seguidas en subgrupos de ese tamaño (al menos uno más que las variables en una gráfica de varianza generalizada).",
+                    ),
+                ),
+                (
+                    "baseline",
+                    n(
+                        "How many of the first points (or subgroups) estimate the mean and covariance, or null (the default) for every point.",
+                        "Cuántos de los primeros puntos (o subgrupos) estiman la media y la covarianza, o null (por omisión) para todos los puntos.",
+                    ),
+                ),
+                (
+                    "mean",
+                    n(
+                        "A known mean vector, one number per variable, given with the covariance, or null (the default) to estimate it.",
+                        "Un vector de medias conocido, un número por variable, dado con la covarianza, o null (por omisión) para estimarlo.",
+                    ),
+                ),
+                (
+                    "covariance",
+                    n(
+                        "A known covariance matrix, row by row (p × p numbers, symmetric), given with the mean, or null (the default).",
+                        "Una matriz de covarianzas conocida, fila por fila (p × p números, simétrica), dada con la media, o null (por omisión).",
+                    ),
+                ),
+            ];
+            match id {
+                "stat.control-charts.multivariate.t-squared" => {
+                    fields.push((
+                        "estimatedFrom",
+                        n(
+                            "When the given mean and covariance were estimated from earlier observations, how many (at least 2), for the Phase II limit; null (the default) when they are known exactly.",
+                            "Cuando la media y la covarianza dadas se estimaron con observaciones anteriores, cuántas (al menos 2), para el límite de fase II; null (por omisión) cuando se conocen exactamente.",
+                        ),
+                    ));
+                    fields.push((
+                        "alpha",
+                        n(
+                            "The false-alarm rate above the limit, above 0 and below 0.5; 0.0027 by default.",
+                            "La tasa de falsas alarmas por encima del límite, mayor que 0 y menor que 0.5; 0.0027 por omisión.",
+                        ),
+                    ));
+                }
+                "stat.control-charts.multivariate.generalized-variance" => {
+                    fields.push((
+                        "determinant",
+                        n(
+                            "A known generalized variance |Σ|, above 0, or null (the default) for the given covariance's or the subgroups' estimate.",
+                            "Una varianza generalizada |Σ| conocida, mayor que 0, o null (por omisión) para la de la covarianza dada o la estimada de los subgrupos.",
+                        ),
+                    ));
+                    fields.push((
+                        "k",
+                        n(
+                            "The limits' width in standard deviations of |S|; 3 by default.",
+                            "El ancho de los límites en desviaciones estándar de |S|; 3 por omisión.",
+                        ),
+                    ));
+                }
+                _ => {
+                    fields.push((
+                        "lambda",
+                        n(
+                            "The weight λ of the newest point, above 0 and at most 1; 0.1 by default.",
+                            "El peso λ del punto más nuevo, mayor que 0 y como mucho 1; 0.1 por omisión.",
+                        ),
+                    ));
+                    fields.push((
+                        "h",
+                        n(
+                            "The limit h, above 0, or null (the default) to find it for the in-control average run length.",
+                            "El límite h, mayor que 0, o null (por omisión) para hallarlo con la longitud promedio de racha bajo control.",
+                        ),
+                    ));
+                    fields.push((
+                        "arl",
+                        n(
+                            "The in-control average run length h is found for, 2 to 100000; 200 by default.",
+                            "La longitud promedio de racha bajo control para la que se halla h, de 2 a 100000; 200 por omisión.",
+                        ),
+                    ));
+                }
+            }
+            fields
+        }
         "stat.control-charts.individuals.z-mr" => vec![
             ("columns", numeric_columns("one column of values in time order", "una columna de valores en orden de tiempo")),
             (
@@ -3189,6 +3354,16 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.control-charts.attributes.laney-p" | "stat.control-charts.attributes.laney-u" => n(
             "One column of counts with sizes above 0 (a number or a column apart from the counts); at least two subgroups with a count and a size, no count above its size on a Laney P′ chart, and at least one defective or defect; a given p̄ is between 0 and 1, a given ū and σ_z above 0.",
             "Una columna de conteos con tamaños mayores que 0 (un número o una columna distinta de los conteos); al menos dos subgrupos con conteo y tamaño, ningún conteo mayor que su tamaño en una gráfica P′ de Laney, y al menos una defectuosa o un defecto; p̄ dada está entre 0 y 1, ū y σ_z dadas son mayores que 0.",
+        ),
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => n(
+            "One column of values of 0 or more (above 0 for a fitted Weibull), at least two in the baseline and not all 0 (not all equal for a fitted Weibull); a given chance is between 0 and 1, a given scale and shape above 0, a Weibull's given together.",
+            "Una columna de valores de 0 o más (mayores que 0 para una Weibull ajustada), al menos dos en la base y no todos 0 (no todos iguales para una Weibull ajustada); una probabilidad dada está entre 0 y 1, una escala y forma dadas son mayores que 0, las de una Weibull se dan juntas.",
+        ),
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => n(
+            "2 to 10 columns of the same length, which split into whole subgroups; a given mean and covariance together, p and p × p numbers, the covariance symmetric and positive definite; enough complete points in the baseline to estimate them, with no variable tied to the others; subgroups with every value when the size is above 1.",
+            "De 2 a 10 columnas del mismo largo, que se dividen en subgrupos enteros; media y covarianza dadas juntas, p y p × p números, la covarianza simétrica y definida positiva; suficientes puntos completos en la base para estimarlas, sin variables atadas a las otras; subgrupos con todos sus valores cuando el tamaño es mayor que 1.",
         ),
         "stat.control-charts.individuals.z-mr" => n(
             "One column of values and a part column apart from it; each part needs a moving range within its runs to estimate its σ (or a known one), and \"relative\" takes values above 0 and no known values.",

@@ -956,6 +956,23 @@ Some processes break the assumptions of the ordinary charts, which then flag nea
 
 The charts for subgroups take the data as the Shewhart charts do (one column with a **Subgroup size** or **Subgroup IDs in a column**, or one subgroup per row) and estimate σ within subgroups by Rbar, Sbar or the pooled standard deviation. The tests for special causes apply as they do on the ordinary charts (tests 1 to 4 to the Laney and within-subgroup charts, test 1 to the moving range charts). The formulas are on the Learn formulas page; the results are checked against each Learn article's worked example.
 
+### Charts for rare events and for several variables at once {#rare-multivariate-charts}
+
+Two kinds of process need charts of their own. **Stat › Control Charts › Rare event charts** charts events too rare to count per sample, by how long passes between them:
+
+- **G chart…** takes a column of the opportunities between events (procedures, parts, days with none), in order. The gaps follow a geometric distribution with the chance of an event p = 1/(ḡ + 1), or the **Chance of an event per opportunity** you give; the center line is its median and the limits leave Φ(−K) in each tail, the tail of a normal chart beyond **K** standard deviations (3), so the lower limit is usually 0. Low points are the warning: short gaps mean events come more often.
+- **T chart…** takes a column of the times between events. Their **Distribution** is a Weibull fitted by maximum likelihood (or with the **Weibull shape** and **Weibull scale** you give), or exponential, with the mean time from the data or given.
+
+Both take **Points that set the lines**, how many of the first points estimate the parameters (every point if left empty), and test 1 (a point past a limit) and test 2 (K points in a row on one side of the center line, 9 by default).
+
+**Stat › Control Charts › Multivariate charts** watches 2 to 10 related measurements with one statistic, so a change in how they move together shows even when each one alone looks fine. Each takes the **Variables**, a **Subgroup size** (1 for individual observations), how many of the first points estimate the means and covariance, or the **Means** and **Covariance matrix** if known:
+
+- **T² chart…** charts Hotelling's T², each point's squared distance from the mean in units of the covariance. Its upper limit leaves the **False-alarm rate** α (0.0027) above it: from the beta distribution for the points that set the mean and covariance (Phase I), from the F distribution for later points (Phase II), from the chi-square when they are known; give **Observations behind the given values** to judge new points against means and a covariance estimated earlier.
+- **Generalized variance chart…** charts the determinant |S| of each subgroup's covariance matrix, which grows when the variables spread more or stop moving together, with limits K standard deviations of |S| about its mean; the subgroups need at least one more value than the variables.
+- **MEWMA chart…** charts the exponentially weighted average of the deviations from the mean, with weight **λ** (0.1), as a T² in units of its own covariance, against a limit **h**, given or found so that a steady process runs the **In-control average run length** (200) on average before a false alarm.
+
+Each result lists every point with its value and the ones past the limits, and for the multivariate charts how much each variable moved at each point, to see which one drove a signal. The formulas are on the Learn formulas page; the results are checked against each Learn article's worked example.
+
 ### Process capability {#capability}
 
 A capability analysis compares a process's spread with its specification: how much of the tolerance it uses, and how many parts per million (PPM) would fall outside. It assumes a stable process and roughly normal data, so check both first with a [control chart](#control-charts) and a [normality test](#normality), or use the [capability summary](#capability-summary), which shows them together.

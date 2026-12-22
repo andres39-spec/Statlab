@@ -121,6 +121,21 @@ fn settings(id: &str) -> Value {
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 4 }, "sigmaMethod": "sbar", "within": "s",
             "tests": [1, 2],
         }),
+        "stat.control-charts.rare-events.g" => json!({
+            "columns": [2], "baseline": 10, "distribution": "weibull", "p": null, "scale": null, "shape": null, "k": 3, "tests": [1, 2], "run": 9,
+        }),
+        "stat.control-charts.rare-events.t" => json!({
+            "columns": [0], "baseline": null, "distribution": "exponential", "p": null, "scale": 10, "shape": null, "k": 2.5, "tests": [1], "run": 9,
+        }),
+        "stat.control-charts.multivariate.t-squared" => json!({
+            "columns": [0, 2], "size": 1, "baseline": 12, "mean": null, "covariance": null, "estimatedFrom": null, "alpha": 0.01,
+        }),
+        "stat.control-charts.multivariate.generalized-variance" => json!({
+            "columns": [0, 2], "size": 4, "baseline": null, "mean": null, "covariance": null, "determinant": null, "k": 3,
+        }),
+        "stat.control-charts.multivariate.mewma" => json!({
+            "columns": [0, 2], "size": 1, "baseline": null, "mean": [10, 3], "covariance": [0.1, 0, 0, 4], "lambda": 0.2, "h": null, "arl": 370,
+        }),
         "stat.control-charts.subgroups.zone" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 1 }, "sigmaMethod": "pooled", "mean": 10.3,
             "sigma": null, "weights": [1, 2, 4, 8], "reset": false,
@@ -286,7 +301,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 114);
+    assert_eq!(ANALYSES.len(), 119);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

@@ -152,7 +152,7 @@ impl Percentiles {
 
 /// Maximum likelihood shape and scale: the shape k solves Σ xᵏ ln x / Σ xᵏ − 1/k − mean(ln x) = 0
 /// (x divided by its largest value, for safety).
-fn weibull_fit(x: &[f64]) -> Result<(f64, f64), EngineError> {
+pub(crate) fn weibull_fit(x: &[f64]) -> Result<(f64, f64), EngineError> {
     let top = x[x.len() - 1];
     let y: Vec<f64> = x.iter().map(|v| v / top).collect();
     let ln: Vec<f64> = y.iter().map(|v| v.ln()).collect();

@@ -3,7 +3,8 @@
 //! a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatterplots, a matrix plot and a bubble plot, a mixture
 //! trial of the three resins blended, a distribution plot of
 //! the risk below the minimum strength, a Weibull probability plot of fatigue life, and I and MR
-//! charts of incoming lots.
+//! charts of incoming lots, and T², generalized variance and MEWMA charts of strength and
+//! elongation together.
 
 use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
@@ -59,8 +60,8 @@ pub fn resin_strength() -> Example {
         file: named("resin-strength", "resistencia-de-resina"),
         title: named("Choosing a resin supplier in the lab", "Elegir proveedor de resina en el laboratorio"),
         summary: named(
-            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, an interval plot, a one-way ANOVA with Tukey’s comparisons, a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatter, matrix and bubble plots, a regression of strength on mold temperature, moisture and supplier with its terms chosen stepwise, the best subsets of the bars’ measurements, the settings that best meet the strength and elongation goals at once, a mixture trial of the three resins blended, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, and I and MR charts of incoming lots.",
-            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, una gráfica de intervalos, un ANOVA de un factor con las comparaciones de Tukey, una prueba de varianzas iguales, las pruebas de Kruskal-Wallis y de la mediana de Mood, gráficas de dispersión, de matriz y de burbujas, una regresión de la resistencia sobre la temperatura del molde, la humedad y el proveedor con sus términos elegidos por pasos, los mejores subconjuntos de las mediciones de las probetas, los valores que mejor cumplen a la vez las metas de resistencia y elongación, un experimento de mezclas de las tres resinas, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull y gráficas I y MR de los lotes que llegan.",
+            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, an interval plot, a one-way ANOVA with Tukey’s comparisons, a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatter, matrix and bubble plots, a regression of strength on mold temperature, moisture and supplier with its terms chosen stepwise, the best subsets of the bars’ measurements, the settings that best meet the strength and elongation goals at once, a mixture trial of the three resins blended, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, I and MR charts of incoming lots, and T², generalized variance and MEWMA charts of strength and elongation together.",
+            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, una gráfica de intervalos, un ANOVA de un factor con las comparaciones de Tukey, una prueba de varianzas iguales, las pruebas de Kruskal-Wallis y de la mediana de Mood, gráficas de dispersión, de matriz y de burbujas, una regresión de la resistencia sobre la temperatura del molde, la humedad y el proveedor con sus términos elegidos por pasos, los mejores subconjuntos de las mediciones de las probetas, los valores que mejor cumplen a la vez las metas de resistencia y elongación, un experimento de mezclas de las tres resinas, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull, gráficas I y MR de los lotes que llegan y gráficas T², de varianza generalizada y MEWMA de la resistencia y la elongación juntas.",
         ),
         columns: vec![
             ExampleColumn {
@@ -301,6 +302,14 @@ pub fn resin_strength() -> Example {
             step("stat.control-charts.individuals.i", |c, _| object([("columns", names(c, ["viscosity"]))])),
             step("stat.control-charts.individuals.mr", |c, _| object([("columns", names(c, ["viscosity"]))])),
             N::lots,
+            step("stat.control-charts.multivariate.t-squared", |c, _| object([("columns", names(c, ["strength", "elongation"]))])),
+            N::tSquared,
+            step("stat.control-charts.multivariate.generalized-variance", |c, _| {
+                object([("columns", names(c, ["strength", "elongation"])), ("size", number(5.0))])
+            }),
+            N::generalizedVariance,
+            step("stat.control-charts.multivariate.mewma", |c, _| object([("columns", names(c, ["strength", "elongation"]))])),
+            N::mewma,
             N::conclusion,
         ],
     }

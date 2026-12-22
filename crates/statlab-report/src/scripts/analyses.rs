@@ -41,12 +41,14 @@ use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
 use super::mixture::{MixtureModel, MixtureSettings, mixture_script};
+use super::multivariate::{MultivariateSettings, multivariate_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::probability_plot::probability_plot_script;
+use super::rare_events::{RareEventSettings, rare_event_script};
 use super::readers::{finished_status, read};
 use super::regression::{FittedLineSettings, fitted_line_script};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
@@ -176,6 +178,11 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.control-charts.individuals.z-mr", "z_mr_chart.py"),
     ("stat.control-charts.subgroups.i-mr-r-s", "i_mr_r_s_chart.py"),
     ("stat.control-charts.subgroups.zone", "zone_chart.py"),
+    ("stat.control-charts.rare-events.g", "g_chart.py"),
+    ("stat.control-charts.rare-events.t", "t_chart.py"),
+    ("stat.control-charts.multivariate.t-squared", "t_squared_chart.py"),
+    ("stat.control-charts.multivariate.generalized-variance", "generalized_variance_chart.py"),
+    ("stat.control-charts.multivariate.mewma", "mewma_chart.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -1100,6 +1107,67 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 chart,
             };
             special_chart_script(ws, &settings, regional)?
+        }
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => {
+            let optional = |key: &str| -> Result<Option<f64>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => number(s, key).map(Some),
+                }
+            };
+            let chosen = columns(s, "columns")?;
+            let settings = RareEventSettings {
+                chart: id.rsplit('.').next().unwrap_or("g").to_owned(),
+                column: *chosen.first().ok_or("Choose a column.")?,
+                baseline: optional("baseline")?.map(|m| m as usize),
+                distribution: match s.get("distribution") {
+                    None | Some(Value::Null) => "weibull".to_owned(),
+                    Some(_) => text(s, "distribution")?,
+                },
+                p: optional("p")?,
+                scale: optional("scale")?,
+                shape: optional("shape")?,
+                k: optional("k")?.unwrap_or(3.0),
+                tests: match s.get("tests") {
+                    None | Some(Value::Null) => vec![1, 2],
+                    Some(_) => numbers(s, "tests")?.into_iter().map(|t| t as u32).collect(),
+                },
+                run: optional("run")?.unwrap_or(9.0) as u32,
+            };
+            rare_event_script(ws, &settings)?
+        }
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => {
+            let optional = |key: &str| -> Result<Option<f64>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => number(s, key).map(Some),
+                }
+            };
+            let optional_list = |key: &str| -> Result<Option<Vec<f64>>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => numbers(s, key).map(Some),
+                }
+            };
+            let chart = id.rsplit('.').next().unwrap_or("t-squared").to_owned();
+            let settings = MultivariateSettings {
+                columns: columns(s, "columns")?,
+                size: optional("size")?.unwrap_or(if chart == "generalized-variance" { 5.0 } else { 1.0 }) as usize,
+                baseline: optional("baseline")?.map(|m| m as usize),
+                mean: optional_list("mean")?,
+                covariance: optional_list("covariance")?,
+                estimated_from: optional("estimatedFrom")?.map(|m| m as usize),
+                determinant: optional("determinant")?,
+                alpha: optional("alpha")?.unwrap_or(0.0027),
+                k: optional("k")?.unwrap_or(3.0),
+                lambda: optional("lambda")?.unwrap_or(0.1),
+                h: optional("h")?,
+                arl: optional("arl")?.unwrap_or(200.0),
+                chart,
+            };
+            multivariate_script(ws, &settings)?
         }
         "stat.doe.taguchi.analyze" => {
             let settings = TaguchiSettings {

@@ -44,6 +44,7 @@ mod output;
 mod power_dialogs;
 mod project;
 mod quality_dialogs;
+mod rare_events_dialogs;
 mod recipe_dialogs;
 mod regression_dialogs;
 mod relation_dialogs;

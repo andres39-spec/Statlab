@@ -458,6 +458,18 @@ Zone:  zᵢ = (x̄ᵢ − μ)/(σ/√nᵢ),   score 0, 2, 4, 8 for |z| ≤ 1, �
 
 MR̄_z is the average moving range of the z-scores, and d₂(2) = 2/√π = 1.12838. σ_z = 1 gives the ordinary P or U chart. Z-MR's σ̂ₚ is one σ for every part from every run's moving ranges (constant), the same on the logarithms of the data (relative to size), each part's own (by part) or each run's own (by run), each MR̄/d₂(2), or given. I-MR-R/S draws the subgroup means on an I chart, their moving ranges on an MR chart and the ranges or standard deviations within on an R or S chart with σ̂_within by Rbar, Sbar or the pooled standard deviation. The zone chart's score restarts when a point crosses μ, and after a signal unless asked not to. See the [Laney P′ chart](learn:laney-p-chart), the [Laney U′ chart](learn:laney-u-chart), the [Z-MR chart](learn:z-mr-chart), the [I-MR-R/S chart](learn:i-mr-r-s-chart) and the [zone chart](learn:zone-chart).
 
+### Charts for rare events and for several variables
+
+```formula
+G chart:  p̂ = 1/(ḡ + 1) from the baseline's gaps g;   q(P) = ln(1 − P)/ln(1 − p̂) − 1;   LCL = max(0, q(a)), CL = q(½), UCL = q(1 − a), a = Φ(−K)
+T chart:  Weibull fit by maximum likelihood (shape β, scale η);   q(P) = η·(−ln(1 − P))^(1/β) at P = a, ½ and 1 − a;   exponential: β = 1, η = t̄
+T²:  T²ᵢ = n(x̄ᵢ − x̄̄)ᵀS⁻¹(x̄ᵢ − x̄̄);   individuals in Phase I: UCL = (m − 1)²/m · Beta(1 − α; p/2, (m − p − 1)/2);   Phase II: p(m + 1)(m − 1)/(m² − mp) · F(1 − α; p, m − p)
+Generalized variance:  |Sᵢ| of each subgroup;   CL = b₁|Σ|,   limits |Σ|(b₁ ± K√b₂), the lower at least 0
+MEWMA:  Zᵢ = λ(xᵢ − μ) + (1 − λ)Zᵢ₋₁,   T²ᵢ = Zᵢᵀ Σ_Zᵢ⁻¹ Zᵢ,   Σ_Zᵢ = λ[1 − (1 − λ)²ⁱ]/(2 − λ) · Σ;   a signal above h
+```
+
+ḡ is the mean of the baseline's gaps (every point's when no baseline is given), the opportunities between events; K = 3 gives each tail Φ(−3) = 0.00135, as an ordinary chart's. b₁ = ∏ⱼ(n − j)/(n − 1)ᵖ and b₂ = ∏ⱼ(n − j)·[∏ⱼ(n − j + 2) − ∏ⱼ(n − j)]/(n − 1)²ᵖ over j = 1 to p, as Montgomery gives them; |Σ| is given, or the mean of the subgroups' |S| over b₁. With subgroups, T²'s Phase I limit is p(m − 1)(n − 1)/(mn − m − p + 1) · F(1 − α; p, mn − m − p + 1); with μ and Σ known exactly it is χ²(1 − α; p), and the center line is each limit's median, at ½ in place of 1 − α. The MEWMA's h for an in-control average run length is found by Runger and Prabhu's Markov chain on the noncentral chi-square; each signal names the variable whose standardized deviation is largest. See the [G chart](learn:g-chart), the [T chart](learn:t-chart-rare-events), the [T² chart](learn:t-squared-chart), the [generalized variance chart](learn:generalized-variance-chart) and the [MEWMA chart](learn:mewma-chart).
+
 ## Process capability
 
 LSL and USL are the specification limits, T the target and μ the process mean. Capability indices (Cp, Cpk) use σ within; performance indices (Pp, Ppk) use the overall standard deviation s. With K = 6, the usual process spread:

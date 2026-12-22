@@ -139,6 +139,18 @@ const SHIFTS: [(&str, Localized); 3] = [
     ("shiftC", Localized { en: "Shift C", es: "Turno C" }),
 ];
 
+/// The caps molded between short shots (a cap the mold did not fill), the last eight after a
+/// worn check ring let the injection pressure drift.
+const SHORT_SHOTS: [f64; 24] = [
+    512.0, 233.0, 845.0, 120.0, 402.0, 677.0, 58.0, 390.0, 281.0, 950.0, 164.0, 603.0, 318.0, 77.0, 489.0, 255.0, 96.0, 41.0, 130.0, 62.0,
+    88.0, 25.0, 110.0, 70.0,
+];
+
+/// The press's running hours between unplanned stops, the last ones after the hopper's dryer began
+/// to fail.
+const STOP_HOURS: [f64; 20] =
+    [41.5, 12.2, 88.0, 33.7, 5.9, 61.3, 27.4, 19.8, 104.6, 46.1, 8.3, 72.9, 36.0, 23.5, 55.2, 14.7, 3.1, 2.4, 1.6, 0.4];
+
 fn named(en: &'static str, es: &'static str) -> Localized {
     Localized { en, es }
 }
@@ -208,6 +220,8 @@ pub fn molding_defects() -> Example {
         values: Some(ColumnValues::ByLang(Box::new(|lang| text_cells(LAST_SHIFT.iter().map(|&i| defect_name(&DEFECTS[i], lang)))))),
         formula: None,
     });
+    columns.push(numeric("shortShots", named("Caps between short shots", "Tapas entre piezas incompletas"), SHORT_SHOTS.to_vec()));
+    columns.push(numeric("stopHours", named("Hours between stops", "Horas entre paros"), STOP_HOURS.to_vec()));
     columns.push(numeric("thisWeek", named("This week", "Esta semana"), THIS_WEEK.to_vec()));
     // The 25 days' defects by type and shift, one row per pair: the shift columns stacked.
     columns.push(ExampleColumn {
@@ -256,8 +270,8 @@ pub fn molding_defects() -> Example {
         file: named("molding-defects", "defectos-de-moldeo"),
         title: named("Defects in an injection-molding cell", "Defectos en una celda de moldeo por inyección"),
         summary: named(
-            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, logistic and Poisson regressions of the rejects and surface defects on the barrel temperature, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, an agreement study of the cap inspectors against the lab, and cap weights by mold cavity.",
-            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, regresiones logística y de Poisson de los rechazos y los defectos de superficie sobre la temperatura del barril, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto, un estudio de concordancia de los inspectores de tapas frente al laboratorio y el peso de las tapas por cavidad.",
+            "Where do the defects come from? 25 days of inspection data from a cap-molding cell: P, NP, C and U charts that find one bad day, Pareto charts by count and by cost, bar and pie charts by shift, tests of the proportion defective and of the rates of blemishes and short shots, logistic and Poisson regressions of the rejects and surface defects on the barrel temperature, a tally of one shift's rejects, chi-square tests of the defect mix and of its link to the shift, a cause-and-effect diagram, an agreement study of the cap inspectors against the lab, G and T charts of the caps and hours between short shots and stops, and cap weights by mold cavity.",
+            "¿De dónde vienen los defectos? 25 días de inspección en una celda que moldea tapas: gráficas P, NP, C y U que encuentran un mal día, diagramas de Pareto por cantidad y por costo, gráficas de barras y circulares por turno, pruebas de la proporción defectuosa y de las tasas de manchas y de piezas incompletas, regresiones logística y de Poisson de los rechazos y los defectos de superficie sobre la temperatura del barril, un recuento de los rechazos de un turno, pruebas de chi-cuadrada de la mezcla de defectos y de su relación con el turno, un diagrama de causa y efecto, un estudio de concordancia de los inspectores de tapas frente al laboratorio, gráficas G y T de las tapas y las horas entre piezas incompletas y entre paros, y el peso de las tapas por cavidad.",
         ),
         columns,
         givens: &["4.2", "500", "610", "200", "1.10", "0.42"],
@@ -326,6 +340,10 @@ pub fn molding_defects() -> Example {
                 object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
             }),
             N::laneyU,
+            step("stat.control-charts.rare-events.g", |c, _| object([("columns", names(c, ["shortShots"])), ("baseline", number(16.0))])),
+            N::gChart,
+            step("stat.control-charts.rare-events.t", |c, _| object([("columns", names(c, ["stopHours"])), ("baseline", number(16.0))])),
+            N::tChart,
             step("stat.regression.binary-logistic", |c, _| {
                 object([
                     ("response", text(c("defective"))),
