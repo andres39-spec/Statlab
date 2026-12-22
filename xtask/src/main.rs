@@ -108,8 +108,9 @@ use std::process::{Command, ExitCode};
 /// regression model; raised to 1300 KB for the rest of P6; 1264.8 KB with P6e's binary logistic
 /// and Poisson regression and P6f's predictions, raised to 1400 KB for the general linear model and
 /// the response optimizer; 1600 KB for P7's designs of experiments, and 1700 KB at 1498.9 KB with
-/// P7h's Taguchi designs, for the rest of P7.
-const ENGINE_BUDGET: u64 = 1700 * 1024;
+/// P7h's Taguchi designs, for the rest of P7; 2000 KB at 1550.9 KB with P8a's time-weighted
+/// charts, for P8's advanced control charts and capability.
+const ENGINE_BUDGET: u64 = 2000 * 1024;
 /// The command line for the npx package (R7): the recipes' checks, the engine, the outputs and the
 /// MCP server in one file, which Node loads from the package, so its size costs only the download:
 /// 2320.7 KB, 59 KB of it the native programs' locale tables, which the WebAssembly does not use (it
@@ -143,8 +144,9 @@ const ENGINE_BUDGET: u64 = 1700 * 1024;
 /// 4,900 KB for P6's regression: 4,768 KB with the fitted line plot, 4,899 KB with Fit regression
 /// model; raised to 5,300 KB for the rest of P6; 5,194.7 KB with P6f's predictions, raised to
 /// 5,700 KB for the general linear model and the response optimizer; 6,200 KB for P7's designs of
-/// experiments, and 6,600 KB at 5,975.8 KB with P7h's Taguchi designs, for the rest of P7.
-const CLI_BUDGET: u64 = 6600 * 1024;
+/// experiments, and 6,600 KB at 5,975.8 KB with P7h's Taguchi designs, for the rest of P7; 7,600 KB
+/// at 6,221.2 KB with P8a's time-weighted charts, for P8's advanced control charts and capability.
+const CLI_BUDGET: u64 = 7600 * 1024;
 /// The interface shell (R8): Leptos with the menus, the app bar, the status bar and the keyboard
 /// shortcuts, which the page loads before it starts; measured at 291.7 KB (about 124 KB gzipped)
 /// with the menus, app bar, status bar and shortcuts, 300.4 KB with the update checks and 331.4 KB
@@ -202,8 +204,10 @@ const CLI_BUDGET: u64 = 6600 * 1024;
 /// reader, plots, Show-code Python and both explanations in both languages), 6,039 KB with Fit
 /// regression model; raised to 6,500 KB for the rest of P6; 6,284.7 KB with P6f's predictions,
 /// raised to 6,900 KB for the general linear model and the response optimizer; 7,400 KB for P7's
-/// designs of experiments, and 7,900 KB at 7,248.7 KB with P7h's Taguchi designs, for the rest of P7.
-const INTERFACE_BUDGET: u64 = 7900 * 1024;
+/// designs of experiments, and 7,900 KB at 7,248.7 KB with P7h's Taguchi designs, for the rest of P7;
+/// 8,900 KB at 7,518.2 KB with P8a's time-weighted charts, for P8's advanced control charts and
+/// capability.
+const INTERFACE_BUDGET: u64 = 8900 * 1024;
 /// The interactive demos of the Learn pages (R11), which a page loads only when it has one: the six
 /// demos with their charts, numbers and words in both languages, measured at 250.8 KB.
 const LEARN_BUDGET: u64 = 260 * 1024;

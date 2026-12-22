@@ -411,7 +411,12 @@ fn no_history(empty: Js) -> Js {
 /// replaces its default as a whole. Columns never have a default, nor does anything no default
 /// could guess right, such as a subgroup size or what a bar chart's bars show.
 pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
-    if let Some(kind) = id.strip_prefix("stat.control-charts.").and_then(|rest| rest.split_once('.')).map(|(_, kind)| kind) {
+    if let Some(kind) = id
+        .strip_prefix("stat.control-charts.")
+        .and_then(|rest| rest.split_once('.'))
+        .filter(|(family, _)| matches!(*family, "subgroups" | "individuals" | "attributes"))
+        .map(|(_, kind)| kind)
+    {
         // Individuals and C charts take one value per row, so their subgroup size is 1 too.
         let one = matches!(kind, "i-mr" | "i" | "mr" | "c");
         let mut defaults = vec![("layout", s("column"))];
@@ -718,6 +723,39 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("alpha", Js::Number(0.05)),
             ("residuals", Js::Bool(true)),
         ],
+        "stat.control-charts.time-weighted.moving-average" => {
+            vec![
+                ("layout", s("column")),
+                ("subgroup", single()),
+                ("target", Js::Null),
+                ("sigma", Js::Null),
+                ("sigmaMethod", s("pooled")),
+                ("span", Js::Number(3.0)),
+                ("width", Js::Number(3.0)),
+            ]
+        }
+        "stat.control-charts.time-weighted.ewma" => {
+            vec![
+                ("layout", s("column")),
+                ("subgroup", single()),
+                ("target", Js::Null),
+                ("sigma", Js::Null),
+                ("sigmaMethod", s("pooled")),
+                ("lambda", Js::Number(0.2)),
+                ("width", Js::Number(3.0)),
+            ]
+        }
+        "stat.control-charts.time-weighted.cusum" => {
+            vec![
+                ("layout", s("column")),
+                ("subgroup", single()),
+                ("target", Js::Null),
+                ("sigma", Js::Null),
+                ("sigmaMethod", s("pooled")),
+                ("k", Js::Number(0.5)),
+                ("h", Js::Number(4.0)),
+            ]
+        }
         "stat.doe.factorial.binary" => vec![
             ("trials", Js::Null),
             ("event", Js::Null),

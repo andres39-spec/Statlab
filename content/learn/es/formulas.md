@@ -434,6 +434,18 @@ Para un subgrupo de tamaño n:
 
 Los patrones que señalan una causa especial están en [pruebas de causas especiales](learn:special-cause-tests).
 
+### Gráficas ponderadas en el tiempo
+
+Cada media de subgrupo x̄ᵢ (un solo valor cuando cada subgrupo tiene uno) se compara contra un objetivo μ₀, dado o la media de todos los valores, y una desviación estándar σ, dada o estimada dentro de los subgrupos como lo hacen las gráficas de Shewhart (para valores individuales, el rango móvil promedio entre d₂(2) = 1.128):
+
+```formula
+Promedio móvil de amplitud w:  Mᵢ = (x̄ᵢ + x̄ᵢ₋₁ + … + x̄ᵢ₋ᵥ₊₁)/wᵢ,   límites μ₀ ± L·σ·√(Σ 1/nⱼ)/wᵢ
+EWMA de peso λ:  zᵢ = λx̄ᵢ + (1 − λ)zᵢ₋₁ desde z₀ = μ₀,   Var(zᵢ) = λ²σ²/nᵢ + (1 − λ)²Var(zᵢ₋₁) desde 0,   límites μ₀ ± L√Var(zᵢ)
+CUSUM:  Zᵢ = (x̄ᵢ − μ₀)/(σ/√nᵢ),   Sᴴᵢ = máx(0, Sᴴᵢ₋₁ + Zᵢ − k),   Sᴸᵢ = máx(0, Sᴸᵢ₋₁ − Zᵢ − k),   una señal más allá de h
+```
+
+wᵢ es el número de medias en Mᵢ, menos de w al inicio, así que los primeros límites son más anchos. Con subgrupos de un solo tamaño n la varianza de la EWMA es (σ²/n)·λ/(2 − λ)·[1 − (1 − λ)²ⁱ], y sus límites se abren hacia μ₀ ± Lσ√(λ/((2 − λ)n)). Las sumas de la CUSUM se dibujan multiplicadas por σ/√n contra ±h·σ/√n cuando cada subgrupo tiene n valores, y en desviaciones estándar contra ±h cuando difieren; donde Sᴴ pasa h por primera vez tras N periodos arriba de 0, la nueva media se estima como μ₀ + kσ/√n + Sᴴσ/(N√n), y lo mismo hacia abajo. Valores por omisión: w = 3, λ = 0.2, L = 3, k = 0.5 y h = 4. Consulta la [gráfica de promedio móvil](learn:moving-average-chart), la [gráfica EWMA](learn:ewma-chart) y la [gráfica CUSUM](learn:cusum-chart).
+
 ## Capacidad de proceso
 
 LIE y LSE son los límites de especificación, T el objetivo y μ la media del proceso. Los índices de capacidad (Cp, Cpk) usan σ dentro; los de desempeño (Pp, Ppk) usan la desviación estándar global s. Con K = 6, la dispersión habitual del proceso:

@@ -150,6 +150,18 @@ fn sample(id: &str) -> Json {
         "stat.doe.factorial.analyze" => {
             json!({ "response": 0, "factors": [2], "blocks": -1, "order": 2, "curvature": true, "alpha": 0.05, "residuals": true })
         }
+        "stat.control-charts.time-weighted.moving-average" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 1 }, "target": null, "sigma": null,
+            "sigmaMethod": "pooled", "span": 3, "width": 3,
+        }),
+        "stat.control-charts.time-weighted.ewma" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 2 }, "target": 10.5, "sigma": null,
+            "sigmaMethod": "sbar", "lambda": 0.2, "width": 2.7,
+        }),
+        "stat.control-charts.time-weighted.cusum" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 1 }, "target": 10.5, "sigma": 0.5,
+            "sigmaMethod": "pooled", "k": 0.5, "h": 4,
+        }),
         "stat.doe.factorial.binary" => json!({
             "response": 6, "trials": 3, "event": null, "factors": [2], "levels": null, "blocks": -1, "order": 1, "curvature": true,
             "link": "logit", "alpha": 0.05, "residuals": true,
@@ -328,7 +340,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 106);
+    assert_eq!(ANALYSES.len(), 109);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

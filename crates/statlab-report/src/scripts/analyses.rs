@@ -58,6 +58,7 @@ use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
 use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::taguchi::{TaguchiSettings, taguchi_script};
+use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -166,6 +167,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.doe.response-surface.analyze", "analyze_response_surface_design.py"),
     ("stat.doe.mixture.analyze", "analyze_mixture_design.py"),
     ("stat.doe.taguchi.analyze", "analyze_taguchi_design.py"),
+    ("stat.control-charts.time-weighted.moving-average", "moving_average_chart.py"),
+    ("stat.control-charts.time-weighted.ewma", "ewma_chart.py"),
+    ("stat.control-charts.time-weighted.cusum", "cusum_chart.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -1002,6 +1006,41 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 residuals: flag(s, "residuals")?,
             };
             mixture_script(ws, &settings, regional, natural)?
+        }
+        "stat.control-charts.time-weighted.moving-average"
+        | "stat.control-charts.time-weighted.ewma"
+        | "stat.control-charts.time-weighted.cusum" => {
+            let chart = id.rsplit('.').next().unwrap_or("ewma").to_owned();
+            let default = |key: &str, value: f64| -> Result<f64, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(value),
+                    Some(_) => number(s, key),
+                }
+            };
+            let optional = |key: &str| -> Result<Option<f64>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => number(s, key).map(Some),
+                }
+            };
+            let settings = TimeWeightedSettings {
+                columns: columns(s, "columns")?,
+                layout: text(s, "layout")?,
+                subgroup: subgroup(s)?,
+                target: optional("target")?,
+                sigma: optional("sigma")?,
+                sigma_method: match s.get("sigmaMethod") {
+                    None | Some(Value::Null) => "pooled".to_owned(),
+                    Some(_) => text(s, "sigmaMethod")?,
+                },
+                span: default("span", 3.0)? as usize,
+                lambda: default("lambda", 0.2)?,
+                width: default("width", 3.0)?,
+                k: default("k", 0.5)?,
+                h: default("h", 4.0)?,
+                chart,
+            };
+            time_weighted_script(ws, &settings, regional)?
         }
         "stat.doe.taguchi.analyze" => {
             let settings = TaguchiSettings {

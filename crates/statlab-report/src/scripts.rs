@@ -59,6 +59,7 @@ pub mod steps;
 pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
+pub mod time_weighted;
 
 use serde::Serialize;
 use serde_json::Value;

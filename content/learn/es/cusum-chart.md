@@ -85,6 +85,7 @@ El total hacia arriba cruzó su línea en la muestra 18. La última vez que part
 - **El inicio de la subida** (la última vez que la suma valió cero) marca cuándo empezó más probablemente el corrimiento.
 - **La nueva media estimada**, μ₀ + K + C/N, te dice cuánto ajustar.
 - **Sumas que suben y vuelven a cero** son normales; la holgura K absorbe el ruido ordinario.
+- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas ponderadas en el tiempo › Gráfica CUSUM con Objetivo 2.000, σ 0.004, k 0.5 y h 4 da C⁺ y C⁻ en las unidades de los datos (0.021 mm en la muestra 18 contra H = 0.016 mm), dibuja C⁻ debajo de cero en una gráfica propia, y nombra la señal en la muestra 18, el inicio de la subida en la muestra 13 y la nueva media 2.0055 mm. Cuando los subgrupos difieren de tamaño, dibuja las sumas en desviaciones estándar contra ±h.
 
 ## Errores comunes
 

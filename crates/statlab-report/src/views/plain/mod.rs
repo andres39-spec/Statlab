@@ -55,6 +55,7 @@ pub mod summaries;
 pub mod surface_plots;
 pub mod tables;
 pub mod taguchi;
+pub mod time_weighted;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -95,6 +96,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(optimizer::WORDS)
         .chain(factorial::WORDS)
         .chain(binary_factorial::WORDS)
+        .chain(time_weighted::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
         .chain(taguchi::WORDS)

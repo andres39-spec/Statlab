@@ -853,6 +853,7 @@ The charts are under **Stat › Control Charts**:
 | Variables charts for subgroups | Xbar-R, Xbar-S, Xbar, R, S | measurements taken in small subgroups, such as 5 parts every hour |
 | Variables charts for individuals | I-MR, Individuals, Moving range | one measurement at a time |
 | Attributes charts | P, NP, C, U | counts of defective units or of defects |
+| Time-weighted charts | Moving average, EWMA, CUSUM | small, lasting shifts of the mean, one value at a time or in subgroups ([more](#time-weighted-charts)) |
 
 Each dialog takes the columns to chart (one chart per column), optional [stages and known values](#stages), and the [tests for special causes](#special-causes) to run; test 1 is ticked at first. The result has:
 
@@ -933,6 +934,16 @@ Where descriptions of the tests leave a choice, StatLab:
 Choose a column under **Stages** to split a chart where the process changed, such as before and after an improvement. A new stage starts wherever the column's value changes; each stage gets its own center line and limits from its own data, a dashed line where it starts and its name at the top. On a chart for subgroups, a stage takes the value from each subgroup's first row.
 
 Under **Known values**, give values to use instead of the estimates, such as limits set from a stable period (historical limits): a mean and a standard deviation for variables charts, a proportion defective (between 0 and 1) for P and NP charts, a mean count for C charts and a mean count per unit for U charts. Leave a field empty to estimate it from the data. Write one value for every stage, or one per stage separated by spaces, with `*` for a stage to estimate: with 2 stages, `10 *` fixes the first stage's mean at 10 and estimates the second's. If your numbers use a decimal comma, separate the values with spaces or semicolons.
+
+### Time-weighted charts {#time-weighted-charts}
+
+An ordinary chart judges each point on its own, so it can miss a shift of the mean of about one standard deviation for dozens of points. **Stat › Control Charts › Time-weighted charts** pools each point with the ones before it, and catches such a shift much sooner:
+
+- **Moving average chart…** plots the mean of the last **Span** points (3 at first); its first limits are wider, since they average fewer points.
+- **EWMA chart…** plots an exponentially weighted moving average, each point adding a share **λ** (0.2 at first) of the newest mean to 1 − λ of the last average, starting at the target; its limits widen from the first point toward a steady width.
+- **CUSUM chart…** keeps two running sums, of how far each mean sits above the target less an allowance **k**, and below it, each restarting at 0, in standard deviations of a mean; a sum past **h** (4 at first) signals a shift. It draws the upper sum and the lower sum, below zero, on two charts, names the point where each sum first passed h, the point where its climb started and the new mean it points to.
+
+Each takes one column, with **Subgroup size** (1 for one value at a time) or a column of **Subgroup IDs**. Give the **Target** μ₀ the process should run at (empty takes the mean of the data) and the **Standard deviation** σ if you know it (empty estimates it within subgroups, by the pooled standard deviation, Rbar or Sbar, or for single values by the average moving range over 1.128). **L** sets how many standard deviations wide the moving average's and the EWMA's limits are (3 at first). Points past the limits are red and named in a table of every point. The tests for special causes do not apply: each point reuses the ones before it, so runs and patterns are expected. The formulas are on the Learn formulas page; the results are checked against Montgomery's worked examples and the e-Handbook's EWMA.
 
 ### Process capability {#capability}
 

@@ -40,6 +40,9 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.regression.optimizer" => "optimizer",
         "stat.doe.factorial.analyze" => "factorial",
         "stat.doe.factorial.binary" => "binary_factorial",
+        "stat.control-charts.time-weighted.moving-average"
+        | "stat.control-charts.time-weighted.ewma"
+        | "stat.control-charts.time-weighted.cusum" => "time_weighted",
         "stat.doe.response-surface.analyze" => "response_surface",
         "stat.doe.mixture.analyze" => "mixture",
         "stat.doe.taguchi.analyze" => "taguchi",

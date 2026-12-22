@@ -434,6 +434,18 @@ For a subgroup of size n:
 
 The patterns that signal a special cause are in [tests for special causes](learn:special-cause-tests).
 
+### Time-weighted charts
+
+Each subgroup mean x̄ᵢ (a single value when every subgroup has one) is weighed against a target μ₀, given or the mean of every value, and a standard deviation σ, given or estimated within subgroups as the Shewhart charts do (for single values, the average moving range over d₂(2) = 1.128):
+
+```formula
+Moving average of span w:  Mᵢ = (x̄ᵢ + x̄ᵢ₋₁ + … + x̄ᵢ₋ᵥ₊₁)/wᵢ,   limits μ₀ ± L·σ·√(Σ 1/nⱼ)/wᵢ
+EWMA of weight λ:  zᵢ = λx̄ᵢ + (1 − λ)zᵢ₋₁ from z₀ = μ₀,   Var(zᵢ) = λ²σ²/nᵢ + (1 − λ)²Var(zᵢ₋₁) from 0,   limits μ₀ ± L√Var(zᵢ)
+CUSUM:  Zᵢ = (x̄ᵢ − μ₀)/(σ/√nᵢ),   Sᴴᵢ = max(0, Sᴴᵢ₋₁ + Zᵢ − k),   Sᴸᵢ = max(0, Sᴸᵢ₋₁ − Zᵢ − k),   a signal past h
+```
+
+wᵢ is the number of means in Mᵢ, fewer than w at the start, so the first limits are wider. With subgroups of one size n the EWMA's variance is (σ²/n)·λ/(2 − λ)·[1 − (1 − λ)²ⁱ], and its limits widen toward μ₀ ± Lσ√(λ/((2 − λ)n)). The CUSUM's sums are drawn times σ/√n against ±h·σ/√n when every subgroup has n values, and in standard deviations against ±h when they differ; where Sᴴ first passes h after N periods above 0, the new mean is estimated as μ₀ + kσ/√n + Sᴴσ/(N√n), and likewise below. Defaults: w = 3, λ = 0.2, L = 3, k = 0.5 and h = 4. See the [moving average chart](learn:moving-average-chart), the [EWMA chart](learn:ewma-chart) and the [CUSUM chart](learn:cusum-chart).
+
 ## Process capability
 
 LSL and USL are the specification limits, T the target and μ the process mean. Capability indices (Cp, Cpk) use σ within; performance indices (Pp, Ppk) use the overall standard deviation s. With K = 6, the usual process spread:

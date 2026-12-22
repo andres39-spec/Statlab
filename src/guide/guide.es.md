@@ -855,6 +855,7 @@ Las gráficas están en **Estadísticas › Gráficas de control**:
 | Gráficas de variables para subgrupos | Xbarra-R, Xbarra-S, Xbarra, R, S | mediciones tomadas en subgrupos pequeños, como 5 piezas cada hora |
 | Gráficas de variables para individuos | I-MR, de individuos, de rango móvil | una medición a la vez |
 | Gráficas de atributos | P, NP, C, U | conteos de unidades defectuosas o de defectos |
+| Gráficas ponderadas en el tiempo | Promedio móvil, EWMA, CUSUM | cambios pequeños y duraderos de la media, un valor a la vez o en subgrupos ([más](#time-weighted-charts)) |
 
 Cada diálogo pide las columnas a graficar (una gráfica por columna), las [etapas y los valores conocidos](#stages) opcionales y las [pruebas de causas especiales](#special-causes) a aplicar; al principio está marcada la prueba 1. El resultado tiene:
 
@@ -935,6 +936,16 @@ Donde las descripciones de las pruebas dejan una elección, StatLab:
 Elige una columna en **Etapas** para partir una gráfica donde el proceso cambió, como antes y después de una mejora. Una etapa nueva empieza donde cambia el valor de la columna; cada etapa tiene su propia línea central y sus límites, calculados con sus propios datos, una línea punteada donde empieza y su nombre arriba. En una gráfica para subgrupos, la etapa toma el valor de la primera fila de cada subgrupo.
 
 En **Valores conocidos**, da valores para usar en lugar de las estimaciones, como límites fijados con un periodo estable (límites históricos): una media y una desviación estándar para las gráficas de variables, una proporción defectuosa (entre 0 y 1) para las gráficas P y NP, un conteo medio para las gráficas C y un conteo medio por unidad para las gráficas U. Deja un campo vacío para estimarlo con los datos. Escribe un valor para todas las etapas, o uno por etapa separados por espacios, con `*` para una etapa a estimar: con 2 etapas, `10 *` fija la media de la primera etapa en 10 y estima la de la segunda. Con coma decimal, separa los valores con espacios o con punto y coma.
+
+### Gráficas ponderadas en el tiempo {#time-weighted-charts}
+
+Una gráfica de siempre juzga cada punto por sí solo, así que puede no ver durante decenas de puntos un cambio de la media de alrededor de una desviación estándar. **Estadísticas › Gráficas de control › Gráficas ponderadas en el tiempo** junta cada punto con los anteriores y detecta ese cambio mucho antes:
+
+- **Gráfica de promedio móvil…** dibuja la media de los últimos **Amplitud** puntos (3 al inicio); sus primeros límites son más anchos, porque promedian menos puntos.
+- **Gráfica EWMA…** dibuja un promedio móvil ponderado exponencialmente: cada punto suma una parte **λ** (0.2 al inicio) de la media más nueva a 1 − λ del último promedio, empezando en el objetivo; sus límites se abren desde el primer punto hasta un ancho fijo.
+- **Gráfica CUSUM…** lleva dos sumas acumuladas, de cuánto queda cada media arriba del objetivo menos una holgura **k**, y abajo de él, cada una volviendo a 0, en desviaciones estándar de una media; una suma que pasa **h** (4 al inicio) señala un cambio. Dibuja la suma superior y la inferior, debajo de cero, en dos gráficas, y nombra el punto donde cada suma pasó h por primera vez, el punto donde empezó su subida y la nueva media que indica.
+
+Cada una toma una columna, con **Tamaño de subgrupo** (1 para un valor a la vez) o una columna de **ID de subgrupo**. Da el **Objetivo** μ₀ al que debe trabajar el proceso (vacío toma la media de los datos) y la **Desviación estándar** σ si la conoces (vacía la estima dentro de los subgrupos, por la desviación estándar combinada, Rbarra o Sbarra, o para valores individuales por el rango móvil promedio entre 1.128). **L** fija a cuántas desviaciones estándar están los límites del promedio móvil y de la EWMA (3 al inicio). Los puntos fuera de los límites van en rojo y se nombran en una tabla de todos los puntos. Las pruebas de causas especiales no se aplican: cada punto reutiliza los anteriores, así que las rachas y los patrones son de esperar. Las fórmulas están en la página de fórmulas de Aprende; los resultados se comprueban contra los ejemplos resueltos de Montgomery y la EWMA del e-Handbook.
 
 ### Capacidad del proceso {#capability}
 

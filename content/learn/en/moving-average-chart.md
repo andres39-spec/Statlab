@@ -79,6 +79,7 @@ The four-batch average crossed the upper line at batch 20, while no single batch
 - **Do not read runs.** Several consecutive points on one side are expected even with no change, because each point reuses the previous data.
 - **The signal lags a sudden change** by up to w points, and a single spike is diluted by w. Keep the raw values in view.
 - **Larger spans** detect smaller shifts but react more slowly and smear the timing of a change.
+- **What StatLab prints.** Stat › Control Charts › Time-weighted charts › Moving average chart with Target 3.000, σ 0.030, span 4 and L 3 gives these averages and limits and marks batch 20, at 3.04775 against the upper limit 3.045.
 
 ## Common mistakes
 

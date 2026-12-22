@@ -124,6 +124,14 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized { en: "Time-weighted charts", es: "Gráficas ponderadas en el tiempo" },
+        tools: &[
+            "stat.control-charts.time-weighted.moving-average",
+            "stat.control-charts.time-weighted.ewma",
+            "stat.control-charts.time-weighted.cusum",
+        ],
+    },
+    FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
         tools: &["stat.quality.capability.normal", "stat.quality.capability.summary"],
     },

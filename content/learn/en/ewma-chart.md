@@ -73,6 +73,7 @@ The running average crossed its lower line at analysis 20. None of the 20 single
 - **The EWMA's direction is informative.** A steady slope toward a limit is a drift; a jump followed by a plateau is a step change.
 - **Single spikes are damped.** One bad value moves the EWMA by only λ times its deviation, so keep an individuals chart for large upsets.
 - **After a signal and a correction**, restart the EWMA at μ₀ so the old data no longer pull on it.
+- **What StatLab prints.** Stat › Control Charts › Time-weighted charts › EWMA chart with Target 80.0, σ 1.2, λ 0.2 and L 3 gives these z values and limits; it marks analysis 20 (z 78.767 against the lower limit 78.80008) and draws the limits widening from 80.0 ± 0.72.
 
 ## Common mistakes
 

@@ -58,6 +58,7 @@ pub mod spread_graphs;
 pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
+pub mod time_weighted;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -187,6 +188,9 @@ pub const COMMANDS: &[&str] = &[
     "stat.doe.response-surface.analyze",
     "stat.doe.mixture.analyze",
     "stat.doe.taguchi.analyze",
+    "stat.control-charts.time-weighted.moving-average",
+    "stat.control-charts.time-weighted.ewma",
+    "stat.control-charts.time-weighted.cusum",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -252,7 +256,11 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         command if command.starts_with("stat.power.") && COMMANDS.contains(&command) => {
             run_with(input, |input| power::power(&command["stat.power.".len()..], &input))
         }
-        command if command.starts_with("stat.control-charts.") && COMMANDS.contains(&command) => {
+        command
+            if command.starts_with("stat.control-charts.")
+                && !command.starts_with("stat.control-charts.time-weighted.")
+                && COMMANDS.contains(&command) =>
+        {
             run_with(input, |input: control_charts::ControlChartInput| {
                 // The chart in the input is the one the command names.
                 if command.rsplit('.').next() != Some(input.chart.as_str()) {
@@ -291,6 +299,9 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.regression.optimizer" => run_with(input, |input| optimizer::response_optimizer(&input)),
         "stat.doe.factorial.analyze" => run_with(input, |input| factorial::analyze_factorial(&input)),
         "stat.doe.factorial.binary" => run_with(input, |input| binary_factorial::analyze_binary(&input)),
+        "stat.control-charts.time-weighted.moving-average"
+        | "stat.control-charts.time-weighted.ewma"
+        | "stat.control-charts.time-weighted.cusum" => run_with(input, |input| time_weighted::time_weighted(&input)),
         "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),
         "stat.doe.taguchi.analyze" => run_with(input, |input| taguchi::analyze_taguchi(&input)),

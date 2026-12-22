@@ -36,6 +36,7 @@ mod regression;
 mod resampling;
 mod shell;
 mod tables;
+mod time_weighted;
 mod tools;
 mod updates;
 
@@ -229,6 +230,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(basic::TESTS);
     tests.extend_from_slice(association::TESTS);
     tests.extend_from_slice(regression::TESTS);
+    tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(anom::TESTS);
     tests.extend_from_slice(equal_variances::TESTS);
     tests.extend_from_slice(gage::TESTS);

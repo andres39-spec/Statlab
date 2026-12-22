@@ -79,6 +79,7 @@ El promedio de cuatro lotes cruzó la línea superior en el lote 20, aunque ning
 - **No leas rachas.** Es normal ver varios puntos seguidos de un lado aunque no haya cambio, porque cada punto reutiliza los datos anteriores.
 - **La señal llega tarde ante un cambio repentino**, hasta w puntos, y un pico aislado se diluye entre w. Ten a la vista los valores originales.
 - **Amplitudes mayores** detectan corrimientos más pequeños, pero reaccionan más lento y difuminan el momento del cambio.
+- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas ponderadas en el tiempo › Gráfica de promedio móvil con Objetivo 3.000, σ 0.030, amplitud 4 y L 3 da estos promedios y límites y marca el lote 20, en 3.04775 contra el límite superior 3.045.
 
 ## Errores comunes
 
