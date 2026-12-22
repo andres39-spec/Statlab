@@ -3,7 +3,7 @@ title: Diseño de Taguchi: arreglos ortogonales y relación señal/ruido
 description: Cómo funcionan los diseños de Taguchi: arreglos ortogonales, arreglos interno y externo, relaciones señal/ruido, un ejemplo con L9 y las principales críticas.
 slug: diseno-de-taguchi
 category: doe
-tools: stat.doe.taguchi
+tools: stat.doe.taguchi.create, stat.doe.taguchi.analyze
 related: doe-explained, factorial-design, response-surface-design, main-effects-plot, screening-design
 updated: 2026-12-02
 ---
@@ -67,6 +67,8 @@ S/N promedio por nivel (dB):
 ```
 
 La S/N media global es 41.60 dB. Elegir A en el nivel 3 y B en el nivel 2 predice 41.60 + (41.98 − 41.60) + (41.73 − 41.60) = 42.12 dB. La corrida 8, que tiene A3 y B2, dio 42.18 dB, consistente con la predicción. C y D tienen poco efecto, así que puedes fijarlos por velocidad o por costo de herramental.
+
+**Estadísticas › DOE › Diseño de Taguchi › Analizar diseño de Taguchi** de StatLab imprime estas tablas para la razón, las medias y las desviaciones estándar, con el delta y el rango de cada factor. Su predicción suma la ganancia de cada factor en su mejor nivel, también la de C y D: 42.22 dB y una media de 129.3 N. Con cuatro factores en las cuatro columnas del L9 no queda error, así que no da valores p; deja una columna vacía para probar los factores.
 
 ## Cómo interpretar los resultados
 

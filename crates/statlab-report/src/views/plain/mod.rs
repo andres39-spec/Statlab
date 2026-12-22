@@ -52,6 +52,7 @@ pub mod sample_size;
 pub mod summaries;
 pub mod surface_plots;
 pub mod tables;
+pub mod taguchi;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -92,6 +93,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(factorial::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
+        .chain(taguchi::WORDS)
         .chain(surface_plots::WORDS)
 }
 

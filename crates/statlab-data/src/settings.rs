@@ -1090,6 +1090,12 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("trace", Shape::Bool),
             ("residuals", Shape::Bool),
         ]),
+        "stat.doe.taguchi.analyze" => obj(vec![
+            ("responses", columns(1, 50)),
+            ("factors", columns(1, 50)),
+            ("signal", choice(&["larger", "smaller", "nominal", "nominalSd"])),
+            ("alpha", num_from(0.000_001, 0.5)),
+        ]),
         "stat.regression.optimizer" => obj(vec![
             (
                 "responses",
@@ -1288,6 +1294,15 @@ pub fn valid(id: &str, s: &Js) -> bool {
             used.sort_by(f64::total_cmp);
             used.dedup();
             used.len() == count && components >= 2 && !(components < 3 && word(s, "model") == "specialCubic") && n(s, "alpha") > 0.0
+        }
+        "stat.doe.taguchi.analyze" => {
+            let mut used: Vec<f64> = items(s, "responses").iter().filter_map(maybe).collect();
+            let responses = used.len();
+            used.extend(items(s, "factors").iter().filter_map(maybe));
+            let count = used.len();
+            used.sort_by(f64::total_cmp);
+            used.dedup();
+            used.len() == count && count > responses && !(responses < 2 && word(s, "signal").starts_with("nominal")) && n(s, "alpha") > 0.0
         }
         "stat.regression.optimizer" => {
             let goals = items(s, "responses");

@@ -1421,6 +1421,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.doe.factorial.analyze" => super::factorial::read_factorial(meta, value),
         "stat.doe.response-surface.analyze" => super::response_surface::read_response_surface(meta, value),
         "stat.doe.mixture.analyze" => super::mixture::read_mixture(meta, value),
+        "stat.doe.taguchi.analyze" => super::taguchi::read_taguchi(meta, value),
         "stat.anova.main-effects" => super::factor_plots::read_factor_plots(meta, value, false),
         "stat.anova.interaction" => super::factor_plots::read_factor_plots(meta, value, true),
         "stat.tables.tally" | "stat.tables.cross-tabulation" | "stat.tables.chi-square-fit" => super::tables::read_tables(id, meta, value),

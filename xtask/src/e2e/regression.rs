@@ -1,5 +1,5 @@
 //! Stat › Regression › Fitted line plot (P6a), Fit regression model (P6b, its stepwise selection P6c), Best subsets (P6d) and
-//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g), Stat › Regression › Response optimizer (P6h) and Stat › DOE › Factorial design › Analyze factorial design (P7b) and Response surface design › Analyze response surface design (P7e) and Mixture design › Analyze mixture design (P7g) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g), Stat › Regression › Response optimizer (P6h) and Stat › DOE › Factorial design › Analyze factorial design (P7b) and Response surface design › Analyze response surface design (P7e) and Mixture design › Analyze mixture design (P7g) and Taguchi design › Analyze Taguchi design (P7h) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -18,6 +18,7 @@ pub const TESTS: &[Test] = &[
     ("regression: a replicated 2x2 factorial with a text factor, refusing a factor of four levels", factorial_runs),
     ("regression: a central composite design's surface and its maximum, refusing a factor of one value", response_surface_runs),
     ("regression: Cornell's yarn blends by Scheffé's quadratic, refusing the special cubic of two components", mixture_runs),
+    ("regression: the Learn article's crimps by a Taguchi L9, refusing a nominal ratio of one response", taguchi_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -427,6 +428,46 @@ fn mixture_runs(site: &Site) -> Result<()> {
     // blend 19/4 = 4.75 above the straight line.
     let text = page.text(entry)?;
     for expected in ["Elongation", "PE", "11.7", "16.4", "4.75", "Response trace (Cox direction)", "Scheffé"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn taguchi_runs(site: &Site) -> Result<()> {
+    // The Learn article's crimped terminals: an L9 of crimp height, strip length, press speed and
+    // anvil, each run crimped on wire from three lots, its pull-out force (N).
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "N1", "type": "numeric", "values": [101, 110, 103, 112, 119, 119, 111, 124, 120] },
+        { "name": "N2", "type": "numeric", "values": [112, 113, 111, 122, 124, 128, 123, 128, 129] },
+        { "name": "N3", "type": "numeric", "values": [119, 118, 120, 131, 132, 134, 132, 134, 135] },
+        { "name": "Height", "type": "numeric", "values": [1.30, 1.30, 1.30, 1.25, 1.25, 1.25, 1.20, 1.20, 1.20] },
+        { "name": "Strip", "type": "numeric", "values": [4.0, 4.5, 5.0, 4.0, 4.5, 5.0, 4.0, 4.5, 5.0] },
+        { "name": "Speed", "type": "numeric", "values": [100, 150, 200, 150, 200, 100, 200, 100, 150] },
+        { "name": "Anvil", "type": "text", "values": ["I", "II", "III", "III", "I", "II", "II", "III", "I"] },
+    ])))?;
+    page.wait_eq("101".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "DOE", "Taguchi design", "Analyze Taguchi design"], "Analyze Taguchi design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let responses = page.find(Some(dialog), "listbox", Name::Is("Responses (one column for each noise condition)"))?;
+    let factors = page.find(Some(dialog), "listbox", Name::Is("Control factors"))?;
+    page.pick_options(factors, &["C4 Height", "C5 Strip", "C6 Speed", "C7-T Anvil"], true)?;
+    let nominal = page.find(Some(dialog), "radio", Name::Is("Nominal is best: 10·log₁₀(mean²/variance)"))?;
+    page.click(nominal)?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("A nominal-is-best ratio needs at least 2 response columns.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.pick_options(responses, &["C2 N2", "C3 N3"], true)?;
+    let larger = page.find(Some(dialog), "radio", Name::Is("Larger is better"))?;
+    page.click(larger)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.taguchi.analyze");
+    assert_eq!(call["input"]["signal"], "larger");
+    // The article's ratios: 41.60 dB overall, crimp height's delta 1.05 ranked first, the best
+    // levels 1.20 mm, 4.5 mm, 100 and anvil I, where every factor's gain predicts 42.22 dB.
+    let text = page.text(entry)?;
+    for expected in ["Height", "Anvil", "41.596", "1.049", "42.223", "129.333", "Best levels"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

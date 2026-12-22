@@ -41,6 +41,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.doe.factorial.analyze" => "factorial",
         "stat.doe.response-surface.analyze" => "response_surface",
         "stat.doe.mixture.analyze" => "mixture",
+        "stat.doe.taguchi.analyze" => "taguchi",
         "stat.regression.binary-logistic" | "stat.regression.poisson" => "glm",
         _ if command.starts_with("stat.quality.gage.") => "gage",
         _ if command.starts_with("stat.basic.") => "basic_tests",

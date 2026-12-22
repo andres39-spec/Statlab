@@ -2021,6 +2021,36 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.doe.taguchi.analyze" => vec![
+            (
+                "responses",
+                n(
+                    "1 to 50 numeric columns, one for each noise condition, each run's results across them; the nominal-is-best ratios need at least 2.",
+                    "1 a 50 columnas numéricas, una por cada condición de ruido, con los resultados de cada corrida en ellas; las razones nominal es mejor necesitan al menos 2.",
+                ),
+            ),
+            (
+                "factors",
+                n(
+                    "1 to 50 columns of the control factors' levels (numbers or text), 2 to 50 levels each.",
+                    "1 a 50 columnas con los niveles de los factores de control (números o texto), de 2 a 50 niveles cada una.",
+                ),
+            ),
+            (
+                "signal",
+                n(
+                    "The signal-to-noise ratio: \"larger\" (the default) for larger is better, \"smaller\" for smaller is better, \"nominal\" for nominal is best as 10·log₁₀(ȳ²/s²), \"nominalSd\" for nominal is best as −10·log₁₀(s²).",
+                    "La razón señal/ruido: \"larger\" (por omisión) para más grande es mejor, \"smaller\" para más pequeño es mejor, \"nominal\" para nominal es mejor como 10·log₁₀(ȳ²/s²), \"nominalSd\" para nominal es mejor como −10·log₁₀(s²).",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The significance level of the linear models' tests, above 0.",
+                    "El nivel de significancia de las pruebas de los modelos lineales, mayor que 0.",
+                ),
+            ),
+        ],
         "stat.doe.mixture.analyze" => vec![
             ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
             (
@@ -2762,6 +2792,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.doe.response-surface.analyze" => n(
             "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
             "2 a 10 factores; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor toma al menos dos valores; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
+        ),
+        "stat.doe.taguchi.analyze" => n(
+            "At least one response and one factor; no column is a response or a factor twice; the nominal-is-best ratios need at least 2 responses; \"alpha\" is above 0.",
+            "Al menos una respuesta y un factor; ninguna columna es respuesta o factor dos veces; las razones nominal es mejor necesitan al menos 2 respuestas; \"alpha\" es mayor que 0.",
         ),
         "stat.doe.mixture.analyze" => n(
             "2 to 10 components (3 or more for the special cubic); no column is a component twice; the response and the blocks are not components; every run's amounts add up to within 0.5% of the same total; the runs outnumber the model's coefficients; \"alpha\" is above 0.",

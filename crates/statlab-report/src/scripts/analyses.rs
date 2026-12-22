@@ -55,6 +55,7 @@ use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_scrip
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
 use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
+use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -159,6 +160,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.doe.factorial.analyze", "analyze_factorial_design.py"),
     ("stat.doe.response-surface.analyze", "analyze_response_surface_design.py"),
     ("stat.doe.mixture.analyze", "analyze_mixture_design.py"),
+    ("stat.doe.taguchi.analyze", "analyze_taguchi_design.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -940,6 +942,15 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 residuals: flag(s, "residuals")?,
             };
             mixture_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.taguchi.analyze" => {
+            let settings = TaguchiSettings {
+                responses: columns(s, "responses")?,
+                factors: columns(s, "factors")?,
+                signal: text(s, "signal")?,
+                alpha: number(s, "alpha")?,
+            };
+            taguchi_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

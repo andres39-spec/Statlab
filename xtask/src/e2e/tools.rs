@@ -44,6 +44,7 @@ pub const TESTS: &[Test] = &[
     ("response surface design: writes a Box-Behnken design with a block for each replicate", box_behnken_design),
     ("mixture design: writes the Learn article's augmented simplex lattice", mixture_lattice),
     ("mixture design: writes the extreme vertices of a flare's limits", mixture_extreme_vertices),
+    ("taguchi design: writes an L9 of numbers and words, naming the interaction a factor mixes with", taguchi_l9),
     ("tools: each links to its Learn article, in a new tab", learn_links),
 ];
 
@@ -986,6 +987,45 @@ fn mixture_extreme_vertices(site: &Site) -> Result<()> {
         assert!((total - 1.0).abs() < 1e-12, "run {i}: {total}");
         assert!((0.4 - 1e-12..=0.6 + 1e-12).contains(&amounts[0][i]) && (0.03 - 1e-12..=0.08 + 1e-12).contains(&amounts[3][i]));
     }
+    tool.page.no_errors()
+}
+
+const TAGUCHI: [&str; 4] = ["Stat", "DOE", "Taguchi design", "Create Taguchi design"];
+
+fn taguchi_l9(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &TAGUCHI)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "3");
+    tool.choose_in("Orthogonal array", "L9 (3⁴)")?;
+    // The new array resets each factor to three levels in the columns 1, 2 and 3; an L9 puts the
+    // interaction of its first two columns in the third and fourth.
+    assert_eq!(tool.value("textbox", "Factor 1: levels")?, "1; 2; 3");
+    tool.fill("Factor 1: name", "Current")?;
+    tool.fill("Factor 2: name", "Time")?;
+    tool.fill("Factor 3: name", "Tip")?;
+    tool.fill("Factor 1: levels", "9.5; 10.5")?;
+    tool.wait_status(
+        "Factor 1 needs a name no other factor has, a column from 1 to 4 no other factor uses, and as many different levels as its column has (3), separated by semicolons.",
+    )?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Factor 1: levels", "9.5; 10.5; 11.5")?;
+    tool.fill("Factor 2: levels", "14; 17; 20")?;
+    tool.fill("Factor 3: levels", "New; Worn; Old")?;
+    let dialog = tool.dialog;
+    tool.page.wait_for("the summary", |page| {
+        let status = page.find(Some(dialog), "status", Name::Any)?;
+        let text = page.text(status)?;
+        Ok(text.starts_with("9 runs of the L9 (3⁴) array, its columns 1, 2, 3 holding the factors.")
+            && text.contains("Column 3 holds the interaction of Current and Time, so the effect of Tip mixes with it."))
+    })?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(log, "Created a Taguchi design on the L9 (3⁴) array: 3 factors, 9 runs, in columns C4 to C6.");
+    let names: Vec<&Value> = (3..6).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(names, [&json!("Current"), &json!("Time"), &json!("Tip")]);
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[3]["values"]), numbers(&[9.5, 9.5, 9.5, 10.5, 10.5, 10.5, 11.5, 11.5, 11.5]));
+    assert_eq!(norm(&worksheet[4]["values"]), numbers(&[14., 17., 20., 14., 17., 20., 14., 17., 20.]));
+    assert_eq!(worksheet[5]["values"], json!(["New", "Worn", "Old", "Worn", "Old", "New", "Old", "New", "Worn"]));
     tool.page.no_errors()
 }
 

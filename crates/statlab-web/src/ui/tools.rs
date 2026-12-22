@@ -698,6 +698,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.doe.response-surface.create", super::doe_dialogs::response_surface),
     ("stat.doe.mixture.create", super::mixture_dialogs::mixture),
     ("stat.doe.mixture.analyze", super::mixture_dialogs::analyze),
+    ("stat.doe.taguchi.create", super::taguchi_dialogs::create),
+    ("stat.doe.taguchi.analyze", super::taguchi_dialogs::analyze),
     ("stat.doe.screening.plackett-burman", super::doe_dialogs::plackett_burman),
     ("stat.doe.factorial.analyze", super::doe_dialogs::analyze),
     ("stat.doe.response-surface.analyze", super::doe_dialogs::analyze_surface),

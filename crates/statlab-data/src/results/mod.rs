@@ -117,6 +117,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.doe.factorial.analyze",
     "stat.doe.response-surface.analyze",
     "stat.doe.mixture.analyze",
+    "stat.doe.taguchi.analyze",
     "graph.3d.contour",
     "graph.3d.surface",
     "graph.3d.wireframe",

@@ -188,6 +188,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.doe.mixture.analyze"],
     },
     FormulaSection {
+        heading: Localized { en: "Analyze Taguchi design", es: "Analizar diseño de Taguchi" },
+        tools: &["stat.doe.taguchi.analyze"],
+    },
+    FormulaSection {
         heading: Localized { en: "Contour, surface and wireframe plots", es: "Gráficas de contorno, de superficie y de malla" },
         tools: &["graph.3d.contour", "graph.3d.surface", "graph.3d.wireframe"],
     },

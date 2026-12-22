@@ -358,7 +358,7 @@ fn design(tool: Tool, kind: Kind) -> Form {
 
 /// A factor's levels typed with semicolons between them: all numbers, or else all texts as typed;
 /// `None` unless there are 2 to `MOST_GENERAL_LEVELS` of them, all different.
-fn listed_levels(text: &str, decimal: statlab_data::regional::Decimal) -> Option<FactorLevels> {
+pub(crate) fn listed_levels(text: &str, decimal: statlab_data::regional::Decimal) -> Option<FactorLevels> {
     let parts: Vec<String> = text.split(';').map(|part| trim(part).to_owned()).filter(|part| !part.is_empty()).collect();
     if !(2..=MOST_GENERAL_LEVELS).contains(&parts.len()) {
         return None;

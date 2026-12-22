@@ -48,6 +48,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("factorial.py", "src/analyses/references/factorial.json"),
     ("responseSurface.py", "src/analyses/references/response-surface.json"),
     ("mixture.py", "src/analyses/references/mixture.json"),
+    ("taguchi.py", "src/analyses/references/taguchi.json"),
     ("surfacePlots.py", "src/analyses/references/surface-plots.json"),
 ];
 
@@ -125,5 +126,6 @@ scripts!(
     "factorial.py",
     "responseSurface.py",
     "surfacePlots.py",
-    "mixture.py"
+    "mixture.py",
+    "taguchi.py"
 );

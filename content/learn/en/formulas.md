@@ -800,6 +800,27 @@ SS(regression) = Σ(y − ȳ)² − SSE,   R² = 1 − SSE / Σ(y − ȳ)²
 
 Cox's response trace starts from s, the average of the different blends run, and moves one component while the others keep their ratios: xᵢ = sᵢ + Δ and xⱼ = sⱼ − Δ·sⱼ/(1 − sᵢ), over the Δ that keep every component within the proportions run. StatLab solves the least squares by Householder QR in double-double arithmetic. See [mixture designs](learn:mixture-design).
 
+## Analyze Taguchi design
+
+Each run holds one value yᵢ for each of its n noise conditions (the response columns). Its signal-to-noise ratio, in decibels, follows the goal; a larger ratio is always better:
+
+```formula
+Larger is better:    S/N = −10 log₁₀( Σ (1/yᵢ²) / n )
+Smaller is better:   S/N = −10 log₁₀( Σ yᵢ² / n )
+Nominal is best:     S/N = 10 log₁₀( ȳ² / s² )
+Nominal by spread:   S/N = −10 log₁₀( s² )
+```
+
+A run has no ratio where it cannot be taken (a value of 0 for larger is better, no spread, or a mean of 0 for nominal is best). Each response table averages the runs' ratios, means or standard deviations at each level of each factor; a factor's delta is its largest level average less its smallest, and its rank orders the deltas. The linear model of the ratios (and of the means) codes each factor against its last level, 1 at a level, −1 at the last and 0 elsewhere, and is fitted by least squares; each factor's sequential sum of squares is what its columns add after those before, and its adjusted one what they add after all the others:
+
+```formula
+F = (SS / df) / MS(error),   S = √MS(error),   R² = 1 − SSE / Σ(S/N − mean S/N)²
+best level = the level with the highest average ratio
+prediction = T̄ + Σ (Ā_best − T̄),   T̄ the overall average of the runs
+```
+
+With as many coefficients as runs no error is left, and the model gives no tests. The prediction adds the factors' gains, so it holds only when they do not interact. StatLab takes each run's sums correctly rounded, with the values scaled by the smallest or largest of them so that none overflows, and solves the least squares by Householder QR in double-double arithmetic. See [Taguchi designs](learn:taguchi-design).
+
 ## Contour, surface and wireframe plots
 
 The rows with X, Y and Z all present are drawn. When they cover every pairing of X's and Y's values (up to 101 of each), each node is the mean of its rows. Otherwise Z is spread over a regular mesh of m × m nodes by Shepard's inverse-distance weighting, with X and Y each scaled to [0, 1] by its range:

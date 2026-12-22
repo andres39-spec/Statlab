@@ -1763,6 +1763,77 @@ pub const facAlphaHint: Localized = Localized {
 };
 
 /// Every string, in v1's order.
+pub const tagArray: Localized = Localized { en: "Orthogonal array", es: "Arreglo ortogonal" };
+pub const tagArrayHint: Localized = Localized {
+    en: "Each array names its runs, then its columns' levels: L8 (2⁷) is 8 runs of 7 two-level columns.",
+    es: "Cada arreglo nombra sus corridas y luego los niveles de sus columnas: L8 (2⁷) son 8 corridas de 7 columnas de dos niveles.",
+};
+pub const tagFactorCount: Localized = Localized { en: "Number of factors", es: "Número de factores" };
+pub const tagFactorCountHint: Localized =
+    Localized { en: "From 1 to {max}, the array's columns.", es: "De 1 a {max}, las columnas del arreglo." };
+pub const tagFactorCountInvalid: Localized = Localized {
+    en: "Choose from 1 to {max} factors: the array has {max} columns.",
+    es: "Elige de 1 a {max} factores: el arreglo tiene {max} columnas.",
+};
+pub const tagFactorTableHint: Localized = Localized {
+    en: "Name each factor, list its levels separated by semicolons and choose the array column it goes in; the column decides how many levels it needs.",
+    es: "Nombra cada factor, enumera sus niveles separados por punto y coma y elige la columna del arreglo donde va; la columna decide cuántos niveles necesita.",
+};
+pub const tagColumnN: Localized = Localized { en: "Factor {n}: column", es: "Factor {n}: columna" };
+pub const tagRowInvalid: Localized = Localized {
+    en: "Factor {n} needs a name no other factor has, a column from 1 to {max} no other factor uses, and as many different levels as its column has ({levels}), separated by semicolons.",
+    es: "El factor {n} necesita un nombre que ningún otro factor tenga, una columna de 1 a {max} que ningún otro factor use, y tantos niveles distintos como tiene su columna ({levels}), separados por punto y coma.",
+};
+pub const tagSummary: Localized = Localized {
+    en: "{runs} runs of the {array} array, its columns {columns} holding the factors.",
+    es: "{runs} corridas del arreglo {array}, sus columnas {columns} con los factores.",
+};
+pub const tagSummaryAlias: Localized = Localized {
+    en: "Column {column} holds the interaction of {a} and {b}, so the effect of {c} mixes with it.",
+    es: "La columna {column} contiene la interacción de {a} y {b}, así que el efecto de {c} se mezcla con ella.",
+};
+pub const tagSummaryFree: Localized = Localized {
+    en: "The interactions of the factors fall in columns no factor uses.",
+    es: "Las interacciones de los factores caen en columnas que ningún factor usa.",
+};
+pub const tagSummarySpread: Localized = Localized {
+    en: "This array spreads each interaction thinly over its columns, so it suits main effects only.",
+    es: "Este arreglo reparte cada interacción en pequeñas partes entre sus columnas, así que sirve solo para efectos principales.",
+};
+pub const tagSummaryNext: Localized = Localized {
+    en: "Add a column of results for each noise condition, then use Analyze Taguchi design.",
+    es: "Agrega una columna de resultados por cada condición de ruido y luego usa Analizar diseño de Taguchi.",
+};
+pub const tagLog: Localized = Localized {
+    en: "Created a Taguchi design on the {array} array: {factors} factors, {runs} runs, in columns {first} to {last}.",
+    es: "Se creó un diseño de Taguchi con el arreglo {array}: {factors} factores, {runs} corridas, en las columnas {first} a {last}.",
+};
+pub const tagaResponses: Localized =
+    Localized { en: "Responses (one column for each noise condition)", es: "Respuestas (una columna por cada condición de ruido)" };
+pub const tagaResponsesHint: Localized = Localized {
+    en: "1 to 50 numeric columns; a nominal-is-best ratio needs at least 2.",
+    es: "De 1 a 50 columnas numéricas; una razón nominal es mejor necesita al menos 2.",
+};
+pub const tagaNoResponse: Localized =
+    Localized { en: "Choose at least one response column.", es: "Elige al menos una columna de respuesta." };
+pub const tagaNominalNeedsTwo: Localized = Localized {
+    en: "A nominal-is-best ratio needs at least 2 response columns.",
+    es: "Una razón nominal es mejor necesita al menos 2 columnas de respuesta.",
+};
+pub const tagaFactors: Localized = Localized { en: "Control factors", es: "Factores de control" };
+pub const tagaFactorsHint: Localized = Localized {
+    en: "1 to 50 columns of the factors' levels, numbers or words.",
+    es: "De 1 a 50 columnas con los niveles de los factores, números o palabras.",
+};
+pub const tagaNoFactor: Localized = Localized { en: "Choose at least one factor.", es: "Elige al menos un factor." };
+pub const tagaTooMany: Localized = Localized { en: "Choose at most {max} columns.", es: "Elige como máximo {max} columnas." };
+pub const tagaSignal: Localized = Localized { en: "Signal-to-noise ratio", es: "Razón señal/ruido" };
+pub const tagaLarger: Localized = Localized { en: "Larger is better", es: "Más grande es mejor" };
+pub const tagaSmaller: Localized = Localized { en: "Smaller is better", es: "Más pequeño es mejor" };
+pub const tagaNominal: Localized =
+    Localized { en: "Nominal is best: 10·log₁₀(mean²/variance)", es: "Nominal es mejor: 10·log₁₀(media²/varianza)" };
+pub const tagaNominalSd: Localized =
+    Localized { en: "Nominal is best: −10·log₁₀(variance)", es: "Nominal es mejor: −10·log₁₀(varianza)" };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -2638,4 +2709,31 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("facCurvature", facCurvature),
     ("facAlpha", facAlpha),
     ("facAlphaHint", facAlphaHint),
+    ("tagArray", tagArray),
+    ("tagArrayHint", tagArrayHint),
+    ("tagFactorCount", tagFactorCount),
+    ("tagFactorCountHint", tagFactorCountHint),
+    ("tagFactorCountInvalid", tagFactorCountInvalid),
+    ("tagFactorTableHint", tagFactorTableHint),
+    ("tagColumnN", tagColumnN),
+    ("tagRowInvalid", tagRowInvalid),
+    ("tagSummary", tagSummary),
+    ("tagSummaryAlias", tagSummaryAlias),
+    ("tagSummaryFree", tagSummaryFree),
+    ("tagSummarySpread", tagSummarySpread),
+    ("tagSummaryNext", tagSummaryNext),
+    ("tagLog", tagLog),
+    ("tagaResponses", tagaResponses),
+    ("tagaResponsesHint", tagaResponsesHint),
+    ("tagaNoResponse", tagaNoResponse),
+    ("tagaNominalNeedsTwo", tagaNominalNeedsTwo),
+    ("tagaFactors", tagaFactors),
+    ("tagaFactorsHint", tagaFactorsHint),
+    ("tagaNoFactor", tagaNoFactor),
+    ("tagaTooMany", tagaTooMany),
+    ("tagaSignal", tagaSignal),
+    ("tagaLarger", tagaLarger),
+    ("tagaSmaller", tagaSmaller),
+    ("tagaNominal", tagaNominal),
+    ("tagaNominalSd", tagaNominalSd),
 ];

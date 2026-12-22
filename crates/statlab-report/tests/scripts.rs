@@ -111,6 +111,7 @@ fn settings(id: &str) -> Value {
         "stat.doe.response-surface.analyze" => {
             json!({ "response": 3, "factors": [0, 2], "blocks": -1, "model": "squares", "alpha": 0.1, "residuals": false })
         }
+        "stat.doe.taguchi.analyze" => json!({ "responses": [0, 2], "factors": [1], "signal": "smaller", "alpha": 0.1 }),
         "stat.doe.mixture.analyze" => json!({
             "response": 3, "components": [0, 2], "blocks": -1, "model": "linear", "pseudo": true, "alpha": 0.1, "trace": false, "residuals": false,
         }),
@@ -244,7 +245,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 102);
+    assert_eq!(ANALYSES.len(), 103);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

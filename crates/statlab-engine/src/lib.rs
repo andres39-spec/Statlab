@@ -55,6 +55,7 @@ pub mod sample_size;
 pub mod spread_graphs;
 pub mod surface_grid;
 pub mod tables;
+pub mod taguchi;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -180,6 +181,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.doe.factorial.analyze",
     "stat.doe.response-surface.analyze",
     "stat.doe.mixture.analyze",
+    "stat.doe.taguchi.analyze",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -284,6 +286,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.doe.factorial.analyze" => run_with(input, |input| factorial::analyze_factorial(&input)),
         "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),
+        "stat.doe.taguchi.analyze" => run_with(input, |input| taguchi::analyze_taguchi(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

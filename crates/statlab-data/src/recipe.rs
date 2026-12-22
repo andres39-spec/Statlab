@@ -711,6 +711,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("trace", Js::Bool(true)),
             ("residuals", Js::Bool(true)),
         ],
+        "stat.doe.taguchi.analyze" => vec![("signal", s("larger")), ("alpha", Js::Number(0.05))],
         "stat.regression.optimizer" => vec![("categorical", Js::Array(Vec::new())), ("model", s("quadratic")), ("level", Js::Number(95.0))],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![

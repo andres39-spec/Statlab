@@ -56,6 +56,7 @@ pub mod spread_graphs;
 pub mod steps;
 pub mod surface_grid;
 pub mod tables;
+pub mod taguchi;
 
 use serde::Serialize;
 use serde_json::Value;

@@ -2,7 +2,8 @@
 //! (the Learn articles' welding experiment): the main effects plot of current, weld time and
 //! electrode force, the interaction plot of each pair, the general linear model of the full factorial, the factorial analysis with each day a block and its effects plots, and a Friedman test of the 8 settings, each
 //! welded once a day on two days; a central composite design about the best corner, whose fitted
-//! surface finds the strongest current and weld time; then a 2×2 crossover trial of new electrode caps on the 8 weld
+//! surface finds the strongest current and weld time; a Taguchi L9 of current, weld time and force
+//! welded on new and worn tips, to find settings that stay strong as the tips wear; then a 2×2 crossover trial of new electrode caps on the 8 weld
 //! guns, tested for equivalence with the current caps; and a nested gage R&R study of the pull
 //! tester, since a pull test destroys the weld it measures.
 
@@ -131,6 +132,35 @@ fn surface() -> Vec<ExampleColumn> {
     ]
 }
 
+/// The robust-design trial: an L9 orthogonal array of current (kA), weld time (cycles) and
+/// electrode force (kN), each run welded with new tips, tips after 2000 welds and tips after 4000
+/// welds, the wear the line cannot control; each weld's strength (kN). (A weld of 6.28 kN is a
+/// reading, not τ.)
+#[allow(clippy::approx_constant)]
+const ROBUST: [(f64, f64, f64, [f64; 3]); 9] = [
+    (9.5, 14.0, 2.0, [6.33, 5.89, 5.45]),
+    (9.5, 17.0, 2.5, [6.60, 6.37, 6.00]),
+    (9.5, 20.0, 3.0, [6.28, 6.07, 5.69]),
+    (10.5, 14.0, 2.5, [6.92, 6.73, 6.48]),
+    (10.5, 17.0, 3.0, [7.00, 6.79, 6.63]),
+    (10.5, 20.0, 2.0, [7.27, 7.09, 6.78]),
+    (11.5, 14.0, 3.0, [6.67, 6.54, 6.25]),
+    (11.5, 17.0, 2.0, [7.25, 6.97, 6.62]),
+    (11.5, 20.0, 2.5, [7.15, 6.90, 6.68]),
+];
+
+/// The robust-design trial's columns: its three settings and the strength with each tip wear.
+fn robust() -> Vec<ExampleColumn> {
+    vec![
+        numeric("tagCurrent", named("L9 current", "Corriente L9"), ROBUST.iter().map(|run| run.0).collect()),
+        numeric("tagTime", named("L9 time", "Tiempo L9"), ROBUST.iter().map(|run| run.1).collect()),
+        numeric("tagForce", named("L9 force", "Fuerza L9"), ROBUST.iter().map(|run| run.2).collect()),
+        numeric("tagNew", named("New tips", "Puntas nuevas"), ROBUST.iter().map(|run| run.3[0]).collect()),
+        numeric("tagWorn", named("Tips at 2000", "Puntas a 2000"), ROBUST.iter().map(|run| run.3[1]).collect()),
+        numeric("tagWorn2", named("Tips at 4000", "Puntas a 4000"), ROBUST.iter().map(|run| run.3[2]).collect()),
+    ]
+}
+
 /// The pull study's columns: the technician, the coupon (1 to 15, each tested by one technician
 /// only) and the strength, a row per weld.
 fn pull_study() -> Vec<ExampleColumn> {
@@ -154,8 +184,8 @@ pub fn spot_welding() -> Example {
         file: named("spot-welding", "soldadura-por-puntos"),
         title: named("Settings for a spot weld", "Ajustes de una soldadura por puntos"),
         summary: named(
-            "Which current, weld time and electrode force make the strongest weld? A 2³ factorial with two welds per run: the main effects plot shows what each setting does, and the interaction plot which settings depend on each other, the general linear model how sure each effect is, the Friedman test whether the 8 settings differ, day by day, a crossover trial whether new electrode caps weld as strongly as the current ones, and a nested gage study whether the pull tester, which destroys each weld it measures, is good enough.",
-            "¿Qué corriente, tiempo de soldadura y fuerza del electrodo dan la soldadura más fuerte? Un factorial 2³ con dos soldaduras por corrida: la gráfica de efectos principales muestra qué hace cada ajuste, la gráfica de interacción qué ajustes dependen entre sí, el modelo lineal general qué tan seguro es cada efecto, la prueba de Friedman si los 8 ajustes difieren, día por día, un ensayo cruzado si los capuchones de electrodo nuevos sueldan tan fuerte como los actuales, y un estudio anidado del sistema de medición si la máquina de tensión, que destruye cada soldadura que mide, es suficientemente buena.",
+            "Which current, weld time and electrode force make the strongest weld? A 2³ factorial with two welds per run: the main effects plot shows what each setting does, and the interaction plot which settings depend on each other, the general linear model how sure each effect is, the Friedman test whether the 8 settings differ, day by day, a Taguchi design which settings stay strong as the electrode tips wear, a crossover trial whether new electrode caps weld as strongly as the current ones, and a nested gage study whether the pull tester, which destroys each weld it measures, is good enough.",
+            "¿Qué corriente, tiempo de soldadura y fuerza del electrodo dan la soldadura más fuerte? Un factorial 2³ con dos soldaduras por corrida: la gráfica de efectos principales muestra qué hace cada ajuste, la gráfica de interacción qué ajustes dependen entre sí, el modelo lineal general qué tan seguro es cada efecto, la prueba de Friedman si los 8 ajustes difieren, día por día, un diseño de Taguchi qué ajustes siguen fuertes cuando se gastan las puntas del electrodo, un ensayo cruzado si los capuchones de electrodo nuevos sueldan tan fuerte como los actuales, y un estudio anidado del sistema de medición si la máquina de tensión, que destruye cada soldadura que mide, es suficientemente buena.",
         ),
         columns: vec![
             column("current", named("Current", "Corriente"), |run, _| run.0),
@@ -169,8 +199,12 @@ pub fn spot_welding() -> Example {
         .chain(cap_trial())
         .chain(pull_study())
         .chain(surface())
+        .chain(robust())
         .collect(),
-        givens: &["2", "8", "10", "16", "2.5", "3.5", "4.5", "8.5", "15", "10.5", "17", "4", "9.5", "11.5", "14", "20", "5", "13"],
+        givens: &[
+            "2", "8", "10", "16", "2.5", "3.5", "4.5", "8.5", "15", "10.5", "17", "4", "9.5", "11.5", "14", "20", "5", "13", "3", "9",
+            "2000", "4000",
+        ],
         items: vec![
             N::intro,
             step("stat.anova.main-effects", |c, _| {
@@ -225,6 +259,14 @@ pub fn spot_welding() -> Example {
             step("graph.3d.surface", |c, _| {
                 object([("z", text(c("rsmStrength"))), ("y", text(c("rsmTime"))), ("x", text(c("rsmCurrent")))])
             }),
+            step("stat.doe.taguchi.analyze", |c, _| {
+                object([
+                    ("responses", names(c, ["tagNew", "tagWorn", "tagWorn2"])),
+                    ("factors", names(c, ["tagCurrent", "tagTime", "tagForce"])),
+                    ("signal", text("larger")),
+                ])
+            }),
+            N::taguchi,
             step("stat.equivalence.crossover", |c, lang| {
                 object([
                     ("column", text(c("capStrength"))),

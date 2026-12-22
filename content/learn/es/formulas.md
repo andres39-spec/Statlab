@@ -800,6 +800,27 @@ SC(regresión) = Σ(y − ȳ)² − SCE,   R² = 1 − SCE / Σ(y − ȳ)²
 
 La traza de respuesta de Cox parte de s, el promedio de las mezclas distintas corridas, y mueve un componente mientras los demás conservan sus razones: xᵢ = sᵢ + Δ y xⱼ = sⱼ − Δ·sⱼ/(1 − sᵢ), sobre los Δ que mantienen cada componente dentro de las proporciones corridas. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Ve [los diseños de mezclas](learn:mixture-design).
 
+## Analizar diseño de Taguchi
+
+Cada corrida tiene un valor yᵢ por cada una de sus n condiciones de ruido (las columnas de respuesta). Su razón señal/ruido, en decibeles, sigue la meta; una razón más alta siempre es mejor:
+
+```formula
+Más grande es mejor:   S/R = −10 log₁₀( Σ (1/yᵢ²) / n )
+Más pequeño es mejor:  S/R = −10 log₁₀( Σ yᵢ² / n )
+Nominal es mejor:      S/R = 10 log₁₀( ȳ² / s² )
+Nominal por dispersión: S/R = −10 log₁₀( s² )
+```
+
+Una corrida no tiene razón donde no se puede calcular (un valor de 0 para más grande es mejor, sin dispersión, o una media de 0 para nominal es mejor). Cada tabla de respuesta promedia las razones, las medias o las desviaciones estándar de las corridas en cada nivel de cada factor; el delta de un factor es su mayor promedio de nivel menos el menor, y su rango ordena los deltas. El modelo lineal de las razones (y de las medias) codifica cada factor contra su último nivel, 1 en un nivel, −1 en el último y 0 en los demás, y se ajusta por mínimos cuadrados; la suma de cuadrados secuencial de cada factor es lo que sus columnas agregan después de las anteriores, y la ajustada lo que agregan después de todas las demás:
+
+```formula
+F = (SC / gl) / CM(error),   S = √CM(error),   R² = 1 − SCE / Σ(S/R − media S/R)²
+mejor nivel = el nivel con la razón promedio más alta
+predicción = T̄ + Σ (Ā_mejor − T̄),   T̄ el promedio general de las corridas
+```
+
+Con tantos coeficientes como corridas no queda error y el modelo no da pruebas. La predicción suma las ganancias de los factores, así que solo vale cuando no interactúan. StatLab calcula las sumas de cada corrida redondeadas correctamente, con los valores escalados por el menor o el mayor de ellos para que ninguno se desborde, y resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Consulta [diseños de Taguchi](learn:taguchi-design).
+
 ## Gráficas de contorno, de superficie y de malla
 
 Se dibujan las filas que tienen X, Y y Z. Cuando cubren cada combinación de los valores de X y de Y (hasta 101 de cada uno), cada nodo es la media de sus filas. Si no, Z se reparte sobre una malla regular de m × m nodos por la ponderación del inverso de la distancia de Shepard, con X y Y escaladas a [0, 1] por su rango:
