@@ -26,18 +26,20 @@ pub const TESTS: &[super::Test] = &[
 
 const COMMAND: &str = "stat.doe.factorial.analyze";
 
-/// One factor: its coded value in each row (−1, 0 or +1, or missing) and its low and high levels,
-/// or none for a text factor.
+/// One factor: its coded value in each row (−1, 0 or +1, a botched run's own value, or missing) and
+/// its low and high levels, or none for a text factor.
 struct Factor {
-    codes: Vec<Option<i8>>,
+    codes: Vec<Option<f64>>,
     range: Option<[f64; 2]>,
 }
 
-/// One design with its response and blocks.
+/// One design with its response and blocks, and whether the settings give the factors' levels
+/// (needed when a run missed them).
 struct Data {
     y: Vec<Option<f64>>,
     factors: Vec<Factor>,
     blocks: Option<Vec<Option<f64>>>,
+    given: bool,
 }
 
 /// Values in the response's units: a fit, a residual, a coefficient, an effect or a sum's square
@@ -66,15 +68,21 @@ fn column(factor: &Factor, i: usize) -> Column {
                 .codes
                 .iter()
                 .map(|code| {
-                    code.map(|code| match code {
-                        -1 => low,
-                        1 => high,
-                        _ => (low + high) / 2.0,
+                    code.map(|code| {
+                        if code == -1.0 {
+                            low
+                        } else if code == 1.0 {
+                            high
+                        } else if code == 0.0 {
+                            (low + high) / 2.0
+                        } else {
+                            (low + high) / 2.0 + code * (high - low) / 2.0
+                        }
                     })
                 })
                 .collect(),
         ),
-        None => text(&name, factor.codes.iter().map(|code| code.map(|code| (if code < 0 { "Lo" } else { "Up" }).to_owned())).collect()),
+        None => text(&name, factor.codes.iter().map(|code| code.map(|code| (if code < 0.0 { "Lo" } else { "Up" }).to_owned())).collect()),
     }
 }
 
@@ -90,9 +98,11 @@ fn fit(referee: &mut Referee, data: &Data, order: usize, curvature: bool, alpha:
         columns.push(numeric("Block", values.clone()));
         columns.len() as i64 - 1
     });
+    let levels: Value = if data.given { json!(data.factors.iter().map(|f| f.range).collect::<Vec<_>>()) } else { Value::Null };
     let settings = json!({
         "response": 0,
         "factors": factors,
+        "levels": levels,
         "blocks": blocks,
         "order": order,
         "curvature": curvature,
@@ -139,8 +149,13 @@ fn read(worksheet: &statlab_data::worksheet::Worksheet, settings: &Value, label:
     }
 }
 
-fn codes(value: &Value) -> Vec<Option<i8>> {
-    value.as_array().map(|values| values.iter().map(|v| v.as_i64().map(|v| v as i8)).collect()).unwrap_or_default()
+fn codes(value: &Value) -> Vec<Option<f64>> {
+    value.as_array().map(|values| values.iter().map(Value::as_f64).collect()).unwrap_or_default()
+}
+
+/// Whether a design has a run off its levels.
+fn columns_botched(factors: &[Factor]) -> bool {
+    factors.iter().any(|f| f.codes.iter().flatten().any(|&c| c != -1.0 && c != 0.0 && c != 1.0))
 }
 
 /// The order whose every term up to it these are, if they are.
@@ -155,11 +170,11 @@ fn references(referee: &mut Referee) -> Result<()> {
     for case in refs["cases"].as_array().ok_or("no cases")? {
         let label = case["name"].as_str().unwrap_or_default();
         let input = &case["input"];
-        let columns: Vec<Vec<Option<i8>>> = input["factors"].as_array().into_iter().flatten().map(codes).collect();
+        let columns: Vec<Vec<Option<f64>>> = input["factors"].as_array().into_iter().flatten().map(codes).collect();
         let k = columns.len();
         let Some(order) = order_of(&input["terms"], k) else { continue };
         let ranges = input["ranges"].as_array();
-        let factors = columns
+        let factors: Vec<Factor> = columns
             .into_iter()
             .enumerate()
             .map(|(i, codes)| {
@@ -172,7 +187,8 @@ fn references(referee: &mut Referee) -> Result<()> {
             })
             .collect();
         let blocks = input["blocks"].as_array().map(|blocks| blocks.iter().map(|b| b.as_f64().map(|b| b + 1.0)).collect());
-        let data = Data { y: input["y"].as_array().into_iter().flatten().map(Value::as_f64).collect(), factors, blocks };
+        let given = columns_botched(&factors);
+        let data = Data { y: input["y"].as_array().into_iter().flatten().map(Value::as_f64).collect(), factors, blocks, given };
         let curvature = input["curvature"].as_bool().unwrap_or(true);
         let alpha = input["alpha"].as_f64().unwrap_or(0.05);
         if !fit(referee, &data, order, curvature, alpha, label)? {
@@ -238,6 +254,7 @@ fn random(referee: &mut Referee) -> Result<()> {
             y: Vec::new(),
             factors: ranges.iter().map(|&range| Factor { codes: Vec::new(), range }).collect(),
             blocks: (block_count > 1).then(Vec::new),
+            given: false,
         };
         let mut push = |row: &[i8], block: usize, random: &mut dyn FnMut() -> f64| {
             let mut truth = start;
@@ -252,7 +269,7 @@ fn random(referee: &mut Referee) -> Result<()> {
             }
             data.y.push(Some(round(truth + noise * random())));
             for (j, &code) in row.iter().enumerate() {
-                data.factors[j].codes.push(Some(code));
+                data.factors[j].codes.push(Some(f64::from(code)));
             }
             if let Some(blocks) = &mut data.blocks {
                 blocks.push(Some(block as f64 + 1.0));
@@ -271,6 +288,17 @@ fn random(referee: &mut Referee) -> Result<()> {
         if n % 7 == 3 {
             data.y[1] = None;
             data.factors[0].codes[4] = None;
+        }
+        // Botched runs: a few settings off their levels by up to 15%, the levels given.
+        if n % 4 == 1 && !text_factor {
+            for _ in 0..1 + n % 3 {
+                let row = (random.next() * design.len() as f64).floor() as usize;
+                let j = (random.next() * k as f64).floor() as usize;
+                if let Some(code) = data.factors[j].codes[row].as_mut() {
+                    *code *= 1.0 + (random.next() - 0.5) * 0.3;
+                }
+            }
+            data.given = true;
         }
         let order = [1, 2, 2, 3][n % 4].min(k);
         let alpha = [0.05, 0.1, 0.01][n % 3];
@@ -291,9 +319,10 @@ fn edges(referee: &mut Referee) -> Result<()> {
     let make = |y: Vec<f64>, rows: &[Vec<i8>]| Data {
         y: y.into_iter().map(Some).collect(),
         factors: (0..rows[0].len())
-            .map(|j| Factor { codes: rows.iter().map(|row| Some(row[j])).collect(), range: Some([1.0, 3.0]) })
+            .map(|j| Factor { codes: rows.iter().map(|row| Some(f64::from(row[j]))).collect(), range: Some([1.0, 3.0]) })
             .collect(),
         blocks: None,
+        given: false,
     };
     let twice: Vec<Vec<i8>> = full3.iter().chain(full3.iter()).cloned().collect();
     let line = |row: &[i8], scale: f64, shift: f64| {

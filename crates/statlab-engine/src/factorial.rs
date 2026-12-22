@@ -32,7 +32,6 @@ use statlab_core::scipy::t_quantile;
 
 use crate::EngineError;
 use crate::anova::{f_sf, t_two_sided, unit_shift};
-use crate::fit_regression::quadratic_form;
 use crate::regression::AnovaLine;
 
 /// The most factors a design can have.
@@ -43,6 +42,9 @@ pub const MOST_TERMS: usize = 255;
 
 /// The most combinations of the text factors' levels that get an equation each.
 pub const MOST_EQUATIONS: usize = 64;
+
+/// The farthest a coded setting may lie from its factor's center, in half-ranges.
+pub const MOST_CODED: f64 = 1e6;
 
 /// A leverage this close to 1 is 1.
 const LEVERAGE_ONE: f64 = 1e-12;
@@ -240,6 +242,8 @@ pub struct FactorialOutput {
     pub corner_points: usize,
     pub center_points: usize,
     pub blocks: usize,
+    /// The runs with a factor off its planned levels (coded other than −1, 0 or +1).
+    pub botched: usize,
     /// The terms fitted, by their place among the terms given.
     pub model: Vec<usize>,
     pub coefficients: Vec<FactorialCoefficient>,
@@ -296,6 +300,89 @@ fn product(factors: &[Vec<f64>], term: &[usize], i: usize) -> f64 {
     term.iter().map(|&f| factors[f][i]).product()
 }
 
+/// Each plotted effect's normal score and half-normal score, from its rank among the effects and
+/// its absolute value's rank among theirs; values within 1e-12 of each other are tied, as they are
+/// on paper, and taken in the terms' order.
+pub fn effect_scores(plotted: &[f64]) -> Vec<(f64, f64)> {
+    let m = plotted.len() as f64;
+    let rank_of = |values: &[f64], i: usize| -> usize {
+        let v = values[i];
+        let tied = |w: f64| (w - v).abs() <= TIED * w.abs().max(v.abs());
+        values.iter().enumerate().filter(|&(j, &w)| if tied(w) { j < i } else { w < v }).count()
+    };
+    let absolute: Vec<f64> = plotted.iter().map(|v| v.abs()).collect();
+    (0..plotted.len())
+        .map(|i| {
+            (normal_inv_cdf((rank_of(plotted, i) as f64 + 0.5) / m), normal_inv_cdf(0.5 + 0.5 * (rank_of(&absolute, i) as f64 + 0.5) / m))
+        })
+        .collect()
+}
+
+/// The equations in uncoded units at each combination of the text factors' levels (those with no
+/// range), from the constant (`None`) and each term's coded coefficient as reported; none when no
+/// ranges are given or the combinations are too many.
+pub fn uncoded_equations(
+    k: usize,
+    terms: &[Vec<usize>],
+    ranges: &[Option<[f64; 2]>],
+    reported: &[(Option<usize>, f64)],
+) -> Vec<UncodedEquation> {
+    let text: Vec<usize> = (0..k).filter(|&f| ranges.get(f).is_none_or(Option::is_none)).collect();
+    if ranges.is_empty() || (1usize << text.len()) > MOST_EQUATIONS {
+        return Vec::new();
+    }
+    (0..1usize << text.len())
+        .map(|combo| {
+            let levels: Vec<i8> = (0..text.len()).map(|b| if combo >> b & 1 == 1 { 1 } else { -1 }).collect();
+            // Summed in double-double from the coefficients as reported, since the uncoded
+            // constant can be a small difference of large products of the midpoints.
+            let mut sums: Vec<(Vec<usize>, Dd)> = vec![(Vec::new(), Dd::ZERO)];
+            let mut add = |factors: Vec<usize>, value: Dd| match sums.iter_mut().find(|t| t.0 == factors) {
+                Some(t) => t.1 = t.1 + value,
+                None => sums.push((factors, value)),
+            };
+            for &(term, coefficient) in reported {
+                let Some(term) = term else {
+                    add(Vec::new(), Dd::new(coefficient));
+                    continue;
+                };
+                let mut sign = 1.0;
+                let mut numeric: Vec<(usize, Dd, Dd)> = Vec::new();
+                for &f in &terms[term] {
+                    match ranges[f] {
+                        Some([low, high]) => {
+                            let (low, high) = (Dd::new(low), Dd::new(high));
+                            numeric.push((f, (low + high) * Dd::new(0.5), (high - low) * Dd::new(0.5)));
+                        }
+                        None => {
+                            let place = text.iter().position(|&t| t == f).unwrap_or(0);
+                            sign *= f64::from(levels[place]);
+                        }
+                    }
+                }
+                // ∏ (x − m)/h = Σ over subsets S: ∏_{S} x/h · ∏_{not S} (−m/h).
+                for subset in 0..1usize << numeric.len() {
+                    let mut value = Dd::new(sign * coefficient);
+                    let mut factors = Vec::new();
+                    for (b, &(f, mid, half)) in numeric.iter().enumerate() {
+                        if subset >> b & 1 == 1 {
+                            value = value / half;
+                            factors.push(f);
+                        } else {
+                            value = Dd::ZERO - value * mid / half;
+                        }
+                    }
+                    add(factors, value);
+                }
+            }
+            let mut terms: Vec<UncodedTerm> =
+                sums.into_iter().map(|(factors, value)| UncodedTerm { factors, coefficient: value.to_f64() }).collect();
+            terms.sort_by(|a, b| a.factors.len().cmp(&b.factors.len()).then_with(|| a.factors.cmp(&b.factors)));
+            UncodedEquation { levels, terms }
+        })
+        .collect()
+}
+
 pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, EngineError> {
     let n = input.y.len();
     let k = input.factors.len();
@@ -315,13 +402,18 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
         return Err(EngineError::new("The significance level must be between 0 and 1."));
     }
     for (j, factor) in input.factors.iter().enumerate() {
-        if factor.iter().any(|&v| v != -1.0 && v != 0.0 && v != 1.0) {
-            return Err(EngineError::new(format!("Factor {} must be coded −1, 0 or +1.", j + 1)));
+        if factor.iter().any(|v| !v.is_finite() || v.abs() > MOST_CODED) {
+            return Err(EngineError::new(format!(
+                "Factor {} must be coded as a finite number within {MOST_CODED} of its center (−1 low, +1 high).",
+                j + 1
+            )));
         }
-        if !(factor.contains(&-1.0) && factor.contains(&1.0)) {
+        if !(factor.iter().any(|&v| v < 0.0) && factor.iter().any(|&v| v > 0.0)) {
             return Err(EngineError::new(format!("Factor {} needs runs at both its low and its high level.", j + 1)));
         }
     }
+    // A run off its planned levels (a botched run) is coded as it was set, not −1 or +1.
+    let botched = (0..n).filter(|&i| input.factors.iter().any(|f| f[i] != -1.0 && f[i] != 0.0 && f[i] != 1.0)).count();
     if input.terms.is_empty() || input.terms.len() > MOST_TERMS {
         return Err(EngineError::new(format!("Give from 1 to {MOST_TERMS} terms.")));
     }
@@ -333,9 +425,12 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
             return Err(EngineError::new("A term is given twice."));
         }
     }
-    // The center points: every factor at 0; a row with only some factors at 0 is not a 2-level run.
+    // The center points: every factor at 0; a row with only some factors at 0 and the others at
+    // their levels is not a 2-level run.
     let center: Vec<bool> = (0..n).map(|i| input.factors.iter().all(|f| f[i] == 0.0)).collect();
-    if let Some(i) = (0..n).find(|&i| !center[i] && input.factors.iter().any(|f| f[i] == 0.0)) {
+    if let Some(i) = (0..n).find(|&i| {
+        !center[i] && input.factors.iter().any(|f| f[i] == 0.0) && input.factors.iter().all(|f| f[i].abs() == 1.0 || f[i] == 0.0)
+    }) {
         let row = input.rows.get(i).copied().unwrap_or(i + 1);
         return Err(EngineError::new(format!(
             "Row {row} has some factors at their center and others not: a 2-level design has corner runs and center points only."
@@ -391,7 +486,17 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
     }
     let sy = unit_shift(&input.y);
     let ys: Vec<f64> = input.y.iter().map(|&v| ldexp(v, sy)).collect();
-    let columns: Vec<Vec<Dd>> = values.iter().map(|column| column.iter().map(|&v| Dd::new(v)).collect()).collect();
+    // Each term's products in double-double, so a run off its levels keeps its digits.
+    let columns: Vec<Vec<Dd>> = sources
+        .iter()
+        .zip(&values)
+        .map(|(source, column)| match source {
+            Source::Term { term } => {
+                (0..n).map(|i| input.terms[*term].iter().fold(Dd::new(1.0), |product, &f| product * Dd::new(input.factors[f][i]))).collect()
+            }
+            _ => column.iter().map(|&v| Dd::new(v)).collect(),
+        })
+        .collect();
     let mut fit = least_squares(&columns, &ys, None);
     // A flat response is its own constant exactly.
     if let Some(&level) = ys.first()
@@ -458,9 +563,7 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
         if own.is_empty() {
             return line(0, 0.0);
         }
-        let block: Vec<Vec<f64>> = own.iter().map(|&a| own.iter().map(|&b| inverse[a][b]).collect()).collect();
-        let b: Vec<f64> = own.iter().map(|&j| fit.coefficients[j]).collect();
-        line(own.len(), quadratic_form(&block, &b).max(0.0))
+        line(own.len(), fit.adjusted_ss(&own).max(0.0))
     };
     let column_of = |wanted: &dyn Fn(&Source) -> bool| -> Vec<usize> { (0..sources.len()).filter(|&j| wanted(&sources[j])).collect() };
     let mut anova = vec![AnovaRow { source: SourceLine::Model, line: line(p - 1, (fit.sst - sse).max(0.0)) }];
@@ -488,12 +591,13 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
     // The error has no test of its own.
     anova.push(AnovaRow { source: SourceLine::Error, line: AnovaLine { f: None, p: None, ..line(df_error, sse) } });
     // Pure error: rows of the same settings and block.
-    let key = |i: usize| -> Vec<i64> {
-        let mut key: Vec<i64> = input.factors.iter().map(|f| f[i] as i64).collect();
-        key.push(input.blocks.as_ref().map_or(0, |b| b[i] as i64));
+    // Exactly the same settings: a botched run repeats no other run.
+    let key = |i: usize| -> Vec<u64> {
+        let mut key: Vec<u64> = input.factors.iter().map(|f| (f[i] + 0.0).to_bits()).collect();
+        key.push(input.blocks.as_ref().map_or(0, |b| b[i] as u64));
         key
     };
-    let mut groups: Vec<(Vec<i64>, Vec<f64>)> = Vec::new();
+    let mut groups: Vec<(Vec<u64>, Vec<f64>)> = Vec::new();
     for (i, &y) in ys.iter().enumerate() {
         let key = key(i);
         match groups.iter_mut().find(|(k, _)| *k == key) {
@@ -546,9 +650,9 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
     } else {
         (None, None)
     };
-    let fixed = fit.leverage.iter().any(|h| 1.0 - h <= LEVERAGE_ONE);
+    let fixed = fit.unleveraged.iter().any(|&rest| rest <= LEVERAGE_ONE);
     let press_scaled =
-        (!fixed).then(|| if sse == 0.0 { 0.0 } else { (0..n).map(|i| (fit.residuals[i] / (1.0 - fit.leverage[i])).powi(2)).sum::<f64>() });
+        (!fixed).then(|| if sse == 0.0 { 0.0 } else { (0..n).map(|i| (fit.residuals[i] / fit.unleveraged[i]).powi(2)).sum::<f64>() });
     let r_squared_pred = press_scaled.filter(|_| sst > 0.0).map(|press| 1.0 - press / sst);
     let press = press_scaled.and_then(squares);
 
@@ -622,22 +726,14 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
     let judged = df_error > 0 && mse > 0.0;
     let lenth = if judged { None } else { lenth(&effect_values, input.alpha) };
     let critical = judged.then(|| -t_quantile(input.alpha / 2.0, df_error as f64)).and_then(finite);
-    let m = term_coefficients.len();
     let plotted: Vec<f64> = term_coefficients.iter().map(|c| if judged { c.t.unwrap_or(0.0) } else { c.effect.unwrap_or(0.0) }).collect();
-    // Values within 1e-12 of each other are tied, as they are on paper, and taken in the terms' order.
-    let rank_of = |values: &[f64], i: usize| -> usize {
-        let v = values[i];
-        let tied = |w: f64| (w - v).abs() <= TIED * w.abs().max(v.abs());
-        values.iter().enumerate().filter(|&(j, &w)| if tied(w) { j < i } else { w < v }).count()
-    };
-    let absolute: Vec<f64> = plotted.iter().map(|v| v.abs()).collect();
+    let scores = effect_scores(&plotted);
     let effects: Vec<EffectPoint> = term_coefficients
         .iter()
         .enumerate()
         .map(|(i, c)| {
             let Source::Term { term } = c.source else { unreachable!() };
-            let normal_score = normal_inv_cdf((rank_of(&plotted, i) as f64 + 0.5) / m as f64);
-            let half_normal_score = normal_inv_cdf(0.5 + 0.5 * (rank_of(&absolute, i) as f64 + 0.5) / m as f64);
+            let (normal_score, half_normal_score) = scores[i];
             let significant = if judged {
                 c.p.is_some_and(|p| p < input.alpha)
             } else {
@@ -655,69 +751,21 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
         .collect();
 
     // The equations in uncoded units, at each combination of the text factors' levels.
-    let text: Vec<usize> = (0..k).filter(|&f| input.ranges.get(f).is_none_or(Option::is_none)).collect();
-    let equations = if input.ranges.is_empty() || (1usize << text.len()) > MOST_EQUATIONS {
-        Vec::new()
-    } else {
-        (0..1usize << text.len())
-            .map(|combo| {
-                let levels: Vec<i8> = (0..text.len()).map(|b| if combo >> b & 1 == 1 { 1 } else { -1 }).collect();
-                // Summed in double-double from the coefficients as reported, since the uncoded
-                // constant can be a small difference of large products of the midpoints.
-                let mut sums: Vec<(Vec<usize>, Dd)> = vec![(Vec::new(), Dd::ZERO)];
-                let mut add = |factors: Vec<usize>, value: Dd| match sums.iter_mut().find(|t| t.0 == factors) {
-                    Some(t) => t.1 = t.1 + value,
-                    None => sums.push((factors, value)),
-                };
-                for c in &coefficients {
-                    match c.source {
-                        Source::Constant => add(Vec::new(), Dd::new(c.coefficient)),
-                        Source::Term { term } => {
-                            let mut sign = 1.0;
-                            let mut numeric: Vec<(usize, Dd, Dd)> = Vec::new();
-                            for &f in &input.terms[term] {
-                                match input.ranges[f] {
-                                    Some([low, high]) => {
-                                        let (low, high) = (Dd::new(low), Dd::new(high));
-                                        numeric.push((f, (low + high) * Dd::new(0.5), (high - low) * Dd::new(0.5)));
-                                    }
-                                    None => {
-                                        let place = text.iter().position(|&t| t == f).unwrap_or(0);
-                                        sign *= f64::from(levels[place]);
-                                    }
-                                }
-                            }
-                            // ∏ (x − m)/h = Σ over subsets S: ∏_{S} x/h · ∏_{not S} (−m/h).
-                            for subset in 0..1usize << numeric.len() {
-                                let mut value = Dd::new(sign * c.coefficient);
-                                let mut factors = Vec::new();
-                                for (b, &(f, mid, half)) in numeric.iter().enumerate() {
-                                    if subset >> b & 1 == 1 {
-                                        value = value / half;
-                                        factors.push(f);
-                                    } else {
-                                        value = Dd::ZERO - value * mid / half;
-                                    }
-                                }
-                                add(factors, value);
-                            }
-                        }
-                        Source::Block { .. } | Source::CenterPoint => {}
-                    }
-                }
-                let mut terms: Vec<UncodedTerm> =
-                    sums.into_iter().map(|(factors, value)| UncodedTerm { factors, coefficient: value.to_f64() }).collect();
-                terms.sort_by(|a, b| a.factors.len().cmp(&b.factors.len()).then_with(|| a.factors.cmp(&b.factors)));
-                UncodedEquation { levels, terms }
-            })
-            .collect()
-    };
+    let reported: Vec<(Option<usize>, f64)> = coefficients
+        .iter()
+        .filter_map(|c| match c.source {
+            Source::Constant => Some((None, c.coefficient)),
+            Source::Term { term } => Some((Some(term), c.coefficient)),
+            Source::Block { .. } | Source::CenterPoint => None,
+        })
+        .collect();
+    let equations = uncoded_equations(k, &input.terms, &input.ranges, &reported);
 
     // Each row's fit, residual and standardized residual, and the unusual rows.
     let standardized: Vec<Option<f64>> = (0..n)
         .map(|i| {
-            let h = fit.leverage[i];
-            s.filter(|&s| s > 0.0 && 1.0 - h > LEVERAGE_ONE).map(|s| fit.residuals[i] / (s * (1.0 - h).sqrt())).and_then(finite)
+            let rest = fit.unleveraged[i];
+            s.filter(|&s| s > 0.0 && rest > LEVERAGE_ONE).map(|s| fit.residuals[i] / (s * rest.sqrt())).and_then(finite)
         })
         .collect();
     let high_leverage = (3.0 * p as f64 / n as f64).min(0.99);
@@ -744,6 +792,7 @@ pub fn analyze_factorial(input: &FactorialInput) -> Result<FactorialOutput, Engi
         corner_points,
         center_points,
         blocks: block_count,
+        botched,
         model,
         coefficients,
         s: s.and_then(back),

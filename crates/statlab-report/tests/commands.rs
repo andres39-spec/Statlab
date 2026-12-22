@@ -414,6 +414,14 @@ fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() 
     assert_eq!(changed("stat.power.one-t", json!({ "sizes": [1] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.one-proportion", json!({ "hypothesized": 1 })), Outcome::Invalid);
     assert_eq!(changed("stat.power.one-way", json!({ "differences": [-1] })), Outcome::Invalid);
+    // A designed experiment's planned levels: one entry for each factor, each low below high, or none.
+    assert_eq!(changed("stat.doe.factorial.analyze", json!({ "levels": [[1, 2], [3, 4]] })), Outcome::Invalid);
+    assert_eq!(changed("stat.doe.factorial.analyze", json!({ "levels": [[2, 1]] })), Outcome::Invalid);
+    assert_eq!(changed("stat.doe.factorial.analyze", json!({ "levels": [[1]] })), Outcome::Invalid);
+    assert_eq!(changed("stat.doe.factorial.analyze", json!({ "levels": [null] })), Outcome::Run);
+    assert_eq!(changed("stat.doe.factorial.analyze", json!({ "levels": null })), Outcome::Run);
+    assert_eq!(changed("stat.doe.response-surface.analyze", json!({ "levels": [[178, 186], null] })), Outcome::Run);
+    assert_eq!(changed("stat.doe.response-surface.analyze", json!({ "levels": [[178, 186]] })), Outcome::Invalid);
     // A design's power takes a design that exists: a factorial's run count among its fractions, a
     // Plackett-Burman's runs more than its factors.
     assert_eq!(changed("stat.power.factorial", json!({ "corners": 6 })), Outcome::Invalid);
@@ -695,4 +703,25 @@ fn shapes_read_back_what_they_write() {
     assert_eq!(read(&shape, &merged(to_serde(&written), json!({ "m": -1 }))), None);
     assert_eq!(read(&shape, &merged(to_serde(&written), json!({ "k": { "kind": "z" } }))), None);
     assert_eq!(read(&list(num(), 0, 2), &json!([1, 2, 3])), None);
+}
+
+/// A factor whose runs missed their planned levels needs those levels: without them it has more
+/// than two settings and is refused, with them each run is coded as it was set, (x − m)/h.
+#[test]
+fn takes_botched_runs_once_their_planned_levels_are_given() {
+    let sheet = sheet();
+    let settings = |levels: Json| json!({ "response": 0, "factors": [1], "levels": levels, "blocks": -1, "order": 1, "curvature": true, "alpha": 0.05, "residuals": false });
+    let refused = analysis_run("stat.doe.factorial.analyze", &sheet, &settings(Json::Null), DEFAULT_REGIONAL, &natural);
+    assert!(refused.err().is_some_and(|error| error.contains("give its low and high levels")));
+    let run = analysis_run("stat.doe.factorial.analyze", &sheet, &settings(json!([[179, 185]])), DEFAULT_REGIONAL, &natural)
+        .expect("the levels make a design");
+    let coded: Vec<f64> = run.input["factors"][0].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    let expected = [-2.0 / 3.0, 0.0, -1.0, 1.0, -1.0 / 3.0, -4.0 / 3.0, 2.0 / 3.0, 4.0 / 3.0, -2.0 / 3.0, 1.0 / 3.0];
+    for (c, e) in coded.iter().zip(expected) {
+        assert!((c - e).abs() <= 1e-15, "{c} against {e}");
+    }
+    assert_eq!(run.input["ranges"], json!([[179.0, 185.0]]));
+    // A text factor takes no levels.
+    let text = json!({ "response": 0, "factors": [2], "levels": [[1, 2]], "blocks": -1, "order": 1, "curvature": true, "alpha": 0.05, "residuals": false });
+    assert!(analysis_run("stat.doe.factorial.analyze", &sheet, &text, DEFAULT_REGIONAL, &natural).is_err());
 }

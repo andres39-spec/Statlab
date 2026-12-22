@@ -16,6 +16,7 @@ pub const TESTS: &[Test] = &[
     ("regression: a general linear model of two crossed factors with Tukey's comparisons, refusing no factor", general_linear_model_runs),
     ("regression: the response optimizer maximizing a curve, refusing a goal without limits", response_optimizer_runs),
     ("regression: a replicated 2x2 factorial with a text factor, refusing a factor of four levels", factorial_runs),
+    ("regression: a factorial with two botched runs and their planned levels, refusing levels the wrong way round", botched_factorial_runs),
     ("regression: a central composite design's surface and its maximum, refusing a factor of one value", response_surface_runs),
     ("regression: Cornell's yarn blends by Scheffé's quadratic, refusing the special cubic of two components", mixture_runs),
     ("regression: the Learn article's crimps by a Taguchi L9, refusing a nominal ratio of one response", taguchi_runs),
@@ -468,6 +469,39 @@ fn taguchi_runs(site: &Site) -> Result<()> {
     // levels 1.20 mm, 4.5 mm, 100 and anvil I, where every factor's gain predicts 42.22 dB.
     let text = page.text(entry)?;
     for expected in ["Height", "Anvil", "41.596", "1.049", "42.223", "129.333", "Best levels"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn botched_factorial_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Yield", "type": "numeric", "values": [43.5, 44.5, 51.5, 52.0, 45.5, 46.9, 57.5, 58.5] },
+        { "name": "Temp", "type": "numeric", "values": [10, 10, 20, 19.5, 10, 10.5, 20, 20] },
+        { "name": "Supplier", "type": "text", "values": ["A", "A", "A", "A", "B", "B", "B", "B"] },
+    ])))?;
+    page.wait_eq("43.5".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "DOE", "Factorial design", "Analyze factorial design"], "Analyze factorial design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let factors = page.find(Some(dialog), "listbox", Name::Is("Factors"))?;
+    page.pick_options(factors, &["C2 Temp", "C3-T Supplier"], true)?;
+    // Two runs missed their temperature, so Temp has four settings and needs its planned levels.
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Temp has 4 different values")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    let levels = type_into(&mut page, dialog, "Planned levels (optional)", "20 10")?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("the low one smaller")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.fill(levels, "10 20")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.factorial.analyze");
+    // 19.5 is (2·19.5 − 30)/10 = 0.9 and 10.5 is −0.9, coded as they were run.
+    assert_eq!(call["input"]["factors"], json!([[-1, -1, 1, 0.9, -1, -0.9, 1, 1], [-1, -1, -1, -1, 1, 1, 1, 1]]));
+    assert_eq!(call["input"]["ranges"], json!([[10, 20], null]));
+    let text = page.text(entry)?;
+    for expected in ["Yield", "Temp", "In 2 of the trials a setting missed its planned level"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

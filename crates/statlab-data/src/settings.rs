@@ -304,6 +304,26 @@ fn chart_kind(id: &str) -> Option<&str> {
 }
 
 /// A test of means' confidence level, in percent in files and recipes.
+/// A designed experiment's factors' low and high levels, each null to take them from the data: the
+/// whole list null, or one entry for each factor.
+fn design_levels(most: usize) -> Shape {
+    nullable(list(nullable(list(num(), 2, 2)), 1, most))
+}
+
+/// The levels, when given, one for each factor, each low below high.
+fn levels_fit(s: &Js, factors: usize) -> bool {
+    match field(s, "levels") {
+        Js::Array(levels) => {
+            levels.len() == factors
+                && levels.iter().all(|pair| match pair {
+                    Js::Array(pair) => matches!((maybe(&pair[0]), maybe(&pair[1])), (Some(low), Some(high)) if low < high),
+                    _ => true,
+                })
+        }
+        _ => true,
+    }
+}
+
 fn means_level() -> Shape {
     Shape::Percent { min: 1.0, max: 99.99 }
 }
@@ -1115,6 +1135,7 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.doe.factorial.analyze" => obj(vec![
             ("response", Shape::Column),
             ("factors", columns(1, MOST_DESIGN_FACTORS)),
+            ("levels", design_levels(MOST_DESIGN_FACTORS)),
             ("blocks", Shape::OptionalColumn),
             ("order", whole(1.0, MOST_DESIGN_FACTORS as f64)),
             ("curvature", Shape::Bool),
@@ -1124,6 +1145,7 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.doe.response-surface.analyze" => obj(vec![
             ("response", Shape::Column),
             ("factors", columns(2, 10)),
+            ("levels", design_levels(10)),
             ("blocks", Shape::OptionalColumn),
             ("model", choice(&["full", "linear", "squares", "interactions"])),
             ("alpha", num_from(0.000_001, 0.5)),
@@ -1331,7 +1353,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
             let count = used.len();
             used.sort_by(f64::total_cmp);
             used.dedup();
-            used.len() == count && factors > 0 && n(s, "alpha") > 0.0
+            used.len() == count && factors > 0 && n(s, "alpha") > 0.0 && levels_fit(s, factors)
         }
         "stat.doe.mixture.analyze" => {
             let mut used: Vec<f64> = items(s, "components").iter().filter_map(maybe).collect();

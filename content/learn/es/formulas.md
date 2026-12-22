@@ -765,7 +765,7 @@ StatLab resuelve cada mínimo cuadrado por QR de Householder en aritmética dobl
 
 ## Analizar diseño factorial
 
-Cada factor se codifica −1 en su nivel bajo y +1 en el alto (0 en un punto central), y el modelo, la constante, los bloques codificados (1, 0, −1), cada término hasta el orden elegido como producto de los códigos de sus factores y un indicador de los puntos centrales para la curvatura, se ajusta por mínimos cuadrados. Un término cuya columna es combinación de las anteriores tiene alias y se deja fuera, nombrado con aquello con lo que tiene alias. El efecto de cada término es el doble de su coeficiente, el cambio del nivel bajo al alto:
+Cada factor se codifica −1 en su nivel bajo y +1 en el alto (0 en un punto central); con los niveles planeados dados, una corrida que no quedó en ellos se codifica como se corrió, x_codificado = (2x − bajo − alto) / (alto − bajo). El modelo, la constante, los bloques codificados (1, 0, −1), cada término hasta el orden elegido como producto de los códigos de sus factores y un indicador de los puntos centrales para la curvatura, se ajusta por mínimos cuadrados. Un término cuya columna es combinación de las anteriores tiene alias y se deja fuera, nombrado con aquello con lo que tiene alias. El efecto de cada término es el doble de su coeficiente, el cambio del nivel bajo al alto:
 
 ```formula
 efecto = 2b,   EE efecto = 2·S·√cⱼⱼ,   t = b / EE coef,   cⱼⱼ la diagonal del término en (XᵀX)⁻¹

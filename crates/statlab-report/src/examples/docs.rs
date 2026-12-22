@@ -2042,6 +2042,13 @@ pub fn notes(id: &str) -> Notes {
                     "1 a 15 columnas, cada una con dos niveles (números o texto; los números pueden agregar puntos centrales en su punto medio), el nivel bajo el primero en orden.",
                 ),
             ),
+            (
+                "levels",
+                n(
+                    "Each factor's planned low and high levels, [low, high], or null to take them from the data; null (the default) for all of them. Give them when runs missed their settings: each run is then coded as it was set, (x − m)/h, m the levels' midpoint and h half their distance.",
+                    "Los niveles bajo y alto planeados de cada factor, [bajo, alto], o null para tomarlos de los datos; null (por omisión) para todos. Dalos cuando hubo corridas que no quedaron en sus ajustes: cada corrida se codifica entonces como se puso, (x − m)/h, m el punto medio de los niveles y h la mitad de su distancia.",
+                ),
+            ),
             ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
             (
                 "order",
@@ -2079,6 +2086,13 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "2 to 10 numeric columns of settings; a factor with five values set evenly about its middle (a central composite design's) is coded −1 and +1 at its second and fourth values, any other at its lowest and highest.",
                     "2 a 10 columnas numéricas de valores; un factor con cinco valores repartidos por igual alrededor del central (los de un diseño central compuesto) se codifica −1 y +1 en su segundo y cuarto valores, cualquier otro en el menor y el mayor.",
+                ),
+            ),
+            (
+                "levels",
+                n(
+                    "Each factor's levels to code −1 and +1, [low, high], or null to take them from the data; null (the default) for all of them. Give them when runs missed their settings, so the coding stays the design's.",
+                    "Los niveles de cada factor que se codifican −1 y +1, [bajo, alto], o null para tomarlos de los datos; null (por omisión) para todos. Dalos cuando hubo corridas que no quedaron en sus ajustes, para que la codificación siga siendo la del diseño.",
                 ),
             ),
             ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
@@ -2867,12 +2881,12 @@ pub fn rules(id: &str) -> Option<Text> {
             "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos; \"alphaEnter\" y \"alphaRemove\" están por encima de 0 y son a lo sumo 1, y por pasos necesita \"alphaEnter\" a lo sumo \"alphaRemove\".",
         ),
         "stat.doe.factorial.analyze" => n(
-            "At least one factor; no column is a factor twice; the response and the blocks are not factors; each factor has two levels, numbers with at most a center point at their midpoint; \"alpha\" is above 0.",
-            "Al menos un factor; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio; \"alpha\" es mayor que 0.",
+            "At least one factor; no column is a factor twice; the response and the blocks are not factors; each factor has two levels, numbers with at most a center point at their midpoint, unless its planned levels are given; \"levels\", when given, has an entry for each factor, each low below high and null for a text factor; \"alpha\" is above 0.",
+            "Al menos un factor; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio, salvo que se den sus niveles planeados; \"levels\", si se da, tiene una entrada por factor, cada bajo menor que alto y null para un factor de texto; \"alpha\" es mayor que 0.",
         ),
         "stat.doe.response-surface.analyze" => n(
-            "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
-            "2 a 10 factores; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor toma al menos dos valores; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
+            "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; \"levels\", when given, has an entry for each factor, each low below high; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
+            "2 a 10 factores; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor toma al menos dos valores; \"levels\", si se da, tiene una entrada por factor, cada bajo menor que alto; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
         ),
         "stat.doe.taguchi.analyze" => n(
             "At least one response and one factor; no column is a response or a factor twice; the nominal-is-best ratios need at least 2 responses; \"alpha\" is above 0.",

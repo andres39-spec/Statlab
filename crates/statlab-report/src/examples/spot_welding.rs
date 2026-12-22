@@ -191,6 +191,13 @@ pub fn spot_welding() -> Example {
             column("current", named("Current", "Corriente"), |run, _| run.0),
             column("time", named("Weld time", "Tiempo de soldadura"), |run, _| run.1),
             column("force", named("Force", "Fuerza"), |run, _| run.2),
+            // The force the controller logged at each weld: three welds drifted off their setting.
+            column("loggedForce", named("Force as logged", "Fuerza registrada"), |run, rep| match (run.0, run.1, run.2, rep) {
+                (8.0, 16.0, 3.5, 0) => 3.46,
+                (8.0, 10.0, 3.5, 1) => 3.42,
+                (10.0, 16.0, 2.5, 1) => 2.58,
+                _ => run.2,
+            }),
             column("strength", named("Strength", "Resistencia"), |run, rep| if rep == 0 { run.3 } else { run.4 }),
             settings(),
             column("day", named("Day", "Día"), |_, rep| (rep + 1) as f64),
@@ -203,7 +210,7 @@ pub fn spot_welding() -> Example {
         .collect(),
         givens: &[
             "2", "8", "10", "16", "2.5", "3.5", "4.5", "8.5", "15", "10.5", "17", "4", "9.5", "11.5", "14", "20", "5", "13", "3", "9",
-            "2000", "4000",
+            "2000", "4000", "3.42", "3.46", "2.58",
         ],
         items: vec![
             N::intro,
@@ -237,6 +244,23 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::factorial,
+            step("stat.doe.factorial.analyze", |c, _| {
+                object([
+                    ("response", text(c("strength"))),
+                    ("factors", names(c, ["current", "time", "loggedForce"])),
+                    (
+                        "levels",
+                        statlab_data::json::Js::Array(vec![
+                            statlab_data::json::Js::Null,
+                            statlab_data::json::Js::Null,
+                            statlab_data::json::Js::Array(vec![number(2.5), number(3.5)]),
+                        ]),
+                    ),
+                    ("blocks", text(c("day"))),
+                    ("order", number(3.0)),
+                ])
+            }),
+            N::botched,
             step("graph.3d.wireframe", |c, _| object([("z", text(c("strength"))), ("y", text(c("time"))), ("x", text(c("current")))])),
             N::wireframe,
             step("stat.nonparametrics.friedman", |c, _| {

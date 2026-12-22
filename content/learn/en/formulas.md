@@ -765,7 +765,7 @@ StatLab solves each least squares by Householder QR in double-double arithmetic.
 
 ## Analyze factorial design
 
-Each factor is coded to −1 at its low level and +1 at its high (0 at a center point), and the model, the constant, the blocks coded (1, 0, −1), every term up to the order chosen as a product of its factors' codes, and an indicator of the center points for curvature, is fitted by least squares. A term whose column is a combination of the columns before it is aliased and left out, named with what it is aliased with. Each term's effect is twice its coefficient, the change from the low level to the high:
+Each factor is coded to −1 at its low level and +1 at its high (0 at a center point); with planned levels given, a run set off them is coded as it was run, x_coded = (2x − low − high) / (high − low). The model, the constant, the blocks coded (1, 0, −1), every term up to the order chosen as a product of its factors' codes, and an indicator of the center points for curvature, is fitted by least squares. A term whose column is a combination of the columns before it is aliased and left out, named with what it is aliased with. Each term's effect is twice its coefficient, the change from the low level to the high:
 
 ```formula
 effect = 2b,   SE effect = 2·S·√cⱼⱼ,   t = b / SE coef,   cⱼⱼ the term's diagonal of (XᵀX)⁻¹

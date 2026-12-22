@@ -711,6 +711,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("predict", Js::Bool(false)),
         ],
         "stat.doe.factorial.analyze" => vec![
+            ("levels", Js::Null),
             ("blocks", Js::Null),
             ("order", Js::Number(2.0)),
             ("curvature", Js::Bool(true)),
@@ -718,7 +719,13 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("residuals", Js::Bool(true)),
         ],
         "stat.doe.response-surface.analyze" => {
-            vec![("blocks", Js::Null), ("model", s("full")), ("alpha", Js::Number(0.05)), ("residuals", Js::Bool(true))]
+            vec![
+                ("levels", Js::Null),
+                ("blocks", Js::Null),
+                ("model", s("full")),
+                ("alpha", Js::Number(0.05)),
+                ("residuals", Js::Bool(true)),
+            ]
         }
         "stat.doe.mixture.analyze" => vec![
             ("blocks", Js::Null),

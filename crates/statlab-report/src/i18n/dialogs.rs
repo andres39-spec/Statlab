@@ -1772,9 +1772,18 @@ pub const facFactorsHint: Localized = Localized {
 };
 pub const facNoFactor: Localized = Localized { en: "Choose at least one factor.", es: "Elige al menos un factor." };
 pub const facTooManyFactors: Localized = Localized { en: "Choose at most {max} factors.", es: "Elige como máximo {max} factores." };
+pub const facLevels: Localized = Localized { en: "Planned levels (optional)", es: "Niveles planeados (opcional)" };
+pub const facLevelsHint: Localized = Localized {
+    en: "For runs that missed their settings: each numeric factor's low and high level, in the order chosen, with a semicolon between factors, such as 150 170; ; 0.5 1.5. A factor left empty takes its levels from the data.",
+    es: "Para corridas que no quedaron en sus ajustes: el nivel bajo y alto de cada factor numérico, en el orden elegido, con punto y coma entre factores, como 150 170; ; 0.5 1.5. Un factor vacío toma sus niveles de los datos.",
+};
+pub const facLevelsInvalid: Localized = Localized {
+    en: "Write each factor's low level, a space and its high level, the low one smaller, with a semicolon between factors and no more entries than factors.",
+    es: "Escribe el nivel bajo de cada factor, un espacio y su nivel alto, el bajo menor, con punto y coma entre factores y no más entradas que factores.",
+};
 pub const facNotTwoLevels: Localized = Localized {
-    en: "{name} has {count} different values; a factor needs two levels, or three numbers with the middle one a center point.",
-    es: "{name} tiene {count} valores distintos; un factor necesita dos niveles, o tres números con el del medio como punto central.",
+    en: "{name} has {count} different values; a factor needs two levels, or three numbers with the middle one a center point. If some runs missed their settings, give its planned levels below.",
+    es: "{name} tiene {count} valores distintos; un factor necesita dos niveles, o tres números con el del medio como punto central. Si algunas corridas no quedaron en sus ajustes, da sus niveles planeados abajo.",
 };
 pub const facBlocks: Localized = Localized { en: "Blocks (optional)", es: "Bloques (opcional)" };
 pub const facBlocksHint: Localized = Localized {
@@ -2744,6 +2753,9 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("facNoFactor", facNoFactor),
     ("facTooManyFactors", facTooManyFactors),
     ("facNotTwoLevels", facNotTwoLevels),
+    ("facLevels", facLevels),
+    ("facLevelsHint", facLevelsHint),
+    ("facLevelsInvalid", facLevelsInvalid),
     ("facBlocks", facBlocks),
     ("facBlocksHint", facBlocksHint),
     ("facOrder", facOrder),

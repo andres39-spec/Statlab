@@ -27,7 +27,6 @@ use statlab_core::pymath::ldexp;
 
 use crate::EngineError;
 use crate::anova::{f_sf, t_two_sided, unit_shift};
-use crate::fit_regression::quadratic_form;
 use crate::regression::AnovaLine;
 
 /// The most factors a response surface design can have.
@@ -464,9 +463,7 @@ pub fn analyze_response_surface(input: &SurfaceInput) -> Result<SurfaceOutput, E
         if own.is_empty() {
             return line(0, 0.0);
         }
-        let block: Vec<Vec<f64>> = own.iter().map(|&a| own.iter().map(|&b| inverse[a][b]).collect()).collect();
-        let b: Vec<f64> = own.iter().map(|&j| fit.coefficients[j]).collect();
-        line(own.len(), quadratic_form(&block, &b).max(0.0))
+        line(own.len(), fit.adjusted_ss(&own).max(0.0))
     };
     let mut anova = vec![AnovaRow { source: SourceLine::Model, line: line(p - 1, (fit.sst - sse).max(0.0)) }];
     if block_count > 1 {
@@ -545,9 +542,9 @@ pub fn analyze_response_surface(input: &SurfaceInput) -> Result<SurfaceOutput, E
     } else {
         (None, None)
     };
-    let fixed = fit.leverage.iter().any(|h| 1.0 - h <= LEVERAGE_ONE);
+    let fixed = fit.unleveraged.iter().any(|&rest| rest <= LEVERAGE_ONE);
     let press_scaled =
-        (!fixed).then(|| if sse == 0.0 { 0.0 } else { (0..n).map(|i| (fit.residuals[i] / (1.0 - fit.leverage[i])).powi(2)).sum::<f64>() });
+        (!fixed).then(|| if sse == 0.0 { 0.0 } else { (0..n).map(|i| (fit.residuals[i] / fit.unleveraged[i]).powi(2)).sum::<f64>() });
     let r_squared_pred = press_scaled.filter(|_| sst > 0.0).map(|press| 1.0 - press / sst);
     let press = press_scaled.and_then(squares);
 
@@ -660,8 +657,8 @@ pub fn analyze_response_surface(input: &SurfaceInput) -> Result<SurfaceOutput, E
     let residuals: Vec<Option<f64>> = fit.residuals.iter().map(|&v| back(if sse == 0.0 { 0.0 } else { v })).collect();
     let standardized: Vec<Option<f64>> = (0..n)
         .map(|i| {
-            let h = fit.leverage[i];
-            (df_error > 0 && mse > 0.0 && 1.0 - h > LEVERAGE_ONE).then(|| fit.residuals[i] / (mse * (1.0 - h)).sqrt()).and_then(finite)
+            let rest = fit.unleveraged[i];
+            (df_error > 0 && mse > 0.0 && rest > LEVERAGE_ONE).then(|| fit.residuals[i] / (mse * rest).sqrt()).and_then(finite)
         })
         .collect();
     let high_leverage = (3.0 * p as f64 / n as f64).min(0.99);

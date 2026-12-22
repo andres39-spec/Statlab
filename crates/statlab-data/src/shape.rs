@@ -268,6 +268,11 @@ impl Shape {
                             out.push(((*key).to_owned(), Js::Number(-1.0)));
                             continue;
                         }
+                        // Likewise a value that may be null: left out, it is null.
+                        if matches!(shape, Shape::Nullable(_)) {
+                            out.push(((*key).to_owned(), Js::Null));
+                            continue;
+                        }
                         report.push(Problem { path: join(path, key), kind: ProblemKind::Missing, expected: Some(shape.doc(true)) });
                         bad = true;
                         continue;

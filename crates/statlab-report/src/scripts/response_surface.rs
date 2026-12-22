@@ -59,6 +59,8 @@ impl SurfaceModel {
 pub struct SurfaceSettings {
     pub response: usize,
     pub factors: Vec<usize>,
+    /// Each factor's levels coded −1 and +1, if given; else they come from its column's values.
+    pub levels: Vec<Option<[f64; 2]>>,
     pub blocks: Option<usize>,
     pub model: SurfaceModel,
     pub alpha: f64,
@@ -436,10 +438,21 @@ pub fn response_surface_script(
     let names: Vec<String> = settings.factors.iter().map(|&c| variable_name(worksheet, c)).collect();
     // Each factor is coded from every value in its column, so a run whose response is missing
     // does not move the levels the rest are coded by.
+    // Levels the user gives (a design whose runs missed their settings) take their place.
+    if !settings.levels.is_empty() && settings.levels.len() != k {
+        return Err("Give each factor's levels, or none.".to_owned());
+    }
     let mut ranges: Vec<[f64; 2]> = Vec::with_capacity(k);
-    for (column, name) in factor_values.iter().zip(&names) {
+    for (j, (column, name)) in factor_values.iter().zip(&names).enumerate() {
         let values: Vec<f64> = column.iter().filter_map(finite).collect();
-        let range = coding_levels(&values).ok_or_else(|| format!("{name} must take at least two different values."))?;
+        let range = match settings.levels.get(j).copied().flatten() {
+            Some([low, high]) if low.is_finite() && high.is_finite() && low < high => [low, high],
+            Some(_) => return Err(format!("{name}'s low level must be below its high level.")),
+            None => coding_levels(&values).ok_or_else(|| format!("{name} must take at least two different values."))?,
+        };
+        if values.iter().all(|&v| v == values[0]) {
+            return Err(format!("{name} must take at least two different values."));
+        }
         ranges.push(range);
     }
     // The blocks in the rows used, renumbered in the column's order.
@@ -458,7 +471,7 @@ pub fn response_surface_script(
     let letters = statlab_data::doe_design::factor_letters(k);
     let ranges_py = format!("[{}]", ranges.iter().map(|r| py_list(r)).collect::<Vec<_>>().join(", "));
     let mut code = format!(
-        "# Analyze response surface design of {response_name}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom fractions import Fraction\n\nimport numpy as np\nfrom scipy import stats\n\n# The response ({response_name}) in the rows where it, every factor and the block have a value.\ny = {}\n# The factors, their letters, and each one's value in each row.\nnames = {}\nletters = {}\nx = [\n{}\n]\n# Each factor's levels coded -1 and +1, from every value in its column: a central composite design's cube, or the lowest and highest values.\nranges = {}\n# Each row's block, from 0 (None: one block).\nblocks = {}\n# The terms: [a] a factor, [a, a] its square, [a, b] two factors' interaction (0 the first factor).\nterms = {}\nalpha = {}  # the significance level\nrows = [{}]  # each row's place in the worksheet\n",
+        "# Analyze response surface design of {response_name}, as computed by StatLab (https://statlab.cc).\n# Runs as is with Python 3, NumPy and SciPy.\nimport math\nfrom fractions import Fraction\n\nimport numpy as np\nfrom scipy import stats\n\n# The response ({response_name}) in the rows where it, every factor and the block have a value.\ny = {}\n# The factors, their letters, and each one's value in each row.\nnames = {}\nletters = {}\nx = [\n{}\n]\n# Each factor's levels coded -1 and +1: as given, or from every value in its column (a central composite design's cube, or the lowest and highest values).\nranges = {}\n# Each row's block, from 0 (None: one block).\nblocks = {}\n# The terms: [a] a factor, [a, a] its square, [a, b] two factors' interaction (0 the first factor).\nterms = {}\nalpha = {}  # the significance level\nrows = [{}]  # each row's place in the worksheet\n",
         py_list(&y),
         json_texts(&names),
         json_texts(&letters),

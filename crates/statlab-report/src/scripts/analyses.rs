@@ -178,6 +178,25 @@ fn number(s: &Value, key: &str) -> Result<f64, String> {
     field(s, key)?.as_f64().ok_or_else(|| format!("The settings' {key} is not a number."))
 }
 
+/// A designed experiment's levels: each factor's [low, high] or null, an empty list when not given.
+fn design_levels(s: &Value) -> Result<Vec<Option<[f64; 2]>>, String> {
+    match s.get("levels") {
+        None | Some(Value::Null) => Ok(Vec::new()),
+        Some(Value::Array(levels)) => levels
+            .iter()
+            .map(|pair| match pair {
+                Value::Null => Ok(None),
+                Value::Array(pair) if pair.len() == 2 => match (pair[0].as_f64(), pair[1].as_f64()) {
+                    (Some(low), Some(high)) => Ok(Some([low, high])),
+                    _ => Err("The settings' levels are not numbers.".to_owned()),
+                },
+                _ => Err("The settings' levels are not pairs of numbers.".to_owned()),
+            })
+            .collect(),
+        Some(_) => Err("The settings' levels are not a list.".to_owned()),
+    }
+}
+
 fn nullable(s: &Value, key: &str) -> Result<Option<f64>, String> {
     match field(s, key)? {
         Value::Null => Ok(None),
@@ -929,6 +948,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             let settings = FactorialSettings {
                 response: column(s, "response")?,
                 factors: columns(s, "factors")?,
+                levels: design_levels(s)?,
                 blocks: optional_column(s, "blocks")?,
                 order: number(s, "order")? as usize,
                 curvature: flag(s, "curvature")?,
@@ -942,6 +962,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             let settings = SurfaceSettings {
                 response: column(s, "response")?,
                 factors: columns(s, "factors")?,
+                levels: design_levels(s)?,
                 blocks: optional_column(s, "blocks")?,
                 model: SurfaceModel::parse(&model).ok_or_else(|| format!("Unknown model: {model}."))?,
                 alpha: number(s, "alpha")?,

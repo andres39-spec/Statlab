@@ -356,6 +356,44 @@ fn design(tool: Tool, kind: Kind) -> Form {
     }
 }
 
+/// The optional field of planned levels, flagged when it cannot be read.
+fn levels_field(tool: Tool, text: RwSignal<String>, levels: Memo<Option<serde_json::Value>>) -> AnyView {
+    let bad = Signal::derive(move || levels.with(Option::is_none));
+    let shown = move || Some(tool.t(if levels.with(Option::is_none) { dl::facLevelsInvalid } else { dl::facLevelsHint })().to_owned());
+    text_box(tool, words(tool, dl::facLevels), text, shown, bad, marked(false, bad), None)
+}
+
+/// The planned levels typed for the factors chosen: an entry for each factor in order, with
+/// semicolons between them, each empty (its levels from the data) or its low and high level with a
+/// space between; `Some(null)` when nothing is typed, `None` when the text cannot be read.
+pub(crate) fn planned_levels(text: &str, factors: usize, decimal: statlab_data::regional::Decimal) -> Option<serde_json::Value> {
+    if trim(text).is_empty() {
+        return Some(serde_json::Value::Null);
+    }
+    let entries: Vec<&str> = text.split(';').collect();
+    if entries.len() > factors {
+        return None;
+    }
+    let mut levels: Vec<serde_json::Value> = Vec::with_capacity(factors);
+    for entry in entries {
+        let parts: Vec<&str> = trim(entry).split_whitespace().collect();
+        match parts[..] {
+            [] => levels.push(serde_json::Value::Null),
+            [low, high] => {
+                let low = parse_number(low, decimal).filter(|x| x.is_finite())?;
+                let high = parse_number(high, decimal).filter(|x| x.is_finite())?;
+                if low >= high {
+                    return None;
+                }
+                levels.push(json!([low, high]));
+            }
+            _ => return None,
+        }
+    }
+    levels.resize(factors, serde_json::Value::Null);
+    Some(serde_json::Value::Array(levels))
+}
+
 /// A factor's levels typed with semicolons between them: all numbers, or else all texts as typed;
 /// `None` unless there are 2 to `MOST_GENERAL_LEVELS` of them, all different.
 pub(crate) fn listed_levels(text: &str, decimal: statlab_data::regional::Decimal) -> Option<FactorLevels> {
@@ -676,15 +714,20 @@ pub(crate) fn analyze(tool: Tool) -> Form {
     let alpha_text = RwSignal::new("0.05".to_owned());
     let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
     let residuals = RwSignal::new(true);
+    let levels_text = RwSignal::new(String::new());
+    let regional = tool.regional;
+    let levels = Memo::new(move |_| levels_text.with(|text| planned_levels(text, factors.with(Vec::len), regional.decimal)));
     // A factor with other than two levels (three numbers allow a center point; the analysis checks
-    // that the middle one is halfway).
+    // that the middle one is halfway), unless its planned levels are given.
     let not_two = Memo::new(move |_| {
         let worksheet = &tool.worksheet().worksheet;
+        let given = levels.get().and_then(|levels| levels.as_array().cloned()).unwrap_or_default();
         factors.with(|factors| {
-            factors.iter().find_map(|&column| {
+            factors.iter().enumerate().find_map(|(j, &column)| {
                 let count = group_count(worksheet, column as i64);
                 let numeric = worksheet.columns[column].values.iter().flatten().all(|value| matches!(value, Value::Number(_)));
-                let fine = count == 2 || (numeric && count == 3);
+                let planned = numeric && given.get(j).is_some_and(|pair| !pair.is_null());
+                let fine = count == 2 || (numeric && count == 3) || (planned && count >= 2);
                 (!fine).then(|| (worksheet.columns[column].name.clone(), count))
             })
         })
@@ -692,7 +735,12 @@ pub(crate) fn analyze(tool: Tool) -> Form {
     let none = Signal::derive(move || factors.with(Vec::is_empty));
     let too_many = Signal::derive(move || factors.with(Vec::len) > MOST_FACTORS);
     let can_submit = Signal::derive(move || {
-        response.get() >= 0 && !none.get() && !too_many.get() && not_two.get().is_none() && alpha.with(|(value, _)| value.is_some())
+        response.get() >= 0
+            && !none.get()
+            && !too_many.get()
+            && not_two.get().is_none()
+            && levels.with(Option::is_some)
+            && alpha.with(|(value, _)| value.is_some())
     });
     // A column chosen as the response or as the blocks leaves the factors.
     Effect::new(move |_| {
@@ -707,6 +755,7 @@ pub(crate) fn analyze(tool: Tool) -> Form {
             tool.run(json!({
                 "response": response.get_untracked(),
                 "factors": factors.get_untracked(),
+                "levels": levels.get_untracked().unwrap_or(serde_json::Value::Null),
                 "blocks": blocks.get_untracked(),
                 "order": order,
                 "curvature": curvature.get_untracked(),
@@ -749,6 +798,7 @@ pub(crate) fn analyze(tool: Tool) -> Form {
             view! {
                 {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, dl::frResponseHint))}
                 {column_picks(tool, words(tool, dl::facFactors), factor_columns, factors.into(), move |picked| factors.set(picked), factors_hint, bad_factors)}
+                {levels_field(tool, levels_text, levels)}
                 {column_choice(tool, words(tool, dl::facBlocks), block_columns, blocks.into(), move |chosen| blocks.set(chosen), true, hint(tool, dl::facBlocksHint))}
                 {radios(tool, "factorial-order", dl::facOrder, &[("1", dl::facOrder1), ("2", dl::facOrder2), ("3", dl::facOrder3), ("15", dl::facOrderAll)], order)}
                 {check(tool, dl::facCurvature, curvature)}
@@ -777,6 +827,9 @@ pub(crate) fn analyze_surface(tool: Tool) -> Form {
     let alpha_text = RwSignal::new("0.05".to_owned());
     let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
     let residuals = RwSignal::new(true);
+    let levels_text = RwSignal::new(String::new());
+    let regional = tool.regional;
+    let levels = Memo::new(move |_| levels_text.with(|text| planned_levels(text, factors.with(Vec::len), regional.decimal)));
     // A factor that takes a single value.
     let one_value = Memo::new(move |_| {
         let worksheet = &tool.worksheet().worksheet;
@@ -787,7 +840,12 @@ pub(crate) fn analyze_surface(tool: Tool) -> Form {
     let too_few = Signal::derive(move || factors.with(Vec::len) < FEWEST_FACTORS);
     let too_many = Signal::derive(move || factors.with(Vec::len) > MOST_SURFACE_FACTORS);
     let can_submit = Signal::derive(move || {
-        response.get() >= 0 && !too_few.get() && !too_many.get() && one_value.get().is_none() && alpha.with(|(value, _)| value.is_some())
+        response.get() >= 0
+            && !too_few.get()
+            && !too_many.get()
+            && one_value.get().is_none()
+            && levels.with(Option::is_some)
+            && alpha.with(|(value, _)| value.is_some())
     });
     Effect::new(move |_| {
         let (chosen, block) = (response.get(), blocks.get());
@@ -800,6 +858,7 @@ pub(crate) fn analyze_surface(tool: Tool) -> Form {
             tool.run(json!({
                 "response": response.get_untracked(),
                 "factors": factors.get_untracked(),
+                "levels": levels.get_untracked().unwrap_or(serde_json::Value::Null),
                 "blocks": blocks.get_untracked(),
                 "model": model.get_untracked(),
                 "alpha": alpha.get_untracked().0.unwrap_or(0.05),
@@ -841,6 +900,7 @@ pub(crate) fn analyze_surface(tool: Tool) -> Form {
             view! {
                 {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, dl::frResponseHint))}
                 {column_picks(tool, words(tool, dl::facFactors), factor_columns, factors.into(), move |picked| factors.set(picked), factors_hint, bad_factors)}
+                {levels_field(tool, levels_text, levels)}
                 {column_choice(tool, words(tool, dl::facBlocks), block_columns, blocks.into(), move |chosen| blocks.set(chosen), true, hint(tool, dl::facBlocksHint))}
                 {radios(tool, "surface-model", dl::rsaModel, &[("full", dl::rsaModelFull), ("linear", dl::rsaModelLinear), ("squares", dl::rsaModelSquares), ("interactions", dl::rsaModelInteractions)], model)}
                 {number_box(tool, dl::facAlpha, alpha_text, required(tool, alpha, alpha_text), Some(dl::rsaAlphaHint))}

@@ -28,6 +28,8 @@ pub const MOST_TERMS: usize = 255;
 pub struct FactorialSettings {
     pub response: usize,
     pub factors: Vec<usize>,
+    /// Each numeric factor's planned low and high levels, if given; else they come from the data.
+    pub levels: Vec<Option<[f64; 2]>>,
     pub blocks: Option<usize>,
     /// The highest order of the terms: 1 the main effects, 2 with the two-factor interactions, ….
     pub order: usize,
@@ -114,6 +116,9 @@ def median(values):
 
 n, k = len(y), len(coded)
 Y = [Fraction(v) for v in y]
+# Each coded setting exactly, a run off its planned levels (a botched run) as it was set.
+coded = [[Fraction(v) for v in f] for f in coded]
+botched = sum(1 for i in range(n) if any(f[i] not in (-1, 0, 1) for f in coded))
 center = [all(f[i] == 0 for f in coded) for i in range(n)]
 center_points = sum(center)
 corner_points = n - center_points
@@ -364,7 +369,7 @@ for i in range(n):
                         "standardized": standardized[i], "largeResidual": large, "unusualX": unusual_x})
 
 result = {
-    "n": n, "rank": p, "cornerPoints": corner_points, "centerPoints": center_points, "blocks": block_count,
+    "n": n, "rank": p, "cornerPoints": corner_points, "centerPoints": center_points, "blocks": block_count, "botched": botched,
     "model": model, "coefficients": coefficients, "s": s, "rSquared": r_squared, "rSquaredAdj": r_squared_adj,
     "rSquaredPred": r_squared_pred, "press": to_float(press), "anova": anova, "aliased": aliased_terms,
     "aliases": aliases, "effects": effects, "critical": critical, "lenth": lenth, "equations": equations,
@@ -395,18 +400,44 @@ fn py_list(values: &[f64]) -> String {
     format!("[{}]", values.iter().map(|v| js::number_to_string(*v)).collect::<Vec<_>>().join(", "))
 }
 
-/// A factor as the builder reads it: its name, its low and high levels as the worksheet shows them,
-/// its levels when they are numbers, and each row's coded value.
+/// A factor as the builder reads it: its name, its low and high levels as the worksheet shows them
+/// (or as given), its levels when they are numbers, and each row's coded value.
 struct Factor {
     name: String,
     low: String,
     high: String,
     range: Option<[f64; 2]>,
-    /// Each worksheet row's coded value (−1, 0 or +1), or none.
-    codes: Vec<Option<i8>>,
+    /// Each worksheet row's coded value (−1 low, +1 high, 0 at the center; a run off its planned
+    /// levels as it was set, (x − m)/h), or none.
+    codes: Vec<Option<f64>>,
 }
 
-fn read_factor(worksheet: &Worksheet, column: usize, regional: Regional, natural: Natural) -> Result<Factor, String> {
+/// A setting x coded against the levels low and high: −1 and +1 exactly at them, 0 at their
+/// midpoint (within 1e-9 of their half-distance), else (2x − low − high)/(high − low), worked in
+/// double-double.
+pub fn code_setting(x: f64, low: f64, high: f64) -> f64 {
+    use statlab_core::double_double::Dd;
+    if x == low {
+        return -1.0;
+    }
+    if x == high {
+        return 1.0;
+    }
+    let (lo, hi, v) = (Dd::new(low), Dd::new(high), Dd::new(x));
+    let coded = (v * Dd::new(2.0) - lo - hi) / (hi - lo);
+    if coded.hi.abs() <= CENTER { 0.0 } else { coded.hi }
+}
+
+/// A coded setting this close to 0 is the center.
+const CENTER: f64 = 1e-9;
+
+fn read_factor(
+    worksheet: &Worksheet,
+    column: usize,
+    given: Option<[f64; 2]>,
+    regional: Regional,
+    natural: Natural,
+) -> Result<Factor, String> {
     let group = group_index(worksheet, Some(column), regional, natural).ok_or("A factor is not in the worksheet.")?;
     let numeric = worksheet.columns.get(column).is_some_and(|c| c.kind != ColumnType::Text);
     let name = group.name.clone();
@@ -415,37 +446,40 @@ fn read_factor(worksheet: &Worksheet, column: usize, regional: Regional, natural
         let mut levels: Vec<f64> = values.iter().filter_map(finite).collect();
         levels.sort_by(f64::total_cmp);
         levels.dedup();
-        let (low, high) = match levels[..] {
-            [low, high] => (low, high),
-            [low, middle, high] if ((low + high) / 2.0 - middle).abs() <= 1e-9 * (high - low) => (low, high),
-            _ => {
+        let (low, high) = match (given, &levels[..]) {
+            (Some([low, high]), _) => {
+                if !(low.is_finite() && high.is_finite() && low < high) {
+                    return Err(format!("{name}'s low level must be below its high level."));
+                }
+                (low, high)
+            }
+            (None, [low, high]) => (*low, *high),
+            (None, [low, middle, high]) if ((low + high) / 2.0 - middle).abs() <= 1e-9 * (high - low) => (*low, *high),
+            (None, _) => {
                 return Err(format!(
-                    "{name} must have two levels, and center points at their midpoint if any: a 2-level design's factor has {} values.",
+                    "{name} has {} different settings: give its low and high levels, so runs set off them are coded as they were run, or keep two levels and center points at their midpoint.",
                     levels.len()
                 ));
             }
         };
-        let labels = &group.labels;
-        let codes = values
-            .iter()
-            .map(|value| {
-                finite(value).map(|v| {
-                    if v == low {
-                        -1
-                    } else if v == high {
-                        1
-                    } else {
-                        0
-                    }
-                })
-            })
-            .collect();
-        Ok(Factor { name, low: labels[0].clone(), high: labels[labels.len() - 1].clone(), range: Some([low, high]), codes })
+        let label = |level: f64| {
+            group
+                .labels
+                .iter()
+                .zip(&levels)
+                .find(|(_, v)| **v == level)
+                .map_or_else(|| js::number_to_string(level), |(label, _)| label.clone())
+        };
+        let codes = values.iter().map(|value| finite(value).map(|v| code_setting(v, low, high))).collect();
+        Ok(Factor { name, low: label(low), high: label(high), range: Some([low, high]), codes })
     } else {
+        if given.is_some() {
+            return Err(format!("{name} is text: its levels come from its two values."));
+        }
         if group.labels.len() != 2 {
             return Err(format!("{name} must have exactly two levels: a text factor has no center points."));
         }
-        let codes = group.of.iter().map(|g| g.map(|g| if g == 0 { -1 } else { 1 })).collect();
+        let codes = group.of.iter().map(|g| g.map(|g| if g == 0 { -1.0 } else { 1.0 })).collect();
         Ok(Factor { name, low: group.labels[0].clone(), high: group.labels[1].clone(), range: None, codes })
     }
 }
@@ -468,8 +502,15 @@ pub fn factorial_script(
     if terms.len() > MOST_TERMS {
         return Err(format!("The model would have {} terms; lower the highest order to keep it within {MOST_TERMS}.", terms.len()));
     }
-    let factors: Vec<Factor> =
-        settings.factors.iter().map(|&column| read_factor(worksheet, column, regional, natural)).collect::<Result<_, _>>()?;
+    if !settings.levels.is_empty() && settings.levels.len() != k {
+        return Err("Give each factor's levels, or none.".to_owned());
+    }
+    let factors: Vec<Factor> = settings
+        .factors
+        .iter()
+        .enumerate()
+        .map(|(j, &column)| read_factor(worksheet, column, settings.levels.get(j).copied().flatten(), regional, natural))
+        .collect::<Result<_, _>>()?;
     let block_index = settings
         .blocks
         .map(|column| group_index(worksheet, Some(column), regional, natural).ok_or("The blocks column is not in the worksheet."))
@@ -488,7 +529,7 @@ pub fn factorial_script(
         return Err("The design needs at least two runs with a response and every factor.".to_owned());
     }
     let y: Vec<f64> = used.iter().filter_map(|&i| finite(&response[i])).collect();
-    let coded: Vec<Vec<i8>> = factors.iter().map(|f| used.iter().map(|&i| f.codes[i].unwrap_or(0)).collect()).collect();
+    let coded: Vec<Vec<f64>> = factors.iter().map(|f| used.iter().map(|&i| f.codes[i].unwrap_or(0.0)).collect()).collect();
     // The blocks in the rows used, renumbered in the column's order.
     let (blocks, block_levels): (Option<Vec<usize>>, Vec<String>) = match &block_index {
         Some(group) => {
@@ -520,7 +561,7 @@ pub fn factorial_script(
         json_texts(&letters),
         coded
             .iter()
-            .map(|codes| format!("    [{}],", codes.iter().map(i8::to_string).collect::<Vec<_>>().join(", ")))
+            .map(|codes| format!("    [{}],", codes.iter().map(|&v| js::number_to_string(v)).collect::<Vec<_>>().join(", ")))
             .collect::<Vec<_>>()
             .join("\n"),
         ranges_py,
