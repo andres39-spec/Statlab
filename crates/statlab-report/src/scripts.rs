@@ -64,6 +64,7 @@ pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_sampling;
 
 use serde::Serialize;
 use serde_json::Value;

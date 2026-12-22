@@ -130,6 +130,13 @@ fn settings(id: &str) -> Value {
         "stat.quality.capability.nonnormal" => json!({ "columns": [0], "lsl": 9, "usl": 12, "distribution": "lognormal" }),
         "stat.quality.capability.nonparametric" => json!({ "columns": [0], "lsl": 9, "usl": 12, "confidence": 0.95 }),
         "stat.quality.box-cox" => json!({ "columns": [0], "lsl": null, "usl": null, "lambdaChoice": "rounded", "lambda": null }),
+        "stat.quality.tolerance-intervals" => {
+            json!({ "columns": [0], "summary": null, "coverage": 0.95, "confidence": 0.95, "interval": "two-sided" })
+        }
+        "stat.quality.acceptance-sampling" => json!({
+            "kind": "attributes", "mode": "create", "distribution": "binomial", "sigma": "unknown", "aql": 0.01, "rql": 0.05,
+            "alpha": 0.05, "beta": 0.1, "lot": 2000, "sizes": [], "acceptance": [],
+        }),
         "stat.quality.capability.between-within" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 5 }, "lsl": 9, "usl": 12, "method": "pooled", "unbiased": true,
         }),
@@ -314,7 +321,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 126);
+    assert_eq!(ANALYSES.len(), 128);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",
@@ -329,7 +336,7 @@ fn every_command_builds_its_python_and_engine_input() {
         assert!(output["rust"]["input"].is_object(), "{id}");
         // The saved settings name their columns, and the data's fingerprint is taken.
         assert!(output["source"]["settings"].is_object(), "{id}");
-        if *id != "graph.distribution" && !id.starts_with("stat.power.") {
+        if *id != "graph.distribution" && *id != "stat.quality.acceptance-sampling" && !id.starts_with("stat.power.") {
             assert!(!output["source"]["columns"].as_array().unwrap().is_empty(), "{id}");
             assert!(!output["source"]["data"].as_str().unwrap().is_empty(), "{id}");
         }

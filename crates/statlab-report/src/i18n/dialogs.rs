@@ -2126,6 +2126,76 @@ pub const cmdOpportunitiesHint: Localized = Localized {
     en: "For defects per million opportunities; leave empty to skip.",
     es: "Para defectos por millón de oportunidades; déjalo vacío para omitirlo.",
 };
+pub const tlData: Localized = Localized { en: "Data", es: "Datos" };
+pub const tlSamplesHint: Localized = Localized { en: "One interval for each column.", es: "Un intervalo por columna." };
+pub const tlTwoSided: Localized = Localized { en: "Two-sided interval", es: "Intervalo bilateral" };
+pub const tlLower: Localized = Localized { en: "Lower bound", es: "Límite inferior" };
+pub const tlUpper: Localized = Localized { en: "Upper bound", es: "Límite superior" };
+pub const tlLevelInvalid: Localized =
+    Localized { en: "Enter a percentage between 50 and 99.999.", es: "Escribe un porcentaje entre 50 y 99.999." };
+pub const tlSummaryHint: Localized =
+    Localized { en: "A summary gives only the normal method's interval.", es: "Un resumen da solo el intervalo del método normal." };
+pub const asKind: Localized = Localized { en: "Inspection", es: "Inspección" };
+pub const asKindAttributes: Localized =
+    Localized { en: "By attributes: count defectives or defects", es: "Por atributos: contar defectuosos o defectos" };
+pub const asKindVariables: Localized =
+    Localized { en: "By variables: measure each item against a limit", es: "Por variables: medir cada artículo contra un límite" };
+pub const asMode: Localized = Localized { en: "Plan", es: "Plan" };
+pub const asModeCreate: Localized = Localized { en: "Create a sampling plan", es: "Crear un plan de muestreo" };
+pub const asModeCompare: Localized = Localized { en: "Compare plans of my own", es: "Comparar planes propios" };
+pub const asDistribution: Localized = Localized { en: "Distribution", es: "Distribución" };
+pub const asDistBinomial: Localized =
+    Localized { en: "Binomial: defectives in a large lot", es: "Binomial: defectuosos en un lote grande" };
+pub const asDistHyper: Localized = Localized {
+    en: "Hypergeometric: defectives in a lot of known size",
+    es: "Hipergeométrica: defectuosos en un lote de tamaño conocido",
+};
+pub const asDistPoisson: Localized = Localized { en: "Poisson: defects per unit", es: "Poisson: defectos por unidad" };
+pub const asSigma: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const asSigmaUnknown: Localized = Localized { en: "Unknown: estimated from each sample", es: "Desconocida: estimada con cada muestra" };
+pub const asSigmaKnown: Localized = Localized { en: "Known", es: "Conocida" };
+pub const asAql: Localized = Localized { en: "Acceptable quality level, AQL (%)", es: "Nivel de calidad aceptable, NCA (%)" };
+pub const asRql: Localized = Localized { en: "Rejectable quality level, RQL (%)", es: "Nivel de calidad rechazable, NCR (%)" };
+pub const asLevelsHint: Localized = Localized {
+    en: "Percent defective; defects per 100 units for Poisson.",
+    es: "Porcentaje de defectuosos; defectos por 100 unidades para Poisson.",
+};
+pub const asLevelInvalid: Localized =
+    Localized { en: "Enter a percentage from 0.0001 to 99.9.", es: "Escribe un porcentaje de 0.0001 a 99.9." };
+pub const asLevelsOrder: Localized = Localized { en: "The AQL must be below the RQL.", es: "El NCA debe ser menor que el NCR." };
+pub const asAlpha: Localized = Localized { en: "Producer's risk (α)", es: "Riesgo del productor (α)" };
+pub const asBeta: Localized = Localized { en: "Consumer's risk (β)", es: "Riesgo del consumidor (β)" };
+pub const asRiskInvalid: Localized = Localized {
+    en: "Enter a chance above 0 and below 0.5, such as 0.05.",
+    es: "Escribe una probabilidad mayor que 0 y menor que 0.5, como 0.05.",
+};
+pub const asLot: Localized = Localized { en: "Lot size", es: "Tamaño del lote" };
+pub const asLotHint: Localized = Localized {
+    en: "Optional: gives the outgoing quality; needed for the hypergeometric distribution.",
+    es: "Opcional: da la calidad de salida; necesario para la distribución hipergeométrica.",
+};
+pub const asLotNeeded: Localized = Localized {
+    en: "The hypergeometric distribution needs the lot size.",
+    es: "La distribución hipergeométrica necesita el tamaño del lote.",
+};
+pub const asLotInvalid: Localized =
+    Localized { en: "Enter a whole number from 2 to 10,000,000.", es: "Escribe un número entero de 2 a 10,000,000." };
+pub const asSizes: Localized = Localized { en: "Sample sizes", es: "Tamaños de muestra" };
+pub const asSizesHint: Localized = Localized { en: "Up to 10, separated by spaces.", es: "Hasta 10, separados por espacios." };
+pub const asSizeInvalid: Localized = Localized {
+    en: "Enter whole numbers of 1 or more (2 or more by variables), within the lot.",
+    es: "Escribe números enteros de 1 o más (2 o más por variables), dentro del lote.",
+};
+pub const asAcceptance: Localized = Localized { en: "Acceptance numbers (c)", es: "Números de aceptación (c)" };
+pub const asCritical: Localized = Localized { en: "Critical distances (k)", es: "Distancias críticas (k)" };
+pub const asAcceptanceHint: Localized =
+    Localized { en: "One for each sample size, in the same order.", es: "Uno por cada tamaño de muestra, en el mismo orden." };
+pub const asAcceptanceInvalid: Localized = Localized {
+    en: "Enter one whole number of 0 or more for each size, below it.",
+    es: "Escribe un número entero de 0 o más por cada tamaño, menor que él.",
+};
+pub const asCriticalInvalid: Localized =
+    Localized { en: "Enter one number of 0 or more for each size.", es: "Escribe un número de 0 o más por cada tamaño." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3180,4 +3250,44 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("cmdUnitsInvalid", cmdUnitsInvalid),
     ("cmdOpportunities", cmdOpportunities),
     ("cmdOpportunitiesHint", cmdOpportunitiesHint),
+    ("tlData", tlData),
+    ("tlSamplesHint", tlSamplesHint),
+    ("tlTwoSided", tlTwoSided),
+    ("tlLower", tlLower),
+    ("tlUpper", tlUpper),
+    ("tlLevelInvalid", tlLevelInvalid),
+    ("tlSummaryHint", tlSummaryHint),
+    ("asKind", asKind),
+    ("asKindAttributes", asKindAttributes),
+    ("asKindVariables", asKindVariables),
+    ("asMode", asMode),
+    ("asModeCreate", asModeCreate),
+    ("asModeCompare", asModeCompare),
+    ("asDistribution", asDistribution),
+    ("asDistBinomial", asDistBinomial),
+    ("asDistHyper", asDistHyper),
+    ("asDistPoisson", asDistPoisson),
+    ("asSigma", asSigma),
+    ("asSigmaUnknown", asSigmaUnknown),
+    ("asSigmaKnown", asSigmaKnown),
+    ("asAql", asAql),
+    ("asRql", asRql),
+    ("asLevelsHint", asLevelsHint),
+    ("asLevelInvalid", asLevelInvalid),
+    ("asLevelsOrder", asLevelsOrder),
+    ("asAlpha", asAlpha),
+    ("asBeta", asBeta),
+    ("asRiskInvalid", asRiskInvalid),
+    ("asLot", asLot),
+    ("asLotHint", asLotHint),
+    ("asLotNeeded", asLotNeeded),
+    ("asLotInvalid", asLotInvalid),
+    ("asSizes", asSizes),
+    ("asSizesHint", asSizesHint),
+    ("asSizeInvalid", asSizeInvalid),
+    ("asAcceptance", asAcceptance),
+    ("asCritical", asCritical),
+    ("asAcceptanceHint", asAcceptanceHint),
+    ("asAcceptanceInvalid", asAcceptanceInvalid),
+    ("asCriticalInvalid", asCriticalInvalid),
 ];

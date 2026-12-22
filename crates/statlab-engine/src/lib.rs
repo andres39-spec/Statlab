@@ -63,6 +63,7 @@ pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_sampling;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -175,6 +176,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.quality.capability.binomial",
     "stat.quality.capability.poisson",
     "stat.quality.box-cox",
+    "stat.quality.tolerance-intervals",
+    "stat.quality.acceptance-sampling",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -322,6 +325,8 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
             }
             capability::capability_analysis(&input)
         }),
+        "stat.quality.tolerance-intervals" => run_with(input, |input| tolerance_sampling::tolerance(&input)),
+        "stat.quality.acceptance-sampling" => run_with(input, |input| tolerance_sampling::acceptance_sampling(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),

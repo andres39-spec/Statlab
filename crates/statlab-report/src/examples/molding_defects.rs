@@ -438,6 +438,19 @@ pub fn molding_defects() -> Example {
                 ])
             }),
             N::agreement,
+            step("stat.quality.acceptance-sampling", |_, _| object([("aql", number(1.0)), ("rql", number(5.0)), ("lot", number(5000.0))])),
+            N::acceptancePlan,
+            step("stat.quality.acceptance-sampling", |_, _| {
+                object([
+                    ("mode", text("compare")),
+                    ("aql", number(1.0)),
+                    ("rql", number(5.0)),
+                    ("lot", number(5000.0)),
+                    ("sizes", list([number(50.0), number(132.0)])),
+                    ("acceptance", list([number(1.0), number(3.0)])),
+                ])
+            }),
+            N::acceptanceCompare,
             step("stat.control-charts.subgroups.xbar-s", |c, _| {
                 object([("columns", names(c, ["weight"])), ("subgroup", fixed_size(10.0))])
             }),

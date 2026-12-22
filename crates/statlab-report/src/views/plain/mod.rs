@@ -60,6 +60,7 @@ pub mod surface_plots;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_sampling;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -104,6 +105,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(special_charts::WORDS)
         .chain(rare_events::WORDS)
         .chain(capability_more::WORDS)
+        .chain(tolerance_sampling::WORDS)
         .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)

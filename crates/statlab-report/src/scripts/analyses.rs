@@ -63,6 +63,7 @@ use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_scr
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
+use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -193,6 +194,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.quality.capability.binomial", "binomial_capability.py"),
     ("stat.quality.capability.poisson", "poisson_capability.py"),
     ("stat.quality.box-cox", "box_cox.py"),
+    ("stat.quality.tolerance-intervals", "tolerance_intervals.py"),
+    ("stat.quality.acceptance-sampling", "acceptance_sampling.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -1244,6 +1247,36 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             let analysis = id.rsplit('.').next().unwrap_or_default();
             capability_more_script(ws, &capability_more_settings(analysis, s)?, regional)?
         }
+        "stat.quality.tolerance-intervals" => {
+            let summary = field(s, "summary")?;
+            tolerance_interval_script(
+                ws,
+                &ToleranceIntervalSettings {
+                    columns: columns(s, "columns")?,
+                    summary: if summary.is_null() {
+                        None
+                    } else {
+                        Some((number(summary, "n")?, number(summary, "mean")?, number(summary, "stdev")?))
+                    },
+                    coverage: number(s, "coverage")?,
+                    confidence: number(s, "confidence")?,
+                    interval: text(s, "interval")?,
+                },
+            )?
+        }
+        "stat.quality.acceptance-sampling" => acceptance_script(&AcceptanceSettings {
+            kind: text(s, "kind")?,
+            mode: text(s, "mode")?,
+            distribution: text(s, "distribution")?,
+            sigma: text(s, "sigma")?,
+            aql: number(s, "aql")?,
+            rql: number(s, "rql")?,
+            alpha: number(s, "alpha")?,
+            beta: number(s, "beta")?,
+            lot: nullable(s, "lot")?,
+            sizes: numbers(s, "sizes")?,
+            acceptance: numbers(s, "acceptance")?,
+        })?,
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();
             let built = control_chart_script(ws, &chart_settings(kind, s)?, regional);

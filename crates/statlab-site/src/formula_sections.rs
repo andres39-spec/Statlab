@@ -171,6 +171,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
             "stat.quality.box-cox",
         ],
     },
+    FormulaSection {
+        heading: Localized { en: "Tolerance intervals and acceptance sampling", es: "Intervalos de tolerancia y muestreo de aceptación" },
+        tools: &["stat.quality.tolerance-intervals", "stat.quality.acceptance-sampling"],
+    },
     FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
     FormulaSection {
         heading: Localized { en: "Chunky-data check", es: "Revisión de resolución de los datos" },

@@ -34,6 +34,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         | "stat.quality.capability.binomial"
         | "stat.quality.capability.poisson"
         | "stat.quality.box-cox" => "capability_more",
+        "stat.quality.tolerance-intervals" | "stat.quality.acceptance-sampling" => "tolerance_sampling",
         "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
         "stat.quality.pareto" => "pareto",
         "stat.quality.gage.run-chart" => "gage_run",

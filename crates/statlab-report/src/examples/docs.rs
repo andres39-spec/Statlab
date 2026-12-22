@@ -3224,6 +3224,122 @@ pub fn notes(id: &str) -> Notes {
         | "stat.quality.capability.binomial"
         | "stat.quality.capability.poisson"
         | "stat.quality.box-cox" => capability_more_notes(id),
+        "stat.quality.tolerance-intervals" => vec![
+            (
+                "columns",
+                n(
+                    "Numeric columns, each a sample with an interval of its own; [] with a summary.",
+                    "Columnas numéricas, cada una una muestra con su propio intervalo; [] con un resumen.",
+                ),
+            ),
+            (
+                "summary",
+                n(
+                    "Summarized data in place of columns: { \"n\": size (2 or more), \"mean\": mean, \"stdev\": standard deviation }; null (the default) for columns. A summary gives only the normal method's interval.",
+                    "Datos resumidos en lugar de columnas: { \"n\": tamaño (2 o más), \"mean\": media, \"stdev\": desviación estándar }; null (por omisión) para columnas. Un resumen da solo el intervalo del método normal.",
+                ),
+            ),
+            (
+                "coverage",
+                n(
+                    "The minimum percentage of the population the interval covers, 50 to 99.999; 95 by default.",
+                    "El porcentaje mínimo de la población que cubre el intervalo, de 50 a 99.999; 95 por omisión.",
+                ),
+            ),
+            (
+                "confidence",
+                n(
+                    "The confidence level, in percent, 50 to 99.999; 95 by default.",
+                    "El nivel de confianza, en porcentaje, de 50 a 99.999; 95 por omisión.",
+                ),
+            ),
+            (
+                "interval",
+                n(
+                    "\"two-sided\" (the default), \"lower\" for a lower bound or \"upper\" for an upper bound.",
+                    "\"two-sided\" (por omisión), \"lower\" para un límite inferior o \"upper\" para un límite superior.",
+                ),
+            ),
+        ],
+        "stat.quality.acceptance-sampling" => vec![
+            (
+                "kind",
+                n(
+                    "\"attributes\" (the default: count defectives or defects in the sample) or \"variables\" (measure each item against one specification limit).",
+                    "\"attributes\" (por omisión: contar defectuosos o defectos en la muestra) o \"variables\" (medir cada artículo contra un límite de especificación).",
+                ),
+            ),
+            (
+                "mode",
+                n(
+                    "\"create\" (the default) finds the smallest plan that meets both risks; \"compare\" works out the plans in \"sizes\" and \"acceptance\".",
+                    "\"create\" (por omisión) encuentra el plan más pequeño que cumple ambos riesgos; \"compare\" calcula los planes de \"sizes\" y \"acceptance\".",
+                ),
+            ),
+            (
+                "distribution",
+                n(
+                    "For attributes: \"binomial\" (the default, defectives in a large lot), \"hypergeometric\" (defectives in a lot of the given size) or \"poisson\" (defects per unit).",
+                    "Para atributos: \"binomial\" (por omisión, defectuosos en un lote grande), \"hypergeometric\" (defectuosos en un lote del tamaño dado) o \"poisson\" (defectos por unidad).",
+                ),
+            ),
+            (
+                "sigma",
+                n(
+                    "For variables: \"unknown\" (the default, estimated by the sample's standard deviation) or \"known\".",
+                    "Para variables: \"unknown\" (por omisión, estimada con la desviación estándar de la muestra) o \"known\".",
+                ),
+            ),
+            (
+                "aql",
+                n(
+                    "The acceptable quality level, in percent defective (defects per 100 units for Poisson), 0.0001 to 99.9.",
+                    "El nivel de calidad aceptable, en porcentaje de defectuosos (defectos por 100 unidades para Poisson), de 0.0001 a 99.9.",
+                ),
+            ),
+            (
+                "rql",
+                n(
+                    "The rejectable quality level (LTPD), in the same units, above the AQL.",
+                    "El nivel de calidad rechazable (LTPD), en las mismas unidades, mayor que el NCA.",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The producer's risk, the chance of rejecting a lot at the AQL, from 0 to 0.5; 0.05 by default.",
+                    "El riesgo del productor, la probabilidad de rechazar un lote en el NCA, de 0 a 0.5; 0.05 por omisión.",
+                ),
+            ),
+            (
+                "beta",
+                n(
+                    "The consumer's risk, the chance of accepting a lot at the RQL, from 0 to 0.5; 0.1 by default.",
+                    "El riesgo del consumidor, la probabilidad de aceptar un lote en el NCR, de 0 a 0.5; 0.1 por omisión.",
+                ),
+            ),
+            (
+                "lot",
+                n(
+                    "The lot size, for the hypergeometric distribution and the outgoing quality (AOQ, ATI, AOQL); null (the default) for none.",
+                    "El tamaño del lote, para la distribución hipergeométrica y la calidad de salida (AOQ, ATI, AOQL); null (por omisión) para ninguno.",
+                ),
+            ),
+            (
+                "sizes",
+                n(
+                    "With \"compare\", up to 10 sample sizes; [] to create a plan.",
+                    "Con \"compare\", hasta 10 tamaños de muestra; [] para crear un plan.",
+                ),
+            ),
+            (
+                "acceptance",
+                n(
+                    "With \"compare\", each plan's acceptance number c (attributes) or critical distance k (variables), one for each size.",
+                    "Con \"compare\", el número de aceptación c (atributos) o la distancia crítica k (variables) de cada plan, uno por tamaño.",
+                ),
+            ),
+        ],
         _ => Vec::new(),
     }
 }
@@ -3490,6 +3606,14 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.quality.capability.between-within" | "stat.quality.capability.batch" => n(
             "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 2 or an ID column apart from it; with \"rows\", 2 or more columns. At least two subgroups, and some of two or more values.",
             "Da \"lsl\", \"usl\" o ambos, el inferior menor. Con \"column\", una columna y un tamaño de subgrupo entero de al menos 2 o una columna de identificadores distinta; con \"rows\", 2 o más columnas. Al menos dos subgrupos, y algunos de dos o más valores.",
+        ),
+        "stat.quality.tolerance-intervals" => n(
+            "Columns or a summary, not both; each column has at least 2 values, not all equal; the coverage and confidence are percents below 100.",
+            "Columnas o un resumen, no ambos; cada columna tiene al menos 2 valores, no todos iguales; la cobertura y la confianza son porcentajes menores que 100.",
+        ),
+        "stat.quality.acceptance-sampling" => n(
+            "The AQL below the RQL; risks between 0 and 0.5; the hypergeometric distribution needs a lot size. To compare, as many acceptance numbers as sizes: whole numbers below their size (and sizes within the lot) for attributes, sizes of 2 or more for variables.",
+            "El NCA menor que el NCR; riesgos entre 0 y 0.5; la distribución hipergeométrica necesita un tamaño de lote. Para comparar, tantos números de aceptación como tamaños: enteros menores que su tamaño (y tamaños dentro del lote) para atributos, tamaños de 2 o más para variables.",
         ),
         "stat.quality.capability.binomial" | "stat.quality.capability.poisson" => n(
             "One column of counts of 0 or more and sizes above 0 (a number or a column apart from the counts); no count of defectives above its size; at least one sample with both.",

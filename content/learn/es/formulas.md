@@ -537,6 +537,42 @@ y Cp, Cpk toman σ_B/W. **Por lotes** toma el análisis de varianza de efectos a
 
 donde σ̂²(λ) es la varianza (dividida entre N) de los valores transformados; el intervalo de 95% reúne las λ con ℓ(λ) ≥ ℓ(λ̂) − χ²(0.95, 1)/2. De forma predeterminada λ̂ se redondea al 0.5 más cercano, y la capacidad es la de x^λ (ln x en 0) contra los límites transformados igual. Ver [la transformación de Box-Cox](learn:box-cox-transformation).
 
+## Intervalos de tolerancia y muestreo de aceptación
+
+**Intervalos de tolerancia.** Con N valores, media x̄ y desviación estándar s, el intervalo del método normal x̄ ± k₂s cubre por lo menos una proporción P de la población con confianza γ. k₂ es exacto, despejado de la integral de Odeh, Chou y Owen, con ν = N − 1 y r(z) la semiamplitud con Φ(z + r) − Φ(z − r) = P:
+
+```formula
+γ = √(2N/π) ∫₀^∞ Q_χ²(ν r(z)² / k₂², ν) e^(−N z²/2) dz
+```
+
+La mayoría de las tablas imprime la aproximación de Howe k₂ ≈ z₍₁₊P₎/₂ √(ν(1 + 1/N)/χ²(1 − γ, ν)), un poco más angosta para N pequeña. Un límite de un lado x̄ − k₁s (o x̄ + k₁s) toma k₁ = t′(γ; ν, z_P √N)/√N, el cuantil γ de la t no central. El intervalo no paramétrico va del r-ésimo valor más pequeño al r-ésimo más grande, con la r más grande cuya cobertura, una variable beta Beta(N + 1 − 2r, 2r), alcanza P con probabilidad de por lo menos γ:
+
+```formula
+P(cobertura ≥ P) = I₁₋P(2r, N + 1 − 2r)
+```
+
+y un límite de un lado toma el r-ésimo valor desde su extremo con Beta(N + 1 − r, r). Cuando ni r = 1 alcanza, el intervalo va del valor más pequeño al más grande, con la confianza que eso da. Consulta [intervalos de tolerancia](learn:tolerance-intervals).
+
+**Muestreo de aceptación por atributos.** Un plan toma n artículos y acepta el lote con c o menos defectuosos. La probabilidad de aceptación con una fracción defectuosa p es binomial, hipergeométrica para un lote de N artículos con round(pN) defectuosos, o de Poisson con media np para defectos por unidad:
+
+```formula
+Pa(p) = Σ_{d ≤ c} C(n, d) pᵈ (1 − p)ⁿ⁻ᵈ
+AOQ(p) = p Pa(p) (N − n) / N
+ATI(p) = n + (1 − Pa(p)) (N − n)
+```
+
+El plan que crea StatLab es la c más pequeña, y para ella la n más pequeña, con Pa(NCR) ≤ β y Pa(NCA) ≥ 1 − α. El AOQL es el mayor AOQ, donde Pa(p) = n p f(p) con f la probabilidad de exactamente c defectuosos en n − 1 (Poisson: en np).
+
+**Por variables**, contra un límite de especificación, el lote se acepta cuando (límite − x̄)/σ, o (límite − x̄)/s, es por lo menos k:
+
+```formula
+k = (z_NCA z_β + z_NCR z_α) / (z_α + z_β)
+n = ((z_α + z_β) / (z_NCA − z_NCR))² (1 + k²/2)
+Pa(p) = Φ(√n′ (z_p − k))
+```
+
+con z_p el punto p superior de la normal estándar, el factor (1 + k²/2) y n′ = n/(1 + k²/2) solo cuando σ se estima. Consulta [muestreo de aceptación](learn:acceptance-sampling).
+
 ## Gráfica de corridas
 
 La línea central es la mediana de los puntos. Con m puntos arriba de la mediana y n sobre ella o abajo, N en total, el número esperado de corridas E y su varianza V son, alrededor de la mediana:

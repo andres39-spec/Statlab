@@ -294,6 +294,68 @@ fn capability_shape() -> Shape {
     ])
 }
 
+/// Tolerance intervals (P8e): columns of samples, or a sample's size, mean and standard deviation.
+fn tolerance_interval_shape() -> Shape {
+    obj(vec![
+        ("columns", columns(0, MANY)),
+        ("summary", nullable(obj(vec![("n", whole(2.0, 1e6)), ("mean", num()), ("stdev", num_from(0.0, f64::INFINITY))]))),
+        ("coverage", Shape::Percent { min: 50.0, max: 99.999 }),
+        ("confidence", Shape::Percent { min: 50.0, max: 99.999 }),
+        ("interval", choice(&["two-sided", "lower", "upper"])),
+    ])
+}
+
+/// Whether tolerance intervals have columns or a summary but not both.
+fn tolerance_interval_ok(s: &Js) -> bool {
+    let summarized = !matches!(field(s, "summary"), Js::Null);
+    let below = |key: &str| n(s, key) > 0.0 && n(s, key) < 1.0;
+    summarized == items(s, "columns").is_empty() && below("coverage") && below("confidence")
+}
+
+/// The most plans Acceptance sampling compares.
+pub const MOST_PLANS: usize = 10;
+
+/// Acceptance sampling (P8e): a plan to create from the AQL, RQL and risks, or plans to compare.
+fn acceptance_shape() -> Shape {
+    obj(vec![
+        ("kind", choice(&["attributes", "variables"])),
+        ("mode", choice(&["create", "compare"])),
+        ("distribution", choice(&["binomial", "hypergeometric", "poisson"])),
+        ("sigma", choice(&["unknown", "known"])),
+        ("aql", Shape::Percent { min: 0.0001, max: 99.9 }),
+        ("rql", Shape::Percent { min: 0.0001, max: 99.9 }),
+        ("alpha", num_from(0.0, 0.5)),
+        ("beta", num_from(0.0, 0.5)),
+        ("lot", nullable(whole(2.0, 1e7))),
+        ("sizes", list(whole(1.0, 1e9), 0, MOST_PLANS)),
+        ("acceptance", list(num_from(0.0, 1e9), 0, MOST_PLANS)),
+    ])
+}
+
+/// Whether an acceptance sampling plan's levels and risks are in order and, to compare, each plan
+/// has its size and acceptance number (a whole number below the size by attributes, a critical
+/// distance by variables), within the lot.
+fn acceptance_ok(s: &Js) -> bool {
+    let (aql, rql, alpha, beta) = (n(s, "aql"), n(s, "rql"), n(s, "alpha"), n(s, "beta"));
+    let attributes = word(s, "kind") == "attributes";
+    let lot = maybe(field(s, "lot"));
+    let levels = aql > 0.0 && rql > aql && alpha > 0.0 && alpha < 0.5 && beta > 0.0 && beta < 0.5;
+    let lot_ok = !(attributes && word(s, "distribution") == "hypergeometric") || lot.is_some();
+    let plans = if word(s, "mode") == "compare" {
+        let (sizes, acceptance) = (items(s, "sizes"), items(s, "acceptance"));
+        !sizes.is_empty()
+            && sizes.len() == acceptance.len()
+            && sizes.iter().zip(acceptance).all(|(size, c)| match (maybe(size), maybe(c)) {
+                (Some(size), Some(c)) if attributes => c.fract() == 0.0 && c < size && lot.is_none_or(|lot| size <= lot),
+                (Some(size), Some(_)) => size >= 2.0,
+                _ => false,
+            })
+    } else {
+        true
+    };
+    levels && lot_ok && plans
+}
+
 /// The capability analyses beyond the normal (P8d), by their menu id.
 fn capability_more_kind(id: &str) -> Option<&str> {
     match id {
@@ -1120,6 +1182,8 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         return Some(capability_more_shape(analysis));
     }
     Some(match id {
+        "stat.quality.tolerance-intervals" => tolerance_interval_shape(),
+        "stat.quality.acceptance-sampling" => acceptance_shape(),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1574,6 +1638,8 @@ pub fn valid(id: &str, s: &Js) -> bool {
         return capability_more_ok(analysis, s);
     }
     match id {
+        "stat.quality.tolerance-intervals" => tolerance_interval_ok(s),
+        "stat.quality.acceptance-sampling" => acceptance_ok(s),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

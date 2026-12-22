@@ -59,6 +59,7 @@ mod surface_dialogs;
 mod tables_dialogs;
 mod taguchi_dialogs;
 mod time_weighted_dialogs;
+mod tolerance_sampling_dialogs;
 mod tools;
 mod updates;
 

@@ -78,7 +78,7 @@ El plan anterior, revisar 50 y permitir 1 pieza mala, no cumple ninguna de las d
 - **El plan anterior no cumple ningún objetivo.** Rechaza el 8.9% de los lotes que solo tienen 1% de defectuosos, lo que molesta al proveedor, y acepta el 27.9% de los lotes con 5%, lo que deja pasar lotes malos.
 - **El plan nuevo cumple ambos.** n = 132, c = 3 acepta el 95.6% de los lotes con 1% (α = 4.4%) y el 9.9% de los lotes con 5% (β = 9.9%).
 - **Una curva más inclinada discrimina mejor.** Los dos planes aceptan los lotes con 2% cerca del 73% de las veces, pero la curva nueva cae mucho más rápido a partir de ahí. El punto donde Pa = 0.5 pasa de 3.3% a 2.8% de defectuosos.
-- **Calidad promedio de salida.** Si los lotes rechazados se seleccionan, el AOQL es de unos 1.63% para el plan anterior (con unos 3.2% de entrada) y de unos 1.38% para el nuevo (con unos 2.2% de entrada). En promedio, no sale de la inspección más que esa fracción de defectuosos.
+- **Calidad promedio de salida.** Si los lotes rechazados se seleccionan, el AOQL es de unos 1.63% para el plan anterior (con unos 3.2% de entrada) y de unos 1.37% para el nuevo (con unos 2.2% de entrada). En promedio, no sale de la inspección más que esa fracción de defectuosos.
 - **El costo es la inspección.** El plan nuevo inspecciona 132 conectores por lote en lugar de 50. Si vale la pena depende de cuánto cuesta un lote malo más adelante.
 
 ## Errores comunes

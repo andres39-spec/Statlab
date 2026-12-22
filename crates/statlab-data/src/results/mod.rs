@@ -146,6 +146,8 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.quality.capability.binomial",
     "stat.quality.capability.poisson",
     "stat.quality.box-cox",
+    "stat.quality.tolerance-intervals",
+    "stat.quality.acceptance-sampling",
 ];
 
 /// `isAnalysisId`.

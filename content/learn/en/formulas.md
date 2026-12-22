@@ -537,6 +537,42 @@ and Cp, Cpk take σ_B/W. **Batch** takes the one-way random-effects analysis of 
 
 where σ̂²(λ) is the variance (divided by N) of the transformed values; the 95% interval holds the λ with ℓ(λ) ≥ ℓ(λ̂) − χ²(0.95, 1)/2. By default λ̂ is rounded to the nearest 0.5, and the capability is that of x^λ (ln x at 0) against the limits transformed the same way. See [the Box-Cox transformation](learn:box-cox-transformation).
 
+## Tolerance intervals and acceptance sampling
+
+**Tolerance intervals.** With N values, mean x̄ and standard deviation s, the normal method's interval x̄ ± k₂s covers at least a proportion P of the population with confidence γ. k₂ is exact, solved from Odeh, Chou and Owen's integral, with ν = N − 1 and r(z) the half-width with Φ(z + r) − Φ(z − r) = P:
+
+```formula
+γ = √(2N/π) ∫₀^∞ Q_χ²(ν r(z)² / k₂², ν) e^(−N z²/2) dz
+```
+
+Most tables print Howe's approximation k₂ ≈ z₍₁₊P₎/₂ √(ν(1 + 1/N)/χ²(1 − γ, ν)), a little narrower for small N. A one-sided bound x̄ − k₁s (or x̄ + k₁s) takes k₁ = t′(γ; ν, z_P √N)/√N, the γ quantile of the noncentral t. The nonparametric interval runs from the r-th smallest to the r-th largest value, the largest r whose coverage, a beta variable Beta(N + 1 − 2r, 2r), reaches P with chance at least γ:
+
+```formula
+P(coverage ≥ P) = I₁₋P(2r, N + 1 − 2r)
+```
+
+and a one-sided bound takes the r-th value from its end with Beta(N + 1 − r, r). When even r = 1 falls short, the interval is the smallest to the largest value, with the confidence that gives. See [tolerance intervals](learn:tolerance-intervals).
+
+**Acceptance sampling by attributes.** A plan takes n items and accepts the lot with c or fewer defectives. The chance of acceptance at a fraction defective p is binomial, hypergeometric for a lot of N items holding round(pN) defectives, or Poisson with mean np for defects per unit:
+
+```formula
+Pa(p) = Σ_{d ≤ c} C(n, d) pᵈ (1 − p)ⁿ⁻ᵈ
+AOQ(p) = p Pa(p) (N − n) / N
+ATI(p) = n + (1 − Pa(p)) (N − n)
+```
+
+The plan StatLab creates is the smallest c, and for it the smallest n, with Pa(RQL) ≤ β and Pa(AQL) ≥ 1 − α. The AOQL is the largest AOQ, where Pa(p) = n p f(p) with f the chance of exactly c defectives in n − 1 (Poisson: at np).
+
+**By variables**, against one specification limit, the lot is accepted when (limit − x̄)/σ, or (limit − x̄)/s, is at least k:
+
+```formula
+k = (z_AQL z_β + z_RQL z_α) / (z_α + z_β)
+n = ((z_α + z_β) / (z_AQL − z_RQL))² (1 + k²/2)
+Pa(p) = Φ(√n′ (z_p − k))
+```
+
+with z_p the upper p point of the standard normal, the factor (1 + k²/2) and n′ = n/(1 + k²/2) only when σ is estimated. See [acceptance sampling](learn:acceptance-sampling).
+
 ## Run chart
 
 The center line is the median of the points. With m points above the median and n on or below it, N in all, the expected number of runs E and its variance V are, about the median:

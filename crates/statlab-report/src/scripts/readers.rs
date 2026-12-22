@@ -1478,6 +1478,8 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         | "stat.quality.capability.binomial"
         | "stat.quality.capability.poisson"
         | "stat.quality.box-cox" => super::capability_more::read_capability_more(meta, value),
+        "stat.quality.tolerance-intervals" => super::tolerance_sampling::read_tolerance_intervals(meta, value),
+        "stat.quality.acceptance-sampling" => super::tolerance_sampling::read_acceptance(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

@@ -806,6 +806,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.capability.binomial", super::capability_more_dialogs::binomial),
     ("stat.quality.capability.poisson", super::capability_more_dialogs::poisson),
     ("stat.quality.box-cox", super::capability_more_dialogs::box_cox),
+    ("stat.quality.tolerance-intervals", super::tolerance_sampling_dialogs::tolerance_intervals),
+    ("stat.quality.acceptance-sampling", super::tolerance_sampling_dialogs::acceptance_sampling),
 ];
 
 /// An open dialog, until the app lets go of it.
