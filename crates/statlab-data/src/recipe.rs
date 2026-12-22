@@ -575,6 +575,23 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("level", Js::Number(95.0)),
             ("probability", Js::Number(0.05)),
         ],
+        "stat.power.factorial" | "stat.power.plackett-burman" => {
+            let mut defaults = vec![];
+            if id == "stat.power.factorial" {
+                defaults.push(("order", Js::Number(2.0)));
+            }
+            defaults.extend([
+                ("replicates", Js::Array(vec![])),
+                ("effects", Js::Array(vec![])),
+                ("powers", Js::Array(vec![])),
+                ("centers", Js::Number(0.0)),
+                ("blocks", Js::Bool(false)),
+                ("curvature", Js::Bool(true)),
+                ("sigma", Js::Number(1.0)),
+                ("alpha", Js::Number(0.05)),
+            ]);
+            defaults
+        }
         id if id.starts_with("stat.power.") => {
             let effects = match id {
                 "stat.power.one-proportion" | "stat.power.two-proportions" => "proportions",

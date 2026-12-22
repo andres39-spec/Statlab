@@ -533,8 +533,8 @@ const STAT: MenuEntry = submenu(
                 command("estimation", "Sample size for estimation…", "Tamaño de muestra para estimación…"),
                 command("tolerance-intervals", "Sample size for tolerance intervals…", "Tamaño de muestra para intervalos de tolerancia…"),
                 SEP,
-                leaf("factorial", "2-level factorial design", "Diseño factorial de 2 niveles", "P7"),
-                leaf("plackett-burman", "Plackett-Burman design", "Diseño de Plackett-Burman", "P7"),
+                command("factorial", "2-level factorial design…", "Diseño factorial de 2 niveles…"),
+                command("plackett-burman", "Plackett-Burman design…", "Diseño de Plackett-Burman…"),
             ],
         ),
         submenu(

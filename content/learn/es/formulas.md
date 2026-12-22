@@ -340,6 +340,26 @@ Efecto:           el e donde la potencia es igual al objetivo, por el método de
 
 Consulta [tamaño de muestra para una prueba Z de 1 muestra](learn:sample-size-1-sample-z), [t de 1 muestra](learn:sample-size-1-sample-t), [t de 2 muestras](learn:sample-size-2-sample-t), [t pareada](learn:sample-size-paired-t), [1 proporción](learn:sample-size-1-proportion), [2 proporciones](learn:sample-size-2-proportions), [1 varianza](learn:sample-size-1-variance), [2 varianzas](learn:sample-size-2-variances) y [ANOVA de un factor](learn:sample-size-one-way-anova).
 
+## Potencia y tamaño de muestra para diseños
+
+La potencia de un diseño de 2 niveles es la probabilidad de que su prueba t de un efecto, la media de un factor en su nivel alto menos su media en su nivel bajo, rechace al nivel α cuando el efecto es Δ. Un diseño de c corridas de esquina, r réplicas y m puntos centrales (en cada bloque cuando cada réplica es un bloque, si no en todo el diseño) estima p términos además de la media: para un factorial, los efectos distintos hasta el orden del modelo una vez unidos los alias; para un diseño de Plackett-Burman, los efectos principales de los factores.
+
+```formula
+Corridas:          N = r·c + m·(r si hay bloques, si no 1)
+GL del error:      ν = N − p − 1 − (r − 1 si hay bloques) − (1 si hay curvatura y m > 0)
+EE del efecto:     EE(Δ̂) = 2σ/√(r·c)
+No centralidad:    δ = Δ/EE(Δ̂) = (Δ/σ)·√(r·c)/2
+Potencia:          P(T′ > t_{1−α/2, ν}; ν, δ) + P(T′ < −t_{1−α/2, ν}; ν, δ),   T′ t no central
+Réplicas:          el menor r entero cuya potencia alcanza el objetivo
+Efecto:            el Δ donde la potencia es igual al objetivo, por el método de Brent
+```
+
+- **Los puntos centrales** agregan grados de libertad al error pero no precisión: el efecto es una diferencia entre las medias de las corridas de esquina, así que solo las réplicas lo afinan.
+- **Sin error:** cuando ν es 0 o menos, al diseño no le quedan corridas para juzgar los efectos, y no hay potencia.
+- **El término de curvatura** toma un grado de libertad para la media propia de los puntos centrales; quítalo cuando el modelo no vaya a probar la curvatura.
+
+Ve [el tamaño de muestra para un diseño factorial de 2 niveles](learn:sample-size-2-level-factorial-design) y [para un diseño de Plackett-Burman](learn:sample-size-plackett-burman-design).
+
 ## Remuestreo
 
 El bootstrap toma B remuestras, cada una del tamaño de su muestra, con reemplazo, y calcula en cada una el estadístico θ̂; la prueba de aleatorización divide los valores juntos en grupos de los tamaños originales. Los sorteos son los de NumPy: `default_rng(seed)`, PCG64 iniciado con SeedSequence, su `integers` para el bootstrap y `permutation` para las mezclas.

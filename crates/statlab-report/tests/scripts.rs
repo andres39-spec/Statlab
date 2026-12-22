@@ -186,6 +186,14 @@ fn settings(id: &str) -> Value {
         "stat.power.estimation" => json!({
             "parameter": "proportion", "planning": 0.1, "known": false, "length": 1, "margins": [0.03, 0.05], "sizes": [], "interval": "two-sided", "level": 95,
         }),
+        "stat.power.factorial" => json!({
+            "factors": 3, "corners": 8, "order": 2, "replicates": [2, 3], "effects": [1.5], "powers": [],
+            "centers": 2, "blocks": false, "curvature": true, "sigma": 2, "alpha": 0.05,
+        }),
+        "stat.power.plackett-burman" => json!({
+            "factors": 7, "corners": 12, "replicates": [], "effects": [2, 3], "powers": [0.8],
+            "centers": 0, "blocks": true, "curvature": true, "sigma": 1, "alpha": 0.05,
+        }),
         "stat.power.tolerance-intervals" => json!({
             "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
         }),
@@ -245,7 +253,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 103);
+    assert_eq!(ANALYSES.len(), 105);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

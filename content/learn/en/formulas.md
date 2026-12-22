@@ -340,6 +340,26 @@ Effect:           the e where the power equals the target, by Brent's method
 
 See [sample size for a 1-sample Z test](learn:sample-size-1-sample-z), [1-sample t](learn:sample-size-1-sample-t), [2-sample t](learn:sample-size-2-sample-t), [paired t](learn:sample-size-paired-t), [1 proportion](learn:sample-size-1-proportion), [2 proportions](learn:sample-size-2-proportions), [1 variance](learn:sample-size-1-variance), [2 variances](learn:sample-size-2-variances) and [one-way ANOVA](learn:sample-size-one-way-anova).
 
+## Power and sample size for designs
+
+The power of a 2-level design is the chance its t test of one effect, a factor's mean at its high level less its mean at its low level, rejects at level α when the effect is Δ. A design of c corner runs, r replicates and m center points (in each block when each replicate is a block, else in the whole design) estimates p terms besides the mean: for a factorial, the distinct effects up to the model's order once aliases are merged; for a Plackett-Burman design, the factors' main effects.
+
+```formula
+Runs:            N = r·c + m·(r if blocks, else 1)
+Error DF:        ν = N − p − 1 − (r − 1 if blocks) − (1 if curvature and m > 0)
+Effect's SE:     SE(Δ̂) = 2σ/√(r·c)
+Noncentrality:   δ = Δ/SE(Δ̂) = (Δ/σ)·√(r·c)/2
+Power:           P(T′ > t_{1−α/2, ν}; ν, δ) + P(T′ < −t_{1−α/2, ν}; ν, δ),   T′ noncentral t
+Replicates:      the smallest whole r whose power reaches the target
+Effect:          the Δ where the power equals the target, by Brent's method
+```
+
+- **Center points** add error degrees of freedom but not precision: the effect is a difference between the corner runs' means, so only replicates sharpen it.
+- **No error left:** when ν is 0 or less, the design has no runs left to judge the effects by, and there is no power.
+- **The curvature term** takes one degree of freedom for the center points' own mean; leave it out when the model will not test curvature.
+
+See [sample size for a 2-level factorial design](learn:sample-size-2-level-factorial-design) and [a Plackett-Burman design](learn:sample-size-plackett-burman-design).
+
 ## Resampling
 
 The bootstrap draws B resamples, each the size of its sample, with replacement, and works the statistic θ̂ out on each; the randomization test splits the pooled values into groups of the original sizes. The draws are NumPy's: `default_rng(seed)`, PCG64 seeded by SeedSequence, its `integers` for the bootstrap and `permutation` for shuffles.

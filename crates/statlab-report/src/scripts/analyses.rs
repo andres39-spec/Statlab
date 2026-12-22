@@ -24,6 +24,7 @@ use super::chunky::{ChunkySettings, chunky_script};
 use super::control_charts::{ControlChartSettings, Historical, control_chart_script, family_of};
 use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
+use super::design_power::{DesignPowerSettings, design_power_script};
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
 use super::emp::{EmpSettings, emp_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
@@ -107,6 +108,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.power.one-way", "power_one_way.py"),
     ("stat.power.estimation", "sample_size_estimation.py"),
     ("stat.power.tolerance-intervals", "sample_size_tolerance.py"),
+    ("stat.power.factorial", "power_factorial_design.py"),
+    ("stat.power.plackett-burman", "power_plackett_burman_design.py"),
     ("stat.resampling.bootstrap-one", "bootstrap_one_sample.py"),
     ("stat.resampling.bootstrap-two", "bootstrap_two_samples.py"),
     ("stat.resampling.randomization", "randomization_test.py"),
@@ -597,6 +600,23 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                     method: if shuffles { text(s, "method")? } else { "auto".to_owned() },
                 },
             )?
+        }
+        "stat.power.factorial" | "stat.power.plackett-burman" => {
+            let factorial = id == "stat.power.factorial";
+            design_power_script(&DesignPowerSettings {
+                design: if factorial { "factorial" } else { "plackett-burman" }.to_owned(),
+                factors: number(s, "factors")?,
+                corners: number(s, "corners")?,
+                order: if factorial { number(s, "order")? } else { 1.0 },
+                replicates: numbers(s, "replicates")?,
+                effects: numbers(s, "effects")?,
+                powers: numbers(s, "powers")?,
+                centers: number(s, "centers")?,
+                blocks: flag(s, "blocks")?,
+                curvature: flag(s, "curvature")?,
+                sigma: number(s, "sigma")?,
+                alpha: number(s, "alpha")?,
+            })?
         }
         id if id.starts_with("stat.power.") => power_script(&power_settings(&id["stat.power.".len()..], s)?)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),

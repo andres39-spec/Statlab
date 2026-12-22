@@ -826,6 +826,12 @@ Two more commands size a study that estimates rather than tests:
 
 Their references are published worked examples, the [estimation](https://statlab.cc/learn/sample-size-for-estimation/) and [tolerance interval](https://statlab.cc/learn/sample-size-for-tolerance-intervals/) Learn articles, and every case worked out by mpmath at 30 digits. [Help › Examples](#examples) asks how many shafts would pin their mean down closer and what a tolerance interval of 30 or 100 jars could promise.
 
+Two more size an experiment:
+
+- **2-level factorial design…** and **Plackett-Burman design…** find how many replicates of a design show an effect, the change in a factor's mean from its low level to its high level, with the power you want. Give the **Number of factors**, the **Runs** of one replicate (the full factorial or a fraction, with its resolution, or 12 to 48 runs for Plackett-Burman) and, for a factorial, the **Terms in the model** (the preview says how many effects it estimates once aliases are merged), then two of **Replicates**, **Effects** and **Power values**. **Center points per block**, **Each replicate is a block** and **Include a term for curvature in the model** set the degrees of freedom left for the error, as the analysis will have them; the **Standard deviation** is that of runs at the same settings. The power is the two-sided t test's, from the noncentral t; a design with nothing left for the error has none.
+
+Their references are the [factorial](https://statlab.cc/learn/sample-size-2-level-factorial-design/) and [Plackett-Burman](https://statlab.cc/learn/sample-size-plackett-burman-design/) Learn articles' tables, every value they print, and every case worked out by mpmath at 30 digits. [Help › Examples](#examples) asks how many copies of the spot welds' 2³ would show an effect of 0.3 kN, and what a screen of seven welding settings needs.
+
 ### Resampling {#resampling}
 
 **Stat › Resampling** draws on the data themselves instead of a formula or a normal curve:

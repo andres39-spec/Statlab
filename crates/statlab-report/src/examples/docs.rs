@@ -845,6 +845,83 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.power.factorial" | "stat.power.plackett-burman" => {
+            let factorial = id == "stat.power.factorial";
+            let mut notes = vec![
+                if factorial {
+                    ("factors", n("The number of factors, 2 to 15.", "El número de factores, de 2 a 15."))
+                } else {
+                    (
+                        "factors",
+                        n(
+                            "The number of factors, 2 to 47, fewer than the runs.",
+                            "El número de factores, de 2 a 47, menos que las corridas.",
+                        ),
+                    )
+                },
+                if factorial {
+                    (
+                        "corners",
+                        n(
+                            "The corner points of one replicate: 2^k for the full factorial, or a fraction's runs (such as 8 for a 2^(4-1) or 16 for a 2^(6-2)).",
+                            "Los puntos de esquina de una réplica: 2^k para el factorial completo, o las corridas de una fracción (como 8 para un 2^(4-1) o 16 para un 2^(6-2)).",
+                        ),
+                    )
+                } else {
+                    (
+                        "corners",
+                        n(
+                            "The runs of one replicate: 12, 20, 24, 28, 36, 40, 44 or 48.",
+                            "Las corridas de una réplica: 12, 20, 24, 28, 36, 40, 44 o 48.",
+                        ),
+                    )
+                },
+            ];
+            if factorial {
+                notes.push((
+                    "order",
+                    n(
+                        "The model's highest order: 1 for main effects, 2 (the default) to add the two-factor interactions; aliased terms count once.",
+                        "El orden más alto del modelo: 1 para efectos principales, 2 (por omisión) para agregar las interacciones de dos factores; los términos con alias cuentan una vez.",
+                    ),
+                ));
+            }
+            notes.extend([
+                ("replicates", n("Numbers of replicates, whole numbers from 1; [] to find them.", "Números de réplicas, enteros desde 1; [] para encontrarlos.")),
+                (
+                    "effects",
+                    n(
+                        "Effects to detect, above 0, in the response's units: a factor's mean at its high level less its mean at its low level; [] to find them.",
+                        "Efectos por detectar, mayores que 0, en las unidades de la respuesta: la media de un factor en su nivel alto menos su media en su nivel bajo; [] para encontrarlos.",
+                    ),
+                ),
+                ("powers", n("Power values, between 0 and 1; [] to find them.", "Valores de potencia, entre 0 y 1; [] para encontrarlos.")),
+                (
+                    "centers",
+                    n(
+                        "Center points in each block (in the whole design when \"blocks\" is false); 0 for none.",
+                        "Puntos centrales en cada bloque (en todo el diseño cuando \"blocks\" es false); 0 para ninguno.",
+                    ),
+                ),
+                ("blocks", n("Whether each replicate is a block of its own.", "Si cada réplica es un bloque propio.")),
+                (
+                    "curvature",
+                    n(
+                        "Whether the model has the center points' term (true by default); it takes one degree of freedom when there are center points.",
+                        "Si el modelo lleva el término de los puntos centrales (true por omisión); toma un grado de libertad cuando hay puntos centrales.",
+                    ),
+                ),
+                (
+                    "sigma",
+                    n(
+                        "The standard deviation of runs at the same settings, from past runs or a previous experiment's residuals.",
+                        "La desviación estándar de corridas con los mismos ajustes, de corridas pasadas o de los residuos de un experimento anterior.",
+                    ),
+                ),
+                ("alpha", n("The significance level, such as 0.05.", "El nivel de significancia, como 0.05.")),
+            ]);
+            notes
+        }
         id if id.starts_with("stat.power.") => power_notes(id),
         "stat.basic.descriptive" => vec![("columns", numeric_columns("each summarized on its own", "cada una resumida por separado"))],
         "stat.basic.graphical-summary" => vec![
@@ -2724,6 +2801,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.power.tolerance-intervals" => n(
             "Targets or sizes is given, and the other is []. The coverage is between 0 and 100, each target above it and below 100, and the probability above 0 and below the confidence level.",
             "Se dan porcentajes máximos o tamaños, y el otro es []. La cobertura está entre 0 y 100, cada porcentaje máximo encima de ella y debajo de 100, y la probabilidad mayor que 0 y menor que el nivel de confianza.",
+        ),
+        "stat.power.factorial" | "stat.power.plackett-burman" => n(
+            "Exactly two of the replicates, the effects and the power values are given, and the third is []. The design exists: a factorial's corner points are 2^k or one of its fractions' runs and the order is at most its factors; a Plackett-Burman design has more runs than factors.",
+            "Se dan exactamente dos de las réplicas, los efectos y los valores de potencia, y el tercero es []. El diseño existe: los puntos de esquina de un factorial son 2^k o las corridas de una de sus fracciones y el orden es a lo sumo sus factores; un diseño de Plackett-Burman tiene más corridas que factores.",
         ),
         id if id.starts_with("stat.power.") => n(
             "Exactly two of the sizes, the effects and the power values are given, and the third is []; StatLab finds it for each pair.",

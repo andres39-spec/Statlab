@@ -9,7 +9,7 @@
 
 use statlab_data::worksheet::ColumnType;
 
-use super::example::{ColumnValues, Example, ExampleColumn, names, number, number_cells, object, step, text, text_cells};
+use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
 use super::notes::welding as N;
 use crate::i18n::{Lang, Localized};
 
@@ -267,6 +267,37 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::taguchi,
+            step("stat.power.factorial", |_, _| {
+                object([
+                    ("factors", number(3.0)),
+                    ("corners", number(8.0)),
+                    ("order", number(2.0)),
+                    ("replicates", list([number(1.0), number(2.0), number(3.0)])),
+                    ("effects", list([number(0.3), number(0.5)])),
+                    ("powers", list([])),
+                    ("centers", number(0.0)),
+                    ("blocks", statlab_data::json::Js::Bool(true)),
+                    ("curvature", statlab_data::json::Js::Bool(true)),
+                    ("sigma", number(0.19)),
+                    ("alpha", number(0.05)),
+                ])
+            }),
+            N::powerFactorial,
+            step("stat.power.plackett-burman", |_, _| {
+                object([
+                    ("factors", number(7.0)),
+                    ("corners", number(12.0)),
+                    ("replicates", list([])),
+                    ("effects", list([number(0.3), number(0.4)])),
+                    ("powers", list([number(0.8), number(0.9)])),
+                    ("centers", number(2.0)),
+                    ("blocks", statlab_data::json::Js::Bool(false)),
+                    ("curvature", statlab_data::json::Js::Bool(true)),
+                    ("sigma", number(0.19)),
+                    ("alpha", number(0.05)),
+                ])
+            }),
+            N::powerScreen,
             step("stat.equivalence.crossover", |c, lang| {
                 object([
                     ("column", text(c("capStrength"))),

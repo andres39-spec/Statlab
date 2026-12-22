@@ -1128,6 +1128,38 @@ pub const pwAlpha: Localized = Localized { en: "Significance level", es: "Nivel 
 pub const pwAlphaInvalid: Localized =
     Localized { en: "Enter a level between 0 and 1, such as 0.05.", es: "Escribe un nivel entre 0 y 1, como 0.05." };
 
+pub const dpTwoOfThree: Localized = Localized {
+    en: "Fill in two of replicates, effects and power values, separated by spaces; StatLab works out the third.",
+    es: "Llena dos de réplicas, efectos y valores de potencia, separados por espacios; StatLab calcula el tercero.",
+};
+pub const dpReplicates: Localized = Localized { en: "Replicates", es: "Réplicas" };
+pub const dpReplicatesHint: Localized =
+    Localized { en: "Copies of the whole design, such as 1 2 3.", es: "Copias del diseño completo, como 1 2 3." };
+pub const dpReplicatesInvalid: Localized =
+    Localized { en: "Enter whole numbers from 1 to 1,000,000.", es: "Escribe números enteros de 1 a 1,000,000." };
+pub const dpEffects: Localized = Localized { en: "Effects", es: "Efectos" };
+pub const dpEffectsHint: Localized = Localized {
+    en: "The change from a factor’s low level to its high level you want to find, in the response’s units.",
+    es: "El cambio del nivel bajo de un factor a su nivel alto que quieres encontrar, en las unidades de la respuesta.",
+};
+pub const dpEffectInvalid: Localized = Localized { en: "Enter effects above 0.", es: "Escribe efectos mayores que 0." };
+pub const dpCenters: Localized = Localized { en: "Center points per block", es: "Puntos centrales por bloque" };
+pub const dpCentersInvalid: Localized = Localized {
+    en: "Give a whole number of center points from 0 to 1,000,000.",
+    es: "Da un número entero de puntos centrales de 0 a 1,000,000.",
+};
+pub const dpBlocks: Localized = Localized { en: "Each replicate is a block", es: "Cada réplica es un bloque" };
+pub const dpCurvature: Localized =
+    Localized { en: "Include a term for curvature in the model", es: "Incluir un término de curvatura en el modelo" };
+pub const dpSigmaHint: Localized = Localized {
+    en: "Of runs at the same settings, from past runs or an earlier experiment.",
+    es: "De corridas con los mismos ajustes, de corridas anteriores o de un experimento previo.",
+};
+pub const dpTerms: Localized = Localized {
+    en: "The model estimates {terms} effects besides the mean; each replicate has {runs} corner runs.",
+    es: "El modelo estima {terms} efectos además de la media; cada réplica tiene {runs} corridas de esquina.",
+};
+
 pub const ssParameter: Localized = Localized { en: "What to estimate", es: "Qué estimar" };
 pub const ssMean: Localized = Localized { en: "Mean (normal)", es: "Media (normal)" };
 pub const ssProportion: Localized = Localized { en: "Proportion (binomial)", es: "Proporción (binomial)" };
@@ -2414,6 +2446,19 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pwMethodLevene", pwMethodLevene),
     ("pwAlpha", pwAlpha),
     ("pwAlphaInvalid", pwAlphaInvalid),
+    ("dpTwoOfThree", dpTwoOfThree),
+    ("dpReplicates", dpReplicates),
+    ("dpReplicatesHint", dpReplicatesHint),
+    ("dpReplicatesInvalid", dpReplicatesInvalid),
+    ("dpEffects", dpEffects),
+    ("dpEffectsHint", dpEffectsHint),
+    ("dpEffectInvalid", dpEffectInvalid),
+    ("dpCenters", dpCenters),
+    ("dpCentersInvalid", dpCentersInvalid),
+    ("dpBlocks", dpBlocks),
+    ("dpCurvature", dpCurvature),
+    ("dpSigmaHint", dpSigmaHint),
+    ("dpTerms", dpTerms),
     ("ssParameter", ssParameter),
     ("ssMean", ssMean),
     ("ssProportion", ssProportion),

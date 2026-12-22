@@ -819,6 +819,40 @@ words! {
         "la distribución del estadístico t cuando la media no es la hipotética; su parámetro de no centralidad es la diferencia entre su error estándar.";
     glossaryPwNoncentralF: "the distribution of ANOVA's F statistic when the means differ; its noncentrality grows with the sample size and the spread of the means.",
         "la distribución del estadístico F del ANOVA cuando las medias difieren; su parámetro de no centralidad crece con el tamaño de muestra y la dispersión de las medias.";
+    // Power and sample size for 2-level designs.
+    dpReplicates: "Replicates", "Réplicas";
+    dpRuns: "Total runs", "Corridas totales";
+    dpErrorDf: "Error DF", "GL del error";
+    dpEffect: "Effect", "Efecto";
+    dpAboutFactorial: "2-level factorial design of {k} factors in {corners} corner points a replicate, its model every effect up to order {order} that the design estimates ({terms} terms), α = {alpha}, assumed σ = {sigma}: each effect is a factor's mean at its high level less its mean at its low level, tested two-sided.",
+        "Diseño factorial de 2 niveles de {k} factores en {corners} puntos de esquina por réplica, su modelo cada efecto hasta el orden {order} que el diseño estima ({terms} términos), α = {alpha}, σ supuesta = {sigma}: cada efecto es la media de un factor en su nivel alto menos su media en su nivel bajo, probado de dos lados.";
+    dpAboutPb: "Plackett-Burman design of {k} factors in {corners} runs a replicate, its model their main effects, α = {alpha}, assumed σ = {sigma}: each effect is a factor's mean at its high level less its mean at its low level, tested two-sided.",
+        "Diseño de Plackett-Burman de {k} factores en {corners} corridas por réplica, su modelo sus efectos principales, α = {alpha}, σ supuesta = {sigma}: cada efecto es la media de un factor en su nivel alto menos su media en su nivel bajo, probado de dos lados.";
+    dpCenters: "{centers} center points in the design: they add degrees of freedom for the error but nothing to the effects' precision.",
+        "{centers} puntos centrales en el diseño: suman grados de libertad al error pero nada a la precisión de los efectos.";
+    dpBlocks: "Each replicate is a block, with {centers} center points in each; each block past the first takes a degree of freedom from the error.",
+        "Cada réplica es un bloque, con {centers} puntos centrales en cada uno; cada bloque después del primero quita un grado de libertad al error.";
+    dpCurvature: "The center points' term (curvature) is in the model and takes one degree of freedom.", "El término de los puntos centrales (curvatura) está en el modelo y toma un grado de libertad.";
+    dpNoCurvature: "The center points' term is left out of the model, so every center point adds to the error's degrees of freedom.",
+        "El término de los puntos centrales queda fuera del modelo, así que cada punto central suma a los grados de libertad del error.";
+    dpMethod: "The power is from the noncentral t distribution with δ = (Δ/σ)·√N/2, N the corner runs, on the error's degrees of freedom: the runs less the model's terms, the blocks past the first, the center points' term and the constant.",
+        "La potencia viene de la distribución t no central con δ = (Δ/σ)·√N/2, N las corridas de esquina, con los grados de libertad del error: las corridas menos los términos del modelo, los bloques después del primero, el término de los puntos centrales y la constante.";
+    dpSolveReplicates: "Each number of replicates is the fewest whose power reaches the target; its actual power is at or just above the target.",
+        "Cada número de réplicas es el menor cuya potencia alcanza la meta; su potencia real está en la meta o apenas arriba.";
+    dpNoTest: "In the rows marked *, no degrees of freedom are left for the error, so there is no test: add replicates or center points, take terms out of the model, or judge the effects on a normal or half-normal plot.",
+        "En las filas marcadas con *, no quedan grados de libertad para el error, así que no hay prueba: agrega réplicas o puntos centrales, quita términos del modelo, o juzga los efectos en una gráfica normal o seminormal.";
+    dpNoReplicates: "In the rows marked *, no number of replicates up to 1,000,000 reaches the target power.", "En las filas marcadas con *, ningún número de réplicas hasta 1,000,000 alcanza la potencia objetivo.";
+    dpNoEffect: "In the rows marked *, no effect reaches the target power with those replicates: the target is at or below α.",
+        "En las filas marcadas con *, ningún efecto alcanza la potencia objetivo con esas réplicas: la meta está en α o abajo.";
+    dpEffectTerm: "Effect", "Efecto";
+    dpReplicateTerm: "Replicate", "Réplica";
+    dpCenterTerm: "Center point", "Punto central";
+    glossaryDpEffect: "a factor's mean response at its high level less its mean at its low level; choose the smallest that matters in practice.",
+        "la respuesta media de un factor en su nivel alto menos su media en su nivel bajo; elige el menor que importe en la práctica.";
+    glossaryDpReplicate: "one run of every corner point of the design; each replicate adds corner runs, which make every effect more precise.",
+        "una corrida de cada punto de esquina del diseño; cada réplica agrega corridas de esquina, que hacen más preciso cada efecto.";
+    glossaryDpCenter: "a run with every factor midway between its levels; center points add degrees of freedom for the error and test for curvature, but make no effect more precise.",
+        "una corrida con cada factor a la mitad entre sus niveles; los puntos centrales suman grados de libertad al error y prueban la curvatura, pero no hacen más preciso ningún efecto.";
     ssEstimationCaption: "Sample size for estimation", "Tamaño de muestra para estimación";
     ssMargin: "Margin of error", "Margen de error";
     ssUnits: "Units observed", "Unidades observadas";

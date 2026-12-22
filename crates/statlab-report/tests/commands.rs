@@ -225,6 +225,14 @@ fn sample(id: &str) -> Json {
         "stat.power.estimation" => json!({
             "parameter": "proportion", "planning": 0.1, "known": false, "length": 1, "margins": [0.03, 0.05], "sizes": [], "interval": "two-sided", "level": 95,
         }),
+        "stat.power.factorial" => json!({
+            "factors": 3, "corners": 8, "order": 2, "replicates": [2, 3], "effects": [1.5], "powers": [],
+            "centers": 2, "blocks": false, "curvature": true, "sigma": 2, "alpha": 0.05,
+        }),
+        "stat.power.plackett-burman" => json!({
+            "factors": 7, "corners": 12, "replicates": [], "effects": [2, 3], "powers": [0.8],
+            "centers": 0, "blocks": true, "curvature": true, "sigma": 1, "alpha": 0.05,
+        }),
         "stat.power.tolerance-intervals" => json!({
             "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
         }),
@@ -316,7 +324,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 103);
+    assert_eq!(ANALYSES.len(), 105);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -406,6 +414,14 @@ fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() 
     assert_eq!(changed("stat.power.one-t", json!({ "sizes": [1] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.one-proportion", json!({ "hypothesized": 1 })), Outcome::Invalid);
     assert_eq!(changed("stat.power.one-way", json!({ "differences": [-1] })), Outcome::Invalid);
+    // A design's power takes a design that exists: a factorial's run count among its fractions, a
+    // Plackett-Burman's runs more than its factors.
+    assert_eq!(changed("stat.power.factorial", json!({ "corners": 6 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.factorial", json!({ "corners": 4 })), Outcome::Run);
+    assert_eq!(changed("stat.power.factorial", json!({ "order": 4 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.plackett-burman", json!({ "factors": 12 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.plackett-burman", json!({ "corners": 16 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.plackett-burman", json!({ "effects": [0] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.estimation", json!({ "sizes": [10] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.estimation", json!({ "planning": 1.5 })), Outcome::Invalid);
     assert_eq!(changed("stat.power.estimation", json!({ "parameter": "rate", "planning": 1.5 })), Outcome::Run);

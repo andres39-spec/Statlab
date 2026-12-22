@@ -828,6 +828,12 @@ Dos comandos más dimensionan un estudio que estima en lugar de probar:
 
 Sus referencias son ejemplos resueltos publicados, los artículos de Aprende de [estimación](https://statlab.cc/es/aprende/tamano-de-muestra-para-estimacion/) e [intervalos de tolerancia](https://statlab.cc/es/aprende/tamano-de-muestra-intervalos-de-tolerancia/), y cada caso calculado con mpmath a 30 dígitos. [Ayuda › Ejemplos](#examples) pregunta cuántos ejes fijarían su media más de cerca y qué podría prometer un intervalo de tolerancia de 30 o 100 frascos.
 
+Dos más dimensionan un experimento:
+
+- **Diseño factorial de 2 niveles…** y **Diseño de Plackett-Burman…** encuentran cuántas réplicas de un diseño muestran un efecto, el cambio en la media de un factor de su nivel bajo a su nivel alto, con la potencia que quieres. Da el **Número de factores**, las **Corridas** de una réplica (el factorial completo o una fracción, con su resolución, o de 12 a 48 corridas para Plackett-Burman) y, para un factorial, los **Términos del modelo** (la vista previa dice cuántos efectos estima una vez unidos los alias), y luego dos de **Réplicas**, **Efectos** y **Valores de potencia**. **Puntos centrales por bloque**, **Cada réplica es un bloque** e **Incluir un término de curvatura en el modelo** fijan los grados de libertad que quedan para el error, como los tendrá el análisis; la **Desviación estándar** es la de corridas con los mismos ajustes. La potencia es la de la prueba t bilateral, de la t no central; un diseño sin nada para el error no tiene.
+
+Sus referencias son las tablas de los artículos de Aprende del [factorial](https://statlab.cc/learn/sample-size-2-level-factorial-design/) y de [Plackett-Burman](https://statlab.cc/learn/sample-size-plackett-burman-design/), cada valor que imprimen, y cada caso calculado con mpmath a 30 dígitos. [Ayuda › Ejemplos](#examples) pregunta cuántas copias del 2³ de las soldaduras mostrarían un efecto de 0.3 kN, y qué necesita un tamizado de siete ajustes de soldadura.
+
 ### Remuestreo {#resampling}
 
 **Estadísticas › Remuestreo** se apoya en los propios datos en lugar de una fórmula o una curva normal:

@@ -541,6 +541,32 @@ fn power_shape(id: &str) -> Option<Shape> {
     Some(obj(fields))
 }
 
+/// The power of a 2-level factorial or Plackett-Burman design: the design (its factors, corner
+/// points and, for a factorial, the model's order), its center points, blocks and center points'
+/// term, and two of replicates, effects and power values (the third left empty).
+fn design_power_shape(id: &str) -> Shape {
+    let values = |item: Shape| list(item, 0, POWER_VALUES);
+    let factorial = id == "stat.power.factorial";
+    let mut fields = vec![
+        ("factors", if factorial { whole(2.0, 15.0) } else { whole(2.0, 47.0) }),
+        ("corners", if factorial { whole(4.0, 32768.0) } else { whole(12.0, 48.0) }),
+    ];
+    if factorial {
+        fields.push(("order", whole(1.0, 15.0)));
+    }
+    fields.extend([
+        ("replicates", values(whole(1.0, 1e6))),
+        ("effects", values(num_from(0.0, f64::INFINITY))),
+        ("powers", values(num_from(0.0, 1.0))),
+        ("centers", whole(0.0, 1e6)),
+        ("blocks", Shape::Bool),
+        ("curvature", Shape::Bool),
+        ("sigma", num_from(0.0, f64::INFINITY)),
+        ("alpha", num_from(0.0, 1.0)),
+    ]);
+    obj(fields)
+}
+
 /// The statistics the 1-sample bootstrap resamples; the 2-sample bootstrap and the randomization
 /// test compare means or medians.
 pub const BOOTSTRAP_STATISTICS: &[&str] = &["mean", "median", "stdev", "variance", "sum", "minimum", "maximum"];
@@ -672,6 +698,28 @@ fn power_ok(id: &str, s: &Js) -> bool {
         && powers.iter().all(|&p| between(p))
         && effects_ok
         && extra
+        && between(n(s, "alpha"))
+}
+
+/// A design's power: a design that exists (the factorial's corner points one of its run counts
+/// with the model's order at most its factors, the Plackett-Burman's runs more than its factors),
+/// two of the three lists given, effects and σ above 0, power values and α between 0 and 1.
+fn design_power_ok(id: &str, s: &Js) -> bool {
+    let numbers = |key: &str| items(s, key).iter().map(|item| maybe(item).unwrap_or(f64::NAN)).collect::<Vec<_>>();
+    let (replicates, effects, powers) = (numbers("replicates"), numbers("effects"), numbers("powers"));
+    let given = [!replicates.is_empty(), !effects.is_empty(), !powers.is_empty()].iter().filter(|&&g| g).count();
+    let between = |x: f64| x > 0.0 && x < 1.0;
+    let (k, corners) = (n(s, "factors") as usize, n(s, "corners") as usize);
+    let design = if id == "stat.power.factorial" {
+        crate::doe_design::TwoLevel::run_choices(k).contains(&corners) && n(s, "order") as usize <= k
+    } else {
+        crate::doe_design::PB_RUNS.contains(&corners) && corners > k
+    };
+    design
+        && given == 2
+        && effects.iter().all(|&e| e > 0.0 && e.is_finite())
+        && powers.iter().all(|&p| between(p))
+        && n(s, "sigma") > 0.0
         && between(n(s, "alpha"))
 }
 
@@ -833,6 +881,7 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.power.estimation" => estimation_shape(),
         id if id.starts_with("stat.resampling.") => resampling_shape(id),
         "stat.power.tolerance-intervals" => tolerance_shape(),
+        "stat.power.factorial" | "stat.power.plackett-burman" => design_power_shape(id),
         id if id.starts_with("stat.power.") => return power_shape(id),
         "stat.equivalence.one-sample" => equivalence_shape(vec![
             ("column", Shape::OptionalColumn),
@@ -1184,6 +1233,7 @@ pub fn valid(id: &str, s: &Js) -> bool {
         id if id.starts_with("stat.equivalence.") => equivalence_ok(id, s),
         "stat.power.estimation" => estimation_ok(s),
         "stat.power.tolerance-intervals" => tolerance_ok(s),
+        "stat.power.factorial" | "stat.power.plackett-burman" => design_power_ok(id, s),
         id if id.starts_with("stat.power.") => power_ok(id, s),
         "graph.distribution" => valid_plot(s),
         "graph.interval" => word(s, "bars") == "se" || dialog_level(n(s, "level")),

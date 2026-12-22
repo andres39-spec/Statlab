@@ -746,6 +746,8 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.power.one-way", super::power_dialogs::one_way),
     ("stat.power.estimation", super::sample_size_dialogs::estimation),
     ("stat.power.tolerance-intervals", super::sample_size_dialogs::tolerance_intervals),
+    ("stat.power.factorial", super::design_power_dialogs::factorial),
+    ("stat.power.plackett-burman", super::design_power_dialogs::plackett_burman),
     ("stat.resampling.bootstrap-one", super::resampling_dialogs::bootstrap_one),
     ("stat.resampling.bootstrap-two", super::resampling_dialogs::bootstrap_two),
     ("stat.resampling.randomization", super::resampling_dialogs::randomization),

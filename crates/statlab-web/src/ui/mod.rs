@@ -19,6 +19,7 @@ mod capability_dialogs;
 mod category_dialogs;
 mod control_dialogs;
 mod data_tools;
+mod design_power_dialogs;
 mod dialog;
 mod distribution_dialogs;
 mod doe_dialogs;

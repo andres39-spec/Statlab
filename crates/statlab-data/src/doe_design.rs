@@ -192,6 +192,21 @@ impl TwoLevel {
         (0..self.k).map(|j| Self::sign(i, self.repr(1 << j))).collect()
     }
 
+    /// The terms a model of every effect up to this order estimates: the distinct columns of the
+    /// base design those effects fall on, an effect aliased with others counted once and one aliased
+    /// with the identity (a word of the defining relation) not at all. A full factorial's is the
+    /// number of its effects up to the order; Stat › Power and Sample Size takes it as the model.
+    pub fn model_terms(&self, order: usize) -> usize {
+        let mut columns: Vec<Effect> = (1u32..1 << self.k)
+            .filter(|&effect| self::order(effect) <= order)
+            .map(|effect| self.repr(effect))
+            .filter(|&column| column != 0)
+            .collect();
+        columns.sort_unstable();
+        columns.dedup();
+        columns.len()
+    }
+
     /// The defining relation's words (without I), in their natural order.
     pub fn words(&self) -> Vec<Effect> {
         let p = self.p();

@@ -28,6 +28,7 @@ pub mod attribute_gage;
 pub mod basic;
 pub mod best_subsets;
 pub mod control;
+pub mod design_power;
 pub mod emp;
 pub mod equivalence;
 pub mod factorial;
@@ -72,6 +73,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(equivalence::WORDS)
         .chain(resampling::WORDS)
         .chain(power::WORDS)
+        .chain(design_power::WORDS)
         .chain(sample_size::WORDS)
         .chain(summaries::WORDS)
         .chain(graphs::WORDS)
@@ -566,6 +568,9 @@ mod tests {
             // The power, by plainPwIntro.
             "plainPwPowerRow",
             "plainPwSizeRow",
+            // The power, by plainDesIntro.
+            "plainDesPowerRow",
+            "plainDesRepRow",
             // The confidence, by plainTiIntro.
             "plainTiShort",
             "plainTiTargetNone",

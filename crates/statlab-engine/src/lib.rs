@@ -24,6 +24,7 @@ pub mod capability;
 pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
+pub mod design_power;
 pub mod distribution_plot;
 pub mod emp;
 pub mod equal_variances;
@@ -142,6 +143,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.power.one-way",
     "stat.power.estimation",
     "stat.power.tolerance-intervals",
+    "stat.power.factorial",
+    "stat.power.plackett-burman",
     "stat.resampling.bootstrap-one",
     "stat.resampling.bootstrap-two",
     "stat.resampling.randomization",
@@ -240,6 +243,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.equivalence.crossover" => run_with(input, |input| equivalence::crossover(&input)),
         "stat.power.estimation" => run_with(input, |input| sample_size::estimation(&input)),
         "stat.power.tolerance-intervals" => run_with(input, |input| sample_size::tolerance(&input)),
+        "stat.power.factorial" | "stat.power.plackett-burman" => run_with(input, |input| design_power::design_power(&input)),
         "stat.resampling.bootstrap-one" => run_with(input, |input| resampling::bootstrap_one(&input)),
         "stat.resampling.bootstrap-two" => run_with(input, |input| resampling::bootstrap_two(&input)),
         "stat.resampling.randomization" => run_with(input, |input| resampling::randomization(&input)),

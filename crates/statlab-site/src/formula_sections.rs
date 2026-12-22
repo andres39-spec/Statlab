@@ -93,6 +93,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized { en: "Power and sample size for designs", es: "Potencia y tamaño de muestra para diseños" },
+        tools: &["stat.power.factorial", "stat.power.plackett-burman"],
+    },
+    FormulaSection {
         heading: Localized { en: "Resampling", es: "Remuestreo" },
         tools: &["stat.resampling.bootstrap-one", "stat.resampling.bootstrap-two", "stat.resampling.randomization"],
     },

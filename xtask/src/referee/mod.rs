@@ -21,6 +21,7 @@ mod capability;
 mod category_graphs;
 mod control_charts;
 mod descriptive;
+mod design_power;
 mod distribution_plot;
 mod emp;
 mod equal_variances;
@@ -458,6 +459,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(nonparametrics::TESTS);
     tests.extend_from_slice(equivalence::TESTS);
     tests.extend_from_slice(power::TESTS);
+    tests.extend_from_slice(design_power::TESTS);
     tests.extend_from_slice(sample_size::TESTS);
     tests.extend_from_slice(resampling::TESTS);
     tests.extend_from_slice(gage::TESTS);

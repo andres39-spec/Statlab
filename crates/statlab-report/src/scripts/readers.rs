@@ -1438,6 +1438,7 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.power.estimation" => super::sample_size::read_estimation(meta, value),
         "stat.power.tolerance-intervals" => super::sample_size::read_tolerance(meta, value),
         id if id.starts_with("stat.resampling.") => super::resampling::read_resampling(meta, value),
+        "stat.power.factorial" | "stat.power.plackett-burman" => super::design_power::read_design_power(meta, value),
         id if id.starts_with("stat.power.") => super::power::read_power(meta, value),
         "graph.histogram" => read_histogram(value, meta),
         "graph.boxplot" | "graph.individual-value" => read_grouped(value, meta),

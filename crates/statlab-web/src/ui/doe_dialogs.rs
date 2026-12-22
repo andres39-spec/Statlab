@@ -53,7 +53,7 @@ pub(crate) fn plackett_burman(tool: Tool) -> Form {
 }
 
 /// A resolution as a Roman numeral.
-fn roman(n: usize) -> String {
+pub(crate) fn roman(n: usize) -> String {
     const NUMERALS: [(usize, &str); 9] =
         [(100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")];
     let mut left = n;

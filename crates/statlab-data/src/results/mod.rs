@@ -67,6 +67,8 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.power.one-way",
     "stat.power.estimation",
     "stat.power.tolerance-intervals",
+    "stat.power.factorial",
+    "stat.power.plackett-burman",
     "stat.resampling.bootstrap-one",
     "stat.resampling.bootstrap-two",
     "stat.resampling.randomization",

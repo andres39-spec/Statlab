@@ -373,3 +373,24 @@ fn writes_a_general_factorials_listed_levels() {
     // Every run is a corner point.
     assert!(sheet.columns[2].values.iter().all(|v| *v == Some(Value::Number(1.0))));
 }
+
+#[test]
+fn counts_the_terms_a_model_estimates() {
+    // A full factorial estimates every effect: a 2³ has 3 main effects, 3 two-factor interactions
+    // and 1 three-factor one.
+    let full = TwoLevel::full(3);
+    assert_eq!([1, 2, 3].map(|order| full.model_terms(order)), [3, 6, 7]);
+    assert_eq!(TwoLevel::full(4).model_terms(2), 10);
+    // The 2⁷⁻⁴ of resolution III: the 21 two-factor interactions all fall on its 7 columns.
+    let saturated = TwoLevel::of(7, 8).unwrap();
+    assert_eq!([1, 2, 7].map(|order| saturated.model_terms(order)), [7, 7, 7]);
+    // The 2⁵⁻¹ of resolution V (E = ABCD): main effects and two-factor interactions are all
+    // clear, 15 terms; its three-factor interactions alias the two-factor ones.
+    let half = TwoLevel::of(5, 16).unwrap();
+    assert_eq!(half.resolution(), Some(5));
+    assert_eq!([1, 2, 3, 5].map(|order| half.model_terms(order)), [5, 15, 15, 15]);
+    // The 2⁴⁻¹ of resolution IV (D = ABC): the six two-factor interactions pair off into three
+    // columns, 7 terms in its 8 runs; ABCD is the identity and counts for nothing.
+    let quarter = TwoLevel::of(4, 8).unwrap();
+    assert_eq!([1, 2, 4].map(|order| quarter.model_terms(order)), [4, 7, 7]);
+}
