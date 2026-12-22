@@ -17,6 +17,7 @@ use super::attribute_agreement::{AttributeAgreementSettings, attribute_agreement
 use super::attribute_gage::{AttributeGageSettings, attribute_gage_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
 use super::best_subsets::{BestSubsetsSettings, best_subsets_script};
+use super::binary_factorial::{BinaryFactorialSettings, binary_factorial_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
@@ -57,6 +58,7 @@ use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
 use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::taguchi::{TaguchiSettings, taguchi_script};
+use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -161,9 +163,13 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.regression.poisson", "poisson_regression.py"),
     ("stat.regression.optimizer", "response_optimizer.py"),
     ("stat.doe.factorial.analyze", "analyze_factorial_design.py"),
+    ("stat.doe.factorial.binary", "analyze_binary_response.py"),
     ("stat.doe.response-surface.analyze", "analyze_response_surface_design.py"),
     ("stat.doe.mixture.analyze", "analyze_mixture_design.py"),
     ("stat.doe.taguchi.analyze", "analyze_taguchi_design.py"),
+    ("stat.control-charts.time-weighted.moving-average", "moving_average_chart.py"),
+    ("stat.control-charts.time-weighted.ewma", "ewma_chart.py"),
+    ("stat.control-charts.time-weighted.cusum", "cusum_chart.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -176,6 +182,25 @@ fn field<'a>(s: &'a Value, key: &str) -> Result<&'a Value, String> {
 
 fn number(s: &Value, key: &str) -> Result<f64, String> {
     field(s, key)?.as_f64().ok_or_else(|| format!("The settings' {key} is not a number."))
+}
+
+/// A designed experiment's levels: each factor's [low, high] or null, an empty list when not given.
+fn design_levels(s: &Value) -> Result<Vec<Option<[f64; 2]>>, String> {
+    match s.get("levels") {
+        None | Some(Value::Null) => Ok(Vec::new()),
+        Some(Value::Array(levels)) => levels
+            .iter()
+            .map(|pair| match pair {
+                Value::Null => Ok(None),
+                Value::Array(pair) if pair.len() == 2 => match (pair[0].as_f64(), pair[1].as_f64()) {
+                    (Some(low), Some(high)) => Ok(Some([low, high])),
+                    _ => Err("The settings' levels are not numbers.".to_owned()),
+                },
+                _ => Err("The settings' levels are not pairs of numbers.".to_owned()),
+            })
+            .collect(),
+        Some(_) => Err("The settings' levels are not a list.".to_owned()),
+    }
 }
 
 fn nullable(s: &Value, key: &str) -> Result<Option<f64>, String> {
@@ -929,6 +954,7 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             let settings = FactorialSettings {
                 response: column(s, "response")?,
                 factors: columns(s, "factors")?,
+                levels: design_levels(s)?,
                 blocks: optional_column(s, "blocks")?,
                 order: number(s, "order")? as usize,
                 curvature: flag(s, "curvature")?,
@@ -937,11 +963,29 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             };
             factorial_script(ws, &settings, regional, natural)?
         }
+        "stat.doe.factorial.binary" => {
+            let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+            let settings = BinaryFactorialSettings {
+                response: column(s, "response")?,
+                trials: optional_column(s, "trials")?,
+                event: if has("event") { Some(text(s, "event")?) } else { None },
+                factors: columns(s, "factors")?,
+                levels: design_levels(s)?,
+                blocks: optional_column(s, "blocks")?,
+                order: number(s, "order")? as usize,
+                curvature: flag(s, "curvature")?,
+                link: text(s, "link")?,
+                alpha: number(s, "alpha")?,
+                residuals: flag(s, "residuals")?,
+            };
+            binary_factorial_script(ws, &settings, regional, natural)?
+        }
         "stat.doe.response-surface.analyze" => {
             let model = text(s, "model")?;
             let settings = SurfaceSettings {
                 response: column(s, "response")?,
                 factors: columns(s, "factors")?,
+                levels: design_levels(s)?,
                 blocks: optional_column(s, "blocks")?,
                 model: SurfaceModel::parse(&model).ok_or_else(|| format!("Unknown model: {model}."))?,
                 alpha: number(s, "alpha")?,
@@ -962,6 +1006,41 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 residuals: flag(s, "residuals")?,
             };
             mixture_script(ws, &settings, regional, natural)?
+        }
+        "stat.control-charts.time-weighted.moving-average"
+        | "stat.control-charts.time-weighted.ewma"
+        | "stat.control-charts.time-weighted.cusum" => {
+            let chart = id.rsplit('.').next().unwrap_or("ewma").to_owned();
+            let default = |key: &str, value: f64| -> Result<f64, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(value),
+                    Some(_) => number(s, key),
+                }
+            };
+            let optional = |key: &str| -> Result<Option<f64>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => number(s, key).map(Some),
+                }
+            };
+            let settings = TimeWeightedSettings {
+                columns: columns(s, "columns")?,
+                layout: text(s, "layout")?,
+                subgroup: subgroup(s)?,
+                target: optional("target")?,
+                sigma: optional("sigma")?,
+                sigma_method: match s.get("sigmaMethod") {
+                    None | Some(Value::Null) => "pooled".to_owned(),
+                    Some(_) => text(s, "sigmaMethod")?,
+                },
+                span: default("span", 3.0)? as usize,
+                lambda: default("lambda", 0.2)?,
+                width: default("width", 3.0)?,
+                k: default("k", 0.5)?,
+                h: default("h", 4.0)?,
+                chart,
+            };
+            time_weighted_script(ws, &settings, regional)?
         }
         "stat.doe.taguchi.analyze" => {
             let settings = TaguchiSettings {

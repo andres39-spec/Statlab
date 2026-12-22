@@ -73,6 +73,7 @@ El promedio móvil cruzó su línea inferior en el análisis 20. Ninguno de los 
 - **La dirección de la EWMA dice mucho.** Una pendiente constante hacia un límite es una deriva; un salto seguido de una meseta es un cambio de nivel.
 - **Los picos aislados se amortiguan.** Un valor malo mueve la EWMA solo λ veces su desviación, así que mantén una gráfica de individuos para los sobresaltos grandes.
 - **Después de una señal y una corrección**, reinicia la EWMA en μ₀ para que los datos viejos ya no la jalen.
+- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas ponderadas en el tiempo › Gráfica EWMA con Objetivo 80.0, σ 1.2, λ 0.2 y L 3 da estos valores de z y límites; marca el análisis 20 (z 78.767 contra el límite inferior 78.80008) y dibuja los límites abriéndose desde 80.0 ± 0.72.
 
 ## Errores comunes
 

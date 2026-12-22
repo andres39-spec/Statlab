@@ -229,6 +229,7 @@ const STAT: MenuEntry = submenu(
                         command("general", "Create general full factorial design…", "Crear diseño factorial completo general…"),
                         SEP,
                         command("analyze", "Analyze factorial design…", "Analizar diseño factorial…"),
+                        command("binary", "Analyze binary response…", "Analizar respuesta binaria…"),
                     ],
                 ),
                 submenu(
@@ -322,9 +323,9 @@ const STAT: MenuEntry = submenu(
                     "Time-weighted charts",
                     "Gráficas ponderadas en el tiempo",
                     &[
-                        leaf("moving-average", "Moving average chart", "Gráfica de promedio móvil", "P8"),
-                        leaf("ewma", "EWMA chart", "Gráfica EWMA", "P8"),
-                        leaf("cusum", "CUSUM chart", "Gráfica CUSUM", "P8"),
+                        command("moving-average", "Moving average chart…", "Gráfica de promedio móvil…"),
+                        command("ewma", "EWMA chart…", "Gráfica EWMA…"),
+                        command("cusum", "CUSUM chart…", "Gráfica CUSUM…"),
                     ],
                 ),
                 submenu(

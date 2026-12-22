@@ -300,10 +300,81 @@ fn grouped_shape() -> Shape {
 
 /// The kind of control chart a command draws, if it draws one.
 fn chart_kind(id: &str) -> Option<&str> {
-    id.strip_prefix("stat.control-charts.").and_then(|rest| rest.split_once('.')).map(|(_, kind)| kind)
+    id.strip_prefix("stat.control-charts.")
+        .and_then(|rest| rest.split_once('.'))
+        .filter(|(family, _)| matches!(*family, "subgroups" | "individuals" | "attributes"))
+        .map(|(_, kind)| kind)
+}
+
+/// The time-weighted charts' settings: the data as a control chart's, the target and the standard
+/// deviation if known, how σ is estimated within subgroups, and each chart's own numbers.
+fn time_weighted_shape(id: &str) -> Shape {
+    let mut fields = vec![
+        ("columns", columns(1, MANY)),
+        ("layout", layout()),
+        ("subgroup", subgroup()),
+        ("target", nullable(num())),
+        ("sigma", nullable(num_from(0.0, f64::INFINITY))),
+        ("sigmaMethod", choice(SIGMA_METHODS)),
+    ];
+    match id {
+        "stat.control-charts.time-weighted.moving-average" => {
+            fields.push(("span", whole(2.0, 100.0)));
+            fields.push(("width", num_from(0.0, 10.0)));
+        }
+        "stat.control-charts.time-weighted.ewma" => {
+            fields.push(("lambda", num_from(0.0, 1.0)));
+            fields.push(("width", num_from(0.0, 10.0)));
+        }
+        _ => {
+            fields.push(("k", num_from(0.0, 10.0)));
+            fields.push(("h", num_from(0.0, 100.0)));
+        }
+    }
+    obj(fields)
+}
+
+/// One column in subgroups of a whole size (1 for individual values) or by an ID column apart from
+/// it, or a subgroup per row of at least two columns; a target and σ above 0; λ, L and h above 0.
+fn time_weighted_ok(s: &Js) -> bool {
+    let count = items(s, "columns").len();
+    let data_ok = if word(s, "layout") == "rows" {
+        count >= 2
+    } else {
+        count == 1
+            && match field(field(s, "subgroup"), "kind") {
+                Js::String(kind) if kind == "number" => whole_at_least(n(field(s, "subgroup"), "value"), 1.0),
+                _ => n(field(s, "subgroup"), "column") != items(s, "columns").first().and_then(maybe).unwrap_or(f64::NAN),
+            }
+    };
+    let positive = |key: &str| match field(s, key) {
+        Js::Number(x) => *x > 0.0,
+        _ => true,
+    };
+    data_ok && positive("sigma") && positive("lambda") && positive("width") && positive("h")
 }
 
 /// A test of means' confidence level, in percent in files and recipes.
+/// A designed experiment's factors' low and high levels, each null to take them from the data: the
+/// whole list null, or one entry for each factor.
+fn design_levels(most: usize) -> Shape {
+    nullable(list(nullable(list(num(), 2, 2)), 1, most))
+}
+
+/// The levels, when given, one for each factor, each low below high.
+fn levels_fit(s: &Js, factors: usize) -> bool {
+    match field(s, "levels") {
+        Js::Array(levels) => {
+            levels.len() == factors
+                && levels.iter().all(|pair| match pair {
+                    Js::Array(pair) => matches!((maybe(&pair[0]), maybe(&pair[1])), (Some(low), Some(high)) if low < high),
+                    _ => true,
+                })
+        }
+        _ => true,
+    }
+}
+
 fn means_level() -> Shape {
     Shape::Percent { min: 1.0, max: 99.99 }
 }
@@ -778,6 +849,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
     if chart_kind(id).is_some() {
         return Some(chart_shape());
     }
+    if id.starts_with("stat.control-charts.time-weighted.") {
+        return Some(time_weighted_shape(id));
+    }
     Some(match id {
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
@@ -1115,15 +1189,30 @@ pub fn shape_of(id: &str) -> Option<Shape> {
         "stat.doe.factorial.analyze" => obj(vec![
             ("response", Shape::Column),
             ("factors", columns(1, MOST_DESIGN_FACTORS)),
+            ("levels", design_levels(MOST_DESIGN_FACTORS)),
             ("blocks", Shape::OptionalColumn),
             ("order", whole(1.0, MOST_DESIGN_FACTORS as f64)),
             ("curvature", Shape::Bool),
             ("alpha", num_from(0.000_001, 0.5)),
             ("residuals", Shape::Bool),
         ]),
+        "stat.doe.factorial.binary" => obj(vec![
+            ("response", Shape::Column),
+            ("trials", Shape::OptionalColumn),
+            ("event", nullable(Shape::Text(200))),
+            ("factors", columns(1, MOST_DESIGN_FACTORS)),
+            ("levels", design_levels(MOST_DESIGN_FACTORS)),
+            ("blocks", Shape::OptionalColumn),
+            ("order", whole(1.0, MOST_DESIGN_FACTORS as f64)),
+            ("curvature", Shape::Bool),
+            ("link", choice(GLM_LINKS)),
+            ("alpha", num_from(0.000_001, 0.5)),
+            ("residuals", Shape::Bool),
+        ]),
         "stat.doe.response-surface.analyze" => obj(vec![
             ("response", Shape::Column),
             ("factors", columns(2, 10)),
+            ("levels", design_levels(10)),
             ("blocks", Shape::OptionalColumn),
             ("model", choice(&["full", "linear", "squares", "interactions"])),
             ("alpha", num_from(0.000_001, 0.5)),
@@ -1201,6 +1290,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
 pub fn valid(id: &str, s: &Js) -> bool {
     if let Some(kind) = chart_kind(id) {
         return chart_valid(kind, s);
+    }
+    if id.starts_with("stat.control-charts.time-weighted.") {
+        return time_weighted_ok(s);
     }
     match id {
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
@@ -1331,7 +1423,21 @@ pub fn valid(id: &str, s: &Js) -> bool {
             let count = used.len();
             used.sort_by(f64::total_cmp);
             used.dedup();
-            used.len() == count && factors > 0 && n(s, "alpha") > 0.0
+            used.len() == count && factors > 0 && n(s, "alpha") > 0.0 && levels_fit(s, factors)
+        }
+        "stat.doe.factorial.binary" => {
+            let mut used: Vec<f64> = items(s, "factors").iter().filter_map(maybe).collect();
+            let factors = used.len();
+            used.push(n(s, "response"));
+            for extra in ["trials", "blocks"] {
+                if is_column(s, extra) {
+                    used.push(n(s, extra));
+                }
+            }
+            let count = used.len();
+            used.sort_by(f64::total_cmp);
+            used.dedup();
+            used.len() == count && factors > 0 && n(s, "alpha") > 0.0 && levels_fit(s, factors)
         }
         "stat.doe.mixture.analyze" => {
             let mut used: Vec<f64> = items(s, "components").iter().filter_map(maybe).collect();

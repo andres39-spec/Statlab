@@ -434,6 +434,18 @@ For a subgroup of size n:
 
 The patterns that signal a special cause are in [tests for special causes](learn:special-cause-tests).
 
+### Time-weighted charts
+
+Each subgroup mean x̄ᵢ (a single value when every subgroup has one) is weighed against a target μ₀, given or the mean of every value, and a standard deviation σ, given or estimated within subgroups as the Shewhart charts do (for single values, the average moving range over d₂(2) = 1.128):
+
+```formula
+Moving average of span w:  Mᵢ = (x̄ᵢ + x̄ᵢ₋₁ + … + x̄ᵢ₋ᵥ₊₁)/wᵢ,   limits μ₀ ± L·σ·√(Σ 1/nⱼ)/wᵢ
+EWMA of weight λ:  zᵢ = λx̄ᵢ + (1 − λ)zᵢ₋₁ from z₀ = μ₀,   Var(zᵢ) = λ²σ²/nᵢ + (1 − λ)²Var(zᵢ₋₁) from 0,   limits μ₀ ± L√Var(zᵢ)
+CUSUM:  Zᵢ = (x̄ᵢ − μ₀)/(σ/√nᵢ),   Sᴴᵢ = max(0, Sᴴᵢ₋₁ + Zᵢ − k),   Sᴸᵢ = max(0, Sᴸᵢ₋₁ − Zᵢ − k),   a signal past h
+```
+
+wᵢ is the number of means in Mᵢ, fewer than w at the start, so the first limits are wider. With subgroups of one size n the EWMA's variance is (σ²/n)·λ/(2 − λ)·[1 − (1 − λ)²ⁱ], and its limits widen toward μ₀ ± Lσ√(λ/((2 − λ)n)). The CUSUM's sums are drawn times σ/√n against ±h·σ/√n when every subgroup has n values, and in standard deviations against ±h when they differ; where Sᴴ first passes h after N periods above 0, the new mean is estimated as μ₀ + kσ/√n + Sᴴσ/(N√n), and likewise below. Defaults: w = 3, λ = 0.2, L = 3, k = 0.5 and h = 4. See the [moving average chart](learn:moving-average-chart), the [EWMA chart](learn:ewma-chart) and the [CUSUM chart](learn:cusum-chart).
+
 ## Process capability
 
 LSL and USL are the specification limits, T the target and μ the process mean. Capability indices (Cp, Cpk) use σ within; performance indices (Pp, Ppk) use the overall standard deviation s. With K = 6, the usual process spread:
@@ -765,7 +777,7 @@ StatLab solves each least squares by Householder QR in double-double arithmetic.
 
 ## Analyze factorial design
 
-Each factor is coded to −1 at its low level and +1 at its high (0 at a center point), and the model, the constant, the blocks coded (1, 0, −1), every term up to the order chosen as a product of its factors' codes, and an indicator of the center points for curvature, is fitted by least squares. A term whose column is a combination of the columns before it is aliased and left out, named with what it is aliased with. Each term's effect is twice its coefficient, the change from the low level to the high:
+Each factor is coded to −1 at its low level and +1 at its high (0 at a center point); with planned levels given, a run set off them is coded as it was run, x_coded = (2x − low − high) / (high − low). The model, the constant, the blocks coded (1, 0, −1), every term up to the order chosen as a product of its factors' codes, and an indicator of the center points for curvature, is fitted by least squares. A term whose column is a combination of the columns before it is aliased and left out, named with what it is aliased with. Each term's effect is twice its coefficient, the change from the low level to the high:
 
 ```formula
 effect = 2b,   SE effect = 2·S·√cⱼⱼ,   t = b / SE coef,   cⱼⱼ the term's diagonal of (XᵀX)⁻¹
@@ -781,6 +793,18 @@ ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)
 ```
 
 The Pareto chart draws |effect| (or |t| when there is error) against the margin; the normal and half-normal plots draw each effect against Φ⁻¹((i − 0.5)/m) and Φ⁻¹(0.5 + 0.5(i − 0.5)/m). The equation in uncoded units substitutes (x − m)/h for each numeric factor. StatLab solves the least squares by Householder QR in double-double arithmetic. See [effects plots](learn:effects-plots) and [factorial designs](learn:factorial-design).
+
+## Analyze binary response
+
+A factorial design whose response is an event (a part passes or fails, a weld holds or breaks), one a row or as events out of each run's trials. The design is coded as in Analyze factorial design (planned levels and botched runs too) and each term, a product of its factors' codes, the blocks (1, 0, −1) and the center points' indicator are fitted as in binary logistic regression, by maximum likelihood on the logit, normit or gompit link:
+
+```formula
+g(πᵢ) = b₀ + Σ blocks + Σ bⱼ xⱼ,   effect = 2b (on the link's scale),   z = b / SE(b),   SE(b) = √[(XᵀWX)⁻¹]ⱼⱼ
+odds ratio (logit, a factor in no interaction kept) = e^(2b),   interval e^(2(b ± z₁₋α/₂·SE(b)))
+adjusted deviance(term) = D(without it) − D,   p = P(χ²_df > adjusted deviance)
+```
+
+The effects plots draw each z against z₁₋α/₂; the deviance and Pearson tests, deviance R², AIC, AICc, BIC and the ROC area are binary logistic regression's. Terms that separate the events from the nonevents (a level with only events, or with none) leave no finite fit, and the data are refused. See [binary logistic regression](learn:binary-logistic-regression) and [factorial designs](learn:factorial-design).
 
 ## Analyze response surface design
 

@@ -47,12 +47,13 @@ pub struct GlmSettings {
     pub predict: bool,
 }
 
-const SCRIPT: &str = r#"EPS = 2.0 ** -52
+pub(crate) const SCRIPT: &str = r#"EPS = 2.0 ** -52
 ALIAS = Fraction(1, 10**18)  # (1e-9)^2: a column is aliased when what is left of it is this share of its spread
 MOST_EQUATIONS = 64
 MOST_STEPS = 100
 CONVERGED = 1e-12  # a step this small against each coefficient's standard error ends the scoring
-STAGNANT = 1e-9  # steps below this share that no longer shrink fourfold are rounding
+STAGNANT = 1e-9  # steps below this share that no longer shrink are rounding
+STALLED = 0.8  # the normit and gompit converge only linearly, so a step shrinking less than this has stalled
 SEPARATED = 1e-13
 LEVERAGE_ONE = 1e-12
 ROOT_TWO_PI = math.sqrt(2 * math.pi)
@@ -408,10 +409,12 @@ def fit(model, how=None):
             se = math.sqrt(float(inverse[j][j]))
             if se > 0:
                 worst = max(worst, abs(step) / se)
-        if worst <= CONVERGED or (worst < STAGNANT and worst > 0.25 * last):
+        if worst <= CONVERGED or (worst < STAGNANT and worst > STALLED * last):
             converged = True
             break
         last = worst
+    # Steps still shrinking slowly at rounding's level when the steps run out are as close as it gets.
+    converged = converged or last < STAGNANT
     mu, rest, d, w = means(X, b, how)
     rate = sum(Y) / sum(math.exp(o) for o in offset)
     separated = any(

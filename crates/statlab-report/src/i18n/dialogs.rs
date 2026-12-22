@@ -1772,9 +1772,18 @@ pub const facFactorsHint: Localized = Localized {
 };
 pub const facNoFactor: Localized = Localized { en: "Choose at least one factor.", es: "Elige al menos un factor." };
 pub const facTooManyFactors: Localized = Localized { en: "Choose at most {max} factors.", es: "Elige como máximo {max} factores." };
+pub const facLevels: Localized = Localized { en: "Planned levels (optional)", es: "Niveles planeados (opcional)" };
+pub const facLevelsHint: Localized = Localized {
+    en: "For runs that missed their settings: each numeric factor's low and high level, in the order chosen, with a semicolon between factors, such as 150 170; ; 0.5 1.5. A factor left empty takes its levels from the data.",
+    es: "Para corridas que no quedaron en sus ajustes: el nivel bajo y alto de cada factor numérico, en el orden elegido, con punto y coma entre factores, como 150 170; ; 0.5 1.5. Un factor vacío toma sus niveles de los datos.",
+};
+pub const facLevelsInvalid: Localized = Localized {
+    en: "Write each factor's low level, a space and its high level, the low one smaller, with a semicolon between factors and no more entries than factors.",
+    es: "Escribe el nivel bajo de cada factor, un espacio y su nivel alto, el bajo menor, con punto y coma entre factores y no más entradas que factores.",
+};
 pub const facNotTwoLevels: Localized = Localized {
-    en: "{name} has {count} different values; a factor needs two levels, or three numbers with the middle one a center point.",
-    es: "{name} tiene {count} valores distintos; un factor necesita dos niveles, o tres números con el del medio como punto central.",
+    en: "{name} has {count} different values; a factor needs two levels, or three numbers with the middle one a center point. If some runs missed their settings, give its planned levels below.",
+    es: "{name} tiene {count} valores distintos; un factor necesita dos niveles, o tres números con el del medio como punto central. Si algunas corridas no quedaron en sus ajustes, da sus niveles planeados abajo.",
 };
 pub const facBlocks: Localized = Localized { en: "Blocks (optional)", es: "Bloques (opcional)" };
 pub const facBlocksHint: Localized = Localized {
@@ -1789,6 +1798,57 @@ pub const facOrderAll: Localized = Localized { en: "Every interaction", es: "Tod
 pub const facCurvature: Localized =
     Localized { en: "Test the center points for curvature", es: "Probar la curvatura con los puntos centrales" };
 pub const facAlpha: Localized = Localized { en: "Significance level (α)", es: "Nivel de significancia (α)" };
+pub const twdColumn: Localized = Localized { en: "Column, values in time order", es: "Columna, valores en orden de tiempo" };
+pub const twdSizeHint: Localized = Localized {
+    en: "1 for individual values; the subgroups are consecutive rows.",
+    es: "1 para valores individuales; los subgrupos son filas consecutivas.",
+};
+pub const twdSpan: Localized =
+    Localized { en: "Span (subgroup means in each average)", es: "Amplitud (medias de subgrupo en cada promedio)" };
+pub const twdSpanHint: Localized =
+    Localized { en: "A whole number from 2 to 100; 3 to 5 is common.", es: "Un entero de 2 a 100; de 3 a 5 es lo común." };
+pub const twdSpanInvalid: Localized = Localized { en: "Enter a whole number from 2 to 100.", es: "Escribe un entero de 2 a 100." };
+pub const twdLambda: Localized = Localized { en: "Weight of the newest mean (λ)", es: "Peso de la media más reciente (λ)" };
+pub const twdLambdaHint: Localized = Localized {
+    en: "Above 0 and at most 1; 0.05 to 0.2 for small shifts, 1 charts the means themselves.",
+    es: "Mayor que 0 y a lo sumo 1; de 0.05 a 0.2 para cambios pequeños, 1 grafica las medias mismas.",
+};
+pub const twdLambdaInvalid: Localized =
+    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y a lo sumo 1." };
+pub const twdWidth: Localized =
+    Localized { en: "Limits' width (standard deviations, L)", es: "Ancho de los límites (desviaciones estándar, L)" };
+pub const twdWidthHint: Localized =
+    Localized { en: "Usually 3; a little less for a small weight.", es: "Normalmente 3; un poco menos para un peso pequeño." };
+pub const twdWidthInvalid: Localized =
+    Localized { en: "Enter a number above 0 and at most 10.", es: "Escribe un número mayor que 0 y a lo sumo 10." };
+pub const twdK: Localized = Localized { en: "Reference value (k)", es: "Valor de referencia (k)" };
+pub const twdKHint: Localized = Localized {
+    en: "In standard deviations of a subgroup mean: half the shift to detect, usually 0.5.",
+    es: "En desviaciones estándar de una media de subgrupo: la mitad del cambio a detectar, normalmente 0.5.",
+};
+pub const twdKInvalid: Localized = Localized { en: "Enter a number from 0 to 10.", es: "Escribe un número de 0 a 10." };
+pub const twdH: Localized = Localized { en: "Decision interval (h)", es: "Intervalo de decisión (h)" };
+pub const twdHHint: Localized = Localized {
+    en: "In standard deviations of a subgroup mean: usually 4, or 5 for fewer false alarms.",
+    es: "En desviaciones estándar de una media de subgrupo: normalmente 4, o 5 para menos falsas alarmas.",
+};
+pub const twdHInvalid: Localized =
+    Localized { en: "Enter a number above 0 and at most 100.", es: "Escribe un número mayor que 0 y a lo sumo 100." };
+pub const twdTarget: Localized = Localized { en: "Target (μ₀)", es: "Objetivo (μ₀)" };
+pub const twdTargetHint: Localized =
+    Localized { en: "Leave empty for the mean of every value.", es: "Déjalo vacío para usar la media de todos los valores." };
+pub const twdSigma: Localized = Localized { en: "Standard deviation (σ)", es: "Desviación estándar (σ)" };
+pub const twdSigmaHint: Localized =
+    Localized { en: "Leave empty to estimate it from the data.", es: "Déjalo vacío para estimarla con los datos." };
+pub const twdPositive: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const twdMethodHint: Localized = Localized {
+    en: "Individual values always take the average moving range.",
+    es: "Los valores individuales siempre usan el rango móvil promedio.",
+};
+pub const bfacAlphaHint: Localized = Localized {
+    en: "For the tests of the terms and the critical value on the effects plots.",
+    es: "Para las pruebas de los términos y el valor crítico en las gráficas de efectos.",
+};
 pub const facAlphaHint: Localized = Localized {
     en: "For the tests and for the margins of Lenth's method on the effects plots.",
     es: "Para las pruebas y para los márgenes del método de Lenth en las gráficas de efectos.",
@@ -2744,6 +2804,9 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("facNoFactor", facNoFactor),
     ("facTooManyFactors", facTooManyFactors),
     ("facNotTwoLevels", facNotTwoLevels),
+    ("facLevels", facLevels),
+    ("facLevelsHint", facLevelsHint),
+    ("facLevelsInvalid", facLevelsInvalid),
     ("facBlocks", facBlocks),
     ("facBlocksHint", facBlocksHint),
     ("facOrder", facOrder),
@@ -2754,6 +2817,30 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("facCurvature", facCurvature),
     ("facAlpha", facAlpha),
     ("facAlphaHint", facAlphaHint),
+    ("bfacAlphaHint", bfacAlphaHint),
+    ("twdColumn", twdColumn),
+    ("twdSizeHint", twdSizeHint),
+    ("twdSpan", twdSpan),
+    ("twdSpanHint", twdSpanHint),
+    ("twdSpanInvalid", twdSpanInvalid),
+    ("twdLambda", twdLambda),
+    ("twdLambdaHint", twdLambdaHint),
+    ("twdLambdaInvalid", twdLambdaInvalid),
+    ("twdWidth", twdWidth),
+    ("twdWidthHint", twdWidthHint),
+    ("twdWidthInvalid", twdWidthInvalid),
+    ("twdK", twdK),
+    ("twdKHint", twdKHint),
+    ("twdKInvalid", twdKInvalid),
+    ("twdH", twdH),
+    ("twdHHint", twdHHint),
+    ("twdHInvalid", twdHInvalid),
+    ("twdTarget", twdTarget),
+    ("twdTargetHint", twdTargetHint),
+    ("twdSigma", twdSigma),
+    ("twdSigmaHint", twdSigmaHint),
+    ("twdPositive", twdPositive),
+    ("twdMethodHint", twdMethodHint),
     ("tagArray", tagArray),
     ("tagArrayHint", tagArrayHint),
     ("tagFactorCount", tagFactorCount),

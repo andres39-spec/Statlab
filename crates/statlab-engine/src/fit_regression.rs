@@ -697,9 +697,9 @@ impl<'a> Prepared<'a> {
                 if own.is_empty() {
                     return self.test(solved, 0, 0.0);
                 }
-                let block: Vec<Vec<f64>> = own.iter().map(|&a| own.iter().map(|&b| solved.inverse[a][b]).collect()).collect();
-                let b: Vec<f64> = own.iter().map(|&j| solved.fit.coefficients[j]).collect();
-                self.test(solved, own.len(), quadratic_form(&block, &b).max(0.0))
+                // A flat response explains nothing: its coefficients are exactly 0 (set in `solve`).
+                let ss = if solved.fit.sst == 0.0 { 0.0 } else { solved.fit.adjusted_ss(&own).max(0.0) };
+                self.test(solved, own.len(), ss)
             })
             .collect()
     }

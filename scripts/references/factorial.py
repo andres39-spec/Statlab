@@ -31,6 +31,10 @@ Lenth's (1989) "Quick and easy analysis of unreplicated factorials" (Technometri
 - Each row's fit, residual, leverage and standardized residual e/(S sqrt(1 - h)); a row is
   unusual past |2| or a leverage above min(3p/n, 0.99).
 
+A run whose settings missed their planned levels (a botched run) is coded as it was run, (x - m)/h,
+any number; a center point has every factor at 0; the alias chains then compare the products as
+they are, so a botched run usually breaks every chain.
+
 The published checks: Montgomery's filtration rate (Example 6.2, the unreplicated 2^4 and its
 reduced model's analysis of variance, Table 6.13) and the Learn articles' worked examples (the
 bracket adhesive's 2^(4-1) with three center points, and the copper etch's unreplicated 2^3 judged by
@@ -124,7 +128,7 @@ def analyze(inp):
     nb = max(blocks) + 1 if blocks else 1
 
     def product(term, i):
-        return math.prod(factors[f][i] for f in term)
+        return math.prod(mp.mpf(factors[f][i]) for f in term)
 
     sources, X = [('constant',)], [[mp.mpf(1)] * n]
     for b in range(nb - 1):
@@ -364,7 +368,8 @@ def analyze(inp):
     for c in coefficients:
         del c['_t'], c['_b']
     return {
-        'n': n, 'rank': p, 'cornerPoints': corners, 'centerPoints': centers, 'blocks': nb, 'model': model,
+        'n': n, 'rank': p, 'cornerPoints': corners, 'centerPoints': centers, 'blocks': nb,
+        'botched': sum(1 for i in range(n) if any(f[i] not in (-1, 0, 1) for f in factors)), 'model': model,
         'coefficients': coefficients, 's': number(s),
         'rSquared': number(1 - sse / sst) if sst > 0 else None,
         'rSquaredAdj': number(1 - mse / (sst / (n - 1))) if sst > 0 and df > 0 else None,
@@ -457,6 +462,39 @@ case('A 2^3 with every effect and four center points', y, f3, every(3, 3), range
 case('The filtration rate times 1e150', [v * 1e150 for v in FILTRATION], full(4), [[0], [2], [3], [0, 2], [0, 3]])
 case('The filtration rate times 1e-150', [v * 1e-150 for v in FILTRATION], full(4), [[0], [2], [3], [0, 2], [0, 3]])
 case('The filtration rate a billion off', [v + 1e9 for v in FILTRATION], full(4), every(4, 2), ranges=[[100, 300], [1e6, 2e6], [0.001, 0.002], [-5, 5]])
+
+# Botched runs: settings that missed their planned levels, coded as they were run, (x - m)/h.
+# Montgomery's filtration rate with temperature set 3% short on run 4 and the stirring rate 8%
+# high on run 13: the effects are no longer orthogonal, and no term aliases another.
+botched = [list(f) for f in full(4)]
+botched[0][3] = 0.94
+botched[3][12] = 1.08
+out = case("The filtration rate with two botched runs", FILTRATION, botched, every(4, 2), ranges=[[24, 35], [10, 15], [2, 4], [15, 30]])
+check(out['botched'] == 2 and out['aliases'] == [], 'botched runs: counted, no alias chains')
+case("The filtration rate with two botched runs, reduced", FILTRATION, botched, [[0], [2], [3], [0, 2], [0, 3]])
+# The bracket adhesive with a center point run off the middle on one factor and a corner run past
+# its level: the center points keep their indicator, and the run off the middle is a corner run.
+adhesive_botched = [list(f) for f in adhesive_factors]
+adhesive_botched[1][9] = 0.1
+adhesive_botched[2][5] = -1.2
+out = case("The bracket adhesive with a center point off the middle", ADHESIVE, adhesive_botched, every(4, 2),
+           ranges=[[60, 80], [20, 40], [2, 4], [2, 3]])
+check(out['centerPoints'] == 2 and out['botched'] == 2, 'one center point less')
+# A replicated 2^3 in two blocks, three runs botched, every interaction, and a text factor.
+rep_botched = [list(f) for f in rep]
+rep_botched[0][2] = 1.15
+rep_botched[2][9] = -0.85
+rep_botched[0][14] = -1.05
+y = [round(50 + 4 * rep_botched[0][i] - 2 * rep_botched[1][i] + 1.5 * rep_botched[0][i] * rep_botched[2][i] + rng.gauss(0, 1), 2)
+     for i in range(16)]
+case('A replicated 2^3 in two blocks with three botched runs', y, rep_botched, every(3, 3), blocks=[0] * 8 + [1] * 8,
+     ranges=[[150, 170], None, [0.5, 1.5]])
+# Botched settings far from the levels and values a billion off.
+far = [list(f) for f in full(3)]
+far[1][4] = 0.3
+far[2][7] = 2.5
+case('A 2^3 with a run far off its level, a billion off', [v + 1e9 for v in [12.1, 15.4, 13.0, 17.9, 11.6, 16.2, 13.8, 18.5]],
+     far, every(3, 1), ranges=[[100, 300], [1e6, 2e6], [0.001, 0.002]])
 
 json.dump({'cases': CASES}, sys.stdout, indent=1, ensure_ascii=False, allow_nan=False)
 print()

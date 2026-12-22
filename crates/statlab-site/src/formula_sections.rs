@@ -124,6 +124,14 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized { en: "Time-weighted charts", es: "Gráficas ponderadas en el tiempo" },
+        tools: &[
+            "stat.control-charts.time-weighted.moving-average",
+            "stat.control-charts.time-weighted.ewma",
+            "stat.control-charts.time-weighted.cusum",
+        ],
+    },
+    FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
         tools: &["stat.quality.capability.normal", "stat.quality.capability.summary"],
     },
@@ -182,6 +190,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     FormulaSection {
         heading: Localized { en: "Analyze factorial design", es: "Analizar diseño factorial" },
         tools: &["stat.doe.factorial.analyze"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Analyze binary response", es: "Analizar respuesta binaria" },
+        tools: &["stat.doe.factorial.binary"],
     },
     FormulaSection {
         heading: Localized { en: "Analyze response surface design", es: "Analizar diseño de superficie de respuesta" },

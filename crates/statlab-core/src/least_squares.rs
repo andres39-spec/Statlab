@@ -48,6 +48,9 @@ pub struct LeastSquares {
     pub residuals: Vec<f64>,
     /// Each row's leverage, wᵢ·xᵢᵀ(XᵀWX)⁻¹xᵢ.
     pub leverage: Vec<f64>,
+    /// Each row's 1 − leverage, taken in double-double before rounding, so a leverage near 1 (a
+    /// run far from the rest) keeps its distance from 1.
+    pub unleveraged: Vec<f64>,
     /// The kept columns' indices, in order.
     kept: Vec<usize>,
     /// Each column's power-of-two scale, and the response's.
@@ -189,6 +192,7 @@ pub fn least_squares(columns: &[Vec<Dd>], y: &[f64], weights: Option<&[f64]>) ->
     let mut fitted = Vec::with_capacity(n);
     let mut residuals = Vec::with_capacity(n);
     let mut leverage = Vec::with_capacity(n);
+    let mut unleveraged = Vec::with_capacity(n);
     let mut sse = Dd::ZERO;
     for i in 0..n {
         let row: Vec<Dd> = kept.iter().map(|&j| columns[j][i].scale(column_shift[j])).collect();
@@ -198,7 +202,9 @@ pub fn least_squares(columns: &[Vec<Dd>], y: &[f64], weights: Option<&[f64]>) ->
         fitted.push(ldexp(fit.to_f64(), -response_shift));
         residuals.push(ldexp(e.to_f64(), -response_shift));
         let h = (0..rank).fold(Dd::ZERO, |h, k| h + crate::double_double::sum((0..=k).map(|m| row[m] * r_inverse[m][k])).square());
-        leverage.push((h * root_weights[i].square()).to_f64());
+        let h = h * root_weights[i].square();
+        leverage.push(h.to_f64());
+        unleveraged.push((Dd::new(1.0) - h).to_f64());
     }
     let sse = ldexp(sse.to_f64(), -2 * response_shift - 2 * weight_shift);
 
@@ -212,6 +218,7 @@ pub fn least_squares(columns: &[Vec<Dd>], y: &[f64], weights: Option<&[f64]>) ->
         fitted,
         residuals,
         leverage,
+        unleveraged,
         kept,
         column_shift,
         response_shift,
@@ -235,6 +242,52 @@ impl LeastSquares {
             }
         }
         out
+    }
+
+    /// b'V⁻¹b over these columns (each one kept; V their block of (XᵀWX)⁻¹): what the error sum of
+    /// squares would grow by without them, a group's adjusted sum of squares. Worked in
+    /// double-double from R⁻¹ and the coefficients, so columns nearly aliased with others, whose
+    /// block of the inverse rounded to doubles would cost digits, keep theirs; NaN when a column is
+    /// aliased or the block is singular.
+    pub fn adjusted_ss(&self, own: &[usize]) -> f64 {
+        let Some(places) = own.iter().map(|j| self.kept.iter().position(|k| k == j)).collect::<Option<Vec<usize>>>() else {
+            return f64::NAN;
+        };
+        let rank = self.kept.len();
+        let k = places.len();
+        // [S | b] in scaled units, S the block of (XₛᵀWₛXₛ)⁻¹ = R⁻¹R⁻ᵀ.
+        let mut m: Vec<Vec<Dd>> = places
+            .iter()
+            .map(|&a| {
+                places
+                    .iter()
+                    .map(|&b| crate::double_double::sum((a.max(b)..rank).map(|c| self.r_inverse[a][c] * self.r_inverse[b][c])))
+                    .chain([self.scaled_coefficients[a]])
+                    .collect()
+            })
+            .collect();
+        for col in 0..k {
+            let pivot = (col..k).max_by(|&i, &j| m[i][col].hi.abs().total_cmp(&m[j][col].hi.abs())).unwrap_or(col);
+            m.swap(col, pivot);
+            if m[col][col].hi == 0.0 {
+                return f64::NAN;
+            }
+            let (above, below) = m.split_at_mut(col + 1);
+            let pivot_row = &above[col];
+            for row in below {
+                let factor = row[col] / pivot_row[col];
+                for (value, &top) in row.iter_mut().zip(pivot_row).skip(col) {
+                    *value = *value - factor * top;
+                }
+            }
+        }
+        let mut solution = vec![Dd::ZERO; k];
+        for i in (0..k).rev() {
+            let s = crate::double_double::sum((i + 1..k).map(|j| m[i][j] * solution[j]));
+            solution[i] = (m[i][k] - s) / m[i][i];
+        }
+        let form = crate::double_double::sum(places.iter().zip(&solution).map(|(&a, &c)| self.scaled_coefficients[a] * c));
+        ldexp(form.to_f64(), -2 * self.response_shift - 2 * self.weight_shift)
     }
 
     /// The fit at a row of the design matrix (every column's value, aliased ones too) and

@@ -133,6 +133,50 @@ fn subgroup_chart() -> Notes {
     ]
 }
 
+/// The time-weighted charts' notes, with each chart's own two numbers.
+fn time_weighted_chart(own: [(&'static str, Text); 2]) -> Notes {
+    let mut notes = vec![
+        (
+            "columns",
+            numeric_columns(
+                "one column of values in time order; with \"rows\", the columns that together hold one subgroup per row",
+                "una columna de valores en orden de tiempo; con \"rows\", las columnas que juntas tienen un subgrupo por fila",
+            ),
+        ),
+        ("layout", subgroup_layout()),
+        (
+            "subgroup",
+            n(
+                "With \"column\": the subgroup size ({\"kind\": \"number\", \"value\": n}, 1 for individual values, the default) or a column of subgroup IDs ({\"kind\": \"column\", \"column\": i}).",
+                "Con \"column\": el tamaño del subgrupo ({\"kind\": \"number\", \"value\": n}, 1 para valores individuales, por omisión) o una columna de identificadores de subgrupo ({\"kind\": \"column\", \"column\": i}).",
+            ),
+        ),
+        (
+            "target",
+            n(
+                "The value the process should run at, μ₀, or null (the default) for the mean of every value.",
+                "El valor en que debe operar el proceso, μ₀, o null (por omisión) para la media de todos los valores.",
+            ),
+        ),
+        (
+            "sigma",
+            n(
+                "The process's standard deviation σ if known, above 0, or null (the default) to estimate it: within subgroups, or by the average moving range for individual values.",
+                "La desviación estándar σ del proceso si se conoce, mayor que 0, o null (por omisión) para estimarla: dentro de subgrupos, o por el rango móvil promedio para valores individuales.",
+            ),
+        ),
+        (
+            "sigmaMethod",
+            n(
+                "How σ is estimated within subgroups: \"pooled\" (the default), \"sbar\" or \"rbar\"; individual values always take the average moving range.",
+                "Cómo se estima σ dentro de subgrupos: \"pooled\" (por omisión), \"sbar\" o \"rbar\"; los valores individuales siempre usan el rango móvil promedio.",
+            ),
+        ),
+    ];
+    notes.extend(own);
+    notes
+}
+
 fn individuals_chart() -> Notes {
     vec![
         ("columns", numeric_columns("one chart each, values in time order", "una gráfica por columna, valores en orden de tiempo")),
@@ -1792,6 +1836,54 @@ pub fn notes(id: &str) -> Notes {
             individuals_chart()
         }
         "stat.control-charts.attributes.p" | "stat.control-charts.attributes.np" => attributes_chart(defectives(), true, proportion()),
+        "stat.control-charts.time-weighted.moving-average" => time_weighted_chart([
+            (
+                "span",
+                n(
+                    "How many subgroup means each point averages, a whole number from 2 to 100 (3 by default).",
+                    "Cuántas medias de subgrupo promedia cada punto, un entero de 2 a 100 (3 por omisión).",
+                ),
+            ),
+            (
+                "width",
+                n(
+                    "How many standard deviations of a point the limits sit from the target, above 0 (3 by default).",
+                    "A cuántas desviaciones estándar de un punto quedan los límites del objetivo, mayor que 0 (3 por omisión).",
+                ),
+            ),
+        ]),
+        "stat.control-charts.time-weighted.ewma" => time_weighted_chart([
+            (
+                "lambda",
+                n(
+                    "The weight λ of the newest subgroup mean, above 0 and at most 1 (0.2 by default); 1 charts the means themselves.",
+                    "El peso λ de la media de subgrupo más reciente, mayor que 0 y a lo sumo 1 (0.2 por omisión); 1 grafica las medias mismas.",
+                ),
+            ),
+            (
+                "width",
+                n(
+                    "How many standard deviations of a point the limits sit from the target, above 0 (3 by default).",
+                    "A cuántas desviaciones estándar de un punto quedan los límites del objetivo, mayor que 0 (3 por omisión).",
+                ),
+            ),
+        ]),
+        "stat.control-charts.time-weighted.cusum" => time_weighted_chart([
+            (
+                "k",
+                n(
+                    "The reference value k, the allowance in standard deviations of a subgroup mean, from 0 to 10 (0.5 by default, half the shift to detect).",
+                    "El valor de referencia k, la holgura en desviaciones estándar de una media de subgrupo, de 0 a 10 (0.5 por omisión, la mitad del cambio a detectar).",
+                ),
+            ),
+            (
+                "h",
+                n(
+                    "The decision interval h, in standard deviations of a subgroup mean, above 0 (4 by default; 5 for fewer false alarms).",
+                    "El intervalo de decisión h, en desviaciones estándar de una media de subgrupo, mayor que 0 (4 por omisión; 5 para menos falsas alarmas).",
+                ),
+            ),
+        ]),
         "stat.control-charts.attributes.c" => {
             attributes_chart(defects(), false, n("the average count of defects per subgroup", "el promedio de defectos por subgrupo"))
         }
@@ -2042,6 +2134,13 @@ pub fn notes(id: &str) -> Notes {
                     "1 a 15 columnas, cada una con dos niveles (números o texto; los números pueden agregar puntos centrales en su punto medio), el nivel bajo el primero en orden.",
                 ),
             ),
+            (
+                "levels",
+                n(
+                    "Each factor's planned low and high levels, [low, high], or null to take them from the data; null (the default) for all of them. Give them when runs missed their settings: each run is then coded as it was set, (x − m)/h, m the levels' midpoint and h half their distance.",
+                    "Los niveles bajo y alto planeados de cada factor, [bajo, alto], o null para tomarlos de los datos; null (por omisión) para todos. Dalos cuando hubo corridas que no quedaron en sus ajustes: cada corrida se codifica entonces como se puso, (x − m)/h, m el punto medio de los niveles y h la mitad de su distancia.",
+                ),
+            ),
             ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
             (
                 "order",
@@ -2072,6 +2171,73 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.doe.factorial.binary" => vec![
+            (
+                "response",
+                n(
+                    "Each run's outcome, one a row with two values (text or numbers), or each run's count of events when \"trials\" is given.",
+                    "El resultado de cada corrida, uno por fila con dos valores (texto o números), o el conteo de eventos de cada corrida cuando se da \"trials\".",
+                ),
+            ),
+            (
+                "trials",
+                n(
+                    "A column of each run's trials (whole numbers of at least 1, at least the events), or null for one outcome a row.",
+                    "Una columna con los ensayos de cada corrida (enteros de al menos 1, al menos los eventos), o null para un resultado por fila.",
+                ),
+            ),
+            (
+                "event",
+                n(
+                    "The response's value that counts as the event, one a row, or null for the second value in sorted order.",
+                    "El valor de la respuesta que cuenta como evento, uno por fila, o null para el segundo valor en orden.",
+                ),
+            ),
+            (
+                "factors",
+                n(
+                    "1 to 15 columns, each with two levels (numbers or text; numbers may add center points at their midpoint), the low level the first in order.",
+                    "1 a 15 columnas, cada una con dos niveles (números o texto; los números pueden agregar puntos centrales en su punto medio), el nivel bajo el primero en orden.",
+                ),
+            ),
+            (
+                "levels",
+                n(
+                    "Each factor's planned low and high levels, [low, high], or null to take them from the data; null (the default) for all of them. Give them when runs missed their settings: each run is then coded as it was set, (x − m)/h, m the levels' midpoint and h half their distance.",
+                    "Los niveles bajo y alto planeados de cada factor, [bajo, alto], o null para tomarlos de los datos; null (por omisión) para todos. Dalos cuando hubo corridas que no quedaron en sus ajustes: cada corrida se codifica entonces como se puso, (x − m)/h, m el punto medio de los niveles y h la mitad de su distancia.",
+                ),
+            ),
+            ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
+            (
+                "order",
+                n(
+                    "The highest order of the terms: 1 for the main effects, 2 adds the two-factor interactions (the default), up to the number of factors.",
+                    "El orden más alto de los términos: 1 para los efectos principales, 2 agrega las interacciones de dos factores (por omisión), hasta el número de factores.",
+                ),
+            ),
+            (
+                "curvature",
+                n(
+                    "Test the center points against the corner runs' mean (a term of its own in the model).",
+                    "Prueba los puntos centrales contra la media de las corridas de las esquinas (un término propio en el modelo).",
+                ),
+            ),
+            (
+                "link",
+                n(
+                    "How the chance of the event is tied to the terms: \"logit\" (the default, with odds ratios), \"normit\" or \"gompit\".",
+                    "Cómo se liga la probabilidad del evento a los términos: \"logit\" (por omisión, con razones de probabilidades), \"normit\" o \"gompit\".",
+                ),
+            ),
+            ("alpha", n("The significance level of the tests, above 0.", "El nivel de significancia de las pruebas, mayor que 0.")),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the deviance residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos de desviación (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
         "stat.doe.response-surface.analyze" => vec![
             ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
             (
@@ -2079,6 +2245,13 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "2 to 10 numeric columns of settings; a factor with five values set evenly about its middle (a central composite design's) is coded −1 and +1 at its second and fourth values, any other at its lowest and highest.",
                     "2 a 10 columnas numéricas de valores; un factor con cinco valores repartidos por igual alrededor del central (los de un diseño central compuesto) se codifica −1 y +1 en su segundo y cuarto valores, cualquier otro en el menor y el mayor.",
+                ),
+            ),
+            (
+                "levels",
+                n(
+                    "Each factor's levels to code −1 and +1, [low, high], or null to take them from the data; null (the default) for all of them. Give them when runs missed their settings, so the coding stays the design's.",
+                    "Los niveles de cada factor que se codifican −1 y +1, [bajo, alto], o null para tomarlos de los datos; null (por omisión) para todos. Dalos cuando hubo corridas que no quedaron en sus ajustes, para que la codificación siga siendo la del diseño.",
                 ),
             ),
             ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
@@ -2843,6 +3016,12 @@ pub fn rules(id: &str) -> Option<Text> {
             individuals_rules()
         }
         "stat.control-charts.attributes.p" | "stat.control-charts.attributes.np" => proportion_rules(),
+        "stat.control-charts.time-weighted.moving-average"
+        | "stat.control-charts.time-weighted.ewma"
+        | "stat.control-charts.time-weighted.cusum" => n(
+            "With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. At least two subgroups with values; a given σ, λ, the limits' width and h are above 0; without a given σ, the subgroups must vary within (or the individual values from one to the next).",
+            "Con \"column\", una columna y un tamaño de subgrupo entero de al menos 1 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. Al menos dos subgrupos con valores; σ dada, λ, el ancho de los límites y h son mayores que 0; sin σ dada, los subgrupos deben variar por dentro (o los valores individuales de uno al siguiente).",
+        ),
         "stat.control-charts.attributes.c" => {
             n("The layout is \"column\"; a known mean is positive.", "La disposición es \"column\"; una media conocida es positiva.")
         }
@@ -2867,12 +3046,16 @@ pub fn rules(id: &str) -> Option<Text> {
             "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos; \"alphaEnter\" y \"alphaRemove\" están por encima de 0 y son a lo sumo 1, y por pasos necesita \"alphaEnter\" a lo sumo \"alphaRemove\".",
         ),
         "stat.doe.factorial.analyze" => n(
-            "At least one factor; no column is a factor twice; the response and the blocks are not factors; each factor has two levels, numbers with at most a center point at their midpoint; \"alpha\" is above 0.",
-            "Al menos un factor; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio; \"alpha\" es mayor que 0.",
+            "At least one factor; no column is a factor twice; the response and the blocks are not factors; each factor has two levels, numbers with at most a center point at their midpoint, unless its planned levels are given; \"levels\", when given, has an entry for each factor, each low below high and null for a text factor; \"alpha\" is above 0.",
+            "Al menos un factor; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio, salvo que se den sus niveles planeados; \"levels\", si se da, tiene una entrada por factor, cada bajo menor que alto y null para un factor de texto; \"alpha\" es mayor que 0.",
+        ),
+        "stat.doe.factorial.binary" => n(
+            "At least one factor; no column is a factor twice; the response, the trials and the blocks are not factors, and differ; each factor has two levels, numbers with at most a center point at their midpoint, unless its planned levels are given; \"levels\", when given, has an entry for each factor, each low below high and null for a text factor; \"alpha\" is above 0; the terms must not separate the events from the nonevents completely.",
+            "Al menos un factor; ninguna columna es factor dos veces; la respuesta, los ensayos y los bloques no son factores, y son distintos; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio, salvo que se den sus niveles planeados; \"levels\", si se da, tiene una entrada por factor, cada bajo menor que alto y null para un factor de texto; \"alpha\" es mayor que 0; los términos no deben separar por completo los eventos de los no eventos.",
         ),
         "stat.doe.response-surface.analyze" => n(
-            "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
-            "2 a 10 factores; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor toma al menos dos valores; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
+            "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; \"levels\", when given, has an entry for each factor, each low below high; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
+            "2 a 10 factores; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor toma al menos dos valores; \"levels\", si se da, tiene una entrada por factor, cada bajo menor que alto; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
         ),
         "stat.doe.taguchi.analyze" => n(
             "At least one response and one factor; no column is a response or a factor twice; the nominal-is-best ratios need at least 2 responses; \"alpha\" is above 0.",

@@ -85,6 +85,7 @@ The upward total crossed its line at sample 18. It last started from zero at sam
 - **The start of the climb** (the last time the sum was zero) marks when the shift most likely began.
 - **The estimated new mean**, μ₀ + K + C/N, tells you how much to adjust.
 - **Sums that rise and fall back to zero** are normal; the allowance K absorbs ordinary noise.
+- **What StatLab prints.** Stat › Control Charts › Time-weighted charts › CUSUM chart with Target 2.000, σ 0.004, k 0.5 and h 4 gives C⁺ and C⁻ in the data's own units (0.021 mm at sample 18 against H = 0.016 mm), drawing C⁻ below zero on a chart of its own, and names the signal at sample 18, the climb's start at sample 13 and the new mean 2.0055 mm. When the subgroups differ in size it draws the sums in standard deviations against ±h instead.
 
 ## Common mistakes
 

@@ -94,6 +94,8 @@ words! {
         "Este experimento hizo {runs} pruebas, poniendo {factors} cada uno en un nivel bajo y uno alto según un patrón planeado, para encontrar cuáles mueven {response} y cuánto.";
     plainFacAskCenters: "{count} of the trials sat at the middle of every setting, to check whether {response} bends between the low and the high levels rather than changing in a straight line.",
         "{count} de las pruebas quedaron a la mitad de cada valor, para revisar si {response} se curva entre los niveles bajo y alto en vez de cambiar en línea recta.";
+    plainFacAskBotched: "In {count} of the trials a setting missed its planned level; the analysis uses each setting as it was actually run, so the results stay sound, though the settings' effects are a little less cleanly separated than the plan intended.",
+        "En {count} de las pruebas un valor no quedó en su nivel planeado; el análisis usa cada valor como se corrió de verdad, así que los resultados siguen siendo válidos, aunque los efectos de los valores quedan un poco menos separados de lo que el plan buscaba.";
     plainFacAskBlocks: "The trials were run in {count} groups, such as different days or batches, and the model takes out any shift between the groups so it does not blur the settings' effects.",
         "Las pruebas se hicieron en {count} grupos, como días o lotes distintos, y el modelo quita cualquier salto entre los grupos para que no empañe los efectos de los valores.";
     plainFacEffectWhat: "An effect is how much {response} changes, on average, when a setting goes from its low level to its high level.",
@@ -135,6 +137,8 @@ words! {
     // The details.
     detailsFacFit: "Least squares on the factors coded −1 and +1 (0 at a center point), with the terms {terms}: n = {n} runs ({corners} corner points, {centers} center points), p = {p} coefficients.",
         "Mínimos cuadrados sobre los factores codificados −1 y +1 (0 en un punto central), con los términos {terms}: n = {n} corridas ({corners} puntos de vértice, {centers} puntos centrales), p = {p} coeficientes.";
+    detailsFacBotched: "{count} runs were set off their planned levels and enter as run, (x − m)/h, so the columns are no longer orthogonal: each effect is still 2b, its standard error from (XᵀX)⁻¹, and each term's sum of squares is adjusted for every other term.",
+        "{count} corridas quedaron fuera de sus niveles planeados y entran como se corrieron, (x − m)/h, así que las columnas ya no son ortogonales: cada efecto sigue siendo 2b, su error estándar sale de (XᵀX)⁻¹ y la suma de cuadrados de cada término se ajusta por todos los demás.";
     detailsFacBlocks: "The {count} blocks enter as columns coded 1 at a block and −1 at the last, and their adjusted sum of squares is tested like a term's.",
         "Los {count} bloques entran como columnas codificadas 1 en un bloque y −1 en el último, y su suma de cuadrados ajustada se prueba como la de un término.";
     detailsFacCurvature: "The center points' indicator (Ct Pt) tests curvature: its coefficient {coef} is the center points' mean less what the corner points' model gives at the center, F = {f}, p = {p}.",
@@ -338,6 +342,10 @@ pub fn factorial_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
     if centers > 0 {
         opening.push(m("plainFacAskCenters", &[("count", count(centers)), ("response", response.clone())]));
     }
+    let botched = value["botched"].as_u64().unwrap_or(0) as usize;
+    if botched > 0 {
+        opening.push(m("plainFacAskBotched", &[("count", count(botched))]));
+    }
     if blocks > 1 {
         opening.push(m("plainFacAskBlocks", &[("count", count(blocks))]));
     }
@@ -439,6 +447,9 @@ pub fn factorial_story(meta: &Value, value: &Value) -> (Vec<Value>, Vec<Value>) 
             ("p", count(rank)),
         ],
     ));
+    if botched > 0 {
+        details.push(m("detailsFacBotched", &[("count", count(botched))]));
+    }
     if blocks > 1 {
         details.push(m("detailsFacBlocks", &[("count", count(blocks))]));
     }

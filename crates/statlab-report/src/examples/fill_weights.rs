@@ -1,6 +1,6 @@
 //! Example 4: is a two-head filler on target, and do its heads fill alike? Descriptive statistics,
 //! a boxplot, Grubbs' and Dixon's outlier tests, a 1-sample Z test of each head against the target with the filler's known standard
-//! deviation, a 2-sample t test between the heads, the equivalence tests of Head 2 against the target
+//! deviation, Head 1's moving average, EWMA and CUSUM charts against the target, a 2-sample t test between the heads, the equivalence tests of Head 2 against the target
 //! and of the two heads, the Wilcoxon and Mann-Whitney tests of their
 //! medians, the bootstrap and randomization test, and the tests of their spread: each head's
 //! standard deviation against the filler's, and the two heads' against each other.
@@ -31,8 +31,8 @@ pub fn fill_weights() -> Example {
         file: named("fill-weights", "pesos-de-llenado"),
         title: named("Fill weights on a two-head filler", "Pesos de llenado en una llenadora de dos cabezales"),
         summary: named(
-            "Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, Grubbs’ and Dixon’s outlier tests, a 1-sample Z test of each head against the 502 g target, a 2-sample t test between the heads, equivalence tests, the Wilcoxon and Mann-Whitney tests of their medians, bootstraps and a randomization test, and the tests of their spread.",
-            "¿La llenadora está en su objetivo y sus dos cabezales llenan igual? 30 frascos de café de cada cabezal: estadística descriptiva, una gráfica de caja, las pruebas de valores atípicos de Grubbs y de Dixon, una prueba Z de 1 muestra de cada cabezal contra el objetivo de 502 g, una prueba t de 2 muestras entre los cabezales, pruebas de equivalencia, las pruebas de Wilcoxon y de Mann-Whitney de sus medianas, bootstraps y una prueba de aleatorización, y las pruebas de su dispersión.",
+            "Is the filler on target, and do its two heads fill alike? 30 jars of coffee from each head: descriptive statistics, a boxplot, Grubbs’ and Dixon’s outlier tests, a 1-sample Z test of each head against the 502 g target, Head 1’s moving average, EWMA and CUSUM charts, a 2-sample t test between the heads, equivalence tests, the Wilcoxon and Mann-Whitney tests of their medians, bootstraps and a randomization test, and the tests of their spread.",
+            "¿La llenadora está en su objetivo y sus dos cabezales llenan igual? 30 frascos de café de cada cabezal: estadística descriptiva, una gráfica de caja, las pruebas de valores atípicos de Grubbs y de Dixon, una prueba Z de 1 muestra de cada cabezal contra el objetivo de 502 g, las gráficas de promedio móvil, EWMA y CUSUM del cabezal 1, una prueba t de 2 muestras entre los cabezales, pruebas de equivalencia, las pruebas de Wilcoxon y de Mann-Whitney de sus medianas, bootstraps y una prueba de aleatorización, y las pruebas de su dispersión.",
         ),
         columns: vec![
             numeric("head1", named("Head 1", "Cabezal 1"), FILL_HEAD_1),
@@ -62,6 +62,24 @@ pub fn fill_weights() -> Example {
                 ])
             }),
             N::powerOneZ,
+            step("stat.control-charts.time-weighted.moving-average", |c, _| {
+                object([("columns", names(c, ["head1"])), ("target", number(TARGET)), ("sigma", number(SIGMA)), ("span", number(5.0))])
+            }),
+            N::movingAverage,
+            step("stat.control-charts.time-weighted.ewma", |c, _| {
+                object([
+                    ("columns", names(c, ["head1"])),
+                    ("target", number(TARGET)),
+                    ("sigma", number(SIGMA)),
+                    ("lambda", number(0.1)),
+                    ("width", number(2.7)),
+                ])
+            }),
+            N::ewma,
+            step("stat.control-charts.time-weighted.cusum", |c, _| {
+                object([("columns", names(c, ["head1"])), ("target", number(TARGET)), ("sigma", number(SIGMA))])
+            }),
+            N::cusum,
             step("stat.basic.two-t", |c, _| object([("first", text(c("head1"))), ("second", text(c("head2")))])),
             N::twoT,
             step("stat.power.two-t", |_, _| {

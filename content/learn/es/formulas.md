@@ -434,6 +434,18 @@ Para un subgrupo de tamaño n:
 
 Los patrones que señalan una causa especial están en [pruebas de causas especiales](learn:special-cause-tests).
 
+### Gráficas ponderadas en el tiempo
+
+Cada media de subgrupo x̄ᵢ (un solo valor cuando cada subgrupo tiene uno) se compara contra un objetivo μ₀, dado o la media de todos los valores, y una desviación estándar σ, dada o estimada dentro de los subgrupos como lo hacen las gráficas de Shewhart (para valores individuales, el rango móvil promedio entre d₂(2) = 1.128):
+
+```formula
+Promedio móvil de amplitud w:  Mᵢ = (x̄ᵢ + x̄ᵢ₋₁ + … + x̄ᵢ₋ᵥ₊₁)/wᵢ,   límites μ₀ ± L·σ·√(Σ 1/nⱼ)/wᵢ
+EWMA de peso λ:  zᵢ = λx̄ᵢ + (1 − λ)zᵢ₋₁ desde z₀ = μ₀,   Var(zᵢ) = λ²σ²/nᵢ + (1 − λ)²Var(zᵢ₋₁) desde 0,   límites μ₀ ± L√Var(zᵢ)
+CUSUM:  Zᵢ = (x̄ᵢ − μ₀)/(σ/√nᵢ),   Sᴴᵢ = máx(0, Sᴴᵢ₋₁ + Zᵢ − k),   Sᴸᵢ = máx(0, Sᴸᵢ₋₁ − Zᵢ − k),   una señal más allá de h
+```
+
+wᵢ es el número de medias en Mᵢ, menos de w al inicio, así que los primeros límites son más anchos. Con subgrupos de un solo tamaño n la varianza de la EWMA es (σ²/n)·λ/(2 − λ)·[1 − (1 − λ)²ⁱ], y sus límites se abren hacia μ₀ ± Lσ√(λ/((2 − λ)n)). Las sumas de la CUSUM se dibujan multiplicadas por σ/√n contra ±h·σ/√n cuando cada subgrupo tiene n valores, y en desviaciones estándar contra ±h cuando difieren; donde Sᴴ pasa h por primera vez tras N periodos arriba de 0, la nueva media se estima como μ₀ + kσ/√n + Sᴴσ/(N√n), y lo mismo hacia abajo. Valores por omisión: w = 3, λ = 0.2, L = 3, k = 0.5 y h = 4. Consulta la [gráfica de promedio móvil](learn:moving-average-chart), la [gráfica EWMA](learn:ewma-chart) y la [gráfica CUSUM](learn:cusum-chart).
+
 ## Capacidad de proceso
 
 LIE y LSE son los límites de especificación, T el objetivo y μ la media del proceso. Los índices de capacidad (Cp, Cpk) usan σ dentro; los de desempeño (Pp, Ppk) usan la desviación estándar global s. Con K = 6, la dispersión habitual del proceso:
@@ -765,7 +777,7 @@ StatLab resuelve cada mínimo cuadrado por QR de Householder en aritmética dobl
 
 ## Analizar diseño factorial
 
-Cada factor se codifica −1 en su nivel bajo y +1 en el alto (0 en un punto central), y el modelo, la constante, los bloques codificados (1, 0, −1), cada término hasta el orden elegido como producto de los códigos de sus factores y un indicador de los puntos centrales para la curvatura, se ajusta por mínimos cuadrados. Un término cuya columna es combinación de las anteriores tiene alias y se deja fuera, nombrado con aquello con lo que tiene alias. El efecto de cada término es el doble de su coeficiente, el cambio del nivel bajo al alto:
+Cada factor se codifica −1 en su nivel bajo y +1 en el alto (0 en un punto central); con los niveles planeados dados, una corrida que no quedó en ellos se codifica como se corrió, x_codificado = (2x − bajo − alto) / (alto − bajo). El modelo, la constante, los bloques codificados (1, 0, −1), cada término hasta el orden elegido como producto de los códigos de sus factores y un indicador de los puntos centrales para la curvatura, se ajusta por mínimos cuadrados. Un término cuya columna es combinación de las anteriores tiene alias y se deja fuera, nombrado con aquello con lo que tiene alias. El efecto de cada término es el doble de su coeficiente, el cambio del nivel bajo al alto:
 
 ```formula
 efecto = 2b,   EE efecto = 2·S·√cⱼⱼ,   t = b / EE coef,   cⱼⱼ la diagonal del término en (XᵀX)⁻¹
@@ -781,6 +793,18 @@ ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)
 ```
 
 El diagrama de Pareto dibuja |efecto| (o |t| cuando hay error) contra el margen; las gráficas normal y seminormal dibujan cada efecto contra Φ⁻¹((i − 0.5)/m) y Φ⁻¹(0.5 + 0.5(i − 0.5)/m). La ecuación en unidades sin codificar sustituye (x − m)/h por cada factor numérico. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Ve [las gráficas de efectos](learn:effects-plots) y [los diseños factoriales](learn:factorial-design).
+
+## Analizar respuesta binaria
+
+Un diseño factorial cuya respuesta es un evento (una pieza pasa o falla, una soldadura aguanta o se rompe), uno por fila o como eventos de los ensayos de cada corrida. El diseño se codifica como en Analizar diseño factorial (también los niveles planeados y las corridas fuera de su ajuste) y cada término, un producto de los códigos de sus factores, los bloques (1, 0, −1) y el indicador de los puntos centrales se ajustan como en la regresión logística binaria, por máxima verosimilitud con el enlace logit, normit o gompit:
+
+```formula
+g(πᵢ) = b₀ + Σ bloques + Σ bⱼ xⱼ,   efecto = 2b (en la escala del enlace),   z = b / EE(b),   EE(b) = √[(XᵀWX)⁻¹]ⱼⱼ
+razón de probabilidades (logit, un factor en ninguna interacción ajustada) = e^(2b),   intervalo e^(2(b ± z₁₋α/₂·EE(b)))
+desviación ajustada(término) = D(sin él) − D,   p = P(χ²_gl > desviación ajustada)
+```
+
+Las gráficas de efectos dibujan cada z contra z₁₋α/₂; las pruebas de desviación y de Pearson, la R² de desviación, AIC, AICc, BIC y el área ROC son las de la regresión logística binaria. Los términos que separan los eventos de los no eventos (un nivel con solo eventos, o con ninguno) no dejan un ajuste finito, y los datos se rechazan. Ve [la regresión logística binaria](learn:binary-logistic-regression) y [los diseños factoriales](learn:factorial-design).
 
 ## Analizar diseño de superficie de respuesta
 

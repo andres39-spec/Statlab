@@ -12,6 +12,7 @@ pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic_tests;
 pub mod best_subsets;
+pub mod binary_factorial;
 pub mod capability;
 pub mod capability_python;
 pub mod category_graphs;
@@ -58,6 +59,7 @@ pub mod steps;
 pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
+pub mod time_weighted;
 
 use serde::Serialize;
 use serde_json::Value;

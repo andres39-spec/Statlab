@@ -17,6 +17,7 @@ mod attribute_agreement;
 mod attribute_gage;
 mod basic_tests;
 mod best_subsets;
+mod binary_factorial;
 mod capability;
 mod category_graphs;
 mod control_charts;
@@ -55,6 +56,7 @@ mod spread_graphs;
 mod surface_grid;
 mod tables;
 mod taguchi;
+mod time_weighted;
 
 use std::io::{BufRead, BufReader, Write};
 use std::panic::AssertUnwindSafe;
@@ -472,9 +474,11 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(general_linear_model::TESTS);
     tests.extend_from_slice(optimizer::TESTS);
     tests.extend_from_slice(factorial::TESTS);
+    tests.extend_from_slice(binary_factorial::TESTS);
     tests.extend_from_slice(response_surface::TESTS);
     tests.extend_from_slice(mixture::TESTS);
     tests.extend_from_slice(taguchi::TESTS);
+    tests.extend_from_slice(time_weighted::TESTS);
     tests.extend_from_slice(best_subsets::TESTS);
     tests.extend_from_slice(glm::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);
