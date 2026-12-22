@@ -174,6 +174,10 @@ pub fn resin_strength() -> Example {
             N::kruskal,
             step("stat.nonparametrics.mood-median", |c, _| object([("column", text(c("strength"))), ("factor", text(c("supplier")))])),
             N::mood,
+            step("stat.control-charts.individuals.z-mr", |c, _| {
+                object([("columns", names(c, ["strength"])), ("part", text(c("supplier"))), ("sigmaBy", text("parts"))])
+            }),
+            N::zMr,
             step("graph.scatterplot", |c, _| {
                 object([
                     ("ys", names(c, ["strength"])),

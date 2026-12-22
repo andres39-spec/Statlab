@@ -75,7 +75,7 @@ Una gráfica Xbarra-R pondría los límites en 49.933 ± 0.577 × 2.25, es decir
 {"type": "control", "title": "Gráfica R dentro de cada rollo", "y": [2.2, 2.9, 2.5, 2.0, 1.7, 2.7, 1.4, 2.6, 1.0, 2.5, 3.2, 3.0, 3.5, 2.5, 2.5, 1.1, 1.2, 2.8, 0.8, 2.9], "center": 2.25, "ucl": 4.76, "lcl": 0, "xLabel": "Rollo", "yLabel": "Rango (µm)"}
 ```
 
-Las tres gráficas están en control. La variación de rollo a rollo es constante y predecible; simplemente es mayor que la variación a lo ancho de un rollo. Al dividirla: σ̂_dentro = 2.25 / 2.326 = 0.967 µm, σ̂_entre = √(1.658² − 0.967²/5) = 1.601 µm y σ̂_total = 1.870 µm. La mayor palanca para una película más pareja es el componente entre rollos, lo que apunta a cambios lentos en la temperatura de la masa fundida o en la velocidad de jalado más que a la abertura del dado.
+Las tres gráficas están en control. La variación de rollo a rollo es constante y predecible; simplemente es mayor que la variación a lo ancho de un rollo. Al dividirla: σ̂_dentro = 2.25 / 2.326 = 0.967 µm, σ̂_entre = √(1.658² − 0.967²/5) = 1.600 µm y σ̂_total = 1.870 µm. La mayor palanca para una película más pareja es el componente entre rollos, lo que apunta a cambios lentos en la temperatura de la masa fundida o en la velocidad de jalado más que a la abertura del dado.
 
 ## Cómo interpretar los resultados
 
@@ -89,6 +89,7 @@ Las tres gráficas muestran solo variación ordinaria. Una gráfica común de pr
 - **Gráfica MR:** un rango móvil grande señala un salto repentino entre dos subgrupos consecutivos.
 - **Gráfica R o S:** un punto alto indica que un rollo quedó inusualmente disparejo a lo ancho, por ejemplo por un depósito en el labio del dado.
 - **Compara σ̂_entre con σ̂_dentro.** El que sea mayor es donde el trabajo de mejora rinde primero.
+- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas de variables para subgrupos › Gráfica I-MR-R/S (entre/dentro), con los 20 rollos por Rbarra, da x̄̄ 49.933, MR̄ 1.871, σ̂ de las medias 1.658, σ̂_dentro 0.967, σ̂_entre 1.600 y σ̂_total 1.870; los límites de la gráfica I de 44.96 a 54.91, el límite superior de la gráfica MR 6.11, y la gráfica R alrededor de R̄ 2.25 hasta 4.76, sin ningún punto fuera.
 
 ## Errores comunes
 

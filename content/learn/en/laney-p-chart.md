@@ -63,10 +63,10 @@ In total, 3,146 of 49,610 calls were abandoned: p̄ = 0.0634. For day 1, σ_p1 =
 {"type": "control", "title": "P chart of abandoned calls", "y": [0.0508, 0.047, 0.0621, 0.0579, 0.061, 0.0627, 0.0641, 0.0741, 0.0658, 0.0432, 0.0674, 0.0501, 0.0716, 0.0693, 0.1084, 0.0778, 0.0452, 0.0453, 0.0664, 0.0689], "center": 0.0634, "ucl": [0.08, 0.0766, 0.0767, 0.0802, 0.0764, 0.0766, 0.0788, 0.0804, 0.0776, 0.0801, 0.0767, 0.0799, 0.0797, 0.0781, 0.0773, 0.0786, 0.0772, 0.08, 0.0776, 0.0776], "lcl": [0.0469, 0.0503, 0.0502, 0.0466, 0.0505, 0.0503, 0.048, 0.0464, 0.0492, 0.0467, 0.0501, 0.047, 0.0471, 0.0487, 0.0496, 0.0483, 0.0497, 0.0468, 0.0492, 0.0493], "xLabel": "Day", "yLabel": "Proportion abandoned"}
 ```
 
-The P chart flags five days: 2, 10, 15, 17 and 18. The team checked staffing, call volume and system logs and found a cause only for day 15. Now the Laney adjustment: the z-scores run from −3.98 to 9.75, their 19 moving ranges average MR̄_z = 2.818, so σ_z = 2.818 / 1.128 = 2.498. The proportions vary about two and a half times more than binomial sampling explains. Day 1's limits become 0.0634 ± 3 × 0.00552 × 2.498, that is 0.0221 to 0.1048.
+The P chart flags five days: 2, 10, 15, 17 and 18. The team checked staffing, call volume and system logs and found a cause only for day 15. Now the Laney adjustment: the z-scores run from −3.98 to 9.75, their 19 moving ranges average MR̄_z = 2.818, so σ_z = 2.818 / 1.1284 = 2.497. The proportions vary about two and a half times more than binomial sampling explains. Day 1's limits become 0.0634 ± 3 × 0.00552 × 2.497, that is 0.0221 to 0.1048.
 
 ```chart
-{"type": "control", "title": "Laney P′ chart of abandoned calls", "y": [0.0508, 0.047, 0.0621, 0.0579, 0.061, 0.0627, 0.0641, 0.0741, 0.0658, 0.0432, 0.0674, 0.0501, 0.0716, 0.0693, 0.1084, 0.0778, 0.0452, 0.0453, 0.0664, 0.0689], "center": 0.0634, "ucl": [0.1048, 0.0963, 0.0965, 0.1053, 0.0958, 0.0963, 0.1019, 0.1059, 0.0988, 0.1051, 0.0967, 0.1045, 0.1042, 0.1002, 0.098, 0.1013, 0.0977, 0.1048, 0.0989, 0.0988], "lcl": [0.0221, 0.0305, 0.0303, 0.0215, 0.031, 0.0306, 0.0249, 0.021, 0.028, 0.0218, 0.0301, 0.0223, 0.0227, 0.0267, 0.0288, 0.0255, 0.0291, 0.022, 0.0279, 0.0281], "xLabel": "Day", "yLabel": "Proportion abandoned"}
+{"type": "control", "title": "Laney P′ chart of abandoned calls", "y": [0.0508, 0.047, 0.0621, 0.0579, 0.061, 0.0627, 0.0641, 0.0741, 0.0658, 0.0432, 0.0674, 0.0501, 0.0716, 0.0693, 0.1084, 0.0778, 0.0452, 0.0453, 0.0664, 0.0689], "center": 0.0634, "ucl": [0.1048, 0.0963, 0.0965, 0.1053, 0.0958, 0.0962, 0.1019, 0.1059, 0.0988, 0.1051, 0.0967, 0.1045, 0.1041, 0.1002, 0.098, 0.1013, 0.0977, 0.1048, 0.0989, 0.0987], "lcl": [0.0221, 0.0306, 0.0303, 0.0215, 0.031, 0.0306, 0.0249, 0.021, 0.028, 0.0218, 0.0301, 0.0223, 0.0227, 0.0267, 0.0288, 0.0256, 0.0291, 0.022, 0.028, 0.0281], "xLabel": "Day", "yLabel": "Proportion abandoned"}
 ```
 
 Only day 15 remains outside: 302 of 2,785 calls (10.8%) against a P′ upper limit of 0.0980. That was the day a routing change sent one queue's calls to a team that was not logged in. The other four days were ordinary variation. After the routing fix, day 15 can be dropped from the baseline; recomputed without it, p̄ = 0.0607 and σ_z = 2.00.
@@ -83,6 +83,7 @@ The ordinary chart flagged five days, but searching found a cause for only one. 
 - **σ_z well above 1:** there is real variation in the rate between samples. It is part of the process; the P′ limits show how much of it is routine.
 - **A point outside the P′ limits** is unusual even allowing for that routine variation, so it deserves an investigation.
 - **σ_z below 1** (underdispersion) is uncommon. It can come from samples that are not independent; many practitioners then keep the ordinary P chart.
+- **What StatLab prints.** Stat › Control Charts › Attributes charts › Laney P′ chart, with the abandoned calls as the counts and the calls as the subgroup sizes in a column, gives p̄ 0.06341, MR̄_z 2.818 and σ_z 2.497 (d₂(2) = 1.12838), the limits of day 1 from 0.0221 to 0.1048, and day 15 alone past its upper limit of 0.0980. Without day 15 it gives p̄ 0.0607 and σ_z 2.00.
 
 ## Common mistakes
 

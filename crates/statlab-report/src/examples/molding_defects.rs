@@ -267,6 +267,10 @@ pub fn molding_defects() -> Example {
                 object([("columns", names(c, ["defective"])), ("subgroup", sizes(c, "inspected"))])
             }),
             N::pChart,
+            step("stat.control-charts.attributes.laney-p", |c, _| {
+                object([("columns", names(c, ["defective"])), ("subgroup", sizes(c, "inspected"))])
+            }),
+            N::laneyP,
             step("stat.control-charts.attributes.np", |c, _| object([("columns", names(c, ["audit"])), ("subgroup", fixed_size(200.0))])),
             N::npChart,
             step("stat.basic.one-proportion", |_, _| {
@@ -318,6 +322,10 @@ pub fn molding_defects() -> Example {
                 object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
             }),
             N::uChart,
+            step("stat.control-charts.attributes.laney-u", |c, _| {
+                object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
+            }),
+            N::laneyU,
             step("stat.regression.binary-logistic", |c, _| {
                 object([
                     ("response", text(c("defective"))),

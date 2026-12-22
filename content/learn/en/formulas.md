@@ -446,6 +446,18 @@ CUSUM:  Zᵢ = (x̄ᵢ − μ₀)/(σ/√nᵢ),   Sᴴᵢ = max(0, Sᴴᵢ₋₁
 
 wᵢ is the number of means in Mᵢ, fewer than w at the start, so the first limits are wider. With subgroups of one size n the EWMA's variance is (σ²/n)·λ/(2 − λ)·[1 − (1 − λ)²ⁱ], and its limits widen toward μ₀ ± Lσ√(λ/((2 − λ)n)). The CUSUM's sums are drawn times σ/√n against ±h·σ/√n when every subgroup has n values, and in standard deviations against ±h when they differ; where Sᴴ first passes h after N periods above 0, the new mean is estimated as μ₀ + kσ/√n + Sᴴσ/(N√n), and likewise below. Defaults: w = 3, λ = 0.2, L = 3, k = 0.5 and h = 4. See the [moving average chart](learn:moving-average-chart), the [EWMA chart](learn:ewma-chart) and the [CUSUM chart](learn:cusum-chart).
 
+### Charts for large samples, short runs and between/within variation
+
+```formula
+Laney P′:  zᵢ = (pᵢ − p̄)/√(p̄(1 − p̄)/nᵢ),   σ_z = MR̄_z/d₂(2),   limits p̄ ± 3·σ_z·√(p̄(1 − p̄)/nᵢ)
+Laney U′:  zᵢ = (uᵢ − ū)/√(ū/nᵢ),   σ_z = MR̄_z/d₂(2),   limits ū ± 3·σ_z·√(ū/nᵢ)
+Z-MR:  zᵢ = (xᵢ − x̄ₚ)/σ̂ₚ for row i of part p,   limits 0 ± 3;   moving ranges of z within runs, limits d₂(2) ± 3d₃(2)
+I-MR-R/S:  σ̂_x̄ = MR̄(x̄)/d₂(2),   limits x̄̄ ± 3σ̂_x̄;   σ̂_between = √max(0, σ̂²_x̄ − σ̂²_within·mean(1/nᵢ))
+Zone:  zᵢ = (x̄ᵢ − μ)/(σ/√nᵢ),   score 0, 2, 4, 8 for |z| ≤ 1, ≤ 2, ≤ 3, > 3, summed on one side of μ;   a signal at 8
+```
+
+MR̄_z is the average moving range of the z-scores, and d₂(2) = 2/√π = 1.12838. σ_z = 1 gives the ordinary P or U chart. Z-MR's σ̂ₚ is one σ for every part from every run's moving ranges (constant), the same on the logarithms of the data (relative to size), each part's own (by part) or each run's own (by run), each MR̄/d₂(2), or given. I-MR-R/S draws the subgroup means on an I chart, their moving ranges on an MR chart and the ranges or standard deviations within on an R or S chart with σ̂_within by Rbar, Sbar or the pooled standard deviation. The zone chart's score restarts when a point crosses μ, and after a signal unless asked not to. See the [Laney P′ chart](learn:laney-p-chart), the [Laney U′ chart](learn:laney-u-chart), the [Z-MR chart](learn:z-mr-chart), the [I-MR-R/S chart](learn:i-mr-r-s-chart) and the [zone chart](learn:zone-chart).
+
 ## Process capability
 
 LSL and USL are the specification limits, T the target and μ the process mean. Capability indices (Cp, Cpk) use σ within; performance indices (Pp, Ppk) use the overall standard deviation s. With K = 6, the usual process spread:

@@ -108,6 +108,23 @@ fn settings(id: &str) -> Value {
         "stat.doe.factorial.analyze" => {
             json!({ "response": 0, "factors": [1], "blocks": -1, "order": 1, "curvature": false, "alpha": 0.1, "residuals": false })
         }
+        "stat.control-charts.attributes.laney-p" => json!({
+            "columns": [2], "subgroup": { "kind": "column", "column": 3 }, "tests": [1, 2], "mean": null, "sigma": null,
+        }),
+        "stat.control-charts.attributes.laney-u" => json!({
+            "columns": [2], "subgroup": { "kind": "number", "value": 4 }, "tests": [1], "mean": 0.6, "sigma": 1.2,
+        }),
+        "stat.control-charts.individuals.z-mr" => json!({
+            "columns": [0], "part": 1, "means": -1, "sigmas": -1, "sigmaBy": "parts", "tests": [1, 2],
+        }),
+        "stat.control-charts.subgroups.i-mr-r-s" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 4 }, "sigmaMethod": "sbar", "within": "s",
+            "tests": [1, 2],
+        }),
+        "stat.control-charts.subgroups.zone" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 1 }, "sigmaMethod": "pooled", "mean": 10.3,
+            "sigma": null, "weights": [1, 2, 4, 8], "reset": false,
+        }),
         "stat.control-charts.time-weighted.moving-average" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 1 }, "target": null, "sigma": null,
             "sigmaMethod": "pooled", "span": 3, "width": 3,
@@ -269,7 +286,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 109);
+    assert_eq!(ANALYSES.len(), 114);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

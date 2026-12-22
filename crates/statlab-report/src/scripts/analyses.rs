@@ -54,6 +54,7 @@ use super::resampling::{ResamplingSettings, resampling_script};
 use super::response_surface::{SurfaceModel, SurfaceSettings, response_surface_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
+use super::special_charts::{SpecialChartSettings, special_chart_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
 use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
@@ -170,6 +171,11 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.control-charts.time-weighted.moving-average", "moving_average_chart.py"),
     ("stat.control-charts.time-weighted.ewma", "ewma_chart.py"),
     ("stat.control-charts.time-weighted.cusum", "cusum_chart.py"),
+    ("stat.control-charts.attributes.laney-p", "laney_p_chart.py"),
+    ("stat.control-charts.attributes.laney-u", "laney_u_chart.py"),
+    ("stat.control-charts.individuals.z-mr", "z_mr_chart.py"),
+    ("stat.control-charts.subgroups.i-mr-r-s", "i_mr_r_s_chart.py"),
+    ("stat.control-charts.subgroups.zone", "zone_chart.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -1041,6 +1047,59 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 chart,
             };
             time_weighted_script(ws, &settings, regional)?
+        }
+        "stat.control-charts.attributes.laney-p"
+        | "stat.control-charts.attributes.laney-u"
+        | "stat.control-charts.individuals.z-mr"
+        | "stat.control-charts.subgroups.i-mr-r-s"
+        | "stat.control-charts.subgroups.zone" => {
+            let chart = id.rsplit('.').next().unwrap_or("zone").to_owned();
+            let or_text = |key: &str, value: &str| -> Result<String, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(value.to_owned()),
+                    Some(_) => text(s, key),
+                }
+            };
+            let optional = |key: &str| -> Result<Option<f64>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => number(s, key).map(Some),
+                }
+            };
+            let maybe_column = |key: &str| -> Result<Option<usize>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => optional_column(s, key),
+                }
+            };
+            let laney_or_zmr = matches!(chart.as_str(), "laney-p" | "laney-u" | "z-mr");
+            let settings = SpecialChartSettings {
+                columns: columns(s, "columns")?,
+                layout: if laney_or_zmr { "column".to_owned() } else { or_text("layout", "column")? },
+                subgroup: if chart == "z-mr" { SubgroupSpec::Number(1.0) } else { subgroup(s)? },
+                part: if chart == "z-mr" { Some(column(s, "part")?) } else { None },
+                means: maybe_column("means")?,
+                sigmas: maybe_column("sigmas")?,
+                sigma_by: or_text("sigmaBy", "constant")?,
+                sigma_method: or_text("sigmaMethod", if chart == "i-mr-r-s" { "rbar" } else { "pooled" })?,
+                within: or_text("within", "r")?,
+                mean: optional("mean")?,
+                sigma: optional("sigma")?,
+                weights: match s.get("weights") {
+                    None | Some(Value::Null) => vec![0.0, 2.0, 4.0, 8.0],
+                    Some(_) => numbers(s, "weights")?,
+                },
+                reset: match s.get("reset") {
+                    None | Some(Value::Null) => true,
+                    Some(_) => flag(s, "reset")?,
+                },
+                tests: match s.get("tests") {
+                    None | Some(Value::Null) => vec![1],
+                    Some(_) => numbers(s, "tests")?.into_iter().map(|t| t as u32).collect(),
+                },
+                chart,
+            };
+            special_chart_script(ws, &settings, regional)?
         }
         "stat.doe.taguchi.analyze" => {
             let settings = TaguchiSettings {

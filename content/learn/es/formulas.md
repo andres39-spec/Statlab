@@ -446,6 +446,18 @@ CUSUM:  Zᵢ = (x̄ᵢ − μ₀)/(σ/√nᵢ),   Sᴴᵢ = máx(0, Sᴴᵢ₋�
 
 wᵢ es el número de medias en Mᵢ, menos de w al inicio, así que los primeros límites son más anchos. Con subgrupos de un solo tamaño n la varianza de la EWMA es (σ²/n)·λ/(2 − λ)·[1 − (1 − λ)²ⁱ], y sus límites se abren hacia μ₀ ± Lσ√(λ/((2 − λ)n)). Las sumas de la CUSUM se dibujan multiplicadas por σ/√n contra ±h·σ/√n cuando cada subgrupo tiene n valores, y en desviaciones estándar contra ±h cuando difieren; donde Sᴴ pasa h por primera vez tras N periodos arriba de 0, la nueva media se estima como μ₀ + kσ/√n + Sᴴσ/(N√n), y lo mismo hacia abajo. Valores por omisión: w = 3, λ = 0.2, L = 3, k = 0.5 y h = 4. Consulta la [gráfica de promedio móvil](learn:moving-average-chart), la [gráfica EWMA](learn:ewma-chart) y la [gráfica CUSUM](learn:cusum-chart).
 
+### Gráficas para muestras grandes, corridas cortas y variación entre/dentro
+
+```formula
+P′ de Laney:  zᵢ = (pᵢ − p̄)/√(p̄(1 − p̄)/nᵢ),   σ_z = MR̄_z/d₂(2),   límites p̄ ± 3·σ_z·√(p̄(1 − p̄)/nᵢ)
+U′ de Laney:  zᵢ = (uᵢ − ū)/√(ū/nᵢ),   σ_z = MR̄_z/d₂(2),   límites ū ± 3·σ_z·√(ū/nᵢ)
+Z-MR:  zᵢ = (xᵢ − x̄ₚ)/σ̂ₚ para la fila i de la parte p,   límites 0 ± 3;   rangos móviles de z dentro de las corridas, límites d₂(2) ± 3d₃(2)
+I-MR-R/S:  σ̂_x̄ = MR̄(x̄)/d₂(2),   límites x̄̄ ± 3σ̂_x̄;   σ̂_entre = √max(0, σ̂²_x̄ − σ̂²_dentro·media(1/nᵢ))
+Zonas:  zᵢ = (x̄ᵢ − μ)/(σ/√nᵢ),   puntaje 0, 2, 4, 8 para |z| ≤ 1, ≤ 2, ≤ 3, > 3, sumado de un lado de μ;   una señal en 8
+```
+
+MR̄_z es el rango móvil promedio de los puntajes z, y d₂(2) = 2/√π = 1.12838. σ_z = 1 da la gráfica P o U ordinaria. La σ̂ₚ de Z-MR es una sola σ para todas las partes a partir de los rangos móviles de todas las corridas (constante), lo mismo sobre los logaritmos de los datos (relativa al tamaño), la de cada parte (por parte) o la de cada corrida (por corrida), cada una MR̄/d₂(2), o dada. I-MR-R/S grafica las medias de los subgrupos en una gráfica I, sus rangos móviles en una gráfica MR y los rangos o desviaciones estándar dentro en una gráfica R o S con σ̂_dentro por Rbarra, Sbarra o la desviación estándar combinada. El puntaje de la gráfica de zonas vuelve a empezar cuando un punto cruza μ, y después de una señal salvo que se pida lo contrario. Consulta la [gráfica P′ de Laney](learn:laney-p-chart), la [gráfica U′ de Laney](learn:laney-u-chart), la [gráfica Z-MR](learn:z-mr-chart), la [gráfica I-MR-R/S](learn:i-mr-r-s-chart) y la [gráfica de zonas](learn:zone-chart).
+
 ## Capacidad de proceso
 
 LIE y LSE son los límites de especificación, T el objetivo y μ la media del proceso. Los índices de capacidad (Cp, Cpk) usan σ dentro; los de desempeño (Pp, Ppk) usan la desviación estándar global s. Con K = 6, la dispersión habitual del proceso:

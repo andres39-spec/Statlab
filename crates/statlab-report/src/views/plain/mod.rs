@@ -51,6 +51,7 @@ pub mod regression;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod special_charts;
 pub mod summaries;
 pub mod surface_plots;
 pub mod tables;
@@ -97,6 +98,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(factorial::WORDS)
         .chain(binary_factorial::WORDS)
         .chain(time_weighted::WORDS)
+        .chain(special_charts::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
         .chain(taguchi::WORDS)

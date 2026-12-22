@@ -54,6 +54,7 @@ pub mod relation_graphs;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod special_charts;
 pub mod spread_graphs;
 pub mod surface_grid;
 pub mod tables;
@@ -191,6 +192,20 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.time-weighted.moving-average",
     "stat.control-charts.time-weighted.ewma",
     "stat.control-charts.time-weighted.cusum",
+    "stat.control-charts.attributes.laney-p",
+    "stat.control-charts.attributes.laney-u",
+    "stat.control-charts.individuals.z-mr",
+    "stat.control-charts.subgroups.i-mr-r-s",
+    "stat.control-charts.subgroups.zone",
+];
+
+/// The P8 charts that are not one of R3's control charts, though their ids share its families.
+const SPECIAL_CHARTS: [&str; 5] = [
+    "stat.control-charts.attributes.laney-p",
+    "stat.control-charts.attributes.laney-u",
+    "stat.control-charts.individuals.z-mr",
+    "stat.control-charts.subgroups.i-mr-r-s",
+    "stat.control-charts.subgroups.zone",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -259,6 +274,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         command
             if command.starts_with("stat.control-charts.")
                 && !command.starts_with("stat.control-charts.time-weighted.")
+                && !SPECIAL_CHARTS.contains(&command)
                 && COMMANDS.contains(&command) =>
         {
             run_with(input, |input: control_charts::ControlChartInput| {
@@ -302,6 +318,13 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.control-charts.time-weighted.moving-average"
         | "stat.control-charts.time-weighted.ewma"
         | "stat.control-charts.time-weighted.cusum" => run_with(input, |input| time_weighted::time_weighted(&input)),
+        command if SPECIAL_CHARTS.contains(&command) => run_with(input, |input: special_charts::SpecialChartInput| {
+            // The chart in the input is the one the command names.
+            if command.rsplit('.').next() != Some(input.chart.as_str()) {
+                return Err(EngineError::new(format!("This command draws a {} chart.", command.rsplit('.').next().unwrap_or(""))));
+            }
+            special_charts::special_chart(&input)
+        }),
         "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),
         "stat.doe.taguchi.analyze" => run_with(input, |input| taguchi::analyze_taguchi(&input)),

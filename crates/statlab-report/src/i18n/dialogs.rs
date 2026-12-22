@@ -1845,6 +1845,53 @@ pub const twdMethodHint: Localized = Localized {
     en: "Individual values always take the average moving range.",
     es: "Los valores individuales siempre usan el rango móvil promedio.",
 };
+pub const spdSigmaZ: Localized =
+    Localized { en: "σ_z (how much the samples really vary)", es: "σ_z (cuánto varían de verdad las muestras)" };
+pub const spdSigmaZHint: Localized = Localized {
+    en: "Leave empty to estimate it from the data; 1 gives the usual chart's limits.",
+    es: "Déjalo vacío para estimarla con los datos; 1 da los límites de la gráfica usual.",
+};
+pub const spdPart: Localized = Localized { en: "Part column", es: "Columna de partes" };
+pub const spdPartHint: Localized =
+    Localized { en: "A run is a stretch of consecutive rows of one part.", es: "Una corrida es un tramo de filas seguidas de una parte." };
+pub const spdSigmaBy: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const spdByConstant: Localized = Localized { en: "The same for every part", es: "La misma para todas las partes" };
+pub const spdByRelative: Localized = Localized { en: "Relative to size", es: "Relativa al tamaño" };
+pub const spdByParts: Localized = Localized { en: "By part", es: "Por parte" };
+pub const spdByRuns: Localized = Localized { en: "By run", es: "Por corrida" };
+pub const spdRelativeKnown: Localized = Localized {
+    en: "Relative to size takes no known means or standard deviations.",
+    es: "Relativa al tamaño no toma medias ni desviaciones estándar conocidas.",
+};
+pub const spdMeans: Localized = Localized { en: "Known means (column)", es: "Medias conocidas (columna)" };
+pub const spdSigmas: Localized = Localized { en: "Known standard deviations (column)", es: "Desviaciones estándar conocidas (columna)" };
+pub const spdKnownHint: Localized = Localized {
+    en: "Each row's part's value; leave none to estimate from the data.",
+    es: "El valor de la parte de cada fila; deja ninguna para estimarlo con los datos.",
+};
+pub const spdZmrTestsHint: Localized = Localized {
+    en: "All tests apply to the Z chart; the moving range chart takes test 1.",
+    es: "Todas las pruebas se aplican a la gráfica Z; la de rangos móviles toma la prueba 1.",
+};
+pub const spdWithin: Localized = Localized { en: "Chart within subgroups", es: "Gráfica dentro de subgrupos" };
+pub const spdWithinR: Localized = Localized { en: "R chart (ranges)", es: "Gráfica R (rangos)" };
+pub const spdWithinS: Localized = Localized { en: "S chart (standard deviations)", es: "Gráfica S (desviaciones estándar)" };
+pub const spdBwTestsHint: Localized = Localized {
+    en: "All tests apply to the I chart of the means; tests 1 to 4 to the R or S chart; test 1 to the moving range chart.",
+    es: "Todas las pruebas se aplican a la gráfica I de las medias; las pruebas 1 a 4 a la R o S; la prueba 1 a la de rangos móviles.",
+};
+pub const spdMean: Localized = Localized { en: "Center line (μ)", es: "Línea central (μ)" };
+pub const spdWeights: Localized = Localized { en: "Zone scores (zones 1 to 4)", es: "Puntajes de las zonas (zonas 1 a 4)" };
+pub const spdWeightsHint: Localized = Localized {
+    en: "Four numbers that do not fall, separated by semicolons; a cumulative score of the fourth or more signals.",
+    es: "Cuatro números que no bajan, separados por punto y coma; un puntaje acumulado igual al cuarto o mayor señala.",
+};
+pub const spdWeightsInvalid: Localized = Localized {
+    en: "Enter four numbers of at least 0 that do not fall, the last above 0 and at most 1000.",
+    es: "Escribe cuatro números de al menos 0 que no bajen, el último mayor que 0 y a lo sumo 1000.",
+};
+pub const spdReset: Localized =
+    Localized { en: "Start the score afresh after a signal", es: "Volver a empezar el puntaje después de una señal" };
 pub const bfacAlphaHint: Localized = Localized {
     en: "For the tests of the terms and the critical value on the effects plots.",
     es: "Para las pruebas de los términos y el valor crítico en las gráficas de efectos.",
@@ -2841,6 +2888,29 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("twdSigmaHint", twdSigmaHint),
     ("twdPositive", twdPositive),
     ("twdMethodHint", twdMethodHint),
+    ("spdSigmaZ", spdSigmaZ),
+    ("spdSigmaZHint", spdSigmaZHint),
+    ("spdPart", spdPart),
+    ("spdPartHint", spdPartHint),
+    ("spdSigmaBy", spdSigmaBy),
+    ("spdByConstant", spdByConstant),
+    ("spdByRelative", spdByRelative),
+    ("spdByParts", spdByParts),
+    ("spdByRuns", spdByRuns),
+    ("spdRelativeKnown", spdRelativeKnown),
+    ("spdMeans", spdMeans),
+    ("spdSigmas", spdSigmas),
+    ("spdKnownHint", spdKnownHint),
+    ("spdZmrTestsHint", spdZmrTestsHint),
+    ("spdWithin", spdWithin),
+    ("spdWithinR", spdWithinR),
+    ("spdWithinS", spdWithinS),
+    ("spdBwTestsHint", spdBwTestsHint),
+    ("spdMean", spdMean),
+    ("spdWeights", spdWeights),
+    ("spdWeightsHint", spdWeightsHint),
+    ("spdWeightsInvalid", spdWeightsInvalid),
+    ("spdReset", spdReset),
     ("tagArray", tagArray),
     ("tagArrayHint", tagArrayHint),
     ("tagFactorCount", tagFactorCount),

@@ -416,6 +416,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         .and_then(|rest| rest.split_once('.'))
         .filter(|(family, _)| matches!(*family, "subgroups" | "individuals" | "attributes"))
         .map(|(_, kind)| kind)
+        .filter(|kind| !matches!(*kind, "laney-p" | "laney-u" | "z-mr" | "i-mr-r-s" | "zone"))
     {
         // Individuals and C charts take one value per row, so their subgroup size is 1 too.
         let one = matches!(kind, "i-mr" | "i" | "mr" | "c");
@@ -722,6 +723,23 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("curvature", Js::Bool(true)),
             ("alpha", Js::Number(0.05)),
             ("residuals", Js::Bool(true)),
+        ],
+        "stat.control-charts.attributes.laney-p" | "stat.control-charts.attributes.laney-u" => {
+            vec![("tests", default_tests()), ("mean", Js::Null), ("sigma", Js::Null)]
+        }
+        "stat.control-charts.individuals.z-mr" => {
+            vec![("means", Js::Null), ("sigmas", Js::Null), ("sigmaBy", s("constant")), ("tests", default_tests())]
+        }
+        "stat.control-charts.subgroups.i-mr-r-s" => {
+            vec![("layout", s("column")), ("sigmaMethod", s("rbar")), ("within", s("r")), ("tests", default_tests())]
+        }
+        "stat.control-charts.subgroups.zone" => vec![
+            ("layout", s("column")),
+            ("sigmaMethod", s("pooled")),
+            ("mean", Js::Null),
+            ("sigma", Js::Null),
+            ("weights", Js::Array(vec![Js::Number(0.0), Js::Number(2.0), Js::Number(4.0), Js::Number(8.0)])),
+            ("reset", Js::Bool(true)),
         ],
         "stat.control-charts.time-weighted.moving-average" => {
             vec![

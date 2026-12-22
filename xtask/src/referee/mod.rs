@@ -52,6 +52,7 @@ mod relation_graphs;
 mod resampling;
 mod response_surface;
 mod sample_size;
+mod special_charts;
 mod spread_graphs;
 mod surface_grid;
 mod tables;
@@ -479,6 +480,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(mixture::TESTS);
     tests.extend_from_slice(taguchi::TESTS);
     tests.extend_from_slice(time_weighted::TESTS);
+    tests.extend_from_slice(special_charts::TESTS);
     tests.extend_from_slice(best_subsets::TESTS);
     tests.extend_from_slice(glm::TESTS);
     tests.extend_from_slice(graphical_summary::TESTS);

@@ -75,7 +75,7 @@ An Xbar-R chart would put the limits at 49.933 ± 0.577 × 2.25, that is 48.63 t
 {"type": "control", "title": "R chart within rolls", "y": [2.2, 2.9, 2.5, 2.0, 1.7, 2.7, 1.4, 2.6, 1.0, 2.5, 3.2, 3.0, 3.5, 2.5, 2.5, 1.1, 1.2, 2.8, 0.8, 2.9], "center": 2.25, "ucl": 4.76, "lcl": 0, "xLabel": "Roll", "yLabel": "Range (µm)"}
 ```
 
-All three charts are in control. The roll-to-roll variation is consistent and predictable; it is simply larger than the variation across a roll. Splitting it: σ̂_within = 2.25 / 2.326 = 0.967 µm, σ̂_between = √(1.658² − 0.967²/5) = 1.601 µm, and σ̂_total = 1.870 µm. The biggest lever for thinner, more even film is the roll-to-roll component, which points to slow changes in melt temperature or haul-off speed rather than to the die gap.
+All three charts are in control. The roll-to-roll variation is consistent and predictable; it is simply larger than the variation across a roll. Splitting it: σ̂_within = 2.25 / 2.326 = 0.967 µm, σ̂_between = √(1.658² − 0.967²/5) = 1.600 µm, and σ̂_total = 1.870 µm. The biggest lever for thinner, more even film is the roll-to-roll component, which points to slow changes in melt temperature or haul-off speed rather than to the die gap.
 
 ## How to read the results
 
@@ -89,6 +89,7 @@ All three charts show only ordinary variation. An ordinary chart of averages wou
 - **MR chart:** a large moving range flags a sudden jump between two consecutive subgroups.
 - **R or S chart:** a high point means one roll was unusually uneven across the web, for example from a die-lip deposit.
 - **Compare σ̂_between with σ̂_within.** Whichever is larger is where improvement work pays off first.
+- **What StatLab prints.** Stat › Control Charts › Variables charts for subgroups › I-MR-R/S chart (between/within), on the 20 rolls by Rbar, gives x̄̄ 49.933, MR̄ 1.871, σ̂ of the means 1.658, σ̂_within 0.967, σ̂_between 1.600 and σ̂_total 1.870; the I chart's limits from 44.96 to 54.91, the MR chart's upper limit 6.11, and the R chart about R̄ 2.25 up to 4.76, with no point outside.
 
 ## Common mistakes
 

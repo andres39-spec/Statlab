@@ -76,6 +76,7 @@ No loaf average left the ordinary range, and none of the usual pattern rules had
 - **Scores that build slowly** in zone 2 point to a sustained shift of about 1 to 2σ̂_x̄.
 - **A score that keeps resetting** means points cross the center line often, which is what a stable process does.
 - **Check the spread separately.** The zone chart watches the mean only; keep an [R chart](learn:r-chart) or [S chart](learn:s-chart) alongside it.
+- **What StatLab prints.** Stat › Control Charts › Variables charts for subgroups › Zone chart, with subgroups of 4 and σ by Rbar, centers the chart at 501.725 with zone 4 beyond 492.98 and 510.47, and the cumulative score reaches 8 at subgroup 20, its first signal.
 
 ## Common mistakes
 

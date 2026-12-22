@@ -304,6 +304,105 @@ fn chart_kind(id: &str) -> Option<&str> {
         .and_then(|rest| rest.split_once('.'))
         .filter(|(family, _)| matches!(*family, "subgroups" | "individuals" | "attributes"))
         .map(|(_, kind)| kind)
+        .filter(|kind| !SPECIAL_CHARTS.contains(kind))
+}
+
+/// The charts of P8b, with settings of their own though they sit among the Shewhart charts.
+const SPECIAL_CHARTS: [&str; 5] = ["laney-p", "laney-u", "z-mr", "i-mr-r-s", "zone"];
+
+/// The kind of P8b chart a command draws, if it draws one.
+fn special_kind(id: &str) -> Option<&str> {
+    id.strip_prefix("stat.control-charts.")
+        .and_then(|rest| rest.split_once('.'))
+        .map(|(_, kind)| kind)
+        .filter(|kind| SPECIAL_CHARTS.contains(kind))
+}
+
+/// The P8b charts' settings: Laney's counts and sizes with p̄ or ū and σ_z if known; the Z-MR
+/// chart's values by part with known means and standard deviations by row and how σ is estimated;
+/// the I-MR-R/S and zone charts' subgroups as a control chart's, the zone chart's μ, σ, weights and
+/// whether a signal starts the score afresh.
+fn special_shape(kind: &str) -> Shape {
+    match kind {
+        "laney-p" | "laney-u" => obj(vec![
+            ("columns", columns(1, 1)),
+            ("subgroup", subgroup()),
+            ("tests", tests()),
+            ("mean", nullable(num_from(0.0, f64::INFINITY))),
+            ("sigma", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
+        "z-mr" => obj(vec![
+            ("columns", columns(1, 1)),
+            ("part", Shape::Column),
+            ("means", Shape::OptionalColumn),
+            ("sigmas", Shape::OptionalColumn),
+            ("sigmaBy", choice(&["constant", "relative", "parts", "runs"])),
+            ("tests", tests()),
+        ]),
+        "i-mr-r-s" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("layout", layout()),
+            ("subgroup", subgroup()),
+            ("sigmaMethod", choice(SIGMA_METHODS)),
+            ("within", choice(&["r", "s"])),
+            ("tests", tests()),
+        ]),
+        _ => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("layout", layout()),
+            ("subgroup", subgroup()),
+            ("sigmaMethod", choice(SIGMA_METHODS)),
+            ("mean", nullable(num())),
+            ("sigma", nullable(num_from(0.0, f64::INFINITY))),
+            ("weights", list(num_from(0.0, 1000.0), 4, 4)),
+            ("reset", Shape::Bool),
+        ]),
+    }
+}
+
+/// The data as each P8b chart takes it, a σ or σ_z above 0, a proportion below 1, and zone
+/// weights that do not fall from one zone to the next with the last above 0.
+fn special_ok(kind: &str, s: &Js) -> bool {
+    let count = items(s, "columns").len();
+    let first = items(s, "columns").first().and_then(maybe).unwrap_or(f64::NAN);
+    let positive = |key: &str| match field(s, key) {
+        Js::Number(x) => *x > 0.0,
+        _ => true,
+    };
+    let subgroups_ok = || {
+        if word(s, "layout") == "rows" {
+            count >= 2
+        } else {
+            count == 1
+                && match field(field(s, "subgroup"), "kind") {
+                    Js::String(kind) if kind == "number" => whole_at_least(n(field(s, "subgroup"), "value"), 1.0),
+                    _ => n(field(s, "subgroup"), "column") != first,
+                }
+        }
+    };
+    match kind {
+        "laney-p" | "laney-u" => {
+            let sizes_ok = match field(field(s, "subgroup"), "kind") {
+                Js::String(k) if k == "number" => n(field(s, "subgroup"), "value") > 0.0,
+                _ => n(field(s, "subgroup"), "column") != first,
+            };
+            let rate_ok = match field(s, "mean") {
+                Js::Number(x) => *x > 0.0 && (kind == "laney-u" || *x < 1.0),
+                _ => true,
+            };
+            count == 1 && sizes_ok && rate_ok && positive("sigma")
+        }
+        "z-mr" => count == 1 && n(s, "part") != first,
+        "i-mr-r-s" => subgroups_ok(),
+        _ => {
+            let weights: Vec<f64> = items(s, "weights").iter().filter_map(maybe).collect();
+            subgroups_ok()
+                && positive("sigma")
+                && weights.len() == 4
+                && weights.windows(2).all(|pair| pair[0] <= pair[1])
+                && weights[3] > 0.0
+        }
+    }
 }
 
 /// The time-weighted charts' settings: the data as a control chart's, the target and the standard
@@ -852,6 +951,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
     if id.starts_with("stat.control-charts.time-weighted.") {
         return Some(time_weighted_shape(id));
     }
+    if let Some(kind) = special_kind(id) {
+        return Some(special_shape(kind));
+    }
     Some(match id {
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
@@ -1293,6 +1395,9 @@ pub fn valid(id: &str, s: &Js) -> bool {
     }
     if id.starts_with("stat.control-charts.time-weighted.") {
         return time_weighted_ok(s);
+    }
+    if let Some(kind) = special_kind(id) {
+        return special_ok(kind, s);
     }
     match id {
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),

@@ -150,6 +150,23 @@ fn sample(id: &str) -> Json {
         "stat.doe.factorial.analyze" => {
             json!({ "response": 0, "factors": [2], "blocks": -1, "order": 2, "curvature": true, "alpha": 0.05, "residuals": true })
         }
+        "stat.control-charts.attributes.laney-p" => json!({
+            "columns": [6], "subgroup": { "kind": "column", "column": 3 }, "tests": [1, 2], "mean": null, "sigma": null,
+        }),
+        "stat.control-charts.attributes.laney-u" => json!({
+            "columns": [6], "subgroup": { "kind": "number", "value": 4 }, "tests": [1], "mean": null, "sigma": null,
+        }),
+        "stat.control-charts.individuals.z-mr" => json!({
+            "columns": [0], "part": 2, "means": -1, "sigmas": -1, "sigmaBy": "constant", "tests": [1, 2],
+        }),
+        "stat.control-charts.subgroups.i-mr-r-s" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 2 }, "sigmaMethod": "rbar", "within": "r",
+            "tests": [1],
+        }),
+        "stat.control-charts.subgroups.zone" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 2 }, "sigmaMethod": "pooled", "mean": null,
+            "sigma": null, "weights": [0, 2, 4, 8], "reset": true,
+        }),
         "stat.control-charts.time-weighted.moving-average" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 1 }, "target": null, "sigma": null,
             "sigmaMethod": "pooled", "span": 3, "width": 3,
@@ -340,7 +357,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 109);
+    assert_eq!(ANALYSES.len(), 114);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

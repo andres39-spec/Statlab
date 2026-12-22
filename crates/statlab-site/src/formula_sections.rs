@@ -132,6 +132,19 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized {
+            en: "Charts for large samples, short runs and between/within variation",
+            es: "Gráficas para muestras grandes, corridas cortas y variación entre/dentro",
+        },
+        tools: &[
+            "stat.control-charts.attributes.laney-p",
+            "stat.control-charts.attributes.laney-u",
+            "stat.control-charts.individuals.z-mr",
+            "stat.control-charts.subgroups.i-mr-r-s",
+            "stat.control-charts.subgroups.zone",
+        ],
+    },
+    FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
         tools: &["stat.quality.capability.normal", "stat.quality.capability.summary"],
     },

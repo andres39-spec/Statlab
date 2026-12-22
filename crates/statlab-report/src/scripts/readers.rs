@@ -1426,6 +1426,11 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.control-charts.time-weighted.moving-average"
         | "stat.control-charts.time-weighted.ewma"
         | "stat.control-charts.time-weighted.cusum" => super::time_weighted::read_time_weighted(meta, value),
+        "stat.control-charts.attributes.laney-p"
+        | "stat.control-charts.attributes.laney-u"
+        | "stat.control-charts.individuals.z-mr"
+        | "stat.control-charts.subgroups.i-mr-r-s"
+        | "stat.control-charts.subgroups.zone" => super::special_charts::read_special_chart(meta, value),
         "stat.anova.main-effects" => super::factor_plots::read_factor_plots(meta, value, false),
         "stat.anova.interaction" => super::factor_plots::read_factor_plots(meta, value, true),
         "stat.tables.tally" | "stat.tables.cross-tabulation" | "stat.tables.chi-square-fit" => super::tables::read_tables(id, meta, value),

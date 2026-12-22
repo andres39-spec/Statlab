@@ -288,8 +288,8 @@ const STAT: MenuEntry = submenu(
                         command("r", "R chart…", "Gráfica R…"),
                         command("s", "S chart…", "Gráfica S…"),
                         SEP,
-                        leaf("i-mr-r-s", "I-MR-R/S chart (between/within)", "Gráfica I-MR-R/S (entre/dentro)", "P8"),
-                        leaf("zone", "Zone chart", "Gráfica de zonas", "P8"),
+                        command("i-mr-r-s", "I-MR-R/S chart (between/within)…", "Gráfica I-MR-R/S (entre/dentro)…"),
+                        command("zone", "Zone chart…", "Gráfica de zonas…"),
                     ],
                 ),
                 submenu(
@@ -301,7 +301,7 @@ const STAT: MenuEntry = submenu(
                         command("i", "Individuals chart…", "Gráfica de individuos…"),
                         command("mr", "Moving range chart…", "Gráfica de rango móvil…"),
                         SEP,
-                        leaf("z-mr", "Z-MR chart", "Gráfica Z-MR", "P8"),
+                        command("z-mr", "Z-MR chart…", "Gráfica Z-MR…"),
                     ],
                 ),
                 submenu(
@@ -314,8 +314,8 @@ const STAT: MenuEntry = submenu(
                         command("c", "C chart…", "Gráfica C…"),
                         command("u", "U chart…", "Gráfica U…"),
                         SEP,
-                        leaf("laney-p", "Laney P′ chart", "Gráfica P′ de Laney", "P8"),
-                        leaf("laney-u", "Laney U′ chart", "Gráfica U′ de Laney", "P8"),
+                        command("laney-p", "Laney P′ chart…", "Gráfica P′ de Laney…"),
+                        command("laney-u", "Laney U′ chart…", "Gráfica U′ de Laney…"),
                     ],
                 ),
                 submenu(

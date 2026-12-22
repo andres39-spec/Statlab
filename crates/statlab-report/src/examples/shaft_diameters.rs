@@ -216,6 +216,15 @@ pub fn shaft_diameters() -> Example {
             }),
             step("stat.control-charts.subgroups.r", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
             N::xbarAndR,
+            step("stat.control-charts.subgroups.i-mr-r-s", |c, _| {
+                object([
+                    ("columns", names(c, ["diameter"])),
+                    ("subgroup", object([("kind", text("column")), ("column", text(c("subgroup")))])),
+                ])
+            }),
+            N::betweenWithin,
+            step("stat.control-charts.subgroups.zone", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
+            N::zone,
             step("stat.quality.run-chart", |c, _| {
                 object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), ("plot", text("mean"))])
             }),

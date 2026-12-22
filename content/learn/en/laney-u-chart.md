@@ -63,13 +63,13 @@ A juice bottling line uses a camera to reject bottles with label defects: skewed
 {"type": "control", "title": "U chart of label defects per 1,000 bottles", "y": [2.36, 3.84, 3.15, 2.19, 3.07, 3.48, 3.26, 3.56, 3.29, 4.08, 3.58, 5.83, 2.29, 2.15, 2.63, 2.74, 3.42, 2.55, 2.84, 2.61], "center": 3.094, "ucl": [3.77, 3.81, 3.81, 3.79, 3.89, 3.87, 3.9, 3.94, 3.85, 3.83, 3.76, 3.92, 3.76, 3.81, 3.85, 3.87, 3.81, 3.85, 3.89, 3.76], "lcl": [2.42, 2.38, 2.38, 2.4, 2.3, 2.32, 2.29, 2.25, 2.34, 2.36, 2.42, 2.27, 2.42, 2.38, 2.34, 2.32, 2.38, 2.34, 2.3, 2.42], "xLabel": "Day", "yLabel": "Defects per 1,000 bottles"}
 ```
 
-The U chart flags 7 of 20 days: 2, 10 and 12 above, and 1, 4, 13 and 14 below. The z-scores' moving ranges average MR̄_z = 3.149, so σ_z = 3.149 / 1.128 = 2.79: the daily rates vary almost three times as much as Poisson counting alone explains. With the U′ adjustment, day 1's limits become 3.094 ± 3 × 0.225 × 2.79, from 1.21 to 4.98.
+The U chart flags 7 of 20 days: 2, 10 and 12 above, and 1, 4, 13 and 14 below. The z-scores' moving ranges average MR̄_z = 3.149, so σ_z = 3.149 / 1.1284 = 2.79: the daily rates vary almost three times as much as Poisson counting alone explains. With the U′ adjustment, day 1's limits become 3.094 ± 3 × 0.225 × 2.79, from 1.21 to 4.98.
 
 ```chart
-{"type": "control", "title": "Laney U′ chart of label defects per 1,000 bottles", "y": [2.36, 3.84, 3.15, 2.19, 3.07, 3.48, 3.26, 3.56, 3.29, 4.08, 3.58, 5.83, 2.29, 2.15, 2.63, 2.74, 3.42, 2.55, 2.84, 2.61], "center": 3.094, "ucl": [4.98, 5.08, 5.08, 5.03, 5.32, 5.27, 5.34, 5.45, 5.2, 5.14, 4.97, 5.4, 4.97, 5.08, 5.2, 5.27, 5.08, 5.2, 5.32, 4.97], "lcl": [1.21, 1.11, 1.11, 1.16, 0.87, 0.92, 0.85, 0.74, 0.99, 1.05, 1.22, 0.79, 1.22, 1.11, 0.99, 0.92, 1.11, 0.99, 0.87, 1.22], "xLabel": "Day", "yLabel": "Defects per 1,000 bottles"}
+{"type": "control", "title": "Laney U′ chart of label defects per 1,000 bottles", "y": [2.36, 3.84, 3.15, 2.19, 3.07, 3.48, 3.26, 3.56, 3.29, 4.08, 3.58, 5.83, 2.29, 2.15, 2.63, 2.74, 3.42, 2.55, 2.84, 2.61], "center": 3.094, "ucl": [4.98, 5.08, 5.08, 5.03, 5.31, 5.27, 5.34, 5.45, 5.2, 5.14, 4.96, 5.39, 4.96, 5.08, 5.2, 5.27, 5.08, 5.2, 5.31, 4.96], "lcl": [1.21, 1.11, 1.11, 1.16, 0.87, 0.92, 0.85, 0.74, 0.99, 1.05, 1.22, 0.79, 1.22, 1.11, 0.99, 0.92, 1.11, 0.99, 0.87, 1.22], "xLabel": "Day", "yLabel": "Defects per 1,000 bottles"}
 ```
 
-Only day 12 stays outside: 239 defects in 41,000 bottles, a rate of 5.83 against a U′ upper limit of 5.40. That day the labeler's glue heater controller failed and the glue ran cold, smearing labels. The other six days were part of the routine variation, which comes from bottle and label lot changes, line speeds and product mix. After the repair, day 12 is dropped from the baseline: ū = 2.981 and σ_z = 2.21.
+Only day 12 stays outside: 239 defects in 41,000 bottles, a rate of 5.83 against a U′ upper limit of 5.39. That day the labeler's glue heater controller failed and the glue ran cold, smearing labels. The other six days were part of the routine variation, which comes from bottle and label lot changes, line speeds and product mix. After the repair, day 12 is dropped from the baseline: ū = 2.981 and σ_z = 2.21.
 
 ## How to read the results
 
@@ -83,6 +83,7 @@ The ordinary chart flagged 7 of the 20 days, but the daily rates vary almost thr
 - **Points outside the U′ limits** are unusual even after allowing for routine day-to-day variation, so investigate them.
 - **A large σ_z is information in itself.** It says the defect rate depends on conditions that change from day to day. Finding those conditions is an improvement project, not a firefight.
 - **Limits still vary with nᵢ**, because the Poisson part of the variation still depends on the amount inspected.
+- **What StatLab prints.** Stat › Control Charts › Attributes charts › Laney U′ chart, with the defects as the counts and the thousands of bottles as the subgroup sizes in a column, gives ū 3.0945, MR̄_z 3.149 and σ_z 2.79, the limits of day 1 from 1.21 to 4.98, and day 12 alone past its upper limit of 5.39. Without day 12 it gives ū 2.981 and σ_z 2.21.
 
 ## Common mistakes
 

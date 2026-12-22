@@ -1836,6 +1836,176 @@ pub fn notes(id: &str) -> Notes {
             individuals_chart()
         }
         "stat.control-charts.attributes.p" | "stat.control-charts.attributes.np" => attributes_chart(defectives(), true, proportion()),
+        "stat.control-charts.attributes.laney-p" | "stat.control-charts.attributes.laney-u" => {
+            let laney_p = id.ends_with("laney-p");
+            vec![
+                (
+                    "columns",
+                    if laney_p {
+                        n(
+                            "One column of counts of defective items in each subgroup, in time order.",
+                            "Una columna con la cantidad de piezas defectuosas de cada subgrupo, en orden de tiempo.",
+                        )
+                    } else {
+                        n(
+                            "One column of counts of defects in each subgroup, in time order.",
+                            "Una columna con la cantidad de defectos de cada subgrupo, en orden de tiempo.",
+                        )
+                    },
+                ),
+                ("subgroup", sample_sizes()),
+                (
+                    "tests",
+                    n(
+                        "The tests for special causes to run, by number (see “Tests for special causes”); tests 1 to 4 apply.",
+                        "Las pruebas de causas especiales que se aplican, por número (ver “Pruebas de causas especiales”); se aplican las pruebas 1 a 4.",
+                    ),
+                ),
+                (
+                    "mean",
+                    if laney_p {
+                        n(
+                            "A known proportion defective p̄, above 0 and below 1, or null (the default) for the data's total defectives over total items.",
+                            "Una proporción de defectuosas p̄ conocida, mayor que 0 y menor que 1, o null (por omisión) para el total de defectuosas entre el total de piezas.",
+                        )
+                    } else {
+                        n(
+                            "A known number of defects per unit ū, above 0, or null (the default) for the data's total defects over total units.",
+                            "Un número de defectos por unidad ū conocido, mayor que 0, o null (por omisión) para el total de defectos entre el total de unidades.",
+                        )
+                    },
+                ),
+                (
+                    "sigma",
+                    n(
+                        "A known σ_z, above 0, or null (the default) for the z-scores' average moving range over 1.128.",
+                        "Una σ_z conocida, mayor que 0, o null (por omisión) para el rango móvil promedio de las puntuaciones z entre 1.128.",
+                    ),
+                ),
+            ]
+        }
+        "stat.control-charts.individuals.z-mr" => vec![
+            ("columns", numeric_columns("one column of values in time order", "una columna de valores en orden de tiempo")),
+            (
+                "part",
+                n(
+                    "The column naming each row's part; a run is a stretch of consecutive rows of one part.",
+                    "La columna con la parte de cada fila; una corrida es un tramo de filas seguidas de una parte.",
+                ),
+            ),
+            (
+                "means",
+                n(
+                    "A column holding each row's part's known mean (the first value given for a part counts), or null (the default) to take each part's mean of the data.",
+                    "Una columna con la media conocida de la parte de cada fila (cuenta el primer valor dado de una parte), o null (por omisión) para tomar la media de cada parte en los datos.",
+                ),
+            ),
+            (
+                "sigmas",
+                n(
+                    "A column holding each row's part's known standard deviation, or null (the default) to estimate it.",
+                    "Una columna con la desviación estándar conocida de la parte de cada fila, o null (por omisión) para estimarla.",
+                ),
+            ),
+            (
+                "sigmaBy",
+                n(
+                    "How σ is estimated from the moving ranges within runs: \"constant\" (one σ for every part, the default), \"relative\" (one σ of ln(x), so σ grows with the size; values above 0, no known values), \"parts\" (each part its own) or \"runs\" (each run its own).",
+                    "Cómo se estima σ con los rangos móviles dentro de las corridas: \"constant\" (una σ para todas las partes, por omisión), \"relative\" (una σ de ln(x), así que σ crece con el tamaño; valores mayores que 0, sin valores conocidos), \"parts\" (cada parte la suya) o \"runs\" (cada corrida la suya).",
+                ),
+            ),
+            (
+                "tests",
+                n(
+                    "The tests for special causes to run on the Z chart, by number (see “Tests for special causes”); the moving range chart takes test 1.",
+                    "Las pruebas de causas especiales que se aplican a la gráfica Z, por número (ver “Pruebas de causas especiales”); la de rangos móviles toma la prueba 1.",
+                ),
+            ),
+        ],
+        "stat.control-charts.subgroups.i-mr-r-s" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "one column of values in time order; with \"rows\", the columns that together hold one subgroup per row",
+                    "una columna de valores en orden de tiempo; con \"rows\", las columnas que juntas tienen un subgrupo por fila",
+                ),
+            ),
+            ("layout", subgroup_layout()),
+            ("subgroup", subgroup_size()),
+            (
+                "sigmaMethod",
+                n(
+                    "How σ within subgroups is estimated for the R or S chart: \"rbar\" (the default), \"sbar\" or \"pooled\".",
+                    "Cómo se estima σ dentro de subgrupos para la gráfica R o S: \"rbar\" (por omisión), \"sbar\" o \"pooled\".",
+                ),
+            ),
+            (
+                "within",
+                n(
+                    "The chart within subgroups: \"r\" for ranges (the default) or \"s\" for standard deviations.",
+                    "La gráfica dentro de subgrupos: \"r\" para rangos (por omisión) o \"s\" para desviaciones estándar.",
+                ),
+            ),
+            (
+                "tests",
+                n(
+                    "The tests for special causes to run, by number (see “Tests for special causes”): all on the I chart of the means, 1 to 4 on the R or S chart, 1 on the moving range chart.",
+                    "Las pruebas de causas especiales que se aplican, por número (ver “Pruebas de causas especiales”): todas en la gráfica I de las medias, 1 a 4 en la R o S, 1 en la de rangos móviles.",
+                ),
+            ),
+        ],
+        "stat.control-charts.subgroups.zone" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "one column of values in time order; with \"rows\", the columns that together hold one subgroup per row",
+                    "una columna de valores en orden de tiempo; con \"rows\", las columnas que juntas tienen un subgrupo por fila",
+                ),
+            ),
+            ("layout", subgroup_layout()),
+            (
+                "subgroup",
+                n(
+                    "With \"column\": the subgroup size ({\"kind\": \"number\", \"value\": n}, 1 for individual values) or a column of subgroup IDs ({\"kind\": \"column\", \"column\": i}).",
+                    "Con \"column\": el tamaño del subgrupo ({\"kind\": \"number\", \"value\": n}, 1 para valores individuales) o una columna de identificadores de subgrupo ({\"kind\": \"column\", \"column\": i}).",
+                ),
+            ),
+            (
+                "sigmaMethod",
+                n(
+                    "How σ is estimated within subgroups: \"pooled\" (the default), \"sbar\" or \"rbar\"; individual values always take the average moving range.",
+                    "Cómo se estima σ dentro de subgrupos: \"pooled\" (por omisión), \"sbar\" o \"rbar\"; los valores individuales siempre usan el rango móvil promedio.",
+                ),
+            ),
+            (
+                "mean",
+                n(
+                    "The center line μ if known, or null (the default) for the mean of every value.",
+                    "La línea central μ si se conoce, o null (por omisión) para la media de todos los valores.",
+                ),
+            ),
+            (
+                "sigma",
+                n(
+                    "The process's standard deviation σ if known, above 0, or null (the default) to estimate it.",
+                    "La desviación estándar σ del proceso si se conoce, mayor que 0, o null (por omisión) para estimarla.",
+                ),
+            ),
+            (
+                "weights",
+                n(
+                    "The scores of zones 1 to 4, four numbers that do not fall, the last above 0 ([0, 2, 4, 8] by default); a cumulative score of the fourth or more signals.",
+                    "Los puntajes de las zonas 1 a 4, cuatro números que no bajan, el último mayor que 0 ([0, 2, 4, 8] por omisión); un puntaje acumulado igual al cuarto o mayor señala.",
+                ),
+            ),
+            (
+                "reset",
+                n(
+                    "Whether the score starts afresh after a signal (true, the default).",
+                    "Si el puntaje vuelve a empezar después de una señal (true, por omisión).",
+                ),
+            ),
+        ],
         "stat.control-charts.time-weighted.moving-average" => time_weighted_chart([
             (
                 "span",
@@ -3016,6 +3186,22 @@ pub fn rules(id: &str) -> Option<Text> {
             individuals_rules()
         }
         "stat.control-charts.attributes.p" | "stat.control-charts.attributes.np" => proportion_rules(),
+        "stat.control-charts.attributes.laney-p" | "stat.control-charts.attributes.laney-u" => n(
+            "One column of counts with sizes above 0 (a number or a column apart from the counts); at least two subgroups with a count and a size, no count above its size on a Laney P′ chart, and at least one defective or defect; a given p̄ is between 0 and 1, a given ū and σ_z above 0.",
+            "Una columna de conteos con tamaños mayores que 0 (un número o una columna distinta de los conteos); al menos dos subgrupos con conteo y tamaño, ningún conteo mayor que su tamaño en una gráfica P′ de Laney, y al menos una defectuosa o un defecto; p̄ dada está entre 0 y 1, ū y σ_z dadas son mayores que 0.",
+        ),
+        "stat.control-charts.individuals.z-mr" => n(
+            "One column of values and a part column apart from it; each part needs a moving range within its runs to estimate its σ (or a known one), and \"relative\" takes values above 0 and no known values.",
+            "Una columna de valores y una columna de partes distinta; cada parte necesita un rango móvil dentro de sus corridas para estimar su σ (o una conocida), y \"relative\" toma valores mayores que 0 y ningún valor conocido.",
+        ),
+        "stat.control-charts.subgroups.i-mr-r-s" => n(
+            "With \"column\", one column and a whole subgroup size of at least 2 or an ID column apart from it; with \"rows\", at least two columns. At least two subgroups with values, and some subgroups of two or more values that vary within.",
+            "Con \"column\", una columna y un tamaño de subgrupo entero de al menos 2 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. Al menos dos subgrupos con valores, y algunos subgrupos de dos o más valores que varíen por dentro.",
+        ),
+        "stat.control-charts.subgroups.zone" => n(
+            "With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. A given σ is above 0; the four zone scores do not fall and the last is above 0; without a given σ, the subgroups must vary within (or the individual values from one to the next).",
+            "Con \"column\", una columna y un tamaño de subgrupo entero de al menos 1 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. σ dada es mayor que 0; los cuatro puntajes de zona no bajan y el último es mayor que 0; sin σ dada, los subgrupos deben variar por dentro (o los valores individuales de uno al siguiente).",
+        ),
         "stat.control-charts.time-weighted.moving-average"
         | "stat.control-charts.time-weighted.ewma"
         | "stat.control-charts.time-weighted.cusum" => n(
