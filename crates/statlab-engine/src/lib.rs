@@ -22,6 +22,7 @@ pub mod basic_tests;
 pub mod binary_factorial;
 pub mod calc;
 pub mod capability;
+pub mod capability_more;
 pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
@@ -167,6 +168,13 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.attributes.u",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
+    "stat.quality.capability.nonnormal",
+    "stat.quality.capability.nonparametric",
+    "stat.quality.capability.between-within",
+    "stat.quality.capability.batch",
+    "stat.quality.capability.binomial",
+    "stat.quality.capability.poisson",
+    "stat.quality.box-cox",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -294,6 +302,19 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
                 control_charts::control_charts(&input)
             })
         }
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => run_with(input, |input: capability_more::CapabilityMoreInput| {
+            // The analysis in the input is the one the command names.
+            if command.rsplit('.').next() != Some(input.analysis.as_str()) {
+                return Err(EngineError::new("The input's analysis is not the one this command runs."));
+            }
+            capability_more::capability_more(&input)
+        }),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => run_with(input, |input: capability::CapabilityInput| {
             // A summary, and only a summary, has its control chart.
             if input.summary.is_some() != (command == "stat.quality.capability.summary") {

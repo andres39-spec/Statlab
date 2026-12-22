@@ -27,6 +27,13 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.anova.main-effects" | "stat.anova.interaction" => "factor_plots",
         "stat.power.estimation" | "stat.power.tolerance-intervals" => "sample_size",
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => "capability",
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => "capability_more",
         "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
         "stat.quality.pareto" => "pareto",
         "stat.quality.gage.run-chart" => "gage_run",

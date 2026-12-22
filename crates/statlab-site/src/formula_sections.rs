@@ -159,7 +159,17 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     },
     FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
-        tools: &["stat.quality.capability.normal", "stat.quality.capability.summary"],
+        tools: &[
+            "stat.quality.capability.normal",
+            "stat.quality.capability.summary",
+            "stat.quality.capability.nonnormal",
+            "stat.quality.capability.nonparametric",
+            "stat.quality.capability.between-within",
+            "stat.quality.capability.batch",
+            "stat.quality.capability.binomial",
+            "stat.quality.capability.poisson",
+            "stat.quality.box-cox",
+        ],
     },
     FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
     FormulaSection {

@@ -366,17 +366,17 @@ const STAT: MenuEntry = submenu(
                         command("normal", "Normal…", "Normal…"),
                         command("summary", "Capability summary (normal)…", "Resumen de capacidad (normal)…"),
                         SEP,
-                        leaf("nonnormal", "Nonnormal", "No normal", "P8"),
-                        leaf("nonparametric", "Nonparametric", "No paramétrica", "P8"),
-                        leaf("between-within", "Between/within", "Entre/dentro", "P8"),
-                        leaf("batch", "Batch", "Por lotes", "P8"),
-                        leaf("binomial", "Binomial", "Binomial", "P8"),
-                        leaf("poisson", "Poisson", "Poisson", "P8"),
+                        command("nonnormal", "Nonnormal…", "No normal…"),
+                        command("nonparametric", "Nonparametric…", "No paramétrica…"),
+                        command("between-within", "Between/within…", "Entre/dentro…"),
+                        command("batch", "Batch…", "Por lotes…"),
+                        command("binomial", "Binomial…", "Binomial…"),
+                        command("poisson", "Poisson…", "Poisson…"),
                         leaf("automated", "Automated", "Automatizada", "P11"),
                     ],
                 ),
                 leaf("distribution-id", "Individual distribution identification", "Identificación de distribución individual", "P11"),
-                leaf("box-cox", "Box-Cox transformation", "Transformación de Box-Cox", "P8"),
+                command("box-cox", "Box-Cox transformation…", "Transformación de Box-Cox…"),
                 leaf("johnson", "Johnson transformation", "Transformación de Johnson", "P11"),
                 SEP,
                 submenu(
@@ -665,11 +665,17 @@ pub struct Title {
 /// without its "…". Titles for commands whose menu label only makes sense inside its submenu come
 /// from `TITLES`.
 pub fn command_title(id: &str) -> Title {
-    let label = if id == "stat.quality.capability.normal" {
-        Some(ui::capNormalTitle)
-    } else {
-        all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label)
+    let titled = match id {
+        "stat.quality.capability.normal" => Some(ui::capNormalTitle),
+        "stat.quality.capability.nonnormal" => Some(ui::capNonnormalTitle),
+        "stat.quality.capability.nonparametric" => Some(ui::capNonparametricTitle),
+        "stat.quality.capability.between-within" => Some(ui::capBetweenWithinTitle),
+        "stat.quality.capability.batch" => Some(ui::capBatchTitle),
+        "stat.quality.capability.binomial" => Some(ui::capBinomialTitle),
+        "stat.quality.capability.poisson" => Some(ui::capPoissonTitle),
+        _ => None,
     };
+    let label = titled.or_else(|| all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label));
     let (en, es) = label.map_or((id, id), |label| (label.en, label.es));
     Title { en: without_ellipsis(en), es: without_ellipsis(es) }
 }

@@ -799,6 +799,13 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.quality.chunky-data", super::quality_dialogs::chunky),
     ("stat.quality.capability.normal", super::capability_dialogs::capability_normal),
     ("stat.quality.capability.summary", super::capability_dialogs::capability_summary),
+    ("stat.quality.capability.nonnormal", super::capability_more_dialogs::nonnormal),
+    ("stat.quality.capability.nonparametric", super::capability_more_dialogs::nonparametric),
+    ("stat.quality.capability.between-within", super::capability_more_dialogs::between_within),
+    ("stat.quality.capability.batch", super::capability_more_dialogs::batch),
+    ("stat.quality.capability.binomial", super::capability_more_dialogs::binomial),
+    ("stat.quality.capability.poisson", super::capability_more_dialogs::poisson),
+    ("stat.quality.box-cox", super::capability_more_dialogs::box_cox),
 ];
 
 /// An open dialog, until the app lets go of it.

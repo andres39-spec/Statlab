@@ -52,7 +52,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
                 output[0].get("id"),
                 Some(&Js::String(format!("e-example-{}-{}-01", example.id, if lang == Lang::En { "en" } else { "es" })))
             );
-            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2027-01-05T05:00:00.000Z".to_owned())));
+            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2027-01-06T05:00:00.000Z".to_owned())));
             // The data, which would open the report of a small worksheet (the resin's, not the
             // molding cell's or the shafts' with their gage study), stay in the project file; the resin example's message, which its
             // notes refer to, goes into the report.

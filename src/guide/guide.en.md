@@ -1031,6 +1031,21 @@ Expected PPM comes from the normal curve's tails: 10⁶·Φ((LSL − μ)/σ) bel
 
 These choices match the defaults of common quality software, and the results reproduce published examples, such as Montgomery's piston rings, and values computed independently. StatLab works out c4′ for MSSD exactly, so it can differ from a table's in the third or fourth decimal.
 
+### Capability beyond the normal {#capability-more}
+
+The normal analysis assumes a bell-shaped process measured in single values or subgroups. **Stat › Quality Tools › Capability analysis** has six more for other cases; those for measurements take the same **Lower specification limit** and **Upper specification limit** (one is enough):
+
+- **Nonnormal…** fits a **Distribution to fit** to one column, lognormal (the default), Weibull, gamma, exponential, smallest or largest extreme value, by maximum likelihood, and measures the spread from its 0.135th and 99.865th percentiles: Pp = (USL − LSL)/(X₀.₉₉₈₆₅ − X₀.₀₀₁₃₅), and PPL and PPU from the median, X₀.₅. Expected PPM is the fitted distribution's tail beyond each limit. The Anderson-Darling statistic tells how well each fit follows the data; compare it between fits, the lower the better.
+- **Nonparametric…** assumes no shape: the percentiles are the data's own (by interpolation between the sorted values), and the share outside the limits has a one-sided upper bound at the **Confidence level** you choose (95%), from the binomial distribution. It needs many values: with fewer than about 1,000 the outer percentiles are the extreme values themselves, so the indices are rough.
+- **Between/within…** is for subgroups that drift between each other, such as coils or shifts: σ between subgroups comes from the average moving range of the subgroup means, less the part the variation within explains, σ within from the pooled standard deviation, Rbar or Sbar, and σ B/W = √(σ_between² + σ_within²) gives Cp and Cpk; Pp and Ppk use the overall standard deviation, and the within-only indices show what the process could do without the drift.
+- **Batch…** is for batches that differ in a way to remove, such as raw material lots: a one-way random-effects analysis of variance splits the variance into between and within batches, gives Ppk within batches and in total, and each batch's own mean, standard deviation, Ppk and expected PPM.
+- **Binomial…** takes a column of defectives and each sample's size (a number or a column): the overall percent defective with its exact Clopper-Pearson interval at the **Confidence level**, PPM, the process Z (the standard normal value of the yield) with its interval, a P chart, the cumulative percent defective, the rate against the sample size and a histogram of the samples' percents.
+- **Poisson…** takes a column of defects and each sample's units inspected: the defects per unit (DPU) with its exact interval, the yield e^(−DPU) and, if you give the **Opportunities for a defect on each unit**, the defects per million opportunities (DPMO), with a U chart and the like charts.
+
+**Stat › Quality Tools › Box-Cox transformation…** finds the power λ that makes one column most nearly normal, by the profile likelihood of (x^λ − 1)/λ (ln x at λ = 0), with its 95% interval. **λ to use** is **The best λ**, **The best λ rounded to a simple value** (the default: the nearest multiple of 0.5, 0 being the logarithm) or **A λ of my own**, and the values become x^λ (ln x at 0). With limits, it transforms them too (swapping them when λ is below 0) and gives the normal capability of the transformed values, with a normality test of them. The values must be above 0.
+
+Each result explains itself in plain words and in detail, like every analysis, and is checked against the Learn articles' worked examples and values computed independently.
+
 ### Run chart {#run-chart}
 
 A run chart plots values in time order around their median and tests whether the pattern looks random. It needs no control limits and no normal data, so it suits a first look at a process, or too few data for a control chart.

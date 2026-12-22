@@ -16,6 +16,7 @@ mod autosave;
 mod basic_dialogs;
 mod calc_tools;
 mod capability_dialogs;
+mod capability_more_dialogs;
 mod category_dialogs;
 mod control_dialogs;
 mod data_tools;

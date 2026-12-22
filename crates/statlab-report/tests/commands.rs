@@ -169,6 +169,19 @@ fn sample(id: &str) -> Json {
         "stat.control-charts.rare-events.t" => json!({
             "columns": [0], "baseline": 6, "distribution": "weibull", "p": null, "scale": null, "shape": null, "k": 3, "tests": [1, 2], "run": 7,
         }),
+        "stat.quality.capability.nonnormal" => json!({ "columns": [0], "lsl": 9, "usl": 12, "distribution": "lognormal" }),
+        "stat.quality.capability.nonparametric" => json!({ "columns": [0], "lsl": 9, "usl": 12, "confidence": 0.95 }),
+        "stat.quality.box-cox" => json!({ "columns": [0], "lsl": null, "usl": null, "lambdaChoice": "rounded", "lambda": null }),
+        "stat.quality.capability.between-within" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 5 }, "lsl": 9, "usl": 12, "method": "pooled", "unbiased": true,
+        }),
+        "stat.quality.capability.batch" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "column", "column": 2 }, "lsl": 9, "usl": 12,
+        }),
+        "stat.quality.capability.binomial" => json!({ "columns": [6], "size": { "kind": "column", "column": 3 }, "confidence": 0.95 }),
+        "stat.quality.capability.poisson" => json!({
+            "columns": [6], "size": { "kind": "number", "value": 5 }, "confidence": 0.95, "opportunities": 4,
+        }),
         "stat.control-charts.multivariate.t-squared" => json!({
             "columns": [0, 1], "size": 1, "baseline": null, "mean": null, "covariance": null, "estimatedFrom": null, "alpha": 0.0027,
         }),
@@ -372,7 +385,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 119);
+    assert_eq!(ANALYSES.len(), 126);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

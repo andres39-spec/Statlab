@@ -500,6 +500,43 @@ Cpm: ν = N(1 + a²)² / (1 + 2a²)
 
 [Cp, Cpk, Pp y Ppk](learn:cp-cpk-pp-ppk) explica qué significan los índices y cuándo difieren.
 
+### Capacidad más allá de la normal
+
+**No normal.** Los percentiles X_p de la distribución ajustada ocupan el lugar de μ ± 3σ:
+
+```formula
+Pp = (LSE − LIE) / (X₀.₉₉₈₆₅ − X₀.₀₀₁₃₅)
+PPL = (X₀.₅ − LIE) / (X₀.₅ − X₀.₀₀₁₃₅)
+PPU = (LSE − X₀.₅) / (X₀.₉₉₈₆₅ − X₀.₅)
+```
+
+Las PPM esperadas son 10⁶ F(LIE) abajo y 10⁶ (1 − F(LSE)) arriba, de la distribución ajustada F. **No paramétrica** usa las mismas fórmulas con los percentiles de los propios datos, en el rango p(N + 1) entre los valores ordenados, y acota la parte fuera con el límite superior de Clopper-Pearson para los x valores observados fuera: la p donde P(X ≤ x) = 1 − nivel para X binomial con N ensayos.
+
+**Entre/dentro.** Con k medias de subgrupo x̄ᵢ de nᵢ valores cada una, su rango móvil promedio MR̄ y σ_W dentro:
+
+```formula
+σ_B = √max(0, (MR̄/d₂(2))² − σ_W² · media(1/nᵢ))
+σ_B/W = √(σ_B² + σ_W²)
+```
+
+y Cp, Cpk toman σ_B/W. **Por lotes** toma el análisis de varianza de efectos aleatorios de un factor, con n₀ = (N − Σnᵢ²/N)/(k − 1):
+
+```formula
+σ_W² = MSW
+σ_B² = max(0, (MSB − MSW) / n₀)
+σ_total = √(σ_B² + σ_W²)
+```
+
+**Binomial.** Con d defectuosos en N artículos, p̂ = d/N, el intervalo de Clopper-Pearson de la distribución beta y la Z del proceso = Φ⁻¹(1 − p̂). **Poisson.** Con c defectos en U unidades, DPU = c/U, su intervalo exacto de χ²(α/2, 2c)/(2U) a χ²(1 − α/2, 2c + 2)/(2U), el rendimiento e^(−DPU) y DPMO = 10⁶ DPU/m para m oportunidades en cada unidad.
+
+**Box-Cox.** Para λ ≠ 0, y = (x^λ − 1)/λ, y y = ln x para λ = 0. La mejor λ maximiza la log-verosimilitud perfilada:
+
+```formula
+ℓ(λ) = −(N/2) ln(σ̂²(λ)) + (λ − 1) Σ ln x
+```
+
+donde σ̂²(λ) es la varianza (dividida entre N) de los valores transformados; el intervalo de 95% reúne las λ con ℓ(λ) ≥ ℓ(λ̂) − χ²(0.95, 1)/2. De forma predeterminada λ̂ se redondea al 0.5 más cercano, y la capacidad es la de x^λ (ln x en 0) contra los límites transformados igual. Ver [la transformación de Box-Cox](learn:box-cox-transformation).
+
 ## Gráfica de corridas
 
 La línea central es la mediana de los puntos. Con m puntos arriba de la mediana y n sobre ella o abajo, N en total, el número esperado de corridas E y su varianza V son, alrededor de la mediana:

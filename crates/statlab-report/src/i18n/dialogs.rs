@@ -2068,6 +2068,64 @@ pub const mvdArlHint: Localized = Localized {
     es: "Cuántos puntos corre en promedio un proceso estable antes de una falsa alarma; 200 por omisión.",
 };
 pub const mvdArlRange: Localized = Localized { en: "Enter a number from 2 to 100000.", es: "Escribe un número de 2 a 100000." };
+pub const cmdVariable: Localized = Localized { en: "Variable", es: "Variable" };
+pub const cmdDistribution: Localized = Localized { en: "Distribution to fit", es: "Distribución por ajustar" };
+pub const cmdLognormal: Localized = Localized { en: "Lognormal", es: "Lognormal" };
+pub const cmdWeibull: Localized = Localized { en: "Weibull", es: "Weibull" };
+pub const cmdGamma: Localized = Localized { en: "Gamma", es: "Gamma" };
+pub const cmdExponential: Localized = Localized { en: "Exponential", es: "Exponencial" };
+pub const cmdSmallest: Localized = Localized { en: "Smallest extreme value", es: "Valor extremo mínimo" };
+pub const cmdLargest: Localized = Localized { en: "Largest extreme value", es: "Valor extremo máximo" };
+pub const cmdDistributionHint: Localized = Localized {
+    en: "Pick the shape the histogram shows; compare Anderson-Darling's A² between fits, the lower the better.",
+    es: "Elige la forma que muestra el histograma; compara la A² de Anderson-Darling entre ajustes, mientras más baja mejor.",
+};
+pub const cmdLevel: Localized = Localized { en: "Confidence level (%)", es: "Nivel de confianza (%)" };
+pub const cmdLevelHint: Localized = Localized {
+    en: "For the bound on the share outside the specification.",
+    es: "Para el límite de la parte fuera de la especificación.",
+};
+pub const cmdLevelRateHint: Localized =
+    Localized { en: "For the intervals of the estimates.", es: "Para los intervalos de las estimaciones." };
+pub const cmdLevelInvalid: Localized = Localized { en: "Enter a level between 50 and 99.99.", es: "Escribe un nivel entre 50 y 99,99." };
+pub const cmdLambda: Localized = Localized { en: "λ to use", es: "λ por usar" };
+pub const cmdLambdaOptimal: Localized = Localized { en: "The best λ", es: "La mejor λ" };
+pub const cmdLambdaRounded: Localized = Localized {
+    en: "The best λ rounded to a simple value (0, 0.5, 1, …)",
+    es: "La mejor λ redondeada a un valor sencillo (0, 0,5, 1, …)",
+};
+pub const cmdLambdaGiven: Localized = Localized { en: "A λ of my own", es: "Una λ propia" };
+pub const cmdLambdaValue: Localized = Localized { en: "λ", es: "λ" };
+pub const cmdLambdaInvalid: Localized = Localized { en: "Enter a λ between −5 and 5.", es: "Escribe una λ entre −5 y 5." };
+pub const cmdSpecOptional: Localized =
+    Localized { en: "Leave both empty to find λ alone.", es: "Deja ambos vacíos para solo encontrar λ." };
+pub const cmdSubgroupsBw: Localized = Localized { en: "Subgroups", es: "Subgrupos" };
+pub const cmdBatches: Localized = Localized { en: "Batches", es: "Lotes" };
+pub const cmdBatchSize: Localized = Localized { en: "Batch size", es: "Tamaño del lote" };
+pub const cmdBatchIds: Localized = Localized { en: "Batch IDs in a column", es: "Identificadores de lote en una columna" };
+pub const cmdBatchColumns: Localized = Localized { en: "Columns of the batches", es: "Columnas de los lotes" };
+pub const cmdSizeTwo: Localized =
+    Localized { en: "Subgroups need at least 2 values each.", es: "Los subgrupos necesitan al menos 2 valores cada uno." };
+pub const cmdMethod: Localized =
+    Localized { en: "Within-subgroup standard deviation", es: "Desviación estándar dentro de los subgrupos" };
+pub const cmdPooled: Localized = Localized { en: "Pooled standard deviation", es: "Desviación estándar combinada" };
+pub const cmdRbar: Localized = Localized { en: "Rbar", es: "Rbar" };
+pub const cmdSbar: Localized = Localized { en: "Sbar", es: "Sbar" };
+pub const cmdDefectives: Localized = Localized { en: "Defectives", es: "Defectuosos" };
+pub const cmdDefects: Localized = Localized { en: "Defects", es: "Defectos" };
+pub const cmdSampleSize: Localized = Localized { en: "Sample size", es: "Tamaño de muestra" };
+pub const cmdSizeConstant: Localized = Localized { en: "The same for every sample", es: "El mismo para todas las muestras" };
+pub const cmdSizeColumn: Localized = Localized { en: "In a column", es: "En una columna" };
+pub const cmdSizeColumnLabel: Localized = Localized { en: "Sizes column", es: "Columna de tamaños" };
+pub const cmdUnits: Localized = Localized { en: "Units inspected", es: "Unidades inspeccionadas" };
+pub const cmdSizeInvalid: Localized = Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
+pub const cmdUnitsInvalid: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const cmdOpportunities: Localized =
+    Localized { en: "Opportunities for a defect on each unit", es: "Oportunidades de defecto en cada unidad" };
+pub const cmdOpportunitiesHint: Localized = Localized {
+    en: "For defects per million opportunities; leave empty to skip.",
+    es: "Para defectos por millón de oportunidades; déjalo vacío para omitirlo.",
+};
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -3081,4 +3139,45 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("mvdArl", mvdArl),
     ("mvdArlHint", mvdArlHint),
     ("mvdArlRange", mvdArlRange),
+    ("cmdVariable", cmdVariable),
+    ("cmdDistribution", cmdDistribution),
+    ("cmdLognormal", cmdLognormal),
+    ("cmdWeibull", cmdWeibull),
+    ("cmdGamma", cmdGamma),
+    ("cmdExponential", cmdExponential),
+    ("cmdSmallest", cmdSmallest),
+    ("cmdLargest", cmdLargest),
+    ("cmdDistributionHint", cmdDistributionHint),
+    ("cmdLevel", cmdLevel),
+    ("cmdLevelHint", cmdLevelHint),
+    ("cmdLevelRateHint", cmdLevelRateHint),
+    ("cmdLevelInvalid", cmdLevelInvalid),
+    ("cmdLambda", cmdLambda),
+    ("cmdLambdaOptimal", cmdLambdaOptimal),
+    ("cmdLambdaRounded", cmdLambdaRounded),
+    ("cmdLambdaGiven", cmdLambdaGiven),
+    ("cmdLambdaValue", cmdLambdaValue),
+    ("cmdLambdaInvalid", cmdLambdaInvalid),
+    ("cmdSpecOptional", cmdSpecOptional),
+    ("cmdSubgroupsBw", cmdSubgroupsBw),
+    ("cmdBatches", cmdBatches),
+    ("cmdBatchSize", cmdBatchSize),
+    ("cmdBatchIds", cmdBatchIds),
+    ("cmdBatchColumns", cmdBatchColumns),
+    ("cmdSizeTwo", cmdSizeTwo),
+    ("cmdMethod", cmdMethod),
+    ("cmdPooled", cmdPooled),
+    ("cmdRbar", cmdRbar),
+    ("cmdSbar", cmdSbar),
+    ("cmdDefectives", cmdDefectives),
+    ("cmdDefects", cmdDefects),
+    ("cmdSampleSize", cmdSampleSize),
+    ("cmdSizeConstant", cmdSizeConstant),
+    ("cmdSizeColumn", cmdSizeColumn),
+    ("cmdSizeColumnLabel", cmdSizeColumnLabel),
+    ("cmdUnits", cmdUnits),
+    ("cmdSizeInvalid", cmdSizeInvalid),
+    ("cmdUnitsInvalid", cmdUnitsInvalid),
+    ("cmdOpportunities", cmdOpportunities),
+    ("cmdOpportunitiesHint", cmdOpportunitiesHint),
 ];

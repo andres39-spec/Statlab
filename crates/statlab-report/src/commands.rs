@@ -765,6 +765,7 @@ fn run_value(command: &str, input: &Value) -> Result<Value, String> {
                 label: input.label,
                 bins: Bins { edges: &input.bins.edges, counts: &input.bins.counts },
                 fit: input.fit.map(|fit| NormalFit { mean: fit.mean, stdev: fit.stdev, n: fit.n }),
+                curve: None,
                 tip: &tip,
                 decimal: input.decimal,
                 width: input.width,

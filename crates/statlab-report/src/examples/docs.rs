@@ -3217,8 +3217,132 @@ pub fn notes(id: &str) -> Notes {
             ),
         ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability(),
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => capability_more_notes(id),
         _ => Vec::new(),
     }
+}
+
+/// The capability analyses beyond the normal and the Box-Cox transformation (P8d).
+fn capability_more_notes(id: &str) -> Notes {
+    let analysis = id.rsplit('.').next().unwrap_or_default();
+    let limit = |en: &str, es: &str| n(en, es);
+    let mut fields = Vec::new();
+    match analysis {
+        "between-within" | "batch" => {
+            fields.push((
+                "layout",
+                n(
+                    "\"column\": one column holds the data, in subgroups (batches); \"rows\": one subgroup per row, across 2 or more columns.",
+                    "\"column\": una columna tiene los datos, en subgrupos (lotes); \"rows\": un subgrupo por fila, a lo largo de 2 o más columnas.",
+                ),
+            ));
+            fields.push((
+                "columns",
+                n(
+                    "One numeric column (with \"rows\", the columns of each subgroup).",
+                    "Una columna numérica (con \"rows\", las columnas de cada subgrupo).",
+                ),
+            ));
+            fields.push((
+                "subgroup",
+                n(
+                    "{ \"kind\": \"number\", \"value\": n } for subgroups of n consecutive values (2 or more); { \"kind\": \"column\", \"column\": name } for a column of subgroup or batch IDs. Ignored with \"rows\".",
+                    "{ \"kind\": \"number\", \"value\": n } para subgrupos de n valores seguidos (2 o más); { \"kind\": \"column\", \"column\": nombre } para una columna de identificadores de subgrupo o lote. No se usa con \"rows\".",
+                ),
+            ));
+        }
+        "binomial" | "poisson" => {
+            let (en, es) = if analysis == "binomial" {
+                ("One numeric column of defectives, one sample a row.", "Una columna numérica de defectuosos, una muestra por fila.")
+            } else {
+                ("One numeric column of defects, one sample a row.", "Una columna numérica de defectos, una muestra por fila.")
+            };
+            fields.push(("columns", n(en, es)));
+            fields.push((
+                "size",
+                n(
+                    "Each sample's size (units inspected for Poisson): { \"kind\": \"number\", \"value\": n } for the same size every time (a whole number of 1 or more for binomial, above 0 for Poisson), or { \"kind\": \"column\", \"column\": name } for a column of sizes apart from the counts.",
+                    "El tamaño de cada muestra (unidades inspeccionadas para Poisson): { \"kind\": \"number\", \"value\": n } para el mismo tamaño siempre (un entero de 1 o más para binomial, mayor que 0 para Poisson), o { \"kind\": \"column\", \"column\": nombre } para una columna de tamaños distinta de los conteos.",
+                ),
+            ));
+        }
+        _ => fields.push(("columns", numeric_columns("one column", "una columna"))),
+    }
+    if !matches!(analysis, "binomial" | "poisson") {
+        let optional = if analysis == "box-cox" { (" (optional)", " (opcional)") } else { ("", "") };
+        fields.push((
+            "lsl",
+            limit(
+                &format!("The lower specification limit{}, or null.", optional.0),
+                &format!("El límite inferior de especificación{}, o null.", optional.1),
+            ),
+        ));
+        fields.push((
+            "usl",
+            limit(
+                &format!("The upper specification limit{}, or null.", optional.0),
+                &format!("El límite superior de especificación{}, o null.", optional.1),
+            ),
+        ));
+    }
+    match analysis {
+        "nonnormal" => fields.push((
+            "distribution",
+            n(
+                "The distribution fitted by maximum likelihood: \"lognormal\" (the default), \"weibull\", \"gamma\", \"exponential\", \"smallest-extreme\" or \"largest-extreme\".",
+                "La distribución ajustada por máxima verosimilitud: \"lognormal\" (por omisión), \"weibull\", \"gamma\", \"exponential\", \"smallest-extreme\" o \"largest-extreme\".",
+            ),
+        )),
+        "box-cox" => {
+            fields.push((
+                "lambdaChoice",
+                n(
+                    "Which λ transforms the data: \"optimal\" (the best by maximum likelihood), \"rounded\" (the default: the best rounded to 0, ±0.5, ±1, ±2 or ±3 when that lies in its 95% interval) or \"given\".",
+                    "Qué λ transforma los datos: \"optimal\" (la mejor por máxima verosimilitud), \"rounded\" (por omisión: la mejor redondeada a 0, ±0.5, ±1, ±2 o ±3 cuando cae en su intervalo de 95%) o \"given\".",
+                ),
+            ));
+            fields.push(("lambda", n("With \"given\", the λ to use, from −5 to 5; else null.", "Con \"given\", la λ por usar, de −5 a 5; si no, null.")));
+        }
+        "between-within" => {
+            fields.push((
+                "method",
+                n(
+                    "The standard deviation within subgroups: \"pooled\" (the default), \"rbar\" or \"sbar\".",
+                    "La desviación estándar dentro de los subgrupos: \"pooled\" (por omisión), \"rbar\" o \"sbar\".",
+                ),
+            ));
+            fields.push((
+                "unbiased",
+                n("Whether the pooled standard deviation is divided by c4; true by default.", "Si la desviación estándar combinada se divide entre c4; true por omisión."),
+            ));
+        }
+        _ => {}
+    }
+    if matches!(analysis, "nonparametric" | "binomial" | "poisson") {
+        fields.push((
+            "confidence",
+            n(
+                "The confidence level in percent, 50 to 99.99; 95 by default.",
+                "El nivel de confianza en porcentaje, de 50 a 99.99; 95 por omisión.",
+            ),
+        ));
+    }
+    if analysis == "poisson" {
+        fields.push((
+            "opportunities",
+            n(
+                "Opportunities for a defect on each unit, above 0, for defects per million opportunities; null (the default) to skip them.",
+                "Oportunidades de defecto en cada unidad, mayor que 0, para defectos por millón de oportunidades; null (por omisión) para omitirlos.",
+            ),
+        ));
+    }
+    fields
 }
 
 /// A command's note for a setting.
@@ -3354,6 +3478,22 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.control-charts.attributes.laney-p" | "stat.control-charts.attributes.laney-u" => n(
             "One column of counts with sizes above 0 (a number or a column apart from the counts); at least two subgroups with a count and a size, no count above its size on a Laney P′ chart, and at least one defective or defect; a given p̄ is between 0 and 1, a given ū and σ_z above 0.",
             "Una columna de conteos con tamaños mayores que 0 (un número o una columna distinta de los conteos); al menos dos subgrupos con conteo y tamaño, ningún conteo mayor que su tamaño en una gráfica P′ de Laney, y al menos una defectuosa o un defecto; p̄ dada está entre 0 y 1, ū y σ_z dadas son mayores que 0.",
+        ),
+        "stat.quality.capability.nonnormal" | "stat.quality.capability.nonparametric" => n(
+            "Give \"lsl\", \"usl\" or both, the lower one smaller. The nonnormal fits need values above 0 (but the extreme value distributions).",
+            "Da \"lsl\", \"usl\" o ambos, el inferior menor. Los ajustes no normales necesitan valores mayores que 0 (salvo las distribuciones de valor extremo).",
+        ),
+        "stat.quality.box-cox" => n(
+            "Values above 0, at least 2 of them not all equal; limits, if given, above 0 with the lower one smaller; with \"given\", a λ from −5 to 5.",
+            "Valores mayores que 0, al menos 2 y no todos iguales; límites, si se dan, mayores que 0 con el inferior menor; con \"given\", una λ de −5 a 5.",
+        ),
+        "stat.quality.capability.between-within" | "stat.quality.capability.batch" => n(
+            "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 2 or an ID column apart from it; with \"rows\", 2 or more columns. At least two subgroups, and some of two or more values.",
+            "Da \"lsl\", \"usl\" o ambos, el inferior menor. Con \"column\", una columna y un tamaño de subgrupo entero de al menos 2 o una columna de identificadores distinta; con \"rows\", 2 o más columnas. Al menos dos subgrupos, y algunos de dos o más valores.",
+        ),
+        "stat.quality.capability.binomial" | "stat.quality.capability.poisson" => n(
+            "One column of counts of 0 or more and sizes above 0 (a number or a column apart from the counts); no count of defectives above its size; at least one sample with both.",
+            "Una columna de conteos de 0 o más y tamaños mayores que 0 (un número o una columna distinta de los conteos); ningún conteo de defectuosos mayor que su tamaño; al menos una muestra con ambos.",
         ),
         "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => n(
             "One column of values of 0 or more (above 0 for a fitted Weibull), at least two in the baseline and not all 0 (not all equal for a fitted Weibull); a given chance is between 0 and 1, a given scale and shape above 0, a Weibull's given together.",

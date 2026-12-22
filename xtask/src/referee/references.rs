@@ -56,6 +56,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("specialCharts.py", "src/analyses/references/special-charts.json"),
     ("rareEvents.py", "src/analyses/references/rare-events.json"),
     ("multivariateCharts.py", "src/analyses/references/multivariate-charts.json"),
+    ("capabilityMore.py", "src/analyses/references/capability-more.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -139,5 +140,6 @@ scripts!(
     "timeWeighted.py",
     "specialCharts.py",
     "rareEvents.py",
-    "multivariateCharts.py"
+    "multivariateCharts.py",
+    "capabilityMore.py"
 );

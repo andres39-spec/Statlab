@@ -144,6 +144,7 @@ pub fn histogram_view(result: &HistogramResult, regional: Regional, lang: Lang) 
             label: t.v(results::histogramLabel, &vars),
             bins: Bins { edges, counts },
             fit: fit.as_ref().map(|fit| NormalFit { mean: fit.mean, stdev: fit.stdev, n: fit.n }),
+            curve: None,
             tip: &tip,
             decimal: chart_decimal(regional),
             width: None,

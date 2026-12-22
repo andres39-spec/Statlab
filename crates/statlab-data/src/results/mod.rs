@@ -139,6 +139,13 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "graph.3d.wireframe",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
+    "stat.quality.capability.nonnormal",
+    "stat.quality.capability.nonparametric",
+    "stat.quality.capability.between-within",
+    "stat.quality.capability.batch",
+    "stat.quality.capability.binomial",
+    "stat.quality.capability.poisson",
+    "stat.quality.box-cox",
 ];
 
 /// `isAnalysisId`.

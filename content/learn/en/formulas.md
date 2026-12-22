@@ -500,6 +500,43 @@ Cpm: ν = N(1 + a²)² / (1 + 2a²)
 
 [Cp, Cpk, Pp and Ppk](learn:cp-cpk-pp-ppk) explains what the indices mean and when they differ.
 
+### Capability beyond the normal
+
+**Nonnormal.** The fitted distribution's percentiles X_p take the place of μ ± 3σ:
+
+```formula
+Pp = (USL − LSL) / (X₀.₉₉₈₆₅ − X₀.₀₀₁₃₅)
+PPL = (X₀.₅ − LSL) / (X₀.₅ − X₀.₀₀₁₃₅)
+PPU = (USL − X₀.₅) / (X₀.₉₉₈₆₅ − X₀.₅)
+```
+
+Expected PPM is 10⁶ F(LSL) below and 10⁶ (1 − F(USL)) above, from the fitted distribution F. **Nonparametric** uses the same formulas with the data's own percentiles, at rank p(N + 1) between the sorted values, and bounds the share outside with the Clopper-Pearson upper limit for the x values observed outside: the p where P(X ≤ x) = 1 − level for X binomial with N trials.
+
+**Between/within.** With k subgroup means x̄ᵢ of nᵢ values each, their average moving range MR̄ and σ_W within:
+
+```formula
+σ_B = √max(0, (MR̄/d₂(2))² − σ_W² · mean(1/nᵢ))
+σ_B/W = √(σ_B² + σ_W²)
+```
+
+and Cp, Cpk take σ_B/W. **Batch** takes the one-way random-effects analysis of variance, with n₀ = (N − Σnᵢ²/N)/(k − 1):
+
+```formula
+σ_W² = MSW
+σ_B² = max(0, (MSB − MSW) / n₀)
+σ_total = √(σ_B² + σ_W²)
+```
+
+**Binomial.** With d defectives in N items, p̂ = d/N, the Clopper-Pearson interval from the beta distribution and the process Z = Φ⁻¹(1 − p̂). **Poisson.** With c defects on U units, DPU = c/U, its exact interval χ²(α/2, 2c)/(2U) to χ²(1 − α/2, 2c + 2)/(2U), the yield e^(−DPU) and DPMO = 10⁶ DPU/m for m opportunities on each unit.
+
+**Box-Cox.** For λ ≠ 0, y = (x^λ − 1)/λ, and y = ln x for λ = 0. The best λ maximizes the profile log-likelihood:
+
+```formula
+ℓ(λ) = −(N/2) ln(σ̂²(λ)) + (λ − 1) Σ ln x
+```
+
+where σ̂²(λ) is the variance (divided by N) of the transformed values; the 95% interval holds the λ with ℓ(λ) ≥ ℓ(λ̂) − χ²(0.95, 1)/2. By default λ̂ is rounded to the nearest 0.5, and the capability is that of x^λ (ln x at 0) against the limits transformed the same way. See [the Box-Cox transformation](learn:box-cox-transformation).
+
 ## Run chart
 
 The center line is the median of the points. With m points above the median and n on or below it, N in all, the expected number of runs E and its variance V are, about the median:

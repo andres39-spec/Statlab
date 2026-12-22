@@ -294,6 +294,77 @@ fn capability_shape() -> Shape {
     ])
 }
 
+/// The capability analyses beyond the normal (P8d), by their menu id.
+fn capability_more_kind(id: &str) -> Option<&str> {
+    match id {
+        "stat.quality.box-cox" => Some("box-cox"),
+        _ => id
+            .strip_prefix("stat.quality.capability.")
+            .filter(|kind| matches!(*kind, "nonnormal" | "nonparametric" | "between-within" | "batch" | "binomial" | "poisson")),
+    }
+}
+
+const CAPABILITY_DISTRIBUTIONS: &[&str] = &["lognormal", "weibull", "gamma", "exponential", "smallest-extreme", "largest-extreme"];
+
+fn capability_more_shape(analysis: &str) -> Shape {
+    let limits = [("lsl", nullable(num())), ("usl", nullable(num()))];
+    let confidence = ("confidence", Shape::Percent { min: 50.0, max: 99.99 });
+    let mut fields = match analysis {
+        "between-within" | "batch" => vec![("layout", layout()), ("columns", columns(1, MANY)), ("subgroup", subgroup())],
+        "binomial" | "poisson" => vec![("columns", columns(1, 1)), ("size", subgroup())],
+        _ => vec![("columns", columns(1, 1))],
+    };
+    if !matches!(analysis, "binomial" | "poisson") {
+        fields.extend(limits);
+    }
+    match analysis {
+        "nonnormal" => fields.push(("distribution", choice(CAPABILITY_DISTRIBUTIONS))),
+        "nonparametric" => fields.push(confidence),
+        "box-cox" => fields.extend([("lambdaChoice", choice(&["optimal", "rounded", "given"])), ("lambda", nullable(num_from(-5.0, 5.0)))]),
+        "between-within" => fields.extend([("method", choice(&["pooled", "rbar", "sbar"])), ("unbiased", Shape::Bool)]),
+        "binomial" => fields.push(confidence),
+        "poisson" => fields.extend([confidence, ("opportunities", nullable(num_from(0.0, 1e15)))]),
+        _ => {}
+    }
+    obj(fields)
+}
+
+/// The rules a capability analysis beyond the normal keeps beyond its shape.
+fn capability_more_ok(analysis: &str, s: &Js) -> bool {
+    let (lsl, usl) = (maybe(field(s, "lsl")), maybe(field(s, "usl")));
+    let ordered = match (lsl, usl) {
+        (Some(lsl), Some(usl)) => lsl < usl,
+        _ => true,
+    };
+    match analysis {
+        "binomial" | "poisson" => {
+            let size = field(s, "size");
+            let count = items(s, "columns").first().map_or(f64::NAN, |column| match column {
+                Js::Number(index) => *index,
+                _ => f64::NAN,
+            });
+            let size_ok = if word(size, "kind") == "column" {
+                n(size, "column") != count
+            } else {
+                let value = n(size, "value");
+                if analysis == "binomial" { whole_at_least(value, 1.0) } else { value > 0.0 }
+            };
+            size_ok && maybe(field(s, "opportunities")).is_none_or(|o| o > 0.0)
+        }
+        "box-cox" => ordered && (word(s, "lambdaChoice") != "given" || maybe(field(s, "lambda")).is_some()),
+        "between-within" | "batch" => {
+            subgroups_ok(s, true)
+                && (lsl.is_some() || usl.is_some())
+                && ordered
+                && (word(s, "layout") == "rows" || {
+                    let subgroup = field(s, "subgroup");
+                    word(subgroup, "kind") == "column" || n(subgroup, "value") >= 2.0
+                })
+        }
+        _ => (lsl.is_some() || usl.is_some()) && ordered,
+    }
+}
+
 fn grouped_shape() -> Shape {
     obj(vec![("columns", columns(1, MANY)), ("group", Shape::OptionalColumn), ("showMean", Shape::Bool)])
 }
@@ -1045,6 +1116,9 @@ pub fn shape_of(id: &str) -> Option<Shape> {
     if id.starts_with("stat.control-charts.multivariate.") {
         return Some(multivariate_shape(id));
     }
+    if let Some(analysis) = capability_more_kind(id) {
+        return Some(capability_more_shape(analysis));
+    }
     Some(match id {
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
@@ -1495,6 +1569,9 @@ pub fn valid(id: &str, s: &Js) -> bool {
     }
     if id.starts_with("stat.control-charts.multivariate.") {
         return multivariate_ok(id, s);
+    }
+    if let Some(analysis) = capability_more_kind(id) {
+        return capability_more_ok(analysis, s);
     }
     match id {
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),

@@ -576,6 +576,14 @@ pub const updateFailed: Localized = Localized {
     es: "No se pudo conectar con statlab.cc. Inténtalo de nuevo cuando tengas conexión.",
 };
 pub const capNormalTitle: Localized = Localized { en: "Normal capability analysis", es: "Análisis de capacidad normal" };
+pub const capNonnormalTitle: Localized = Localized { en: "Nonnormal capability analysis", es: "Análisis de capacidad no normal" };
+pub const capNonparametricTitle: Localized =
+    Localized { en: "Nonparametric capability analysis", es: "Análisis de capacidad no paramétrica" };
+pub const capBetweenWithinTitle: Localized =
+    Localized { en: "Between/within capability analysis", es: "Análisis de capacidad entre/dentro" };
+pub const capBatchTitle: Localized = Localized { en: "Batch capability analysis", es: "Análisis de capacidad por lotes" };
+pub const capBinomialTitle: Localized = Localized { en: "Binomial capability analysis", es: "Análisis de capacidad binomial" };
+pub const capPoissonTitle: Localized = Localized { en: "Poisson capability analysis", es: "Análisis de capacidad de Poisson" };
 pub const distNormal: Localized = Localized { en: "Normal", es: "Normal" };
 pub const distLognormal: Localized = Localized { en: "Lognormal", es: "Lognormal" };
 pub const distExponential: Localized = Localized { en: "Exponential", es: "Exponencial" };
@@ -1080,6 +1088,12 @@ pub const UI: &[(&str, Localized)] = &[
     ("updateLatest", updateLatest),
     ("updateFailed", updateFailed),
     ("capNormalTitle", capNormalTitle),
+    ("capNonnormalTitle", capNonnormalTitle),
+    ("capNonparametricTitle", capNonparametricTitle),
+    ("capBetweenWithinTitle", capBetweenWithinTitle),
+    ("capBatchTitle", capBatchTitle),
+    ("capBinomialTitle", capBinomialTitle),
+    ("capPoissonTitle", capPoissonTitle),
     ("distNormal", distNormal),
     ("distLognormal", distLognormal),
     ("distExponential", distExponential),

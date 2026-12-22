@@ -179,6 +179,14 @@ pub fn resin_strength() -> Example {
                 object([("columns", names(c, ["strength"])), ("part", text(c("supplier"))), ("sigmaBy", text("parts"))])
             }),
             N::zMr,
+            step("stat.quality.capability.batch", |c, _| {
+                object([
+                    ("columns", names(c, ["strength"])),
+                    ("subgroup", object([("kind", text("column")), ("column", text(c("supplier")))])),
+                    ("lsl", number(45.0)),
+                ])
+            }),
+            N::capabilityBatch,
             step("graph.scatterplot", |c, _| {
                 object([
                     ("ys", names(c, ["strength"])),

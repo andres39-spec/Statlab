@@ -19,6 +19,7 @@ use super::basic_tests::{BasicSettings, basic_test_script};
 use super::best_subsets::{BestSubsetsSettings, best_subsets_script};
 use super::binary_factorial::{BinaryFactorialSettings, binary_factorial_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
+use super::capability_more::{CapabilityMoreSettings, capability_more_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
 use super::chunky::{ChunkySettings, chunky_script};
@@ -185,6 +186,13 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.control-charts.multivariate.mewma", "mewma_chart.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
+    ("stat.quality.capability.nonnormal", "nonnormal_capability.py"),
+    ("stat.quality.capability.nonparametric", "nonparametric_capability.py"),
+    ("stat.quality.capability.between-within", "between_within_capability.py"),
+    ("stat.quality.capability.batch", "batch_capability.py"),
+    ("stat.quality.capability.binomial", "binomial_capability.py"),
+    ("stat.quality.capability.poisson", "poisson_capability.py"),
+    ("stat.quality.box-cox", "box_cox.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -328,6 +336,39 @@ fn capability_settings(analysis: &str, s: &Value) -> Result<CapabilitySettings, 
         confidence,
         z_values: flag(s, "zValues")?,
         tests: numbers(s, "tests")?,
+    })
+}
+
+/// The settings of the capability analyses beyond the normal (P8d); each takes only its own.
+fn capability_more_settings(analysis: &str, s: &Value) -> Result<CapabilityMoreSettings, String> {
+    let get = |key: &str| s.get(key).filter(|v| !v.is_null());
+    let word = |key: &str, default: &str| -> Result<String, String> { get(key).map_or(Ok(default.to_owned()), |_| text(s, key)) };
+    let optional = |key: &str| -> Result<Option<f64>, String> { get(key).map_or(Ok(None), |_| number(s, key).map(Some)) };
+    Ok(CapabilityMoreSettings {
+        analysis: analysis.to_owned(),
+        layout: word("layout", "column")?,
+        columns: columns(s, "columns")?,
+        subgroup: match (get("subgroup"), get("size")) {
+            (Some(_), _) => subgroup(s)?,
+            (None, Some(spec)) => match spec.get("kind").and_then(Value::as_str) {
+                Some("number") => SubgroupSpec::Number(number(spec, "value")?),
+                Some("column") => SubgroupSpec::Column(column(spec, "column")?),
+                _ => return Err("The settings' size is neither a number nor a column.".to_owned()),
+            },
+            (None, None) => SubgroupSpec::Number(1.0),
+        },
+        lsl: optional("lsl")?,
+        usl: optional("usl")?,
+        distribution: word("distribution", "lognormal")?,
+        confidence: optional("confidence")?.unwrap_or(0.95),
+        lambda_choice: word("lambdaChoice", "rounded")?,
+        lambda: optional("lambda")?,
+        method: word("method", "pooled")?,
+        unbiased: match get("unbiased") {
+            Some(_) => flag(s, "unbiased")?,
+            None => true,
+        },
+        opportunities: optional("opportunities")?,
     })
 }
 
@@ -1192,6 +1233,16 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => {
             let analysis = &id["stat.quality.capability.".len()..];
             capability_script(ws, &capability_settings(analysis, s)?, regional)
+        }
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => {
+            let analysis = id.rsplit('.').next().unwrap_or_default();
+            capability_more_script(ws, &capability_more_settings(analysis, s)?, regional)?
         }
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();

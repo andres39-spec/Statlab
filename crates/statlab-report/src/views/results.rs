@@ -359,6 +359,12 @@ pub struct TestHistogram {
     pub counts: Vec<f64>,
     #[serde(default)]
     pub lines: Vec<HistogramLine>,
+    /// A fitted distribution's curve, as (x, count per bar) points.
+    #[serde(default)]
+    pub curve: Vec<[f64; 2]>,
+    /// What the bars count, when not resampled statistics.
+    #[serde(default)]
+    pub key: Option<TestMessage>,
 }
 
 /// A series of clustered bars: its name and a value (or a gap) in each category.

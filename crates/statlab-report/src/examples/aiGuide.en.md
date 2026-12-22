@@ -136,8 +136,11 @@ A good project usually goes from a picture to a verdict: first a look at the dat
 - **Most parts are fine, but the bad ones are all on one side.** This is usually a process that isn’t centered. Ask: the limits and the target. Use `stat.quality.capability.normal` with the target, and `graph.histogram` with `"fit": true` to show where the center sits against the limits.
 - **A dimension drifts during the shift: tool wear, warm-up, a fixture loosening.** Ask: the measurements in production order, with the time or part number, and when tools were changed or the machine adjusted. Use `stat.quality.run-chart` (its tests flag trends and shifts), then `stat.control-charts.individuals.i-mr`, or `stat.control-charts.subgroups.xbar-r` for a few parts measured together, with `"stage"` at each tool change.
 - **A customer wants a capability study before approving a new part or process.** Ask: the characteristic, the limits, how many parts (often 100 or more, in subgroups of a few), and the order they were made in. Use `stat.quality.capability.summary`, `stat.basic.normality` to check that the data are close enough to normal for the indices, and `graph.histogram`.
-- **The measurement can’t go below zero: flatness, runout, roundness, contamination, time to failure.** Such data are often skewed, and StatLab’s capability indices assume normal data. Ask: the limit (usually only an upper one). Use `stat.basic.normality`, then `graph.probability` to compare a lognormal or Weibull fit; if the data are far from normal, say that capability for other distributions is planned (“Not in StatLab yet”) and treat the indices with care.
+- **The measurement can’t go below zero: flatness, runout, roundness, contamination, time to failure.** Such data are often skewed, and StatLab’s capability indices assume normal data. Ask: the limit (usually only an upper one). Use `stat.basic.normality`, then `graph.probability` to compare a lognormal or Weibull fit; if the data are far from normal, use `stat.quality.capability.nonnormal` with the fit that matches, or `stat.quality.box-cox`, rather than the normal indices.
 - **Only one limit: a minimum strength, a maximum leak rate.** Ask: the limit and whether it is a minimum or a maximum. Use `stat.quality.capability.summary` with just that limit.
+- **The data are skewed, not bell-shaped: flatness, runout, roughness, strength, times.** Ask: the limits (often just an upper one), and whether a probability plot or the histogram shows a long tail. Use `stat.quality.capability.nonnormal` with the shape that fits (`"distribution"` set to Weibull or lognormal, comparing their A²), `stat.quality.box-cox` to find a power that makes the data bell-shaped, or `stat.quality.capability.nonparametric` when no shape fits and there are several hundred values.
+- **Parts come in batches, coils or lots that differ from one another.** Ask: the limits, which values belong to which batch (an ID column, or a fixed number a batch), and whether the batches are meant to be alike. Use `stat.quality.capability.between-within` for subgroups taken over time (its Cpk counts the drift from one subgroup to the next), or `stat.quality.capability.batch` for separate batches, to see how much the differences between batches cost.
+- **Defectives or defects counted rather than measured: rejected parts, scratches per panel.** Ask: each sample's count and its size (parts inspected, or units of area or time for defects), in the order taken, and for defects how many opportunities for one each unit has. Use `stat.quality.capability.binomial` for defectives (percent defective and the process Z) or `stat.quality.capability.poisson` for defects (defects per unit, the yield and, with `"opportunities"`, defects per million opportunities).
 
 ### Stability over time
 
@@ -259,6 +262,13 @@ Ask: the lower and upper specification limits (or just one), the target if there
 
 - `stat.quality.capability.summary`: control charts, a normal probability plot and the capability indices together; the best single choice.
 - `stat.quality.capability.normal`: the capability histogram and indices alone (Cp, Cpk, Pp, Ppk, Cpm and parts per million out of specification).
+- `stat.quality.capability.nonnormal`: capability of skewed data from a fitted lognormal, Weibull, gamma, exponential or extreme value distribution (Pp and Ppk by its percentiles and by Z, and the PPM it expects).
+- `stat.quality.capability.nonparametric`: capability from the data's own percentiles, with no shape assumed, and a bound on the share outside.
+- `stat.quality.box-cox`: the power λ that brings the data closest to normal, its interval, and the capability of the transformed data against transformed limits.
+- `stat.quality.capability.between-within`: Cp and Cpk with the variation between subgroups counted as well as within, beside Pp and Ppk.
+- `stat.quality.capability.batch`: the capability within a batch and in total, with whether the batches differ and each batch's expected PPM.
+- `stat.quality.capability.binomial`: percent defective with its interval, the process Z, a P chart and the cumulative percent defective.
+- `stat.quality.capability.poisson`: defects per unit with its interval, the yield, DPMO, a U chart and the cumulative DPU.
 
 ### Check the measurement system (gage R&R)
 

@@ -193,6 +193,11 @@ fn is_histogram(histogram: Option<&Js>) -> bool {
         && array(get(histogram, "counts")).is_some_and(|counts| counts.len() + 1 == edges.len())
         && every(get(histogram, "counts"), is_count)
         && every(get(histogram, "lines"), |line| is_object(line) && is_number(get(line, "at")) && is_message(get(line, "name"), 0))
+        && (get(histogram, "key").is_none() || is_message(get(histogram, "key"), 0))
+        && (get(histogram, "curve").is_none()
+            || every(get(histogram, "curve"), |point| {
+                array(point).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|v| is_number(Some(v))))
+            }))
 }
 
 /// An effects plot of a factorial design (P7): a Pareto chart of the effects' sizes, or the effects

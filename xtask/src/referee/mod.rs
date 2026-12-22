@@ -19,6 +19,7 @@ mod basic_tests;
 mod best_subsets;
 mod binary_factorial;
 mod capability;
+mod capability_more;
 mod category_graphs;
 mod control_charts;
 mod descriptive;
@@ -495,6 +496,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(quality_tools::TESTS);
     tests.extend_from_slice(control_charts::TESTS);
     tests.extend_from_slice(capability::TESTS);
+    tests.extend_from_slice(capability_more::TESTS);
     tests.extend_from_slice(probability_plot::TESTS);
     tests.extend_from_slice(distribution_plot::TESTS);
     tests.extend_from_slice(examples::TESTS);

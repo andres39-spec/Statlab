@@ -1471,6 +1471,13 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.quality.cause-effect" => read_cause_effect(value),
         "stat.quality.chunky-data" => read_chunky(value, meta),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => read_capability(value, meta),
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => super::capability_more::read_capability_more(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

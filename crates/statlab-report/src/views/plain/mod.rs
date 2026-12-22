@@ -28,6 +28,7 @@ pub mod attribute_gage;
 pub mod basic;
 pub mod best_subsets;
 pub mod binary_factorial;
+pub mod capability_more;
 pub mod control;
 pub mod design_power;
 pub mod emp;
@@ -102,6 +103,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(time_weighted::WORDS)
         .chain(special_charts::WORDS)
         .chain(rare_events::WORDS)
+        .chain(capability_more::WORDS)
         .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)

@@ -846,6 +846,17 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("historical", Js::Null),
         ],
         "stat.quality.chunky-data" => vec![("layout", s("column")), ("subgroup", single()), ("increment", Js::Null)],
+        "stat.quality.capability.nonnormal" => vec![("lsl", Js::Null), ("usl", Js::Null), ("distribution", s("lognormal"))],
+        "stat.quality.capability.nonparametric" => vec![("lsl", Js::Null), ("usl", Js::Null), ("confidence", Js::Number(95.0))],
+        "stat.quality.box-cox" => {
+            vec![("lsl", Js::Null), ("usl", Js::Null), ("lambdaChoice", s("rounded")), ("lambda", Js::Null)]
+        }
+        "stat.quality.capability.between-within" => {
+            vec![("layout", s("column")), ("lsl", Js::Null), ("usl", Js::Null), ("method", s("pooled")), ("unbiased", Js::Bool(true))]
+        }
+        "stat.quality.capability.batch" => vec![("layout", s("column")), ("lsl", Js::Null), ("usl", Js::Null)],
+        "stat.quality.capability.binomial" => vec![("confidence", Js::Number(95.0))],
+        "stat.quality.capability.poisson" => vec![("confidence", Js::Number(95.0)), ("opportunities", Js::Null)],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
             ("layout", s("column")),
             ("lsl", Js::Null),

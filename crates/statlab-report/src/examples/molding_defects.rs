@@ -340,6 +340,14 @@ pub fn molding_defects() -> Example {
                 object([("columns", names(c, ["surface"])), ("subgroup", sizes(c, "examined"))])
             }),
             N::laneyU,
+            step("stat.quality.capability.binomial", |c, _| {
+                object([("columns", names(c, ["defective"])), ("size", sizes(c, "inspected"))])
+            }),
+            N::capabilityBinomial,
+            step("stat.quality.capability.poisson", |c, _| {
+                object([("columns", names(c, ["surface"])), ("size", sizes(c, "examined")), ("opportunities", number(6.0))])
+            }),
+            N::capabilityPoisson,
             step("stat.control-charts.rare-events.g", |c, _| object([("columns", names(c, ["shortShots"])), ("baseline", number(16.0))])),
             N::gChart,
             step("stat.control-charts.rare-events.t", |c, _| object([("columns", names(c, ["stopHours"])), ("baseline", number(16.0))])),
