@@ -89,3 +89,7 @@ Roughly 5 × 5 to 15 × 15 lines. Fewer hide the shape; more turn into a dense m
 ### Can I plot a fitted model as a wireframe?
 
 Yes. Evaluate the model on a grid and draw it like measured data. For reading exact settings, add a [contour plot](learn:contour-plot).
+
+### What does StatLab draw from these heights?
+
+Graph › 3D plots › 3D wireframe plot takes the 25 heights as rows of X, Y and Height. They cover every pairing of the five X and five Y positions, so StatLab draws the net through them as measured, with no smoothing. It names the highest point, 9.3 µm at X 400 and Y 400 mm, and the lowest, −13.6 µm at X 0 and Y 400 mm, both on the edge of the plate.

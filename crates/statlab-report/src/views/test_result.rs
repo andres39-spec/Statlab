@@ -28,19 +28,23 @@
 use serde_json::{Map, Value};
 
 use super::descriptive::statistic as stat_text;
-use super::results::{CurveName, CurvePlot, MeansPlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable};
+use super::results::{
+    CurveName, CurvePlot, EffectsPlot, MeansPlot, SurfacePlot, TestBars, TestChart, TestHistogram, TestMessage, TestResult, TestTable,
+};
 use super::{
     GlossaryEntry, ResultView, Say, TableData, ViewGraph, ViewTable, chart_decimal, comma, entry, list_separator, numeric_column,
     text_column, tick,
 };
 use crate::charts::bar_chart::{BarChartInput, BarSeries as BarSeriesInput, bar_chart_drawing};
 use crate::charts::control_chart::{ControlChartInput, ControlPanel, LineLabels, control_chart_panels};
+use crate::charts::effects_plot::{EffectsInput, EffectsKind, effects_drawing};
 use crate::charts::histogram::{Bins, HistogramInput, histogram_panel};
 use crate::charts::means_plot::{MeansLineInput, MeansPanelInput, MeansPlotInput, means_plot_panels};
 use crate::charts::power_curve::{CurveLineInput, PowerCurveInput, power_curve_drawing};
 use crate::charts::shapes::CATEGORY_FILLS;
 use crate::charts::shapes::stack_drawings;
 use crate::charts::shapes::{ColorRole, Drawing, Shape};
+use crate::charts::surface_plot::{SurfaceChartInput, SurfaceKind, surface_drawing};
 use crate::i18n::{Lang, Localized};
 use statlab_data::js;
 use statlab_data::regional::Regional;
@@ -815,6 +819,40 @@ words! {
         "la distribución del estadístico t cuando la media no es la hipotética; su parámetro de no centralidad es la diferencia entre su error estándar.";
     glossaryPwNoncentralF: "the distribution of ANOVA's F statistic when the means differ; its noncentrality grows with the sample size and the spread of the means.",
         "la distribución del estadístico F del ANOVA cuando las medias difieren; su parámetro de no centralidad crece con el tamaño de muestra y la dispersión de las medias.";
+    // Power and sample size for 2-level designs.
+    dpReplicates: "Replicates", "Réplicas";
+    dpRuns: "Total runs", "Corridas totales";
+    dpErrorDf: "Error DF", "GL del error";
+    dpEffect: "Effect", "Efecto";
+    dpAboutFactorial: "2-level factorial design of {k} factors in {corners} corner points a replicate, its model every effect up to order {order} that the design estimates ({terms} terms), α = {alpha}, assumed σ = {sigma}: each effect is a factor's mean at its high level less its mean at its low level, tested two-sided.",
+        "Diseño factorial de 2 niveles de {k} factores en {corners} puntos de esquina por réplica, su modelo cada efecto hasta el orden {order} que el diseño estima ({terms} términos), α = {alpha}, σ supuesta = {sigma}: cada efecto es la media de un factor en su nivel alto menos su media en su nivel bajo, probado de dos lados.";
+    dpAboutPb: "Plackett-Burman design of {k} factors in {corners} runs a replicate, its model their main effects, α = {alpha}, assumed σ = {sigma}: each effect is a factor's mean at its high level less its mean at its low level, tested two-sided.",
+        "Diseño de Plackett-Burman de {k} factores en {corners} corridas por réplica, su modelo sus efectos principales, α = {alpha}, σ supuesta = {sigma}: cada efecto es la media de un factor en su nivel alto menos su media en su nivel bajo, probado de dos lados.";
+    dpCenters: "{centers} center points in the design: they add degrees of freedom for the error but nothing to the effects' precision.",
+        "{centers} puntos centrales en el diseño: suman grados de libertad al error pero nada a la precisión de los efectos.";
+    dpBlocks: "Each replicate is a block, with {centers} center points in each; each block past the first takes a degree of freedom from the error.",
+        "Cada réplica es un bloque, con {centers} puntos centrales en cada uno; cada bloque después del primero quita un grado de libertad al error.";
+    dpCurvature: "The center points' term (curvature) is in the model and takes one degree of freedom.", "El término de los puntos centrales (curvatura) está en el modelo y toma un grado de libertad.";
+    dpNoCurvature: "The center points' term is left out of the model, so every center point adds to the error's degrees of freedom.",
+        "El término de los puntos centrales queda fuera del modelo, así que cada punto central suma a los grados de libertad del error.";
+    dpMethod: "The power is from the noncentral t distribution with δ = (Δ/σ)·√N/2, N the corner runs, on the error's degrees of freedom: the runs less the model's terms, the blocks past the first, the center points' term and the constant.",
+        "La potencia viene de la distribución t no central con δ = (Δ/σ)·√N/2, N las corridas de esquina, con los grados de libertad del error: las corridas menos los términos del modelo, los bloques después del primero, el término de los puntos centrales y la constante.";
+    dpSolveReplicates: "Each number of replicates is the fewest whose power reaches the target; its actual power is at or just above the target.",
+        "Cada número de réplicas es el menor cuya potencia alcanza la meta; su potencia real está en la meta o apenas arriba.";
+    dpNoTest: "In the rows marked *, no degrees of freedom are left for the error, so there is no test: add replicates or center points, take terms out of the model, or judge the effects on a normal or half-normal plot.",
+        "En las filas marcadas con *, no quedan grados de libertad para el error, así que no hay prueba: agrega réplicas o puntos centrales, quita términos del modelo, o juzga los efectos en una gráfica normal o seminormal.";
+    dpNoReplicates: "In the rows marked *, no number of replicates up to 1,000,000 reaches the target power.", "En las filas marcadas con *, ningún número de réplicas hasta 1,000,000 alcanza la potencia objetivo.";
+    dpNoEffect: "In the rows marked *, no effect reaches the target power with those replicates: the target is at or below α.",
+        "En las filas marcadas con *, ningún efecto alcanza la potencia objetivo con esas réplicas: la meta está en α o abajo.";
+    dpEffectTerm: "Effect", "Efecto";
+    dpReplicateTerm: "Replicate", "Réplica";
+    dpCenterTerm: "Center point", "Punto central";
+    glossaryDpEffect: "a factor's mean response at its high level less its mean at its low level; choose the smallest that matters in practice.",
+        "la respuesta media de un factor en su nivel alto menos su media en su nivel bajo; elige el menor que importe en la práctica.";
+    glossaryDpReplicate: "one run of every corner point of the design; each replicate adds corner runs, which make every effect more precise.",
+        "una corrida de cada punto de esquina del diseño; cada réplica agrega corridas de esquina, que hacen más preciso cada efecto.";
+    glossaryDpCenter: "a run with every factor midway between its levels; center points add degrees of freedom for the error and test for curvature, but make no effect more precise.",
+        "una corrida con cada factor a la mitad entre sus niveles; los puntos centrales suman grados de libertad al error y prueban la curvatura, pero no hacen más preciso ningún efecto.";
     ssEstimationCaption: "Sample size for estimation", "Tamaño de muestra para estimación";
     ssMargin: "Margin of error", "Margen de error";
     ssUnits: "Units observed", "Unidades observadas";
@@ -930,6 +968,7 @@ words! {
     rsLineMirror: "As far on the other side: {value}", "Igual de lejos del otro lado: {value}";
     rsLineLower: "Lower end: {value}", "Extremo inferior: {value}";
     rsLineUpper: "Upper end: {value}", "Extremo superior: {value}";
+    dfSignificant: "significant", "significativo";
     rsHistogramKey: "Each bar counts the resamples whose statistic falls in it.", "Cada barra cuenta las remuestras cuyo estadístico cae en ella.";
     rsLinesKey: "Dashed lines: {lines}.", "Líneas punteadas: {lines}.";
     rsBarTip: "{low} to {high}: {count}", "{low} a {high}: {count}";
@@ -1326,6 +1365,84 @@ fn curve_view(writer: &Writer, curve: &CurvePlot) -> Option<ViewGraph> {
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
 }
 
+/// An effects plot: the Pareto chart, or the normal or half-normal plot, of a factorial design's effects.
+fn effects_view(writer: &Writer, plot: &EffectsPlot) -> Option<ViewGraph> {
+    let m = plot.labels.len();
+    let kind = match plot.kind.as_str() {
+        "pareto" => EffectsKind::Pareto,
+        "normal" => EffectsKind::Normal,
+        "halfNormal" => EffectsKind::HalfNormal,
+        _ => return None,
+    };
+    if m == 0 || plot.values.len() != m || plot.significant.len() != m || (kind != EffectsKind::Pareto && plot.scores.len() != m) {
+        return None;
+    }
+    let title = writer.message(&plot.title);
+    let x_title = writer.message(&plot.x_title);
+    let tip = |i: usize| {
+        let mark = if plot.significant[i] { format!(" ({})", writer.say.t(dfSignificant)) } else { String::new() };
+        format!("{}: {} = {}{mark}", plot.labels[i], x_title, writer.number("sig6", Some(plot.values[i])))
+    };
+    let reference = plot.reference.map(|at| {
+        let name = plot.reference_name.as_ref().map(|name| writer.message(name)).unwrap_or_default();
+        let value = writer.number("sig4", Some(at));
+        (at, if name.is_empty() { value } else { format!("{name} = {value}") })
+    });
+    let drawing = effects_drawing(&EffectsInput {
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: writer.message(&plot.y_title),
+        label: title.clone(),
+        kind,
+        labels: plot.labels.clone(),
+        values: plot.values.clone(),
+        scores: plot.scores.clone(),
+        significant: plot.significant.clone(),
+        reference,
+        scale: plot.scale,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
+}
+
+/// A contour plot, 3D surface plot or 3D wireframe plot of a grid of Z over X and Y.
+fn surface_view(writer: &Writer, plot: &SurfacePlot) -> Option<ViewGraph> {
+    let kind = match plot.kind.as_str() {
+        "contour" => SurfaceKind::Contour,
+        "surface" => SurfaceKind::Surface,
+        "wireframe" => SurfaceKind::Wireframe,
+        _ => return None,
+    };
+    let (nx, ny) = (plot.xs.len(), plot.ys.len());
+    if nx < 2 || ny < 2 || plot.z.len() != ny || plot.z.iter().any(|row| row.len() != nx || row.iter().any(|v| !v.is_finite())) {
+        return None;
+    }
+    let title = writer.message(&plot.title);
+    let (x_title, y_title, z_title) = (writer.message(&plot.x_title), writer.message(&plot.y_title), writer.message(&plot.z_title));
+    let tip = |k: usize| {
+        let p = plot.points[k];
+        let n = |v: f64| writer.number("sig6", Some(v));
+        format!("{x_title} = {}, {y_title} = {}, {z_title} = {}", n(p[0]), n(p[1]), n(p[2]))
+    };
+    let drawing = surface_drawing(&SurfaceChartInput {
+        kind,
+        title: title.clone(),
+        x_title: x_title.clone(),
+        y_title: y_title.clone(),
+        z_title: z_title.clone(),
+        label: title.clone(),
+        xs: &plot.xs,
+        ys: &plot.ys,
+        z: &plot.z,
+        levels: &plot.levels,
+        points: &plot.points,
+        decimal: chart_decimal(writer.regional),
+        tip: &tip,
+    });
+    Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(writer.message(&plot.key)) })
+}
+
 /// A histogram of resampled statistics, with a dashed line at each named value.
 fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGraph> {
     if histogram.edges.len() < 2 || histogram.counts.len() + 1 != histogram.edges.len() {
@@ -1422,6 +1539,8 @@ pub fn test_view(result: &TestResult, regional: Regional, lang: Lang) -> ResultV
         .charts
         .iter()
         .filter_map(|chart| chart_view(&writer, chart))
+        .chain(result.effects.iter().filter_map(|plot| effects_view(&writer, plot)))
+        .chain(result.surfaces.iter().filter_map(|plot| surface_view(&writer, plot)))
         .chain(result.plots.iter().filter_map(|plot| plot_view(&writer, plot)))
         .chain(result.curves.iter().filter_map(|curve| curve_view(&writer, curve)))
         .chain(result.histograms.iter().filter_map(|histogram| histogram_view(&writer, histogram)))

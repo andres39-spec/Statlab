@@ -3,7 +3,7 @@ title: Taguchi design: orthogonal arrays and signal-to-noise ratios
 description: How Taguchi designs work: orthogonal arrays, inner and outer arrays, signal-to-noise ratios, a worked L9 example and the main criticisms of the method.
 slug: taguchi-design
 category: doe
-tools: stat.doe.taguchi
+tools: stat.doe.taguchi.create, stat.doe.taguchi.analyze
 related: doe-explained, factorial-design, response-surface-design, main-effects-plot, screening-design
 updated: 2026-12-02
 ---
@@ -67,6 +67,8 @@ Average S/N by level (dB):
 ```
 
 The overall mean S/N is 41.60 dB. Choosing A at level 3 and B at level 2 predicts 41.60 + (41.98 − 41.60) + (41.73 − 41.60) = 42.12 dB. Run 8, which has A3 and B2, gave 42.18 dB, consistent with the prediction. C and D have little effect, so you can set them for speed or tool cost.
+
+StatLab's **Stat › DOE › Taguchi design › Analyze Taguchi design** prints these tables for the ratio, the means and the standard deviations, with each factor's delta and rank. Its prediction adds every factor's gain at its best level, C and D too: 42.22 dB and a mean of 129.3 N. With four factors in the L9's four columns no error is left, so it gives no p-values; leave a column empty to test the factors.
 
 ## How to read the results
 

@@ -3,7 +3,7 @@ title: Gráficas normal, seminormal y de Pareto de efectos en DOE
 description: Cómo leer las gráficas normal, seminormal y de Pareto de los efectos de un experimento de 2 niveles, y cómo el método de Lenth juzga un diseño sin réplicas.
 slug: graficas-de-efectos
 category: doe
-tools: stat.doe.effects-plots
+tools: stat.doe.factorial.analyze
 related: factorial-design, screening-design, interaction-plot, main-effects-plot, doe-explained, probability-plot
 updated: 2026-12-02
 ---

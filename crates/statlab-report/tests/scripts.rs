@@ -105,6 +105,16 @@ fn settings(id: &str) -> Value {
             "continuous": [2], "categorical": [1], "model": "quadratic", "level": 0.9,
         }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [2], "always": [3], "best": 1 }),
+        "stat.doe.factorial.analyze" => {
+            json!({ "response": 0, "factors": [1], "blocks": -1, "order": 1, "curvature": false, "alpha": 0.1, "residuals": false })
+        }
+        "stat.doe.response-surface.analyze" => {
+            json!({ "response": 3, "factors": [0, 2], "blocks": -1, "model": "squares", "alpha": 0.1, "residuals": false })
+        }
+        "stat.doe.taguchi.analyze" => json!({ "responses": [0, 2], "factors": [1], "signal": "smaller", "alpha": 0.1 }),
+        "stat.doe.mixture.analyze" => json!({
+            "response": 3, "components": [0, 2], "blocks": -1, "model": "linear", "pseudo": true, "alpha": 0.1, "trace": false, "residuals": false,
+        }),
         "stat.regression.binary-logistic" => json!({
             "response": 2, "trials": 3, "event": null, "continuous": [0], "categorical": [1], "model": "linear", "link": "gompit", "level": 0.9, "residuals": true, "predict": true,
         }),
@@ -176,6 +186,14 @@ fn settings(id: &str) -> Value {
         "stat.power.estimation" => json!({
             "parameter": "proportion", "planning": 0.1, "known": false, "length": 1, "margins": [0.03, 0.05], "sizes": [], "interval": "two-sided", "level": 95,
         }),
+        "stat.power.factorial" => json!({
+            "factors": 3, "corners": 8, "order": 2, "replicates": [2, 3], "effects": [1.5], "powers": [],
+            "centers": 2, "blocks": false, "curvature": true, "sigma": 2, "alpha": 0.05,
+        }),
+        "stat.power.plackett-burman" => json!({
+            "factors": 7, "corners": 12, "replicates": [], "effects": [2, 3], "powers": [0.8],
+            "centers": 0, "blocks": true, "curvature": true, "sigma": 1, "alpha": 0.05,
+        }),
         "stat.power.tolerance-intervals" => json!({
             "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
         }),
@@ -203,6 +221,7 @@ fn settings(id: &str) -> Value {
         "graph.bar" => {
             json!({ "bars": "counts", "ys": [], "stat": "sum", "categories": [1], "layout": "cluster", "percent": "none", "order": "alphabetical", "labels": true })
         }
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => json!({ "z": 0, "y": 2, "x": 3, "mesh": 10, "levels": 0 }),
         "graph.pie" => {
             json!({ "pies": "counts", "columns": [1], "categories": -1, "by": -1, "order": "worksheet", "combine": null, "labels": "percent" })
         }
@@ -234,7 +253,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 96);
+    assert_eq!(ANALYSES.len(), 105);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

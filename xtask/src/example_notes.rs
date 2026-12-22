@@ -69,6 +69,8 @@ fn shown_numbers(built: &Built) -> Vec<f64> {
                 parts.extend(table.table.rows.iter().flatten().map(String::as_str));
             }
             parts.extend(view.explain.iter().map(String::as_str));
+            parts.extend(view.plain.iter().map(String::as_str));
+            parts.extend(view.details.iter().map(String::as_str));
             for graph in &view.graphs {
                 parts.push(&graph.title);
                 parts.push(graph.key.as_deref().unwrap_or(""));

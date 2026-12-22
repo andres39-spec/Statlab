@@ -845,6 +845,83 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.power.factorial" | "stat.power.plackett-burman" => {
+            let factorial = id == "stat.power.factorial";
+            let mut notes = vec![
+                if factorial {
+                    ("factors", n("The number of factors, 2 to 15.", "El número de factores, de 2 a 15."))
+                } else {
+                    (
+                        "factors",
+                        n(
+                            "The number of factors, 2 to 47, fewer than the runs.",
+                            "El número de factores, de 2 a 47, menos que las corridas.",
+                        ),
+                    )
+                },
+                if factorial {
+                    (
+                        "corners",
+                        n(
+                            "The corner points of one replicate: 2^k for the full factorial, or a fraction's runs (such as 8 for a 2^(4-1) or 16 for a 2^(6-2)).",
+                            "Los puntos de esquina de una réplica: 2^k para el factorial completo, o las corridas de una fracción (como 8 para un 2^(4-1) o 16 para un 2^(6-2)).",
+                        ),
+                    )
+                } else {
+                    (
+                        "corners",
+                        n(
+                            "The runs of one replicate: 12, 20, 24, 28, 36, 40, 44 or 48.",
+                            "Las corridas de una réplica: 12, 20, 24, 28, 36, 40, 44 o 48.",
+                        ),
+                    )
+                },
+            ];
+            if factorial {
+                notes.push((
+                    "order",
+                    n(
+                        "The model's highest order: 1 for main effects, 2 (the default) to add the two-factor interactions; aliased terms count once.",
+                        "El orden más alto del modelo: 1 para efectos principales, 2 (por omisión) para agregar las interacciones de dos factores; los términos con alias cuentan una vez.",
+                    ),
+                ));
+            }
+            notes.extend([
+                ("replicates", n("Numbers of replicates, whole numbers from 1; [] to find them.", "Números de réplicas, enteros desde 1; [] para encontrarlos.")),
+                (
+                    "effects",
+                    n(
+                        "Effects to detect, above 0, in the response's units: a factor's mean at its high level less its mean at its low level; [] to find them.",
+                        "Efectos por detectar, mayores que 0, en las unidades de la respuesta: la media de un factor en su nivel alto menos su media en su nivel bajo; [] para encontrarlos.",
+                    ),
+                ),
+                ("powers", n("Power values, between 0 and 1; [] to find them.", "Valores de potencia, entre 0 y 1; [] para encontrarlos.")),
+                (
+                    "centers",
+                    n(
+                        "Center points in each block (in the whole design when \"blocks\" is false); 0 for none.",
+                        "Puntos centrales en cada bloque (en todo el diseño cuando \"blocks\" es false); 0 para ninguno.",
+                    ),
+                ),
+                ("blocks", n("Whether each replicate is a block of its own.", "Si cada réplica es un bloque propio.")),
+                (
+                    "curvature",
+                    n(
+                        "Whether the model has the center points' term (true by default); it takes one degree of freedom when there are center points.",
+                        "Si el modelo lleva el término de los puntos centrales (true por omisión); toma un grado de libertad cuando hay puntos centrales.",
+                    ),
+                ),
+                (
+                    "sigma",
+                    n(
+                        "The standard deviation of runs at the same settings, from past runs or a previous experiment's residuals.",
+                        "La desviación estándar de corridas con los mismos ajustes, de corridas pasadas o de los residuos de un experimento anterior.",
+                    ),
+                ),
+                ("alpha", n("The significance level, such as 0.05.", "El nivel de significancia, como 0.05.")),
+            ]);
+            notes
+        }
         id if id.starts_with("stat.power.") => power_notes(id),
         "stat.basic.descriptive" => vec![("columns", numeric_columns("each summarized on its own", "cada una resumida por separado"))],
         "stat.basic.graphical-summary" => vec![
@@ -1642,6 +1719,28 @@ pub fn notes(id: &str) -> Notes {
             ("order", order()),
             ("labels", n("Write each bar’s value on it.", "Escribe el valor de cada barra sobre ella.")),
         ],
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => vec![
+            (
+                "z",
+                n("The numeric column drawn as the height over X and Y.", "La columna numérica que se dibuja como la altura sobre X y Y."),
+            ),
+            ("y", n("The numeric column for the second setting.", "La columna numérica del segundo valor.")),
+            ("x", n("The numeric column for the first setting.", "La columna numérica del primer valor.")),
+            (
+                "mesh",
+                n(
+                    "2 to 100 nodes along each side of the mesh (25 by default), used only when the rows do not form a full grid of X and Y; then each node is the inverse-distance average of the rows (Shepard's method).",
+                    "2 a 100 nodos en cada lado de la malla (25 por omisión), que solo se usan cuando las filas no forman una cuadrícula completa de X y Y; entonces cada nodo es el promedio de las filas ponderado por el inverso de la distancia (método de Shepard).",
+                ),
+            ),
+            (
+                "levels",
+                n(
+                    "0 (the default) for round contour levels chosen by themselves, or 1 to 6 levels spaced evenly between the lowest and highest Z; the wireframe draws none.",
+                    "0 (por omisión) para niveles de contorno redondos elegidos solos, o de 1 a 6 niveles repartidos por igual entre la Z más baja y la más alta; la malla no dibuja ninguno.",
+                ),
+            ),
+        ],
         "graph.pie" => vec![
             (
                 "pies",
@@ -1931,6 +2030,141 @@ pub fn notes(id: &str) -> Notes {
                 n(
                     "The confidence level of the means, the comparisons and the predictions, in percent (95 by default).",
                     "El nivel de confianza de las medias, las comparaciones y las predicciones, en porcentaje (95 por omisión).",
+                ),
+            ),
+        ],
+        "stat.doe.factorial.analyze" => vec![
+            ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
+            (
+                "factors",
+                n(
+                    "1 to 15 columns, each with two levels (numbers or text; numbers may add center points at their midpoint), the low level the first in order.",
+                    "1 a 15 columnas, cada una con dos niveles (números o texto; los números pueden agregar puntos centrales en su punto medio), el nivel bajo el primero en orden.",
+                ),
+            ),
+            ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
+            (
+                "order",
+                n(
+                    "The highest order of the terms: 1 for the main effects, 2 adds the two-factor interactions (the default), up to the number of factors.",
+                    "El orden más alto de los términos: 1 para los efectos principales, 2 agrega las interacciones de dos factores (por omisión), hasta el número de factores.",
+                ),
+            ),
+            (
+                "curvature",
+                n(
+                    "Test the center points against the corner runs' mean (a term of its own in the model).",
+                    "Prueba los puntos centrales contra la media de las corridas de las esquinas (un término propio en el modelo).",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The significance level of the tests and of Lenth's margin, above 0.",
+                    "El nivel de significancia de las pruebas y del margen de Lenth, mayor que 0.",
+                ),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
+        "stat.doe.response-surface.analyze" => vec![
+            ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
+            (
+                "factors",
+                n(
+                    "2 to 10 numeric columns of settings; a factor with five values set evenly about its middle (a central composite design's) is coded −1 and +1 at its second and fourth values, any other at its lowest and highest.",
+                    "2 a 10 columnas numéricas de valores; un factor con cinco valores repartidos por igual alrededor del central (los de un diseño central compuesto) se codifica −1 y +1 en su segundo y cuarto valores, cualquier otro en el menor y el mayor.",
+                ),
+            ),
+            ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
+            (
+                "model",
+                n(
+                    "The terms: \"full\" (the default) for the linear terms, the squares and the two-factor interactions; \"linear\"; \"squares\" for the linear terms and the squares; \"interactions\" for the linear terms and the interactions.",
+                    "Los términos: \"full\" (por omisión) para los términos lineales, los cuadrados y las interacciones de dos factores; \"linear\"; \"squares\" para los lineales y los cuadrados; \"interactions\" para los lineales y las interacciones.",
+                ),
+            ),
+            ("alpha", n("The significance level of the tests, above 0.", "El nivel de significancia de las pruebas, mayor que 0.")),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
+        "stat.doe.taguchi.analyze" => vec![
+            (
+                "responses",
+                n(
+                    "1 to 50 numeric columns, one for each noise condition, each run's results across them; the nominal-is-best ratios need at least 2.",
+                    "1 a 50 columnas numéricas, una por cada condición de ruido, con los resultados de cada corrida en ellas; las razones nominal es mejor necesitan al menos 2.",
+                ),
+            ),
+            (
+                "factors",
+                n(
+                    "1 to 50 columns of the control factors' levels (numbers or text), 2 to 50 levels each.",
+                    "1 a 50 columnas con los niveles de los factores de control (números o texto), de 2 a 50 niveles cada una.",
+                ),
+            ),
+            (
+                "signal",
+                n(
+                    "The signal-to-noise ratio: \"larger\" (the default) for larger is better, \"smaller\" for smaller is better, \"nominal\" for nominal is best as 10·log₁₀(ȳ²/s²), \"nominalSd\" for nominal is best as −10·log₁₀(s²).",
+                    "La razón señal/ruido: \"larger\" (por omisión) para más grande es mejor, \"smaller\" para más pequeño es mejor, \"nominal\" para nominal es mejor como 10·log₁₀(ȳ²/s²), \"nominalSd\" para nominal es mejor como −10·log₁₀(s²).",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The significance level of the linear models' tests, above 0.",
+                    "El nivel de significancia de las pruebas de los modelos lineales, mayor que 0.",
+                ),
+            ),
+        ],
+        "stat.doe.mixture.analyze" => vec![
+            ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
+            (
+                "components",
+                n(
+                    "2 to 10 numeric columns of each component's amount; each run's amounts are divided by the run's total, and every run must add up to about the same total.",
+                    "2 a 10 columnas numéricas con la cantidad de cada componente; las cantidades de cada corrida se dividen entre su total, y todas las corridas deben sumar casi el mismo total.",
+                ),
+            ),
+            ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
+            (
+                "model",
+                n(
+                    "Scheffé's model: \"quadratic\" (the default) for the linear terms and each pair's blending; \"linear\"; \"specialCubic\", the quadratic and each three's blending (3 components or more); \"fullCubic\", the special cubic and each pair's lopsided blending.",
+                    "El modelo de Scheffé: \"quadratic\" (por omisión) para los términos lineales y la mezcla de cada par; \"linear\"; \"specialCubic\", el cuadrático y la mezcla de cada trío (3 componentes o más); \"fullCubic\", el cúbico especial y la mezcla dispareja de cada par.",
+                ),
+            ),
+            (
+                "pseudo",
+                n(
+                    "Fit on pseudo-components, each component less the least of it in the runs, rescaled to add up to 1 (for a design with lower limits).",
+                    "Ajusta sobre pseudocomponentes, cada componente menos lo mínimo de él en las corridas, reescalados para sumar 1 (para un diseño con límites inferiores).",
+                ),
+            ),
+            ("alpha", n("The significance level of the tests, above 0.", "El nivel de significancia de las pruebas, mayor que 0.")),
+            (
+                "trace",
+                n(
+                    "Draw Cox's response trace from the average blend run.",
+                    "Dibuja la traza de respuesta de Cox desde la mezcla promedio corrida.",
+                ),
+            ),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos (probabilidad normal, contra los ajustes, histograma, en orden).",
                 ),
             ),
         ],
@@ -2568,6 +2802,10 @@ pub fn rules(id: &str) -> Option<Text> {
             "Targets or sizes is given, and the other is []. The coverage is between 0 and 100, each target above it and below 100, and the probability above 0 and below the confidence level.",
             "Se dan porcentajes máximos o tamaños, y el otro es []. La cobertura está entre 0 y 100, cada porcentaje máximo encima de ella y debajo de 100, y la probabilidad mayor que 0 y menor que el nivel de confianza.",
         ),
+        "stat.power.factorial" | "stat.power.plackett-burman" => n(
+            "Exactly two of the replicates, the effects and the power values are given, and the third is []. The design exists: a factorial's corner points are 2^k or one of its fractions' runs and the order is at most its factors; a Plackett-Burman design has more runs than factors.",
+            "Se dan exactamente dos de las réplicas, los efectos y los valores de potencia, y el tercero es []. El diseño existe: los puntos de esquina de un factorial son 2^k o las corridas de una de sus fracciones y el orden es a lo sumo sus factores; un diseño de Plackett-Burman tiene más corridas que factores.",
+        ),
         id if id.starts_with("stat.power.") => n(
             "Exactly two of the sizes, the effects and the power values are given, and the third is []; StatLab finds it for each pair.",
             "Se dan exactamente dos de los tamaños, los efectos y los valores de potencia, y el tercero es []; StatLab lo encuentra para cada par.",
@@ -2587,6 +2825,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "graph.bar" => n(
             "\"counts\" takes one or two category columns and no variables; \"function\" and \"table\" take variables, and several variables go with one category column at most. Percents only of values that add up (counts, tables, or the \"sum\", \"count\" or \"missing\" statistic); \"category\" percents need two levels: two category columns, or several variables.",
             "\"counts\" lleva una o dos columnas de categorías y ninguna variable; \"function\" y \"table\" llevan variables, y varias variables van con una columna de categorías como máximo. Porcentajes solo de valores que se suman (conteos, tablas o las estadísticas \"sum\", \"count\" o \"missing\"); los porcentajes \"category\" necesitan dos niveles: dos columnas de categorías o varias variables.",
+        ),
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => n(
+            "\"z\", \"y\" and \"x\" are three different columns; at least 3 rows have all three, with at least 2 values of X and 2 of Y.",
+            "\"z\", \"y\" y \"x\" son tres columnas distintas; al menos 3 filas tienen las tres, con al menos 2 valores de X y 2 de Y.",
         ),
         "graph.pie" => n(
             "\"table\" pies need the \"categories\" column, and \"counts\" pies take none. \"combine\" is between 0 and 100.",
@@ -2623,6 +2865,22 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.regression.fit" => n(
             "At least one predictor; no column is a predictor twice; the response and the weights are not predictors, and differ; \"alphaEnter\" and \"alphaRemove\" are above 0 and at most 1, and stepwise needs \"alphaEnter\" at most \"alphaRemove\".",
             "Al menos un predictor; ninguna columna es predictor dos veces; la respuesta y los pesos no son predictores, y son distintos; \"alphaEnter\" y \"alphaRemove\" están por encima de 0 y son a lo sumo 1, y por pasos necesita \"alphaEnter\" a lo sumo \"alphaRemove\".",
+        ),
+        "stat.doe.factorial.analyze" => n(
+            "At least one factor; no column is a factor twice; the response and the blocks are not factors; each factor has two levels, numbers with at most a center point at their midpoint; \"alpha\" is above 0.",
+            "Al menos un factor; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio; \"alpha\" es mayor que 0.",
+        ),
+        "stat.doe.response-surface.analyze" => n(
+            "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
+            "2 a 10 factores; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor toma al menos dos valores; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
+        ),
+        "stat.doe.taguchi.analyze" => n(
+            "At least one response and one factor; no column is a response or a factor twice; the nominal-is-best ratios need at least 2 responses; \"alpha\" is above 0.",
+            "Al menos una respuesta y un factor; ninguna columna es respuesta o factor dos veces; las razones nominal es mejor necesitan al menos 2 respuestas; \"alpha\" es mayor que 0.",
+        ),
+        "stat.doe.mixture.analyze" => n(
+            "2 to 10 components (3 or more for the special cubic); no column is a component twice; the response and the blocks are not components; every run's amounts add up to within 0.5% of the same total; the runs outnumber the model's coefficients; \"alpha\" is above 0.",
+            "2 a 10 componentes (3 o más para el cúbico especial); ninguna columna es componente dos veces; la respuesta y los bloques no son componentes; las cantidades de cada corrida suman el mismo total con un margen de 0.5%; las corridas superan a los coeficientes del modelo; \"alpha\" es mayor que 0.",
         ),
         "stat.anova.glm" => n(
             "At least one factor; no column is a factor or covariate twice; the response is not among them.",

@@ -24,11 +24,13 @@ use super::chunky::{ChunkySettings, chunky_script};
 use super::control_charts::{ControlChartSettings, Historical, control_chart_script, family_of};
 use super::control_data::SubgroupSpec;
 use super::descriptive::descriptive_script;
+use super::design_power::{DesignPowerSettings, design_power_script};
 use super::distribution_plot::{DistributionPlotSettings, distribution_plot_script};
 use super::emp::{EmpSettings, emp_script};
 use super::equal_variances::{EqualVariancesSettings, equal_variances_script};
 use super::equivalence::{EquivalenceSettings, equivalence_script};
 use super::factor_plots::{FactorPlotSettings, factor_plots_script};
+use super::factorial::{FactorialSettings, factorial_script};
 use super::fit_regression::{FitRegressionSettings, fit_regression_script};
 use super::gage::{GageSettings, gage_script};
 use super::gage_accuracy::{LinearitySettings, Type1Settings, linearity_script, type1_script};
@@ -37,6 +39,7 @@ use super::glm::{GlmSettings, glm_script};
 use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
+use super::mixture::{MixtureModel, MixtureSettings, mixture_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
@@ -47,10 +50,13 @@ use super::readers::{finished_status, read};
 use super::regression::{FittedLineSettings, fitted_line_script};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
 use super::resampling::{ResamplingSettings, resampling_script};
+use super::response_surface::{SurfaceModel, SurfaceSettings, response_surface_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
+use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
+use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -102,6 +108,8 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.power.one-way", "power_one_way.py"),
     ("stat.power.estimation", "sample_size_estimation.py"),
     ("stat.power.tolerance-intervals", "sample_size_tolerance.py"),
+    ("stat.power.factorial", "power_factorial_design.py"),
+    ("stat.power.plackett-burman", "power_plackett_burman_design.py"),
     ("stat.resampling.bootstrap-one", "bootstrap_one_sample.py"),
     ("stat.resampling.bootstrap-two", "bootstrap_two_samples.py"),
     ("stat.resampling.randomization", "randomization_test.py"),
@@ -118,6 +126,9 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("graph.bubble", "bubble_plot.py"),
     ("graph.bar", "bar_chart.py"),
     ("graph.pie", "pie_chart.py"),
+    ("graph.3d.contour", "contour_plot.py"),
+    ("graph.3d.surface", "surface_plot.py"),
+    ("graph.3d.wireframe", "wireframe_plot.py"),
     ("stat.control-charts.subgroups.xbar-r", "xbar_r_chart.py"),
     ("stat.control-charts.subgroups.xbar-s", "xbar_s_chart.py"),
     ("stat.control-charts.subgroups.xbar", "xbar_chart.py"),
@@ -149,6 +160,10 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.regression.binary-logistic", "binary_logistic_regression.py"),
     ("stat.regression.poisson", "poisson_regression.py"),
     ("stat.regression.optimizer", "response_optimizer.py"),
+    ("stat.doe.factorial.analyze", "analyze_factorial_design.py"),
+    ("stat.doe.response-surface.analyze", "analyze_response_surface_design.py"),
+    ("stat.doe.mixture.analyze", "analyze_mixture_design.py"),
+    ("stat.doe.taguchi.analyze", "analyze_taguchi_design.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
 ];
@@ -586,6 +601,23 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 },
             )?
         }
+        "stat.power.factorial" | "stat.power.plackett-burman" => {
+            let factorial = id == "stat.power.factorial";
+            design_power_script(&DesignPowerSettings {
+                design: if factorial { "factorial" } else { "plackett-burman" }.to_owned(),
+                factors: number(s, "factors")?,
+                corners: number(s, "corners")?,
+                order: if factorial { number(s, "order")? } else { 1.0 },
+                replicates: numbers(s, "replicates")?,
+                effects: numbers(s, "effects")?,
+                powers: numbers(s, "powers")?,
+                centers: number(s, "centers")?,
+                blocks: flag(s, "blocks")?,
+                curvature: flag(s, "curvature")?,
+                sigma: number(s, "sigma")?,
+                alpha: number(s, "alpha")?,
+            })?
+        }
         id if id.starts_with("stat.power.") => power_script(&power_settings(&id["stat.power.".len()..], s)?)?,
         "graph.histogram" => histogram_script(ws, &columns(s, "columns")?, flag(s, "fit")?),
         "graph.boxplot" | "graph.individual-value" => {
@@ -620,6 +652,16 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 line: flag(s, "line")?,
             };
             matrix_script(ws, &settings, regional, natural)
+        }
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => {
+            let settings = SurfacePlotSettings {
+                z: column(s, "z")?,
+                y: column(s, "y")?,
+                x: column(s, "x")?,
+                mesh: number(s, "mesh")? as usize,
+                levels: number(s, "levels")? as usize,
+            };
+            surface_plot_script(ws, &settings, SurfacePlotKind::of(id).ok_or("Unknown plot.")?)?
         }
         "graph.bubble" => {
             let settings = BubbleSettings {
@@ -882,6 +924,53 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 level: number(s, "level")?,
             };
             optimizer_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.factorial.analyze" => {
+            let settings = FactorialSettings {
+                response: column(s, "response")?,
+                factors: columns(s, "factors")?,
+                blocks: optional_column(s, "blocks")?,
+                order: number(s, "order")? as usize,
+                curvature: flag(s, "curvature")?,
+                alpha: number(s, "alpha")?,
+                residuals: flag(s, "residuals")?,
+            };
+            factorial_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.response-surface.analyze" => {
+            let model = text(s, "model")?;
+            let settings = SurfaceSettings {
+                response: column(s, "response")?,
+                factors: columns(s, "factors")?,
+                blocks: optional_column(s, "blocks")?,
+                model: SurfaceModel::parse(&model).ok_or_else(|| format!("Unknown model: {model}."))?,
+                alpha: number(s, "alpha")?,
+                residuals: flag(s, "residuals")?,
+            };
+            response_surface_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.mixture.analyze" => {
+            let model = text(s, "model")?;
+            let settings = MixtureSettings {
+                response: column(s, "response")?,
+                components: columns(s, "components")?,
+                blocks: optional_column(s, "blocks")?,
+                model: MixtureModel::parse(&model).ok_or_else(|| format!("Unknown model: {model}."))?,
+                pseudo: flag(s, "pseudo")?,
+                alpha: number(s, "alpha")?,
+                trace: flag(s, "trace")?,
+                residuals: flag(s, "residuals")?,
+            };
+            mixture_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.taguchi.analyze" => {
+            let settings = TaguchiSettings {
+                responses: columns(s, "responses")?,
+                factors: columns(s, "factors")?,
+                signal: text(s, "signal")?,
+                alpha: number(s, "alpha")?,
+            };
+            taguchi_script(ws, &settings, regional, natural)?
         }
         "stat.quality.attribute-agreement" => {
             let settings = AttributeAgreementSettings {

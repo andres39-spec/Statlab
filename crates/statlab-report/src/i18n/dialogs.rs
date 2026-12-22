@@ -70,6 +70,25 @@ pub const graphMatrixLayout: Localized = Localized { en: "Panels", es: "Paneles"
 pub const graphMatrixFull: Localized = Localized { en: "Every pair, both ways", es: "Cada par, en ambos sentidos" };
 pub const graphMatrixLower: Localized = Localized { en: "Each pair once (lower left)", es: "Cada par una vez (abajo a la izquierda)" };
 pub const graphMatrixLines: Localized = Localized { en: "Add least-squares lines", es: "Agregar rectas de mínimos cuadrados" };
+pub const graphSurfaceZ: Localized = Localized { en: "Z variable (the height)", es: "Variable Z (la altura)" };
+pub const graphSurfaceY: Localized = Localized { en: "Y variable", es: "Variable Y" };
+pub const graphSurfaceX: Localized = Localized { en: "X variable", es: "Variable X" };
+pub const graphSurfaceZHint: Localized = Localized {
+    en: "The response drawn over the X and Y settings; rows missing any of the three are left out.",
+    es: "La respuesta dibujada sobre los valores de X y Y; se omiten las filas a las que les falte alguna de las tres.",
+};
+pub const graphSurfaceMesh: Localized = Localized { en: "Mesh nodes along each axis", es: "Nodos de la malla en cada eje" };
+pub const graphSurfaceMeshHint: Localized = Localized {
+    en: "From {min} to {max}. Used only when the rows do not form a full grid of X and Y; then the surface is interpolated on this mesh.",
+    es: "De {min} a {max}. Solo se usa cuando las filas no forman una cuadrícula completa de X y Y; entonces la superficie se interpola en esta malla.",
+};
+pub const graphSurfaceLevels: Localized = Localized { en: "Contour levels", es: "Niveles de contorno" };
+pub const graphSurfaceLevelsHint: Localized = Localized {
+    en: "0 picks round levels by itself; 1 to {max} spaces that many evenly between the lowest and highest Z.",
+    es: "0 elige niveles redondos por sí solo; de 1 a {max} reparte esa cantidad por igual entre la Z más baja y la más alta.",
+};
+pub const graphSurfaceWholeError: Localized =
+    Localized { en: "Type a whole number from {min} to {max}.", es: "Escribe un número entero de {min} a {max}." };
 pub const graphBubbleSize: Localized = Localized { en: "Bubble size", es: "Tamaño de burbuja" };
 pub const graphBubbleSizeHint: Localized = Localized {
     en: "Each bubble’s area is proportional to this column; rows with a negative size are left out.",
@@ -1109,6 +1128,38 @@ pub const pwAlpha: Localized = Localized { en: "Significance level", es: "Nivel 
 pub const pwAlphaInvalid: Localized =
     Localized { en: "Enter a level between 0 and 1, such as 0.05.", es: "Escribe un nivel entre 0 y 1, como 0.05." };
 
+pub const dpTwoOfThree: Localized = Localized {
+    en: "Fill in two of replicates, effects and power values, separated by spaces; StatLab works out the third.",
+    es: "Llena dos de réplicas, efectos y valores de potencia, separados por espacios; StatLab calcula el tercero.",
+};
+pub const dpReplicates: Localized = Localized { en: "Replicates", es: "Réplicas" };
+pub const dpReplicatesHint: Localized =
+    Localized { en: "Copies of the whole design, such as 1 2 3.", es: "Copias del diseño completo, como 1 2 3." };
+pub const dpReplicatesInvalid: Localized =
+    Localized { en: "Enter whole numbers from 1 to 1,000,000.", es: "Escribe números enteros de 1 a 1,000,000." };
+pub const dpEffects: Localized = Localized { en: "Effects", es: "Efectos" };
+pub const dpEffectsHint: Localized = Localized {
+    en: "The change from a factor’s low level to its high level you want to find, in the response’s units.",
+    es: "El cambio del nivel bajo de un factor a su nivel alto que quieres encontrar, en las unidades de la respuesta.",
+};
+pub const dpEffectInvalid: Localized = Localized { en: "Enter effects above 0.", es: "Escribe efectos mayores que 0." };
+pub const dpCenters: Localized = Localized { en: "Center points per block", es: "Puntos centrales por bloque" };
+pub const dpCentersInvalid: Localized = Localized {
+    en: "Give a whole number of center points from 0 to 1,000,000.",
+    es: "Da un número entero de puntos centrales de 0 a 1,000,000.",
+};
+pub const dpBlocks: Localized = Localized { en: "Each replicate is a block", es: "Cada réplica es un bloque" };
+pub const dpCurvature: Localized =
+    Localized { en: "Include a term for curvature in the model", es: "Incluir un término de curvatura en el modelo" };
+pub const dpSigmaHint: Localized = Localized {
+    en: "Of runs at the same settings, from past runs or an earlier experiment.",
+    es: "De corridas con los mismos ajustes, de corridas anteriores o de un experimento previo.",
+};
+pub const dpTerms: Localized = Localized {
+    en: "The model estimates {terms} effects besides the mean; each replicate has {runs} corner runs.",
+    es: "El modelo estima {terms} efectos además de la media; cada réplica tiene {runs} corridas de esquina.",
+};
+
 pub const ssParameter: Localized = Localized { en: "What to estimate", es: "Qué estimar" };
 pub const ssMean: Localized = Localized { en: "Mean (normal)", es: "Media (normal)" };
 pub const ssProportion: Localized = Localized { en: "Proportion (binomial)", es: "Proporción (binomial)" };
@@ -1394,8 +1445,427 @@ pub const glExposureHint: Localized = Localized {
     en: "Optional: the area, length, time or units each count was taken over.",
     es: "Opcional: el área, la longitud, el tiempo o las unidades sobre las que se tomó cada conteo.",
 };
+pub const doeFactors: Localized = Localized { en: "Number of factors", es: "Número de factores" };
+pub const doeFactorsHint: Localized = Localized { en: "From 2 to {max}.", es: "De 2 a {max}." };
+pub const doeRuns: Localized = Localized { en: "Runs", es: "Corridas" };
+pub const doeRunsFull: Localized = Localized { en: "{runs} runs, full factorial", es: "{runs} corridas, factorial completo" };
+pub const doeRunsFraction: Localized = Localized {
+    en: "{runs} runs, 1/{fraction} fraction, resolution {resolution}",
+    es: "{runs} corridas, fracción 1/{fraction}, resolución {resolution}",
+};
+pub const doeRunsPb: Localized = Localized { en: "{runs} runs", es: "{runs} corridas" };
+pub const doeRunsHint: Localized = Localized {
+    en: "Fewer runs cost less but mix more effects together: resolution III mixes main effects with two-factor interactions, IV two-factor interactions with each other, and V or more keeps them apart.",
+    es: "Menos corridas cuestan menos pero mezclan más efectos: la resolución III mezcla los efectos principales con las interacciones de dos factores, la IV las interacciones de dos factores entre sí, y la V o más las mantiene separadas.",
+};
+pub const doeRunsPbHint: Localized = Localized {
+    en: "Each run sets every factor high or low; the design estimates each factor's main effect.",
+    es: "Cada corrida pone cada factor en alto o bajo; el diseño estima el efecto principal de cada factor.",
+};
+pub const doeReplicates: Localized = Localized { en: "Replicates of the corner runs", es: "Réplicas de las corridas de esquina" };
+pub const doeCenterPoints: Localized = Localized { en: "Center points per block", es: "Puntos centrales por bloque" };
+pub const doeCenterPointsHint: Localized = Localized {
+    en: "Runs with every factor at the middle of its range, to check for curvature and estimate the pure error.",
+    es: "Corridas con cada factor a la mitad de su rango, para revisar la curvatura y estimar el error puro.",
+};
+pub const doeBlocks: Localized = Localized { en: "Blocks", es: "Bloques" };
+pub const doeOneBlock: Localized = Localized { en: "1 block", es: "1 bloque" };
+pub const doeBlocksCount: Localized = Localized { en: "{count} blocks", es: "{count} bloques" };
+pub const doeBlocksHint: Localized = Localized {
+    en: "Runs made in batches, days or shifts: blocks keep their differences out of the effects.",
+    es: "Corridas hechas por lotes, días o turnos: los bloques mantienen sus diferencias fuera de los efectos.",
+};
+pub const doeFactorTable: Localized = Localized { en: "Factors", es: "Factores" };
+pub const doeFactorTableHint: Localized = Localized {
+    en: "Name each factor and give its low and high levels: two numbers, or two words for a factor such as a supplier.",
+    es: "Nombra cada factor y da sus niveles bajo y alto: dos números, o dos palabras para un factor como un proveedor.",
+};
+pub const doeNameN: Localized = Localized { en: "Factor {n}: name", es: "Factor {n}: nombre" };
+pub const doeLowN: Localized = Localized { en: "Factor {n}: low", es: "Factor {n}: bajo" };
+pub const doeHighN: Localized = Localized { en: "Factor {n}: high", es: "Factor {n}: alto" };
+pub const doeRandomize: Localized =
+    Localized { en: "Randomize the runs within each block", es: "Aleatorizar las corridas dentro de cada bloque" };
+pub const doeFactorsInvalid: Localized =
+    Localized { en: "Give a whole number of factors from 2 to {max}.", es: "Da un número entero de factores de 2 a {max}." };
+pub const doeReplicatesInvalid: Localized =
+    Localized { en: "Give a whole number of replicates from 1 to {max}.", es: "Da un número entero de réplicas de 1 a {max}." };
+pub const doeCenterInvalid: Localized =
+    Localized { en: "Give a whole number of center points from 0 to {max}.", es: "Da un número entero de puntos centrales de 0 a {max}." };
+pub const doeLevelsInvalid: Localized = Localized {
+    en: "Factor {n} needs a name no other factor has and two different levels: two numbers, or two words.",
+    es: "El factor {n} necesita un nombre que ningún otro factor tenga y dos niveles distintos: dos números o dos palabras.",
+};
+pub const doeCenterText: Localized = Localized {
+    en: "Center points need every factor in numbers; factor {n} has words for its levels.",
+    es: "Los puntos centrales necesitan todos los factores en números; el factor {n} tiene palabras como niveles.",
+};
+pub const doeTooManyRuns: Localized =
+    Localized { en: "The design would have more than {max} runs.", es: "El diseño tendría más de {max} corridas." };
+pub const doeSummary: Localized = Localized {
+    en: "{runs} runs: {corners} corner runs and {centers} center points, in {blocks}.",
+    es: "{runs} corridas: {corners} corridas de esquina y {centers} puntos centrales, en {blocks}.",
+};
+pub const doeSummaryFull: Localized = Localized {
+    en: "Full factorial: every effect can be estimated on its own.",
+    es: "Factorial completo: cada efecto se puede estimar por separado.",
+};
+pub const doeSummaryGenerators: Localized = Localized {
+    en: "Generators: {generators}. Defining relation: I = {relation}.",
+    es: "Generadores: {generators}. Relación definidora: I = {relation}.",
+};
+pub const doeSummaryAliases: Localized =
+    Localized { en: "Aliases, up to three factors: {chains}.", es: "Alias, hasta tres factores: {chains}." };
+pub const doeSummaryBlocks: Localized = Localized { en: "Blocks confounded with {effects}.", es: "Bloques confundidos con {effects}." };
+pub const doeSummaryPb: Localized = Localized {
+    en: "Each main effect is partly mixed with two-factor interactions, so the design screens for the factors that matter most.",
+    es: "Cada efecto principal se mezcla en parte con interacciones de dos factores, así que el diseño filtra los factores que más importan.",
+};
+pub const doeMoreWords: Localized = Localized { en: "and {count} more words", es: "y {count} palabras más" };
+pub const doeMoreChains: Localized = Localized { en: "and {count} more chains", es: "y {count} cadenas más" };
+pub const doeLogFactorial: Localized = Localized {
+    en: "Created a 2-level factorial design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño factorial de 2 niveles: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const doeLogPb: Localized = Localized {
+    en: "Created a Plackett-Burman design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de Plackett-Burman: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const doeLogRandom: Localized = Localized {
+    en: ", the runs shuffled within each block (seed {seed})",
+    es: ", con las corridas mezcladas dentro de cada bloque (semilla {seed})",
+};
+pub const doeLogStandard: Localized = Localized { en: ", in standard order", es: ", en orden estándar" };
+pub const doeColumnStandard: Localized = Localized { en: "Std order", es: "Orden estándar" };
+pub const doeColumnRun: Localized = Localized { en: "Run order", es: "Orden de corrida" };
+pub const doeColumnCenter: Localized = Localized { en: "Center pt", es: "Pto central" };
+pub const doeColumnBlocks: Localized = Localized { en: "Blocks", es: "Bloques" };
+pub const genReplicates: Localized = Localized { en: "Replicates", es: "Réplicas" };
+pub const genFactorTableHint: Localized = Localized {
+    en: "Name each factor and list its levels separated by semicolons: numbers such as 150; 175; 200, or words such as North; South; East.",
+    es: "Nombra cada factor y enumera sus niveles separados por punto y coma: números como 150; 175; 200, o palabras como Norte; Sur; Este.",
+};
+pub const genLevelsN: Localized = Localized { en: "Factor {n}: levels", es: "Factor {n}: niveles" };
+pub const genLevelsInvalid: Localized = Localized {
+    en: "Factor {n} needs a name no other factor has and from 2 to {max} different levels, separated by semicolons.",
+    es: "El factor {n} necesita un nombre que ningún otro factor tenga y de 2 a {max} niveles distintos, separados por punto y coma.",
+};
+pub const genSummary: Localized = Localized {
+    en: "{runs} runs: every combination of {levels} levels, in {blocks}.",
+    es: "{runs} corridas: cada combinación de {levels} niveles, en {blocks}.",
+};
+pub const genSummaryAnalyze: Localized = Localized {
+    en: "Every main effect and interaction can be estimated. Analyze the results with Stat › ANOVA › General linear model.",
+    es: "Cada efecto principal e interacción se puede estimar. Analiza los resultados con Estadísticas › ANOVA › Modelo lineal general.",
+};
+pub const genLog: Localized = Localized {
+    en: "Created a general full factorial design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño factorial completo general: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const rsmType: Localized = Localized { en: "Design", es: "Diseño" };
+pub const rsmComposite: Localized = Localized { en: "Central composite", es: "Central compuesto" };
+pub const rsmBoxBehnken: Localized = Localized { en: "Box-Behnken", es: "Box-Behnken" };
+pub const rsmFactorsHint: Localized = Localized { en: "From {min} to {max}.", es: "De {min} a {max}." };
+pub const rsmFactorsInvalid: Localized =
+    Localized { en: "Give a whole number of factors from {min} to {max}.", es: "Da un número entero de factores de {min} a {max}." };
+pub const rsmCube: Localized = Localized { en: "Cube", es: "Cubo" };
+pub const rsmCubeHint: Localized = Localized {
+    en: "The 2-level factorial at the design's corners; a fraction of resolution V or more keeps every main effect and two-factor interaction apart.",
+    es: "El factorial de 2 niveles en las esquinas del diseño; una fracción de resolución V o más mantiene separados todos los efectos principales y las interacciones de dos factores.",
+};
+pub const rsmBlocks2: Localized =
+    Localized { en: "2 blocks: the cube, then the axial points", es: "2 bloques: el cubo y luego los puntos axiales" };
+pub const rsmBlocksSplit: Localized = Localized {
+    en: "{count} blocks: the cube in {cube}, then the axial points",
+    es: "{count} bloques: el cubo en {cube} y luego los puntos axiales",
+};
+pub const rsmBlocksHint: Localized = Localized {
+    en: "Blocks in each replicate, such as days: the cube's runs and the axial points made apart, with center points in each block.",
+    es: "Bloques en cada réplica, como días: las corridas del cubo y los puntos axiales hechos por separado, con puntos centrales en cada bloque.",
+};
+pub const rsmBlockReplicates: Localized =
+    Localized { en: "Put each replicate in a block of its own", es: "Poner cada réplica en un bloque propio" };
+pub const rsmAlpha: Localized = Localized { en: "Axial distance α", es: "Distancia axial α" };
+pub const rsmAlphaRotatable: Localized = Localized { en: "Rotatable", es: "Rotable" };
+pub const rsmAlphaOrthogonal: Localized = Localized { en: "Orthogonal blocks", es: "Bloques ortogonales" };
+pub const rsmAlphaFace: Localized = Localized { en: "Face-centered (α = 1)", es: "Centrado en las caras (α = 1)" };
+pub const rsmAlphaCustom: Localized = Localized { en: "Another value", es: "Otro valor" };
+pub const rsmAlphaValue: Localized = Localized { en: "α", es: "α" };
+pub const rsmAlphaHint: Localized = Localized {
+    en: "Rotatable predicts every point at the same distance from the center equally well; orthogonal blocks keep the blocks out of the model's terms; face-centered keeps each factor at three levels within its range.",
+    es: "Rotable predice igual de bien cada punto a la misma distancia del centro; bloques ortogonales mantiene los bloques fuera de los términos del modelo; centrado en las caras deja cada factor en tres niveles dentro de su rango.",
+};
+pub const rsmAlphaInvalid: Localized = Localized { en: "Give α as a number above 0.", es: "Da α como un número mayor que 0." };
+pub const rsmOrthogonalUnblocked: Localized = Localized {
+    en: "Orthogonal blocks need the design in 2 or more blocks.",
+    es: "Los bloques ortogonales necesitan el diseño en 2 o más bloques.",
+};
+pub const rsmInscribed: Localized = Localized {
+    en: "Inscribed: put the axial points at the factors' low and high levels",
+    es: "Inscrito: poner los puntos axiales en los niveles bajo y alto de los factores",
+};
+pub const rsmCenters: Localized = Localized { en: "Center points", es: "Puntos centrales" };
+pub const rsmCubeCenters: Localized = Localized { en: "Center points in each cube block", es: "Puntos centrales en cada bloque del cubo" };
+pub const rsmAxialCenters: Localized = Localized { en: "Center points in the axial block", es: "Puntos centrales en el bloque axial" };
+pub const rsmCentersHint: Localized = Localized {
+    en: "Runs with every factor at the middle of its range, to estimate the pure error; the number offered is the one usually run.",
+    es: "Corridas con cada factor a la mitad de su rango, para estimar el error puro; el número propuesto es el que se suele correr.",
+};
+pub const rsmFactorTableHint: Localized = Localized {
+    en: "Name each factor and give its low and high levels in numbers: the cube's corners, or for an inscribed design the axial points.",
+    es: "Nombra cada factor y da sus niveles bajo y alto en números: las esquinas del cubo o, en un diseño inscrito, los puntos axiales.",
+};
+pub const rsmFactorTableHintBb: Localized = Localized {
+    en: "Name each factor and give its low and high levels in numbers; the design also runs the middle level.",
+    es: "Nombra cada factor y da sus niveles bajo y alto en números; el diseño también corre el nivel medio.",
+};
+pub const rsmLevelsInvalid: Localized = Localized {
+    en: "Factor {n} needs a name no other factor has and two different numbers as its levels.",
+    es: "El factor {n} necesita un nombre que ningún otro factor tenga y dos números distintos como niveles.",
+};
+pub const rsmSummaryComposite: Localized = Localized {
+    en: "{runs} runs: {cube} cube runs, {axial} axial points at α = {alpha} and {centers} center points, in {blocks}.",
+    es: "{runs} corridas: {cube} corridas del cubo, {axial} puntos axiales en α = {alpha} y {centers} puntos centrales, en {blocks}.",
+};
+pub const rsmSummaryBoxBehnken: Localized = Localized {
+    en: "{runs} runs: {edges} runs at the middles of the edges and {centers} center points, in {blocks}; each factor takes three levels.",
+    es: "{runs} corridas: {edges} corridas en los puntos medios de las aristas y {centers} puntos centrales, en {blocks}; cada factor toma tres niveles.",
+};
+pub const rsmSummaryRanges: Localized = Localized { en: "The factors run over {ranges}.", es: "Los factores van por {ranges}." };
+pub const rsmRange: Localized = Localized { en: "{name} from {low} to {high}", es: "{name} de {low} a {high}" };
+pub const rsmSummaryAnalyze: Localized = Localized {
+    en: "Analyze the results with Stat › DOE › Response surface design › Analyze response surface design.",
+    es: "Analiza los resultados con Estadísticas › DOE › Diseño de superficie de respuesta › Analizar diseño de superficie de respuesta.",
+};
+pub const rsaFactorsHint: Localized = Localized {
+    en: "From 2 to 10 numeric columns of settings. A factor with five values set evenly about its middle (a central composite design's) is coded −1 and +1 at its second and fourth values; any other at its lowest and highest. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "De 2 a 10 columnas numéricas de valores. Un factor con cinco valores repartidos por igual alrededor del central (los de un diseño central compuesto) se codifica −1 y +1 en su segundo y cuarto valores; cualquier otro en el menor y el mayor. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const rsaTooFew: Localized = Localized { en: "Choose at least 2 factors.", es: "Elige al menos 2 factores." };
+pub const rsaOneValue: Localized = Localized {
+    en: "{name} takes only one value; a factor needs at least two.",
+    es: "{name} toma un solo valor; un factor necesita al menos dos.",
+};
+pub const rsaModel: Localized = Localized { en: "Terms", es: "Términos" };
+pub const rsaModelFull: Localized = Localized {
+    en: "Full quadratic: linear, squares and 2-way interactions",
+    es: "Cuadrático completo: lineales, cuadrados e interacciones de 2 factores",
+};
+pub const rsaModelLinear: Localized = Localized { en: "Linear", es: "Lineal" };
+pub const rsaModelSquares: Localized = Localized { en: "Linear and squares", es: "Lineales y cuadrados" };
+pub const rsaModelInteractions: Localized = Localized { en: "Linear and 2-way interactions", es: "Lineales e interacciones de 2 factores" };
+pub const rsaAlphaHint: Localized = Localized {
+    en: "For the tests of the terms and of the lack of fit.",
+    es: "Para las pruebas de los términos y de la falta de ajuste.",
+};
+pub const rsmLogComposite: Localized = Localized {
+    en: "Created a central composite design: {factors} factors, {runs} runs, {blocks}, α = {alpha}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño central compuesto: {factors} factores, {runs} corridas, {blocks}, α = {alpha}, en las columnas {first} a {last}{order}.",
+};
+pub const rsmLogBoxBehnken: Localized = Localized {
+    en: "Created a Box-Behnken design: {factors} factors, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de Box-Behnken: {factors} factores, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const rsmColumnPoint: Localized = Localized { en: "Pt type", es: "Tipo de pto" };
+pub const mixType: Localized = Localized { en: "Design", es: "Diseño" };
+pub const mixLattice: Localized = Localized { en: "Simplex lattice", es: "Retícula simplex" };
+pub const mixCentroid: Localized = Localized { en: "Simplex centroid", es: "Centroide simplex" };
+pub const mixExtreme: Localized =
+    Localized { en: "Extreme vertices (lower and upper limits)", es: "Vértices extremos (límites inferior y superior)" };
+pub const mixComponents: Localized = Localized { en: "Number of components", es: "Número de componentes" };
+pub const mixComponentsInvalid: Localized = Localized {
+    en: "Give the number of components as a whole number from {min} to {max}.",
+    es: "Da el número de componentes como un número entero de {min} a {max}.",
+};
+pub const mixDegree: Localized = Localized { en: "Degree of the lattice", es: "Grado de la retícula" };
+pub const mixDegreeHint: Localized = Localized {
+    en: "Each share is a multiple of 1 over the degree: 2 gives the pure components and the half-and-half blends.",
+    es: "Cada proporción es un múltiplo de 1 entre el grado: 2 da los componentes puros y las mezclas mitad y mitad.",
+};
+pub const mixDegreeEv: Localized = Localized { en: "Degree of the design", es: "Grado del diseño" };
+pub const mixDegreeEvHint: Localized = Localized {
+    en: "1 runs the vertices alone; 2 adds the middle of each edge; 3 the center of each face too.",
+    es: "1 corre solo los vértices; 2 agrega el punto medio de cada arista; 3 también el centro de cada cara.",
+};
+pub const mixDegreeInvalid: Localized =
+    Localized { en: "Give the degree as a whole number from 1 to {max}.", es: "Da el grado como un número entero de 1 a {max}." };
+pub const mixTotal: Localized = Localized { en: "Total of the components", es: "Total de los componentes" };
+pub const mixTotalHint: Localized = Localized {
+    en: "What every blend adds up to: 1 for shares, 100 for percents, or a batch's mass.",
+    es: "Lo que suma cada mezcla: 1 para proporciones, 100 para porcentajes o la masa de un lote.",
+};
+pub const mixTotalInvalid: Localized =
+    Localized { en: "Give the total as a number above 0.", es: "Da el total como un número mayor que 0." };
+pub const mixComponentTable: Localized = Localized { en: "Components", es: "Componentes" };
+pub const mixComponentTableHint: Localized = Localized {
+    en: "Each component's name and the least of it a blend may hold (0 when it may be left out).",
+    es: "El nombre de cada componente y lo mínimo que una mezcla puede llevar (0 si puede faltar).",
+};
+pub const mixComponentTableHintEv: Localized = Localized {
+    en: "Each component's name and the least and most of it a blend may hold.",
+    es: "El nombre de cada componente y lo mínimo y lo máximo que una mezcla puede llevar.",
+};
+pub const mixNameN: Localized = Localized { en: "Component {n}: name", es: "Componente {n}: nombre" };
+pub const mixLowerN: Localized = Localized { en: "Component {n}: lower limit", es: "Componente {n}: límite inferior" };
+pub const mixUpperN: Localized = Localized { en: "Component {n}: upper limit", es: "Componente {n}: límite superior" };
+pub const mixLimitsInvalid: Localized = Localized {
+    en: "Component {n} needs a name of its own, a lower limit of 0 or more and an upper limit above it.",
+    es: "El componente {n} necesita un nombre propio, un límite inferior de 0 o más y un límite superior mayor.",
+};
+pub const mixNoRegion: Localized = Localized {
+    en: "The lower limits must add up to less than the total, and the upper ones to more, so that some blends are left to try.",
+    es: "Los límites inferiores deben sumar menos que el total, y los superiores más, para que queden mezclas por probar.",
+};
+pub const mixCenter: Localized = Localized { en: "Add the overall centroid", es: "Agregar el centroide general" };
+pub const mixAxial: Localized = Localized {
+    en: "Add the axial check blends, halfway between the centroid and each vertex",
+    es: "Agregar las mezclas axiales de control, a medio camino entre el centroide y cada vértice",
+};
+pub const mixReplicates: Localized = Localized { en: "Replicates", es: "Réplicas" };
+pub const mixSummary: Localized = Localized {
+    en: "{runs} runs: {vertices} vertices, {blends} other blends on the edges and faces, {centers} at the centroid and {axial} axial check blends, in {blocks}.",
+    es: "{runs} corridas: {vertices} vértices, {blends} otras mezclas en las aristas y caras, {centers} en el centroide y {axial} mezclas axiales de control, en {blocks}.",
+};
+pub const mixSummaryPseudo: Localized = Localized {
+    en: "With these lower limits the blends fill a smaller region of the same shape, each component from its lower limit up to {ranges}.",
+    es: "Con estos límites inferiores las mezclas llenan una región más pequeña de la misma forma, cada componente desde su límite inferior hasta {ranges}.",
+};
+pub const mixLogLattice: Localized = Localized {
+    en: "Created a simplex lattice mixture design of degree {degree}: {components} components, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de mezclas de retícula simplex de grado {degree}: {components} componentes, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const mixLogCentroid: Localized = Localized {
+    en: "Created a simplex centroid mixture design: {components} components, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de mezclas de centroide simplex: {components} componentes, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const mixLogExtreme: Localized = Localized {
+    en: "Created an extreme vertices mixture design of degree {degree}: {components} components, {runs} runs, {blocks}, in columns {first} to {last}{order}.",
+    es: "Se creó un diseño de mezclas de vértices extremos de grado {degree}: {components} componentes, {runs} corridas, {blocks}, en las columnas {first} a {last}{order}.",
+};
+pub const mixaComponents: Localized = Localized { en: "Components", es: "Componentes" };
+pub const mixaComponentsHint: Localized = Localized {
+    en: "2 to 10 columns of amounts; each row's amounts must add up to about the same total.",
+    es: "De 2 a 10 columnas de cantidades; las cantidades de cada fila deben sumar casi el mismo total.",
+};
+pub const mixaTooFew: Localized = Localized { en: "Choose at least 2 components.", es: "Elige al menos 2 componentes." };
+pub const mixaTooMany: Localized = Localized { en: "Choose at most {max} components.", es: "Elige como máximo {max} componentes." };
+pub const mixaModel: Localized = Localized { en: "Model", es: "Modelo" };
+pub const mixaLinear: Localized = Localized { en: "Linear", es: "Lineal" };
+pub const mixaQuadratic: Localized =
+    Localized { en: "Quadratic: linear and each pair's blending", es: "Cuadrático: lineales y la mezcla de cada par" };
+pub const mixaSpecialCubic: Localized =
+    Localized { en: "Special cubic: quadratic and each three's blending", es: "Cúbico especial: cuadrático y la mezcla de cada trío" };
+pub const mixaFullCubic: Localized = Localized {
+    en: "Full cubic: special cubic and each pair's lopsided blending",
+    es: "Cúbico completo: cúbico especial y la mezcla dispareja de cada par",
+};
+pub const mixaSpecialNeedsThree: Localized =
+    Localized { en: "The special cubic needs 3 components or more.", es: "El cúbico especial necesita 3 componentes o más." };
+pub const mixaPseudo: Localized = Localized {
+    en: "Fit on pseudo-components (for a design with lower limits)",
+    es: "Ajustar sobre pseudocomponentes (para un diseño con límites inferiores)",
+};
+pub const mixaTrace: Localized = Localized { en: "Response trace plot", es: "Gráfica de trazas de respuesta" };
+pub const facFactors: Localized = Localized { en: "Factors", es: "Factores" };
+pub const facFactorsHint: Localized = Localized {
+    en: "Columns with two levels each, such as low and high; numbers may add center points halfway between. Hold Ctrl (⌘ on a Mac) to choose several.",
+    es: "Columnas con dos niveles cada una, como bajo y alto; los números pueden agregar puntos centrales a medio camino. Mantén Ctrl (⌘ en Mac) para elegir varias.",
+};
+pub const facNoFactor: Localized = Localized { en: "Choose at least one factor.", es: "Elige al menos un factor." };
+pub const facTooManyFactors: Localized = Localized { en: "Choose at most {max} factors.", es: "Elige como máximo {max} factores." };
+pub const facNotTwoLevels: Localized = Localized {
+    en: "{name} has {count} different values; a factor needs two levels, or three numbers with the middle one a center point.",
+    es: "{name} tiene {count} valores distintos; un factor necesita dos niveles, o tres números con el del medio como punto central.",
+};
+pub const facBlocks: Localized = Localized { en: "Blocks (optional)", es: "Bloques (opcional)" };
+pub const facBlocksHint: Localized = Localized {
+    en: "The column that says which block each run was made in, such as a day or a batch of material.",
+    es: "La columna que dice en qué bloque se hizo cada corrida, como un día o un lote de material.",
+};
+pub const facOrder: Localized = Localized { en: "Terms in the model", es: "Términos del modelo" };
+pub const facOrder1: Localized = Localized { en: "Main effects only", es: "Solo efectos principales" };
+pub const facOrder2: Localized = Localized { en: "Up to two-factor interactions", es: "Hasta interacciones de dos factores" };
+pub const facOrder3: Localized = Localized { en: "Up to three-factor interactions", es: "Hasta interacciones de tres factores" };
+pub const facOrderAll: Localized = Localized { en: "Every interaction", es: "Todas las interacciones" };
+pub const facCurvature: Localized =
+    Localized { en: "Test the center points for curvature", es: "Probar la curvatura con los puntos centrales" };
+pub const facAlpha: Localized = Localized { en: "Significance level (α)", es: "Nivel de significancia (α)" };
+pub const facAlphaHint: Localized = Localized {
+    en: "For the tests and for the margins of Lenth's method on the effects plots.",
+    es: "Para las pruebas y para los márgenes del método de Lenth en las gráficas de efectos.",
+};
 
 /// Every string, in v1's order.
+pub const tagArray: Localized = Localized { en: "Orthogonal array", es: "Arreglo ortogonal" };
+pub const tagArrayHint: Localized = Localized {
+    en: "Each array names its runs, then its columns' levels: L8 (2⁷) is 8 runs of 7 two-level columns.",
+    es: "Cada arreglo nombra sus corridas y luego los niveles de sus columnas: L8 (2⁷) son 8 corridas de 7 columnas de dos niveles.",
+};
+pub const tagFactorCount: Localized = Localized { en: "Number of factors", es: "Número de factores" };
+pub const tagFactorCountHint: Localized =
+    Localized { en: "From 1 to {max}, the array's columns.", es: "De 1 a {max}, las columnas del arreglo." };
+pub const tagFactorCountInvalid: Localized = Localized {
+    en: "Choose from 1 to {max} factors: the array has {max} columns.",
+    es: "Elige de 1 a {max} factores: el arreglo tiene {max} columnas.",
+};
+pub const tagFactorTableHint: Localized = Localized {
+    en: "Name each factor, list its levels separated by semicolons and choose the array column it goes in; the column decides how many levels it needs.",
+    es: "Nombra cada factor, enumera sus niveles separados por punto y coma y elige la columna del arreglo donde va; la columna decide cuántos niveles necesita.",
+};
+pub const tagColumnN: Localized = Localized { en: "Factor {n}: column", es: "Factor {n}: columna" };
+pub const tagRowInvalid: Localized = Localized {
+    en: "Factor {n} needs a name no other factor has, a column from 1 to {max} no other factor uses, and as many different levels as its column has ({levels}), separated by semicolons.",
+    es: "El factor {n} necesita un nombre que ningún otro factor tenga, una columna de 1 a {max} que ningún otro factor use, y tantos niveles distintos como tiene su columna ({levels}), separados por punto y coma.",
+};
+pub const tagSummary: Localized = Localized {
+    en: "{runs} runs of the {array} array, its columns {columns} holding the factors.",
+    es: "{runs} corridas del arreglo {array}, sus columnas {columns} con los factores.",
+};
+pub const tagSummaryAlias: Localized = Localized {
+    en: "Column {column} holds the interaction of {a} and {b}, so the effect of {c} mixes with it.",
+    es: "La columna {column} contiene la interacción de {a} y {b}, así que el efecto de {c} se mezcla con ella.",
+};
+pub const tagSummaryFree: Localized = Localized {
+    en: "The interactions of the factors fall in columns no factor uses.",
+    es: "Las interacciones de los factores caen en columnas que ningún factor usa.",
+};
+pub const tagSummarySpread: Localized = Localized {
+    en: "This array spreads each interaction thinly over its columns, so it suits main effects only.",
+    es: "Este arreglo reparte cada interacción en pequeñas partes entre sus columnas, así que sirve solo para efectos principales.",
+};
+pub const tagSummaryNext: Localized = Localized {
+    en: "Add a column of results for each noise condition, then use Analyze Taguchi design.",
+    es: "Agrega una columna de resultados por cada condición de ruido y luego usa Analizar diseño de Taguchi.",
+};
+pub const tagLog: Localized = Localized {
+    en: "Created a Taguchi design on the {array} array: {factors} factors, {runs} runs, in columns {first} to {last}.",
+    es: "Se creó un diseño de Taguchi con el arreglo {array}: {factors} factores, {runs} corridas, en las columnas {first} a {last}.",
+};
+pub const tagaResponses: Localized =
+    Localized { en: "Responses (one column for each noise condition)", es: "Respuestas (una columna por cada condición de ruido)" };
+pub const tagaResponsesHint: Localized = Localized {
+    en: "1 to 50 numeric columns; a nominal-is-best ratio needs at least 2.",
+    es: "De 1 a 50 columnas numéricas; una razón nominal es mejor necesita al menos 2.",
+};
+pub const tagaNoResponse: Localized =
+    Localized { en: "Choose at least one response column.", es: "Elige al menos una columna de respuesta." };
+pub const tagaNominalNeedsTwo: Localized = Localized {
+    en: "A nominal-is-best ratio needs at least 2 response columns.",
+    es: "Una razón nominal es mejor necesita al menos 2 columnas de respuesta.",
+};
+pub const tagaFactors: Localized = Localized { en: "Control factors", es: "Factores de control" };
+pub const tagaFactorsHint: Localized = Localized {
+    en: "1 to 50 columns of the factors' levels, numbers or words.",
+    es: "De 1 a 50 columnas con los niveles de los factores, números o palabras.",
+};
+pub const tagaNoFactor: Localized = Localized { en: "Choose at least one factor.", es: "Elige al menos un factor." };
+pub const tagaTooMany: Localized = Localized { en: "Choose at most {max} columns.", es: "Elige como máximo {max} columnas." };
+pub const tagaSignal: Localized = Localized { en: "Signal-to-noise ratio", es: "Razón señal/ruido" };
+pub const tagaLarger: Localized = Localized { en: "Larger is better", es: "Más grande es mejor" };
+pub const tagaSmaller: Localized = Localized { en: "Smaller is better", es: "Más pequeño es mejor" };
+pub const tagaNominal: Localized =
+    Localized { en: "Nominal is best: 10·log₁₀(mean²/variance)", es: "Nominal es mejor: 10·log₁₀(media²/varianza)" };
+pub const tagaNominalSd: Localized =
+    Localized { en: "Nominal is best: −10·log₁₀(variance)", es: "Nominal es mejor: −10·log₁₀(varianza)" };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -1431,6 +1901,15 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("graphMatrixFull", graphMatrixFull),
     ("graphMatrixLower", graphMatrixLower),
     ("graphMatrixLines", graphMatrixLines),
+    ("graphSurfaceZ", graphSurfaceZ),
+    ("graphSurfaceY", graphSurfaceY),
+    ("graphSurfaceX", graphSurfaceX),
+    ("graphSurfaceZHint", graphSurfaceZHint),
+    ("graphSurfaceMesh", graphSurfaceMesh),
+    ("graphSurfaceMeshHint", graphSurfaceMeshHint),
+    ("graphSurfaceLevels", graphSurfaceLevels),
+    ("graphSurfaceLevelsHint", graphSurfaceLevelsHint),
+    ("graphSurfaceWholeError", graphSurfaceWholeError),
     ("graphBubbleSize", graphBubbleSize),
     ("graphBubbleSizeHint", graphBubbleSizeHint),
     ("graphBubbleGroupsHint", graphBubbleGroupsHint),
@@ -1967,6 +2446,19 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("pwMethodLevene", pwMethodLevene),
     ("pwAlpha", pwAlpha),
     ("pwAlphaInvalid", pwAlphaInvalid),
+    ("dpTwoOfThree", dpTwoOfThree),
+    ("dpReplicates", dpReplicates),
+    ("dpReplicatesHint", dpReplicatesHint),
+    ("dpReplicatesInvalid", dpReplicatesInvalid),
+    ("dpEffects", dpEffects),
+    ("dpEffectsHint", dpEffectsHint),
+    ("dpEffectInvalid", dpEffectInvalid),
+    ("dpCenters", dpCenters),
+    ("dpCentersInvalid", dpCentersInvalid),
+    ("dpBlocks", dpBlocks),
+    ("dpCurvature", dpCurvature),
+    ("dpSigmaHint", dpSigmaHint),
+    ("dpTerms", dpTerms),
     ("ssParameter", ssParameter),
     ("ssMean", ssMean),
     ("ssProportion", ssProportion),
@@ -2110,4 +2602,183 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("glResponseCountHint", glResponseCountHint),
     ("glExposure", glExposure),
     ("glExposureHint", glExposureHint),
+    ("doeFactors", doeFactors),
+    ("doeFactorsHint", doeFactorsHint),
+    ("doeRuns", doeRuns),
+    ("doeRunsFull", doeRunsFull),
+    ("doeRunsFraction", doeRunsFraction),
+    ("doeRunsPb", doeRunsPb),
+    ("doeRunsHint", doeRunsHint),
+    ("doeRunsPbHint", doeRunsPbHint),
+    ("doeReplicates", doeReplicates),
+    ("doeCenterPoints", doeCenterPoints),
+    ("doeCenterPointsHint", doeCenterPointsHint),
+    ("doeBlocks", doeBlocks),
+    ("doeOneBlock", doeOneBlock),
+    ("doeBlocksCount", doeBlocksCount),
+    ("doeBlocksHint", doeBlocksHint),
+    ("doeFactorTable", doeFactorTable),
+    ("doeFactorTableHint", doeFactorTableHint),
+    ("doeNameN", doeNameN),
+    ("doeLowN", doeLowN),
+    ("doeHighN", doeHighN),
+    ("doeRandomize", doeRandomize),
+    ("doeFactorsInvalid", doeFactorsInvalid),
+    ("doeReplicatesInvalid", doeReplicatesInvalid),
+    ("doeCenterInvalid", doeCenterInvalid),
+    ("doeLevelsInvalid", doeLevelsInvalid),
+    ("doeCenterText", doeCenterText),
+    ("doeTooManyRuns", doeTooManyRuns),
+    ("doeSummary", doeSummary),
+    ("doeSummaryFull", doeSummaryFull),
+    ("doeSummaryGenerators", doeSummaryGenerators),
+    ("doeSummaryAliases", doeSummaryAliases),
+    ("doeSummaryBlocks", doeSummaryBlocks),
+    ("doeSummaryPb", doeSummaryPb),
+    ("doeMoreWords", doeMoreWords),
+    ("doeMoreChains", doeMoreChains),
+    ("doeLogFactorial", doeLogFactorial),
+    ("doeLogPb", doeLogPb),
+    ("doeLogRandom", doeLogRandom),
+    ("doeLogStandard", doeLogStandard),
+    ("doeColumnStandard", doeColumnStandard),
+    ("doeColumnRun", doeColumnRun),
+    ("doeColumnCenter", doeColumnCenter),
+    ("doeColumnBlocks", doeColumnBlocks),
+    ("genReplicates", genReplicates),
+    ("genFactorTableHint", genFactorTableHint),
+    ("genLevelsN", genLevelsN),
+    ("genLevelsInvalid", genLevelsInvalid),
+    ("genSummary", genSummary),
+    ("genSummaryAnalyze", genSummaryAnalyze),
+    ("genLog", genLog),
+    ("rsaFactorsHint", rsaFactorsHint),
+    ("rsaTooFew", rsaTooFew),
+    ("rsaOneValue", rsaOneValue),
+    ("rsaModel", rsaModel),
+    ("rsaModelFull", rsaModelFull),
+    ("rsaModelLinear", rsaModelLinear),
+    ("rsaModelSquares", rsaModelSquares),
+    ("rsaModelInteractions", rsaModelInteractions),
+    ("rsaAlphaHint", rsaAlphaHint),
+    ("rsmType", rsmType),
+    ("rsmComposite", rsmComposite),
+    ("rsmBoxBehnken", rsmBoxBehnken),
+    ("rsmFactorsHint", rsmFactorsHint),
+    ("rsmFactorsInvalid", rsmFactorsInvalid),
+    ("rsmCube", rsmCube),
+    ("rsmCubeHint", rsmCubeHint),
+    ("rsmBlocks2", rsmBlocks2),
+    ("rsmBlocksSplit", rsmBlocksSplit),
+    ("rsmBlocksHint", rsmBlocksHint),
+    ("rsmBlockReplicates", rsmBlockReplicates),
+    ("rsmAlpha", rsmAlpha),
+    ("rsmAlphaRotatable", rsmAlphaRotatable),
+    ("rsmAlphaOrthogonal", rsmAlphaOrthogonal),
+    ("rsmAlphaFace", rsmAlphaFace),
+    ("rsmAlphaCustom", rsmAlphaCustom),
+    ("rsmAlphaValue", rsmAlphaValue),
+    ("rsmAlphaHint", rsmAlphaHint),
+    ("rsmAlphaInvalid", rsmAlphaInvalid),
+    ("rsmOrthogonalUnblocked", rsmOrthogonalUnblocked),
+    ("rsmInscribed", rsmInscribed),
+    ("rsmCenters", rsmCenters),
+    ("rsmCubeCenters", rsmCubeCenters),
+    ("rsmAxialCenters", rsmAxialCenters),
+    ("rsmCentersHint", rsmCentersHint),
+    ("rsmFactorTableHint", rsmFactorTableHint),
+    ("rsmFactorTableHintBb", rsmFactorTableHintBb),
+    ("rsmLevelsInvalid", rsmLevelsInvalid),
+    ("rsmSummaryComposite", rsmSummaryComposite),
+    ("rsmSummaryBoxBehnken", rsmSummaryBoxBehnken),
+    ("rsmSummaryRanges", rsmSummaryRanges),
+    ("rsmRange", rsmRange),
+    ("rsmSummaryAnalyze", rsmSummaryAnalyze),
+    ("rsmLogComposite", rsmLogComposite),
+    ("rsmLogBoxBehnken", rsmLogBoxBehnken),
+    ("rsmColumnPoint", rsmColumnPoint),
+    ("mixType", mixType),
+    ("mixLattice", mixLattice),
+    ("mixCentroid", mixCentroid),
+    ("mixExtreme", mixExtreme),
+    ("mixComponents", mixComponents),
+    ("mixComponentsInvalid", mixComponentsInvalid),
+    ("mixDegree", mixDegree),
+    ("mixDegreeHint", mixDegreeHint),
+    ("mixDegreeEv", mixDegreeEv),
+    ("mixDegreeEvHint", mixDegreeEvHint),
+    ("mixDegreeInvalid", mixDegreeInvalid),
+    ("mixTotal", mixTotal),
+    ("mixTotalHint", mixTotalHint),
+    ("mixTotalInvalid", mixTotalInvalid),
+    ("mixComponentTable", mixComponentTable),
+    ("mixComponentTableHint", mixComponentTableHint),
+    ("mixComponentTableHintEv", mixComponentTableHintEv),
+    ("mixNameN", mixNameN),
+    ("mixLowerN", mixLowerN),
+    ("mixUpperN", mixUpperN),
+    ("mixLimitsInvalid", mixLimitsInvalid),
+    ("mixNoRegion", mixNoRegion),
+    ("mixCenter", mixCenter),
+    ("mixAxial", mixAxial),
+    ("mixReplicates", mixReplicates),
+    ("mixSummary", mixSummary),
+    ("mixSummaryPseudo", mixSummaryPseudo),
+    ("mixLogLattice", mixLogLattice),
+    ("mixLogCentroid", mixLogCentroid),
+    ("mixLogExtreme", mixLogExtreme),
+    ("mixaComponents", mixaComponents),
+    ("mixaComponentsHint", mixaComponentsHint),
+    ("mixaTooFew", mixaTooFew),
+    ("mixaTooMany", mixaTooMany),
+    ("mixaModel", mixaModel),
+    ("mixaLinear", mixaLinear),
+    ("mixaQuadratic", mixaQuadratic),
+    ("mixaSpecialCubic", mixaSpecialCubic),
+    ("mixaFullCubic", mixaFullCubic),
+    ("mixaSpecialNeedsThree", mixaSpecialNeedsThree),
+    ("mixaPseudo", mixaPseudo),
+    ("mixaTrace", mixaTrace),
+    ("facFactors", facFactors),
+    ("facFactorsHint", facFactorsHint),
+    ("facNoFactor", facNoFactor),
+    ("facTooManyFactors", facTooManyFactors),
+    ("facNotTwoLevels", facNotTwoLevels),
+    ("facBlocks", facBlocks),
+    ("facBlocksHint", facBlocksHint),
+    ("facOrder", facOrder),
+    ("facOrder1", facOrder1),
+    ("facOrder2", facOrder2),
+    ("facOrder3", facOrder3),
+    ("facOrderAll", facOrderAll),
+    ("facCurvature", facCurvature),
+    ("facAlpha", facAlpha),
+    ("facAlphaHint", facAlphaHint),
+    ("tagArray", tagArray),
+    ("tagArrayHint", tagArrayHint),
+    ("tagFactorCount", tagFactorCount),
+    ("tagFactorCountHint", tagFactorCountHint),
+    ("tagFactorCountInvalid", tagFactorCountInvalid),
+    ("tagFactorTableHint", tagFactorTableHint),
+    ("tagColumnN", tagColumnN),
+    ("tagRowInvalid", tagRowInvalid),
+    ("tagSummary", tagSummary),
+    ("tagSummaryAlias", tagSummaryAlias),
+    ("tagSummaryFree", tagSummaryFree),
+    ("tagSummarySpread", tagSummarySpread),
+    ("tagSummaryNext", tagSummaryNext),
+    ("tagLog", tagLog),
+    ("tagaResponses", tagaResponses),
+    ("tagaResponsesHint", tagaResponsesHint),
+    ("tagaNoResponse", tagaNoResponse),
+    ("tagaNominalNeedsTwo", tagaNominalNeedsTwo),
+    ("tagaFactors", tagaFactors),
+    ("tagaFactorsHint", tagaFactorsHint),
+    ("tagaNoFactor", tagaNoFactor),
+    ("tagaTooMany", tagaTooMany),
+    ("tagaSignal", tagaSignal),
+    ("tagaLarger", tagaLarger),
+    ("tagaSmaller", tagaSmaller),
+    ("tagaNominal", tagaNominal),
+    ("tagaNominalSd", tagaNominalSd),
 ];

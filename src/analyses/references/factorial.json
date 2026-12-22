@@ -1,0 +1,8810 @@
+{
+ "cases": [
+  {
+   "name": "Montgomery's filtration rate, every effect",
+   "input": {
+    "y": [
+     45,
+     71,
+     48,
+     65,
+     68,
+     60,
+     80,
+     65,
+     43,
+     100,
+     45,
+     104,
+     75,
+     86,
+     70,
+     96
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      0,
+      1,
+      3
+     ],
+     [
+      0,
+      2,
+      3
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ]
+   },
+   "output": {
+    "n": 16,
+    "rank": 16,
+    "cornerPoints": 16,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 70.0625,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 21.625,
+      "coefficient": 10.8125,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 3.125,
+      "coefficient": 1.5625,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 9.875,
+      "coefficient": 4.9375,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 14.625,
+      "coefficient": 7.3125,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 0.125,
+      "coefficient": 0.0625,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": -18.125,
+      "coefficient": -9.0625,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": 16.625,
+      "coefficient": 8.3125,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 7,
+      "effect": 2.375,
+      "coefficient": 1.1875,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 8,
+      "effect": -0.375,
+      "coefficient": -0.1875,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 9,
+      "effect": -1.125,
+      "coefficient": -0.5625,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 10,
+      "effect": 1.875,
+      "coefficient": 0.9375,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 11,
+      "effect": 4.125,
+      "coefficient": 2.0625,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 12,
+      "effect": -1.625,
+      "coefficient": -0.8125,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 13,
+      "effect": -2.625,
+      "coefficient": -1.3125,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 14,
+      "effect": 1.375,
+      "coefficient": 0.6875,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     }
+    ],
+    "s": null,
+    "rSquared": 1.0,
+    "rSquaredAdj": null,
+    "rSquaredPred": null,
+    "press": null,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 15,
+      "ss": 5730.9375,
+      "ms": 382.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 4,
+      "ss": 3155.25,
+      "ms": 788.8125,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 1870.5625,
+      "ms": 1870.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 39.0625,
+      "ms": 39.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 390.0625,
+      "ms": 390.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 855.5625,
+      "ms": 855.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 6,
+      "ss": 2447.875,
+      "ms": 407.9791666666667,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 0.0625,
+      "ms": 0.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 1314.0625,
+      "ms": 1314.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 1105.5625,
+      "ms": 1105.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 7,
+      "df": 1,
+      "ss": 22.5625,
+      "ms": 22.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 8,
+      "df": 1,
+      "ss": 0.5625,
+      "ms": 0.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 9,
+      "df": 1,
+      "ss": 5.0625,
+      "ms": 5.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 3,
+      "df": 4,
+      "ss": 120.25,
+      "ms": 30.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 10,
+      "df": 1,
+      "ss": 14.0625,
+      "ms": 14.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 11,
+      "df": 1,
+      "ss": 68.0625,
+      "ms": 68.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 12,
+      "df": 1,
+      "ss": 10.5625,
+      "ms": 10.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 13,
+      "df": 1,
+      "ss": 27.5625,
+      "ms": 27.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 4,
+      "df": 1,
+      "ss": 7.5625,
+      "ms": 7.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 14,
+      "df": 1,
+      "ss": 7.5625,
+      "ms": 7.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "error",
+      "df": 0,
+      "ss": null,
+      "ms": null,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 15,
+      "ss": 5730.9375,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 21.625,
+      "standardized": null,
+      "normalScore": 1.8339146358159144,
+      "halfNormalScore": 2.128045234184985,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 3.125,
+      "standardized": null,
+      "normalScore": 0.34069482708779547,
+      "halfNormalScore": 0.783500375389774,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": 9.875,
+      "standardized": null,
+      "normalScore": 0.7279132908816442,
+      "halfNormalScore": 1.0364333894937896,
+      "significant": true
+     },
+     {
+      "term": 3,
+      "effect": 14.625,
+      "standardized": null,
+      "normalScore": 0.967421566101701,
+      "halfNormalScore": 1.1918161716813946,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": 0.125,
+      "standardized": null,
+      "normalScore": -0.34069482708779547,
+      "halfNormalScore": 0.04178929781645381,
+      "significant": false
+     },
+     {
+      "term": 5,
+      "effect": -18.125,
+      "standardized": null,
+      "normalScore": -1.8339146358159144,
+      "halfNormalScore": 1.6448536269514726,
+      "significant": true
+     },
+     {
+      "term": 6,
+      "effect": 16.625,
+      "standardized": null,
+      "normalScore": 1.2815515655446004,
+      "halfNormalScore": 1.3829941271006383,
+      "significant": true
+     },
+     {
+      "term": 7,
+      "effect": 2.375,
+      "standardized": null,
+      "normalScore": 0.16789400478810546,
+      "halfNormalScore": 0.5729675484954634,
+      "significant": false
+     },
+     {
+      "term": 8,
+      "effect": -0.375,
+      "standardized": null,
+      "normalScore": -0.5244005127080408,
+      "halfNormalScore": 0.12566134685507405,
+      "significant": false
+     },
+     {
+      "term": 9,
+      "effect": -1.125,
+      "standardized": null,
+      "normalScore": -0.7279132908816442,
+      "halfNormalScore": 0.21042839424792473,
+      "significant": false
+     },
+     {
+      "term": 10,
+      "effect": 1.875,
+      "standardized": null,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.4770404284894435,
+      "significant": false
+     },
+     {
+      "term": 11,
+      "effect": 4.125,
+      "standardized": null,
+      "normalScore": 0.5244005127080408,
+      "halfNormalScore": 0.9027347916438649,
+      "significant": false
+     },
+     {
+      "term": 12,
+      "effect": -1.625,
+      "standardized": null,
+      "normalScore": -0.967421566101701,
+      "halfNormalScore": 0.3853204664075676,
+      "significant": false
+     },
+     {
+      "term": 13,
+      "effect": -2.625,
+      "standardized": null,
+      "normalScore": -1.2815515655446004,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": false
+     },
+     {
+      "term": 14,
+      "effect": 1.375,
+      "standardized": null,
+      "normalScore": -0.16789400478810546,
+      "halfNormalScore": 0.296737838259898,
+      "significant": false
+     }
+    ],
+    "critical": null,
+    "lenth": {
+     "pse": 2.625,
+     "me": 6.747777318545328,
+     "sme": 13.69895956280238,
+     "df": 5.0
+    },
+    "equations": [],
+    "fits": [
+     45.0,
+     71.0,
+     48.0,
+     65.0,
+     68.0,
+     60.0,
+     80.0,
+     65.0,
+     43.0,
+     100.0,
+     45.0,
+     104.0,
+     75.0,
+     86.0,
+     70.0,
+     96.0
+    ],
+    "residuals": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "standardized": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "leverage": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Montgomery's filtration rate, reduced",
+   "input": {
+    "y": [
+     45,
+     71,
+     48,
+     65,
+     68,
+     60,
+     80,
+     65,
+     43,
+     100,
+     45,
+     104,
+     75,
+     86,
+     70,
+     96
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "ranges": [
+     [
+      -1,
+      1
+     ],
+     [
+      -1,
+      1
+     ],
+     [
+      -1,
+      1
+     ],
+     [
+      -1,
+      1
+     ]
+    ]
+   },
+   "output": {
+    "n": 16,
+    "rank": 6,
+    "cornerPoints": 16,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 70.0625,
+      "se": 1.1043238881777393,
+      "t": 63.443796471351476,
+      "p": 2.302871849956381e-14,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 21.625,
+      "coefficient": 10.8125,
+      "se": 1.1043238881777393,
+      "t": 9.791058688263877,
+      "p": 1.928319401010981e-06,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 9.875,
+      "coefficient": 4.9375,
+      "se": 1.1043238881777393,
+      "t": 4.471061481923967,
+      "p": 0.0011954552672196206,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 14.625,
+      "coefficient": 7.3125,
+      "se": 1.1043238881777393,
+      "t": 6.621698650444356,
+      "p": 5.915056426214058e-05,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": -18.125,
+      "coefficient": -9.0625,
+      "se": 1.1043238881777393,
+      "t": -8.206378669354116,
+      "p": 9.413924492782378e-06,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 16.625,
+      "coefficient": 8.3125,
+      "se": 1.1043238881777393,
+      "t": 7.527230089821362,
+      "p": 1.9993676394834927e-05,
+      "vif": 1.0
+     }
+    ],
+    "s": 4.417295552710957,
+    "rSquared": 0.9659523420033808,
+    "rSquaredAdj": 0.9489285130050712,
+    "rSquaredPred": 0.9128379955286547,
+    "press": 499.52,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 5,
+      "ss": 5535.8125,
+      "ms": 1107.1625,
+      "f": 56.741191543882124,
+      "p": 5.140494276443917e-07
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 3116.1875,
+      "ms": 1038.7291666666667,
+      "f": 53.23403800982276,
+      "p": 1.875508444378676e-06
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 1870.5625,
+      "ms": 1870.5625,
+      "f": 95.86483023702755,
+      "p": 1.928319401010981e-06
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 390.0625,
+      "ms": 390.0625,
+      "f": 19.99039077514414,
+      "p": 0.0011954552672196206
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 855.5625,
+      "ms": 855.5625,
+      "f": 43.84689301729661,
+      "p": 5.915056426214058e-05
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 2,
+      "ss": 2419.625,
+      "ms": 1209.8125,
+      "f": 62.00192184497117,
+      "p": 2.31426838217275e-06
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 1314.0625,
+      "ms": 1314.0625,
+      "f": 67.34465086483024,
+      "p": 9.413924492782378e-06
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 1105.5625,
+      "ms": 1105.5625,
+      "f": 56.65919282511211,
+      "p": 1.9993676394834927e-05
+     },
+     {
+      "kind": "error",
+      "df": 10,
+      "ss": 195.125,
+      "ms": 19.5125,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 15,
+      "ss": 5730.9375,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 21.625,
+      "standardized": 9.791058688263877,
+      "normalScore": 1.2815515655446004,
+      "halfNormalScore": 1.6448536269514726,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 9.875,
+      "standardized": 4.471061481923967,
+      "normalScore": -0.5244005127080408,
+      "halfNormalScore": 0.12566134685507405,
+      "significant": true
+     },
+     {
+      "term": 2,
+      "effect": 14.625,
+      "standardized": 6.621698650444356,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.3853204664075676,
+      "significant": true
+     },
+     {
+      "term": 3,
+      "effect": -18.125,
+      "standardized": -8.206378669354116,
+      "normalScore": -1.2815515655446004,
+      "halfNormalScore": 1.0364333894937896,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": 16.625,
+      "standardized": 7.527230089821362,
+      "normalScore": 0.5244005127080408,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": true
+     }
+    ],
+    "critical": 2.228138851986275,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": 70.0625
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 10.8125
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": 4.9375
+       },
+       {
+        "factors": [
+         3
+        ],
+        "coefficient": 7.3125
+       },
+       {
+        "factors": [
+         0,
+         2
+        ],
+        "coefficient": -9.0625
+       },
+       {
+        "factors": [
+         0,
+         3
+        ],
+        "coefficient": 8.3125
+       }
+      ]
+     }
+    ],
+    "fits": [
+     46.25,
+     69.375,
+     46.25,
+     69.375,
+     74.25,
+     61.125,
+     74.25,
+     61.125,
+     44.25,
+     100.625,
+     44.25,
+     100.625,
+     72.25,
+     92.375,
+     72.25,
+     92.375
+    ],
+    "residuals": [
+     -1.25,
+     1.625,
+     1.75,
+     -4.375,
+     -6.25,
+     -1.125,
+     5.75,
+     3.875,
+     -1.25,
+     -0.625,
+     0.75,
+     3.375,
+     2.75,
+     -6.375,
+     -2.25,
+     3.625
+    ],
+    "standardized": [
+     -0.35794273016525285,
+     0.4653255492148287,
+     0.501119822231354,
+     -1.252799555578385,
+     -1.7897136508262643,
+     -0.3221484571487276,
+     1.6465365587601632,
+     1.109622463512284,
+     -0.35794273016525285,
+     -0.17897136508262643,
+     0.21476563809915172,
+     0.9664453714461828,
+     0.7874740063635564,
+     -1.8255079238427896,
+     -0.6442969142974552,
+     1.0380339174792332
+    ],
+    "leverage": [
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375
+    ]
+   }
+  },
+  {
+   "name": "Montgomery's filtration rate in two blocks",
+   "input": {
+    "y": [
+     45,
+     71,
+     48,
+     65,
+     68,
+     60,
+     80,
+     65,
+     43,
+     100,
+     45,
+     104,
+     75,
+     86,
+     70,
+     96
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "blocks": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "output": {
+    "n": 16,
+    "rank": 12,
+    "cornerPoints": 16,
+    "centerPoints": 0,
+    "blocks": 2,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 70.0625,
+      "se": 1.3707320124663318,
+      "t": 51.11320036506471,
+      "p": 8.76822211246121e-07,
+      "vif": null
+     },
+     {
+      "kind": "block",
+      "block": 0,
+      "effect": null,
+      "coefficient": -0.6875,
+      "se": 1.3707320124663318,
+      "t": -0.5015568278463085,
+      "p": 0.64232701041353,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 21.625,
+      "coefficient": 10.8125,
+      "se": 1.3707320124663318,
+      "t": 7.888121019764671,
+      "p": 0.0013966944385592195,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 3.125,
+      "coefficient": 1.5625,
+      "se": 1.3707320124663318,
+      "t": 1.139901881468883,
+      "p": 0.31795020153519554,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 9.875,
+      "coefficient": 4.9375,
+      "se": 1.3707320124663318,
+      "t": 3.60208994544167,
+      "p": 0.022715843356456756,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 14.625,
+      "coefficient": 7.3125,
+      "se": 1.3707320124663318,
+      "t": 5.3347408052743726,
+      "p": 0.005946269999971496,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 0.125,
+      "coefficient": 0.0625,
+      "se": 1.3707320124663318,
+      "t": 0.04559607525875532,
+      "p": 0.9658177470920546,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": -18.125,
+      "coefficient": -9.0625,
+      "se": 1.3707320124663318,
+      "t": -6.611430912519522,
+      "p": 0.002713149567549267,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": 16.625,
+      "coefficient": 8.3125,
+      "se": 1.3707320124663318,
+      "t": 6.0642780094144575,
+      "p": 0.003733694589044475,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 7,
+      "effect": 2.375,
+      "coefficient": 1.1875,
+      "se": 1.3707320124663318,
+      "t": 0.8663254299163511,
+      "p": 0.43518453043580596,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 8,
+      "effect": -0.375,
+      "coefficient": -0.1875,
+      "se": 1.3707320124663318,
+      "t": -0.13678822577626595,
+      "p": 0.8978067898325532,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 9,
+      "effect": -1.125,
+      "coefficient": -0.5625,
+      "se": 1.3707320124663318,
+      "t": -0.4103646773287979,
+      "p": 0.7025674528532587,
+      "vif": 1.0
+     }
+    ],
+    "s": 5.482928049865327,
+    "rSquared": 0.97901739462348,
+    "rSquaredAdj": 0.92131522983805,
+    "rSquaredPred": 0.6642783139756803,
+    "press": 1924.0,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 11,
+      "ss": 5610.6875,
+      "ms": 510.0625,
+      "f": 16.966735966735968,
+      "p": 0.007387886556307984
+     },
+     {
+      "kind": "blocks",
+      "df": 1,
+      "ss": 7.5625,
+      "ms": 7.5625,
+      "f": 0.2515592515592516,
+      "p": 0.64232701041353
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 4,
+      "ss": 3155.25,
+      "ms": 788.8125,
+      "f": 26.239085239085238,
+      "p": 0.0039443439926062345
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 1870.5625,
+      "ms": 1870.5625,
+      "f": 62.222453222453225,
+      "p": 0.0013966944385592195
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 39.0625,
+      "ms": 39.0625,
+      "f": 1.2993762993762994,
+      "p": 0.31795020153519554
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 390.0625,
+      "ms": 390.0625,
+      "f": 12.975051975051976,
+      "p": 0.022715843356456756
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 855.5625,
+      "ms": 855.5625,
+      "f": 28.45945945945946,
+      "p": 0.005946269999971496
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 6,
+      "ss": 2447.875,
+      "ms": 407.9791666666667,
+      "f": 13.571032571032571,
+      "p": 0.012348077632190087
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 0.0625,
+      "ms": 0.0625,
+      "f": 0.002079002079002079,
+      "p": 0.9658177470920546
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 1314.0625,
+      "ms": 1314.0625,
+      "f": 43.71101871101871,
+      "p": 0.002713149567549267
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 1105.5625,
+      "ms": 1105.5625,
+      "f": 36.775467775467774,
+      "p": 0.003733694589044475
+     },
+     {
+      "kind": "term",
+      "term": 7,
+      "df": 1,
+      "ss": 22.5625,
+      "ms": 22.5625,
+      "f": 0.7505197505197505,
+      "p": 0.43518453043580596
+     },
+     {
+      "kind": "term",
+      "term": 8,
+      "df": 1,
+      "ss": 0.5625,
+      "ms": 0.5625,
+      "f": 0.018711018711018712,
+      "p": 0.8978067898325532
+     },
+     {
+      "kind": "term",
+      "term": 9,
+      "df": 1,
+      "ss": 5.0625,
+      "ms": 5.0625,
+      "f": 0.1683991683991684,
+      "p": 0.7025674528532587
+     },
+     {
+      "kind": "error",
+      "df": 4,
+      "ss": 120.25,
+      "ms": 30.0625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 15,
+      "ss": 5730.9375,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 21.625,
+      "standardized": 7.888121019764671,
+      "normalScore": 1.6448536269514726,
+      "halfNormalScore": 1.9599639845400543,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 3.125,
+      "standardized": 1.139901881468883,
+      "normalScore": 0.12566134685507405,
+      "halfNormalScore": 0.5977601260424784,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": 9.875,
+      "standardized": 3.60208994544167,
+      "normalScore": 0.3853204664075676,
+      "halfNormalScore": 0.7554150263604693,
+      "significant": true
+     },
+     {
+      "term": 3,
+      "effect": 14.625,
+      "standardized": 5.3347408052743726,
+      "normalScore": 0.6744897501960817,
+      "halfNormalScore": 0.9345892910734801,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": 0.125,
+      "standardized": 0.04559607525875532,
+      "normalScore": -0.3853204664075676,
+      "halfNormalScore": 0.06270677794321379,
+      "significant": false
+     },
+     {
+      "term": 5,
+      "effect": -18.125,
+      "standardized": -6.611430912519522,
+      "normalScore": -1.6448536269514726,
+      "halfNormalScore": 1.439531470938456,
+      "significant": true
+     },
+     {
+      "term": 6,
+      "effect": 16.625,
+      "standardized": 6.0642780094144575,
+      "normalScore": 1.0364333894937896,
+      "halfNormalScore": 1.150349380376008,
+      "significant": true
+     },
+     {
+      "term": 7,
+      "effect": 2.375,
+      "standardized": 0.8663254299163511,
+      "normalScore": -0.12566134685507405,
+      "halfNormalScore": 0.4537621901698794,
+      "significant": false
+     },
+     {
+      "term": 8,
+      "effect": -0.375,
+      "standardized": -0.13678822577626595,
+      "normalScore": -0.6744897501960817,
+      "halfNormalScore": 0.1891184262727925,
+      "significant": false
+     },
+     {
+      "term": 9,
+      "effect": -1.125,
+      "standardized": -0.4103646773287979,
+      "normalScore": -1.0364333894937896,
+      "halfNormalScore": 0.31863936396437514,
+      "significant": false
+     }
+    ],
+    "critical": 2.7764451051977943,
+    "lenth": null,
+    "equations": [],
+    "fits": [
+     45.875,
+     67.5,
+     45.5,
+     70.125,
+     71.25,
+     59.375,
+     78.375,
+     64.0,
+     44.0,
+     101.625,
+     45.625,
+     100.75,
+     69.875,
+     88.5,
+     73.5,
+     95.125
+    ],
+    "residuals": [
+     -0.875,
+     3.5,
+     2.5,
+     -5.125,
+     -3.25,
+     0.625,
+     1.625,
+     1.0,
+     -1.0,
+     -1.625,
+     -0.625,
+     3.25,
+     5.125,
+     -2.5,
+     -3.5,
+     0.875
+    ],
+    "standardized": [
+     -0.3191725268112872,
+     1.2766901072451489,
+     0.9119215051751064,
+     -1.8694390856089682,
+     -1.1854979567276382,
+     0.2279803762937766,
+     0.5927489783638191,
+     0.3647686020700426,
+     -0.3647686020700426,
+     -0.5927489783638191,
+     -0.2279803762937766,
+     1.1854979567276382,
+     1.8694390856089682,
+     -0.9119215051751064,
+     -1.2766901072451489,
+     0.3191725268112872
+    ],
+    "leverage": [
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75
+    ]
+   }
+  },
+  {
+   "name": "A 2^3 in two blocks with ABC asked for",
+   "input": {
+    "y": [
+     12.1,
+     15.4,
+     13.0,
+     17.9,
+     11.6,
+     16.2,
+     13.8,
+     18.5
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "blocks": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1
+    ]
+   },
+   "output": {
+    "n": 8,
+    "rank": 8,
+    "cornerPoints": 8,
+    "centerPoints": 0,
+    "blocks": 2,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 14.8125,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": null
+     },
+     {
+      "kind": "block",
+      "block": 0,
+      "effect": null,
+      "coefficient": 0.18749999999999978,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 4.375,
+      "coefficient": 2.1875,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 1.975,
+      "coefficient": 0.9875,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 0.42500000000000027,
+      "coefficient": 0.21250000000000013,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 0.4249999999999994,
+      "coefficient": 0.2124999999999997,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 0.2749999999999999,
+      "coefficient": 0.13749999999999996,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": 0.2750000000000008,
+      "coefficient": 0.1375000000000004,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     }
+    ],
+    "s": null,
+    "rSquared": 1.0,
+    "rSquaredAdj": null,
+    "rSquaredPred": null,
+    "press": null,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 7,
+      "ss": 47.388749999999995,
+      "ms": 6.7698214285714275,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "blocks",
+      "df": 1,
+      "ss": 0.28124999999999933,
+      "ms": 0.28124999999999933,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 46.443749999999994,
+      "ms": 15.481249999999998,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 38.28124999999999,
+      "ms": 38.28124999999999,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 7.8012500000000005,
+      "ms": 7.8012500000000005,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.36125000000000046,
+      "ms": 0.36125000000000046,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 3,
+      "ss": 0.6637499999999997,
+      "ms": 0.22124999999999992,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 0.36124999999999896,
+      "ms": 0.36124999999999896,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 0.1512499999999999,
+      "ms": 0.1512499999999999,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 0.15125000000000088,
+      "ms": 0.15125000000000088,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "error",
+      "df": 0,
+      "ss": null,
+      "ms": null,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 7,
+      "ss": 47.388749999999995,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [
+     {
+      "term": 6,
+      "with": null,
+      "sign": 1,
+      "blocks": true
+     }
+    ],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 4.375,
+      "standardized": null,
+      "normalScore": 1.3829941271006383,
+      "halfNormalScore": 1.731664396122245,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 1.975,
+      "standardized": null,
+      "normalScore": 0.6744897501960817,
+      "halfNormalScore": 1.150349380376008,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": 0.42500000000000027,
+      "standardized": null,
+      "normalScore": -0.21042839424792473,
+      "halfNormalScore": 0.548522282698098,
+      "significant": false
+     },
+     {
+      "term": 3,
+      "effect": 0.4249999999999994,
+      "standardized": null,
+      "normalScore": 0.21042839424792473,
+      "halfNormalScore": 0.812217801499913,
+      "significant": false
+     },
+     {
+      "term": 4,
+      "effect": 0.2749999999999999,
+      "standardized": null,
+      "normalScore": -1.3829941271006383,
+      "halfNormalScore": 0.10463345561407535,
+      "significant": false
+     },
+     {
+      "term": 5,
+      "effect": 0.2750000000000008,
+      "standardized": null,
+      "normalScore": -0.6744897501960817,
+      "halfNormalScore": 0.31863936396437514,
+      "significant": false
+     }
+    ],
+    "critical": null,
+    "lenth": {
+     "pse": 0.5250000000000001,
+     "me": 2.2588926831184692,
+     "sme": 5.653867426599335,
+     "df": 2.0
+    },
+    "equations": [],
+    "fits": [
+     12.1,
+     15.4,
+     13.0,
+     17.9,
+     11.6,
+     16.2,
+     13.8,
+     18.5
+    ],
+    "residuals": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "standardized": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "leverage": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "The Learn article's bracket adhesive",
+   "input": {
+    "y": [
+     41.3,
+     50.3,
+     46.7,
+     60.9,
+     43.3,
+     47.9,
+     44.0,
+     63.6,
+     50.6,
+     49.9,
+     51.3
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      1,
+      0,
+      0,
+      0
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "ranges": [
+     [
+      60,
+      80
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "output": {
+    "n": 11,
+    "rank": 9,
+    "cornerPoints": 8,
+    "centerPoints": 3,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 49.75,
+      "se": 0.2474873734152914,
+      "t": 201.02035636589014,
+      "p": 2.4745931255046172e-05,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 11.85,
+      "coefficient": 5.925,
+      "se": 0.2474873734152914,
+      "t": 23.94061530588742,
+      "p": 0.0017401817291054864,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 8.100000000000003,
+      "coefficient": 4.050000000000002,
+      "se": 0.2474873734152914,
+      "t": 16.364471221745838,
+      "p": 0.003713399964656309,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": -0.09999999999999964,
+      "coefficient": -0.04999999999999982,
+      "se": 0.2474873734152914,
+      "t": -0.20203050891044164,
+      "p": 0.8585786437626909,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 2.450000000000001,
+      "coefficient": 1.2250000000000005,
+      "se": 0.2474873734152914,
+      "t": 4.94974746830584,
+      "p": 0.03847605235917673,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 5.049999999999999,
+      "coefficient": 2.5249999999999995,
+      "se": 0.2474873734152914,
+      "t": 10.202540699977337,
+      "p": 0.009470642436746567,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": 0.2500000000000018,
+      "coefficient": 0.1250000000000009,
+      "se": 0.2474873734152914,
+      "t": 0.5050762722761095,
+      "p": 0.6636636030018414,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": 0.09999999999999964,
+      "coefficient": 0.04999999999999982,
+      "se": 0.2474873734152914,
+      "t": 0.20203050891044164,
+      "p": 0.8585786437626909,
+      "vif": 1.0
+     },
+     {
+      "kind": "centerPoint",
+      "effect": null,
+      "coefficient": 0.85,
+      "se": 0.47390224027043054,
+      "t": 1.7936188685559928,
+      "p": 0.21473382936215674,
+      "vif": 1.0
+     }
+    ],
+    "s": 0.6999999999999993,
+    "rSquared": 0.997948916997732,
+    "rSquaredAdj": 0.9897445849886601,
+    "rSquaredPred": null,
+    "press": null,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 8,
+      "ss": 476.8163636363637,
+      "ms": 59.60204545454546,
+      "f": 121.63682745825629,
+      "p": 0.008179124857625083
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 4,
+      "ss": 424.0900000000001,
+      "ms": 106.02250000000002,
+      "f": 216.37244897959232,
+      "p": 0.004605689903849625
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 280.84499999999997,
+      "ms": 280.84499999999997,
+      "f": 573.1530612244909,
+      "p": 0.0017401817291054864
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 131.2200000000001,
+      "ms": 131.2200000000001,
+      "f": 267.79591836734767,
+      "p": 0.003713399964656309
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.019999999999999858,
+      "ms": 0.019999999999999858,
+      "f": 0.04081632653061204,
+      "p": 0.8585786437626909
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 12.00500000000001,
+      "ms": 12.00500000000001,
+      "f": 24.50000000000007,
+      "p": 0.03847605235917673
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 3,
+      "ss": 51.14999999999998,
+      "ms": 17.049999999999994,
+      "f": 34.795918367347,
+      "p": 0.028065787643973036
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 51.00499999999998,
+      "ms": 51.00499999999998,
+      "f": 104.09183673469404,
+      "p": 0.009470642436746567
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 0.12500000000000178,
+      "ms": 0.12500000000000178,
+      "f": 0.2551020408163307,
+      "p": 0.6636636030018414
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 0.019999999999999858,
+      "ms": 0.019999999999999858,
+      "f": 0.04081632653061204,
+      "p": 0.8585786437626909
+     },
+     {
+      "kind": "curvature",
+      "df": 1,
+      "ss": 1.5763636363636362,
+      "ms": 1.5763636363636362,
+      "f": 3.2170686456400803,
+      "p": 0.21473382936215674
+     },
+     {
+      "kind": "error",
+      "df": 2,
+      "ss": 0.979999999999998,
+      "ms": 0.489999999999999,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 10,
+      "ss": 477.7963636363637,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [
+     {
+      "term": 7,
+      "with": 6,
+      "sign": 1,
+      "blocks": false
+     },
+     {
+      "term": 8,
+      "with": 5,
+      "sign": 1,
+      "blocks": false
+     },
+     {
+      "term": 9,
+      "with": 4,
+      "sign": 1,
+      "blocks": false
+     }
+    ],
+    "aliases": [
+     {
+      "term": 0,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 1,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 2,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 3,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         2
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 4,
+      "aliases": [
+       {
+        "factors": [
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 5,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 6,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         2
+        ],
+        "sign": 1
+       }
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 11.85,
+      "standardized": 23.94061530588742,
+      "normalScore": 1.4652337926855226,
+      "halfNormalScore": 1.8027430907391904,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 8.100000000000003,
+      "standardized": 16.364471221745838,
+      "normalScore": 0.7916386077433746,
+      "halfNormalScore": 1.2418667918433204,
+      "significant": true
+     },
+     {
+      "term": 2,
+      "effect": -0.09999999999999964,
+      "standardized": -0.20203050891044164,
+      "normalScore": -1.4652337926855226,
+      "halfNormalScore": 0.08964235107576257,
+      "significant": false
+     },
+     {
+      "term": 3,
+      "effect": 2.450000000000001,
+      "standardized": 4.94974746830584,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": 5.049999999999999,
+      "standardized": 10.202540699977337,
+      "normalScore": 0.36610635680056963,
+      "halfNormalScore": 0.9208229763683788,
+      "significant": true
+     },
+     {
+      "term": 5,
+      "effect": 0.2500000000000018,
+      "standardized": 0.5050762722761095,
+      "normalScore": -0.36610635680056963,
+      "halfNormalScore": 0.4637077514571791,
+      "significant": false
+     },
+     {
+      "term": 6,
+      "effect": 0.09999999999999964,
+      "standardized": 0.20203050891044164,
+      "normalScore": -0.7916386077433746,
+      "halfNormalScore": 0.2718800053992609,
+      "significant": false
+     }
+    ],
+    "critical": 4.302652729749464,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": 47.55
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": -0.22750000000000004
+       },
+       {
+        "factors": [
+         1
+        ],
+        "coefficient": -1.3624999999999994
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": -0.925000000000006
+       },
+       {
+        "factors": [
+         3
+        ],
+        "coefficient": 1.7500000000000036
+       },
+       {
+        "factors": [
+         0,
+         1
+        ],
+        "coefficient": 0.025249999999999995
+       },
+       {
+        "factors": [
+         0,
+         2
+        ],
+        "coefficient": 0.01250000000000009
+       },
+       {
+        "factors": [
+         0,
+         3
+        ],
+        "coefficient": 0.009999999999999964
+       }
+      ]
+     }
+    ],
+    "fits": [
+     41.3,
+     50.3,
+     46.7,
+     60.9,
+     43.3,
+     47.9,
+     44.0,
+     63.6,
+     50.6,
+     50.6,
+     50.6
+    ],
+    "residuals": [
+     1.7105694144590052e-49,
+     1.7105694144590052e-49,
+     1.7105694144590052e-49,
+     1.7105694144590052e-49,
+     1.7105694144590052e-49,
+     1.7105694144590052e-49,
+     1.7105694144590052e-49,
+     1.7105694144590052e-49,
+     2.3684757858670005e-15,
+     -0.7000000000000005,
+     0.6999999999999981
+    ],
+    "standardized": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     4.1439693882225365e-15,
+     -1.2247448713915912,
+     1.224744871391587
+    ],
+    "leverage": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.3333333333333333
+    ]
+   }
+  },
+  {
+   "name": "The bracket adhesive without curvature",
+   "input": {
+    "y": [
+     41.3,
+     50.3,
+     46.7,
+     60.9,
+     43.3,
+     47.9,
+     44.0,
+     63.6,
+     50.6,
+     49.9,
+     51.3
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      1,
+      0,
+      0,
+      0
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "curvature": false,
+    "ranges": [
+     [
+      60,
+      80
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "output": {
+    "n": 11,
+    "rank": 8,
+    "cornerPoints": 8,
+    "centerPoints": 3,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 49.981818181818184,
+      "se": 0.27832636371406133,
+      "t": 179.57989144415734,
+      "p": 3.8075810180046236e-07,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 11.85,
+      "coefficient": 5.925,
+      "se": 0.32636659068469526,
+      "t": 18.154431762055506,
+      "p": 0.0003645853858364844,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 8.100000000000003,
+      "coefficient": 4.050000000000002,
+      "se": 0.32636659068469526,
+      "t": 12.40935841963288,
+      "p": 0.0011276179779153208,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": -0.09999999999999964,
+      "coefficient": -0.04999999999999982,
+      "se": 0.32636659068469526,
+      "t": -0.1532019557979362,
+      "p": 0.8879637357113259,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 2.450000000000001,
+      "coefficient": 1.2250000000000005,
+      "se": 0.32636659068469526,
+      "t": 3.753447917049452,
+      "p": 0.033038069212460226,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 5.049999999999999,
+      "coefficient": 2.5249999999999995,
+      "se": 0.32636659068469526,
+      "t": 7.736698767795804,
+      "p": 0.004490362325385805,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": 0.2500000000000018,
+      "coefficient": 0.1250000000000009,
+      "se": 0.32636659068469526,
+      "t": 0.38300488949484457,
+      "p": 0.7272432068890406,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": 0.09999999999999964,
+      "coefficient": 0.04999999999999982,
+      "se": 0.32636659068469526,
+      "t": 0.1532019557979362,
+      "p": 0.8879637357113259,
+      "vif": 1.0
+     }
+    ],
+    "s": 0.9231041177035294,
+    "rSquared": 0.9946496795896312,
+    "rSquaredAdj": 0.982165598632104,
+    "rSquaredPred": 0.22039381554713328,
+    "press": 372.49299999999994,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 7,
+      "ss": 475.24000000000007,
+      "ms": 67.89142857142858,
+      "f": 79.67344035765096,
+      "p": 0.0021090122416941633
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 4,
+      "ss": 424.0900000000001,
+      "ms": 106.02250000000002,
+      "f": 124.4218527738266,
+      "p": 0.0011553345365372231
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 280.84499999999997,
+      "ms": 280.84499999999997,
+      "f": 329.5833926031297,
+      "p": 0.0003645853858364844
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 131.2200000000001,
+      "ms": 131.2200000000001,
+      "f": 153.99217638691348,
+      "p": 0.0011276179779153208
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.019999999999999858,
+      "ms": 0.019999999999999858,
+      "f": 0.0234708392603128,
+      "p": 0.8879637357113259
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 12.00500000000001,
+      "ms": 12.00500000000001,
+      "f": 14.08837126600287,
+      "p": 0.033038069212460226
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 3,
+      "ss": 51.14999999999998,
+      "ms": 17.049999999999994,
+      "f": 20.008890469416794,
+      "p": 0.017375743633709046
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 51.00499999999998,
+      "ms": 51.00499999999998,
+      "f": 59.856507823613114,
+      "p": 0.004490362325385805
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 0.12500000000000178,
+      "ms": 0.12500000000000178,
+      "f": 0.14669274537695812,
+      "p": 0.7272432068890406
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 0.019999999999999858,
+      "ms": 0.019999999999999858,
+      "f": 0.0234708392603128,
+      "p": 0.8879637357113259
+     },
+     {
+      "kind": "error",
+      "df": 3,
+      "ss": 2.556363636363634,
+      "ms": 0.8521212121212114,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "lackOfFit",
+      "df": 1,
+      "ss": 1.5763636363636362,
+      "ms": 1.5763636363636362,
+      "f": 3.2170686456400803,
+      "p": 0.21473382936215674
+     },
+     {
+      "kind": "pureError",
+      "df": 2,
+      "ss": 0.979999999999998,
+      "ms": 0.489999999999999,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 10,
+      "ss": 477.7963636363637,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [
+     {
+      "term": 7,
+      "with": 6,
+      "sign": 1,
+      "blocks": false
+     },
+     {
+      "term": 8,
+      "with": 5,
+      "sign": 1,
+      "blocks": false
+     },
+     {
+      "term": 9,
+      "with": 4,
+      "sign": 1,
+      "blocks": false
+     }
+    ],
+    "aliases": [
+     {
+      "term": 0,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 1,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 2,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 3,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         2
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 4,
+      "aliases": [
+       {
+        "factors": [
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 5,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 6,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         2
+        ],
+        "sign": 1
+       }
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 11.85,
+      "standardized": 18.154431762055506,
+      "normalScore": 1.4652337926855226,
+      "halfNormalScore": 1.8027430907391904,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 8.100000000000003,
+      "standardized": 12.40935841963288,
+      "normalScore": 0.7916386077433746,
+      "halfNormalScore": 1.2418667918433204,
+      "significant": true
+     },
+     {
+      "term": 2,
+      "effect": -0.09999999999999964,
+      "standardized": -0.1532019557979362,
+      "normalScore": -1.4652337926855226,
+      "halfNormalScore": 0.08964235107576257,
+      "significant": false
+     },
+     {
+      "term": 3,
+      "effect": 2.450000000000001,
+      "standardized": 3.753447917049452,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": 5.049999999999999,
+      "standardized": 7.736698767795804,
+      "normalScore": 0.36610635680056963,
+      "halfNormalScore": 0.9208229763683788,
+      "significant": true
+     },
+     {
+      "term": 5,
+      "effect": 0.2500000000000018,
+      "standardized": 0.38300488949484457,
+      "normalScore": -0.36610635680056963,
+      "halfNormalScore": 0.4637077514571791,
+      "significant": false
+     },
+     {
+      "term": 6,
+      "effect": 0.09999999999999964,
+      "standardized": 0.1532019557979362,
+      "normalScore": -0.7916386077433746,
+      "halfNormalScore": 0.2718800053992609,
+      "significant": false
+     }
+    ],
+    "critical": 3.1824463052837095,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": 47.78181818181818
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": -0.22750000000000004
+       },
+       {
+        "factors": [
+         1
+        ],
+        "coefficient": -1.3624999999999994
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": -0.925000000000006
+       },
+       {
+        "factors": [
+         3
+        ],
+        "coefficient": 1.7500000000000036
+       },
+       {
+        "factors": [
+         0,
+         1
+        ],
+        "coefficient": 0.025249999999999995
+       },
+       {
+        "factors": [
+         0,
+         2
+        ],
+        "coefficient": 0.01250000000000009
+       },
+       {
+        "factors": [
+         0,
+         3
+        ],
+        "coefficient": 0.009999999999999964
+       }
+      ]
+     }
+    ],
+    "fits": [
+     41.53181818181818,
+     50.53181818181818,
+     46.93181818181819,
+     61.13181818181818,
+     43.53181818181818,
+     48.13181818181818,
+     44.231818181818184,
+     63.831818181818186,
+     49.981818181818184,
+     49.981818181818184,
+     49.981818181818184
+    ],
+    "residuals": [
+     -0.2318181818181818,
+     -0.2318181818181818,
+     -0.2318181818181818,
+     -0.2318181818181818,
+     -0.2318181818181818,
+     -0.2318181818181818,
+     -0.2318181818181818,
+     -0.2318181818181818,
+     0.6181818181818205,
+     -0.08181818181818233,
+     1.3181818181818163
+    ],
+    "standardized": [
+     -1.3601209050097962,
+     -1.3601209050097962,
+     -1.3601209050097962,
+     -1.3601209050097962,
+     -1.3601209050097962,
+     -1.3601209050097962,
+     -1.3601209050097962,
+     -1.3601209050097962,
+     0.7023634151908694,
+     -0.09295986377526237,
+     1.4976866941569933
+    ],
+    "leverage": [
+     0.9659090909090909,
+     0.9659090909090909,
+     0.9659090909090909,
+     0.9659090909090909,
+     0.9659090909090909,
+     0.9659090909090909,
+     0.9659090909090909,
+     0.9659090909090909,
+     0.09090909090909091,
+     0.09090909090909091,
+     0.09090909090909091
+    ]
+   }
+  },
+  {
+   "name": "The bracket adhesive at alpha 0.10, main effects",
+   "input": {
+    "y": [
+     41.3,
+     50.3,
+     46.7,
+     60.9,
+     43.3,
+     47.9,
+     44.0,
+     63.6,
+     50.6,
+     49.9,
+     51.3
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      1,
+      0,
+      0,
+      0
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "alpha": 0.1,
+    "ranges": [
+     [
+      60,
+      80
+     ],
+     [
+      20,
+      40
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   "output": {
+    "n": 11,
+    "rank": 6,
+    "cornerPoints": 8,
+    "centerPoints": 3,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 49.75,
+      "se": 1.1415997547301766,
+      "t": 43.579196468694654,
+      "p": 1.2007725687031582e-07,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 11.85,
+      "coefficient": 5.925,
+      "se": 1.1415997547301766,
+      "t": 5.190085207578208,
+      "p": 0.003495788847827124,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 8.100000000000003,
+      "coefficient": 4.050000000000002,
+      "se": 1.1415997547301766,
+      "t": 3.5476531798635866,
+      "p": 0.016428408050154594,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": -0.09999999999999964,
+      "coefficient": -0.04999999999999982,
+      "se": 1.1415997547301766,
+      "t": -0.04379818740572312,
+      "p": 0.9667605816493113,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 2.450000000000001,
+      "coefficient": 1.2250000000000005,
+      "se": 1.1415997547301766,
+      "t": 1.0730555914402207,
+      "p": 0.332281842847103,
+      "vif": 1.0
+     },
+     {
+      "kind": "centerPoint",
+      "effect": null,
+      "coefficient": 0.85,
+      "se": 2.185997102773316,
+      "t": 0.38883857573353037,
+      "p": 0.7134028087091997,
+      "vif": 1.0
+     }
+    ],
+    "s": 3.2289317118824292,
+    "rSquared": 0.8908949419303774,
+    "rSquaredAdj": 0.7817898838607548,
+    "rSquaredPred": 0.23411235165481978,
+    "press": 365.93833333333316,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 5,
+      "ss": 425.6663636363637,
+      "ms": 85.13327272727274,
+      "f": 8.165477913607594,
+      "p": 0.018917268749703637
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 4,
+      "ss": 424.0900000000001,
+      "ms": 106.02250000000002,
+      "f": 10.169048532514873,
+      "p": 0.012791150927622105
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 280.84499999999997,
+      "ms": 280.84499999999997,
+      "f": 26.936984461922126,
+      "p": 0.003495788847827124
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 131.2200000000001,
+      "ms": 131.2200000000001,
+      "f": 12.585843084596217,
+      "p": 0.016428408050154594
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.019999999999999858,
+      "ms": 0.019999999999999858,
+      "f": 0.001918281220026843,
+      "p": 0.9667605816493113
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 12.00500000000001,
+      "ms": 12.00500000000001,
+      "f": 1.1514483023211217,
+      "p": 0.332281842847103
+     },
+     {
+      "kind": "curvature",
+      "df": 1,
+      "ss": 1.5763636363636362,
+      "ms": 1.5763636363636362,
+      "f": 0.15119543797848042,
+      "p": 0.7134028087091997
+     },
+     {
+      "kind": "error",
+      "df": 5,
+      "ss": 52.12999999999998,
+      "ms": 10.425999999999995,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "lackOfFit",
+      "df": 3,
+      "ss": 51.14999999999998,
+      "ms": 17.049999999999994,
+      "f": 34.795918367347,
+      "p": 0.028065787643973036
+     },
+     {
+      "kind": "pureError",
+      "df": 2,
+      "ss": 0.979999999999998,
+      "ms": 0.489999999999999,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 10,
+      "ss": 477.7963636363637,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [
+     {
+      "term": 0,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 1,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 2,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 3,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         2
+        ],
+        "sign": 1
+       }
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 11.85,
+      "standardized": 5.190085207578208,
+      "normalScore": 1.150349380376008,
+      "halfNormalScore": 1.5341205443525463,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 8.100000000000003,
+      "standardized": 3.5476531798635866,
+      "normalScore": 0.31863936396437514,
+      "halfNormalScore": 0.8871465590188761,
+      "significant": true
+     },
+     {
+      "term": 2,
+      "effect": -0.09999999999999964,
+      "standardized": -0.04379818740572312,
+      "normalScore": -1.150349380376008,
+      "halfNormalScore": 0.1573106846101707,
+      "significant": false
+     },
+     {
+      "term": 3,
+      "effect": 2.450000000000001,
+      "standardized": 1.0730555914402207,
+      "normalScore": -0.31863936396437514,
+      "halfNormalScore": 0.4887764111146695,
+      "significant": false
+     }
+    ],
+    "critical": 2.0150483733330242,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": -9.850000000000007
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 0.5925
+       },
+       {
+        "factors": [
+         1
+        ],
+        "coefficient": 0.40500000000000014
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": -0.04999999999999982
+       },
+       {
+        "factors": [
+         3
+        ],
+        "coefficient": 2.450000000000001
+       }
+      ]
+     }
+    ],
+    "fits": [
+     38.599999999999994,
+     52.9,
+     49.15,
+     58.55,
+     40.949999999999996,
+     50.349999999999994,
+     46.6,
+     60.9,
+     50.6,
+     50.6,
+     50.6
+    ],
+    "residuals": [
+     2.7,
+     -2.6000000000000005,
+     -2.4499999999999984,
+     2.3499999999999988,
+     2.3499999999999988,
+     -2.4499999999999984,
+     -2.6000000000000005,
+     2.7,
+     2.3684757858670005e-15,
+     -0.7000000000000005,
+     0.6999999999999981
+    ],
+    "standardized": [
+     1.3654923455904486,
+     -1.3149185550130247,
+     -1.2390578691468876,
+     1.1884840785694637,
+     1.1884840785694637,
+     -1.2390578691468876,
+     -1.3149185550130247,
+     1.3654923455904486,
+     8.98370987866031e-16,
+     -0.2655124005314763,
+     0.26551240053147535
+    ],
+    "leverage": [
+     0.625,
+     0.625,
+     0.625,
+     0.625,
+     0.625,
+     0.625,
+     0.625,
+     0.625,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.3333333333333333
+    ]
+   }
+  },
+  {
+   "name": "The Learn article's copper etch",
+   "input": {
+    "y": [
+     9.26,
+     11.31,
+     9.15,
+     12.11,
+     9.64,
+     16.9,
+     9.55,
+     17.19
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1,
+      2
+     ]
+    ]
+   },
+   "output": {
+    "n": 8,
+    "rank": 8,
+    "cornerPoints": 8,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 11.88875,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 4.977499999999999,
+      "coefficient": 2.4887499999999996,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 0.2225000000000006,
+      "coefficient": 0.1112500000000003,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 2.8625000000000003,
+      "coefficient": 1.4312500000000001,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 0.32250000000000023,
+      "coefficient": 0.16125000000000012,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 2.4724999999999997,
+      "coefficient": 1.2362499999999998,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": -0.12249999999999917,
+      "coefficient": -0.06124999999999958,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": -0.13249999999999895,
+      "coefficient": -0.06624999999999948,
+      "se": null,
+      "t": null,
+      "p": null,
+      "vif": 1.0
+     }
+    ],
+    "s": null,
+    "rSquared": 1.0,
+    "rSquaredAdj": null,
+    "rSquaredPred": null,
+    "press": null,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 7,
+      "ss": 78.5374875,
+      "ms": 11.21964107142857,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 66.0378375,
+      "ms": 22.0126125,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 49.55101249999999,
+      "ms": 49.55101249999999,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 0.09901250000000052,
+      "ms": 0.09901250000000052,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 16.387812500000003,
+      "ms": 16.387812500000003,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 3,
+      "ss": 12.464537499999997,
+      "ms": 4.154845833333332,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 0.2080125000000003,
+      "ms": 0.2080125000000003,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 12.226512499999997,
+      "ms": 12.226512499999997,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 0.03001249999999959,
+      "ms": 0.03001249999999959,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "order",
+      "order": 3,
+      "df": 1,
+      "ss": 0.03511249999999944,
+      "ms": 0.03511249999999944,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 0.03511249999999944,
+      "ms": 0.03511249999999944,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "error",
+      "df": 0,
+      "ss": null,
+      "ms": null,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 7,
+      "ss": 78.5374875,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 4.977499999999999,
+      "standardized": null,
+      "normalScore": 1.4652337926855226,
+      "halfNormalScore": 1.8027430907391904,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 0.2225000000000006,
+      "standardized": null,
+      "normalScore": -0.36610635680056963,
+      "halfNormalScore": 0.4637077514571791,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": 2.8625000000000003,
+      "standardized": null,
+      "normalScore": 0.7916386077433746,
+      "halfNormalScore": 1.2418667918433204,
+      "significant": true
+     },
+     {
+      "term": 3,
+      "effect": 0.32250000000000023,
+      "standardized": null,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": false
+     },
+     {
+      "term": 4,
+      "effect": 2.4724999999999997,
+      "standardized": null,
+      "normalScore": 0.36610635680056963,
+      "halfNormalScore": 0.9208229763683788,
+      "significant": true
+     },
+     {
+      "term": 5,
+      "effect": -0.12249999999999917,
+      "standardized": null,
+      "normalScore": -0.7916386077433746,
+      "halfNormalScore": 0.08964235107576257,
+      "significant": false
+     },
+     {
+      "term": 6,
+      "effect": -0.13249999999999895,
+      "standardized": null,
+      "normalScore": -1.4652337926855226,
+      "halfNormalScore": 0.2718800053992609,
+      "significant": false
+     }
+    ],
+    "critical": null,
+    "lenth": {
+     "pse": 0.26624999999999965,
+     "me": 1.0021977679419876,
+     "sme": 2.3984617690878447,
+     "df": 2.3333333333333335
+    },
+    "equations": [],
+    "fits": [
+     9.26,
+     11.31,
+     9.15,
+     12.11,
+     9.64,
+     16.9,
+     9.55,
+     17.19
+    ],
+    "residuals": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "standardized": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "leverage": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "A replicated 2^3 with a text factor",
+   "input": {
+    "y": [
+     49.24,
+     55.01,
+     45.27,
+     50.18,
+     45.57,
+     57.29,
+     43.61,
+     53.92,
+     50.54,
+     54.75,
+     45.89,
+     50.69,
+     44.83,
+     58.36,
+     43.01,
+     54.0
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "ranges": [
+     [
+      150,
+      170
+     ],
+     null,
+     [
+      0.5,
+      1.5
+     ]
+    ]
+   },
+   "output": {
+    "n": 16,
+    "rank": 4,
+    "cornerPoints": 16,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 50.135,
+      "se": 0.5180650598621762,
+      "t": 96.77355970182143,
+      "p": 9.91335054106812e-19,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 8.28,
+      "coefficient": 4.14,
+      "se": 0.5180650598621762,
+      "t": 7.991274302693541,
+      "p": 3.8021347903560403e-06,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": -3.6274999999999995,
+      "coefficient": -1.8137499999999998,
+      "se": 0.5180650598621762,
+      "t": -3.5010081561619346,
+      "p": 0.00437373978758952,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": -0.1225000000000005,
+      "coefficient": -0.06125000000000025,
+      "se": 0.5180650598621762,
+      "t": -0.11822839397101001,
+      "p": 0.9078426765526051,
+      "vif": 1.0
+     }
+    ],
+    "s": 2.072260239448705,
+    "rSquared": 0.8638398318658942,
+    "rSquaredAdj": 0.8297997898323678,
+    "rSquaredPred": 0.7579374788727009,
+    "press": 91.6109333333334,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 3,
+      "ss": 326.92864999999995,
+      "ms": 108.97621666666664,
+      "f": 25.377167014514498,
+      "p": 1.756257972236359e-05
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 326.92864999999995,
+      "ms": 108.97621666666664,
+      "f": 25.377167014514498,
+      "p": 1.756257972236359e-05
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 274.23359999999997,
+      "ms": 274.23359999999997,
+      "f": 63.86046498089014,
+      "p": 3.8021347903560403e-06
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 52.635024999999985,
+      "ms": 52.635024999999985,
+      "f": 12.25705810951239,
+      "p": 0.00437373978758952
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.06002500000000049,
+      "ms": 0.06002500000000049,
+      "f": 0.013977953140964354,
+      "p": 0.9078426765526051
+     },
+     {
+      "kind": "error",
+      "df": 12,
+      "ss": 51.53115000000004,
+      "ms": 4.294262500000003,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "lackOfFit",
+      "df": 4,
+      "ss": 49.30065000000004,
+      "ms": 12.32516250000001,
+      "f": 44.205917955615455,
+      "p": 1.6943161678755016e-05
+     },
+     {
+      "kind": "pureError",
+      "df": 8,
+      "ss": 2.2304999999999957,
+      "ms": 0.27881249999999946,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 15,
+      "ss": 378.4598,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 8.28,
+      "standardized": 7.991274302693541,
+      "normalScore": 0.967421566101701,
+      "halfNormalScore": 1.3829941271006383,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": -3.6274999999999995,
+      "standardized": -3.5010081561619346,
+      "normalScore": -0.967421566101701,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": true
+     },
+     {
+      "term": 2,
+      "effect": -0.1225000000000005,
+      "standardized": -0.11822839397101001,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.21042839424792473,
+      "significant": false
+     }
+    ],
+    "critical": 2.178812829667229,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [
+       -1
+      ],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": -14.168749999999996
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 0.414
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": -0.1225000000000005
+       }
+      ]
+     },
+     {
+      "levels": [
+       1
+      ],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": -17.796249999999997
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 0.414
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": -0.1225000000000005
+       }
+      ]
+     }
+    ],
+    "fits": [
+     47.87,
+     56.15,
+     44.2425,
+     52.5225,
+     47.7475,
+     56.027499999999996,
+     44.12,
+     52.4,
+     47.87,
+     56.15,
+     44.2425,
+     52.5225,
+     47.7475,
+     56.027499999999996,
+     44.12,
+     52.4
+    ],
+    "residuals": [
+     1.3700000000000019,
+     -1.1400000000000015,
+     1.0275000000000025,
+     -2.3425000000000002,
+     -2.1774999999999993,
+     1.2625000000000002,
+     -0.5100000000000007,
+     1.5200000000000022,
+     2.669999999999999,
+     -1.3999999999999995,
+     1.6475,
+     -1.8325000000000022,
+     -2.9175000000000013,
+     2.3325000000000005,
+     -1.110000000000002,
+     1.6000000000000005
+    ],
+    "standardized": [
+     0.7633885491140965,
+     -0.635228427729978,
+     0.5725414118355729,
+     -1.305282975401291,
+     -1.213342018756162,
+     0.7034876228149968,
+     -0.28418113872130596,
+     0.8469712369733041,
+     1.4877718438938934,
+     -0.7801050866859366,
+     0.9180165216536292,
+     -1.0211018366799864,
+     -1.6256832788615871,
+     1.2997107962106773,
+     -0.6185118901581368,
+     0.8915486704982138
+    ],
+    "leverage": [
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25,
+     0.25
+    ]
+   }
+  },
+  {
+   "name": "A replicated 2^3, every interaction, alpha 0.01",
+   "input": {
+    "y": [
+     49.24,
+     55.01,
+     45.27,
+     50.18,
+     45.57,
+     57.29,
+     43.61,
+     53.92,
+     50.54,
+     54.75,
+     45.89,
+     50.69,
+     44.83,
+     58.36,
+     43.01,
+     54.0
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "alpha": 0.01,
+    "ranges": [
+     [
+      150,
+      170
+     ],
+     null,
+     null
+    ]
+   },
+   "output": {
+    "n": 16,
+    "rank": 8,
+    "cornerPoints": 16,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 50.135,
+      "se": 0.13200674698665962,
+      "t": 379.79119359002584,
+      "p": 2.586855613030798e-18,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 8.28,
+      "coefficient": 4.14,
+      "se": 0.13200674698665962,
+      "t": 31.362033339238195,
+      "p": 1.1623003900260677e-09,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": -3.6274999999999995,
+      "coefficient": -1.8137499999999998,
+      "se": 0.13200674698665962,
+      "t": -13.7398280118462,
+      "p": 7.593747662415021e-07,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": -0.1225000000000005,
+      "coefficient": -0.06125000000000025,
+      "se": 0.13200674698665962,
+      "t": -0.46399143527254766,
+      "p": 0.6550180289451657,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": -0.5274999999999999,
+      "coefficient": -0.26374999999999993,
+      "se": 0.13200674698665962,
+      "t": -1.9980039355613701,
+      "p": 0.08076559245700968,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 3.3575000000000017,
+      "coefficient": 1.6787500000000009,
+      "se": 0.13200674698665962,
+      "t": 12.717153011653659,
+      "p": 1.3758832698517806e-06,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": 0.75,
+      "coefficient": 0.375,
+      "se": 0.13200674698665962,
+      "t": 2.8407638894237497,
+      "p": 0.021786348599251926,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": -0.4599999999999991,
+      "coefficient": -0.22999999999999954,
+      "se": 0.13200674698665962,
+      "t": -1.7423351855132296,
+      "p": 0.11961903031030445,
+      "vif": 1.0
+     }
+    ],
+    "s": 0.5280269879466385,
+    "rSquared": 0.9941063753666836,
+    "rSquaredAdj": 0.9889494538125317,
+    "rSquaredPred": 0.9764255014667345,
+    "press": 8.921999999999983,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 7,
+      "ss": 376.22929999999997,
+      "ms": 53.74704285714286,
+      "f": 192.77128126300994,
+      "p": 2.7973368653058303e-08
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 326.92864999999995,
+      "ms": 108.97621666666664,
+      "f": 390.8584323395359,
+      "p": 5.174940043691085e-09
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 274.23359999999997,
+      "ms": 274.23359999999997,
+      "f": 983.577135171488,
+      "p": 1.1623003900260677e-09
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 52.635024999999985,
+      "ms": 52.635024999999985,
+      "f": 188.78287379511352,
+      "p": 7.593747662415021e-07
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.06002500000000049,
+      "ms": 0.06002500000000049,
+      "f": 0.2152880520062788,
+      "p": 0.6550180289451657
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 3,
+      "ss": 48.454250000000044,
+      "ms": 16.15141666666668,
+      "f": 57.92931330792813,
+      "p": 9.065976494788225e-06
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 1.1130249999999995,
+      "ms": 1.1130249999999995,
+      "f": 3.9920197265187234,
+      "p": 0.08076559245700968
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 45.091225000000044,
+      "ms": 45.091225000000044,
+      "f": 161.72598072181174,
+      "p": 1.3758832698517806e-06
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 2.25,
+      "ms": 2.25,
+      "f": 8.06993947545395,
+      "p": 0.021786348599251926
+     },
+     {
+      "kind": "order",
+      "order": 3,
+      "df": 1,
+      "ss": 0.8463999999999966,
+      "ms": 0.8463999999999966,
+      "f": 3.03573189867742,
+      "p": 0.11961903031030445
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 0.8463999999999966,
+      "ms": 0.8463999999999966,
+      "f": 3.03573189867742,
+      "p": 0.11961903031030445
+     },
+     {
+      "kind": "error",
+      "df": 8,
+      "ss": 2.2304999999999957,
+      "ms": 0.27881249999999946,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 15,
+      "ss": 378.4598,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 8.28,
+      "standardized": 31.362033339238195,
+      "normalScore": 1.4652337926855226,
+      "halfNormalScore": 1.8027430907391904,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": -3.6274999999999995,
+      "standardized": -13.7398280118462,
+      "normalScore": -1.4652337926855226,
+      "halfNormalScore": 1.2418667918433204,
+      "significant": true
+     },
+     {
+      "term": 2,
+      "effect": -0.1225000000000005,
+      "standardized": -0.46399143527254766,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.08964235107576257,
+      "significant": false
+     },
+     {
+      "term": 3,
+      "effect": -0.5274999999999999,
+      "standardized": -1.9980039355613701,
+      "normalScore": -0.7916386077433746,
+      "halfNormalScore": 0.4637077514571791,
+      "significant": false
+     },
+     {
+      "term": 4,
+      "effect": 3.3575000000000017,
+      "standardized": 12.717153011653659,
+      "normalScore": 0.7916386077433746,
+      "halfNormalScore": 0.9208229763683788,
+      "significant": true
+     },
+     {
+      "term": 5,
+      "effect": 0.75,
+      "standardized": 2.8407638894237497,
+      "normalScore": 0.36610635680056963,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": false
+     },
+     {
+      "term": 6,
+      "effect": -0.4599999999999991,
+      "standardized": -1.7423351855132296,
+      "normalScore": -0.36610635680056963,
+      "halfNormalScore": 0.2718800053992609,
+      "significant": false
+     }
+    ],
+    "critical": 3.3553873313333953,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [
+       -1,
+       -1
+      ],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": 12.46500000000001
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 0.24949999999999992
+       }
+      ]
+     },
+     {
+      "levels": [
+       1,
+       -1
+      ],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": 9.167500000000024
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 0.24274999999999985
+       }
+      ]
+     },
+     {
+      "levels": [
+       -1,
+       1
+      ],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": -49.487500000000004
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 0.63125
+       }
+      ]
+     },
+     {
+      "levels": [
+       1,
+       1
+      ],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": -36.56500000000002
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 0.5325000000000001
+       }
+      ]
+     }
+    ],
+    "fits": [
+     49.89,
+     54.879999999999995,
+     45.58,
+     50.435,
+     45.2,
+     57.825,
+     43.31,
+     53.96,
+     49.89,
+     54.879999999999995,
+     45.58,
+     50.435,
+     45.2,
+     57.825,
+     43.31,
+     53.96
+    ],
+    "residuals": [
+     -0.6499999999999986,
+     0.129999999999999,
+     -0.3099999999999987,
+     -0.254999999999999,
+     0.370000000000001,
+     -0.5350000000000001,
+     0.3000000000000007,
+     -0.03999999999999915,
+     0.6499999999999986,
+     -0.129999999999999,
+     0.3099999999999987,
+     0.254999999999999,
+     -0.370000000000001,
+     0.5350000000000001,
+     -0.3000000000000007,
+     0.03999999999999915
+    ],
+    "standardized": [
+     -1.7408936219665472,
+     0.34817872439330755,
+     -0.8302723427840439,
+     -0.6829659593868751,
+     0.9909702155809624,
+     -1.4328893657724693,
+     0.8034893639845639,
+     -0.10713191519793931,
+     1.7408936219665472,
+     -0.34817872439330755,
+     0.8302723427840439,
+     0.6829659593868751,
+     -0.9909702155809624,
+     1.4328893657724693,
+     -0.8034893639845639,
+     0.10713191519793931
+    ],
+    "leverage": [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "name": "A 2^(5-1) in two blocks with center points",
+   "input": {
+    "y": [
+     72.4,
+     80.8,
+     73.1,
+     81.8,
+     80.4,
+     83.8,
+     80.6,
+     83.3,
+     74.0,
+     82.5,
+     73.3,
+     83.6,
+     80.6,
+     84.8,
+     79.7,
+     83.2,
+     81.2,
+     81.4,
+     82.0,
+     81.7
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      -1,
+      -1,
+      1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "blocks": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "ranges": [
+     [
+      1,
+      2
+     ],
+     [
+      10,
+      20
+     ],
+     [
+      0.1,
+      0.3
+     ],
+     [
+      5,
+      9
+     ],
+     [
+      100,
+      200
+     ]
+    ]
+   },
+   "output": {
+    "n": 20,
+    "rank": 18,
+    "cornerPoints": 16,
+    "centerPoints": 4,
+    "blocks": 2,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 79.86875,
+      "se": 0.045069390943299766,
+      "t": 1772.1284518905545,
+      "p": 3.184266412286304e-07,
+      "vif": null
+     },
+     {
+      "kind": "block",
+      "block": 0,
+      "effect": null,
+      "coefficient": -0.2749999999999986,
+      "se": 0.09013878188659953,
+      "t": -3.050851079238751,
+      "p": 0.09273529127344571,
+      "vif": 5.0
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 6.212499999999999,
+      "coefficient": 3.1062499999999993,
+      "se": 0.045069390943299766,
+      "t": 68.92149938098486,
+      "p": 0.0002104521912356053,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": -0.08750000000000213,
+      "coefficient": -0.043750000000001066,
+      "se": 0.045069390943299766,
+      "t": -0.9707253433941767,
+      "p": 0.4340835415818795,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 4.362500000000001,
+      "coefficient": 2.1812500000000004,
+      "se": 0.045069390943299766,
+      "t": 48.39759212065135,
+      "p": 0.00042665268312775247,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 0.6875,
+      "coefficient": 0.34375,
+      "se": 0.045069390943299766,
+      "t": 7.627127698096917,
+      "p": 0.01675916279695129,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": -0.1875,
+      "coefficient": -0.09375,
+      "se": 0.045069390943299766,
+      "t": -2.080125735844614,
+      "p": 0.17302323037004255,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": -0.462499999999995,
+      "coefficient": -0.2312499999999975,
+      "se": 0.10077822185373166,
+      "t": -2.2946425899003366,
+      "p": 0.14869390042591302,
+      "vif": 5.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": -2.7624999999999993,
+      "coefficient": -1.3812499999999996,
+      "se": 0.045069390943299766,
+      "t": -30.647185841443967,
+      "p": 0.0010629819639998692,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 7,
+      "effect": 0.4125000000000014,
+      "coefficient": 0.2062500000000007,
+      "se": 0.045069390943299766,
+      "t": 4.576276618858166,
+      "p": 0.044581342342618235,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 8,
+      "effect": -0.11249999999999716,
+      "coefficient": -0.05624999999999858,
+      "se": 0.045069390943299766,
+      "t": -1.2480754415067368,
+      "p": 0.3383068401155816,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 9,
+      "effect": -0.6124999999999972,
+      "coefficient": -0.3062499999999986,
+      "se": 0.045069390943299766,
+      "t": -6.7950774037590405,
+      "p": 0.020978532445720302,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 10,
+      "effect": -0.43749999999999645,
+      "coefficient": -0.21874999999999822,
+      "se": 0.045069390943299766,
+      "t": -4.853626716970726,
+      "p": 0.03992413141529547,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 11,
+      "effect": -0.01249999999999929,
+      "coefficient": -0.006249999999999645,
+      "se": 0.045069390943299766,
+      "t": -0.1386750490562997,
+      "p": 0.902409992705152,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 12,
+      "effect": -0.6374999999999993,
+      "coefficient": -0.31874999999999964,
+      "se": 0.045069390943299766,
+      "t": -7.072427501871679,
+      "p": 0.019412074201496432,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 13,
+      "effect": 0.18749999999999645,
+      "coefficient": 0.09374999999999822,
+      "se": 0.045069390943299766,
+      "t": 2.0801257358445744,
+      "p": 0.1730232303700475,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 14,
+      "effect": -0.4375,
+      "coefficient": -0.21875,
+      "se": 0.045069390943299766,
+      "t": -4.853626716970766,
+      "p": 0.03992413141529486,
+      "vif": 1.0
+     },
+     {
+      "kind": "centerPoint",
+      "effect": null,
+      "coefficient": 1.7062500000000043,
+      "se": 0.10077822185373166,
+      "t": 16.930741271427035,
+      "p": 0.003470425182010997,
+      "vif": 1.0
+     }
+    ],
+    "s": 0.18027756377319906,
+    "rSquared": 0.9997664709813249,
+    "rSquaredAdj": 0.9977814743225862,
+    "rSquaredPred": null,
+    "press": null,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 17,
+      "ss": 278.27299999999997,
+      "ms": 16.368999999999996,
+      "f": 503.6615384615406,
+      "p": 0.0019832592093083313
+     },
+     {
+      "kind": "blocks",
+      "df": 1,
+      "ss": 0.3024999999999969,
+      "ms": 0.3024999999999969,
+      "f": 9.307692307692252,
+      "p": 0.09273529127344571
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 5,
+      "ss": 232.56812499999995,
+      "ms": 46.51362499999999,
+      "f": 1431.1884615384674,
+      "p": 0.0006983783951805671
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 154.38062499999992,
+      "ms": 154.38062499999992,
+      "f": 4750.173076923095,
+      "p": 0.0002104521912356053
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 0.03062500000000149,
+      "ms": 0.03062500000000149,
+      "f": 0.9423076923077424,
+      "p": 0.4340835415818795
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 76.12562500000003,
+      "ms": 76.12562500000003,
+      "f": 2342.3269230769342,
+      "p": 0.00042665268312775247
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 1.890625,
+      "ms": 1.890625,
+      "f": 58.173076923077176,
+      "p": 0.01675916279695129
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 0.140625,
+      "ms": 0.140625,
+      "f": 4.326923076923096,
+      "p": 0.17302323037004255
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 10,
+      "ss": 36.226749999999946,
+      "ms": 3.6226749999999948,
+      "f": 111.46692307692341,
+      "p": 0.008923182453022385
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 0.1711249999999963,
+      "ms": 0.1711249999999963,
+      "f": 5.265384615384525,
+      "p": 0.14869390042591302
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 30.525624999999984,
+      "ms": 30.525624999999984,
+      "f": 939.2500000000036,
+      "p": 0.0010629819639998692
+     },
+     {
+      "kind": "term",
+      "term": 7,
+      "df": 1,
+      "ss": 0.6806250000000047,
+      "ms": 0.6806250000000047,
+      "f": 20.942307692307928,
+      "p": 0.044581342342618235
+     },
+     {
+      "kind": "term",
+      "term": 8,
+      "df": 1,
+      "ss": 0.05062499999999744,
+      "ms": 0.05062499999999744,
+      "f": 1.5576923076922358,
+      "p": 0.3383068401155816
+     },
+     {
+      "kind": "term",
+      "term": 9,
+      "df": 1,
+      "ss": 1.500624999999986,
+      "ms": 1.500624999999986,
+      "f": 46.1730769230767,
+      "p": 0.020978532445720302
+     },
+     {
+      "kind": "term",
+      "term": 10,
+      "df": 1,
+      "ss": 0.7656249999999876,
+      "ms": 0.7656249999999876,
+      "f": 23.55769230769203,
+      "p": 0.03992413141529547
+     },
+     {
+      "kind": "term",
+      "term": 11,
+      "df": 1,
+      "ss": 0.000624999999999929,
+      "ms": 0.000624999999999929,
+      "f": 0.01923076923076713,
+      "p": 0.902409992705152
+     },
+     {
+      "kind": "term",
+      "term": 12,
+      "df": 1,
+      "ss": 1.6256249999999963,
+      "ms": 1.6256249999999963,
+      "f": 50.01923076923087,
+      "p": 0.019412074201496432
+     },
+     {
+      "kind": "term",
+      "term": 13,
+      "df": 1,
+      "ss": 0.14062499999999467,
+      "ms": 0.14062499999999467,
+      "f": 4.326923076922932,
+      "p": 0.1730232303700475
+     },
+     {
+      "kind": "term",
+      "term": 14,
+      "df": 1,
+      "ss": 0.765625,
+      "ms": 0.765625,
+      "f": 23.55769230769241,
+      "p": 0.03992413141529486
+     },
+     {
+      "kind": "curvature",
+      "df": 1,
+      "ss": 9.316125000000046,
+      "ms": 9.316125000000046,
+      "f": 286.6500000000027,
+      "p": 0.003470425182010997
+     },
+     {
+      "kind": "error",
+      "df": 2,
+      "ss": 0.06499999999999971,
+      "ms": 0.032499999999999855,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 19,
+      "ss": 278.33799999999997,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [
+     {
+      "term": 5,
+      "aliases": [
+       {
+        "factors": [
+         2,
+         3,
+         4
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 6,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         3,
+         4
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 7,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         2,
+         4
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 8,
+      "aliases": [
+       {
+        "factors": [
+         1,
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 9,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         3,
+         4
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 10,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         2,
+         4
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 11,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         2,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 12,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         4
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 13,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         3
+        ],
+        "sign": 1
+       }
+      ]
+     },
+     {
+      "term": 14,
+      "aliases": [
+       {
+        "factors": [
+         0,
+         1,
+         2
+        ],
+        "sign": 1
+       }
+      ]
+     }
+    ],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 6.212499999999999,
+      "standardized": 68.92149938098486,
+      "normalScore": 1.8339146358159144,
+      "halfNormalScore": 2.128045234184985,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": -0.08750000000000213,
+      "standardized": -0.9707253433941767,
+      "normalScore": 0.16789400478810546,
+      "halfNormalScore": 0.12566134685507405,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": 4.362500000000001,
+      "standardized": 48.39759212065135,
+      "normalScore": 1.2815515655446004,
+      "halfNormalScore": 1.6448536269514726,
+      "significant": true
+     },
+     {
+      "term": 3,
+      "effect": 0.6875,
+      "standardized": 7.627127698096917,
+      "normalScore": 0.967421566101701,
+      "halfNormalScore": 1.1918161716813946,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": -0.1875,
+      "standardized": -2.080125735844614,
+      "normalScore": -0.16789400478810546,
+      "halfNormalScore": 0.296737838259898,
+      "significant": false
+     },
+     {
+      "term": 5,
+      "effect": -0.462499999999995,
+      "standardized": -2.2946425899003366,
+      "normalScore": -0.34069482708779547,
+      "halfNormalScore": 0.4770404284894435,
+      "significant": false
+     },
+     {
+      "term": 6,
+      "effect": -2.7624999999999993,
+      "standardized": -30.647185841443967,
+      "normalScore": -1.8339146358159144,
+      "halfNormalScore": 1.3829941271006383,
+      "significant": true
+     },
+     {
+      "term": 7,
+      "effect": 0.4125000000000014,
+      "standardized": 4.576276618858166,
+      "normalScore": 0.7279132908816442,
+      "halfNormalScore": 0.5729675484954634,
+      "significant": true
+     },
+     {
+      "term": 8,
+      "effect": -0.11249999999999716,
+      "standardized": -1.2480754415067368,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.21042839424792473,
+      "significant": false
+     },
+     {
+      "term": 9,
+      "effect": -0.6124999999999972,
+      "standardized": -6.7950774037590405,
+      "normalScore": -0.967421566101701,
+      "halfNormalScore": 0.9027347916438649,
+      "significant": true
+     },
+     {
+      "term": 10,
+      "effect": -0.43749999999999645,
+      "standardized": -4.853626716970726,
+      "normalScore": -0.7279132908816442,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": true
+     },
+     {
+      "term": 11,
+      "effect": -0.01249999999999929,
+      "standardized": -0.1386750490562997,
+      "normalScore": 0.34069482708779547,
+      "halfNormalScore": 0.04178929781645381,
+      "significant": false
+     },
+     {
+      "term": 12,
+      "effect": -0.6374999999999993,
+      "standardized": -7.072427501871679,
+      "normalScore": -1.2815515655446004,
+      "halfNormalScore": 1.0364333894937896,
+      "significant": true
+     },
+     {
+      "term": 13,
+      "effect": 0.18749999999999645,
+      "standardized": 2.0801257358445744,
+      "normalScore": 0.5244005127080408,
+      "halfNormalScore": 0.3853204664075676,
+      "significant": false
+     },
+     {
+      "term": 14,
+      "effect": -0.4375,
+      "standardized": -4.853626716970766,
+      "normalScore": -0.5244005127080408,
+      "halfNormalScore": 0.783500375389774,
+      "significant": true
+     }
+    ],
+    "critical": 4.302652729749464,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": 48.53125000000008
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 12.018749999999969
+       },
+       {
+        "factors": [
+         1
+        ],
+        "coefficient": 0.40937499999999627
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": 80.78125
+       },
+       {
+        "factors": [
+         3
+        ],
+        "coefficient": 0.8374999999999959
+       },
+       {
+        "factors": [
+         4
+        ],
+        "coefficient": 0.013437499999999963
+       },
+       {
+        "factors": [
+         0,
+         1
+        ],
+        "coefficient": -0.092499999999999
+       },
+       {
+        "factors": [
+         0,
+         2
+        ],
+        "coefficient": -27.624999999999996
+       },
+       {
+        "factors": [
+         0,
+         3
+        ],
+        "coefficient": 0.2062500000000007
+       },
+       {
+        "factors": [
+         0,
+         4
+        ],
+        "coefficient": -0.002249999999999943
+       },
+       {
+        "factors": [
+         1,
+         2
+        ],
+        "coefficient": -0.6124999999999972
+       },
+       {
+        "factors": [
+         1,
+         3
+        ],
+        "coefficient": -0.02187499999999982
+       },
+       {
+        "factors": [
+         1,
+         4
+        ],
+        "coefficient": -2.4999999999998578e-05
+       },
+       {
+        "factors": [
+         2,
+         3
+        ],
+        "coefficient": -1.5937499999999984
+       },
+       {
+        "factors": [
+         2,
+         4
+        ],
+        "coefficient": 0.018749999999999645
+       },
+       {
+        "factors": [
+         3,
+         4
+        ],
+        "coefficient": -0.0021875
+       }
+      ]
+     }
+    ],
+    "fits": [
+     72.4,
+     80.8,
+     73.1,
+     81.8,
+     80.4,
+     83.8,
+     80.6,
+     83.3,
+     74.0,
+     82.5,
+     73.3,
+     83.6,
+     80.6,
+     84.8,
+     79.7,
+     83.2,
+     81.30000000000001,
+     81.30000000000001,
+     81.85,
+     81.85
+    ],
+    "residuals": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -0.10000000000000142,
+     0.10000000000000142,
+     0.14999999999999858,
+     -0.14999999999999858
+    ],
+    "standardized": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     -0.784464540552749,
+     0.784464540552749,
+     1.1766968108290956,
+     -1.1766968108290956
+    ],
+    "leverage": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "name": "A 12-run Plackett-Burman design, main effects",
+   "input": {
+    "y": [
+     20.28,
+     19.02,
+     20.24,
+     17.11,
+     19.1,
+     16.62,
+     23.71,
+     22.76,
+     23.52,
+     17.15,
+     19.49,
+     19.34
+    ],
+    "factors": [
+     [
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      -1,
+      1,
+      -1
+     ],
+     [
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      -1,
+      -1
+     ],
+     [
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      -1
+     ],
+     [
+      1,
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      -1
+     ],
+     [
+      1,
+      1,
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      -1
+     ],
+     [
+      1,
+      1,
+      1,
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      -1,
+      1,
+      1,
+      1,
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1,
+      -1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ]
+    ]
+   },
+   "output": {
+    "n": 12,
+    "rank": 8,
+    "cornerPoints": 12,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 19.861666666666668,
+      "se": 0.13882943171788592,
+      "t": 143.06524503411774,
+      "p": 1.4317699209688023e-08,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 3.61,
+      "coefficient": 1.805,
+      "se": 0.13882943171788592,
+      "t": 13.001565861538099,
+      "p": 0.0002019445107387624,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 0.2233333333333333,
+      "coefficient": 0.11166666666666665,
+      "se": 0.13882943171788592,
+      "t": 0.8043443330776108,
+      "p": 0.4662831226366752,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": -0.21666666666666798,
+      "coefficient": -0.10833333333333399,
+      "se": 0.13882943171788592,
+      "t": -0.780334054478284,
+      "p": 0.4787906393090346,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": -2.760000000000001,
+      "coefficient": -1.3800000000000006,
+      "se": 0.13882943171788592,
+      "t": -9.940255340123315,
+      "p": 0.0005751919798955166,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": -0.15333333333333302,
+      "coefficient": -0.07666666666666651,
+      "se": 0.13882943171788592,
+      "t": -0.5522364077846272,
+      "p": 0.6101897326931471,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": -0.38333333333333225,
+      "coefficient": -0.19166666666666612,
+      "se": 0.13882943171788592,
+      "t": -1.3805910194615671,
+      "p": 0.2395337535958041,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": 0.34999999999999964,
+      "coefficient": 0.17499999999999982,
+      "se": 0.13882943171788592,
+      "t": 1.2605396264649114,
+      "p": 0.2759938496136877,
+      "vif": 1.0
+     }
+    ],
+    "s": 0.4809192586425852,
+    "rSquared": 0.9855546250547154,
+    "rSquaredAdj": 0.9602752189004672,
+    "rSquaredPred": 0.869991625492438,
+    "press": 8.326200000000016,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 7,
+      "ss": 63.11843333333335,
+      "ms": 9.01691904761905,
+      "f": 38.98646269778352,
+      "p": 0.0016040254127807185
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 7,
+      "ss": 63.11843333333335,
+      "ms": 9.01691904761905,
+      "f": 38.98646269778352,
+      "p": 0.0016040254127807185
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 39.0963,
+      "ms": 39.0963,
+      "f": 169.04071485191292,
+      "p": 0.0002019445107387624
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 0.1496333333333333,
+      "ms": 0.1496333333333333,
+      "f": 0.6469698061540665,
+      "p": 0.4662831226366752
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.14083333333333503,
+      "ms": 0.14083333333333503,
+      "f": 0.6089212365785174,
+      "p": 0.4787906393090346
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 22.852800000000016,
+      "ms": 22.852800000000016,
+      "f": 98.80867622685007,
+      "p": 0.0005751919798955166
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 0.07053333333333305,
+      "ms": 0.07053333333333305,
+      "f": 0.3049650500828691,
+      "p": 0.6101897326931471
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 0.44083333333333086,
+      "ms": 0.44083333333333086,
+      "f": 1.9060315630179292,
+      "p": 0.2395337535958041
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 0.36749999999999927,
+      "ms": 0.36749999999999927,
+      "f": 1.5889601498882981,
+      "p": 0.2759938496136877
+     },
+     {
+      "kind": "error",
+      "df": 4,
+      "ss": 0.925133333333335,
+      "ms": 0.23128333333333376,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 11,
+      "ss": 64.04356666666668,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 3.61,
+      "standardized": 13.001565861538099,
+      "normalScore": 1.4652337926855226,
+      "halfNormalScore": 1.8027430907391904,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 0.2233333333333333,
+      "standardized": 0.8043443330776108,
+      "normalScore": 0.36610635680056963,
+      "halfNormalScore": 0.4637077514571791,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": -0.21666666666666798,
+      "standardized": -0.780334054478284,
+      "normalScore": -0.36610635680056963,
+      "halfNormalScore": 0.2718800053992609,
+      "significant": false
+     },
+     {
+      "term": 3,
+      "effect": -2.760000000000001,
+      "standardized": -9.940255340123315,
+      "normalScore": -1.4652337926855226,
+      "halfNormalScore": 1.2418667918433204,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": -0.15333333333333302,
+      "standardized": -0.5522364077846272,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.08964235107576257,
+      "significant": false
+     },
+     {
+      "term": 5,
+      "effect": -0.38333333333333225,
+      "standardized": -1.3805910194615671,
+      "normalScore": -0.7916386077433746,
+      "halfNormalScore": 0.9208229763683788,
+      "significant": false
+     },
+     {
+      "term": 6,
+      "effect": 0.34999999999999964,
+      "standardized": 1.2605396264649114,
+      "normalScore": 0.7916386077433746,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": false
+     }
+    ],
+    "critical": 2.7764451051977943,
+    "lenth": null,
+    "equations": [],
+    "fits": [
+     20.063333333333333,
+     19.346666666666668,
+     20.126666666666665,
+     17.186666666666667,
+     18.773333333333333,
+     16.733333333333334,
+     23.333333333333336,
+     22.976666666666667,
+     23.493333333333332,
+     16.773333333333333,
+     20.006666666666664,
+     19.526666666666667
+    ],
+    "residuals": [
+     0.21666666666666679,
+     -0.3266666666666674,
+     0.11333333333333269,
+     -0.07666666666666681,
+     0.3266666666666674,
+     -0.11333333333333269,
+     0.3766666666666669,
+     -0.21666666666666679,
+     0.026666666666667282,
+     0.3766666666666669,
+     -0.5166666666666669,
+     -0.18666666666666742
+    ],
+    "standardized": [
+     0.7803340544782796,
+     -1.1765036513672544,
+     0.4081747361886361,
+     -0.2761182038923147,
+     1.1765036513672544,
+     -0.4081747361886361,
+     1.3565807408622401,
+     -0.7803340544782796,
+     0.09604111439732889,
+     1.3565807408622401,
+     -1.8607965914482052,
+     -0.6722878007812895
+    ],
+    "leverage": [
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.6666666666666666
+    ]
+   }
+  },
+  {
+   "name": "A 2^3 with every effect and four center points",
+   "input": {
+    "y": [
+     6.968,
+     12.755,
+     7.149,
+     12.981,
+     6.561,
+     13.248,
+     7.201,
+     13.284,
+     10.432,
+     10.109,
+     10.036,
+     9.61
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "ranges": [
+     [
+      1,
+      3
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      2,
+      6
+     ]
+    ]
+   },
+   "output": {
+    "n": 12,
+    "rank": 9,
+    "cornerPoints": 8,
+    "centerPoints": 4,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 10.018375,
+      "se": 0.1195754207602885,
+      "t": 83.78289565113657,
+      "p": 3.7478479556769576e-06,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 6.097250000000001,
+      "coefficient": 3.0486250000000004,
+      "se": 0.1195754207602885,
+      "t": 25.495415200014595,
+      "p": 0.00013233795931902196,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 0.27075000000000005,
+      "coefficient": 0.13537500000000002,
+      "se": 0.1195754207602885,
+      "t": 1.1321306597898975,
+      "p": 0.3398895919603042,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 0.11024999999999974,
+      "coefficient": 0.05512499999999987,
+      "se": 0.1195754207602885,
+      "t": 0.4610061135432535,
+      "p": 0.67616102642799,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": -0.13974999999999982,
+      "coefficient": -0.06987499999999991,
+      "se": 0.1195754207602885,
+      "t": -0.5843592232895215,
+      "p": 0.6000180746411784,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 0.28774999999999995,
+      "coefficient": 0.14387499999999998,
+      "se": 0.1195754207602885,
+      "t": 1.203215502694526,
+      "p": 0.31518485585110934,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": 0.06725000000000048,
+      "coefficient": 0.03362500000000024,
+      "se": 0.1195754207602885,
+      "t": 0.28120327560801894,
+      "p": 0.7968343870010401,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": -0.16224999999999934,
+      "coefficient": -0.08112499999999967,
+      "se": 0.1195754207602885,
+      "t": -0.6784421036044694,
+      "p": 0.5461378334866878,
+      "vif": 1.0
+     },
+     {
+      "kind": "centerPoint",
+      "effect": null,
+      "coefficient": 0.028374999999999817,
+      "se": 0.20711070409324597,
+      "t": 0.13700402460717212,
+      "p": 0.8997053632121993,
+      "vif": 1.0
+     }
+    ],
+    "s": 0.3382103635313387,
+    "rSquared": 0.9954328012636264,
+    "rSquaredAdj": 0.9832536046332968,
+    "rSquaredPred": null,
+    "press": null,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 8,
+      "ss": 74.79233891666668,
+      "ms": 9.349042364583335,
+      "f": 81.73222187617229,
+      "p": 0.002008957909805587
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 74.523836375,
+      "ms": 24.841278791666667,
+      "f": 217.17014756289862,
+      "p": 0.0005260872529637002
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 74.35291512500001,
+      "ms": 74.35291512500001,
+      "f": 650.0161962211353,
+      "p": 0.00013233795931902196
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 0.14661112500000004,
+      "ms": 0.14661112500000004,
+      "f": 1.2817198308363087,
+      "p": 0.3398895919603042
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 0.024310124999999884,
+      "ms": 0.024310124999999884,
+      "f": 0.21252663672425512,
+      "p": 0.67616102642799
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 3,
+      "ss": 0.21370537499999998,
+      "ms": 0.071235125,
+      "f": 0.622759509993551,
+      "p": 0.6466500593399882
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 0.0390601249999999,
+      "ms": 0.0390601249999999,
+      "f": 0.3414757018435328,
+      "p": 0.6000180746411784
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 0.16560012499999993,
+      "ms": 0.16560012499999993,
+      "f": 1.4477275459244408,
+      "p": 0.31518485585110934
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 0.009045125000000128,
+      "ms": 0.009045125000000128,
+      "f": 0.07907528221267947,
+      "p": 0.7968343870010401
+     },
+     {
+      "kind": "order",
+      "order": 3,
+      "df": 1,
+      "ss": 0.05265012499999957,
+      "ms": 0.05265012499999957,
+      "f": 0.4602836879432576,
+      "p": 0.5461378334866878
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 0.05265012499999957,
+      "ms": 0.05265012499999957,
+      "f": 0.4602836879432576,
+      "p": 0.5461378334866878
+     },
+     {
+      "kind": "curvature",
+      "df": 1,
+      "ss": 0.002147041666666639,
+      "ms": 0.002147041666666639,
+      "f": 0.018770102758562623,
+      "p": 0.8997053632121993
+     },
+     {
+      "kind": "error",
+      "df": 3,
+      "ss": 0.3431587500000008,
+      "ms": 0.11438625000000027,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 11,
+      "ss": 75.13549766666668,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 6.097250000000001,
+      "standardized": 25.495415200014595,
+      "normalScore": 1.4652337926855226,
+      "halfNormalScore": 1.8027430907391904,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 0.27075000000000005,
+      "standardized": 1.1321306597898975,
+      "normalScore": 0.36610635680056963,
+      "halfNormalScore": 0.9208229763683788,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": 0.11024999999999974,
+      "standardized": 0.4610061135432535,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.2718800053992609,
+      "significant": false
+     },
+     {
+      "term": 3,
+      "effect": -0.13974999999999982,
+      "standardized": -0.5843592232895215,
+      "normalScore": -0.7916386077433746,
+      "halfNormalScore": 0.4637077514571791,
+      "significant": false
+     },
+     {
+      "term": 4,
+      "effect": 0.28774999999999995,
+      "standardized": 1.203215502694526,
+      "normalScore": 0.7916386077433746,
+      "halfNormalScore": 1.2418667918433204,
+      "significant": false
+     },
+     {
+      "term": 5,
+      "effect": 0.06725000000000048,
+      "standardized": 0.28120327560801894,
+      "normalScore": -0.36610635680056963,
+      "halfNormalScore": 0.08964235107576257,
+      "significant": false
+     },
+     {
+      "term": 6,
+      "effect": -0.16224999999999934,
+      "standardized": -0.6784421036044694,
+      "normalScore": -1.4652337926855226,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": false
+     }
+    ],
+    "critical": 3.1824463052837095,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": 5.086124999999996
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 2.206625000000004
+       },
+       {
+        "factors": [
+         1
+        ],
+        "coefficient": -0.11662499999999931
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": -0.7039374999999988
+       },
+       {
+        "factors": [
+         0,
+         1
+        ],
+        "coefficient": 0.09237499999999943
+       },
+       {
+        "factors": [
+         0,
+         2
+        ],
+        "coefficient": 0.315312499999999
+       },
+       {
+        "factors": [
+         1,
+         2
+        ],
+        "coefficient": 0.09793749999999979
+       },
+       {
+        "factors": [
+         0,
+         1,
+         2
+        ],
+        "coefficient": -0.040562499999999835
+       }
+      ]
+     }
+    ],
+    "fits": [
+     6.968,
+     12.755,
+     7.149,
+     12.981,
+     6.561,
+     13.248,
+     7.201,
+     13.284,
+     10.04675,
+     10.04675,
+     10.04675,
+     10.04675
+    ],
+    "residuals": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.38525000000000054,
+     0.06225000000000014,
+     -0.01075000000000026,
+     -0.4367500000000004
+    ],
+    "standardized": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1.3153008611736035,
+     0.2125307686127369,
+     -0.03670210060380677,
+     -1.4911295291825337
+    ],
+    "leverage": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.25,
+     0.25,
+     0.25,
+     0.25
+    ]
+   }
+  },
+  {
+   "name": "The filtration rate times 1e150",
+   "input": {
+    "y": [
+     4.5e+151,
+     7.1e+151,
+     4.7999999999999996e+151,
+     6.5e+151,
+     6.8e+151,
+     6e+151,
+     8e+151,
+     6.5e+151,
+     4.3e+151,
+     9.999999999999999e+151,
+     4.5e+151,
+     1.0399999999999999e+152,
+     7.5e+151,
+     8.6e+151,
+     6.999999999999999e+151,
+     9.599999999999999e+151
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ]
+   },
+   "output": {
+    "n": 16,
+    "rank": 6,
+    "cornerPoints": 16,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 7.00625e+151,
+      "se": 1.1043238881777393e+150,
+      "t": 63.44379647135148,
+      "p": 2.3028718499563805e-14,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 2.1624999999999998e+151,
+      "coefficient": 1.0812499999999999e+151,
+      "se": 1.1043238881777393e+150,
+      "t": 9.791058688263877,
+      "p": 1.928319401010981e-06,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 9.875e+150,
+      "coefficient": 4.9375e+150,
+      "se": 1.1043238881777393e+150,
+      "t": 4.471061481923967,
+      "p": 0.0011954552672196197,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 1.4624999999999997e+151,
+      "coefficient": 7.312499999999998e+150,
+      "se": 1.1043238881777393e+150,
+      "t": 6.621698650444355,
+      "p": 5.9150564262140675e-05,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": -1.8125e+151,
+      "coefficient": -9.0625e+150,
+      "se": 1.1043238881777393e+150,
+      "t": -8.206378669354116,
+      "p": 9.413924492782375e-06,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 1.6624999999999997e+151,
+      "coefficient": 8.312499999999999e+150,
+      "se": 1.1043238881777393e+150,
+      "t": 7.527230089821361,
+      "p": 1.999367639483494e-05,
+      "vif": 1.0
+     }
+    ],
+    "s": 4.417295552710957e+150,
+    "rSquared": 0.9659523420033808,
+    "rSquaredAdj": 0.9489285130050712,
+    "rSquaredPred": 0.9128379955286547,
+    "press": 4.9951999999999995e+302,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 5,
+      "ss": 5.5358125e+303,
+      "ms": 1.1071624999999998e+303,
+      "f": 56.741191543882124,
+      "p": 5.140494276443918e-07
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 3.1161874999999997e+303,
+      "ms": 1.0387291666666664e+303,
+      "f": 53.23403800982276,
+      "p": 1.8755084443786767e-06
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 1.8705624999999997e+303,
+      "ms": 1.8705624999999997e+303,
+      "f": 95.86483023702755,
+      "p": 1.928319401010981e-06
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 3.9006250000000006e+302,
+      "ms": 3.9006250000000006e+302,
+      "f": 19.990390775144142,
+      "p": 0.0011954552672196197
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 8.555624999999995e+302,
+      "ms": 8.555624999999995e+302,
+      "f": 43.84689301729659,
+      "p": 5.9150564262140675e-05
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 2,
+      "ss": 2.4196249999999997e+303,
+      "ms": 1.2098124999999999e+303,
+      "f": 62.00192184497117,
+      "p": 2.3142683821727506e-06
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 1.3140625e+303,
+      "ms": 1.3140625e+303,
+      "f": 67.34465086483024,
+      "p": 9.413924492782375e-06
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 1.1055624999999997e+303,
+      "ms": 1.1055624999999997e+303,
+      "f": 56.6591928251121,
+      "p": 1.999367639483494e-05
+     },
+     {
+      "kind": "error",
+      "df": 10,
+      "ss": 1.95125e+302,
+      "ms": 1.9512499999999999e+301,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 15,
+      "ss": 5.730937499999999e+303,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 2.1624999999999998e+151,
+      "standardized": 9.791058688263877,
+      "normalScore": 1.2815515655446004,
+      "halfNormalScore": 1.6448536269514726,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 9.875e+150,
+      "standardized": 4.471061481923967,
+      "normalScore": -0.5244005127080408,
+      "halfNormalScore": 0.12566134685507405,
+      "significant": true
+     },
+     {
+      "term": 2,
+      "effect": 1.4624999999999997e+151,
+      "standardized": 6.621698650444355,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.3853204664075676,
+      "significant": true
+     },
+     {
+      "term": 3,
+      "effect": -1.8125e+151,
+      "standardized": -8.206378669354116,
+      "normalScore": -1.2815515655446004,
+      "halfNormalScore": 1.0364333894937896,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": 1.6624999999999997e+151,
+      "standardized": 7.527230089821361,
+      "normalScore": 0.5244005127080408,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": true
+     }
+    ],
+    "critical": 2.228138851986275,
+    "lenth": null,
+    "equations": [],
+    "fits": [
+     4.625e+151,
+     6.9375e+151,
+     4.625e+151,
+     6.9375e+151,
+     7.425e+151,
+     6.1125e+151,
+     7.425e+151,
+     6.1125e+151,
+     4.425e+151,
+     1.00625e+152,
+     4.425e+151,
+     1.00625e+152,
+     7.224999999999999e+151,
+     9.237499999999999e+151,
+     7.224999999999999e+151,
+     9.237499999999999e+151
+    ],
+    "residuals": [
+     -1.2500000000000002e+150,
+     1.6249999999999977e+150,
+     1.7499999999999974e+150,
+     -4.3749999999999974e+150,
+     -6.2499999999999996e+150,
+     -1.125000000000002e+150,
+     5.7500000000000024e+150,
+     3.875000000000002e+150,
+     -1.2499999999999987e+150,
+     -6.250000000000005e+149,
+     7.500000000000016e+149,
+     3.375e+150,
+     2.7500000000000004e+150,
+     -6.374999999999998e+150,
+     -2.2500000000000033e+150,
+     3.624999999999998e+150
+    ],
+    "standardized": [
+     -0.35794273016525296,
+     0.4653255492148281,
+     0.5011198222313533,
+     -1.2527995555783844,
+     -1.7897136508262643,
+     -0.3221484571487282,
+     1.646536558760164,
+     1.1096224635122844,
+     -0.3579427301652525,
+     -0.1789713650826266,
+     0.2147656380991522,
+     0.9664453714461829,
+     0.7874740063635565,
+     -1.8255079238427891,
+     -0.6442969142974562,
+     1.0380339174792328
+    ],
+    "leverage": [
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375
+    ]
+   }
+  },
+  {
+   "name": "The filtration rate times 1e-150",
+   "input": {
+    "y": [
+     4.5e-149,
+     7.1e-149,
+     4.8e-149,
+     6.5e-149,
+     6.8e-149,
+     6e-149,
+     8e-149,
+     6.5e-149,
+     4.3e-149,
+     1e-148,
+     4.5e-149,
+     1.04e-148,
+     7.5e-149,
+     8.6e-149,
+     7e-149,
+     9.6e-149
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ]
+   },
+   "output": {
+    "n": 16,
+    "rank": 6,
+    "cornerPoints": 16,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 7.00625e-149,
+      "se": 1.1043238881777391e-150,
+      "t": 63.44379647135149,
+      "p": 2.302871849956378e-14,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 2.1625000000000004e-149,
+      "coefficient": 1.0812500000000002e-149,
+      "se": 1.1043238881777391e-150,
+      "t": 9.79105868826388,
+      "p": 1.9283194010109773e-06,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 9.875000000000002e-150,
+      "coefficient": 4.937500000000001e-150,
+      "se": 1.1043238881777391e-150,
+      "t": 4.471061481923968,
+      "p": 0.001195455267219618,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 1.4625e-149,
+      "coefficient": 7.3125e-150,
+      "se": 1.1043238881777391e-150,
+      "t": 6.6216986504443565,
+      "p": 5.9150564262140506e-05,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": -1.8124999999999997e-149,
+      "coefficient": -9.062499999999998e-150,
+      "se": 1.1043238881777391e-150,
+      "t": -8.206378669354116,
+      "p": 9.413924492782383e-06,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 1.6624999999999999e-149,
+      "coefficient": 8.312499999999999e-150,
+      "se": 1.1043238881777391e-150,
+      "t": 7.527230089821362,
+      "p": 1.999367639483492e-05,
+      "vif": 1.0
+     }
+    ],
+    "s": 4.4172955527109564e-150,
+    "rSquared": 0.9659523420033808,
+    "rSquaredAdj": 0.9489285130050712,
+    "rSquaredPred": 0.9128379955286547,
+    "press": 4.995199999999999e-298,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 5,
+      "ss": 5.5358125e-297,
+      "ms": 1.1071625e-297,
+      "f": 56.74119154388214,
+      "p": 5.14049427644391e-07
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 3,
+      "ss": 3.1161875e-297,
+      "ms": 1.0387291666666669e-297,
+      "f": 53.23403800982278,
+      "p": 1.8755084443786722e-06
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 1.8705625000000005e-297,
+      "ms": 1.8705625000000005e-297,
+      "f": 95.86483023702759,
+      "p": 1.9283194010109773e-06
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 3.9006250000000015e-298,
+      "ms": 3.9006250000000015e-298,
+      "f": 19.99039077514415,
+      "p": 0.001195455267219618
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 8.555625e-298,
+      "ms": 8.555625e-298,
+      "f": 43.846893017296615,
+      "p": 5.9150564262140506e-05
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 2,
+      "ss": 2.4196249999999993e-297,
+      "ms": 1.2098124999999996e-297,
+      "f": 62.00192184497117,
+      "p": 2.31426838217275e-06
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 1.3140624999999996e-297,
+      "ms": 1.3140624999999996e-297,
+      "f": 67.34465086483023,
+      "p": 9.413924492782383e-06
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 1.1055624999999999e-297,
+      "ms": 1.1055624999999999e-297,
+      "f": 56.659192825112115,
+      "p": 1.999367639483492e-05
+     },
+     {
+      "kind": "error",
+      "df": 10,
+      "ss": 1.9512499999999995e-298,
+      "ms": 1.9512499999999995e-299,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 15,
+      "ss": 5.7309375e-297,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 2.1625000000000004e-149,
+      "standardized": 9.79105868826388,
+      "normalScore": 1.2815515655446004,
+      "halfNormalScore": 1.6448536269514726,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 9.875000000000002e-150,
+      "standardized": 4.471061481923968,
+      "normalScore": -0.5244005127080408,
+      "halfNormalScore": 0.12566134685507405,
+      "significant": true
+     },
+     {
+      "term": 2,
+      "effect": 1.4625e-149,
+      "standardized": 6.6216986504443565,
+      "normalScore": 0.0,
+      "halfNormalScore": 0.3853204664075676,
+      "significant": true
+     },
+     {
+      "term": 3,
+      "effect": -1.8124999999999997e-149,
+      "standardized": -8.206378669354116,
+      "normalScore": -1.2815515655446004,
+      "halfNormalScore": 1.0364333894937896,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": 1.6624999999999999e-149,
+      "standardized": 7.527230089821362,
+      "normalScore": 0.5244005127080408,
+      "halfNormalScore": 0.6744897501960817,
+      "significant": true
+     }
+    ],
+    "critical": 2.228138851986275,
+    "lenth": null,
+    "equations": [],
+    "fits": [
+     4.6249999999999996e-149,
+     6.9375e-149,
+     4.6249999999999996e-149,
+     6.9375e-149,
+     7.425e-149,
+     6.1125e-149,
+     7.425e-149,
+     6.1125e-149,
+     4.425e-149,
+     1.00625e-148,
+     4.425e-149,
+     1.00625e-148,
+     7.225e-149,
+     9.237500000000001e-149,
+     7.225e-149,
+     9.237500000000001e-149
+    ],
+    "residuals": [
+     -1.250000000000002e-150,
+     1.6250000000000024e-150,
+     1.7500000000000026e-150,
+     -4.374999999999998e-150,
+     -6.250000000000001e-150,
+     -1.1250000000000017e-150,
+     5.75e-150,
+     3.874999999999997e-150,
+     -1.2499999999999975e-150,
+     -6.250000000000053e-151,
+     7.499999999999968e-151,
+     3.3750000000000007e-150,
+     2.75e-150,
+     -6.374999999999997e-150,
+     -2.249999999999999e-150,
+     3.625000000000001e-150
+    ],
+    "standardized": [
+     -0.35794273016525346,
+     0.4653255492148295,
+     0.5011198222313549,
+     -1.2527995555783846,
+     -1.7897136508262648,
+     -0.3221484571487281,
+     1.6465365587601635,
+     1.1096224635122833,
+     -0.3579427301652522,
+     -0.17897136508262798,
+     0.21476563809915084,
+     0.966445371446183,
+     0.7874740063635564,
+     -1.825507923842789,
+     -0.644296914297455,
+     1.0380339174792337
+    ],
+    "leverage": [
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375,
+     0.375
+    ]
+   }
+  },
+  {
+   "name": "The filtration rate a billion off",
+   "input": {
+    "y": [
+     1000000045.0,
+     1000000071.0,
+     1000000048.0,
+     1000000065.0,
+     1000000068.0,
+     1000000060.0,
+     1000000080.0,
+     1000000065.0,
+     1000000043.0,
+     1000000100.0,
+     1000000045.0,
+     1000000104.0,
+     1000000075.0,
+     1000000086.0,
+     1000000070.0,
+     1000000096.0
+    ],
+    "factors": [
+     [
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    ],
+    "terms": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "ranges": [
+     [
+      100,
+      300
+     ],
+     [
+      1000000.0,
+      2000000.0
+     ],
+     [
+      0.001,
+      0.002
+     ],
+     [
+      -5,
+      5
+     ]
+    ]
+   },
+   "output": {
+    "n": 16,
+    "rank": 11,
+    "cornerPoints": 16,
+    "centerPoints": 0,
+    "blocks": 1,
+    "model": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "coefficients": [
+     {
+      "kind": "constant",
+      "effect": null,
+      "coefficient": 1000000070.0625,
+      "se": 1.2639842760097928,
+      "t": 791149137.7245206,
+      "p": 6.1236740537500155e-44,
+      "vif": null
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "effect": 21.625,
+      "coefficient": 10.8125,
+      "se": 1.2639842760097928,
+      "t": 8.554299452310774,
+      "p": 0.0003595891683933829,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "effect": 3.125,
+      "coefficient": 1.5625,
+      "se": 1.2639842760097928,
+      "t": 1.236170441085372,
+      "p": 0.27129685102881634,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "effect": 9.875,
+      "coefficient": 4.9375,
+      "se": 1.2639842760097928,
+      "t": 3.906298593829775,
+      "p": 0.011337142552897321,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "effect": 14.625,
+      "coefficient": 7.3125,
+      "se": 1.2639842760097928,
+      "t": 5.7852776642795405,
+      "p": 0.0021718053633182745,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "effect": 0.125,
+      "coefficient": 0.0625,
+      "se": 1.2639842760097928,
+      "t": 0.049446817643414874,
+      "p": 0.9624776610019494,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "effect": -18.125,
+      "coefficient": -9.0625,
+      "se": 1.2639842760097928,
+      "t": -7.169788558295157,
+      "p": 0.0008208468176195261,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "effect": 16.625,
+      "coefficient": 8.3125,
+      "se": 1.2639842760097928,
+      "t": 6.576426746574178,
+      "p": 0.001220013997702222,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 7,
+      "effect": 2.375,
+      "coefficient": 1.1875,
+      "se": 1.2639842760097928,
+      "t": 0.9394895352248827,
+      "p": 0.39061263927064677,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 8,
+      "effect": -0.375,
+      "coefficient": -0.1875,
+      "se": 1.2639842760097928,
+      "t": -0.14834045293024462,
+      "p": 0.8878709866310034,
+      "vif": 1.0
+     },
+     {
+      "kind": "term",
+      "term": 9,
+      "effect": -1.125,
+      "coefficient": -0.5625,
+      "se": 1.2639842760097928,
+      "t": -0.4450213587907339,
+      "p": 0.6749088951922643,
+      "vif": 1.0
+     }
+    ],
+    "s": 5.055937104039171,
+    "rSquared": 0.9776978024974099,
+    "rSquaredAdj": 0.9330934074922297,
+    "rSquaredPred": 0.7716254975734773,
+    "press": 1308.8,
+    "anova": [
+     {
+      "kind": "model",
+      "df": 10,
+      "ss": 5603.125,
+      "ms": 560.3125,
+      "f": 21.91931540342298,
+      "p": 0.0016344779386651223
+     },
+     {
+      "kind": "order",
+      "order": 1,
+      "df": 4,
+      "ss": 3155.25,
+      "ms": 788.8125,
+      "f": 30.858190709046454,
+      "p": 0.0010175497187578496
+     },
+     {
+      "kind": "term",
+      "term": 0,
+      "df": 1,
+      "ss": 1870.5625,
+      "ms": 1870.5625,
+      "f": 73.1760391198044,
+      "p": 0.0003595891683933829
+     },
+     {
+      "kind": "term",
+      "term": 1,
+      "df": 1,
+      "ss": 39.0625,
+      "ms": 39.0625,
+      "f": 1.528117359413203,
+      "p": 0.27129685102881634
+     },
+     {
+      "kind": "term",
+      "term": 2,
+      "df": 1,
+      "ss": 390.0625,
+      "ms": 390.0625,
+      "f": 15.25916870415648,
+      "p": 0.011337142552897321
+     },
+     {
+      "kind": "term",
+      "term": 3,
+      "df": 1,
+      "ss": 855.5625,
+      "ms": 855.5625,
+      "f": 33.469437652811735,
+      "p": 0.0021718053633182745
+     },
+     {
+      "kind": "order",
+      "order": 2,
+      "df": 6,
+      "ss": 2447.875,
+      "ms": 407.9791666666667,
+      "f": 15.960065199674002,
+      "p": 0.004019363555300929
+     },
+     {
+      "kind": "term",
+      "term": 4,
+      "df": 1,
+      "ss": 0.0625,
+      "ms": 0.0625,
+      "f": 0.0024449877750611247,
+      "p": 0.9624776610019494
+     },
+     {
+      "kind": "term",
+      "term": 5,
+      "df": 1,
+      "ss": 1314.0625,
+      "ms": 1314.0625,
+      "f": 51.40586797066015,
+      "p": 0.0008208468176195261
+     },
+     {
+      "kind": "term",
+      "term": 6,
+      "df": 1,
+      "ss": 1105.5625,
+      "ms": 1105.5625,
+      "f": 43.24938875305624,
+      "p": 0.001220013997702222
+     },
+     {
+      "kind": "term",
+      "term": 7,
+      "df": 1,
+      "ss": 22.5625,
+      "ms": 22.5625,
+      "f": 0.882640586797066,
+      "p": 0.39061263927064677
+     },
+     {
+      "kind": "term",
+      "term": 8,
+      "df": 1,
+      "ss": 0.5625,
+      "ms": 0.5625,
+      "f": 0.022004889975550123,
+      "p": 0.8878709866310034
+     },
+     {
+      "kind": "term",
+      "term": 9,
+      "df": 1,
+      "ss": 5.0625,
+      "ms": 5.0625,
+      "f": 0.1980440097799511,
+      "p": 0.6749088951922643
+     },
+     {
+      "kind": "error",
+      "df": 5,
+      "ss": 127.8125,
+      "ms": 25.5625,
+      "f": null,
+      "p": null
+     },
+     {
+      "kind": "total",
+      "df": 15,
+      "ss": 5730.9375,
+      "ms": null,
+      "f": null,
+      "p": null
+     }
+    ],
+    "aliased": [],
+    "aliases": [],
+    "effects": [
+     {
+      "term": 0,
+      "effect": 21.625,
+      "standardized": 8.554299452310774,
+      "normalScore": 1.6448536269514726,
+      "halfNormalScore": 1.9599639845400543,
+      "significant": true
+     },
+     {
+      "term": 1,
+      "effect": 3.125,
+      "standardized": 1.236170441085372,
+      "normalScore": 0.12566134685507405,
+      "halfNormalScore": 0.5977601260424784,
+      "significant": false
+     },
+     {
+      "term": 2,
+      "effect": 9.875,
+      "standardized": 3.906298593829775,
+      "normalScore": 0.3853204664075676,
+      "halfNormalScore": 0.7554150263604693,
+      "significant": true
+     },
+     {
+      "term": 3,
+      "effect": 14.625,
+      "standardized": 5.7852776642795405,
+      "normalScore": 0.6744897501960817,
+      "halfNormalScore": 0.9345892910734801,
+      "significant": true
+     },
+     {
+      "term": 4,
+      "effect": 0.125,
+      "standardized": 0.049446817643414874,
+      "normalScore": -0.3853204664075676,
+      "halfNormalScore": 0.06270677794321379,
+      "significant": false
+     },
+     {
+      "term": 5,
+      "effect": -18.125,
+      "standardized": -7.169788558295157,
+      "normalScore": -1.6448536269514726,
+      "halfNormalScore": 1.439531470938456,
+      "significant": true
+     },
+     {
+      "term": 6,
+      "effect": 16.625,
+      "standardized": 6.576426746574178,
+      "normalScore": 1.0364333894937896,
+      "halfNormalScore": 1.150349380376008,
+      "significant": true
+     },
+     {
+      "term": 7,
+      "effect": 2.375,
+      "standardized": 0.9394895352248827,
+      "normalScore": -0.12566134685507405,
+      "halfNormalScore": 0.4537621901698794,
+      "significant": false
+     },
+     {
+      "term": 8,
+      "effect": -0.375,
+      "standardized": -0.14834045293024462,
+      "normalScore": -0.6744897501960817,
+      "halfNormalScore": 0.1891184262727925,
+      "significant": false
+     },
+     {
+      "term": 9,
+      "effect": -1.125,
+      "standardized": -0.4450213587907339,
+      "normalScore": -1.0364333894937896,
+      "halfNormalScore": 0.31863936396437514,
+      "significant": false
+     }
+    ],
+    "critical": 2.5705818356363155,
+    "lenth": null,
+    "equations": [
+     {
+      "levels": [],
+      "terms": [
+       {
+        "factors": [],
+        "coefficient": 999999985.625
+       },
+       {
+        "factors": [
+         0
+        ],
+        "coefficient": 0.378125
+       },
+       {
+        "factors": [
+         1
+        ],
+        "coefficient": -4.25e-06
+       },
+       {
+        "factors": [
+         2
+        ],
+        "coefficient": 39000.0
+       },
+       {
+        "factors": [
+         3
+        ],
+        "coefficient": -1.4125
+       },
+       {
+        "factors": [
+         0,
+         1
+        ],
+        "coefficient": 1.25e-09
+       },
+       {
+        "factors": [
+         0,
+         2
+        ],
+        "coefficient": -181.25
+       },
+       {
+        "factors": [
+         0,
+         3
+        ],
+        "coefficient": 0.016625
+       },
+       {
+        "factors": [
+         1,
+         2
+        ],
+        "coefficient": 0.00475
+       },
+       {
+        "factors": [
+         1,
+         3
+        ],
+        "coefficient": -7.5e-08
+       },
+       {
+        "factors": [
+         2,
+         3
+        ],
+        "coefficient": -225.0
+       }
+      ]
+     }
+    ],
+    "fits": [
+     1000000045.1875,
+     1000000068.1875,
+     1000000046.1875,
+     1000000069.4375,
+     1000000071.9375,
+     1000000058.6875,
+     1000000077.6875,
+     1000000064.6875,
+     1000000044.6875,
+     1000000100.9375,
+     1000000044.9375,
+     1000000101.4375,
+     1000000069.1875,
+     1000000089.1875,
+     1000000074.1875,
+     1000000094.4375
+    ],
+    "residuals": [
+     -0.1875,
+     2.8125,
+     1.8125,
+     -4.4375,
+     -3.9375,
+     1.3125,
+     2.3125,
+     0.3125,
+     -1.6875,
+     -0.9375,
+     0.0625,
+     2.5625,
+     5.8125,
+     -3.1875,
+     -4.1875,
+     1.5625
+    ],
+    "standardized": [
+     -0.06633986731302698,
+     0.9950980096954046,
+     0.6412853840259274,
+     -1.570043526408305,
+     -1.3931372135735665,
+     0.4643790711911888,
+     0.818191696860666,
+     0.11056644552171162,
+     -0.5970588058172428,
+     -0.33169933656513484,
+     0.022113289104342324,
+     0.9066448532780352,
+     2.056535886703836,
+     -1.1277777443214585,
+     -1.4815903699909356,
+     0.5528322276085581
+    ],
+    "leverage": [
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875,
+     0.6875
+    ]
+   }
+  }
+ ]
+}

@@ -21,6 +21,7 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("nonparametricTests.py", "src/analyses/references/nonparametric-tests.json"),
     ("equivalenceTests.py", "src/analyses/references/equivalence-tests.json"),
     ("powerSampleSize.py", "src/analyses/references/power-sample-size.json"),
+    ("designPower.py", "src/analyses/references/design-power.json"),
     ("sampleSize.py", "src/analyses/references/sample-size.json"),
     ("normality.py", "src/analyses/references/normality.json"),
     ("capability.py", "src/analyses/references/capability.json"),
@@ -45,6 +46,11 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("glmRegression.py", "src/analyses/references/glm-regression.json"),
     ("generalLinearModel.py", "src/analyses/references/general-linear-model.json"),
     ("responseOptimizer.py", "src/analyses/references/response-optimizer.json"),
+    ("factorial.py", "src/analyses/references/factorial.json"),
+    ("responseSurface.py", "src/analyses/references/response-surface.json"),
+    ("mixture.py", "src/analyses/references/mixture.json"),
+    ("taguchi.py", "src/analyses/references/taguchi.json"),
+    ("surfacePlots.py", "src/analyses/references/surface-plots.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -94,6 +100,7 @@ scripts!(
     "nonparametricTests.py",
     "equivalenceTests.py",
     "powerSampleSize.py",
+    "designPower.py",
     "sampleSize.py",
     "normality.py",
     "capability.py",
@@ -117,5 +124,10 @@ scripts!(
     "fitRegression.py",
     "glmRegression.py",
     "generalLinearModel.py",
-    "responseOptimizer.py"
+    "responseOptimizer.py",
+    "factorial.py",
+    "responseSurface.py",
+    "surfacePlots.py",
+    "mixture.py",
+    "taguchi.py"
 );

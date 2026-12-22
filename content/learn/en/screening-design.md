@@ -3,7 +3,7 @@ title: Screening designs: Plackett-Burman and definitive screening
 description: How screening designs find the few factors that matter among many: Plackett-Burman and definitive screening designs, run counts, aliasing and a worked example.
 slug: screening-design
 category: doe
-tools: stat.doe.screening
+tools: stat.doe.screening.plackett-burman
 related: factorial-design, effects-plots, doe-explained, sample-size-plackett-burman-design, response-surface-design
 updated: 2026-12-02
 ---

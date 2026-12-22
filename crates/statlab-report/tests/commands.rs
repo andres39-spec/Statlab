@@ -147,6 +147,16 @@ fn sample(id: &str) -> Json {
             "continuous": [1], "categorical": [2], "model": "linear", "level": 0.95,
         }),
         "stat.regression.best-subsets" => json!({ "response": 0, "free": [1, 6], "always": [], "best": 2 }),
+        "stat.doe.factorial.analyze" => {
+            json!({ "response": 0, "factors": [2], "blocks": -1, "order": 2, "curvature": true, "alpha": 0.05, "residuals": true })
+        }
+        "stat.doe.response-surface.analyze" => {
+            json!({ "response": 0, "factors": [1, 6], "blocks": -1, "model": "full", "alpha": 0.05, "residuals": true })
+        }
+        "stat.doe.taguchi.analyze" => json!({ "responses": [0, 6], "factors": [2], "signal": "nominal", "alpha": 0.05 }),
+        "stat.doe.mixture.analyze" => json!({
+            "response": 0, "components": [1, 6], "blocks": -1, "model": "quadratic", "pseudo": false, "alpha": 0.05, "trace": true, "residuals": true,
+        }),
         "stat.regression.binary-logistic" => json!({
             "response": 2, "trials": -1, "event": "B", "continuous": [1], "categorical": [], "model": "linear", "link": "logit", "level": 0.95, "residuals": true, "predict": true,
         }),
@@ -215,6 +225,14 @@ fn sample(id: &str) -> Json {
         "stat.power.estimation" => json!({
             "parameter": "proportion", "planning": 0.1, "known": false, "length": 1, "margins": [0.03, 0.05], "sizes": [], "interval": "two-sided", "level": 95,
         }),
+        "stat.power.factorial" => json!({
+            "factors": 3, "corners": 8, "order": 2, "replicates": [2, 3], "effects": [1.5], "powers": [],
+            "centers": 2, "blocks": false, "curvature": true, "sigma": 2, "alpha": 0.05,
+        }),
+        "stat.power.plackett-burman" => json!({
+            "factors": 7, "corners": 12, "replicates": [], "effects": [2, 3], "powers": [0.8],
+            "centers": 0, "blocks": true, "curvature": true, "sigma": 1, "alpha": 0.05,
+        }),
         "stat.power.tolerance-intervals" => json!({
             "coverage": 95, "targets": [], "sizes": [100, 1000], "interval": "one-sided", "level": 95, "probability": 0.05,
         }),
@@ -243,6 +261,7 @@ fn sample(id: &str) -> Json {
         "graph.bar" => {
             json!({ "bars": "function", "ys": [0], "stat": "mean", "categories": [2, 5], "layout": "cluster", "percent": "none", "order": "alphabetical", "labels": true })
         }
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => json!({ "z": 0, "y": 1, "x": 6, "mesh": 12, "levels": 4 }),
         "graph.pie" => {
             json!({ "pies": "table", "columns": [6], "categories": 5, "by": 2, "order": "decreasing", "combine": 5, "labels": "both" })
         }
@@ -305,7 +324,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 96);
+    assert_eq!(ANALYSES.len(), 105);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);
@@ -395,6 +414,14 @@ fn refuses_settings_that_are_not_of_the_commands_shape_whatever_the_file_says() 
     assert_eq!(changed("stat.power.one-t", json!({ "sizes": [1] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.one-proportion", json!({ "hypothesized": 1 })), Outcome::Invalid);
     assert_eq!(changed("stat.power.one-way", json!({ "differences": [-1] })), Outcome::Invalid);
+    // A design's power takes a design that exists: a factorial's run count among its fractions, a
+    // Plackett-Burman's runs more than its factors.
+    assert_eq!(changed("stat.power.factorial", json!({ "corners": 6 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.factorial", json!({ "corners": 4 })), Outcome::Run);
+    assert_eq!(changed("stat.power.factorial", json!({ "order": 4 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.plackett-burman", json!({ "factors": 12 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.plackett-burman", json!({ "corners": 16 })), Outcome::Invalid);
+    assert_eq!(changed("stat.power.plackett-burman", json!({ "effects": [0] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.estimation", json!({ "sizes": [10] })), Outcome::Invalid);
     assert_eq!(changed("stat.power.estimation", json!({ "planning": 1.5 })), Outcome::Invalid);
     assert_eq!(changed("stat.power.estimation", json!({ "parameter": "rate", "planning": 1.5 })), Outcome::Run);

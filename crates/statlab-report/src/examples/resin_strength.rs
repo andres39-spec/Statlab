@@ -1,6 +1,7 @@
 //! Example 3 (v1's `src/examples/resinStrength.ts`): which resin supplier should a lab approve? A
 //! calculated column, interval plots, a one-way ANOVA with Tukey's comparisons, analysis of means,
-//! a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatterplots, a matrix plot and a bubble plot, a distribution plot of
+//! a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatterplots, a matrix plot and a bubble plot, a mixture
+//! trial of the three resins blended, a distribution plot of
 //! the risk below the minimum strength, a Weibull probability plot of fatigue life, and I and MR
 //! charts of incoming lots.
 
@@ -19,6 +20,30 @@ pub const MINIMUM_STRENGTH: f64 = 45.0;
 /// Supplier B's strength as the distribution plot draws it: the mean and standard deviation, rounded.
 pub const SUPPLIER_B: (f64, f64) = (48.33, 1.44);
 
+/// The blend trial: 300 g batches of the three suppliers' pellets on a {3, 2} simplex lattice with
+/// the centroid and the axial check blends, the pure resins and the centroid made twice, each
+/// run's grams of A, B and C and the strength of its bars (MPa).
+const BLENDS: [(f64, f64, f64, f64); 14] = [
+    (300.0, 0.0, 0.0, 52.4),
+    (0.0, 300.0, 0.0, 47.7),
+    (0.0, 0.0, 300.0, 50.2),
+    (150.0, 150.0, 0.0, 51.2),
+    (150.0, 0.0, 150.0, 50.0),
+    (0.0, 150.0, 150.0, 49.6),
+    (100.0, 100.0, 100.0, 50.2),
+    (200.0, 50.0, 50.0, 51.7),
+    (50.0, 200.0, 50.0, 49.8),
+    (50.0, 50.0, 200.0, 49.6),
+    (300.0, 0.0, 0.0, 51.6),
+    (0.0, 300.0, 0.0, 48.5),
+    (0.0, 0.0, 300.0, 49.8),
+    (100.0, 100.0, 100.0, 50.7),
+];
+
+fn values(column: Vec<f64>) -> Option<ColumnValues> {
+    Some(ColumnValues::Same(number_cells(column)))
+}
+
 fn named(en: &'static str, es: &'static str) -> Localized {
     Localized { en, es }
 }
@@ -34,8 +59,8 @@ pub fn resin_strength() -> Example {
         file: named("resin-strength", "resistencia-de-resina"),
         title: named("Choosing a resin supplier in the lab", "Elegir proveedor de resina en el laboratorio"),
         summary: named(
-            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, an interval plot, a one-way ANOVA with Tukey’s comparisons, a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatter, matrix and bubble plots, a regression of strength on mold temperature, moisture and supplier with its terms chosen stepwise, the best subsets of the bars’ measurements, the settings that best meet the strength and elongation goals at once, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, and I and MR charts of incoming lots.",
-            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, una gráfica de intervalos, un ANOVA de un factor con las comparaciones de Tukey, una prueba de varianzas iguales, las pruebas de Kruskal-Wallis y de la mediana de Mood, gráficas de dispersión, de matriz y de burbujas, una regresión de la resistencia sobre la temperatura del molde, la humedad y el proveedor con sus términos elegidos por pasos, los mejores subconjuntos de las mediciones de las probetas, los valores que mejor cumplen a la vez las metas de resistencia y elongación, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull y gráficas I y MR de los lotes que llegan.",
+            "Which supplier’s resin is strong enough? 45 test bars from three suppliers: a column made with the calculator, an interval plot, a one-way ANOVA with Tukey’s comparisons, a test for equal variances, the Kruskal-Wallis and Mood’s median tests, scatter, matrix and bubble plots, a regression of strength on mold temperature, moisture and supplier with its terms chosen stepwise, the best subsets of the bars’ measurements, the settings that best meet the strength and elongation goals at once, a mixture trial of the three resins blended, the risk below the minimum strength on a distribution plot, fatigue life on a Weibull plot, and I and MR charts of incoming lots.",
+            "¿La resina de qué proveedor es suficientemente resistente? 45 probetas de tres proveedores: una columna hecha con la calculadora, una gráfica de intervalos, un ANOVA de un factor con las comparaciones de Tukey, una prueba de varianzas iguales, las pruebas de Kruskal-Wallis y de la mediana de Mood, gráficas de dispersión, de matriz y de burbujas, una regresión de la resistencia sobre la temperatura del molde, la humedad y el proveedor con sus términos elegidos por pasos, los mejores subconjuntos de las mediciones de las probetas, los valores que mejor cumplen a la vez las metas de resistencia y elongación, un experimento de mezclas de las tres resinas, el riesgo bajo la resistencia mínima en una gráfica de distribución, la vida a fatiga en una gráfica de Weibull y gráficas I y MR de los lotes que llegan.",
         ),
         columns: vec![
             ExampleColumn {
@@ -59,6 +84,34 @@ pub fn resin_strength() -> Example {
             numeric("elongation", named("Elongation", "Elongación"), RESIN_ELONGATION),
             numeric("viscosity", named("Viscosity", "Viscosidad"), RESIN_VISCOSITY),
             numeric("cycles", named("Cycles", "Ciclos"), RESIN_CYCLES),
+            ExampleColumn {
+                key: "blendA",
+                name: named("Blend A (g)", "Mezcla A (g)"),
+                kind: ColumnType::Numeric,
+                values: values(BLENDS.iter().map(|b| b.0).collect()),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "blendB",
+                name: named("Blend B (g)", "Mezcla B (g)"),
+                kind: ColumnType::Numeric,
+                values: values(BLENDS.iter().map(|b| b.1).collect()),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "blendC",
+                name: named("Blend C (g)", "Mezcla C (g)"),
+                kind: ColumnType::Numeric,
+                values: values(BLENDS.iter().map(|b| b.2).collect()),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "blendStrength",
+                name: named("Blend strength", "Resistencia mezcla"),
+                kind: ColumnType::Numeric,
+                values: values(BLENDS.iter().map(|b| b.3).collect()),
+                formula: None,
+            },
         ],
         givens: &["0.01", "10,000", "446"],
         items: vec![
@@ -211,6 +264,15 @@ pub fn resin_strength() -> Example {
                 ])
             }),
             N::optimizer,
+            step("stat.doe.mixture.analyze", |c, _| {
+                object([
+                    ("response", text(c("blendStrength"))),
+                    ("components", names(c, ["blendA", "blendB", "blendC"])),
+                    ("blocks", Js::Null),
+                    ("model", text("quadratic")),
+                ])
+            }),
+            N::blend,
             step("graph.bubble", |c, _| {
                 object([
                     ("y", text(c("strength"))),

@@ -37,6 +37,14 @@ pub const TESTS: &[Test] = &[
     ("distributions: stores the density of every value in a column in a new column", distributions_density),
     ("gage worksheet: writes a crossed study's runs in the standard order, with the operators' names", gage_worksheet_standard),
     ("gage worksheet: shuffles the parts within each operator and trial, and refuses what it cannot write", gage_worksheet_shuffled),
+    ("factorial design: writes a half fraction in the standard order, with a text factor", factorial_design),
+    ("general factorial design: writes every combination of three temperatures and two suppliers in two blocks", general_design),
+    ("plackett-burman design: lays out replicates as blocks with center points, shuffled within each", plackett_burman_design),
+    ("response surface design: writes a central composite design in two orthogonal blocks", composite_design),
+    ("response surface design: writes a Box-Behnken design with a block for each replicate", box_behnken_design),
+    ("mixture design: writes the Learn article's augmented simplex lattice", mixture_lattice),
+    ("mixture design: writes the extreme vertices of a flare's limits", mixture_extreme_vertices),
+    ("taguchi design: writes an L9 of numbers and words, naming the interaction a factor mixes with", taguchi_l9),
     ("tools: each links to its Learn article, in a new tab", learn_links),
 ];
 
@@ -699,5 +707,364 @@ fn gage_worksheet_shuffled(site: &Site) -> Result<()> {
         assert!(operators[k * 10..(k + 1) * 10].iter().all(|name| *name == ["A", "B", "C"][k % 3]));
     }
     assert!(parts.chunks(10).any(|block| block != (1..=10).collect::<Vec<i64>>()));
+    tool.page.no_errors()
+}
+
+const FACTORIAL: [&str; 4] = ["Stat", "DOE", "Factorial design", "Create 2-level factorial design"];
+
+fn factorial_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &FACTORIAL)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "3");
+    tool.wait_status("8 runs: 8 corner runs and 0 center points, in 1 block. Full factorial: every effect can be estimated on its own.")?;
+    tool.fill("Number of factors", "4")?;
+    // Four factors start at the half fraction of resolution IV; the full factorial is offered too.
+    assert_eq!(tool.value("combobox", "Runs")?, "8");
+    tool.choose_in("Runs", "16 runs, full factorial")?;
+    tool.wait_status("16 runs: 16 corner runs and 0 center points, in 1 block. Full factorial: every effect can be estimated on its own.")?;
+    tool.choose_in("Runs", "8 runs, 1/2 fraction, resolution IV")?;
+    tool.fill("Factor 1: name", "Temp")?;
+    tool.fill("Factor 1: low", "160")?;
+    tool.fill("Factor 1: high", "180")?;
+    tool.fill("Factor 4: name", "Supplier")?;
+    tool.fill("Factor 4: low", "Acme")?;
+    tool.fill("Factor 4: high", "Best")?;
+    // A name used twice, and center points with a factor in words: OK waits.
+    tool.fill("Factor 2: name", "Temp")?;
+    tool.wait_status("Factor 2 needs a name no other factor has and two different levels: two numbers, or two words.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Factor 2: name", "B")?;
+    tool.fill("Center points per block", "2")?;
+    tool.wait_status("Center points need every factor in numbers; factor 4 has words for its levels.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Center points per block", "0")?;
+    tool.click("checkbox", "Randomize the runs within each block")?;
+    tool.wait_status(
+        "8 runs: 8 corner runs and 0 center points, in 1 block. Generators: D = ABC. Defining relation: I = ABCD. \
+         Aliases, up to three factors: A + BCD; B + ACD; C + ABD; D + ABC; AB + CD; AC + BD; AD + BC.",
+    )?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(log, "Created a 2-level factorial design: 4 factors, 8 runs, 1 block, in columns C4 to C11, in standard order.");
+    let names: Vec<&Value> = (3..11).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(
+        names,
+        [
+            &json!("Std order"),
+            &json!("Run order"),
+            &json!("Center pt"),
+            &json!("Blocks"),
+            &json!("Temp"),
+            &json!("B"),
+            &json!("C"),
+            &json!("Supplier")
+        ]
+    );
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[3]["values"]), numbers(&[1., 2., 3., 4., 5., 6., 7., 8.]));
+    assert_eq!(norm(&worksheet[4]["values"]), numbers(&[1., 2., 3., 4., 5., 6., 7., 8.]));
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1.; 8]));
+    assert_eq!(norm(&worksheet[6]["values"]), numbers(&[1.; 8]));
+    assert_eq!(norm(&worksheet[7]["values"]), numbers(&[160., 180., 160., 180., 160., 180., 160., 180.]));
+    assert_eq!(norm(&worksheet[8]["values"]), numbers(&[-1., -1., 1., 1., -1., -1., 1., 1.]));
+    assert_eq!(norm(&worksheet[9]["values"]), numbers(&[-1., -1., -1., -1., 1., 1., 1., 1.]));
+    // D = ABC, as the e-Handbook's 2^(4-1) design gives it.
+    assert_eq!(worksheet[10]["values"], json!(["Acme", "Best", "Best", "Acme", "Best", "Acme", "Acme", "Best"]));
+    assert_eq!(worksheet[10]["type"], json!("text"));
+    tool.page.no_errors()
+}
+
+const GENERAL: [&str; 4] = ["Stat", "DOE", "Factorial design", "Create general full factorial design"];
+
+fn general_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &GENERAL)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "2");
+    let analyze = "Every main effect and interaction can be estimated. Analyze the results with Stat › ANOVA › General linear model.";
+    tool.wait_status(&format!("6 runs: every combination of 3 × 2 levels, in 1 block. {analyze}"))?;
+    tool.fill("Factor 1: name", "Temp")?;
+    tool.fill("Factor 1: levels", "150; 175; 150")?;
+    tool.wait_status("Factor 1 needs a name no other factor has and from 2 to 100 different levels, separated by semicolons.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Factor 1: levels", "150; 175; 200")?;
+    tool.fill("Factor 2: name", "Supplier")?;
+    tool.fill("Factor 2: levels", "North; South")?;
+    tool.fill("Replicates", "2")?;
+    tool.choose_in("Blocks", "2 blocks")?;
+    tool.click("checkbox", "Randomize the runs within each block")?;
+    tool.wait_status(&format!("12 runs: every combination of 3 × 2 levels, in 2 blocks. {analyze}"))?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(log, "Created a general full factorial design: 2 factors, 12 runs, 2 blocks, in columns C4 to C9, in standard order.");
+    let names: Vec<&Value> = (3..9).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(
+        names,
+        [&json!("Std order"), &json!("Run order"), &json!("Center pt"), &json!("Blocks"), &json!("Temp"), &json!("Supplier")]
+    );
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[3]["values"]), numbers(&(1..=12).map(f64::from).collect::<Vec<_>>()));
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1.; 12]));
+    assert_eq!(norm(&worksheet[6]["values"]), numbers(&[1., 1., 1., 1., 1., 1., 2., 2., 2., 2., 2., 2.]));
+    assert_eq!(norm(&worksheet[7]["values"]), numbers(&[150., 150., 175., 175., 200., 200., 150., 150., 175., 175., 200., 200.]));
+    assert_eq!(
+        worksheet[8]["values"],
+        json!(["North", "South", "North", "South", "North", "South", "North", "South", "North", "South", "North", "South"])
+    );
+    assert_eq!(worksheet[8]["type"], json!("text"));
+    tool.page.no_errors()
+}
+
+const RESPONSE_SURFACE: [&str; 4] = ["Stat", "DOE", "Response surface design", "Create response surface design"];
+
+const FIT_QUADRATIC: &str = "Analyze the results with Stat › DOE › Response surface design › Analyze response surface design.";
+
+fn composite_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &RESPONSE_SURFACE)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "3");
+    assert_eq!(tool.value("textbox", "Center points")?, "6");
+    tool.wait_status(&format!(
+        "20 runs: 8 cube runs, 6 axial points at α = 1.68179 and 6 center points, in 1 block. The factors run over A from -1.68179 to \
+         1.68179; B from -1.68179 to 1.68179; C from -1.68179 to 1.68179. {FIT_QUADRATIC}"
+    ))?;
+    tool.fill("Number of factors", "2")?;
+    tool.fill("Factor 1: name", "Temp")?;
+    tool.fill("Factor 1: low", "10")?;
+    tool.fill("Factor 1: high", "20")?;
+    tool.fill("Factor 2: name", "Time")?;
+    tool.fill("Factor 2: low", "1")?;
+    tool.fill("Factor 2: high", "3")?;
+    tool.click("radio", "Orthogonal blocks")?;
+    tool.wait_status("Orthogonal blocks need the design in 2 or more blocks.")?;
+    assert!(tool.ok_disabled()?);
+    tool.choose_in("Blocks", "2 blocks: the cube, then the axial points")?;
+    tool.click("checkbox", "Randomize the runs within each block")?;
+    tool.wait_status(&format!(
+        "14 runs: 4 cube runs, 4 axial points at α = 1.41421 and 6 center points, in 2 blocks. The factors run over Temp from 7.92893 \
+         to 22.0711; Time from 0.585786 to 3.41421. {FIT_QUADRATIC}"
+    ))?;
+    assert_eq!(tool.value("textbox", "Center points in each cube block")?, "3");
+    assert_eq!(tool.value("textbox", "Center points in the axial block")?, "3");
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created a central composite design: 2 factors, 14 runs, 2 blocks, α = 1.41421, in columns C4 to C9, in standard order."
+    );
+    let names: Vec<&Value> = (3..9).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(names, [&json!("Std order"), &json!("Run order"), &json!("Pt type"), &json!("Blocks"), &json!("Temp"), &json!("Time")]);
+    let numbers = |values: &[f64]| norm(&json!(values));
+    let alpha = std::f64::consts::SQRT_2;
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1., 1., 1., 1., 0., 0., 0., -1., -1., -1., -1., 0., 0., 0.]));
+    assert_eq!(norm(&worksheet[6]["values"]), numbers(&[[1.; 7], [2.; 7]].concat()));
+    assert_eq!(
+        norm(&worksheet[7]["values"]),
+        numbers(&[10., 20., 10., 20., 15., 15., 15., 15. - alpha * 5., 15. + alpha * 5., 15., 15., 15., 15., 15.])
+    );
+    assert_eq!(norm(&worksheet[8]["values"]), numbers(&[1., 1., 3., 3., 2., 2., 2., 2., 2., 2. - alpha, 2. + alpha, 2., 2., 2.]));
+    tool.page.no_errors()
+}
+
+fn box_behnken_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &RESPONSE_SURFACE)?;
+    tool.click("radio", "Box-Behnken")?;
+    let edges = "runs at the middles of the edges";
+    tool.wait_status(&format!("15 runs: 12 {edges} and 3 center points, in 1 block; each factor takes three levels. {FIT_QUADRATIC}"))?;
+    assert_eq!(tool.value("textbox", "Center points")?, "3");
+    tool.fill("Number of factors", "8")?;
+    tool.wait_status("Give a whole number of factors from 3 to 7.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Number of factors", "3")?;
+    tool.fill("Replicates", "2")?;
+    tool.click("checkbox", "Put each replicate in a block of its own")?;
+    tool.fill("Seed", "7")?;
+    tool.wait_status(&format!("30 runs: 24 {edges} and 6 center points, in 2 blocks; each factor takes three levels. {FIT_QUADRATIC}"))?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created a Box-Behnken design: 3 factors, 30 runs, 2 blocks, in columns C4 to C10, the runs shuffled within each block (seed 7)."
+    );
+    let column = |j: usize| -> Vec<f64> { worksheet[j]["values"].as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
+    let (standard, point, blocks) = (column(3), column(5), column(6));
+    assert_eq!(blocks, [[1.; 15], [2.; 15]].concat());
+    for b in 0..2 {
+        let mut order: Vec<f64> = standard[b * 15..(b + 1) * 15].to_vec();
+        order.sort_by(f64::total_cmp);
+        assert_eq!(order, (b * 15 + 1..=(b + 1) * 15).map(|i| i as f64).collect::<Vec<_>>());
+        let block = &point[b * 15..(b + 1) * 15];
+        assert_eq!((block.iter().filter(|&&p| p == 2.).count(), block.iter().filter(|&&p| p == 0.).count()), (12, 3));
+    }
+    // Each run sets two factors at ±1 and one at 0, or all three at 0.
+    let settings: Vec<Vec<f64>> = (7..10).map(column).collect();
+    for (i, &kind) in point.iter().enumerate() {
+        let zeros = settings.iter().filter(|factor| factor[i] == 0.).count();
+        assert_eq!(zeros, if kind == 0. { 3 } else { 1 }, "run {i}");
+    }
+    tool.page.no_errors()
+}
+
+const MIXTURE: [&str; 4] = ["Stat", "DOE", "Mixture design", "Create mixture design"];
+
+fn mixture_lattice(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &MIXTURE)?;
+    assert_eq!(tool.value("textbox", "Number of components")?, "3");
+    assert_eq!(tool.value("textbox", "Degree of the lattice")?, "2");
+    tool.wait_status(
+        "10 runs: 3 vertices, 3 other blends on the edges and faces, 1 at the centroid and 3 axial check blends, in 1 block.",
+    )?;
+    tool.fill("Degree of the lattice", "0")?;
+    tool.wait_status("Give the degree as a whole number from 1 to 10.")?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Degree of the lattice", "2")?;
+    tool.fill("Component 2: name", "A")?;
+    tool.wait_status("Component 2 needs a name of its own, a lower limit of 0 or more and an upper limit above it.")?;
+    tool.fill("Component 2: name", "B")?;
+    tool.click("checkbox", "Randomize the runs within each block")?;
+    tool.wait_status(
+        "10 runs: 3 vertices, 3 other blends on the edges and faces, 1 at the centroid and 3 axial check blends, in 1 block.",
+    )?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created a simplex lattice mixture design of degree 2: 3 components, 10 runs, 1 block, in columns C4 to C10, in standard order."
+    );
+    let names: Vec<&Value> = (3..10).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(
+        names,
+        [&json!("Std order"), &json!("Run order"), &json!("Pt type"), &json!("Blocks"), &json!("A"), &json!("B"), &json!("C")]
+    );
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[5]["values"]), numbers(&[1., 1., 1., 2., 2., 2., 0., -1., -1., -1.]));
+    let (third, sixth) = (1.0 / 3.0, 1.0 / 6.0);
+    assert_eq!(norm(&worksheet[7]["values"]), numbers(&[1., 0., 0., 0.5, 0.5, 0., third, 2. / 3., sixth, sixth]));
+    tool.page.no_errors()
+}
+
+fn mixture_extreme_vertices(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &MIXTURE)?;
+    tool.click("radio", "Extreme vertices (lower and upper limits)")?;
+    assert_eq!(tool.value("textbox", "Degree of the design")?, "1");
+    tool.fill("Number of components", "4")?;
+    // McLean and Anderson's flare: magnesium, two nitrates and a binder.
+    for (n, (name, low, high)) in
+        [("Mg", "0.4", "0.6"), ("NaNO3", "0.1", "0.5"), ("SrNO3", "0.1", "0.5"), ("Binder", "0.03", "0.08")].into_iter().enumerate()
+    {
+        tool.fill(&format!("Component {}: name", n + 1), name)?;
+        tool.fill(&format!("Component {}: lower limit", n + 1), low)?;
+        tool.fill(&format!("Component {}: upper limit", n + 1), high)?;
+    }
+    tool.wait_status(
+        "17 runs: 8 vertices, 0 other blends on the edges and faces, 1 at the centroid and 8 axial check blends, in 1 block.",
+    )?;
+    tool.fill("Component 1: lower limit", "0.9")?;
+    tool.wait_status("Component 1 needs a name of its own, a lower limit of 0 or more and an upper limit above it.")?;
+    tool.fill("Component 1: upper limit", "0.95")?;
+    tool.wait_status(
+        "The lower limits must add up to less than the total, and the upper ones to more, so that some blends are left to try.",
+    )?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Component 1: lower limit", "0.4")?;
+    tool.fill("Component 1: upper limit", "0.6")?;
+    tool.fill("Degree of the design", "2")?;
+    tool.click("checkbox", "Add the axial check blends, halfway between the centroid and each vertex")?;
+    tool.fill("Replicates", "2")?;
+    tool.click("checkbox", "Put each replicate in a block of its own")?;
+    tool.fill("Seed", "11")?;
+    tool.wait_status(
+        "42 runs: 16 vertices, 24 other blends on the edges and faces, 2 at the centroid and 0 axial check blends, in 2 blocks.",
+    )?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created an extreme vertices mixture design of degree 2: 4 components, 42 runs, 2 blocks, in columns C4 to C11, the runs shuffled within each block (seed 11)."
+    );
+    let column = |j: usize| -> Vec<f64> { worksheet[j]["values"].as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
+    assert_eq!(column(6), [[1.; 21], [2.; 21]].concat());
+    // Every blend adds up to 1 and keeps each component within its limits.
+    let amounts: Vec<Vec<f64>> = (7..11).map(column).collect();
+    for i in 0..42 {
+        let total: f64 = amounts.iter().map(|component| component[i]).sum();
+        assert!((total - 1.0).abs() < 1e-12, "run {i}: {total}");
+        assert!((0.4 - 1e-12..=0.6 + 1e-12).contains(&amounts[0][i]) && (0.03 - 1e-12..=0.08 + 1e-12).contains(&amounts[3][i]));
+    }
+    tool.page.no_errors()
+}
+
+const TAGUCHI: [&str; 4] = ["Stat", "DOE", "Taguchi design", "Create Taguchi design"];
+
+fn taguchi_l9(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &TAGUCHI)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "3");
+    tool.choose_in("Orthogonal array", "L9 (3⁴)")?;
+    // The new array resets each factor to three levels in the columns 1, 2 and 3; an L9 puts the
+    // interaction of its first two columns in the third and fourth.
+    assert_eq!(tool.value("textbox", "Factor 1: levels")?, "1; 2; 3");
+    tool.fill("Factor 1: name", "Current")?;
+    tool.fill("Factor 2: name", "Time")?;
+    tool.fill("Factor 3: name", "Tip")?;
+    tool.fill("Factor 1: levels", "9.5; 10.5")?;
+    tool.wait_status(
+        "Factor 1 needs a name no other factor has, a column from 1 to 4 no other factor uses, and as many different levels as its column has (3), separated by semicolons.",
+    )?;
+    assert!(tool.ok_disabled()?);
+    tool.fill("Factor 1: levels", "9.5; 10.5; 11.5")?;
+    tool.fill("Factor 2: levels", "14; 17; 20")?;
+    tool.fill("Factor 3: levels", "New; Worn; Old")?;
+    let dialog = tool.dialog;
+    tool.page.wait_for("the summary", |page| {
+        let status = page.find(Some(dialog), "status", Name::Any)?;
+        let text = page.text(status)?;
+        Ok(text.starts_with("9 runs of the L9 (3⁴) array, its columns 1, 2, 3 holding the factors.")
+            && text.contains("Column 3 holds the interaction of Current and Time, so the effect of Tip mixes with it."))
+    })?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(log, "Created a Taguchi design on the L9 (3⁴) array: 3 factors, 9 runs, in columns C4 to C6.");
+    let names: Vec<&Value> = (3..6).map(|j| &worksheet[j]["name"]).collect();
+    assert_eq!(names, [&json!("Current"), &json!("Time"), &json!("Tip")]);
+    let numbers = |values: &[f64]| norm(&json!(values));
+    assert_eq!(norm(&worksheet[3]["values"]), numbers(&[9.5, 9.5, 9.5, 10.5, 10.5, 10.5, 11.5, 11.5, 11.5]));
+    assert_eq!(norm(&worksheet[4]["values"]), numbers(&[14., 17., 20., 14., 17., 20., 14., 17., 20.]));
+    assert_eq!(worksheet[5]["values"], json!(["New", "Worn", "Old", "Worn", "Old", "New", "Old", "New", "Worn"]));
+    tool.page.no_errors()
+}
+
+const PLACKETT_BURMAN: [&str; 4] = ["Stat", "DOE", "Screening design", "Create Plackett-Burman design"];
+
+fn plackett_burman_design(site: &Site) -> Result<()> {
+    let mut tool = open_at(site, &PLACKETT_BURMAN)?;
+    assert_eq!(tool.value("textbox", "Number of factors")?, "7");
+    assert_eq!(tool.value("combobox", "Runs")?, "12");
+    tool.fill("Replicates of the corner runs", "2")?;
+    tool.choose_in("Blocks", "2 blocks")?;
+    tool.fill("Center points per block", "1")?;
+    tool.fill("Seed", "5")?;
+    tool.wait_status(
+        "26 runs: 24 corner runs and 2 center points, in 2 blocks. Each main effect is partly mixed with two-factor interactions, \
+         so the design screens for the factors that matter most.",
+    )?;
+    tool.ok()?;
+    let (worksheet, log) = tool.applied()?;
+    assert_eq!(
+        log,
+        "Created a Plackett-Burman design: 7 factors, 26 runs, 2 blocks, in columns C4 to C14, the runs shuffled within each block (seed 5)."
+    );
+    let column = |j: usize| -> Vec<f64> { worksheet[j]["values"].as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
+    let (standard, center, blocks) = (column(3), column(5), column(6));
+    assert_eq!(blocks, [[1.; 13], [2.; 13]].concat());
+    // Each block holds its own 13 runs of the standard order, in a shuffled order, one a center point.
+    for b in 0..2 {
+        let mut order: Vec<f64> = standard[b * 13..(b + 1) * 13].to_vec();
+        order.sort_by(f64::total_cmp);
+        assert_eq!(order, (b * 13 + 1..=(b + 1) * 13).map(|i| i as f64).collect::<Vec<_>>());
+        assert_eq!(center[b * 13..(b + 1) * 13].iter().filter(|&&c| c == 0.).count(), 1);
+    }
+    assert!(standard[..13] != (1..=13).map(f64::from).collect::<Vec<_>>()[..]);
+    // Each factor high in six corner runs of each replicate, and at 0 in the center points.
+    for j in 7..14 {
+        let factor = column(j);
+        assert_eq!(factor.iter().filter(|&&x| x == 1.).count(), 12);
+        assert_eq!(factor.iter().filter(|&&x| x == 0.).count(), 2);
+    }
     tool.page.no_errors()
 }

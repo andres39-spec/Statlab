@@ -575,6 +575,23 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("level", Js::Number(95.0)),
             ("probability", Js::Number(0.05)),
         ],
+        "stat.power.factorial" | "stat.power.plackett-burman" => {
+            let mut defaults = vec![];
+            if id == "stat.power.factorial" {
+                defaults.push(("order", Js::Number(2.0)));
+            }
+            defaults.extend([
+                ("replicates", Js::Array(vec![])),
+                ("effects", Js::Array(vec![])),
+                ("powers", Js::Array(vec![])),
+                ("centers", Js::Number(0.0)),
+                ("blocks", Js::Bool(false)),
+                ("curvature", Js::Bool(true)),
+                ("sigma", Js::Number(1.0)),
+                ("alpha", Js::Number(0.05)),
+            ]);
+            defaults
+        }
         id if id.starts_with("stat.power.") => {
             let effects = match id {
                 "stat.power.one-proportion" | "stat.power.two-proportions" => "proportions",
@@ -609,6 +626,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         "graph.scatterplot" => vec![("group", Js::Null), ("line", s("none"))],
         "graph.matrix" => vec![("group", Js::Null), ("layout", s("full")), ("line", Js::Bool(false))],
         "graph.bubble" => vec![("group", Js::Null), ("label", Js::Null)],
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => vec![("mesh", Js::Number(25.0)), ("levels", Js::Number(0.0))],
         "graph.bar" => vec![
             ("ys", Js::Array(Vec::new())),
             ("stat", s("mean")),
@@ -692,6 +710,25 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("residuals", Js::Bool(true)),
             ("predict", Js::Bool(false)),
         ],
+        "stat.doe.factorial.analyze" => vec![
+            ("blocks", Js::Null),
+            ("order", Js::Number(2.0)),
+            ("curvature", Js::Bool(true)),
+            ("alpha", Js::Number(0.05)),
+            ("residuals", Js::Bool(true)),
+        ],
+        "stat.doe.response-surface.analyze" => {
+            vec![("blocks", Js::Null), ("model", s("full")), ("alpha", Js::Number(0.05)), ("residuals", Js::Bool(true))]
+        }
+        "stat.doe.mixture.analyze" => vec![
+            ("blocks", Js::Null),
+            ("model", s("quadratic")),
+            ("pseudo", Js::Bool(false)),
+            ("alpha", Js::Number(0.05)),
+            ("trace", Js::Bool(true)),
+            ("residuals", Js::Bool(true)),
+        ],
+        "stat.doe.taguchi.analyze" => vec![("signal", s("larger")), ("alpha", Js::Number(0.05))],
         "stat.regression.optimizer" => vec![("categorical", Js::Array(Vec::new())), ("model", s("quadratic")), ("level", Js::Number(95.0))],
         "stat.quality.attribute-agreement" => vec![("standard", Js::Null), ("ordered", Js::Bool(false)), ("level", Js::Number(95.0))],
         "stat.quality.gage.type-1" => vec![

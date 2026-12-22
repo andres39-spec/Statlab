@@ -340,6 +340,26 @@ Efecto:           el e donde la potencia es igual al objetivo, por el método de
 
 Consulta [tamaño de muestra para una prueba Z de 1 muestra](learn:sample-size-1-sample-z), [t de 1 muestra](learn:sample-size-1-sample-t), [t de 2 muestras](learn:sample-size-2-sample-t), [t pareada](learn:sample-size-paired-t), [1 proporción](learn:sample-size-1-proportion), [2 proporciones](learn:sample-size-2-proportions), [1 varianza](learn:sample-size-1-variance), [2 varianzas](learn:sample-size-2-variances) y [ANOVA de un factor](learn:sample-size-one-way-anova).
 
+## Potencia y tamaño de muestra para diseños
+
+La potencia de un diseño de 2 niveles es la probabilidad de que su prueba t de un efecto, la media de un factor en su nivel alto menos su media en su nivel bajo, rechace al nivel α cuando el efecto es Δ. Un diseño de c corridas de esquina, r réplicas y m puntos centrales (en cada bloque cuando cada réplica es un bloque, si no en todo el diseño) estima p términos además de la media: para un factorial, los efectos distintos hasta el orden del modelo una vez unidos los alias; para un diseño de Plackett-Burman, los efectos principales de los factores.
+
+```formula
+Corridas:          N = r·c + m·(r si hay bloques, si no 1)
+GL del error:      ν = N − p − 1 − (r − 1 si hay bloques) − (1 si hay curvatura y m > 0)
+EE del efecto:     EE(Δ̂) = 2σ/√(r·c)
+No centralidad:    δ = Δ/EE(Δ̂) = (Δ/σ)·√(r·c)/2
+Potencia:          P(T′ > t_{1−α/2, ν}; ν, δ) + P(T′ < −t_{1−α/2, ν}; ν, δ),   T′ t no central
+Réplicas:          el menor r entero cuya potencia alcanza el objetivo
+Efecto:            el Δ donde la potencia es igual al objetivo, por el método de Brent
+```
+
+- **Los puntos centrales** agregan grados de libertad al error pero no precisión: el efecto es una diferencia entre las medias de las corridas de esquina, así que solo las réplicas lo afinan.
+- **Sin error:** cuando ν es 0 o menos, al diseño no le quedan corridas para juzgar los efectos, y no hay potencia.
+- **El término de curvatura** toma un grado de libertad para la media propia de los puntos centrales; quítalo cuando el modelo no vaya a probar la curvatura.
+
+Ve [el tamaño de muestra para un diseño factorial de 2 niveles](learn:sample-size-2-level-factorial-design) y [para un diseño de Plackett-Burman](learn:sample-size-plackett-burman-design).
+
 ## Remuestreo
 
 El bootstrap toma B remuestras, cada una del tamaño de su muestra, con reemplazo, y calcula en cada una el estadístico θ̂; la prueba de aleatorización divide los valores juntos en grupos de los tamaños originales. Los sorteos son los de NumPy: `default_rng(seed)`, PCG64 iniciado con SeedSequence, su `integers` para el bootstrap y `permutation` para las mezclas.
@@ -742,6 +762,96 @@ intervalo de confianza = ajuste ± t₁₋α/₂ EE del ajuste,   intervalo de p
 ```
 
 StatLab resuelve cada mínimo cuadrado por QR de Householder en aritmética doble-doble. Consulta [el optimizador de respuesta](learn:response-optimizer).
+
+## Analizar diseño factorial
+
+Cada factor se codifica −1 en su nivel bajo y +1 en el alto (0 en un punto central), y el modelo, la constante, los bloques codificados (1, 0, −1), cada término hasta el orden elegido como producto de los códigos de sus factores y un indicador de los puntos centrales para la curvatura, se ajusta por mínimos cuadrados. Un término cuya columna es combinación de las anteriores tiene alias y se deja fuera, nombrado con aquello con lo que tiene alias. El efecto de cada término es el doble de su coeficiente, el cambio del nivel bajo al alto:
+
+```formula
+efecto = 2b,   EE efecto = 2·S·√cⱼⱼ,   t = b / EE coef,   cⱼⱼ la diagonal del término en (XᵀX)⁻¹
+SC(término) = b̂ᵀV⁻¹b̂ sobre el bloque V de sus columnas en (XᵀX)⁻¹,   F = CM(término) / CM(error)
+curvatura = media(puntos centrales) − media(corridas de esquina)
+```
+
+Cuando hay corridas que repiten un ajuste, el error se divide en error puro y falta de ajuste. Sin corridas que sobren para el error, los efectos se juzgan por el pseudo error estándar de Lenth, sobre m efectos:
+
+```formula
+s₀ = 1.5 · mediana |eᵢ|,   PSE = 1.5 · mediana { |eᵢ| : |eᵢ| < 2.5 s₀ }
+ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)^(1/m)) / 2
+```
+
+El diagrama de Pareto dibuja |efecto| (o |t| cuando hay error) contra el margen; las gráficas normal y seminormal dibujan cada efecto contra Φ⁻¹((i − 0.5)/m) y Φ⁻¹(0.5 + 0.5(i − 0.5)/m). La ecuación en unidades sin codificar sustituye (x − m)/h por cada factor numérico. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Ve [las gráficas de efectos](learn:effects-plots) y [los diseños factoriales](learn:factorial-design).
+
+## Analizar diseño de superficie de respuesta
+
+Cada factor se codifica (x − m)/h, m el punto medio y h la mitad de la distancia entre los niveles codificados ±1: un factor con cinco valores repartidos por igual alrededor del central (−α, −1, 0, +1, +α de un diseño central compuesto) toma su segundo y cuarto valores como ±1, cualquier otro su menor y su mayor. El modelo, la constante, los bloques codificados (1, 0, −1), los términos lineales, los cuadrados y las interacciones de dos factores según el modelo elegido, se ajusta por mínimos cuadrados; un término cuya columna es combinación de las anteriores tiene alias y se deja fuera.
+
+```formula
+y = b₀ + Σ bᵢxᵢ + Σ bᵢᵢxᵢ² + Σᵢ<ⱼ bᵢⱼxᵢxⱼ + ε
+EE coef = S·√cⱼⱼ,   t = b / EE coef,   FIVⱼ = cⱼⱼ·Σ(xᵢⱼ − x̄ⱼ)²,   cⱼⱼ la diagonal de (XᵀX)⁻¹
+SC(grupo o término) = b̂ᵀV⁻¹b̂ sobre el bloque V de sus columnas en (XᵀX)⁻¹,   F = CM / CM(error)
+```
+
+Cuando hay corridas que repiten un ajuste (en el mismo bloque), el error se divide en error puro y falta de ajuste. Con cada término lineal y cada cuadrado en el modelo, el punto estacionario resuelve las ecuaciones del gradiente:
+
+```formula
+x_s = −½ B⁻¹b,   ŷ_s = b₀ + ½ x_sᵀb
+B = los coeficientes de los cuadrados en su diagonal, la mitad de los de las interacciones fuera de ella
+```
+
+Los valores propios de B dicen qué es el punto: todos menores que 0 un máximo, todos mayores que 0 un mínimo, signos mezclados una silla. La ecuación en unidades sin codificar sustituye (x − m)/h por cada factor. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble y los valores propios de B por las rotaciones de Jacobi. Ve [los diseños de superficie de respuesta](learn:response-surface-design).
+
+## Analizar diseño de mezclas
+
+Las cantidades de cada corrida se dividen entre el total de esa corrida, así que las proporciones x₁ … x_q suman 1 (todas las corridas deben tener casi el mismo total). Con pseudocomponentes, a cada componente se le quita su proporción mínima en las corridas, Lᵢ, y el resto se reescala, de modo que siguen sumando 1. Los polinomios de Scheffé no tienen constante, pues los términos lineales la contienen:
+
+```formula
+zᵢ = (xᵢ − Lᵢ) / (1 − ΣL)   (pseudocomponentes; si no, zᵢ = xᵢ)
+y = Σ bᵢzᵢ + Σᵢ<ⱼ bᵢⱼzᵢzⱼ + Σᵢ<ⱼ δᵢⱼzᵢzⱼ(zᵢ − zⱼ) + Σᵢ<ⱼ<ₖ bᵢⱼₖzᵢzⱼzₖ + ε
+```
+
+El modelo lineal se queda con la primera suma, el cuadrático con las dos primeras, el cúbico especial agrega la última y el cúbico completo las cuatro; los bloques entran codificados (1, 0, −1). Cada bᵢ es la respuesta ajustada del componente puro (o de la esquina de la región de los pseudocomponentes), y bᵢⱼ/4 es cuánto se aleja la mezcla a partes iguales de i y j de la línea recta entre ellos. Los términos lineales se prueban por si sus coeficientes son todos iguales, con el error que gana el ajuste cuando una constante toma su lugar; cada grupo y término de mezcla por su suma de cuadrados ajustada:
+
+```formula
+SC(lineal) = SCE(constante y los demás términos) − SCE,   con (q − 1) grados de libertad
+SC(grupo o término) = b̂ᵀV⁻¹b̂ sobre el bloque V de sus columnas en (XᵀX)⁻¹,   F = CM / CM(error)
+SC(regresión) = Σ(y − ȳ)² − SCE,   R² = 1 − SCE / Σ(y − ȳ)²
+```
+
+La traza de respuesta de Cox parte de s, el promedio de las mezclas distintas corridas, y mueve un componente mientras los demás conservan sus razones: xᵢ = sᵢ + Δ y xⱼ = sⱼ − Δ·sⱼ/(1 − sᵢ), sobre los Δ que mantienen cada componente dentro de las proporciones corridas. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Ve [los diseños de mezclas](learn:mixture-design).
+
+## Analizar diseño de Taguchi
+
+Cada corrida tiene un valor yᵢ por cada una de sus n condiciones de ruido (las columnas de respuesta). Su razón señal/ruido, en decibeles, sigue la meta; una razón más alta siempre es mejor:
+
+```formula
+Más grande es mejor:   S/R = −10 log₁₀( Σ (1/yᵢ²) / n )
+Más pequeño es mejor:  S/R = −10 log₁₀( Σ yᵢ² / n )
+Nominal es mejor:      S/R = 10 log₁₀( ȳ² / s² )
+Nominal por dispersión: S/R = −10 log₁₀( s² )
+```
+
+Una corrida no tiene razón donde no se puede calcular (un valor de 0 para más grande es mejor, sin dispersión, o una media de 0 para nominal es mejor). Cada tabla de respuesta promedia las razones, las medias o las desviaciones estándar de las corridas en cada nivel de cada factor; el delta de un factor es su mayor promedio de nivel menos el menor, y su rango ordena los deltas. El modelo lineal de las razones (y de las medias) codifica cada factor contra su último nivel, 1 en un nivel, −1 en el último y 0 en los demás, y se ajusta por mínimos cuadrados; la suma de cuadrados secuencial de cada factor es lo que sus columnas agregan después de las anteriores, y la ajustada lo que agregan después de todas las demás:
+
+```formula
+F = (SC / gl) / CM(error),   S = √CM(error),   R² = 1 − SCE / Σ(S/R − media S/R)²
+mejor nivel = el nivel con la razón promedio más alta
+predicción = T̄ + Σ (Ā_mejor − T̄),   T̄ el promedio general de las corridas
+```
+
+Con tantos coeficientes como corridas no queda error y el modelo no da pruebas. La predicción suma las ganancias de los factores, así que solo vale cuando no interactúan. StatLab calcula las sumas de cada corrida redondeadas correctamente, con los valores escalados por el menor o el mayor de ellos para que ninguno se desborde, y resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Consulta [diseños de Taguchi](learn:taguchi-design).
+
+## Gráficas de contorno, de superficie y de malla
+
+Se dibujan las filas que tienen X, Y y Z. Cuando cubren cada combinación de los valores de X y de Y (hasta 101 de cada uno), cada nodo es la media de sus filas. Si no, Z se reparte sobre una malla regular de m × m nodos por la ponderación del inverso de la distancia de Shepard, con X y Y escaladas a [0, 1] por su rango:
+
+```formula
+uᵢ = (xᵢ − x_mín)/(x_máx − x_mín),   vᵢ = (yᵢ − y_mín)/(y_máx − y_mín)
+dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
+ẑ(u, v) = Σ wᵢzᵢ / Σ wᵢ,   o la media de las filas en el nodo cuando algún dᵢ = 0
+```
+
+Cada ẑ queda entre la Z más chica y la más grande, y la superficie pasa por cada fila. Los niveles de contorno son los múltiplos del paso más chico 1, 2, 2.5 o 5 × 10ᵏ que deja a lo sumo 6 niveles estrictamente entre el nodo más bajo y el más alto, o los que se pidan repartidos por igual entre ellos. StatLab toma cada suma con una suma redondeada correctamente y cada peso como el d² de la fila más cercana entre el de esta fila, para que ninguno se desborde. Consulta la [gráfica de contorno](learn:contour-plot).
 
 ## Gráficas de probabilidad
 

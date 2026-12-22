@@ -220,14 +220,54 @@ const STAT: MenuEntry = submenu(
             "DOE",
             "DOE",
             &[
-                leaf("factorial", "Factorial design", "Diseño factorial", "P7"),
-                leaf("screening", "Screening design", "Diseño de cribado", "P7"),
-                leaf("response-surface", "Response surface design", "Diseño de superficie de respuesta", "P7"),
-                leaf("mixture", "Mixture design", "Diseño de mezclas", "P7"),
-                leaf("taguchi", "Taguchi design", "Diseño de Taguchi", "P7"),
+                submenu(
+                    "factorial",
+                    "Factorial design",
+                    "Diseño factorial",
+                    &[
+                        command("create", "Create 2-level factorial design…", "Crear diseño factorial de 2 niveles…"),
+                        command("general", "Create general full factorial design…", "Crear diseño factorial completo general…"),
+                        SEP,
+                        command("analyze", "Analyze factorial design…", "Analizar diseño factorial…"),
+                    ],
+                ),
+                submenu(
+                    "screening",
+                    "Screening design",
+                    "Diseño de cribado",
+                    &[command("plackett-burman", "Create Plackett-Burman design…", "Crear diseño de Plackett-Burman…")],
+                ),
+                submenu(
+                    "response-surface",
+                    "Response surface design",
+                    "Diseño de superficie de respuesta",
+                    &[
+                        command("create", "Create response surface design…", "Crear diseño de superficie de respuesta…"),
+                        SEP,
+                        command("analyze", "Analyze response surface design…", "Analizar diseño de superficie de respuesta…"),
+                    ],
+                ),
+                submenu(
+                    "mixture",
+                    "Mixture design",
+                    "Diseño de mezclas",
+                    &[
+                        command("create", "Create mixture design…", "Crear diseño de mezclas…"),
+                        SEP,
+                        command("analyze", "Analyze mixture design…", "Analizar diseño de mezclas…"),
+                    ],
+                ),
+                submenu(
+                    "taguchi",
+                    "Taguchi design",
+                    "Diseño de Taguchi",
+                    &[
+                        command("create", "Create Taguchi design…", "Crear diseño de Taguchi…"),
+                        SEP,
+                        command("analyze", "Analyze Taguchi design…", "Analizar diseño de Taguchi…"),
+                    ],
+                ),
                 leaf("optimal", "Optimal design", "Diseño óptimo", "P11"),
-                SEP,
-                leaf("effects-plots", "Effects plots", "Gráficas de efectos", "P7"),
             ],
         ),
         SEP,
@@ -493,8 +533,8 @@ const STAT: MenuEntry = submenu(
                 command("estimation", "Sample size for estimation…", "Tamaño de muestra para estimación…"),
                 command("tolerance-intervals", "Sample size for tolerance intervals…", "Tamaño de muestra para intervalos de tolerancia…"),
                 SEP,
-                leaf("factorial", "2-level factorial design", "Diseño factorial de 2 niveles", "P7"),
-                leaf("plackett-burman", "Plackett-Burman design", "Diseño de Plackett-Burman", "P7"),
+                command("factorial", "2-level factorial design…", "Diseño factorial de 2 niveles…"),
+                command("plackett-burman", "Plackett-Burman design…", "Diseño de Plackett-Burman…"),
             ],
         ),
         submenu(
@@ -549,9 +589,9 @@ const GRAPH: MenuEntry = submenu(
             "3D plots",
             "Gráficas 3D",
             &[
-                leaf("contour", "Contour plot", "Gráfica de contorno", "P7"),
-                leaf("surface", "3D surface plot", "Gráfica de superficie 3D", "P7"),
-                leaf("wireframe", "3D wireframe plot", "Gráfica de malla 3D", "P7"),
+                command("contour", "Contour plot…", "Gráfica de contorno…"),
+                command("surface", "3D surface plot…", "Gráfica de superficie 3D…"),
+                command("wireframe", "3D wireframe plot…", "Gráfica de malla 3D…"),
             ],
         ),
         submenu(
@@ -717,7 +757,15 @@ mod tests {
         // the control charts, whose shape statlab-data gives every chart under their menu), except
         // the Stat tools that write columns into the worksheet, as the Calc tools do, rather than
         // give a result.
-        const WORKSHEET_TOOLS: [&str; 1] = ["stat.quality.gage.worksheet"];
+        const WORKSHEET_TOOLS: [&str; 7] = [
+            "stat.quality.gage.worksheet",
+            "stat.doe.factorial.create",
+            "stat.doe.factorial.general",
+            "stat.doe.response-surface.create",
+            "stat.doe.mixture.create",
+            "stat.doe.taguchi.create",
+            "stat.doe.screening.plackett-burman",
+        ];
         for (id, leaf) in all_leaves() {
             let shape = statlab_data::settings::shape_of(&id).is_some();
             match leaf.phase {

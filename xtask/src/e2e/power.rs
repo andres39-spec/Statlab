@@ -11,6 +11,8 @@ pub const TESTS: &[Test] = &[
     ("power: one-way ANOVA's power with a decimal comma", one_way),
     ("power: sample size to estimate a proportion, with a bad margin", estimation),
     ("power: what tolerance intervals of 30 and 100 values allow, with a decimal comma", tolerance_intervals),
+    ("power: replicates of a 2³ factorial in blocks, and the model's terms", factorial_design),
+    ("power: replicates of a Plackett-Burman screen with center points, with a decimal comma", plackett_burman_design),
 ];
 
 fn contains(text: &str, expected: &[&str]) {
@@ -143,5 +145,72 @@ fn tolerance_intervals(site: &Site) -> Result<()> {
     assert_eq!(call["input"]["probability"], json!(0.05));
     let text = page.text(entry)?;
     contains(&text, &["99,776", "44,65", "98,6914", "96,29"]);
+    Ok(())
+}
+
+/// The spot welds' 2³ with two-factor interactions, each replicate a block, σ = 0.19 kN: one copy
+/// leaves 1 degree of freedom and power 0.139633 for 0.3 kN, two copies 0.789453 and 0.995385
+/// for 0.3 and 0.5 kN (Help › Examples).
+fn factorial_design(site: &Site) -> Result<()> {
+    let mut page = site.open(mx())?;
+    let dialog = open_dialog(&mut page, &["Stat", "Power and Sample Size", "2-level factorial design"], "2-level factorial design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    page.wait_for("the model's terms", |page| {
+        Ok(page.text(dialog)?.contains("The model estimates 6 effects besides the mean; each replicate has 8 corner runs."))
+    })?;
+    let main = page.find(Some(dialog), "radio", Name::Is("Main effects only"))?;
+    page.click(main)?;
+    page.wait_for("main effects", |page| Ok(page.text(dialog)?.contains("The model estimates 3 effects besides the mean")))?;
+    let two = page.find(Some(dialog), "radio", Name::Is("Up to two-factor interactions"))?;
+    page.click(two)?;
+    let factors = type_into(&mut page, dialog, "Number of factors", "16")?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Give a whole number of factors from 2 to 15.")))?;
+    page.fill(factors, "3")?;
+    type_into(&mut page, dialog, "Replicates", "1 2 3")?;
+    type_into(&mut page, dialog, "Effects", "0.3 0.5")?;
+    type_into(&mut page, dialog, "Standard deviation", "0.19")?;
+    let blocks = page.find(Some(dialog), "checkbox", Name::Is("Each replicate is a block"))?;
+    page.click(blocks)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.power.factorial");
+    assert_eq!(call["input"]["corners"], json!(8));
+    assert_eq!(call["input"]["terms"], json!(6));
+    assert_eq!(call["input"]["replicates"], json!([1, 2, 3]));
+    assert_eq!(call["input"]["effects"], json!([0.3, 0.5]));
+    assert_eq!(call["input"]["powers"], json!([]));
+    assert_eq!(call["input"]["blocks"], json!(true));
+    assert_eq!(call["input"]["sigma"], json!(0.19));
+    let text = page.text(entry)?;
+    contains(&text, &["0.139633", "0.789453", "0.995385"]);
+    Ok(())
+}
+
+/// Seven welding settings in a 12-run Plackett-Burman design with 2 center welds, σ = 0.19 kN:
+/// one copy has power 0.827153 for 0.4 kN, and two copies 0.953643 for 0.3 kN (Help › Examples),
+/// typed with decimal commas.
+fn plackett_burman_design(site: &Site) -> Result<()> {
+    let mut page = site.open(es())?;
+    let dialog = open_dialog(&mut page, &["Stat", "Power and Sample Size", "Plackett-Burman design"], "Plackett-Burman design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    assert!(!page.text(dialog)?.contains("Terms in the model"));
+    type_into(&mut page, dialog, "Effects", "0,3 0,4")?;
+    type_into(&mut page, dialog, "Power values", "0,8 0,9")?;
+    let centers = page.find(Some(dialog), "textbox", Name::Is("Center points per block"))?;
+    page.fill(centers, "2")?;
+    type_into(&mut page, dialog, "Standard deviation", "0,19")?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.power.plackett-burman");
+    assert_eq!(call["input"]["corners"], json!(12));
+    assert_eq!(call["input"]["terms"], json!(7));
+    assert_eq!(call["input"]["centers"], json!(2));
+    assert_eq!(call["input"]["replicates"], json!([]));
+    let text = page.text(entry)?;
+    contains(&text, &["0,827153", "0,953643"]);
     Ok(())
 }

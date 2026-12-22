@@ -93,6 +93,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized { en: "Power and sample size for designs", es: "Potencia y tamaño de muestra para diseños" },
+        tools: &["stat.power.factorial", "stat.power.plackett-burman"],
+    },
+    FormulaSection {
         heading: Localized { en: "Resampling", es: "Remuestreo" },
         tools: &["stat.resampling.bootstrap-one", "stat.resampling.bootstrap-two", "stat.resampling.randomization"],
     },
@@ -174,6 +178,26 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
     FormulaSection {
         heading: Localized { en: "Response optimizer", es: "Optimizador de respuesta" },
         tools: &["stat.regression.optimizer"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Analyze factorial design", es: "Analizar diseño factorial" },
+        tools: &["stat.doe.factorial.analyze"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Analyze response surface design", es: "Analizar diseño de superficie de respuesta" },
+        tools: &["stat.doe.response-surface.analyze"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Analyze mixture design", es: "Analizar diseño de mezclas" },
+        tools: &["stat.doe.mixture.analyze"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Analyze Taguchi design", es: "Analizar diseño de Taguchi" },
+        tools: &["stat.doe.taguchi.analyze"],
+    },
+    FormulaSection {
+        heading: Localized { en: "Contour, surface and wireframe plots", es: "Gráficas de contorno, de superficie y de malla" },
+        tools: &["graph.3d.contour", "graph.3d.surface", "graph.3d.wireframe"],
     },
     FormulaSection { heading: Localized { en: "Probability plots", es: "Gráficas de probabilidad" }, tools: &["graph.probability"] },
     FormulaSection {

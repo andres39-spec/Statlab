@@ -97,3 +97,7 @@ La respuesta sube en una dirección y baja en otra a partir del punto estacionar
 ### ¿Puedo hacer una gráfica de contorno con datos crudos?
 
 Sí, si los datos cubren una cuadrícula o se pueden interpolar sobre una. Con puntos dispersos, la interpolación puede inventar rasgos entre ellos, así que mantén visibles los puntos originales.
+
+### ¿Qué dibuja StatLab con esta tabla?
+
+Gráfica › Gráficas 3D › Gráfica de contorno toma los 25 rendimientos como filas de Temperatura, Tiempo y Rendimiento. Cubren cada combinación de las cinco temperaturas y los cinco tiempos, así que StatLab los dibuja tal como son, sin modelo, y elige niveles redondos cada 5%: 60, 65, 70, 75 y 80%. Nombra el rendimiento más alto de la tabla, 82.3% con 180 °C y 40 minutos, dentro de la región, y el más bajo, 59.4% con 150 °C y 20 minutos, en su borde. Para encontrar el máximo entre los puntos de la cuadrícula, ajusta el modelo con Estadísticas › DOE › Diseño de superficie de respuesta › Analizar diseño de superficie de respuesta.

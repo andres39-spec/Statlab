@@ -340,6 +340,26 @@ Effect:           the e where the power equals the target, by Brent's method
 
 See [sample size for a 1-sample Z test](learn:sample-size-1-sample-z), [1-sample t](learn:sample-size-1-sample-t), [2-sample t](learn:sample-size-2-sample-t), [paired t](learn:sample-size-paired-t), [1 proportion](learn:sample-size-1-proportion), [2 proportions](learn:sample-size-2-proportions), [1 variance](learn:sample-size-1-variance), [2 variances](learn:sample-size-2-variances) and [one-way ANOVA](learn:sample-size-one-way-anova).
 
+## Power and sample size for designs
+
+The power of a 2-level design is the chance its t test of one effect, a factor's mean at its high level less its mean at its low level, rejects at level α when the effect is Δ. A design of c corner runs, r replicates and m center points (in each block when each replicate is a block, else in the whole design) estimates p terms besides the mean: for a factorial, the distinct effects up to the model's order once aliases are merged; for a Plackett-Burman design, the factors' main effects.
+
+```formula
+Runs:            N = r·c + m·(r if blocks, else 1)
+Error DF:        ν = N − p − 1 − (r − 1 if blocks) − (1 if curvature and m > 0)
+Effect's SE:     SE(Δ̂) = 2σ/√(r·c)
+Noncentrality:   δ = Δ/SE(Δ̂) = (Δ/σ)·√(r·c)/2
+Power:           P(T′ > t_{1−α/2, ν}; ν, δ) + P(T′ < −t_{1−α/2, ν}; ν, δ),   T′ noncentral t
+Replicates:      the smallest whole r whose power reaches the target
+Effect:          the Δ where the power equals the target, by Brent's method
+```
+
+- **Center points** add error degrees of freedom but not precision: the effect is a difference between the corner runs' means, so only replicates sharpen it.
+- **No error left:** when ν is 0 or less, the design has no runs left to judge the effects by, and there is no power.
+- **The curvature term** takes one degree of freedom for the center points' own mean; leave it out when the model will not test curvature.
+
+See [sample size for a 2-level factorial design](learn:sample-size-2-level-factorial-design) and [a Plackett-Burman design](learn:sample-size-plackett-burman-design).
+
 ## Resampling
 
 The bootstrap draws B resamples, each the size of its sample, with replacement, and works the statistic θ̂ out on each; the randomization test splits the pooled values into groups of the original sizes. The draws are NumPy's: `default_rng(seed)`, PCG64 seeded by SeedSequence, its `integers` for the bootstrap and `permutation` for shuffles.
@@ -742,6 +762,96 @@ confidence interval = fit ± t₁₋α/₂ SE fit,   prediction interval = fit �
 ```
 
 StatLab solves each least squares by Householder QR in double-double arithmetic. See [the response optimizer](learn:response-optimizer).
+
+## Analyze factorial design
+
+Each factor is coded to −1 at its low level and +1 at its high (0 at a center point), and the model, the constant, the blocks coded (1, 0, −1), every term up to the order chosen as a product of its factors' codes, and an indicator of the center points for curvature, is fitted by least squares. A term whose column is a combination of the columns before it is aliased and left out, named with what it is aliased with. Each term's effect is twice its coefficient, the change from the low level to the high:
+
+```formula
+effect = 2b,   SE effect = 2·S·√cⱼⱼ,   t = b / SE coef,   cⱼⱼ the term's diagonal of (XᵀX)⁻¹
+SS(term) = b̂ᵀV⁻¹b̂ over its columns' block V of (XᵀX)⁻¹,   F = MS(term) / MS(error)
+curvature = mean(center points) − mean(corner runs)
+```
+
+When runs repeat a setting, the error splits into pure error and lack of fit. With no runs left for the error, the effects are judged by Lenth's pseudo standard error, on m effects:
+
+```formula
+s₀ = 1.5 · median |eᵢ|,   PSE = 1.5 · median { |eᵢ| : |eᵢ| < 2.5 s₀ }
+ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)^(1/m)) / 2
+```
+
+The Pareto chart draws |effect| (or |t| when there is error) against the margin; the normal and half-normal plots draw each effect against Φ⁻¹((i − 0.5)/m) and Φ⁻¹(0.5 + 0.5(i − 0.5)/m). The equation in uncoded units substitutes (x − m)/h for each numeric factor. StatLab solves the least squares by Householder QR in double-double arithmetic. See [effects plots](learn:effects-plots) and [factorial designs](learn:factorial-design).
+
+## Analyze response surface design
+
+Each factor is coded (x − m)/h, m the midpoint and h half the distance between the levels coded ±1: a factor with five values set evenly about its middle (a central composite design's −α, −1, 0, +1, +α) takes its second and fourth values as ±1, any other its lowest and highest. The model, the constant, the blocks coded (1, 0, −1), the linear terms, the squares and the two-factor interactions as the model chosen asks, is fitted by least squares; a term whose column is a combination of the columns before it is aliased and left out.
+
+```formula
+y = b₀ + Σ bᵢxᵢ + Σ bᵢᵢxᵢ² + Σᵢ<ⱼ bᵢⱼxᵢxⱼ + ε
+SE coef = S·√cⱼⱼ,   t = b / SE coef,   VIFⱼ = cⱼⱼ·Σ(xᵢⱼ − x̄ⱼ)²,   cⱼⱼ the diagonal of (XᵀX)⁻¹
+SS(group or term) = b̂ᵀV⁻¹b̂ over its columns' block V of (XᵀX)⁻¹,   F = MS / MS(error)
+```
+
+When runs repeat a setting (in the same block), the error splits into pure error and lack of fit. With every linear term and square in the model, the stationary point solves the gradient's equations:
+
+```formula
+x_s = −½ B⁻¹b,   ŷ_s = b₀ + ½ x_sᵀb
+B = the squares' coefficients on its diagonal, half the interactions' off it
+```
+
+The eigenvalues of B say what the point is: all below 0 a maximum, all above 0 a minimum, mixed signs a saddle. The equation in uncoded units substitutes (x − m)/h for each factor. StatLab solves the least squares by Householder QR in double-double arithmetic and B's eigenvalues by Jacobi's rotations. See [response surface designs](learn:response-surface-design).
+
+## Analyze mixture design
+
+Each run's amounts are divided by the run's own total, so the proportions x₁ … x_q add up to 1 (every run must have about the same total). With pseudo-components, each component's lowest proportion in the runs, Lᵢ, is taken off and the rest rescaled, so they still add up to 1. Scheffé's polynomials have no constant, since the linear terms hold it:
+
+```formula
+zᵢ = (xᵢ − Lᵢ) / (1 − ΣL)   (pseudo-components; otherwise zᵢ = xᵢ)
+y = Σ bᵢzᵢ + Σᵢ<ⱼ bᵢⱼzᵢzⱼ + Σᵢ<ⱼ δᵢⱼzᵢzⱼ(zᵢ − zⱼ) + Σᵢ<ⱼ<ₖ bᵢⱼₖzᵢzⱼzₖ + ε
+```
+
+The linear model keeps the first sum, the quadratic the first two, the special cubic adds the last and the full cubic all four; the blocks enter coded (1, 0, −1). Each bᵢ is the fitted response of the pure component (or the corner of the pseudo-components' region), and bᵢⱼ/4 is how far the half-and-half blend of i and j sits from the straight line between them. The linear terms are tested by whether their coefficients are all equal, with the error the fit gains when a constant takes their place; each blending group and term by its adjusted sum of squares:
+
+```formula
+SS(linear) = SSE(constant and the other terms) − SSE,   on (q − 1) degrees of freedom
+SS(group or term) = b̂ᵀV⁻¹b̂ over its columns' block V of (XᵀX)⁻¹,   F = MS / MS(error)
+SS(regression) = Σ(y − ȳ)² − SSE,   R² = 1 − SSE / Σ(y − ȳ)²
+```
+
+Cox's response trace starts from s, the average of the different blends run, and moves one component while the others keep their ratios: xᵢ = sᵢ + Δ and xⱼ = sⱼ − Δ·sⱼ/(1 − sᵢ), over the Δ that keep every component within the proportions run. StatLab solves the least squares by Householder QR in double-double arithmetic. See [mixture designs](learn:mixture-design).
+
+## Analyze Taguchi design
+
+Each run holds one value yᵢ for each of its n noise conditions (the response columns). Its signal-to-noise ratio, in decibels, follows the goal; a larger ratio is always better:
+
+```formula
+Larger is better:    S/N = −10 log₁₀( Σ (1/yᵢ²) / n )
+Smaller is better:   S/N = −10 log₁₀( Σ yᵢ² / n )
+Nominal is best:     S/N = 10 log₁₀( ȳ² / s² )
+Nominal by spread:   S/N = −10 log₁₀( s² )
+```
+
+A run has no ratio where it cannot be taken (a value of 0 for larger is better, no spread, or a mean of 0 for nominal is best). Each response table averages the runs' ratios, means or standard deviations at each level of each factor; a factor's delta is its largest level average less its smallest, and its rank orders the deltas. The linear model of the ratios (and of the means) codes each factor against its last level, 1 at a level, −1 at the last and 0 elsewhere, and is fitted by least squares; each factor's sequential sum of squares is what its columns add after those before, and its adjusted one what they add after all the others:
+
+```formula
+F = (SS / df) / MS(error),   S = √MS(error),   R² = 1 − SSE / Σ(S/N − mean S/N)²
+best level = the level with the highest average ratio
+prediction = T̄ + Σ (Ā_best − T̄),   T̄ the overall average of the runs
+```
+
+With as many coefficients as runs no error is left, and the model gives no tests. The prediction adds the factors' gains, so it holds only when they do not interact. StatLab takes each run's sums correctly rounded, with the values scaled by the smallest or largest of them so that none overflows, and solves the least squares by Householder QR in double-double arithmetic. See [Taguchi designs](learn:taguchi-design).
+
+## Contour, surface and wireframe plots
+
+The rows with X, Y and Z all present are drawn. When they cover every pairing of X's and Y's values (up to 101 of each), each node is the mean of its rows. Otherwise Z is spread over a regular mesh of m × m nodes by Shepard's inverse-distance weighting, with X and Y each scaled to [0, 1] by its range:
+
+```formula
+uᵢ = (xᵢ − x_min)/(x_max − x_min),   vᵢ = (yᵢ − y_min)/(y_max − y_min)
+dᵢ² = (uᵢ − u)² + (vᵢ − v)²,   wᵢ = 1/dᵢ²
+ẑ(u, v) = Σ wᵢzᵢ / Σ wᵢ,   or the mean of the rows at the node when some dᵢ = 0
+```
+
+Every ẑ lies between the smallest and largest Z, and the surface passes through each row. The contour levels are the multiples of the smallest step 1, 2, 2.5 or 5 × 10ᵏ that puts at most 6 levels strictly between the lowest and highest node, or the number asked for spaced evenly between them. StatLab takes every sum with a correctly rounded sum and each weight as the nearest row's d² over this row's, so none overflows. See the [contour plot](learn:contour-plot).
 
 ## Probability plots
 

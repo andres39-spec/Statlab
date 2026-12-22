@@ -28,8 +28,10 @@ pub mod attribute_gage;
 pub mod basic;
 pub mod best_subsets;
 pub mod control;
+pub mod design_power;
 pub mod emp;
 pub mod equivalence;
+pub mod factorial;
 pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
@@ -38,6 +40,7 @@ pub mod general_linear_model;
 pub mod glm;
 pub mod graphs;
 pub mod means;
+pub mod mixture;
 pub mod nonparametrics;
 pub mod optimizer;
 pub mod plots;
@@ -45,9 +48,12 @@ pub mod power;
 pub mod quality;
 pub mod regression;
 pub mod resampling;
+pub mod response_surface;
 pub mod sample_size;
 pub mod summaries;
+pub mod surface_plots;
 pub mod tables;
+pub mod taguchi;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -67,6 +73,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(equivalence::WORDS)
         .chain(resampling::WORDS)
         .chain(power::WORDS)
+        .chain(design_power::WORDS)
         .chain(sample_size::WORDS)
         .chain(summaries::WORDS)
         .chain(graphs::WORDS)
@@ -85,6 +92,11 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(best_subsets::WORDS)
         .chain(glm::WORDS)
         .chain(optimizer::WORDS)
+        .chain(factorial::WORDS)
+        .chain(response_surface::WORDS)
+        .chain(mixture::WORDS)
+        .chain(taguchi::WORDS)
+        .chain(surface_plots::WORDS)
 }
 
 /// In plain words and The details of a result whose view writes them from its own numbers (the
@@ -556,6 +568,10 @@ mod tests {
             // The power, by plainPwIntro.
             "plainPwPowerRow",
             "plainPwSizeRow",
+            // The power, by plainDesIntro.
+            "plainDesPowerRow",
+            "plainDesRepRow",
+            "plainDesEffectAny",
             // The confidence, by plainTiIntro.
             "plainTiShort",
             "plainTiTargetNone",

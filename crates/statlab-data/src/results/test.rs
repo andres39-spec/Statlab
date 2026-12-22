@@ -195,6 +195,66 @@ fn is_histogram(histogram: Option<&Js>) -> bool {
         && every(get(histogram, "lines"), |line| is_object(line) && is_number(get(line, "at")) && is_message(get(line, "name"), 0))
 }
 
+/// An effects plot of a factorial design (P7): a Pareto chart of the effects' sizes, or the effects
+/// against their normal or half-normal scores, each with its name and whether it is significant.
+fn is_effects(plot: Option<&Js>) -> bool {
+    let width = array(get(plot, "labels")).map_or(0, <[Js]>::len);
+    let sized = |key| array(get(plot, key)).is_some_and(|items| items.len() == width);
+    let kind = text(get(plot, "kind"));
+    is_object(plot)
+        && width > 0
+        && matches!(kind, Some("pareto" | "normal" | "halfNormal"))
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "xTitle"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && is_message(get(plot, "key"), 0)
+        && every(get(plot, "labels"), is_text)
+        && sized("values")
+        && every(get(plot, "values"), is_number)
+        && sized("significant")
+        && every(get(plot, "significant"), |flag| matches!(flag, Some(Js::Bool(_))))
+        && if kind == Some("pareto") {
+            get(plot, "scores").is_none() || array(get(plot, "scores")).is_some_and(<[Js]>::is_empty)
+        } else {
+            sized("scores") && every(get(plot, "scores"), is_number)
+        }
+        && (get(plot, "reference").is_none() || is_null(get(plot, "reference")) || is_number(get(plot, "reference")))
+        && (get(plot, "referenceName").is_none() || is_null(get(plot, "referenceName")) || is_message(get(plot, "referenceName"), 0))
+        && (get(plot, "scale").is_none() || is_null(get(plot, "scale")) || is_number(get(plot, "scale")))
+}
+
+/// A contour, 3D surface or 3D wireframe plot (P7): a grid of at least 2 × 2 finite values, at
+/// most 101 a side, X and Y rising, the contour levels rising, and the rows it was spread from.
+fn is_surface(plot: Option<&Js>) -> bool {
+    let numbers = |key| array(get(plot, key)).map_or(Vec::new(), |items| items.iter().map(|v| number(Some(v))).collect::<Vec<_>>());
+    let rising = |values: &[Option<f64>]| values.iter().all(|v| v.is_some_and(f64::is_finite)) && values.windows(2).all(|w| w[0] < w[1]);
+    let (xs, ys, levels) = (numbers("xs"), numbers("ys"), numbers("levels"));
+    let rows = array(get(plot, "z"));
+    is_object(plot)
+        && matches!(text(get(plot, "kind")), Some("contour" | "surface" | "wireframe"))
+        && is_message(get(plot, "title"), 0)
+        && is_message(get(plot, "xTitle"), 0)
+        && is_message(get(plot, "yTitle"), 0)
+        && is_message(get(plot, "zTitle"), 0)
+        && is_message(get(plot, "key"), 0)
+        && (2..=101).contains(&xs.len())
+        && (2..=101).contains(&ys.len())
+        && rising(&xs)
+        && rising(&ys)
+        && rows.is_some_and(|rows| {
+            rows.len() == ys.len()
+                && rows.iter().all(|row| {
+                    array(Some(row))
+                        .is_some_and(|row| row.len() == xs.len() && row.iter().all(|v| number(Some(v)).is_some_and(f64::is_finite)))
+                })
+        })
+        && (get(plot, "levels").is_none() || (array(get(plot, "levels")).is_some() && levels.len() <= 6 && rising(&levels)))
+        && (get(plot, "points").is_none()
+            || every(get(plot, "points"), |p| {
+                array(p).is_some_and(|p| p.len() == 3 && p.iter().all(|v| number(Some(v)).is_some_and(f64::is_finite)))
+            }))
+}
+
 /// Whether a value read from a project file is a complete result of a P2 test.
 pub fn is_test_result(value: Option<&Js>) -> bool {
     if !is_object(value) || text(get(value, "kind")) != Some("test") {
@@ -214,6 +274,8 @@ pub fn is_test_result(value: Option<&Js>) -> bool {
         && (v("curves").is_none() || every(v("curves"), is_curve))
         && (v("histograms").is_none() || every(v("histograms"), is_histogram))
         && (v("bars").is_none() || every(v("bars"), is_bars))
+        && (v("effects").is_none() || every(v("effects"), is_effects))
+        && (v("surfaces").is_none() || every(v("surfaces"), is_surface))
         && every(v("glossary"), |pair| array(pair).is_some_and(|pair| pair.len() == 2 && pair.iter().all(|part| is_message(Some(part), 0))))
 }
 

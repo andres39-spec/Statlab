@@ -24,11 +24,13 @@ pub mod capability;
 pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
+pub mod design_power;
 pub mod distribution_plot;
 pub mod emp;
 pub mod equal_variances;
 pub mod equivalence;
 pub mod factor_plots;
+pub mod factorial;
 pub mod fit_regression;
 pub mod gage;
 pub mod gage_accuracy;
@@ -37,6 +39,7 @@ pub mod glm;
 pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
+pub mod mixture;
 pub mod nonparametrics;
 pub mod normality;
 pub mod optimizer;
@@ -48,9 +51,12 @@ pub mod quality_tools;
 pub mod regression;
 pub mod relation_graphs;
 pub mod resampling;
+pub mod response_surface;
 pub mod sample_size;
 pub mod spread_graphs;
+pub mod surface_grid;
 pub mod tables;
+pub mod taguchi;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -87,6 +93,9 @@ pub const COMMANDS: &[&str] = &[
     "graph.probability",
     "graph.scatterplot",
     "graph.time-series",
+    "graph.3d.contour",
+    "graph.3d.surface",
+    "graph.3d.wireframe",
     "stat.basic.descriptive",
     "stat.basic.graphical-summary",
     "stat.basic.normality",
@@ -134,6 +143,8 @@ pub const COMMANDS: &[&str] = &[
     "stat.power.one-way",
     "stat.power.estimation",
     "stat.power.tolerance-intervals",
+    "stat.power.factorial",
+    "stat.power.plackett-burman",
     "stat.resampling.bootstrap-one",
     "stat.resampling.bootstrap-two",
     "stat.resampling.randomization",
@@ -170,6 +181,10 @@ pub const COMMANDS: &[&str] = &[
     "stat.regression.binary-logistic",
     "stat.regression.poisson",
     "stat.regression.optimizer",
+    "stat.doe.factorial.analyze",
+    "stat.doe.response-surface.analyze",
+    "stat.doe.mixture.analyze",
+    "stat.doe.taguchi.analyze",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -189,6 +204,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "graph.matrix" => run_with(input, |input| Ok(relation_graphs::matrix_plot(&input))),
         "graph.scatterplot" => run_with(input, |input| Ok(relation_graphs::scatterplot(&input))),
         "graph.time-series" => run_with(input, |input| Ok(graphs::time_series_graph(&input))),
+        "graph.3d.contour" | "graph.3d.surface" | "graph.3d.wireframe" => run_with(input, |input| surface_grid::surface_grid(&input)),
         "stat.basic.descriptive" => run_with(input, |input| Ok(descriptive::descriptive_statistics(&input))),
         "stat.basic.graphical-summary" => run_with(input, |input| graphical_summary::graphical_summary(&input)),
         "stat.basic.normality" => run_with(input, |input| Ok(normality::normality_test(&input))),
@@ -227,6 +243,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.equivalence.crossover" => run_with(input, |input| equivalence::crossover(&input)),
         "stat.power.estimation" => run_with(input, |input| sample_size::estimation(&input)),
         "stat.power.tolerance-intervals" => run_with(input, |input| sample_size::tolerance(&input)),
+        "stat.power.factorial" | "stat.power.plackett-burman" => run_with(input, |input| design_power::design_power(&input)),
         "stat.resampling.bootstrap-one" => run_with(input, |input| resampling::bootstrap_one(&input)),
         "stat.resampling.bootstrap-two" => run_with(input, |input| resampling::bootstrap_two(&input)),
         "stat.resampling.randomization" => run_with(input, |input| resampling::randomization(&input)),
@@ -270,6 +287,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.regression.binary-logistic" => run_with(input, |input| glm::binary_logistic(&input)),
         "stat.regression.poisson" => run_with(input, |input| glm::poisson_regression(&input)),
         "stat.regression.optimizer" => run_with(input, |input| optimizer::response_optimizer(&input)),
+        "stat.doe.factorial.analyze" => run_with(input, |input| factorial::analyze_factorial(&input)),
+        "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
+        "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),
+        "stat.doe.taguchi.analyze" => run_with(input, |input| taguchi::analyze_taguchi(&input)),
         _ => Err(EngineError::new(format!("The Rust engine has no command named {command}."))),
     }
 }

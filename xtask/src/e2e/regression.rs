@@ -1,5 +1,5 @@
 //! Stat › Regression › Fitted line plot (P6a), Fit regression model (P6b, its stepwise selection P6c), Best subsets (P6d) and
-//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g) and Stat › Regression › Response optimizer (P6h) in the app, run in the engine's worker, with the numbers worked out by hand.
+//! Binary logistic and Poisson regression (P6e), Stat › ANOVA › General linear model (P6g), Stat › Regression › Response optimizer (P6h) and Stat › DOE › Factorial design › Analyze factorial design (P7b) and Response surface design › Analyze response surface design (P7e) and Mixture design › Analyze mixture design (P7g) and Taguchi design › Analyze Taguchi design (P7h) in the app, run in the engine's worker, with the numbers worked out by hand.
 
 use serde_json::json;
 
@@ -15,6 +15,10 @@ pub const TESTS: &[Test] = &[
     ("regression: Poisson regression of counts over an exposure with a row to predict, refusing a predictor-less model", poisson_runs),
     ("regression: a general linear model of two crossed factors with Tukey's comparisons, refusing no factor", general_linear_model_runs),
     ("regression: the response optimizer maximizing a curve, refusing a goal without limits", response_optimizer_runs),
+    ("regression: a replicated 2x2 factorial with a text factor, refusing a factor of four levels", factorial_runs),
+    ("regression: a central composite design's surface and its maximum, refusing a factor of one value", response_surface_runs),
+    ("regression: Cornell's yarn blends by Scheffé's quadratic, refusing the special cubic of two components", mixture_runs),
+    ("regression: the Learn article's crimps by a Taguchi L9, refusing a nominal ratio of one response", taguchi_runs),
 ];
 
 fn fitted_line_runs(site: &Site) -> Result<()> {
@@ -312,6 +316,158 @@ fn response_optimizer_runs(site: &Site) -> Result<()> {
     // its desirability (20 − 10)/(25 − 10) = 0.6667.
     let text = page.text(entry)?;
     for expected in ["Temp", "Yield", "Settings that best meet the goals", "20", "0.6667"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn factorial_runs(site: &Site) -> Result<()> {
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Yield", "type": "numeric", "values": [43.5, 44.5, 51.5, 52.5, 45.5, 46.5, 57.5, 58.5] },
+        { "name": "Temp", "type": "numeric", "values": [10, 10, 20, 20, 10, 10, 20, 20] },
+        { "name": "Supplier", "type": "text", "values": ["A", "A", "A", "A", "B", "B", "B", "B"] },
+        { "name": "Batch", "type": "numeric", "values": [1, 2, 3, 4, 1, 2, 3, 4] },
+    ])))?;
+    page.wait_eq("43.5".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "DOE", "Factorial design", "Analyze factorial design"], "Analyze factorial design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Choose at least one factor.")))?;
+    let factors = page.find(Some(dialog), "listbox", Name::Is("Factors"))?;
+    page.pick_options(factors, &["C2 Temp", "C4 Batch"], true)?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Batch has 4 different values")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.pick_options(factors, &["C4 Batch"], false)?;
+    page.pick_options(factors, &["C3-T Supplier"], true)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.factorial.analyze");
+    assert_eq!(call["input"]["factors"], json!([[-1, -1, 1, 1, -1, -1, 1, 1], [-1, -1, -1, -1, 1, 1, 1, 1]]));
+    assert_eq!(call["input"]["terms"], json!([[0], [1], [0, 1]]));
+    // Yield is 50 + 5A + 2B + AB ± 0.5, so the effects are 10, 4 and 2; SSE = 8·0.25 = 2 on 4
+    // degrees of freedom, S = √0.5 = 0.707107, each coefficient's SE 0.25 and Temp's t 20.
+    let text = page.text(entry)?;
+    for expected in
+        ["Yield", "Temp", "Supplier", "0.707107", "Pareto chart of the standardized effects", "Normal plot of the standardized effects"]
+    {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn response_surface_runs(site: &Site) -> Result<()> {
+    // Montgomery's chemical process (Design and Analysis of Experiments, 8th ed., Example 11.2): a
+    // rotatable central composite design of time and temperature with 5 center points.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Yield", "type": "numeric", "values": [76.5, 77.0, 78.0, 79.5, 79.9, 80.3, 80.0, 79.7, 79.8, 78.4, 75.6, 78.5, 77.0] },
+        { "name": "Time", "type": "numeric", "values": [80, 80, 90, 90, 85, 85, 85, 85, 85, 92.07, 77.93, 85, 85] },
+        { "name": "Temp", "type": "numeric", "values": [170, 180, 170, 180, 175, 175, 175, 175, 175, 175, 175, 182.07, 167.93] },
+        { "name": "Line", "type": "numeric", "values": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+    ])))?;
+    page.wait_eq("76.5".to_owned(), |page| cell(page, 0, 0))?;
+    let path = ["Stat", "DOE", "Response surface design", "Analyze response surface design"];
+    let dialog = open_dialog(&mut page, &path, "Analyze response surface design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Choose at least 2 factors.")))?;
+    let factors = page.find(Some(dialog), "listbox", Name::Is("Factors"))?;
+    page.pick_options(factors, &["C2 Time", "C4 Line"], true)?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Line takes only one value")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.pick_options(factors, &["C4 Line"], false)?;
+    page.pick_options(factors, &["C3 Temp"], true)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.response-surface.analyze");
+    // Five values set evenly about 85 and 175: coded by the second and fourth.
+    let ranges: Vec<Vec<f64>> = serde_json::from_value(call["input"]["ranges"].clone()).map_err(|e| e.to_string())?;
+    assert_eq!(ranges, [[80.0, 90.0], [170.0, 180.0]]);
+    assert_eq!(call["input"]["terms"], json!([[0], [1], [0, 0], [1, 1], [0, 1]]));
+    // The book's maximum: about 80.21 at 86.95 minutes and 176.53 °F.
+    let text = page.text(entry)?;
+    for expected in ["Yield", "Time", "Temp", "maximum", "80.2124", "86.9462", "176.529", "Stationary point"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn mixture_runs(site: &Site) -> Result<()> {
+    // Cornell's yarn elongation (Montgomery, Design and Analysis of Experiments, 8th ed., Example
+    // 11.5): a {3, 2} simplex lattice in proportions, each blend spun two or three times.
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "Elongation", "type": "numeric", "values": [11.0, 12.4, 15.0, 14.8, 16.1, 8.8, 10.0, 10.0, 9.7, 11.8, 16.8, 16.0, 17.7, 16.4, 16.6] },
+        { "name": "PE", "type": "numeric", "values": [1, 1, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5] },
+        { "name": "PS", "type": "numeric", "values": [0, 0, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0] },
+        { "name": "PP", "type": "numeric", "values": [0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5] },
+    ])))?;
+    page.wait_eq("11".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "DOE", "Mixture design", "Analyze mixture design"], "Analyze mixture design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("Choose at least 2 components.")))?;
+    let components = page.find(Some(dialog), "listbox", Name::Is("Components"))?;
+    page.pick_options(components, &["C2 PE", "C3 PS"], true)?;
+    let special = page.find(Some(dialog), "radio", Name::Is("Special cubic: quadratic and each three's blending"))?;
+    page.click(special)?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("The special cubic needs 3 components or more.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.pick_options(components, &["C4 PP"], true)?;
+    let quadratic = page.find(Some(dialog), "radio", Name::Is("Quadratic: linear and each pair's blending"))?;
+    page.click(quadratic)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.mixture.analyze");
+    assert_eq!(call["input"]["model"], "quadratic");
+    // The book's fit: 11.7 x1 + 9.4 x2 + 16.4 x3 + 19.0 x1x2 + 11.4 x1x3 − 9.6 x2x3, so PE and PS
+    // blend 19/4 = 4.75 above the straight line.
+    let text = page.text(entry)?;
+    for expected in ["Elongation", "PE", "11.7", "16.4", "4.75", "Response trace (Cox direction)", "Scheffé"] {
+        assert!(text.contains(expected), "{expected} in {text}");
+    }
+    page.no_errors()
+}
+
+fn taguchi_runs(site: &Site) -> Result<()> {
+    // The Learn article's crimped terminals: an L9 of crimp height, strip length, press speed and
+    // anvil, each run crimped on wire from three lots, its pull-out force (N).
+    let mut page = site.open(mx().worksheet(json!([
+        { "name": "N1", "type": "numeric", "values": [101, 110, 103, 112, 119, 119, 111, 124, 120] },
+        { "name": "N2", "type": "numeric", "values": [112, 113, 111, 122, 124, 128, 123, 128, 129] },
+        { "name": "N3", "type": "numeric", "values": [119, 118, 120, 131, 132, 134, 132, 134, 135] },
+        { "name": "Height", "type": "numeric", "values": [1.30, 1.30, 1.30, 1.25, 1.25, 1.25, 1.20, 1.20, 1.20] },
+        { "name": "Strip", "type": "numeric", "values": [4.0, 4.5, 5.0, 4.0, 4.5, 5.0, 4.0, 4.5, 5.0] },
+        { "name": "Speed", "type": "numeric", "values": [100, 150, 200, 150, 200, 100, 200, 100, 150] },
+        { "name": "Anvil", "type": "text", "values": ["I", "II", "III", "III", "I", "II", "II", "III", "I"] },
+    ])))?;
+    page.wait_eq("101".to_owned(), |page| cell(page, 0, 0))?;
+    let dialog = open_dialog(&mut page, &["Stat", "DOE", "Taguchi design", "Analyze Taguchi design"], "Analyze Taguchi design")?;
+    let ok = page.find(Some(dialog), "button", Name::Is("OK"))?;
+    let responses = page.find(Some(dialog), "listbox", Name::Is("Responses (one column for each noise condition)"))?;
+    let factors = page.find(Some(dialog), "listbox", Name::Is("Control factors"))?;
+    page.pick_options(factors, &["C4 Height", "C5 Strip", "C6 Speed", "C7-T Anvil"], true)?;
+    let nominal = page.find(Some(dialog), "radio", Name::Is("Nominal is best: 10·log₁₀(mean²/variance)"))?;
+    page.click(nominal)?;
+    page.wait_for("the message", |page| Ok(page.text(dialog)?.contains("A nominal-is-best ratio needs at least 2 response columns.")))?;
+    assert_eq!(page.prop(ok, "disabled")?, true);
+    page.pick_options(responses, &["C2 N2", "C3 N3"], true)?;
+    let larger = page.find(Some(dialog), "radio", Name::Is("Larger is better"))?;
+    page.click(larger)?;
+    page.wait_eq(json!(false), |page| page.prop(ok, "disabled"))?;
+    press_button(&mut page, Some(dialog), "OK")?;
+    let entry = finished_entry(&mut page)?;
+    let call = last_call(&mut page)?;
+    assert_eq!(call["command"], "stat.doe.taguchi.analyze");
+    assert_eq!(call["input"]["signal"], "larger");
+    // The article's ratios: 41.60 dB overall, crimp height's delta 1.05 ranked first, the best
+    // levels 1.20 mm, 4.5 mm, 100 and anvil I, where every factor's gain predicts 42.22 dB.
+    let text = page.text(entry)?;
+    for expected in ["Height", "Anvil", "41.596", "1.049", "42.223", "129.333", "Best levels"] {
         assert!(text.contains(expected), "{expected} in {text}");
     }
     page.no_errors()

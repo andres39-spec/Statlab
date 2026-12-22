@@ -3,7 +3,7 @@ title: Diseños de cribado: Plackett-Burman y cribado definitivo
 description: Cómo hallar los pocos factores que importan entre muchos con diseños de cribado: Plackett-Burman y cribado definitivo, corridas, alias y un ejemplo.
 slug: diseno-de-cribado
 category: doe
-tools: stat.doe.screening
+tools: stat.doe.screening.plackett-burman
 related: factorial-design, effects-plots, doe-explained, sample-size-plackett-burman-design, response-surface-design
 updated: 2026-12-02
 ---
