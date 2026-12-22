@@ -29,6 +29,16 @@ const RUNS: [Run; 8] = [
     (10.0, 16.0, 3.5, 7.09, 6.93),
 ];
 
+/// Each run's peel tests that tore the button out of the sheet rather than pulling it whole, out
+/// of 20 coupons a weld, in the order of `RUNS`, the two days' welds.
+const PEEL_FAILURES: [[f64; 2]; 8] = [[8.0, 9.0], [9.0, 10.0], [5.0, 6.0], [7.0, 6.0], [3.0, 2.0], [3.0, 4.0], [1.0, 1.0], [1.0, 2.0]];
+
+/// A weld's peel failures, found by its run's settings.
+fn peel_failures(run: &Run, rep: usize) -> f64 {
+    let index = RUNS.iter().position(|r| r.0 == run.0 && r.1 == run.1 && r.2 == run.2).unwrap_or(0);
+    PEEL_FAILURES[index][rep]
+}
+
 fn named(en: &'static str, es: &'static str) -> Localized {
     Localized { en, es }
 }
@@ -199,6 +209,8 @@ pub fn spot_welding() -> Example {
                 _ => run.2,
             }),
             column("strength", named("Strength", "Resistencia"), |run, rep| if rep == 0 { run.3 } else { run.4 }),
+            column("peelTests", named("Peel tests", "Pruebas de pelado"), |_, _| 20.0),
+            column("peelFailures", named("Peel failures", "Fallas de pelado"), peel_failures),
             settings(),
             column("day", named("Day", "Día"), |_, rep| (rep + 1) as f64),
         ]
@@ -244,6 +256,16 @@ pub fn spot_welding() -> Example {
                 ])
             }),
             N::factorial,
+            step("stat.doe.factorial.binary", |c, _| {
+                object([
+                    ("response", text(c("peelFailures"))),
+                    ("trials", text(c("peelTests"))),
+                    ("factors", names(c, ["current", "time", "force"])),
+                    ("blocks", text(c("day"))),
+                    ("order", number(1.0)),
+                ])
+            }),
+            N::binary,
             step("stat.doe.factorial.analyze", |c, _| {
                 object([
                     ("response", text(c("strength"))),

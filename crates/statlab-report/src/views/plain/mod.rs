@@ -27,6 +27,7 @@ pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic;
 pub mod best_subsets;
+pub mod binary_factorial;
 pub mod control;
 pub mod design_power;
 pub mod emp;
@@ -93,6 +94,7 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(glm::WORDS)
         .chain(optimizer::WORDS)
         .chain(factorial::WORDS)
+        .chain(binary_factorial::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
         .chain(taguchi::WORDS)

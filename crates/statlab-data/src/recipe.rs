@@ -718,6 +718,17 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("alpha", Js::Number(0.05)),
             ("residuals", Js::Bool(true)),
         ],
+        "stat.doe.factorial.binary" => vec![
+            ("trials", Js::Null),
+            ("event", Js::Null),
+            ("levels", Js::Null),
+            ("blocks", Js::Null),
+            ("order", Js::Number(2.0)),
+            ("curvature", Js::Bool(true)),
+            ("link", s("logit")),
+            ("alpha", Js::Number(0.05)),
+            ("residuals", Js::Bool(true)),
+        ],
         "stat.doe.response-surface.analyze" => {
             vec![
                 ("levels", Js::Null),

@@ -71,6 +71,7 @@ pub const MENU_LEAVES: &[(&str, Option<&str>)] = &[
     ("stat.doe.factorial.create", None),
     ("stat.doe.factorial.general", None),
     ("stat.doe.factorial.analyze", None),
+    ("stat.doe.factorial.binary", None),
     ("stat.doe.screening.plackett-burman", None),
     ("stat.doe.response-surface.create", None),
     ("stat.doe.response-surface.analyze", None),

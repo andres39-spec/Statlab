@@ -782,6 +782,18 @@ ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)
 
 El diagrama de Pareto dibuja |efecto| (o |t| cuando hay error) contra el margen; las gráficas normal y seminormal dibujan cada efecto contra Φ⁻¹((i − 0.5)/m) y Φ⁻¹(0.5 + 0.5(i − 0.5)/m). La ecuación en unidades sin codificar sustituye (x − m)/h por cada factor numérico. StatLab resuelve los mínimos cuadrados por QR de Householder en aritmética doble-doble. Ve [las gráficas de efectos](learn:effects-plots) y [los diseños factoriales](learn:factorial-design).
 
+## Analizar respuesta binaria
+
+Un diseño factorial cuya respuesta es un evento (una pieza pasa o falla, una soldadura aguanta o se rompe), uno por fila o como eventos de los ensayos de cada corrida. El diseño se codifica como en Analizar diseño factorial (también los niveles planeados y las corridas fuera de su ajuste) y cada término, un producto de los códigos de sus factores, los bloques (1, 0, −1) y el indicador de los puntos centrales se ajustan como en la regresión logística binaria, por máxima verosimilitud con el enlace logit, normit o gompit:
+
+```formula
+g(πᵢ) = b₀ + Σ bloques + Σ bⱼ xⱼ,   efecto = 2b (en la escala del enlace),   z = b / EE(b),   EE(b) = √[(XᵀWX)⁻¹]ⱼⱼ
+razón de probabilidades (logit, un factor en ninguna interacción ajustada) = e^(2b),   intervalo e^(2(b ± z₁₋α/₂·EE(b)))
+desviación ajustada(término) = D(sin él) − D,   p = P(χ²_gl > desviación ajustada)
+```
+
+Las gráficas de efectos dibujan cada z contra z₁₋α/₂; las pruebas de desviación y de Pearson, la R² de desviación, AIC, AICc, BIC y el área ROC son las de la regresión logística binaria. Los términos que separan los eventos de los no eventos (un nivel con solo eventos, o con ninguno) no dejan un ajuste finito, y los datos se rechazan. Ve [la regresión logística binaria](learn:binary-logistic-regression) y [los diseños factoriales](learn:factorial-design).
+
 ## Analizar diseño de superficie de respuesta
 
 Cada factor se codifica (x − m)/h, m el punto medio y h la mitad de la distancia entre los niveles codificados ±1: un factor con cinco valores repartidos por igual alrededor del central (−α, −1, 0, +1, +α de un diseño central compuesto) toma su segundo y cuarto valores como ±1, cualquier otro su menor y su mayor. El modelo, la constante, los bloques codificados (1, 0, −1), los términos lineales, los cuadrados y las interacciones de dos factores según el modelo elegido, se ajusta por mínimos cuadrados; un término cuya columna es combinación de las anteriores tiene alias y se deja fuera.

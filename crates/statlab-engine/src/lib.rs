@@ -19,6 +19,7 @@ pub mod association;
 pub mod attribute_agreement;
 pub mod attribute_gage;
 pub mod basic_tests;
+pub mod binary_factorial;
 pub mod calc;
 pub mod capability;
 pub mod category_graphs;
@@ -182,6 +183,7 @@ pub const COMMANDS: &[&str] = &[
     "stat.regression.poisson",
     "stat.regression.optimizer",
     "stat.doe.factorial.analyze",
+    "stat.doe.factorial.binary",
     "stat.doe.response-surface.analyze",
     "stat.doe.mixture.analyze",
     "stat.doe.taguchi.analyze",
@@ -288,6 +290,7 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.regression.poisson" => run_with(input, |input| glm::poisson_regression(&input)),
         "stat.regression.optimizer" => run_with(input, |input| optimizer::response_optimizer(&input)),
         "stat.doe.factorial.analyze" => run_with(input, |input| factorial::analyze_factorial(&input)),
+        "stat.doe.factorial.binary" => run_with(input, |input| binary_factorial::analyze_binary(&input)),
         "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),
         "stat.doe.taguchi.analyze" => run_with(input, |input| taguchi::analyze_taguchi(&input)),

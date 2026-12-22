@@ -702,6 +702,7 @@ const TOOLS: &[(&str, Build)] = &[
     ("stat.doe.taguchi.analyze", super::taguchi_dialogs::analyze),
     ("stat.doe.screening.plackett-burman", super::doe_dialogs::plackett_burman),
     ("stat.doe.factorial.analyze", super::doe_dialogs::analyze),
+    ("stat.doe.factorial.binary", super::doe_dialogs::analyze_binary),
     ("stat.doe.response-surface.analyze", super::doe_dialogs::analyze_surface),
     ("stat.quality.gage.crossed", super::gage_dialogs::crossed),
     ("stat.quality.gage.nested", super::gage_dialogs::nested),

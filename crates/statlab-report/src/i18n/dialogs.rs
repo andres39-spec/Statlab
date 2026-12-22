@@ -1798,6 +1798,10 @@ pub const facOrderAll: Localized = Localized { en: "Every interaction", es: "Tod
 pub const facCurvature: Localized =
     Localized { en: "Test the center points for curvature", es: "Probar la curvatura con los puntos centrales" };
 pub const facAlpha: Localized = Localized { en: "Significance level (α)", es: "Nivel de significancia (α)" };
+pub const bfacAlphaHint: Localized = Localized {
+    en: "For the tests of the terms and the critical value on the effects plots.",
+    es: "Para las pruebas de los términos y el valor crítico en las gráficas de efectos.",
+};
 pub const facAlphaHint: Localized = Localized {
     en: "For the tests and for the margins of Lenth's method on the effects plots.",
     es: "Para las pruebas y para los márgenes del método de Lenth en las gráficas de efectos.",
@@ -2766,6 +2770,7 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("facCurvature", facCurvature),
     ("facAlpha", facAlpha),
     ("facAlphaHint", facAlphaHint),
+    ("bfacAlphaHint", bfacAlphaHint),
     ("tagArray", tagArray),
     ("tagArrayHint", tagArrayHint),
     ("tagFactorCount", tagFactorCount),

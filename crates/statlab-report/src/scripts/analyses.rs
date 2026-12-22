@@ -17,6 +17,7 @@ use super::attribute_agreement::{AttributeAgreementSettings, attribute_agreement
 use super::attribute_gage::{AttributeGageSettings, attribute_gage_script};
 use super::basic_tests::{BasicSettings, basic_test_script};
 use super::best_subsets::{BestSubsetsSettings, best_subsets_script};
+use super::binary_factorial::{BinaryFactorialSettings, binary_factorial_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
@@ -161,6 +162,7 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.regression.poisson", "poisson_regression.py"),
     ("stat.regression.optimizer", "response_optimizer.py"),
     ("stat.doe.factorial.analyze", "analyze_factorial_design.py"),
+    ("stat.doe.factorial.binary", "analyze_binary_response.py"),
     ("stat.doe.response-surface.analyze", "analyze_response_surface_design.py"),
     ("stat.doe.mixture.analyze", "analyze_mixture_design.py"),
     ("stat.doe.taguchi.analyze", "analyze_taguchi_design.py"),
@@ -956,6 +958,23 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
                 residuals: flag(s, "residuals")?,
             };
             factorial_script(ws, &settings, regional, natural)?
+        }
+        "stat.doe.factorial.binary" => {
+            let has = |key: &str| s.get(key).is_some_and(|value| !value.is_null());
+            let settings = BinaryFactorialSettings {
+                response: column(s, "response")?,
+                trials: optional_column(s, "trials")?,
+                event: if has("event") { Some(text(s, "event")?) } else { None },
+                factors: columns(s, "factors")?,
+                levels: design_levels(s)?,
+                blocks: optional_column(s, "blocks")?,
+                order: number(s, "order")? as usize,
+                curvature: flag(s, "curvature")?,
+                link: text(s, "link")?,
+                alpha: number(s, "alpha")?,
+                residuals: flag(s, "residuals")?,
+            };
+            binary_factorial_script(ws, &settings, regional, natural)?
         }
         "stat.doe.response-surface.analyze" => {
             let model = text(s, "model")?;

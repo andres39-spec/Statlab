@@ -108,6 +108,10 @@ fn settings(id: &str) -> Value {
         "stat.doe.factorial.analyze" => {
             json!({ "response": 0, "factors": [1], "blocks": -1, "order": 1, "curvature": false, "alpha": 0.1, "residuals": false })
         }
+        "stat.doe.factorial.binary" => json!({
+            "response": 2, "trials": 3, "event": null, "factors": [1], "levels": null, "blocks": -1, "order": 1, "curvature": false,
+            "link": "gompit", "alpha": 0.1, "residuals": false,
+        }),
         "stat.doe.response-surface.analyze" => {
             json!({ "response": 3, "factors": [0, 2], "blocks": -1, "model": "squares", "alpha": 0.1, "residuals": false })
         }
@@ -253,7 +257,7 @@ fn settings(id: &str) -> Value {
 
 #[test]
 fn every_command_builds_its_python_and_engine_input() {
-    assert_eq!(ANALYSES.len(), 105);
+    assert_eq!(ANALYSES.len(), 106);
     for (id, file_name) in ANALYSES {
         let output = call(
             "build.run",

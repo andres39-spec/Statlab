@@ -1142,6 +1142,19 @@ pub fn shape_of(id: &str) -> Option<Shape> {
             ("alpha", num_from(0.000_001, 0.5)),
             ("residuals", Shape::Bool),
         ]),
+        "stat.doe.factorial.binary" => obj(vec![
+            ("response", Shape::Column),
+            ("trials", Shape::OptionalColumn),
+            ("event", nullable(Shape::Text(200))),
+            ("factors", columns(1, MOST_DESIGN_FACTORS)),
+            ("levels", design_levels(MOST_DESIGN_FACTORS)),
+            ("blocks", Shape::OptionalColumn),
+            ("order", whole(1.0, MOST_DESIGN_FACTORS as f64)),
+            ("curvature", Shape::Bool),
+            ("link", choice(GLM_LINKS)),
+            ("alpha", num_from(0.000_001, 0.5)),
+            ("residuals", Shape::Bool),
+        ]),
         "stat.doe.response-surface.analyze" => obj(vec![
             ("response", Shape::Column),
             ("factors", columns(2, 10)),
@@ -1349,6 +1362,20 @@ pub fn valid(id: &str, s: &Js) -> bool {
             used.push(n(s, "response"));
             if is_column(s, "blocks") {
                 used.push(n(s, "blocks"));
+            }
+            let count = used.len();
+            used.sort_by(f64::total_cmp);
+            used.dedup();
+            used.len() == count && factors > 0 && n(s, "alpha") > 0.0 && levels_fit(s, factors)
+        }
+        "stat.doe.factorial.binary" => {
+            let mut used: Vec<f64> = items(s, "factors").iter().filter_map(maybe).collect();
+            let factors = used.len();
+            used.push(n(s, "response"));
+            for extra in ["trials", "blocks"] {
+                if is_column(s, extra) {
+                    used.push(n(s, extra));
+                }
             }
             let count = used.len();
             used.sort_by(f64::total_cmp);

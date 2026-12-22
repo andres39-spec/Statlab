@@ -229,6 +229,7 @@ const STAT: MenuEntry = submenu(
                         command("general", "Create general full factorial design…", "Crear diseño factorial completo general…"),
                         SEP,
                         command("analyze", "Analyze factorial design…", "Analizar diseño factorial…"),
+                        command("binary", "Analyze binary response…", "Analizar respuesta binaria…"),
                     ],
                 ),
                 submenu(

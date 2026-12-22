@@ -53,6 +53,11 @@ const CONVERGED: f64 = 1e-12;
 /// Steps below this share of their standard errors that no longer shrink are rounding.
 const STAGNANT: f64 = 1e-9;
 
+/// Steps that shrink by less than this a step have stopped shrinking: Fisher's scoring converges
+/// only linearly for the normit and gompit, often at a rate of a third or a half, so a fourfold
+/// test stopped those fits about 1e-10 of a standard error short.
+const STALLED: f64 = 0.8;
+
 /// A fitted chance (or its complement, or a fitted rate against the overall one) this small where the data have none is
 /// a separation: the coefficients run off without bound.
 const SEPARATED: f64 = 1e-13;
@@ -442,13 +447,15 @@ impl Data<'_> {
                     worst = worst.max(step.abs() / se);
                 }
             }
-            // Converged, or at rounding: the steps no longer shrink fourfold.
-            if worst <= CONVERGED || (worst < STAGNANT && worst > 0.25 * last) {
+            // Converged, or at rounding: the steps no longer shrink.
+            if worst <= CONVERGED || (worst < STAGNANT && worst > STALLED * last) {
                 converged = true;
                 break;
             }
             last = worst;
         }
+        // Steps still shrinking slowly at rounding's level when the steps run out are as close as it gets.
+        converged |= last < STAGNANT;
         let (mu, rest, d, w) = self.means(link, &kept_values, &all, &b);
         let overall = self.y.iter().sum::<f64>() / self.offset.iter().map(|o| o.exp()).sum::<f64>();
         let mut separated = (0..k).any(|i| {

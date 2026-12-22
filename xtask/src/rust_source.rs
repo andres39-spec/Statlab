@@ -39,6 +39,7 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.regression.best-subsets" => "fit_regression",
         "stat.regression.optimizer" => "optimizer",
         "stat.doe.factorial.analyze" => "factorial",
+        "stat.doe.factorial.binary" => "binary_factorial",
         "stat.doe.response-surface.analyze" => "response_surface",
         "stat.doe.mixture.analyze" => "mixture",
         "stat.doe.taguchi.analyze" => "taguchi",

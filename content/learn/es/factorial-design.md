@@ -3,7 +3,7 @@ title: Diseño factorial: diseños de 2 niveles completos y fraccionados
 description: Cómo funcionan los diseños factoriales de 2 niveles: completos y fraccionados, resolución y alias, puntos centrales, bloques y aleatorización, con un ejemplo.
 slug: diseno-factorial
 category: doe
-tools: stat.doe.factorial.create, stat.doe.factorial.general, stat.doe.factorial.analyze
+tools: stat.doe.factorial.create, stat.doe.factorial.general, stat.doe.factorial.analyze, stat.doe.factorial.binary
 related: doe-explained, effects-plots, screening-design, sample-size-2-level-factorial-design, response-surface-design, main-effects-plot
 updated: 2026-12-02
 ---
@@ -117,3 +117,7 @@ No quedan grados de libertad para el error, así que usa una [gráfica normal o 
 ### ¿Cuándo debo usar bloques?
 
 Cuando no puedes correr todas las pruebas en las mismas condiciones, por ejemplo en dos turnos o con dos lotes de material. El bloque saca esa diferencia del error en lugar de dejar que infle el ruido.
+
+### ¿Y si cada corrida solo pasa o falla?
+
+Usa **Estadísticas › DOE › Diseño factorial › Analizar respuesta binaria**. Da el conteo de fallas de cada corrida y las piezas que hizo, o una fila por pieza con su pasa o falla. Ajusta la probabilidad de una falla por regresión logística sobre los mismos términos codificados, así que cada efecto es un cambio en el logaritmo de los momios, el enlace logit da la razón de probabilidades de cada factor y las gráficas de efectos juzgan z contra la distribución normal. Un pasa o falla lleva mucha menos información que una medición, así que planea muchas piezas por corrida.

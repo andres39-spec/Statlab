@@ -2079,6 +2079,73 @@ pub fn notes(id: &str) -> Notes {
                 ),
             ),
         ],
+        "stat.doe.factorial.binary" => vec![
+            (
+                "response",
+                n(
+                    "Each run's outcome, one a row with two values (text or numbers), or each run's count of events when \"trials\" is given.",
+                    "El resultado de cada corrida, uno por fila con dos valores (texto o números), o el conteo de eventos de cada corrida cuando se da \"trials\".",
+                ),
+            ),
+            (
+                "trials",
+                n(
+                    "A column of each run's trials (whole numbers of at least 1, at least the events), or null for one outcome a row.",
+                    "Una columna con los ensayos de cada corrida (enteros de al menos 1, al menos los eventos), o null para un resultado por fila.",
+                ),
+            ),
+            (
+                "event",
+                n(
+                    "The response's value that counts as the event, one a row, or null for the second value in sorted order.",
+                    "El valor de la respuesta que cuenta como evento, uno por fila, o null para el segundo valor en orden.",
+                ),
+            ),
+            (
+                "factors",
+                n(
+                    "1 to 15 columns, each with two levels (numbers or text; numbers may add center points at their midpoint), the low level the first in order.",
+                    "1 a 15 columnas, cada una con dos niveles (números o texto; los números pueden agregar puntos centrales en su punto medio), el nivel bajo el primero en orden.",
+                ),
+            ),
+            (
+                "levels",
+                n(
+                    "Each factor's planned low and high levels, [low, high], or null to take them from the data; null (the default) for all of them. Give them when runs missed their settings: each run is then coded as it was set, (x − m)/h, m the levels' midpoint and h half their distance.",
+                    "Los niveles bajo y alto planeados de cada factor, [bajo, alto], o null para tomarlos de los datos; null (por omisión) para todos. Dalos cuando hubo corridas que no quedaron en sus ajustes: cada corrida se codifica entonces como se puso, (x − m)/h, m el punto medio de los niveles y h la mitad de su distancia.",
+                ),
+            ),
+            ("blocks", n("The column of blocks, or null for none.", "La columna de bloques, o null para ninguna.")),
+            (
+                "order",
+                n(
+                    "The highest order of the terms: 1 for the main effects, 2 adds the two-factor interactions (the default), up to the number of factors.",
+                    "El orden más alto de los términos: 1 para los efectos principales, 2 agrega las interacciones de dos factores (por omisión), hasta el número de factores.",
+                ),
+            ),
+            (
+                "curvature",
+                n(
+                    "Test the center points against the corner runs' mean (a term of its own in the model).",
+                    "Prueba los puntos centrales contra la media de las corridas de las esquinas (un término propio en el modelo).",
+                ),
+            ),
+            (
+                "link",
+                n(
+                    "How the chance of the event is tied to the terms: \"logit\" (the default, with odds ratios), \"normit\" or \"gompit\".",
+                    "Cómo se liga la probabilidad del evento a los términos: \"logit\" (por omisión, con razones de probabilidades), \"normit\" o \"gompit\".",
+                ),
+            ),
+            ("alpha", n("The significance level of the tests, above 0.", "El nivel de significancia de las pruebas, mayor que 0.")),
+            (
+                "residuals",
+                n(
+                    "Draw the four plots of the deviance residuals (normal probability, against the fits, histogram, in order).",
+                    "Dibuja las cuatro gráficas de los residuos de desviación (probabilidad normal, contra los ajustes, histograma, en orden).",
+                ),
+            ),
+        ],
         "stat.doe.response-surface.analyze" => vec![
             ("response", n("The numeric column measured at each run.", "La columna numérica medida en cada corrida.")),
             (
@@ -2883,6 +2950,10 @@ pub fn rules(id: &str) -> Option<Text> {
         "stat.doe.factorial.analyze" => n(
             "At least one factor; no column is a factor twice; the response and the blocks are not factors; each factor has two levels, numbers with at most a center point at their midpoint, unless its planned levels are given; \"levels\", when given, has an entry for each factor, each low below high and null for a text factor; \"alpha\" is above 0.",
             "Al menos un factor; ninguna columna es factor dos veces; la respuesta y los bloques no son factores; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio, salvo que se den sus niveles planeados; \"levels\", si se da, tiene una entrada por factor, cada bajo menor que alto y null para un factor de texto; \"alpha\" es mayor que 0.",
+        ),
+        "stat.doe.factorial.binary" => n(
+            "At least one factor; no column is a factor twice; the response, the trials and the blocks are not factors, and differ; each factor has two levels, numbers with at most a center point at their midpoint, unless its planned levels are given; \"levels\", when given, has an entry for each factor, each low below high and null for a text factor; \"alpha\" is above 0; the terms must not separate the events from the nonevents completely.",
+            "Al menos un factor; ninguna columna es factor dos veces; la respuesta, los ensayos y los bloques no son factores, y son distintos; cada factor tiene dos niveles, números con a lo sumo un punto central en su punto medio, salvo que se den sus niveles planeados; \"levels\", si se da, tiene una entrada por factor, cada bajo menor que alto y null para un factor de texto; \"alpha\" es mayor que 0; los términos no deben separar por completo los eventos de los no eventos.",
         ),
         "stat.doe.response-surface.analyze" => n(
             "2 to 10 factors; no column is a factor twice; the response and the blocks are not factors; each factor takes at least two values; \"levels\", when given, has an entry for each factor, each low below high; the runs outnumber the model's coefficients; \"alpha\" is above 0.",

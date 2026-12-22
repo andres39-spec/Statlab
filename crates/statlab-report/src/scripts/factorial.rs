@@ -61,7 +61,7 @@ pub fn factorial_terms(k: usize, order: usize) -> Vec<Vec<usize>> {
     terms
 }
 
-const SCRIPT: &str = r#"
+pub(crate) const SCRIPT: &str = r#"
 EPS = Fraction(1, 2**52)
 ROUNDING = (8 * EPS) ** 2  # an error sum of squares at most this share of the total is 0
 LEVERAGE_ONE = Fraction(1, 10**12)  # a leverage this close to 1 is 1
@@ -402,14 +402,14 @@ fn py_list(values: &[f64]) -> String {
 
 /// A factor as the builder reads it: its name, its low and high levels as the worksheet shows them
 /// (or as given), its levels when they are numbers, and each row's coded value.
-struct Factor {
-    name: String,
-    low: String,
-    high: String,
-    range: Option<[f64; 2]>,
+pub(crate) struct Factor {
+    pub(crate) name: String,
+    pub(crate) low: String,
+    pub(crate) high: String,
+    pub(crate) range: Option<[f64; 2]>,
     /// Each worksheet row's coded value (−1 low, +1 high, 0 at the center; a run off its planned
     /// levels as it was set, (x − m)/h), or none.
-    codes: Vec<Option<f64>>,
+    pub(crate) codes: Vec<Option<f64>>,
 }
 
 /// A setting x coded against the levels low and high: −1 and +1 exactly at them, 0 at their
@@ -431,7 +431,7 @@ pub fn code_setting(x: f64, low: f64, high: f64) -> f64 {
 /// A coded setting this close to 0 is the center.
 const CENTER: f64 = 1e-9;
 
-fn read_factor(
+pub(crate) fn read_factor(
     worksheet: &Worksheet,
     column: usize,
     given: Option<[f64; 2]>,

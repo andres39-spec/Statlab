@@ -3,7 +3,7 @@ title: Factorial design (DOE): full and fractional 2-level designs
 description: How 2-level factorial designs work: full and fractional designs, resolution and aliasing, center points, blocking and randomization, with a worked example.
 slug: factorial-design
 category: doe
-tools: stat.doe.factorial.create, stat.doe.factorial.general, stat.doe.factorial.analyze
+tools: stat.doe.factorial.create, stat.doe.factorial.general, stat.doe.factorial.analyze, stat.doe.factorial.binary
 related: doe-explained, effects-plots, screening-design, sample-size-2-level-factorial-design, response-surface-design, main-effects-plot
 updated: 2026-12-02
 ---
@@ -117,3 +117,7 @@ There are no degrees of freedom left for error, so use a [normal or half-normal 
 ### When should I block?
 
 When you cannot run all trials under the same conditions, such as over two shifts or with two lots of material. Blocking removes that difference from the error instead of letting it inflate the noise.
+
+### What if each run only passes or fails?
+
+Use **Stat › DOE › Factorial design › Analyze binary response**. Give each run's count of failures and the parts it made, or one row per part with its pass or fail. It fits the chance of a failure by logistic regression on the same coded terms, so each effect is a change in the log odds, the logit link gives each factor's odds ratio, and the effects plots judge z against the normal distribution. A pass or fail carries far less information than a measurement, so plan many parts per run.

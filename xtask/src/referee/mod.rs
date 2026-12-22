@@ -17,6 +17,7 @@ mod attribute_agreement;
 mod attribute_gage;
 mod basic_tests;
 mod best_subsets;
+mod binary_factorial;
 mod capability;
 mod category_graphs;
 mod control_charts;
@@ -472,6 +473,7 @@ fn tests() -> Vec<Test> {
     tests.extend_from_slice(general_linear_model::TESTS);
     tests.extend_from_slice(optimizer::TESTS);
     tests.extend_from_slice(factorial::TESTS);
+    tests.extend_from_slice(binary_factorial::TESTS);
     tests.extend_from_slice(response_surface::TESTS);
     tests.extend_from_slice(mixture::TESTS);
     tests.extend_from_slice(taguchi::TESTS);

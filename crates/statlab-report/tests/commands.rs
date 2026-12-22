@@ -150,6 +150,10 @@ fn sample(id: &str) -> Json {
         "stat.doe.factorial.analyze" => {
             json!({ "response": 0, "factors": [2], "blocks": -1, "order": 2, "curvature": true, "alpha": 0.05, "residuals": true })
         }
+        "stat.doe.factorial.binary" => json!({
+            "response": 6, "trials": 3, "event": null, "factors": [2], "levels": null, "blocks": -1, "order": 1, "curvature": true,
+            "link": "logit", "alpha": 0.05, "residuals": true,
+        }),
         "stat.doe.response-surface.analyze" => {
             json!({ "response": 0, "factors": [1, 6], "blocks": -1, "model": "full", "alpha": 0.05, "residuals": true })
         }
@@ -324,7 +328,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 105);
+    assert_eq!(ANALYSES.len(), 106);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

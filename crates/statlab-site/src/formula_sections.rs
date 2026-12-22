@@ -184,6 +184,10 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         tools: &["stat.doe.factorial.analyze"],
     },
     FormulaSection {
+        heading: Localized { en: "Analyze binary response", es: "Analizar respuesta binaria" },
+        tools: &["stat.doe.factorial.binary"],
+    },
+    FormulaSection {
         heading: Localized { en: "Analyze response surface design", es: "Analizar diseño de superficie de respuesta" },
         tools: &["stat.doe.response-surface.analyze"],
     },

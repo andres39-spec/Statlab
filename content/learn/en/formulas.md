@@ -782,6 +782,18 @@ ME = t₁₋α/₂, m/3 · PSE,   SME = t_γ, m/3 · PSE,   γ = (1 + (1 − α)
 
 The Pareto chart draws |effect| (or |t| when there is error) against the margin; the normal and half-normal plots draw each effect against Φ⁻¹((i − 0.5)/m) and Φ⁻¹(0.5 + 0.5(i − 0.5)/m). The equation in uncoded units substitutes (x − m)/h for each numeric factor. StatLab solves the least squares by Householder QR in double-double arithmetic. See [effects plots](learn:effects-plots) and [factorial designs](learn:factorial-design).
 
+## Analyze binary response
+
+A factorial design whose response is an event (a part passes or fails, a weld holds or breaks), one a row or as events out of each run's trials. The design is coded as in Analyze factorial design (planned levels and botched runs too) and each term, a product of its factors' codes, the blocks (1, 0, −1) and the center points' indicator are fitted as in binary logistic regression, by maximum likelihood on the logit, normit or gompit link:
+
+```formula
+g(πᵢ) = b₀ + Σ blocks + Σ bⱼ xⱼ,   effect = 2b (on the link's scale),   z = b / SE(b),   SE(b) = √[(XᵀWX)⁻¹]ⱼⱼ
+odds ratio (logit, a factor in no interaction kept) = e^(2b),   interval e^(2(b ± z₁₋α/₂·SE(b)))
+adjusted deviance(term) = D(without it) − D,   p = P(χ²_df > adjusted deviance)
+```
+
+The effects plots draw each z against z₁₋α/₂; the deviance and Pearson tests, deviance R², AIC, AICc, BIC and the ROC area are binary logistic regression's. Terms that separate the events from the nonevents (a level with only events, or with none) leave no finite fit, and the data are refused. See [binary logistic regression](learn:binary-logistic-regression) and [factorial designs](learn:factorial-design).
+
 ## Analyze response surface design
 
 Each factor is coded (x − m)/h, m the midpoint and h half the distance between the levels coded ±1: a factor with five values set evenly about its middle (a central composite design's −α, −1, 0, +1, +α) takes its second and fourth values as ±1, any other its lowest and highest. The model, the constant, the blocks coded (1, 0, −1), the linear terms, the squares and the two-factor interactions as the model chosen asks, is fitted by least squares; a term whose column is a combination of the columns before it is aliased and left out.

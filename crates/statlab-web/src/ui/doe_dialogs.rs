@@ -810,6 +810,155 @@ pub(crate) fn analyze(tool: Tool) -> Form {
     }
 }
 
+/// Stat › DOE › Factorial design › Analyze binary response: each run's outcome (or its events with
+/// a column of trials), the factors, their planned levels, the blocks, the terms' highest order,
+/// the curvature test, the link, the significance level and the residual plots.
+pub(crate) fn analyze_binary(tool: Tool) -> Form {
+    let usable = numeric_columns(&tool.worksheet().worksheet);
+    let all: Vec<usize> = {
+        let worksheet = &tool.worksheet().worksheet;
+        worksheet.columns.iter().enumerate().filter(|(_, column)| !column.values.is_empty()).map(|(index, _)| index).collect()
+    };
+    let initial = initial_columns(&all, tool);
+    let response = RwSignal::new(initial.first().map_or(-1, |&index| index as i64));
+    let trials = RwSignal::new(-1_i64);
+    let event = RwSignal::new(String::new());
+    let factors = RwSignal::new(Vec::<usize>::new());
+    let blocks = RwSignal::new(-1_i64);
+    let order = RwSignal::new("2");
+    let curvature = RwSignal::new(true);
+    let link = RwSignal::new("logit");
+    let alpha_text = RwSignal::new("0.05".to_owned());
+    let alpha = number_reader(tool, alpha_text, |value| (!(0.000_001..=0.5).contains(&value)).then_some(dl::gageAlphaInvalid));
+    let residuals = RwSignal::new(true);
+    let levels_text = RwSignal::new(String::new());
+    let regional = tool.regional;
+    let levels = Memo::new(move |_| levels_text.with(|text| planned_levels(text, factors.with(Vec::len), regional.decimal)));
+    let not_two = Memo::new(move |_| {
+        let worksheet = &tool.worksheet().worksheet;
+        let given = levels.get().and_then(|levels| levels.as_array().cloned()).unwrap_or_default();
+        factors.with(|factors| {
+            factors.iter().enumerate().find_map(|(j, &column)| {
+                let count = group_count(worksheet, column as i64);
+                let numeric = worksheet.columns[column].values.iter().flatten().all(|value| matches!(value, Value::Number(_)));
+                let planned = numeric && given.get(j).is_some_and(|pair| !pair.is_null());
+                let fine = count == 2 || (numeric && count == 3) || (planned && count >= 2);
+                (!fine).then(|| (worksheet.columns[column].name.clone(), count))
+            })
+        })
+    });
+    let none = Signal::derive(move || factors.with(Vec::is_empty));
+    let too_many = Signal::derive(move || factors.with(Vec::len) > MOST_FACTORS);
+    let can_submit = Signal::derive(move || {
+        response.get() >= 0
+            && !none.get()
+            && !too_many.get()
+            && not_two.get().is_none()
+            && levels.with(Option::is_some)
+            && alpha.with(|(value, _)| value.is_some())
+    });
+    // A column chosen as the response, the trials or the blocks leaves the factors.
+    Effect::new(move |_| {
+        let (chosen, count, block) = (response.get(), trials.get(), blocks.get());
+        factors.update(|picked| picked.retain(|&column| ![chosen, count, block].contains(&(column as i64))));
+        if count == chosen {
+            trials.set(-1);
+        }
+    });
+    Form {
+        wide: false,
+        can_submit,
+        submit: Rc::new(move || {
+            let order: usize = order.get_untracked().parse().unwrap_or(2);
+            let typed = trim(&event.get_untracked()).to_owned();
+            let one_a_run = trials.get_untracked() < 0;
+            tool.run(json!({
+                "response": response.get_untracked(),
+                "trials": trials.get_untracked(),
+                "event": if typed.is_empty() || !one_a_run { serde_json::Value::Null } else { json!(typed) },
+                "factors": factors.get_untracked(),
+                "levels": levels.get_untracked().unwrap_or(serde_json::Value::Null),
+                "blocks": blocks.get_untracked(),
+                "order": order,
+                "curvature": curvature.get_untracked(),
+                "link": link.get_untracked(),
+                "alpha": alpha.get_untracked().0.unwrap_or(0.05),
+                "residuals": residuals.get_untracked(),
+            }));
+        }),
+        submit_label: None,
+        body: Box::new(move || {
+            if all.is_empty() {
+                return empty(tool, dl::analysisNoNumeric);
+            }
+            let responses = Signal::stored(all.clone());
+            let countable = usable.clone();
+            let trial_columns = Signal::derive(move || {
+                let response = response.get();
+                factors.with(|factors| {
+                    countable.iter().copied().filter(|&index| index as i64 != response && !factors.contains(&index)).collect::<Vec<_>>()
+                })
+            });
+            let factor_columns = Signal::derive({
+                let all = all.clone();
+                move || {
+                    let (response, count, block) = (response.get(), trials.get(), blocks.get());
+                    all.iter().copied().filter(|&index| ![response, count, block].contains(&(index as i64))).collect::<Vec<_>>()
+                }
+            });
+            let block_columns = Signal::derive({
+                let all = all.clone();
+                move || {
+                    let (response, count) = (response.get(), trials.get());
+                    factors.with(|factors| {
+                        all.iter()
+                            .copied()
+                            .filter(|&index| index as i64 != response && index as i64 != count && !factors.contains(&index))
+                            .collect::<Vec<_>>()
+                    })
+                }
+            });
+            let factors_hint: Option<Box<dyn Fn() -> String + Send + Sync>> = Some(Box::new(move || {
+                if let Some((name, count)) = not_two.get() {
+                    tool.say(dl::facNotTwoLevels, &[("name", &name), ("count", &count.to_string())])
+                } else if too_many.get() {
+                    tool.say(dl::facTooManyFactors, &[("max", &MOST_FACTORS.to_string())])
+                } else {
+                    tool.t(if none.get() { dl::facNoFactor } else { dl::facFactorsHint })().to_owned()
+                }
+            }));
+            let bad_factors = Signal::derive(move || none.get() || too_many.get() || not_two.get().is_some());
+            let event_part = move || {
+                (trials.get() < 0).then(|| {
+                    text_box(
+                        tool,
+                        words(tool, dl::glEvent),
+                        event,
+                        move || Some(tool.t(dl::glEventHint)().to_owned()),
+                        Signal::stored(false),
+                        marked(false, Signal::stored(false)),
+                        None,
+                    )
+                })
+            };
+            view! {
+                {column_choice(tool, words(tool, dl::flResponse), responses, response.into(), move |chosen| response.set(chosen), false, hint(tool, dl::glResponseBinaryHint))}
+                {column_choice(tool, words(tool, dl::glTrials), trial_columns, trials.into(), move |chosen| trials.set(chosen), true, hint(tool, dl::glTrialsHint))}
+                {event_part}
+                {column_picks(tool, words(tool, dl::facFactors), factor_columns, factors.into(), move |picked| factors.set(picked), factors_hint, bad_factors)}
+                {levels_field(tool, levels_text, levels)}
+                {column_choice(tool, words(tool, dl::facBlocks), block_columns, blocks.into(), move |chosen| blocks.set(chosen), true, hint(tool, dl::facBlocksHint))}
+                {radios(tool, "binary-factorial-order", dl::facOrder, &[("1", dl::facOrder1), ("2", dl::facOrder2), ("3", dl::facOrder3), ("15", dl::facOrderAll)], order)}
+                {check(tool, dl::facCurvature, curvature)}
+                {radios(tool, "binary-factorial-link", dl::glLink, &[("logit", dl::glLogit), ("normit", dl::glNormit), ("gompit", dl::glGompit)], link)}
+                {number_box(tool, dl::facAlpha, alpha_text, required(tool, alpha, alpha_text), Some(dl::bfacAlphaHint))}
+                {check(tool, dl::flResiduals, residuals)}
+            }
+            .into_any()
+        }),
+    }
+}
+
 /// Stat › DOE › Response surface design › Analyze response surface design: a response, 2 to 10
 /// numeric factors, the blocks if any, the terms, the significance level and the residual plots.
 pub(crate) fn analyze_surface(tool: Tool) -> Form {

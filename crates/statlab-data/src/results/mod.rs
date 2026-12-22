@@ -117,6 +117,7 @@ pub const ANALYSIS_IDS: &[&str] = &[
     "stat.regression.poisson",
     "stat.regression.optimizer",
     "stat.doe.factorial.analyze",
+    "stat.doe.factorial.binary",
     "stat.doe.response-surface.analyze",
     "stat.doe.mixture.analyze",
     "stat.doe.taguchi.analyze",
