@@ -446,6 +446,42 @@ CUSUM:  Zᵢ = (x̄ᵢ − μ₀)/(σ/√nᵢ),   Sᴴᵢ = máx(0, Sᴴᵢ₋�
 
 wᵢ es el número de medias en Mᵢ, menos de w al inicio, así que los primeros límites son más anchos. Con subgrupos de un solo tamaño n la varianza de la EWMA es (σ²/n)·λ/(2 − λ)·[1 − (1 − λ)²ⁱ], y sus límites se abren hacia μ₀ ± Lσ√(λ/((2 − λ)n)). Las sumas de la CUSUM se dibujan multiplicadas por σ/√n contra ±h·σ/√n cuando cada subgrupo tiene n valores, y en desviaciones estándar contra ±h cuando difieren; donde Sᴴ pasa h por primera vez tras N periodos arriba de 0, la nueva media se estima como μ₀ + kσ/√n + Sᴴσ/(N√n), y lo mismo hacia abajo. Valores por omisión: w = 3, λ = 0.2, L = 3, k = 0.5 y h = 4. Consulta la [gráfica de promedio móvil](learn:moving-average-chart), la [gráfica EWMA](learn:ewma-chart) y la [gráfica CUSUM](learn:cusum-chart).
 
+### Gráficas para muestras grandes, corridas cortas y variación entre/dentro
+
+```formula
+P′ de Laney:  zᵢ = (pᵢ − p̄)/√(p̄(1 − p̄)/nᵢ),   σ_z = MR̄_z/d₂(2),   límites p̄ ± 3·σ_z·√(p̄(1 − p̄)/nᵢ)
+U′ de Laney:  zᵢ = (uᵢ − ū)/√(ū/nᵢ),   σ_z = MR̄_z/d₂(2),   límites ū ± 3·σ_z·√(ū/nᵢ)
+Z-MR:  zᵢ = (xᵢ − x̄ₚ)/σ̂ₚ para la fila i de la parte p,   límites 0 ± 3;   rangos móviles de z dentro de las corridas, límites d₂(2) ± 3d₃(2)
+I-MR-R/S:  σ̂_x̄ = MR̄(x̄)/d₂(2),   límites x̄̄ ± 3σ̂_x̄;   σ̂_entre = √max(0, σ̂²_x̄ − σ̂²_dentro·media(1/nᵢ))
+Zonas:  zᵢ = (x̄ᵢ − μ)/(σ/√nᵢ),   puntaje 0, 2, 4, 8 para |z| ≤ 1, ≤ 2, ≤ 3, > 3, sumado de un lado de μ;   una señal en 8
+```
+
+MR̄_z es el rango móvil promedio de los puntajes z, y d₂(2) = 2/√π = 1.12838. σ_z = 1 da la gráfica P o U ordinaria. La σ̂ₚ de Z-MR es una sola σ para todas las partes a partir de los rangos móviles de todas las corridas (constante), lo mismo sobre los logaritmos de los datos (relativa al tamaño), la de cada parte (por parte) o la de cada corrida (por corrida), cada una MR̄/d₂(2), o dada. I-MR-R/S grafica las medias de los subgrupos en una gráfica I, sus rangos móviles en una gráfica MR y los rangos o desviaciones estándar dentro en una gráfica R o S con σ̂_dentro por Rbarra, Sbarra o la desviación estándar combinada. El puntaje de la gráfica de zonas vuelve a empezar cuando un punto cruza μ, y después de una señal salvo que se pida lo contrario. Consulta la [gráfica P′ de Laney](learn:laney-p-chart), la [gráfica U′ de Laney](learn:laney-u-chart), la [gráfica Z-MR](learn:z-mr-chart), la [gráfica I-MR-R/S](learn:i-mr-r-s-chart) y la [gráfica de zonas](learn:zone-chart).
+
+### Gráficas para eventos poco frecuentes y para varias variables
+
+```formula
+Gráfica G:  p̂ = 1/(ḡ + 1) con los intervalos g de la base;   q(P) = ln(1 − P)/ln(1 − p̂) − 1;   LCI = max(0, q(a)), LC = q(½), LCS = q(1 − a), a = Φ(−K)
+Gráfica T:  Weibull ajustada por máxima verosimilitud (forma β, escala η);   q(P) = η·(−ln(1 − P))^(1/β) en P = a, ½ y 1 − a;   exponencial: β = 1, η = t̄
+T²:  T²ᵢ = n(x̄ᵢ − x̄̄)ᵀS⁻¹(x̄ᵢ − x̄̄);   individuales en fase I: LCS = (m − 1)²/m · Beta(1 − α; p/2, (m − p − 1)/2);   fase II: p(m + 1)(m − 1)/(m² − mp) · F(1 − α; p, m − p)
+Varianza generalizada:  |Sᵢ| de cada subgrupo;   LC = b₁|Σ|,   límites |Σ|(b₁ ± K√b₂), el inferior al menos 0
+MEWMA:  Zᵢ = λ(xᵢ − μ) + (1 − λ)Zᵢ₋₁,   T²ᵢ = Zᵢᵀ Σ_Zᵢ⁻¹ Zᵢ,   Σ_Zᵢ = λ[1 − (1 − λ)²ⁱ]/(2 − λ) · Σ;   una señal arriba de h
+```
+
+ḡ es la media de los intervalos de la base (los de todos los puntos cuando no se da base), las oportunidades entre eventos; K = 3 da a cada cola Φ(−3) = 0.00135, como en una gráfica ordinaria. b₁ = ∏ⱼ(n − j)/(n − 1)ᵖ y b₂ = ∏ⱼ(n − j)·[∏ⱼ(n − j + 2) − ∏ⱼ(n − j)]/(n − 1)²ᵖ sobre j = 1 a p, como los da Montgomery; |Σ| se da, o es la media de las |S| de los subgrupos entre b₁. Con subgrupos, el límite de fase I de T² es p(m − 1)(n − 1)/(mn − m − p + 1) · F(1 − α; p, mn − m − p + 1); con μ y Σ conocidas exactamente es χ²(1 − α; p), y la línea central es la mediana de cada límite, en ½ en lugar de 1 − α. La h de la MEWMA para una longitud promedio de racha bajo control se halla con la cadena de Markov de Runger y Prabhu sobre la chi-cuadrada no central; cada señal nombra la variable cuya desviación estandarizada es mayor. Consulta la [gráfica G](learn:g-chart), la [gráfica T](learn:t-chart-rare-events), la [gráfica T²](learn:t-squared-chart), la [gráfica de varianza generalizada](learn:generalized-variance-chart) y la [gráfica MEWMA](learn:mewma-chart).
+
+## Gráfica de control de aceptación
+
+Con σ la desviación estándar dentro de los subgrupos (dada, o estimada como en la gráfica Xbarra) y n el tamaño de un subgrupo, los niveles aceptables del proceso quedan z(p₁)σ dentro de cada límite de especificación, y los límites de control de aceptación z(α)σ/√n más afuera:
+
+```formula
+NPA superior = LSE − z(p₁)σ,   NPA inferior = LIE + z(p₁)σ
+LCS = NPA superior + z(α)σ/√n,   LCI = NPA inferior − z(α)σ/√n
+n = ⌈((z(α) + z(β)) / (z(p₁) − z(p₂)))²⌉
+```
+
+z(q) es el punto superior q de la normal estándar. Con una fracción rechazable p₂ y un riesgo β de no detectarla, los niveles rechazables quedan z(p₂)σ dentro de los límites y n es el tamaño de subgrupo que cumple ambos riesgos. La fracción esperada de cada media fuera de la especificación es Φ((LIE − x̄)/σ) + Φ((x̄ − LSE)/σ). Con un solo límite la gráfica tiene una sola línea. Consulta [la gráfica de control de aceptación](learn:acceptance-control-chart).
+
 ## Capacidad de proceso
 
 LIE y LSE son los límites de especificación, T el objetivo y μ la media del proceso. Los índices de capacidad (Cp, Cpk) usan σ dentro; los de desempeño (Pp, Ppk) usan la desviación estándar global s. Con K = 6, la dispersión habitual del proceso:
@@ -475,6 +511,79 @@ Cpm: ν = N(1 + a²)² / (1 + 2a²)
 ```
 
 [Cp, Cpk, Pp y Ppk](learn:cp-cpk-pp-ppk) explica qué significan los índices y cuándo difieren.
+
+### Capacidad más allá de la normal
+
+**No normal.** Los percentiles X_p de la distribución ajustada ocupan el lugar de μ ± 3σ:
+
+```formula
+Pp = (LSE − LIE) / (X₀.₉₉₈₆₅ − X₀.₀₀₁₃₅)
+PPL = (X₀.₅ − LIE) / (X₀.₅ − X₀.₀₀₁₃₅)
+PPU = (LSE − X₀.₅) / (X₀.₉₉₈₆₅ − X₀.₅)
+```
+
+Las PPM esperadas son 10⁶ F(LIE) abajo y 10⁶ (1 − F(LSE)) arriba, de la distribución ajustada F. **No paramétrica** usa las mismas fórmulas con los percentiles de los propios datos, en el rango p(N + 1) entre los valores ordenados, y acota la parte fuera con el límite superior de Clopper-Pearson para los x valores observados fuera: la p donde P(X ≤ x) = 1 − nivel para X binomial con N ensayos.
+
+**Entre/dentro.** Con k medias de subgrupo x̄ᵢ de nᵢ valores cada una, su rango móvil promedio MR̄ y σ_W dentro:
+
+```formula
+σ_B = √max(0, (MR̄/d₂(2))² − σ_W² · media(1/nᵢ))
+σ_B/W = √(σ_B² + σ_W²)
+```
+
+y Cp, Cpk toman σ_B/W. **Por lotes** toma el análisis de varianza de efectos aleatorios de un factor, con n₀ = (N − Σnᵢ²/N)/(k − 1):
+
+```formula
+σ_W² = MSW
+σ_B² = max(0, (MSB − MSW) / n₀)
+σ_total = √(σ_B² + σ_W²)
+```
+
+**Binomial.** Con d defectuosos en N artículos, p̂ = d/N, el intervalo de Clopper-Pearson de la distribución beta y la Z del proceso = Φ⁻¹(1 − p̂). **Poisson.** Con c defectos en U unidades, DPU = c/U, su intervalo exacto de χ²(α/2, 2c)/(2U) a χ²(1 − α/2, 2c + 2)/(2U), el rendimiento e^(−DPU) y DPMO = 10⁶ DPU/m para m oportunidades en cada unidad.
+
+**Box-Cox.** Para λ ≠ 0, y = (x^λ − 1)/λ, y y = ln x para λ = 0. La mejor λ maximiza la log-verosimilitud perfilada:
+
+```formula
+ℓ(λ) = −(N/2) ln(σ̂²(λ)) + (λ − 1) Σ ln x
+```
+
+donde σ̂²(λ) es la varianza (dividida entre N) de los valores transformados; el intervalo de 95% reúne las λ con ℓ(λ) ≥ ℓ(λ̂) − χ²(0.95, 1)/2. De forma predeterminada λ̂ se redondea al 0.5 más cercano, y la capacidad es la de x^λ (ln x en 0) contra los límites transformados igual. Ver [la transformación de Box-Cox](learn:box-cox-transformation).
+
+## Intervalos de tolerancia y muestreo de aceptación
+
+**Intervalos de tolerancia.** Con N valores, media x̄ y desviación estándar s, el intervalo del método normal x̄ ± k₂s cubre por lo menos una proporción P de la población con confianza γ. k₂ es exacto, despejado de la integral de Odeh, Chou y Owen, con ν = N − 1 y r(z) la semiamplitud con Φ(z + r) − Φ(z − r) = P:
+
+```formula
+γ = √(2N/π) ∫₀^∞ Q_χ²(ν r(z)² / k₂², ν) e^(−N z²/2) dz
+```
+
+La mayoría de las tablas imprime la aproximación de Howe k₂ ≈ z₍₁₊P₎/₂ √(ν(1 + 1/N)/χ²(1 − γ, ν)), un poco más angosta para N pequeña. Un límite de un lado x̄ − k₁s (o x̄ + k₁s) toma k₁ = t′(γ; ν, z_P √N)/√N, el cuantil γ de la t no central. El intervalo no paramétrico va del r-ésimo valor más pequeño al r-ésimo más grande, con la r más grande cuya cobertura, una variable beta Beta(N + 1 − 2r, 2r), alcanza P con probabilidad de por lo menos γ:
+
+```formula
+P(cobertura ≥ P) = I₁₋P(2r, N + 1 − 2r)
+```
+
+y un límite de un lado toma el r-ésimo valor desde su extremo con Beta(N + 1 − r, r). Cuando ni r = 1 alcanza, el intervalo va del valor más pequeño al más grande, con la confianza que eso da. Consulta [intervalos de tolerancia](learn:tolerance-intervals).
+
+**Muestreo de aceptación por atributos.** Un plan toma n artículos y acepta el lote con c o menos defectuosos. La probabilidad de aceptación con una fracción defectuosa p es binomial, hipergeométrica para un lote de N artículos con round(pN) defectuosos, o de Poisson con media np para defectos por unidad:
+
+```formula
+Pa(p) = Σ_{d ≤ c} C(n, d) pᵈ (1 − p)ⁿ⁻ᵈ
+AOQ(p) = p Pa(p) (N − n) / N
+ATI(p) = n + (1 − Pa(p)) (N − n)
+```
+
+El plan que crea StatLab es la c más pequeña, y para ella la n más pequeña, con Pa(NCR) ≤ β y Pa(NCA) ≥ 1 − α. El AOQL es el mayor AOQ, donde Pa(p) = n p f(p) con f la probabilidad de exactamente c defectuosos en n − 1 (Poisson: en np).
+
+**Por variables**, contra un límite de especificación, el lote se acepta cuando (límite − x̄)/σ, o (límite − x̄)/s, es por lo menos k:
+
+```formula
+k = (z_NCA z_β + z_NCR z_α) / (z_α + z_β)
+n = ((z_α + z_β) / (z_NCA − z_NCR))²
+Pa(p) = Φ(√n (z_p − k))
+```
+
+con z_p el punto p superior de la normal estándar, cuando σ se conoce. Cuando σ se estima, Pa(p) = P(T′ > k√n) exactamente, T′ la t no central con n − 1 grados de libertad y no centralidad z_p√n; el plan es la menor n cuyo k con Pa(NCA) = 1 − α da Pa(NCR) ≤ β, buscada desde la aproximación de Wallis n ≈ ((z_α + z_β)/(z_NCA − z_NCR))² (1 + k²/2). Consulta [muestreo de aceptación](learn:acceptance-sampling).
 
 ## Gráfica de corridas
 
@@ -634,6 +743,18 @@ W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n
 ```
 
 y contra el estándar la tau-b de Kendall de cada ensayo, promediada en los J ensayos, con z = τ̄/EE después de mover τ̄ 2/(Jn(n − 1)) hacia 0 (sin pasarlo), su valor p unilateral, P(Z ≥ z), y EE = √(2(2n + 5)) / (3√(Jn(n − 1))). Consulta el [análisis de concordancia de atributos](learn:attribute-agreement-analysis).
+
+## Estudio VDA 5
+
+Cada componente se vuelve una incertidumbre estándar u: una desviación estándar tal cual, una incertidumbre expandida U como U/k, límites ±a como a/√3, una resolución RE como RE/√12. Las lecturas de un patrón x_ref agregan su desviación estándar s, una repetibilidad, y el sesgo |x̄ − x_ref|/√3. De los componentes de resolución y repetibilidad solo cuenta el mayor, entre los del sistema para u_MS y entre todos para u_MP:
+
+```formula
+u_MS = √(Σ u² de los componentes del sistema),   U_MS = k·u_MS,   Q_MS = 2·U_MS / TOL
+u_MP = √(Σ u² de todos los componentes),   U_MP = k·u_MP,   Q_MP = 2·U_MP / TOL
+%RE = RE / TOL,   zona de conformidad de LIE + U_MP a LSE − U_MP
+```
+
+TOL es LSE − LIE, o la tolerancia dada; k es 2 por omisión, una cobertura de cerca de 95%. El estudio pasa con Q_MS ≤ 15%, Q_MP ≤ 30% y %RE ≤ 5% salvo que se den otros límites. Consulta [el estudio VDA 5](learn:vda-5-study).
 
 ## Gráfica de línea ajustada
 

@@ -79,6 +79,8 @@ La resolución (0.289) es menor que la repetibilidad (0.900), así que solo entr
 - u_MP = 1.473 µm; U_MP = 2.95 µm.
 - Q_MP = 2 × 2.95/40 = **14.7%**, abajo del límite común de 30%.
 
+Estadísticas › Herramientas de calidad › Estudio del sistema de medición › Estudio VDA 5 toma las filas del presupuesto tal cual e imprime u_MS = 1.044 µm, Q_MS = 10.4%, u_MP = 1.473 µm y Q_MP = 14.7%, con la parte de u_MP² de cada componente como en la tabla de arriba, y la zona de conformidad de 19.9829 a 20.0171 mm.
+
 ```chart
 {"type": "pareto", "title": "Presupuesto de incertidumbre: fracción de la varianza del proceso de medición por componente", "categories": ["Repetibilidad", "Operadores", "Calibración de la referencia", "Sesgo", "Forma de la pieza", "Temperatura"], "counts": [55.7, 22.6, 7.4, 5.5, 5.5, 3.2], "yLabel": "Fracción de u² (%)"}
 ```

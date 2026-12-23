@@ -1426,6 +1426,15 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.control-charts.time-weighted.moving-average"
         | "stat.control-charts.time-weighted.ewma"
         | "stat.control-charts.time-weighted.cusum" => super::time_weighted::read_time_weighted(meta, value),
+        "stat.control-charts.attributes.laney-p"
+        | "stat.control-charts.attributes.laney-u"
+        | "stat.control-charts.individuals.z-mr"
+        | "stat.control-charts.subgroups.i-mr-r-s"
+        | "stat.control-charts.subgroups.zone" => super::special_charts::read_special_chart(meta, value),
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => super::rare_events::read_rare_event(meta, value),
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => super::multivariate::read_multivariate(meta, value),
         "stat.anova.main-effects" => super::factor_plots::read_factor_plots(meta, value, false),
         "stat.anova.interaction" => super::factor_plots::read_factor_plots(meta, value, true),
         "stat.tables.tally" | "stat.tables.cross-tabulation" | "stat.tables.chi-square-fit" => super::tables::read_tables(id, meta, value),
@@ -1462,6 +1471,17 @@ pub fn read(id: &str, meta: &Js, value: Option<&Js>) -> Option<Js> {
         "stat.quality.cause-effect" => read_cause_effect(value),
         "stat.quality.chunky-data" => read_chunky(value, meta),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => read_capability(value, meta),
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => super::capability_more::read_capability_more(meta, value),
+        "stat.quality.tolerance-intervals" => super::tolerance_sampling::read_tolerance_intervals(meta, value),
+        "stat.quality.acceptance-sampling" => super::tolerance_sampling::read_acceptance(meta, value),
+        "stat.quality.gage.vda-5" => super::vda5::read_vda5(meta, value),
+        "stat.control-charts.acceptance" => super::acceptance_chart::read_acceptance_chart(meta, value),
         id if id.starts_with("stat.control-charts.") => read_control_chart(value, meta),
         _ => None,
     }

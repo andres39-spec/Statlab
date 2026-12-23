@@ -78,7 +78,7 @@ The old plan, checking 50 and allowing 1 bad part, misses both goals: it turns a
 - **The old plan misses both targets.** It rejects 8.9% of lots that are only 1% defective, which annoys the supplier, and it accepts 27.9% of lots that are 5% defective, which lets bad lots through.
 - **The new plan meets both.** n = 132, c = 3 accepts 95.6% of 1% lots (α = 4.4%) and 9.9% of 5% lots (β = 9.9%).
 - **A steeper curve discriminates better.** Both plans accept 2% lots about 73% of the time, but the new curve falls much faster beyond that. The point where Pa = 0.5 moves from 3.3% to 2.8% defective.
-- **Average outgoing quality.** If rejected lots are sorted, the AOQL is about 1.63% for the old plan (at about 3.2% incoming) and about 1.38% for the new one (at about 2.2% incoming). On average, no more than that fraction of defectives leaves inspection.
+- **Average outgoing quality.** If rejected lots are sorted, the AOQL is about 1.63% for the old plan (at about 3.2% incoming) and about 1.37% for the new one (at about 2.2% incoming). On average, no more than that fraction of defectives leaves inspection.
 - **The cost is inspection.** The new plan inspects 132 connectors per lot instead of 50. Whether that is worth it depends on what a bad lot costs downstream.
 
 ## Common mistakes

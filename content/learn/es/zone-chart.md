@@ -76,6 +76,7 @@ Ningún promedio de hogazas salió del rango ordinario, y ninguna de las reglas 
 - **Puntajes que crecen despacio** en la zona 2 apuntan a un corrimiento sostenido de 1 a 2σ̂_x̄.
 - **Un puntaje que se reinicia seguido** significa que los puntos cruzan la línea central con frecuencia, que es lo que hace un proceso estable.
 - **Revisa la dispersión por separado.** La gráfica de zonas solo vigila la media; mantén a su lado una [gráfica R](learn:r-chart) o una [gráfica S](learn:s-chart).
+- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas de variables para subgrupos › Gráfica de zonas, con subgrupos de 4 y σ por Rbarra, centra la gráfica en 501.725 con la zona 4 más allá de 492.98 y 510.47, y el puntaje acumulado llega a 8 en el subgrupo 20, su primera señal.
 
 ## Errores comunes
 

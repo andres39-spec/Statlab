@@ -1,0 +1,4477 @@
+{
+ "source": "scripts/references/vda5Acceptance.py (mpmath at 40 digits)",
+ "cases": [
+  {
+   "name": "The micrometer on 20.000 ± 0.020 mm, in µm (the Learn article)",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1.0
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.9
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.6
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 0.7
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.46
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.6
+     }
+    ],
+    "lsl": 19980,
+    "usl": 20020
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2.0,
+      "u": 0.4,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.14678899082568808,
+      "shareMp": 0.073714601634007
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1.0,
+      "k": null,
+      "u": 0.28867513459481287,
+      "usedMs": false,
+      "usedMp": false,
+      "shareMs": null,
+      "shareMp": null
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.9,
+      "k": null,
+      "u": 0.9,
+      "usedMs": true,
+      "usedMp": false,
+      "shareMs": 0.7431192660550459,
+      "shareMp": null
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.6,
+      "k": null,
+      "u": 0.34641016151377546,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.11009174311926605,
+      "shareMp": 0.055285951225505246
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1,
+      "k": null,
+      "u": 1.1,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.557466674857178
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 0.7,
+      "k": null,
+      "u": 0.7,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.22575096750414642
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.46,
+      "k": null,
+      "u": 0.26558112382722787,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.03249585355365809
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.6,
+      "k": null,
+      "u": 0.34641016151377546,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.055285951225505246
+     }
+    ],
+    "reference": null,
+    "tolerance": 40.0,
+    "lsl": 19980,
+    "usl": 20020,
+    "k": 2.0,
+    "uMs": 1.044030650891055,
+    "bigUMs": 2.08806130178211,
+    "qMs": 0.1044030650891055,
+    "uMp": 1.473273000272975,
+    "bigUMp": 2.94654600054595,
+    "qMp": 0.1473273000272975,
+    "hasMp": true,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": 1.0,
+    "resolutionShare": 0.025,
+    "msCapable": true,
+    "mpCapable": true,
+    "resolutionOk": true,
+    "conformance": {
+     "lower": 19982.946546000545,
+     "upper": 20017.053453999455
+    },
+    "conformanceShare": 0.8526726999727025
+   }
+  },
+  {
+   "name": "The measurement system alone, by its tolerance",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1.0
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.9
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.6
+     }
+    ],
+    "tolerance": 40
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2.0,
+      "u": 0.4,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.14678899082568808,
+      "shareMp": 0.14678899082568808
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1.0,
+      "k": null,
+      "u": 0.28867513459481287,
+      "usedMs": false,
+      "usedMp": false,
+      "shareMs": null,
+      "shareMp": null
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.9,
+      "k": null,
+      "u": 0.9,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.7431192660550459,
+      "shareMp": 0.7431192660550459
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.6,
+      "k": null,
+      "u": 0.34641016151377546,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.11009174311926605,
+      "shareMp": 0.11009174311926605
+     }
+    ],
+    "reference": null,
+    "tolerance": 40.0,
+    "lsl": null,
+    "usl": null,
+    "k": 2.0,
+    "uMs": 1.044030650891055,
+    "bigUMs": 2.08806130178211,
+    "qMs": 0.1044030650891055,
+    "uMp": 1.044030650891055,
+    "bigUMp": 2.08806130178211,
+    "qMp": 0.1044030650891055,
+    "hasMp": false,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": 1.0,
+    "resolutionShare": 0.025,
+    "msCapable": true,
+    "mpCapable": true,
+    "resolutionOk": true,
+    "conformance": null,
+    "conformanceShare": 0.9477984674554473
+   }
+  },
+  {
+   "name": "Readings of the reference in place of its repeatability and bias",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1.0
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 0.7
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.46
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.6
+     }
+    ],
+    "readings": [
+     20000.6,
+     19999.8,
+     20001.9,
+     20000.4,
+     20000.1,
+     20001.2,
+     19999.6,
+     20000.9,
+     20001.5,
+     20000.3,
+     20000.8,
+     19999.9,
+     20001.1,
+     20000.0,
+     20000.7,
+     20001.4,
+     19999.7,
+     20000.5,
+     20001.0,
+     20000.6
+    ],
+    "reference": 20000.0,
+    "lsl": 19980,
+    "usl": 20020
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2.0,
+      "u": 0.4,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.23277182235819827,
+      "shareMp": 0.073714601634007
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1.0,
+      "k": null,
+      "u": 0.28867513459481287,
+      "usedMs": false,
+      "usedMp": false,
+      "shareMs": null,
+      "shareMp": null
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1,
+      "k": null,
+      "u": 1.1,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.557466674857178
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 0.7,
+      "k": null,
+      "u": 0.7,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.22575096750414642
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.46,
+      "k": null,
+      "u": 0.26558112382722787,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.03249585355365809
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.6,
+      "k": null,
+      "u": 0.34641016151377546,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.055285951225505246
+     },
+     {
+      "name": {
+       "source": "repeatability"
+      },
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.6382541978342705,
+      "k": null,
+      "u": 0.6382541978342705,
+      "usedMs": true,
+      "usedMp": false,
+      "shareMs": 0.592649310873153,
+      "shareMp": null
+     },
+     {
+      "name": {
+       "source": "bias"
+      },
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.6,
+      "k": null,
+      "u": 0.34641016151377546,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.1745788667686487,
+      "shareMp": 0.055285951225505246
+     }
+    ],
+    "reference": {
+     "n": 20,
+     "mean": 20000.6,
+     "sd": 0.6382541978342705,
+     "reference": 20000.0,
+     "bias": 0.6
+    },
+    "tolerance": 40.0,
+    "lsl": 19980,
+    "usl": 20020,
+    "k": 2.0,
+    "uMs": 0.8290768487016558,
+    "bigUMs": 1.6581536974033115,
+    "qMs": 0.08290768487016557,
+    "uMp": 1.473273000272975,
+    "bigUMp": 2.94654600054595,
+    "qMp": 0.1473273000272975,
+    "hasMp": true,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": 1.0,
+    "resolutionShare": 0.025,
+    "msCapable": true,
+    "mpCapable": true,
+    "resolutionOk": true,
+    "conformance": {
+     "lower": 19982.946546000545,
+     "upper": 20017.053453999455
+    },
+    "conformanceShare": 0.8526726999727025
+   }
+  },
+  {
+   "name": "A coverage factor of 3 and an expanded uncertainty at k = 2.58",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Gauge block",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.35,
+      "k": 2.58
+     },
+     {
+      "name": "Repeatability",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.21
+     },
+     {
+      "name": "Fixture",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 0.4
+     }
+    ],
+    "tolerance": 10,
+    "k": 3
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Gauge block",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.35,
+      "k": 2.58,
+      "u": 0.13565891472868216,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.29443771817834913,
+      "shareMp": 0.08271040358598819
+     },
+     {
+      "name": "Repeatability",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.21,
+      "k": null,
+      "u": 0.21,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.7055622818216508,
+      "shareMp": 0.19819927095471787
+     },
+     {
+      "name": "Fixture",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 0.4,
+      "k": null,
+      "u": 0.4,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.719090325459294
+     }
+    ],
+    "reference": null,
+    "tolerance": 10.0,
+    "lsl": null,
+    "usl": null,
+    "k": 3.0,
+    "uMs": 0.2500066822014241,
+    "bigUMs": 0.7500200466042722,
+    "qMs": 0.15000400932085445,
+    "uMp": 0.47170259819653726,
+    "bigUMp": 1.4151077945896118,
+    "qMp": 0.28302155891792236,
+    "hasMp": true,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": null,
+    "resolutionShare": null,
+    "msCapable": false,
+    "mpCapable": true,
+    "resolutionOk": null,
+    "conformance": null,
+    "conformanceShare": 0.8584892205410388
+   }
+  },
+  {
+   "name": "Resolution larger than repeatability",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 10
+     },
+     {
+      "name": "Repeatability",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 1.5
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 2.0
+     }
+    ],
+    "tolerance": 100
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 10.0,
+      "k": null,
+      "u": 2.8867513459481287,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 1.0,
+      "shareMp": 1.0
+     },
+     {
+      "name": "Repeatability",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 1.5,
+      "k": null,
+      "u": 1.5,
+      "usedMs": false,
+      "usedMp": false,
+      "shareMs": null,
+      "shareMp": null
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 2.0,
+      "k": null,
+      "u": 2.0,
+      "usedMs": false,
+      "usedMp": false,
+      "shareMs": null,
+      "shareMp": null
+     }
+    ],
+    "reference": null,
+    "tolerance": 100.0,
+    "lsl": null,
+    "usl": null,
+    "k": 2.0,
+    "uMs": 2.8867513459481287,
+    "bigUMs": 5.773502691896257,
+    "qMs": 0.11547005383792515,
+    "uMp": 2.8867513459481287,
+    "bigUMp": 5.773502691896257,
+    "qMp": 0.11547005383792515,
+    "hasMp": true,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": 10.0,
+    "resolutionShare": 0.1,
+    "msCapable": true,
+    "mpCapable": true,
+    "resolutionOk": false,
+    "conformance": null,
+    "conformanceShare": 0.9422649730810374
+   }
+  },
+  {
+   "name": "An upper limit only, and a failing process",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1.0
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.9
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.6
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 0.7
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.46
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.6
+     },
+     {
+      "name": "Stability",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 3.5
+     }
+    ],
+    "usl": 20020,
+    "tolerance": 40,
+    "qMsLimit": 0.1,
+    "qMpLimit": 0.2
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2.0,
+      "u": 0.4,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.14678899082568808,
+      "shareMp": 0.011095290049374042
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1.0,
+      "k": null,
+      "u": 0.28867513459481287,
+      "usedMs": false,
+      "usedMp": false,
+      "shareMs": null,
+      "shareMp": null
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.9,
+      "k": null,
+      "u": 0.9,
+      "usedMs": true,
+      "usedMp": false,
+      "shareMs": 0.7431192660550459,
+      "shareMp": null
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.6,
+      "k": null,
+      "u": 0.34641016151377546,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.11009174311926605,
+      "shareMp": 0.00832146753703053
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1,
+      "k": null,
+      "u": 1.1,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.0839081309983912
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 0.7,
+      "k": null,
+      "u": 0.7,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.033979325776208
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.46,
+      "k": null,
+      "u": 0.26558112382722787,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.004891173696765724
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 0.6,
+      "k": null,
+      "u": 0.34641016151377546,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.00832146753703053
+     },
+     {
+      "name": "Stability",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 3.5,
+      "k": null,
+      "u": 3.5,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.8494831444052
+     }
+    ],
+    "reference": null,
+    "tolerance": 40.0,
+    "lsl": null,
+    "usl": 20020,
+    "k": 2.0,
+    "uMs": 1.044030650891055,
+    "bigUMs": 2.08806130178211,
+    "qMs": 0.1044030650891055,
+    "uMp": 3.7974377326472823,
+    "bigUMp": 7.594875465294565,
+    "qMp": 0.37974377326472825,
+    "hasMp": true,
+    "qMsLimit": 0.1,
+    "qMpLimit": 0.2,
+    "resolutionLimit": 0.05,
+    "resolution": 1.0,
+    "resolutionShare": 0.025,
+    "msCapable": false,
+    "mpCapable": false,
+    "resolutionOk": true,
+    "conformance": {
+     "lower": null,
+     "upper": 20012.405124534704
+    },
+    "conformanceShare": 0.8101281133676359
+   }
+  },
+  {
+   "name": "Readings a billion off",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.002
+     }
+    ],
+    "readings": [
+     1000000000.013,
+     1000000000.011,
+     1000000000.016,
+     1000000000.012,
+     1000000000.014,
+     1000000000.01,
+     1000000000.015,
+     1000000000.013,
+     1000000000.012,
+     1000000000.014
+    ],
+    "reference": 1000000000.0125,
+    "tolerance": 0.4
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.002,
+      "k": 2.0,
+      "u": 0.001,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.22641332340177173,
+      "shareMp": 0.22641332340177173
+     },
+     {
+      "name": {
+       "source": "repeatability"
+      },
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 0.0018257546271683706,
+      "k": null,
+      "u": 0.0018257546271683706,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.7547216345935349,
+      "shareMp": 0.7547216345935349
+     },
+     {
+      "name": {
+       "source": "bias"
+      },
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.0004999637603759766,
+      "k": null,
+      "u": 0.0002886542116381276,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.018865042004693303,
+      "shareMp": 0.018865042004693303
+     }
+    ],
+    "reference": {
+     "n": 10,
+     "mean": 1000000000.013,
+     "sd": 0.0018257546271683706,
+     "reference": 1000000000.0125,
+     "bias": 0.0004999637603759766
+    },
+    "tolerance": 0.4,
+    "lsl": null,
+    "usl": null,
+    "k": 2.0,
+    "uMs": 0.002101594921130888,
+    "bigUMs": 0.004203189842261776,
+    "qMs": 0.021015949211308883,
+    "uMp": 0.002101594921130888,
+    "bigUMp": 0.004203189842261776,
+    "qMp": 0.021015949211308883,
+    "hasMp": false,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": null,
+    "resolutionShare": null,
+    "msCapable": true,
+    "mpCapable": true,
+    "resolutionOk": null,
+    "conformance": null,
+    "conformanceShare": 0.9894920253943456
+   }
+  },
+  {
+   "name": "Values near 1e-100",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 8e-101,
+      "k": 2
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1e-100
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 9.000000000000001e-101
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 5.999999999999999e-101
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1000000000000001e-100
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 7e-101
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 4.6000000000000005e-101
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 5.999999999999999e-101
+     }
+    ],
+    "tolerance": 4e-99
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 8e-101,
+      "k": 2.0,
+      "u": 4e-101,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.14678899082568805,
+      "shareMp": 0.073714601634007
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1e-100,
+      "k": null,
+      "u": 2.886751345948129e-101,
+      "usedMs": false,
+      "usedMp": false,
+      "shareMs": null,
+      "shareMp": null
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 9.000000000000001e-101,
+      "k": null,
+      "u": 9.000000000000001e-101,
+      "usedMs": true,
+      "usedMp": false,
+      "shareMs": 0.743119266055046,
+      "shareMp": null
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 5.999999999999999e-101,
+      "k": null,
+      "u": 3.4641016151377545e-101,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.11009174311926602,
+      "shareMp": 0.05528595122550524
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1000000000000001e-100,
+      "k": null,
+      "u": 1.1000000000000001e-100,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.557466674857178
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 7e-101,
+      "k": null,
+      "u": 7e-101,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.22575096750414642
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 4.6000000000000005e-101,
+      "k": null,
+      "u": 2.6558112382722788e-101,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.03249585355365809
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 5.999999999999999e-101,
+      "k": null,
+      "u": 3.4641016151377545e-101,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.05528595122550524
+     }
+    ],
+    "reference": null,
+    "tolerance": 4e-99,
+    "lsl": null,
+    "usl": null,
+    "k": 2.0,
+    "uMs": 1.0440306508910551e-100,
+    "bigUMs": 2.0880613017821102e-100,
+    "qMs": 0.1044030650891055,
+    "uMp": 1.473273000272975e-100,
+    "bigUMp": 2.94654600054595e-100,
+    "qMp": 0.1473273000272975,
+    "hasMp": true,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": 1e-100,
+    "resolutionShare": 0.025,
+    "msCapable": true,
+    "mpCapable": true,
+    "resolutionOk": true,
+    "conformance": null,
+    "conformanceShare": 0.9263363499863513
+   }
+  },
+  {
+   "name": "Values near 1e100",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 8.000000000000001e+99,
+      "k": 2
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1e+100
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 9e+99
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 6e+99
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1e+100
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 7e+99
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 4.6e+99
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 6e+99
+     }
+    ],
+    "tolerance": 4e+101
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 8.000000000000001e+99,
+      "k": 2.0,
+      "u": 4.0000000000000004e+99,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.14678899082568808,
+      "shareMp": 0.07371460163400702
+     },
+     {
+      "name": "Resolution",
+      "stage": "ms",
+      "kind": "resolution",
+      "value": 1e+100,
+      "k": null,
+      "u": 2.8867513459481287e+99,
+      "usedMs": false,
+      "usedMp": false,
+      "shareMs": null,
+      "shareMp": null
+     },
+     {
+      "name": "Repeatability on the reference",
+      "stage": "ms",
+      "kind": "repeatability",
+      "value": 9e+99,
+      "k": null,
+      "u": 9e+99,
+      "usedMs": true,
+      "usedMp": false,
+      "shareMs": 0.7431192660550459,
+      "shareMp": null
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 6e+99,
+      "k": null,
+      "u": 3.464101615137755e+99,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.11009174311926606,
+      "shareMp": 0.05528595122550525
+     },
+     {
+      "name": "Repeatability on parts",
+      "stage": "mp",
+      "kind": "repeatability",
+      "value": 1.1e+100,
+      "k": null,
+      "u": 1.1e+100,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.5574666748571779
+     },
+     {
+      "name": "Operators",
+      "stage": "mp",
+      "kind": "standard",
+      "value": 7e+99,
+      "k": null,
+      "u": 7e+99,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.22575096750414642
+     },
+     {
+      "name": "Temperature",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 4.6e+99,
+      "k": null,
+      "u": 2.655811238272279e+99,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.03249585355365809
+     },
+     {
+      "name": "Part form",
+      "stage": "mp",
+      "kind": "rectangular",
+      "value": 6e+99,
+      "k": null,
+      "u": 3.464101615137755e+99,
+      "usedMs": false,
+      "usedMp": true,
+      "shareMs": null,
+      "shareMp": 0.05528595122550525
+     }
+    ],
+    "reference": null,
+    "tolerance": 4e+101,
+    "lsl": null,
+    "usl": null,
+    "k": 2.0,
+    "uMs": 1.044030650891055e+100,
+    "bigUMs": 2.08806130178211e+100,
+    "qMs": 0.1044030650891055,
+    "uMp": 1.473273000272975e+100,
+    "bigUMp": 2.94654600054595e+100,
+    "qMp": 0.1473273000272975,
+    "hasMp": true,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": 1e+100,
+    "resolutionShare": 0.025,
+    "msCapable": true,
+    "mpCapable": true,
+    "resolutionOk": true,
+    "conformance": null,
+    "conformanceShare": 0.9263363499863513
+   }
+  },
+  {
+   "name": "A zero component",
+   "command": "vda5",
+   "input": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.0
+     }
+    ],
+    "tolerance": 5
+   },
+   "output": {
+    "components": [
+     {
+      "name": "Reference calibration",
+      "stage": "ms",
+      "kind": "expanded",
+      "value": 0.8,
+      "k": 2.0,
+      "u": 0.4,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 1.0,
+      "shareMp": 1.0
+     },
+     {
+      "name": "Bias",
+      "stage": "ms",
+      "kind": "rectangular",
+      "value": 0.0,
+      "k": null,
+      "u": 0.0,
+      "usedMs": true,
+      "usedMp": true,
+      "shareMs": 0.0,
+      "shareMp": 0.0
+     }
+    ],
+    "reference": null,
+    "tolerance": 5.0,
+    "lsl": null,
+    "usl": null,
+    "k": 2.0,
+    "uMs": 0.4,
+    "bigUMs": 0.8,
+    "qMs": 0.32,
+    "uMp": 0.4,
+    "bigUMp": 0.8,
+    "qMp": 0.32,
+    "hasMp": false,
+    "qMsLimit": 0.15,
+    "qMpLimit": 0.3,
+    "resolutionLimit": 0.05,
+    "resolution": null,
+    "resolutionShare": null,
+    "msCapable": false,
+    "mpCapable": false,
+    "resolutionOk": null,
+    "conformance": null,
+    "conformanceShare": 0.84
+   }
+  },
+  {
+   "name": "The rivet heads (the Learn article)",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      9.386,
+      9.396,
+      9.416,
+      9.426,
+      9.426,
+      9.436,
+      9.456,
+      9.466
+     ],
+     [
+      9.39,
+      9.4,
+      9.42,
+      9.43,
+      9.43,
+      9.44,
+      9.46,
+      9.47
+     ],
+     [
+      9.385,
+      9.395,
+      9.415,
+      9.425,
+      9.425,
+      9.435,
+      9.455,
+      9.465
+     ],
+     [
+      9.406,
+      9.416,
+      9.436,
+      9.446,
+      9.446,
+      9.456,
+      9.476,
+      9.486
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.415,
+      9.425,
+      9.445,
+      9.455,
+      9.455,
+      9.465,
+      9.485,
+      9.495
+     ],
+     [
+      9.421,
+      9.431,
+      9.451,
+      9.461,
+      9.461,
+      9.471,
+      9.491,
+      9.501
+     ],
+     [
+      9.455,
+      9.465,
+      9.485,
+      9.495,
+      9.495,
+      9.505,
+      9.525,
+      9.535
+     ],
+     [
+      9.46,
+      9.47,
+      9.49,
+      9.5,
+      9.5,
+      9.51,
+      9.53,
+      9.54
+     ],
+     [
+      9.463,
+      9.473,
+      9.493,
+      9.503,
+      9.503,
+      9.513,
+      9.533,
+      9.543
+     ],
+     [
+      9.476,
+      9.486,
+      9.506,
+      9.516,
+      9.516,
+      9.526,
+      9.546,
+      9.556
+     ],
+     [
+      9.472,
+      9.482,
+      9.502,
+      9.512,
+      9.512,
+      9.522,
+      9.542,
+      9.552
+     ],
+     [
+      9.498,
+      9.508,
+      9.528,
+      9.538,
+      9.538,
+      9.548,
+      9.568,
+      9.578
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.52,
+      9.53,
+      9.55,
+      9.56,
+      9.56,
+      9.57,
+      9.59,
+      9.6
+     ],
+     [
+      9.535,
+      9.545,
+      9.565,
+      9.575,
+      9.575,
+      9.585,
+      9.605,
+      9.615
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.543,
+      9.553,
+      9.573,
+      9.583,
+      9.583,
+      9.593,
+      9.613,
+      9.623
+     ],
+     [
+      9.542,
+      9.552,
+      9.572,
+      9.582,
+      9.582,
+      9.592,
+      9.612,
+      9.622
+     ],
+     [
+      9.569,
+      9.579,
+      9.599,
+      9.609,
+      9.609,
+      9.619,
+      9.639,
+      9.649
+     ],
+     [
+      9.575,
+      9.585,
+      9.605,
+      9.615,
+      9.615,
+      9.625,
+      9.645,
+      9.655
+     ],
+     [
+      9.592,
+      9.602,
+      9.622,
+      9.632,
+      9.632,
+      9.642,
+      9.662,
+      9.672
+     ]
+    ],
+    "p1": 0.001,
+    "alpha": 0.05,
+    "lsl": 9.3,
+    "usl": 9.7,
+    "sigma": 0.03,
+    "p2": 0.02,
+    "beta": 0.1
+   },
+   "output": {
+    "subgroups": 23,
+    "plotted": 23,
+    "observed": 184,
+    "missing": 0,
+    "sizes": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "means": [
+     9.426,
+     9.43,
+     9.425,
+     9.446,
+     9.476,
+     9.476,
+     9.455,
+     9.461,
+     9.495,
+     9.5,
+     9.503,
+     9.516,
+     9.512,
+     9.538,
+     9.566,
+     9.56,
+     9.575,
+     9.566,
+     9.583,
+     9.582,
+     9.609,
+     9.615,
+     9.632
+    ],
+    "individuals": false,
+    "sigma": 0.03,
+    "sigmaGiven": true,
+    "lsl": 9.3,
+    "usl": 9.7,
+    "p1": 0.001,
+    "alpha": 0.05,
+    "p2": 0.02,
+    "beta": 0.1,
+    "zP1": 3.0902323061678136,
+    "zAlpha": 1.6448536269514726,
+    "uapl": 9.607293030814965,
+    "lapl": 9.392706969185035,
+    "center": 9.5,
+    "lower": [
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885
+    ],
+    "upper": [
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115,
+     9.624739338120115
+    ],
+    "beyond": [
+     1.3345749015907888e-05,
+     7.343423836895411e-06,
+     1.5454296882297535e-05,
+     5.674810724398927e-07,
+     2.2232576261395134e-09,
+     2.2232576261395134e-09,
+     1.1915285347867123e-07,
+     4.010254400557872e-08,
+     4.4308199496035386e-11,
+     2.6167849372110227e-11,
+     3.231618619466192e-11,
+     4.305839102143743e-10,
+     1.852227795274939e-10,
+     3.3320449552135804e-08,
+     3.972388603378591e-06,
+     1.5306267365334796e-06,
+     1.5454296882297535e-05,
+     3.972388603378591e-06,
+     4.809634401760715e-05,
+     4.1887966890065755e-05,
+     0.0012093413666644235,
+     0.0023032661316960534,
+     0.011705298080559185
+    ],
+    "outside": [
+     22
+    ],
+    "above": [
+     22
+    ],
+    "below": [],
+    "last": 22,
+    "rejectable": {
+     "urpl": 9.638387532681044,
+     "lrpl": 9.361612467318956,
+     "zP2": 2.053748910631823,
+     "zBeta": 1.2815515655446004,
+     "exact": 7.971576519773225,
+     "n": 8
+    },
+    "cp": 2.2222222222222143
+   }
+  },
+  {
+   "name": "The rivet heads, σ pooled within subgroups",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      9.386,
+      9.396,
+      9.416,
+      9.426,
+      9.426,
+      9.436,
+      9.456,
+      9.466
+     ],
+     [
+      9.39,
+      9.4,
+      9.42,
+      9.43,
+      9.43,
+      9.44,
+      9.46,
+      9.47
+     ],
+     [
+      9.385,
+      9.395,
+      9.415,
+      9.425,
+      9.425,
+      9.435,
+      9.455,
+      9.465
+     ],
+     [
+      9.406,
+      9.416,
+      9.436,
+      9.446,
+      9.446,
+      9.456,
+      9.476,
+      9.486
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.415,
+      9.425,
+      9.445,
+      9.455,
+      9.455,
+      9.465,
+      9.485,
+      9.495
+     ],
+     [
+      9.421,
+      9.431,
+      9.451,
+      9.461,
+      9.461,
+      9.471,
+      9.491,
+      9.501
+     ],
+     [
+      9.455,
+      9.465,
+      9.485,
+      9.495,
+      9.495,
+      9.505,
+      9.525,
+      9.535
+     ],
+     [
+      9.46,
+      9.47,
+      9.49,
+      9.5,
+      9.5,
+      9.51,
+      9.53,
+      9.54
+     ],
+     [
+      9.463,
+      9.473,
+      9.493,
+      9.503,
+      9.503,
+      9.513,
+      9.533,
+      9.543
+     ],
+     [
+      9.476,
+      9.486,
+      9.506,
+      9.516,
+      9.516,
+      9.526,
+      9.546,
+      9.556
+     ],
+     [
+      9.472,
+      9.482,
+      9.502,
+      9.512,
+      9.512,
+      9.522,
+      9.542,
+      9.552
+     ],
+     [
+      9.498,
+      9.508,
+      9.528,
+      9.538,
+      9.538,
+      9.548,
+      9.568,
+      9.578
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.52,
+      9.53,
+      9.55,
+      9.56,
+      9.56,
+      9.57,
+      9.59,
+      9.6
+     ],
+     [
+      9.535,
+      9.545,
+      9.565,
+      9.575,
+      9.575,
+      9.585,
+      9.605,
+      9.615
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.543,
+      9.553,
+      9.573,
+      9.583,
+      9.583,
+      9.593,
+      9.613,
+      9.623
+     ],
+     [
+      9.542,
+      9.552,
+      9.572,
+      9.582,
+      9.582,
+      9.592,
+      9.612,
+      9.622
+     ],
+     [
+      9.569,
+      9.579,
+      9.599,
+      9.609,
+      9.609,
+      9.619,
+      9.639,
+      9.649
+     ],
+     [
+      9.575,
+      9.585,
+      9.605,
+      9.615,
+      9.615,
+      9.625,
+      9.645,
+      9.655
+     ],
+     [
+      9.592,
+      9.602,
+      9.622,
+      9.632,
+      9.632,
+      9.642,
+      9.662,
+      9.672
+     ]
+    ],
+    "p1": 0.001,
+    "alpha": 0.05,
+    "lsl": 9.3,
+    "usl": 9.7
+   },
+   "output": {
+    "subgroups": 23,
+    "plotted": 23,
+    "observed": 184,
+    "missing": 0,
+    "sizes": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "means": [
+     9.426,
+     9.43,
+     9.425,
+     9.446,
+     9.476,
+     9.476,
+     9.455,
+     9.461,
+     9.495,
+     9.5,
+     9.503,
+     9.516,
+     9.512,
+     9.538,
+     9.566,
+     9.56,
+     9.575,
+     9.566,
+     9.583,
+     9.582,
+     9.609,
+     9.615,
+     9.632
+    ],
+    "individuals": false,
+    "sigma": 0.027297760416618314,
+    "sigmaGiven": false,
+    "lsl": 9.3,
+    "usl": 9.7,
+    "p1": 0.001,
+    "alpha": 0.05,
+    "p2": null,
+    "beta": 0.1,
+    "zP1": 3.0902323061678136,
+    "zAlpha": 1.6448536269514726,
+    "uapl": 9.615643578874536,
+    "lapl": 9.384356421125464,
+    "center": 9.5,
+    "lower": [
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107,
+     9.368481583893107
+    ],
+    "upper": [
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893,
+     9.631518416106893
+    ],
+    "beyond": [
+     1.9582659192620255e-06,
+     9.570159042056712e-07,
+     2.3345671375984078e-06,
+     4.4361681639377306e-08,
+     5.688694740040132e-11,
+     5.688694740040132e-11,
+     6.8090991958679335e-09,
+     1.8405647127455349e-09,
+     4.847227022942111e-13,
+     2.36050323119417e-13,
+     3.179944717339703e-13,
+     7.89448684503786e-12,
+     2.8528671332060094e-12,
+     1.473237673927473e-09,
+     4.5811236056892117e-07,
+     1.4593236994923835e-07,
+     2.3345671375984078e-06,
+     4.5811236056892117e-07,
+     9.093253046473414e-06,
+     7.706599704415593e-06,
+     0.00042863874934349124,
+     0.0009234464131790455,
+     0.006368366250433573
+    ],
+    "outside": [
+     22
+    ],
+    "above": [
+     22
+    ],
+    "below": [],
+    "last": 22,
+    "rejectable": null,
+    "cp": 2.4422027906026
+   }
+  },
+  {
+   "name": "The rivet heads, σ by Sbar, the upper limit only",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      9.386,
+      9.396,
+      9.416,
+      9.426,
+      9.426,
+      9.436,
+      9.456,
+      9.466
+     ],
+     [
+      9.39,
+      9.4,
+      9.42,
+      9.43,
+      9.43,
+      9.44,
+      9.46,
+      9.47
+     ],
+     [
+      9.385,
+      9.395,
+      9.415,
+      9.425,
+      9.425,
+      9.435,
+      9.455,
+      9.465
+     ],
+     [
+      9.406,
+      9.416,
+      9.436,
+      9.446,
+      9.446,
+      9.456,
+      9.476,
+      9.486
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.415,
+      9.425,
+      9.445,
+      9.455,
+      9.455,
+      9.465,
+      9.485,
+      9.495
+     ],
+     [
+      9.421,
+      9.431,
+      9.451,
+      9.461,
+      9.461,
+      9.471,
+      9.491,
+      9.501
+     ],
+     [
+      9.455,
+      9.465,
+      9.485,
+      9.495,
+      9.495,
+      9.505,
+      9.525,
+      9.535
+     ],
+     [
+      9.46,
+      9.47,
+      9.49,
+      9.5,
+      9.5,
+      9.51,
+      9.53,
+      9.54
+     ],
+     [
+      9.463,
+      9.473,
+      9.493,
+      9.503,
+      9.503,
+      9.513,
+      9.533,
+      9.543
+     ],
+     [
+      9.476,
+      9.486,
+      9.506,
+      9.516,
+      9.516,
+      9.526,
+      9.546,
+      9.556
+     ],
+     [
+      9.472,
+      9.482,
+      9.502,
+      9.512,
+      9.512,
+      9.522,
+      9.542,
+      9.552
+     ],
+     [
+      9.498,
+      9.508,
+      9.528,
+      9.538,
+      9.538,
+      9.548,
+      9.568,
+      9.578
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.52,
+      9.53,
+      9.55,
+      9.56,
+      9.56,
+      9.57,
+      9.59,
+      9.6
+     ],
+     [
+      9.535,
+      9.545,
+      9.565,
+      9.575,
+      9.575,
+      9.585,
+      9.605,
+      9.615
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.543,
+      9.553,
+      9.573,
+      9.583,
+      9.583,
+      9.593,
+      9.613,
+      9.623
+     ],
+     [
+      9.542,
+      9.552,
+      9.572,
+      9.582,
+      9.582,
+      9.592,
+      9.612,
+      9.622
+     ],
+     [
+      9.569,
+      9.579,
+      9.599,
+      9.609,
+      9.609,
+      9.619,
+      9.639,
+      9.649
+     ],
+     [
+      9.575,
+      9.585,
+      9.605,
+      9.615,
+      9.615,
+      9.625,
+      9.645,
+      9.655
+     ],
+     [
+      9.592,
+      9.602,
+      9.622,
+      9.632,
+      9.632,
+      9.642,
+      9.662,
+      9.672
+     ]
+    ],
+    "p1": 0.005,
+    "alpha": 0.01,
+    "usl": 9.7,
+    "sigmaMethod": "sbar",
+    "p2": 0.03,
+    "beta": 0.05
+   },
+   "output": {
+    "subgroups": 23,
+    "plotted": 23,
+    "observed": 184,
+    "missing": 0,
+    "sizes": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "means": [
+     9.426,
+     9.43,
+     9.425,
+     9.446,
+     9.476,
+     9.476,
+     9.455,
+     9.461,
+     9.495,
+     9.5,
+     9.503,
+     9.516,
+     9.512,
+     9.538,
+     9.566,
+     9.56,
+     9.575,
+     9.566,
+     9.583,
+     9.582,
+     9.609,
+     9.615,
+     9.632
+    ],
+    "individuals": false,
+    "sigma": 0.028243052414718403,
+    "sigmaGiven": false,
+    "lsl": null,
+    "usl": 9.7,
+    "p1": 0.005,
+    "alpha": 0.01,
+    "p2": 0.03,
+    "beta": 0.05,
+    "zP1": 2.575829303548901,
+    "zAlpha": 2.326347874040841,
+    "uapl": 9.6272507179685,
+    "lapl": null,
+    "center": 9.519434782608696,
+    "lower": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "upper": [
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243,
+     9.650480294706243
+    ],
+    "beyond": [
+     1.4854772773524358e-22,
+     5.895053081643953e-22,
+     1.0492117847808224e-22,
+     1.1989023520167604e-19,
+     1.0855932955478528e-15,
+     1.0855932955478528e-15,
+     2.073214922333573e-18,
+     1.3112462035898296e-17,
+     1.9581569770975134e-13,
+     7.135907210684437e-13,
+     1.5275412248883755e-12,
+     3.637473092363211e-11,
+     1.4020846132400084e-11,
+     4.849109485806172e-09,
+     1.044956762104554e-06,
+     3.580027574919398e-07,
+     4.802779801215842e-06,
+     1.044956762104554e-06,
+     1.7168650159406858e-05,
+     1.4702976763470375e-05,
+     0.0006364260593237598,
+     0.0013080040421976555,
+     0.008027303900824921
+    ],
+    "outside": [],
+    "above": [],
+    "below": [],
+    "last": 22,
+    "rejectable": {
+     "urpl": 9.646880647543716,
+     "lrpl": null,
+     "zP2": 1.8807936081512509,
+     "zBeta": 1.6448536269514726,
+     "exact": 32.6459738886602,
+     "n": 33
+    },
+    "cp": null
+   }
+  },
+  {
+   "name": "The rivet heads, the lower limit only",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      9.386,
+      9.396,
+      9.416,
+      9.426,
+      9.426,
+      9.436,
+      9.456,
+      9.466
+     ],
+     [
+      9.39,
+      9.4,
+      9.42,
+      9.43,
+      9.43,
+      9.44,
+      9.46,
+      9.47
+     ],
+     [
+      9.385,
+      9.395,
+      9.415,
+      9.425,
+      9.425,
+      9.435,
+      9.455,
+      9.465
+     ],
+     [
+      9.406,
+      9.416,
+      9.436,
+      9.446,
+      9.446,
+      9.456,
+      9.476,
+      9.486
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.415,
+      9.425,
+      9.445,
+      9.455,
+      9.455,
+      9.465,
+      9.485,
+      9.495
+     ],
+     [
+      9.421,
+      9.431,
+      9.451,
+      9.461,
+      9.461,
+      9.471,
+      9.491,
+      9.501
+     ],
+     [
+      9.455,
+      9.465,
+      9.485,
+      9.495,
+      9.495,
+      9.505,
+      9.525,
+      9.535
+     ],
+     [
+      9.46,
+      9.47,
+      9.49,
+      9.5,
+      9.5,
+      9.51,
+      9.53,
+      9.54
+     ],
+     [
+      9.463,
+      9.473,
+      9.493,
+      9.503,
+      9.503,
+      9.513,
+      9.533,
+      9.543
+     ],
+     [
+      9.476,
+      9.486,
+      9.506,
+      9.516,
+      9.516,
+      9.526,
+      9.546,
+      9.556
+     ],
+     [
+      9.472,
+      9.482,
+      9.502,
+      9.512,
+      9.512,
+      9.522,
+      9.542,
+      9.552
+     ],
+     [
+      9.498,
+      9.508,
+      9.528,
+      9.538,
+      9.538,
+      9.548,
+      9.568,
+      9.578
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.52,
+      9.53,
+      9.55,
+      9.56,
+      9.56,
+      9.57,
+      9.59,
+      9.6
+     ],
+     [
+      9.535,
+      9.545,
+      9.565,
+      9.575,
+      9.575,
+      9.585,
+      9.605,
+      9.615
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.543,
+      9.553,
+      9.573,
+      9.583,
+      9.583,
+      9.593,
+      9.613,
+      9.623
+     ],
+     [
+      9.542,
+      9.552,
+      9.572,
+      9.582,
+      9.582,
+      9.592,
+      9.612,
+      9.622
+     ],
+     [
+      9.569,
+      9.579,
+      9.599,
+      9.609,
+      9.609,
+      9.619,
+      9.639,
+      9.649
+     ],
+     [
+      9.575,
+      9.585,
+      9.605,
+      9.615,
+      9.615,
+      9.625,
+      9.645,
+      9.655
+     ],
+     [
+      9.592,
+      9.602,
+      9.622,
+      9.632,
+      9.632,
+      9.642,
+      9.662,
+      9.672
+     ]
+    ],
+    "p1": 0.001,
+    "alpha": 0.05,
+    "lsl": 9.3,
+    "sigma": 0.03
+   },
+   "output": {
+    "subgroups": 23,
+    "plotted": 23,
+    "observed": 184,
+    "missing": 0,
+    "sizes": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "means": [
+     9.426,
+     9.43,
+     9.425,
+     9.446,
+     9.476,
+     9.476,
+     9.455,
+     9.461,
+     9.495,
+     9.5,
+     9.503,
+     9.516,
+     9.512,
+     9.538,
+     9.566,
+     9.56,
+     9.575,
+     9.566,
+     9.583,
+     9.582,
+     9.609,
+     9.615,
+     9.632
+    ],
+    "individuals": false,
+    "sigma": 0.03,
+    "sigmaGiven": true,
+    "lsl": 9.3,
+    "usl": null,
+    "p1": 0.001,
+    "alpha": 0.05,
+    "p2": null,
+    "beta": 0.1,
+    "zP1": 3.0902323061678136,
+    "zAlpha": 1.6448536269514726,
+    "uapl": null,
+    "lapl": 9.392706969185035,
+    "center": 9.519434782608696,
+    "lower": [
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885,
+     9.375260661879885
+    ],
+    "upper": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "beyond": [
+     1.3345749015907854e-05,
+     7.343423836895298e-06,
+     1.545429688229751e-05,
+     5.674810724272669e-07,
+     2.2232165002517506e-09,
+     2.2232165002517506e-09,
+     1.1915285332015757e-07,
+     4.010254319052078e-08,
+     4.016000583859846e-11,
+     1.3083924686055114e-11,
+     6.589160709402356e-12,
+     3.0106279811179443e-13,
+     7.934977080722593e-13,
+     1.0667040315914622e-15,
+     3.768404942994071e-19,
+     2.2247759785108612e-18,
+     2.4393577307479154e-20,
+     3.768404942994071e-19,
+     1.9862967890900753e-21,
+     2.7281535713466684e-21,
+     3.523065078927309e-25,
+     4.3190063178103095e-26,
+     9.102336664854186e-29
+    ],
+    "outside": [],
+    "above": [],
+    "below": [],
+    "last": 22,
+    "rejectable": null,
+    "cp": null
+   }
+  },
+  {
+   "name": "Single values, σ by the moving range",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      50.87
+     ],
+     [
+      49.61
+     ],
+     [
+      50.23
+     ],
+     [
+      50.05
+     ],
+     [
+      49.85
+     ],
+     [
+      50.02
+     ],
+     [
+      50.09
+     ],
+     [
+      50.31
+     ],
+     [
+      50.55
+     ],
+     [
+      50.86
+     ],
+     [
+      50.58
+     ],
+     [
+      50.98
+     ],
+     [
+      50.77
+     ],
+     [
+      50.68
+     ],
+     [
+      50.6
+     ],
+     [
+      50.34
+     ],
+     [
+      50.15
+     ],
+     [
+      50.8
+     ],
+     [
+      50.81
+     ],
+     [
+      51.06
+     ],
+     [
+      51.11
+     ],
+     [
+      50.53
+     ],
+     [
+      50.8
+     ],
+     [
+      50.68
+     ],
+     [
+      51.57
+     ],
+     [
+      51.18
+     ],
+     [
+      51.32
+     ],
+     [
+      50.97
+     ],
+     [
+      50.87
+     ],
+     [
+      51.19
+     ],
+     [
+      51.43
+     ],
+     [
+      51.71
+     ],
+     [
+      50.97
+     ],
+     [
+      51.75
+     ],
+     [
+      51.33
+     ],
+     [
+      51.52
+     ],
+     [
+      51.64
+     ],
+     [
+      51.65
+     ],
+     [
+      52.05
+     ],
+     [
+      52.27
+     ]
+    ],
+    "p1": 0.0027,
+    "alpha": 0.05,
+    "lsl": 47,
+    "usl": 55
+   },
+   "output": {
+    "subgroups": 40,
+    "plotted": 40,
+    "observed": 40,
+    "missing": 0,
+    "sizes": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "means": [
+     50.87,
+     49.61,
+     50.23,
+     50.05,
+     49.85,
+     50.02,
+     50.09,
+     50.31,
+     50.55,
+     50.86,
+     50.58,
+     50.98,
+     50.77,
+     50.68,
+     50.6,
+     50.34,
+     50.15,
+     50.8,
+     50.81,
+     51.06,
+     51.11,
+     50.53,
+     50.8,
+     50.68,
+     51.57,
+     51.18,
+     51.32,
+     50.97,
+     50.87,
+     51.19,
+     51.43,
+     51.71,
+     50.97,
+     51.75,
+     51.33,
+     51.52,
+     51.64,
+     51.65,
+     52.05,
+     52.27
+    ],
+    "individuals": true,
+    "sigma": 0.27950233802740826,
+    "sigmaGiven": false,
+    "lsl": 47,
+    "usl": 55,
+    "p1": 0.0027,
+    "alpha": 0.05,
+    "p2": null,
+    "beta": 0.1,
+    "zP1": 2.7821504537846073,
+    "zAlpha": 1.6448536269514726,
+    "uapl": 54.222382443423186,
+    "lapl": 47.777617556576814,
+    "center": 51.0,
+    "lower": [
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016,
+     47.317877122131016
+    ],
+    "upper": [
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984,
+     54.682122877868984
+    ],
+    "beyond": [
+     6.721246989278372e-44,
+     4.9073575956030245e-21,
+     3.431910423559241e-31,
+     5.03647002483415e-28,
+     1.0256761604435353e-24,
+     1.6312319030971502e-27,
+     1.032490907327212e-28,
+     1.1769822195798144e-32,
+     2.913506396393967e-37,
+     1.1051602631986881e-43,
+     7.349316229074299e-38,
+     2.9336215284072275e-46,
+     9.168959450933074e-42,
+     6.861597022065931e-40,
+     2.915441621295191e-38,
+     3.253668588639243e-33,
+     9.225251696842217e-30,
+     2.1265009093726602e-42,
+     1.3031910411377648e-42,
+     2.0000191049870094e-45,
+     2.4765291036178143e-44,
+     7.251574623595314e-37,
+     2.1265009093726602e-42,
+     6.861597022065931e-40,
+     6.417463329765053e-35,
+     7.976228338442263e-43,
+     6.861597022065931e-40,
+     4.5357520350059825e-46,
+     6.721246989278372e-44,
+     1.3031910411377648e-42,
+     1.1646334038357272e-37,
+     2.755964817754104e-32,
+     4.5357520350059825e-46,
+     1.4881835758901024e-31,
+     1.1012725111130021e-39,
+     6.931124388139502e-36,
+     1.3719808327224862e-33,
+     2.1141547905808795e-33,
+     2.4217382648317552e-26,
+     7.772482267842085e-23
+    ],
+    "outside": [],
+    "above": [],
+    "below": [],
+    "last": 39,
+    "rejectable": null,
+    "cp": 4.770383470647697
+   }
+  },
+  {
+   "name": "Unequal subgroups, a missing value and an empty subgroup",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      12.013,
+      11.97,
+      12.017
+     ],
+     [
+      12.025,
+      12.049,
+      12.02,
+      11.927
+     ],
+     [
+      11.979,
+      11.997,
+      12.062,
+      12.01,
+      12.061
+     ],
+     [
+      12.041,
+      11.968,
+      12.029,
+      12.054,
+      12.047,
+      11.953
+     ],
+     [
+      12.057,
+      12.008,
+      11.933
+     ],
+     [
+      12.018,
+      null,
+      11.984,
+      12.117
+     ],
+     [
+      12.178,
+      12.109,
+      12.078,
+      12.15,
+      12.073
+     ],
+     [
+      12.018,
+      11.945,
+      12.111,
+      11.955,
+      11.925,
+      12.034
+     ],
+     [
+      12.08,
+      12.034,
+      12.128
+     ],
+     [
+      12.082,
+      12.097,
+      12.109,
+      12.058
+     ],
+     [
+      12.107,
+      12.212,
+      12.05,
+      12.105,
+      12.123
+     ],
+     [
+      null,
+      null
+     ],
+     [
+      12.164,
+      12.088,
+      12.062
+     ],
+     [
+      12.218,
+      12.171,
+      12.032,
+      12.11
+     ],
+     [
+      12.092,
+      12.107,
+      12.052,
+      12.116,
+      12.112
+     ],
+     [
+      12.136,
+      12.199,
+      12.159,
+      12.087,
+      12.061,
+      12.121
+     ],
+     [
+      12.215,
+      12.204,
+      12.128
+     ],
+     [
+      12.226,
+      12.189,
+      12.138,
+      12.189
+     ],
+     [
+      12.174,
+      12.122,
+      12.156,
+      12.186,
+      12.244
+     ],
+     [
+      12.136,
+      12.2,
+      12.189,
+      12.186,
+      12.127,
+      12.251
+     ],
+     [
+      12.263,
+      12.278,
+      12.222
+     ],
+     [
+      12.282,
+      12.235,
+      12.258,
+      12.192
+     ],
+     [
+      12.23,
+      12.202,
+      12.166,
+      12.197,
+      12.162
+     ],
+     [
+      12.173,
+      12.209,
+      12.198,
+      12.332,
+      12.318,
+      12.283
+     ],
+     [
+      12.278,
+      12.196,
+      12.253
+     ],
+     [
+      12.176,
+      12.217,
+      12.225,
+      12.23
+     ],
+     [
+      12.302,
+      12.219,
+      12.38,
+      12.233,
+      12.302
+     ],
+     [
+      12.189,
+      12.315,
+      12.207,
+      12.279,
+      12.269,
+      12.31
+     ],
+     [
+      12.31,
+      12.299,
+      12.271
+     ],
+     [
+      12.387,
+      12.266,
+      12.29,
+      12.265
+     ]
+    ],
+    "p1": 0.001,
+    "alpha": 0.05,
+    "lsl": 11.6,
+    "usl": 12.6,
+    "p2": 0.01,
+    "beta": 0.1
+   },
+   "output": {
+    "subgroups": 30,
+    "plotted": 29,
+    "observed": 126,
+    "missing": 3,
+    "sizes": [
+     3,
+     4,
+     5,
+     6,
+     3,
+     3,
+     5,
+     6,
+     3,
+     4,
+     5,
+     0,
+     3,
+     4,
+     5,
+     6,
+     3,
+     4,
+     5,
+     6,
+     3,
+     4,
+     5,
+     6,
+     3,
+     4,
+     5,
+     6,
+     3,
+     4
+    ],
+    "means": [
+     12.0,
+     12.00525,
+     12.021799999999999,
+     12.015333333333334,
+     11.999333333333333,
+     12.039666666666667,
+     12.1176,
+     11.998000000000001,
+     12.080666666666668,
+     12.086500000000001,
+     12.1194,
+     null,
+     12.104666666666667,
+     12.13275,
+     12.0958,
+     12.127166666666668,
+     12.182333333333334,
+     12.185500000000001,
+     12.1764,
+     12.1815,
+     12.254333333333333,
+     12.24175,
+     12.1914,
+     12.252166666666668,
+     12.242333333333333,
+     12.212,
+     12.2872,
+     12.2615,
+     12.293333333333333,
+     12.302
+    ],
+    "individuals": false,
+    "sigma": 0.04990390326266618,
+    "sigmaGiven": false,
+    "lsl": 11.6,
+    "usl": 12.6,
+    "p1": 0.001,
+    "alpha": 0.05,
+    "p2": 0.01,
+    "beta": 0.1,
+    "zP1": 3.0902323061678136,
+    "zAlpha": 1.6448536269514726,
+    "uapl": 12.445785345933835,
+    "lapl": 11.754214654066164,
+    "center": 12.1,
+    "lower": [
+     11.706823078760214,
+     11.713172345925848,
+     11.717505297684069,
+     11.720703749796215,
+     11.706823078760214,
+     11.706823078760214,
+     11.717505297684069,
+     11.720703749796215,
+     11.706823078760214,
+     11.713172345925848,
+     11.717505297684069,
+     null,
+     11.706823078760214,
+     11.713172345925848,
+     11.717505297684069,
+     11.720703749796215,
+     11.706823078760214,
+     11.713172345925848,
+     11.717505297684069,
+     11.720703749796215,
+     11.706823078760214,
+     11.713172345925848,
+     11.717505297684069,
+     11.720703749796215,
+     11.706823078760214,
+     11.713172345925848,
+     11.717505297684069,
+     11.720703749796215,
+     11.706823078760214,
+     11.713172345925848
+    ],
+    "upper": [
+     12.493176921239785,
+     12.486827654074151,
+     12.48249470231593,
+     12.479296250203785,
+     12.493176921239785,
+     12.493176921239785,
+     12.48249470231593,
+     12.479296250203785,
+     12.493176921239785,
+     12.486827654074151,
+     12.48249470231593,
+     null,
+     12.493176921239785,
+     12.486827654074151,
+     12.48249470231593,
+     12.479296250203785,
+     12.493176921239785,
+     12.486827654074151,
+     12.48249470231593,
+     12.479296250203785,
+     12.493176921239785,
+     12.486827654074151,
+     12.48249470231593,
+     12.479296250203785,
+     12.493176921239785,
+     12.486827654074151,
+     12.48249470231593,
+     12.479296250203785,
+     12.493176921239785,
+     12.486827654074151
+    ],
+    "beyond": [
+     5.488730537134123e-16,
+     2.319283744640686e-16,
+     1.4287749904329016e-17,
+     4.3004623286192813e-17,
+     6.118428727640417e-16,
+     6.242457289813048e-19,
+     2.09228081018287e-22,
+     7.598829707646068e-16,
+     2.9344780375933986e-22,
+     9.378104286590274e-23,
+     2.9728504927363157e-22,
+     null,
+     1.850952804331993e-23,
+     3.875396493965794e-21,
+     1.7312368853419944e-23,
+     1.3354008655102245e-21,
+     2.8951553726307375e-17,
+     4.950632718533561e-17,
+     1.0482824170760369e-17,
+     2.5123041948255324e-17,
+     2.1546771963561033e-12,
+     3.5163691909963143e-13,
+     1.3309263142857304e-16,
+     1.5839991264101933e-12,
+     3.8299289131127296e-13,
+     3.774071295928288e-15,
+     1.828024839688428e-10,
+     5.883792351041913e-12,
+     3.9945526983258335e-10,
+     1.1755775813841674e-09
+    ],
+    "outside": [],
+    "above": [],
+    "below": [],
+    "last": 29,
+    "rejectable": {
+     "urpl": 12.483906160738556,
+     "lrpl": 11.716093839261443,
+     "zP2": 2.326347874040841,
+     "zBeta": 1.2815515655446004,
+     "exact": 14.676199239104902,
+     "n": 15
+    },
+    "cp": 3.3397521189760795
+   }
+  },
+  {
+   "name": "A billion off",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      1000000000.11,
+      1000000000.13,
+      1000000000.12,
+      1000000000.14
+     ],
+     [
+      1000000000.12,
+      1000000000.15,
+      1000000000.13,
+      1000000000.12
+     ],
+     [
+      1000000000.16,
+      1000000000.14,
+      1000000000.15,
+      1000000000.17
+     ],
+     [
+      1000000000.18,
+      1000000000.16,
+      1000000000.19,
+      1000000000.17
+     ],
+     [
+      1000000000.21,
+      1000000000.19,
+      1000000000.2,
+      1000000000.22
+     ]
+    ],
+    "p1": 0.001,
+    "alpha": 0.05,
+    "lsl": 1000000000.0,
+    "usl": 1000000000.3
+   },
+   "output": {
+    "subgroups": 5,
+    "plotted": 5,
+    "observed": 20,
+    "missing": 0,
+    "sizes": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "means": [
+     1000000000.125,
+     1000000000.13,
+     1000000000.155,
+     1000000000.175,
+     1000000000.205
+    ],
+    "individuals": false,
+    "sigma": 0.013386709434138127,
+    "sigmaGiven": false,
+    "lsl": 1000000000.0,
+    "usl": 1000000000.3,
+    "p1": 0.001,
+    "alpha": 0.05,
+    "p2": null,
+    "beta": 0.1,
+    "zP1": 3.0902323061678136,
+    "zAlpha": 1.6448536269514726,
+    "uapl": 1000000000.258632,
+    "lapl": 1000000000.041368,
+    "center": 1000000000.15,
+    "lower": [
+     1000000000.0303584,
+     1000000000.0303584,
+     1000000000.0303584,
+     1000000000.0303584,
+     1000000000.0303584
+    ],
+    "upper": [
+     1000000000.2696415,
+     1000000000.2696415,
+     1000000000.2696415,
+     1000000000.2696415,
+     1000000000.2696415
+    ],
+    "beyond": [
+     4.926210392707734e-21,
+     1.351696487247345e-22,
+     1.2190509216365793e-27,
+     4.926313948770078e-21,
+     6.393906861943957e-13
+    ],
+    "outside": [],
+    "above": [],
+    "below": [],
+    "last": 4,
+    "rejectable": null,
+    "cp": 3.735047234625599
+   }
+  },
+  {
+   "name": "Values near 1e-150",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      9.385999999999999e-150,
+      9.396000000000001e-150,
+      9.416000000000001e-150,
+      9.426e-150,
+      9.426e-150,
+      9.436e-150,
+      9.456e-150,
+      9.465999999999999e-150
+     ],
+     [
+      9.39e-150,
+      9.400000000000001e-150,
+      9.42e-150,
+      9.429999999999999e-150,
+      9.429999999999999e-150,
+      9.44e-150,
+      9.460000000000001e-150,
+      9.470000000000001e-150
+     ],
+     [
+      9.384999999999999e-150,
+      9.395e-150,
+      9.414999999999999e-150,
+      9.425000000000001e-150,
+      9.425000000000001e-150,
+      9.435e-150,
+      9.455e-150,
+      9.465e-150
+     ],
+     [
+      9.406e-150,
+      9.416000000000001e-150,
+      9.436e-150,
+      9.446e-150,
+      9.446e-150,
+      9.456e-150,
+      9.476000000000001e-150,
+      9.486e-150
+     ],
+     [
+      9.436e-150,
+      9.446e-150,
+      9.465999999999999e-150,
+      9.476000000000001e-150,
+      9.476000000000001e-150,
+      9.486e-150,
+      9.506e-150,
+      9.516e-150
+     ],
+     [
+      9.436e-150,
+      9.446e-150,
+      9.465999999999999e-150,
+      9.476000000000001e-150,
+      9.476000000000001e-150,
+      9.486e-150,
+      9.506e-150,
+      9.516e-150
+     ],
+     [
+      9.414999999999999e-150,
+      9.425000000000001e-150,
+      9.445000000000001e-150,
+      9.455e-150,
+      9.455e-150,
+      9.465e-150,
+      9.485e-150,
+      9.494999999999999e-150
+     ],
+     [
+      9.420999999999999e-150,
+      9.430999999999999e-150,
+      9.451000000000001e-150,
+      9.461000000000001e-150,
+      9.461000000000001e-150,
+      9.471e-150,
+      9.491e-150,
+      9.501e-150
+     ],
+     [
+      9.455e-150,
+      9.465e-150,
+      9.485e-150,
+      9.494999999999999e-150,
+      9.494999999999999e-150,
+      9.505000000000001e-150,
+      9.525e-150,
+      9.535e-150
+     ],
+     [
+      9.460000000000001e-150,
+      9.470000000000001e-150,
+      9.490000000000001e-150,
+      9.5e-150,
+      9.5e-150,
+      9.51e-150,
+      9.53e-150,
+      9.539999999999999e-150
+     ]
+    ],
+    "p1": 0.001,
+    "alpha": 0.05,
+    "lsl": 9.3e-150,
+    "usl": 9.7e-150,
+    "sigma": 3e-152
+   },
+   "output": {
+    "subgroups": 10,
+    "plotted": 10,
+    "observed": 80,
+    "missing": 0,
+    "sizes": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "means": [
+     9.426e-150,
+     9.43e-150,
+     9.425e-150,
+     9.446e-150,
+     9.476e-150,
+     9.476e-150,
+     9.455e-150,
+     9.461000000000001e-150,
+     9.495e-150,
+     9.5e-150
+    ],
+    "individuals": false,
+    "sigma": 3e-152,
+    "sigmaGiven": true,
+    "lsl": 9.3e-150,
+    "usl": 9.7e-150,
+    "p1": 0.001,
+    "alpha": 0.05,
+    "p2": null,
+    "beta": 0.1,
+    "zP1": 3.0902323061678136,
+    "zAlpha": 1.6448536269514726,
+    "uapl": 9.607293030814966e-150,
+    "lapl": 9.392706969185035e-150,
+    "center": 9.5e-150,
+    "lower": [
+     9.375260661879884e-150,
+     9.375260661879884e-150,
+     9.375260661879884e-150,
+     9.375260661879884e-150,
+     9.375260661879884e-150,
+     9.375260661879884e-150,
+     9.375260661879884e-150,
+     9.375260661879884e-150,
+     9.375260661879884e-150,
+     9.375260661879884e-150
+    ],
+    "upper": [
+     9.624739338120116e-150,
+     9.624739338120116e-150,
+     9.624739338120116e-150,
+     9.624739338120116e-150,
+     9.624739338120116e-150,
+     9.624739338120116e-150,
+     9.624739338120116e-150,
+     9.624739338120116e-150,
+     9.624739338120116e-150,
+     9.624739338120116e-150
+    ],
+    "beyond": [
+     1.3345749015907488e-05,
+     7.343423836895178e-06,
+     1.5454296882297146e-05,
+     5.674810724398633e-07,
+     2.2232576261393996e-09,
+     2.2232576261393996e-09,
+     1.19152853478664e-07,
+     4.010254400557568e-08,
+     4.430819949603221e-11,
+     2.6167849372108133e-11
+    ],
+    "outside": [],
+    "above": [],
+    "below": [],
+    "last": 9,
+    "rejectable": null,
+    "cp": 2.2222222222222183
+   }
+  },
+  {
+   "name": "A wide acceptable fraction",
+   "command": "acceptance",
+   "input": {
+    "subgroups": [
+     [
+      9.386,
+      9.396,
+      9.416,
+      9.426,
+      9.426,
+      9.436,
+      9.456,
+      9.466
+     ],
+     [
+      9.39,
+      9.4,
+      9.42,
+      9.43,
+      9.43,
+      9.44,
+      9.46,
+      9.47
+     ],
+     [
+      9.385,
+      9.395,
+      9.415,
+      9.425,
+      9.425,
+      9.435,
+      9.455,
+      9.465
+     ],
+     [
+      9.406,
+      9.416,
+      9.436,
+      9.446,
+      9.446,
+      9.456,
+      9.476,
+      9.486
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.436,
+      9.446,
+      9.466,
+      9.476,
+      9.476,
+      9.486,
+      9.506,
+      9.516
+     ],
+     [
+      9.415,
+      9.425,
+      9.445,
+      9.455,
+      9.455,
+      9.465,
+      9.485,
+      9.495
+     ],
+     [
+      9.421,
+      9.431,
+      9.451,
+      9.461,
+      9.461,
+      9.471,
+      9.491,
+      9.501
+     ],
+     [
+      9.455,
+      9.465,
+      9.485,
+      9.495,
+      9.495,
+      9.505,
+      9.525,
+      9.535
+     ],
+     [
+      9.46,
+      9.47,
+      9.49,
+      9.5,
+      9.5,
+      9.51,
+      9.53,
+      9.54
+     ],
+     [
+      9.463,
+      9.473,
+      9.493,
+      9.503,
+      9.503,
+      9.513,
+      9.533,
+      9.543
+     ],
+     [
+      9.476,
+      9.486,
+      9.506,
+      9.516,
+      9.516,
+      9.526,
+      9.546,
+      9.556
+     ],
+     [
+      9.472,
+      9.482,
+      9.502,
+      9.512,
+      9.512,
+      9.522,
+      9.542,
+      9.552
+     ],
+     [
+      9.498,
+      9.508,
+      9.528,
+      9.538,
+      9.538,
+      9.548,
+      9.568,
+      9.578
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.52,
+      9.53,
+      9.55,
+      9.56,
+      9.56,
+      9.57,
+      9.59,
+      9.6
+     ],
+     [
+      9.535,
+      9.545,
+      9.565,
+      9.575,
+      9.575,
+      9.585,
+      9.605,
+      9.615
+     ],
+     [
+      9.526,
+      9.536,
+      9.556,
+      9.566,
+      9.566,
+      9.576,
+      9.596,
+      9.606
+     ],
+     [
+      9.543,
+      9.553,
+      9.573,
+      9.583,
+      9.583,
+      9.593,
+      9.613,
+      9.623
+     ],
+     [
+      9.542,
+      9.552,
+      9.572,
+      9.582,
+      9.582,
+      9.592,
+      9.612,
+      9.622
+     ],
+     [
+      9.569,
+      9.579,
+      9.599,
+      9.609,
+      9.609,
+      9.619,
+      9.639,
+      9.649
+     ],
+     [
+      9.575,
+      9.585,
+      9.605,
+      9.615,
+      9.615,
+      9.625,
+      9.645,
+      9.655
+     ],
+     [
+      9.592,
+      9.602,
+      9.622,
+      9.632,
+      9.632,
+      9.642,
+      9.662,
+      9.672
+     ]
+    ],
+    "p1": 0.1,
+    "alpha": 0.2,
+    "lsl": 9.3,
+    "usl": 9.7,
+    "sigma": 0.03
+   },
+   "output": {
+    "subgroups": 23,
+    "plotted": 23,
+    "observed": 184,
+    "missing": 0,
+    "sizes": [
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "means": [
+     9.426,
+     9.43,
+     9.425,
+     9.446,
+     9.476,
+     9.476,
+     9.455,
+     9.461,
+     9.495,
+     9.5,
+     9.503,
+     9.516,
+     9.512,
+     9.538,
+     9.566,
+     9.56,
+     9.575,
+     9.566,
+     9.583,
+     9.582,
+     9.609,
+     9.615,
+     9.632
+    ],
+    "individuals": false,
+    "sigma": 0.03,
+    "sigmaGiven": true,
+    "lsl": 9.3,
+    "usl": 9.7,
+    "p1": 0.1,
+    "alpha": 0.2,
+    "p2": null,
+    "beta": 0.1,
+    "zP1": 1.2815515655446004,
+    "zAlpha": 0.8416212335729142,
+    "uapl": 9.661553453033662,
+    "lapl": 9.338446546966338,
+    "center": 9.5,
+    "lower": [
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589,
+     9.329519805744589
+    ],
+    "upper": [
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411,
+     9.670480194255411
+    ],
+    "beyond": [
+     1.3345749015907888e-05,
+     7.343423836895411e-06,
+     1.5454296882297535e-05,
+     5.674810724398927e-07,
+     2.2232576261395134e-09,
+     2.2232576261395134e-09,
+     1.1915285347867123e-07,
+     4.010254400557872e-08,
+     4.4308199496035386e-11,
+     2.6167849372110227e-11,
+     3.231618619466192e-11,
+     4.305839102143743e-10,
+     1.852227795274939e-10,
+     3.3320449552135804e-08,
+     3.972388603378591e-06,
+     1.5306267365334796e-06,
+     1.5454296882297535e-05,
+     3.972388603378591e-06,
+     4.809634401760715e-05,
+     4.1887966890065755e-05,
+     0.0012093413666644235,
+     0.0023032661316960534,
+     0.011705298080559185
+    ],
+    "outside": [],
+    "above": [],
+    "below": [],
+    "last": 22,
+    "rejectable": null,
+    "cp": 2.2222222222222143
+   }
+  }
+ ]
+}

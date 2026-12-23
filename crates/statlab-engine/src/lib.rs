@@ -13,6 +13,7 @@ use std::fmt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+pub mod acceptance_chart;
 pub mod anom;
 pub mod anova;
 pub mod association;
@@ -22,6 +23,7 @@ pub mod basic_tests;
 pub mod binary_factorial;
 pub mod calc;
 pub mod capability;
+pub mod capability_more;
 pub mod category_graphs;
 pub mod control_charts;
 pub mod descriptive;
@@ -41,6 +43,7 @@ pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
 pub mod mixture;
+pub mod multivariate;
 pub mod nonparametrics;
 pub mod normality;
 pub mod optimizer;
@@ -49,16 +52,20 @@ pub mod parts;
 pub mod power;
 pub mod probability_plot;
 pub mod quality_tools;
+pub mod rare_events;
 pub mod regression;
 pub mod relation_graphs;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod special_charts;
 pub mod spread_graphs;
 pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_sampling;
+pub mod vda5;
 
 /// Why a command gave no result: its input was not of its shape, or the command does not exist.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -164,6 +171,17 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.attributes.u",
     "stat.quality.capability.normal",
     "stat.quality.capability.summary",
+    "stat.quality.capability.nonnormal",
+    "stat.quality.capability.nonparametric",
+    "stat.quality.capability.between-within",
+    "stat.quality.capability.batch",
+    "stat.quality.capability.binomial",
+    "stat.quality.capability.poisson",
+    "stat.quality.box-cox",
+    "stat.quality.tolerance-intervals",
+    "stat.quality.acceptance-sampling",
+    "stat.quality.gage.vda-5",
+    "stat.control-charts.acceptance",
     "stat.quality.cause-effect",
     "stat.quality.chunky-data",
     "stat.quality.pareto",
@@ -191,6 +209,25 @@ pub const COMMANDS: &[&str] = &[
     "stat.control-charts.time-weighted.moving-average",
     "stat.control-charts.time-weighted.ewma",
     "stat.control-charts.time-weighted.cusum",
+    "stat.control-charts.attributes.laney-p",
+    "stat.control-charts.attributes.laney-u",
+    "stat.control-charts.individuals.z-mr",
+    "stat.control-charts.subgroups.i-mr-r-s",
+    "stat.control-charts.subgroups.zone",
+    "stat.control-charts.rare-events.g",
+    "stat.control-charts.rare-events.t",
+    "stat.control-charts.multivariate.t-squared",
+    "stat.control-charts.multivariate.generalized-variance",
+    "stat.control-charts.multivariate.mewma",
+];
+
+/// The P8 charts that are not one of R3's control charts, though their ids share its families.
+const SPECIAL_CHARTS: [&str; 5] = [
+    "stat.control-charts.attributes.laney-p",
+    "stat.control-charts.attributes.laney-u",
+    "stat.control-charts.individuals.z-mr",
+    "stat.control-charts.subgroups.i-mr-r-s",
+    "stat.control-charts.subgroups.zone",
 ];
 
 /// Run a command on its JSON input and give back its result as JSON.
@@ -259,6 +296,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         command
             if command.starts_with("stat.control-charts.")
                 && !command.starts_with("stat.control-charts.time-weighted.")
+                && !SPECIAL_CHARTS.contains(&command)
+                && !command.starts_with("stat.control-charts.rare-events.")
+                && !command.starts_with("stat.control-charts.multivariate.")
+                && command != "stat.control-charts.acceptance"
                 && COMMANDS.contains(&command) =>
         {
             run_with(input, |input: control_charts::ControlChartInput| {
@@ -269,6 +310,19 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
                 control_charts::control_charts(&input)
             })
         }
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => run_with(input, |input: capability_more::CapabilityMoreInput| {
+            // The analysis in the input is the one the command names.
+            if command.rsplit('.').next() != Some(input.analysis.as_str()) {
+                return Err(EngineError::new("The input's analysis is not the one this command runs."));
+            }
+            capability_more::capability_more(&input)
+        }),
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => run_with(input, |input: capability::CapabilityInput| {
             // A summary, and only a summary, has its control chart.
             if input.summary.is_some() != (command == "stat.quality.capability.summary") {
@@ -276,6 +330,10 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
             }
             capability::capability_analysis(&input)
         }),
+        "stat.quality.tolerance-intervals" => run_with(input, |input| tolerance_sampling::tolerance(&input)),
+        "stat.quality.acceptance-sampling" => run_with(input, |input| tolerance_sampling::acceptance_sampling(&input)),
+        "stat.quality.gage.vda-5" => run_with(input, |input| vda5::vda5(&input)),
+        "stat.control-charts.acceptance" => run_with(input, |input| acceptance_chart::acceptance_chart(&input)),
         "stat.quality.cause-effect" => run_with(input, |input| Ok(quality_tools::cause_effect(&input))),
         "stat.quality.chunky-data" => run_with(input, |input| quality_tools::chunky_check(&input)),
         "stat.quality.pareto" => run_with(input, |input| Ok(pareto::pareto_chart(&input))),
@@ -302,6 +360,29 @@ pub fn run(command: &str, input: &str) -> Result<String, EngineError> {
         "stat.control-charts.time-weighted.moving-average"
         | "stat.control-charts.time-weighted.ewma"
         | "stat.control-charts.time-weighted.cusum" => run_with(input, |input| time_weighted::time_weighted(&input)),
+        command if SPECIAL_CHARTS.contains(&command) => run_with(input, |input: special_charts::SpecialChartInput| {
+            // The chart in the input is the one the command names.
+            if command.rsplit('.').next() != Some(input.chart.as_str()) {
+                return Err(EngineError::new(format!("This command draws a {} chart.", command.rsplit('.').next().unwrap_or(""))));
+            }
+            special_charts::special_chart(&input)
+        }),
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => {
+            run_with(input, |input: rare_events::RareEventInput| {
+                if command.rsplit('.').next() != Some(input.chart.as_str()) {
+                    return Err(EngineError::new("The input's chart is not the one this command draws."));
+                }
+                rare_events::rare_event_chart(&input)
+            })
+        }
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => run_with(input, |input: multivariate::MultivariateInput| {
+            if command.rsplit('.').next() != Some(input.chart.as_str()) {
+                return Err(EngineError::new("The input's chart is not the one this command draws."));
+            }
+            multivariate::multivariate_chart(&input)
+        }),
         "stat.doe.response-surface.analyze" => run_with(input, |input| response_surface::analyze_response_surface(&input)),
         "stat.doe.mixture.analyze" => run_with(input, |input| mixture::analyze_mixture(&input)),
         "stat.doe.taguchi.analyze" => run_with(input, |input| taguchi::analyze_taguchi(&input)),

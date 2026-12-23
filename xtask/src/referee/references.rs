@@ -53,6 +53,12 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("taguchi.py", "src/analyses/references/taguchi.json"),
     ("surfacePlots.py", "src/analyses/references/surface-plots.json"),
     ("timeWeighted.py", "src/analyses/references/time-weighted.json"),
+    ("specialCharts.py", "src/analyses/references/special-charts.json"),
+    ("rareEvents.py", "src/analyses/references/rare-events.json"),
+    ("multivariateCharts.py", "src/analyses/references/multivariate-charts.json"),
+    ("capabilityMore.py", "src/analyses/references/capability-more.json"),
+    ("toleranceSampling.py", "src/analyses/references/tolerance-sampling.json"),
+    ("vda5Acceptance.py", "src/analyses/references/vda5-acceptance.json"),
 ];
 
 fn script(name: &str) -> Result<()> {
@@ -133,5 +139,11 @@ scripts!(
     "surfacePlots.py",
     "mixture.py",
     "taguchi.py",
-    "timeWeighted.py"
+    "timeWeighted.py",
+    "specialCharts.py",
+    "rareEvents.py",
+    "multivariateCharts.py",
+    "capabilityMore.py",
+    "toleranceSampling.py",
+    "vda5Acceptance.py"
 );

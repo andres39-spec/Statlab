@@ -78,6 +78,7 @@ Ninguna puntuación pasó de 3 para ningún lado, y los saltos entre puntuacione
 - **Rachas que cruzan cambios de producto** (pruebas 2, 5 y 6) apuntan al equipo compartido, no al ajuste de un producto.
 - **Rachas dentro de un solo producto** apuntan al ajuste de ese producto: un objetivo o una receta equivocados.
 - **Un rango móvil grande en un cambio de producto** puede indicar que la μⱼ de un producto está mal. Revisa los valores históricos antes de culpar al proceso.
+- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas de variables para individuos › Gráfica Z-MR, con el tamaño de botella como columna de partes y las medias y desviaciones estándar históricas dadas en columnas, da los valores z de arriba; ninguno pasa ±3, y la gráfica de rangos móviles va alrededor de 1.128 con un límite superior de 3.686. Sin los valores conocidos, la desviación estándar se puede estimar igual para todos los tamaños, por tamaño, por corrida o relativa al tamaño.
 
 ## Errores comunes
 

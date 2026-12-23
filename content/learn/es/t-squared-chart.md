@@ -94,6 +94,7 @@ La pieza 27 califica 25, muy por encima de la línea en 18.5, aunque su largo y 
 - **Desviaciones del mismo signo en variables con correlación positiva** suelen dar una T² moderada. Los signos opuestos rompen la correlación y dan una grande.
 - **Un nivel creciente de T²** sin cruzar el límite puede indicar un corrimiento pequeño; una [gráfica MEWMA](learn:mewma-chart) lo confirma antes.
 - **Las señales de fase I** se investigan y se quitan solo si tienen causa asignable; luego se recalculan los límites.
+- **Lo que imprime StatLab.** Estadísticas › Gráficas de control › Gráficas multivariadas › Gráfica T², con las columnas de largo y ancho, las medias y la covarianza de la fase I (0.0485², 0.862 × 0.0485 × 0.0372 y 0.0372²) como parámetros dados y 20 como las observaciones con que se estimaron, da el límite de fase II 18.54 y solo la pieza 27 por encima. Calculada con el resumen tal como se imprime, redondeado a cuatro cifras, la T² de la pieza 27 es 25.10 en vez de 25.02, la de la pieza 21 2.65 en vez de 2.66 y la de la pieza 22 0.97 en vez de 0.96; el redondeo del resumen las mueve en el segundo decimal, y cada veredicto es el mismo.
 
 ## Errores comunes
 

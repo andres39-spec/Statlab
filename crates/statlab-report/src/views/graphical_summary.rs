@@ -154,6 +154,7 @@ fn summary_drawing(row: &SummaryRow, confidence: f64, regional: Regional, lang: 
         label: String::new(),
         bins: Bins { edges: &row.bins.edges, counts: &row.bins.counts },
         fit: s("StDev").filter(|&stdev| stdev > 0.0).map(|stdev| NormalFit { mean, stdev, n }),
+        curve: None,
         tip: &tip,
         decimal: chart_decimal(regional),
         width: None,

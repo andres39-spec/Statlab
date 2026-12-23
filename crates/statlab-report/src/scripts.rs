@@ -4,6 +4,7 @@
 //! its Python kept as v1 writes it (`${name}` marks where a builder fills something in), and
 //! `analyses.rs` is `commands.ts`, from a command's id and settings to its run.
 
+pub mod acceptance_chart;
 pub mod analyses;
 pub mod anom;
 pub mod anova;
@@ -14,6 +15,7 @@ pub mod basic_tests;
 pub mod best_subsets;
 pub mod binary_factorial;
 pub mod capability;
+pub mod capability_more;
 pub mod capability_python;
 pub mod category_graphs;
 pub mod cause_effect;
@@ -39,6 +41,7 @@ pub mod graphical_summary;
 pub mod graphs;
 pub mod means_tests;
 pub mod mixture;
+pub mod multivariate;
 pub mod nonparametrics;
 pub mod normality;
 pub mod optimizer;
@@ -46,6 +49,7 @@ pub mod pareto;
 pub mod power;
 pub mod probability_plot;
 pub mod python_parts;
+pub mod rare_events;
 pub mod readers;
 pub mod regression;
 pub mod relation_graphs;
@@ -54,12 +58,15 @@ pub mod response_surface;
 pub mod run_chart;
 pub mod rust_program;
 pub mod sample_size;
+pub mod special_charts;
 pub mod spread_graphs;
 pub mod steps;
 pub mod surface_grid;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_sampling;
+pub mod vda5;
 
 use serde::Serialize;
 use serde_json::Value;

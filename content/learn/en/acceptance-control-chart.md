@@ -65,6 +65,8 @@ The team decided that up to 0.1% beyond either limit is acceptable (p₁ = 0.001
 - σ/√8 = 0.01061 mm, so UACL = 9.6073 + 1.645 × 0.01061 = 9.6247 mm and LACL = 9.3753 mm.
 - Check: URPL = 9.70 − 2.054 × 0.030 = 9.6384 mm, and 9.6384 − 1.282 × 0.01061 = 9.6248 mm, the same limit.
 
+Stat › Control Charts › Acceptance control chart works these out without rounding the z values: subgroups of 8 (from 7.97158), APLs 9.60729 and 9.39271 mm and ACLs 9.62474 and 9.37526 mm.
+
 Subgroup means after a die change (mm):
 
 | Hours 1–6 | 7–12 | 13–18 | 19–23 |

@@ -73,6 +73,8 @@ k₂ = √( 19 × 1.05 × 2.5758² / 10.117 ) = 3.617
 
 El intervalo de tolerancia es 50.140 ± 3.617 × 0.6047 = 50.140 ± 2.187, es decir, **de 47.95 a 52.33 Ω**.
 
+Estadísticas › Herramientas de calidad › Intervalos de tolerancia despeja k₂ de forma exacta, con la integral de Odeh, Chou y Owen, en lugar de la aproximación de Howe: imprime k₂ = 3.62099 y el intervalo de 47.9503 a 52.3297 Ω, igual con los dos decimales de arriba.
+
 ```chart
 {"type": "histogram", "title": "Histograma de la resistencia de las resistencias calefactoras con límites de especificación", "values": [50.3, 49.6, 50.8, 50.1, 49.2, 50.5, 51.0, 49.9, 50.2, 49.4, 50.7, 50.0, 49.8, 51.3, 50.4, 49.7, 50.6, 50.1, 48.9, 50.3], "lsl": 47.5, "usl": 52.5, "xLabel": "Resistencia (Ω)"}
 ```

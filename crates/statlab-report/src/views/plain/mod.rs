@@ -28,6 +28,7 @@ pub mod attribute_gage;
 pub mod basic;
 pub mod best_subsets;
 pub mod binary_factorial;
+pub mod capability_more;
 pub mod control;
 pub mod design_power;
 pub mod emp;
@@ -42,20 +43,25 @@ pub mod glm;
 pub mod graphs;
 pub mod means;
 pub mod mixture;
+pub mod multivariate;
 pub mod nonparametrics;
 pub mod optimizer;
 pub mod plots;
 pub mod power;
 pub mod quality;
+pub mod rare_events;
 pub mod regression;
 pub mod resampling;
 pub mod response_surface;
 pub mod sample_size;
+pub mod special_charts;
 pub mod summaries;
 pub mod surface_plots;
 pub mod tables;
 pub mod taguchi;
 pub mod time_weighted;
+pub mod tolerance_sampling;
+pub mod vda5_acceptance;
 pub mod words;
 
 use serde_json::{Value, json};
@@ -97,6 +103,12 @@ pub fn all() -> impl Iterator<Item = &'static (&'static str, Localized)> {
         .chain(factorial::WORDS)
         .chain(binary_factorial::WORDS)
         .chain(time_weighted::WORDS)
+        .chain(special_charts::WORDS)
+        .chain(rare_events::WORDS)
+        .chain(capability_more::WORDS)
+        .chain(tolerance_sampling::WORDS)
+        .chain(vda5_acceptance::WORDS)
+        .chain(multivariate::WORDS)
         .chain(response_surface::WORDS)
         .chain(mixture::WORDS)
         .chain(taguchi::WORDS)

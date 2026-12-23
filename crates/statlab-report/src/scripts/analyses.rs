@@ -10,6 +10,7 @@ use statlab_data::settings::{Reading, read_settings, write_settings};
 use statlab_data::source::data_fingerprint;
 use statlab_data::worksheet::Worksheet;
 
+use super::acceptance_chart::{AcceptanceChartSettings, acceptance_chart_script};
 use super::anom::{AnomSettings, anom_script};
 use super::anova::{AnovaSettings, anova_script};
 use super::association::{AssociationSettings, association_script};
@@ -19,6 +20,7 @@ use super::basic_tests::{BasicSettings, basic_test_script};
 use super::best_subsets::{BestSubsetsSettings, best_subsets_script};
 use super::binary_factorial::{BinaryFactorialSettings, binary_factorial_script};
 use super::capability::{CapabilitySettings, Confidence, capability_script};
+use super::capability_more::{CapabilityMoreSettings, capability_more_script};
 use super::category_graphs::{BarChartSettings, PieChartSettings, bar_chart_script, pie_chart_script};
 use super::cause_effect::{CauseEffectBranchSetting, CauseEffectSettings, cause_effect_script};
 use super::chunky::{ChunkySettings, chunky_script};
@@ -41,12 +43,14 @@ use super::graphical_summary::graphical_summary_script;
 use super::graphs::{grouped_script, grouped_series, histogram_script, time_series_script};
 use super::means_tests::{MeansSettings, Stacked, means_test_script};
 use super::mixture::{MixtureModel, MixtureSettings, mixture_script};
+use super::multivariate::{MultivariateSettings, multivariate_script};
 use super::nonparametrics::{NonparametricSettings, nonparametric_script};
 use super::normality::normality_script;
 use super::optimizer::{OptimizerGoal, OptimizerSettings, optimizer_script};
 use super::pareto::{ParetoSettings, pareto_script};
 use super::power::{PowerSettings, power_script};
 use super::probability_plot::probability_plot_script;
+use super::rare_events::{RareEventSettings, rare_event_script};
 use super::readers::{finished_status, read};
 use super::regression::{FittedLineSettings, fitted_line_script};
 use super::relation_graphs::{BubbleSettings, MatrixSettings, ScatterSettings, bubble_script, matrix_script, scatter_script};
@@ -54,11 +58,14 @@ use super::resampling::{ResamplingSettings, resampling_script};
 use super::response_surface::{SurfaceModel, SurfaceSettings, response_surface_script};
 use super::run_chart::{RunChartSettings, run_chart_script};
 use super::sample_size::{EstimationSettings, ToleranceSettings, estimation_script, tolerance_script};
+use super::special_charts::{SpecialChartSettings, special_chart_script};
 use super::spread_graphs::{IntervalSettings, dotplot_script, interval_script};
 use super::surface_grid::{SurfacePlotKind, SurfacePlotSettings, surface_plot_script};
 use super::tables::{CrossSettings, FitSettings, TallySettings, cross_script, fit_script, tally_script};
 use super::taguchi::{TaguchiSettings, taguchi_script};
 use super::time_weighted::{TimeWeightedSettings, time_weighted_script};
+use super::tolerance_sampling::{AcceptanceSettings, ToleranceIntervalSettings, acceptance_script, tolerance_interval_script};
+use super::vda5::{Vda5Component, Vda5Settings, vda5_script};
 use super::{Built, Natural, PythonScript};
 
 /// Every analysis by its menu id, with its file name for "Download .py", in v1's order.
@@ -170,8 +177,29 @@ pub const ANALYSES: &[(&str, &str)] = &[
     ("stat.control-charts.time-weighted.moving-average", "moving_average_chart.py"),
     ("stat.control-charts.time-weighted.ewma", "ewma_chart.py"),
     ("stat.control-charts.time-weighted.cusum", "cusum_chart.py"),
+    ("stat.control-charts.attributes.laney-p", "laney_p_chart.py"),
+    ("stat.control-charts.attributes.laney-u", "laney_u_chart.py"),
+    ("stat.control-charts.individuals.z-mr", "z_mr_chart.py"),
+    ("stat.control-charts.subgroups.i-mr-r-s", "i_mr_r_s_chart.py"),
+    ("stat.control-charts.subgroups.zone", "zone_chart.py"),
+    ("stat.control-charts.rare-events.g", "g_chart.py"),
+    ("stat.control-charts.rare-events.t", "t_chart.py"),
+    ("stat.control-charts.multivariate.t-squared", "t_squared_chart.py"),
+    ("stat.control-charts.multivariate.generalized-variance", "generalized_variance_chart.py"),
+    ("stat.control-charts.multivariate.mewma", "mewma_chart.py"),
     ("stat.quality.capability.normal", "capability_analysis.py"),
     ("stat.quality.capability.summary", "capability_summary.py"),
+    ("stat.quality.capability.nonnormal", "nonnormal_capability.py"),
+    ("stat.quality.capability.nonparametric", "nonparametric_capability.py"),
+    ("stat.quality.capability.between-within", "between_within_capability.py"),
+    ("stat.quality.capability.batch", "batch_capability.py"),
+    ("stat.quality.capability.binomial", "binomial_capability.py"),
+    ("stat.quality.capability.poisson", "poisson_capability.py"),
+    ("stat.quality.box-cox", "box_cox.py"),
+    ("stat.quality.tolerance-intervals", "tolerance_intervals.py"),
+    ("stat.quality.acceptance-sampling", "acceptance_sampling.py"),
+    ("stat.quality.gage.vda-5", "vda_study.py"),
+    ("stat.control-charts.acceptance", "acceptance_control_chart.py"),
 ];
 
 // ---- Settings as the builders take them ----
@@ -315,6 +343,39 @@ fn capability_settings(analysis: &str, s: &Value) -> Result<CapabilitySettings, 
         confidence,
         z_values: flag(s, "zValues")?,
         tests: numbers(s, "tests")?,
+    })
+}
+
+/// The settings of the capability analyses beyond the normal (P8d); each takes only its own.
+fn capability_more_settings(analysis: &str, s: &Value) -> Result<CapabilityMoreSettings, String> {
+    let get = |key: &str| s.get(key).filter(|v| !v.is_null());
+    let word = |key: &str, default: &str| -> Result<String, String> { get(key).map_or(Ok(default.to_owned()), |_| text(s, key)) };
+    let optional = |key: &str| -> Result<Option<f64>, String> { get(key).map_or(Ok(None), |_| number(s, key).map(Some)) };
+    Ok(CapabilityMoreSettings {
+        analysis: analysis.to_owned(),
+        layout: word("layout", "column")?,
+        columns: columns(s, "columns")?,
+        subgroup: match (get("subgroup"), get("size")) {
+            (Some(_), _) => subgroup(s)?,
+            (None, Some(spec)) => match spec.get("kind").and_then(Value::as_str) {
+                Some("number") => SubgroupSpec::Number(number(spec, "value")?),
+                Some("column") => SubgroupSpec::Column(column(spec, "column")?),
+                _ => return Err("The settings' size is neither a number nor a column.".to_owned()),
+            },
+            (None, None) => SubgroupSpec::Number(1.0),
+        },
+        lsl: optional("lsl")?,
+        usl: optional("usl")?,
+        distribution: word("distribution", "lognormal")?,
+        confidence: optional("confidence")?.unwrap_or(0.95),
+        lambda_choice: word("lambdaChoice", "rounded")?,
+        lambda: optional("lambda")?,
+        method: word("method", "pooled")?,
+        unbiased: match get("unbiased") {
+            Some(_) => flag(s, "unbiased")?,
+            None => true,
+        },
+        opportunities: optional("opportunities")?,
     })
 }
 
@@ -1042,6 +1103,120 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             };
             time_weighted_script(ws, &settings, regional)?
         }
+        "stat.control-charts.attributes.laney-p"
+        | "stat.control-charts.attributes.laney-u"
+        | "stat.control-charts.individuals.z-mr"
+        | "stat.control-charts.subgroups.i-mr-r-s"
+        | "stat.control-charts.subgroups.zone" => {
+            let chart = id.rsplit('.').next().unwrap_or("zone").to_owned();
+            let or_text = |key: &str, value: &str| -> Result<String, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(value.to_owned()),
+                    Some(_) => text(s, key),
+                }
+            };
+            let optional = |key: &str| -> Result<Option<f64>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => number(s, key).map(Some),
+                }
+            };
+            let maybe_column = |key: &str| -> Result<Option<usize>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => optional_column(s, key),
+                }
+            };
+            let laney_or_zmr = matches!(chart.as_str(), "laney-p" | "laney-u" | "z-mr");
+            let settings = SpecialChartSettings {
+                columns: columns(s, "columns")?,
+                layout: if laney_or_zmr { "column".to_owned() } else { or_text("layout", "column")? },
+                subgroup: if chart == "z-mr" { SubgroupSpec::Number(1.0) } else { subgroup(s)? },
+                part: if chart == "z-mr" { Some(column(s, "part")?) } else { None },
+                means: maybe_column("means")?,
+                sigmas: maybe_column("sigmas")?,
+                sigma_by: or_text("sigmaBy", "constant")?,
+                sigma_method: or_text("sigmaMethod", if chart == "i-mr-r-s" { "rbar" } else { "pooled" })?,
+                within: or_text("within", "r")?,
+                mean: optional("mean")?,
+                sigma: optional("sigma")?,
+                weights: match s.get("weights") {
+                    None | Some(Value::Null) => vec![0.0, 2.0, 4.0, 8.0],
+                    Some(_) => numbers(s, "weights")?,
+                },
+                reset: match s.get("reset") {
+                    None | Some(Value::Null) => true,
+                    Some(_) => flag(s, "reset")?,
+                },
+                tests: match s.get("tests") {
+                    None | Some(Value::Null) => vec![1],
+                    Some(_) => numbers(s, "tests")?.into_iter().map(|t| t as u32).collect(),
+                },
+                chart,
+            };
+            special_chart_script(ws, &settings, regional)?
+        }
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => {
+            let optional = |key: &str| -> Result<Option<f64>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => number(s, key).map(Some),
+                }
+            };
+            let chosen = columns(s, "columns")?;
+            let settings = RareEventSettings {
+                chart: id.rsplit('.').next().unwrap_or("g").to_owned(),
+                column: *chosen.first().ok_or("Choose a column.")?,
+                baseline: optional("baseline")?.map(|m| m as usize),
+                distribution: match s.get("distribution") {
+                    None | Some(Value::Null) => "weibull".to_owned(),
+                    Some(_) => text(s, "distribution")?,
+                },
+                p: optional("p")?,
+                scale: optional("scale")?,
+                shape: optional("shape")?,
+                k: optional("k")?.unwrap_or(3.0),
+                tests: match s.get("tests") {
+                    None | Some(Value::Null) => vec![1, 2],
+                    Some(_) => numbers(s, "tests")?.into_iter().map(|t| t as u32).collect(),
+                },
+                run: optional("run")?.unwrap_or(9.0) as u32,
+            };
+            rare_event_script(ws, &settings)?
+        }
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => {
+            let optional = |key: &str| -> Result<Option<f64>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => number(s, key).map(Some),
+                }
+            };
+            let optional_list = |key: &str| -> Result<Option<Vec<f64>>, String> {
+                match s.get(key) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(_) => numbers(s, key).map(Some),
+                }
+            };
+            let chart = id.rsplit('.').next().unwrap_or("t-squared").to_owned();
+            let settings = MultivariateSettings {
+                columns: columns(s, "columns")?,
+                size: optional("size")?.unwrap_or(if chart == "generalized-variance" { 5.0 } else { 1.0 }) as usize,
+                baseline: optional("baseline")?.map(|m| m as usize),
+                mean: optional_list("mean")?,
+                covariance: optional_list("covariance")?,
+                estimated_from: optional("estimatedFrom")?.map(|m| m as usize),
+                determinant: optional("determinant")?,
+                alpha: optional("alpha")?.unwrap_or(0.0027),
+                k: optional("k")?.unwrap_or(3.0),
+                lambda: optional("lambda")?.unwrap_or(0.1),
+                h: optional("h")?,
+                arl: optional("arl")?.unwrap_or(200.0),
+                chart,
+            };
+            multivariate_script(ws, &settings)?
+        }
         "stat.doe.taguchi.analyze" => {
             let settings = TaguchiSettings {
                 responses: columns(s, "responses")?,
@@ -1066,6 +1241,94 @@ pub fn build(id: &str, worksheet: &Worksheet, s: &Value, regional: Regional, nat
             let analysis = &id["stat.quality.capability.".len()..];
             capability_script(ws, &capability_settings(analysis, s)?, regional)
         }
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => {
+            let analysis = id.rsplit('.').next().unwrap_or_default();
+            capability_more_script(ws, &capability_more_settings(analysis, s)?, regional)?
+        }
+        "stat.quality.tolerance-intervals" => {
+            let summary = field(s, "summary")?;
+            tolerance_interval_script(
+                ws,
+                &ToleranceIntervalSettings {
+                    columns: columns(s, "columns")?,
+                    summary: if summary.is_null() {
+                        None
+                    } else {
+                        Some((number(summary, "n")?, number(summary, "mean")?, number(summary, "stdev")?))
+                    },
+                    coverage: number(s, "coverage")?,
+                    confidence: number(s, "confidence")?,
+                    interval: text(s, "interval")?,
+                },
+            )?
+        }
+        "stat.quality.acceptance-sampling" => acceptance_script(&AcceptanceSettings {
+            kind: text(s, "kind")?,
+            mode: text(s, "mode")?,
+            distribution: text(s, "distribution")?,
+            sigma: text(s, "sigma")?,
+            aql: number(s, "aql")?,
+            rql: number(s, "rql")?,
+            alpha: number(s, "alpha")?,
+            beta: number(s, "beta")?,
+            lot: nullable(s, "lot")?,
+            sizes: numbers(s, "sizes")?,
+            acceptance: numbers(s, "acceptance")?,
+        })?,
+        "stat.quality.gage.vda-5" => {
+            let items = field(s, "components")?.as_array().ok_or("components must be a list")?;
+            let mut components = Vec::with_capacity(items.len());
+            for item in items {
+                components.push(Vda5Component {
+                    name: text(item, "name")?,
+                    stage: text(item, "stage")?,
+                    kind: text(item, "kind")?,
+                    value: number(item, "value")?,
+                    k: match item.get("k") {
+                        None | Some(Value::Null) => None,
+                        Some(_) => Some(number(item, "k")?),
+                    },
+                });
+            }
+            vda5_script(
+                ws,
+                &Vda5Settings {
+                    components,
+                    readings: optional_column(s, "readings")?,
+                    reference: nullable(s, "reference")?,
+                    lsl: nullable(s, "lsl")?,
+                    usl: nullable(s, "usl")?,
+                    tolerance: nullable(s, "tolerance")?,
+                    k: number(s, "k")?,
+                    q_ms_limit: number(s, "qMsLimit")?,
+                    q_mp_limit: number(s, "qMpLimit")?,
+                    resolution_limit: number(s, "resolutionLimit")?,
+                },
+            )?
+        }
+        "stat.control-charts.acceptance" => acceptance_chart_script(
+            ws,
+            &AcceptanceChartSettings {
+                columns: columns(s, "columns")?,
+                layout: text(s, "layout")?,
+                subgroup: subgroup(s)?,
+                lsl: nullable(s, "lsl")?,
+                usl: nullable(s, "usl")?,
+                sigma: nullable(s, "sigma")?,
+                sigma_method: text(s, "sigmaMethod")?,
+                p1: number(s, "p1")?,
+                alpha: number(s, "alpha")?,
+                p2: nullable(s, "p2")?,
+                beta: number(s, "beta")?,
+            },
+            regional,
+        )?,
         _ if id.starts_with("stat.control-charts.") && ANALYSES.iter().any(|(known, _)| *known == id) => {
             let kind = id.rsplit('.').next().unwrap_or_default();
             let built = control_chart_script(ws, &chart_settings(kind, s)?, regional);

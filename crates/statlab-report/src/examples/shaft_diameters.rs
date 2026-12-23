@@ -8,8 +8,8 @@ use statlab_data::json::Js;
 use statlab_data::worksheet::ColumnType;
 
 use super::data::{
-    SHAFT_BLOCK, SHAFT_BLOCK_READING, SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_GAGE, SHAFT_RING, SHAFT_SNAP_ACCEPTED,
-    SHAFT_SNAP_REFERENCE, numbers,
+    SHAFT_BLOCK, SHAFT_BLOCK_READING, SHAFT_CALIPER, SHAFT_COOLANT, SHAFT_DIAMETER, SHAFT_GAGE, SHAFT_RING, SHAFT_RUNOUT,
+    SHAFT_SNAP_ACCEPTED, SHAFT_SNAP_REFERENCE, numbers,
 };
 use super::example::{ColumnValues, Example, ExampleColumn, list, names, number, number_cells, object, step, text, text_cells};
 use super::notes::shaft as N;
@@ -55,8 +55,8 @@ pub fn shaft_diameters() -> Example {
         file: named("shaft-diameters", "diametros-de-ejes"),
         title: named("Shaft diameters on a CNC lathe", "Diámetros de ejes en un torno CNC"),
         summary: named(
-            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, a sign test of the median, control charts that catch a chipped insert, a runs test, a caliper too coarse for the job, a gage R&R study of the micrometer, and Cp and Cpk against 25.000 ± 0.050 mm.",
-            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, una prueba de los signos de la mediana, gráficas de control que detectan un inserto despostillado, una prueba de corridas, un calibrador demasiado burdo para el trabajo, un estudio R&R del micrómetro y Cp y Cpk contra 25.000 ± 0.050 mm.",
+            "Is a lathe stable and capable? 125 pump shafts in 25 hourly subgroups: descriptive statistics, normality, a sign test of the median, control charts that catch a chipped insert, a runs test, a caliper too coarse for the job, a gage R&R study of the micrometer, Cp and Cpk against 25.000 ± 0.050 mm with the drift between hours counted, and the capability of the shafts' skewed runout by a Weibull fit, a Box-Cox transformation and the data's own percentiles.",
+            "¿El torno es estable y capaz? 125 ejes de bomba en 25 subgrupos por hora: estadística descriptiva, normalidad, una prueba de los signos de la mediana, gráficas de control que detectan un inserto despostillado, una prueba de corridas, un calibrador demasiado burdo para el trabajo, un estudio R&R del micrómetro, Cp y Cpk contra 25.000 ± 0.050 mm contando la deriva entre horas, y la capacidad del cabeceo sesgado de los ejes con un ajuste de Weibull, una transformación de Box-Cox y los percentiles de los propios datos.",
         ),
         columns: vec![
             ExampleColumn {
@@ -78,6 +78,13 @@ pub fn shaft_diameters() -> Example {
                 name: named("Diameter", "Diámetro"),
                 kind: ColumnType::Numeric,
                 values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_DIAMETER)))),
+                formula: None,
+            },
+            ExampleColumn {
+                key: "runout",
+                name: named("Runout", "Cabeceo"),
+                kind: ColumnType::Numeric,
+                values: Some(ColumnValues::Same(number_cells(numbers(SHAFT_RUNOUT)))),
                 formula: None,
             },
             ExampleColumn {
@@ -216,6 +223,20 @@ pub fn shaft_diameters() -> Example {
             }),
             step("stat.control-charts.subgroups.r", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
             N::xbarAndR,
+            step("stat.control-charts.subgroups.i-mr-r-s", |c, _| {
+                object([
+                    ("columns", names(c, ["diameter"])),
+                    ("subgroup", object([("kind", text("column")), ("column", text(c("subgroup")))])),
+                ])
+            }),
+            N::betweenWithin,
+            step("stat.control-charts.subgroups.zone", |c, _| object([("columns", names(c, ["diameter"])), ("subgroup", subgroups())])),
+            N::zone,
+            step("stat.control-charts.acceptance", |c, _| {
+                let [lsl, usl, _] = LIMITS.map(|(key, value)| (key, number(value)));
+                object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), lsl, usl, ("p1", number(0.1)), ("p2", number(2.0))])
+            }),
+            N::acceptanceChart,
             step("stat.quality.run-chart", |c, _| {
                 object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), ("plot", text("mean"))])
             }),
@@ -306,6 +327,34 @@ pub fn shaft_diameters() -> Example {
                 ])
             }),
             N::gageAttribute,
+            step("stat.quality.gage.vda-5", |c, _| {
+                let component = |name: &str, stage: &str, kind: &str, value: f64, k: Option<f64>| {
+                    object([
+                        ("name", text(name)),
+                        ("stage", text(stage)),
+                        ("kind", text(kind)),
+                        ("value", number(value)),
+                        ("k", k.map_or(Js::Null, number)),
+                    ])
+                };
+                object([
+                    (
+                        "components",
+                        list([
+                            component("Setting ring calibration", "ms", "expanded", 0.0006, Some(2.0)),
+                            component("Micrometer step", "ms", "resolution", 0.001, None),
+                            component("Shafts measured again", "mp", "repeatability", 0.00109, None),
+                            component("Operators", "mp", "standard", 0.000868, None),
+                            component("Room temperature", "mp", "rectangular", 0.0006, None),
+                        ]),
+                    ),
+                    ("readings", text(c("ring"))),
+                    ("reference", number(25.0)),
+                    ("lsl", number(24.95)),
+                    ("usl", number(25.05)),
+                ])
+            }),
+            N::vda5,
             step("stat.quality.capability.normal", |c, _| {
                 let [lsl, usl, target] = LIMITS.map(|(key, value)| (key, number(value)));
                 object([
@@ -323,6 +372,19 @@ pub fn shaft_diameters() -> Example {
                 object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), lsl, usl, target])
             }),
             N::capabilitySummary,
+            step("stat.quality.capability.between-within", |c, _| {
+                let [lsl, usl, _] = LIMITS.map(|(key, value)| (key, number(value)));
+                object([("columns", names(c, ["diameter"])), ("subgroup", subgroups()), lsl, usl])
+            }),
+            N::capabilityBetweenWithin,
+            step("stat.quality.capability.nonnormal", |c, _| {
+                object([("columns", names(c, ["runout"])), ("usl", number(20.0)), ("distribution", text("weibull"))])
+            }),
+            N::runoutNonnormal,
+            step("stat.quality.box-cox", |c, _| object([("columns", names(c, ["runout"])), ("usl", number(20.0))])),
+            N::runoutBoxCox,
+            step("stat.quality.capability.nonparametric", |c, _| object([("columns", names(c, ["runout"])), ("usl", number(20.0))])),
+            N::runoutNonparametric,
             N::conclusion,
         ],
     }

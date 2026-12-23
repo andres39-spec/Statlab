@@ -53,15 +53,16 @@ jobs:
     # Python as the referee (cargo xtask referee): every command's Show-code Python, run in CPython with
     # the pinned NumPy and SciPy, must give the Rust engine's numbers to 12 significant digits, and each
     # script in scripts/references/ must still write its reference file byte for byte (the control
-    # charts' takes about ten minutes and one-way ANOVA's about fifteen, so this runs beside the other
-    # job, and the whole referee takes over half an hour). Ubuntu 24.04, not latest: the
+    # charts' takes about fifteen minutes on a fast machine and nearly forty on GitHub's runner, so this
+    # runs beside the other job and is allowed two hours; the whole referee now takes a little over an
+    # hour there). Ubuntu 24.04, not latest: the
     # reference files were written with its glibc 2.39, and a newer libm's erf, exp and pow can part in
     # the last bit (on 26.04, d3(2) of numerics.json moved by 2 units in the last place). The referee
     # also turns NumPy's AVX2 and AVX-512 code off (NPY_DISABLE_CPU_FEATURES): the runners come with and
     # without AVX-512, and NumPy's exp and log part in the last bit on each.
     name: Python referee
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
       - run: sh scripts/rust/cargo.sh --version

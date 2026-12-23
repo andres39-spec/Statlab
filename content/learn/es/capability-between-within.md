@@ -59,12 +59,12 @@ La media general es 25.467 µm. La desviación estándar combinada dentro de los
 {"type": "control", "title": "Medias por rollo con límites de la variación dentro del rollo", "y": [25.567, 26.033, 25.433, 24.033, 26.067, 25.3, 25.233, 25.9, 25.8, 25.3], "center": 25.467, "ucl": 26.414, "lcl": 24.52, "xLabel": "Rollo", "yLabel": "Espesor medio (µm)"}
 ```
 
-Los nueve rangos móviles de las medias promedian 0.733, así que σ_x̄ = 0.733 / 1.128 = 0.650. Entonces σ_E² = 0.650² − 0.547²/3 = 0.323, σ_E = 0.568 y σ_E/D = √(0.568² + 0.547²) = 0.789. La desviación estándar general de las 30 lecturas es 0.730.
+Los nueve rangos móviles de las medias promedian 0.733, así que σ_x̄ = 0.733 / 1.12838 = 0.650. Entonces σ_E² = 0.650² − 0.547²/3 = 0.323, σ_E = 0.568 y σ_E/D = √(0.568² + 0.547²) = 0.788. La desviación estándar general de las 30 lecturas es 0.730.
 
 | Base | σ | Cp o Pp | Cpk o Ppk | PPM esperadas |
 | --- | --- | --- | --- | --- |
 | Solo dentro | 0.547 | 1.83 | 1.54 | 2 |
-| Entre/dentro | 0.789 | 1.27 | 1.07 | 664 |
+| Entre/dentro | 0.788 | 1.27 | 1.07 | 662 |
 | General | 0.730 | 1.37 | 1.16 | 260 |
 
 Una gráfica de individuos de las medias por rollo (límites de 23.52 a 27.42) y una gráfica de rango móvil (límite superior 2.40, rango móvil más grande 2.03) no muestran causas especiales, y la gráfica de rangos de las lecturas dentro de cada rollo también está bajo control. Las diferencias de rollo a rollo son estables, así que pertenecen a la estimación de capacidad.
@@ -73,13 +73,13 @@ Una gráfica de individuos de las medias por rollo (límites de 23.52 a 27.42) y
 
 ### En palabras sencillas
 
-Dentro de un rollo la pintura es muy pareja, pero los rollos difieren entre sí más o menos otro tanto. Contando solo la variación dentro de un rollo, el índice es 1.54; contando los dos tipos, es 1.07, abajo de la meta usual de 1.33, con unas 664 piezas por millón esperadas fuera de la especificación. Esa segunda cifra es la que ve el cliente. Trabaja en lo que hace diferentes a los rollos, como la velocidad de la línea o la viscosidad de la pintura, y centra el espesor, que va 0.47 micrómetros arriba del centro de la tolerancia.
+Dentro de un rollo la pintura es muy pareja, pero los rollos difieren entre sí más o menos otro tanto. Contando solo la variación dentro de un rollo, el índice es 1.54; contando los dos tipos, es 1.07, abajo de la meta usual de 1.33, con unas 662 piezas por millón esperadas fuera de la especificación. Esa segunda cifra es la que ve el cliente. Trabaja en lo que hace diferentes a los rollos, como la velocidad de la línea o la viscosidad de la pintura, y centra el espesor, que va 0.47 micrómetros arriba del centro de la tolerancia.
 
 ### Los detalles
 
 - **El Cpk solo dentro engaña.** Con 1.54 describe un proceso que nunca cambia de rollo. La producción real sí cambia, y el Cpk entre/dentro de 1.07 es lo que verá el cliente.
 - **La mitad de la varianza está entre rollos.** σ_E² (0.323) es un poco mayor que σ_D² (0.299). Reducir las diferencias de rollo a rollo (capa de zinc de entrada, velocidad de la línea, viscosidad de la pintura por lote) vale tanto como reducir la variación dentro de un rollo.
-- **Entre/dentro contra general.** Ambas estiman la dispersión total del proceso y deberían ser parecidas; aquí son 0.789 y 0.730. La estimación entre/dentro se apoya en solo nueve rangos móviles, así que se esperan diferencias de este tamaño.
+- **Entre/dentro contra general.** Ambas estiman la dispersión total del proceso y deberían ser parecidas; aquí son 0.788 y 0.730. La estimación entre/dentro se apoya en solo nueve rangos móviles, así que se esperan diferencias de este tamaño.
 - **Decide sobre el objetivo.** La media (25.47) está 0.47 µm por encima de la mitad de la tolerancia; centrarla subiría Cpk de 1.07 a Cp = 1.27, todavía por debajo de 1.33.
 
 ## Errores comunes

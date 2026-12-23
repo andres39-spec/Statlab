@@ -150,6 +150,67 @@ fn sample(id: &str) -> Json {
         "stat.doe.factorial.analyze" => {
             json!({ "response": 0, "factors": [2], "blocks": -1, "order": 2, "curvature": true, "alpha": 0.05, "residuals": true })
         }
+        "stat.control-charts.attributes.laney-p" => json!({
+            "columns": [6], "subgroup": { "kind": "column", "column": 3 }, "tests": [1, 2], "mean": null, "sigma": null,
+        }),
+        "stat.control-charts.attributes.laney-u" => json!({
+            "columns": [6], "subgroup": { "kind": "number", "value": 4 }, "tests": [1], "mean": null, "sigma": null,
+        }),
+        "stat.control-charts.individuals.z-mr" => json!({
+            "columns": [0], "part": 2, "means": -1, "sigmas": -1, "sigmaBy": "constant", "tests": [1, 2],
+        }),
+        "stat.control-charts.subgroups.i-mr-r-s" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 2 }, "sigmaMethod": "rbar", "within": "r",
+            "tests": [1],
+        }),
+        "stat.control-charts.rare-events.g" => json!({
+            "columns": [6], "baseline": null, "distribution": "weibull", "p": null, "scale": null, "shape": null, "k": 3, "tests": [1, 2], "run": 9,
+        }),
+        "stat.control-charts.rare-events.t" => json!({
+            "columns": [0], "baseline": 6, "distribution": "weibull", "p": null, "scale": null, "shape": null, "k": 3, "tests": [1, 2], "run": 7,
+        }),
+        "stat.quality.capability.nonnormal" => json!({ "columns": [0], "lsl": 9, "usl": 12, "distribution": "lognormal" }),
+        "stat.quality.capability.nonparametric" => json!({ "columns": [0], "lsl": 9, "usl": 12, "confidence": 0.95 }),
+        "stat.quality.box-cox" => json!({ "columns": [0], "lsl": null, "usl": null, "lambdaChoice": "rounded", "lambda": null }),
+        "stat.quality.tolerance-intervals" => {
+            json!({ "columns": [0], "summary": null, "coverage": 0.95, "confidence": 0.95, "interval": "two-sided" })
+        }
+        "stat.quality.gage.vda-5" => json!({
+            "components": [{ "name": "Calibration", "stage": "ms", "kind": "expanded", "value": 0.02, "k": 2 }],
+            "readings": 0, "reference": 10, "lsl": 9, "usl": 12, "tolerance": null, "k": 2,
+            "qMsLimit": 0.15, "qMpLimit": 0.3, "resolutionLimit": 0.05,
+        }),
+        "stat.control-charts.acceptance" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 5 }, "lsl": 9, "usl": 12,
+            "sigma": null, "sigmaMethod": "pooled", "p1": 0.001, "alpha": 0.05, "p2": null, "beta": 0.1,
+        }),
+        "stat.quality.acceptance-sampling" => json!({
+            "kind": "attributes", "mode": "create", "distribution": "binomial", "sigma": "unknown", "aql": 0.01, "rql": 0.05,
+            "alpha": 0.05, "beta": 0.1, "lot": 2000, "sizes": [], "acceptance": [],
+        }),
+        "stat.quality.capability.between-within" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 5 }, "lsl": 9, "usl": 12, "method": "pooled", "unbiased": true,
+        }),
+        "stat.quality.capability.batch" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "column", "column": 2 }, "lsl": 9, "usl": 12,
+        }),
+        "stat.quality.capability.binomial" => json!({ "columns": [6], "size": { "kind": "column", "column": 3 }, "confidence": 0.95 }),
+        "stat.quality.capability.poisson" => json!({
+            "columns": [6], "size": { "kind": "number", "value": 5 }, "confidence": 0.95, "opportunities": 4,
+        }),
+        "stat.control-charts.multivariate.t-squared" => json!({
+            "columns": [0, 1], "size": 1, "baseline": null, "mean": null, "covariance": null, "estimatedFrom": null, "alpha": 0.0027,
+        }),
+        "stat.control-charts.multivariate.generalized-variance" => json!({
+            "columns": [0, 1], "size": 5, "baseline": null, "mean": null, "covariance": null, "determinant": null, "k": 3,
+        }),
+        "stat.control-charts.multivariate.mewma" => json!({
+            "columns": [0, 1], "size": 1, "baseline": null, "mean": null, "covariance": null, "lambda": 0.1, "h": 10, "arl": 200,
+        }),
+        "stat.control-charts.subgroups.zone" => json!({
+            "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 2 }, "sigmaMethod": "pooled", "mean": null,
+            "sigma": null, "weights": [0, 2, 4, 8], "reset": true,
+        }),
         "stat.control-charts.time-weighted.moving-average" => json!({
             "columns": [0], "layout": "column", "subgroup": { "kind": "number", "value": 1 }, "target": null, "sigma": null,
             "sigmaMethod": "pooled", "span": 3, "width": 3,
@@ -340,7 +401,7 @@ fn changed(id: &str, change: Json) -> Outcome {
 
 #[test]
 fn keep_their_settings_by_column_name_and_run_them_again_wherever_the_columns_moved() {
-    assert_eq!(ANALYSES.len(), 109);
+    assert_eq!(ANALYSES.len(), 130);
     let (sheet, moved) = (sheet(), moved());
     for (id, _) in ANALYSES {
         let first = first_run(id, &sheet);

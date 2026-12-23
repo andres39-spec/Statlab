@@ -132,8 +132,52 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         ],
     },
     FormulaSection {
+        heading: Localized {
+            en: "Charts for large samples, short runs and between/within variation",
+            es: "Gráficas para muestras grandes, corridas cortas y variación entre/dentro",
+        },
+        tools: &[
+            "stat.control-charts.attributes.laney-p",
+            "stat.control-charts.attributes.laney-u",
+            "stat.control-charts.individuals.z-mr",
+            "stat.control-charts.subgroups.i-mr-r-s",
+            "stat.control-charts.subgroups.zone",
+        ],
+    },
+    FormulaSection {
+        heading: Localized {
+            en: "Charts for rare events and for several variables",
+            es: "Gráficas para eventos poco frecuentes y para varias variables",
+        },
+        tools: &[
+            "stat.control-charts.rare-events.g",
+            "stat.control-charts.rare-events.t",
+            "stat.control-charts.multivariate.t-squared",
+            "stat.control-charts.multivariate.generalized-variance",
+            "stat.control-charts.multivariate.mewma",
+        ],
+    },
+    FormulaSection {
+        heading: Localized { en: "Acceptance control chart", es: "Gráfica de control de aceptación" },
+        tools: &["stat.control-charts.acceptance"],
+    },
+    FormulaSection {
         heading: Localized { en: "Process capability", es: "Capacidad de proceso" },
-        tools: &["stat.quality.capability.normal", "stat.quality.capability.summary"],
+        tools: &[
+            "stat.quality.capability.normal",
+            "stat.quality.capability.summary",
+            "stat.quality.capability.nonnormal",
+            "stat.quality.capability.nonparametric",
+            "stat.quality.capability.between-within",
+            "stat.quality.capability.batch",
+            "stat.quality.capability.binomial",
+            "stat.quality.capability.poisson",
+            "stat.quality.box-cox",
+        ],
+    },
+    FormulaSection {
+        heading: Localized { en: "Tolerance intervals and acceptance sampling", es: "Intervalos de tolerancia y muestreo de aceptación" },
+        tools: &["stat.quality.tolerance-intervals", "stat.quality.acceptance-sampling"],
     },
     FormulaSection { heading: Localized { en: "Run chart", es: "Gráfica de corridas" }, tools: &["stat.quality.run-chart"] },
     FormulaSection {
@@ -169,6 +213,7 @@ pub const FORMULA_SECTIONS: &[FormulaSection] = &[
         heading: Localized { en: "Attribute agreement analysis", es: "Análisis de concordancia de atributos" },
         tools: &["stat.quality.attribute-agreement"],
     },
+    FormulaSection { heading: Localized { en: "VDA 5 study", es: "Estudio VDA 5" }, tools: &["stat.quality.gage.vda-5"] },
     FormulaSection {
         heading: Localized { en: "Fitted line plot", es: "Gráfica de línea ajustada" },
         tools: &["stat.regression.fitted-line"],

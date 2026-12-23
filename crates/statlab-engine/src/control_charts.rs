@@ -242,15 +242,15 @@ fn np_minimum(a: f64, b: f64) -> f64 {
 
 /// A chart's points with the center line and 3-sigma limits, `sd` being each point's standard
 /// deviation. Limits stop where the statistic cannot go: 0 for ranges and counts, 1 for a proportion.
-struct Panel {
-    values: Vec<f64>,
-    center: Vec<f64>,
-    ucl: Vec<f64>,
-    lcl: Vec<f64>,
-    sd: Vec<f64>,
+pub(crate) struct Panel {
+    pub(crate) values: Vec<f64>,
+    pub(crate) center: Vec<f64>,
+    pub(crate) ucl: Vec<f64>,
+    pub(crate) lcl: Vec<f64>,
+    pub(crate) sd: Vec<f64>,
 }
 
-fn panel(values: Vec<f64>, center: Vec<f64>, sd: Vec<f64>, lower: Option<f64>, upper: Option<&[f64]>) -> Panel {
+pub(crate) fn panel(values: Vec<f64>, center: Vec<f64>, sd: Vec<f64>, lower: Option<f64>, upper: Option<&[f64]>) -> Panel {
     let (mut ucl, mut lcl) = (Vec::with_capacity(center.len()), Vec::with_capacity(center.len()));
     for i in 0..center.len() {
         let (mut high, mut low) = (center[i] + 3.0 * sd[i], center[i] - 3.0 * sd[i]);
@@ -270,7 +270,7 @@ fn panel(values: Vec<f64>, center: Vec<f64>, sd: Vec<f64>, lower: Option<f64>, u
 /// completes the pattern, and every later point fails while the pattern goes on. z is a point's
 /// distance from the center line in standard deviations; missing points are passed over. A point
 /// on the center line is on neither side, and equal neighbours neither rise nor fall.
-fn special_causes(p: &Panel, starts: &[usize], chosen: &[(u32, u32)]) -> PyDict<Vec<usize>> {
+pub(crate) fn special_causes(p: &Panel, starts: &[usize], chosen: &[(u32, u32)]) -> PyDict<Vec<usize>> {
     let values = &p.values;
     let mut z = Vec::with_capacity(values.len());
     for (i, value) in values.iter().enumerate() {

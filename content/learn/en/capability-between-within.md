@@ -59,12 +59,12 @@ The grand mean is 25.467 µm. The pooled within-coil standard deviation is σ_W 
 {"type": "control", "title": "Coil means with limits from within-coil variation", "y": [25.567, 26.033, 25.433, 24.033, 26.067, 25.3, 25.233, 25.9, 25.8, 25.3], "center": 25.467, "ucl": 26.414, "lcl": 24.52, "xLabel": "Coil", "yLabel": "Mean thickness (µm)"}
 ```
 
-The nine moving ranges of the coil means average 0.733, so σ_x̄ = 0.733 / 1.128 = 0.650. Then σ_B² = 0.650² − 0.547²/3 = 0.323, σ_B = 0.568, and σ_B/W = √(0.568² + 0.547²) = 0.789. The overall standard deviation of the 30 readings is 0.730.
+The nine moving ranges of the coil means average 0.733, so σ_x̄ = 0.733 / 1.12838 = 0.650. Then σ_B² = 0.650² − 0.547²/3 = 0.323, σ_B = 0.568, and σ_B/W = √(0.568² + 0.547²) = 0.788. The overall standard deviation of the 30 readings is 0.730.
 
 | Basis | σ | Cp or Pp | Cpk or Ppk | Expected PPM |
 | --- | --- | --- | --- | --- |
 | Within only | 0.547 | 1.83 | 1.54 | 2 |
-| Between/within | 0.789 | 1.27 | 1.07 | 664 |
+| Between/within | 0.788 | 1.27 | 1.07 | 662 |
 | Overall | 0.730 | 1.37 | 1.16 | 260 |
 
 An individuals chart of the coil means (limits 23.52 to 27.42) and a moving range chart (upper limit 2.40, largest moving range 2.03) show no special causes, and the range chart of the readings within each coil is in control too. The coil-to-coil differences are stable, so they belong in the capability estimate.
@@ -73,13 +73,13 @@ An individuals chart of the coil means (limits 23.52 to 27.42) and a moving rang
 
 ### In plain words
 
-Inside one coil the paint is very even, but the coils differ from each other by about as much again. Counting only the variation inside a coil, the score is 1.54; counting both kinds, it is 1.07, below the usual goal of 1.33, with about 664 parts per million expected outside the specification. That second figure is what the customer sees. Work on what makes coils differ, such as line speed or paint viscosity, and center the thickness, which runs 0.47 micrometers above the middle of the tolerance.
+Inside one coil the paint is very even, but the coils differ from each other by about as much again. Counting only the variation inside a coil, the score is 1.54; counting both kinds, it is 1.07, below the usual goal of 1.33, with about 662 parts per million expected outside the specification. That second figure is what the customer sees. Work on what makes coils differ, such as line speed or paint viscosity, and center the thickness, which runs 0.47 micrometers above the middle of the tolerance.
 
 ### The details
 
 - **The within-only Cpk is misleading.** At 1.54 it describes a process that never changes coils. Real production does, and the between/within Cpk of 1.07 is what the customer will see.
 - **Half the variance is between coils.** σ_B² (0.323) is slightly larger than σ_W² (0.299). Reducing the coil-to-coil differences (incoming zinc layer, line speed, paint viscosity per batch) is worth as much as reducing variation within a coil.
-- **Between/within against overall.** Both estimate the full process spread and should be close; here they are 0.789 and 0.730. The between/within estimate leans on only nine moving ranges, so differences of this size are expected.
+- **Between/within against overall.** Both estimate the full process spread and should be close; here they are 0.788 and 0.730. The between/within estimate leans on only nine moving ranges, so differences of this size are expected.
 - **Decide on the target.** The mean (25.47) is 0.47 µm above the middle of the tolerance; centering would raise Cpk from 1.07 to Cp = 1.27, still short of 1.33.
 
 ## Common mistakes

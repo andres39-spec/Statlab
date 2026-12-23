@@ -29,6 +29,8 @@ pub struct HistogramInput<'a> {
     pub bins: Bins<'a>,
     /// Draw the normal with this mean and standard deviation over the bars.
     pub fit: Option<NormalFit>,
+    /// A curve already in counts per bar, drawn over the bars (a fitted distribution's density).
+    pub curve: Option<&'a [[f64; 2]]>,
     /// Tooltip of a bar: its range and count.
     pub tip: &'a dyn Fn(f64, f64, f64) -> String,
     pub decimal: Decimal,
@@ -62,6 +64,11 @@ pub fn histogram_panel(input: &HistogramInput) -> Panel {
     if let Some(fit) = &fit {
         top = js::max(top, curve(fit, bar_width, fit.mean));
     }
+    for point in input.curve.unwrap_or_default() {
+        if point[1].is_finite() {
+            top = js::max(top, point[1]);
+        }
+    }
     let lo = edges.first().copied().unwrap_or(0.0);
     let hi = edges.last().copied().unwrap_or(1.0);
     // `top || 1`: zero and NaN are false.
@@ -71,7 +78,13 @@ pub fn histogram_panel(input: &HistogramInput) -> Panel {
         height,
         12.0,
         AxisSpec::linear(lo, hi, 0.02),
-        AxisSpec::Linear { lo: 0.0, hi: y_hi, pad: Some(0.06), zero: true, integer: fit.is_none() || top >= 4.0 },
+        AxisSpec::Linear {
+            lo: 0.0,
+            hi: y_hi,
+            pad: Some(0.06),
+            zero: true,
+            integer: (fit.is_none() && input.curve.is_none()) || top >= 4.0,
+        },
         input.decimal,
     );
     options.title = Some(input.title.clone());
@@ -99,6 +112,10 @@ pub fn histogram_panel(input: &HistogramInput) -> Panel {
                 [f.x(x), f.y(curve(fit, bar_width, x))]
             })
             .collect();
+        shapes.push(Shape::path(points, ColorRole::Curve, 2.0).part("fit"));
+    }
+    if let Some(points) = input.curve.filter(|points| points.len() > 1) {
+        let points: Vec<Point> = points.iter().filter(|p| p[1].is_finite()).map(|p| [f.x(p[0]), f.y(p[1])]).collect();
         shapes.push(Shape::path(points, ColorRole::Curve, 2.0).part("fit"));
     }
     Panel { frame: f, shapes, width, height }

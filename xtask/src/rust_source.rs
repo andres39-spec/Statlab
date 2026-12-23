@@ -27,6 +27,16 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.anova.main-effects" | "stat.anova.interaction" => "factor_plots",
         "stat.power.estimation" | "stat.power.tolerance-intervals" => "sample_size",
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => "capability",
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => "capability_more",
+        "stat.quality.tolerance-intervals" | "stat.quality.acceptance-sampling" => "tolerance_sampling",
+        "stat.quality.gage.vda-5" => "vda5",
+        "stat.control-charts.acceptance" => "acceptance_chart",
         "stat.quality.cause-effect" | "stat.quality.chunky-data" | "stat.quality.run-chart" => "quality_tools",
         "stat.quality.pareto" => "pareto",
         "stat.quality.gage.run-chart" => "gage_run",
@@ -43,6 +53,15 @@ pub fn module_of(command: &str) -> Option<&'static str> {
         "stat.control-charts.time-weighted.moving-average"
         | "stat.control-charts.time-weighted.ewma"
         | "stat.control-charts.time-weighted.cusum" => "time_weighted",
+        "stat.control-charts.attributes.laney-p"
+        | "stat.control-charts.attributes.laney-u"
+        | "stat.control-charts.individuals.z-mr"
+        | "stat.control-charts.subgroups.i-mr-r-s"
+        | "stat.control-charts.subgroups.zone" => "special_charts",
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => "rare_events",
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => "multivariate",
         "stat.doe.response-surface.analyze" => "response_surface",
         "stat.doe.mixture.analyze" => "mixture",
         "stat.doe.taguchi.analyze" => "taguchi",

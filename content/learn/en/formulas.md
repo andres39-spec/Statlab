@@ -446,6 +446,42 @@ CUSUM:  Zᵢ = (x̄ᵢ − μ₀)/(σ/√nᵢ),   Sᴴᵢ = max(0, Sᴴᵢ₋₁
 
 wᵢ is the number of means in Mᵢ, fewer than w at the start, so the first limits are wider. With subgroups of one size n the EWMA's variance is (σ²/n)·λ/(2 − λ)·[1 − (1 − λ)²ⁱ], and its limits widen toward μ₀ ± Lσ√(λ/((2 − λ)n)). The CUSUM's sums are drawn times σ/√n against ±h·σ/√n when every subgroup has n values, and in standard deviations against ±h when they differ; where Sᴴ first passes h after N periods above 0, the new mean is estimated as μ₀ + kσ/√n + Sᴴσ/(N√n), and likewise below. Defaults: w = 3, λ = 0.2, L = 3, k = 0.5 and h = 4. See the [moving average chart](learn:moving-average-chart), the [EWMA chart](learn:ewma-chart) and the [CUSUM chart](learn:cusum-chart).
 
+### Charts for large samples, short runs and between/within variation
+
+```formula
+Laney P′:  zᵢ = (pᵢ − p̄)/√(p̄(1 − p̄)/nᵢ),   σ_z = MR̄_z/d₂(2),   limits p̄ ± 3·σ_z·√(p̄(1 − p̄)/nᵢ)
+Laney U′:  zᵢ = (uᵢ − ū)/√(ū/nᵢ),   σ_z = MR̄_z/d₂(2),   limits ū ± 3·σ_z·√(ū/nᵢ)
+Z-MR:  zᵢ = (xᵢ − x̄ₚ)/σ̂ₚ for row i of part p,   limits 0 ± 3;   moving ranges of z within runs, limits d₂(2) ± 3d₃(2)
+I-MR-R/S:  σ̂_x̄ = MR̄(x̄)/d₂(2),   limits x̄̄ ± 3σ̂_x̄;   σ̂_between = √max(0, σ̂²_x̄ − σ̂²_within·mean(1/nᵢ))
+Zone:  zᵢ = (x̄ᵢ − μ)/(σ/√nᵢ),   score 0, 2, 4, 8 for |z| ≤ 1, ≤ 2, ≤ 3, > 3, summed on one side of μ;   a signal at 8
+```
+
+MR̄_z is the average moving range of the z-scores, and d₂(2) = 2/√π = 1.12838. σ_z = 1 gives the ordinary P or U chart. Z-MR's σ̂ₚ is one σ for every part from every run's moving ranges (constant), the same on the logarithms of the data (relative to size), each part's own (by part) or each run's own (by run), each MR̄/d₂(2), or given. I-MR-R/S draws the subgroup means on an I chart, their moving ranges on an MR chart and the ranges or standard deviations within on an R or S chart with σ̂_within by Rbar, Sbar or the pooled standard deviation. The zone chart's score restarts when a point crosses μ, and after a signal unless asked not to. See the [Laney P′ chart](learn:laney-p-chart), the [Laney U′ chart](learn:laney-u-chart), the [Z-MR chart](learn:z-mr-chart), the [I-MR-R/S chart](learn:i-mr-r-s-chart) and the [zone chart](learn:zone-chart).
+
+### Charts for rare events and for several variables
+
+```formula
+G chart:  p̂ = 1/(ḡ + 1) from the baseline's gaps g;   q(P) = ln(1 − P)/ln(1 − p̂) − 1;   LCL = max(0, q(a)), CL = q(½), UCL = q(1 − a), a = Φ(−K)
+T chart:  Weibull fit by maximum likelihood (shape β, scale η);   q(P) = η·(−ln(1 − P))^(1/β) at P = a, ½ and 1 − a;   exponential: β = 1, η = t̄
+T²:  T²ᵢ = n(x̄ᵢ − x̄̄)ᵀS⁻¹(x̄ᵢ − x̄̄);   individuals in Phase I: UCL = (m − 1)²/m · Beta(1 − α; p/2, (m − p − 1)/2);   Phase II: p(m + 1)(m − 1)/(m² − mp) · F(1 − α; p, m − p)
+Generalized variance:  |Sᵢ| of each subgroup;   CL = b₁|Σ|,   limits |Σ|(b₁ ± K√b₂), the lower at least 0
+MEWMA:  Zᵢ = λ(xᵢ − μ) + (1 − λ)Zᵢ₋₁,   T²ᵢ = Zᵢᵀ Σ_Zᵢ⁻¹ Zᵢ,   Σ_Zᵢ = λ[1 − (1 − λ)²ⁱ]/(2 − λ) · Σ;   a signal above h
+```
+
+ḡ is the mean of the baseline's gaps (every point's when no baseline is given), the opportunities between events; K = 3 gives each tail Φ(−3) = 0.00135, as an ordinary chart's. b₁ = ∏ⱼ(n − j)/(n − 1)ᵖ and b₂ = ∏ⱼ(n − j)·[∏ⱼ(n − j + 2) − ∏ⱼ(n − j)]/(n − 1)²ᵖ over j = 1 to p, as Montgomery gives them; |Σ| is given, or the mean of the subgroups' |S| over b₁. With subgroups, T²'s Phase I limit is p(m − 1)(n − 1)/(mn − m − p + 1) · F(1 − α; p, mn − m − p + 1); with μ and Σ known exactly it is χ²(1 − α; p), and the center line is each limit's median, at ½ in place of 1 − α. The MEWMA's h for an in-control average run length is found by Runger and Prabhu's Markov chain on the noncentral chi-square; each signal names the variable whose standardized deviation is largest. See the [G chart](learn:g-chart), the [T chart](learn:t-chart-rare-events), the [T² chart](learn:t-squared-chart), the [generalized variance chart](learn:generalized-variance-chart) and the [MEWMA chart](learn:mewma-chart).
+
+## Acceptance control chart
+
+With σ the standard deviation within subgroups (given, or estimated as for the Xbar chart) and n a subgroup's size, the acceptable process levels sit z(p₁)σ inside each specification limit, and the acceptance control limits a further z(α)σ/√n out:
+
+```formula
+UAPL = USL − z(p₁)σ,   LAPL = LSL + z(p₁)σ
+UACL = UAPL + z(α)σ/√n,   LACL = LAPL − z(α)σ/√n
+n = ⌈((z(α) + z(β)) / (z(p₁) − z(p₂)))²⌉
+```
+
+z(q) is the upper q point of the standard normal. With a rejectable fraction p₂ and a risk β of missing it, the rejectable levels sit z(p₂)σ inside the limits and n is the subgroup size that meets both risks. Each mean's expected fraction beyond the specification is Φ((LSL − x̄)/σ) + Φ((x̄ − USL)/σ). With one limit the chart has one line. See [the acceptance control chart](learn:acceptance-control-chart).
+
 ## Process capability
 
 LSL and USL are the specification limits, T the target and μ the process mean. Capability indices (Cp, Cpk) use σ within; performance indices (Pp, Ppk) use the overall standard deviation s. With K = 6, the usual process spread:
@@ -475,6 +511,79 @@ Cpm: ν = N(1 + a²)² / (1 + 2a²)
 ```
 
 [Cp, Cpk, Pp and Ppk](learn:cp-cpk-pp-ppk) explains what the indices mean and when they differ.
+
+### Capability beyond the normal
+
+**Nonnormal.** The fitted distribution's percentiles X_p take the place of μ ± 3σ:
+
+```formula
+Pp = (USL − LSL) / (X₀.₉₉₈₆₅ − X₀.₀₀₁₃₅)
+PPL = (X₀.₅ − LSL) / (X₀.₅ − X₀.₀₀₁₃₅)
+PPU = (USL − X₀.₅) / (X₀.₉₉₈₆₅ − X₀.₅)
+```
+
+Expected PPM is 10⁶ F(LSL) below and 10⁶ (1 − F(USL)) above, from the fitted distribution F. **Nonparametric** uses the same formulas with the data's own percentiles, at rank p(N + 1) between the sorted values, and bounds the share outside with the Clopper-Pearson upper limit for the x values observed outside: the p where P(X ≤ x) = 1 − level for X binomial with N trials.
+
+**Between/within.** With k subgroup means x̄ᵢ of nᵢ values each, their average moving range MR̄ and σ_W within:
+
+```formula
+σ_B = √max(0, (MR̄/d₂(2))² − σ_W² · mean(1/nᵢ))
+σ_B/W = √(σ_B² + σ_W²)
+```
+
+and Cp, Cpk take σ_B/W. **Batch** takes the one-way random-effects analysis of variance, with n₀ = (N − Σnᵢ²/N)/(k − 1):
+
+```formula
+σ_W² = MSW
+σ_B² = max(0, (MSB − MSW) / n₀)
+σ_total = √(σ_B² + σ_W²)
+```
+
+**Binomial.** With d defectives in N items, p̂ = d/N, the Clopper-Pearson interval from the beta distribution and the process Z = Φ⁻¹(1 − p̂). **Poisson.** With c defects on U units, DPU = c/U, its exact interval χ²(α/2, 2c)/(2U) to χ²(1 − α/2, 2c + 2)/(2U), the yield e^(−DPU) and DPMO = 10⁶ DPU/m for m opportunities on each unit.
+
+**Box-Cox.** For λ ≠ 0, y = (x^λ − 1)/λ, and y = ln x for λ = 0. The best λ maximizes the profile log-likelihood:
+
+```formula
+ℓ(λ) = −(N/2) ln(σ̂²(λ)) + (λ − 1) Σ ln x
+```
+
+where σ̂²(λ) is the variance (divided by N) of the transformed values; the 95% interval holds the λ with ℓ(λ) ≥ ℓ(λ̂) − χ²(0.95, 1)/2. By default λ̂ is rounded to the nearest 0.5, and the capability is that of x^λ (ln x at 0) against the limits transformed the same way. See [the Box-Cox transformation](learn:box-cox-transformation).
+
+## Tolerance intervals and acceptance sampling
+
+**Tolerance intervals.** With N values, mean x̄ and standard deviation s, the normal method's interval x̄ ± k₂s covers at least a proportion P of the population with confidence γ. k₂ is exact, solved from Odeh, Chou and Owen's integral, with ν = N − 1 and r(z) the half-width with Φ(z + r) − Φ(z − r) = P:
+
+```formula
+γ = √(2N/π) ∫₀^∞ Q_χ²(ν r(z)² / k₂², ν) e^(−N z²/2) dz
+```
+
+Most tables print Howe's approximation k₂ ≈ z₍₁₊P₎/₂ √(ν(1 + 1/N)/χ²(1 − γ, ν)), a little narrower for small N. A one-sided bound x̄ − k₁s (or x̄ + k₁s) takes k₁ = t′(γ; ν, z_P √N)/√N, the γ quantile of the noncentral t. The nonparametric interval runs from the r-th smallest to the r-th largest value, the largest r whose coverage, a beta variable Beta(N + 1 − 2r, 2r), reaches P with chance at least γ:
+
+```formula
+P(coverage ≥ P) = I₁₋P(2r, N + 1 − 2r)
+```
+
+and a one-sided bound takes the r-th value from its end with Beta(N + 1 − r, r). When even r = 1 falls short, the interval is the smallest to the largest value, with the confidence that gives. See [tolerance intervals](learn:tolerance-intervals).
+
+**Acceptance sampling by attributes.** A plan takes n items and accepts the lot with c or fewer defectives. The chance of acceptance at a fraction defective p is binomial, hypergeometric for a lot of N items holding round(pN) defectives, or Poisson with mean np for defects per unit:
+
+```formula
+Pa(p) = Σ_{d ≤ c} C(n, d) pᵈ (1 − p)ⁿ⁻ᵈ
+AOQ(p) = p Pa(p) (N − n) / N
+ATI(p) = n + (1 − Pa(p)) (N − n)
+```
+
+The plan StatLab creates is the smallest c, and for it the smallest n, with Pa(RQL) ≤ β and Pa(AQL) ≥ 1 − α. The AOQL is the largest AOQ, where Pa(p) = n p f(p) with f the chance of exactly c defectives in n − 1 (Poisson: at np).
+
+**By variables**, against one specification limit, the lot is accepted when (limit − x̄)/σ, or (limit − x̄)/s, is at least k:
+
+```formula
+k = (z_AQL z_β + z_RQL z_α) / (z_α + z_β)
+n = ((z_α + z_β) / (z_AQL − z_RQL))²
+Pa(p) = Φ(√n (z_p − k))
+```
+
+with z_p the upper p point of the standard normal, when σ is known. When σ is estimated, Pa(p) = P(T′ > k√n) exactly, T′ the noncentral t with n − 1 degrees of freedom and noncentrality z_p√n; the plan is the smallest n whose k with Pa(AQL) = 1 − α gives Pa(RQL) ≤ β, searched from Wallis's approximation n ≈ ((z_α + z_β)/(z_AQL − z_RQL))² (1 + k²/2). See [acceptance sampling](learn:acceptance-sampling).
 
 ## Run chart
 
@@ -634,6 +743,18 @@ W = (12 Σ Rᵢ² − 3J²n(n + 1)²) / (J²n(n² − 1) − J·T),   χ² = J(n
 ```
 
 and against the standard each trial's Kendall's tau-b, averaged over the J trials, with z = τ̄/SE after τ̄ is moved 2/(Jn(n − 1)) toward 0 (but not past it), its p-value one-sided, P(Z ≥ z), and SE = √(2(2n + 5)) / (3√(Jn(n − 1))). See [attribute agreement analysis](learn:attribute-agreement-analysis).
+
+## VDA 5 study
+
+Each component becomes a standard uncertainty u: a standard deviation as it is, an expanded uncertainty U as U/k, limits ±a as a/√3, a resolution RE as RE/√12. Readings of a reference x_ref add their standard deviation s, a repeatability, and the bias |x̄ − x_ref|/√3. Of the resolution and repeatability components only the largest counts, among the system's for u_MS and among all for u_MP:
+
+```formula
+u_MS = √(Σ u² over the system's components),   U_MS = k·u_MS,   Q_MS = 2·U_MS / TOL
+u_MP = √(Σ u² over every component),   U_MP = k·u_MP,   Q_MP = 2·U_MP / TOL
+%RE = RE / TOL,   conformance zone from LSL + U_MP to USL − U_MP
+```
+
+TOL is USL − LSL, or the tolerance given; k is 2 by default, about 95% coverage. The study passes at Q_MS ≤ 15%, Q_MP ≤ 30% and %RE ≤ 5% unless other limits are given. See [the VDA 5 study](learn:vda-5-study).
 
 ## Fitted line plot
 

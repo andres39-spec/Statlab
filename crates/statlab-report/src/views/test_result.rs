@@ -1467,6 +1467,7 @@ fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGrap
         label: title.clone(),
         bins: Bins { edges: &histogram.edges, counts: &histogram.counts },
         fit: None,
+        curve: (!histogram.curve.is_empty()).then_some(histogram.curve.as_slice()),
         tip: &tip,
         decimal: chart_decimal(writer.regional),
         width: None,
@@ -1483,11 +1484,8 @@ fn histogram_view(writer: &Writer, histogram: &TestHistogram) -> Option<ViewGrap
             .push(Shape::line(x, panel.frame.top, x, panel.frame.bottom, ColorRole::Limit, 1.5).dash(true).part("line").tip(name.clone()));
     }
     let drawing = Drawing { width: panel.width, height: panel.height, label: title.clone(), font_size: 12.0, shapes: panel.shapes };
-    let key = if names.is_empty() {
-        writer.say.t(rsHistogramKey)
-    } else {
-        format!("{} {}", writer.say.t(rsHistogramKey), writer.say.v(rsLinesKey, &[("lines", &names.join("; "))]))
-    };
+    let bars = histogram.key.as_ref().map_or_else(|| writer.say.t(rsHistogramKey), |key| writer.message(key));
+    let key = if names.is_empty() { bars } else { format!("{} {}", bars, writer.say.v(rsLinesKey, &[("lines", &names.join("; "))])) };
     Some(ViewGraph { title, drawing, parts: Vec::new(), key: Some(key) })
 }
 

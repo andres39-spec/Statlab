@@ -65,6 +65,8 @@ El equipo decidió que hasta 0.1% más allá de cualquiera de los límites es ac
 - σ/√8 = 0.01061 mm, así que LCS = 9.6073 + 1.645 × 0.01061 = 9.6247 mm y LCI = 9.3753 mm.
 - Comprobación: NPR superior = 9.70 − 2.054 × 0.030 = 9.6384 mm, y 9.6384 − 1.282 × 0.01061 = 9.6248 mm, el mismo límite.
 
+Estadísticas › Gráficas de control › Gráfica de control de aceptación las calcula sin redondear los valores z: subgrupos de 8 (de 7.97158), NPA de 9.60729 y 9.39271 mm y LCS y LCI de 9.62474 y 9.37526 mm.
+
 Medias de los subgrupos después de un cambio de dado (mm):
 
 | Horas 1–6 | 7–12 | 13–18 | 19–23 |

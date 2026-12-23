@@ -1836,6 +1836,341 @@ pub fn notes(id: &str) -> Notes {
             individuals_chart()
         }
         "stat.control-charts.attributes.p" | "stat.control-charts.attributes.np" => attributes_chart(defectives(), true, proportion()),
+        "stat.control-charts.attributes.laney-p" | "stat.control-charts.attributes.laney-u" => {
+            let laney_p = id.ends_with("laney-p");
+            vec![
+                (
+                    "columns",
+                    if laney_p {
+                        n(
+                            "One column of counts of defective items in each subgroup, in time order.",
+                            "Una columna con la cantidad de piezas defectuosas de cada subgrupo, en orden de tiempo.",
+                        )
+                    } else {
+                        n(
+                            "One column of counts of defects in each subgroup, in time order.",
+                            "Una columna con la cantidad de defectos de cada subgrupo, en orden de tiempo.",
+                        )
+                    },
+                ),
+                ("subgroup", sample_sizes()),
+                (
+                    "tests",
+                    n(
+                        "The tests for special causes to run, by number (see “Tests for special causes”); tests 1 to 4 apply.",
+                        "Las pruebas de causas especiales que se aplican, por número (ver “Pruebas de causas especiales”); se aplican las pruebas 1 a 4.",
+                    ),
+                ),
+                (
+                    "mean",
+                    if laney_p {
+                        n(
+                            "A known proportion defective p̄, above 0 and below 1, or null (the default) for the data's total defectives over total items.",
+                            "Una proporción de defectuosas p̄ conocida, mayor que 0 y menor que 1, o null (por omisión) para el total de defectuosas entre el total de piezas.",
+                        )
+                    } else {
+                        n(
+                            "A known number of defects per unit ū, above 0, or null (the default) for the data's total defects over total units.",
+                            "Un número de defectos por unidad ū conocido, mayor que 0, o null (por omisión) para el total de defectos entre el total de unidades.",
+                        )
+                    },
+                ),
+                (
+                    "sigma",
+                    n(
+                        "A known σ_z, above 0, or null (the default) for the z-scores' average moving range over 1.128.",
+                        "Una σ_z conocida, mayor que 0, o null (por omisión) para el rango móvil promedio de las puntuaciones z entre 1.128.",
+                    ),
+                ),
+            ]
+        }
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => {
+            let g = id.ends_with(".g");
+            vec![
+                (
+                    "columns",
+                    if g {
+                        numeric_columns(
+                            "one column of the opportunities between events (counts of 0 or more), in order",
+                            "una columna con las oportunidades entre eventos (conteos de 0 o más), en orden",
+                        )
+                    } else {
+                        numeric_columns(
+                            "one column of the times between events, in order",
+                            "una columna con los tiempos entre eventos, en orden",
+                        )
+                    },
+                ),
+                (
+                    "baseline",
+                    n(
+                        "How many of the first points set the parameters, at least 2, or null (the default) for every point.",
+                        "Cuántos de los primeros puntos fijan los parámetros, al menos 2, o null (por omisión) para todos los puntos.",
+                    ),
+                ),
+                (
+                    "distribution",
+                    n(
+                        "The T chart's distribution of the times: \"weibull\" (the default, fitted by maximum likelihood) or \"exponential\"; the G chart ignores it.",
+                        "La distribución de los tiempos de la gráfica T: \"weibull\" (por omisión, ajustada por máxima verosimilitud) o \"exponential\"; la gráfica G no la usa.",
+                    ),
+                ),
+                (
+                    "p",
+                    n(
+                        "The G chart's known chance of an event at each opportunity, above 0 and below 1, or null (the default) for 1/(mean gap + 1).",
+                        "La probabilidad conocida de un evento por oportunidad de la gráfica G, mayor que 0 y menor que 1, o null (por omisión) para 1/(intervalo medio + 1).",
+                    ),
+                ),
+                (
+                    "scale",
+                    n(
+                        "The T chart's known mean time (exponential) or Weibull scale, above 0, or null (the default) to estimate it.",
+                        "El tiempo medio conocido (exponencial) o la escala de Weibull de la gráfica T, mayor que 0, o null (por omisión) para estimarlo.",
+                    ),
+                ),
+                (
+                    "shape",
+                    n(
+                        "The T chart's known Weibull shape, above 0, given with the scale, or null (the default).",
+                        "La forma de Weibull conocida de la gráfica T, mayor que 0, dada con la escala, o null (por omisión).",
+                    ),
+                ),
+                (
+                    "k",
+                    n(
+                        "The limits' width K: each tail beyond them is a normal chart's beyond K standard deviations, Φ(−K); 3 by default.",
+                        "El ancho de los límites K: cada cola más allá de ellos es la de una gráfica normal más allá de K desviaciones estándar, Φ(−K); 3 por omisión.",
+                    ),
+                ),
+                (
+                    "tests",
+                    n(
+                        "The tests to run: 1, a point beyond a limit, and 2, a run of points on one side of the center line; [1, 2] by default.",
+                        "Las pruebas que se aplican: 1, un punto más allá de un límite, y 2, una racha de puntos de un lado de la línea central; [1, 2] por omisión.",
+                    ),
+                ),
+                (
+                    "run",
+                    n("Test 2's run length, 2 to 100; 9 by default.", "La longitud de la racha de la prueba 2, de 2 a 100; 9 por omisión."),
+                ),
+            ]
+        }
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => {
+            let mut fields = vec![
+                ("columns", numeric_columns("2 to 10 columns, one per variable", "de 2 a 10 columnas, una por variable")),
+                (
+                    "size",
+                    n(
+                        "The subgroup size: 1 for individual observations, or consecutive rows in subgroups of that size (at least one more than the variables on a generalized variance chart).",
+                        "El tamaño del subgrupo: 1 para observaciones individuales, o filas seguidas en subgrupos de ese tamaño (al menos uno más que las variables en una gráfica de varianza generalizada).",
+                    ),
+                ),
+                (
+                    "baseline",
+                    n(
+                        "How many of the first points (or subgroups) estimate the mean and covariance, or null (the default) for every point.",
+                        "Cuántos de los primeros puntos (o subgrupos) estiman la media y la covarianza, o null (por omisión) para todos los puntos.",
+                    ),
+                ),
+                (
+                    "mean",
+                    n(
+                        "A known mean vector, one number per variable, given with the covariance, or null (the default) to estimate it.",
+                        "Un vector de medias conocido, un número por variable, dado con la covarianza, o null (por omisión) para estimarlo.",
+                    ),
+                ),
+                (
+                    "covariance",
+                    n(
+                        "A known covariance matrix, row by row (p × p numbers, symmetric), given with the mean, or null (the default).",
+                        "Una matriz de covarianzas conocida, fila por fila (p × p números, simétrica), dada con la media, o null (por omisión).",
+                    ),
+                ),
+            ];
+            match id {
+                "stat.control-charts.multivariate.t-squared" => {
+                    fields.push((
+                        "estimatedFrom",
+                        n(
+                            "When the given mean and covariance were estimated from earlier observations, how many (at least 2), for the Phase II limit; null (the default) when they are known exactly.",
+                            "Cuando la media y la covarianza dadas se estimaron con observaciones anteriores, cuántas (al menos 2), para el límite de fase II; null (por omisión) cuando se conocen exactamente.",
+                        ),
+                    ));
+                    fields.push((
+                        "alpha",
+                        n(
+                            "The false-alarm rate above the limit, above 0 and below 0.5; 0.0027 by default.",
+                            "La tasa de falsas alarmas por encima del límite, mayor que 0 y menor que 0.5; 0.0027 por omisión.",
+                        ),
+                    ));
+                }
+                "stat.control-charts.multivariate.generalized-variance" => {
+                    fields.push((
+                        "determinant",
+                        n(
+                            "A known generalized variance |Σ|, above 0, or null (the default) for the given covariance's or the subgroups' estimate.",
+                            "Una varianza generalizada |Σ| conocida, mayor que 0, o null (por omisión) para la de la covarianza dada o la estimada de los subgrupos.",
+                        ),
+                    ));
+                    fields.push((
+                        "k",
+                        n(
+                            "The limits' width in standard deviations of |S|; 3 by default.",
+                            "El ancho de los límites en desviaciones estándar de |S|; 3 por omisión.",
+                        ),
+                    ));
+                }
+                _ => {
+                    fields.push((
+                        "lambda",
+                        n(
+                            "The weight λ of the newest point, above 0 and at most 1; 0.1 by default.",
+                            "El peso λ del punto más nuevo, mayor que 0 y como mucho 1; 0.1 por omisión.",
+                        ),
+                    ));
+                    fields.push((
+                        "h",
+                        n(
+                            "The limit h, above 0, or null (the default) to find it for the in-control average run length.",
+                            "El límite h, mayor que 0, o null (por omisión) para hallarlo con la longitud promedio de racha bajo control.",
+                        ),
+                    ));
+                    fields.push((
+                        "arl",
+                        n(
+                            "The in-control average run length h is found for, 2 to 100000; 200 by default.",
+                            "La longitud promedio de racha bajo control para la que se halla h, de 2 a 100000; 200 por omisión.",
+                        ),
+                    ));
+                }
+            }
+            fields
+        }
+        "stat.control-charts.individuals.z-mr" => vec![
+            ("columns", numeric_columns("one column of values in time order", "una columna de valores en orden de tiempo")),
+            (
+                "part",
+                n(
+                    "The column naming each row's part; a run is a stretch of consecutive rows of one part.",
+                    "La columna con la parte de cada fila; una corrida es un tramo de filas seguidas de una parte.",
+                ),
+            ),
+            (
+                "means",
+                n(
+                    "A column holding each row's part's known mean (the first value given for a part counts), or null (the default) to take each part's mean of the data.",
+                    "Una columna con la media conocida de la parte de cada fila (cuenta el primer valor dado de una parte), o null (por omisión) para tomar la media de cada parte en los datos.",
+                ),
+            ),
+            (
+                "sigmas",
+                n(
+                    "A column holding each row's part's known standard deviation, or null (the default) to estimate it.",
+                    "Una columna con la desviación estándar conocida de la parte de cada fila, o null (por omisión) para estimarla.",
+                ),
+            ),
+            (
+                "sigmaBy",
+                n(
+                    "How σ is estimated from the moving ranges within runs: \"constant\" (one σ for every part, the default), \"relative\" (one σ of ln(x), so σ grows with the size; values above 0, no known values), \"parts\" (each part its own) or \"runs\" (each run its own).",
+                    "Cómo se estima σ con los rangos móviles dentro de las corridas: \"constant\" (una σ para todas las partes, por omisión), \"relative\" (una σ de ln(x), así que σ crece con el tamaño; valores mayores que 0, sin valores conocidos), \"parts\" (cada parte la suya) o \"runs\" (cada corrida la suya).",
+                ),
+            ),
+            (
+                "tests",
+                n(
+                    "The tests for special causes to run on the Z chart, by number (see “Tests for special causes”); the moving range chart takes test 1.",
+                    "Las pruebas de causas especiales que se aplican a la gráfica Z, por número (ver “Pruebas de causas especiales”); la de rangos móviles toma la prueba 1.",
+                ),
+            ),
+        ],
+        "stat.control-charts.subgroups.i-mr-r-s" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "one column of values in time order; with \"rows\", the columns that together hold one subgroup per row",
+                    "una columna de valores en orden de tiempo; con \"rows\", las columnas que juntas tienen un subgrupo por fila",
+                ),
+            ),
+            ("layout", subgroup_layout()),
+            ("subgroup", subgroup_size()),
+            (
+                "sigmaMethod",
+                n(
+                    "How σ within subgroups is estimated for the R or S chart: \"rbar\" (the default), \"sbar\" or \"pooled\".",
+                    "Cómo se estima σ dentro de subgrupos para la gráfica R o S: \"rbar\" (por omisión), \"sbar\" o \"pooled\".",
+                ),
+            ),
+            (
+                "within",
+                n(
+                    "The chart within subgroups: \"r\" for ranges (the default) or \"s\" for standard deviations.",
+                    "La gráfica dentro de subgrupos: \"r\" para rangos (por omisión) o \"s\" para desviaciones estándar.",
+                ),
+            ),
+            (
+                "tests",
+                n(
+                    "The tests for special causes to run, by number (see “Tests for special causes”): all on the I chart of the means, 1 to 4 on the R or S chart, 1 on the moving range chart.",
+                    "Las pruebas de causas especiales que se aplican, por número (ver “Pruebas de causas especiales”): todas en la gráfica I de las medias, 1 a 4 en la R o S, 1 en la de rangos móviles.",
+                ),
+            ),
+        ],
+        "stat.control-charts.subgroups.zone" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "one column of values in time order; with \"rows\", the columns that together hold one subgroup per row",
+                    "una columna de valores en orden de tiempo; con \"rows\", las columnas que juntas tienen un subgrupo por fila",
+                ),
+            ),
+            ("layout", subgroup_layout()),
+            (
+                "subgroup",
+                n(
+                    "With \"column\": the subgroup size ({\"kind\": \"number\", \"value\": n}, 1 for individual values) or a column of subgroup IDs ({\"kind\": \"column\", \"column\": i}).",
+                    "Con \"column\": el tamaño del subgrupo ({\"kind\": \"number\", \"value\": n}, 1 para valores individuales) o una columna de identificadores de subgrupo ({\"kind\": \"column\", \"column\": i}).",
+                ),
+            ),
+            (
+                "sigmaMethod",
+                n(
+                    "How σ is estimated within subgroups: \"pooled\" (the default), \"sbar\" or \"rbar\"; individual values always take the average moving range.",
+                    "Cómo se estima σ dentro de subgrupos: \"pooled\" (por omisión), \"sbar\" o \"rbar\"; los valores individuales siempre usan el rango móvil promedio.",
+                ),
+            ),
+            (
+                "mean",
+                n(
+                    "The center line μ if known, or null (the default) for the mean of every value.",
+                    "La línea central μ si se conoce, o null (por omisión) para la media de todos los valores.",
+                ),
+            ),
+            (
+                "sigma",
+                n(
+                    "The process's standard deviation σ if known, above 0, or null (the default) to estimate it.",
+                    "La desviación estándar σ del proceso si se conoce, mayor que 0, o null (por omisión) para estimarla.",
+                ),
+            ),
+            (
+                "weights",
+                n(
+                    "The scores of zones 1 to 4, four numbers that do not fall, the last above 0 ([0, 2, 4, 8] by default); a cumulative score of the fourth or more signals.",
+                    "Los puntajes de las zonas 1 a 4, cuatro números que no bajan, el último mayor que 0 ([0, 2, 4, 8] por omisión); un puntaje acumulado igual al cuarto o mayor señala.",
+                ),
+            ),
+            (
+                "reset",
+                n(
+                    "Whether the score starts afresh after a signal (true, the default).",
+                    "Si el puntaje vuelve a empezar después de una señal (true, por omisión).",
+                ),
+            ),
+        ],
         "stat.control-charts.time-weighted.moving-average" => time_weighted_chart([
             (
                 "span",
@@ -2882,8 +3217,363 @@ pub fn notes(id: &str) -> Notes {
             ),
         ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => capability(),
+        "stat.quality.capability.nonnormal"
+        | "stat.quality.capability.nonparametric"
+        | "stat.quality.capability.between-within"
+        | "stat.quality.capability.batch"
+        | "stat.quality.capability.binomial"
+        | "stat.quality.capability.poisson"
+        | "stat.quality.box-cox" => capability_more_notes(id),
+        "stat.quality.tolerance-intervals" => vec![
+            (
+                "columns",
+                n(
+                    "Numeric columns, each a sample with an interval of its own; [] with a summary.",
+                    "Columnas numéricas, cada una una muestra con su propio intervalo; [] con un resumen.",
+                ),
+            ),
+            (
+                "summary",
+                n(
+                    "Summarized data in place of columns: { \"n\": size (2 or more), \"mean\": mean, \"stdev\": standard deviation }; null (the default) for columns. A summary gives only the normal method's interval.",
+                    "Datos resumidos en lugar de columnas: { \"n\": tamaño (2 o más), \"mean\": media, \"stdev\": desviación estándar }; null (por omisión) para columnas. Un resumen da solo el intervalo del método normal.",
+                ),
+            ),
+            (
+                "coverage",
+                n(
+                    "The minimum percentage of the population the interval covers, 50 to 99.999; 95 by default.",
+                    "El porcentaje mínimo de la población que cubre el intervalo, de 50 a 99.999; 95 por omisión.",
+                ),
+            ),
+            (
+                "confidence",
+                n(
+                    "The confidence level, in percent, 50 to 99.999; 95 by default.",
+                    "El nivel de confianza, en porcentaje, de 50 a 99.999; 95 por omisión.",
+                ),
+            ),
+            (
+                "interval",
+                n(
+                    "\"two-sided\" (the default), \"lower\" for a lower bound or \"upper\" for an upper bound.",
+                    "\"two-sided\" (por omisión), \"lower\" para un límite inferior o \"upper\" para un límite superior.",
+                ),
+            ),
+        ],
+        "stat.quality.acceptance-sampling" => vec![
+            (
+                "kind",
+                n(
+                    "\"attributes\" (the default: count defectives or defects in the sample) or \"variables\" (measure each item against one specification limit).",
+                    "\"attributes\" (por omisión: contar defectuosos o defectos en la muestra) o \"variables\" (medir cada artículo contra un límite de especificación).",
+                ),
+            ),
+            (
+                "mode",
+                n(
+                    "\"create\" (the default) finds the smallest plan that meets both risks; \"compare\" works out the plans in \"sizes\" and \"acceptance\".",
+                    "\"create\" (por omisión) encuentra el plan más pequeño que cumple ambos riesgos; \"compare\" calcula los planes de \"sizes\" y \"acceptance\".",
+                ),
+            ),
+            (
+                "distribution",
+                n(
+                    "For attributes: \"binomial\" (the default, defectives in a large lot), \"hypergeometric\" (defectives in a lot of the given size) or \"poisson\" (defects per unit).",
+                    "Para atributos: \"binomial\" (por omisión, defectuosos en un lote grande), \"hypergeometric\" (defectuosos en un lote del tamaño dado) o \"poisson\" (defectos por unidad).",
+                ),
+            ),
+            (
+                "sigma",
+                n(
+                    "For variables: \"unknown\" (the default, estimated by the sample's standard deviation) or \"known\".",
+                    "Para variables: \"unknown\" (por omisión, estimada con la desviación estándar de la muestra) o \"known\".",
+                ),
+            ),
+            (
+                "aql",
+                n(
+                    "The acceptable quality level, in percent defective (defects per 100 units for Poisson), 0.0001 to 99.9.",
+                    "El nivel de calidad aceptable, en porcentaje de defectuosos (defectos por 100 unidades para Poisson), de 0.0001 a 99.9.",
+                ),
+            ),
+            (
+                "rql",
+                n(
+                    "The rejectable quality level (LTPD), in the same units, above the AQL.",
+                    "El nivel de calidad rechazable (LTPD), en las mismas unidades, mayor que el NCA.",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The producer's risk, the chance of rejecting a lot at the AQL, from 0 to 0.5; 0.05 by default.",
+                    "El riesgo del productor, la probabilidad de rechazar un lote en el NCA, de 0 a 0.5; 0.05 por omisión.",
+                ),
+            ),
+            (
+                "beta",
+                n(
+                    "The consumer's risk, the chance of accepting a lot at the RQL, from 0 to 0.5; 0.1 by default.",
+                    "El riesgo del consumidor, la probabilidad de aceptar un lote en el NCR, de 0 a 0.5; 0.1 por omisión.",
+                ),
+            ),
+            (
+                "lot",
+                n(
+                    "The lot size, for the hypergeometric distribution and the outgoing quality (AOQ, ATI, AOQL); null (the default) for none.",
+                    "El tamaño del lote, para la distribución hipergeométrica y la calidad de salida (AOQ, ATI, AOQL); null (por omisión) para ninguno.",
+                ),
+            ),
+            (
+                "sizes",
+                n(
+                    "With \"compare\", up to 10 sample sizes; [] to create a plan.",
+                    "Con \"compare\", hasta 10 tamaños de muestra; [] para crear un plan.",
+                ),
+            ),
+            (
+                "acceptance",
+                n(
+                    "With \"compare\", each plan's acceptance number c (attributes) or critical distance k (variables), one for each size.",
+                    "Con \"compare\", el número de aceptación c (atributos) o la distancia crítica k (variables) de cada plan, uno por tamaño.",
+                ),
+            ),
+        ],
+        "stat.quality.gage.vda-5" => vec![
+            (
+                "components",
+                n(
+                    "The uncertainty budget, up to 50 components: { \"name\": text, \"stage\": \"ms\" (the measurement system: calibration, resolution, repeatability and bias on a reference) or \"mp\" (the measurement process: repeatability on parts, operators, the parts' form, temperature, …), \"kind\": \"standard\" (a standard deviation), \"expanded\" (an expanded uncertainty U, divided by its \"k\", 2 if null), \"rectangular\" (the half-width a of limits, divided by √3), \"resolution\" (divided by √12) or \"repeatability\" (a standard deviation; of the resolution and repeatability components only the largest counts), \"value\": 0 or more, \"k\": null or above 0 }.",
+                    "El presupuesto de incertidumbre, hasta 50 componentes: { \"name\": texto, \"stage\": \"ms\" (el sistema de medición: calibración, resolución, repetibilidad y sesgo en un patrón) o \"mp\" (el proceso de medición: repetibilidad en piezas, operadores, forma de las piezas, temperatura, …), \"kind\": \"standard\" (una desviación estándar), \"expanded\" (una incertidumbre expandida U, dividida entre su \"k\", 2 si es null), \"rectangular\" (el semiancho a de unos límites, dividido entre √3), \"resolution\" (dividida entre √12) o \"repeatability\" (una desviación estándar; de los componentes de resolución y repetibilidad solo cuenta el mayor), \"value\": 0 o más, \"k\": null o mayor que 0 }.",
+                ),
+            ),
+            (
+                "readings",
+                n(
+                    "A column of repeated readings of a reference standard, which adds the system's repeatability (their standard deviation) and bias (|mean − reference|/√3); null (the default) for none.",
+                    "Una columna de lecturas repetidas de un patrón, que agrega la repetibilidad del sistema (su desviación estándar) y el sesgo (|media − referencia|/√3); null (por omisión) para ninguna.",
+                ),
+            ),
+            (
+                "reference",
+                n(
+                    "The reference standard's value, with \"readings\"; null otherwise.",
+                    "El valor del patrón, con \"readings\"; null si no.",
+                ),
+            ),
+            ("lsl", n("The lower specification limit, or null.", "El límite inferior de especificación, o null.")),
+            ("usl", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "tolerance",
+                n(
+                    "The tolerance's width, when the two limits are not both given; null (the default) to take USL − LSL.",
+                    "El ancho de la tolerancia, cuando no se dan ambos límites; null (por omisión) para tomar LIE − LSE.",
+                ),
+            ),
+            (
+                "k",
+                n(
+                    "The coverage factor of U = k·u, 0.5 to 10; 2 by default (about 95%).",
+                    "El factor de cobertura de U = k·u, de 0.5 a 10; 2 por omisión (cerca de 95%).",
+                ),
+            ),
+            (
+                "qMsLimit",
+                n("The largest Q_MS that passes, in percent; 15 by default.", "El Q_MS máximo que pasa, en porcentaje; 15 por omisión."),
+            ),
+            (
+                "qMpLimit",
+                n("The largest Q_MP that passes, in percent; 30 by default.", "El Q_MP máximo que pasa, en porcentaje; 30 por omisión."),
+            ),
+            (
+                "resolutionLimit",
+                n(
+                    "The largest resolution that passes, in percent of the tolerance; 5 by default.",
+                    "La resolución máxima que pasa, en porcentaje de la tolerancia; 5 por omisión.",
+                ),
+            ),
+        ],
+        "stat.control-charts.acceptance" => vec![
+            (
+                "columns",
+                numeric_columns(
+                    "one column of values in time order; with \"rows\", the columns that together hold one subgroup per row",
+                    "una columna de valores en orden de tiempo; con \"rows\", las columnas que juntas tienen un subgrupo por fila",
+                ),
+            ),
+            ("layout", subgroup_layout()),
+            (
+                "subgroup",
+                n(
+                    "With \"column\": the subgroup size ({\"kind\": \"number\", \"value\": n}, 1 for individual values, the default) or a column of subgroup IDs ({\"kind\": \"column\", \"column\": i}).",
+                    "Con \"column\": el tamaño del subgrupo ({\"kind\": \"number\", \"value\": n}, 1 para valores individuales, por omisión) o una columna de identificadores de subgrupo ({\"kind\": \"column\", \"column\": i}).",
+                ),
+            ),
+            ("lsl", n("The lower specification limit, or null.", "El límite inferior de especificación, o null.")),
+            ("usl", n("The upper specification limit, or null.", "El límite superior de especificación, o null.")),
+            (
+                "sigma",
+                n(
+                    "The process's standard deviation σ if known, above 0, or null (the default) to estimate it: within subgroups, or by the average moving range for individual values.",
+                    "La desviación estándar σ del proceso si se conoce, mayor que 0, o null (por omisión) para estimarla: dentro de subgrupos, o por el rango móvil promedio para valores individuales.",
+                ),
+            ),
+            (
+                "sigmaMethod",
+                n(
+                    "How σ is estimated within subgroups: \"pooled\" (the default), \"sbar\" or \"rbar\"; individual values always take the average moving range.",
+                    "Cómo se estima σ dentro de subgrupos: \"pooled\" (por omisión), \"sbar\" o \"rbar\"; los valores individuales siempre usan el rango móvil promedio.",
+                ),
+            ),
+            (
+                "p1",
+                n(
+                    "The acceptable fraction beyond a limit p₁, in percent, 0.0001 to 49.9; 0.1 by default. It sets the acceptable process levels USL − z(p₁)σ and LSL + z(p₁)σ.",
+                    "La fracción aceptable fuera de un límite p₁, en porcentaje, de 0.0001 a 49.9; 0.1 por omisión. Fija los niveles aceptables del proceso USL − z(p₁)σ y LSL + z(p₁)σ.",
+                ),
+            ),
+            (
+                "alpha",
+                n(
+                    "The risk of a signal when the mean is at an acceptable level, from 0 to 0.5; 0.05 by default.",
+                    "El riesgo de una señal cuando la media está en un nivel aceptable, de 0 a 0.5; 0.05 por omisión.",
+                ),
+            ),
+            (
+                "p2",
+                n(
+                    "The rejectable fraction beyond a limit p₂, in percent, above p₁; null (the default) for none. With it, the subgroup size that meets both risks.",
+                    "La fracción rechazable fuera de un límite p₂, en porcentaje, mayor que p₁; null (por omisión) para ninguna. Con ella, el tamaño de subgrupo que cumple ambos riesgos.",
+                ),
+            ),
+            (
+                "beta",
+                n(
+                    "The risk of missing a mean at a rejectable level, from 0 to 0.5; 0.1 by default.",
+                    "El riesgo de no detectar una media en un nivel rechazable, de 0 a 0.5; 0.1 por omisión.",
+                ),
+            ),
+        ],
         _ => Vec::new(),
     }
+}
+
+/// The capability analyses beyond the normal and the Box-Cox transformation (P8d).
+fn capability_more_notes(id: &str) -> Notes {
+    let analysis = id.rsplit('.').next().unwrap_or_default();
+    let limit = |en: &str, es: &str| n(en, es);
+    let mut fields = Vec::new();
+    match analysis {
+        "between-within" | "batch" => {
+            fields.push((
+                "layout",
+                n(
+                    "\"column\": one column holds the data, in subgroups (batches); \"rows\": one subgroup per row, across 2 or more columns.",
+                    "\"column\": una columna tiene los datos, en subgrupos (lotes); \"rows\": un subgrupo por fila, a lo largo de 2 o más columnas.",
+                ),
+            ));
+            fields.push((
+                "columns",
+                n(
+                    "One numeric column (with \"rows\", the columns of each subgroup).",
+                    "Una columna numérica (con \"rows\", las columnas de cada subgrupo).",
+                ),
+            ));
+            fields.push((
+                "subgroup",
+                n(
+                    "{ \"kind\": \"number\", \"value\": n } for subgroups of n consecutive values (2 or more); { \"kind\": \"column\", \"column\": name } for a column of subgroup or batch IDs. Ignored with \"rows\".",
+                    "{ \"kind\": \"number\", \"value\": n } para subgrupos de n valores seguidos (2 o más); { \"kind\": \"column\", \"column\": nombre } para una columna de identificadores de subgrupo o lote. No se usa con \"rows\".",
+                ),
+            ));
+        }
+        "binomial" | "poisson" => {
+            let (en, es) = if analysis == "binomial" {
+                ("One numeric column of defectives, one sample a row.", "Una columna numérica de defectuosos, una muestra por fila.")
+            } else {
+                ("One numeric column of defects, one sample a row.", "Una columna numérica de defectos, una muestra por fila.")
+            };
+            fields.push(("columns", n(en, es)));
+            fields.push((
+                "size",
+                n(
+                    "Each sample's size (units inspected for Poisson): { \"kind\": \"number\", \"value\": n } for the same size every time (a whole number of 1 or more for binomial, above 0 for Poisson), or { \"kind\": \"column\", \"column\": name } for a column of sizes apart from the counts.",
+                    "El tamaño de cada muestra (unidades inspeccionadas para Poisson): { \"kind\": \"number\", \"value\": n } para el mismo tamaño siempre (un entero de 1 o más para binomial, mayor que 0 para Poisson), o { \"kind\": \"column\", \"column\": nombre } para una columna de tamaños distinta de los conteos.",
+                ),
+            ));
+        }
+        _ => fields.push(("columns", numeric_columns("one column", "una columna"))),
+    }
+    if !matches!(analysis, "binomial" | "poisson") {
+        let optional = if analysis == "box-cox" { (" (optional)", " (opcional)") } else { ("", "") };
+        fields.push((
+            "lsl",
+            limit(
+                &format!("The lower specification limit{}, or null.", optional.0),
+                &format!("El límite inferior de especificación{}, o null.", optional.1),
+            ),
+        ));
+        fields.push((
+            "usl",
+            limit(
+                &format!("The upper specification limit{}, or null.", optional.0),
+                &format!("El límite superior de especificación{}, o null.", optional.1),
+            ),
+        ));
+    }
+    match analysis {
+        "nonnormal" => fields.push((
+            "distribution",
+            n(
+                "The distribution fitted by maximum likelihood: \"lognormal\" (the default), \"weibull\", \"gamma\", \"exponential\", \"smallest-extreme\" or \"largest-extreme\".",
+                "La distribución ajustada por máxima verosimilitud: \"lognormal\" (por omisión), \"weibull\", \"gamma\", \"exponential\", \"smallest-extreme\" o \"largest-extreme\".",
+            ),
+        )),
+        "box-cox" => {
+            fields.push((
+                "lambdaChoice",
+                n(
+                    "Which λ transforms the data: \"optimal\" (the best by maximum likelihood), \"rounded\" (the default: the best rounded to 0, ±0.5, ±1, ±2 or ±3 when that lies in its 95% interval) or \"given\".",
+                    "Qué λ transforma los datos: \"optimal\" (la mejor por máxima verosimilitud), \"rounded\" (por omisión: la mejor redondeada a 0, ±0.5, ±1, ±2 o ±3 cuando cae en su intervalo de 95%) o \"given\".",
+                ),
+            ));
+            fields.push(("lambda", n("With \"given\", the λ to use, from −5 to 5; else null.", "Con \"given\", la λ por usar, de −5 a 5; si no, null.")));
+        }
+        "between-within" => {
+            fields.push((
+                "method",
+                n(
+                    "The standard deviation within subgroups: \"pooled\" (the default), \"rbar\" or \"sbar\".",
+                    "La desviación estándar dentro de los subgrupos: \"pooled\" (por omisión), \"rbar\" o \"sbar\".",
+                ),
+            ));
+            fields.push((
+                "unbiased",
+                n("Whether the pooled standard deviation is divided by c4; true by default.", "Si la desviación estándar combinada se divide entre c4; true por omisión."),
+            ));
+        }
+        _ => {}
+    }
+    if matches!(analysis, "nonparametric" | "binomial" | "poisson") {
+        fields.push((
+            "confidence",
+            n(
+                "The confidence level in percent, 50 to 99.99; 95 by default.",
+                "El nivel de confianza en porcentaje, de 50 a 99.99; 95 por omisión.",
+            ),
+        ));
+    }
+    if analysis == "poisson" {
+        fields.push((
+            "opportunities",
+            n(
+                "Opportunities for a defect on each unit, above 0, for defects per million opportunities; null (the default) to skip them.",
+                "Oportunidades de defecto en cada unidad, mayor que 0, para defectos por millón de oportunidades; null (por omisión) para omitirlos.",
+            ),
+        ));
+    }
+    fields
 }
 
 /// A command's note for a setting.
@@ -3016,6 +3706,64 @@ pub fn rules(id: &str) -> Option<Text> {
             individuals_rules()
         }
         "stat.control-charts.attributes.p" | "stat.control-charts.attributes.np" => proportion_rules(),
+        "stat.control-charts.attributes.laney-p" | "stat.control-charts.attributes.laney-u" => n(
+            "One column of counts with sizes above 0 (a number or a column apart from the counts); at least two subgroups with a count and a size, no count above its size on a Laney P′ chart, and at least one defective or defect; a given p̄ is between 0 and 1, a given ū and σ_z above 0.",
+            "Una columna de conteos con tamaños mayores que 0 (un número o una columna distinta de los conteos); al menos dos subgrupos con conteo y tamaño, ningún conteo mayor que su tamaño en una gráfica P′ de Laney, y al menos una defectuosa o un defecto; p̄ dada está entre 0 y 1, ū y σ_z dadas son mayores que 0.",
+        ),
+        "stat.quality.capability.nonnormal" | "stat.quality.capability.nonparametric" => n(
+            "Give \"lsl\", \"usl\" or both, the lower one smaller. The nonnormal fits need values above 0 (but the extreme value distributions).",
+            "Da \"lsl\", \"usl\" o ambos, el inferior menor. Los ajustes no normales necesitan valores mayores que 0 (salvo las distribuciones de valor extremo).",
+        ),
+        "stat.quality.box-cox" => n(
+            "Values above 0, at least 2 of them not all equal; limits, if given, above 0 with the lower one smaller; with \"given\", a λ from −5 to 5.",
+            "Valores mayores que 0, al menos 2 y no todos iguales; límites, si se dan, mayores que 0 con el inferior menor; con \"given\", una λ de −5 a 5.",
+        ),
+        "stat.quality.capability.between-within" | "stat.quality.capability.batch" => n(
+            "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 2 or an ID column apart from it; with \"rows\", 2 or more columns. At least two subgroups, and some of two or more values.",
+            "Da \"lsl\", \"usl\" o ambos, el inferior menor. Con \"column\", una columna y un tamaño de subgrupo entero de al menos 2 o una columna de identificadores distinta; con \"rows\", 2 o más columnas. Al menos dos subgrupos, y algunos de dos o más valores.",
+        ),
+        "stat.quality.gage.vda-5" => n(
+            "At least one component of the measurement system, or readings of a reference with its value; both limits with the lower one smaller, or a tolerance above 0; each expanded uncertainty's k above 0.",
+            "Al menos un componente del sistema de medición, o lecturas de un patrón con su valor; ambos límites con el inferior menor, o una tolerancia mayor que 0; el k de cada incertidumbre expandida mayor que 0.",
+        ),
+        "stat.control-charts.acceptance" => n(
+            "Give \"lsl\", \"usl\" or both, the lower one smaller. With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. A given σ is above 0; p₂, if given, is above p₁; without a given σ, the subgroups must vary within (or the individual values from one to the next), and with both limits the acceptable levels must not cross.",
+            "Da \"lsl\", \"usl\" o ambos, el inferior menor. Con \"column\", una columna y un tamaño de subgrupo entero de al menos 1 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. σ dada es mayor que 0; p₂, si se da, es mayor que p₁; sin σ dada, los subgrupos deben variar por dentro (o los valores individuales de uno al siguiente), y con ambos límites los niveles aceptables no deben cruzarse.",
+        ),
+        "stat.quality.tolerance-intervals" => n(
+            "Columns or a summary, not both; each column has at least 2 values, not all equal; the coverage and confidence are percents below 100.",
+            "Columnas o un resumen, no ambos; cada columna tiene al menos 2 valores, no todos iguales; la cobertura y la confianza son porcentajes menores que 100.",
+        ),
+        "stat.quality.acceptance-sampling" => n(
+            "The AQL below the RQL; risks between 0 and 0.5; the hypergeometric distribution needs a lot size. To compare, as many acceptance numbers as sizes: whole numbers below their size (and sizes within the lot) for attributes, sizes of 2 or more for variables.",
+            "El NCA menor que el NCR; riesgos entre 0 y 0.5; la distribución hipergeométrica necesita un tamaño de lote. Para comparar, tantos números de aceptación como tamaños: enteros menores que su tamaño (y tamaños dentro del lote) para atributos, tamaños de 2 o más para variables.",
+        ),
+        "stat.quality.capability.binomial" | "stat.quality.capability.poisson" => n(
+            "One column of counts of 0 or more and sizes above 0 (a number or a column apart from the counts); no count of defectives above its size; at least one sample with both.",
+            "Una columna de conteos de 0 o más y tamaños mayores que 0 (un número o una columna distinta de los conteos); ningún conteo de defectuosos mayor que su tamaño; al menos una muestra con ambos.",
+        ),
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => n(
+            "One column of values of 0 or more (above 0 for a fitted Weibull), at least two in the baseline and not all 0 (not all equal for a fitted Weibull); a given chance is between 0 and 1, a given scale and shape above 0, a Weibull's given together.",
+            "Una columna de valores de 0 o más (mayores que 0 para una Weibull ajustada), al menos dos en la base y no todos 0 (no todos iguales para una Weibull ajustada); una probabilidad dada está entre 0 y 1, una escala y forma dadas son mayores que 0, las de una Weibull se dan juntas.",
+        ),
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => n(
+            "2 to 10 columns of the same length, which split into whole subgroups; a given mean and covariance together, p and p × p numbers, the covariance symmetric and positive definite; enough complete points in the baseline to estimate them, with no variable tied to the others; subgroups with every value when the size is above 1.",
+            "De 2 a 10 columnas del mismo largo, que se dividen en subgrupos enteros; media y covarianza dadas juntas, p y p × p números, la covarianza simétrica y definida positiva; suficientes puntos completos en la base para estimarlas, sin variables atadas a las otras; subgrupos con todos sus valores cuando el tamaño es mayor que 1.",
+        ),
+        "stat.control-charts.individuals.z-mr" => n(
+            "One column of values and a part column apart from it; each part needs a moving range within its runs to estimate its σ (or a known one), and \"relative\" takes values above 0 and no known values.",
+            "Una columna de valores y una columna de partes distinta; cada parte necesita un rango móvil dentro de sus corridas para estimar su σ (o una conocida), y \"relative\" toma valores mayores que 0 y ningún valor conocido.",
+        ),
+        "stat.control-charts.subgroups.i-mr-r-s" => n(
+            "With \"column\", one column and a whole subgroup size of at least 2 or an ID column apart from it; with \"rows\", at least two columns. At least two subgroups with values, and some subgroups of two or more values that vary within.",
+            "Con \"column\", una columna y un tamaño de subgrupo entero de al menos 2 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. Al menos dos subgrupos con valores, y algunos subgrupos de dos o más valores que varíen por dentro.",
+        ),
+        "stat.control-charts.subgroups.zone" => n(
+            "With \"column\", one column and a whole subgroup size of at least 1 or an ID column apart from it; with \"rows\", at least two columns. A given σ is above 0; the four zone scores do not fall and the last is above 0; without a given σ, the subgroups must vary within (or the individual values from one to the next).",
+            "Con \"column\", una columna y un tamaño de subgrupo entero de al menos 1 o una columna de identificadores distinta; con \"rows\", al menos dos columnas. σ dada es mayor que 0; los cuatro puntajes de zona no bajan y el último es mayor que 0; sin σ dada, los subgrupos deben variar por dentro (o los valores individuales de uno al siguiente).",
+        ),
         "stat.control-charts.time-weighted.moving-average"
         | "stat.control-charts.time-weighted.ewma"
         | "stat.control-charts.time-weighted.cusum" => n(

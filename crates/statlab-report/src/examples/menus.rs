@@ -288,8 +288,8 @@ const STAT: MenuEntry = submenu(
                         command("r", "R chart…", "Gráfica R…"),
                         command("s", "S chart…", "Gráfica S…"),
                         SEP,
-                        leaf("i-mr-r-s", "I-MR-R/S chart (between/within)", "Gráfica I-MR-R/S (entre/dentro)", "P8"),
-                        leaf("zone", "Zone chart", "Gráfica de zonas", "P8"),
+                        command("i-mr-r-s", "I-MR-R/S chart (between/within)…", "Gráfica I-MR-R/S (entre/dentro)…"),
+                        command("zone", "Zone chart…", "Gráfica de zonas…"),
                     ],
                 ),
                 submenu(
@@ -301,7 +301,7 @@ const STAT: MenuEntry = submenu(
                         command("i", "Individuals chart…", "Gráfica de individuos…"),
                         command("mr", "Moving range chart…", "Gráfica de rango móvil…"),
                         SEP,
-                        leaf("z-mr", "Z-MR chart", "Gráfica Z-MR", "P8"),
+                        command("z-mr", "Z-MR chart…", "Gráfica Z-MR…"),
                     ],
                 ),
                 submenu(
@@ -314,8 +314,8 @@ const STAT: MenuEntry = submenu(
                         command("c", "C chart…", "Gráfica C…"),
                         command("u", "U chart…", "Gráfica U…"),
                         SEP,
-                        leaf("laney-p", "Laney P′ chart", "Gráfica P′ de Laney", "P8"),
-                        leaf("laney-u", "Laney U′ chart", "Gráfica U′ de Laney", "P8"),
+                        command("laney-p", "Laney P′ chart…", "Gráfica P′ de Laney…"),
+                        command("laney-u", "Laney U′ chart…", "Gráfica U′ de Laney…"),
                     ],
                 ),
                 submenu(
@@ -333,19 +333,19 @@ const STAT: MenuEntry = submenu(
                     "Multivariate charts",
                     "Gráficas multivariadas",
                     &[
-                        leaf("t-squared", "T² chart", "Gráfica T²", "P8"),
-                        leaf("generalized-variance", "Generalized variance chart", "Gráfica de varianza generalizada", "P8"),
-                        leaf("mewma", "MEWMA chart", "Gráfica MEWMA", "P8"),
+                        command("t-squared", "T² chart…", "Gráfica T²…"),
+                        command("generalized-variance", "Generalized variance chart…", "Gráfica de varianza generalizada…"),
+                        command("mewma", "MEWMA chart…", "Gráfica MEWMA…"),
                     ],
                 ),
                 submenu(
                     "rare-events",
                     "Rare event charts",
                     "Gráficas de eventos poco frecuentes",
-                    &[leaf("g", "G chart", "Gráfica G", "P8"), leaf("t", "T chart", "Gráfica T", "P8")],
+                    &[command("g", "G chart…", "Gráfica G…"), command("t", "T chart…", "Gráfica T…")],
                 ),
                 SEP,
-                leaf("acceptance", "Acceptance control chart", "Gráfica de control de aceptación", "P8"),
+                command("acceptance", "Acceptance control chart…", "Gráfica de control de aceptación…"),
             ],
         ),
         submenu(
@@ -366,17 +366,17 @@ const STAT: MenuEntry = submenu(
                         command("normal", "Normal…", "Normal…"),
                         command("summary", "Capability summary (normal)…", "Resumen de capacidad (normal)…"),
                         SEP,
-                        leaf("nonnormal", "Nonnormal", "No normal", "P8"),
-                        leaf("nonparametric", "Nonparametric", "No paramétrica", "P8"),
-                        leaf("between-within", "Between/within", "Entre/dentro", "P8"),
-                        leaf("batch", "Batch", "Por lotes", "P8"),
-                        leaf("binomial", "Binomial", "Binomial", "P8"),
-                        leaf("poisson", "Poisson", "Poisson", "P8"),
+                        command("nonnormal", "Nonnormal…", "No normal…"),
+                        command("nonparametric", "Nonparametric…", "No paramétrica…"),
+                        command("between-within", "Between/within…", "Entre/dentro…"),
+                        command("batch", "Batch…", "Por lotes…"),
+                        command("binomial", "Binomial…", "Binomial…"),
+                        command("poisson", "Poisson…", "Poisson…"),
                         leaf("automated", "Automated", "Automatizada", "P11"),
                     ],
                 ),
                 leaf("distribution-id", "Individual distribution identification", "Identificación de distribución individual", "P11"),
-                leaf("box-cox", "Box-Cox transformation", "Transformación de Box-Cox", "P8"),
+                command("box-cox", "Box-Cox transformation…", "Transformación de Box-Cox…"),
                 leaf("johnson", "Johnson transformation", "Transformación de Johnson", "P11"),
                 SEP,
                 submenu(
@@ -394,7 +394,7 @@ const STAT: MenuEntry = submenu(
                         command("attribute", "Attribute gage study…", "Estudio del sistema de medición por atributos…"),
                         command("emp", "EMP crossed…", "EMP cruzado…"),
                         SEP,
-                        leaf("vda-5", "VDA 5 study", "Estudio VDA 5", "P8"),
+                        command("vda-5", "VDA 5 study…", "Estudio VDA 5…"),
                     ],
                 ),
                 command("attribute-agreement", "Attribute agreement analysis…", "Análisis de concordancia de atributos…"),
@@ -402,8 +402,8 @@ const STAT: MenuEntry = submenu(
                 leaf("multi-vari", "Multi-vari chart", "Gráfica multi-vari", "P5"),
                 leaf("variability", "Variability chart", "Gráfica de variabilidad", "P5"),
                 SEP,
-                leaf("tolerance-intervals", "Tolerance intervals", "Intervalos de tolerancia", "P8"),
-                leaf("acceptance-sampling", "Acceptance sampling", "Muestreo de aceptación", "P8"),
+                command("tolerance-intervals", "Tolerance intervals…", "Intervalos de tolerancia…"),
+                command("acceptance-sampling", "Acceptance sampling…", "Muestreo de aceptación…"),
                 SEP,
                 leaf("oee", "OEE calculator", "Calculadora de OEE", "P5"),
             ],
@@ -665,11 +665,17 @@ pub struct Title {
 /// without its "…". Titles for commands whose menu label only makes sense inside its submenu come
 /// from `TITLES`.
 pub fn command_title(id: &str) -> Title {
-    let label = if id == "stat.quality.capability.normal" {
-        Some(ui::capNormalTitle)
-    } else {
-        all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label)
+    let titled = match id {
+        "stat.quality.capability.normal" => Some(ui::capNormalTitle),
+        "stat.quality.capability.nonnormal" => Some(ui::capNonnormalTitle),
+        "stat.quality.capability.nonparametric" => Some(ui::capNonparametricTitle),
+        "stat.quality.capability.between-within" => Some(ui::capBetweenWithinTitle),
+        "stat.quality.capability.batch" => Some(ui::capBatchTitle),
+        "stat.quality.capability.binomial" => Some(ui::capBinomialTitle),
+        "stat.quality.capability.poisson" => Some(ui::capPoissonTitle),
+        _ => None,
     };
+    let label = titled.or_else(|| all_leaves().into_iter().find(|(known, _)| known == id).map(|(_, leaf)| leaf.label));
     let (en, es) = label.map_or((id, id), |label| (label.en, label.es));
     Title { en: without_ellipsis(en), es: without_ellipsis(es) }
 }

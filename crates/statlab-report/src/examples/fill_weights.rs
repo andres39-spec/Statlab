@@ -134,6 +134,10 @@ pub fn fill_weights() -> Example {
                 object([("coverage", number(95.0)), ("sizes", list([number(30.0), number(100.0)]))])
             }),
             N::toleranceIntervals,
+            step("stat.quality.tolerance-intervals", |c, _| {
+                object([("columns", names(c, ["head1", "head2"])), ("coverage", number(95.0)), ("confidence", number(95.0))])
+            }),
+            N::toleranceInterval,
             N::conclusion,
         ],
     }

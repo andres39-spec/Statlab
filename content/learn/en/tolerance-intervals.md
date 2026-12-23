@@ -73,6 +73,8 @@ k₂ = √( 19 × 1.05 × 2.5758² / 10.117 ) = 3.617
 
 The tolerance interval is 50.140 ± 3.617 × 0.6047 = 50.140 ± 2.187, or **47.95 to 52.33 Ω**.
 
+Stat › Quality Tools › Tolerance intervals solves k₂ exactly, by Odeh, Chou and Owen's integral, rather than by Howe's approximation: it prints k₂ = 3.62099 and the interval 47.9503 to 52.3297 Ω, the same to the two decimals above.
+
 ```chart
 {"type": "histogram", "title": "Histogram of heater element resistance with specification limits", "values": [50.3, 49.6, 50.8, 50.1, 49.2, 50.5, 51.0, 49.9, 50.2, 49.4, 50.7, 50.0, 49.8, 51.3, 50.4, 49.7, 50.6, 50.1, 48.9, 50.3], "lsl": 47.5, "usl": 52.5, "xLabel": "Resistance (Ω)"}
 ```

@@ -1845,6 +1845,53 @@ pub const twdMethodHint: Localized = Localized {
     en: "Individual values always take the average moving range.",
     es: "Los valores individuales siempre usan el rango móvil promedio.",
 };
+pub const spdSigmaZ: Localized =
+    Localized { en: "σ_z (how much the samples really vary)", es: "σ_z (cuánto varían de verdad las muestras)" };
+pub const spdSigmaZHint: Localized = Localized {
+    en: "Leave empty to estimate it from the data; 1 gives the usual chart's limits.",
+    es: "Déjalo vacío para estimarla con los datos; 1 da los límites de la gráfica usual.",
+};
+pub const spdPart: Localized = Localized { en: "Part column", es: "Columna de partes" };
+pub const spdPartHint: Localized =
+    Localized { en: "A run is a stretch of consecutive rows of one part.", es: "Una corrida es un tramo de filas seguidas de una parte." };
+pub const spdSigmaBy: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const spdByConstant: Localized = Localized { en: "The same for every part", es: "La misma para todas las partes" };
+pub const spdByRelative: Localized = Localized { en: "Relative to size", es: "Relativa al tamaño" };
+pub const spdByParts: Localized = Localized { en: "By part", es: "Por parte" };
+pub const spdByRuns: Localized = Localized { en: "By run", es: "Por corrida" };
+pub const spdRelativeKnown: Localized = Localized {
+    en: "Relative to size takes no known means or standard deviations.",
+    es: "Relativa al tamaño no toma medias ni desviaciones estándar conocidas.",
+};
+pub const spdMeans: Localized = Localized { en: "Known means (column)", es: "Medias conocidas (columna)" };
+pub const spdSigmas: Localized = Localized { en: "Known standard deviations (column)", es: "Desviaciones estándar conocidas (columna)" };
+pub const spdKnownHint: Localized = Localized {
+    en: "Each row's part's value; leave none to estimate from the data.",
+    es: "El valor de la parte de cada fila; deja ninguna para estimarlo con los datos.",
+};
+pub const spdZmrTestsHint: Localized = Localized {
+    en: "All tests apply to the Z chart; the moving range chart takes test 1.",
+    es: "Todas las pruebas se aplican a la gráfica Z; la de rangos móviles toma la prueba 1.",
+};
+pub const spdWithin: Localized = Localized { en: "Chart within subgroups", es: "Gráfica dentro de subgrupos" };
+pub const spdWithinR: Localized = Localized { en: "R chart (ranges)", es: "Gráfica R (rangos)" };
+pub const spdWithinS: Localized = Localized { en: "S chart (standard deviations)", es: "Gráfica S (desviaciones estándar)" };
+pub const spdBwTestsHint: Localized = Localized {
+    en: "All tests apply to the I chart of the means; tests 1 to 4 to the R or S chart; test 1 to the moving range chart.",
+    es: "Todas las pruebas se aplican a la gráfica I de las medias; las pruebas 1 a 4 a la R o S; la prueba 1 a la de rangos móviles.",
+};
+pub const spdMean: Localized = Localized { en: "Center line (μ)", es: "Línea central (μ)" };
+pub const spdWeights: Localized = Localized { en: "Zone scores (zones 1 to 4)", es: "Puntajes de las zonas (zonas 1 a 4)" };
+pub const spdWeightsHint: Localized = Localized {
+    en: "Four numbers that do not fall, separated by semicolons; a cumulative score of the fourth or more signals.",
+    es: "Cuatro números que no bajan, separados por punto y coma; un puntaje acumulado igual al cuarto o mayor señala.",
+};
+pub const spdWeightsInvalid: Localized = Localized {
+    en: "Enter four numbers of at least 0 that do not fall, the last above 0 and at most 1000.",
+    es: "Escribe cuatro números de al menos 0 que no bajen, el último mayor que 0 y a lo sumo 1000.",
+};
+pub const spdReset: Localized =
+    Localized { en: "Start the score afresh after a signal", es: "Volver a empezar el puntaje después de una señal" };
 pub const bfacAlphaHint: Localized = Localized {
     en: "For the tests of the terms and the critical value on the effects plots.",
     es: "Para las pruebas de los términos y el valor crítico en las gráficas de efectos.",
@@ -1926,6 +1973,322 @@ pub const tagaNominal: Localized =
     Localized { en: "Nominal is best: 10·log₁₀(mean²/variance)", es: "Nominal es mejor: 10·log₁₀(media²/varianza)" };
 pub const tagaNominalSd: Localized =
     Localized { en: "Nominal is best: −10·log₁₀(variance)", es: "Nominal es mejor: −10·log₁₀(varianza)" };
+pub const redGapsColumn: Localized = Localized { en: "Opportunities between events", es: "Oportunidades entre eventos" };
+pub const redTimesColumn: Localized = Localized { en: "Times between events", es: "Tiempos entre eventos" };
+pub const redBaseline: Localized = Localized { en: "Points that set the lines", es: "Puntos que fijan las líneas" };
+pub const redBaselineHint: Localized = Localized {
+    en: "The first points, in order; leave empty for every point.",
+    es: "Los primeros puntos, en orden; déjalo vacío para todos los puntos.",
+};
+pub const redBaselineInvalid: Localized =
+    Localized { en: "Enter a whole number of at least 2.", es: "Escribe un número entero de al menos 2." };
+pub const redChance: Localized = Localized { en: "Chance of an event per opportunity", es: "Probabilidad de un evento por oportunidad" };
+pub const redKnownHint: Localized =
+    Localized { en: "Leave empty to estimate it from the data.", es: "Déjalo vacío para estimarla con los datos." };
+pub const redDistribution: Localized = Localized { en: "Distribution of the times", es: "Distribución de los tiempos" };
+pub const redWeibull: Localized = Localized { en: "Weibull (fitted to the data)", es: "Weibull (ajustada a los datos)" };
+pub const redExponential: Localized = Localized { en: "Exponential (events at random)", es: "Exponencial (eventos al azar)" };
+pub const redShape: Localized = Localized { en: "Weibull shape", es: "Forma de Weibull" };
+pub const redScale: Localized = Localized { en: "Weibull scale", es: "Escala de Weibull" };
+pub const redMeanTime: Localized = Localized { en: "Mean time between events", es: "Tiempo medio entre eventos" };
+pub const redBothShapeScale: Localized =
+    Localized { en: "Give both the shape and the scale, or neither.", es: "Da la forma y la escala, o ninguna." };
+pub const redWidth: Localized = Localized { en: "Width of the limits K", es: "Ancho de los límites K" };
+pub const redWidthHint: Localized = Localized {
+    en: "Each tail beyond the limits is a normal chart's beyond K standard deviations; 3 by default.",
+    es: "Cada cola más allá de los límites es la de una gráfica normal más allá de K desviaciones estándar; 3 por omisión.",
+};
+pub const redWidthRange: Localized =
+    Localized { en: "Enter a number above 0 and at most 10.", es: "Escribe un número mayor que 0 y como mucho 10." };
+pub const redTest1: Localized = Localized { en: "1 point beyond a control limit", es: "1 punto más allá de un límite de control" };
+pub const redTest2: Localized =
+    Localized { en: "K points in a row on one side of the center line", es: "K puntos seguidos de un lado de la línea central" };
+pub const redRun: Localized = Localized { en: "K for the run", es: "K de la racha" };
+pub const redRunHint: Localized = Localized { en: "9 by default.", es: "9 por omisión." };
+pub const redRunInvalid: Localized = Localized { en: "Enter a whole number from 2 to 100.", es: "Escribe un número entero de 2 a 100." };
+pub const mvdNeedTwo: Localized =
+    Localized { en: "These charts need at least two numeric columns.", es: "Estas gráficas necesitan al menos dos columnas numéricas." };
+pub const mvdVariables: Localized = Localized { en: "Variables (2 to 10 columns)", es: "Variables (2 a 10 columnas)" };
+pub const mvdSizeHint: Localized = Localized {
+    en: "1 for individual observations; larger for consecutive rows in subgroups of that size.",
+    es: "1 para observaciones individuales; más para filas seguidas en subgrupos de ese tamaño.",
+};
+pub const mvdSizeHintGv: Localized =
+    Localized { en: "At least one more than the number of variables.", es: "Al menos uno más que el número de variables." };
+pub const mvdBaseline: Localized = Localized { en: "Points that estimate the parameters", es: "Puntos que estiman los parámetros" };
+pub const mvdBaselineHint: Localized = Localized {
+    en: "The first points (or subgroups), in order; leave empty for every point.",
+    es: "Los primeros puntos (o subgrupos), en orden; déjalo vacío para todos los puntos.",
+};
+pub const mvdMeans: Localized = Localized { en: "Means, one per variable", es: "Medias, una por variable" };
+pub const mvdCovariance: Localized = Localized { en: "Covariance matrix, row by row", es: "Matriz de covarianzas, fila por fila" };
+pub const mvdGivenHint: Localized = Localized {
+    en: "Separate the numbers with semicolons; leave both empty to estimate them.",
+    es: "Separa los números con punto y coma; deja ambos vacíos para estimarlos.",
+};
+pub const mvdGivenInvalid: Localized = Localized {
+    en: "Give one mean per variable and a full covariance matrix, or neither.",
+    es: "Da una media por variable y una matriz de covarianzas completa, o ninguna.",
+};
+pub const mvdEstimatedFrom: Localized =
+    Localized { en: "Observations behind the given values", es: "Observaciones detrás de los valores dados" };
+pub const mvdEstimatedFromHint: Localized = Localized {
+    en: "If the given means and covariance came from a baseline, how many points; leave empty if they are known exactly.",
+    es: "Si las medias y covarianzas dadas salieron de una base, cuántos puntos; déjalo vacío si se conocen exactamente.",
+};
+pub const mvdAlpha: Localized = Localized { en: "False-alarm rate α", es: "Tasa de falsas alarmas α" };
+pub const mvdAlphaHint: Localized =
+    Localized { en: "0.0027, as a 3-sigma chart, by default.", es: "0.0027, como una gráfica de 3 sigma, por omisión." };
+pub const mvdAlphaRange: Localized =
+    Localized { en: "Enter a number above 0 and below 0.5.", es: "Escribe un número mayor que 0 y menor que 0.5." };
+pub const mvdDeterminant: Localized = Localized { en: "Generalized variance |Σ|", es: "Varianza generalizada |Σ|" };
+pub const mvdDeterminantHint: Localized = Localized {
+    en: "Leave empty to estimate it from the data or the given covariance.",
+    es: "Déjalo vacío para estimarla con los datos o la covarianza dada.",
+};
+pub const mvdWidthHint: Localized = Localized {
+    en: "The limits are K standard deviations of |S| from its center; 3 by default.",
+    es: "Los límites están a K desviaciones estándar de |S| de su centro; 3 por omisión.",
+};
+pub const mvdLambda: Localized = Localized { en: "Weight λ", es: "Peso λ" };
+pub const mvdLambdaHint: Localized = Localized {
+    en: "The newest point's weight in the running average; 0.1 by default.",
+    es: "El peso del punto más nuevo en el promedio continuo; 0.1 por omisión.",
+};
+pub const mvdLambdaRange: Localized =
+    Localized { en: "Enter a number above 0 and at most 1.", es: "Escribe un número mayor que 0 y como mucho 1." };
+pub const mvdH: Localized = Localized { en: "Limit h", es: "Límite h" };
+pub const mvdHHint: Localized = Localized {
+    en: "Leave empty to find it for the average run length below.",
+    es: "Déjalo vacío para encontrarlo con la longitud promedio de racha de abajo.",
+};
+pub const mvdArl: Localized = Localized { en: "In-control average run length", es: "Longitud promedio de racha bajo control" };
+pub const mvdArlHint: Localized = Localized {
+    en: "How many points a steady process runs on average before a false alarm; 200 by default.",
+    es: "Cuántos puntos corre en promedio un proceso estable antes de una falsa alarma; 200 por omisión.",
+};
+pub const mvdArlRange: Localized = Localized { en: "Enter a number from 2 to 100000.", es: "Escribe un número de 2 a 100000." };
+pub const cmdVariable: Localized = Localized { en: "Variable", es: "Variable" };
+pub const cmdDistribution: Localized = Localized { en: "Distribution to fit", es: "Distribución por ajustar" };
+pub const cmdLognormal: Localized = Localized { en: "Lognormal", es: "Lognormal" };
+pub const cmdWeibull: Localized = Localized { en: "Weibull", es: "Weibull" };
+pub const cmdGamma: Localized = Localized { en: "Gamma", es: "Gamma" };
+pub const cmdExponential: Localized = Localized { en: "Exponential", es: "Exponencial" };
+pub const cmdSmallest: Localized = Localized { en: "Smallest extreme value", es: "Valor extremo mínimo" };
+pub const cmdLargest: Localized = Localized { en: "Largest extreme value", es: "Valor extremo máximo" };
+pub const cmdDistributionHint: Localized = Localized {
+    en: "Pick the shape the histogram shows; compare Anderson-Darling's A² between fits, the lower the better.",
+    es: "Elige la forma que muestra el histograma; compara la A² de Anderson-Darling entre ajustes, mientras más baja mejor.",
+};
+pub const cmdLevel: Localized = Localized { en: "Confidence level (%)", es: "Nivel de confianza (%)" };
+pub const cmdLevelHint: Localized = Localized {
+    en: "For the bound on the share outside the specification.",
+    es: "Para el límite de la parte fuera de la especificación.",
+};
+pub const cmdLevelRateHint: Localized =
+    Localized { en: "For the intervals of the estimates.", es: "Para los intervalos de las estimaciones." };
+pub const cmdLevelInvalid: Localized = Localized { en: "Enter a level between 50 and 99.99.", es: "Escribe un nivel entre 50 y 99,99." };
+pub const cmdLambda: Localized = Localized { en: "λ to use", es: "λ por usar" };
+pub const cmdLambdaOptimal: Localized = Localized { en: "The best λ", es: "La mejor λ" };
+pub const cmdLambdaRounded: Localized = Localized {
+    en: "The best λ rounded to a simple value (0, 0.5, 1, …)",
+    es: "La mejor λ redondeada a un valor sencillo (0, 0,5, 1, …)",
+};
+pub const cmdLambdaGiven: Localized = Localized { en: "A λ of my own", es: "Una λ propia" };
+pub const cmdLambdaValue: Localized = Localized { en: "λ", es: "λ" };
+pub const cmdLambdaInvalid: Localized = Localized { en: "Enter a λ between −5 and 5.", es: "Escribe una λ entre −5 y 5." };
+pub const cmdSpecOptional: Localized =
+    Localized { en: "Leave both empty to find λ alone.", es: "Deja ambos vacíos para solo encontrar λ." };
+pub const cmdSubgroupsBw: Localized = Localized { en: "Subgroups", es: "Subgrupos" };
+pub const cmdBatches: Localized = Localized { en: "Batches", es: "Lotes" };
+pub const cmdBatchSize: Localized = Localized { en: "Batch size", es: "Tamaño del lote" };
+pub const cmdBatchIds: Localized = Localized { en: "Batch IDs in a column", es: "Identificadores de lote en una columna" };
+pub const cmdBatchColumns: Localized = Localized { en: "Columns of the batches", es: "Columnas de los lotes" };
+pub const cmdSizeTwo: Localized =
+    Localized { en: "Subgroups need at least 2 values each.", es: "Los subgrupos necesitan al menos 2 valores cada uno." };
+pub const cmdMethod: Localized =
+    Localized { en: "Within-subgroup standard deviation", es: "Desviación estándar dentro de los subgrupos" };
+pub const cmdPooled: Localized = Localized { en: "Pooled standard deviation", es: "Desviación estándar combinada" };
+pub const cmdRbar: Localized = Localized { en: "Rbar", es: "Rbar" };
+pub const cmdSbar: Localized = Localized { en: "Sbar", es: "Sbar" };
+pub const cmdDefectives: Localized = Localized { en: "Defectives", es: "Defectuosos" };
+pub const cmdDefects: Localized = Localized { en: "Defects", es: "Defectos" };
+pub const cmdSampleSize: Localized = Localized { en: "Sample size", es: "Tamaño de muestra" };
+pub const cmdSizeConstant: Localized = Localized { en: "The same for every sample", es: "El mismo para todas las muestras" };
+pub const cmdSizeColumn: Localized = Localized { en: "In a column", es: "En una columna" };
+pub const cmdSizeColumnLabel: Localized = Localized { en: "Sizes column", es: "Columna de tamaños" };
+pub const cmdUnits: Localized = Localized { en: "Units inspected", es: "Unidades inspeccionadas" };
+pub const cmdSizeInvalid: Localized = Localized { en: "Enter a whole number of 1 or more.", es: "Escribe un número entero de 1 o más." };
+pub const cmdUnitsInvalid: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const cmdOpportunities: Localized =
+    Localized { en: "Opportunities for a defect on each unit", es: "Oportunidades de defecto en cada unidad" };
+pub const cmdOpportunitiesHint: Localized = Localized {
+    en: "For defects per million opportunities; leave empty to skip.",
+    es: "Para defectos por millón de oportunidades; déjalo vacío para omitirlo.",
+};
+pub const tlData: Localized = Localized { en: "Data", es: "Datos" };
+pub const tlSamplesHint: Localized = Localized { en: "One interval for each column.", es: "Un intervalo por columna." };
+pub const tlTwoSided: Localized = Localized { en: "Two-sided interval", es: "Intervalo bilateral" };
+pub const tlLower: Localized = Localized { en: "Lower bound", es: "Límite inferior" };
+pub const tlUpper: Localized = Localized { en: "Upper bound", es: "Límite superior" };
+pub const tlLevelInvalid: Localized =
+    Localized { en: "Enter a percentage between 50 and 99.999.", es: "Escribe un porcentaje entre 50 y 99.999." };
+pub const tlSummaryHint: Localized =
+    Localized { en: "A summary gives only the normal method's interval.", es: "Un resumen da solo el intervalo del método normal." };
+pub const asKind: Localized = Localized { en: "Inspection", es: "Inspección" };
+pub const asKindAttributes: Localized =
+    Localized { en: "By attributes: count defectives or defects", es: "Por atributos: contar defectuosos o defectos" };
+pub const asKindVariables: Localized =
+    Localized { en: "By variables: measure each item against a limit", es: "Por variables: medir cada artículo contra un límite" };
+pub const asMode: Localized = Localized { en: "Plan", es: "Plan" };
+pub const asModeCreate: Localized = Localized { en: "Create a sampling plan", es: "Crear un plan de muestreo" };
+pub const asModeCompare: Localized = Localized { en: "Compare plans of my own", es: "Comparar planes propios" };
+pub const asDistribution: Localized = Localized { en: "Distribution", es: "Distribución" };
+pub const asDistBinomial: Localized =
+    Localized { en: "Binomial: defectives in a large lot", es: "Binomial: defectuosos en un lote grande" };
+pub const asDistHyper: Localized = Localized {
+    en: "Hypergeometric: defectives in a lot of known size",
+    es: "Hipergeométrica: defectuosos en un lote de tamaño conocido",
+};
+pub const asDistPoisson: Localized = Localized { en: "Poisson: defects per unit", es: "Poisson: defectos por unidad" };
+pub const asSigma: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const asSigmaUnknown: Localized = Localized { en: "Unknown: estimated from each sample", es: "Desconocida: estimada con cada muestra" };
+pub const asSigmaKnown: Localized = Localized { en: "Known", es: "Conocida" };
+pub const asAql: Localized = Localized { en: "Acceptable quality level, AQL (%)", es: "Nivel de calidad aceptable, NCA (%)" };
+pub const asRql: Localized = Localized { en: "Rejectable quality level, RQL (%)", es: "Nivel de calidad rechazable, NCR (%)" };
+pub const asLevelsHint: Localized = Localized {
+    en: "Percent defective; defects per 100 units for Poisson.",
+    es: "Porcentaje de defectuosos; defectos por 100 unidades para Poisson.",
+};
+pub const asLevelInvalid: Localized =
+    Localized { en: "Enter a percentage from 0.0001 to 99.9.", es: "Escribe un porcentaje de 0.0001 a 99.9." };
+pub const asLevelsOrder: Localized = Localized { en: "The AQL must be below the RQL.", es: "El NCA debe ser menor que el NCR." };
+pub const asAlpha: Localized = Localized { en: "Producer's risk (α)", es: "Riesgo del productor (α)" };
+pub const asBeta: Localized = Localized { en: "Consumer's risk (β)", es: "Riesgo del consumidor (β)" };
+pub const asRiskInvalid: Localized = Localized {
+    en: "Enter a chance above 0 and below 0.5, such as 0.05.",
+    es: "Escribe una probabilidad mayor que 0 y menor que 0.5, como 0.05.",
+};
+pub const asLot: Localized = Localized { en: "Lot size", es: "Tamaño del lote" };
+pub const asLotHint: Localized = Localized {
+    en: "Optional: gives the outgoing quality; needed for the hypergeometric distribution.",
+    es: "Opcional: da la calidad de salida; necesario para la distribución hipergeométrica.",
+};
+pub const asLotNeeded: Localized = Localized {
+    en: "The hypergeometric distribution needs the lot size.",
+    es: "La distribución hipergeométrica necesita el tamaño del lote.",
+};
+pub const asLotInvalid: Localized =
+    Localized { en: "Enter a whole number from 2 to 10,000,000.", es: "Escribe un número entero de 2 a 10,000,000." };
+pub const asSizes: Localized = Localized { en: "Sample sizes", es: "Tamaños de muestra" };
+pub const asSizesHint: Localized = Localized { en: "Up to 10, separated by spaces.", es: "Hasta 10, separados por espacios." };
+pub const asSizeInvalid: Localized = Localized {
+    en: "Enter whole numbers of 1 or more (2 or more by variables), within the lot.",
+    es: "Escribe números enteros de 1 o más (2 o más por variables), dentro del lote.",
+};
+pub const asAcceptance: Localized = Localized { en: "Acceptance numbers (c)", es: "Números de aceptación (c)" };
+pub const asCritical: Localized = Localized { en: "Critical distances (k)", es: "Distancias críticas (k)" };
+pub const asAcceptanceHint: Localized =
+    Localized { en: "One for each sample size, in the same order.", es: "Uno por cada tamaño de muestra, en el mismo orden." };
+pub const asAcceptanceInvalid: Localized = Localized {
+    en: "Enter one whole number of 0 or more for each size, below it.",
+    es: "Escribe un número entero de 0 o más por cada tamaño, menor que él.",
+};
+pub const asCriticalInvalid: Localized =
+    Localized { en: "Enter one number of 0 or more for each size.", es: "Escribe un número de 0 o más por cada tamaño." };
+pub const vddComponents: Localized = Localized { en: "Uncertainty budget", es: "Presupuesto de incertidumbre" };
+pub const vddComponentsHint: Localized = Localized {
+    en: "One row for each source of doubt; rows with no value are left out. Of the resolution and repeatability rows, only the largest counts.",
+    es: "Una fila por cada fuente de duda; las filas sin valor se omiten. De las filas de resolución y repetibilidad, solo cuenta la mayor.",
+};
+pub const vddComponentName: Localized = Localized { en: "Component {n}", es: "Componente {n}" };
+pub const vddComponentShort: Localized = Localized { en: "Component", es: "Componente" };
+pub const vddComponentValue: Localized = Localized { en: "Value of component {n}", es: "Valor del componente {n}" };
+pub const vddComponentK: Localized = Localized { en: "k of component {n}", es: "k del componente {n}" };
+pub const vddComponentKHint: Localized = Localized {
+    en: "The expanded uncertainty's coverage factor; 2 if empty.",
+    es: "El factor de cobertura de la incertidumbre expandida; 2 si se deja vacío.",
+};
+pub const vddStage: Localized = Localized { en: "Stage", es: "Etapa" };
+pub const vddStageMs: Localized = Localized { en: "Measurement system (MS)", es: "Sistema de medición (MS)" };
+pub const vddStageMp: Localized = Localized { en: "Measurement process (MP)", es: "Proceso de medición (MP)" };
+pub const vddKind: Localized = Localized { en: "Found as", es: "Obtenido como" };
+pub const vddKindStandard: Localized = Localized { en: "Standard deviation", es: "Desviación estándar" };
+pub const vddKindExpanded: Localized = Localized { en: "Expanded uncertainty U (÷k)", es: "Incertidumbre expandida U (÷k)" };
+pub const vddKindRectangular: Localized = Localized { en: "Half-width of limits (÷√3)", es: "Semiancho de límites (÷√3)" };
+pub const vddKindResolution: Localized = Localized { en: "Resolution (÷√12)", es: "Resolución (÷√12)" };
+pub const vddKindRepeatability: Localized =
+    Localized { en: "Repeatability (a standard deviation)", es: "Repetibilidad (una desviación estándar)" };
+pub const vddStartCalibration: Localized = Localized { en: "Reference calibration", es: "Calibración del patrón" };
+pub const vddStartResolution: Localized = Localized { en: "Resolution", es: "Resolución" };
+pub const vddStartRepeatability: Localized = Localized { en: "Repeatability on the reference", es: "Repetibilidad en el patrón" };
+pub const vddStartOperators: Localized = Localized { en: "Operators", es: "Operadores" };
+pub const vddAddComponent: Localized = Localized { en: "Add a component", es: "Agregar un componente" };
+pub const vddReadings: Localized = Localized { en: "Readings of a reference standard", es: "Lecturas de un patrón" };
+pub const vddReadingsHint: Localized = Localized {
+    en: "Optional: repeated readings of one reference add the system's repeatability and bias.",
+    es: "Opcional: lecturas repetidas de un patrón agregan la repetibilidad y el sesgo del sistema.",
+};
+pub const vddReference: Localized = Localized { en: "Reference value", es: "Valor de referencia" };
+pub const vddReferenceHint: Localized =
+    Localized { en: "The reference standard's certified value.", es: "El valor certificado del patrón." };
+pub const vddNeedsReference: Localized = Localized { en: "Enter the reference standard's value.", es: "Escribe el valor del patrón." };
+pub const vddSpec: Localized = Localized { en: "Specification", es: "Especificación" };
+pub const vddLsl: Localized = Localized { en: "Lower specification limit", es: "Límite inferior de especificación" };
+pub const vddUsl: Localized = Localized { en: "Upper specification limit", es: "Límite superior de especificación" };
+pub const vddTolerance: Localized = Localized { en: "Tolerance", es: "Tolerancia" };
+pub const vddToleranceHint: Localized = Localized {
+    en: "The tolerance's width, when the two limits are not both given.",
+    es: "El ancho de la tolerancia, cuando no se dan ambos límites.",
+};
+pub const vddNeedsSpec: Localized = Localized { en: "Give both limits or the tolerance.", es: "Da ambos límites o la tolerancia." };
+pub const vddK: Localized = Localized { en: "Coverage factor k", es: "Factor de cobertura k" };
+pub const vddKHint: Localized = Localized { en: "U = k·u; 2 covers about 95%.", es: "U = k·u; 2 cubre cerca de 95%." };
+pub const vddKInvalid: Localized = Localized { en: "Enter a number from 0.5 to 10.", es: "Escribe un número de 0.5 a 10." };
+pub const vddQMs: Localized = Localized { en: "Largest Q_MS allowed (%)", es: "Q_MS máximo permitido (%)" };
+pub const vddQMp: Localized = Localized { en: "Largest Q_MP allowed (%)", es: "Q_MP máximo permitido (%)" };
+pub const vddResolutionLimit: Localized =
+    Localized { en: "Largest resolution allowed (% of the tolerance)", es: "Resolución máxima permitida (% de la tolerancia)" };
+pub const vddLimitHint: Localized = Localized {
+    en: "Common limits are 15%, 30% and 5%; use your own criteria where they differ.",
+    es: "Los límites comunes son 15%, 30% y 5%; usa tus propios criterios donde difieran.",
+};
+pub const vddLimitInvalid: Localized = Localized { en: "Enter a percentage from 0.1 to 99.9.", es: "Escribe un porcentaje de 0.1 a 99.9." };
+pub const vddValueInvalid: Localized = Localized { en: "Enter a number of 0 or more.", es: "Escribe un número de 0 o más." };
+pub const vddPositive: Localized = Localized { en: "Enter a number above 0.", es: "Escribe un número mayor que 0." };
+pub const acdLimitsHint: Localized = Localized { en: "Give one limit or both.", es: "Da un límite o ambos." };
+pub const acdNeedsLimit: Localized =
+    Localized { en: "Give a lower or an upper limit, or both.", es: "Da un límite inferior o superior, o ambos." };
+pub const acdP1: Localized =
+    Localized { en: "Acceptable fraction beyond a limit p₁ (%)", es: "Fracción aceptable fuera de un límite p₁ (%)" };
+pub const acdP1Hint: Localized = Localized {
+    en: "The share of parts beyond a limit that is still acceptable, such as 0.1.",
+    es: "La parte de piezas fuera de un límite que todavía es aceptable, como 0.1.",
+};
+pub const acdAlpha: Localized = Localized { en: "Risk of a false alarm α", es: "Riesgo de falsa alarma α" };
+pub const acdAlphaHint: Localized = Localized {
+    en: "The chance of a signal when the process is at an acceptable level.",
+    es: "La probabilidad de una señal cuando el proceso está en un nivel aceptable.",
+};
+pub const acdP2: Localized =
+    Localized { en: "Rejectable fraction beyond a limit p₂ (%)", es: "Fracción rechazable fuera de un límite p₂ (%)" };
+pub const acdP2Hint: Localized = Localized {
+    en: "Optional: gives the subgroup size that meets both risks.",
+    es: "Opcional: da el tamaño de subgrupo que cumple ambos riesgos.",
+};
+pub const acdP2Order: Localized = Localized {
+    en: "The rejectable fraction must be above the acceptable one.",
+    es: "La fracción rechazable debe ser mayor que la aceptable.",
+};
+pub const acdBeta: Localized = Localized { en: "Risk of missing it β", es: "Riesgo de no detectarla β" };
+pub const acdBetaHint: Localized = Localized {
+    en: "The chance of no signal when the process is at the rejectable level.",
+    es: "La probabilidad de que no haya señal cuando el proceso está en el nivel rechazable.",
+};
+pub const acdRiskInvalid: Localized =
+    Localized { en: "Enter a chance above 0 and below 0.5.", es: "Escribe una probabilidad mayor que 0 y menor que 0.5." };
+pub const acdPercentInvalid: Localized =
+    Localized { en: "Enter a percentage from 0.0001 to 49.9.", es: "Escribe un porcentaje de 0.0001 a 49.9." };
 pub const DIALOGS: &[(&str, Localized)] = &[
     ("analysisVariables", analysisVariables),
     ("analysisNoNumeric", analysisNoNumeric),
@@ -2841,6 +3204,29 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("twdSigmaHint", twdSigmaHint),
     ("twdPositive", twdPositive),
     ("twdMethodHint", twdMethodHint),
+    ("spdSigmaZ", spdSigmaZ),
+    ("spdSigmaZHint", spdSigmaZHint),
+    ("spdPart", spdPart),
+    ("spdPartHint", spdPartHint),
+    ("spdSigmaBy", spdSigmaBy),
+    ("spdByConstant", spdByConstant),
+    ("spdByRelative", spdByRelative),
+    ("spdByParts", spdByParts),
+    ("spdByRuns", spdByRuns),
+    ("spdRelativeKnown", spdRelativeKnown),
+    ("spdMeans", spdMeans),
+    ("spdSigmas", spdSigmas),
+    ("spdKnownHint", spdKnownHint),
+    ("spdZmrTestsHint", spdZmrTestsHint),
+    ("spdWithin", spdWithin),
+    ("spdWithinR", spdWithinR),
+    ("spdWithinS", spdWithinS),
+    ("spdBwTestsHint", spdBwTestsHint),
+    ("spdMean", spdMean),
+    ("spdWeights", spdWeights),
+    ("spdWeightsHint", spdWeightsHint),
+    ("spdWeightsInvalid", spdWeightsInvalid),
+    ("spdReset", spdReset),
     ("tagArray", tagArray),
     ("tagArrayHint", tagArrayHint),
     ("tagFactorCount", tagFactorCount),
@@ -2868,4 +3254,188 @@ pub const DIALOGS: &[(&str, Localized)] = &[
     ("tagaSmaller", tagaSmaller),
     ("tagaNominal", tagaNominal),
     ("tagaNominalSd", tagaNominalSd),
+    ("redGapsColumn", redGapsColumn),
+    ("redTimesColumn", redTimesColumn),
+    ("redBaseline", redBaseline),
+    ("redBaselineHint", redBaselineHint),
+    ("redBaselineInvalid", redBaselineInvalid),
+    ("redChance", redChance),
+    ("redKnownHint", redKnownHint),
+    ("redDistribution", redDistribution),
+    ("redWeibull", redWeibull),
+    ("redExponential", redExponential),
+    ("redShape", redShape),
+    ("redScale", redScale),
+    ("redMeanTime", redMeanTime),
+    ("redBothShapeScale", redBothShapeScale),
+    ("redWidth", redWidth),
+    ("redWidthHint", redWidthHint),
+    ("redWidthRange", redWidthRange),
+    ("redTest1", redTest1),
+    ("redTest2", redTest2),
+    ("redRun", redRun),
+    ("redRunHint", redRunHint),
+    ("redRunInvalid", redRunInvalid),
+    ("mvdNeedTwo", mvdNeedTwo),
+    ("mvdVariables", mvdVariables),
+    ("mvdSizeHint", mvdSizeHint),
+    ("mvdSizeHintGv", mvdSizeHintGv),
+    ("mvdBaseline", mvdBaseline),
+    ("mvdBaselineHint", mvdBaselineHint),
+    ("mvdMeans", mvdMeans),
+    ("mvdCovariance", mvdCovariance),
+    ("mvdGivenHint", mvdGivenHint),
+    ("mvdGivenInvalid", mvdGivenInvalid),
+    ("mvdEstimatedFrom", mvdEstimatedFrom),
+    ("mvdEstimatedFromHint", mvdEstimatedFromHint),
+    ("mvdAlpha", mvdAlpha),
+    ("mvdAlphaHint", mvdAlphaHint),
+    ("mvdAlphaRange", mvdAlphaRange),
+    ("mvdDeterminant", mvdDeterminant),
+    ("mvdDeterminantHint", mvdDeterminantHint),
+    ("mvdWidthHint", mvdWidthHint),
+    ("mvdLambda", mvdLambda),
+    ("mvdLambdaHint", mvdLambdaHint),
+    ("mvdLambdaRange", mvdLambdaRange),
+    ("mvdH", mvdH),
+    ("mvdHHint", mvdHHint),
+    ("mvdArl", mvdArl),
+    ("mvdArlHint", mvdArlHint),
+    ("mvdArlRange", mvdArlRange),
+    ("cmdVariable", cmdVariable),
+    ("cmdDistribution", cmdDistribution),
+    ("cmdLognormal", cmdLognormal),
+    ("cmdWeibull", cmdWeibull),
+    ("cmdGamma", cmdGamma),
+    ("cmdExponential", cmdExponential),
+    ("cmdSmallest", cmdSmallest),
+    ("cmdLargest", cmdLargest),
+    ("cmdDistributionHint", cmdDistributionHint),
+    ("cmdLevel", cmdLevel),
+    ("cmdLevelHint", cmdLevelHint),
+    ("cmdLevelRateHint", cmdLevelRateHint),
+    ("cmdLevelInvalid", cmdLevelInvalid),
+    ("cmdLambda", cmdLambda),
+    ("cmdLambdaOptimal", cmdLambdaOptimal),
+    ("cmdLambdaRounded", cmdLambdaRounded),
+    ("cmdLambdaGiven", cmdLambdaGiven),
+    ("cmdLambdaValue", cmdLambdaValue),
+    ("cmdLambdaInvalid", cmdLambdaInvalid),
+    ("cmdSpecOptional", cmdSpecOptional),
+    ("cmdSubgroupsBw", cmdSubgroupsBw),
+    ("cmdBatches", cmdBatches),
+    ("cmdBatchSize", cmdBatchSize),
+    ("cmdBatchIds", cmdBatchIds),
+    ("cmdBatchColumns", cmdBatchColumns),
+    ("cmdSizeTwo", cmdSizeTwo),
+    ("cmdMethod", cmdMethod),
+    ("cmdPooled", cmdPooled),
+    ("cmdRbar", cmdRbar),
+    ("cmdSbar", cmdSbar),
+    ("cmdDefectives", cmdDefectives),
+    ("cmdDefects", cmdDefects),
+    ("cmdSampleSize", cmdSampleSize),
+    ("cmdSizeConstant", cmdSizeConstant),
+    ("cmdSizeColumn", cmdSizeColumn),
+    ("cmdSizeColumnLabel", cmdSizeColumnLabel),
+    ("cmdUnits", cmdUnits),
+    ("cmdSizeInvalid", cmdSizeInvalid),
+    ("cmdUnitsInvalid", cmdUnitsInvalid),
+    ("cmdOpportunities", cmdOpportunities),
+    ("cmdOpportunitiesHint", cmdOpportunitiesHint),
+    ("tlData", tlData),
+    ("tlSamplesHint", tlSamplesHint),
+    ("tlTwoSided", tlTwoSided),
+    ("tlLower", tlLower),
+    ("tlUpper", tlUpper),
+    ("tlLevelInvalid", tlLevelInvalid),
+    ("tlSummaryHint", tlSummaryHint),
+    ("asKind", asKind),
+    ("asKindAttributes", asKindAttributes),
+    ("asKindVariables", asKindVariables),
+    ("asMode", asMode),
+    ("asModeCreate", asModeCreate),
+    ("asModeCompare", asModeCompare),
+    ("asDistribution", asDistribution),
+    ("asDistBinomial", asDistBinomial),
+    ("asDistHyper", asDistHyper),
+    ("asDistPoisson", asDistPoisson),
+    ("asSigma", asSigma),
+    ("asSigmaUnknown", asSigmaUnknown),
+    ("asSigmaKnown", asSigmaKnown),
+    ("asAql", asAql),
+    ("asRql", asRql),
+    ("asLevelsHint", asLevelsHint),
+    ("asLevelInvalid", asLevelInvalid),
+    ("asLevelsOrder", asLevelsOrder),
+    ("asAlpha", asAlpha),
+    ("asBeta", asBeta),
+    ("asRiskInvalid", asRiskInvalid),
+    ("asLot", asLot),
+    ("asLotHint", asLotHint),
+    ("asLotNeeded", asLotNeeded),
+    ("asLotInvalid", asLotInvalid),
+    ("asSizes", asSizes),
+    ("asSizesHint", asSizesHint),
+    ("asSizeInvalid", asSizeInvalid),
+    ("asAcceptance", asAcceptance),
+    ("asCritical", asCritical),
+    ("asAcceptanceHint", asAcceptanceHint),
+    ("asAcceptanceInvalid", asAcceptanceInvalid),
+    ("asCriticalInvalid", asCriticalInvalid),
+    ("vddComponents", vddComponents),
+    ("vddComponentsHint", vddComponentsHint),
+    ("vddComponentName", vddComponentName),
+    ("vddComponentShort", vddComponentShort),
+    ("vddComponentValue", vddComponentValue),
+    ("vddComponentK", vddComponentK),
+    ("vddComponentKHint", vddComponentKHint),
+    ("vddStage", vddStage),
+    ("vddStageMs", vddStageMs),
+    ("vddStageMp", vddStageMp),
+    ("vddKind", vddKind),
+    ("vddKindStandard", vddKindStandard),
+    ("vddKindExpanded", vddKindExpanded),
+    ("vddKindRectangular", vddKindRectangular),
+    ("vddKindResolution", vddKindResolution),
+    ("vddKindRepeatability", vddKindRepeatability),
+    ("vddStartCalibration", vddStartCalibration),
+    ("vddStartResolution", vddStartResolution),
+    ("vddStartRepeatability", vddStartRepeatability),
+    ("vddStartOperators", vddStartOperators),
+    ("vddAddComponent", vddAddComponent),
+    ("vddReadings", vddReadings),
+    ("vddReadingsHint", vddReadingsHint),
+    ("vddReference", vddReference),
+    ("vddReferenceHint", vddReferenceHint),
+    ("vddNeedsReference", vddNeedsReference),
+    ("vddSpec", vddSpec),
+    ("vddLsl", vddLsl),
+    ("vddUsl", vddUsl),
+    ("vddTolerance", vddTolerance),
+    ("vddToleranceHint", vddToleranceHint),
+    ("vddNeedsSpec", vddNeedsSpec),
+    ("vddK", vddK),
+    ("vddKHint", vddKHint),
+    ("vddKInvalid", vddKInvalid),
+    ("vddQMs", vddQMs),
+    ("vddQMp", vddQMp),
+    ("vddResolutionLimit", vddResolutionLimit),
+    ("vddLimitHint", vddLimitHint),
+    ("vddLimitInvalid", vddLimitInvalid),
+    ("vddValueInvalid", vddValueInvalid),
+    ("vddPositive", vddPositive),
+    ("acdLimitsHint", acdLimitsHint),
+    ("acdNeedsLimit", acdNeedsLimit),
+    ("acdP1", acdP1),
+    ("acdP1Hint", acdP1Hint),
+    ("acdAlpha", acdAlpha),
+    ("acdAlphaHint", acdAlphaHint),
+    ("acdP2", acdP2),
+    ("acdP2Hint", acdP2Hint),
+    ("acdP2Order", acdP2Order),
+    ("acdBeta", acdBeta),
+    ("acdBetaHint", acdBetaHint),
+    ("acdRiskInvalid", acdRiskInvalid),
+    ("acdPercentInvalid", acdPercentInvalid),
 ];

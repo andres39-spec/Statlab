@@ -294,6 +294,220 @@ fn capability_shape() -> Shape {
     ])
 }
 
+/// Tolerance intervals (P8e): columns of samples, or a sample's size, mean and standard deviation.
+fn tolerance_interval_shape() -> Shape {
+    obj(vec![
+        ("columns", columns(0, MANY)),
+        ("summary", nullable(obj(vec![("n", whole(2.0, 1e6)), ("mean", num()), ("stdev", num_from(0.0, f64::INFINITY))]))),
+        ("coverage", Shape::Percent { min: 50.0, max: 99.999 }),
+        ("confidence", Shape::Percent { min: 50.0, max: 99.999 }),
+        ("interval", choice(&["two-sided", "lower", "upper"])),
+    ])
+}
+
+/// Whether tolerance intervals have columns or a summary but not both.
+fn tolerance_interval_ok(s: &Js) -> bool {
+    let summarized = !matches!(field(s, "summary"), Js::Null);
+    let below = |key: &str| n(s, key) > 0.0 && n(s, key) < 1.0;
+    summarized == items(s, "columns").is_empty() && below("coverage") && below("confidence")
+}
+
+/// The most plans Acceptance sampling compares.
+pub const MOST_PLANS: usize = 10;
+
+/// Acceptance sampling (P8e): a plan to create from the AQL, RQL and risks, or plans to compare.
+fn acceptance_shape() -> Shape {
+    obj(vec![
+        ("kind", choice(&["attributes", "variables"])),
+        ("mode", choice(&["create", "compare"])),
+        ("distribution", choice(&["binomial", "hypergeometric", "poisson"])),
+        ("sigma", choice(&["unknown", "known"])),
+        ("aql", Shape::Percent { min: 0.0001, max: 99.9 }),
+        ("rql", Shape::Percent { min: 0.0001, max: 99.9 }),
+        ("alpha", num_from(0.0, 0.5)),
+        ("beta", num_from(0.0, 0.5)),
+        ("lot", nullable(whole(2.0, 1e7))),
+        ("sizes", list(whole(1.0, 1e9), 0, MOST_PLANS)),
+        ("acceptance", list(num_from(0.0, 1e9), 0, MOST_PLANS)),
+    ])
+}
+
+/// Whether an acceptance sampling plan's levels and risks are in order and, to compare, each plan
+/// has its size and acceptance number (a whole number below the size by attributes, a critical
+/// distance by variables), within the lot.
+fn acceptance_ok(s: &Js) -> bool {
+    let (aql, rql, alpha, beta) = (n(s, "aql"), n(s, "rql"), n(s, "alpha"), n(s, "beta"));
+    let attributes = word(s, "kind") == "attributes";
+    let lot = maybe(field(s, "lot"));
+    let levels = aql > 0.0 && rql > aql && alpha > 0.0 && alpha < 0.5 && beta > 0.0 && beta < 0.5;
+    let lot_ok = !(attributes && word(s, "distribution") == "hypergeometric") || lot.is_some();
+    let plans = if word(s, "mode") == "compare" {
+        let (sizes, acceptance) = (items(s, "sizes"), items(s, "acceptance"));
+        !sizes.is_empty()
+            && sizes.len() == acceptance.len()
+            && sizes.iter().zip(acceptance).all(|(size, c)| match (maybe(size), maybe(c)) {
+                (Some(size), Some(c)) if attributes => c.fract() == 0.0 && c < size && lot.is_none_or(|lot| size <= lot),
+                (Some(size), Some(_)) => size >= 2.0,
+                _ => false,
+            })
+    } else {
+        true
+    };
+    levels && lot_ok && plans
+}
+
+/// The most components a VDA 5 budget takes, as the engine's `MOST_COMPONENTS`.
+pub const MOST_VDA5_COMPONENTS: usize = 50;
+/// How a VDA 5 component's standard uncertainty is found.
+pub const VDA5_KINDS: &[&str] = &["standard", "expanded", "rectangular", "resolution", "repeatability"];
+
+/// The VDA 5 study (P8f): an uncertainty budget's components, readings of a reference standard if
+/// any, the specification and the largest capability ratios that pass.
+fn vda5_shape() -> Shape {
+    obj(vec![
+        (
+            "components",
+            list(
+                obj(vec![
+                    ("name", Shape::Text(60)),
+                    ("stage", choice(&["ms", "mp"])),
+                    ("kind", choice(VDA5_KINDS)),
+                    ("value", num_from(0.0, f64::INFINITY)),
+                    ("k", nullable(num_from(0.0, 100.0))),
+                ]),
+                0,
+                MOST_VDA5_COMPONENTS,
+            ),
+        ),
+        ("readings", Shape::OptionalColumn),
+        ("reference", nullable(num())),
+        ("lsl", nullable(num())),
+        ("usl", nullable(num())),
+        ("tolerance", nullable(num_from(0.0, f64::INFINITY))),
+        ("k", num_from(0.5, 10.0)),
+        ("qMsLimit", Shape::Percent { min: 0.1, max: 99.9 }),
+        ("qMpLimit", Shape::Percent { min: 0.1, max: 99.9 }),
+        ("resolutionLimit", Shape::Percent { min: 0.1, max: 99.9 }),
+    ])
+}
+
+/// A component of the measurement system or readings of a reference with its value; both limits in
+/// order or a tolerance above 0; each expanded uncertainty's k above 0.
+fn vda5_ok(s: &Js) -> bool {
+    let components = items(s, "components");
+    let readings = maybe(field(s, "readings")).is_some();
+    let ms = components.iter().any(|c| word(c, "stage") == "ms") || readings;
+    let reference_ok = !readings || maybe(field(s, "reference")).is_some();
+    let spec_ok = match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
+        (Some(l), Some(u)) => l < u,
+        _ => maybe(field(s, "tolerance")).is_some_and(|t| t > 0.0),
+    };
+    let k_ok = components.iter().all(|c| word(c, "kind") != "expanded" || maybe(field(c, "k")).is_none_or(|k| k > 0.0));
+    ms && reference_ok && spec_ok && k_ok
+}
+
+/// The acceptance control chart (P8f): the data as a control chart's, the specification, σ if known
+/// and how it is estimated, the acceptable fraction and α, and a rejectable fraction and β if any.
+fn acceptance_chart_shape() -> Shape {
+    obj(vec![
+        ("columns", columns(1, MANY)),
+        ("layout", layout()),
+        ("subgroup", subgroup()),
+        ("lsl", nullable(num())),
+        ("usl", nullable(num())),
+        ("sigma", nullable(num_from(0.0, f64::INFINITY))),
+        ("sigmaMethod", choice(SIGMA_METHODS)),
+        ("p1", Shape::Percent { min: 0.0001, max: 49.9 }),
+        ("alpha", num_from(0.0, 0.5)),
+        ("p2", nullable(Shape::Percent { min: 0.0001, max: 49.9 })),
+        ("beta", num_from(0.0, 0.5)),
+    ])
+}
+
+/// The data as the time-weighted charts take them; a limit, both in order; σ, α and β above 0; a
+/// rejectable fraction above the acceptable one.
+fn acceptance_chart_ok(s: &Js) -> bool {
+    let limits = match (maybe(field(s, "lsl")), maybe(field(s, "usl"))) {
+        (Some(l), Some(u)) => l < u,
+        (None, None) => false,
+        _ => true,
+    };
+    let p1 = n(s, "p1");
+    let p2_ok = maybe(field(s, "p2")).is_none_or(|p2| p2 > p1 && p2 < 0.5);
+    time_weighted_ok(s) && limits && p1 > 0.0 && p1 < 0.5 && n(s, "alpha") > 0.0 && n(s, "beta") > 0.0 && p2_ok
+}
+
+/// The capability analyses beyond the normal (P8d), by their menu id.
+fn capability_more_kind(id: &str) -> Option<&str> {
+    match id {
+        "stat.quality.box-cox" => Some("box-cox"),
+        _ => id
+            .strip_prefix("stat.quality.capability.")
+            .filter(|kind| matches!(*kind, "nonnormal" | "nonparametric" | "between-within" | "batch" | "binomial" | "poisson")),
+    }
+}
+
+const CAPABILITY_DISTRIBUTIONS: &[&str] = &["lognormal", "weibull", "gamma", "exponential", "smallest-extreme", "largest-extreme"];
+
+fn capability_more_shape(analysis: &str) -> Shape {
+    let limits = [("lsl", nullable(num())), ("usl", nullable(num()))];
+    let confidence = ("confidence", Shape::Percent { min: 50.0, max: 99.99 });
+    let mut fields = match analysis {
+        "between-within" | "batch" => vec![("layout", layout()), ("columns", columns(1, MANY)), ("subgroup", subgroup())],
+        "binomial" | "poisson" => vec![("columns", columns(1, 1)), ("size", subgroup())],
+        _ => vec![("columns", columns(1, 1))],
+    };
+    if !matches!(analysis, "binomial" | "poisson") {
+        fields.extend(limits);
+    }
+    match analysis {
+        "nonnormal" => fields.push(("distribution", choice(CAPABILITY_DISTRIBUTIONS))),
+        "nonparametric" => fields.push(confidence),
+        "box-cox" => fields.extend([("lambdaChoice", choice(&["optimal", "rounded", "given"])), ("lambda", nullable(num_from(-5.0, 5.0)))]),
+        "between-within" => fields.extend([("method", choice(&["pooled", "rbar", "sbar"])), ("unbiased", Shape::Bool)]),
+        "binomial" => fields.push(confidence),
+        "poisson" => fields.extend([confidence, ("opportunities", nullable(num_from(0.0, 1e15)))]),
+        _ => {}
+    }
+    obj(fields)
+}
+
+/// The rules a capability analysis beyond the normal keeps beyond its shape.
+fn capability_more_ok(analysis: &str, s: &Js) -> bool {
+    let (lsl, usl) = (maybe(field(s, "lsl")), maybe(field(s, "usl")));
+    let ordered = match (lsl, usl) {
+        (Some(lsl), Some(usl)) => lsl < usl,
+        _ => true,
+    };
+    match analysis {
+        "binomial" | "poisson" => {
+            let size = field(s, "size");
+            let count = items(s, "columns").first().map_or(f64::NAN, |column| match column {
+                Js::Number(index) => *index,
+                _ => f64::NAN,
+            });
+            let size_ok = if word(size, "kind") == "column" {
+                n(size, "column") != count
+            } else {
+                let value = n(size, "value");
+                if analysis == "binomial" { whole_at_least(value, 1.0) } else { value > 0.0 }
+            };
+            size_ok && maybe(field(s, "opportunities")).is_none_or(|o| o > 0.0)
+        }
+        "box-cox" => ordered && (word(s, "lambdaChoice") != "given" || maybe(field(s, "lambda")).is_some()),
+        "between-within" | "batch" => {
+            subgroups_ok(s, true)
+                && (lsl.is_some() || usl.is_some())
+                && ordered
+                && (word(s, "layout") == "rows" || {
+                    let subgroup = field(s, "subgroup");
+                    word(subgroup, "kind") == "column" || n(subgroup, "value") >= 2.0
+                })
+        }
+        _ => (lsl.is_some() || usl.is_some()) && ordered,
+    }
+}
+
 fn grouped_shape() -> Shape {
     obj(vec![("columns", columns(1, MANY)), ("group", Shape::OptionalColumn), ("showMean", Shape::Bool)])
 }
@@ -304,6 +518,190 @@ fn chart_kind(id: &str) -> Option<&str> {
         .and_then(|rest| rest.split_once('.'))
         .filter(|(family, _)| matches!(*family, "subgroups" | "individuals" | "attributes"))
         .map(|(_, kind)| kind)
+        .filter(|kind| !SPECIAL_CHARTS.contains(kind))
+}
+
+/// The charts of P8b, with settings of their own though they sit among the Shewhart charts.
+const SPECIAL_CHARTS: [&str; 5] = ["laney-p", "laney-u", "z-mr", "i-mr-r-s", "zone"];
+
+/// The kind of P8b chart a command draws, if it draws one.
+fn special_kind(id: &str) -> Option<&str> {
+    id.strip_prefix("stat.control-charts.")
+        .and_then(|rest| rest.split_once('.'))
+        .map(|(_, kind)| kind)
+        .filter(|kind| SPECIAL_CHARTS.contains(kind))
+}
+
+/// The P8b charts' settings: Laney's counts and sizes with p̄ or ū and σ_z if known; the Z-MR
+/// chart's values by part with known means and standard deviations by row and how σ is estimated;
+/// the I-MR-R/S and zone charts' subgroups as a control chart's, the zone chart's μ, σ, weights and
+/// whether a signal starts the score afresh.
+fn special_shape(kind: &str) -> Shape {
+    match kind {
+        "laney-p" | "laney-u" => obj(vec![
+            ("columns", columns(1, 1)),
+            ("subgroup", subgroup()),
+            ("tests", tests()),
+            ("mean", nullable(num_from(0.0, f64::INFINITY))),
+            ("sigma", nullable(num_from(0.0, f64::INFINITY))),
+        ]),
+        "z-mr" => obj(vec![
+            ("columns", columns(1, 1)),
+            ("part", Shape::Column),
+            ("means", Shape::OptionalColumn),
+            ("sigmas", Shape::OptionalColumn),
+            ("sigmaBy", choice(&["constant", "relative", "parts", "runs"])),
+            ("tests", tests()),
+        ]),
+        "i-mr-r-s" => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("layout", layout()),
+            ("subgroup", subgroup()),
+            ("sigmaMethod", choice(SIGMA_METHODS)),
+            ("within", choice(&["r", "s"])),
+            ("tests", tests()),
+        ]),
+        _ => obj(vec![
+            ("columns", columns(1, MANY)),
+            ("layout", layout()),
+            ("subgroup", subgroup()),
+            ("sigmaMethod", choice(SIGMA_METHODS)),
+            ("mean", nullable(num())),
+            ("sigma", nullable(num_from(0.0, f64::INFINITY))),
+            ("weights", list(num_from(0.0, 1000.0), 4, 4)),
+            ("reset", Shape::Bool),
+        ]),
+    }
+}
+
+/// The data as each P8b chart takes it, a σ or σ_z above 0, a proportion below 1, and zone
+/// weights that do not fall from one zone to the next with the last above 0.
+fn special_ok(kind: &str, s: &Js) -> bool {
+    let count = items(s, "columns").len();
+    let first = items(s, "columns").first().and_then(maybe).unwrap_or(f64::NAN);
+    let positive = |key: &str| match field(s, key) {
+        Js::Number(x) => *x > 0.0,
+        _ => true,
+    };
+    let subgroups_ok = || {
+        if word(s, "layout") == "rows" {
+            count >= 2
+        } else {
+            count == 1
+                && match field(field(s, "subgroup"), "kind") {
+                    Js::String(kind) if kind == "number" => whole_at_least(n(field(s, "subgroup"), "value"), 1.0),
+                    _ => n(field(s, "subgroup"), "column") != first,
+                }
+        }
+    };
+    match kind {
+        "laney-p" | "laney-u" => {
+            let sizes_ok = match field(field(s, "subgroup"), "kind") {
+                Js::String(k) if k == "number" => n(field(s, "subgroup"), "value") > 0.0,
+                _ => n(field(s, "subgroup"), "column") != first,
+            };
+            let rate_ok = match field(s, "mean") {
+                Js::Number(x) => *x > 0.0 && (kind == "laney-u" || *x < 1.0),
+                _ => true,
+            };
+            count == 1 && sizes_ok && rate_ok && positive("sigma")
+        }
+        "z-mr" => count == 1 && n(s, "part") != first,
+        "i-mr-r-s" => subgroups_ok(),
+        _ => {
+            let weights: Vec<f64> = items(s, "weights").iter().filter_map(maybe).collect();
+            subgroups_ok()
+                && positive("sigma")
+                && weights.len() == 4
+                && weights.windows(2).all(|pair| pair[0] <= pair[1])
+                && weights[3] > 0.0
+        }
+    }
+}
+
+/// The rare event charts' settings (P8c): the gaps or times in one column, how many of the first
+/// set the lines, the T chart's distribution, the parameters if known, the limits' width and test
+/// 2's run.
+fn rare_shape() -> Shape {
+    obj(vec![
+        ("columns", columns(1, 1)),
+        ("baseline", nullable(whole(2.0, 1e9))),
+        ("distribution", choice(&["weibull", "exponential"])),
+        ("p", nullable(num_from(0.0, 1.0))),
+        ("scale", nullable(num_from(0.0, f64::INFINITY))),
+        ("shape", nullable(num_from(0.0, f64::INFINITY))),
+        ("k", num_from(0.0, 10.0)),
+        ("tests", list(whole(1.0, 2.0), 0, 2)),
+        ("run", whole(2.0, 100.0)),
+    ])
+}
+
+/// A chance between 0 and 1, positive parameters, and a Weibull's shape and scale given together.
+fn rare_ok(id: &str, s: &Js) -> bool {
+    let inside = |key: &str, high: f64| match field(s, key) {
+        Js::Number(x) => *x > 0.0 && *x < high,
+        _ => true,
+    };
+    let given = |key: &str| matches!(field(s, key), Js::Number(_));
+    let weibull_pair = id.ends_with(".g") || word(s, "distribution") != "weibull" || given("shape") == given("scale");
+    items(s, "columns").len() == 1
+        && inside("p", 1.0)
+        && inside("scale", f64::INFINITY)
+        && inside("shape", f64::INFINITY)
+        && n(s, "k") > 0.0
+        && weibull_pair
+}
+
+/// The multivariate charts' settings (P8c): 2 to 10 columns, a subgroup size, a baseline, the mean
+/// and covariance if known, and each chart's own numbers.
+fn multivariate_shape(id: &str) -> Shape {
+    let mut fields = vec![
+        ("columns", columns(2, 10)),
+        ("size", whole(1.0, 1000.0)),
+        ("baseline", nullable(whole(1.0, 1e9))),
+        ("mean", nullable(list(num(), 2, 10))),
+        ("covariance", nullable(list(num(), 4, 100))),
+    ];
+    match id {
+        "stat.control-charts.multivariate.t-squared" => {
+            fields.push(("estimatedFrom", nullable(whole(2.0, 1e9))));
+            fields.push(("alpha", num_from(0.0, 0.5)));
+        }
+        "stat.control-charts.multivariate.generalized-variance" => {
+            fields.push(("determinant", nullable(num_from(0.0, f64::INFINITY))));
+            fields.push(("k", num_from(0.0, 10.0)));
+        }
+        _ => {
+            fields.push(("lambda", num_from(0.0, 1.0)));
+            fields.push(("h", nullable(num_from(0.0, f64::INFINITY))));
+            fields.push(("arl", num_from(2.0, 1e5)));
+        }
+    }
+    obj(fields)
+}
+
+/// The mean and covariance given together, p and p² of them; subgroups of the generalized variance
+/// chart at least one larger than the variables; λ, α, K and a given h or |Σ| above 0.
+fn multivariate_ok(id: &str, s: &Js) -> bool {
+    let p = items(s, "columns").len();
+    let given_ok = match (field(s, "mean"), field(s, "covariance")) {
+        (Js::Array(mean), Js::Array(cov)) => mean.len() == p && cov.len() == p * p,
+        (Js::Array(_), _) | (_, Js::Array(_)) => false,
+        _ => true,
+    };
+    let positive = |key: &str| match field(s, key) {
+        Js::Number(x) => *x > 0.0,
+        _ => true,
+    };
+    let size_ok = !id.ends_with("generalized-variance") || n(s, "size") >= p as f64 + 1.0;
+    (2..=10).contains(&p)
+        && given_ok
+        && size_ok
+        && positive("alpha")
+        && positive("k")
+        && positive("lambda")
+        && positive("h")
+        && positive("determinant")
 }
 
 /// The time-weighted charts' settings: the data as a control chart's, the target and the standard
@@ -852,7 +1250,23 @@ pub fn shape_of(id: &str) -> Option<Shape> {
     if id.starts_with("stat.control-charts.time-weighted.") {
         return Some(time_weighted_shape(id));
     }
+    if let Some(kind) = special_kind(id) {
+        return Some(special_shape(kind));
+    }
+    if id.starts_with("stat.control-charts.rare-events.") {
+        return Some(rare_shape());
+    }
+    if id.starts_with("stat.control-charts.multivariate.") {
+        return Some(multivariate_shape(id));
+    }
+    if let Some(analysis) = capability_more_kind(id) {
+        return Some(capability_more_shape(analysis));
+    }
     Some(match id {
+        "stat.quality.tolerance-intervals" => tolerance_interval_shape(),
+        "stat.quality.acceptance-sampling" => acceptance_shape(),
+        "stat.quality.gage.vda-5" => vda5_shape(),
+        "stat.control-charts.acceptance" => acceptance_chart_shape(),
         "stat.basic.descriptive" => obj(vec![("columns", columns(1, MANY))]),
         "stat.basic.graphical-summary" => obj(vec![("columns", columns(1, MANY)), ("confidence", Shape::Percent { min: 1.0, max: 99.99 })]),
         "stat.basic.normality" => obj(vec![("column", Shape::Column), ("test", choice(NORMALITY_TESTS))]),
@@ -1294,7 +1708,23 @@ pub fn valid(id: &str, s: &Js) -> bool {
     if id.starts_with("stat.control-charts.time-weighted.") {
         return time_weighted_ok(s);
     }
+    if let Some(kind) = special_kind(id) {
+        return special_ok(kind, s);
+    }
+    if id.starts_with("stat.control-charts.rare-events.") {
+        return rare_ok(id, s);
+    }
+    if id.starts_with("stat.control-charts.multivariate.") {
+        return multivariate_ok(id, s);
+    }
+    if let Some(analysis) = capability_more_kind(id) {
+        return capability_more_ok(analysis, s);
+    }
     match id {
+        "stat.quality.tolerance-intervals" => tolerance_interval_ok(s),
+        "stat.quality.acceptance-sampling" => acceptance_ok(s),
+        "stat.quality.gage.vda-5" => vda5_ok(s),
+        "stat.control-charts.acceptance" => acceptance_chart_ok(s),
         "stat.basic.one-z" | "stat.basic.one-t" | "stat.basic.two-t" | "stat.basic.paired-t" => means_data_ok(id, s),
         id if basic_shape(id).is_some() => basic_ok(id, s),
         "stat.basic.poisson-fit" => n(s, "frequencies") != n(s, "column") && maybe(field(s, "historical")).is_none_or(|mean| mean > 0.0),

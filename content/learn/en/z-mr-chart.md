@@ -78,6 +78,7 @@ No score went past 3 either way, and the jumps between scores stayed ordinary. B
 - **Runs across product changes** (Tests 2, 5, 6) point to the shared equipment, not to one product's setup.
 - **Runs within a single product** point to that product's setup: a wrong target, a wrong recipe.
 - **A large moving range at a product change** can mean the μⱼ for one product is wrong. Check the historical values before blaming the process.
+- **What StatLab prints.** Stat › Control Charts › Variables charts for individuals › Z-MR chart, with the bottle size as the part column and the historical means and standard deviations given in columns, gives the z values above; none passes ±3, and the moving range chart runs about 1.128 with an upper limit of 3.686. Without the known values, the standard deviation can be estimated the same for every size, by size, by run or relative to size.
 
 ## Common mistakes
 

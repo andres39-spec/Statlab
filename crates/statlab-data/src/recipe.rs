@@ -416,6 +416,7 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
         .and_then(|rest| rest.split_once('.'))
         .filter(|(family, _)| matches!(*family, "subgroups" | "individuals" | "attributes"))
         .map(|(_, kind)| kind)
+        .filter(|kind| !matches!(*kind, "laney-p" | "laney-u" | "z-mr" | "i-mr-r-s" | "zone"))
     {
         // Individuals and C charts take one value per row, so their subgroup size is 1 too.
         let one = matches!(kind, "i-mr" | "i" | "mr" | "c");
@@ -723,6 +724,48 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("alpha", Js::Number(0.05)),
             ("residuals", Js::Bool(true)),
         ],
+        "stat.control-charts.attributes.laney-p" | "stat.control-charts.attributes.laney-u" => {
+            vec![("tests", default_tests()), ("mean", Js::Null), ("sigma", Js::Null)]
+        }
+        "stat.control-charts.individuals.z-mr" => {
+            vec![("means", Js::Null), ("sigmas", Js::Null), ("sigmaBy", s("constant")), ("tests", default_tests())]
+        }
+        "stat.control-charts.subgroups.i-mr-r-s" => {
+            vec![("layout", s("column")), ("sigmaMethod", s("rbar")), ("within", s("r")), ("tests", default_tests())]
+        }
+        "stat.control-charts.subgroups.zone" => vec![
+            ("layout", s("column")),
+            ("sigmaMethod", s("pooled")),
+            ("mean", Js::Null),
+            ("sigma", Js::Null),
+            ("weights", Js::Array(vec![Js::Number(0.0), Js::Number(2.0), Js::Number(4.0), Js::Number(8.0)])),
+            ("reset", Js::Bool(true)),
+        ],
+        "stat.control-charts.rare-events.g" | "stat.control-charts.rare-events.t" => vec![
+            ("baseline", Js::Null),
+            ("distribution", s("weibull")),
+            ("p", Js::Null),
+            ("scale", Js::Null),
+            ("shape", Js::Null),
+            ("k", Js::Number(3.0)),
+            ("tests", Js::Array(vec![Js::Number(1.0), Js::Number(2.0)])),
+            ("run", Js::Number(9.0)),
+        ],
+        "stat.control-charts.multivariate.t-squared"
+        | "stat.control-charts.multivariate.generalized-variance"
+        | "stat.control-charts.multivariate.mewma" => {
+            let mut defaults = vec![("baseline", Js::Null), ("mean", Js::Null), ("covariance", Js::Null)];
+            match id {
+                "stat.control-charts.multivariate.t-squared" => {
+                    defaults.extend([("size", Js::Number(1.0)), ("estimatedFrom", Js::Null), ("alpha", Js::Number(0.0027))]);
+                }
+                "stat.control-charts.multivariate.generalized-variance" => {
+                    defaults.extend([("determinant", Js::Null), ("k", Js::Number(3.0))]);
+                }
+                _ => defaults.extend([("size", Js::Number(1.0)), ("lambda", Js::Number(0.1)), ("h", Js::Null), ("arl", Js::Number(200.0))]),
+            }
+            defaults
+        }
         "stat.control-charts.time-weighted.moving-average" => {
             vec![
                 ("layout", s("column")),
@@ -803,6 +846,59 @@ pub fn recipe_defaults(id: &str) -> Vec<(&'static str, Js)> {
             ("historical", Js::Null),
         ],
         "stat.quality.chunky-data" => vec![("layout", s("column")), ("subgroup", single()), ("increment", Js::Null)],
+        "stat.quality.capability.nonnormal" => vec![("lsl", Js::Null), ("usl", Js::Null), ("distribution", s("lognormal"))],
+        "stat.quality.capability.nonparametric" => vec![("lsl", Js::Null), ("usl", Js::Null), ("confidence", Js::Number(95.0))],
+        "stat.quality.box-cox" => {
+            vec![("lsl", Js::Null), ("usl", Js::Null), ("lambdaChoice", s("rounded")), ("lambda", Js::Null)]
+        }
+        "stat.quality.capability.between-within" => {
+            vec![("layout", s("column")), ("lsl", Js::Null), ("usl", Js::Null), ("method", s("pooled")), ("unbiased", Js::Bool(true))]
+        }
+        "stat.quality.capability.batch" => vec![("layout", s("column")), ("lsl", Js::Null), ("usl", Js::Null)],
+        "stat.quality.capability.binomial" => vec![("confidence", Js::Number(95.0))],
+        "stat.quality.capability.poisson" => vec![("confidence", Js::Number(95.0)), ("opportunities", Js::Null)],
+        "stat.quality.tolerance-intervals" => vec![
+            ("columns", Js::Array(Vec::new())),
+            ("summary", Js::Null),
+            ("coverage", Js::Number(95.0)),
+            ("confidence", Js::Number(95.0)),
+            ("interval", s("two-sided")),
+        ],
+        "stat.quality.acceptance-sampling" => vec![
+            ("kind", s("attributes")),
+            ("mode", s("create")),
+            ("distribution", s("binomial")),
+            ("sigma", s("unknown")),
+            ("alpha", Js::Number(0.05)),
+            ("beta", Js::Number(0.1)),
+            ("lot", Js::Null),
+            ("sizes", Js::Array(Vec::new())),
+            ("acceptance", Js::Array(Vec::new())),
+        ],
+        "stat.quality.gage.vda-5" => vec![
+            ("components", Js::Array(Vec::new())),
+            ("readings", Js::Null),
+            ("reference", Js::Null),
+            ("lsl", Js::Null),
+            ("usl", Js::Null),
+            ("tolerance", Js::Null),
+            ("k", Js::Number(2.0)),
+            ("qMsLimit", Js::Number(15.0)),
+            ("qMpLimit", Js::Number(30.0)),
+            ("resolutionLimit", Js::Number(5.0)),
+        ],
+        "stat.control-charts.acceptance" => vec![
+            ("layout", s("column")),
+            ("subgroup", single()),
+            ("lsl", Js::Null),
+            ("usl", Js::Null),
+            ("sigma", Js::Null),
+            ("sigmaMethod", s("pooled")),
+            ("p1", Js::Number(0.1)),
+            ("alpha", Js::Number(0.05)),
+            ("p2", Js::Null),
+            ("beta", Js::Number(0.1)),
+        ],
         "stat.quality.capability.normal" | "stat.quality.capability.summary" => vec![
             ("layout", s("column")),
             ("lsl", Js::Null),
