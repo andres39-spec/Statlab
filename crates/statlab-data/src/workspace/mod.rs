@@ -11,6 +11,7 @@
 //! matrix, its top inputs the FMEA and the FMEA's controls the control plan.
 
 pub mod roadmaps;
+pub mod simulate;
 pub mod tools;
 
 use crate::js;

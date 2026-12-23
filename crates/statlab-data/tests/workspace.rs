@@ -191,3 +191,79 @@ fn a_project_with_a_workspace_is_version_3_and_one_without_stays_version_2() {
     let newer = text.replace(r#""version":3"#, r#""version":4"#);
     assert!(parse_project(&newer).is_err());
 }
+
+/// A DMAIC workspace with a fishbone and the cause-and-effect matrix it fed, written as the ideas
+/// tools save them: each fishbone cause an input of the matrix, its category the step.
+fn fishbone_fed_workspace() -> Js {
+    let tools = js(r#"[
+        {"id":"t1","kind":"fishbone","phase":"analyze","title":"Short shots","data":{"effect":"Short shots on cap 12",
+          "causes":[{"category":"machine","cause":"Barrel temperature"},{"category":"machine","cause":"Injection pressure"},
+                    {"category":"material","cause":"Resin moisture"},{"category":"method","cause":"Cycle time"}]}},
+        {"id":"t2","kind":"ce-matrix","phase":"analyze","title":"C&E","data":{
+          "outputs":[{"output":"Fill","weight":10},{"output":"Flash","weight":6},{"output":"Cycle cost","weight":2}],
+          "inputs":[{"step":"machine","input":"Barrel temperature","s1":9,"s2":3,"s3":1},
+                    {"step":"machine","input":"Injection pressure","s1":9,"s2":9,"s3":0},
+                    {"step":"material","input":"Resin moisture","s1":3,"s2":1,"s3":0},
+                    {"step":"method","input":"Cycle time","s1":1,"s2":0,"s3":9}]}}
+    ]"#);
+    with_field(&new_workspace("dmaic").unwrap(), "tools", tools)
+}
+
+#[test]
+fn a_pfmea_seeded_from_the_matrix_feeds_the_control_plan() {
+    // The matrix's totals: Barrel temperature 10·9 + 6·3 + 2·1 = 110, Injection pressure 90 + 54 + 0 =
+    // 144, Resin moisture 30 + 6 = 36, Cycle time 10 + 0 + 18 = 28; mean (110 + 144 + 36 + 28)/4 =
+    // 79.5, so the PFMEA starts with Injection pressure (144) and Barrel temperature (110).
+    let (workspace, id) = add_tool(&fishbone_fed_workspace(), "pfmea", "analyze", "", "").unwrap();
+    let pfmea = workspace_tools(&workspace).iter().find(|tool| json::text(tool.get("id")) == Some(id.as_str())).unwrap();
+    let rows = json::array(pfmea.get("data").unwrap().get("rows")).unwrap();
+    let causes: Vec<_> = rows.iter().map(|row| (json::text(row.get("step")).unwrap(), json::text(row.get("cause")).unwrap())).collect();
+    assert_eq!(causes, [("machine", "Injection pressure"), ("machine", "Barrel temperature")]);
+    assert_eq!(rows[0].get("severity"), Some(&Js::Null), "the ratings start blank");
+    // The team fills in the first row's controls and the process; a new control plan takes both rows.
+    let filled = js(r#"{"process":"Cap 12 molding","rows":[
+        {"step":"Molding","mode":"Short shot","cause":"Injection pressure","prevention":"Pressure alarm","detectionControl":"Weight check"},
+        {"step":"Molding","mode":"Short shot","cause":"Barrel temperature"}]}"#);
+    let def = tool("pfmea").unwrap();
+    let workspace = update_tool(&workspace, &id, |tool| with_field(tool, "data", statlab_data::workspace::read_data(def, Some(&filled))));
+    let (workspace, plan_id) = add_tool(&workspace, "control-plan", "control", "", "").unwrap();
+    let plan = workspace_tools(&workspace).iter().find(|tool| json::text(tool.get("id")) == Some(plan_id.as_str())).unwrap();
+    let data = plan.get("data").unwrap();
+    assert_eq!(json::text(data.get("part")), Some("Cap 12 molding"));
+    assert_eq!(json::text(data.get("stage")), Some(""));
+    let rows = json::array(data.get("rows")).unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(json::text(rows[0].get("characteristic")), Some("Injection pressure"));
+    assert_eq!(json::text(rows[0].get("controlMethod")), Some("Pressure alarm; Weight check"));
+    assert_eq!(json::text(rows[1].get("controlMethod")), Some(""));
+    assert_eq!(json::text(rows[1].get("reaction")), Some(""), "every column of the plan is there");
+}
+
+#[test]
+fn the_risk_tools_compute_and_read_back() {
+    use statlab_data::workspace::computed;
+    let def = tool("pfmea").unwrap();
+    let Section::Table(table) = def.sections[1] else { panic!("the PFMEA's second section is its table") };
+    // S 7, O 6, D 3: RPN 126, high (S ≥ 7 with O ≥ 6); after O 2: 7·2·3 = 42, low.
+    let data = statlab_data::workspace::read_data(
+        def,
+        Some(&js(r#"{"rows":[{"severity":7,"occurrence":6,"detection":3,"occurrenceAfter":2,"rpn":999}]}"#)),
+    );
+    let row = &json::array(data.get("rows")).unwrap()[0];
+    assert_eq!(row.get("rpn"), None, "a computed value is never stored");
+    let value = |key: &str| computed(&table.columns.iter().find(|c| c.key == key).unwrap().kind, row, &data);
+    assert_eq!((value("rpn"), value("priority")), (Some(126.0), Some(3.0)));
+    assert_eq!((value("rpnAfter"), value("priorityAfter")), (Some(42.0), Some(1.0)));
+    assert_eq!(table.totals.len(), 3);
+    for kind in ["dfmea", "pfmea", "control-plan", "monte-carlo"] {
+        assert!(tool(kind).is_some(), "{kind}");
+    }
+    // A new simulation starts with 10,000 runs from seed 1 and three normal inputs to fill in.
+    let (workspace, _) = add_tool(&new_workspace("dmadv").unwrap(), "monte-carlo", "design", "", "").unwrap();
+    let data = workspace_tools(&workspace)[0].get("data").unwrap();
+    assert_eq!((data.get("runs"), data.get("seed")), (Some(&Js::Number(10_000.0)), Some(&Js::Number(1.0))));
+    let inputs = json::array(data.get("inputs")).unwrap();
+    assert_eq!(inputs.len(), 3);
+    assert_eq!(json::text(inputs[0].get("distribution")), Some("normal"));
+    assert_eq!(read_workspace(Some(&workspace)), workspace);
+}
