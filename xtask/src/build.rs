@@ -209,6 +209,25 @@ fn links_json(
     (Value::Object(links), Value::Object(formula_links), Value::Object(summaries))
 }
 
+/// The project workspace's tools (P4) link to the article each names (`ToolDef::learn`), keyed by
+/// its Project menu command, for the tool editor's link. Only the page has them: the articles do
+/// not list the workspace's tools, which are not analyses, so the AI files leave them out.
+fn add_workspace_links(links: &mut Value, sources: &[statlab_site::site::ArticleSource]) {
+    let Value::Object(links) = links else { return };
+    for def in statlab_data::workspace::tools().filter(|def| !def.learn.is_empty()) {
+        let mut by_lang = Map::new();
+        for source in sources.iter().filter(|source| source.id == def.learn) {
+            let Ok(article) = statlab_site::articles::parse_article(&source.id, source.lang, &source.text) else { continue };
+            let path = statlab_site::articles::article_path(&article);
+            by_lang.insert(source.lang.code().to_owned(), json!({ "path": path, "title": article.title }));
+        }
+        let id = format!("project.{}.{}", def.family.id(), def.kind);
+        if !by_lang.is_empty() && !links.contains_key(&id) {
+            links.insert(id, Value::Object(by_lang));
+        }
+    }
+}
+
 fn find_link<'a>(tools: &'a [(String, Vec<(statlab_site::Lang, ToolLink)>)], tool: &str, lang: statlab_site::Lang) -> Option<&'a ToolLink> {
     let by_lang = &tools.iter().find(|(id, _)| id == tool)?.1;
     by_lang.iter().find(|(at, _)| *at == lang).map(|(_, link)| link)
@@ -633,7 +652,8 @@ pub fn build(args: &[String]) -> Result<()> {
 
     // The page, which starts the interface with the Learn links and the guides.
     let tools = read_tool_links(&sources);
-    let (learn_links, formula_links, learn_summaries) = links_json(&tools, &read_formula_links(&sources));
+    let (mut learn_links, formula_links, learn_summaries) = links_json(&tools, &read_formula_links(&sources));
+    add_workspace_links(&mut learn_links, &sources);
     let guide = |lang: &str| -> Result<Value> {
         serde_json::from_str(&read_text(&root.join(format!("src/app/rust/guide.{lang}.json")))?).map_err(|error| error.to_string())
     };

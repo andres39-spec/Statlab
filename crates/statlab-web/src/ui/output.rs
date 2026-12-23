@@ -481,10 +481,22 @@ fn entry_view(pane: Pane, id: String, editing: RwSignal<Option<String>>) -> impl
         })
     });
     let body = move || kind.get().map(|kind| body_view(pane, kind, entry, editing));
+    // An analysis can be attached to a phase of the project's workspace (P4).
+    let phase = {
+        let id = id.clone();
+        move || {
+            (kind.get() == Some(1)).then(|| {
+                let workspace = super::workspace::followed(pane.app);
+                super::workspace::entry_phase_picker(pane.app, workspace, id.clone(), title)
+            })
+        }
+    };
+    let entry_id = id.clone();
     view! {
-        <article class=class aria-busy=move || busy().to_string()>
+        <article class=class aria-busy=move || busy().to_string() data-entry=entry_id tabindex="-1">
             <header class="output__head">
                 <h3 class="output__title">{title}</h3>
+                {phase}
                 <button
                     type="button"
                     class="output__remove"

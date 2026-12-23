@@ -109,8 +109,10 @@ mod tests {
     }
 
     /// The tools in the menus, the Help menu's aside.
+    /// The menus' working commands that an article teaches: not Help's, and not the project
+    /// workspace's (P4), whose tools name their article themselves (`ToolDef::learn`).
     fn tools() -> Vec<String> {
-        all_leaves().into_iter().map(|(id, _)| id).filter(|id| !id.starts_with("help.")).collect()
+        all_leaves().into_iter().map(|(id, _)| id).filter(|id| !id.starts_with("help.") && !id.starts_with("project.")).collect()
     }
 
     #[test]

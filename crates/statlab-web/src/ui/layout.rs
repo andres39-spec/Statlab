@@ -22,8 +22,8 @@ fn carries_files(event: &web_sys::DragEvent) -> bool {
 /// Draw the app in `parent`; what keeps it there.
 pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
     let lang = app.lang;
-    let (app_bar, status_bar, output, grid, pad) =
-        (super::app::host(), super::app::host(), super::app::host(), super::app::host(), super::app::host());
+    let (app_bar, status_bar, output, grid, pad, project) =
+        (super::app::host(), super::app::host(), super::app::host(), super::app::host(), super::app::host(), super::app::host());
     let (shell_project, shell_update, shell_listeners, mac) =
         app.with_shell(|shell| (shell.project, shell.update, shell.listeners.clone(), shell.mac));
     let id_base: &'static str = app.with_shell(|shell| {
@@ -57,7 +57,16 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
                 <div class="shell-part" node_ref=app_bar>
                     {super::app_bar(lang, shell_project, mac, id_base, on_select, shell_listeners)}
                 </div>
-                <main class=move || if app.pad.with(|(open, _)| *open) { "workspace workspace--with-pad" } else { "workspace" }>
+                <main class=move || {
+                    let mut class = String::from("workspace");
+                    if app.ws_open.get() {
+                        class.push_str(" workspace--with-project");
+                    }
+                    if app.pad.with(|(open, _)| *open) {
+                        class.push_str(" workspace--with-pad");
+                    }
+                    class
+                }>
                     <div class="shell-part" node_ref=output></div>
                     <section
                         class=move || if dropping.get() { "pane pane--dropping" } else { "pane" }
@@ -100,6 +109,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
                             {move || dropping.get().then(|| view! { <div class="pane__drop" aria-hidden="true">{t(ui::dropHint, lang)}</div> })}
                         </div>
                     </section>
+                    <div class="shell-part" node_ref=project></div>
                     <div class="shell-part" node_ref=pad></div>
                 </main>
                 <div class="shell-part" node_ref=status_bar>
@@ -133,6 +143,28 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
             }
         }
     });
+    // The project workspace's pane, while it is open. Closing it puts focus back on the Output pane
+    // when focus was inside it.
+    let workspace_pane: StoredValue<Option<Box<dyn Any>>, LocalStorage> = StoredValue::new_local(None);
+    Effect::new(move |_| {
+        let open = app.ws_open.get();
+        let Some(parent) = project.get() else { return };
+        let mounted = workspace_pane.with_value(Option::is_some);
+        if open && !mounted {
+            let next = super::workspace::mount(app, parent.clone().into());
+            workspace_pane.set_value(Some(next));
+        } else if !open && mounted {
+            let parent: web_sys::Node = parent.into();
+            let had_focus = document().active_element().is_some_and(|active| parent.contains(Some(&active)));
+            drop(workspace_pane.try_update_value(Option::take).flatten());
+            if had_focus
+                && let Some(title) = document().query_selector(".output").ok().flatten()
+                && let Ok(title) = title.dyn_into::<web_sys::HtmlElement>()
+            {
+                _ = title.focus();
+            }
+        }
+    });
     // The page's title and the app bar show the project's name and whether it has unsaved work.
     Effect::new(move |_| {
         let name = app.project.with(|project| project.as_ref().map(|project| project.name.clone()));
@@ -159,6 +191,7 @@ pub(crate) fn mount(app: App, parent: web_sys::HtmlElement) -> Box<dyn Any> {
     }
     parts.push(Box::new(Stop(stop_updates)));
     parts.push(Box::new(calc));
+    parts.push(Box::new(workspace_pane));
     Box::new(parts)
 }
 
