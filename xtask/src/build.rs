@@ -289,8 +289,8 @@ fn write_examples(site: &mut Site, tools: &[(String, Vec<(statlab_site::Lang, To
                 time_zone_offset: 0.0,
                 learn_link: Some(&learn),
                 view_of: &view_of,
-                // The examples have no project workspace, so their reports are the plain ones.
-                workspace: None,
+                // An example with a project workspace (the fill weights) reports as a storyboard.
+                workspace: (!statlab_data::workspace::is_empty(&built.content.workspace)).then_some(&built.content.workspace),
             };
             let doc = build_report(&input, &settings);
             let paper = if example_paper(lang) == "a4" { Paper::A4 } else { Paper::Letter };

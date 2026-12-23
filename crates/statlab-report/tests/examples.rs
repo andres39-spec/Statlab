@@ -52,7 +52,7 @@ fn every_example_builds_in_both_languages_with_every_step_checked() {
                 output[0].get("id"),
                 Some(&Js::String(format!("e-example-{}-{}-01", example.id, if lang == Lang::En { "en" } else { "es" })))
             );
-            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2027-01-11T05:00:00.000Z".to_owned())));
+            assert_eq!(output[0].get("createdAt"), Some(&Js::String("2027-01-12T05:00:00.000Z".to_owned())));
             // The data, which would open the report of a small worksheet (the resin's, not the
             // molding cell's or the shafts' with their gage study), stay in the project file; the resin example's message, which its
             // notes refer to, goes into the report.
@@ -444,6 +444,50 @@ fn the_ai_guides_have_the_same_blocks_placeholders_and_headings_and_no_trademark
         let lower = text.to_lowercase();
         for mark in [concat!("mini", "tab"), "red x", "shainin", "isoplot", "sixpack"] {
             assert!(!lower.contains(mark), "{mark}");
+        }
+    }
+}
+
+#[test]
+fn the_fill_weights_example_carries_a_dmaic_workspace_whose_tools_feed_each_other() {
+    use statlab_data::json::{array, text};
+    use statlab_data::workspace::{data_of, entry_phase, workspace_tools};
+    let example = examples().into_iter().find(|example| example.id == "fill-weights").unwrap();
+    for lang in [Lang::En, Lang::Es] {
+        let built = build_example(&example, lang, &mut |step: StepRun| done(&step), examples_date()).unwrap();
+        let workspace = &built.content.workspace;
+        assert_eq!(text(workspace.get("roadmap")), Some("dmaic"));
+        assert_eq!(text(workspace.get("current")), Some("improve"));
+        let kinds: Vec<&str> = workspace_tools(workspace).iter().filter_map(|tool| text(tool.get("kind"))).collect();
+        assert_eq!(kinds, ["charter", "sipoc", "fishbone", "ce-matrix", "pfmea", "control-plan"]);
+        let passed: Vec<&str> = array(workspace.get("phases"))
+            .unwrap()
+            .iter()
+            .filter(|phase| text(phase.get("status")) == Some("passed"))
+            .filter_map(|phase| text(phase.get("id")))
+            .collect();
+        assert_eq!(passed, ["define", "measure", "analyze"]);
+        // The matrix took the fishbone's five causes; its totals 10·s1 + 8·s2 are 162, 102, 114, 54
+        // and 34, mean 93.2, so the PFMEA took the three at or above it, highest first, and the
+        // control plan each of those.
+        let matrix = data_of(workspace, "ce-matrix")[0];
+        assert_eq!(array(matrix.get("inputs")).unwrap().len(), 5);
+        let pfmea = array(data_of(workspace, "pfmea")[0].get("rows")).unwrap();
+        assert_eq!(pfmea.len(), 3);
+        assert!(pfmea.iter().all(|row| matches!(row.get("severity"), Some(Js::Number(_)))), "the ratings are kept");
+        let plan = array(data_of(workspace, "control-plan")[0].get("rows")).unwrap();
+        assert_eq!(plan.len(), 3);
+        // Every analysis is filed in a phase: the measurements in Measure, the charts in Control.
+        let Js::Array(output) = &built.content.output else { panic!() };
+        for entry in output.iter().filter(|entry| text(entry.get("kind")) == Some("analysis")) {
+            let id = text(entry.get("id")).unwrap();
+            let phase = entry_phase(workspace, id).unwrap_or_else(|| panic!("{id} unfiled"));
+            match text(entry.get("analysis")).unwrap() {
+                "stat.basic.descriptive" => assert_eq!(phase, "measure"),
+                "stat.control-charts.time-weighted.ewma" => assert_eq!(phase, "control"),
+                "stat.basic.two-t" => assert_eq!(phase, "analyze"),
+                _ => {}
+            }
         }
     }
 }

@@ -134,7 +134,8 @@ fn the_examples_explain_their_steps_in_both_languages_in_finished_words_free_of_
 
 #[test]
 fn finds_the_trademarks_v1_found() {
-    for text in [concat!("Mini", "tab"), "Red-X", "GREEN Y", "a CART model", "MARS", "Random Forests", "Positrol", "StatLab®", "Sixpack™"] {
+    for text in [concat!("Mini", "tab"), "Red-X", "GREEN Y", "a CART model", "MARS", "Random Forests", "Positrol", "StatLab®", "Sixpack™"]
+    {
         assert!(trademark(text).is_some(), "{text}");
     }
     for text in ["shredx", "Cartesian", "Mars", "random forests of trees", "green yellow"] {

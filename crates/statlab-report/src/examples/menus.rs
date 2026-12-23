@@ -907,7 +907,8 @@ mod tests {
     /// `/<the leading package>|sixpack|red ?x|green ?y|shainin|isoplot|positrol|rolling top 5|gemba ?kaizen|blitz qfd|global 8d|\bcart\b|treenet|\bmars\b|random forests/i`.
     pub(crate) fn names_a_trademark(text: &str) -> bool {
         let text = text.to_lowercase();
-        let plain = [concat!("mini", "tab"), "sixpack", "redx", "red x", "greeny", "green y", "shainin", "isoplot", "positrol", "rolling top 5"];
+        let plain =
+            [concat!("mini", "tab"), "sixpack", "redx", "red x", "greeny", "green y", "shainin", "isoplot", "positrol", "rolling top 5"];
         let more = ["gemba kaizen", "gembakaizen", "blitz qfd", "global 8d", "treenet", "random forests"];
         let word = |name: &str| {
             text.match_indices(name).any(|(at, _)| {
@@ -928,7 +929,9 @@ mod tests {
                 assert!(!names_a_trademark(text), "{id} ({lang}): {text}");
             }
         }
-        for name in [concat!("Mini", "tab"), "Process Capability Sixpack", "Red X", "RedX", "Green Y", "CART", "MARS model", "Random Forests"] {
+        for name in
+            [concat!("Mini", "tab"), "Process Capability Sixpack", "Red X", "RedX", "Green Y", "CART", "MARS model", "Random Forests"]
+        {
             assert!(names_a_trademark(name), "{name}");
         }
         for name in ["Cartesian", "marshal", "Capability summary", "Random forest"] {
